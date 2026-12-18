@@ -4,7 +4,7 @@ title: YAML manifests
 kind: feature
 pages: 
 nodes: 
-err_codes: object-key-taken, manifest-none
+err_codes: object-key-taken, manifest-none, manifest-too-large
 tools: 
 tags: yaml, manifest, as code, gitops, git, backup, export, import, copy to another organization, automation, sops, ansible, key, kubernetes
 ---
@@ -21,5 +21,6 @@ A manifest is a YAML file that describes one configuration object of an organiza
 - Applying uses the rights of the person signed in, like the interface.
 - Objects delivered by a pack are not exported: they belong to the pack.
 - "No YAML for this object": it was deleted, or a pack or PneX manages it.
+- "Too large to show as YAML here": read the object with the `pnex` command line.
 - Pages, media, measurements and conversations have no manifest: they are content, not settings.
 - "Another object of the same kind in the organization already uses this key": choose another key, or leave it empty to have one made from the name.

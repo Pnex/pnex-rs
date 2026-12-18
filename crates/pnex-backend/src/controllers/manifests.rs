@@ -8,11 +8,23 @@ use pnex_core::manifest::ManifestText;
 use pnex_manifests::{manifest_of, Shape};
 
 use crate::auth::AuthUser;
-use crate::services::manifests::{self, Refused};
+use crate::services::compute_limits::{busy_error, Saturated};
+use crate::services::manifests::{self, Refused, TooLarge};
 use crate::services::mcp::AppRouter;
 
 /// What the engine refused: the answer of the route it played, as it is.
 fn refused(e: anyhow::Error) -> Result<Response> {
+    if let Some(s) = e.downcast_ref::<Saturated>() {
+        return Err(busy_error(*s));
+    }
+    if e.is::<TooLarge>() {
+        return Err(crate::controllers::coded_error(
+            StatusCode::PAYLOAD_TOO_LARGE,
+            err_codes::MANIFEST_TOO_LARGE,
+            "The object, or the lists it refers to, hold too much to write its manifest here.",
+            None,
+        ));
+    }
     match e.downcast::<Refused>() {
         Ok(r) => Ok((r.status, axum::Json(r.body)).into_response()),
         Err(e) => {
@@ -29,7 +41,7 @@ fn refused(e: anyhow::Error) -> Result<Response> {
     tag = "manifests",
     operation_id = "manifests_get",
     summary = "Read an object as a YAML manifest",
-    description = "The object as `pnex get <kind> <name>` prints it: `apiVersion`, `kind`, `metadata.name`, `spec`. Other objects are named instead of given by id, and a secret is a vault name, never a value. The object is read with the caller's rights on its own routes. 404 `manifest-none` for an unknown kind or object, and for an object of a pack or managed by PneX, which no manifest can write.",
+    description = "The object as `pnex get <kind> <name>` prints it: `apiVersion`, `kind`, `metadata.name`, `spec`. Other objects are named instead of given by id, and a secret is a vault name, never a value. The object is read with the caller's rights on its own routes. 404 `manifest-none` for an unknown kind or object, and for an object of a pack or managed by PneX, which no manifest can write. 413 `manifest-too-large` past 16 MiB read or 20 seconds, 503 `server-busy` when too many are read at once.",
     params(
         ("kind" = String, Path, description = "Kind of the object, e.g. `Flow`"),
         ("id" = String, Path, description = "Its id, or its `metadata.name`"),
@@ -38,7 +50,7 @@ fn refused(e: anyhow::Error) -> Result<Response> {
     responses((status = 200, description = "The manifest", body = ManifestText)),
     security(("bearer" = []))
 )]
-#[debug_handler]
+#[debug_handler(state = AppContext)]
 async fn get(
     _auth: AuthUser,
     axum::Extension(AppRouter(router)): axum::Extension<AppRouter>,

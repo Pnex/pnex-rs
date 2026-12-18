@@ -243,6 +243,8 @@ pub const SECRET_NAME_TAKEN: &str = "secret-name-taken";
 pub const SECRET_WRITE_FORBIDDEN: &str = "secret-write-forbidden";
 /// 404 of `GET /manifests/{kind}/{id}`: no such object, or a pack or PneX manages it.
 pub const MANIFEST_NONE: &str = "manifest-none";
+/// 413 of the same route: too much to read for one manifest.
+pub const MANIFEST_TOO_LARGE: &str = "manifest-too-large";
 /// Strict R9: only owner/admin attach a vault secret to a field or change
 /// its destination; others keep it as is. Args: `field`.
 pub const SECRET_DESTINATION_LOCKED: &str = "secret-destination-locked";
@@ -1936,6 +1938,7 @@ pub const ALL: &[&str] = &[
     SECRET_NAME_TAKEN,
     SECRET_WRITE_FORBIDDEN,
     MANIFEST_NONE,
+    MANIFEST_TOO_LARGE,
     SECRET_DESTINATION_LOCKED,
     BUILD_IN_PROGRESS,
     STITCH_JOB_TERMINAL,

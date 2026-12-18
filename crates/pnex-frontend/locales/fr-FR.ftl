@@ -2379,6 +2379,7 @@ err-secret-not-referenced = Ce secret n'est référencé par aucun flow déploy�
 err-secret-name-taken = Un secret porte déjà ce nom dans l'organisation.
 err-secret-write-forbidden = Rôle owner ou admin requis pour créer, modifier ou supprimer un secret.
 err-manifest-none = Pas de YAML pour cet objet : il n'existe plus, ou un pack ou PneX le gère.
+err-manifest-too-large = Cet objet est trop gros pour s'afficher en YAML ici. Lisez-le avec la commande pnex.
 err-secret-destination-locked = Seul un owner ou un admin peut attacher un secret ou changer sa destination (URL, hôte, port, réseau Wi-Fi). Gardez le secret et l'adresse actuels, ou demandez-le à un owner ou un admin.
 err-device-not-found = L’appareil « { $device_id } » n’existe pas dans cette organisation.
 err-device-quota-reached = Votre abonnement n’autorise plus d’appareils de type { $type }.

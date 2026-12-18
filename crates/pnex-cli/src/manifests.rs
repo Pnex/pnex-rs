@@ -132,7 +132,7 @@ pub fn run(verb: &str, args: &ArgMatches, call: Call) -> Result<()> {
             }
             let kinds: BTreeSet<&str> = docs.iter().map(|(_, d)| d.kind.as_str()).collect();
             for kind in kinds {
-                for (_, name) in org.index(kind)? {
+                for name in org.names(kind)? {
                     if !docs
                         .iter()
                         .any(|(_, d)| d.kind == kind && d.metadata.name == name)

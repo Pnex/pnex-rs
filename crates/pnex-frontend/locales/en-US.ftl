@@ -2380,6 +2380,7 @@ err-secret-not-referenced = This secret is not referenced by any deployed flow o
 err-secret-name-taken = A secret with this name already exists in the organization.
 err-secret-write-forbidden = Owner or admin role required to create, change or delete a secret.
 err-manifest-none = No YAML for this object: it no longer exists, or a pack or PneX manages it.
+err-manifest-too-large = This object is too large to show as YAML here. Read it with the pnex command.
 err-secret-destination-locked = Only an owner or admin can attach a secret or change where it goes (URL, host, port, Wi-Fi network). Keep the current secret and address, or ask an owner or admin.
 err-device-not-found = Device "{ $device_id }" does not exist in this organization.
 err-device-quota-reached = Your subscription allows no more { $type } devices.

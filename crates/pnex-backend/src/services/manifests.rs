@@ -3,6 +3,7 @@
 //! caller's rights and the handlers' validation.
 
 use std::sync::LazyLock;
+use std::time::Duration;
 
 use axum::body::Body;
 use axum::http::{header, HeaderMap, Method, Request, StatusCode};
@@ -11,8 +12,21 @@ use serde_json::Value;
 use tower::ServiceExt;
 
 const ORG_HEADER: &str = "X-Org-Id";
-/// Largest answer of one route; a flow graph is the biggest object.
-const MAX_ANSWER: usize = 32 * 1024 * 1024;
+/// Bytes of all the answers one piece of work reads. Anyone can fill an org.
+const MAX_BYTES: usize = 16 * 1024 * 1024;
+const MAX_TIME: Duration = Duration::from_secs(20);
+
+/// The work read more than [`MAX_BYTES`], or lasted more than [`MAX_TIME`].
+#[derive(Debug)]
+pub struct TooLarge;
+
+impl std::fmt::Display for TooLarge {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "too much to read for one manifest")
+    }
+}
+
+impl std::error::Error for TooLarge {}
 
 static CONTRACT: LazyLock<Contract> = LazyLock::new(|| {
     Contract::new(serde_json::from_str(&crate::openapi::spec_json()).expect("spec parses"))
@@ -43,9 +57,14 @@ pub async fn with_org<T: Send + 'static>(
         .into_iter()
         .filter_map(|h| Some((h, headers.get(h)?.clone())))
         .collect();
+    let permit = super::compute_limits::manifest().acquire().await?;
     let runtime = tokio::runtime::Handle::current();
     // The engine is synchronous: it runs beside the runtime, which plays its calls.
     tokio::task::spawn_blocking(move || {
+        // Held here: the work goes on when the client hangs up.
+        let _permit = permit;
+        let deadline = tokio::time::Instant::now() + MAX_TIME;
+        let mut left = MAX_BYTES;
         let mut call = |method: Method, path: &str, body: Option<&Value>| {
             let mut req = Request::builder().method(method).uri(path);
             for (name, value) in &kept {
@@ -57,18 +76,47 @@ pub async fn with_org<T: Send + 'static>(
                     .body(Body::from(b.to_string())),
                 None => req.body(Body::empty()),
             }?;
-            runtime.block_on(async {
+            let answer = async {
                 let res = (*router).clone().oneshot(req).await?;
                 let status = res.status();
-                let bytes = axum::body::to_bytes(res.into_body(), MAX_ANSWER).await?;
+                let bytes = axum::body::to_bytes(res.into_body(), left)
+                    .await
+                    .map_err(|_| TooLarge)?;
+                left -= bytes.len();
                 let body = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
                 match status.is_success() {
                     true => Ok(body),
-                    false => Err(Refused { status, body }.into()),
+                    false => Err(anyhow::Error::from(Refused { status, body })),
                 }
+            };
+            runtime.block_on(async {
+                tokio::time::timeout_at(deadline, answer)
+                    .await
+                    .map_err(|_| TooLarge)?
             })
         };
         work(&mut Org::new(CONTRACT.clone(), &mut call))
     })
     .await?
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A list that never ends.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_read_stops_at_its_budget() {
+        let page = || async {
+            let row = serde_json::json!({ "id": 1, "name": "x".repeat(1024 * 1024) });
+            axum::Json(serde_json::json!({ "count": 1_000_000, "results": [row] }))
+        };
+        let router = axum::Router::new().route("/api/v1/rules", axum::routing::get(page));
+        let read = with_org(router.into(), &HeaderMap::new(), |org| {
+            let shape = pnex_manifests::Shape::new(&org.contract, "Rule")?;
+            org.list(&shape).map(|rows| rows.len())
+        })
+        .await;
+        assert!(read.unwrap_err().is::<TooLarge>());
+    }
 }

@@ -9772,6 +9772,7 @@ dependencies = [
 name = "pnex-backend"
 version = "0.4.0"
 dependencies = [
+ "anyhow",
  "arrow-array 59.3.3",
  "arrow-cast 59.3.3",
  "arrow-schema 59.3.3",

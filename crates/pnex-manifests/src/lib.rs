@@ -5,6 +5,7 @@
 
 use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::rc::Rc;
 
 use anyhow::{bail, Context, Result};
 use http::Method;
@@ -273,14 +274,17 @@ fn secret_name(v: &Value) -> Option<&str> {
 }
 
 /// Applies `f` to each value of a [`REFS`] field, at any depth.
-fn each_ref(v: &mut Value, f: &mut dyn FnMut(&str, &mut Value) -> Result<()>) -> Result<()> {
+fn each_ref(
+    v: &mut Value,
+    f: &mut dyn FnMut(&'static str, &mut Value) -> Result<()>,
+) -> Result<()> {
     each_ref_of("", v, f)
 }
 
 fn each_ref_of(
     parent: &str,
     v: &mut Value,
-    f: &mut dyn FnMut(&str, &mut Value) -> Result<()>,
+    f: &mut dyn FnMut(&'static str, &mut Value) -> Result<()>,
 ) -> Result<()> {
     match v {
         Value::Object(o) => {
@@ -319,11 +323,21 @@ fn each_secret(
     }
 }
 
+/// Ids and names of the objects of one kind; the first object listed wins.
+#[derive(Default)]
+struct Index {
+    /// Id as JSON text → name.
+    names: HashMap<String, String>,
+    ids: HashMap<String, Value>,
+}
+
 pub struct Org<'a> {
     pub contract: Contract,
     call: Call<'a>,
     /// Objects of each kind, as listed, read once.
     lists: HashMap<&'static str, Vec<Value>>,
+    /// Ids and names of each kind, built once: an object may hold very many references.
+    indexes: HashMap<&'static str, Rc<Index>>,
     /// Vault entries as (name, id), read once; emptied when one is written.
     secrets: OnceCell<Vec<(String, Value)>>,
 }
@@ -335,6 +349,7 @@ impl<'a> Org<'a> {
             contract,
             call,
             lists: HashMap::new(),
+            indexes: HashMap::new(),
             secrets: OnceCell::new(),
         }
     }
@@ -362,6 +377,7 @@ impl<'a> Org<'a> {
     /// What was read of a kind is stale once one of its objects is written.
     fn forget(&mut self, shape: &Shape) {
         self.lists.remove(shape.k.kind);
+        self.indexes.remove(shape.k.kind);
         if shape.k.kind == "Secret" {
             self.secrets.take();
         }
@@ -425,14 +441,29 @@ impl<'a> Org<'a> {
         (self.call)(Method::GET, &path, None)
     }
 
-    /// Ids and names of a kind.
-    pub fn index(&mut self, kind: &str) -> Result<Vec<(Value, String)>> {
+    /// Names of the org's own objects of a kind.
+    pub fn names(&mut self, kind: &str) -> Result<Vec<String>> {
         let shape = Shape::new(&self.contract, kind)?;
         let rows = self.list(&shape)?;
-        Ok(rows
-            .iter()
-            .filter_map(|r| Some((r["id"].clone(), shape.name_of(r)?)))
-            .collect())
+        Ok(rows.iter().filter_map(|r| shape.name_of(r)).collect())
+    }
+
+    fn index(&mut self, kind: &'static str) -> Result<Rc<Index>> {
+        if let Some(index) = self.indexes.get(kind) {
+            return Ok(index.clone());
+        }
+        let shape = Shape::new(&self.contract, kind)?;
+        let mut index = Index::default();
+        for r in self.list(&shape)? {
+            if let Some(name) = shape.name_of(&r) {
+                let id = r["id"].clone();
+                index.names.entry(id.to_string()).or_insert(name.clone());
+                index.ids.entry(name).or_insert(id);
+            }
+        }
+        let index = Rc::new(index);
+        self.indexes.insert(kind, index.clone());
+        Ok(index)
     }
 
     fn vault(&mut self) -> Result<&[(String, Value)]> {
@@ -468,19 +499,23 @@ impl<'a> Org<'a> {
             true => self.vault()?.to_vec(),
             false => Vec::new(),
         };
+        let vault: HashMap<String, String> = vault
+            .into_iter()
+            .map(|(n, id)| (id.to_string(), n))
+            .collect();
         each_secret(&mut v, &|o| {
             let is_ref = o.keys().all(|k| k == "secret_id" || k == "name");
             let Some(id) = o.get("secret_id").filter(|_| is_ref) else {
                 return Ok(None);
             };
-            let known = vault.iter().find(|(_, i)| i == id).map(|(n, _)| n.as_str());
+            let known = vault.get(&id.to_string()).map(String::as_str);
             let name = known.or_else(|| o.get("name")?.as_str());
             Ok(name.map(|n| json!({ "secret": n })))
         })?;
         each_ref(&mut v, &mut |kind, id| {
             // An id of no listed object (deleted, or of a pack) stays as it is.
-            if let Some((_, name)) = self.index(kind)?.into_iter().find(|(i, _)| i == id) {
-                *id = name.into();
+            if let Some(name) = self.index(kind)?.names.get(&id.to_string()) {
+                *id = name.clone().into();
             }
             Ok(())
         })?;
@@ -511,8 +546,8 @@ impl<'a> Org<'a> {
             let Some(name) = r.as_str().map(str::to_string) else {
                 return Ok(());
             };
-            if let Some((id, _)) = self.index(kind)?.into_iter().find(|(_, n)| *n == name) {
-                *r = id;
+            if let Some(id) = self.index(kind)?.ids.get(&name) {
+                *r = id.clone();
                 return Ok(());
             }
             let shape = Shape::new(&self.contract, kind)?;
@@ -1203,12 +1238,7 @@ mod tests {
 
     fn on<T>(fake: &mut Fake, f: impl FnOnce(&mut Org) -> Result<T>) -> Result<T> {
         let mut call = |m: Method, p: &str, b: Option<&Value>| fake.call(m, p, b);
-        f(&mut Org {
-            contract: contract(),
-            call: &mut call,
-            lists: HashMap::new(),
-            secrets: OnceCell::new(),
-        })
+        f(&mut Org::new(contract(), &mut call))
     }
 
     fn rule(fields: Value) -> Doc {
@@ -1227,6 +1257,22 @@ mod tests {
             let spec = org.resolve(doc.spec.clone())?;
             apply_one(org, &shape, doc, spec, &mut |_| {})
         })
+    }
+
+    /// Arbitrary JSON of an object may hold references by the hundred thousand.
+    #[test]
+    fn many_references_cost_one_lookup_each() {
+        let channel = |i: usize| json!({"id": format!("c-{i}"), "name": format!("Mail {i}")});
+        let rows: Vec<Value> = (0..2_000).map(channel).collect();
+        let mut call =
+            |_: Method, _: &str, _: Option<&Value>| Ok(json!({"count": 2_000, "results": rows}));
+        let spec = json!({ "channel_ids": vec!["c-1999"; 100_000] });
+        let start = std::time::Instant::now();
+        let out = Org::new(contract(), &mut call)
+            .export(spec.as_object().unwrap().clone())
+            .unwrap();
+        assert_eq!(out["channel_ids"][99_999], "Mail 1999");
+        assert!(start.elapsed().as_secs() < 10, "{:?}", start.elapsed());
     }
 
     #[test]

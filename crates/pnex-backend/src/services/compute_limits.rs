@@ -12,6 +12,7 @@
 //! | Vision inference (tract) | `PNEX_VISION_MAX_CONCURRENT` | CPUs/2 (≥1) | `PNEX_VISION_WAIT_MS` | 15000 |
 //! | Runtime checks (function test/check, deploy pre-flight) | `PNEX_RUNTIME_CHECK_MAX_CONCURRENT` | 4 | `PNEX_RUNTIME_CHECK_WAIT_MS` | 5000 |
 //! | Large uploads (media, versions, stitch frames, video segments) | `PNEX_UPLOAD_MAX_CONCURRENT` | 4 | `PNEX_UPLOAD_WAIT_MS` | 30000 |
+//! | YAML manifests (every page of the lists an object refers to) | `PNEX_MANIFEST_MAX_CONCURRENT` | 2 | `PNEX_MANIFEST_WAIT_MS` | 5000 |
 //!
 //! CoolProp is serialized by a global FFI mutex anyway: its pool only
 //! bounds the queue so a burst of diagram requests does not park every
@@ -172,6 +173,18 @@ pub fn runtime_check() -> &'static Pool {
             "runtime-check",
             env_usize("PNEX_RUNTIME_CHECK_MAX_CONCURRENT", 4),
             env_wait("PNEX_RUNTIME_CHECK_WAIT_MS", 5_000),
+        )
+    })
+}
+
+/// Manifests: each read holds the lists the object refers to in memory.
+pub fn manifest() -> &'static Pool {
+    static P: OnceLock<Pool> = OnceLock::new();
+    P.get_or_init(|| {
+        Pool::new(
+            "manifest",
+            env_usize("PNEX_MANIFEST_MAX_CONCURRENT", 2),
+            env_wait("PNEX_MANIFEST_WAIT_MS", 5_000),
         )
     })
 }
