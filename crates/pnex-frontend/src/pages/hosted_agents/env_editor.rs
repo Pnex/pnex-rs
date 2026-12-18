@@ -315,7 +315,9 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
     let open_name = selected.clone().unwrap_or_else(|| "Dockerfile".to_string());
     let args_count = build_args().len();
     let log_empty = match &logged {
-        Some(b) if b.state == EnvironmentBuildState::Failed => t!("agents-env-log-none").to_string(),
+        Some(b) if b.state == EnvironmentBuildState::Failed => {
+            t!("agents-env-log-none").to_string()
+        }
         _ => t!("agents-env-log-empty").to_string(),
     };
     let dock_title = match &logged {
