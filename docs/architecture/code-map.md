@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | **CM1 codé, le reste est proposé.** D1360 à D1365 et D1376 à D1378 sont des choix de Shan du 2026-12-18. Les autres décisions sont proposées. |
+| **Statut** | **CM1 et CM2 codés, le reste est proposé.** D1360 à D1365 et D1376 à D1378 sont des choix de Shan du 2026-12-18. Les autres décisions sont proposées. |
 | **Numérotation** | D1360–D1379 réservées (D1360–D1378 utilisées), lots CM1–CM5. Entrée roadmap P2.59. |
 | **Remplace** | La spec `pnex-ctx` du 2026-12-04, jamais codée (§5.3). |
 | **Repose sur** | `pipelines.md` (pipelines, Tables Iceberg, requêtes nommées), `operational-platform.md` (D998), `agents.md` (D729), `doc-search.md` (P2), `governance.md`, `security.md` |
@@ -110,7 +110,25 @@ La fiche de l'agent nomme les cartes permises. Un run lit une carte seulement si
 4. Le worker décode ce fichier sans réseau (étapes `read`). Il n'exécute jamais le code du dépôt.
 5. Le serveur remplace les Tables. Une Table contient donc toujours tous les dépôts de la carte.
 
-Une lecture complète à chaque changement donne toujours le bon résultat, même après une réécriture de l'historique. Elle coûte plus cher sur un très gros dépôt. La lecture du code (CM2) ajoute le contenu des fichiers de chaque branche, les symboles et les liens.
+Une lecture complète à chaque changement donne toujours le bon résultat, même après une réécriture de l'historique. Elle coûte plus cher sur un très gros dépôt.
+
+Avec `contents: true`, l'étape prend le code au lieu de l'historique (CM2). Elle télécharge les fichiers actuels de chaque branche, sans les anciens commits. Le format `code` lit ensuite les fichiers, les symboles, les références et les passages. Une carte complète a donc deux étapes `connector` : une pour l'historique, une pour le code.
+
+Tree-sitter lit onze langages : Rust, Python, JavaScript, TypeScript, Go, Java, C, C++, C#, PHP et Ruby. Un fichier texte d'un autre langage donne seulement des passages. La Table `files` dit l'état de chaque fichier :
+
+| État | Sens |
+|---|---|
+| `read` | Le fichier est lu en entier |
+| `partial` | Le fichier contient une erreur de syntaxe. Des symboles peuvent manquer |
+| `text` | Le langage n'est pas reconnu. Le fichier donne seulement des passages |
+| `timeout` | L'analyse a dépassé son temps. Le fichier donne seulement des passages |
+| `binary`, `generated`, `too_large` | Le fichier n'est pas lu. La limite de taille est de 1 Mio |
+
+Un dépôt a 15 minutes au plus pour la lecture du code, et une heure pour son historique. Au-delà, l'exécution échoue.
+
+Le worker remplace par `***` les secrets qu'il reconnaît, avant d'analyser le fichier. La colonne `masked` en donne le nombre.
+
+**Danger :** ce masquage ne reconnaît pas tous les secrets. Retirez du dépôt un secret qui s'y trouve, puis changez-le.
 
 ### 3.6 Quand PNeX n'est pas sûr
 
@@ -138,7 +156,7 @@ Si plusieurs symboles sont possibles, PNeX ne crée pas le lien et le compte. Un
 10. PNeX ne doit jamais écrire dans un dépôt pour construire une carte, ni exécuter son code.
 11. L'analyse doit tourner dans un processus confiné, avec des limites de mémoire, de durée et de taille.
 12. Le jeton d'un dépôt doit rester au coffre, en lecture seule (R4, R16). L'adresse doit passer la politique de sortie (R8).
-13. Les secrets trouvés dans le code doivent être masqués avant l'écriture.
+13. Les secrets reconnus dans le code et dans les messages doivent être masqués avant l'écriture.
 14. Le texte d'un dépôt doit arriver à un modèle comme une donnée, jamais comme une consigne. Un agent interne qui a lu une carte ne doit plus écrire sans accord d'une personne (D840).
 15. Les droits sur la carte doivent être relus à chaque question et au départ de chaque run.
 
@@ -214,6 +232,38 @@ steps:
 
 **Attention :** la colonne `author_email` est en clair à la lecture. Sans `pseudonym()`, l'adresse arrive dans la Table. PNeX retire aussi les adresses qu'il reconnaît dans un message ou dans un nom.
 
+Voici le document du lot CM2, pour le code du même serveur git :
+
+```yaml
+key: shop_source
+steps:
+  - connector: { as: raw, name: forge, git: { repositories: [shop/api.git], contents: true } }
+  - read: { as: files, from: raw, format: code, records: files }
+  - read: { as: symbols, from: raw, format: code, records: symbols }
+  - read: { as: references, from: raw, format: code, records: references }
+  - read: { as: passages, from: raw, format: code, records: passages }
+  # a name with several owners gives no link (D1370)
+  - sql:
+      as: links
+      sql: >
+        SELECT r.repo, r.branch, r.head, r.path, r.line, r.in_symbol, r.kind,
+          s.full_name AS target, s.path AS target_path, s.line AS target_line,
+          CASE WHEN s.path = r.path THEN 'scoped' ELSE 'name' END AS level
+        FROM "references" r JOIN (SELECT *,
+            count(*) OVER (PARTITION BY repo, branch, language, name) AS in_repo,
+            count(*) OVER (PARTITION BY repo, branch, path, name) AS in_file
+          FROM symbols) s
+        ON s.repo = r.repo AND s.branch = r.branch AND s.language = r.language
+          AND s.name = r.name
+          AND (s.in_repo = 1 OR (s.path = r.path AND s.in_file = 1))
+  - write: { from: files, table: { name: shop_sources, replace: true } }
+  - write: { from: symbols, table: { name: shop_symbols, replace: true } }
+  - write: { from: links, table: { name: shop_links, replace: true } }
+  - write: { from: passages, table: { name: shop_passages, replace: true } }
+```
+
+La Table `shop_sources` dit l'état de chaque fichier lu.
+
 L'horaire n'est pas dans ce document : un pipeline d'org le reçoit par `PUT /pipelines/{id}/schedule` (D934). La commande `pnex apply` crée la carte et son connecteur depuis des fichiers YAML gardés dans git (D1350). Le pack `code_map` livre ce document complet comme modèle, avec les questions du §6.3. Il ne contient aucun type d'ontologie.
 
 ### 6.2 Tables
@@ -261,7 +311,7 @@ La carte reprend les permissions en place (`iam.md`). Une org les change par ses
 | Lot | Ce que l'org peut faire à la fin |
 |---|---|
 | **CM1** : historique, codé le 2026-12-18 | Brancher un dépôt et demander qui a changé quoi, quand et pourquoi |
-| **CM2** : code | Chercher dans le code, trouver un symbole et ses appelants |
+| **CM2** : code, codé le 2026-12-18, sans la lecture d'un fichier SCIP (D1369) | Chercher dans le code, trouver un symbole et ses appelants |
 | **CM3** : agents et flows | Donner une carte à un agent déployé, relier une erreur à ses commits suspects |
 | **CM4** : plusieurs dépôts | Suivre une API, une image ou une Table d'un dépôt à l'autre |
 | **CM5** : recherche par le sens | Trouver du code sans connaître ses mots, après `doc-search.md` P2 |

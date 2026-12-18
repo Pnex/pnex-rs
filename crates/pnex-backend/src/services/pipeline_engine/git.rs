@@ -4,7 +4,7 @@
 //! the pack. The text of the other server stays in the logs (R4).
 
 use bytes::{Buf, Bytes, BytesMut};
-use pnex_core::connectors::git::{repo_name, GitQuery};
+use pnex_core::connectors::git::{repo_name, GitQuery, FILE_MAX};
 use pnex_core::err_codes;
 use reqwest::Method;
 use serde_json::{json, Value};
@@ -26,8 +26,16 @@ type Head = (String, String);
 struct Repository<'a> {
     path: &'a str,
     heads: Vec<Head>,
-    /// The server can leave file contents out.
-    filters: bool,
+    can: Can,
+}
+
+/// What the server can do beside a whole fetch.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Can {
+    /// Leave file contents out.
+    filter: bool,
+    /// Give a commit without those before it.
+    shallow: bool,
 }
 
 fn unreadable(path: &str, why: &str) -> Failure {
@@ -132,15 +140,20 @@ fn refused(path: &str, code: &'static str) -> Failure {
 }
 
 /// What the server can do, from its first answer.
-fn filters(advert: &[u8]) -> Result<bool, &'static str> {
+fn abilities(advert: &[u8]) -> Result<Can, &'static str> {
     let mut buf = BytesMut::from(advert);
-    let (mut v2, mut filter) = (false, false);
+    let mut v2 = false;
+    let mut can = Can {
+        filter: false,
+        shallow: false,
+    };
     while let Some(p) = packet(&mut buf)? {
         let Packet::Line(l) = p else { continue };
         let l = text(&l);
         v2 |= l == "version 2";
-        if let Some(can) = l.strip_prefix("fetch=") {
-            filter = can.split(' ').any(|c| c == "filter");
+        if let Some(list) = l.strip_prefix("fetch=") {
+            can.filter = list.split(' ').any(|c| c == "filter");
+            can.shallow = list.split(' ').any(|c| c == "shallow");
         }
         if l.strip_prefix("object-format=")
             .is_some_and(|f| f != "sha1")
@@ -148,7 +161,7 @@ fn filters(advert: &[u8]) -> Result<bool, &'static str> {
             return Err("object format");
         }
     }
-    v2.then_some(filter).ok_or("protocol version")
+    v2.then_some(can).ok_or("protocol version")
 }
 
 /// The branches asked, or the default one; none for an empty repository.
@@ -166,7 +179,7 @@ async fn look<'a>(
         .await
         .map_err(|code| refused(path, code))?
         .ok_or_else(|| unreadable(path, "first answer too long"))?;
-    let filters = filters(&advert).map_err(|e| unreadable(path, e))?;
+    let can = abilities(&advert).map_err(|e| unreadable(path, e))?;
 
     let mut body = line("command=ls-refs") + &line("object-format=sha1") + "0001";
     body += &line("symrefs");
@@ -227,19 +240,16 @@ async fn look<'a>(
             })
             .collect::<Result<_, _>>()?
     };
-    Ok(Repository {
-        path,
-        heads,
-        filters,
-    })
+    Ok(Repository { path, heads, can })
 }
 
 /// The whole history of the branches, without file contents when the server
-/// can leave them out. shortcut: a change in one branch takes the history
+/// can leave them out, or with `contents` their files as they are now. shortcut: a change in one branch takes the history
 /// again; ask only what is past the last commits when a bench shows the cost.
 async fn history(
     t: &mut RestTarget,
     repo: &Repository<'_>,
+    contents: bool,
     cap: u64,
     zone: &Zone,
 ) -> Result<Blob, Failure> {
@@ -256,8 +266,14 @@ async fn history(
     let mut body = line("command=fetch") + &line("object-format=sha1") + "0001";
     body += &line("no-progress");
     body += &line("ofs-delta");
-    if repo.filters {
-        body += &line("filter blob:none");
+    if contents && repo.can.shallow {
+        body += &line("deepen 1");
+    }
+    if repo.can.filter {
+        body += &match contents {
+            true => line(&format!("filter blob:limit={FILE_MAX}")),
+            false => line("filter blob:none"),
+        };
     }
     for (_, id) in &repo.heads {
         body += &line(&format!("want {id}"));
@@ -311,7 +327,7 @@ pub(super) async fn read(
     let mut out = Vec::new();
     if kept.value.as_deref() != Some(print.as_str()) {
         for repo in &repos {
-            let file = history(t, repo, cap, zone).await?;
+            let file = history(t, repo, q.contents, cap, zone).await?;
             out.push((repo_name(repo.path).to_string(), file));
         }
     }
@@ -347,10 +363,11 @@ mod tests {
     fn only_version_2_and_sha1_are_read() {
         let of = |lines: &[&str]| {
             let all: String = lines.iter().map(|l| line(l)).collect();
-            filters(format!("{all}0000").as_bytes())
+            abilities(format!("{all}0000").as_bytes())
         };
-        assert_eq!(of(&["version 2", "fetch=shallow filter"]), Ok(true));
-        assert_eq!(of(&["version 2", "fetch=shallow"]), Ok(false));
+        let can = |filter, shallow| Ok(Can { filter, shallow });
+        assert_eq!(of(&["version 2", "fetch=shallow filter"]), can(true, true));
+        assert_eq!(of(&["version 2", "fetch=shallow"]), can(false, true));
         assert!(of(&["fetch=filter"]).is_err());
         assert!(of(&["version 2", "object-format=sha256"]).is_err());
     }

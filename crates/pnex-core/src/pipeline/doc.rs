@@ -653,16 +653,79 @@ pub enum Format {
     /// A git bundle (code-map.md D1368): `records` is one of [`GIT_RECORDS`];
     /// without `columns`, all of them, typed.
     Git,
+    /// The source files of a git bundle taken with `contents` (D1369):
+    /// `records` is one of [`CODE_RECORDS`]; same rule for `columns`.
+    Code,
 }
 
 /// What the `git` format reads.
 pub const GIT_RECORDS: [&str; 3] = ["commits", "changes", "files"];
 
-/// The columns of a record of the `git` format, every one a git bundle gives.
-pub fn git_columns(records: &str) -> Vec<Column> {
-    use ColumnType::{Json, Text, Timestamp};
-    let columns: &[(&str, ColumnType)] = match records {
-        "commits" => &[
+/// What the `code` format reads.
+pub const CODE_RECORDS: [&str; 4] = ["files", "symbols", "references", "passages"];
+
+impl Format {
+    /// What `records` may name, for a format that has its own list.
+    pub fn record_names(self) -> &'static [&'static str] {
+        match self {
+            Format::Git => &GIT_RECORDS,
+            Format::Code => &CODE_RECORDS,
+            _ => &[],
+        }
+    }
+}
+
+impl Read {
+    /// This read with every column its records give, when it names none.
+    pub fn with_record_columns(&self) -> Read {
+        let mut r = self.clone();
+        if r.columns.is_empty() {
+            r.columns = record_columns(r.format, r.records.as_deref().unwrap_or_default());
+        }
+        r
+    }
+}
+
+/// The columns of a record of the `git` or `code` format.
+fn record_columns(format: Format, records: &str) -> Vec<Column> {
+    use ColumnType::{Integer, Json, Text, Timestamp};
+    const CODE: [(&str, ColumnType); 6] = [
+        ("repo", Text),
+        ("branch", Text),
+        ("head", Text),
+        ("path", Text),
+        ("blob", Text),
+        ("language", Text),
+    ];
+    let own: &[(&str, ColumnType)] = match (format, records) {
+        (Format::Code, "files") => &[
+            ("state", Text),
+            ("bytes", Integer),
+            ("lines", Integer),
+            ("masked", Integer),
+        ],
+        (Format::Code, "symbols") => &[
+            ("kind", Text),
+            ("name", Text),
+            ("scope", Text),
+            ("full_name", Text),
+            ("line", Integer),
+            ("end_line", Integer),
+            ("signature", Text),
+        ],
+        (Format::Code, "references") => &[
+            ("kind", Text),
+            ("name", Text),
+            ("in_symbol", Text),
+            ("line", Integer),
+        ],
+        (Format::Code, "passages") => &[
+            ("line", Integer),
+            ("end_line", Integer),
+            ("symbol", Text),
+            ("text", Text),
+        ],
+        (Format::Git, "commits") => &[
             ("repo", Text),
             ("sha", Text),
             ("parents", Json),
@@ -676,7 +739,7 @@ pub fn git_columns(records: &str) -> Vec<Column> {
             ("co_authors", Json),
             ("tickets", Json),
         ],
-        "changes" => &[
+        (Format::Git, "changes") => &[
             ("repo", Text),
             ("sha", Text),
             ("path", Text),
@@ -686,7 +749,7 @@ pub fn git_columns(records: &str) -> Vec<Column> {
             ("previous_path", Text),
             ("previous_blob", Text),
         ],
-        "files" => &[
+        (Format::Git, "files") => &[
             ("repo", Text),
             ("branch", Text),
             ("head", Text),
@@ -694,10 +757,15 @@ pub fn git_columns(records: &str) -> Vec<Column> {
             ("kind", Text),
             ("blob", Text),
         ],
+        _ => return Vec::new(),
+    };
+    let shared = match format {
+        Format::Code => &CODE[..],
         _ => &[],
     };
-    columns
+    shared
         .iter()
+        .chain(own)
         .map(|(name, kind)| Column {
             name: name.to_string(),
             kind: *kind,
@@ -1924,15 +1992,12 @@ fn step_violations(
                     bad(format!("{at}.endian"), "invalid");
                 }
             }
-            if r.format == Format::Git
-                && !r
-                    .records
-                    .as_deref()
-                    .is_some_and(|k| GIT_RECORDS.contains(&k))
-            {
+            let names = r.format.record_names();
+            let known = |k: &str| names.contains(&k);
+            if !names.is_empty() && !r.records.as_deref().is_some_and(known) {
                 bad(
                     format!("{at}.records"),
-                    &format!("one_of:{}", GIT_RECORDS.join(",")),
+                    &format!("one_of:{}", names.join(",")),
                 );
             }
             if !matches!(r.encoding.as_deref(), None | Some("utf-8") | Some("latin1")) {
@@ -2418,7 +2483,11 @@ mod tests {
         let one = json!({"repositories": ["shop/api.git"]});
         for records in GIT_RECORDS {
             assert_eq!(of(one.clone(), records), Vec::<String>::new());
-            assert!(!git_columns(records).is_empty());
+        }
+        for format in [Format::Git, Format::Code] {
+            for records in format.record_names() {
+                assert!(!record_columns(format, records).is_empty(), "{records}");
+            }
         }
         assert_eq!(
             of(one, "lines"),

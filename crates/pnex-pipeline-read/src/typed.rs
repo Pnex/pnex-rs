@@ -10,7 +10,7 @@ use arrow_array::builder::{
 use arrow_array::{ArrayRef, RecordBatch};
 use arrow_schema::{DataType, Field, Schema, SchemaRef, TimeUnit};
 use chrono::{DateTime, NaiveDate, NaiveDateTime};
-use pnex_core::pipeline::doc::{git_columns, Column, ColumnType, Format, Read};
+use pnex_core::pipeline::doc::{Column, ColumnType, Read};
 use pnex_core::pipeline::{template, tz};
 use serde_json::{json, Value};
 
@@ -583,17 +583,23 @@ impl<'a> Typed<'a> {
     }
 }
 
+/// One record of a format whose records are ours: each column by its name.
+pub(crate) fn push_record(typed: &mut Typed<'_>, line: usize, rec: &Value) -> Result<(), Failure> {
+    typed.push(line, |c, at| {
+        let At::Key(keys) = at else { return None };
+        let as_json = c.kind == ColumnType::Json;
+        let cells: Option<Vec<String>> =
+            keys.iter().map(|k| cell_of_json(rec, k, as_json)).collect();
+        cells.map(|c| c.join(" "))
+    })?;
+    Ok(())
+}
+
 /// The fields a read writes, its columns typed.
 pub fn fields(r: &Read) -> Vec<Field> {
-    let own = match r.format {
-        Format::Git if r.columns.is_empty() => {
-            git_columns(r.records.as_deref().unwrap_or_default())
-        }
-        _ => Vec::new(),
-    };
-    r.columns
+    r.with_record_columns()
+        .columns
         .iter()
-        .chain(&own)
         .map(|c| Field::new(&c.name, Builder::data_type(c), true))
         .collect()
 }

@@ -6,37 +6,48 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::{BufRead, BufReader, Read as _};
 use std::sync::atomic::AtomicBool;
+use std::time::{Duration, Instant};
 
 use gix_hash::ObjectId;
 use gix_object::bstr::ByteSlice;
 use gix_object::tree::EntryKind;
 use gix_object::{CommitRef, Kind, TreeRefIter};
 use gix_pack::cache::lru::StaticLinkedList;
-use pnex_core::pipeline::doc::{git_columns, Read};
+use pnex_core::pipeline::doc::Read;
 use serde_json::{json, Value};
 
+use super::secrets;
 use super::source::Source;
-use super::typed::{cell_of_json, At, Typed};
+use super::typed::{push_record, Typed};
 use super::{fail, text, Cols, Emit, Failure};
 
 /// Bytes of one decoded commit or tree, and of a file's copy on disk.
 const OBJECT_MAX: usize = 64 * 1024 * 1024;
+/// Bytes of a source file: a larger one is data.
+const FILE_MAX: usize = pnex_core::connectors::git::FILE_MAX;
 const PACK_MAX: u64 = 8 * 1024 * 1024 * 1024;
 const HEADER_MAX: u64 = 1024 * 1024;
 /// Rows of one repository: trees that name each other many times would give
 /// a row count without end.
 const ROWS_MAX: u64 = 20_000_000;
 const DEPTH_MAX: usize = 256;
+/// Bytes of a path, and of the paths held while a tree is walked.
+const PATH_MAX: usize = 4096;
+const PATHS_MAX: usize = 512 * 1024 * 1024;
+/// How long one repository may take: every org shares the worker, and trees
+/// that name each other may give no row at all.
+const REPOSITORY_TIME: Duration = Duration::from_secs(3600);
 
 fn bad(_: impl std::fmt::Display) -> Failure {
     fail("unreadable", json!({ "what": "git" }))
 }
 
-struct Repo {
+pub(crate) struct Repo {
     pack: gix_pack::Bundle,
     inflate: gix_zlib::Inflate,
     cache: StaticLinkedList<64>,
     rows: u64,
+    until: Instant,
     /// Holds the pack; removed with it.
     _dir: tempfile::TempDir,
 }
@@ -49,7 +60,9 @@ struct Entry {
 }
 
 /// The branches of a bundle, then its pack. No pack for an empty repository.
-fn open<S: Source>(file: &S) -> Result<(Vec<(String, ObjectId)>, Option<Repo>), Failure> {
+pub(crate) fn open<S: Source>(
+    file: &S,
+) -> Result<(Vec<(String, ObjectId)>, Option<Repo>), Failure> {
     if file.len() > PACK_MAX {
         return Err(fail("too_large", json!({ "max": PACK_MAX })));
     }
@@ -111,13 +124,27 @@ fn open<S: Source>(file: &S) -> Result<(Vec<(String, ObjectId)>, Option<Repo>), 
         inflate: Default::default(),
         cache: Default::default(),
         rows: 0,
+        until: Instant::now() + REPOSITORY_TIME,
         _dir: dir,
     };
     Ok((heads, Some(repo)))
 }
 
 impl Repo {
+    /// From now on, no more than `time`.
+    pub(crate) fn within(&mut self, time: Duration) {
+        self.until = Instant::now() + time;
+    }
+
+    fn on_time(&self) -> Result<(), Failure> {
+        match Instant::now() > self.until {
+            true => Err(fail("too_large", json!({ "what": "time" }))),
+            false => Ok(()),
+        }
+    }
+
     fn object(&mut self, id: &ObjectId, kind: Kind) -> Result<Vec<u8>, Failure> {
+        self.on_time()?;
         let mut out = Vec::new();
         let found = self
             .pack
@@ -126,6 +153,23 @@ impl Repo {
         match found {
             Some((d, _)) if d.kind == kind => Ok(out),
             _ => Err(bad("object")),
+        }
+    }
+
+    /// A file; `Missing` for one the server left out, or too large to open.
+    fn content(&mut self, id: &ObjectId) -> Result<Content, Failure> {
+        self.on_time()?;
+        let mut out = Vec::new();
+        let found = self
+            .pack
+            .find(id, &mut out, &mut self.inflate, &mut self.cache);
+        match found {
+            Ok(Some((d, _))) if d.kind == Kind::Blob => match out.len() > FILE_MAX {
+                true => Ok(Content::Missing),
+                false => Ok(Content::Bytes(out)),
+            },
+            Ok(Some(_)) => Err(bad("object")),
+            Ok(None) | Err(_) => Ok(Content::Missing),
         }
     }
 
@@ -149,6 +193,13 @@ impl Repo {
             .collect()
     }
 
+    /// The tree of a commit.
+    fn tree_of(&mut self, commit: &ObjectId) -> Result<ObjectId, Failure> {
+        let bytes = self.object(commit, Kind::Commit)?;
+        let c = CommitRef::from_bytes(&bytes, gix_hash::Kind::Sha1).map_err(bad)?;
+        Ok(c.tree())
+    }
+
     fn count(&mut self) -> Result<(), Failure> {
         self.rows += 1;
         match self.rows > ROWS_MAX {
@@ -167,7 +218,9 @@ impl Repo {
     ) -> Result<(), Failure> {
         // Trees left to compare; a stack of its own, since a path may be deep.
         let mut left = vec![(String::new(), 0, before.copied(), after.copied())];
+        let mut held = 0;
         while let Some((base, depth, before, after)) = left.pop() {
+            held -= base.len();
             if depth > DEPTH_MAX {
                 return Err(bad("depth"));
             }
@@ -189,11 +242,18 @@ impl Repo {
                     true => name.to_string(),
                     false => format!("{base}/{name}"),
                 };
+                if path.len() > PATH_MAX {
+                    return Err(bad("path"));
+                }
                 let is_tree = |e: &Entry| e.kind == EntryKind::Tree;
                 let (old_tree, old) = split(old, is_tree);
                 let (new_tree, new) = split(new, is_tree);
                 if old_tree.is_some() || new_tree.is_some() {
                     self.count()?;
+                    held += path.len();
+                    if held > PATHS_MAX {
+                        return Err(fail("too_large", json!({ "what": "paths" })));
+                    }
                     left.push((path.clone(), depth + 1, old_tree, new_tree));
                 }
                 if old.is_some() || new.is_some() {
@@ -204,6 +264,60 @@ impl Repo {
         }
         Ok(())
     }
+}
+
+/// What a bundle holds of a file.
+pub(crate) enum Content {
+    Bytes(Vec<u8>),
+    Missing,
+}
+
+/// Where a file is.
+pub(crate) struct FileAt<'a> {
+    pub branch: &'a str,
+    /// The commit read.
+    pub head: &'a str,
+    pub path: &'a str,
+    pub blob: &'a str,
+}
+
+/// The files of each branch with their contents; links and submodules have none.
+pub(crate) fn each_file(
+    repo: &mut Repo,
+    heads: &[(String, ObjectId)],
+    out: &mut dyn FnMut(FileAt<'_>, Content) -> Result<(), Failure>,
+) -> Result<(), Failure> {
+    for (head, id) in heads {
+        let tree = repo.tree_of(id)?;
+        let (mut files, mut held) = (Vec::new(), 0);
+        repo.diff(None, Some(&tree), &mut |path, _, new| {
+            held += path.len();
+            if held > PATHS_MAX {
+                return Err(fail("too_large", json!({ "what": "paths" })));
+            }
+            files.extend(new.map(|e| (path, e)));
+            Ok(())
+        })?;
+        let (branch, commit) = (branch_of(head), id.to_string());
+        for (path, e) in files {
+            if !matches!(e.kind, EntryKind::Blob | EntryKind::BlobExecutable) {
+                continue;
+            }
+            let content = repo.content(&e.id)?;
+            let at = FileAt {
+                branch,
+                head: &commit,
+                path: &path,
+                blob: &e.id.to_string(),
+            };
+            out(at, content)?;
+        }
+    }
+    Ok(())
+}
+
+fn branch_of(head: &str) -> &str {
+    head.strip_prefix("refs/heads/").unwrap_or(head)
 }
 
 /// An entry as a tree or as a file: a name may go from one to the other.
@@ -255,6 +369,7 @@ fn tickets(message: &str) -> Vec<String> {
 fn commit_row(id: &ObjectId, c: &CommitRef<'_>) -> Result<Value, Failure> {
     let (author, committer) = (c.author().map_err(bad)?, c.committer().map_err(bad)?);
     let message = c.message.to_str_lossy();
+    let (message, _) = secrets::masked(&message, false);
     let mut helpers: Vec<String> = Vec::new();
     for line in message.lines() {
         let Some((token, value)) = line.split_once(':') else {
@@ -291,10 +406,7 @@ pub(crate) fn read_git<'a, S: Source>(
     out: &'a mut Emit<'a>,
 ) -> Result<(), Failure> {
     let what = r.records.as_deref().unwrap_or_default();
-    let mut r = r.clone();
-    if r.columns.is_empty() {
-        r.columns = git_columns(what);
-    }
+    let r = r.with_record_columns();
     let (heads, repo) = open(file)?;
     let name = text(row, "repo").unwrap_or_default();
     let mut typed = Typed::new(&r, row, &[], out)?;
@@ -305,25 +417,13 @@ pub(crate) fn read_git<'a, S: Source>(
     let mut push = |mut rec: Value| -> Result<(), Failure> {
         rec["repo"] = json!(name);
         line += 1;
-        typed.push(line, |c, at| {
-            let At::Key(keys) = at else { return None };
-            let as_json = c.kind == pnex_core::pipeline::doc::ColumnType::Json;
-            let cells: Option<Vec<String>> = keys
-                .iter()
-                .map(|k| cell_of_json(&rec, k, as_json))
-                .collect();
-            cells.map(|c| c.join(" "))
-        })?;
-        Ok(())
+        push_record(&mut typed, line, &rec)
     };
     let mut trees: HashMap<ObjectId, ObjectId> = HashMap::new();
     if what == "files" {
         for (head, id) in &heads {
-            let bytes = repo.object(id, Kind::Commit)?;
-            let tree = CommitRef::from_bytes(&bytes, gix_hash::Kind::Sha1)
-                .map_err(bad)?
-                .tree();
-            let branch = head.strip_prefix("refs/heads/").unwrap_or(head);
+            let tree = repo.tree_of(id)?;
+            let branch = branch_of(head);
             repo.diff(None, Some(&tree), &mut |path, _, new| match new {
                 Some(e) => push(json!({
                     "branch": branch, "head": id.to_string(), "path": path,
@@ -350,10 +450,7 @@ pub(crate) fn read_git<'a, S: Source>(
                 Some(p) => Some(match trees.get(p) {
                     Some(t) => *t,
                     None => {
-                        let bytes = repo.object(p, Kind::Commit)?;
-                        let t = CommitRef::from_bytes(&bytes, gix_hash::Kind::Sha1)
-                            .map_err(bad)?
-                            .tree();
+                        let t = repo.tree_of(p)?;
                         trees.insert(*p, t);
                         t
                     }
@@ -459,8 +556,12 @@ mod tests {
     }
 
     fn rows(file: &bytes::Bytes, records: &str) -> Result<Vec<Value>, Failure> {
+        rows_of("git", file, records)
+    }
+
+    fn rows_of(format: &str, file: &bytes::Bytes, records: &str) -> Result<Vec<Value>, Failure> {
         let r: Read = serde_json::from_value(
-            json!({ "as": "t", "from": "f", "format": "git", "records": records }),
+            json!({ "as": "t", "from": "f", "format": format, "records": records }),
         )
         .unwrap();
         let mut cols = Cols::new();
@@ -566,6 +667,70 @@ mod tests {
     }
 
     #[test]
+    fn a_bundle_gives_its_code_and_says_what_it_could_not_read() {
+        let top = tempfile::tempdir().unwrap();
+        let dir = top.path().join("repo");
+        std::fs::create_dir_all(dir.join("src")).unwrap();
+        git(&dir, &["init", "-q", "-b", "main"]);
+        let write = |name: &str, content: &[u8]| std::fs::write(dir.join(name), content).unwrap();
+        write(
+            "src/pay.rs",
+            b"/// Pays.\npub fn pay() {\n    let api_key = \"q8w7e6r5t4\";\n    total(api_key);\n}\n",
+        );
+        write("README.md", b"# Shop\n\nHow to pay.\n");
+        write("logo.png", b"\x89PNG\0\0");
+        write("big.rs", "// x\n".repeat(300_000).as_bytes());
+        write(
+            "app.min.js",
+            format!("var a={}1;", "1+".repeat(9_000)).as_bytes(),
+        );
+        git(&dir, &["add", "."]);
+        git(&dir, &["commit", "-qm", "one"]);
+        let head = git(&dir, &["rev-parse", "HEAD"]);
+        let file = bundle(&dir, &["main"]);
+
+        let mut states: Vec<String> = rows_of("code", &file, "files")
+            .unwrap()
+            .iter()
+            .map(|f| {
+                let of = |k: &str| f[k].as_str().unwrap().to_string();
+                format!("{} {} {}", of("path"), of("state"), of("masked"))
+            })
+            .collect();
+        states.sort();
+        assert_eq!(
+            states,
+            [
+                "README.md text 0",
+                "app.min.js generated ",
+                "big.rs too_large ",
+                "logo.png binary ",
+                "src/pay.rs read 1"
+            ]
+        );
+
+        let symbols = rows_of("code", &file, "symbols").unwrap();
+        assert_eq!(symbols.len(), 1, "{symbols:?}");
+        let s = &symbols[0];
+        assert_eq!((&s["full_name"], &s["line"]), (&json!("pay"), &json!("2")));
+        assert_eq!(s["signature"], "pub fn pay() {");
+        assert_eq!((&s["head"], &s["branch"]), (&json!(head), &json!("main")));
+
+        let uses = rows_of("code", &file, "references").unwrap();
+        assert_eq!(uses.len(), 1, "{uses:?}");
+        assert_eq!(
+            (&uses[0]["name"], &uses[0]["in_symbol"], &uses[0]["line"]),
+            (&json!("total"), &json!("pay"), &json!("4"))
+        );
+
+        let passages = rows_of("code", &file, "passages").unwrap();
+        assert_eq!(passages.len(), 2, "{passages:?}");
+        let all = json!(passages).to_string();
+        assert!(all.contains("How to pay."), "{all}");
+        assert!(!all.contains("q8w7e6r5t4"), "{all}");
+    }
+
+    #[test]
     fn a_damaged_bundle_is_refused_and_an_empty_one_has_no_row() {
         let top = tempfile::tempdir().unwrap();
         let dir = top.path().join("repo");
@@ -583,6 +748,47 @@ mod tests {
         assert!(rows(&bytes::Bytes::from_static(b"hello\n"), "commits").is_err());
         let empty = bytes::Bytes::from_static(b"# v2 git bundle\n\n");
         assert_eq!(rows(&empty, "commits").unwrap().len(), 0);
+    }
+
+    /// The code of a real repository: how long it takes, what it could not read.
+    #[test]
+    #[ignore]
+    fn a_real_repository_gives_its_code() {
+        let dir = std::path::PathBuf::from(std::env::var("PNEX_TEST_REPO").unwrap());
+        let top = tempfile::tempdir().unwrap();
+        let at = top.path().join("b");
+        // The files as they are now: one commit without those before it.
+        let one = top.path().join("one.git");
+        let from = format!("file://{}", dir.display());
+        let to = one.to_str().unwrap();
+        git(
+            &dir,
+            &[
+                "clone",
+                "-q",
+                "--bare",
+                "--depth=1",
+                "--branch=main",
+                &from,
+                to,
+            ],
+        );
+        git(&one, &["bundle", "create", at.to_str().unwrap(), "main"]);
+        let file = bytes::Bytes::from(std::fs::read(&at).unwrap());
+        println!("{} bytes", file.len());
+        for records in pnex_core::pipeline::doc::CODE_RECORDS {
+            let start = std::time::Instant::now();
+            let got = rows_of("code", &file, records).unwrap();
+            println!("{records}: {} rows in {:?}", got.len(), start.elapsed());
+            if records == "files" {
+                let mut states = BTreeMap::new();
+                for f in &got {
+                    *states.entry(f["state"].to_string()).or_insert(0) += 1;
+                }
+                println!("{states:?}");
+            }
+            assert!(!got.is_empty());
+        }
     }
 
     /// `PNEX_TEST_REPO=<path> cargo test … -- --ignored`: the rows of a real

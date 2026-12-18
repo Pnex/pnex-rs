@@ -1631,3 +1631,99 @@ async fn a_pack_brings_its_connector_and_never_overwrites_it() {
     })
     .await;
 }
+
+/// The code of a repository into Tables, its links in SQL (code-map.md CM2).
+fn code_doc() -> String {
+    let read = |records: &str| {
+        json!({ "read": { "as": records, "from": "raw", "format": "code",
+            "records": records } })
+    };
+    let write = |from: &str| {
+        json!({ "write": { "from": from, "table":
+            { "name": format!("shop_{from}"), "replace": true } } })
+    };
+    // A name with several owners gives no link (D1370).
+    let links = "SELECT r.repo, r.branch, r.head, r.path, r.line, r.in_symbol, r.kind, \
+        s.full_name AS target, s.path AS target_path, s.line AS target_line, \
+        CASE WHEN s.path = r.path THEN 'scoped' ELSE 'name' END AS level \
+        FROM \"references\" r JOIN (SELECT *, \
+          count(*) OVER (PARTITION BY repo, branch, language, name) AS in_repo, \
+          count(*) OVER (PARTITION BY repo, branch, path, name) AS in_file \
+          FROM symbols) s \
+        ON s.repo = r.repo AND s.branch = r.branch AND s.language = r.language \
+          AND s.name = r.name \
+          AND (s.in_repo = 1 OR (s.path = r.path AND s.in_file = 1))";
+    json!({ "key": "shop_source", "steps": [
+        { "connector": { "as": "raw", "name": "forge",
+            "git": { "repositories": ["shop/api.git"], "contents": true } } },
+        read("files"), read("symbols"), read("references"), read("passages"),
+        { "sql": { "as": "links", "sql": links } },
+        write("files"), write("symbols"), write("links"), write("passages")
+    ] })
+    .to_string()
+}
+
+#[tokio::test]
+#[serial]
+async fn a_pipeline_reads_the_code_of_a_git_repository_and_links_it() {
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path().join("shop/api.git");
+        std::fs::create_dir_all(dir.join("src")).unwrap();
+        git(&dir, &["init", "-q", "-b", "main"]);
+        // Two commits: only the last one is taken.
+        std::fs::write(dir.join("src/old.rs"), "fn gone() {}\n").unwrap();
+        git(&dir, &["add", "."]);
+        git(&dir, &["commit", "-qm", "one"]);
+        std::fs::remove_file(dir.join("src/old.rs")).unwrap();
+        for (name, code) in [
+            (
+                "pay.rs",
+                "fn pay() {\n    total();\n    log();\n    here();\n}\nfn here() {}\n",
+            ),
+            ("cart.rs", "fn total() {}\nfn log() {}\nfn here() {}\n"),
+            (
+                "out.rs",
+                "fn log() {}\nconst TOKEN: &str = \"q8w7e6r5t4\";\n",
+            ),
+        ] {
+            std::fs::write(dir.join("src").join(name), code).unwrap();
+        }
+        std::fs::write(dir.join("big.csv"), "a,b\n".repeat(300_000)).unwrap();
+        git(&dir, &["add", "-A"]);
+        git(&dir, &["commit", "-qm", "two"]);
+        let (port, _) = spawn_git(root.path().to_path_buf()).await;
+        let connector = json!({ "name": "forge", "kind": "git", "host": "127.0.0.1",
+            "port": port, "tls": false, "password": { "value": "tok" } });
+        let (s, c) = api
+            .call("POST", "/api/v1/connectors", Some(connector))
+            .await;
+        assert_eq!(s, 201, "{c}");
+
+        let p = api.save("source", &code_doc()).await;
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
+        let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
+        let mut shown = std::collections::BTreeMap::new();
+        for d in list["results"].as_array().unwrap() {
+            let sample = format!("/api/v1/datasets/{}/sample", d["id"].as_str().unwrap());
+            let (_, rows) = api.call("GET", &sample, None).await;
+            shown.insert(d["name"].as_str().unwrap().to_string(), rows.to_string());
+        }
+        assert_eq!(table_rows(&list, "shop_files"), 4, "{list}");
+        assert!(shown["shop_files"].contains("too_large"), "{shown:?}");
+        assert!(!shown["shop_symbols"].contains("gone"), "{shown:?}");
+        // `total` has one owner, `here` one in its file, `log` two elsewhere.
+        assert_eq!(table_rows(&list, "shop_links"), 2, "{shown:?}");
+        let links = &shown["shop_links"];
+        assert!(links.contains("scoped") && links.contains("src/cart.rs"));
+        assert!(!shown["shop_passages"].contains("q8w7e6r5t4"), "{shown:?}");
+    })
+    .await;
+}

@@ -23,7 +23,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use chrono::NaiveDateTime;
-use pnex_core::pipeline::doc::{Axis, Case, Document, Enumerate, Fetch, Format, Method, Step};
+use pnex_core::pipeline::doc::{Axis, Case, Document, Enumerate, Fetch, Method, Step};
 use pnex_core::pipeline::{periods, template, track};
 use serde_json::{json, Map, Value};
 
@@ -1292,7 +1292,7 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                 })
                 .map(|n| Field::new(n, DataType::Utf8, true))
                 .collect(),
-            Some(Step::Read(r)) if !r.columns.is_empty() || r.format == Format::Git => {
+            Some(Step::Read(r)) if !pnex_pipeline_read::fields(r).is_empty() => {
                 pnex_pipeline_read::fields(r)
             }
             // A navigation that extracted nothing.

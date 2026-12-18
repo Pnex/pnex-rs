@@ -3,6 +3,7 @@
 //! keeps no file. Runs in the pipeline worker, on blocking threads.
 
 mod archive;
+mod code;
 mod documents;
 pub mod erased;
 mod extract;
@@ -10,6 +11,7 @@ mod formats;
 mod git;
 pub mod page;
 mod plan;
+mod secrets;
 mod source;
 #[cfg(test)]
 mod tests;
@@ -125,6 +127,7 @@ pub fn read<'a, S: Source>(
         Format::Ical => formats::read_ical(r, cols, file, out)?,
         Format::Xlsx => formats::read_sheet(r, cols, file, out)?,
         Format::Git => git::read_git(r, cols, file, out)?,
+        Format::Code => code::read_code(r, cols, file, out)?,
     }
     Ok(Done {
         first: 0,

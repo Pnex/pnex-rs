@@ -163,7 +163,7 @@ Le moteur garde un journal par étape : lignes, octets, première adresse, code 
 
 Un import peut désigner un pipeline (`mapping.pipeline: <pack>/<clé>`). Le run remplit alors la table de l'import par le moteur (écriture `replace: true`), puis la synchro D577 écrit l'ontologie. Tous les imports des packs passent par ce chemin. Un import qu'une org écrit lit une Table que son pipeline d'org remplit (`source: dataset`).
 
-**Lecteurs de format (D939)** : `csv`, `json`, `xml`, `html`, `ical`, `lines`, `binary`, `xlsx`, `parquet`, `git`. Le lecteur `parquet` décode seulement les colonnes demandées, par leur nom. Il lit 1 milliard de lignes au plus et garde 4 Go de valeurs au plus. Une colonne déclare son type, son format de date, son fuseau et son échelle. Le fuseau est un nom IANA, heure d'été comprise. Les conversions de fuseau se font dans le pipeline seulement : à la lecture (`timezone`) ou en SQL (`local_to_utc`, `utc_to_local`, `pnex-pipeline-worker/src/tz.rs`). Une heure vécue deux fois est lue comme la première. Ajouter un format change le moteur. Ajouter une source ne le change jamais.
+**Lecteurs de format (D939)** : `csv`, `json`, `xml`, `html`, `ical`, `lines`, `binary`, `xlsx`, `parquet`, `git`, `code`. Le lecteur `parquet` décode seulement les colonnes demandées, par leur nom. Il lit 1 milliard de lignes au plus et garde 4 Go de valeurs au plus. Une colonne déclare son type, son format de date, son fuseau et son échelle. Le fuseau est un nom IANA, heure d'été comprise. Les conversions de fuseau se font dans le pipeline seulement : à la lecture (`timezone`) ou en SQL (`local_to_utc`, `utc_to_local`, `pnex-pipeline-worker/src/tz.rs`). Une heure vécue deux fois est lue comme la première. Ajouter un format change le moteur. Ajouter une source ne le change jamais.
 
 **Starlark (D940)** : `call` passe des lignes à une fonction de la section `pipeline_functions:` du pack. Elle tourne dans un processus enfant du worker, sous une limite mémoire (`flow-engine.md` §3.10), 5 min et 200 000 lignes au plus, sans réseau, secret ni fichier. La validation signale chaque `call`. Un `call` qui revient deux fois pour le même format doit devenir un lecteur.
 
@@ -471,6 +471,7 @@ Un connecteur `git` désigne un serveur git : un hôte, un port, TLS et un jeton
 - Sans `refs`, PneX lit la branche par défaut.
 - Le serveur télécharge l'historique, sans le contenu des fichiers si le serveur git le permet. Il ne décode rien.
 - Le worker décode le fichier sans réseau. `records` vaut `commits`, `changes` ou `files`.
+- Avec `contents: true`, l'étape prend les fichiers actuels de chaque branche, sans l'historique. Le format `code` les lit : `records` vaut `files`, `symbols`, `references` ou `passages`.
 - Si aucune branche n'a bougé, l'étape ne donne aucun fichier et les Tables restent telles quelles.
 - Si une branche a bougé, l'étape relit tous ses dépôts.
 
@@ -1377,7 +1378,7 @@ Une table de travail vit le temps du run, en mémoire ou dans un fichier tempora
 `every` et `pause` par hôte. Un refus arrête la passe et met l'hôte en pause. Amendée par D975 (`object_hosts`).
 
 ### D939 — Des lecteurs de format, jamais de fournisseur
-`csv`, `json`, `xml`, `html`, `ical`, `lines`, `binary`, `xlsx`, `parquet`, `git`. Fuseau IANA, conversions dans le pipeline seulement.
+`csv`, `json`, `xml`, `html`, `ical`, `lines`, `binary`, `xlsx`, `parquet`, `git`, `code`. Fuseau IANA, conversions dans le pipeline seulement.
 
 ### D940 — Starlark en dernier recours
 `call` dans le worker, sans réseau ni secret. Un `call` répété devient un lecteur.
