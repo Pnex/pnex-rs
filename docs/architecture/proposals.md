@@ -123,7 +123,7 @@ Le pack ne déclare plus d'état `to_validate`. Il déclare qui propose.
 - **`object_upsert`** : l'option `propose` crée `object_create` pour un objet absent. Pour un objet présent, elle crée `object_update` avec les seules propriétés et le titre qui diffèrent, sur `base_version`. Si rien ne diffère, rien n'est proposé. La réponse est l'objet tel qu'il est (`null` s'il n'existe pas) et `msg.proposed = true`. Un objet absent peut porter `msg.links` (`[{link_type, target_id}]`, 10 au plus) : ces liens partent de lui et se créent à l'acceptation (D1147). Le nœud vérifie tout de suite le type de lien et la cible vivante de l'org.
 - **Dossiers** : une détection est une proposition `case_event`. `target_id` est le dossier. L'empreinte est `case_event|<dossier>|<key>`, donc un recalcul ne repropose rien. Accepter crée l'événement. Les routes du dossier passent par la décision commune.
 - **Voix** : la boîte lit `speech_attributions` d'origine `voice` (`kind = voice_span`) en lecture seule. La décision reste dans la relecture du média, et la décision commune répond 404. La voix est lue sur place, elle n'est pas copiée dans la table des propositions.
-- **Lecture d'une source privée** : `outpost_read`, demandée par une personne depuis un dossier (`it-operations.md` D1336). Une règle d'org ne l'accepte jamais.
+- **Lecture d'une source privée** : `outpost_read`, demandée par une personne ou un agent depuis un dossier (`it-operations.md` D1336). Une règle d'org ne l'accepte jamais. Seul un agent validateur nommé dans la règle d'accord de l'outpost peut l'accepter seul (D1345).
 - **Autres kinds** : `tool_call` (écriture d'un agent interne, `agents.md` D785, porte D563), `object_erase` (effacement de données personnelles, `crm.md` D445), `dataset_mark` (marquage d'une Table, `governance.md` D804). Une règle d'org ne les accepte jamais.
 
 ### 3.4 Acceptation automatique (D377)
@@ -329,7 +329,7 @@ Réponses de Shan (2026-12-04) :
 - `approval` est une liste d'étapes `{who, count}`, prises dans l'ordre. Une approbation sans ordre
   est une seule étape avec `count` = N.
 - `who` a la forme du destinataire de D1063 : un membre, une équipe ou un rôle de l'org. Le kind
-  `agent` désigne un agent validateur. Seule la porte D563 le met, sur une proposition `tool_call`.
+  `agent` désigne un agent validateur, toujours en première étape. Seule la porte D563 le met, sur une proposition `tool_call` ou `outpost_read`.
 - Un approbateur détient `proposals:decide`, appartient au `who` de l'étape courante et n'a pas
   encore approuvé la proposition. Le serveur refuse les autres (`proposal-not-approver`). Un rôle
   géré est un minimum : un admin approuve une étape `rôle member`. Un rôle de l'org, une équipe
