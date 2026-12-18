@@ -274,6 +274,8 @@ pub async fn search(
     kind: Option<&str>,
     k: u64,
     before: Option<chrono::DateTime<chrono::Utc>>,
+    // Only these media (a label filter); `None` = all of them.
+    assets: Option<Vec<Uuid>>,
 ) -> Result<Vec<Hit>, DbErr> {
     let query = query.trim();
     if query.is_empty() {
@@ -296,6 +298,7 @@ pub async fn search(
            AND (c.tsv @@ q.tq OR $2 <% c.content)
            AND ($3::text IS NULL OR a.kind = $3)
            AND ($5::timestamptz IS NULL OR v.created_at <= $5)
+           AND ($6::uuid[] IS NULL OR a.id = ANY($6))
          ORDER BY score DESC, c.ord
          LIMIT $4",
         vec![
@@ -304,6 +307,7 @@ pub async fn search(
             kind.map(str::to_string).into(),
             (k.clamp(1, MAX_HITS) as i64).into(),
             before.into(),
+            assets.into(),
         ],
     ))
     .all(db)

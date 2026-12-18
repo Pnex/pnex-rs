@@ -183,24 +183,9 @@ pub(super) async fn list(
     if !kinds.is_empty() {
         query = query.filter(media_assets::Column::Kind.is_in(kinds));
     }
-    // D42: filter on EFFECTIVE labels (own or inherited from an ancestor).
-    let label_ids: Option<std::collections::HashSet<String>> = match q.label.as_deref() {
-        None => None,
-        Some(raw) => {
-            let (filter, _) = pnex_core::resources::parse_label_filter(raw);
-            let Some(filter) = filter else {
-                return Ok(field_status("label", pnex_core::err_codes::FIELD_INVALID));
-            };
-            let ids = crate::services::resources::labels::ids_with_label(
-                &ctx.db,
-                org.org.id,
-                &filter,
-                Some(pnex_core::resources::KIND_MEDIA_ASSET),
-            )
-            .await
-            .map_err(|_| Error::InternalServerError)?;
-            Some(ids.into_iter().map(|(_, id)| id).collect())
-        }
+    let label_ids = match labelled_ids(&ctx.db, org.org.id, q.label.as_deref()).await? {
+        Ok(ids) => ids,
+        Err(refused) => return Ok(refused),
     };
 
     // Search, label set, COUNT and LIMIT/OFFSET run in SQL (org-scoped).
@@ -210,8 +195,7 @@ pub(super) async fn list(
             &pat,
         ));
     }
-    if let Some(ids) = &label_ids {
-        let ids: Vec<Uuid> = ids.iter().filter_map(|id| id.parse().ok()).collect();
+    if let Some(ids) = label_ids {
         query = query.filter(media_assets::Column::Id.is_in(ids));
     }
     let (count, page_rows) = pagination::sql_page(&ctx.db, query, page)
@@ -241,6 +225,13 @@ pub(super) async fn list(
     )
     .await
     .unwrap_or_default();
+    let current: Vec<Uuid> = page_rows
+        .iter()
+        .filter_map(|a| a.current_version_id)
+        .collect();
+    let states = media_analyses::states_of(&ctx.db, org.org.id, &current)
+        .await
+        .map_err(crate::controllers::db_error)?;
     let results: Vec<MediaAssetDto> = page_rows
         .iter()
         .map(|a| {
@@ -250,6 +241,7 @@ pub(super) async fn list(
                 .get(&a.id.to_string())
                 .cloned()
                 .unwrap_or_default();
+            dto.analysis_state = a.current_version_id.and_then(|v| states.get(&v).copied());
             dto
         })
         .collect();
@@ -285,7 +277,14 @@ pub(super) async fn detail_response(
         return Err(Error::NotFound);
     };
     let versions = versions_of(&ctx.db, asset.id).await?;
-    Ok((status, format::json(asset_dto(&asset, &versions))).into_response())
+    let mut dto = asset_dto(&asset, &versions);
+    if let Some(v) = asset.current_version_id {
+        dto.analysis_state = media_analyses::states_of(&ctx.db, org.org.id, &[v])
+            .await
+            .map_err(crate::controllers::db_error)?
+            .remove(&v);
+    }
+    Ok((status, format::json(dto)).into_response())
 }
 
 /// `GET /api/v1/media/{id}`: asset summary.

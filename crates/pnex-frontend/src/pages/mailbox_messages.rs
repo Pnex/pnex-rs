@@ -16,7 +16,6 @@ use crate::components::crud::pager::{ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::ui::{State, StateMark, BTN_GHOST, PANEL};
-use crate::state::media::OPEN_MEDIA;
 use crate::state::{access, toasts};
 
 fn address_label(a: &MailAddress) -> String {
@@ -213,10 +212,9 @@ fn MessageText(message: MailMessage, on_saved: EventHandler<()>) -> Element {
                                 button {
                                     class: BTN_GHOST,
                                     onclick: move |_| {
-                                        OPEN_MEDIA.with_mut(|v| *v = Some(media.clone()));
                                         navigator
-                                            .push(Route::Media {
-                                                label: String::new(),
+                                            .push(Route::MediaSheet {
+                                                id: media.clone(),
                                             });
                                     },
                                     {t!("mailboxes-attachment-open")}

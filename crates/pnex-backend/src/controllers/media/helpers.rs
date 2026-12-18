@@ -28,6 +28,37 @@ pub(super) fn field_status(field: &str, msg: &str) -> Response {
     crate::controllers::field_error(field, msg)
 }
 
+/// Media carrying every label of the `label` filter (`None` = no filter), or
+/// the 400 of a filter that does not read. Effective labels (D42).
+pub(super) async fn labelled_ids(
+    db: &DatabaseConnection,
+    org_id: i64,
+    label: Option<&str>,
+) -> Result<std::result::Result<Option<Vec<Uuid>>, Response>> {
+    let Some(raw) = label else {
+        return Ok(Ok(None));
+    };
+    let (Some(filter), _) = pnex_core::resources::parse_label_filter(raw) else {
+        return Ok(Err(field_status(
+            "label",
+            pnex_core::err_codes::FIELD_INVALID,
+        )));
+    };
+    let ids = crate::services::resources::labels::ids_with_label(
+        db,
+        org_id,
+        &filter,
+        Some(pnex_core::resources::KIND_MEDIA_ASSET),
+    )
+    .await
+    .map_err(|_| Error::InternalServerError)?;
+    Ok(Ok(Some(
+        ids.into_iter()
+            .filter_map(|(_, id)| id.parse().ok())
+            .collect(),
+    )))
+}
+
 /// Asset of the current org, otherwise None (→ 404 masking cross-org,
 /// device_of_org school). Uuid in Path: UUID PK (sites school).
 pub(super) async fn find_asset(

@@ -335,7 +335,7 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
             | Route::MarketDecisions {}
             | Route::Sites {}
     );
-    let media = matches!(route, Route::Media { .. })
+    let media = matches!(route, Route::Media { .. } | Route::MediaSheet { .. })
         || at(Route::Cameras {})
         || at(Route::Streams {})
         || at(Route::VoiceId {})
@@ -514,7 +514,7 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                         label: String::new(),
                     },
                     label: t!("nav-library"),
-                    active: matches!(route, Route::Media { .. }),
+                    active: matches!(route, Route::Media { .. } | Route::MediaSheet { .. }),
                     on_navigate,
                 }
                 NavItem {
@@ -1232,11 +1232,7 @@ fn open_hit(
             navigator.push(Route::Studio {});
         }
         "media" | "document" => {
-            let id = hit.id.clone();
-            crate::state::media::OPEN_MEDIA.with_mut(|v| *v = Some(id));
-            navigator.push(Route::Media {
-                label: String::new(),
-            });
+            navigator.push(Route::MediaSheet { id: hit.id.clone() });
         }
         "layer" => {
             let id = hit.id.clone();

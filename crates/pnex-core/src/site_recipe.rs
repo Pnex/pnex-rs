@@ -1308,9 +1308,12 @@ pub struct RunExtract {
     pub text: String,
     pub chars: u64,
     pub sha256: String,
-    /// Address the PDF was fetched from.
+    /// Address it was read at (of the file, for a PDF).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub from: Option<String>,
+    /// Title of the page it was read on: names the document kept from it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
     /// File of the PDF (`GET …/runs/{id}/files/{file}`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub file: Option<String>,

@@ -453,7 +453,7 @@ flowchart LR
   g -- créer, confirmer,<br/>choisir --> mod["Modale"]
 ```
 
-Une modale ne sert jamais à consulter. Les enregistrements et segments d'un flux sont un onglet de sa fiche. Un média et un appareil s'ouvrent sur leur route. Le tiroir des sites prend la classe de tiroir commune.
+Une modale ne sert jamais à consulter. Les enregistrements et segments d'un flux sont un onglet de sa fiche. Un appareil s'ouvre sur sa route. Un média s'ouvre dans le tiroir, et sa fiche `/media/:id` donne toute la place au contenu. Le tiroir des sites prend la classe de tiroir commune.
 
 Choix de Shan (2026-12-17) : le tiroir de droite est la forme commune du détail, dans une liste comme dans un éditeur.
 
@@ -678,9 +678,8 @@ Dioxus 0.8.0-alpha.4 panique quand un `if` disparaît dans le même rendu où de
 
 ## 11. Reste à faire
 
-- D221 : trois affichages de versions restent hors du composant commun. Shan doit choisir pour chacun :
+- D221 : deux affichages de versions restent hors du composant commun. Shan doit choisir pour chacun :
   - les versions nommées d'une page ont un diff par blocs, une vue en lecture seule et l'export PDF. Le composant commun compare des lignes de texte ;
-  - les versions d'un média s'affichent en cartes sur sa fiche, par choix (`pages/media/mod.rs`) ;
   - les versions figées d'un projet du Lab sont des exports de données, pas un historique d'édition.
 - D220 : `WindowPicker` partagé absent. `pages/streams/review.rs` porte un raccourci.
 - D224 : composant `Badge` partagé absent (`components/badges.rs` garde des badges par phase). `EmptyState` existe seulement en local dans `pages/lab/workspace.rs`.

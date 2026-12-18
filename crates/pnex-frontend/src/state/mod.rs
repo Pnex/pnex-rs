@@ -8,7 +8,6 @@ pub mod compat;
 pub mod devices;
 pub mod field_notes;
 pub mod map;
-pub mod media;
 pub mod org;
 /// Roles of the org's types and link types (D441).
 pub mod roles;

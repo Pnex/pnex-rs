@@ -277,6 +277,7 @@ pub async fn extract(
     e.cards = cards;
     // An agent stores no file in the run: its PDFs come as text only.
     e.file = None;
+    e.title = e.title.map(|t| t.chars().take(500).collect());
     if e.text.chars().count() > EXTRACT_MAX {
         e.text = e.text.chars().take(EXTRACT_MAX).collect();
     }

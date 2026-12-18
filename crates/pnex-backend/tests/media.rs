@@ -124,6 +124,11 @@ async fn cycle_upload_list_detail_versions() {
         assert_eq!(created["current_version_number"], 1);
         assert_eq!(created["versions_count"], 1);
 
+        assert!(
+            created["analysis_state"].is_null(),
+            "no analysis on a photo"
+        );
+
         // List + kind/search filters + D14 envelope.
         let listed: serde_json::Value = server
             .get("/api/v1/media?kind=panorama")

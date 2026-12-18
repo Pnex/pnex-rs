@@ -39,27 +39,30 @@ test.describe('documents', { tag: ['@media', '@i18n'] }, () => {
 
     // Exact fault code: found in the Word and the PDF manual (indexing runs
     // in the worker, so search again until both are there).
-    const search = page.getByPlaceholder(app.t('media-doc-search-placeholder'));
-    const hit = (name: string) => main.getByRole('button').filter({ hasText: `${prefix} ${name}` });
+    const search = page.getByPlaceholder(app.t('media-search-placeholder'));
+    const hit = (name: string) => main.getByRole('button').filter({ hasText: `${prefix} ${name}` })
+      .filter({ has: page.locator('mark') });
     await expect(async () => {
+      // Typed again: the same words would not search twice.
+      await search.fill('');
       await search.fill('E-0457');
-      await search.press('Enter');
-      await expect(hit('manuel.docx')).toBeVisible({ timeout: 2_000 });
-      await expect(hit('manuel.pdf')).toBeVisible({ timeout: 2_000 });
+      await expect(hit('manuel.docx').first()).toBeVisible({ timeout: 2_000 });
+      await expect(hit('manuel.pdf').first()).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 60_000 });
     await expect(hit('manuel.docx').locator('mark', { hasText: 'E-0457' })).toBeVisible();
     await capture('documents-search', { caption: 'Library search: a fault code found in a Word and a PDF manual' });
 
     // Spreadsheet cell, then stemmed prose (plural form of the source word).
     await search.fill('T-88');
-    await search.press('Enter');
     await expect(hit('mesures.xlsx')).toBeVisible();
     await search.fill('vibrations');
-    await search.press('Enter');
-    await expect(hit('manuel.docx')).toBeVisible();
+    // The stem is found, not highlighted: the excerpt marks exact words only.
+    const prose = main.getByRole('button').filter({ hasText: `${prefix} manuel.docx` });
+    await expect(prose).toBeVisible();
 
-    // The hit opens the document: indexed state, then reindex.
-    await hit('manuel.docx').click();
+    // The hit opens the document in the drawer: indexed state, then reindex.
+    await prose.click();
+    await page.getByRole('tab', { name: app.t('media-analysis-title') }).click();
     await expect(page.getByText(app.t('media-index-status-indexed'))).toBeVisible();
     await capture('documents-index-state', { caption: 'Indexing state of a Word document' });
     await page.getByRole('button', { name: app.t('media-analysis-rerun'), exact: true }).click();

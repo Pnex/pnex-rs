@@ -17425,6 +17425,10 @@
       "MediaAssetDto": {
         "description": "A media asset (versions summarised: count, total size, current one).",
         "properties": {
+          "analysis_state": {
+            "$ref": "#/components/schemas/AnalysisState",
+            "description": "State of the analyses of the current version, taken together: `running`\nwhile one is in flight, else `failed` if one failed, else `done`.\nNull when none ran."
+          },
           "content_type": {
             "description": "Content type of the current version (data URI on the native frontend).",
             "type": [
@@ -17471,6 +17475,13 @@
           "size_bytes": {
             "format": "int64",
             "type": "integer"
+          },
+          "source_ref": {
+            "description": "Who or what wrote the first version (D184 form), where the asset comes from.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "updated_at": {
             "format": "date-time",
@@ -33591,7 +33602,7 @@
             ]
           },
           "from": {
-            "description": "Address the PDF was fetched from.",
+            "description": "Address it was read at (of the file, for a PDF).",
             "type": [
               "string",
               "null"
@@ -33609,6 +33620,13 @@
           "text": {
             "description": "Text read (the PDF's text for a PDF), capped.",
             "type": "string"
+          },
+          "title": {
+            "description": "Title of the page it was read on: names the document kept from it.",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -84123,6 +84141,15 @@
               "minimum": 0,
               "type": "integer"
             }
+          },
+          {
+            "description": "Label filter `name` or `name:value`, as in the media list.",
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -84135,6 +84162,16 @@
               }
             },
             "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `label` filter (`field-invalid`, `label`: `invalid`)"
           },
           "401": {
             "content": {

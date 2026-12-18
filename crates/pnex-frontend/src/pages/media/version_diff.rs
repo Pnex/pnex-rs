@@ -13,17 +13,12 @@ use crate::components::ui::INPUT;
 pub(super) fn VersionDiffDialog(
     asset_id: String,
     versions: Vec<i64>,
+    from: i64,
+    to: i64,
     on_close: EventHandler<()>,
 ) -> Element {
-    let last = versions.iter().copied().max().unwrap_or(1);
-    let before = versions
-        .iter()
-        .copied()
-        .filter(|v| *v < last)
-        .max()
-        .unwrap_or(last);
-    let from = use_signal(move || before);
-    let to = use_signal(move || last);
+    let from = use_signal(move || from);
+    let to = use_signal(move || to);
     let id = asset_id.clone();
     let diff = use_resource(move || {
         let id = id.clone();

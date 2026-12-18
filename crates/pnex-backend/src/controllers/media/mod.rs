@@ -38,6 +38,7 @@ use crate::auth::OrgContext;
 use crate::controllers::pagination;
 use crate::models::_entities::{media_assets, media_versions};
 use crate::services::media::{sha256_hex, MediaSettings};
+use crate::services::media_analyses;
 use crate::services::media_sniff;
 use pnex_firmware_builder::sanitize_segment;
 

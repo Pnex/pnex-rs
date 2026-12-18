@@ -314,7 +314,12 @@ impl<'a> Player<'a> {
                 Err((reason::TARGET_NOT_FOUND, None))
             }
         };
-        let from = Some(self.url().await);
+        let page = self.page().await;
+        let from = Some(page["url"].as_str().unwrap_or_default().to_string());
+        let title = page["title"]
+            .as_str()
+            .filter(|t| !t.trim().is_empty())
+            .map(str::to_string);
         if let Some(c) = &e.cards {
             let spec = json!({
                 "selector": self.fill(&c.selector),
@@ -335,6 +340,7 @@ impl<'a> Player<'a> {
                 sha256: crate::sha256_hex(text.as_bytes()),
                 text: text.chars().take(EXTRACT_MAX).collect(),
                 from,
+                title,
                 file: None,
                 bytes: None,
                 cards,
@@ -365,6 +371,7 @@ impl<'a> Player<'a> {
             sha256: crate::sha256_hex(text.as_bytes()),
             text: text.chars().take(EXTRACT_MAX).collect(),
             from,
+            title,
             file: None,
             bytes: None,
             cards: Vec::new(),

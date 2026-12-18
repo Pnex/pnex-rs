@@ -61,6 +61,8 @@ pub struct MediaVersion {
     pub note: Option<String>,
     pub current: bool,
     pub created_at: String,
+    #[serde(flatten)]
+    pub provenance: pnex_core::provenance::Provenance,
 }
 
 /// Media asset (detail = same shape as the 201 upload response).
@@ -79,11 +81,24 @@ pub struct MediaAsset {
     pub current_version_number: Option<i64>,
     pub content_type: Option<String>,
     pub versions_count: i64,
+    /// Who or what wrote the first version (D184 form).
+    pub source_ref: Option<String>,
+    /// Analyses of the current version taken together, `None` when none ran.
+    pub analysis_state: Option<pnex_core::media_analysis::AnalysisState>,
     pub created_at: String,
     pub updated_at: String,
 }
 
 impl MediaAsset {
+    /// Web address the file was collected from. Only http(s): it becomes a link.
+    pub fn source_url(&self) -> Option<&str> {
+        self.metadata
+            .as_ref()?
+            .get("source_url")?
+            .as_str()
+            .filter(|u| u.starts_with("https://") || u.starts_with("http://"))
+    }
+
     /// Typed kind (defaults to photo if the server value is unknown).
     pub fn media_kind(&self) -> MediaKind {
         match self.kind.as_str() {
@@ -210,12 +225,13 @@ pub struct SearchHit {
     pub score: f64,
 }
 
-/// `GET /api/v1/media/search?q=&kind=&k=` — lexical search over the
+/// `GET /api/v1/media/search?q=&kind=&k=&label=` — lexical search over the
 /// current versions of documents and tables.
 pub async fn search(
     q: &str,
     kind: Option<MediaKind>,
     k: Option<u32>,
+    label: Option<&str>,
 ) -> Result<Vec<SearchHit>, ApiError> {
     #[derive(serde::Deserialize)]
     struct Hits {
@@ -228,6 +244,9 @@ pub async fn search(
     }
     if let Some(k) = k {
         path.push_str(&format!("&k={k}"));
+    }
+    if let Some(label) = label {
+        path.push_str(&format!("&label={}", urlencode(label)));
     }
     let hits: Hits = client::request(reqwest::Method::GET, &path, None).await?;
     Ok(hits.hits)
@@ -480,6 +499,16 @@ pub async fn delete(id: &str) -> Result<Option<()>, ApiError> {
         reqwest::Method::DELETE,
         &format!("/api/v1/media/{}", urlencode(id)),
         None,
+    )
+    .await
+}
+
+/// `PATCH /api/v1/media/{id}`: renames the asset.
+pub async fn rename(id: &str, name: &str) -> Result<MediaAsset, ApiError> {
+    client::request(
+        reqwest::Method::PATCH,
+        &format!("/api/v1/media/{}", urlencode(id)),
+        Some(serde_json::json!({ "name": name })),
     )
     .await
 }

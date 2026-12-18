@@ -88,6 +88,12 @@ pub(super) struct MediaAssetDto {
     /// Content type of the current version (data URI on the native frontend).
     content_type: Option<String>,
     versions_count: i64,
+    /// Who or what wrote the first version (D184 form), where the asset comes from.
+    source_ref: Option<String>,
+    /// State of the analyses of the current version, taken together: `running`
+    /// while one is in flight, else `failed` if one failed, else `done`.
+    /// Null when none ran.
+    pub(super) analysis_state: Option<pnex_core::media_analysis::AnalysisState>,
     #[schema(format = DateTime)]
     created_at: String,
     #[schema(format = DateTime)]
@@ -121,6 +127,11 @@ pub(super) fn asset_dto(
             .and_then(|id| versions.iter().find(|v| v.id == id))
             .map(|v| v.content_type.clone()),
         versions_count: versions.len() as i64,
+        source_ref: versions
+            .iter()
+            .min_by_key(|v| v.version_number)
+            .map(|v| v.source_ref.clone()),
+        analysis_state: None,
         created_at: a.created_at.to_rfc3339(),
         updated_at: a.updated_at.to_rfc3339(),
     }

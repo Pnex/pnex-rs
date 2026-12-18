@@ -435,10 +435,9 @@ pub fn MediaReview(id: String) -> Element {
     rsx! {
         EditorShell {
             on_back: move |_| {
-                crate::state::media::OPEN_MEDIA.with_mut(|v| *v = Some(back_id.clone()));
                 navigator
-                    .push(Route::Media {
-                        label: String::new(),
+                    .push(Route::MediaSheet {
+                        id: back_id.clone(),
                     });
             },
             title: name.clone(),

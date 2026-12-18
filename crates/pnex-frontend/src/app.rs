@@ -33,7 +33,7 @@ use crate::pages::web_sites::{WebSiteStudio, WebSites};
 use crate::pages::{
     self, AdminStatus, Annotations, AuthCallback, Calendar, Cameras, CaseWorkspace, Cases, Catalog,
     Controls, Dashboard, Dashboards, Devices, Docs, Events, Firmware, Flows, FluidMixtures,
-    Functions, Lab, LabProjectPage, Map, Media, MediaReview, Models, NotFound, Notifications,
+    Functions, Lab, LabProjectPage, Map, Media, MediaReview, MediaSheet, Models, NotFound, Notifications,
     Ontology, OntologyObject, OntologyType, Orgs, OrgsCurrent, Profile, Secrets, ShareTour,
     Showcase, Sites, StreamReview, Streams, Studio, System, VoiceId,
 };
@@ -86,6 +86,10 @@ pub enum Route {
         // `?label=` pre-fills the label filter (links from the PNeX recorder).
         #[route("/media?:label")]
         Media { label: String },
+
+        // Page of one media: its content, panels on demand (design-system.md D223).
+        #[route("/media/:id")]
+        MediaSheet { id: String },
 
         // Review of an audio or video file: media, transcript, speakers (media.md D271).
         #[route("/media/:id/review")]

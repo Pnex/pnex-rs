@@ -24,8 +24,9 @@ fn name_of(id: i64) -> String {
         .unwrap_or_else(|| format!("#{id}"))
 }
 
-/// Reads the members of the current org once per org.
-fn use_member_names() {
+/// Reads the members of the current org once per org. Call it in a component
+/// that shows a [`source_label`] itself.
+pub fn use_member_names() {
     use_resource(move || async move {
         let current = org::current();
         if current.is_none() || NAMES.peek().0 == current {

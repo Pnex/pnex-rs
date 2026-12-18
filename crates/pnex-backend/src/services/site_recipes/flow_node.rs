@@ -165,7 +165,12 @@ pub async fn finished(ctx: &AppContext, org_id: i64, run_id: Uuid, recipe_id: Uu
     let mut outputs = BTreeMap::new();
     if view.status == RunStatus::Ok {
         for e in &view.extracts {
-            match publish(ctx, org_id, recipe_id, &params, run_id, &view.name, e).await {
+            let alone = view.extracts.len() == 1;
+            match publish(
+                ctx, org_id, recipe_id, &params, run_id, &view.name, e, alone,
+            )
+            .await
+            {
                 Ok((media, _)) => {
                     outputs.insert(e.name.clone(), media.to_string());
                 }
@@ -191,10 +196,40 @@ pub async fn finished(ctx: &AppContext, org_id: i64, run_id: Uuid, recipe_id: Uu
     crate::services::agent_chains::publish_event(valkey, org_id, &event).await;
 }
 
+/// Name of a new document: the title of its page, with the extract's name when
+/// the run keeps several, else the rule, the extract and the parameters.
+fn document_name(
+    recipe_name: &str,
+    params: &BTreeMap<String, String>,
+    e: &pnex_core::site_recipe::RunExtract,
+    alone: bool,
+) -> String {
+    // A title may hold line breaks; its cap leaves room for the extract name.
+    let title: String = e
+        .title
+        .as_deref()
+        .unwrap_or_default()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .chars()
+        .take(180)
+        .collect();
+    let values: Vec<&str> = params.values().map(String::as_str).collect();
+    let name = match (title.is_empty(), alone, values.is_empty()) {
+        (false, true, _) => title,
+        (false, false, _) => format!("{title} · {}", e.name),
+        (true, _, true) => format!("{recipe_name} · {}", e.name),
+        (true, _, false) => format!("{recipe_name} · {} ({})", e.name, values.join(", ")),
+    };
+    name.chars().take(255).collect()
+}
+
 /// Puts one extract of a passing flow run in the media library: one
 /// document per rule, parameters and extract name, a new version only when
 /// its content changed (a PDF is the fetched file, else the text as
 /// Markdown). Returns the document and its current version.
+#[allow(clippy::too_many_arguments)]
 async fn publish(
     ctx: &AppContext,
     org_id: i64,
@@ -203,6 +238,7 @@ async fn publish(
     run_id: Uuid,
     recipe_name: &str,
     e: &pnex_core::site_recipe::RunExtract,
+    alone: bool,
 ) -> Result<(Uuid, i64), String> {
     use crate::models::_entities::media_assets;
     use sea_orm::{ActiveModelTrait, EntityTrait, Set};
@@ -276,35 +312,24 @@ async fn publish(
             .ok_or("asset gone")?,
         // shortcut: the asset row is written before its first version, like
         // the media upload; a failed write leaves an empty document behind.
-        None => {
-            let values: Vec<&str> = params.values().map(String::as_str).collect();
-            let suffix = if values.is_empty() {
-                String::new()
-            } else {
-                format!(" ({})", values.join(", "))
-            };
-            media_assets::ActiveModel {
-                id: Set(Uuid::new_v4()),
-                org_id: Set(org_id),
-                kind: Set("document".into()),
-                name: Set(format!("{recipe_name} · {}{suffix}", e.name)
-                    .chars()
-                    .take(255)
-                    .collect()),
-                description: Set(None),
-                metadata: Set(Some(json!({
-                    "source": "site_recipe",
-                    "recipe_id": recipe_id.to_string(),
-                    "output": e.name,
-                    "params": params_json,
-                    "source_url": e.from,
-                }))),
-                ..Default::default()
-            }
-            .insert(&ctx.db)
-            .await
-            .map_err(|e| e.to_string())?
+        None => media_assets::ActiveModel {
+            id: Set(Uuid::new_v4()),
+            org_id: Set(org_id),
+            kind: Set("document".into()),
+            name: Set(document_name(recipe_name, params, e, alone)),
+            description: Set(None),
+            metadata: Set(Some(json!({
+                "source": "site_recipe",
+                "recipe_id": recipe_id.to_string(),
+                "output": e.name,
+                "params": params_json,
+                "source_url": e.from,
+            }))),
+            ..Default::default()
         }
+        .insert(&ctx.db)
+        .await
+        .map_err(|e| e.to_string())?,
     };
     let settings = crate::services::media::MediaSettings::from_config(&ctx.config);
     let version = crate::controllers::media::write_version(
@@ -511,6 +536,22 @@ pub async fn schedule(
 mod tests {
     use super::*;
     use chrono::TimeZone;
+
+    #[test]
+    fn a_document_takes_the_title_of_its_page() {
+        let e = |title: &str| -> pnex_core::site_recipe::RunExtract {
+            serde_json::from_value(json!({
+                "name": "body", "kind": "text", "text": "x", "chars": 1, "sha256": "x",
+                "title": title }))
+            .expect("extract")
+        };
+        let params = BTreeMap::from([("url".to_string(), "https://example.com/a".to_string())]);
+        let name = |title: &str, alone| document_name("article", &params, &e(title), alone);
+        assert_eq!(name("Pump\n  recall", true), "Pump recall");
+        assert_eq!(name("Pump recall", false), "Pump recall · body");
+        assert_eq!(name("  ", true), "article · body (https://example.com/a)");
+        assert!(name(&"é".repeat(400), false).ends_with(" · body"));
+    }
 
     #[test]
     fn triggers_are_found_upstream_of_the_recipe_node() {

@@ -1,46 +1,64 @@
 use super::*;
 
-/// Soft pill classes per kind (info card + preview overlay badge).
-pub(super) fn kind_pill_classes(asset: &MediaAsset) -> &'static str {
-    match asset.media_kind() {
-        MediaKind::Panorama => "bg-signal-100 text-signal-700",
-        MediaKind::Splat => "bg-purple-100 text-purple-700",
-        // Floorplan (Studio): amber, same family as the old list icon.
-        MediaKind::Floorplan => "bg-amber-100 text-amber-700",
-        MediaKind::Photo => "bg-green-100 text-green-700",
-        // ONNX vision model (D81).
-        MediaKind::Model => "bg-fuchsia-100 text-fuchsia-700",
-        MediaKind::Document => "bg-slate-100 text-slate-700",
-        MediaKind::Table => "bg-teal-100 text-teal-700",
-        MediaKind::Audio => "bg-rose-100 text-rose-700",
-        MediaKind::Video => "bg-orange-100 text-orange-700",
-        MediaKind::Mesh => "bg-sky-100 text-sky-700",
+/// Icon of a media kind.
+pub(super) fn kind_icon(kind: MediaKind, class: &'static str) -> Element {
+    let class = class.to_string();
+    match kind {
+        MediaKind::Photo | MediaKind::Panorama => rsx! {
+            icons::Image { class }
+        },
+        MediaKind::Splat | MediaKind::Mesh => rsx! {
+            icons::Cube { class }
+        },
+        MediaKind::Floorplan => rsx! {
+            icons::Map { class }
+        },
+        MediaKind::Model => rsx! {
+            icons::Eye { class }
+        },
+        MediaKind::Document => rsx! {
+            icons::BookOpen { class }
+        },
+        MediaKind::Table => rsx! {
+            icons::Database { class }
+        },
+        MediaKind::Audio => rsx! {
+            icons::Activity { class }
+        },
+        MediaKind::Video => rsx! {
+            icons::Video { class }
+        },
     }
 }
 
-/// Gradient classes per kind — decorative version thumbnails (no thumbnail
-/// endpoint yet: one row = one full blob download, same V1 trade-off as
-/// the list).
-pub(super) fn kind_gradient(asset: &MediaAsset) -> &'static str {
-    match asset.media_kind() {
-        MediaKind::Panorama => "from-signal-500 to-indigo-600",
-        MediaKind::Splat => "from-purple-500 to-fuchsia-600",
-        MediaKind::Floorplan => "from-amber-500 to-orange-600",
-        MediaKind::Photo => "from-green-500 to-emerald-600",
-        MediaKind::Model => "from-fuchsia-500 to-pink-600",
-        MediaKind::Document => "from-slate-500 to-gray-600",
-        MediaKind::Table => "from-teal-500 to-cyan-600",
-        MediaKind::Audio => "from-rose-500 to-red-600",
-        MediaKind::Video => "from-orange-500 to-amber-600",
-        MediaKind::Mesh => "from-sky-500 to-indigo-600",
+/// Where a media comes from, in words: the site it was read on, the person
+/// who uploaded it, or what wrote it.
+pub(super) fn origin_label(asset: &MediaAsset) -> Option<String> {
+    if let Some(host) = asset.source_url().and_then(url_host) {
+        return Some(t!("media-origin-collected", host: host).to_string());
     }
+    let source = asset.source_ref.as_deref()?;
+    let label = crate::components::provenance::source_label(source);
+    Some(if source.starts_with("manual:") {
+        t!("media-origin-uploaded", name: label).to_string()
+    } else {
+        label
+    })
 }
 
-/// Short format label for the metadata strip: splat `metadata.format`
+/// `www.example.com` of `https://www.example.com/a?b`, without `www.`.
+fn url_host(url: &str) -> Option<&str> {
+    let host = url.split_once("://")?.1.split(['/', '?', '#']).next()?;
+    let host = host.rsplit_once('@').map_or(host, |(_, h)| h);
+    Some(host.strip_prefix("www.").unwrap_or(host)).filter(|h| !h.is_empty())
+}
+
+/// Short format label: splat `metadata.format`
 /// first (content_type is octet-stream there), else a compact content
 /// type; panoramas get a "· 360°" suffix (GPano metadata carries no
 /// pixel dimensions — the strip stays honest with the API contract).
-pub(super) fn format_label(asset: &MediaAsset) -> String {
+/// The server keeps some texts as opaque bytes (R12): the file name tells then.
+pub(super) fn format_label(asset: &MediaAsset, filename: Option<&str>) -> String {
     if let Some(format) = asset
         .metadata
         .as_ref()
@@ -56,10 +74,10 @@ pub(super) fn format_label(asset: &MediaAsset) -> String {
         "image/heic" | "image/heif" => "HEIC",
         "model/gltf-binary" => "GLB",
         other => {
-            return if other.is_empty() {
-                "—".to_string()
-            } else {
-                other.to_string()
+            return match filename.and_then(|f| f.rsplit_once('.')) {
+                Some((_, ext)) => ext.to_uppercase(),
+                None if other.is_empty() => "—".to_string(),
+                None => other.to_string(),
             }
         }
     };
@@ -89,7 +107,7 @@ pub(super) fn kind_label(asset: &MediaAsset) -> String {
 /// extension inferred when missing — the version has no readable field from
 /// the detail, derive from name + content_type (the name entered at upload
 /// often carries the extension already).
-pub(super) fn download_filename(asset: &MediaAsset) -> String {
+pub(super) fn download_filename(asset: &MediaAsset, ext: Option<&str>) -> String {
     let base = asset
         .name
         .chars()
@@ -108,7 +126,7 @@ pub(super) fn download_filename(asset: &MediaAsset) -> String {
     } else {
         base
     };
-    match extension_for(asset) {
+    match extension_for(asset).or(ext) {
         Some(ext) if !base.to_lowercase().ends_with(&format!(".{ext}")) => {
             format!("{base}.{ext}")
         }
@@ -214,7 +232,7 @@ pub(super) fn version_filename(
 
 #[cfg(test)]
 mod tests {
-    use super::{snippet_parts, text_kind, TextKind};
+    use super::{snippet_parts, text_kind, url_host, TextKind};
 
     #[test]
     fn text_kind_from_extension() {
@@ -222,6 +240,14 @@ mod tests {
         assert!(text_kind("a.b.html") == Some(TextKind::Html));
         assert!(text_kind("x.pdf").is_none());
         assert!(text_kind("md").is_none());
+    }
+
+    #[test]
+    fn url_host_drops_www_port_kept_and_credentials() {
+        assert_eq!(url_host("https://www.example.com/a?b"), Some("example.com"));
+        assert_eq!(url_host("http://u:p@example.com:81"), Some("example.com:81"));
+        assert_eq!(url_host("https:///x"), None);
+        assert_eq!(url_host("nope"), None);
     }
 
     #[test]

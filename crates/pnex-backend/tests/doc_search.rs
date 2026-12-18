@@ -219,6 +219,43 @@ async fn upload_index_search_and_read() {
         .json();
         assert_eq!(hits["hits"].as_array().unwrap().len(), 1, "{hits}");
 
+        // A label narrows the text search like the list, and the list says
+        // where each file comes from and how far its analyses are.
+        let labelled = server
+            .put(&format!("/api/v1/resources/media_asset/{id}/labels"))
+            .add_header("Authorization", bearer(&env.alice))
+            .add_header("X-Org-Id", org.to_string())
+            .json(&serde_json::json!({ "labels": {"line": "a"} }))
+            .await;
+        assert_eq!(labelled.status_code(), 200, "{}", labelled.text());
+        for (path, expected) in [
+            ("search?q=E-0457&label=line:a", 1),
+            ("search?q=T-88&label=line:a", 0),
+        ] {
+            let hits: Value = get(&server, &env.alice, org, &format!("/api/v1/media/{path}"))
+                .await
+                .json();
+            assert_eq!(
+                hits["hits"].as_array().unwrap().len(),
+                expected,
+                "{path}: {hits}"
+            );
+        }
+        let refused = get(
+            &server,
+            &env.alice,
+            org,
+            "/api/v1/media/search?q=T-88&label=Not%20a%20label!",
+        )
+        .await;
+        assert_eq!(refused.status_code(), 400, "{}", refused.text());
+        let listed: Value = get(&server, &env.alice, org, "/api/v1/media?search=manuel")
+            .await
+            .json();
+        assert_eq!(listed["results"][0]["analysis_state"], "done", "{listed}");
+        let source = listed["results"][0]["source_ref"].as_str().unwrap();
+        assert!(source.starts_with("manual:"), "{listed}");
+
         // Chunk read with its neighbours.
         let chunk = hits["hits"][0]["chunk_id"].as_str().unwrap();
         let res = get(

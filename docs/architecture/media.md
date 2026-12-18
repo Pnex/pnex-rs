@@ -96,6 +96,14 @@ L'envoi par parties existe parce que Cloudflare borne une requête à 100 Mo. Un
 
 Le `kind` vient du client d'abord, du contenu ensuite, sinon `photo`. Un JPEG avec `GPano:` et `equirectangular` dans ses 128 premiers Ko est un `panorama`. Les photo spheres de GCam et d'Insta360 sont donc reconnues sans assemblage. Les extensions `.ply`, `.splat`, `.ksplat` et `.spz` donnent `splat`. Un ONNX, un GGML, un GGUF ou une archive de modèle donne `model`.
 
+#### Écran
+
+La page `/media` est une liste. Une seule recherche couvre les noms et le texte des documents indexés. Une ligne montre l'origine du fichier (`source_ref`, `metadata.source_url`) et l'état de ses analyses (`analysis_state`).
+
+Un clic ouvre le tiroir (D223), avec quatre onglets : Aperçu, Analyses, Versions, Infos. « Ouvrir la fiche » mène à `/media/:id`. La fiche donne toute la place au contenu. Ses boutons ouvrent les mêmes volets dans le tiroir. Les images, vidéos et vues 3D ont un fond sombre. Les documents et les sons n'en ont pas.
+
+Un document gardé par une navigation prend le titre de sa page. Sans titre, son nom reprend la règle, l'extrait et les paramètres.
+
 #### Visionneuses
 
 `js/viewers.js` empaquette pannellum (panorama, WebGL1) et gsplat (splat, WebGL2) dans `assets/viewers.js`. Le pont Rust est `src/media_viewer.rs`. Un échec affiche « aperçu indisponible », jamais une panique.
@@ -449,7 +457,7 @@ flowchart TB
   Haut --> b
 ```
 
-L'onglet **Relecture** de la fiche du média (`/media/:id/review`) reprend la mise en page du Vision Lab. Il remplace le lecteur de D217. Un clic sur un mot déplace la lecture. Le texte et la frise partagent le curseur. `/streams/:id/review` relit une fenêtre de 6 h au plus d'un flux à audio conservé, sans attribution.
+La page **Relecture** du média (`/media/:id/review`, ouverte depuis ses analyses) reprend la mise en page du Vision Lab. Il remplace le lecteur de D217. Un clic sur un mot déplace la lecture. Le texte et la frise partagent le curseur. `/streams/:id/review` relit une fenêtre de 6 h au plus d'un flux à audio conservé, sans attribution.
 
 Principes :
 

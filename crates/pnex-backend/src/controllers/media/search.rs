@@ -9,6 +9,8 @@ pub(super) struct SearchQuery {
     q: String,
     kind: Option<String>,
     k: Option<u64>,
+    /// Label filter `name` or `name:value`, as in the media list.
+    label: Option<String>,
 }
 
 /// Ranked search hits.
@@ -40,7 +42,8 @@ pub(super) struct MediaIndexState {
     description = "Lexical full-text search (with trigram fallback for near-miss codes) over the current versions of indexed documents and tables. Snippets mark matches between `⟦` and `⟧`.",
     params(SearchQuery),
     responses(
-        (status = 200, body = MediaSearchHits)
+        (status = 200, body = MediaSearchHits),
+        (status = 400, description = "Invalid `label` filter (`field-invalid`, `label`: `invalid`)", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -50,9 +53,21 @@ pub(super) async fn search(
     Query(q): Query<SearchQuery>,
 ) -> Result<Response> {
     let kind = q.kind.as_deref().filter(|k| doc_search::is_indexed_kind(k));
-    let hits = doc_search::search(&ctx.db, org.org.id, &q.q, kind, q.k.unwrap_or(20), None)
-        .await
-        .map_err(crate::controllers::db_error)?;
+    let assets = match labelled_ids(&ctx.db, org.org.id, q.label.as_deref()).await? {
+        Ok(ids) => ids,
+        Err(refused) => return Ok(refused),
+    };
+    let hits = doc_search::search(
+        &ctx.db,
+        org.org.id,
+        &q.q,
+        kind,
+        q.k.unwrap_or(20),
+        None,
+        assets,
+    )
+    .await
+    .map_err(crate::controllers::db_error)?;
     format::json(MediaSearchHits { hits })
 }
 

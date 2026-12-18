@@ -14,8 +14,8 @@ use loco_rs::app::AppContext;
 use loco_rs::bgworker::BackgroundWorker;
 use pnex_core::err_codes;
 use pnex_core::media_analysis::{
-    steps_for_kind, AnalysisStep, MediaAnalysis, StepOffer, LARGE_CALLS, STATE_DONE, STATE_FAILED,
-    STATE_QUEUED, STATE_RUNNING,
+    steps_for_kind, AnalysisState, AnalysisStep, MediaAnalysis, StepOffer, LARGE_CALLS, STATE_DONE,
+    STATE_FAILED, STATE_QUEUED, STATE_RUNNING,
 };
 use pnex_core::pages::{PageWrite, PageWriteMode};
 use pnex_core::LlmUsage;
@@ -225,6 +225,54 @@ pub async fn list(
     .all(db)
     .await?;
     Ok(rows.iter().filter_map(Row::view).collect())
+}
+
+/// State of the analyses of each version, search index included, taken
+/// together: one in flight, else one failed, else done. A version where none
+/// ran is absent.
+pub async fn states_of(
+    db: &DatabaseConnection,
+    org_id: i64,
+    versions: &[Uuid],
+) -> Result<std::collections::HashMap<Uuid, AnalysisState>, DbErr> {
+    if versions.is_empty() {
+        return Ok(Default::default());
+    }
+    let rows = db
+        .query_all_raw(stmt(
+            "SELECT id, bool_or(state = 'flying') AS flying, bool_or(state = 'failed') AS failed
+             FROM (
+               SELECT media_version_id AS id,
+                      CASE WHEN state = 'queued' THEN 'flying'
+                           WHEN state = 'running'
+                             AND updated_at >= now() - make_interval(secs => $3) THEN 'flying'
+                           WHEN state = 'done' THEN 'done' ELSE 'failed' END AS state
+               FROM media_analyses WHERE org_id = $1 AND media_version_id = ANY($2)
+               UNION ALL
+               SELECT media_version_id,
+                      CASE WHEN status IN ('pending', 'extracting') THEN 'flying'
+                           WHEN status = 'indexed' THEN 'done' ELSE 'failed' END
+               FROM media_text_index WHERE org_id = $1 AND media_version_id = ANY($2)
+             ) s GROUP BY id",
+            vec![
+                org_id.into(),
+                versions.to_vec().into(),
+                (STALE_SECS as f64).into(),
+            ],
+        ))
+        .await?;
+    rows.iter()
+        .map(|r| {
+            let state = if r.try_get("", "flying")? {
+                AnalysisState::Running
+            } else if r.try_get("", "failed")? {
+                AnalysisState::Failed
+            } else {
+                AnalysisState::Done
+            };
+            Ok((r.try_get("", "id")?, state))
+        })
+        .collect()
 }
 
 /// `result_ref` of the finished `step` of a version of the org.

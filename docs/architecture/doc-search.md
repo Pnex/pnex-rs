@@ -102,7 +102,7 @@ Les identifiants F1–F15 sont stables (cités par `pages.md`).
 | F4 | L'utilisateur avec `media:write` doit pouvoir réindexer. Supprimer le média doit supprimer ses passages. | codé |
 | F5 | L'org doit dédupliquer par `media_versions.sha256`. | codé (bibliothèque) |
 | F6 | L'API et la médiathèque doivent offrir la recherche. | codé (lexicale) |
-| F7 | La recherche doit filtrer par type, date, étiquettes et objet rattaché. | type seul codé |
+| F7 | La recherche doit filtrer par type, date, étiquettes et objet rattaché. | type et étiquettes codés |
 | F8 | Chaque hit doit donner le document, la page ou section, et un extrait balisé. | codé |
 | F9 | Le lecteur PDF doit ouvrir le document à la page citée. | proposé |
 | F10 | L'assistant doit chercher avec ses outils dédiés (§6.4). | codé |
@@ -139,7 +139,7 @@ Exigences transverses :
 
 | Route | Permission | Effet |
 |---|---|---|
-| `GET /api/v1/media/search?q=&kind=&k=` | `media:read` | recherche lexicale, `k` ≤ `50` |
+| `GET /api/v1/media/search?q=&kind=&k=&label=` | `media:read` | recherche lexicale, `k` ≤ `50` |
 | `GET /api/v1/media/chunks/{chunk_id}?context=` | `media:read` | un passage et ses voisins |
 | `GET /api/v1/media/{id}/index` | `media:read` | état d'indexation de la version courante |
 | `POST /api/v1/media/{id}/index` | `media:write` | réindexation (F4) |

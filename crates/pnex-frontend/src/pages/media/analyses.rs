@@ -1,4 +1,4 @@
-//! "Analyses" card of an asset (media.md D213): one line
+//! "Analyses" pane of an asset (media.md D213): one line
 //! per step proposed for its kind (index, summary...), state, error,
 //! Launch / Relaunch, and "Relaunch all". A step needing an LLM without a
 //! provider is shown greyed with a link to the org detail (P2). Writers
@@ -90,7 +90,12 @@ fn in_flight(state: &api::media::AnalysesState) -> bool {
 }
 
 #[component]
-pub(super) fn AnalysesCard(asset_id: String, can_write: bool) -> Element {
+pub(super) fn AnalysesPane(
+    asset_id: String,
+    can_write: bool,
+    /// The last step in flight ended: the list shows another state.
+    on_finished: Callback<()>,
+) -> Element {
     let mut state = use_signal(|| None::<Result<api::media::AnalysesState, String>>);
     let mut busy = use_signal(|| false);
     // Steps waiting for the large-file confirmation, with the estimate.
@@ -110,7 +115,11 @@ pub(super) fn AnalysesCard(asset_id: String, can_write: bool) -> Element {
                     let next = api::media::analyses(&id)
                         .await
                         .map_err(|e| crate::api::error_i18n::localize(&e));
+                    let ended = flying && matches!(&next, Ok(s) if !in_flight(s));
                     state.set(Some(next));
+                    if ended {
+                        on_finished.call(());
+                    }
                     first = false;
                 }
                 sleep(std::time::Duration::from_secs(POLL_SECS)).await;
@@ -171,9 +180,8 @@ pub(super) fn AnalysesCard(asset_id: String, can_write: bool) -> Element {
     };
 
     rsx! {
-        div { class: "rounded-xl border border-gray-200 bg-white p-4",
-            div { class: "flex items-center justify-between gap-2",
-                h3 { class: "text-sm font-semibold text-gray-700", {t!("media-analysis-title")} }
+        div {
+            div { class: "flex justify-end",
                 if can_write && runnable.len() > 1 {
                     button {
                         class: "text-xs text-signal-600 hover:underline disabled:opacity-50",
@@ -191,7 +199,7 @@ pub(super) fn AnalysesCard(asset_id: String, can_write: bool) -> Element {
             if let Some(err) = load_error {
                 div { class: "mt-2 text-sm text-red-600", "{err}" }
             }
-            ul { class: "mt-2 divide-y divide-gray-100",
+            ul { class: "divide-y divide-line",
                 for offer in offers {
                     StepLine {
                         key: "{offer.step.as_str()}",

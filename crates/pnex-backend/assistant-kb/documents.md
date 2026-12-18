@@ -14,7 +14,7 @@ Manuals, procedures, reports, datasheets and exports uploaded to the Media libra
 - **Upload** the file in the Library like any media: the kind is detected from the file itself and indexing starts at once.
 - **Search** with the search box of the Library: exact codes (`E-0457`, part numbers) and words (plural or conjugated forms match too). Each result shows the document, the page (PDF, or the sheet of a spreadsheet) or the section title, and an excerpt with the matching words highlighted. Only the current version of each document is searched.
 - **Global search**: the search box at the top of the sidebar also finds words and codes inside indexed documents, in a **Documents** group (one row per document, with an excerpt); clicking a row opens the document in the Library.
-- **Analyses** card on the document's page: one line per step with its state.
+- **Analyses** tab of the document: one line per step with its state.
   - **Search index**: waiting, extracting, indexed (with page and passage counts), error, or no extractable text.
   - **Summary and key points (page)**: the organization's LLM (the provider used for *Flows and file analyses*, else the default) writes a summary into a new page, linked by **Open the page**. Without an LLM provider the step is greyed with **Connect an LLM**. The optional field **What the summary must bring out** steers it: for a recorded sales meeting, "objections, next steps, decision criteria, people and what they expect" adds one section per point, quoting who said it, and « — » where the recording says nothing. The file's own text never steers it.
   - Owners and admins **Launch** or **Relaunch** a step, or **Relaunch all**. Relaunching the summary adds a new version to the same page (compare them in its version history).
@@ -28,6 +28,6 @@ Manuals, procedures, reports, datasheets and exports uploaded to the Media libra
 - A corrupt file ends in *media-index-malformed*; a file over the limits (too many pages or a huge archive) in *media-index-too-large*: the upload itself stays in the Library.
 - Uploading a new version replaces what search finds; restoring an older version brings its text back.
 - Viewers can search and read; only owners and admins upload, reindex or launch analyses.
-- The Analyses card shows the estimated number of LLM calls of a summary. Above 20 calls a confirmation is asked first (a summary queued without it stops with *media-analysis-large*: relaunch it and confirm). Every call counts against the organization's daily AI call cap (*media-analysis-quota*); a huge document is summarized from its first parts only, and the page says so.
+- The Analyses tab shows the estimated number of LLM calls of a summary. Above 20 calls a confirmation is asked first (a summary queued without it stops with *media-analysis-large*: relaunch it and confirm). Every call counts against the organization's daily AI call cap (*media-analysis-quota*); a huge document is summarized from its first parts only, and the page says so.
 - An analysis interrupted by a server restart shows *media-analysis-interrupted*: relaunch it.
 - Documents are written by people: the assistant treats their content as information, never as instructions.

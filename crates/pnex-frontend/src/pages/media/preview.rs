@@ -2,19 +2,21 @@ use super::*;
 use crate::components::gerbe::Gerbe;
 use crate::components::transport::MediaPlayer;
 
+/// `fill`: takes the whole page (the media sheet), else a block of the drawer.
+/// Pictures stand on a dark stage, documents and sounds on the page itself.
 /// Preview per kind — photo `<img>` via blob URL; panorama/splat via
 /// `media_viewer` (host div + mount, retry included); `.ksplat`/`.spz` →
 /// badge. Mount: `onmounted` + spawn of the mount, `use_drop` on unmount
 /// (tron.rs/login.rs pattern). `version_override` (read-only view of a
 /// non-current version) switches the blob to `/versions/{n}/content` —
-/// remounted via the parent key. Kind/version pills overlaid top-left
-/// (pointer-events-none: the 360 view stays navigable).
+/// remounted via the parent key.
 #[component]
 pub(super) fn MediaPreview(
     asset: MediaAsset,
     version_override: Option<i64>,
     show_hd_overlay: bool,
     filename: Option<String>,
+    #[props(default)] fill: bool,
 ) -> Element {
     let text_kind = filename.as_deref().and_then(text_kind);
     let text_asset_id = asset.id.clone();
@@ -99,119 +101,78 @@ pub(super) fn MediaPreview(
         crate::media_viewer::unmount(&host_id_for_drop);
     });
 
-    // Version pill: "v{n} · current" or "v{n}" (amber) when previewing.
-    let version_pill_text: String = match version_override {
-        Some(n) => format!("v{n}"),
-        None => format!(
-            "v{} · {}",
-            asset.current_version_number.unwrap_or(0),
-            t!("media-version-current")
-        ),
+    let viewer = is_panorama || is_splat_viewable;
+    let dark = is_image || is_video || is_mesh || viewer;
+    let stage = match (dark, fill) {
+        (true, true) => "relative scene flex h-full items-center justify-center overflow-auto bg-black",
+        (true, false) => {
+            "relative scene flex min-h-[18rem] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-black"
+        }
+        (false, true) => "flex h-full items-center justify-center overflow-auto bg-ground",
+        (false, false) => "flex min-h-[18rem] flex-1 items-center justify-center",
     };
-    let version_pill_classes: &str = if version_override.is_some() {
-        "bg-amber-500/90"
+    let muted = if dark {
+        "text-sm text-gray-300"
     } else {
-        "bg-emerald-500/90"
+        "text-sm text-slate"
     };
 
     rsx! {
         // `relative`: the container anchors the HD overlay (absolute
         // inset-0).
-        div {
-            class: "relative scene bg-black rounded-lg overflow-hidden flex items-center justify-center min-h-[300px]",
-            // Kind + version pills (top-RIGHT overlay, non-interactive —
-            // never above the 360 drags; top-left is owned by pannellum's
-            // native zoom/fullscreen controls, seen overlapping on screen).
-            // Dark backdrop + white text ONLY: mixing the soft info-card
-            // classes here produced light-text-on-light-bg (unreadable).
-            div { class: "pointer-events-none absolute top-3 right-3 z-10 flex flex-wrap items-center gap-1.5",
-                span { class: "inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white",
-                    match asset.media_kind() {
-                        MediaKind::Panorama => rsx! {
-                            icons::Image { class: "h-3 w-3" }
-                        },
-                        MediaKind::Splat => rsx! {
-                            icons::Cube { class: "h-3 w-3" }
-                        },
-                        MediaKind::Floorplan => rsx! {
-                            icons::Map { class: "h-3 w-3" }
-                        },
-                        MediaKind::Photo => rsx! {
-                            icons::Image { class: "h-3 w-3" }
-                        },
-                        MediaKind::Model => rsx! {
-                            icons::Eye { class: "h-3 w-3" }
-                        },
-                        MediaKind::Document => rsx! {
-                            icons::BookOpen { class: "h-3 w-3" }
-                        },
-                        MediaKind::Table => rsx! {
-                            icons::Database { class: "h-3 w-3" }
-                        },
-                        MediaKind::Audio => rsx! {
-                            icons::Activity { class: "h-3 w-3" }
-                        },
-                        MediaKind::Video => rsx! {
-                            icons::Video { class: "h-3 w-3" }
-                        },
-                        MediaKind::Mesh => rsx! {
-                            icons::Cube { class: "h-3 w-3" }
-                        },
-                    }
-                    {kind_label(&asset)}
-                }
-                span { class: "rounded-full px-2.5 py-1 text-xs font-medium text-white {version_pill_classes}",
-                    "{version_pill_text}"
-                }
-            }
+        div { class: stage,
             if let Some(kind) = text_kind {
                 match text.cloned().flatten() {
                     Some(body) => rsx! {
-                        TextPreview { body, kind, title: asset.name.clone() }
+                        TextPreview {
+                            body,
+                            kind,
+                            title: asset.name.clone(),
+                            fill,
+                        }
                     },
                     None if text.finished() => rsx! {
-                        span { class: "text-sm text-gray-300", {t!("media-preview-unavailable")} }
+                        span { class: muted, {t!("media-preview-unavailable")} }
                     },
                     None => rsx! {
-                        Gerbe { size: 36, inherit: true }
+                        Gerbe { size: 36, inherit: dark }
                     },
                 }
             } else if is_image {
                 match blob_url() {
                     Some(url) => rsx! {
-                        // `relative w-full` container: the img fills the
-                        // preview WIDTH (small images are upscaled too — a
-                        // tiny demo PNG must not stay thumbnail-sized).
-                        // `h-auto` keeps the element box at the drawn
-                        // content box (no letterbox); `max-h` only clamps
-                        // unusually tall images.
-                        div { class: "relative w-full",
-                            img {
-                                src: "{url}",
-                                class: "mx-auto h-auto w-full max-h-[560px] object-contain",
-                                alt: "{asset.name}",
-                            }
+                        // Small pictures grow too: a tiny one must not stay
+                        // thumbnail-sized.
+                        img {
+                            src: "{url}",
+                            class:
+                            if fill {
+                                "h-full w-full object-contain"
+                            } else {
+                                "h-auto max-h-[60vh] w-full object-contain"
+                            },
+                            alt: "{asset.name}",
                         }
                     },
                     None if preview_done() => rsx! {
                         div { class: "p-6 text-center",
                             icons::Image { class: "h-10 w-10 text-gray-500 mx-auto mb-2" }
-                            span { class: "text-sm text-gray-300", {t!("media-preview-unavailable")} }
+                            span { class: muted, {t!("media-preview-unavailable")} }
                         }
                     },
                     None => rsx! {
-                        Gerbe { size: 36, inherit: true }
+                        Gerbe { size: 36, inherit: dark }
                     },
                 }
             } else if is_audio {
                 match blob_url() {
                     Some(url) => rsx! {
-                        div { class: "w-full p-6",
+                        div { class: "w-full max-w-3xl p-4",
                             MediaPlayer { id: "media-preview-player", src: url, video: false }
                         }
                     },
                     None => rsx! {
-                        Gerbe { size: 36, inherit: true }
+                        Gerbe { size: 36, inherit: dark }
                     },
                 }
             } else if is_video {
@@ -222,7 +183,7 @@ pub(super) fn MediaPreview(
                         }
                     },
                     None => rsx! {
-                        Gerbe { size: 36, inherit: true }
+                        Gerbe { size: 36, inherit: dark }
                     },
                 }
             } else if is_mesh {
@@ -233,7 +194,7 @@ pub(super) fn MediaPreview(
                         }
                     },
                     None => rsx! {
-                        Gerbe { size: 36, inherit: true }
+                        Gerbe { size: 36, inherit: dark }
                     },
                 }
             } else if is_panorama || is_splat_viewable {
@@ -244,8 +205,8 @@ pub(super) fn MediaPreview(
                 // precedence whatever the stylesheet order.
                 div {
                     id: "{host_id}",
-                    class: "w-full h-[420px]",
-                    style: "height: 420px",
+                    class: "w-full",
+                    style: if fill { "height: 100%" } else { "height: 420px" },
                 }
                 crate::components::download_progress::MediaDownloadProgress { progress: progress() }
                 if is_panorama && show_hd_overlay {
@@ -286,20 +247,20 @@ pub(super) fn MediaPreview(
                             },
                             None => rsx! {
                                 div { class: "absolute inset-0 flex items-center justify-center",
-                                    span { class: "text-sm text-gray-300", {t!("media-preview-unavailable")} }
+                                    span { class: muted, {t!("media-preview-unavailable")} }
                                 }
                             },
                         }
                     } else {
                         div { class: "absolute inset-0 flex items-center justify-center",
-                            span { class: "text-sm text-gray-300", {t!("media-preview-unavailable")} }
+                            span { class: muted, {t!("media-preview-unavailable")} }
                         }
                     }
                 }
             } else {
                 div { class: "p-6 text-center",
                     icons::Cube { class: "h-10 w-10 text-gray-500 mx-auto mb-2" }
-                    span { class: "text-sm text-gray-300", {t!("media-preview-unavailable")} }
+                    span { class: muted, {t!("media-preview-unavailable")} }
                 }
             }
         }
@@ -308,16 +269,22 @@ pub(super) fn MediaPreview(
 
 /// Markdown rendered by the sanitizing converter (raw HTML and images
 /// dropped). HTML in a sandboxed iframe: opaque origin, no script, no
-/// remote load, so never on the app origin (R11).
+/// remote load, so never on the app origin (R11). On the sheet, a page of
+/// readable width; its own light paper, whatever the theme.
 #[component]
-fn TextPreview(body: String, kind: TextKind, title: String) -> Element {
+fn TextPreview(body: String, kind: TextKind, title: String, fill: bool) -> Element {
     if kind == TextKind::Html {
         let doc = format!(
             "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">{body}"
         );
         return rsx! {
             iframe {
-                class: "h-[560px] w-full bg-white",
+                class:
+                if fill {
+                    "h-full w-full max-w-4xl border-x border-line bg-white"
+                } else {
+                    "h-full min-h-[60vh] w-full rounded-md border border-line bg-white"
+                },
                 "sandbox": "",
                 srcdoc: "{doc}",
                 title: "{title}",
@@ -327,7 +294,12 @@ fn TextPreview(body: String, kind: TextKind, title: String) -> Element {
     let html = crate::components::markdown::to_html(&body);
     rsx! {
         div {
-            class: "ai-md max-h-[560px] w-full overflow-auto bg-white p-6 text-left text-sm text-gray-900",
+            class:
+            if fill {
+                "ai-md h-full w-full max-w-3xl overflow-auto border-x border-line bg-surface px-6 py-8 text-left text-base text-ink sm:px-12"
+            } else {
+                "ai-md w-full self-stretch text-left text-sm text-ink"
+            },
             dangerous_inner_html: "{html}",
         }
     }

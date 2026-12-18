@@ -1084,11 +1084,18 @@ impl Run {
             text: text.chars().take(EXTRACT_MAX).collect(),
             sha256: sha,
             from: Some(href),
+            title: self.title().await,
             file: stored.then_some(file),
             bytes: Some(bytes),
             cards: Vec::new(),
         });
         Ok(StepOk::default())
+    }
+
+    async fn title(&self) -> Option<String> {
+        self.eval::<String>("document.title || ''".into())
+            .await
+            .filter(|t| !t.trim().is_empty())
     }
 
     fn push_extract(&mut self, e: RunExtract) {
@@ -1124,6 +1131,7 @@ impl Run {
                 sha256: sha256_hex(text.as_bytes()),
                 text: text.chars().take(EXTRACT_MAX).collect(),
                 from: Some(self.url().await),
+                title: self.title().await,
                 file: None,
                 bytes: None,
                 cards,
@@ -1159,6 +1167,7 @@ impl Run {
             sha256: sha256_hex(text.as_bytes()),
             text: text.chars().take(EXTRACT_MAX).collect(),
             from: Some(self.url().await),
+            title: self.title().await,
             file: None,
             bytes: None,
             cards: Vec::new(),
