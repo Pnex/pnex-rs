@@ -35,7 +35,7 @@ const POLL_EVERY: Duration = Duration::from_secs(2);
 /// Internal runs played at once by one backend process.
 const CONCURRENT: usize = 4;
 /// What the model reads of one input file.
-const INPUT_MAX_BYTES: u64 = 64 * 1024;
+pub const INPUT_MAX_BYTES: u64 = 64 * 1024;
 /// Past the run's own timeout: the lease only gives the job back when the process died.
 const LEASE_MARGIN_SECS: u32 = 120;
 /// What the journal keeps of one model answer.

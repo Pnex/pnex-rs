@@ -21,12 +21,17 @@ pub async fn launch(proposal: &str) -> Result<ManifestLaunch, ApiError> {
     client::request(Method::GET, &path, None).await
 }
 
-/// Who decides when a machine applies manifests.
-pub async fn approval() -> Result<ManifestApproval, ApiError> {
-    client::request(Method::GET, "/api/v1/manifests/approval", None).await
+/// Who decides when a service account applies manifests.
+pub async fn approval(account: &str) -> Result<ManifestApproval, ApiError> {
+    let path = format!("/api/v1/manifests/approvals/{account}");
+    client::request(Method::GET, &path, None).await
 }
 
-pub async fn set_approval(new: &ManifestApproval) -> Result<ManifestApproval, ApiError> {
+pub async fn set_approval(
+    account: &str,
+    new: &ManifestApproval,
+) -> Result<ManifestApproval, ApiError> {
+    let path = format!("/api/v1/manifests/approvals/{account}");
     let body = serde_json::to_value(new).expect("serialisable");
-    client::request(Method::PUT, "/api/v1/manifests/approval", Some(body)).await
+    client::request(Method::PUT, &path, Some(body)).await
 }

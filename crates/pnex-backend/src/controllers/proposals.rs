@@ -360,6 +360,12 @@ async fn decide(
             pnex_core::err_codes::FIELD_INVALID,
         ));
     }
+    if kind == ProposalKind::ManifestApply && body.decision == DecisionKind::Accept {
+        use crate::services::manifest_launches::check_seen;
+        if let Err(e) = check_seen(&ctx.db, org.org.id, id, body.seen.as_deref()).await {
+            return super::manifests::launch_error(e);
+        }
+    }
     // A pack may reserve its decisions to validators (`<pack>:validate`, parts-docs.md PD1d).
     let pack = match proposals::pack_of(&ctx.db, org.org.id, id).await {
         Ok(p) => p,
@@ -430,7 +436,7 @@ async fn decide_launch(
     body: &ProposalDecision,
 ) -> Result<Response> {
     use super::manifests::launch_error;
-    use crate::services::manifest_launches::{self, Decider, LaunchError};
+    use crate::services::manifest_launches::{self, Decider};
     // Another value is another launch.
     if body.values.is_some() {
         return Ok(super::field_error(
@@ -439,9 +445,8 @@ async fn decide_launch(
         ));
     }
     if body.decision == DecisionKind::Reject {
-        return match manifest_launches::applying(&ctx.db, org.org.id, id).await {
-            Ok(false) => decide_now(ctx, org, id, ProposalKind::ManifestApply, body).await,
-            Ok(true) => launch_error(LaunchError::Applying),
+        return match manifest_launches::hold(&ctx.db, org.org.id, id).await {
+            Ok(()) => decide_now(ctx, org, id, ProposalKind::ManifestApply, body).await,
             Err(e) => launch_error(e),
         };
     }
@@ -449,6 +454,8 @@ async fn decide_launch(
         caller: crate::services::manifests::Caller::Request(headers),
         grants: org.grants.clone(),
         user_id: org.auth.user.id,
+        // Checked; empty matches no digest.
+        seen: Some(body.seen.clone().unwrap_or_default()),
     };
     let reason = body.reason.as_deref().map(str::trim);
     let reason = reason.filter(|r| !r.is_empty()).map(str::to_string);

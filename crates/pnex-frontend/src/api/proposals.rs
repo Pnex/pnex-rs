@@ -69,11 +69,13 @@ pub async fn decide(
     decision: DecisionKind,
     reason: Option<String>,
     values: Option<serde_json::Map<String, serde_json::Value>>,
+    seen: Option<String>,
 ) -> Result<ProposalView, ApiError> {
     let body = ProposalDecision {
         decision,
         reason,
         values,
+        seen,
     };
     client::request(
         reqwest::Method::POST,

@@ -381,6 +381,7 @@ pub async fn propose_accepted(
         ..actor.clone()
     };
     let accept = ProposalDecision {
+        seen: None,
         decision: DecisionKind::Accept,
         reason: Some(rule.to_string()),
         values: None,

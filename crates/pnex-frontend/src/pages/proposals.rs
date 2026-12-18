@@ -140,6 +140,7 @@ pub fn Proposals(origin: String) -> Element {
     let mut dialog = use_signal(|| None::<(ProposalView, DecisionKind)>);
     let mut batch_reject = use_signal(|| false);
     let mut reassign = use_signal(|| None::<ProposalView>);
+    let mut seen = use_signal(|| None::<(String, String)>);
 
     let o = origin.clone();
     let rows = use_resource(move || {
@@ -209,7 +210,9 @@ pub fn Proposals(origin: String) -> Element {
     };
     let decide = move |id: String, d: DecisionKind| {
         spawn(async move {
-            match api::proposals::decide(&id, d, None, None).await {
+            // The differences on screen, when the proposal has some of its own.
+            let read = seen.peek().clone().filter(|(of, _)| *of == id);
+            match api::proposals::decide(&id, d, None, None, read.map(|r| r.1)).await {
                 Ok(_) => {
                     checked.with_mut(|c| {
                         c.remove(&id);
@@ -231,7 +234,9 @@ pub fn Proposals(origin: String) -> Element {
         spawn(async move {
             let mut ok = true;
             for id in &ids {
-                if let Err(e) = api::proposals::decide(id, DecisionKind::Accept, None, None).await {
+                if let Err(e) =
+                    api::proposals::decide(id, DecisionKind::Accept, None, None, None).await
+                {
                     ok = false;
                     toasts::error(e);
                 }
@@ -461,6 +466,7 @@ pub fn Proposals(origin: String) -> Element {
                     if let Some(p) = shown.clone() {
                         Detail {
                             refresh: reload(),
+                            on_read: move |r| seen.set(Some(r)),
                             proposal: p,
                             can_decide,
                             on_close: move |_| current.set(None),
@@ -546,6 +552,8 @@ fn Detail(
     proposal: ProposalView,
     /// Changes when the page reads its rows again.
     refresh: u32,
+    /// Id of the proposal and digest of the differences shown.
+    on_read: EventHandler<(String, String)>,
     can_decide: bool,
     on_close: EventHandler<()>,
     on_accept: EventHandler<String>,
@@ -691,7 +699,11 @@ fn Detail(
                     if p.kind == ProposalKind::InstructionVersion {
                         SkillDraft { values: p.values.clone() }
                     } else if p.kind == ProposalKind::ManifestApply {
-                        LaunchChanges { proposal: p.id.clone(), refresh }
+                        LaunchChanges {
+                            proposal: p.id.clone(),
+                            refresh,
+                            on_read,
+                        }
                     } else {
                         section { class: "space-y-2",
                             h3 { class: "text-sm font-semibold text-ink", {t!("proposals-changes")} }
@@ -990,7 +1002,7 @@ fn BatchReject(ids: Vec<String>, on_close: EventHandler<()>, on_done: EventHandl
             let mut ok = true;
             for id in &ids {
                 if let Err(e) =
-                    api::proposals::decide(id, DecisionKind::Reject, r.clone(), None).await
+                    api::proposals::decide(id, DecisionKind::Reject, r.clone(), None, None).await
                 {
                     ok = false;
                     toasts::error(e);

@@ -1,5 +1,4 @@
-//! Who decides when a service account applies manifests (api.md D1355), on the service
-//! accounts tab.
+//! Who decides when one service account applies manifests (api.md D1355).
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
@@ -7,67 +6,47 @@ use pnex_core::manifest::ManifestApproval;
 use pnex_core::ontology::proposal::Routing;
 
 use crate::api;
+use crate::api::iam::ServiceAccount;
 use crate::components::assignee_picker::use_assignee_choices;
 use crate::components::crud::form::FormDialog;
-use crate::components::routing_editor::{steps_label, RoutingEditor};
-use crate::components::ui::{BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP};
-use crate::state::access::can;
+use crate::components::routing_editor::RoutingEditor;
+use crate::components::ui::{FIELD_ERROR, FIELD_HELP};
 use crate::state::toasts;
 
+/// Opened from the row of the account.
 #[component]
-pub(super) fn MachineApproval() -> Element {
-    let mut reload = use_signal(|| 0u32);
-    let mut editing = use_signal(|| false);
-    let choices = use_assignee_choices();
-    let allowed = can("manifests:manage");
+pub(super) fn MachineApproval(
+    account: ServiceAccount,
+    on_close: EventHandler<()>,
+    on_saved: EventHandler<()>,
+) -> Element {
+    let id = account.id.clone();
     let setting = use_resource(move || {
-        let _ = reload();
-        async move {
-            match allowed {
-                true => api::manifests::approval().await.ok(),
-                false => None,
-            }
+        let id = id.clone();
+        async move { api::manifests::approval(&id).await }
+    });
+    use_effect(move || {
+        if let Some(Err(e)) = &*setting.read() {
+            toasts::error(e.clone());
+            on_close.call(());
         }
     });
-    let Some(Some(now)) = setting() else {
+    let Some(Ok(now)) = setting() else {
         return rsx! {};
     };
-    let names = choices.read().clone().unwrap_or_default();
-    let who = match now.automatic {
-        true => t!("machine-approval-automatic").to_string(),
-        false => steps_label(&names, &now.routing.approval),
-    };
     rsx! {
-        section {
-            class: "mb-4 flex flex-wrap items-start justify-between gap-2 rounded-md border border-line p-3",
-            "data-testid": "machine-approval",
-            div { class: "min-w-0 max-w-prose",
-                h2 { class: "text-sm font-semibold text-ink", {t!("machine-approval-title")} }
-                p { class: "mt-1 text-sm text-ink", "{who}" }
-                p { class: FIELD_HELP, {t!("machine-approval-help")} }
-            }
-            button {
-                class: BTN_SECONDARY_SM,
-                r#type: "button",
-                onclick: move |_| editing.set(true),
-                {t!("access-edit")}
-            }
-        }
-        if editing() {
-            ApprovalDialog {
-                now,
-                on_close: move |_| editing.set(false),
-                on_saved: move |_| {
-                    editing.set(false);
-                    reload.with_mut(|n| *n += 1);
-                },
-            }
+        ApprovalDialog {
+            account,
+            now,
+            on_close,
+            on_saved,
         }
     }
 }
 
 #[component]
 fn ApprovalDialog(
+    account: ServiceAccount,
     now: ManifestApproval,
     on_close: EventHandler<()>,
     on_saved: EventHandler<()>,
@@ -85,9 +64,10 @@ fn ApprovalDialog(
             automatic: automatic(),
             routing,
         };
+        let id = account.id.clone();
         busy.set(true);
         spawn(async move {
-            match api::manifests::set_approval(&new).await {
+            match api::manifests::set_approval(&id, &new).await {
                 Ok(_) => {
                     toasts::success("toast-saved");
                     on_saved.call(());
@@ -99,13 +79,14 @@ fn ApprovalDialog(
     };
     rsx! {
         FormDialog {
-            title: t!("machine-approval-title").to_string(),
+            title: t!("machine-approval-title", name : account.name.clone()).to_string(),
             submit_label: t!("common-save").to_string(),
             max_width: "max-w-2xl".to_string(),
             on_close: move |_| on_close.call(()),
             on_submit: save,
             busy: busy(),
             valid: true,
+            p { class: FIELD_HELP, {t!("machine-approval-help")} }
             div {
                 label { class: "flex items-center gap-2 text-sm text-ink",
                     input {

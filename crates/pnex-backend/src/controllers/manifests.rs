@@ -146,7 +146,7 @@ pub(super) fn launch_error(e: LaunchError) -> Result<Response> {
     tag = "manifests",
     operation_id = "manifests_apply",
     summary = "Apply YAML manifests from a machine",
-    description = "For the access key of a service account; a person applies with their own rights (`pnex apply`) and gets 403 `access-key-required`. Files one request for all the documents, with their differences, and the organisation's setting decides who accepts it: a person by default, a validator agent, several steps, or nobody (`automatic`). Accepted by a person, it writes with that person's rights; accepted by a validator or automatically, with the roles of the service account. What those roles do not allow, and access and roles (`Role`, `Team`, `ServiceAccount`), always wait for a person. Deletes nothing and deploys no flow. `unchanged` files nothing; the same documents sent again while they wait answer the same request. The documents are kept encrypted and erased with the decision. Needs `manifests:apply`.",
+    description = "For the access key of a service account; a person applies with their own rights (`pnex apply`) and gets 403 `access-key-required`. Files one request for all the documents, with their differences, and the setting of the service account decides who accepts it: a person by default, a validator agent, several steps, or nobody (`automatic`). Accepted by a person, it writes with that person's rights; accepted by a validator or automatically, with the roles of the service account. What those roles do not allow, and access and roles (`Role`, `Team`, `ServiceAccount`), always wait for a person. Deletes nothing and deploys no flow. `unchanged` files nothing; the same documents sent again while they wait answer the same request. The documents are kept encrypted and erased with the decision. Needs `manifests:apply`.",
     request_body = ManifestApply,
     responses(
         (status = 200, description = "The launch: `state` says whether it waits, was applied or failed", body = ManifestLaunch),
@@ -223,17 +223,26 @@ async fn launch(
 /// Who decides.
 #[utoipa::path(
     get,
-    path = "/api/v1/manifests/approval",
+    path = "/api/v1/manifests/approvals/{id}",
     tag = "manifests",
-    operation_id = "manifests_approval_get",
-    summary = "Read who decides when a machine applies manifests",
-    description = "The organisation's setting; without one, a person decides. Needs `manifests:manage`.",
-    responses((status = 200, body = ManifestApproval)),
+    operation_id = "manifests_approvals_get",
+    summary = "Read who decides when a service account applies manifests",
+    description = "The setting of one service account; without one, a person decides. Needs `manifests:manage`.",
+    params(("id" = String, Path, format = "uuid", description = "Service account id")),
+    responses(
+        (status = 200, body = ManifestApproval),
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail)
+    ),
     security(("bearer" = [], "org" = []))
 )]
 #[debug_handler(state = AppContext)]
-async fn approval(State(ctx): State<AppContext>, org: OrgContext) -> Result<Response> {
-    match launches::approval(&ctx.db, org.org.id).await {
+async fn approval(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+) -> Result<Response> {
+    let id = super::ontology::parse_uuid(&id)?;
+    match launches::approval(&ctx.db, org.org.id, id).await {
         Ok(v) => format::json(v),
         Err(e) => launch_error(e),
     }
@@ -242,15 +251,17 @@ async fn approval(State(ctx): State<AppContext>, org: OrgContext) -> Result<Resp
 /// Chooses who decides.
 #[utoipa::path(
     put,
-    path = "/api/v1/manifests/approval",
+    path = "/api/v1/manifests/approvals/{id}",
     tag = "manifests",
-    operation_id = "manifests_approval_set",
-    summary = "Choose who decides when a machine applies manifests",
+    operation_id = "manifests_approvals_set",
+    summary = "Choose who decides when a service account applies manifests",
     description = "Replaces the setting, for the launches to come: those that wait keep their steps. `automatic` applies at once with the roles of the service account. A step may be a validator agent, first only. Needs `manifests:manage`.",
+    params(("id" = String, Path, format = "uuid", description = "Service account id")),
     request_body = ManifestApproval,
     responses(
         (status = 200, body = ManifestApproval),
-        (status = 400, description = "Unknown member, team, role or agent, or an impossible delay (`routing.<field>`)", body = crate::openapi::ErrorDetail)
+        (status = 400, description = "Unknown member, team, role or agent, or an impossible delay (`routing.<field>`)", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -258,9 +269,11 @@ async fn approval(State(ctx): State<AppContext>, org: OrgContext) -> Result<Resp
 async fn set_approval(
     State(ctx): State<AppContext>,
     org: OrgContext,
+    Path(id): Path<String>,
     Json(body): Json<ManifestApproval>,
 ) -> Result<Response> {
-    match launches::set_approval(&ctx.db, org.org.id, &body).await {
+    let id = super::ontology::parse_uuid(&id)?;
+    match launches::set_approval(&ctx.db, org.org.id, id, &body).await {
         Ok(()) => format::json(body),
         Err(e) => launch_error(e),
     }
@@ -278,6 +291,9 @@ pub fn routes() -> Routes {
         .prefix("/api/v1/manifests")
         .add("/apply", axum::routing::post(apply))
         .add("/launches/{id}", axum::routing::get(launch))
-        .add("/approval", axum::routing::get(approval).put(set_approval))
+        .add(
+            "/approvals/{id}",
+            axum::routing::get(approval).put(set_approval),
+        )
         .add("/{kind}/{name}", axum::routing::get(get))
 }

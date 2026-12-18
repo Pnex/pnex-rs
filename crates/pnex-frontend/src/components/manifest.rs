@@ -92,10 +92,19 @@ pub fn ManifestDrawer(kind: &'static str, id: String, on_close: EventHandler<()>
 
 /// What a machine wants written, object by object (D1355). Read again when `refresh` moves.
 #[component]
-pub fn LaunchChanges(proposal: String, refresh: u32) -> Element {
+pub fn LaunchChanges(
+    proposal: String,
+    refresh: u32,
+    /// Id of the proposal and digest of what is now shown: accepting sends it.
+    on_read: EventHandler<(String, String)>,
+) -> Element {
     let read = use_resource(use_reactive!(|(proposal, refresh)| async move {
         let _ = refresh;
-        api::manifests::launch(&proposal).await
+        let launch = api::manifests::launch(&proposal).await;
+        if let Ok(l) = &launch {
+            on_read.call((proposal, l.digest.clone()));
+        }
+        launch
     }));
     let shown = read.read();
     let launch = match &*shown {

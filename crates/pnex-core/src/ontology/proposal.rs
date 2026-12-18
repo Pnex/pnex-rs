@@ -445,6 +445,10 @@ pub struct ProposalDecision {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "openapi", schema(value_type = Option<Object>))]
     pub values: Option<Map<String, Value>>,
+    /// For `manifest_apply`, the `digest` of the differences that were read: accepting
+    /// others is refused (`manifest-changed`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seen: Option<String>,
 }
 
 pub const REASON_MAX: usize = 500;

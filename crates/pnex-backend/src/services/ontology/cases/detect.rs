@@ -800,6 +800,7 @@ pub async fn retain(
     input: &ProposalRetain,
 ) -> Result<CaseWorkspace> {
     let d = ProposalDecision {
+        seen: None,
         decision: DecisionKind::Accept,
         reason: None,
         values: Some(
@@ -824,6 +825,7 @@ pub async fn reject(
     input: &ProposalReject,
 ) -> Result<Vec<CaseProposal>> {
     let d = ProposalDecision {
+        seen: None,
         decision: DecisionKind::Reject,
         reason: input.reason.clone(),
         values: None,

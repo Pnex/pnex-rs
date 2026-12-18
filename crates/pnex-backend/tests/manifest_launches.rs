@@ -71,6 +71,15 @@ impl Env {
         (id, key["secret"].as_str().unwrap().to_string())
     }
 
+    /// Adds a custom role that reads and writes secrets and connectors.
+    async fn integrator(&self, sa: &str) {
+        let role = json!({ "key": format!("int-{}", &sa[..8]), "name": "Integrator",
+            "statements": [{ "effect": "allow", "permissions": ["secrets:*", "connectors:*"] }] });
+        let role = self.ok(&self.alice, "POST", "/iam/roles", role).await;
+        let to = json!({ "service_account_id": sa, "role_id": role["id"] });
+        self.ok(&self.alice, "POST", "/iam/assignments", to).await;
+    }
+
     async fn launch(&self, key: &str, document: &str) -> Value {
         self.ok(
             key,
@@ -86,8 +95,8 @@ impl Env {
             "/proposals/{}/decision",
             launch["proposal_id"].as_str().unwrap()
         );
-        self.call(token, "POST", &path, json!({ "decision": decision }))
-            .await
+        let body = json!({ "decision": decision, "seen": launch["digest"] });
+        self.call(token, "POST", &path, body).await
     }
 
     async fn state(&self, launch: &Value) -> Value {
@@ -98,9 +107,9 @@ impl Env {
         self.ok(&self.alice, "GET", &path, Value::Null).await
     }
 
-    async fn setting(&self, body: Value) {
-        self.ok(&self.alice, "PUT", "/manifests/approval", body)
-            .await;
+    async fn setting(&self, account: &str, body: Value) {
+        let path = format!("/manifests/approvals/{account}");
+        self.ok(&self.alice, "PUT", &path, body).await;
     }
 
     async fn names(&self, list: &str) -> Vec<String> {
@@ -198,11 +207,15 @@ async fn without_a_setting_a_person_accepts_the_whole_launch_with_their_own_righ
         assert_eq!((code, v["error"].as_str()), (403, Some("access-denied")), "{v}");
         let member = json!({ "service_account_id": sa, "managed_role": "member" });
         e.ok(&e.alice, "POST", "/iam/assignments", member).await;
+        e.integrator(&sa).await;
 
         let l = e.launch(&key, &files).await;
         assert_eq!(l["state"], "waiting", "{l}");
         assert_eq!(l["changes"].as_array().unwrap().len(), 2, "{l}");
         assert!(!l.to_string().contains("hunter2"), "{l}");
+        // The secret does not exist yet, and the rest of the connector is still shown.
+        let lines = l["changes"][1]["lines"].to_string();
+        assert!(lines.contains("localhost") && lines.contains("erp-password"), "{lines}");
         assert!(e.names("/secrets").await.is_empty());
         // The same files while they wait: the same request.
         assert_eq!(e.launch(&key, &files).await["proposal_id"], l["proposal_id"]);
@@ -237,13 +250,19 @@ async fn without_a_setting_a_person_accepts_the_whole_launch_with_their_own_righ
 
         // The organisation moved since: the differences are read again before the decision.
         let l = e.launch(&key, &connector("db.example.com")).await;
+        let old = l.clone();
         let own = connector("other.example.com");
-        let (_, sa2) = e.account("ci2", "member").await;
-        let second = e.launch(&sa2, &own).await;
+        let (sa2, key2) = e.account("ci2", "member").await;
+        e.integrator(&sa2).await;
+        let second = e.launch(&key2, &own).await;
         assert_eq!(e.decide(&e.alice, &second, "accept").await.0, 200);
         let (code, v) = e.decide(&e.alice, &l, "accept").await;
         assert_eq!((code, v["error"].as_str()), (409, Some("manifest-changed")), "{v}");
-        assert!(e.state(&l).await.to_string().contains("other.example.com"));
+        let l = e.state(&l).await;
+        assert!(l.to_string().contains("other.example.com"));
+        // Someone else still has the old differences on screen.
+        let (code, v) = e.decide(&e.alice, &old, "accept").await;
+        assert_eq!((code, v["error"].as_str()), (409, Some("manifest-changed")), "{v}");
         assert_eq!(e.decide(&e.alice, &l, "accept").await.0, 200);
 
         // Refused: nothing written, nothing kept.
@@ -269,17 +288,23 @@ async fn without_a_setting_a_person_accepts_the_whole_launch_with_their_own_righ
 #[serial]
 async fn an_automatic_launch_keeps_to_the_roles_of_the_account_and_never_touches_access() {
     with_app(|e| async move {
-        let (_, key) = e.account("ci", "member").await;
+        let (sa, key) = e.account("ci", "member").await;
+        let path = format!("/manifests/approvals/{sa}");
         let (code, _) = e
-            .call(
-                &key,
-                "PUT",
-                "/manifests/approval",
-                json!({ "automatic": true }),
-            )
+            .call(&key, "PUT", &path, json!({ "automatic": true }))
             .await;
         assert_eq!(code, 403, "a machine does not choose who decides");
-        e.setting(json!({ "automatic": true })).await;
+        e.setting(&sa, json!({ "automatic": true })).await;
+        // Another org does not reach the setting of this account.
+        let there = e.in_org(e.other, &e.bob, "GET", &path, Value::Null);
+        assert_eq!(there.await.0, 404);
+        let body = json!({ "automatic": false });
+        assert_eq!(e.in_org(e.other, &e.bob, "PUT", &path, body).await.0, 404);
+        // Each account has its own: another one still waits for a person.
+        let (_, other) = e.account("other", "member").await;
+        let l = e.launch(&other, &taxonomy("elsewhere")).await;
+        assert_eq!(l["state"], "waiting", "{l}");
+        assert_eq!(e.decide(&e.alice, &l, "reject").await.0, 200);
 
         let l = e.launch(&key, &taxonomy("defects")).await;
         assert_eq!(
@@ -318,11 +343,16 @@ async fn an_automatic_launch_keeps_to_the_roles_of_the_account_and_never_touches
             "{l}"
         );
         assert_eq!(e.names("/taxonomies").await, ["defects"]);
+        // With a role that writes them, this account writes secrets alone.
+        e.integrator(&sa).await;
+        let written = e.launch(&key, &SECRET.replace("erp", "crm")).await;
+        assert_eq!(written["state"], "applied", "{written}");
+        assert_eq!(e.names("/secrets").await, ["crm-password"]);
         // The account could not read the team: who decides does, then decides.
         assert_eq!(e.decide(&e.alice, &l, "accept").await.0, 409);
         let shown = e.state(&l).await;
         assert_eq!(shown["changes"][0]["action"], "create", "{shown}");
-        let (code, v) = e.decide(&e.alice, &l, "accept").await;
+        let (code, v) = e.decide(&e.alice, &shown, "accept").await;
         assert_eq!(code, 200, "{v}");
         assert_eq!(e.names("/iam/teams").await, ["nights"]);
 
@@ -399,8 +429,8 @@ async fn a_validator_decides_first_then_the_account_or_a_person_applies() {
         let spec = json!({ "level": "internal", "timeout_secs": 120, "llm_calls_max": 5, "tools": [], "max_steps": 2 });
         let v = e.ok(&e.alice, "POST", "/agents", json!({ "name": "checker", "role": "viewer", "spec": spec })).await;
         let checker = json!({ "who": { "kind": "agent", "ref": v["id"] }, "count": 1 });
-        let (_, key) = e.account("ci", "member").await;
-        e.setting(json!({ "routing": { "approval": [checker] } })).await;
+        let (sa, key) = e.account("ci", "member").await;
+        e.setting(&sa, json!({ "routing": { "approval": [checker] } })).await;
         let read = |l: Value| {
             let e = &e;
             async move {
@@ -426,13 +456,32 @@ async fn a_validator_decides_first_then_the_account_or_a_person_applies() {
         let p = e.ok(&e.alice, "GET", &format!("/proposals/{}", l["proposal_id"].as_str().unwrap()), Value::Null).await;
         assert!(p["values"]["validator"].is_null() && p["approval"].as_array().is_none_or(Vec::is_empty), "{p}");
 
+        // Nor does what the validator cannot read whole.
+        let long = taxonomy("long").replace("Made by a machine", &"x ".repeat(40_000));
+        let l = e.launch(&key, &long).await;
+        let p = e.ok(&e.alice, "GET", &format!("/proposals/{}", l["proposal_id"].as_str().unwrap()), Value::Null).await;
+        assert!(p["status"] == "proposed" && p["values"]["validator"].is_null(), "{p}");
+        assert_eq!(e.decide(&e.alice, &l, "reject").await.0, 200);
+
         // A chain: the validator, then a person.
         let person = json!({ "who": { "kind": "role", "ref": "owner" }, "count": 1 });
-        e.setting(json!({ "routing": { "approval": [checker, person] } })).await;
+        e.setting(&sa, json!({ "routing": { "approval": [checker, person] } })).await;
         let l = read(e.launch(&key, &taxonomy("b")).await).await;
         assert_eq!(l["state"], "waiting", "{l}");
         assert_eq!(e.decide(&e.alice, &l, "accept").await.0, 200);
         assert_eq!(e.names("/taxonomies").await.len(), 2);
+
+        // Two people in order: what the first approved has changed, they approve again.
+        let alice = e.ok(&e.alice, "GET", "/user-info", Value::Null).await["id"].clone();
+        let one = json!({ "who": { "kind": "role", "ref": "owner" }, "count": 1 });
+        e.setting(&sa, json!({ "routing": { "approval": [one, one] } })).await;
+        let l = e.launch(&key, &taxonomy("c")).await;
+        let id = l["proposal_id"].as_str().unwrap();
+        e.app.db.execute_unprepared(&format!("INSERT INTO proposal_approvals (proposal_id, step, user_id) SELECT '{id}', 0, id FROM users WHERE id <> {alice} LIMIT 1")).await.unwrap();
+        e.ok(&e.alice, "POST", "/taxonomies", json!({ "name": "c" })).await;
+        assert_eq!(e.decide(&e.alice, &l, "accept").await.0, 409);
+        let left = format!("SELECT count(*)::text AS v FROM proposal_approvals WHERE proposal_id = '{id}'");
+        assert_eq!(text(&e.app.db, &left).await.as_deref(), Some("0"));
     })
     .await;
 }

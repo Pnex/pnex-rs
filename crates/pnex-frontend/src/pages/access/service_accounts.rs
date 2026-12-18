@@ -31,6 +31,8 @@ pub(crate) fn ServiceAccountsTab(
 ) -> Element {
     let mut editing = use_signal(|| None::<Option<ServiceAccount>>);
     let mut keys_of = use_signal(|| None::<ServiceAccount>);
+    let mut approval_of = use_signal(|| None::<ServiceAccount>);
+    let can_manage = crate::state::access::can("manifests:manage");
     let mut confirm = use_signal(|| None::<ServiceAccount>);
     use_add_request(add, move || editing.set(Some(None)));
     let accounts = use_resource(move || {
@@ -58,6 +60,9 @@ pub(crate) fn ServiceAccountsTab(
                     if !a.description.is_empty() {
                         div { class: "text-xs text-slate", {a.description.clone()} }
                     }
+                    if a.applies_alone {
+                        div { class: "text-xs text-amber-900", {t!("machine-approval-alone")} }
+                    }
                 }
             },
         ),
@@ -70,7 +75,7 @@ pub(crate) fn ServiceAccountsTab(
             },
         ),
         Column::new(String::new(), move |a: &ServiceAccount| {
-            let (keys, edit, remove) = (a.clone(), a.clone(), a.clone());
+            let (keys, edit, remove, who) = (a.clone(), a.clone(), a.clone(), a.clone());
             rsx! {
                 if can_write {
                     div { class: "flex justify-end gap-2",
@@ -79,6 +84,15 @@ pub(crate) fn ServiceAccountsTab(
                             r#type: "button",
                             onclick: move |_| keys_of.set(Some(keys.clone())),
                             {t!("access-keys")}
+                        }
+                        if can_manage {
+                            button {
+                                class: BTN_SECONDARY_SM,
+                                r#type: "button",
+                                "data-testid": "machine-approval",
+                                onclick: move |_| approval_of.set(Some(who.clone())),
+                                {t!("machine-approval-open")}
+                            }
                         }
                         button {
                             class: BTN_SECONDARY_SM,
@@ -100,7 +114,6 @@ pub(crate) fn ServiceAccountsTab(
 
     rsx! {
         p { class: "{FIELD_HELP} mb-3", {t!("access-service-accounts-help")} }
-        super::machine_approval::MachineApproval {}
         ListStates {
             state,
             is_empty,
@@ -128,6 +141,17 @@ pub(crate) fn ServiceAccountsTab(
                 account,
                 on_close: move |_| {
                     keys_of.set(None);
+                    reload.with_mut(|r| *r += 1);
+                },
+            }
+        }
+        if let Some(account) = approval_of() {
+            super::machine_approval::MachineApproval {
+                key: "{account.id}",
+                account,
+                on_close: move |_| approval_of.set(None),
+                on_saved: move |_| {
+                    approval_of.set(None);
                     reload.with_mut(|r| *r += 1);
                 },
             }

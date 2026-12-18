@@ -55,6 +55,14 @@ impl Contract {
         }
     }
 
+    /// Whether the object of an item route has a number for id.
+    fn id_is_number(&self, id: &str) -> bool {
+        let (method, path) = &self.ids[id];
+        let op = &self.spec["paths"][path][method.as_str().to_lowercase()];
+        let mut params = op["parameters"].as_array().into_iter().flatten();
+        params.any(|p| p["in"] == "path" && p["schema"]["type"] == "integer")
+    }
+
     /// Adds the properties of a schema, through `$ref`, `allOf` and `oneOf`.
     fn fields(&self, schema: &Value, out: &mut BTreeMap<String, Value>) {
         if let Some(r) = schema["$ref"].as_str() {
@@ -343,6 +351,11 @@ pub struct Org<'a> {
     indexes: HashMap<&'static str, Rc<Index>>,
     /// Vault entries as (name, id), read once; emptied when one is written.
     secrets: OnceCell<Vec<(String, Value)>>,
+    /// Kind and name of the objects the files being compared may create, with the id made
+    /// up for each once a document names it.
+    expected: HashMap<(String, String), Option<Value>>,
+    /// Made-up id of an expected object, as JSON text → its name.
+    pending: HashMap<String, String>,
 }
 
 impl<'a> Org<'a> {
@@ -354,7 +367,36 @@ impl<'a> Org<'a> {
             lists: HashMap::new(),
             indexes: HashMap::new(),
             secrets: OnceCell::new(),
+            expected: HashMap::new(),
+            pending: HashMap::new(),
         }
+    }
+
+    /// Compares these documents together: one may name another that does not exist yet.
+    pub fn expect<'d>(&mut self, docs: impl Iterator<Item = &'d Doc>) {
+        self.expected = docs
+            .map(|d| ((d.kind.clone(), d.metadata.name.clone()), None))
+            .collect();
+    }
+
+    /// An id of the right type for an object the files create, to read the rest of the
+    /// document with its types. Never sent: [`apply`] expects nothing.
+    fn coming(&mut self, kind: &str, name: &str) -> Result<Option<Value>> {
+        let of = (kind.to_string(), name.to_string());
+        match self.expected.get(&of) {
+            None => return Ok(None),
+            Some(Some(id)) => return Ok(Some(id.clone())),
+            Some(None) => {}
+        }
+        let update = Shape::new(&self.contract, kind)?.k.update;
+        let n = self.pending.len() + 1;
+        let id: Value = match self.contract.id_is_number(update) {
+            true => (-(n as i64)).into(),
+            false => format!("00000000-0000-4000-8000-{n:012x}").into(),
+        };
+        self.pending.insert(id.to_string(), name.into());
+        self.expected.insert(of, Some(id.clone()));
+        Ok(Some(id))
     }
 
     /// Plays one route that writes.
@@ -518,18 +560,22 @@ impl<'a> Org<'a> {
             .into_iter()
             .map(|(n, id)| (id.to_string(), n))
             .collect();
+        let pending = &self.pending;
         each_secret(&mut v, &|o| {
             let is_ref = o.keys().all(|k| k == "secret_id" || k == "name");
             let Some(id) = o.get("secret_id").filter(|_| is_ref) else {
                 return Ok(None);
             };
-            let known = vault.get(&id.to_string()).map(String::as_str);
+            let id = id.to_string();
+            let known = vault.get(&id).or(pending.get(&id)).map(String::as_str);
             let name = known.or_else(|| o.get("name")?.as_str());
             Ok(name.map(|n| json!({ "secret": n })))
         })?;
         each_ref(&mut v, &mut |kind, id| {
             // An id of no listed object (deleted, or of a pack) stays as it is.
-            if let Some(name) = self.index(kind)?.names.get(&id.to_string()) {
+            let key = id.to_string();
+            let index = self.index(kind)?;
+            if let Some(name) = index.names.get(&key).or(self.pending.get(&key)) {
                 *id = name.clone().into();
             }
             Ok(())
@@ -543,8 +589,25 @@ impl<'a> Org<'a> {
     /// Manifest form → API form.
     fn resolve(&mut self, spec: Spec) -> Result<Spec> {
         let mut v = Value::Object(spec);
+        if !self.pending.is_empty() {
+            // A made-up id typed in a file would show the name of another object.
+            each_ref(
+                &mut v,
+                &mut |kind, r| match self.pending.contains_key(&r.to_string()) {
+                    true => bail!("no {kind} has the id {r}"),
+                    false => Ok(()),
+                },
+            )?;
+        }
         if v.to_string().contains("\"secret\":") {
-            let vault: HashMap<_, _> = self.vault()?.iter().cloned().rev().collect();
+            let mut vault: HashMap<_, _> = self.vault()?.iter().cloned().rev().collect();
+            let expected = self.expected.keys().filter(|(kind, _)| kind == "Secret");
+            for name in expected.map(|(_, n)| n.clone()).collect::<Vec<_>>() {
+                if !vault.contains_key(&name) {
+                    let id = self.coming("Secret", &name)?.expect("expected");
+                    vault.insert(name, id);
+                }
+            }
             each_secret(&mut v, &|o| {
                 let Some(name) = o.get("secret").and_then(Value::as_str) else {
                     return Ok(None);
@@ -569,6 +632,10 @@ impl<'a> Org<'a> {
             }
             // Already an id; that of what a pack ships is a name too.
             if name.is_empty() || is_uuid(&name) || index.known.contains(&r.to_string()) {
+                return Ok(());
+            }
+            if let Some(id) = self.coming(kind, &name)? {
+                *r = id;
                 return Ok(());
             }
             bail!("no {kind} named `{name}`")
@@ -635,7 +702,9 @@ pub fn documents(contract: &Contract, text: &str) -> Result<Vec<Doc>> {
         bail!("cannot tell the documents of the file apart");
     }
     for (doc, text) in docs.iter_mut().zip(texts) {
-        if Shape::new(contract, &doc.kind)?.is_text() {
+        let shape = Shape::new(contract, &doc.kind)?;
+        doc.kind = shape.k.kind.to_string();
+        if shape.is_text() {
             doc.spec = Spec::from_iter([("document".to_string(), text.into())]);
         }
     }
@@ -744,9 +813,13 @@ fn shown(v: &Value) -> String {
     fn hide(v: &mut Value) {
         match v {
             Value::Object(o) if o.len() == 1 && o.contains_key("value") => {
-                *v = "(a value, not shown)".into();
+                *v = VALUE_HIDDEN.into();
             }
-            Value::Object(o) => o.values_mut().for_each(hide),
+            Value::Object(o) => o.iter_mut().for_each(|(k, v)| match v {
+                // The settings of a flow node: `value` is an ordinary field there.
+                Value::Object(c) if k == "config" => c.values_mut().for_each(hide),
+                v => hide(v),
+            }),
             Value::Array(items) => items.iter_mut().for_each(hide),
             _ => {}
         }
@@ -765,7 +838,10 @@ fn changes(path: &str, old: &Value, new: &Value, out: &mut Vec<String>) {
             }
         }
         // `{value: …}` is a secret typed in the file: printed whole, so hidden.
-        (Value::Object(a), Value::Object(b)) if !(b.len() == 1 && b.contains_key("value")) => {
+        // Not so for the settings of a flow node, where `value` is an ordinary field.
+        (Value::Object(a), Value::Object(b))
+            if path.ends_with(".config") || !(b.len() == 1 && b.contains_key("value")) =>
+        {
             let keys: BTreeSet<_> = a.keys().chain(b.keys()).collect();
             for k in keys {
                 let side = |o: &Spec| o.get(k).cloned().unwrap_or(Value::Null);
@@ -794,9 +870,7 @@ fn plan(shape: &Shape, live: &Spec, file: &Spec) -> Vec<String> {
     let mut out = Vec::new();
     for (f, new) in file {
         if shape.write_only(f) {
-            out.push(format!(
-                "spec.{f}: sent again, the server never gives it back"
-            ));
+            out.push(format!("spec.{f}: {SENT_AGAIN}"));
             continue;
         }
         let old = live.get(f).unwrap_or(&Value::Null);
@@ -817,13 +891,44 @@ fn printed_plan(shape: &Shape, live: &Spec, file: &Spec, as_sent: &Spec) -> Vec<
             let paths = lines.iter().filter(|l| !l.starts_with(' '));
             out.extend(paths.map(|l| {
                 let path = l.split(": ").next().unwrap_or_default();
-                format!("{path}: changes, value not shown")
+                format!("{path}: {NOT_SHOWN}")
             }));
         } else {
             out.extend(lines);
         }
     }
-    out
+    out.iter().map(|l| visible(l)).collect()
+}
+
+const SENT_AGAIN: &str = "sent again, the server never gives it back";
+const NOT_SHOWN: &str = "changes, value not shown";
+const VALUE_HIDDEN: &str = "(a value, not shown)";
+
+/// Whether the lines of a change leave a value out: who reads them cannot judge it.
+pub fn hides(change: &ManifestChange) -> bool {
+    let marks = [SENT_AGAIN, NOT_SHOWN, VALUE_HIDDEN];
+    change
+        .lines
+        .iter()
+        .any(|l| marks.iter().any(|m| l.contains(m)))
+}
+
+/// A line where nothing of the file can fake another line or reorder this one.
+fn visible(line: &str) -> String {
+    let hidden = |c: char| {
+        (c.is_control() && c != '\t')
+            || matches!(
+                c,
+                '\u{ad}' | '\u{61c}' | '\u{180e}' | '\u{3164}' | '\u{e0000}'..='\u{e007f}'
+            )
+            || matches!(c, '\u{200b}'..='\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2060}'..='\u{2069}' | '\u{feff}')
+    };
+    line.chars()
+        .flat_map(|c| match hidden(c) {
+            true => c.escape_unicode().collect::<Vec<_>>(),
+            false => vec![c],
+        })
+        .collect()
 }
 
 // ─────────────────────────── verbs ───────────────────────────
@@ -859,8 +964,7 @@ pub fn change_of(org: &mut Org, doc: &Doc) -> Result<ManifestChange> {
         Some(live) => org.comparable(&shape, shape.live_spec(live))?,
         None => Spec::new(),
     };
-    // A name of the same files may not exist yet.
-    let file = org.resolve(doc.spec.clone()).unwrap_or(doc.spec.clone());
+    let file = org.resolve(doc.spec.clone())?;
     let as_sent = file.clone();
     let file = org.comparable(&shape, file)?;
     let lines = printed_plan(&shape, &live, &file, &as_sent);
@@ -879,6 +983,8 @@ pub fn change_of(org: &mut Org, doc: &Doc) -> Result<ManifestChange> {
 /// Writes the documents, each with where it comes from, already checked by
 /// [`Shape::check`]. `say` gets a line per object written or found unchanged.
 pub fn apply(org: &mut Org, docs: &[(String, Doc)], say: &mut dyn FnMut(String)) -> Result<()> {
+    org.expected.clear();
+    org.pending.clear();
     // An object may name another one of the same files: as long as one passes
     // goes through, those that waited for it are tried again.
     let mut todo: Vec<&(String, Doc)> = docs.iter().collect();
@@ -1305,6 +1411,41 @@ mod tests {
             .unwrap();
         assert_eq!(out["channel_ids"][99_999], "Mail 1999");
         assert!(start.elapsed().as_secs() < 10, "{:?}", start.elapsed());
+
+        // The same for an object that the files create, with many documents around it.
+        let doc = |name: String, spec: Value| Doc {
+            api_version: API_VERSION.into(),
+            kind: "NotifyChannel".into(),
+            metadata: manifest::Metadata { name },
+            spec: spec.as_object().unwrap().clone(),
+        };
+        let docs: Vec<Doc> = (0..200)
+            .map(|i| doc(format!("new {i}"), json!({})))
+            .collect();
+        let many = json!({ "channel_ids": vec!["new 7"; 100_000] });
+        let start = std::time::Instant::now();
+        let mut org = Org::new(contract(), &mut call);
+        org.expect(docs.iter());
+        let sent = org.resolve(many.as_object().unwrap().clone()).unwrap();
+        let first = sent["channel_ids"][0].clone();
+        assert_eq!(org.pending.len(), 1);
+        assert_eq!(org.export(sent).unwrap()["channel_ids"][99_999], "new 7");
+        // A made-up id written in a file names nothing.
+        let typed = json!({ "channel_ids": [first] });
+        assert!(org.resolve(typed.as_object().unwrap().clone()).is_err());
+        assert!(start.elapsed().as_secs() < 10, "{:?}", start.elapsed());
+    }
+
+    /// `{value: …}` is a typed secret, except as the settings of a flow node.
+    #[test]
+    fn the_value_of_a_flow_node_is_shown() {
+        let node = |v: i64| json!([{ "config": { "value": v }, "auth": { "value": "hunter2" } }]);
+        for old in [json!([]), node(1)] {
+            let mut out = Vec::new();
+            changes("spec", &old, &node(80), &mut out);
+            let out = out.join(" ");
+            assert!(out.contains("80") && !out.contains("hunter2"), "{out}");
+        }
     }
 
     #[test]
@@ -1467,5 +1608,11 @@ mod tests {
         assert_eq!(docs[1].spec, spec);
         assert!(parse(&text.replace("pnex.io/v1", "v9")).is_err());
         assert!(parse(&format!("{text}status: {{}}\n")).is_err());
+    }
+
+    #[test]
+    fn a_line_cannot_fake_another_one() {
+        assert_eq!(visible("a: \"é\"\tb"), "a: \"é\"\tb");
+        assert_eq!(visible("a\nb\u{202e}c"), "a\\u{a}b\\u{202e}c");
     }
 }

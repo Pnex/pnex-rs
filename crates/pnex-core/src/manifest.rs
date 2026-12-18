@@ -117,19 +117,21 @@ pub struct ManifestLaunch {
     #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
     pub proposal_id: Option<String>,
     pub changes: Vec<ManifestChange>,
+    /// Fingerprint of the differences: accepting sends it back (`seen`).
+    pub digest: String,
     /// One line per object written or found unchanged by the last try.
     pub result: Vec<String>,
     /// Why the last try stopped.
     pub error: Option<String>,
 }
 
-/// Who decides when a service account applies manifests (D563, D1355). Without approval
+/// Who decides when one service account applies manifests (D563, D1355). Without approval
 /// steps, one person who may decide.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
 pub struct ManifestApproval {
-    /// Applies at once with the roles of the service account, and records it.
+    /// Applies at once with the roles of the account, secrets included, and records it.
     #[serde(default)]
     pub automatic: bool,
     /// Steps, who is told, reminder, takeover and expiry (7 days by default).

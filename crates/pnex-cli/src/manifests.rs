@@ -141,6 +141,7 @@ pub fn run(verb: &str, args: &ArgMatches, key: bool, call: Call) -> Result<()> {
         }
         "diff" => {
             let docs = read_docs(&org.contract, &read_texts(args)?)?;
+            org.expect(docs.iter().map(|(_, d)| d));
             for (file, doc) in &docs {
                 let at = || format!("{file}: {} {}", doc.kind, doc.metadata.name);
                 println!("{}", diff_one(&mut org, doc).with_context(at)?);

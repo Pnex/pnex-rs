@@ -16046,6 +16046,17 @@
         ],
         "type": "object"
       },
+      "LaunchState": {
+        "enum": [
+          "unchanged",
+          "waiting",
+          "applied",
+          "refused",
+          "failed",
+          "expired"
+        ],
+        "type": "string"
+      },
       "LibCatalogItem": {
         "description": "API view of a catalog entry.",
         "properties": {
@@ -17676,6 +17687,128 @@
         "required": [
           "ok",
           "latency_ms"
+        ],
+        "type": "object"
+      },
+      "ManifestAction": {
+        "description": "What applying a document does to its object.",
+        "enum": [
+          "create",
+          "update",
+          "none",
+          "unknown"
+        ],
+        "type": "string"
+      },
+      "ManifestApply": {
+        "additionalProperties": false,
+        "description": "Documents a service account wants applied (D1355).",
+        "properties": {
+          "document": {
+            "description": "One or more YAML documents, separated by `---`.",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why, shown to who decides: a commit, a ticket.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "document"
+        ],
+        "type": "object"
+      },
+      "ManifestApproval": {
+        "additionalProperties": false,
+        "description": "Who decides when one service account applies manifests (D563, D1355). Without approval\nsteps, one person who may decide.",
+        "properties": {
+          "automatic": {
+            "description": "Applies at once with the roles of the account, secrets included, and records it.",
+            "type": "boolean"
+          },
+          "routing": {
+            "$ref": "#/components/schemas/Routing",
+            "description": "Steps, who is told, reminder, takeover and expiry (7 days by default)."
+          }
+        },
+        "type": "object"
+      },
+      "ManifestChange": {
+        "description": "One object of a launch, with the fields that change.",
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/ManifestAction"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "lines": {
+            "description": "`path: old -> new`, never the value of a secret. Empty when the caller may not\nread this kind.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "description": "`metadata.name`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "action",
+          "lines"
+        ],
+        "type": "object"
+      },
+      "ManifestLaunch": {
+        "description": "One launch of `apply` by a machine: accepted or refused as a whole (D1355).",
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/ManifestChange"
+            },
+            "type": "array"
+          },
+          "digest": {
+            "description": "Fingerprint of the differences: accepting sends it back (`seen`).",
+            "type": "string"
+          },
+          "error": {
+            "description": "Why the last try stopped.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "proposal_id": {
+            "description": "Its request in the inbox; none when nothing changes.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "result": {
+            "description": "One line per object written or found unchanged by the last try.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "state": {
+            "$ref": "#/components/schemas/LaunchState"
+          }
+        },
+        "required": [
+          "state",
+          "changes",
+          "digest",
+          "result"
         ],
         "type": "object"
       },
@@ -32470,6 +32603,13 @@
               "null"
             ]
           },
+          "seen": {
+            "description": "For `manifest_apply`, the `digest` of the differences that were read: accepting\nothers is refused (`manifest-changed`).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "values": {
             "description": "Accept with these values instead of the proposed ones (Q-P5); the\ncorrection is kept on the decision.",
             "type": [
@@ -32510,7 +32650,8 @@
           "tool_call",
           "dataset_mark",
           "instruction_version",
-          "outpost_read"
+          "outpost_read",
+          "manifest_apply"
         ],
         "type": "string"
       },
@@ -36446,6 +36587,10 @@
             "format": "int64",
             "type": "integer"
           },
+          "applies_alone": {
+            "description": "Writes its YAML manifests without anybody deciding (api.md D1355).",
+            "type": "boolean"
+          },
           "created_at": {
             "format": "date-time",
             "type": "string"
@@ -36479,7 +36624,8 @@
           "description",
           "user_id",
           "active_keys",
-          "created_at"
+          "created_at",
+          "applies_alone"
         ],
         "type": "object"
       },
@@ -83522,6 +83668,362 @@
         "tags": [
           "mail"
         ]
+      }
+    },
+    "/api/v1/manifests/apply": {
+      "post": {
+        "description": "For the access key of a service account; a person applies with their own rights (`pnex apply`) and gets 403 `access-key-required`. Files one request for all the documents, with their differences, and the setting of the service account decides who accepts it: a person by default, a validator agent, several steps, or nobody (`automatic`). Accepted by a person, it writes with that person's rights; accepted by a validator or automatically, with the roles of the service account. What those roles do not allow, and access and roles (`Role`, `Team`, `ServiceAccount`), always wait for a person. Deletes nothing and deploys no flow. `unchanged` files nothing; the same documents sent again while they wait answer the same request. The documents are kept encrypted and erased with the decision. Needs `manifests:apply`.",
+        "operationId": "manifests_apply",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManifestApply"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestLaunch"
+                }
+              }
+            },
+            "description": "The launch: `state` says whether it waits, was applied or failed"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-key-required`, or missing permission (`access-denied`) · `access-denied` (`args.permission` = `manifests:apply`): the caller's role does not grant it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`manifest-launches-full`: 20 launches of this account wait already"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`manifest-too-large`: more than 1 MiB, or too much to compare"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`manifest-invalid`: unknown kind, field or name, with `args.detail`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Apply YAML manifests from a machine",
+        "tags": [
+          "manifests"
+        ]
+      }
+    },
+    "/api/v1/manifests/approvals/{id}": {
+      "get": {
+        "description": "The setting of one service account; without one, a person decides. Needs `manifests:manage`.",
+        "operationId": "manifests_approvals_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Service account id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestApproval"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `manifests:manage`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read who decides when a service account applies manifests",
+        "tags": [
+          "manifests"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "put": {
+        "description": "Replaces the setting, for the launches to come: those that wait keep their steps. `automatic` applies at once with the roles of the service account. A step may be a validator agent, first only. Needs `manifests:manage`.",
+        "operationId": "manifests_approvals_set",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Service account id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManifestApproval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestApproval"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Unknown member, team, role or agent, or an impossible delay (`routing.<field>`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `manifests:manage`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Choose who decides when a service account applies manifests",
+        "tags": [
+          "manifests"
+        ]
+      }
+    },
+    "/api/v1/manifests/launches/{id}": {
+      "get": {
+        "description": "The differences of a launch sent by a service account, what the last try wrote and why it stopped. `id` is the proposal. The lines of a kind the caller may not read are left out. Needs `proposals:read`.",
+        "operationId": "manifests_launches_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Proposal id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestLaunch"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `proposals:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read a launch of manifests",
+        "tags": [
+          "manifests"
+        ],
+        "x-pnex-as-of": "current_only"
       }
     },
     "/api/v1/manifests/{kind}/{name}": {

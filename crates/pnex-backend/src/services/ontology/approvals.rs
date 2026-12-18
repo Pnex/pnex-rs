@@ -220,6 +220,25 @@ pub async fn approve(
     Ok(Approved::Pending)
 }
 
+/// Forgets the approvals of people: what they approved has changed. The first step of a
+/// person gets the proposal back.
+/// The step of a validator is kept: a person always comes after it. In the transaction
+/// that writes the change, and before it.
+pub async fn restart<C: ConnectionTrait>(txn: &C, org_id: i64, id: Uuid) -> Result<()> {
+    // Locks the proposal first, as [`approve`] does.
+    state(txn, org_id, id).await?;
+    txn.execute_raw(stmt(
+        "DELETE FROM proposal_approvals WHERE proposal_id = $1 AND user_id IS NOT NULL",
+        vec![id.into()],
+    ))
+    .await?;
+    let s = state(txn, org_id, id).await?;
+    if let Some(next) = s.current().filter(|_| s.open) {
+        hand_to(txn, org_id, id, &s.steps[next].who).await?;
+    }
+    Ok(())
+}
+
 /// Records the approval that let the decision run (after [`approve`] said `Final`).
 pub async fn record_final(
     db: &DatabaseConnection,

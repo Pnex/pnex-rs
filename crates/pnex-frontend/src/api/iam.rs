@@ -241,6 +241,9 @@ pub struct ServiceAccount {
     pub user_id: i64,
     pub active_keys: i64,
     pub created_at: String,
+    /// Writes its YAML files without anybody deciding.
+    #[serde(default)]
+    pub applies_alone: bool,
 }
 
 /// `GET /api/v1/iam/service-accounts`.

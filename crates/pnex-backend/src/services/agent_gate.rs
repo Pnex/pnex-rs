@@ -199,7 +199,8 @@ pub async fn tripped(db: &DatabaseConnection, org_id: i64, v: Uuid) -> Result<bo
     }
     let rearmed: Option<chrono::DateTime<chrono::FixedOffset>> =
         a.try_get("", "validator_rearmed_at")?;
-    let decisions = "FROM proposals WHERE org_id = $1 AND kind = 'tool_call' \
+    let decisions = "FROM proposals WHERE org_id = $1 \
+         AND kind IN ('tool_call', 'outpost_read', 'manifest_apply') \
          AND vals->'validator'->>'agent_id' = $2 AND vals->'validator' ? 'decision' \
          AND ($3::timestamptz IS NULL OR (vals->'validator'->>'at')::timestamptz > $3)";
     let args = || vec![org_id.into(), v.to_string().into(), rearmed.into()];
@@ -538,6 +539,7 @@ pub async fn answered(ctx: &AppContext, org_id: i64, id: Uuid, answer: &str) -> 
                 source_dates: false,
             };
             let decision = ProposalDecision {
+                seen: None,
                 decision: DecisionKind::Accept,
                 reason: why,
                 values: None,

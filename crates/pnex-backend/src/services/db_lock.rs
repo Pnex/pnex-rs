@@ -51,6 +51,8 @@ pub mod ns {
     /// Writes of the pipelines to one Table (pipelines.md D1086): a Table
     /// holds one open transaction, so concurrent writers take turns.
     pub const TABLE_WRITE: i32 = 0x504e_0010;
+    /// Manifests of a machine: one launch of an org applied at a time.
+    pub const MANIFEST_LAUNCH: i32 = 0x504e_0011;
 }
 
 /// Advisory lock key used by the boot migration (single int8 form).

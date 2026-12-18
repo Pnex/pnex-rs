@@ -25,7 +25,7 @@ use super::iam::{service, store, Grants};
 use super::manifests::{with_org, Caller, Refused, TooLarge, READ, WRITE};
 use super::ontology::{proposal_routing, proposals, Actor, OntologyError};
 use super::secrets::{Keyring, Sealed};
-use super::{agent_gate, ontology};
+use super::{agent_gate, db_lock, ontology};
 use crate::auth::ManifestWriter;
 
 pub const DOCUMENT_MAX: usize = 1024 * 1024;
@@ -38,6 +38,8 @@ const OPEN_MAX: usize = 20;
 const SHOWN_MAX: usize = 50;
 const TTL_S: i64 = 7 * 24 * 3_600;
 const ERROR_MAX: usize = 1_000;
+/// Seconds a launch waits for another one of its org.
+const CLAIM_WAIT_S: u32 = 15;
 
 #[derive(Debug)]
 pub enum LaunchError {
@@ -106,41 +108,54 @@ fn engine(e: anyhow::Error) -> LaunchError {
 
 // ─────────────────────────── who decides ───────────────────────────
 
-pub async fn approval(db: &DatabaseConnection, org_id: i64) -> Result<ManifestApproval> {
+pub async fn approval(
+    db: &DatabaseConnection,
+    org_id: i64,
+    account: Uuid,
+) -> Result<ManifestApproval> {
     let row = db
         .query_one_raw(stmt(
-            "SELECT automatic, routing FROM manifest_approvals WHERE org_id = $1",
-            vec![org_id.into()],
+            "SELECT m.automatic, m.routing FROM iam_service_accounts s \
+             LEFT JOIN manifest_approvals m ON m.service_account_id = s.id \
+             WHERE s.org_id = $1 AND s.id = $2",
+            vec![org_id.into(), account.into()],
         ))
-        .await?;
-    let Some(r) = row else {
+        .await?
+        .ok_or(OntologyError::NotFound)?;
+    let Some(automatic) = row.try_get("", "automatic")? else {
         return Ok(ManifestApproval::default());
     };
     Ok(ManifestApproval {
-        automatic: r.try_get("", "automatic")?,
-        routing: serde_json::from_value(r.try_get("", "routing")?)
-            .map_err(|e| LaunchError::Internal(e.to_string()))?,
+        automatic,
+        routing: parsed(row.try_get("", "routing")?)?,
     })
 }
 
 pub async fn set_approval(
     db: &DatabaseConnection,
     org_id: i64,
+    account: Uuid,
     new: &ManifestApproval,
 ) -> Result<()> {
     proposal_routing::check(db, org_id, &new.routing, true).await?;
-    db.execute_raw(stmt(
-        "INSERT INTO manifest_approvals (org_id, automatic, routing) VALUES ($1, $2, $3) \
-         ON CONFLICT (org_id) DO UPDATE \
-           SET automatic = $2, routing = $3, updated_at = now()",
-        vec![
-            org_id.into(),
-            new.automatic.into(),
-            json!(new.routing).into(),
-        ],
-    ))
-    .await?;
-    Ok(())
+    let done = db
+        .execute_raw(stmt(
+            "INSERT INTO manifest_approvals (service_account_id, automatic, routing) \
+             SELECT id, $3, $4 FROM iam_service_accounts WHERE org_id = $1 AND id = $2 \
+             ON CONFLICT (service_account_id) DO UPDATE \
+               SET automatic = $3, routing = $4, updated_at = now()",
+            vec![
+                org_id.into(),
+                account.into(),
+                new.automatic.into(),
+                json!(new.routing).into(),
+            ],
+        ))
+        .await?;
+    match done.rows_affected() {
+        0 => Err(OntologyError::NotFound.into()),
+        _ => Ok(()),
+    }
 }
 
 fn kind_of(name: &str) -> Option<&'static Kind> {
@@ -178,7 +193,7 @@ fn account_may(grants: &Grants, changes: &[ManifestChange]) -> bool {
 
 fn read(org: &mut Org, text: &str) -> anyhow::Result<Vec<(String, Doc)>> {
     let mut seen = BTreeSet::new();
-    let mut out = Vec::new();
+    let mut out: Vec<(String, Doc)> = Vec::new();
     for (i, doc) in documents(&org.contract, text)?.into_iter().enumerate() {
         let at = format!("document {}", i + 1);
         if i == DOCS_MAX {
@@ -196,6 +211,7 @@ fn read(org: &mut Org, text: &str) -> anyhow::Result<Vec<(String, Doc)>> {
 }
 
 fn compare(org: &mut Org, docs: &[(String, Doc)]) -> anyhow::Result<Vec<ManifestChange>> {
+    org.expect(docs.iter().map(|(_, d)| d));
     let mut out = Vec::new();
     let mut size = 0;
     for (at, doc) in docs {
@@ -246,6 +262,11 @@ fn keyring(ctx: &AppContext) -> Result<Keyring> {
     Keyring::from_config(&ctx.config).map_err(|e| LaunchError::Internal(e.to_string()))
 }
 
+/// Fingerprint of the differences a person read.
+fn digest(changes: &[ManifestChange]) -> String {
+    crate::services::media::sha256_hex(json!(changes).to_string().as_bytes())
+}
+
 /// Files the documents of service account `sp`, and runs them at once when the org lets it.
 pub async fn file(
     ctx: &AppContext,
@@ -261,18 +282,29 @@ pub async fn file(
     if document.len() > DOCUMENT_MAX {
         return Err(LaunchError::TooLarge);
     }
-    // The same files sent again while they wait: the request already there.
-    let open = db
-        .query_all_raw(stmt(
-            "SELECT proposal_id, ciphertext, nonce, dek_id FROM manifest_launches \
-             WHERE org_id = $1 AND service_account_id = $2 AND ciphertext IS NOT NULL",
-            vec![org_id.into(), sp.id.into()],
-        ))
-        .await?;
-    for r in &open {
-        let id: Uuid = r.try_get("", "proposal_id")?;
-        if open_text(ctx, org_id, id, r).await? == document {
-            return view(db, org_id, id).await;
+    let waiting = open_launches(db, org_id, sp.id).await?;
+    {
+        // The same files sent again while they wait: the request already there. One at a
+        // time in memory, and only those of the same length (the cipher adds 16 bytes).
+        let _slot = super::compute_limits::manifest()
+            .acquire()
+            .await
+            .map_err(LaunchError::Busy)?;
+        for (id, length) in &waiting {
+            if *length != document.len() as i64 + 16 {
+                continue;
+            }
+            let row = db
+                .query_one_raw(stmt(
+                    "SELECT ciphertext, nonce, dek_id FROM manifest_launches \
+                     WHERE org_id = $1 AND proposal_id = $2 AND ciphertext IS NOT NULL",
+                    vec![org_id.into(), (*id).into()],
+                ))
+                .await?;
+            let Some(row) = row else { continue };
+            if open_text(ctx, org_id, *id, &row).await? == document {
+                return view(db, org_id, *id).await;
+            }
         }
     }
 
@@ -288,19 +320,20 @@ pub async fn file(
         return Ok(ManifestLaunch {
             state: LaunchState::Unchanged,
             proposal_id: None,
+            digest: digest(&changes),
             changes,
             result: Vec::new(),
             error: None,
         });
     }
-    if open.len() >= OPEN_MAX {
+    if waiting.len() >= OPEN_MAX {
         return Err(LaunchError::Full);
     }
 
     let ManifestApproval {
         automatic,
         mut routing,
-    } = approval(db, org_id).await?;
+    } = approval(db, org_id, sp.id).await?;
     let may = account_may(grants, &changes);
     let agent = |r: &pnex_core::ontology::proposal::Routing| {
         r.approval
@@ -308,8 +341,14 @@ pub async fn file(
             .filter(|s| s.who.kind == AssigneeKind::Agent)
             .and_then(|s| Uuid::parse_str(&s.who.reference).ok())
     };
-    // Nobody would apply what the account may not write: a person decides.
-    if !may && routing.approval.len() == 1 && agent(&routing).is_some() {
+    // A person decides what the account may not write, and what a validator alone cannot
+    // judge: a value it does not see, or a change of the agents it is one of.
+    let blind = |c: &ManifestChange| {
+        pnex_manifests::hides(c)
+            || matches!(c.kind.as_str(), "Agent" | "AiProvider" | "Instruction")
+    };
+    let beyond = !may || changes.iter().any(blind);
+    if beyond && routing.approval.len() == 1 && agent(&routing).is_some() {
         routing.approval.clear();
     }
     if automatic && may {
@@ -376,8 +415,11 @@ pub async fn file(
     if automatic && may {
         let applied =
             accept_as_account(ctx, router, org_id, id, author, Some("automatic".into())).await;
-        if let Err(e) = applied {
-            settle_failed(db, org_id, id, e).await?;
+        // Taken by a person meanwhile, or behind another launch: it stays open.
+        if let Err(e) = applied.map(drop) {
+            if !matches!(e, LaunchError::Applying) {
+                settle_failed(db, org_id, id, e).await?;
+            }
         }
     } else if let Some(validator) = validator {
         let text = serde_json::to_string_pretty(&json!({
@@ -385,7 +427,11 @@ pub async fn file(
             "changes": changes, "reason": reason,
         }))
         .unwrap_or_default();
-        agent_gate::hand_over(ctx, org_id, id, validator, None, text).await?;
+        // Past this size the validator would read the beginning only.
+        match text.len() as u64 > super::internal_agents::INPUT_MAX_BYTES {
+            true => agent_gate::to_human(db, org_id, id).await?,
+            false => agent_gate::hand_over(ctx, org_id, id, validator, None, text).await?,
+        }
     }
     view(db, org_id, id).await
 }
@@ -439,6 +485,8 @@ pub struct Decider {
     pub grants: Grants,
     /// Recorded as who decided.
     pub user_id: i64,
+    /// Digest of the differences this person read; none when a machine applies.
+    pub seen: Option<String>,
 }
 
 /// Accepts with the rights of the service account: an automatic launch, or the word of a
@@ -473,6 +521,7 @@ pub async fn accept_as_account(
         caller: Caller::Account(ManifestWriter { key_id }),
         grants,
         user_id,
+        seen: None,
     };
     accept(ctx, router, org_id, id, decider, reason).await
 }
@@ -546,20 +595,10 @@ async fn run(
         return Err(LaunchError::Denied(p));
     }
     // Claimed for longer than an apply lasts; the request does not expire under it.
-    let claimed = db
-        .query_one_raw(stmt(
-            "WITH open AS (UPDATE proposals \
-                 SET expires_at = greatest(expires_at, now() + interval '3 minutes') \
-                 WHERE id = $2 AND org_id = $1 AND status = 'proposed' \
-                   AND (expires_at IS NULL OR expires_at > now()) RETURNING id) \
-             UPDATE manifest_launches l SET applying_until = now() + interval '3 minutes' \
-             FROM open WHERE l.proposal_id = open.id AND l.ciphertext IS NOT NULL \
-               AND (l.applying_until IS NULL OR l.applying_until < now()) \
-             RETURNING l.ciphertext, l.nonce, l.dek_id",
-            vec![org_id.into(), id.into()],
-        ))
-        .await?
-        .ok_or(LaunchError::Applying)?;
+    let claimed = claim(db, org_id, id).await?;
+    if who.seen.as_ref().is_some_and(|s| *s != digest(&shown)) {
+        return Err(LaunchError::Changed);
+    }
     let text = open_text(ctx, org_id, id, &claimed).await?;
 
     enum Done {
@@ -581,11 +620,15 @@ async fn run(
     .map_err(engine)?;
     let (lines, error) = match done {
         Done::Changed(now) => {
-            db.execute_raw(stmt(
+            // Who approved before approved something else.
+            let txn = db.begin().await?;
+            super::ontology::approvals::restart(&txn, org_id, id).await?;
+            txn.execute_raw(stmt(
                 "UPDATE manifest_launches SET changes = $3 WHERE org_id = $1 AND proposal_id = $2",
                 vec![org_id.into(), id.into(), json!(now).into()],
             ))
             .await?;
+            txn.commit().await?;
             return Err(LaunchError::Changed);
         }
         Done::Tried(lines, error) => (lines, error),
@@ -616,16 +659,96 @@ async fn run(
     Ok(proposals::mark_accepted(db, org_id, &actor, id, &id.to_string(), reason).await?)
 }
 
-/// Whether the launch is being applied: it cannot be refused meanwhile.
-pub async fn applying(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<bool> {
-    Ok(db
-        .query_one_raw(stmt(
-            "SELECT 1 FROM manifest_launches \
-             WHERE org_id = $1 AND proposal_id = $2 AND applying_until > now()",
+/// Takes the launch, with its sealed documents. One launch of an org at a time: a large
+/// one must not hold every slot of the pod, and two would compare with each other's half.
+async fn claim(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<sea_orm::QueryResult> {
+    const OTHER: &str = "SELECT 1 FROM manifest_launches o WHERE o.org_id = $1 \
+         AND o.proposal_id <> $2 AND o.applying_until > now() AND o.ciphertext IS NOT NULL";
+    for _ in 0..CLAIM_WAIT_S {
+        // Two claims of one org at the same instant would not see each other.
+        let txn = db.begin().await?;
+        db_lock::xact_lock(&txn, db_lock::ns::MANIFEST_LAUNCH, org_id).await?;
+        let claimed = txn
+            .query_one_raw(stmt(
+                &format!(
+                    "WITH open AS (UPDATE proposals \
+                         SET expires_at = greatest(expires_at, now() + interval '3 minutes') \
+                         WHERE id = $2 AND org_id = $1 AND status = 'proposed' \
+                           AND (expires_at IS NULL OR expires_at > now()) RETURNING id) \
+                     UPDATE manifest_launches l SET applying_until = now() + interval '3 minutes' \
+                     FROM open WHERE l.proposal_id = open.id AND l.ciphertext IS NOT NULL \
+                       AND (l.applying_until IS NULL OR l.applying_until < now()) \
+                       AND NOT EXISTS ({OTHER}) \
+                     RETURNING l.ciphertext, l.nonce, l.dek_id"
+                ),
+                vec![org_id.into(), id.into()],
+            ))
+            .await?;
+        txn.commit().await?;
+        if let Some(row) = claimed {
+            return Ok(row);
+        }
+        let other = db
+            .query_one_raw(stmt(OTHER, vec![org_id.into(), id.into()]))
+            .await?;
+        if other.is_none() {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+    }
+    Err(LaunchError::Applying)
+}
+
+/// Keeps a launch from being applied while it is refused; the refusal erases it.
+pub async fn hold(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<()> {
+    let held = db
+        .execute_raw(stmt(
+            "UPDATE manifest_launches SET applying_until = now() + interval '10 seconds' \
+             WHERE org_id = $1 AND proposal_id = $2 AND ciphertext IS NOT NULL \
+               AND (applying_until IS NULL OR applying_until < now())",
             vec![org_id.into(), id.into()],
         ))
-        .await?
-        .is_some())
+        .await?;
+    // Already decided: the decision itself says so.
+    match held.rows_affected() == 0 && view(db, org_id, id).await?.state == LaunchState::Waiting {
+        true => Err(LaunchError::Applying),
+        false => Ok(()),
+    }
+}
+
+/// Refuses a decision on other differences than those shown now.
+pub async fn check_seen(
+    db: &DatabaseConnection,
+    org_id: i64,
+    id: Uuid,
+    seen: Option<&str>,
+) -> Result<()> {
+    let now = view(db, org_id, id).await?;
+    match now.state != LaunchState::Waiting || seen == Some(now.digest.as_str()) {
+        true => Ok(()),
+        false => Err(LaunchError::Changed),
+    }
+}
+
+/// Launches of one account still waiting, with the length of their sealed documents.
+async fn open_launches(
+    db: &DatabaseConnection,
+    org_id: i64,
+    account: Uuid,
+) -> Result<Vec<(Uuid, i64)>> {
+    let rows = db
+        .query_all_raw(stmt(
+            "SELECT proposal_id, octet_length(ciphertext)::bigint AS length \
+             FROM manifest_launches \
+             WHERE org_id = $1 AND service_account_id = $2 AND ciphertext IS NOT NULL",
+            vec![org_id.into(), account.into()],
+        ))
+        .await?;
+    let mut out = Vec::new();
+    for r in rows {
+        out.push((r.try_get("", "proposal_id")?, r.try_get("", "length")?));
+    }
+    Ok(out)
 }
 
 // ─────────────────────────── reading ───────────────────────────
@@ -643,6 +766,7 @@ pub async fn view(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<Mani
     let status: String = r.try_get("", "status")?;
     let error: Option<String> = r.try_get("", "error")?;
     let by: Option<i64> = r.try_get("", "decided_by")?;
+    let changes: Vec<ManifestChange> = parsed(r.try_get("", "changes")?)?;
     Ok(ManifestLaunch {
         state: match (status.as_str(), &error) {
             // An earlier try that stopped does not make a refusal a failure.
@@ -654,7 +778,8 @@ pub async fn view(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<Mani
             _ => LaunchState::Refused,
         },
         proposal_id: Some(id.to_string()),
-        changes: parsed(r.try_get("", "changes")?)?,
+        digest: digest(&changes),
+        changes,
         result: parsed(r.try_get("", "result")?)?,
         error,
     })
@@ -663,8 +788,10 @@ pub async fn view(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<Mani
 /// Leaves out the lines of the kinds the reader may not read.
 pub fn masked(mut launch: ManifestLaunch, can: impl Fn(&str) -> bool) -> ManifestLaunch {
     for c in &mut launch.changes {
-        if !kind_of(&c.kind).is_some_and(|k| can(permission(k.list))) {
+        if !kind_of(&c.kind).is_some_and(|k| can(permission(k.list))) && !c.lines.is_empty() {
             c.lines.clear();
+            // Nobody accepts what they were not shown.
+            launch.digest.clear();
         }
     }
     launch

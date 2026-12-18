@@ -17,7 +17,8 @@ impl MigrationTrait for Migration {
                     'instruction_version', 'outpost_read', 'manifest_apply'));
 
                  CREATE TABLE manifest_approvals (
-                   org_id bigint PRIMARY KEY REFERENCES organizations(id) ON DELETE CASCADE,
+                   service_account_id uuid PRIMARY KEY
+                     REFERENCES iam_service_accounts(id) ON DELETE CASCADE,
                    automatic boolean NOT NULL,
                    routing jsonb NOT NULL,
                    updated_at timestamptz NOT NULL DEFAULT now()

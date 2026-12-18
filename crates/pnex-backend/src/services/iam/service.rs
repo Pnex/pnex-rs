@@ -137,6 +137,8 @@ pub struct ServiceAccount {
     pub created_by: Option<i64>,
     #[schema(value_type = String, format = DateTime)]
     pub created_at: DateTime<FixedOffset>,
+    /// Writes its YAML manifests without anybody deciding (api.md D1355).
+    pub applies_alone: bool,
 }
 
 #[derive(FromQueryResult)]
@@ -148,6 +150,7 @@ struct AccountRow {
     active_keys: i64,
     created_by: Option<i64>,
     created_at: DateTime<FixedOffset>,
+    applies_alone: bool,
 }
 
 impl From<AccountRow> for ServiceAccount {
@@ -160,12 +163,15 @@ impl From<AccountRow> for ServiceAccount {
             active_keys: a.active_keys,
             created_by: a.created_by,
             created_at: a.created_at,
+            applies_alone: a.applies_alone,
         }
     }
 }
 
 const ACCOUNT_SELECT: &str = "SELECT sa.id, sa.name, sa.description, sa.user_id, sa.created_by, \
-     sa.created_at, (SELECT count(*) FROM iam_access_keys k WHERE k.service_account_id = sa.id \
+     sa.created_at, EXISTS (SELECT 1 FROM manifest_approvals m \
+       WHERE m.service_account_id = sa.id AND m.automatic) AS applies_alone, \
+     (SELECT count(*) FROM iam_access_keys k WHERE k.service_account_id = sa.id \
        AND k.revoked_at IS NULL AND k.expires_at > now()) AS active_keys \
      FROM iam_service_accounts sa";
 

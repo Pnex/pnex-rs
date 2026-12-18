@@ -329,7 +329,7 @@ flowchart TD
 - `X-Org-Id` est facultatif. L'org est celle du compte.
 - Un compte de service lit (`*:read`, jamais `iam`). Il écrit seulement les permissions de
   `SERVICE_WRITES` : `market-decisions:write` (`markets-research.md` D891) et `manifests:apply`.
-- `manifests:apply` dépose un lancement de manifestes (`api.md` D1355). Si l'org le règle ainsi, le
+- `manifests:apply` dépose un lancement de manifestes (`api.md` D1355). Si le compte est réglé ainsi, le
   serveur rejoue lui-même les écritures au nom du compte, avec ses rôles, jamais sur `iam`. Le
   rejeu porte l'extension `ManifestWriter`, que rien de reçu du réseau ne peut poser. Il relit la
   clé : une clé révoquée n'applique plus rien.

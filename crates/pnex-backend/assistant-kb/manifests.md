@@ -20,7 +20,7 @@ A manifest is a YAML file that describes one configuration object of an organiza
 - Applying a file creates or updates. It never deletes and never deploys a flow: a person still deploys.
 - Applying uses the rights of the person signed in, like the interface.
 - A machine, such as a CI, applies files with the access key of a service account. Its files make one request in "To validate" (/proposals), accepted or refused as a whole, with what changes in each object. The person who accepts writes with their own rights.
-- Who decides is set in Access (/access), tab "Service accounts": a person by default, several steps, a validator agent first, or nobody ("Apply at once"). Access itself (roles, teams, service accounts) and what the roles of the account do not allow always wait for a person.
+- Who decides is set for each service account, in Access (/access), tab "Service accounts", button "Who decides": a person by default, several steps, a validator agent first, or nobody ("Apply at once"). Access itself (roles, teams, service accounts) and what the roles of the account do not allow always wait for a person.
 - Objects delivered by a pack are not exported: they belong to the pack.
 - "No YAML for this object": it was deleted, or a pack or PneX manages it.
 - "Too large to read or apply here": read the object with the `pnex` command line, or split the files.

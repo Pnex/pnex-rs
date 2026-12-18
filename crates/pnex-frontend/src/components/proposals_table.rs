@@ -63,7 +63,7 @@ pub fn ProposalsTable(
     }
     let decide = move |id: String, d: DecisionKind| {
         spawn(async move {
-            match api::proposals::decide(&id, d, None, None).await {
+            match api::proposals::decide(&id, d, None, None, None).await {
                 Ok(_) => reload.with_mut(|n| *n += 1),
                 Err(e) => toasts::error(e),
             }
@@ -272,7 +272,7 @@ pub fn DecisionDialog(
         let v = (!reject).then(&*values);
         busy.set(true);
         spawn(async move {
-            match api::proposals::decide(&id, decision, r, v).await {
+            match api::proposals::decide(&id, decision, r, v, None).await {
                 Ok(_) => on_done.call(()),
                 Err(e) => toasts::error(e),
             }
