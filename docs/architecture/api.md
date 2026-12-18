@@ -165,7 +165,7 @@ spec:
 - Un champ secret posé dans un flow ou un canal accepte aussi `{value: …}` : le serveur range la valeur dans le coffre. `diff` ne l'affiche pas.
 - L'org vient de la session, jamais du fichier (R1).
 
-Le moteur est dans `crates/pnex-manifests`, commun à la CLI et au serveur. Le serveur l'utilise pour `GET /api/v1/manifests/{kind}/{id}` (D1356) : il rejoue les routes de l'objet avec le jeton de l'appelant, donc avec ses droits. Le MCP n'expose pas cette route, car il ne peut pas masquer un champ dans un texte.
+Le moteur est dans `crates/pnex-manifests`, commun à la CLI et au serveur. Le serveur l'utilise pour `GET /api/v1/manifests/{kind}/{name}` (D1356) : il rejoue les routes de l'objet avec le jeton de l'appelant, donc avec ses droits. Le MCP n'expose pas cette route, car il ne peut pas masquer un champ dans un texte.
 
 L'utilisateur chiffre ses fichiers `Secret` avec son propre outil. Il les déchiffre à la volée, sans copie en clair sur le disque :
 
@@ -239,7 +239,7 @@ Un objet livré par un pack n'est pas exporté : il appartient au pack. Un rôle
 | D1353 | Toute configuration a un `kind`. Les contenus, les fichiers, les données personnelles et les identités n'en ont pas. |
 | D1354 | Un secret s'écrit par manifeste (`kind: Secret`), pour que l'org garde son propre chiffrement au repos (sops, Ansible Vault). La valeur s'écrit et ne se relit jamais. |
 | D1355 | Un `apply` lancé par une machine suit les quatre modes de D563, réglés par l'org. Sans réglage, il dépose une proposition dans « À valider ». Un lancement donne une seule demande, acceptée ou refusée en entier. Le coffre chiffre les valeurs `kind: Secret` de la demande, et PneX les supprime après la décision. La porte couvre `apply` seul : un appel direct à l'API garde les droits du compte (Shan, 2026-12-18). 🔴 à coder. |
-| D1356 | L'interface montre le manifeste d'un objet et permet de le copier. L'écriture d'un manifeste reste dans la CLI (Shan, 2026-12-18). Route `GET /api/v1/manifests/{kind}/{id}`. |
+| D1356 | L'interface montre le manifeste d'un objet et permet de le copier. L'écriture d'un manifeste reste dans la CLI (Shan, 2026-12-18). Route `GET /api/v1/manifests/{kind}/{name}`. |
 
 ## 6. Interfaces
 

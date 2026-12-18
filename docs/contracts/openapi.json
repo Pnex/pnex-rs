@@ -17698,6 +17698,28 @@
         ],
         "type": "object"
       },
+      "ManifestText": {
+        "description": "An object as a manifest, ready to copy (`GET /manifests/{kind}/{name}`).",
+        "properties": {
+          "document": {
+            "description": "The YAML text.",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "description": "`metadata.name`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "document"
+        ],
+        "type": "object"
+      },
       "Mark": {
         "enum": [
           "line",
@@ -83575,6 +83597,74 @@
         "tags": [
           "mail"
         ]
+      }
+    },
+    "/api/v1/manifests/{kind}/{name}": {
+      "get": {
+        "description": "The object as `pnex get <kind> <name>` prints it: `apiVersion`, `kind`, `metadata.name`, `spec`. Other objects are named instead of given by id, and a secret is a vault name, never a value. The object is read with the caller's rights on its own routes. 404 `manifest-none` for an unknown kind or object, and for an object of a pack or managed by PneX, which no manifest can write. 413 `manifest-too-large` past 16 MiB read or 20 seconds, 503 `server-busy` when too many are read at once.",
+        "operationId": "manifests_get",
+        "parameters": [
+          {
+            "description": "Kind of the object, e.g. `Flow`",
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Its `metadata.name`, or its id",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation of the object",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestText"
+                }
+              }
+            },
+            "description": "The manifest"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read an object as a YAML manifest",
+        "tags": [
+          "manifests"
+        ],
+        "x-pnex-as-of": "current_only"
       }
     },
     "/api/v1/markets/account-trades": {

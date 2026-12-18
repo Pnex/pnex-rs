@@ -26,7 +26,7 @@ pub struct Metadata {
     pub name: String,
 }
 
-/// An object as a manifest, ready to copy (`GET /manifests/{kind}/{id}`).
+/// An object as a manifest, ready to copy (`GET /manifests/{kind}/{name}`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct ManifestText {

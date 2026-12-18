@@ -241,7 +241,7 @@ pub const SECRET_IN_USE: &str = "secret-in-use";
 pub const SECRET_NOT_REFERENCED: &str = "secret-not-referenced";
 pub const SECRET_NAME_TAKEN: &str = "secret-name-taken";
 pub const SECRET_WRITE_FORBIDDEN: &str = "secret-write-forbidden";
-/// 404 of `GET /manifests/{kind}/{id}`: no such object, or a pack or PneX manages it.
+/// 404 of `GET /manifests/{kind}/{name}`: no such object, or a pack or PneX manages it.
 pub const MANIFEST_NONE: &str = "manifest-none";
 /// 413 of the same route: too much to read for one manifest.
 pub const MANIFEST_TOO_LARGE: &str = "manifest-too-large";

@@ -25,7 +25,7 @@ pub fn ManifestButton(kind: &'static str, id: String) -> Element {
 pub fn ManifestIcon(on_open: EventHandler<()>) -> Element {
     rsx! {
         button {
-            class: "rounded p-1 text-slate hover:bg-gray-100 hover:text-ink focus-visible:outline-2 focus-visible:outline-signal",
+            class: "rounded-md p-1 text-slate hover:bg-gray-100 hover:text-ink focus-visible:outline-2 focus-visible:outline-signal",
             r#type: "button",
             title: t!("manifest-show"),
             aria_label: t!("manifest-show"),

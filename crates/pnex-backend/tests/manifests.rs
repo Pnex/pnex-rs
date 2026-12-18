@@ -1,4 +1,4 @@
-//! `GET /api/v1/manifests/{kind}/{id}` (D1356): an object as the YAML `pnex apply` takes,
+//! `GET /api/v1/manifests/{kind}/{name}` (D1356): an object as the YAML `pnex apply` takes,
 //! read with the caller's rights.
 //!
 //! Needs PostgreSQL (TEST_DATABASE_URL).

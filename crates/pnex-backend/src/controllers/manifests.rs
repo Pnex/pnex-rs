@@ -37,14 +37,14 @@ fn refused(e: anyhow::Error) -> Result<Response> {
 /// The manifest of one object.
 #[utoipa::path(
     get,
-    path = "/api/v1/manifests/{kind}/{id}",
+    path = "/api/v1/manifests/{kind}/{name}",
     tag = "manifests",
     operation_id = "manifests_get",
     summary = "Read an object as a YAML manifest",
     description = "The object as `pnex get <kind> <name>` prints it: `apiVersion`, `kind`, `metadata.name`, `spec`. Other objects are named instead of given by id, and a secret is a vault name, never a value. The object is read with the caller's rights on its own routes. 404 `manifest-none` for an unknown kind or object, and for an object of a pack or managed by PneX, which no manifest can write. 413 `manifest-too-large` past 16 MiB read or 20 seconds, 503 `server-busy` when too many are read at once.",
     params(
         ("kind" = String, Path, description = "Kind of the object, e.g. `Flow`"),
-        ("id" = String, Path, description = "Its id, or its `metadata.name`"),
+        ("name" = String, Path, description = "Its `metadata.name`, or its id"),
         ("X-Org-Id" = i64, Header, description = "Organisation of the object")
     ),
     responses((status = 200, description = "The manifest", body = ManifestText)),
@@ -55,7 +55,7 @@ async fn get(
     _auth: AuthUser,
     axum::Extension(AppRouter(router)): axum::Extension<AppRouter>,
     headers: HeaderMap,
-    Path((kind, id)): Path<(String, String)>,
+    Path((kind, name)): Path<(String, String)>,
 ) -> Result<Response> {
     let none = || {
         crate::controllers::coded_error(
@@ -70,7 +70,7 @@ async fn get(
     };
     let read = manifests::with_org(router, &headers, move |org| {
         let shape = Shape::new(&org.contract, k.kind)?;
-        let Some(live) = org.find_any(&shape, &id)? else {
+        let Some(live) = org.find_any(&shape, &name)? else {
             return Ok(None);
         };
         Ok(Some(ManifestText {
@@ -96,5 +96,5 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
 pub fn routes() -> Routes {
     Routes::new()
         .prefix("/api/v1/manifests")
-        .add("/{kind}/{id}", axum::routing::get(get))
+        .add("/{kind}/{name}", axum::routing::get(get))
 }
