@@ -55330,7 +55330,7 @@
         "x-pnex-as-of": "current_only"
       },
       "post": {
-        "description": "Saves version 1 of a chart from its YAML manifest (`apiVersion: pnex.io/v1`, `kind: Chart`, `metadata.name`, `spec`). `spec` says the rows to read (`data`) and one renderer, `echarts` or `perspective`. A document never carries rows, a URL nor an image. Requires `viz:write`, and `named-requests:write` when the document writes its own query on a connector.",
+        "description": "Saves version 1 of a chart from its YAML manifest (`apiVersion: pnex.io/v1`, `kind: Chart`, `metadata.name`, `spec`). `spec` says the rows to read (`data`) and one renderer, `echarts` or `perspective`. A document never carries rows, a URL nor an image. Requires `viz:write`, and `named-requests:write` when the document writes its own query on a connector. A document sent through MCP never writes such a query: it names a saved request.",
         "operationId": "charts_create",
         "parameters": [
           {
@@ -55566,7 +55566,7 @@
         "x-pnex-as-of": "current_only"
       },
       "patch": {
-        "description": "Adds a version, on the one that was read (`expected_version_number`). Every dashboard that shows the chart follows it. `metadata.name`, the `key` of the chart, cannot change. A pack's chart cannot be changed. Requires `viz:write`, and `named-requests:write` when the document writes its own query on a connector.",
+        "description": "Adds a version, on the one that was read (`expected_version_number`). Every dashboard that shows the chart follows it. `metadata.name`, the `key` of the chart, cannot change. A pack's chart cannot be changed. Requires `viz:write`, and `named-requests:write` when the document writes its own query on a connector. A document sent through MCP never writes such a query: it names a saved request.",
         "operationId": "charts_update",
         "parameters": [
           {

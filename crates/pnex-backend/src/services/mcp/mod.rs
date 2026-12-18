@@ -21,6 +21,11 @@ pub struct AppRouter(pub std::sync::Arc<axum::Router>);
 /// Protocol revisions this server speaks, newest first.
 pub const PROTOCOL_VERSIONS: &[&str] = &["2025-06-18", "2025-03-26", "2024-11-05"];
 
+/// Carried by every replayed request: the caller is a model, not a person at the UI.
+/// An extension, so no header of a client can set nor remove it.
+#[derive(Clone, Copy)]
+pub struct FromMcp;
+
 const COMPONENTS: &str = "#/components/schemas/";
 const ORG_HEADER: &str = "X-Org-Id";
 /// Largest answer body handed back to the model.
@@ -447,6 +452,7 @@ fn request(tool: &Tool, params: &Value, headers: &HeaderMap) -> Result<Request<B
         None => Body::empty(),
     };
     req.uri(uri)
+        .extension(FromMcp)
         .body(body)
         .map_err(|e| (-32602, format!("invalid arguments: {e}")))
 }

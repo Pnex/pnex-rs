@@ -499,8 +499,11 @@ pub const EXPOSED: &[&str] = &[
     "notebooks_update",
     "notebooks_version_get",
     "notebooks_versions",
+    // Its own query on a connector is refused through MCP (viz.md D1182).
+    "charts_create",
     "charts_get",
     "charts_list",
+    "charts_update",
     "charts_version_get",
     "charts_versions",
     "viz_widgets_create",
@@ -737,9 +740,6 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "named_requests_create",
             "named_requests_set_folder",
             "named_requests_update",
-            // A chart may write its own query on a connector (viz.md D1182).
-            "charts_create",
-            "charts_update",
             // governance.md D798: who reads marked data stays a human decision.
             "governance_markings_create",
             "governance_markings_delete",

@@ -315,6 +315,8 @@ Un calcul n'additionne jamais deux devises (D580). Un groupe donne donc une lign
 
 Le widget `chart` est le seul widget qui trace une courbe ou des barres. Les types `line` et `range_bars` ont disparu. Choix de Shan du 2026-12-18 : les tableaux de bord enregistrés ne sont pas convertis. Un ancien widget `range_bars` affiche un message, et le save refuse les deux types. Les lectures des annotations (`READING_DISPLAYS`) gardent leur mini-courbe `line`.
 
+L'assistant liste, lit, crée et modifie un graphique (`list_charts`, `get_chart`, `create_chart`, `update_chart`). Il passe par le même service que la page et écrit sur la version qu'il a lue. Sa version porte la marque de l'IA, et la version humaine suivante forme la paire (D1135). Il n'écrit jamais de requête sur un connecteur (D1167) et ne supprime rien. Un client MCP suit la même règle (`charts_create`, `charts_update`), même si la personne a le droit `named-requests:write`.
+
 La page `/charts` liste les graphiques de l'org et de ses packs. Son éditeur montre le YAML et son aperçu. L'aperçu dessine le texte en cours d'écriture. Il lit les lignes d'une requête modifiée seulement après le save, car le serveur exécute la requête enregistrée. Un nouveau graphique part d'une requête, d'une série d'un appareil ou d'un type d'objet.
 
 Le document porte un seul moteur de rendu (D1180). `echarts` contient une option Apache ECharts telle quelle. `perspective` contient la configuration d'une vue Perspective : `plugin`, `group_by`, `split_by`, `columns`, `aggregates`, `filter`, `sort`. Le front passe l'option au moteur par la glue JS, comme la carte (D27). Le serveur ne traduit rien. Les graphiques SVG maison de D30 restent pour les instruments : jauge, tuile de valeur, sparkline, indicateur.
@@ -615,8 +617,7 @@ echarts:
 20. **Graphiques as code (D1179–D1188)** : le lot C1 est livré (document, versions, routes, validation, `charts/` d'un pack). Lots restants :
     - C2, reste : la réponse de moins de 5 min qui sert encore (D831). La route `query` relit à chaque appel. Le widget, `data.source`, la glue ECharts, le `dataset` et les `rows` (D1185) sont écrits. La glue porte tout ECharts, car un document peut citer chaque type (395 Ko compressés).
     - C3, reste : les filtres n'existent pas sur un écran d'application, qui a ses propres variables. Un graphique à source en direct ne lit aucun filtre.
-    - C4 : glue Perspective.
+    - C4 : glue Perspective, reportée (choix de Shan, 2026-12-18) jusqu'à un besoin réel de tableau croisé. Un document `perspective` s'enregistre, rien ne le dessine.
     - C5 : export SVG par le navigateur du serveur (D1187).
-    - C6 : outil de l'assistant, écriture par MCP (la lecture est ouverte), page du guide utilisateur. L'assistant écrit sur la version lue. La version humaine suivante forme la paire (D1135).
 21. Bloc vivant de page qui affiche un graphique (D831).
 22. Tableau de bord en YAML (D1188) : après les lots C1 à C6. Les filtres de D1186 vivent d'abord dans le document JSON.

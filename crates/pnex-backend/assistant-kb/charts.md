@@ -5,6 +5,7 @@ kind: feature
 pages: /charts
 nodes:
 err_codes: chart-invalid, chart-not-found, chart-key-taken, chart-version-conflict, chart-inline-data, chart-external-url, chart-rows-type
+tools: list_charts, get_chart, create_chart, update_chart
 tags: chart, graphique, courbe, curve, line, bar, barres, histogram, pie, camembert, sankey, treemap, yaml, echarts, axis, color, dashboard
 ---
 A chart is a YAML document that says which rows to read and how Apache ECharts draws them. Open **Operate › Charts**: the list holds the charts of the organization and those of its packs, which are read only. Everyone reads them; a member creates, edits and deletes.
@@ -24,6 +25,8 @@ A series gives the columns `time` and `value`. Objects give one column named as 
 **Per time range or slice of the day.** Beside a series, `aggregate` gives one row per bucket: `aggregate: { op: avg, window: 7d, buckets: { mode: slices, bounds: ["00:00", "08:00", "20:00"] } }`. `op` is `sum`, `avg`, `max`, `min` or `increase` (a counter); `window` is `24h` or `7d`; `mode: ranges` with a `stream_id` gives one row per show of the stream. The columns are `label`, `span`, `basis` (`actual`, `planned` or `slice`) and `value`.
 
 `yAxis.rowHeight` keeps horizontal bars together at the top, with that many pixels per row.
+
+**With the assistant.** Ask it to list, read, write or change a chart. It writes the same document, on the version it has read, and each version keeps who wrote it. In a document it writes itself, a query reads the Tables only. It never deletes a chart.
 
 **Show it.** In a dashboard or the screen of an application, add the widget **Chart** and pick it in the **Inspector**. In a dashboard, **From a device** makes the chart of a metric in one click. A notebook shows a chart in a cell.
 

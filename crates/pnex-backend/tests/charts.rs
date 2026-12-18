@@ -327,7 +327,67 @@ async fn charts_are_versioned_documents() {
             assert_eq!(api.call("PATCH", &path, next(2, &text)).await.0, 403);
             assert_eq!(api.call("DELETE", &path, Value::Null).await.0, 403);
 
+            // The assistant writes through the same service: its version keeps the mark of
+            // the AI, over the version it read, and never a call on a connector.
+            {
+                use pnex_backend::models::_entities::sea_orm_active_enums::OrgMemberRole;
+                use pnex_backend::services::ai::tools::{execute, ToolDeps};
+                let deps = |role: OrgMemberRole| ToolDeps {
+                    db: &ctx.db,
+                    org_id: org,
+                    grants: pnex_backend::services::iam::Grants::managed(&role),
+                    prov: pnex_core::provenance::Provenance {
+                        source_ref: "assistant:1".into(),
+                        ai_generated: true,
+                        ..Default::default()
+                    },
+                    o2: None,
+                    config: None,
+                    app: None,
+                    actor: None,
+                    frozen_at: None,
+                };
+                let owner = deps(OrgMemberRole::Owner);
+                let write = json!({ "document": chart("drawn", "Drawn") });
+                let made = execute(&owner, "create_chart", &write).await.unwrap().value;
+                assert_eq!((&made["key"], &made["version"]), (&json!("drawn"), &json!(1)));
+                let id = made["id"].as_str().unwrap();
+                let (_, v) = api
+                    .call("GET", &format!("/charts/{id}/versions/1"), Value::Null)
+                    .await;
+                assert_eq!(v["provenance"]["ai_generated"], json!(true), "{v}");
+                let again = |version: i64| {
+                    json!({ "chart_id": id, "expected_version": version, "document": chart("drawn", "Again") })
+                };
+                let done = execute(&owner, "update_chart", &again(1)).await.unwrap();
+                assert_eq!(done.value["version"], json!(2));
+                let e = execute(&owner, "update_chart", &again(1)).await.unwrap_err();
+                assert_eq!(e.code, Some("chart-version-conflict"));
+                let e = execute(&owner, "create_chart", &json!({ "document": call }))
+                    .await
+                    .unwrap_err();
+                assert!(e.message.contains("Tables only"), "{}", e.message);
+                let viewer = deps(OrgMemberRole::Viewer);
+                let e = execute(&viewer, "create_chart", &write).await.unwrap_err();
+                assert_eq!(e.code, Some("access-denied"));
+                let read = execute(&viewer, "get_chart", &json!({ "chart_id": id })).await;
+                assert!(read.unwrap().value["document"].is_string());
+            }
+
             role("owner").await;
+            // A client of the MCP server writes charts too, but no call on a connector,
+            // even for an owner, who may write one on the page.
+            let mcp = async |document: &str| {
+                let msg = json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+                    "name": "charts_create", "arguments": { "body": { "document": document } } } });
+                let (s, r) = api.call("POST", "/mcp", msg).await;
+                assert_eq!(s, 200, "{r}");
+                r["result"].clone()
+            };
+            let r = mcp(&chart("by_mcp", "By MCP")).await;
+            assert_eq!(r["isError"], json!(false), "{r}");
+            let refused = mcp(call).await["content"][0]["text"].to_string();
+            assert!(refused.contains("HTTP 403"), "{refused}");
             assert_eq!(api.call("DELETE", &path, Value::Null).await.0, 204);
             assert_eq!(api.call("GET", &path, Value::Null).await.0, 404);
         },

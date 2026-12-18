@@ -5,19 +5,22 @@
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::{get, post};
-use axum::Json;
+use axum::{Extension, Json};
 use loco_rs::controller::format;
 use loco_rs::prelude::*;
 use pnex_core::chart::{Chart, ChartRead, ChartVersion, CreateChart, UpdateChart};
 use pnex_core::err_codes;
 use pnex_core::named_query::{NamedRequestResult, NamedRequestTest};
+use pnex_core::provenance::Provenance;
 use uuid::Uuid;
 
 use crate::auth::OrgContext;
 use crate::controllers::pagination::{self, LabeledPageQuery, PageParams};
 use crate::services::charts::{self, ChartError};
+use crate::services::mcp::FromMcp;
 
-/// What a chart needs to write its own call on a connector (D1167).
+/// What a chart needs to write its own call on a connector (D1167). A model never
+/// does it, whatever the rights of the person it works for.
 const WRITE_CALLS: &str = "named-requests:write";
 
 pub fn routes() -> Routes {
@@ -144,7 +147,7 @@ async fn list(
     tag = "charts",
     operation_id = "charts_create",
     summary = "Create a chart",
-    description = "Saves version 1 of a chart from its YAML manifest (`apiVersion: pnex.io/v1`, `kind: Chart`, `metadata.name`, `spec`). `spec` says the rows to read (`data`) and one renderer, `echarts` or `perspective`. A document never carries rows, a URL nor an image. Requires `viz:write`, and `named-requests:write` when the document writes its own query on a connector.",
+    description = "Saves version 1 of a chart from its YAML manifest (`apiVersion: pnex.io/v1`, `kind: Chart`, `metadata.name`, `spec`). `spec` says the rows to read (`data`) and one renderer, `echarts` or `perspective`. A document never carries rows, a URL nor an image. Requires `viz:write`, and `named-requests:write` when the document writes its own query on a connector. A document sent through MCP never writes such a query: it names a saved request.",
     request_body = CreateChart,
     responses(
         (status = 201, body = Chart),
@@ -157,10 +160,12 @@ async fn list(
 async fn create(
     State(ctx): State<AppContext>,
     org: OrgContext,
+    mcp: Option<Extension<FromMcp>>,
     Json(input): Json<CreateChart>,
 ) -> Result<Response> {
-    let (user, calls) = (org.auth.user.id, org.can(WRITE_CALLS));
-    match charts::create(&ctx.db, org.org.id, user, &input.document, calls).await {
+    let by = Provenance::manual(org.auth.user.id);
+    let calls = mcp.is_none() && org.can(WRITE_CALLS);
+    match charts::create(&ctx.db, org.org.id, &by, &input.document, calls).await {
         Ok(c) => Ok((StatusCode::CREATED, Json(c)).into_response()),
         Err(e) => chart_error(e),
     }
@@ -200,7 +205,7 @@ async fn one(
     tag = "charts",
     operation_id = "charts_update",
     summary = "Save a new version of a chart",
-    description = "Adds a version, on the one that was read (`expected_version_number`). Every dashboard that shows the chart follows it. `metadata.name`, the `key` of the chart, cannot change. A pack's chart cannot be changed. Requires `viz:write`, and `named-requests:write` when the document writes its own query on a connector.",
+    description = "Adds a version, on the one that was read (`expected_version_number`). Every dashboard that shows the chart follows it. `metadata.name`, the `key` of the chart, cannot change. A pack's chart cannot be changed. Requires `viz:write`, and `named-requests:write` when the document writes its own query on a connector. A document sent through MCP never writes such a query: it names a saved request.",
     params(("chart" = String, Path, format = "uuid", description = "Chart id (UUID)")),
     request_body = UpdateChart,
     responses(
@@ -216,12 +221,14 @@ async fn update(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<String>,
+    mcp: Option<Extension<FromMcp>>,
     Json(input): Json<UpdateChart>,
 ) -> Result<Response> {
     let id = org_chart(&id)?;
-    let (user, calls) = (org.auth.user.id, org.can(WRITE_CALLS));
+    let by = Provenance::manual(org.auth.user.id);
+    let calls = mcp.is_none() && org.can(WRITE_CALLS);
     let (expected, text) = (input.expected_version_number, &input.document);
-    match charts::update(&ctx.db, org.org.id, user, id, expected, text, calls).await {
+    match charts::update(&ctx.db, org.org.id, &by, id, expected, text, calls).await {
         Ok(c) => format::json(c),
         Err(e) => chart_error(e),
     }

@@ -262,26 +262,23 @@ async fn add_version<C: ConnectionTrait>(
     id: Uuid,
     number: i32,
     text: &str,
-    user_id: i64,
+    prov: &Provenance,
 ) -> Result<(), DbErr> {
-    db.execute_raw(stmt(
-        "INSERT INTO chart_versions (chart_id, version_number, doc, source_ref) \
-         VALUES ($1, $2, $3, $4)",
-        vec![
-            id.into(),
-            number.into(),
-            text.into(),
-            Provenance::manual(user_id).source_ref.into(),
-        ],
-    ))
-    .await?;
+    let mut values = vec![id.into(), number.into(), text.into()];
+    values.extend(crate::services::provenance::values(prov));
+    let sql = format!(
+        "INSERT INTO chart_versions (chart_id, version_number, doc, {}) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+        crate::services::provenance::COLUMNS
+    );
+    db.execute_raw(stmt(&sql, values)).await?;
     Ok(())
 }
 
 pub async fn create(
     db: &DatabaseConnection,
     org_id: i64,
-    user_id: i64,
+    prov: &Provenance,
     text: &str,
     may_write_calls: bool,
 ) -> Result<Chart, ChartError> {
@@ -298,7 +295,7 @@ pub async fn create(
         ],
     ))
     .await?;
-    add_version(&txn, id, 1, text, user_id).await?;
+    add_version(&txn, id, 1, text, prov).await?;
     txn.commit().await?;
     get(db, org_id, &id.to_string()).await
 }
@@ -308,7 +305,7 @@ pub async fn create(
 pub async fn update(
     db: &DatabaseConnection,
     org_id: i64,
-    user_id: i64,
+    prov: &Provenance,
     id: Uuid,
     expected: i32,
     text: &str,
@@ -332,7 +329,7 @@ pub async fn update(
         let v = ChartViolation::new("metadata.name", "immutable");
         return Err(ChartError::Invalid(vec![v]));
     }
-    add_version(&txn, id, current + 1, text, user_id).await?;
+    add_version(&txn, id, current + 1, text, prov).await?;
     txn.execute_raw(stmt(
         "UPDATE charts SET name = $2, current_version_number = $3, updated_at = now() \
          WHERE id = $1",
