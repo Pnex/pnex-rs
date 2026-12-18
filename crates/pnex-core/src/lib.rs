@@ -220,7 +220,7 @@ pub mod taxonomy;
 pub mod time_range;
 
 /// Aggregation by time range or time-of-day slice (ontology.md D182): the
-/// `telemetry/aggregate` read primitive and the `range_bars` widget options.
+/// `telemetry/aggregate` read primitive and `data.aggregate` of a chart.
 pub mod aggregate;
 
 /// Predictive telemetry (vision.md §3.10): `anomaly` / `forecast` node

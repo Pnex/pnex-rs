@@ -5,7 +5,7 @@
 //!
 //! - DTOs: [`AggregateRequest`], [`AggregateResponse`];
 //! - [`parse_bound`], [`check_slice_bounds`]: `HH:MM` slice bounds;
-//! - [`AggregateWidgetOptions`]: the `range_bars` dashboard widget.
+//! - [`AggregateWidgetOptions`]: the time slices of a chart.
 
 use std::collections::BTreeMap;
 
@@ -189,7 +189,7 @@ pub fn valid_timezone_shape(tz: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'_' | b'-' | b'+'))
 }
 
-/// Bucket mode of the `range_bars` widget.
+/// Bucket mode of `data.aggregate` of a chart.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(tag = "mode", rename_all = "snake_case")]
@@ -204,7 +204,7 @@ pub enum WidgetBuckets {
     },
 }
 
-/// Options of the `range_bars` widget (per range / per time slice bars).
+/// `data.aggregate` of a chart: one row per range or per time slice.
 /// The series is the widget's single source.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -321,39 +321,6 @@ mod tests {
             }))
             .is_err()
         );
-    }
-
-    #[test]
-    fn range_bars_widget_validation() {
-        use crate::viz::{validate_widget, SourceRef, WidgetOptions};
-        let src = SourceRef {
-            object_property: None,
-            objects: None,
-            role: "primary".into(),
-            metric: "etl_mentions".into(),
-            device_id: String::new(),
-            window: "24h".into(),
-            memory: None,
-            labels: [("stream".to_string(), "inter".to_string())].into(),
-        };
-        let opts = WidgetOptions {
-            aggregate: Some(AggregateWidgetOptions::default()),
-            ..Default::default()
-        };
-        let codes = |ty: &str, source: &[SourceRef], o: &WidgetOptions| {
-            let mut v = Vec::new();
-            validate_widget("w", ty, source, o, &mut v);
-            v.into_iter().map(|x| x.code).collect::<Vec<_>>()
-        };
-        assert!(codes("range_bars", std::slice::from_ref(&src), &opts).is_empty());
-        assert!(codes(
-            "range_bars",
-            std::slice::from_ref(&src),
-            &WidgetOptions::default()
-        )
-        .contains(&"aggregate_missing".to_string()));
-        assert!(codes("range_bars", &[], &opts).contains(&"range_bars_source".to_string()));
-        assert!(codes("stat", &[src], &opts).contains(&"aggregate_unexpected".to_string()));
     }
 
     #[test]

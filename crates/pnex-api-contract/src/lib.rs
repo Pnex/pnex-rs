@@ -99,7 +99,9 @@ pub mod as_of;
 /// `/instructions` (`Instruction` with `kind`, versions with `params`),
 /// `skills:*` becomes `instructions:*`, the proposal kind `skill_version`
 /// becomes `instruction_version`, revisions name `instruction_id`.
-pub const CONTRACT: u32 = 21;
+/// 22 (2026-12-18, viz.md D1184): the dashboard widget types `line` and
+/// `range_bars` and their option `aggregate` are gone, `chart` draws both.
+pub const CONTRACT: u32 = 22;
 
 /// Routes under this prefix act on the org of their `{id}`, which must also be
 /// the `X-Org-Id` (SEC-75): generated clients send the path org there instead

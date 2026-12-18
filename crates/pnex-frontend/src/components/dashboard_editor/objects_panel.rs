@@ -1,13 +1,11 @@
 //! Inspector section: a widget shows numbers over objects instead of a series
-//! (viz.md D583). The form covers one calculation and one split;
+//! (viz.md D583). The form covers one calculation;
 //! a richer source (a pack's ratio, several metrics, two hops) stays as it is
 //! and is only summed up here.
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
-use pnex_core::ontology::aggregate::{
-    reads_object, DateBucket, GroupKey, Metric, MetricOp, ObjectsSource, VALUE_OBJECT,
-};
+use pnex_core::ontology::aggregate::{reads_object, Metric, MetricOp, ObjectsSource, VALUE_OBJECT};
 use pnex_core::ontology::api::{Direction, FilterOp, Hop, OntologyQuery, PropertyFilter};
 use pnex_core::ontology::{PropertyKind, TypeSet};
 use pnex_core::{SourceRef, Widget};
@@ -64,69 +62,26 @@ fn metric(op: MetricOp, property: Option<String>) -> Metric {
     }
 }
 
-/// The split as a select value: `p:<key>`, `d:<key>`, `l:<link>:out|in`.
-fn split_value(g: Option<&GroupKey>) -> String {
-    match g {
-        Some(GroupKey {
-            property: Some(k),
-            bucket: Some(_),
-            ..
-        }) => format!("d:{k}"),
-        Some(GroupKey {
-            property: Some(k), ..
-        }) => format!("p:{k}"),
-        Some(g) => g
-            .hops
-            .first()
-            .map(|h| {
-                let dir = if h.direction == Direction::In {
-                    "in"
-                } else {
-                    "out"
-                };
-                format!("l:{}:{dir}", h.link_type)
-            })
-            .unwrap_or_default(),
-        None => String::new(),
-    }
-}
-
-fn split_of(value: &str, bucket: DateBucket) -> Vec<GroupKey> {
-    let mut parts = value.splitn(3, ':');
-    let key = match (parts.next(), parts.next(), parts.next()) {
-        (Some("p"), Some(k), _) => GroupKey {
-            property: Some(k.into()),
-            ..Default::default()
-        },
-        (Some("d"), Some(k), _) => GroupKey {
-            property: Some(k.into()),
-            bucket: Some(bucket),
-            ..Default::default()
-        },
-        (Some("l"), Some(l), Some(d)) => GroupKey {
-            hops: vec![Hop {
-                link_type: l.into(),
-                direction: if d == "in" {
-                    Direction::In
-                } else {
-                    Direction::Out
-                },
-            }],
-            ..Default::default()
-        },
-        _ => return Vec::new(),
+/// A link as a select value: `l:<link>:out|in`.
+fn link_value(h: &Hop) -> String {
+    let dir = if h.direction == Direction::In {
+        "in"
+    } else {
+        "out"
     };
-    vec![key]
+    format!("l:{}:{dir}", h.link_type)
 }
 
-fn bucket_of(key: &str) -> DateBucket {
-    match key {
-        "day" => DateBucket::Day,
-        "week" => DateBucket::Week,
-        "quarter" => DateBucket::Quarter,
-        "year" => DateBucket::Year,
-        _ => DateBucket::Month,
-    }
+fn link_of(value: &str) -> Option<Hop> {
+    let (link, dir) = value.strip_prefix("l:")?.rsplit_once(':')?;
+    Some(Hop {
+        link_type: link.into(),
+        direction: if dir == "in" {
+            Direction::In
+        } else {
+            Direction::Out
+        },
+    })
 }
 
 /// The filters on the objects the widget counts: those a link reaches, when
@@ -265,12 +220,7 @@ pub fn ObjectsSourcePanel(cx: EditorCx, widget: Widget, can_write: bool) -> Elem
         .as_ref()
         .filter(|_| follows_object)
         .and_then(|q| q.traverse.first())
-        .map(|h| {
-            split_value(Some(&GroupKey {
-                hops: vec![h.clone()],
-                ..Default::default()
-            }))
-        })
+        .map(link_value)
         .unwrap_or_default();
     let scopes: Vec<(String, String)> = shown_type
         .iter()
@@ -313,65 +263,13 @@ pub fn ObjectsSourcePanel(cx: EditorCx, widget: Widget, can_write: bool) -> Elem
         .filter(|p| matches!(p.kind, PropertyKind::Number { .. } | PropertyKind::Money))
         .cloned()
         .collect();
-    let splits: Vec<(String, String)> = props
-        .iter()
-        .filter_map(|p| match p.kind {
-            PropertyKind::Date | PropertyKind::DateTime => Some((
-                format!("d:{}", p.key),
-                t!("objects-split-date", name: prop_label(p)).to_string(),
-            )),
-            PropertyKind::Enum { .. } | PropertyKind::Text { .. } | PropertyKind::Bool => {
-                Some((format!("p:{}", p.key), prop_label(p)))
-            }
-            _ => None,
-        })
-        .chain(all_links.iter().flat_map(|l| {
-            let k = type_key.clone().unwrap_or_default();
-            let mut out = Vec::new();
-            if l.def.from_types.contains(&k) {
-                out.push((
-                    format!("l:{}:out", l.def.key),
-                    crate::components::ontology::tr(&l.def.name, &l.def.names),
-                ));
-            }
-            if l.def.to_types.contains(&k) {
-                out.push((
-                    format!("l:{}:in", l.def.key),
-                    crate::components::ontology::tr(&l.def.inverse_name, &l.def.inverse_names),
-                ));
-            }
-            out
-        }))
-        .collect();
-    let simple = o.metrics.len() == 1 && o.group_by.len() <= 1 && o.metrics[0].filter.is_none();
+    let simple = o.metrics.len() == 1 && o.group_by.is_empty() && o.metrics[0].filter.is_none();
     let current = o
         .metrics
         .first()
         .cloned()
         .unwrap_or_else(|| metric(MetricOp::Count, None));
     let current_op = current.op.unwrap_or(MetricOp::Count);
-    let split = split_value(o.group_by.first());
-    // In an application, a bar click can write the enum variable of the
-    // property the bars split by (crm.md D726).
-    let bar_var = widget.options.app.as_ref().and_then(|a| a.variable.clone());
-    let bar_vars: Vec<String> = match (&app, split.strip_prefix("p:")) {
-        (Some(a), Some(prop)) if widget.widget_type == pnex_core::RANGE_BARS => a
-            .variables
-            .iter()
-            .filter(|v| {
-                v.kind == pnex_core::apps::VariableKind::Enum
-                    && v.property.as_deref() == Some(prop)
-                    && v.type_key == type_key
-            })
-            .map(|v| v.name.clone())
-            .collect(),
-        _ => Vec::new(),
-    };
-    let bucket = o
-        .group_by
-        .first()
-        .and_then(|g| g.bucket)
-        .unwrap_or(DateBucket::Month);
     let needs_property = current_op.numeric();
 
     rsx! {
@@ -410,10 +308,7 @@ pub fn ObjectsSourcePanel(cx: EditorCx, widget: Widget, can_write: bool) -> Elem
                         "data-testid": "objects-scope",
                         disabled: !can_write,
                         onchange: move |e| {
-                            let hops = split_of(&e.value(), DateBucket::Month)
-                                .pop()
-                                .map(|g| g.hops)
-                                .unwrap_or_default();
+                            let hops: Vec<Hop> = link_of(&e.value()).into_iter().collect();
                             let shown = shown_type.clone();
                             change(
                                 &mut |s| {
@@ -580,98 +475,6 @@ pub fn ObjectsSourcePanel(cx: EditorCx, widget: Widget, can_write: bool) -> Elem
                                 value: "{p.key}",
                                 selected: current.property.as_deref() == Some(p.key.as_str()),
                                 {prop_label(p)}
-                            }
-                        }
-                    }
-                }
-                select {
-                    class: INPUT,
-                    "data-testid": "objects-split",
-                    disabled: !can_write,
-                    onchange: move |e| {
-                        let v = e.value();
-                        change(&mut |s| s.group_by = split_of(&v, bucket));
-                        // The bar variable belongs to the old split.
-                        let id = id.peek().clone();
-                        layout
-                            .with_mut(|l| {
-                                if let Some(a) = l
-                                    .widgets
-                                    .iter_mut()
-                                    .find(|w| w.id == id)
-                                    .and_then(|w| w.options.app.as_mut())
-                                {
-                                    a.variable = None;
-                                }
-                            });
-                    },
-                    option { value: "", selected: split.is_empty(), {t!("objects-no-split")} }
-                    for (value, label) in splits.iter() {
-                        option {
-                            key: "{value}",
-                            value: "{value}",
-                            selected: &split == value,
-                            "{label}"
-                        }
-                    }
-                }
-                if split.starts_with("d:") {
-                    select {
-                        class: INPUT,
-                        "data-testid": "objects-bucket",
-                        disabled: !can_write,
-                        onchange: move |e| {
-                            let b = bucket_of(&e.value());
-                            change(
-                                &mut |s| {
-                                    if let Some(g) = s.group_by.first_mut() {
-                                        g.bucket = Some(b);
-                                    }
-                                },
-                            );
-                        },
-                        for (k, label) in [
-                            ("day", t!("objects-bucket-day")),
-                            ("week", t!("objects-bucket-week")),
-                            ("month", t!("objects-bucket-month")),
-                            ("quarter", t!("objects-bucket-quarter")),
-                            ("year", t!("objects-bucket-year")),
-                        ]
-                        {
-                            option {
-                                key: "{k}",
-                                value: k,
-                                selected: bucket.sql() == k,
-                                "{label}"
-                            }
-                        }
-                    }
-                }
-                if !bar_vars.is_empty() {
-                    label { class: "text-xs text-gray-500", {t!("insp-app-bar-variable")} }
-                    select {
-                        class: INPUT,
-                        "data-testid": "objects-bar-variable",
-                        disabled: !can_write,
-                        onchange: move |e| {
-                            let v = e.value();
-                            let id = id.peek().clone();
-                            layout
-                                .with_mut(|l| {
-                                    if let Some(w) = l.widgets.iter_mut().find(|w| w.id == id) {
-                                        w.options.app.get_or_insert_with(Default::default).variable = (!v
-                                            .is_empty())
-                                            .then(|| v.clone());
-                                    }
-                                });
-                        },
-                        option { value: "", selected: bar_var.is_none(), {t!("insp-app-none")} }
-                        for v in bar_vars.iter() {
-                            option {
-                                key: "{v}",
-                                value: "{v}",
-                                selected: bar_var.as_deref() == Some(v.as_str()),
-                                "{v}"
                             }
                         }
                     }

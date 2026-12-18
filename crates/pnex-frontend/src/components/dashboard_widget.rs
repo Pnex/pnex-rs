@@ -117,6 +117,7 @@ pub fn WidgetBody(
                 "stat" => rsx! {
                     stat_body { widget: widget.clone(), last, decimals }
                 },
+                // The mini curve of an annotation reading.
                 "line" => rsx! {
                     line_body { widget: widget.clone(), points }
                 },
@@ -132,11 +133,9 @@ pub fn WidgetBody(
                 pnex_core::CHART => rsx! {
                     crate::components::chart_widget::ChartBody { chart: w.options.chart.clone().unwrap_or_default() }
                 },
-                "range_bars" => rsx! {
-                    crate::components::range_bars::RangeBarsBody { widget: widget.clone() }
-                },
+                // A type a saved dashboard still names.
                 _ => rsx! {
-                    p { class: "p-2 text-xs text-gray-500", "{w.widget_type}" }
+                    p { class: "p-2 text-xs text-gray-500", {t!("db-widget-removed")} }
                 },
             }
         }

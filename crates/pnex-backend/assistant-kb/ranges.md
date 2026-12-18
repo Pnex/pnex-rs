@@ -24,5 +24,5 @@ A time range is a named interval of a stream (or of the whole organization): a w
 - Deploying a flow whose Time range writer targets a deleted stream, or a stream of another organization, is refused (*time-range-scope-unknown*): pick the stream again in the node.
 - Viewers see the ranges but cannot change them (*access-denied*).
 - Radio streams (icecast) that announce the current song or show title in the stream itself are recorded too: each title change is kept as an event of the stream. It is not a range by itself: a flow decides what becomes one.
-- Statistics per range: add a **Bars per range / slice** widget to a dashboard (Charts group), pick the series and **Time ranges of a stream** (see the dashboards card).
+- Statistics per range: make a chart of the series in **Operate › Charts**, with `aggregate: { op: sum, window: 7d, buckets: { mode: ranges, stream_id: … } }` beside its `source` (see the charts card).
 - Not available yet: TV program guides (EPG from a tuner) and XMLTV schedules.

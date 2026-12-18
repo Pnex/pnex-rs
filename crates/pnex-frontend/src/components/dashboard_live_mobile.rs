@@ -41,11 +41,9 @@ pub fn mobile_card_classes(w: &Widget) -> &'static str {
     }
     match (w.widget_type.as_str(), half) {
         ("thermo_chart", _) => "col-span-2 h-80",
-        ("range_bars" | "chart", _) => "col-span-2 h-72",
+        ("chart", _) => "col-span-2 h-72",
         ("gauge", true) => "col-span-1 h-40",
         ("gauge", false) => "col-span-2 h-48",
-        ("line", true) => "col-span-1 h-36",
-        ("line", false) => "col-span-2 h-40",
         ("slider" | "number" | "stepper" | "select" | "command", true) => "col-span-1 h-32",
         ("slider" | "number" | "stepper" | "select" | "command", false) => "col-span-2 h-32",
         ("text", true) => "col-span-1 min-h-20",

@@ -6,7 +6,10 @@ use std::time::Duration;
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
-use pnex_core::aggregate::{AggregateRow, AggregateWidgetOptions};
+use pnex_core::aggregate::{
+    AggregateBuckets, AggregateRequest, AggregateRow, AggregateWidgetOptions, RangeBuckets,
+    SliceBuckets, WidgetBuckets, DEFAULT_TIMEZONE,
+};
 use pnex_core::apps::AppView;
 use pnex_core::chart::{parse, ChartRead};
 use pnex_core::ontology::aggregate::{bind_object, AggregateGroup, AggregateResult, ObjectsSource};
@@ -22,7 +25,6 @@ use crate::components::dashboard_live::fetch_live_values;
 use crate::components::echart::EChart;
 use crate::components::named_request::raw;
 use crate::components::objects_widget::{group_label, read as read_objects, POLL_SECS};
-use crate::components::range_bars::{request_of, span_text};
 use crate::util::sleep;
 
 /// A query is read again after 60 s at the soonest (D1182), 5 min without `refresh_s`.
@@ -169,6 +171,62 @@ async fn read_source(
     }
 }
 
+/// Request of a series over `[now - window, now)`, `None` when it is not configured yet.
+fn request_of(
+    src: &SourceRef,
+    opts: &AggregateWidgetOptions,
+    now: chrono::DateTime<chrono::Utc>,
+) -> Option<AggregateRequest> {
+    if src.metric.is_empty() {
+        return None;
+    }
+    let from = (now - chrono::Duration::seconds(opts.window_secs()?)).to_rfc3339();
+    let to = now.to_rfc3339();
+    let buckets = match &opts.buckets {
+        WidgetBuckets::Ranges { stream_id } => AggregateBuckets::Ranges(RangeBuckets {
+            scope_kind: "stream".into(),
+            scope_id: stream_id.clone(),
+            from,
+            to,
+        }),
+        WidgetBuckets::Slices { bounds, timezone } => AggregateBuckets::Slices(SliceBuckets {
+            from,
+            to,
+            bounds: bounds.clone(),
+            timezone: timezone.clone().unwrap_or_else(|| DEFAULT_TIMEZONE.into()),
+        }),
+    };
+    Some(AggregateRequest {
+        metric: src.metric.clone(),
+        device_id: src.device_id.clone(),
+        labels: src.labels.clone(),
+        op: opts.op,
+        buckets,
+    })
+}
+
+/// `HH:MM–HH:MM` of a range row in local time (day shown over 7 days);
+/// slice rows already carry their bounds.
+fn span_text(row: &AggregateRow, with_day: bool) -> String {
+    let local = |s: &str| {
+        chrono::DateTime::parse_from_rfc3339(s)
+            .ok()
+            .map(|t| t.with_timezone(&chrono::Local))
+    };
+    match (local(&row.start), local(&row.end)) {
+        (Some(s), Some(e)) if with_day => {
+            format!(
+                "{} {}–{}",
+                s.format("%d/%m"),
+                s.format("%H:%M"),
+                e.format("%H:%M")
+            )
+        }
+        (Some(s), Some(e)) => format!("{}–{}", s.format("%H:%M"), e.format("%H:%M")),
+        _ => format!("{}–{}", row.start, row.end),
+    }
+}
+
 /// One row per time range or slice of the day (D182), read on the server.
 async fn read_slices(
     option: Value,
@@ -182,7 +240,7 @@ async fn read_slices(
         None => Vec::new(),
         Some(req) => match api::dashboards::aggregate(&req).await {
             Ok(found) if found.available => slice_rows(&found.rows, asked.window != "24h"),
-            Ok(_) => return Shown::Failed(t!("rb-unavailable").to_string(), wait),
+            Ok(_) => return Shown::Failed(t!("chart-source-unavailable").to_string(), wait),
             Err(e) => return Shown::Failed(localize(&e), wait),
         },
     };
@@ -476,6 +534,46 @@ pub fn ChartSelect(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn request_follows_the_widget() {
+        let now = chrono::DateTime::parse_from_rfc3339("2026-10-10T12:00:00Z")
+            .unwrap()
+            .with_timezone(&chrono::Utc);
+        let src = SourceRef {
+            metric: "etl_mentions".into(),
+            labels: [("stream".to_string(), "inter".to_string())].into(),
+            ..serde_json::from_str(r#"{"metric":"","device_id":"","window":"24h"}"#).unwrap()
+        };
+        let empty = SourceRef {
+            metric: String::new(),
+            ..src.clone()
+        };
+        assert!(request_of(&empty, &AggregateWidgetOptions::default(), now).is_none());
+        let req = request_of(&src, &AggregateWidgetOptions::default(), now).unwrap();
+        let AggregateBuckets::Slices(s) = req.buckets else {
+            panic!("slices")
+        };
+        assert_eq!(s.timezone, DEFAULT_TIMEZONE);
+        assert!(s.from.starts_with("2026-10-09T12:00:00"));
+        assert_eq!(req.labels.get("stream").map(String::as_str), Some("inter"));
+        let ranges = AggregateWidgetOptions {
+            window: "7d".into(),
+            buckets: WidgetBuckets::Ranges {
+                stream_id: "s-1".into(),
+            },
+            ..Default::default()
+        };
+        let req = request_of(&src, &ranges, now).unwrap();
+        let AggregateBuckets::Ranges(r) = req.buckets else {
+            panic!("ranges")
+        };
+        assert_eq!(
+            (r.scope_kind.as_str(), r.scope_id.as_str()),
+            ("stream", "s-1")
+        );
+        assert!(r.from.starts_with("2026-10-03T12:00:00"));
+    }
     use pnex_core::ontology::aggregate::AggregateValue;
 
     #[test]

@@ -86,13 +86,6 @@ pub fn new_widget(layout: &mut DashboardLayout, id: String, widget_type: &str, x
         // inspector), the control itself is picked there.
         (vec![], None)
     } else {
-        // Range bars aggregate over their own window: the source keeps a
-        // valid preset only.
-        let window = if widget_type == pnex_core::RANGE_BARS {
-            "24h"
-        } else {
-            "1h"
-        };
         (
             vec![SourceRef {
                 object_property: None,
@@ -100,7 +93,7 @@ pub fn new_widget(layout: &mut DashboardLayout, id: String, widget_type: &str, x
                 role: "primary".into(),
                 metric: String::new(),
                 device_id: String::new(),
-                window: window.into(),
+                window: "1h".into(),
                 memory: None,
                 labels: Default::default(),
             }],
@@ -118,7 +111,6 @@ pub fn new_widget(layout: &mut DashboardLayout, id: String, widget_type: &str, x
         source,
         options: WidgetOptions {
             thermo,
-            aggregate: (widget_type == pnex_core::RANGE_BARS).then(Default::default),
             chart: (widget_type == pnex_core::CHART).then(Default::default),
             app: pnex_core::APP_WIDGET_TYPES
                 .contains(&widget_type)

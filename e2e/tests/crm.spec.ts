@@ -17,9 +17,6 @@ import { dialog } from '../src/pages/shell.ts';
 
 const POLL = { timeout: 60_000 };
 
-/** The pack's label of the stage `proposal` in this project's language. */
-const uiStage = (app: { locale: string }) => (app.locale === 'fr-FR' ? 'Proposition' : 'Proposal');
-
 async function crmOrg(api: Api, prefix: string): Promise<{ crm: Api; orgId: number }> {
   // Tests of one project share the prefix and may start in the same millisecond.
   const name = `e2e-crm-${prefix.toLowerCase()}-${randomUUID().slice(0, 8)}`;
@@ -925,7 +922,7 @@ test.describe('crm flows on the runtime', { tag: '@crm' }, () => {
 // The numbers on screen: a dashboard built in the editor, then the pack's
 // application, both reading the aggregate route through a real browser.
 test.describe('numbers over objects on screen', { tag: ['@crm', '@dashboards'] }, () => {
-  test('a widget built in the editor shows the count and the split', async ({ app, page, api, prefix }) => {
+  test('a widget built in the editor shows the count', async ({ app, page, api, prefix }) => {
     test.setTimeout(240_000);
     const { crm, orgId } = await crmOrg(api, prefix);
     try {
@@ -943,21 +940,10 @@ test.describe('numbers over objects on screen', { tag: ['@crm', '@dashboards'] }
       await page.getByTestId('objects-source-on').click();
       await page.getByTestId('objects-type').selectOption('opportunity');
 
-      await editor.addWidget(app.t('lib-kind-range_bars'));
-      await editor.field('insp-widget-title').fill('By stage');
-      await page.getByTestId('objects-source-on').click();
-      await page.getByTestId('objects-type').selectOption('opportunity');
-      await page.getByTestId('objects-split').selectOption('p:stage');
-
       await editor.save();
       await editor.back();
       const main = page.getByRole('main');
       await expect(main.getByText('3', { exact: true })).toBeVisible({ timeout: 30_000 });
-      const bars = main.getByTestId('objects-bar');
-      await expect(bars).toHaveCount(2, { timeout: 30_000 });
-      // The largest first, under its label in the interface's language.
-      await expect(bars.first()).toContainText(uiStage(app));
-      await expect(bars.first()).toContainText('2');
     } finally {
       await api.forOrg(orgId).delete(`/orgs/${orgId}`).catch(() => {});
     }

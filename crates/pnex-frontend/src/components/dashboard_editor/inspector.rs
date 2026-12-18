@@ -16,7 +16,6 @@ use super::appearance::AppearancePanel;
 use super::control_panel::ControlPanel;
 use super::home_panel::HomePanel;
 use super::object_panel::ObjectSourcePanel;
-use super::range_bars_panel::RangeBarsPanel;
 use super::symbol_options::SymbolOptionsPanel;
 use super::thermo_panel::ThermoPanel;
 use crate::components::icons;
@@ -429,24 +428,22 @@ fn widget_panel(
                     if catalog.ready && catalog.by_source.is_empty() && catalog.labelled.is_empty() {
                         p { class: "text-xs text-gray-500 mt-1", {t!("insp-no-series")} }
                     }
-                    if w.widget_type != pnex_core::RANGE_BARS {
-                        field_label {
-                            label_key: "window",
-                            label: t!("insp-window").to_string(),
-                        }
-                        select {
-                            id: "insp-window",
-                            class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm bg-white",
-                            disabled: !can_write,
-                            value: "{primary.window}",
-                            onchange: move |e| {
-                                let v = e.value();
-                                let Some(widget_id) = selected_widget_id(&cx) else { return };
-                                cx.layout.with_mut(|l| set_source(l, &widget_id, |s| s.window = v.clone()));
-                            },
-                            for (key, _) in VIZ_WINDOW_PRESETS {
-                                option { key: "{key}", value: "{key}", "{key}" }
-                            }
+                    field_label {
+                        label_key: "window",
+                        label: t!("insp-window").to_string(),
+                    }
+                    select {
+                        id: "insp-window",
+                        class: "w-full px-2 py-1.5 border border-gray-300 rounded-md text-sm bg-white",
+                        disabled: !can_write,
+                        value: "{primary.window}",
+                        onchange: move |e| {
+                            let v = e.value();
+                            let Some(widget_id) = selected_widget_id(&cx) else { return };
+                            cx.layout.with_mut(|l| set_source(l, &widget_id, |s| s.window = v.clone()));
+                        },
+                        for (key, _) in VIZ_WINDOW_PRESETS {
+                            option { key: "{key}", value: "{key}", "{key}" }
                         }
                     }
                 }
@@ -459,9 +456,6 @@ fn widget_panel(
             }
             if pnex_core::APP_WIDGET_TYPES.contains(&w.widget_type.as_str()) {
                 super::app_panel::AppWidgetPanel { cx, widget: w.clone(), can_write }
-            }
-            if w.widget_type == pnex_core::RANGE_BARS {
-                RangeBarsPanel { cx, widget: w.clone(), can_write }
             }
             if w.widget_type == pnex_core::CHART {
                 super::chart_panel::ChartPanel { cx, widget: w.clone(), can_write }
@@ -774,7 +768,7 @@ fn selected_widget_id(cx: &EditorCx) -> Option<String> {
 /// Updates the widget's primary source (creates the source if missing).
 /// Widgets reading one telemetry series that a type dashboard can bind.
 fn reads_series(widget_type: &str) -> bool {
-    matches!(widget_type, "gauge" | "stat" | "line" | "indicator")
+    matches!(widget_type, "gauge" | "stat" | "indicator")
 }
 
 fn set_source(l: &mut pnex_core::DashboardLayout, widget_id: &str, f: impl FnOnce(&mut SourceRef)) {

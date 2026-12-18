@@ -24,7 +24,7 @@ The device must be online and the pin you read must have a **Read interval** (De
 6. Wire the nodes: drag from Inject's output to Device (read), from the pin's port to Calc, from Calc to Metric. Optionally branch a **Display** or **Debug** node after Calc to watch the values.
 7. Click **Save Changes**. Fix anything listed in the "Invalid graph" banner.
 8. Click **Deploy**. The status chip shows "Deployed".
-9. Open **Operate › Dashboards**, add a mini chart widget and look for the new `etl_` series in its series picker.
+9. Open **Operate › Dashboards**, choose **From a device** and take **Chart** beside the new `etl_` series.
 
 ## Good to know
 

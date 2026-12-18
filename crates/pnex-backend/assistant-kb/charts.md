@@ -21,6 +21,8 @@ A chart is a YAML document that says which rows to read and how Apache ECharts d
 
 A series gives the columns `time` and `value`. Objects give one column named as the property, its stable key in `<property>_key`, and one column per metric. Amounts in several currencies are never added up: there is one row per currency, with its `currency`.
 
+**Per time range or slice of the day.** Beside a series, `aggregate` gives one row per bucket: `aggregate: { op: avg, window: 7d, buckets: { mode: slices, bounds: ["00:00", "08:00", "20:00"] } }`. `op` is `sum`, `avg`, `max`, `min` or `increase` (a counter); `window` is `24h` or `7d`; `mode: ranges` with a `stream_id` gives one row per show of the stream. The columns are `label`, `span`, `basis` (`actual`, `planned` or `slice`) and `value`.
+
 `yAxis.rowHeight` keeps horizontal bars together at the top, with that many pixels per row.
 
 **Show it.** In a dashboard or the screen of an application, add the widget **Chart** and pick it in the **Inspector**. In a dashboard, **From a device** makes the chart of a metric in one click. A notebook shows a chart in a cell.

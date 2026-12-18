@@ -28,7 +28,6 @@ use crate::naming;
 pub const VIZ_WIDGET_TYPES: &[&str] = &[
     "gauge",
     "stat",
-    "line",
     "indicator",
     "text",
     "thermo_chart",
@@ -42,7 +41,6 @@ pub const VIZ_WIDGET_TYPES: &[&str] = &[
     "command",
     "color",
     "home_card",
-    "range_bars",
     "chart",
     "object_table",
     "object_fields",
@@ -61,9 +59,6 @@ pub const APP_WIDGET_TYPES: &[&str] = &[
     "object_form",
     "action_button",
 ];
-
-/// Per range / per time slice bars widget (D182).
-pub const RANGE_BARS: &str = "range_bars";
 
 /// Widget drawing a chart as code (D1184).
 pub const CHART: &str = "chart";
@@ -274,10 +269,6 @@ pub struct WidgetOptions {
     /// rule (D139: "leak detected", "window open"). No data = shown.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub visible_when: Option<StateRule>,
-    /// Per range / per time slice bars (present iff type is `range_bars`,
-    /// D182).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub aggregate: Option<crate::aggregate::AggregateWidgetOptions>,
     /// Key of the chart drawn, `<key>` or `<pack>/<key>` (present iff type is `chart`,
     /// D1184). Empty until it is picked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1191,12 +1182,6 @@ pub fn validate_widget(
     // A control widget without a control is valid: the server provisions
     // its own control when the dashboard is saved (D131).
     let is_control = CONTROL_WIDGET_TYPES.contains(&widget_type);
-    if widget_type != RANGE_BARS && options.aggregate.is_some() {
-        push(
-            "aggregate_unexpected",
-            "only range bars widgets carry aggregation options".into(),
-        );
-    }
     if (widget_type == CHART) != options.chart.is_some() {
         push("chart_option", "only a chart widget names a chart".into());
     }
@@ -1220,16 +1205,11 @@ pub fn validate_widget(
         }
         return;
     }
-    // A widget over objects keeps only the titles a pack ships (D584), and
-    // range bars the variable a click writes (D726), checked against the
-    // application of its screen.
+    // A widget over objects keeps only the titles a pack ships (D584).
     let only_titles = source.iter().any(|s| s.objects.is_some())
         && options.app.as_ref().is_some_and(|a| {
             let mut rest = a.clone();
             rest.titles = Default::default();
-            if widget_type == RANGE_BARS {
-                rest.variable = None;
-            }
             rest == Default::default()
         });
     if options.app.is_some() && !only_titles {
@@ -1297,28 +1277,6 @@ pub fn validate_widget(
         }
     } else if widget_type == "thermo_chart" {
         extra_violations = validate_thermo(widget_id, source, options);
-    } else if widget_type == RANGE_BARS && source.first().is_some_and(|s| s.objects.is_some()) {
-        check_sources(widget_type, source, &mut push);
-    } else if widget_type == RANGE_BARS {
-        // One series, aggregated server side per bucket: no memory value.
-        if source.len() != 1 || source.iter().any(|s| s.memory.is_some()) {
-            push(
-                "range_bars_source",
-                "a range bars widget reads exactly one telemetry series".into(),
-            );
-        }
-        check_sources(widget_type, source, &mut push);
-        match &options.aggregate {
-            None => push(
-                "aggregate_missing",
-                "range bars options are required".into(),
-            ),
-            Some(a) => {
-                if let Some((code, message)) = a.check() {
-                    push(code, message);
-                }
-            }
-        }
     } else if widget_type == "symbol" && source.is_empty() {
         // A symbol without source is a static drawing element.
         extra_violations = validate_symbol(widget_id, options);
@@ -1372,8 +1330,7 @@ pub fn validate_widget(
 }
 
 /// Widgets that show an aggregate of objects (D584).
-pub const OBJECTS_WIDGET_TYPES: &[&str] =
-    &["stat", "gauge", "indicator", "line", "symbol", RANGE_BARS];
+pub const OBJECTS_WIDGET_TYPES: &[&str] = &["stat", "gauge", "indicator", "symbol"];
 
 /// The shape of an aggregate source; the schema is checked by the server at
 /// save, on the org's types.
@@ -1393,14 +1350,11 @@ fn check_objects_source<F: FnMut(&str, String)>(
     }
     // One group per value of the property, with fixed figures (D722).
     if o.transitions.is_some() {
-        if !(chart || widget_type == RANGE_BARS) || o.object_set.is_some() || o.query.is_some() {
+        if !chart || o.object_set.is_some() || o.query.is_some() {
             push(
                 "objects_selection",
-                "a history is read alone, as bars".into(),
+                "a history is read alone, by a chart".into(),
             );
-        }
-        if !chart && !["reached", "rate", "days"].contains(&o.show.as_str()) {
-            push("objects_show", format!("unknown metric \"{}\"", o.show));
         }
         return;
     }
@@ -1420,16 +1374,11 @@ fn check_objects_source<F: FnMut(&str, String)>(
     if !o.metrics.iter().any(|m| m.key == o.show) {
         push("objects_show", format!("unknown metric \"{}\"", o.show));
     }
-    let splits = o.group_by.len();
-    let split_needed = widget_type == RANGE_BARS || widget_type == "line";
-    if split_needed != (splits == 1) && (split_needed || splits != 0) {
+    if !o.group_by.is_empty() {
         push(
             "objects_split",
-            "this widget shows one split, or none for a single value".into(),
+            "this widget shows a single value: a split is drawn by a chart".into(),
         );
-    }
-    if widget_type == "line" && o.group_by.first().is_some_and(|g| g.bucket.is_none()) {
-        push("objects_split", "a line needs a split by date".into());
     }
 }
 
@@ -1772,7 +1721,7 @@ mod tests {
 
     #[test]
     fn valid_layout_passes() {
-        let mut l = layout(vec![widget("w1", "gauge"), widget("w2", "line")]);
+        let mut l = layout(vec![widget("w1", "gauge"), widget("w2", "indicator")]);
         l.widgets[1].source.push(SourceRef {
             object_property: None,
             objects: None,
@@ -1845,13 +1794,12 @@ mod tests {
         let v = validate_layout(&layout(vec![bad]));
         assert!(v.iter().any(|x| x.code == "bad_memory_key"), "{v:?}");
 
-        let mut line = g;
-        line.widget_type = "line".into();
-        let v = validate_layout(&layout(vec![line]));
-        assert!(
-            v.iter().any(|x| x.code == "memory_line_unsupported"),
-            "{v:?}"
-        );
+        // The mini curve of an annotation reading: a memory value has no history.
+        let mut codes = Vec::new();
+        check_sources("line", &g.source, &mut |code, _| {
+            codes.push(code.to_string())
+        });
+        assert_eq!(codes, ["memory_line_unsupported"]);
     }
 
     #[test]

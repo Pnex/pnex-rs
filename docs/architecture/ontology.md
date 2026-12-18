@@ -230,8 +230,8 @@ segment à la validité de son lien. L'objet survit donc à ses capteurs.
 
 `time_ranges` (`media.md` D169) accepte `scope_kind = object`. Une plage peut être une
 émission, un poste d'équipe, un lot ou un mandat. `POST /api/v1/telemetry/aggregate` agrège une
-série O2 (`sum`, `avg`, `max`, `min`, `increase`) par plage d'une portée (D171). Le widget
-`range_bars` lit cette route. Une écriture de plage sur un objet exige le `write_role` du type de
+série O2 (`sum`, `avg`, `max`, `min`, `increase`) par plage d'une portée (D171). Un
+graphique lit cette route (`viz.md` §3.7). Une écriture de plage sur un objet exige le `write_role` du type de
 l'objet (D188). Un viewer ou un member sans ce rôle reçoit 403 `ontology-write-forbidden`.
 
 ### D183 — Actions déclarées sur les types, exécutées par des flows, tracées

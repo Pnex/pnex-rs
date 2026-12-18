@@ -675,17 +675,10 @@ pub fn check_screen(
             let mut bad = |code: &str, msg: String| {
                 out.push(VizViolation::new(Some(&w.id), code, msg));
             };
-            // A bar click writes its value into this variable (D726).
-            let set_by_bar = w.options.app.as_ref().and_then(|a| a.variable.as_deref());
             // A chart names the column it writes, the key of its group.
             let by = o.group_by.first().and_then(|g| g.property.as_deref());
             let key = by.map(|by| format!("{by}_key"));
-            let mut picked: Vec<_> = app
-                .variables
-                .iter()
-                .filter(|v| set_by_bar == Some(v.name.as_str()))
-                .map(|v| (v, true))
-                .collect();
+            let mut picked = Vec::new();
             for (column, name) in chart.iter().flat_map(|c| &c.spec.emits) {
                 match app.variables.iter().find(|v| &v.name == name) {
                     Some(v) => picked.push((v, key.as_ref() == Some(column))),

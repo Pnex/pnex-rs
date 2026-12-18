@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 const ENGINE_WORDS: &[(&str, &str)] = &[
     ("media", "media library, routes and ingestion"),
     ("site", "site recipes and crawls name the website they read"),
-    ("line", "chart widget kind, error line numbers"),
+    ("line", "series type of a chart, error line numbers"),
     ("activity", "icon name a pack type may declare (type icons, D1133)"),
     ("controls", "surfaces controls (D123)"),
     ("about", "about: URLs in the browser guard"),

@@ -23,4 +23,4 @@ The Home page is the overview of the active organization across every workspace:
 - On a self-hosted server the tier shows **Self-hosted**: there is no subscription.
 - "Telemetry unavailable (telemetry store not configured or unreachable)" means the measurement store cannot be reached; device statuses still work, only the measurements block is empty.
 - "No measurements yet" on a connected generic-firmware device usually means no pin is subscribed: open **Devices**, then the device's **Pins** tab, and pick a read interval.
-- For curves rather than last values, build a dashboard (**Operate › Dashboards**) with a mini chart.
+- For curves rather than last values, build a dashboard (**Operate › Dashboards**) with a **Chart**.

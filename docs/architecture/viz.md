@@ -219,7 +219,7 @@ config:
 flowchart LR
   OS[ensemble d'objets ou requête D185] --> AG[route d'agrégat]
   AG --> SRC[source objects de SourceRef]
-  SRC --> W[stat, gauge, indicator, range_bars, line, symbol]
+  SRC --> W[stat, gauge, indicator, symbol, chart]
   AG --> FL[nœud ontology_aggregate]
   AG --> AI[assistant, MCP, SDK]
   T[(table calculée par un pipeline)] -.lot AG5.-> SRC
@@ -312,6 +312,8 @@ Une `SourceRef` donne aussi des lignes, avec des colonnes fixes :
 Un calcul n'additionne jamais deux devises (D580). Un groupe donne donc une ligne par devise, avec la colonne `currency`. Si la réponse contient plusieurs devises, le libellé du groupe porte aussi la devise. Une métrique sans devise est seulement sur la première ligne du groupe, pour ne pas compter deux fois.
 
 `yAxis.rowHeight` est le seul champ que PNeX ajoute à un axe ECharts. Il donne la hauteur d'une ligne en pixels. Les barres horizontales restent alors groupées en haut du cadre, jusqu'à le remplir.
+
+Le widget `chart` est le seul widget qui trace une courbe ou des barres. Les types `line` et `range_bars` ont disparu. Choix de Shan du 2026-12-18 : les tableaux de bord enregistrés ne sont pas convertis. Un ancien widget `range_bars` affiche un message, et le save refuse les deux types. Les lectures des annotations (`READING_DISPLAYS`) gardent leur mini-courbe `line`.
 
 La page `/charts` liste les graphiques de l'org et de ses packs. Son éditeur montre le YAML et son aperçu. L'aperçu dessine le texte en cours d'écriture. Il lit les lignes d'une requête modifiée seulement après le save, car le serveur exécute la requête enregistrée. Un nouveau graphique part d'une requête, d'une série d'un appareil ou d'un type d'objet.
 
@@ -616,6 +618,5 @@ echarts:
     - C4 : glue Perspective.
     - C5 : export SVG par le navigateur du serveur (D1187).
     - C6 : outil de l'assistant, écriture par MCP (la lecture est ouverte), page du guide utilisateur. L'assistant écrit sur la version lue. La version humaine suivante forme la paire (D1135).
-    - C7 : suppression des widgets `line` et `range_bars`. Le pack `crm` n'emploie plus que le widget `chart`. Choix de Shan du 2026-12-18 : les tableaux de bord enregistrés ne sont pas convertis, et leurs anciens graphiques sont à refaire. Les lectures des annotations (`READING_DISPLAYS`) gardent leur mini-courbe.
 21. Bloc vivant de page qui affiche un graphique (D831).
 22. Tableau de bord en YAML (D1188) : après les lots C1 à C6. Les filtres de D1186 vivent d'abord dans le document JSON.

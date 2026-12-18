@@ -92,7 +92,6 @@ pub mod poi_preview;
 pub mod poi_tree;
 pub mod proposals_table;
 pub mod provenance;
-pub mod range_bars;
 pub mod refresh_rate;
 /// Generic picker of attachable objects (map drawer, D42) —
 /// generalisation of the MediaPicker.

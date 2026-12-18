@@ -1621,26 +1621,6 @@
         },
         "type": "object"
       },
-      "AggregateWidgetOptions": {
-        "description": "Options of the `range_bars` widget (per range / per time slice bars).\nThe series is the widget's single source.",
-        "properties": {
-          "buckets": {
-            "$ref": "#/components/schemas/WidgetBuckets"
-          },
-          "op": {
-            "$ref": "#/components/schemas/AggregateOp"
-          },
-          "window": {
-            "description": "Key of [`WIDGET_WINDOWS`], relative to now.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "window",
-          "buckets"
-        ],
-        "type": "object"
-      },
       "AiConversation": {
         "description": "One conversation of the current user in the current org (D145); list\nrows never carry messages nor tool traces.",
         "properties": {
@@ -3070,7 +3050,7 @@
             "description": "The widget's title per language, for a screen a pack ships."
           },
           "variable": {
-            "description": "The variable written (`input`, a row of `object_table`, a bar of\n`range_bars`: the `enum` variable of the property it groups by) or\nread (`object_fields`, `object_form`, `action_button`).",
+            "description": "The variable written (`input`, a row of `object_table`) or\nread (`object_fields`, `object_form`, `action_button`).",
             "type": [
               "string",
               "null"
@@ -41551,65 +41531,9 @@
         ],
         "type": "object"
       },
-      "WidgetBuckets": {
-        "description": "Bucket mode of the `range_bars` widget.",
-        "oneOf": [
-          {
-            "description": "Time ranges of one media stream of the org.",
-            "properties": {
-              "mode": {
-                "enum": [
-                  "ranges"
-                ],
-                "type": "string"
-              },
-              "stream_id": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "stream_id",
-              "mode"
-            ],
-            "type": "object"
-          },
-          {
-            "description": "Time-of-day slices.",
-            "properties": {
-              "bounds": {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              "mode": {
-                "enum": [
-                  "slices"
-                ],
-                "type": "string"
-              },
-              "timezone": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
-            },
-            "required": [
-              "bounds",
-              "mode"
-            ],
-            "type": "object"
-          }
-        ]
-      },
       "WidgetOptions": {
         "description": "Display options per widget type.",
         "properties": {
-          "aggregate": {
-            "$ref": "#/components/schemas/AggregateWidgetOptions",
-            "description": "Per range / per time slice bars (present iff type is `range_bars`,\nD182)."
-          },
           "app": {
             "$ref": "#/components/schemas/AppWidgetOptions",
             "description": "Data of a widget of an application screen (D510, D511), present iff\nthe type is one of [`APP_WIDGET_TYPES`]."

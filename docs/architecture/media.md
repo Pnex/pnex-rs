@@ -383,7 +383,7 @@ flowchart LR
   ms --> tc[topic_classify]
   tc --> m[metric avec labels]
   m --> o2[O2 metrics]
-  o2 --> w[widget range_bars]
+  o2 --> w[widget chart]
   ms --> ru[range_upsert]
 ```
 
@@ -415,7 +415,7 @@ Trois chemins écrivent une plage, par le même service `services::time_ranges` 
 
 Un titre ICY est un événement, pas une plage. Un flow décide d'en faire une plage.
 
-`POST /api/v1/telemetry/aggregate/query` agrège une série par plage ou par tranche horaire. C'est une primitive du noyau (D182), utile aussi à l'IoT. Le widget `range_bars` l'affiche. L'onglet Plages montre une frise annoncé / réel par jour.
+`POST /api/v1/telemetry/aggregate/query` agrège une série par plage ou par tranche horaire. C'est une primitive du noyau (D182), utile aussi à l'IoT. Un graphique l'affiche par `data.aggregate` (`viz.md` §3.7). L'onglet Plages montre une frise annoncé / réel par jour.
 
 ### 3.10 Boîtier de capture (`capture_on = device:<id>`)
 
