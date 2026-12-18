@@ -94,11 +94,13 @@ fn ShellContent() -> Element {
 
             // Desktop sidebar — expanded w-64 or icon rail w-16 (full
             // literal classes via match, required by the Tailwind scan).
+            // `fixed` makes it a stacking context: a dialog opened inside would
+            // sit under the page, so it rises while it holds one.
             div { class:
                 if rail {
-                    "hidden lg:fixed lg:inset-y-0 lg:flex lg:w-16 lg:flex-col lg:bg-rail lg:border-r lg:border-line"
+                    "hidden lg:fixed lg:inset-y-0 lg:flex lg:w-16 lg:flex-col lg:bg-rail lg:border-r lg:border-line lg:has-[[aria-modal=true]]:z-[60]"
                 } else {
-                    "hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col lg:bg-rail lg:border-r lg:border-line"
+                    "hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col lg:bg-rail lg:border-r lg:border-line lg:has-[[aria-modal=true]]:z-[60]"
                 },
                 // Rail toggle next to the logo, away from logout.
                 if rail {
