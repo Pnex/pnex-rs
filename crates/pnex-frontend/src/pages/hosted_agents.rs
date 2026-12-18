@@ -376,6 +376,7 @@ fn AgentsTab(
                         columns,
                         rows,
                         row_key: RowKey::new(|a: &Agent| a.id.clone()),
+                        manifest: "Agent",
                         active: open(),
                         on_row_click: move |id: String| open.set(Some(id)),
                     }

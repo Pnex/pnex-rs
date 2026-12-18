@@ -55,6 +55,7 @@ pub mod internal_notify;
 pub mod lab;
 pub mod lineage;
 pub mod mailboxes;
+pub mod manifests;
 pub mod market_decisions;
 pub mod markets;
 pub mod mcp;

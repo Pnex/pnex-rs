@@ -204,6 +204,7 @@ pub fn Rules() -> Element {
                         columns,
                         rows,
                         row_key: RowKey::new(|r: &Rule| r.id.clone()),
+                        manifest: "Rule",
                         on_row_click: move |id: String| {
                             if can_write {
                                 editing.set(found.iter().find(|r| r.id == id).cloned());

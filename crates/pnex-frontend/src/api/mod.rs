@@ -50,6 +50,7 @@ pub mod governance;
 pub mod hosted_agents;
 pub mod lab;
 pub mod mailboxes;
+pub mod manifests;
 pub mod markets;
 pub mod media;
 /// Vision model registry (vision.md D81).

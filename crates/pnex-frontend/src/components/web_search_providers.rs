@@ -10,6 +10,7 @@ use pnex_core::web_search::{
 
 use crate::api;
 use crate::api::error_i18n::localize;
+use crate::components::manifest::ManifestButton;
 use crate::components::secret_field::{SecretDraft, SecretField};
 use crate::components::ui::{
     BTN_DANGER, BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP, INPUT,
@@ -75,6 +76,7 @@ pub fn WebSearchProviders(can_manage: bool) -> Element {
                                     span { class: "truncate font-mono text-xs text-slate", "{p.base_url}" }
                                     if can_manage {
                                         span { class: "ml-auto flex gap-2",
+                                            ManifestButton { kind: "WebSearchProvider", id: p.id.to_string() }
                                             button {
                                                 class: BTN_SECONDARY_SM,
                                                 onclick: {

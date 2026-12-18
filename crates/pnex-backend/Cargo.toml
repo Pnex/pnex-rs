@@ -22,6 +22,7 @@ pnex-notify = { workspace = true }
 # pnex-flow and the node crates, not the computation lib.
 pnex-coolprop = { workspace = true }
 # App ↔ server contract (contract version + ServerInfo) — shared source.
+pnex-manifests = { workspace = true }
 pnex-api-contract = { workspace = true, features = ["openapi"] }
 utoipa = { workspace = true }
 pnex-firmware-builder = { workspace = true }

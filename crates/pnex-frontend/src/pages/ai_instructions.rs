@@ -255,6 +255,7 @@ fn InstructionsPage(kind: InstructionKind, id: String) -> Element {
                         columns,
                         rows,
                         row_key: RowKey::new(|s: &Instruction| s.id.clone()),
+                        manifest: "Instruction",
                         on_row_click: move |id: String| open.set(Some(id)),
                     }
                     ListPager { count, page }

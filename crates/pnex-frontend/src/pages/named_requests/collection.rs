@@ -238,6 +238,7 @@ pub(super) fn Collection(
                         columns,
                         rows,
                         row_key: RowKey::new(|r: &NamedRequestView| r.id.clone()),
+                        manifest: "NamedRequest",
                         on_row_click: pick,
                         active: shown.as_ref().map(|r| r.id.clone()),
                     }

@@ -17,6 +17,7 @@ use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{ACTIONS_TD_CLASS, ACTIONS_TH_CLASS};
 use crate::components::icons;
 use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
+use crate::components::manifest::{ManifestDrawer, ManifestIcon};
 use crate::state::{org, toasts};
 
 mod form;
@@ -60,6 +61,7 @@ enum Dialog {
     Edit(MediaStream),
     Delete(MediaStream),
     Segments(MediaStream),
+    Manifest(String),
     Recordings(MediaStream),
     Test(MediaStream),
 }
@@ -280,6 +282,10 @@ pub fn Streams() -> Element {
                     on_close: move |_| dialog.set(None),
                 }
             },
+            // Outside the table: its actions cell is sticky.
+            Some(Dialog::Manifest(id)) => rsx! {
+                ManifestDrawer { kind: "MediaStream", id, on_close: move |_| dialog.set(None) }
+            },
             Some(Dialog::Segments(s)) => rsx! {
                 SegmentsDialog {
                     key: "segments-{s.id}",
@@ -414,6 +420,7 @@ fn StreamRow(
     let s_edit = stream.clone();
     let s_delete = stream.clone();
     let s_segments = stream.clone();
+    let s_id = stream.id.to_string();
     let s_recordings = stream.clone();
     let has_video = stream.tracks.has_video();
     let s_test = stream.clone();
@@ -456,6 +463,7 @@ fn StreamRow(
             }
             td { class: "td {ACTIONS_TD_CLASS}",
                 div { class: "flex justify-end gap-2",
+                    ManifestIcon { on_open: move |_| on_action.call(Dialog::Manifest(s_id.clone())) }
                     button {
                         class: "px-2 py-1 text-xs border border-gray-300 rounded-lg hover:bg-gray-50",
                         r#type: "button",

@@ -156,6 +156,7 @@ fn NotebookList() -> Element {
                         columns,
                         rows,
                         row_key: RowKey::new(|n: &NotebookRow| n.id.clone()),
+                        manifest: "Notebook",
                         on_row_click: move |id: String| open(id),
                     }
                     ListPager { count, page }

@@ -78,6 +78,7 @@ pub fn app_routes() -> AppRoutes {
     AppRoutes::with_default_routes()
         .add_route(controllers::health::routes())
         .add_route(controllers::meta::routes())
+        .add_route(controllers::manifests::routes())
         .add_route(controllers::mcp::routes())
         .add_route(controllers::oauth2::routes())
         .add_route(controllers::user_info::routes())

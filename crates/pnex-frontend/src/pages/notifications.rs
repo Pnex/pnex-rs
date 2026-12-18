@@ -543,6 +543,7 @@ fn ChannelsTab(
                     columns,
                     rows,
                     row_key: RowKey::new(|ch: &NotifyChannel| ch.id.to_string()),
+                    manifest: "NotifyChannel",
                 }
                 ListPager { count, page: channel_page }
             }
@@ -758,6 +759,7 @@ fn TemplatesTab(
                     columns,
                     rows,
                     row_key: RowKey::new(|tpl: &NotifyTemplate| tpl.id.to_string()),
+                    manifest: "NotifyTemplate",
                 }
                 ListPager { count, page: template_page }
             }

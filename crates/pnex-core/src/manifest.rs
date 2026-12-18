@@ -2,7 +2,7 @@
 //! format, the kind, the name that finds the object, and the state wanted. A
 //! kind brings its own `spec`.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::named_query::name_ok;
 
@@ -24,6 +24,17 @@ pub struct Manifest<S> {
 pub struct Metadata {
     /// Unique by kind in the org, or in its pack.
     pub name: String,
+}
+
+/// An object as a manifest, ready to copy (`GET /manifests/{kind}/{id}`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ManifestText {
+    pub kind: String,
+    /// `metadata.name`.
+    pub name: String,
+    /// The YAML text.
+    pub document: String,
 }
 
 impl<S> Manifest<S> {

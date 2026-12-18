@@ -92,6 +92,7 @@ pub(crate) fn TeamsTab(reload: Signal<u32>, add: Signal<AddRequest>, can_write: 
                 columns,
                 rows,
                 row_key: RowKey::new(|t: &Team| t.id.clone()),
+                manifest: "Team",
             }
             ListPager { count, page }
         }

@@ -445,6 +445,7 @@ fn PipelineList(reload: Signal<u32>, adding: Signal<bool>) -> Element {
                         columns,
                         rows,
                         row_key: RowKey::new(|r: &PipelineBoardRow| r.pipeline_ref.clone()),
+                        manifest: "Pipeline",
                         on_row_click: move |id: String| {
                             navigator.push(pipeline_route(&id));
                         },

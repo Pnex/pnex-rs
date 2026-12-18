@@ -79,6 +79,7 @@ pub fn spec() -> utoipa::openapi::OpenApi {
     for part in [
         controllers::health::openapi(),
         controllers::meta::openapi(),
+        controllers::manifests::openapi(),
         controllers::mcp::openapi(),
         controllers::devices::openapi(),
         controllers::media::openapi(),

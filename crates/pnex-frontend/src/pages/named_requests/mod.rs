@@ -373,6 +373,7 @@ fn Collections(
                             columns,
                             rows,
                             row_key: RowKey::new(|c: &NamedRequestCollection| c.id.clone()),
+                            manifest: "NamedRequestCollection",
                             on_row_click: move |id: String| on_open.call(id),
                         }
                         ListPager { count, page }

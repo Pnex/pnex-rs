@@ -14,6 +14,7 @@ use pnex_core::geo::{
 use uuid::Uuid;
 
 use crate::api;
+use crate::components::manifest::ManifestButton;
 use crate::components::secret_field::{SecretDraft, SecretField};
 use crate::components::ui::{BTN_DANGER, BTN_DANGER_SOLID, BTN_PRIMARY, BTN_SECONDARY, INPUT};
 use crate::state::toasts;
@@ -223,6 +224,7 @@ fn ProviderRow(
                         onclick: move |_| on_edit.call(for_edit.clone()),
                         {t!("geo-edit")}
                     }
+                    ManifestButton { kind: "GeoProvider", id: id.to_string() }
                     if confirming {
                         button {
                             r#type: "button",

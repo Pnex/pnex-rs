@@ -11,6 +11,7 @@ use pnex_core::{
 use uuid::Uuid;
 
 use crate::api;
+use crate::components::manifest::ManifestButton;
 use crate::components::secret_field::{SecretDraft, SecretField};
 use crate::components::ui::{BTN_DANGER, BTN_DANGER_SOLID, BTN_PRIMARY, BTN_SECONDARY, INPUT};
 use crate::state::{ai, toasts};
@@ -237,6 +238,7 @@ fn ProviderRow(
                         onclick: move |_| on_edit.call(for_edit.clone()),
                         {t!("llm-edit")}
                     }
+                    ManifestButton { kind: "AiProvider", id: id.to_string() }
                     if confirming {
                         button {
                             r#type: "button",

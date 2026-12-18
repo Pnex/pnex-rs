@@ -266,6 +266,7 @@ fn WifiTab(
                 columns,
                 rows,
                 row_key: RowKey::new(|wifi: &WifiCredential| wifi.id.to_string()),
+                manifest: "WifiCredential",
             }
             ListPager { count, page }
         }
@@ -340,6 +341,7 @@ fn HostsTab(
                 columns,
                 rows,
                 row_key: RowKey::new(|host: &PnexHost| host.id.to_string()),
+                manifest: "EdgeHost",
             }
             ListPager { count, page }
         }

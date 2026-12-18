@@ -11,7 +11,7 @@ path = "src/main.rs"
 
 [dependencies]
 pnex-api-contract = { workspace = true }
-pnex-core = { workspace = true }
+pnex-manifests = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 clap = { version = "4", features = ["string"] }

@@ -123,6 +123,7 @@ pub(super) fn RegistriesTab(reload: Signal<u32>) -> Element {
                 columns,
                 rows,
                 row_key: RowKey::new(|r: &ImageRegistry| r.id.clone()),
+                manifest: "ImageRegistry",
             }
         }
     }

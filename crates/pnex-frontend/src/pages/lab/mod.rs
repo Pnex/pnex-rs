@@ -151,6 +151,7 @@ pub fn Lab() -> Element {
                         columns,
                         rows,
                         row_key: RowKey::new(|p: &LabProject| p.id.clone()),
+                        manifest: "LabProject",
                     }
                     ListPager { count, page }
                 }

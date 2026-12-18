@@ -126,6 +126,7 @@ pub fn SchemaTab(tabs: Element) -> Element {
                     columns,
                     rows,
                     row_key: RowKey::new(|v: &ObjectTypeView| v.def.key.clone()),
+                    manifest: "ObjectType",
                     on_row_click: move |key: String| {
                         navigator
                             .push(Route::OntologyType {
@@ -228,6 +229,7 @@ pub fn LinkTypesTab(tabs: Element) -> Element {
                     columns,
                     rows,
                     row_key: RowKey::new(|l: &LinkTypeView| l.def.key.clone()),
+                    manifest: "LinkType",
                 }
                 ListPager { count, page }
             }

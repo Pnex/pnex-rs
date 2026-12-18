@@ -15,6 +15,7 @@ use crate::components::confirm::ConfirmDialog;
 use crate::components::crud::form::FormDialog;
 use crate::components::crud::layout::DANGER_BTN;
 use crate::components::crud::pager::{page_slice, ListPager};
+use crate::components::manifest::ManifestButton;
 use crate::components::ui::BTN_PRIMARY;
 use crate::state::toasts;
 
@@ -142,6 +143,7 @@ pub fn ModelsTab(can_write: bool, reload: Signal<u32>, importing: Signal<bool>) 
                                         {profile_line(&p, &model_name)}
                                     }
                                 }
+                                ManifestButton { kind: "AsrProfile", id: p.id.clone() }
                                 if can_write && !p.is_default {
                                     button {
                                         class: BTN,

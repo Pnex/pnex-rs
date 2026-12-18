@@ -336,6 +336,7 @@ pub fn Flows(id: String) -> Element {
                                 columns,
                                 rows,
                                 row_key: RowKey::new(|flow: &FlowSummary| flow.id.to_string()),
+                                manifest: "Flow",
                             }
                             // Server operation in progress (delete waits
                             // for the runtime ack) — global feedback.

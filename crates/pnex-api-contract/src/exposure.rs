@@ -981,4 +981,8 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         ],
     ),
     ("mcp: the MCP endpoint itself", &["mcp"]),
+    (
+        "text: the YAML of an object the tools already read field by field, where no field can be redacted",
+        &["manifests_get"],
+    ),
 ];

@@ -234,6 +234,7 @@ pub fn Studio() -> Element {
                             columns,
                             rows,
                             row_key: RowKey::new(|tour: &TourSummary| tour.id.clone()),
+                            manifest: "Tour",
                         }
                         ListPager { count, page }
                     }

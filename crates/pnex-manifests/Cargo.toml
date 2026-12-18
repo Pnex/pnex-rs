@@ -1,0 +1,15 @@
+[package]
+name = "pnex-manifests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "YAML form of every configuration object (api.md §3.5): read, compare and apply through the public routes, shared by the CLI and the server"
+
+[dependencies]
+pnex-api-contract = { workspace = true }
+pnex-core = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+anyhow = "1"
+http = "1"
+serde-saphyr = "2"

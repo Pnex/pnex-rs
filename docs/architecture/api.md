@@ -161,9 +161,11 @@ spec:
 - Un secret absent du fichier n'est pas renvoyé. Si l'hôte d'un connecteur ou d'un registre d'images change, le fichier doit donc nommer son secret. L'auteur doit aussi avoir `secrets:write` (R9).
 - `diff` n'affiche pas les valeurs de la configuration d'un canal, ni celles d'un champ que son type refuse. Elles peuvent contenir un secret mal écrit.
 - Le `kind: Secret` crée ou remplace une entrée du coffre. Il est le seul à porter une valeur, dans `spec.value`. Aucune lecture ne rend cette valeur (R4, R16). `apply` l'envoie donc à chaque fois, et `diff` ne l'affiche pas.
-- Le manifeste d'un `Chart` part tel qu'il est écrit, commentaires compris. Le serveur contrôle son `spec`, et `get` rend le même texte.
+- Le manifeste d'un `Chart` ou d'un `Notebook` part tel qu'il est écrit, commentaires compris. Le serveur contrôle son `spec`, et `get` rend le même texte.
 - Un champ secret posé dans un flow ou un canal accepte aussi `{value: …}` : le serveur range la valeur dans le coffre. `diff` ne l'affiche pas.
 - L'org vient de la session, jamais du fichier (R1).
+
+Le moteur est dans `crates/pnex-manifests`, commun à la CLI et au serveur. Le serveur l'utilise pour `GET /api/v1/manifests/{kind}/{id}` (D1356) : il rejoue les routes de l'objet avec le jeton de l'appelant, donc avec ses droits. Le MCP n'expose pas cette route, car il ne peut pas masquer un champ dans un texte.
 
 L'utilisateur chiffre ses fichiers `Secret` avec son propre outil. Il les déchiffre à la volée, sans copie en clair sur le disque :
 
@@ -236,8 +238,8 @@ Un objet livré par un pack n'est pas exporté : il appartient au pack. Un rôle
 | D1352 | `apply` ne supprime jamais. Un objet absent des fichiers est signalé par `diff`. La suppression passe par `pnex delete -f --yes`. |
 | D1353 | Toute configuration a un `kind`. Les contenus, les fichiers, les données personnelles et les identités n'en ont pas. |
 | D1354 | Un secret s'écrit par manifeste (`kind: Secret`), pour que l'org garde son propre chiffrement au repos (sops, Ansible Vault). La valeur s'écrit et ne se relit jamais. |
-| D1355 | Un `apply` lancé par une machine suit les quatre modes de D563, réglés par l'org. Sans réglage, il dépose une proposition dans « À valider » (Shan, 2026-12-18). 🔴 à coder. |
-| D1356 | L'interface montre le manifeste d'un objet et permet de le copier. L'écriture d'un manifeste reste dans la CLI (Shan, 2026-12-18). 🔴 à coder. |
+| D1355 | Un `apply` lancé par une machine suit les quatre modes de D563, réglés par l'org. Sans réglage, il dépose une proposition dans « À valider ». Un lancement donne une seule demande, acceptée ou refusée en entier. Le coffre chiffre les valeurs `kind: Secret` de la demande, et PneX les supprime après la décision. La porte couvre `apply` seul : un appel direct à l'API garde les droits du compte (Shan, 2026-12-18). 🔴 à coder. |
+| D1356 | L'interface montre le manifeste d'un objet et permet de le copier. L'écriture d'un manifeste reste dans la CLI (Shan, 2026-12-18). Route `GET /api/v1/manifests/{kind}/{id}`. |
 
 ## 6. Interfaces
 
@@ -298,7 +300,8 @@ pnex logout
 | `tests/mcp.rs` | `every_operation_is_exposed_or_excluded_once`, `exposed_operations_are_safe_and_json`, `mcp_serves_tools_with_the_callers_rights` |
 | Tests unitaires de `services/mcp` | Schémas d'entrée sans `$ref` pendante, masquage en profondeur |
 | `e2e/tests/mcp.spec.ts` | Parcours MCP à travers l'edge TLS, et `mcp oauth` (découverte, connexion, échange, rafraîchissement) |
-| `manifests::tests` de `crates/pnex-cli` | Toute création d'un objet modifiable a un `kind` ou un motif ; relecture, secrets, versions |
+| `tests/manifests.rs` | Un manifeste se lit avec les droits de l'appelant, sans valeur de secret |
+| `tests` de `crates/pnex-manifests` | Toute création d'un objet modifiable a un `kind` ou un motif ; relecture, secrets, versions |
 
 Les verbes (D242) et les enums restent à la revue humaine.
 
@@ -314,4 +317,4 @@ Les verbes (D242) et les enums restent à la revue humaine.
 - Manifestes : un `apply` lancé par une machine (CI, outil GitOps) appelle les routes avec un compte de service, sans passer par la porte de D563. Coder D1355.
 - Manifestes : les types de nœud d'un flow gardent des id qui n'ont pas de `kind` (média, modèle, appareil du registre). Un manifeste qui les porte n'est bon que dans son org.
 - Manifestes : le `spec` d'un `Pipeline` porte son document YAML dans un texte (`document`). Une forme imbriquée demande que le serveur garde les commentaires.
-- Manifestes : une action « YAML » sur chaque objet de l'UI (D1356).
+- Manifestes : l'action « Voir en YAML » manque pour `Chart`, `Folder`, `MapPoint`, `OutboxConsumer` et `Widget`, qui n'ont pas de table de liste. La CLI les lit.

@@ -8,6 +8,7 @@ use pnex_core::site_recipe::{BrowserEndpoint, BrowserEndpointInput, BrowserTestR
 
 use crate::api;
 use crate::api::error_i18n::{localize, resolve};
+use crate::components::manifest::ManifestButton;
 use crate::components::secret_field::{SecretDraft, SecretField};
 use crate::components::ui::{
     BTN_DANGER, BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP, INPUT,
@@ -72,6 +73,7 @@ pub fn BrowserEndpoints(can_manage: bool) -> Element {
                                     span { class: "truncate font-mono text-xs text-slate", "{e.cdp_url}" }
                                     if can_manage {
                                         span { class: "ml-auto flex gap-2",
+                                            ManifestButton { kind: "BrowserEndpoint", id: e.id.to_string() }
                                             button {
                                                 class: BTN_SECONDARY_SM,
                                                 onclick: {

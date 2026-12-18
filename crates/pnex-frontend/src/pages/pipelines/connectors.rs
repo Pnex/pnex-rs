@@ -173,6 +173,7 @@ pub(super) fn ConnectorList(reload: Signal<u32>, adding: Signal<bool>) -> Elemen
                         columns,
                         rows,
                         row_key: RowKey::new(|c: &Connector| c.id.clone()),
+                        manifest: "Connector",
                         on_row_click: move |id: String| {
                             if can("connectors:write") {
                                 editing.set(all.iter().find(|c| c.id == id).cloned());

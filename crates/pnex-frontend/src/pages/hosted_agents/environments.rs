@@ -149,6 +149,7 @@ pub(super) fn EnvironmentsTab(
                 columns,
                 rows,
                 row_key: RowKey::new(|e: &Environment| e.id.clone()),
+                manifest: "Environment",
                 active: open(),
                 on_row_click: move |id: String| open.set(Some(id)),
             }

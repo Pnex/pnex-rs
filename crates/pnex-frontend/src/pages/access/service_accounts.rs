@@ -108,6 +108,7 @@ pub(crate) fn ServiceAccountsTab(
                 columns,
                 rows,
                 row_key: RowKey::new(|a: &ServiceAccount| a.id.clone()),
+                manifest: "ServiceAccount",
             }
             ListPager { count, page }
         }

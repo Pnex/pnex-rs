@@ -66,6 +66,7 @@ pub mod llm_providers;
 pub mod llm_usage;
 pub mod loading_overlay;
 pub mod location_breadcrumb;
+pub mod manifest;
 pub mod map_panel;
 pub mod markdown;
 pub mod markings;

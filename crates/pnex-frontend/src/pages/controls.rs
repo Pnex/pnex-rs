@@ -209,6 +209,7 @@ pub fn Controls() -> Element {
                         columns,
                         rows,
                         row_key: RowKey::new(|c: &UiControl| c.id.to_string()),
+                        manifest: "Control",
                     }
                     ListPager { count, page }
                 }

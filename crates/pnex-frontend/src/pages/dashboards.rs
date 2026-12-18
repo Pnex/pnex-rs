@@ -323,6 +323,7 @@ fn ListView(
                             columns,
                             rows,
                             row_key: RowKey::new(|d: &VizDashboardSummary| d.id.clone()),
+                            manifest: "Dashboard",
                         }
                         ListPager { count, page }
                     }

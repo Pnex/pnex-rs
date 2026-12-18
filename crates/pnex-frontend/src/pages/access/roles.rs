@@ -111,6 +111,7 @@ pub(crate) fn RolesTab(reload: Signal<u32>, add: Signal<AddRequest>, can_write: 
                 columns,
                 rows,
                 row_key: RowKey::new(|r: &Role| r.key.clone()),
+                manifest: "Role",
             }
             ListPager { count, page }
         }

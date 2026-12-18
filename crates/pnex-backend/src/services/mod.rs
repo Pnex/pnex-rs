@@ -75,6 +75,7 @@ pub mod lab_train;
 pub mod last_cache;
 pub mod lineage;
 pub mod mail;
+pub mod manifests;
 pub mod markets;
 pub mod mcp;
 pub mod media;

@@ -9817,6 +9817,7 @@ dependencies = [
  "pnex-decide",
  "pnex-firmware-builder",
  "pnex-iceberg",
+ "pnex-manifests",
  "pnex-media-capture",
  "pnex-migration",
  "pnex-notify",
@@ -9876,7 +9877,7 @@ dependencies = [
  "clap",
  "getrandom 0.4.3",
  "pnex-api-contract",
- "pnex-core",
+ "pnex-manifests",
  "reqwest 0.12.28",
  "serde",
  "serde-saphyr",
@@ -10162,6 +10163,19 @@ dependencies = [
  "tokio",
  "typetag",
  "uuid",
+]
+
+[[package]]
+name = "pnex-manifests"
+version = "0.4.0"
+dependencies = [
+ "anyhow",
+ "http",
+ "pnex-api-contract",
+ "pnex-core",
+ "serde",
+ "serde-saphyr",
+ "serde_json",
 ]
 
 [[package]]

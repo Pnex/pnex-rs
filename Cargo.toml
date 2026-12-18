@@ -53,6 +53,8 @@ members = [
     "crates/pnex-edge-agent",
     # Admin CLI (D251): the OpenAPI spec as commands.
     "crates/pnex-cli",
+    # YAML manifests, shared by the CLI and the server (api.md 3.5).
+    "crates/pnex-manifests",
     "crates/pnex-extension",
     "crates/pnex-mirror",
     # Tray audio recorder (media.md §3.13).
@@ -90,6 +92,7 @@ wry = { path = "vendor/patches/wry" }
 [workspace.dependencies]
 pnex-core = { path = "crates/pnex-core" }
 pnex-api-contract = { path = "crates/pnex-api-contract" }
+pnex-manifests = { path = "crates/pnex-manifests" }
 # OpenAPI spec derived from the handlers (MIT/Apache-2.0), SDK generation.
 utoipa = { version = "6", default-features = false, features = ["macros"] }
 pnex-firmware-builder = { path = "crates/pnex-firmware-builder" }

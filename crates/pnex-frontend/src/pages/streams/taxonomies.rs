@@ -107,6 +107,7 @@ pub fn TaxonomiesTab(can_write: bool, reload: Signal<u32>, creating: Signal<bool
                     columns,
                     rows,
                     row_key: RowKey::new(|tx: &Taxonomy| tx.id.clone()),
+                    manifest: "Taxonomy",
                 }
                 ListPager { count, page }
             }

@@ -1065,6 +1065,8 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("lab_versions_export", Access::Org("lab:read")),
     ("lab_versions_list", Access::Org("lab:read")),
     ("lab_versions_train", Access::Org("lab:write")),
+    // Each object is read through its own route, with its own permission.
+    ("manifests_get", Access::User),
     ("mcp", Access::User),
     ("mcp_resource_metadata", Access::Public),
     ("media_analyses_get", Access::Org("media:read")),

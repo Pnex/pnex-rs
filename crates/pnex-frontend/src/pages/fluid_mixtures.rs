@@ -414,6 +414,7 @@ pub fn FluidMixtures() -> Element {
                             columns,
                             rows: mixtures,
                             row_key: RowKey::new(|m: &pnex_core::FluidMixture| m.id.to_string()),
+                            manifest: "FluidMixture",
                         }
                         ListPager { count, page }
                     }

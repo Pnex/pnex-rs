@@ -244,6 +244,7 @@ pub fn Mailboxes() -> Element {
                             columns,
                             rows,
                             row_key: RowKey::new(|m: &Mailbox| m.id.clone()),
+                            manifest: "Mailbox",
                         }
                         ListPager { count, page }
                     }

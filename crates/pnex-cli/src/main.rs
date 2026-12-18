@@ -12,6 +12,7 @@ use std::io::{Read, Write};
 use anyhow::{bail, Context, Result};
 use clap::{Arg, ArgAction, ArgMatches, Command};
 use pnex_api_contract::exposure::EXCLUDED;
+use pnex_manifests::encode;
 use reqwest::blocking::Client;
 use reqwest::Method;
 use serde_json::Value;
@@ -269,17 +270,6 @@ fn read_body(arg: &str) -> Result<Vec<u8>> {
 }
 
 /// Path segment encoding (RFC 3986 unreserved kept).
-fn encode(v: &str) -> String {
-    v.bytes()
-        .map(|b| match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                (b as char).to_string()
-            }
-            _ => format!("%{b:02X}"),
-        })
-        .collect()
-}
-
 fn send(
     http: &Client,
     session: &mut Session,

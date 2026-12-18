@@ -330,6 +330,7 @@ pub fn Secrets() -> Element {
                         columns,
                         rows,
                         row_key: RowKey::new(|s: &OrgSecret| s.id.to_string()),
+                        manifest: "Secret",
                     }
                     ListPager { count, page }
                 }

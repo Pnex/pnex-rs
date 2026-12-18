@@ -126,6 +126,7 @@ pub fn Mt5Terminals() -> Element {
                         columns,
                         rows,
                         row_key: RowKey::new(|t: &Mt5Terminal| t.id.clone()),
+                        manifest: "Mt5Terminal",
                         on_row_click: move |id: String| {
                             nav.push(Route::Mt5TerminalDetail { id });
                         },

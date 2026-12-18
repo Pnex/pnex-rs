@@ -1,0 +1,8 @@
+apiVersion: pnex.io/v1
+kind: Notebook
+metadata: { name: stock }
+spec:
+  name: Stock # shown in the list
+  cells:
+    - { type: text, name: intro, text: What is left }
+    - { type: sql, name: left, code: SELECT 1 AS a }

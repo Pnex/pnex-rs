@@ -235,6 +235,7 @@ pub fn Functions(id: String) -> Element {
                         columns,
                         rows,
                         row_key: RowKey::new(|summary: &FunctionSummary| { summary.id.to_string() }),
+                        manifest: "Function",
                         on_row_click: move |id: String| selected.set(id.parse().ok()),
                     }
                     ListPager { count: filtered_count, page }

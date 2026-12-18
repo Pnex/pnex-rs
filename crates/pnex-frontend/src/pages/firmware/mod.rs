@@ -212,6 +212,7 @@ pub fn Firmware() -> Element {
                         columns,
                         rows,
                         row_key: RowKey::new(|p: &FirmwareProjectSummary| p.id.to_string()),
+                        manifest: "FirmwareProject",
                         on_row_click: move |id: String| selected.set(id.parse().ok()),
                     }
                     ListPager { count, page }

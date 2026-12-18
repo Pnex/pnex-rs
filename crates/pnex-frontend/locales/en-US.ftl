@@ -2379,6 +2379,7 @@ err-secret-in-use = This secret is still in use: remove it from its consumers be
 err-secret-not-referenced = This secret is not referenced by any deployed flow of the organization.
 err-secret-name-taken = A secret with this name already exists in the organization.
 err-secret-write-forbidden = Owner or admin role required to create, change or delete a secret.
+err-manifest-none = No YAML for this object: it no longer exists, or a pack or PneX manages it.
 err-secret-destination-locked = Only an owner or admin can attach a secret or change where it goes (URL, host, port, Wi-Fi network). Keep the current secret and address, or ask an owner or admin.
 err-device-not-found = Device "{ $device_id }" does not exist in this organization.
 err-device-quota-reached = Your subscription allows no more { $type } devices.
@@ -9378,3 +9379,10 @@ nb-wrong-name = { $path }: a name starts with a lowercase letter and holds only 
 nb-wrong-required = { $path }: this value is required.
 nb-wrong-other = { $path }: value refused ({ $rule }).
 toast-notebook-saved = Notebook saved
+
+# YAML manifest of an object (D1356).
+manifest-show = Show as YAML
+manifest-title = YAML
+manifest-hint = The file the pnex command applies. A secret appears by its name, never its value.
+manifest-copy = Copy
+manifest-copied = Copied

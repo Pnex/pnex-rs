@@ -125,6 +125,7 @@ pub fn Outposts() -> Element {
                         columns,
                         rows,
                         row_key: RowKey::new(|o: &OutpostView| o.id.clone()),
+                        manifest: "Outpost",
                         on_row_click: move |id: String| {
                             nav.push(Route::OutpostDetail { id });
                         },

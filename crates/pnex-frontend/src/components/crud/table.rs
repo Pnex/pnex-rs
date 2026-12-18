@@ -10,6 +10,8 @@ use std::rc::Rc;
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 
+use crate::components::manifest::{ManifestDrawer, ManifestIcon};
+
 /// Row key — newtype around a `&T -> String` closure: the
 /// `#[component]` macro generates a per-field `PartialEq` on the props, and
 /// `Rc<dyn Fn>` does not implement that trait (pointer comparison here,
@@ -172,7 +174,12 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
     /// Key of the row shown in a detail panel beside the table: highlighted.
     #[props(default)]
     active: Option<String>,
+    /// Kind of the rows in a YAML manifest (D1356), when the row key is their id or
+    /// their name: each row then shows its manifest.
+    #[props(default)]
+    manifest: Option<&'static str>,
 ) -> Element {
+    let mut shown = use_signal(|| None::<String>);
     // Keys precomputed outside rsx (no `let` in rsx; the attribute
     // macro also requires a `PartialEq` on every props field,
     // hence the RowKey newtype).
@@ -243,12 +250,23 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
                                 }
                             }
                         }
+                        if manifest.is_some() {
+                            th { class: "th w-8",
+                                span { class: "sr-only", {t!("manifest-title")} }
+                            }
+                        }
                     }
                 }
                 tbody { class: "bg-white divide-y divide-gray-200",
-                    for (key, sel_key, row, is_active) in keyed_rows
+                    for (key, sel_key, yaml_key, row, is_active) in keyed_rows
                         .iter()
-                        .map(|(k, r)| (k.clone(), k.clone(), *r, active.as_deref() == Some(k.as_str())))
+                        .map(|(k, r)| (
+                            k.clone(),
+                            k.clone(),
+                            k.clone(),
+                            *r,
+                            active.as_deref() == Some(k.as_str()),
+                        ))
                     {
                         tr {
                             key: "{key}",
@@ -299,8 +317,23 @@ pub fn DataTable<T: Clone + PartialEq + 'static>(
                                     {(col.cell)(row)}
                                 }
                             }
+                            if manifest.is_some() {
+                                td {
+                                    class: "td w-8",
+                                    onclick: move |e: MouseEvent| e.stop_propagation(),
+                                    ManifestIcon { on_open: move |_| shown.set(Some(yaml_key.clone())) }
+                                }
+                            }
                         }
                     }
+                }
+            }
+            if let Some((kind, id)) = manifest.zip(shown()) {
+                ManifestDrawer {
+                    key: "{id}",
+                    kind,
+                    id,
+                    on_close: move |_| shown.set(None),
                 }
             }
         }

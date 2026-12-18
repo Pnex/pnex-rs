@@ -161,6 +161,7 @@ pub fn Apps() -> Element {
                     columns,
                     rows,
                     row_key: RowKey::new(|a: &AppView| a.id.clone()),
+                    manifest: "App",
                 }
                 ListPager { count, page }
             }

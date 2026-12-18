@@ -110,6 +110,7 @@ pub const KINDS: &[Kind] = &[
         "named_request_collections",
         list_only
     ),
+    crud!("Notebook", "key", "notebooks"),
     crud!("NotifyChannel", "name", "notify_channels"),
     crud!("NotifyTemplate", "name", "notify_templates"),
     Kind {

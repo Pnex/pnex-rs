@@ -524,6 +524,7 @@ fn MissionsTab(
                     columns,
                     rows,
                     row_key: RowKey::new(|m: &Mission| m.id.clone()),
+                    manifest: "Mission",
                 }
                 ListPager { count, page }
             }

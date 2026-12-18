@@ -148,6 +148,7 @@ pub(super) fn Connectors(
                     columns,
                     rows,
                     row_key: RowKey::new(|c: &Connector| c.id.clone()),
+                    manifest: "Connector",
                     on_row_click: move |id: String| current.set(Some(id)),
                     active: shown.as_ref().map(|c| c.id.clone()),
                 }
