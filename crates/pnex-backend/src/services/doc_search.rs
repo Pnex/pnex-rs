@@ -145,16 +145,41 @@ pub async fn index_version(ctx: &AppContext, org_id: i64, version_id: Uuid) -> R
     let chunks = doc_extract::chunk(&doc);
 
     let txn = ctx.db.begin().await?;
+    write_chunks(&txn, org_id, "media_version_id", version_id, &chunks).await?;
     txn.execute_raw(stmt(
-        "DELETE FROM text_chunks WHERE media_version_id = $1",
-        vec![version_id.into()],
+        "UPDATE media_text_index
+         SET status = $2, error_code = NULL, page_count = $3, chunk_count = $4,
+             indexed_at = now(), updated_at = now()
+         WHERE media_version_id = $1",
+        vec![
+            version_id.into(),
+            doc_extract::STATUS_INDEXED.into(),
+            doc.page_count.map(|p| p as i32).into(),
+            (chunks.len() as i32).into(),
+        ],
+    ))
+    .await?;
+    txn.commit().await
+}
+
+/// Replaces the passages of one document version (`media_version_id`) or page (`doc_id`).
+pub(crate) async fn write_chunks<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    column: &'static str,
+    owner: Uuid,
+    chunks: &[doc_extract::Chunk],
+) -> Result<(), DbErr> {
+    db.execute_raw(stmt(
+        &format!("DELETE FROM text_chunks WHERE {column} = $1"),
+        vec![owner.into()],
     ))
     .await?;
     for batch in chunks.chunks(INSERT_BATCH) {
-        let mut sql = String::from(
-            "INSERT INTO text_chunks (org_id, media_version_id, ord, page, heading, content) VALUES ",
+        let mut sql = format!(
+            "INSERT INTO text_chunks (org_id, {column}, ord, page, heading, content) VALUES "
         );
-        let mut values: Vec<sea_orm::Value> = vec![org_id.into(), version_id.into()];
+        let mut values: Vec<sea_orm::Value> = vec![org_id.into(), owner.into()];
         for (i, c) in batch.iter().enumerate() {
             let p = values.len();
             if i > 0 {
@@ -172,22 +197,9 @@ pub async fn index_version(ctx: &AppContext, org_id: i64, version_id: Uuid) -> R
             values.push(c.heading.clone().into());
             values.push(strip_nul(&c.content).into());
         }
-        txn.execute_raw(stmt(&sql, values)).await?;
+        db.execute_raw(stmt(&sql, values)).await?;
     }
-    txn.execute_raw(stmt(
-        "UPDATE media_text_index
-         SET status = $2, error_code = NULL, page_count = $3, chunk_count = $4,
-             indexed_at = now(), updated_at = now()
-         WHERE media_version_id = $1",
-        vec![
-            version_id.into(),
-            doc_extract::STATUS_INDEXED.into(),
-            doc.page_count.map(|p| p as i32).into(),
-            (chunks.len() as i32).into(),
-        ],
-    ))
-    .await?;
-    txn.commit().await
+    Ok(())
 }
 
 /// Postgres text cannot hold NUL bytes (lossy UTF-8 of odd files can).
@@ -308,6 +320,67 @@ pub async fn search(
             (k.clamp(1, MAX_HITS) as i64).into(),
             before.into(),
             assets.into(),
+        ],
+    ))
+    .all(db)
+    .await
+}
+
+#[derive(Debug, Serialize, FromQueryResult)]
+pub struct PageHit {
+    pub page_id: Uuid,
+    pub title: String,
+    pub heading: Option<String>,
+    /// Excerpt with matches between `⟦` and `⟧`.
+    pub snippet: String,
+    pub updated_at: sea_orm::prelude::DateTimeWithTimeZone,
+}
+
+/// Pages of the org found by their title or their text, best passage of each; `hidden` =
+/// objects the caller is not cleared for.
+pub async fn search_pages(
+    db: &DatabaseConnection,
+    org_id: i64,
+    query: &str,
+    k: u64,
+    hidden: &[Uuid],
+) -> Result<Vec<PageHit>, DbErr> {
+    let query = query.trim();
+    if query.is_empty() {
+        return Ok(Vec::new());
+    }
+    PageHit::find_by_statement(stmt(
+        "WITH q AS (
+             SELECT websearch_to_tsquery('simple', $2) || websearch_to_tsquery('french', $2) AS tq
+         ), found AS (
+             SELECT c.doc_id, c.heading, c.content, 0 AS in_title,
+                    (ts_rank_cd(c.tsv, q.tq) + word_similarity($2, c.content))::float8 AS score
+             FROM text_chunks c CROSS JOIN q
+             WHERE c.org_id = $1 AND c.doc_id IS NOT NULL
+               AND (c.tsv @@ q.tq OR $2 <% c.content)
+             UNION ALL
+             SELECT d.id, NULL, '', 1, word_similarity($2, d.title)::float8
+             FROM docs d CROSS JOIN q
+             WHERE d.org_id = $1
+               AND (to_tsvector('simple', d.title) || to_tsvector('french', d.title) @@ q.tq
+                    OR $2 <% d.title OR strpos(lower(d.title), lower($2)) > 0)
+         ), best AS (
+             SELECT DISTINCT ON (doc_id) doc_id, heading, content, score,
+                    max(in_title) OVER (PARTITION BY doc_id) AS in_title
+             FROM found ORDER BY doc_id, (content <> '') DESC, score DESC
+         )
+         SELECT d.id AS page_id, d.title, b.heading, d.updated_at,
+                ts_headline('simple', b.content, q.tq,
+                    'StartSel=⟦, StopSel=⟧, MaxWords=40, MinWords=15, MaxFragments=2') AS snippet
+         FROM best b JOIN docs d ON d.id = b.doc_id CROSS JOIN q
+         WHERE d.object_id <> ALL($4)
+         ORDER BY b.in_title DESC, b.score DESC, d.updated_at DESC
+         LIMIT $3",
+        vec![
+            org_id.into(),
+            query.into(),
+            (k.clamp(1, MAX_HITS) as i64).into(),
+            hidden.to_vec().into(),
         ],
     ))
     .all(db)

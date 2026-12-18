@@ -221,6 +221,19 @@ pub async fn erase_object(id: &str) -> Result<ObjectView, ApiError> {
 
 /// Links of an object: valid at `valid_at` as known at `as_of` (RFC 3339,
 /// both default now; D912), or every link ever with `history`.
+/// The pages that mention an object, latest first: the first `limit` ones.
+pub async fn object_pages(
+    id: &str,
+    limit: usize,
+) -> Result<pnex_core::Paginated<pnex_core::pages::DocReference>, ApiError> {
+    client::request(
+        Method::GET,
+        &format!("{BASE}/objects/{id}/pages?limit={limit}"),
+        None,
+    )
+    .await
+}
+
 pub async fn object_links(
     id: &str,
     as_of: Option<&str>,

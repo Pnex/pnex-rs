@@ -49,7 +49,10 @@ pub fn routes() -> Routes {
         )
         .add("/objects/{id}/erase", post(erase_object))
         .add("/objects/{id}/links", get(object_links))
-        .add("/objects/{id}/pages", post(object_page))
+        .add(
+            "/objects/{id}/pages",
+            get(object_mentions).post(object_page),
+        )
         .add("/objects/{id}/graph", get(object_graph))
         .add("/objects/{id}/hierarchy", get(object_hierarchy))
         .add("/objects/{id}/impact", get(object_impact))
@@ -98,6 +101,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         update_link_type,
         delete_link_type,
         create_object,
+        object_mentions,
         object_page,
         invoke_action,
         get_object,
@@ -1225,6 +1229,68 @@ async fn object_impact(
     )
     .await;
     reply(masked(&ctx, &org, r, |Masking(m, s), i| m.refs(s, &mut i.objects)).await)
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/ontology/objects/{id}/pages",
+    tag = "ontology",
+    operation_id = "ontology_objects_pages_list",
+    summary = "List the pages that cite an object",
+    description = "Pages of the org that mention this object, most recently edited first, each with the text around the mentions, paginated (`limit`/`offset`). Refreshed a few seconds after an edit. A page the caller is not cleared for is left out; an object they are not cleared for answers 404. Needs `docs:read`.",
+    params(("id" = String, Path, format = "uuid", description = "Object id"), PageQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<pnex_core::pages::DocReference>),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn object_mentions(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+    Query(q): Query<PageQuery>,
+) -> Result<Response> {
+    let id = parse_uuid(&id)?;
+    let object = match objects::get(&ctx.db, org.org.id, id).await {
+        Ok(o) => o,
+        Err(e) => return onto_error(e),
+    };
+    let hidden = super::docs::hidden(&ctx.db, org.org.id, org.auth.user.id).await?;
+    if hidden.contains(&id) {
+        return onto_error(OntologyError::NotFound);
+    }
+    // A page is an object too: it is also cited by a link to its page id.
+    let page_id = if object.type_key == pnex_core::resources::KIND_DOC {
+        object.native_id.parse().unwrap_or_default()
+    } else {
+        Uuid::nil()
+    };
+    let page = super::pagination::PageParams::from(q.limit.as_deref(), q.offset.as_deref());
+    let (count, results) = crate::services::pages::links::backlinks(
+        &ctx.db,
+        org.org.id,
+        page_id,
+        id,
+        &hidden,
+        page.limit,
+        page.offset,
+    )
+    .await
+    .map_err(|e| {
+        tracing::warn!(object_id = %id, error = %e, "pages: mentions of an object not read");
+        Error::InternalServerError
+    })?;
+    let path = format!("/api/v1/ontology/objects/{id}/pages");
+    Ok(format::json(super::pagination::envelope(
+        &path,
+        &[],
+        page,
+        count,
+        results,
+    ))
+    .into_response())
 }
 
 #[utoipa::path(

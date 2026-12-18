@@ -56,6 +56,12 @@ pub fn login(user: UserInfo) {
 /// next login re-authenticates without a form. On session expiry
 /// (refresh failed), `expire()` does the purge alone.
 pub fn logout() {
+    // Not on an expired session: edits made offline wait there for the next sign-in.
+    crate::doc_editor::forget_unsaved();
+    close();
+}
+
+fn close() {
     // id_token read BEFORE the purge: without `id_token_hint`, the Rauthy
     // logout page shows its yes/no confirmation instead of destroying the SSO
     // directly (the auto-POST only happens when a hint is present).
@@ -76,7 +82,7 @@ pub fn logout() {
 
 /// Session expired (refresh failed) — purge + notification.
 pub fn expire() {
-    logout();
+    close();
     crate::state::toasts::error("toast-session-expired");
 }
 

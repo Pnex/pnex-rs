@@ -20,8 +20,8 @@ use crate::models::_entities::{doc_versions, docs, users};
 use crate::services::pages;
 use pnex_core::err_codes;
 use pnex_core::pages::{
-    CreateDoc, CreateDocVersion, DocSummary, DocText, DocVersionState, DocVersionSummary, PatchDoc,
-    MAX_TITLE_CHARS, MAX_VERSION_LABEL_CHARS,
+    CreateDoc, CreateDocVersion, DocSummary, DocText, DocVersionState, DocVersionSummary,
+    LinkMentions, LinkedMentions, PatchDoc, MAX_TITLE_CHARS, MAX_VERSION_LABEL_CHARS,
 };
 
 pub fn routes() -> Routes {
@@ -30,6 +30,12 @@ pub fn routes() -> Routes {
         .add("", get(list).post(create))
         .add("/{id}", get(detail).patch(rename).delete(remove))
         .add("/{id}/text", get(text))
+        .add("/{id}/mentions", get(mentions))
+        .add("/{id}/backlinks", get(backlinks))
+        .add(
+            "/{id}/unlinked-mentions",
+            get(unlinked_mentions).post(link_mentions),
+        )
         .add("/{id}/versions", get(versions).post(create_version))
         .add("/{id}/versions/{n}", get(version_state))
         .add("/{id}/versions/{n}/approve", post(approve_version))
@@ -44,6 +50,10 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         create,
         detail,
         text,
+        mentions,
+        backlinks,
+        unlinked_mentions,
+        link_mentions,
         rename,
         remove,
         versions,
@@ -108,11 +118,18 @@ fn summary(d: &DocHead) -> DocSummary {
     }
 }
 
-/// Page of the caller's org, else 404 (cross-org masked).
-pub(crate) async fn find_doc(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<DocHead> {
+/// Page of the org, else 404: another org's page and one whose marking the user
+/// is not cleared for (D801) answer the same.
+pub(crate) async fn find_doc(
+    db: &DatabaseConnection,
+    org_id: i64,
+    user_id: i64,
+    id: Uuid,
+) -> Result<DocHead> {
     heads()
         .filter(docs::Column::Id.eq(id))
         .filter(docs::Column::OrgId.eq(org_id))
+        .filter(not_hidden(hidden(db, org_id, user_id).await?))
         .into_model::<DocHead>()
         .one(db)
         .await
@@ -140,7 +157,7 @@ struct ListQuery {
     tag = "docs",
     operation_id = "docs_list",
     summary = "List the pages of the organisation",
-    description = "Pages (rich-text documents) of the org, most recently edited first, paginated (`limit`/`offset`), filtered by `search` (title) and `label`. Content is not included (it is edited over the websocket). Any member.",
+    description = "Pages (rich-text documents) of the org, most recently edited first, paginated (`limit`/`offset`), filtered by `search` (title) and `label`. Content is not included (it is edited over the websocket). A page whose marking the caller is not cleared for is left out, and answers 404 on every other route. Any member.",
     params(ListQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::pages::DocSummary>),
@@ -154,7 +171,10 @@ async fn list(
     Query(q): Query<ListQuery>,
 ) -> Result<Response> {
     let page = pagination::PageParams::from(q.limit.as_deref(), q.offset.as_deref());
-    let mut scope = sea_orm::Condition::all().add(docs::Column::OrgId.eq(org.org.id));
+    let hidden = hidden(&ctx.db, org.org.id, org.auth.user.id).await?;
+    let mut scope = sea_orm::Condition::all()
+        .add(docs::Column::OrgId.eq(org.org.id))
+        .add(not_hidden(hidden));
     if let Some(pat) = pagination::sql_search_pattern(q.search.as_deref()) {
         scope = scope.add(pagination::sql_contains(
             (docs::Entity, docs::Column::Title),
@@ -293,7 +313,7 @@ async fn detail(
     org: OrgContext,
     Path(id): Path<Uuid>,
 ) -> Result<Response> {
-    let d = find_doc(&ctx.db, org.org.id, id).await?;
+    let d = find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
     Ok(format::json(summary(&d)).into_response())
 }
 
@@ -304,7 +324,7 @@ async fn detail(
     tag = "docs",
     operation_id = "docs_text",
     summary = "Read a page as markdown",
-    description = "The live content of a page as markdown, with its title and its latest named version number: headings, paragraphs, lists, quotes, code and tables; a live block appears as its title, never computed. Any member.",
+    description = "The live content of a page as markdown, with its title and its latest named version number: headings, paragraphs, lists, checkboxes, quotes, code and tables; a mention is a link to its object (`/ontology/object/<id>` with the type key as link title, which a page created from this markdown reads back as a mention), a live block is a fence (`live-sql` or `live-objects`, then its title) that holds its query, never computed. Any member.",
     params(("id" = String, Path, format = "uuid", description = "Page id")),
     responses(
         (status = 200, body = pnex_core::pages::DocText),
@@ -317,7 +337,7 @@ async fn text(
     org: OrgContext,
     Path(id): Path<Uuid>,
 ) -> Result<Response> {
-    let d = find_doc(&ctx.db, org.org.id, id).await?;
+    let d = find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
     let doc = pages::load(&ctx.db, d.id)
         .await
         .map_err(|_| Error::InternalServerError)?;
@@ -334,6 +354,227 @@ async fn text(
         markdown: pages::pdf::markdown_of(&doc),
     })
     .into_response())
+}
+
+/// A page without an object yet carries no marking.
+fn not_hidden(hidden: Vec<Uuid>) -> sea_orm::Condition {
+    sea_orm::Condition::any()
+        .add(docs::Column::ObjectId.is_null())
+        .add(docs::Column::ObjectId.is_not_in(hidden))
+}
+
+/// Objects the user is not cleared for (markings, governance.md D801).
+pub(super) async fn hidden(
+    db: &DatabaseConnection,
+    org_id: i64,
+    user_id: i64,
+) -> Result<Vec<Uuid>> {
+    Ok(
+        crate::services::governance::hidden_objects(db, org_id, user_id)
+            .await
+            .map_err(|_| Error::InternalServerError)?
+            .iter()
+            .filter_map(|id| id.parse().ok())
+            .collect(),
+    )
+}
+
+/// The ontology object of a page.
+async fn object_of(db: &DatabaseConnection, id: Uuid) -> Result<Uuid> {
+    docs::Entity::find_by_id(id)
+        .select_only()
+        .column(docs::Column::ObjectId)
+        .into_tuple::<Option<Uuid>>()
+        .one(db)
+        .await
+        .map_err(|_| Error::InternalServerError)?
+        .flatten()
+        .ok_or(Error::NotFound)
+}
+
+fn unreadable(id: Uuid) -> impl Fn(pages::PageError) -> Error {
+    move |e| {
+        tracing::warn!(doc_id = %id, error = %e, "pages: links not read");
+        Error::InternalServerError
+    }
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/docs/{id}/mentions",
+    tag = "docs",
+    operation_id = "docs_mentions_list",
+    summary = "List what a page cites",
+    description = "Ontology objects (pages included: type `doc`, `native_id` = page id) the page mentions, with their current title, by title, paginated (`limit`/`offset`). Read from the page's `mentions` links, refreshed a few seconds after an edit. An object the caller may not read is left out. Any member.",
+    params(("id" = String, Path, format = "uuid", description = "Page id"), PageQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<pnex_core::ontology::api::ObjectRef>),
+        (status = 404, body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn mentions(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+    Query(q): Query<PageQuery>,
+) -> Result<Response> {
+    use crate::models::_entities::{objects, resource_edges};
+    let d = find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
+    let object = object_of(&ctx.db, d.id).await?;
+    let schema = crate::services::ontology::schema(&ctx.db, org.org.id)
+        .await
+        .map_err(|_| Error::InternalServerError)?;
+    let titles = crate::services::ontology::redact::Redaction::of(|p| org.can(p))
+        .title_hidden_types(&schema);
+    let page = pagination::PageParams::from(q.limit.as_deref(), q.offset.as_deref());
+    let cited = resource_edges::Entity::find()
+        .select_only()
+        .column(resource_edges::Column::TargetObjectId)
+        .filter(resource_edges::Column::OrgId.eq(org.org.id))
+        .filter(resource_edges::Column::Relation.eq(pnex_core::ontology::REL_MENTIONS))
+        .filter(resource_edges::Column::SourceObjectId.eq(object))
+        .filter(resource_edges::Column::ValidTo.is_null());
+    let scope = objects::Entity::find()
+        .filter(objects::Column::OrgId.eq(org.org.id))
+        .filter(objects::Column::Id.in_subquery(sea_orm::QueryTrait::into_query(cited)))
+        .filter(objects::Column::Id.is_not_in(hidden(&ctx.db, org.org.id, org.auth.user.id).await?))
+        .filter(objects::Column::TypeKey.is_not_in(titles));
+    let count = scope
+        .clone()
+        .count(&ctx.db)
+        .await
+        .map_err(|_| Error::InternalServerError)?;
+    let results: Vec<pnex_core::ontology::api::ObjectRef> = scope
+        .order_by_asc(objects::Column::Title)
+        .order_by_asc(objects::Column::Id)
+        .limit(page.limit as u64)
+        .offset(page.offset as u64)
+        .all(&ctx.db)
+        .await
+        .map_err(|_| Error::InternalServerError)?
+        .into_iter()
+        .map(|o| pnex_core::ontology::api::ObjectRef {
+            id: o.id.to_string(),
+            type_key: o.type_key,
+            title: o.title,
+            native_id: o.native_id,
+        })
+        .collect();
+    let path = format!("/api/v1/docs/{}/mentions", d.id);
+    let body = pagination::envelope(&path, &[], page, count as i64, results);
+    Ok(format::json(body).into_response())
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/docs/{id}/backlinks",
+    tag = "docs",
+    operation_id = "docs_backlinks_list",
+    summary = "List the pages that cite a page",
+    description = "Pages of the org that mention this page or link to it, most recently edited first, each with the text around the links, paginated (`limit`/`offset`). Refreshed a few seconds after an edit. Any member.",
+    params(("id" = String, Path, format = "uuid", description = "Page id"), PageQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<pnex_core::pages::DocReference>),
+        (status = 404, body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn backlinks(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+    Query(q): Query<PageQuery>,
+) -> Result<Response> {
+    let d = find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
+    let object = object_of(&ctx.db, d.id).await?;
+    let page = pagination::PageParams::from(q.limit.as_deref(), q.offset.as_deref());
+    let (count, results) = pages::links::backlinks(
+        &ctx.db,
+        org.org.id,
+        d.id,
+        object,
+        &hidden(&ctx.db, org.org.id, org.auth.user.id).await?,
+        page.limit,
+        page.offset,
+    )
+    .await
+    .map_err(unreadable(d.id))?;
+    let path = format!("/api/v1/docs/{}/backlinks", d.id);
+    Ok(format::json(pagination::envelope(&path, &[], page, count, results)).into_response())
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/docs/{id}/unlinked-mentions",
+    tag = "docs",
+    operation_id = "docs_unlinked_mentions_list",
+    summary = "List the pages that name a page without a link",
+    description = "Pages of the org whose text holds the title of this page as whole words (case ignored; code, links and URLs left out) without linking it, most recently edited first, each with the text around it, paginated (`limit`/`offset`). Empty for a title under 3 characters; at most 200 pages are read. Any member.",
+    params(("id" = String, Path, format = "uuid", description = "Page id"), PageQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<pnex_core::pages::DocReference>),
+        (status = 404, body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn unlinked_mentions(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+    Query(q): Query<PageQuery>,
+) -> Result<Response> {
+    let d = find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
+    let found = pages::links::unlinked(
+        &ctx.db,
+        org.org.id,
+        d.id,
+        &d.title,
+        &hidden(&ctx.db, org.org.id, org.auth.user.id).await?,
+    )
+    .await
+    .map_err(unreadable(d.id))?;
+    let page = pagination::PageParams::from(q.limit.as_deref(), q.offset.as_deref());
+    let path = format!("/api/v1/docs/{}/unlinked-mentions", d.id);
+    pagination::paged(&path, &[], page, found)
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/docs/{id}/unlinked-mentions",
+    tag = "docs",
+    operation_id = "docs_unlinked_mentions_link",
+    summary = "Link the places where a page names another",
+    description = "In the page `page_id`, turns every place that names this page without a link into a link to it. The text does not change. `linked` is 0 when the text changed meanwhile. Owner, admin or member.",
+    params(("id" = String, Path, format = "uuid", description = "Page to link to")),
+    request_body = pnex_core::pages::LinkMentions,
+    responses(
+        (status = 200, body = pnex_core::pages::LinkedMentions),
+        (status = 404, body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn link_mentions(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+    Json(input): Json<LinkMentions>,
+) -> Result<Response> {
+    let d = find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
+    let source = find_doc(&ctx.db, org.org.id, org.auth.user.id, input.page_id).await?;
+    if source.id == d.id {
+        return Err(Error::NotFound);
+    }
+    let linked = pages::links::link_mentions(
+        &ctx.db,
+        pages::valkey_url(&ctx.config),
+        source.id,
+        d.id,
+        &d.title,
+    )
+    .await
+    .map_err(unreadable(source.id))?;
+    Ok(format::json(LinkedMentions { linked }).into_response())
 }
 
 /// `PATCH /api/v1/docs/{id}` — rename.
@@ -359,7 +600,7 @@ async fn rename(
     Path(id): Path<Uuid>,
     Json(input): Json<PatchDoc>,
 ) -> Result<Response> {
-    let d = find_doc(&ctx.db, org.org.id, id).await?;
+    let d = find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
     let title = match checked_text("title", &input.title, MAX_TITLE_CHARS) {
         Ok(t) => t,
         Err(resp) => return Ok(*resp),
@@ -374,7 +615,7 @@ async fn rename(
         .exec(&ctx.db)
         .await
         .map_err(|_| Error::InternalServerError)?;
-    let row = find_doc(&ctx.db, org.org.id, d.id).await?;
+    let row = find_doc(&ctx.db, org.org.id, org.auth.user.id, d.id).await?;
     Ok(format::json(summary(&row)).into_response())
 }
 
@@ -398,7 +639,7 @@ async fn remove(
     org: OrgContext,
     Path(id): Path<Uuid>,
 ) -> Result<Response> {
-    let d = find_doc(&ctx.db, org.org.id, id).await?;
+    let d = find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
     docs::Entity::delete_by_id(d.id)
         .exec(&ctx.db)
         .await
@@ -435,7 +676,7 @@ async fn versions(
     Path(id): Path<Uuid>,
     Query(q): Query<PageQuery>,
 ) -> Result<Response> {
-    let d = find_doc(&ctx.db, org.org.id, id).await?;
+    let d = find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
     let page = pagination::PageParams::from(q.limit.as_deref(), q.offset.as_deref());
     let scope = doc_versions::Column::DocId.eq(d.id);
     let count = doc_versions::Entity::find()
@@ -550,7 +791,7 @@ async fn create_version(
     Path(id): Path<Uuid>,
     Json(input): Json<CreateDocVersion>,
 ) -> Result<Response> {
-    let d = find_doc(&ctx.db, org.org.id, id).await?;
+    let d = find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
     let label = match checked_text("label", &input.label, MAX_VERSION_LABEL_CHARS) {
         Ok(t) => t,
         Err(resp) => return Ok(*resp),
@@ -608,6 +849,7 @@ async fn version_pdf(
     Path((id, n)): Path<(Uuid, i64)>,
     axum::extract::Query(q): axum::extract::Query<PdfQuery>,
 ) -> Result<Response> {
+    find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
     let hide = super::ontology::redaction(&ctx, &org)
         .await
         .map_err(|_| Error::InternalServerError)?;
@@ -670,7 +912,7 @@ async fn approve_version(
     Path((id, n)): Path<(Uuid, i64)>,
 ) -> Result<Response> {
     use crate::services::provenance::{approve, ReviewError};
-    let d = find_doc(&ctx.db, org.org.id, id).await?;
+    let d = find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
     match approve(
         &ctx.db,
         org.org.id,
@@ -730,7 +972,7 @@ async fn version_state(
     org: OrgContext,
     Path((id, n)): Path<(Uuid, i64)>,
 ) -> Result<Response> {
-    let d = find_doc(&ctx.db, org.org.id, id).await?;
+    let d = find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
     let v = doc_versions::Entity::find()
         .filter(doc_versions::Column::DocId.eq(d.id))
         .filter(doc_versions::Column::VersionNumber.eq(n))

@@ -127,6 +127,8 @@ zip = { version = "9", default-features = false, features = ["deflate"] }
 base64 = "0.23"
 # Pages (pages.md #21): Yjs CRDT server side, MIT.
 yrs = "0.28"
+# Markdown of templates, flows and cases turned into pages (pages.md P13); MIT.
+pulldown-cmark = { version = "0.13", default-features = false }
 # sha256 fingerprint of firmware artifacts (integrity, firmware_artifacts table)
 sha2 = "0.11"
 hex = "0.4"

@@ -7,7 +7,9 @@ use dioxus_i18n::t;
 use pnex_core::ontology::api::{
     LinkClose, LinkInput, LinkTypeView, LinkView, ObjectTypeView, ObjectView,
 };
-use pnex_core::ontology::{PropertyKind, MEASURES_METRIC, MEASURES_PROPERTY, REL_MEASURES};
+use pnex_core::ontology::{
+    PropertyKind, MEASURES_METRIC, MEASURES_PROPERTY, REL_MEASURES, REL_MENTIONS,
+};
 use serde_json::{Map, Value};
 
 use crate::api;
@@ -540,6 +542,8 @@ pub fn OntologyObject(id: String) -> Element {
 const ESSENTIALS: usize = 8;
 /// Links shown on the overview.
 const FIRST_LINKS: usize = 5;
+/// Pages that mention the object, shown on the overview.
+const FIRST_PAGES: usize = 5;
 
 /// Properties of the sheet: a series has its own tab.
 fn sheet_properties(type_view: &ObjectTypeView) -> Vec<pnex_core::ontology::PropertyDef> {
@@ -578,8 +582,29 @@ fn Overview(
     let oid = object.id.clone();
     let links = use_resource(move || {
         let id = oid.clone();
-        async move { api::ontology::object_links(&id, None, None, false).await }
+        async move {
+            let mut links = api::ontology::object_links(&id, None, None, false).await?;
+            // The pages that mention the object have their own section below.
+            links.retain(|l| l.link_type != REL_MENTIONS || l.source.id == id);
+            Ok::<_, api::error::ApiError>(links)
+        }
     });
+    let oid = object.id.clone();
+    let pages = use_resource(move || {
+        let id = oid.clone();
+        async move {
+            if !crate::state::access::can("docs:read") {
+                return None;
+            }
+            Some(api::ontology::object_pages(&id, FIRST_PAGES).await)
+        }
+    });
+    let cited = match &*pages.read() {
+        Some(Some(Ok(p))) if p.results.is_empty() => None,
+        Some(Some(Ok(p))) => Some((Ok(p.results.clone()), p.count)),
+        Some(Some(Err(e))) => Some((Err(e.clone()), 0)),
+        _ => None,
+    };
     let props = sheet_properties(&type_view);
     let has_properties = !props.is_empty();
     let filled: Vec<_> = props
@@ -678,6 +703,16 @@ fn Overview(
                     }
                 }
                 {links_body}
+            }
+            if let Some((rows, count)) = cited {
+                section {
+                    class: "space-y-2 py-4 text-sm",
+                    "data-testid": "onto-pages",
+                    h2 { class: "text-base font-semibold text-ink",
+                        {t!("onto-cited-pages", count : count)}
+                    }
+                    crate::pages::docs::links::References { rows: Some(rows), empty: String::new() }
+                }
             }
             if is_person {
                 VoiceLine {

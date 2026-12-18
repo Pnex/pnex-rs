@@ -30,6 +30,34 @@ pub struct DocState {
     pub active_comment: Option<ActiveComment>,
     /// Live blocks of the page, in order (analysis.md D831).
     pub blocks: Vec<LiveBlock>,
+    /// Edits the server has not confirmed yet.
+    pub pending: bool,
+    /// Headings of the page, in order.
+    pub headings: Vec<Heading>,
+    /// Search typed after `[[` or `@`.
+    pub mention_query: Option<MentionQuery>,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct Heading {
+    pub level: u8,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct MentionQuery {
+    pub seq: u64,
+    pub text: String,
+}
+
+/// One object offered by the mention menu.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct MentionChoice {
+    pub object: String,
+    pub kind: String,
+    pub label: String,
+    /// Type name in the UI language.
+    pub r#type: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -48,9 +76,9 @@ pub struct SelectionAnchor {
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 pub struct Request {
     pub seq: u64,
-    /// `link` | `comment` | `live-edit` | `live-refresh`.
+    /// `link` | `comment` | `live-edit` | `live-refresh` | `open-mention`.
     pub kind: String,
-    /// Live block asked about.
+    /// Live block asked about, or object of the mention.
     #[serde(default)]
     pub bid: Option<String>,
 }
@@ -93,6 +121,8 @@ async fn eval_bool(js: &str) -> bool {
 /// Mounts the live editor in `host` (retries 100 ms × 50: the bundle may
 /// finish loading after the first render). `labels`: the texts of the "/"
 /// menu, bubble and hints, resolved by the caller in render scope.
+/// `store_key`: where the browser keeps the edits the server has not confirmed.
+#[allow(clippy::too_many_arguments)]
 pub async fn mount(
     host: &str,
     ws_url: &str,
@@ -100,12 +130,14 @@ pub async fn mount(
     user_name: &str,
     color: &str,
     labels: &serde_json::Value,
+    store_key: &str,
 ) -> bool {
     let opts = serde_json::json!({
         "wsUrl": ws_url,
         "editable": editable,
         "user": { "name": user_name, "color": color },
         "labels": labels,
+        "storeKey": store_key,
     });
     let js = format!(
         "return window.pnexDoc?.mount({}, {opts}) === true",
@@ -236,6 +268,73 @@ pub async fn set_live(host: &str, block: &LiveBlock) -> bool {
     .await
 }
 
+/// Answers the mention search `seq`.
+pub async fn set_mention_results(host: &str, seq: u64, list: &[MentionChoice]) -> bool {
+    let list = serde_json::to_string(list).unwrap_or_else(|_| "[]".into());
+    eval_bool(&format!(
+        "return window.pnexDoc?.setMentionResults({}, {seq}, {list}) === true",
+        lit(host)
+    ))
+    .await
+}
+
+/// An object, or a page by a plain link, that the text cites.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct Cited {
+    pub id: String,
+    pub page: bool,
+}
+
+pub async fn cited(host: &str) -> Vec<Cited> {
+    eval(&format!(
+        "return window.pnexDoc?.cited({}) || []",
+        lit(host)
+    ))
+    .await
+    .and_then(|v| serde_json::from_value(v).ok())
+    .unwrap_or_default()
+}
+
+/// Current titles of what the page cites, by id; `None` shows it as not found.
+pub async fn set_mention_titles(
+    host: &str,
+    titles: &std::collections::HashMap<String, Option<String>>,
+) -> bool {
+    let titles = serde_json::to_string(titles).unwrap_or_else(|_| "{}".into());
+    eval_bool(&format!(
+        "return window.pnexDoc?.setMentionTitles({}, {titles}) === true",
+        lit(host)
+    ))
+    .await
+}
+
+/// Scrolls to the `n`-th heading of the outline.
+pub async fn focus_heading(host: &str, n: usize) -> bool {
+    eval_bool(&format!(
+        "return window.pnexDoc?.focusHeading({}, {n}) === true",
+        lit(host)
+    ))
+    .await
+}
+
+/// Where the unconfirmed edits of `user` on a page are kept in the browser.
+pub fn store_key(user: i64, page: uuid::Uuid) -> String {
+    format!("{STORE}{user}.{page}")
+}
+
+const STORE: &str = "pnexDoc.unsaved.";
+
+/// Leaves no page text in the browser of a person who signs out.
+pub fn forget_unsaved() {
+    let js = format!(
+        "try {{ for (const k of Object.keys(localStorage)) if (k.startsWith({})) localStorage.removeItem(k) }} catch (e) {{}}",
+        lit(STORE)
+    );
+    dioxus::core::spawn_forever(async move {
+        eval(&js).await;
+    });
+}
+
 pub async fn export_markdown(host: &str) -> Option<String> {
     eval(&format!(
         "return window.pnexDoc?.exportMarkdown({}) ?? null",
@@ -311,6 +410,16 @@ mod tests {
             .map(|s| s.trim().trim_matches('\''))
             .collect();
         assert_eq!(listed, pnex_core::pages::LINK_SCHEMES);
+        let callouts = js
+            .split("const CALLOUTS = [")
+            .nth(1)
+            .and_then(|rest| rest.split(']').next())
+            .expect("CALLOUTS in doc.js");
+        let listed: Vec<&str> = callouts
+            .split(',')
+            .map(|s| s.trim().trim_matches('\''))
+            .collect();
+        assert_eq!(listed, pnex_core::pages::CALLOUTS);
         for mark in pnex_core::pages::MARKS {
             assert!(
                 js.contains(&format!("schema.marks.{mark}")),

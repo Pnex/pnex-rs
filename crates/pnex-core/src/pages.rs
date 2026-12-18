@@ -20,15 +20,65 @@ pub const FRAGMENT: &str = "prosemirror";
 pub const NODES: &[(&str, &[&str])] = &[
     ("paragraph", &[]),
     ("heading", &["level"]),
-    ("blockquote", &[]),
+    ("blockquote", &["callout"]),
     ("horizontal_rule", &[]),
     ("code_block", &[]),
     ("hard_break", &[]),
     ("bullet_list", &[]),
     ("ordered_list", &["order"]),
-    ("list_item", &[]),
+    ("list_item", &["checked"]),
+    ("table", &[]),
+    ("table_row", &[]),
+    ("table_header", &["colspan", "rowspan"]),
+    ("table_cell", &["colspan", "rowspan"]),
+    (MENTION, &["object", "kind", "label"]),
     (LIVE_BLOCK, &["bid", "source", "sql", "query", "title"]),
 ];
+
+/// Mention of a page or of any object (P6): `object` is the id of its
+/// ontology row, `kind` its type key, `label` its title when it was written.
+/// The editor shows the current title, so a rename needs no rewrite.
+pub const MENTION: &str = "mention";
+/// Kinds of a framed quote (`> [!warning]` in Markdown).
+pub const CALLOUTS: &[&str] = &["note", "tip", "important", "warning", "caution"];
+/// Widest merge of a table cell, both ways.
+pub const CELL_SPAN_MAX: i64 = 50;
+
+/// Is `value` an acceptable value of attribute `key` of a mention?
+pub fn mention_attr_ok(key: &str, value: &str) -> bool {
+    match key {
+        "object" => Uuid::parse_str(value).is_ok(),
+        "kind" => {
+            (1..=64).contains(&value.len())
+                && value
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+        }
+        "label" => value.chars().count() <= MAX_TITLE_CHARS,
+        _ => false,
+    }
+}
+
+/// In-app address of a page: what a link written on existing text points to.
+pub fn page_href(id: Uuid) -> String {
+    format!("/pages?id={id}")
+}
+
+/// The page a link target points to, if it is one of this app's pages.
+pub fn page_of_href(href: &str) -> Option<Uuid> {
+    let id = href.trim().strip_prefix("/pages?id=")?;
+    Uuid::parse_str(id.split(['&', '#']).next()?).ok()
+}
+
+/// Address of an object: the link of a mention in Markdown, its type key as link title.
+pub fn object_href(id: Uuid) -> String {
+    format!("/ontology/object/{id}")
+}
+
+/// The object a link target points to, if it is the sheet of one.
+pub fn object_of_href(href: &str) -> Option<Uuid> {
+    Uuid::parse_str(href.trim().strip_prefix("/ontology/object/")?).ok()
+}
 
 /// Live block (analysis.md D831): a SQL query or a calculation on objects,
 /// computed at display under the reader's rights. All its attributes are strings.
@@ -82,7 +132,15 @@ impl LiveBlock {
 }
 
 /// ProseMirror mark types (formatting attributes of a `Y.XmlText`).
-pub const MARKS: &[&str] = &["em", "strong", "code", "link"];
+pub const MARKS: &[&str] = &[
+    "em",
+    "strong",
+    "code",
+    "link",
+    "strike",
+    "underline",
+    "highlight",
+];
 
 /// Attributes of the `link` mark.
 pub const LINK_ATTRS: &[&str] = &["href", "title"];
@@ -124,6 +182,22 @@ pub fn node_attrs(name: &str) -> Option<&'static [&'static str]> {
 #[cfg(test)]
 mod live_tests {
     use super::*;
+
+    #[test]
+    fn page_links_and_mentions_are_recognized() {
+        let id = Uuid::from_u128(7);
+        assert_eq!(object_of_href(&object_href(id)), Some(id));
+        assert_eq!(object_of_href(&page_href(id)), None);
+        assert_eq!(page_of_href(&page_href(id)), Some(id));
+        assert_eq!(page_of_href(&format!("/pages?id={id}&x=1")), Some(id));
+        assert_eq!(page_of_href(&format!("https://x.io/pages?id={id}")), None);
+        assert_eq!(page_of_href("/pages?id="), None);
+        assert!(mention_attr_ok("object", &id.to_string()));
+        assert!(!mention_attr_ok("object", "javascript:1"));
+        assert!(mention_attr_ok("kind", "work_order") && !mention_attr_ok("kind", "a b"));
+        assert!(!mention_attr_ok("label", &"x".repeat(MAX_TITLE_CHARS + 1)));
+        assert!(!mention_attr_ok("onclick", "x"));
+    }
 
     #[test]
     fn live_block_attributes_are_bounded() {
@@ -221,6 +295,46 @@ pub struct DocText {
     pub version_number: Option<i64>,
     pub markdown: String,
 }
+
+/// Text around a link or a mention: `before`, the text itself, `after`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct DocSnippet {
+    pub before: String,
+    pub highlight: String,
+    pub after: String,
+}
+
+/// A page that links to another one, or names it without a link.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct DocReference {
+    #[cfg_attr(feature = "openapi", schema(value_type = String, format = "uuid"))]
+    pub id: Uuid,
+    pub title: String,
+    #[cfg_attr(feature = "openapi", schema(format = DateTime))]
+    pub updated_at: String,
+    /// Each place, in reading order (at most [`MAX_REFERENCE_SNIPPETS`]).
+    pub snippets: Vec<DocSnippet>,
+}
+
+/// `POST /api/v1/docs/{id}/unlinked-mentions`: the page whose text gets the links.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct LinkMentions {
+    #[cfg_attr(feature = "openapi", schema(value_type = String, format = "uuid"))]
+    pub page_id: Uuid,
+}
+
+/// Answer of [`LinkMentions`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct LinkedMentions {
+    /// Places turned into links; 0 when the text changed meanwhile.
+    pub linked: usize,
+}
+
+pub const MAX_REFERENCE_SNIPPETS: usize = 5;
 
 /// One comment (P12). A thread root has `parent_id = None` and carries the
 /// anchor; replies point to their root.

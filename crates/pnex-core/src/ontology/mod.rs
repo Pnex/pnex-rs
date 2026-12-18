@@ -881,8 +881,13 @@ pub fn system_link_types() -> Vec<LinkTypeDef> {
                 TypeSet::Any,
             )
         },
+        // What a page cites (pages.md P6): kept in step with its text by the server.
+        link(REL_MENTIONS, TypeSet::only(&[KIND_DOC]), TypeSet::Any),
     ]
 }
+
+/// A page cites an object (system link, pages.md P6).
+pub const REL_MENTIONS: &str = "mentions";
 
 /// Device installed at a POI (system link, D191).
 pub const REL_PLACED_AT: &str = "placed_at";

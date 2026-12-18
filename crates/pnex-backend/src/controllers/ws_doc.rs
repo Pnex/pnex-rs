@@ -6,7 +6,8 @@
 //! the org is the ticket's, membership and role re-read from the database.
 //! A viewer joins read-only: the server drops its updates (R2); the role is
 //! re-read at every heartbeat, so a demotion or removal applies within
-//! 30 s (SEC-29). Close
+//! 30 s (SEC-29), and so does a marking the user is not cleared for
+//! (SEC-115). Close
 //! codes: 4002 no ticket, 4001 bad ticket, 4006 not a member, 4004 page
 //! not found in the org, 4400 unreadable message, 4413 too large, 4422
 //! content refused by the schema, 4429 too many messages, 1011 not saved.
@@ -61,7 +62,7 @@ async fn ws_doc(
         return reject(ws, 4006, "Not allowed in this org");
     };
     let can_write = grants.can("docs:write");
-    if crate::controllers::docs::find_doc(&ctx.db, owner.org_id, id)
+    if crate::controllers::docs::find_doc(&ctx.db, owner.org_id, owner.user_id, id)
         .await
         .is_err()
     {
@@ -163,6 +164,12 @@ async fn session_loop(
                         return;
                     }
                     Err(_) => {}
+                }
+                // A marking set or a clearance ended since the opening (D801).
+                let page = crate::controllers::docs::find_doc(db, org_id, user_id, room.doc_id);
+                if matches!(page.await, Err(Error::NotFound)) {
+                    close(socket, 4004, "Page not found").await;
+                    return;
                 }
                 if socket.send(Message::Ping(vec![].into())).await.is_err() {
                     break;

@@ -8,7 +8,9 @@
 use pnex_core::analysis::AnalysisState;
 use pnex_core::ontology::aggregate::{AggregateGroup, AggregateValue, MetricOp};
 use pnex_core::ontology::{localized, PropertyDef};
-use pnex_core::pages::{LiveBlock, FRAGMENT, LIVE_BLOCK};
+use pnex_core::pages::{
+    object_href, LiveBlock, CALLOUTS, CELL_SPAN_MAX, FRAGMENT, LIVE_BLOCK, MENTION,
+};
 use pnex_pdf::{Block, Meta, Span};
 use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter};
 use uuid::Uuid;
@@ -16,6 +18,7 @@ use yrs::types::text::YChange;
 use yrs::types::xml::{XmlFragment, XmlOut};
 use yrs::{Any, Doc, Out, ReadTxn, Text, Transact, Xml};
 
+use super::content::text_attr;
 use super::{apply, PageError};
 use crate::models::_entities::{doc_versions, docs, organizations, users};
 use crate::services::analysis::{self, AnalysisError};
@@ -40,6 +43,8 @@ struct Labels {
     more_rows: &'static str,
     group: &'static str,
     others: &'static str,
+    /// In the order of [`CALLOUTS`].
+    callouts: [&'static str; 5],
 }
 
 fn labels(lang: &str) -> Labels {
@@ -61,6 +66,7 @@ fn labels(lang: &str) -> Labels {
             more_rows: "… et {n} lignes de plus.",
             group: "Groupe",
             others: "Autres",
+            callouts: ["Note", "Conseil", "Important", "Attention", "Danger"],
         }
     } else {
         Labels {
@@ -80,11 +86,30 @@ fn labels(lang: &str) -> Labels {
             more_rows: "… and {n} more rows.",
             group: "Group",
             others: "Others",
+            callouts: ["Note", "Tip", "Important", "Warning", "Caution"],
         }
     }
 }
 
-fn spans_of<T: ReadTxn, E: XmlFragment>(txn: &T, el: &E) -> Vec<Span> {
+/// Text with what a [`Span`] does not hold, as Markdown: target of a link, underline, highlight.
+fn marked(text: &str, attrs: Option<&yrs::types::Attrs>) -> String {
+    let get = |m: &str| attrs.and_then(|a| a.get(m));
+    let mut t = text.to_string();
+    if let (Some(Any::Map(link)), None) = (get("link"), get("code")) {
+        if let Some(Any::String(href)) = link.get("href") {
+            t = format!("[{t}]({href})");
+        }
+    }
+    for (mark, tag) in [("underline", "u"), ("highlight", "mark")] {
+        if get(mark).is_some() {
+            t = format!("<{tag}>{t}</{tag}>");
+        }
+    }
+    t
+}
+
+/// `md`: for [`markdown_of`], see [`marked`].
+fn spans_of<T: ReadTxn, E: XmlFragment>(txn: &T, el: &E, md: bool) -> Vec<Span> {
     let mut out = Vec::new();
     for child in el.children(txn) {
         match child {
@@ -96,13 +121,33 @@ fn spans_of<T: ReadTxn, E: XmlFragment>(txn: &T, el: &E) -> Vec<Span> {
                     let has =
                         |m: &str| chunk.attributes.as_ref().is_some_and(|a| a.contains_key(m));
                     out.push(Span {
-                        text: s.to_string(),
+                        text: if md {
+                            marked(&s, chunk.attributes.as_deref())
+                        } else {
+                            s.to_string()
+                        },
                         bold: has("strong"),
                         italic: has("em"),
                         code: has("code"),
                         link: has("link"),
+                        strike: has("strike"),
                     });
                 }
+            }
+            XmlOut::Element(el) if el.tag().as_ref() == MENTION => {
+                let mut text = text_attr(txn, &el, "label");
+                if let Some(id) = text_attr(txn, &el, "object").parse().ok().filter(|_| md) {
+                    for c in ["\\", "[", "]"] {
+                        text = text.replace(c, &format!("\\{c}"));
+                    }
+                    let kind = text_attr(txn, &el, "kind");
+                    text = format!("[{text}]({} \"{kind}\")", object_href(id));
+                }
+                out.push(Span {
+                    text,
+                    link: true,
+                    ..Default::default()
+                })
             }
             // hard_break and any other inline element: a space.
             _ => out.push(Span::plain(" ")),
@@ -111,7 +156,7 @@ fn spans_of<T: ReadTxn, E: XmlFragment>(txn: &T, el: &E) -> Vec<Span> {
     out
 }
 
-fn list<T: ReadTxn>(txn: &T, el: &yrs::XmlElementRef, depth: u8, out: &mut Vec<Block>) {
+fn list<T: ReadTxn>(txn: &T, el: &yrs::XmlElementRef, depth: u8, md: bool, out: &mut Vec<Part>) {
     let ordered = el.tag().as_ref() == "ordered_list";
     let mut n: i64 = match el.get_attribute(txn, "order") {
         Some(Out::Any(Any::Number(v))) => v.as_i64().unwrap_or(1),
@@ -121,29 +166,76 @@ fn list<T: ReadTxn>(txn: &T, el: &yrs::XmlElementRef, depth: u8, out: &mut Vec<B
         let XmlOut::Element(item) = item else {
             continue;
         };
+        let task = match item.get_attribute(txn, "checked") {
+            Some(Out::Any(Any::Bool(done))) => Some(if done { "[x] " } else { "[ ] " }),
+            _ => None,
+        };
         let mut first = true;
         for part in item.children(txn) {
             let XmlOut::Element(part) = part else {
                 continue;
             };
-            match part.tag().as_ref() {
-                "bullet_list" | "ordered_list" => list(txn, &part, depth + 1, out),
-                _ => {
-                    let marker = match (first, ordered) {
-                        (true, true) => format!("{n}."),
-                        (true, false) => "•".to_string(),
-                        (false, _) => String::new(),
-                    };
-                    out.push(Block::Item {
-                        marker,
-                        depth,
-                        spans: spans_of(txn, &part),
-                    });
-                    first = false;
-                }
+            if part.tag().as_ref() != "paragraph" {
+                push_part(txn, &part, depth + 1, md, out);
+                continue;
             }
+            let mut spans = spans_of(txn, &part, md);
+            let marker = match (first, ordered) {
+                (true, true) => format!("{n}."),
+                (true, false) => "•".to_string(),
+                (false, _) => String::new(),
+            };
+            if let Some(task) = task.filter(|_| first) {
+                spans.insert(0, Span::plain(task));
+            }
+            out.push(Part::Block(Block::Item {
+                marker,
+                depth,
+                spans,
+            }));
+            first = false;
         }
         n += 1;
+    }
+}
+
+fn table_of<T: ReadTxn>(txn: &T, el: &yrs::XmlElementRef, md: bool) -> Block {
+    let mut rows: Vec<Vec<String>> = Vec::new();
+    for row in el.children(txn) {
+        let XmlOut::Element(row) = row else {
+            continue;
+        };
+        let mut cells = Vec::new();
+        for cell in row.children(txn) {
+            let XmlOut::Element(cell) = cell else {
+                continue;
+            };
+            let lines: Vec<String> = cell
+                .children(txn)
+                .filter_map(|p| match p {
+                    XmlOut::Element(p) => {
+                        Some(spans_of(txn, &p, md).into_iter().map(|s| s.text).collect())
+                    }
+                    _ => None,
+                })
+                .collect();
+            cells.push(lines.join(" "));
+            // A merged cell keeps its neighbours in their columns.
+            if let Some(Out::Any(Any::Number(n))) = cell.get_attribute(txn, "colspan") {
+                let extra = n.as_i64().unwrap_or(1).clamp(1, CELL_SPAN_MAX) - 1;
+                cells.extend((0..extra).map(|_| String::new()));
+            }
+        }
+        rows.push(cells);
+    }
+    let width = rows.iter().map(Vec::len).max().unwrap_or(0);
+    for r in &mut rows {
+        r.resize(width, String::new());
+    }
+    let mut rows = rows.into_iter();
+    Block::Table {
+        columns: rows.next().unwrap_or_default(),
+        rows: rows.collect(),
     }
 }
 
@@ -151,13 +243,12 @@ fn list<T: ReadTxn>(txn: &T, el: &yrs::XmlElementRef, depth: u8, out: &mut Vec<B
 pub enum Part {
     Block(Block),
     Live(LiveBlock),
+    /// Kind of the framed quote that follows (index in [`CALLOUTS`]).
+    Callout(usize),
 }
 
 fn live_of<T: ReadTxn>(txn: &T, el: &yrs::XmlElementRef) -> LiveBlock {
-    let get = |k: &str| match el.get_attribute(txn, k) {
-        Some(Out::Any(Any::String(s))) => s.to_string(),
-        _ => String::new(),
-    };
+    let get = |k: &str| text_attr(txn, el, k);
     LiveBlock {
         bid: get("bid"),
         source: get("source"),
@@ -167,84 +258,120 @@ fn live_of<T: ReadTxn>(txn: &T, el: &yrs::XmlElementRef) -> LiveBlock {
     }
 }
 
-/// The blocks of a page tree, in order; live blocks left out.
-pub fn blocks_of(doc: &Doc) -> Vec<Block> {
-    parts_of(doc)
-        .into_iter()
-        .filter_map(|p| match p {
-            Part::Block(b) => Some(b),
-            Part::Live(_) => None,
-        })
-        .collect()
-}
-
 /// The parts of a page tree, in order.
 pub fn parts_of(doc: &Doc) -> Vec<Part> {
+    parts(doc, false)
+}
+
+fn parts(doc: &Doc, md: bool) -> Vec<Part> {
     let txn = doc.transact();
-    let Some(root) = txn.get_xml_fragment(FRAGMENT) else {
-        return Vec::new();
-    };
     let mut out = Vec::new();
-    for child in root.children(&txn) {
-        let XmlOut::Element(el) = child else {
-            continue;
-        };
-        let tag = el.tag();
-        if tag.as_ref() == LIVE_BLOCK {
-            out.push(Part::Live(live_of(&txn, &el)));
-            continue;
+    if let Some(root) = txn.get_xml_fragment(FRAGMENT) {
+        for child in root.children(&txn) {
+            if let XmlOut::Element(el) = child {
+                push_part(&txn, &el, 0, md, &mut out);
+            }
         }
-        let mut blocks = Vec::new();
-        match tag.as_ref() {
-            "heading" => {
-                let level = match el.get_attribute(&txn, "level") {
-                    Some(Out::Any(Any::Number(v))) => v.as_i64().unwrap_or(2).clamp(1, 6) as u8,
-                    _ => 2,
-                };
-                blocks.push(Block::Heading(level.clamp(1, 6), spans_of(&txn, &el)));
-            }
-            "blockquote" => {
-                for p in el.children(&txn) {
-                    if let XmlOut::Element(p) = p {
-                        blocks.push(Block::Quote(spans_of(&txn, &p)));
-                    }
-                }
-            }
-            "horizontal_rule" => blocks.push(Block::Rule),
-            "code_block" => {
-                let text: String = spans_of(&txn, &el).into_iter().map(|s| s.text).collect();
-                blocks.push(Block::Code(text));
-            }
-            "bullet_list" | "ordered_list" => list(&txn, &el, 0, &mut blocks),
-            _ => blocks.push(Block::Paragraph(spans_of(&txn, &el))),
-        }
-        out.extend(blocks.into_iter().map(Part::Block));
     }
     out
 }
 
-/// The page as markdown: blocks as written, a live block as its title in
-/// italics (never computed here). Links keep their text only.
+/// `depth` indents the lists found inside another list.
+fn push_part<T: ReadTxn>(
+    txn: &T,
+    el: &yrs::XmlElementRef,
+    depth: u8,
+    md: bool,
+    out: &mut Vec<Part>,
+) {
+    let block = match el.tag().as_ref() {
+        LIVE_BLOCK => return out.push(Part::Live(live_of(txn, el))),
+        "bullet_list" | "ordered_list" => return list(txn, el, depth, md, out),
+        "blockquote" => {
+            let kind = text_attr(txn, el, "callout");
+            if let Some(i) = CALLOUTS.iter().position(|c| *c == kind) {
+                out.push(Part::Callout(i));
+            }
+            for p in el.children(txn) {
+                match p {
+                    XmlOut::Element(p) if p.tag().as_ref() == "paragraph" => {
+                        out.push(Part::Block(Block::Quote(spans_of(txn, &p, md))))
+                    }
+                    XmlOut::Element(p) => push_part(txn, &p, depth, md, out),
+                    _ => {}
+                }
+            }
+            return;
+        }
+        "heading" => {
+            let level = match el.get_attribute(txn, "level") {
+                Some(Out::Any(Any::Number(v))) => v.as_i64().unwrap_or(2).clamp(1, 6) as u8,
+                _ => 2,
+            };
+            Block::Heading(level, spans_of(txn, el, md))
+        }
+        "horizontal_rule" => Block::Rule,
+        "code_block" => Block::Code(
+            spans_of(txn, el, false)
+                .into_iter()
+                .map(|s| s.text)
+                .collect(),
+        ),
+        "table" => table_of(txn, el, md),
+        _ => Block::Paragraph(spans_of(txn, el, md)),
+    };
+    out.push(Part::Block(block));
+}
+
+/// "```live-sql Title" and the query: what `seed` reads back.
+fn live_fence(l: &LiveBlock) -> String {
+    let body = if l.source == "sql" { &l.sql } else { &l.query };
+    let run = body.split(|c| c != '`').map(str::len).max().unwrap_or(0);
+    let fence = "`".repeat(run.max(2) + 1);
+    let info = format!("live-{} {}", l.source, l.title.replace(['`', '\n'], " "));
+    let gap = if body.is_empty() || body.ends_with('\n') {
+        ""
+    } else {
+        "\n"
+    };
+    format!("{fence}{}\n{body}{gap}{fence}", info.trim_end())
+}
+
+/// The page as markdown: blocks as written, a live block as its query
+/// (never computed here). Mentions, links and marks come back from `seed`.
 pub fn markdown_of(doc: &Doc) -> String {
     fn spans(s: &[Span]) -> String {
         s.iter()
-            .map(|s| match (s.code, s.bold, s.italic) {
-                (true, _, _) => format!("`{}`", s.text),
-                (_, true, true) => format!("***{}***", s.text),
-                (_, true, false) => format!("**{}**", s.text),
-                (_, false, true) => format!("*{}*", s.text),
-                _ => s.text.clone(),
+            .map(|s| {
+                let t = match (s.code, s.bold, s.italic) {
+                    (true, _, _) => format!("`{}`", s.text),
+                    (_, true, true) => format!("***{}***", s.text),
+                    (_, true, false) => format!("**{}**", s.text),
+                    (_, false, true) => format!("*{}*", s.text),
+                    _ => s.text.clone(),
+                };
+                if s.strike {
+                    format!("~~{t}~~")
+                } else {
+                    t
+                }
             })
             .collect()
     }
-    // (is a list item, markdown)
+    // (stays against the next part of its kind, markdown)
     let mut out: Vec<(bool, String)> = Vec::new();
-    for part in parts_of(doc) {
+    let mut callout: Option<String> = None;
+    for part in parts(doc, true) {
+        if let Part::Callout(i) = part {
+            callout = Some(format!("> [!{}]\n", CALLOUTS[i].to_uppercase()));
+            continue;
+        }
         let item = matches!(part, Part::Block(Block::Item { .. }));
         out.push((
             item,
             match part {
-                Part::Live(l) => format!("*{}*", l.title),
+                Part::Live(l) => live_fence(&l),
+                Part::Callout(_) => String::new(),
                 Part::Block(Block::Heading(level, s)) => {
                     format!("{} {}", "#".repeat(level as usize), spans(&s))
                 }
@@ -261,11 +388,17 @@ pub fn markdown_of(doc: &Doc) -> String {
                     };
                     format!("{}{marker} {}", "  ".repeat(depth as usize), spans(&s))
                 }
-                Part::Block(Block::Quote(s)) => format!("> {}", spans(&s)),
+                Part::Block(Block::Quote(s)) => {
+                    format!("{}> {}", callout.take().unwrap_or_default(), spans(&s))
+                }
                 Part::Block(Block::Rule) => "---".into(),
                 Part::Block(Block::Code(c)) => format!("```\n{c}\n```"),
                 Part::Block(Block::Table { columns, rows }) => {
-                    let row = |cells: &[String]| format!("| {} |", cells.join(" | "));
+                    let row = |cells: &[String]| {
+                        let cells: Vec<String> =
+                            cells.iter().map(|c| c.replace('|', "\\|")).collect();
+                        format!("| {} |", cells.join(" | "))
+                    };
                     let mut t = vec![row(&columns), row(&vec!["---".to_string(); columns.len()])];
                     t.extend(rows.iter().map(|r| row(r)));
                     t.join("\n")
@@ -600,6 +733,11 @@ pub async fn render_version(
         match part {
             Part::Block(b) => blocks.push(b),
             Part::Live(l) => blocks.extend(live_blocks(db, org_id, &l, reader, &words).await),
+            Part::Callout(i) => blocks.push(Block::Quote(vec![Span {
+                text: words.callouts[i].into(),
+                bold: true,
+                ..Default::default()
+            }])),
         }
     }
     let meta = Meta {
@@ -642,7 +780,13 @@ mod tests {
             &doc,
             "# Report\n\nA **calm** week.\n\n1. first\n2. second\n\n- a\n\n> note\n\n---\n\n```\ncode\n```",
         );
-        let b = blocks_of(&doc);
+        let b: Vec<Block> = parts_of(&doc)
+            .into_iter()
+            .filter_map(|p| match p {
+                Part::Block(b) => Some(b),
+                _ => None,
+            })
+            .collect();
         assert!(matches!(&b[0], Block::Heading(1, s) if s[0].text == "Report"));
         let Block::Paragraph(p) = &b[1] else {
             panic!("{b:?}")
@@ -662,6 +806,14 @@ mod tests {
     fn a_page_reads_back_as_its_markdown() {
         let doc = Doc::new();
         let md = "# Report\n\nA **calm** week.\n\n1. first\n2. second\n\n2026 results\n\n> note\n\n---\n\n```\ncode\n```";
+        super::super::seed::append_markdown(&doc, md);
+        assert_eq!(markdown_of(&doc), md);
+    }
+
+    #[test]
+    fn tables_tasks_and_callouts_read_back_as_their_markdown() {
+        let doc = Doc::new();
+        let md = "- [x] ~~old~~ pump\n- [ ] seal\n  1. drain\n\n> [!WARNING]\n> Hot oil\n\n| Part | Qty |\n| --- | --- |\n| a \\| b | 2 |\n|  | 3 |";
         super::super::seed::append_markdown(&doc, md);
         assert_eq!(markdown_of(&doc), md);
     }

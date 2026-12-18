@@ -22,7 +22,10 @@ const BLOCKS: &[(&str, &str)] = &[
     ("h3", "docs-cmd-h3"),
     ("bullet", "docs-cmd-bullet"),
     ("ordered", "docs-cmd-ordered"),
+    ("task", "docs-cmd-task"),
+    ("table", "docs-cmd-table"),
     ("quote", "docs-cmd-quote"),
+    ("callout", "docs-cmd-callout"),
     ("codeblock", "docs-cmd-codeblock"),
     ("rule", "docs-cmd-rule"),
     ("live", "docs-cmd-live"),
@@ -36,7 +39,24 @@ const CHROME: &[(&str, &str)] = &[
     ("addBlock", "docs-add-block"),
     ("bold", "docs-cmd-bold"),
     ("italic", "docs-cmd-italic"),
+    ("underline", "docs-cmd-underline"),
+    ("strike", "docs-cmd-strike"),
+    ("highlight", "docs-cmd-highlight"),
     ("code", "docs-cmd-code"),
+    ("mentionTitle", "docs-mention-title"),
+    ("notFound", "docs-not-found"),
+    ("taskDone", "docs-task-done"),
+    ("calloutNext", "docs-callout-next"),
+    ("callout_note", "docs-callout-note"),
+    ("callout_tip", "docs-callout-tip"),
+    ("callout_important", "docs-callout-important"),
+    ("callout_warning", "docs-callout-warning"),
+    ("callout_caution", "docs-callout-caution"),
+    ("rowAdd", "docs-table-row-add"),
+    ("colAdd", "docs-table-col-add"),
+    ("rowDelete", "docs-table-row-delete"),
+    ("colDelete", "docs-table-col-delete"),
+    ("tableDelete", "docs-table-delete"),
     ("link", "docs-cmd-link"),
     ("comment", "docs-cmd-comment"),
     ("liveRefresh", "live-refresh"),
@@ -51,6 +71,103 @@ const LIVE_STALE_MS: u64 = 300_000;
 
 const HEADER_BTN: &str =
     "inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-gray-600 hover:bg-gray-100";
+
+/// The panel open on the right; one at a time.
+#[derive(Clone, Copy, PartialEq)]
+enum Panel {
+    Outline,
+    Links,
+    Comments,
+    Versions,
+}
+
+/// Objects offered after `[[` or `@`: pages first when nothing is typed.
+async fn mention_choices(
+    page: Uuid,
+    text: String,
+    types: &[pnex_core::ontology::api::ObjectTypeView],
+) -> Vec<doc_editor::MentionChoice> {
+    let query = pnex_core::ontology::api::OntologyQuery {
+        type_key: text
+            .is_empty()
+            .then(|| pnex_core::resources::KIND_DOC.to_string()),
+        text: Some(text).filter(|t| !t.is_empty()),
+        limit: Some(9),
+        ..Default::default()
+    };
+    let rows = match api::ontology::query(&query).await {
+        Ok(r) => r.rows,
+        Err(_) => return Vec::new(),
+    };
+    rows.into_iter()
+        .map(|r| r.object)
+        .filter(|o| o.native_id != page.to_string())
+        .take(8)
+        .map(|o| doc_editor::MentionChoice {
+            r#type: crate::components::ontology::type_label_of(types, &o.type_key),
+            object: o.id,
+            kind: o.type_key,
+            label: o.title,
+        })
+        .collect()
+}
+
+/// Cited objects looked up one by one, past those the server lists for the page.
+const MAX_LOOKUPS: usize = 50;
+
+/// Current title of what the page cites, `None` for what is gone or not readable,
+/// so that the text shows renames and lost links.
+async fn cited_titles(
+    page: Uuid,
+    host: &str,
+) -> (
+    std::collections::HashMap<String, Option<String>>,
+    Vec<pnex_core::ontology::api::ObjectRef>,
+) {
+    let cited = doc_editor::cited(host).await;
+    if cited.is_empty() {
+        return Default::default();
+    }
+    let known = api::docs::mentions(page).await.unwrap_or_default();
+    let mut titles = std::collections::HashMap::new();
+    for o in &known {
+        titles.insert(o.id.clone(), Some(o.title.clone()));
+        if o.type_key == pnex_core::resources::KIND_DOC {
+            titles.insert(o.native_id.clone(), Some(o.title.clone()));
+        }
+    }
+    // The list follows an edit a few seconds later: ask before calling a link lost.
+    let missing: Vec<_> = cited
+        .into_iter()
+        .filter(|c| !titles.contains_key(&c.id))
+        .take(MAX_LOOKUPS)
+        .collect();
+    for c in missing {
+        let found = if c.page {
+            match c.id.parse() {
+                Ok(id) => api::docs::detail(id).await.map(|d| Some(d.title)),
+                Err(_) => continue,
+            }
+        } else {
+            // A deleted page leaves its closed object behind: nothing to open.
+            api::ontology::object(&c.id).await.map(|o| {
+                let gone = o.type_key == pnex_core::resources::KIND_DOC && o.valid_to.is_some();
+                (!gone).then_some(o.title)
+            })
+        };
+        match found {
+            Ok(title) => {
+                titles.insert(c.id, title);
+            }
+            Err(e) if e.status == Some(404) => {
+                titles.insert(c.id, None);
+            }
+            // Offline or refused for another reason: say nothing.
+            Err(_) => {}
+        }
+    }
+    (titles, known)
+}
 
 /// Stable cursor color of a user (presence).
 fn user_color(id: i64) -> &'static str {
@@ -67,11 +184,13 @@ pub fn DocEditor(id: Uuid) -> Element {
     let mut state = use_signal(DocState::default);
     let mut mounted = use_signal(|| Option::<bool>::None);
     let mut title = use_signal(String::new);
-    let mut show_versions = use_signal(|| false);
-    let mut show_comments = use_signal(|| false);
+    let mut panel = use_signal(|| Option::<Panel>::None);
+    let mut mentions = use_signal(Vec::<pnex_core::ontology::api::ObjectRef>::new);
+    let mut types = use_signal(|| Option::<Vec<pnex_core::ontology::api::ObjectTypeView>>::None);
+    let navigator = use_navigator();
     let mut draft = use_signal(|| Option::<doc_editor::SelectionAnchor>::None);
     let mut link_href = use_signal(|| Option::<String>::None);
-    let notice = use_signal(|| Option::<String>::None);
+    let mut notice = use_signal(|| Option::<String>::None);
     let mut live_edit = use_signal(|| Option::<pnex_core::pages::LiveBlock>::None);
     let mut live_refresh = use_signal(Vec::<String>::new);
     // Resolved here (render scope), never inside the mount task.
@@ -97,18 +216,17 @@ pub fn DocEditor(id: Uuid) -> Element {
         let host = host_poll.clone();
         let labels = labels.clone();
         async move {
-            let (name, color) = match crate::state::session::user() {
-                Some(u) => (
-                    u.full_name.clone().unwrap_or(u.username.clone()),
-                    user_color(u.id),
-                ),
-                None => (String::new(), user_color(0)),
+            let (uid, name) = match crate::state::session::user() {
+                Some(u) => (u.id, u.full_name.clone().unwrap_or(u.username.clone())),
+                None => (0, String::new()),
             };
+            let color = user_color(uid);
+            let store = doc_editor::store_key(uid, id);
             let Some(url) = api::docs::live_ws_url(id).await else {
                 mounted.set(Some(false));
                 return;
             };
-            let ok = doc_editor::mount(&host, &url, can_write, &name, color, &labels).await;
+            let ok = doc_editor::mount(&host, &url, can_write, &name, color, &labels, &store).await;
             mounted.set(Some(ok));
             if !ok {
                 return;
@@ -120,6 +238,7 @@ pub fn DocEditor(id: Uuid) -> Element {
             let mut failures = 0u32;
             let mut clock_ms = 0u64;
             let mut next_try_ms = 0u64;
+            let mut resolved = false;
             loop {
                 crate::util::sleep(Duration::from_millis(300)).await;
                 clock_ms += 300;
@@ -128,6 +247,15 @@ pub fn DocEditor(id: Uuid) -> Element {
                 };
                 if s.status == "synced" {
                     failures = 0;
+                    if !resolved {
+                        resolved = true;
+                        let host = host.clone();
+                        spawn(async move {
+                            let (titles, known) = cited_titles(id, &host).await;
+                            doc_editor::set_mention_titles(&host, &titles).await;
+                            mentions.set(known);
+                        });
+                    }
                 }
                 if s.need_ticket > served && clock_ms >= next_try_ms {
                     if let Some(url) = api::docs::live_ws_url(id).await {
@@ -141,8 +269,21 @@ pub fn DocEditor(id: Uuid) -> Element {
                 if clicked.is_some()
                     && clicked != state.peek().active_comment.as_ref().map(|a| a.seq)
                 {
-                    show_versions.set(false);
-                    show_comments.set(true);
+                    panel.set(Some(Panel::Comments));
+                }
+                let search = s.mention_query.clone();
+                if search != state.peek().mention_query {
+                    if let Some(q) = search {
+                        let host = host.clone();
+                        spawn(async move {
+                            if types.peek().is_none() {
+                                types.set(api::ontology::types().await.ok());
+                            }
+                            let known = types.peek().clone().unwrap_or_default();
+                            let list = mention_choices(id, q.text, &known).await;
+                            doc_editor::set_mention_results(&host, q.seq, &list).await;
+                        });
+                    }
                 }
                 // Link / comment asked from the selection bubble.
                 let asked = s.request.clone();
@@ -174,8 +315,32 @@ pub fn DocEditor(id: Uuid) -> Element {
                         Some("comment") => {
                             if let Some(a) = doc_editor::selection_anchor(&host).await {
                                 draft.set(Some(a));
-                                show_versions.set(false);
-                                show_comments.set(true);
+                                panel.set(Some(Panel::Comments));
+                            }
+                        }
+                        Some("open-mention") => {
+                            let object = asked.as_ref().and_then(|r| r.bid.clone());
+                            if let Some(object) = object {
+                                let known =
+                                    mentions.peek().iter().find(|o| o.id == object).cloned();
+                                let target = match known {
+                                    Some(o) => Some(o),
+                                    // Mentioned since the page was opened.
+                                    None => api::ontology::object(&object).await.ok().map(|o| {
+                                        pnex_core::ontology::api::ObjectRef {
+                                            id: o.id,
+                                            type_key: o.type_key,
+                                            title: o.title,
+                                            native_id: o.native_id,
+                                        }
+                                    }),
+                                };
+                                match target {
+                                    Some(o) => {
+                                        navigator.push(super::links::route_of(&o));
+                                    }
+                                    None => notice.set(Some(t!("docs-mention-gone").to_string())),
+                                }
                             }
                         }
                         _ => {}
@@ -239,6 +404,7 @@ pub fn DocEditor(id: Uuid) -> Element {
 
     let s = state();
     let status_label = match s.status.as_str() {
+        "synced" if s.pending => t!("docs-status-saving"),
         "synced" => t!("docs-status-synced"),
         "offline" => t!("docs-status-offline"),
         "refused" => t!("docs-status-refused"),
@@ -247,10 +413,16 @@ pub fn DocEditor(id: Uuid) -> Element {
         _ => t!("docs-status-connecting"),
     };
     let status_dot = match s.status.as_str() {
-        "synced" => "bg-green-500",
-        "offline" | "connecting" => "bg-amber-400",
+        "synced" if !s.pending => "bg-green-500",
+        "synced" | "offline" | "connecting" => "bg-amber-400",
         _ => "bg-red-500",
     };
+
+    let mut toggle = move |p: Panel| {
+        let open = *panel.peek() == Some(p);
+        panel.set((!open).then_some(p));
+    };
+    let close_panel = move |_| panel.set(None);
 
     rsx! {
         // The page fills the screen (main has no height of its own); the
@@ -307,19 +479,25 @@ pub fn DocEditor(id: Uuid) -> Element {
                     }
                     button {
                         class: HEADER_BTN,
-                        onclick: move |_| {
-                            show_versions.set(false);
-                            show_comments.toggle();
-                        },
+                        onclick: move |_| toggle(Panel::Outline),
+                        icons::List { class: "h-4 w-4" }
+                        {t!("docs-outline")}
+                    }
+                    button {
+                        class: HEADER_BTN,
+                        onclick: move |_| toggle(Panel::Links),
+                        icons::Link { class: "h-4 w-4" }
+                        {t!("docs-links")}
+                    }
+                    button {
+                        class: HEADER_BTN,
+                        onclick: move |_| toggle(Panel::Comments),
                         icons::MessageCircle { class: "h-4 w-4" }
                         {t!("docs-comments")}
                     }
                     button {
                         class: HEADER_BTN,
-                        onclick: move |_| {
-                            show_comments.set(false);
-                            show_versions.toggle();
-                        },
+                        onclick: move |_| toggle(Panel::Versions),
                         icons::History { class: "h-4 w-4" }
                         {t!("docs-versions")}
                     }
@@ -345,24 +523,33 @@ pub fn DocEditor(id: Uuid) -> Element {
                         div { id: "{host}", class: "relative mt-4" }
                     }
                 }
-                if show_comments() {
-                    super::comments::CommentsPanel {
-                        id,
-                        host: host.clone(),
-                        can_write,
-                        comments_seq: s.comments_seq,
-                        active: s.active_comment.as_ref().map(|a| a.id),
-                        draft,
-                        on_close: move |_| show_comments.set(false),
-                    }
-                }
-                if show_versions() {
-                    super::versions::VersionsPanel {
-                        id,
-                        host: host.clone(),
-                        can_write,
-                        on_close: move |_| show_versions.set(false),
-                    }
+                match panel() {
+                    Some(Panel::Outline) => rsx! {
+                        super::outline::OutlinePanel { host: host.clone(), headings: s.headings.clone(), on_close: close_panel }
+                    },
+                    Some(Panel::Links) => rsx! {
+                        super::links::LinksPanel { id, can_write, on_close: close_panel }
+                    },
+                    Some(Panel::Comments) => rsx! {
+                        super::comments::CommentsPanel {
+                            id,
+                            host: host.clone(),
+                            can_write,
+                            comments_seq: s.comments_seq,
+                            active: s.active_comment.as_ref().map(|a| a.id),
+                            draft,
+                            on_close: close_panel,
+                        }
+                    },
+                    Some(Panel::Versions) => rsx! {
+                        super::versions::VersionsPanel {
+                            id,
+                            host: host.clone(),
+                            can_write,
+                            on_close: close_panel,
+                        }
+                    },
+                    None => rsx! {},
                 }
             }
             if let Some(block) = live_edit() {

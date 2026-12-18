@@ -408,6 +408,7 @@ pub const UNTRUSTED_TOOLS: &[&str] = &[
     "search_docs",
     "read_chunk",
     "open_page",
+    "read_note",
 ];
 
 /// What the model reads instead of the result of a held write.

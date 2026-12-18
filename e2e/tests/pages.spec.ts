@@ -96,4 +96,69 @@ test.describe('pages', { tag: '@pages' }, () => {
     const left = (await api.list<DocRow>('/docs')).filter((d) => d.title === title);
     expect(left).toHaveLength(0);
   });
+
+  test('tasks, table, mention, links and outline', async ({ app, api, prefix, capture }) => {
+    const manual = await api.post<DocRow>('/docs', { title: `${prefix} pump manual` });
+    const loose = await api.post<DocRow>('/docs', {
+      title: `${prefix} shift log`,
+      markdown: `Read ${prefix} pump manual first.`,
+    });
+    const docs = new DocsPage(app);
+    await docs.open();
+    const editor = await docs.create(`${prefix} round`);
+    const round = editor.id;
+    await editor.typeAtEnd('# Morning round\n[ ] Check the oil\n\n');
+    await expect(editor.content.locator('input[type="checkbox"]')).toHaveCount(1);
+    await editor.content.locator('input[type="checkbox"]').check();
+
+    // The mention menu finds the page through the ontology.
+    await editor.typeAtEnd('See @');
+    await app.page.keyboard.type(`${prefix} pump`);
+    const option = app.page.getByRole('option', { name: `${prefix} pump manual` });
+    await expect(option).toBeVisible({ timeout: 15_000 });
+    await capture('guide-page-mention', { caption: 'Choose a page or an object after @' });
+    await app.page.keyboard.press('Enter');
+    const mention = editor.content.getByText(`${prefix} pump manual`);
+    await expect(mention).toBeVisible();
+    await editor.waitSynced();
+    await app.page.reload();
+    await editor.waitSynced();
+    await expect(editor.content.locator('input[type="checkbox"]')).toBeChecked();
+
+    await app.page.getByRole('button', { name: app.t('docs-outline'), exact: true }).click();
+    await expect(app.page.getByRole('button', { name: 'Morning round' })).toBeVisible();
+
+    // The mention opens the page; its Links panel lists both pages.
+    await mention.click();
+    await expect(app.page).toHaveURL(new RegExp(manual.id));
+    await expect
+      .poll(async () => (await api.get<{ count: number }>(`/docs/${manual.id}/backlinks`)).count, {
+        timeout: 20_000,
+      })
+      .toBe(1);
+    await app.page.getByRole('button', { name: app.t('docs-links'), exact: true }).click();
+    await expect(app.page.getByRole('link', { name: `${prefix} round` })).toBeVisible();
+    await expect(app.page.getByRole('link', { name: `${prefix} shift log` })).toBeVisible();
+    await capture('guide-page-links', { caption: 'The pages that mention this one' });
+    await app.page.getByText(app.t('docs-links-create'), { exact: true }).click();
+    await expect
+      .poll(async () => (await api.get<{ count: number }>(`/docs/${manual.id}/backlinks`)).count, {
+        timeout: 20_000,
+      })
+      .toBe(2);
+
+    // The sheet of an object lists the pages that cite it.
+    const cited = await api.get<{ results: { id: string }[] }>(`/docs/${round}/mentions`);
+    await app.goto(`/ontology/object/${cited.results[0].id}`);
+    await expect(app.page.getByTestId('onto-pages').getByRole('link')).toHaveCount(2);
+
+    // Once the cited page is deleted, the mention and the link say so.
+    await api.delete(`/docs/${manual.id}`);
+    for (const id of [round, loose.id]) {
+      await app.goto(`/pages?id=${id}`);
+      await expect(editor.content.getByText(app.t('docs-not-found'))).toBeVisible({ timeout: 15_000 });
+    }
+    await capture('guide-page-not-found', { caption: 'A link whose page was deleted' });
+    for (const id of [loose.id, round]) await api.delete(`/docs/${id}`);
+  });
 });

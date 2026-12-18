@@ -3,7 +3,9 @@
 
 mod comments;
 mod editor;
+pub(crate) mod links;
 pub(crate) mod live;
+mod outline;
 mod versions;
 
 use dioxus::prelude::*;

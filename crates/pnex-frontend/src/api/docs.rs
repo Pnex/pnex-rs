@@ -1,9 +1,10 @@
 //! API client of Pages (pages.md #21): list, create, rename, delete, named
 //! versions, and the websocket URL of the live editor.
 
+use pnex_core::ontology::api::ObjectRef;
 use pnex_core::pages::{
-    CreateDoc, CreateDocComment, CreateDocVersion, DocComment, DocSummary, DocVersionState,
-    DocVersionSummary, PatchDoc, PatchDocComment,
+    CreateDoc, CreateDocComment, CreateDocVersion, DocComment, DocReference, DocSummary,
+    DocVersionState, DocVersionSummary, LinkMentions, LinkedMentions, PatchDoc, PatchDocComment,
 };
 use uuid::Uuid;
 
@@ -71,6 +72,31 @@ pub async fn delete(id: Uuid) -> Result<(), ApiError> {
     )
     .await
     .map(|_| ())
+}
+
+/// Objects the page mentions, with their current title.
+pub async fn mentions(id: Uuid) -> Result<Vec<ObjectRef>, ApiError> {
+    client::request_all(&format!("/api/v1/docs/{id}/mentions")).await
+}
+
+/// Pages that mention this one.
+pub async fn backlinks(id: Uuid) -> Result<Vec<DocReference>, ApiError> {
+    client::request_all(&format!("/api/v1/docs/{id}/backlinks")).await
+}
+
+/// Pages whose text names this one without a link.
+pub async fn unlinked_mentions(id: Uuid) -> Result<Vec<DocReference>, ApiError> {
+    client::request_all(&format!("/api/v1/docs/{id}/unlinked-mentions")).await
+}
+
+/// Links to `id` the places of the page `source` that name it.
+pub async fn link_mentions(id: Uuid, source: Uuid) -> Result<LinkedMentions, ApiError> {
+    client::request(
+        reqwest::Method::POST,
+        &format!("/api/v1/docs/{id}/unlinked-mentions"),
+        Some(serde_json::to_value(LinkMentions { page_id: source }).unwrap_or_default()),
+    )
+    .await
 }
 
 /// Every named version of the page, newest first (all pages).

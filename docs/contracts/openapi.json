@@ -9706,6 +9706,56 @@
         ],
         "type": "object"
       },
+      "DocReference": {
+        "description": "A page that links to another one, or names it without a link.",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "snippets": {
+            "description": "Each place, in reading order (at most [`MAX_REFERENCE_SNIPPETS`]).",
+            "items": {
+              "$ref": "#/components/schemas/DocSnippet"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "updated_at",
+          "snippets"
+        ],
+        "type": "object"
+      },
+      "DocSnippet": {
+        "description": "Text around a link or a mention: `before`, the text itself, `after`.",
+        "properties": {
+          "after": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string"
+          },
+          "highlight": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "before",
+          "highlight",
+          "after"
+        ],
+        "type": "object"
+      },
       "DocSummary": {
         "description": "One page in a list.",
         "properties": {
@@ -15818,6 +15868,19 @@
         ],
         "type": "object"
       },
+      "LinkMentions": {
+        "description": "`POST /api/v1/docs/{id}/unlinked-mentions`: the page whose text gets the links.",
+        "properties": {
+          "page_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page_id"
+        ],
+        "type": "object"
+      },
       "LinkTypeDef": {
         "description": "A link type (D179): directed, from a set of types to a set of types.",
         "properties": {
@@ -16017,6 +16080,20 @@
           "target",
           "attributes",
           "valid_from"
+        ],
+        "type": "object"
+      },
+      "LinkedMentions": {
+        "description": "Answer of [`LinkMentions`].",
+        "properties": {
+          "linked": {
+            "description": "Places turned into links; 0 when the text changed meanwhile.",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "linked"
         ],
         "type": "object"
       },
@@ -24481,6 +24558,42 @@
             "description": "Items of this page.",
             "items": {
               "$ref": "#/components/schemas/DocComment"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_DocReference": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/DocReference"
             },
             "type": "array"
           }
@@ -34982,6 +35095,7 @@
           "tour",
           "media",
           "document",
+          "page",
           "layer",
           "function",
           "flow",
@@ -61345,7 +61459,7 @@
     },
     "/api/v1/docs": {
       "get": {
-        "description": "Pages (rich-text documents) of the org, most recently edited first, paginated (`limit`/`offset`), filtered by `search` (title) and `label`. Content is not included (it is edited over the websocket). Any member.",
+        "description": "Pages (rich-text documents) of the org, most recently edited first, paginated (`limit`/`offset`), filtered by `search` (title) and `label`. Content is not included (it is edited over the websocket). A page whose marking the caller is not cleared for is left out, and answers 404 on every other route. Any member.",
         "operationId": "docs_list",
         "parameters": [
           {
@@ -61773,6 +61887,104 @@
         ]
       }
     },
+    "/api/v1/docs/{id}/backlinks": {
+      "get": {
+        "description": "Pages of the org that mention this page or link to it, most recently edited first, each with the text around the links, paginated (`limit`/`offset`). Refreshed a few seconds after an edit. Any member.",
+        "operationId": "docs_backlinks_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_DocReference"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `docs:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the pages that cite a page",
+        "tags": [
+          "docs"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
     "/api/v1/docs/{id}/comments": {
       "get": {
         "description": "Comments of the page (thread roots with their anchor, and replies), oldest first, paginated (`limit`/`offset`); `mine` tells whether the caller wrote it. Any member.",
@@ -62150,9 +62362,107 @@
         ]
       }
     },
+    "/api/v1/docs/{id}/mentions": {
+      "get": {
+        "description": "Ontology objects (pages included: type `doc`, `native_id` = page id) the page mentions, with their current title, by title, paginated (`limit`/`offset`). Read from the page's `mentions` links, refreshed a few seconds after an edit. An object the caller may not read is left out. Any member.",
+        "operationId": "docs_mentions_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_ObjectRef"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `docs:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List what a page cites",
+        "tags": [
+          "docs"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
     "/api/v1/docs/{id}/text": {
       "get": {
-        "description": "The live content of a page as markdown, with its title and its latest named version number: headings, paragraphs, lists, quotes, code and tables; a live block appears as its title, never computed. Any member.",
+        "description": "The live content of a page as markdown, with its title and its latest named version number: headings, paragraphs, lists, checkboxes, quotes, code and tables; a mention is a link to its object (`/ontology/object/<id>` with the type key as link title, which a page created from this markdown reads back as a mention), a live block is a fence (`live-sql` or `live-objects`, then its title) that holds its query, never computed. Any member.",
         "operationId": "docs_text",
         "parameters": [
           {
@@ -62228,6 +62538,191 @@
           "docs"
         ],
         "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/docs/{id}/unlinked-mentions": {
+      "get": {
+        "description": "Pages of the org whose text holds the title of this page as whole words (case ignored; code, links and URLs left out) without linking it, most recently edited first, each with the text around it, paginated (`limit`/`offset`). Empty for a title under 3 characters; at most 200 pages are read. Any member.",
+        "operationId": "docs_unlinked_mentions_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_DocReference"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `docs:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the pages that name a page without a link",
+        "tags": [
+          "docs"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "post": {
+        "description": "In the page `page_id`, turns every place that names this page without a link into a link to it. The text does not change. `linked` is 0 when the text changed meanwhile. Owner, admin or member.",
+        "operationId": "docs_unlinked_mentions_link",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Page to link to",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkMentions"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkedMentions"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `docs:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Link the places where a page names another",
+        "tags": [
+          "docs"
+        ]
       }
     },
     "/api/v1/docs/{id}/versions": {
@@ -97515,6 +98010,102 @@
       }
     },
     "/api/v1/ontology/objects/{id}/pages": {
+      "get": {
+        "description": "Pages of the org that mention this object, most recently edited first, each with the text around the mentions, paginated (`limit`/`offset`). Refreshed a few seconds after an edit. A page the caller is not cleared for is left out; an object they are not cleared for answers 404. Needs `docs:read`.",
+        "operationId": "ontology_objects_pages_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Object id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_DocReference"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `docs:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the pages that cite an object",
+        "tags": [
+          "ontology"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
       "post": {
         "description": "Creates a page from an installed pack's template whose subject is the object's type (an account plan, a competitor sheet, a meeting preparation): its placeholders are filled with the object, its open links and its hierarchies as of now, then the page is linked to the object. The page is a snapshot, edited freely afterwards. Needs the right to write pages, and to write the object's type for the link.",
         "operationId": "ontology_objects_pages_create",
@@ -110120,7 +110711,7 @@
     },
     "/api/v1/search": {
       "get": {
-        "description": "Searches the org objects (labels, devices, POIs, tours, media, documents, annotation layers, functions, flows, dashboards, edge references, Tables, ontology objects) by name. Results are grouped by entity type in a fixed order, empty groups omitted; within a group prefix matches come first, then most recently updated. Not paginated: `limit` caps each group (max 20). An empty `q` returns an empty 200. Read-only, any org member.",
+        "description": "Searches the org objects (labels, devices, POIs, tours, media, documents, pages, annotation layers, functions, flows, dashboards, edge references, Tables, ontology objects) by name; documents and pages by their text too. Results are grouped by entity type in a fixed order, empty groups omitted; within a group prefix matches come first, then most recently updated. Not paginated: `limit` caps each group (max 20). An empty `q` returns an empty 200. Read-only, any org member.",
         "operationId": "search_global",
         "parameters": [
           {

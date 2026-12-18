@@ -112,7 +112,7 @@ async fn list(
     Path(id): Path<Uuid>,
     Query(q): Query<PageQuery>,
 ) -> Result<Response> {
-    let d = find_doc(&ctx.db, org.org.id, id).await?;
+    let d = find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
     let page = pagination::PageParams::from(q.limit.as_deref(), q.offset.as_deref());
     let (count, rows) = pagination::sql_page(
         &ctx.db,
@@ -174,7 +174,7 @@ async fn create(
     Path(id): Path<Uuid>,
     Json(input): Json<CreateDocComment>,
 ) -> Result<Response> {
-    let d = find_doc(&ctx.db, org.org.id, id).await?;
+    let d = find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
     let body = match checked_body(&input.body) {
         Ok(b) => b,
         Err(resp) => return Ok(*resp),
@@ -258,7 +258,7 @@ async fn update(
     Path((id, cid)): Path<(Uuid, i64)>,
     Json(input): Json<PatchDocComment>,
 ) -> Result<Response> {
-    let d = find_doc(&ctx.db, org.org.id, id).await?;
+    let d = find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
     let c = find_comment(&ctx.db, d.id, cid).await?;
     let mut active: doc_comments::ActiveModel = c.clone().into();
     if let Some(raw) = input.body.as_deref() {
@@ -308,7 +308,7 @@ async fn remove(
     org: OrgContext,
     Path((id, cid)): Path<(Uuid, i64)>,
 ) -> Result<Response> {
-    let d = find_doc(&ctx.db, org.org.id, id).await?;
+    let d = find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
     let c = find_comment(&ctx.db, d.id, cid).await?;
     if c.author_id != Some(org.auth.user.id) && !org.can("docs:moderate") {
         return Err(not_author());

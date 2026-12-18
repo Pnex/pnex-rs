@@ -272,6 +272,10 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Ligne d'un membre dans la vue Histoire d'un dossier (cases.md §3.13) | Fil | Thread | pas « ligne », pas « piste » |
 | Bande d'un membre conteneur, où courent les fils de ses membres (cases.md D1130) | Faisceau | Bundle | pas « grappe », pas « groupe » (= groupe de nœuds d'un flow) |
 | Discussion sur un passage d'une Page | Commentaire | Comment | une annotation |
+| Renvoi, dans le texte d'une Page, vers une Page ou un objet | Mention | Mention | pas « référence » |
+| Titres d'une Page, en liste | Plan | Outline | pas « sommaire » |
+| Quadrillage de texte dans une Page (`pages.md` P19) | Tableau | Simple table | pas « Table » (= Table versionnée) |
+| Citation mise en valeur dans une Page | Encadré | Callout | pas « alerte » |
 | Lieu sur la carte | Site / repère | Site / place | une annotation |
 | Site internet parcouru par des règles de navigation (D323) | Site web | Website | pas « Site » seul (= repère de la carte) |
 | Suite d'étapes YAML qui parcourt un site web (D323) | Règle (de navigation) | (Navigation) rule | pas « recette » / « recipe » |

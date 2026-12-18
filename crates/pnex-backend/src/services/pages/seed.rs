@@ -1,252 +1,385 @@
 //! Page content built on the server from Markdown (pages.md P13 templates,
-//! D209 flow writes): a Markdown subset turned into the `y-prosemirror`
-//! tree the editor reads.
+//! D209 flow writes): CommonMark with tables, task lists, strikethrough and
+//! framed quotes (`> [!note]`), turned into the `y-prosemirror` tree the
+//! editor reads.
 //!
-//! Blocks: headings `#`…`######`, paragraphs (consecutive lines joined),
-//! bullet and ordered lists, `>` quotes, `---` rules, fenced code. Inline:
-//! `**strong**`, `*em*` / `_em_`, `` `code` ``, `[text](url)` links
-//! (allowed schemes only, else plain text). Pages have no table node: a
-//! table row becomes a paragraph of its cells joined by " · ".
+//! The tree always fits the editor's schema, whatever the Markdown: a block
+//! that must start with a paragraph gets one, because an editor deletes a
+//! node it cannot read. A link outside the allowlist, an image and raw HTML
+//! become text.
 
-use pnex_core::pages::{link_allowed, FRAGMENT};
+use pnex_core::pages::{
+    link_allowed, live_attr_ok, mention_attr_ok, object_of_href, FRAGMENT, LIVE_BLOCK,
+    MAX_TITLE_CHARS, MENTION,
+};
+use pulldown_cmark::{BlockQuoteKind, CodeBlockKind, Event, Options, Parser, Tag, TagEnd};
 use yrs::types::text::Text;
-use yrs::types::xml::{XmlElementPrelim, XmlFragment, XmlTextPrelim};
+use yrs::types::xml::{XmlElementPrelim, XmlFragment, XmlFragmentRef, XmlTextPrelim, XmlTextRef};
 use yrs::types::Attrs;
 use yrs::{Any, Doc, ReadTxn, StateVector, Transact, TransactionMut, Xml, XmlElementRef};
 
-enum Block {
-    Heading(u8, String),
-    Paragraph(String),
-    List(bool, Vec<String>),
-    Quote(String),
-    Rule,
-    Code(String),
+/// Nested blocks past this are written flat (the schema check allows 32 levels).
+const MAX_NESTING: usize = 16;
+
+struct Builder<'a, 'doc> {
+    txn: &'a mut TransactionMut<'doc>,
+    root: XmlFragmentRef,
+    /// Open containers; `None` = one written flat into its parent.
+    stack: Vec<Option<XmlElementRef>>,
+    /// Open line of text, and its last text node.
+    line: Option<XmlElementRef>,
+    text: Option<XmlTextRef>,
+    marks: Vec<(&'static str, Any)>,
+    /// Marks opened by `<u>` and `<mark>`, until their end or the end of the line.
+    tags: Vec<&'static str>,
+    /// Mention being read: object, type key, label.
+    mention: Option<(uuid::Uuid, String, String)>,
+    /// Text of the code block being read.
+    code: Option<String>,
+    /// Source and title of the live block that code is the query of.
+    live: Option<(String, String)>,
+    /// The table row being read is the header.
+    header: bool,
 }
 
-/// A table row (`| a | b |`) as its cells; `Some(None)` for a separator.
-fn table_row(line: &str) -> Option<Option<String>> {
-    let inner = line.trim().strip_prefix('|')?;
-    let inner = inner.strip_suffix('|').unwrap_or(inner);
-    let cells: Vec<&str> = inner.split('|').map(str::trim).collect();
-    if cells
-        .iter()
-        .all(|c| !c.is_empty() && c.chars().all(|ch| matches!(ch, '-' | ':')))
-    {
-        return Some(None);
+impl Builder<'_, '_> {
+    fn parent(&self) -> Option<&XmlElementRef> {
+        self.stack.iter().rev().flatten().next()
     }
-    Some(Some(cells.join(" · ")))
-}
 
-fn parse(md: &str) -> Vec<Block> {
-    let mut out: Vec<Block> = Vec::new();
-    let mut para: Vec<&str> = Vec::new();
-    let mut code: Option<Vec<&str>> = None;
-    let flush = |para: &mut Vec<&str>, out: &mut Vec<Block>| {
-        if !para.is_empty() {
-            out.push(Block::Paragraph(para.join(" ")));
-            para.clear();
-        }
-    };
-    for raw in md.lines() {
-        if let Some(lines) = code.as_mut() {
-            if raw.trim_start().starts_with("```") {
-                out.push(Block::Code(lines.join("\n")));
-                code = None;
-            } else {
-                lines.push(raw);
-            }
-            continue;
-        }
-        // Trailing spaces kept: an empty item ("- ") is a slot to fill in.
-        let line = raw.trim_start();
-        if line.starts_with("```") {
-            flush(&mut para, &mut out);
-            code = Some(Vec::new());
-            continue;
-        }
-        let hashes = line.chars().take_while(|c| *c == '#').count();
-        let ordered = line
-            .split_once(". ")
-            .filter(|(n, _)| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
-            .map(|(_, t)| t);
-        let item = line
-            .strip_prefix("- ")
-            .or_else(|| line.strip_prefix("* "))
-            .map(|t| (false, t))
-            .or(ordered.map(|t| (true, t)));
-        let trimmed = line.trim();
-        if trimmed.is_empty() {
-            flush(&mut para, &mut out);
-        } else if matches!(trimmed, "---" | "***" | "___") {
-            flush(&mut para, &mut out);
-            out.push(Block::Rule);
-        } else if (1..=6).contains(&hashes) && line[hashes..].starts_with(' ') {
-            flush(&mut para, &mut out);
-            out.push(Block::Heading(
-                hashes as u8,
-                line[hashes + 1..].trim().into(),
-            ));
-        } else if let Some(q) = line.strip_prefix('>') {
-            flush(&mut para, &mut out);
-            out.push(Block::Quote(q.trim().into()));
-        } else if let Some(row) = table_row(line) {
-            flush(&mut para, &mut out);
-            if let Some(row) = row {
-                out.push(Block::Paragraph(row));
-            }
-        } else if let Some((num, text)) = item {
-            flush(&mut para, &mut out);
-            match out.last_mut() {
-                Some(Block::List(n, items)) if *n == num => items.push(text.trim().into()),
-                _ => out.push(Block::List(num, vec![text.trim().into()])),
-            }
-        } else {
-            para.push(line.trim_end());
+    fn push(&mut self, tag: &str) -> XmlElementRef {
+        self.line = None;
+        self.text = None;
+        self.tags.clear();
+        match self.parent().cloned() {
+            Some(p) => p.push_back(self.txn, XmlElementPrelim::empty(tag)),
+            None => self.root.push_back(self.txn, XmlElementPrelim::empty(tag)),
         }
     }
-    if let Some(lines) = code {
-        out.push(Block::Code(lines.join("\n")));
-    }
-    flush(&mut para, &mut out);
-    out
-}
 
-/// One run of inline text and its marks (`(name, attributes)`).
-type Run = (String, Vec<(&'static str, Any)>);
-
-fn empty_map() -> Any {
-    Any::Map(Default::default())
-}
-
-/// `[label](url)` at the start of `rest`: label, url, bytes consumed.
-fn link_at(rest: &str) -> Option<(String, String, usize)> {
-    let body = rest.strip_prefix('[')?;
-    let close = body.find("](")?;
-    let label = &body[..close];
-    if label.is_empty() || label.contains(']') {
-        return None;
-    }
-    let tail = &body[close + 2..];
-    let end = tail.find(')')?;
-    Some((
-        label.to_string(),
-        tail[..end].trim().to_string(),
-        1 + close + 2 + end + 1,
-    ))
-}
-
-/// `open…close` span at the start of `rest`: body, bytes consumed.
-fn span(rest: &str, open: &str, close: &str) -> Option<(String, usize)> {
-    let body = rest.strip_prefix(open)?;
-    let end = body.find(close)?;
-    (end > 0).then(|| (body[..end].to_string(), open.len() + end + close.len()))
-}
-
-/// Inline Markdown → runs. Unclosed markers stay as text.
-fn inline(text: &str) -> Vec<Run> {
-    let mut runs: Vec<Run> = Vec::new();
-    let mut plain = String::new();
-    let mut rest = text;
-    let flush = |plain: &mut String, runs: &mut Vec<Run>| {
-        if !plain.is_empty() {
-            runs.push((std::mem::take(plain), Vec::new()));
-        }
-    };
-    while let Some(c) = rest.chars().next() {
-        let marked = span(rest, "**", "**")
-            .map(|(t, n)| (t, n, "strong"))
-            .or_else(|| span(rest, "`", "`").map(|(t, n)| (t, n, "code")))
-            .or_else(|| {
-                span(rest, "*", "*")
-                    .or_else(|| span(rest, "_", "_"))
-                    .map(|(t, n)| (t, n, "em"))
-            });
-        if let Some((t, n, mark)) = marked {
-            flush(&mut plain, &mut runs);
-            runs.push((t, vec![(mark, empty_map())]));
-            rest = &rest[n..];
-        } else if let Some((label, url, n)) = link_at(rest) {
-            flush(&mut plain, &mut runs);
-            if link_allowed(&url) {
-                let mut attrs = std::collections::HashMap::new();
-                attrs.insert("href".to_string(), Any::from(url));
-                runs.push((label, vec![("link", Any::from(attrs))]));
-            } else {
-                runs.push((label, Vec::new()));
-            }
-            rest = &rest[n..];
-        } else {
-            plain.push(c);
-            rest = &rest[c.len_utf8()..];
+    /// The editor wants a paragraph first in a list item.
+    fn lead(&mut self) {
+        let bare = self
+            .parent()
+            .is_some_and(|p| p.tag().as_ref() == "list_item" && p.len(self.txn) == 0);
+        if bare {
+            self.push("paragraph");
         }
     }
-    flush(&mut plain, &mut runs);
-    runs
-}
 
-/// Appends a block holding `text` (with its inline marks) under `parent`.
-fn push_text_block<P: XmlFragment>(
-    txn: &mut TransactionMut,
-    parent: &P,
-    tag: &str,
-    text: &str,
-    marks: bool,
-) -> XmlElementRef {
-    let el = parent.push_back(txn, XmlElementPrelim::empty(tag));
-    if !text.is_empty() {
-        let t = el.push_back(txn, XmlTextPrelim::new(""));
-        let runs = if marks {
-            inline(text)
-        } else {
-            vec![(text.to_string(), Vec::new())]
+    fn open(&mut self, tag: &str) -> Option<XmlElementRef> {
+        self.lead();
+        let el = (self.stack.len() < MAX_NESTING).then(|| self.push(tag));
+        self.line = None;
+        self.stack.push(el.clone());
+        el
+    }
+
+    /// Closes a container; an empty one gets the line the editor needs.
+    fn close(&mut self) {
+        let empty = matches!(self.stack.last(), Some(Some(el)) if el.len(self.txn) == 0);
+        if empty {
+            self.push("paragraph");
+        }
+        self.stack.pop();
+        self.line = None;
+        self.text = None;
+    }
+
+    fn open_line(&mut self, tag: &str) -> XmlElementRef {
+        if tag != "paragraph" {
+            self.lead();
+        }
+        let el = self.push(tag);
+        self.line = Some(el.clone());
+        el
+    }
+
+    fn write(&mut self, s: &str) {
+        self.marked(s, self.marks.clone());
+    }
+
+    fn marked(&mut self, s: &str, marks: Vec<(&'static str, Any)>) {
+        if let Some((_, _, label)) = self.mention.as_mut() {
+            return label.push_str(s);
+        }
+        if s.is_empty() {
+            return;
+        }
+        let line = match self.line.clone() {
+            Some(l) => l,
+            // A tight list item or a cell holds its text directly.
+            None => self.open_line("paragraph"),
         };
-        for (s, m) in runs {
-            let at = t.len(txn);
-            // Always explicit: a plain insert would inherit the marks of the
-            // run before it.
-            let attrs: Attrs = m.into_iter().map(|(k, v)| (k.into(), v)).collect();
-            t.insert_with_attributes(txn, at, &s, attrs);
+        let node = match self.text.clone() {
+            Some(t) => t,
+            None => line.push_back(self.txn, XmlTextPrelim::new("")),
+        };
+        self.text = Some(node.clone());
+        let at = node.len(self.txn);
+        // Always explicit: a plain insert would inherit the marks of the
+        // run before it.
+        let attrs: Attrs = marks
+            .into_iter()
+            .filter(|m| !m.0.is_empty())
+            .chain(self.tags.iter().map(|t| (*t, Any::Map(Default::default()))))
+            .map(|(k, v)| (k.into(), v))
+            .collect();
+        node.insert_with_attributes(self.txn, at, s, attrs);
+    }
+
+    /// Writes a live block; false when the editor would not accept it.
+    fn live_block(&mut self, source: &str, title: &str, body: &str) -> bool {
+        let bid = uuid::Uuid::new_v4().to_string();
+        let (sql, query) = if source == "sql" {
+            (body, "")
+        } else {
+            ("", body)
+        };
+        let attrs = [
+            ("bid", bid.as_str()),
+            ("source", source),
+            ("sql", sql),
+            ("query", query),
+            ("title", title),
+        ];
+        if !attrs.iter().all(|(k, v)| live_attr_ok(k, v)) {
+            return false;
+        }
+        self.lead();
+        let el = self.push(LIVE_BLOCK);
+        for (k, v) in attrs {
+            el.insert_attribute(self.txn, k, v);
+        }
+        true
+    }
+
+    /// `<u>` and `<mark>`, the form of two marks that have no Markdown.
+    fn html_tag(&mut self, html: &str) -> bool {
+        let (mark, open) = match html {
+            "<u>" => ("underline", true),
+            "</u>" => ("underline", false),
+            "<mark>" => ("highlight", true),
+            "</mark>" => ("highlight", false),
+            _ => return false,
+        };
+        let at = self.tags.iter().position(|t| *t == mark);
+        match (at, open) {
+            (None, true) => self.tags.push(mark),
+            (Some(i), false) => {
+                self.tags.remove(i);
+            }
+            _ => return false,
+        }
+        true
+    }
+
+    fn start(&mut self, tag: Tag) {
+        let empty = || Any::Map(Default::default());
+        match tag {
+            Tag::Paragraph => {
+                self.open_line("paragraph");
+            }
+            Tag::Heading { level, .. } => {
+                let el = self.open_line("heading");
+                let level = Any::Number((level as i64).into());
+                el.insert_attribute(self.txn, "level", level);
+            }
+            Tag::CodeBlock(kind) => {
+                self.code = Some(String::new());
+                self.live = match &kind {
+                    CodeBlockKind::Fenced(info) => info.trim().strip_prefix("live-").map(|i| {
+                        let (source, title) = i.split_once(' ').unwrap_or((i, ""));
+                        (source.to_string(), title.trim().to_string())
+                    }),
+                    _ => None,
+                };
+            }
+            Tag::BlockQuote(kind) => {
+                let el = self.open("blockquote");
+                let callout = kind.map(|k| match k {
+                    BlockQuoteKind::Note => "note",
+                    BlockQuoteKind::Tip => "tip",
+                    BlockQuoteKind::Important => "important",
+                    BlockQuoteKind::Warning => "warning",
+                    BlockQuoteKind::Caution => "caution",
+                });
+                if let (Some(el), Some(c)) = (el, callout) {
+                    el.insert_attribute(self.txn, "callout", c);
+                }
+            }
+            Tag::List(None) => {
+                self.open("bullet_list");
+            }
+            Tag::List(Some(n)) => {
+                if let Some(el) = self.open("ordered_list") {
+                    if (2..=1_000_000).contains(&n) {
+                        el.insert_attribute(self.txn, "order", Any::Number((n as i64).into()));
+                    }
+                }
+            }
+            Tag::Item => {
+                // Flat when its list is: an item lives only in a list.
+                match self.stack.last() {
+                    Some(Some(_)) => {
+                        let el = self.push("list_item");
+                        self.stack.push(Some(el));
+                    }
+                    _ => self.stack.push(None),
+                }
+                self.line = None;
+            }
+            Tag::Table(_) => {
+                // A table needs three levels: rows, cells, lines.
+                self.lead();
+                let el = self.push("table");
+                self.stack.push(Some(el));
+            }
+            Tag::TableHead | Tag::TableRow => {
+                self.header = matches!(tag, Tag::TableHead);
+                let el = self.push("table_row");
+                self.stack.push(Some(el));
+            }
+            Tag::TableCell => {
+                let el = self.push(if self.header {
+                    "table_header"
+                } else {
+                    "table_cell"
+                });
+                self.stack.push(Some(el));
+                self.open_line("paragraph");
+            }
+            Tag::Emphasis => self.marks.push(("em", empty())),
+            Tag::Strong => self.marks.push(("strong", empty())),
+            Tag::Strikethrough => self.marks.push(("strike", empty())),
+            Tag::Link {
+                dest_url, title, ..
+            } => {
+                if let Some(id) = object_of_href(&dest_url) {
+                    if mention_attr_ok("kind", &title) {
+                        self.mention = Some((id, title.to_string(), String::new()));
+                        return;
+                    }
+                }
+                let href = std::collections::HashMap::from([(
+                    "href".to_string(),
+                    Any::from(dest_url.to_string()),
+                )]);
+                // "" is no mark: the text of a refused link stays.
+                let name = if link_allowed(&dest_url) { "link" } else { "" };
+                self.marks.push((name, Any::from(href)));
+            }
+            _ => {}
         }
     }
-    el
+
+    fn end(&mut self, tag: TagEnd) {
+        match tag {
+            TagEnd::CodeBlock => {
+                let code = self.code.take().unwrap_or_default();
+                let code = code.strip_suffix('\n').unwrap_or(&code);
+                let live = self.live.take();
+                if !live.is_some_and(|(source, title)| self.live_block(&source, &title, code)) {
+                    self.open_line("code_block");
+                    self.marked(code, Vec::new());
+                }
+                self.line = None;
+                self.text = None;
+            }
+            TagEnd::Paragraph | TagEnd::Heading(_) | TagEnd::HtmlBlock => {
+                self.line = None;
+                self.text = None;
+            }
+            TagEnd::BlockQuote(_)
+            | TagEnd::List(_)
+            | TagEnd::Item
+            | TagEnd::Table
+            | TagEnd::TableHead
+            | TagEnd::TableRow
+            | TagEnd::TableCell => self.close(),
+            TagEnd::Link if self.mention.is_some() => {
+                let (object, kind, label) = self.mention.take().expect("checked above");
+                let line = match self.line.clone() {
+                    Some(l) => l,
+                    None => self.open_line("paragraph"),
+                };
+                let el = line.push_back(self.txn, XmlElementPrelim::empty(MENTION));
+                let label: String = label.chars().take(MAX_TITLE_CHARS).collect();
+                el.insert_attribute(self.txn, "object", object.to_string());
+                el.insert_attribute(self.txn, "kind", kind);
+                el.insert_attribute(self.txn, "label", label);
+                self.text = None;
+            }
+            TagEnd::Emphasis | TagEnd::Strong | TagEnd::Strikethrough | TagEnd::Link => {
+                self.marks.pop();
+            }
+            _ => {}
+        }
+    }
+
+    fn event(&mut self, e: Event) {
+        match e {
+            Event::Start(t) => self.start(t),
+            Event::End(t) => self.end(t),
+            Event::Text(s) => match self.code.as_mut() {
+                Some(code) => code.push_str(&s),
+                None => self.write(&s),
+            },
+            Event::InlineHtml(s) if self.html_tag(&s) => {}
+            Event::Html(s) | Event::InlineHtml(s) => self.write(&s.replace('\n', " ")),
+            Event::Code(s) => {
+                let mut marks = self.marks.clone();
+                marks.push(("code", Any::Map(Default::default())));
+                self.marked(&s, marks);
+            }
+            Event::SoftBreak => self.write(" "),
+            Event::HardBreak => {
+                if let Some(line) = self.line.clone() {
+                    line.push_back(self.txn, XmlElementPrelim::empty("hard_break"));
+                    self.text = None;
+                }
+            }
+            Event::Rule => {
+                self.lead();
+                self.push("horizontal_rule");
+            }
+            Event::TaskListMarker(done) => {
+                let item = self
+                    .parent()
+                    .filter(|p| p.tag().as_ref() == "list_item")
+                    .cloned();
+                if let Some(item) = item {
+                    item.insert_attribute(self.txn, "checked", Any::Bool(done));
+                }
+            }
+            _ => {}
+        }
+    }
 }
 
-/// Appends the blocks of `md` at the end of the page held by `doc`.
+/// Appends `md` to the page.
 pub fn append_markdown(doc: &Doc, md: &str) {
     let root = doc.get_or_insert_xml_fragment(FRAGMENT);
     let mut txn = doc.transact_mut();
-    for b in parse(md) {
-        match b {
-            Block::Heading(level, text) => {
-                let el = push_text_block(&mut txn, &root, "heading", &text, true);
-                el.insert_attribute(&mut txn, "level", Any::Number(i64::from(level).into()));
-            }
-            Block::Paragraph(text) => {
-                push_text_block(&mut txn, &root, "paragraph", &text, true);
-            }
-            Block::Quote(text) => {
-                let q = root.push_back(&mut txn, XmlElementPrelim::empty("blockquote"));
-                push_text_block(&mut txn, &q, "paragraph", &text, true);
-            }
-            Block::Rule => {
-                root.push_back(&mut txn, XmlElementPrelim::empty("horizontal_rule"));
-            }
-            Block::Code(text) => {
-                push_text_block(&mut txn, &root, "code_block", &text, false);
-            }
-            Block::List(ordered, items) => {
-                let tag = if ordered {
-                    "ordered_list"
-                } else {
-                    "bullet_list"
-                };
-                let list = root.push_back(&mut txn, XmlElementPrelim::empty(tag));
-                for item in items {
-                    let li = list.push_back(&mut txn, XmlElementPrelim::empty("list_item"));
-                    push_text_block(&mut txn, &li, "paragraph", &item, true);
-                }
-            }
-        }
+    let mut b = Builder {
+        txn: &mut txn,
+        root,
+        stack: Vec::new(),
+        line: None,
+        text: None,
+        marks: Vec::new(),
+        tags: Vec::new(),
+        mention: None,
+        code: None,
+        live: None,
+        header: false,
+    };
+    let options = Options::ENABLE_TABLES
+        | Options::ENABLE_STRIKETHROUGH
+        | Options::ENABLE_TASKLISTS
+        | Options::ENABLE_GFM;
+    for event in Parser::new_ext(md, options) {
+        b.event(event);
     }
 }
 
@@ -280,6 +413,47 @@ mod tests {
                 _ => String::new(),
             })
             .collect()
+    }
+
+    #[test]
+    fn mentions_links_and_marks_survive_markdown() {
+        let md =
+            "Ask [Pump \\[A\\]](/ontology/object/11111111-2222-3333-4444-555555555555 \"device\") \
+                  then <u>under</u> and **<mark>hot</mark>**, see [the log](/pages?id=1).";
+        let doc = Doc::new();
+        append_markdown(&doc, md);
+        super::super::schema::validate(&doc).unwrap();
+        assert_eq!(super::super::pdf::markdown_of(&doc), md);
+        let cites = super::super::content::lines(&doc)[0].cites.len();
+        assert_eq!(cites, 1);
+        // Without a type it stays a link; a tag without its pair ends with its line.
+        let doc = Doc::new();
+        append_markdown(
+            &doc,
+            "[x](/ontology/object/11111111-2222-3333-4444-555555555555)\n\n<u>a\n\nb</u>",
+        );
+        super::super::schema::validate(&doc).unwrap();
+        assert_eq!(
+            super::super::pdf::markdown_of(&doc),
+            "[x](/ontology/object/11111111-2222-3333-4444-555555555555)\n\n<u>a</u>\n\nb</u>"
+        );
+    }
+
+    #[test]
+    fn live_blocks_survive_markdown() {
+        let md = "```live-sql Open orders\nSELECT count(*)\nFROM orders\n```\n\n\
+                  ```live-objects\n{\"type\":\"device\"}\n```";
+        let doc = Doc::new();
+        append_markdown(&doc, md);
+        super::super::schema::validate(&doc).unwrap();
+        assert_eq!(tags(&doc)[0], "live_block");
+        // A calculation the server cannot read stays a code block, with its text.
+        let bad = Doc::new();
+        append_markdown(&bad, "```live-objects\nnot json\n```\n\n```live-x\na\n```");
+        super::super::schema::validate(&bad).unwrap();
+        assert_eq!(tags(&bad), ["code_block", "code_block"]);
+        let first = md.split("\n\n").next().unwrap();
+        assert!(super::super::pdf::markdown_of(&doc).starts_with(first));
     }
 
     #[test]
@@ -319,8 +493,7 @@ mod tests {
                 "paragraph",
                 "blockquote",
                 "horizontal_rule",
-                "paragraph",
-                "paragraph",
+                "table",
                 "code_block"
             ]
         );
@@ -335,10 +508,70 @@ mod tests {
         assert!(html.contains("<code>07:12</code>"), "{html}");
         assert!(html.contains("details"), "{html}");
         assert!(!html.contains("javascript"), "{html}");
-        let XmlOut::Element(row) = root.get(&txn, 4).unwrap() else {
+        let XmlOut::Element(t) = root.get(&txn, 4).unwrap() else {
             panic!()
         };
-        assert!(row.get_string(&txn).contains("Day · Events"));
+        let t = t.get_string(&txn);
+        assert!(
+            t.contains("<table_header><paragraph>Events</paragraph></table_header>"),
+            "{t}"
+        );
+        assert!(
+            t.contains("<table_cell><paragraph>Mon</paragraph></table_cell>"),
+            "{t}"
+        );
+    }
+
+    #[test]
+    fn lists_nest_and_hold_tasks() {
+        let doc = Doc::new();
+        append_markdown(
+            &doc,
+            "- [x] order ~~two~~ three\n- [ ] fit\n  1. drain\n  2. bolt\n\n> [!WARNING]\n> Hot oil",
+        );
+        super::super::schema::validate(&doc).unwrap();
+        let txn = doc.transact();
+        let html = txn.get_xml_fragment(FRAGMENT).unwrap().get_string(&txn);
+        assert!(html.contains("checked=\"true\""), "{html}");
+        assert!(html.contains("<strike>two</strike>"), "{html}");
+        assert!(
+            html.contains("fit</paragraph><ordered_list><list_item><paragraph>drain"),
+            "{html}"
+        );
+        assert!(html.contains("callout=\"warning\""), "{html}");
+        assert!(!html.contains("[!"), "{html}");
+    }
+
+    /// Whatever the Markdown, the editor can read every block: a list item starts
+    /// with a paragraph, no container is empty, the tree is not too deep.
+    #[test]
+    fn odd_markdown_still_fits_the_editor() {
+        for md in [
+            "- > quote\n- # title\n- ---\n-\n- | a |\n  |---|\n  | b |",
+            "> \n",
+            &"> ".repeat(60),
+            &format!("{}deep", "- ".repeat(60)),
+            "<div>\n<b>raw</b>\n</div>\n\na <i>b</i> ![alt](x.png)",
+            "| a | b |\n|---|---|\n| only |",
+            "****twice** bold** then plain",
+        ] {
+            let doc = Doc::new();
+            append_markdown(&doc, md);
+            super::super::schema::validate(&doc).unwrap_or_else(|e| panic!("{md}: {e:?}"));
+            let txn = doc.transact();
+            let html = txn.get_xml_fragment(FRAGMENT).unwrap().get_string(&txn);
+            for bad in [
+                "<list_item><blockquote",
+                "<list_item><heading",
+                "<list_item><table",
+                "<list_item><horizontal",
+                "<list_item></list_item>",
+                "<blockquote></blockquote>",
+                "<table_cell></table_cell>",
+            ] {
+                assert!(!html.contains(bad), "{md} gives {html}");
+            }
+        }
     }
 
     #[test]

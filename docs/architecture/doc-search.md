@@ -13,7 +13,7 @@ La recherche documentaire indexe les fichiers texte et les tableurs de la média
 - **Document** : un média de kind `document` (txt, md, docx, pdf). Aucune table `document` séparée (D21).
 - **Tableur** : un média de kind `table` (csv, xlsx, ods).
 - **Extraction** : lecture du texte et de sa structure (titres, pages, feuilles) dans `pnex_core::doc_extract`.
-- **Passage** : un fragment de texte d'une version, avec sa page et son titre. Table `text_chunks`.
+- **Passage** : un fragment de texte d'une version de document (`media_version_id`) ou d'une Page (`doc_id`), avec sa page et son titre. Table `text_chunks`.
 - **État d'indexation** : le statut de l'index d'une version de média. Table `media_text_index`.
 - **Recherche lexicale** : recherche plein texte (`tsvector`) plus similarité trigramme pour les codes approchés.
 - **Citation** : le document plus la page ou la section d'un passage.
@@ -85,6 +85,8 @@ sequenceDiagram
 ```
 
 La recherche voit seulement la version courante de chaque asset. La configuration `simple` garde les codes intacts (`E-0457`, références de pièces). La configuration `french` racine la prose. L'extrait balise les correspondances entre `⟦` et `⟧`, car les guillemets « » sont fréquents en français. Le contrôleur HTTP et l'outil de l'assistant appellent le même service.
+
+Les Pages partagent cet index (`pages.md` P17). `doc_search::search_pages` les trouve par leur titre ou leur texte, pour la recherche globale et pour l'outil `search_docs`. La recherche de la médiathèque montre seulement des documents.
 
 ### 3.4 Assistant
 

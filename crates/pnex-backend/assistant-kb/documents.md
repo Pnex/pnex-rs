@@ -5,7 +5,7 @@ kind: feature
 pages: 
 nodes: 
 err_codes: media-analysis-no-llm, media-analysis-busy, media-analysis-no-text, media-analysis-llm-failed, media-analysis-quota, media-analysis-interrupted, media-analysis-large, media-format-unsupported, media-index-unsupported, media-index-too-large, media-index-malformed, media-index-unreadable, media-index-not-a-document
-tools: search_docs, read_chunk, open_page
+tools: search_docs, read_chunk, open_page, read_note
 tags: focus, bring out, faire ressortir, meeting, rendez-vous, summary, résumé, analyse, analysis, relaunch, relancer, document, documents, search, recherche, manual, manuel, procedure, procédure, pdf, word, docx, excel, xlsx, csv, ods, text, markdown, datasheet, fault code, code défaut, index
 ---
 Manuals, procedures, reports, datasheets and exports uploaded to the Media library (Media › Library) are indexed for search: PDF (with a text layer), Word (.docx), text (.txt), Markdown (.md), CSV, Excel (.xlsx) and OpenDocument spreadsheets (.ods). They appear with the kind **Document** (text) or **Table** (spreadsheets).

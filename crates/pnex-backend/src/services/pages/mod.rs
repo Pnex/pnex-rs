@@ -8,7 +8,9 @@
 //! page from the database alone. Applying an update twice is a no-op in a
 //! CRDT, which keeps loading and catch-up simple (no sequence bookkeeping).
 
+pub mod content;
 pub mod flow_write;
+pub mod links;
 pub mod pdf;
 pub mod room;
 pub mod schema;
@@ -112,13 +114,16 @@ pub async fn append(
     data: Vec<u8>,
     user_id: i64,
 ) -> Result<(), DbErr> {
+    // One commit: an editor waits for it at each keystroke, and the index pass
+    // finds a changed page by its date.
+    let txn = db.begin().await?;
     doc_updates::ActiveModel {
         doc_id: Set(doc_id),
         data: Set(data),
         user_id: Set(Some(user_id)),
         ..Default::default()
     }
-    .insert(db)
+    .insert(&txn)
     .await?;
     docs::Entity::update_many()
         .col_expr(
@@ -126,9 +131,9 @@ pub async fn append(
             sea_orm::sea_query::Expr::current_timestamp(),
         )
         .filter(docs::Column::Id.eq(doc_id))
-        .exec(db)
+        .exec(&txn)
         .await?;
-    Ok(())
+    txn.commit().await
 }
 
 /// Folds the logged updates into the snapshot. Rebuilt from the database

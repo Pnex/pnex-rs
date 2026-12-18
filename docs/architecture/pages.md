@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Statut** | L1 et le cœur de L2 sont codés : édition à plusieurs en temps réel, versions nommées, commentaires, import et export Markdown, modèles de packs, blocs vivants, PDF. Les lots L3 à L7 (mentions, tableaux, mesures, procédures, carte, médias) sont seulement proposés. |
-| **Code** | `pnex_core::pages`, `services/pages/` (`room.rs`, `schema.rs`, `seed.rs`, `flow_write.rs`, `pdf.rs`), `controllers/docs.rs`, `controllers/doc_comments.rs`, `controllers/ws_doc.rs`, `js/doc.js`, `pages/docs/`, test e2e `e2e/tests/pages.spec.ts` |
+| **Statut** | L1 et le cœur de L2 sont codés : édition à plusieurs en temps réel, versions nommées, commentaires, import et export Markdown, modèles de packs, blocs vivants, PDF. Les mentions, les liens entre pages, les cases à cocher, les tableaux simples et la recherche dans le texte sont codés (P17 à P21). Les blocs graphe et widget (L3) et les lots L4 à L6 sont seulement proposés. |
+| **Code** | `pnex_core::pages`, `services/pages/` (`room.rs`, `schema.rs`, `seed.rs`, `content.rs`, `links.rs`, `flow_write.rs`, `pdf.rs`), `controllers/docs.rs`, `controllers/doc_comments.rs`, `controllers/ws_doc.rs`, `js/doc.js`, `pages/docs/`, test e2e `e2e/tests/pages.spec.ts` |
 | **Renvois** | Roadmap P2.17, décision #21. `ontology.md` (D176 types, D178 propriétés, D179 liens, D182 plages, D183 actions, D184 provenance, D185 requête, D186 explorateur, D187 tableau de bord de type, D188 permissions, D190 packs, D191), `media.md` (D21 médiathèque), `viz.md` (`pnexMap`, D34, D129 `SourceRef`), `analysis.md` (D825, D831, D832), `vision.md` (D209, D210), `crm.md` (D340), `cases.md` (K8), `doc-search.md`, `geo-layers.md`, `runtime.md` (D108 Valkey), `ai-assistant.md` §9 (D142–D145), `security.md` (R1–R23) |
 
 ## 1. Résumé
@@ -24,6 +24,10 @@ Hors périmètre : la parité avec un traitement de texte ou un tableur, le code
 | **Bloc vivant** | Nœud `live_block` : une requête SQL (`sql`) ou un calcul sur objets (`objects`), calculé à l'affichage (D831). |
 | **Modèle de page** | Contenu Markdown fourni par un pack. Un modèle peut avoir un type d'objet comme sujet (D340). |
 | **Commentaire** | Fil ancré sur une plage de texte par des positions relatives Yjs. Table `doc_comments`. |
+| **Mention** | Nœud `mention` : l'identifiant d'un objet de l'ontologie, sa clé de type et son titre au moment de l'écriture. Une page est aussi un objet. |
+| **Rétrolien** | Page qui mentionne la page ouverte, ou qui a un lien vers elle. |
+| **Nom sans lien** | Passage d'une autre page qui contient le titre de la page ouverte, en mots entiers, hors code, lien et URL. |
+| **Passe d'index** | Tâche de fond qui relit les pages modifiées : elle écrit les passages de recherche et les liens `mentions`. |
 | **Salle** | Copie en mémoire d'une page ouverte sur un pod, avec ses sessions websocket. |
 
 ```mermaid
@@ -67,7 +71,7 @@ flowchart LR
   flow[Nœud page_write] -->|version écrite par un flow| p
 ```
 
-`seed.rs` convertit un sous-ensemble de Markdown en arbre de page : titres, paragraphes, listes, citations, filets, blocs de code et liens. Les pages n'ont pas de nœud tableau : une ligne de tableau devient un paragraphe de cellules séparées par « · ». Un modèle sur un objet copie l'état de l'objet au moment de la création. Ensuite, la page s'édite librement.
+`seed.rs` lit le Markdown avec `pulldown-cmark` : CommonMark, tableaux, cases à cocher, texte barré et encadrés (`> [!note]`). L'arbre produit respecte toujours le schéma de l'éditeur. Une image et le HTML brut deviennent du texte. Un modèle sur un objet copie l'état de l'objet au moment de la création. Ensuite, la page s'édite librement.
 
 ### 3.2 Édition en temps réel (P2, P4)
 
@@ -93,6 +97,8 @@ L'éditeur demande un ticket à usage unique (`POST /api/v1/ws-ticket`) à chaqu
 La présence (curseurs, qui regarde) passe par la salle, jamais par la base. Une session possède les identifiants de client qu'elle a annoncés en premier. À son départ, sa présence s'efface pour tous.
 
 Un lecteur (viewer) rejoint la page en lecture seule : le serveur ignore ses mises à jour. Le rôle est relu à chaque battement (30 s). Codes de fermeture : 4001 ticket invalide, 4002 sans ticket, 4004 page absente, 4006 non membre, 4400 message illisible, 4413 trop grand, 4422 contenu refusé, 4429 trop de messages, 1011 non enregistré.
+
+L'éditeur dit « Enregistré » seulement quand le serveur a répondu après la dernière modification. Avant cette réponse, il dit « Enregistrement… » et garde la modification dans le navigateur (`localStorage`, une entrée par personne, page et onglet, 2 Mio au plus). À l'ouverture suivante de la page, l'éditeur envoie ces modifications puis efface l'entrée. Une entrée refusée par le serveur ne revient pas. La déconnexion volontaire efface toutes les entrées. Une session expirée les garde.
 
 ### 3.3 Stockage et compaction (P4, P5)
 
@@ -129,7 +135,7 @@ Une version qui contient du texte IA doit être approuvée par un humain avant d
 
 ### 3.5 Bloc vivant et PDF (D831, D832)
 
-Un bloc vivant porte un `bid`, une `source` (`sql` ou `objects`), sa requête et un titre. Il est calculé à l'affichage avec les droits du lecteur. À l'export PDF, il est calculé avec les droits de la personne qui exporte, puis daté. La route `/text` rend la page en Markdown : un bloc vivant y paraît seulement par son titre, jamais calculé.
+Un bloc vivant porte un `bid`, une `source` (`sql` ou `objects`), sa requête et un titre. Il est calculé à l'affichage avec les droits du lecteur. À l'export PDF, il est calculé avec les droits de la personne qui exporte, puis daté. La route `/text` rend la page en Markdown : un bloc vivant y paraît par sa requête, jamais calculé (§6.4).
 
 Le PDF est en A4, rendu par la crate `pnex-pdf` (krilla). Un flow peut l'envoyer en pièce jointe d'e-mail (voir `notifications.md`, D209).
 
@@ -155,6 +161,31 @@ flowchart LR
 
 Un commentaire s'ancre sur une plage de texte et survit aux éditions. Un fil a des réponses et peut être résolu puis rouvert. À chaque changement, le serveur prévient les éditeurs ouverts par un message dédié (`MSG_COMMENTS_CHANGED`). L'éditeur surligne les plages commentées.
 
+### 3.8 Mentions, liens et recherche (P6, P17, P18)
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  w[Éditeur, flow, modèle, dossier] -->|docs.updated_at| d[(docs)]
+  d -->|indexed_at différent| x[Passe d'index, 5 s]
+  x --> t[(text_chunks)]
+  x --> e[(resource_edges : mentions)]
+  t --> s[Recherche globale et assistant]
+  t --> n[Noms sans lien]
+  e --> r[Rétroliens et page de l'objet]
+```
+
+La personne tape `@` ou `[[`, puis choisit une page ou un objet. La recherche applique ses droits. Le nœud garde l'identifiant de l'objet. L'éditeur affiche le titre courant : un renommage ne réécrit donc aucune page.
+
+La passe d'index compare `docs.indexed_at` à `docs.updated_at`. Aucun chemin d'écriture ne l'appelle, et les pages anciennes passent aussi. Elle prend un verrou sur la page, remplace ses passages, puis ouvre ou ferme les liens `mentions`. Un lien fermé reste dans l'historique. Un lien ouvert à la main n'est jamais fermé par la passe. Un lien ordinaire vers `/pages?id=…` ou vers `/ontology/object/…` compte comme une mention.
+
+À l'ouverture de la page, l'éditeur demande le titre de chaque objet cité. Un objet supprimé, ou que la personne ne peut pas lire, s'affiche barré avec « introuvable ». Le texte reste. La réponse ne dit pas lequel des deux cas s'applique.
+
+Le panneau « Liens » montre trois listes : ce que la page mentionne, les rétroliens et les noms sans lien. « Créer le lien » pose la marque `link` sur chaque nom de la page source. Le texte, le style et les commentaires ne changent pas. Les règles de détection viennent de noura (<https://github.com/lobbystack/noura>, licence MIT).
+
 ## 4. Exigences
 
 1. Le serveur doit refuser toute mise à jour dont le résultat contient une racine, un nœud, un attribut ou une marque hors de `pnex_core::pages`.
@@ -167,11 +198,15 @@ Un commentaire s'ancre sur une plage de texte et survit aux éditions. Un fil a 
 8. Une version nommée ne doit jamais être modifiée.
 9. Un PDF ne doit pas contenir de texte IA non approuvé sans la mention « non relu ».
 10. Le test `doc_editor.rs` doit garder le schéma de `doc.js` égal à la liste blanche Rust. L'état produit par le vrai client (`yjs_client_state.b64`) doit passer le validateur.
-11. Tout texte d'interface doit passer par `t!`. Le contenu d'une page est du texte libre, non traduit.
+11. L'éditeur ne doit pas afficher « Enregistré » avant la réponse du serveur à la dernière modification.
+12. Les listes de liens et la recherche doivent exclure les objets et les types que la personne ne peut pas lire (D443, D801).
+13. La passe d'index doit fermer un lien `mentions` quand le texte ne cite plus l'objet.
+14. Tout texte d'interface doit passer par `t!`. Le contenu d'une page est du texte libre, non traduit.
+15. Une page marquée doit répondre 404 à un membre sans habilitation, sur toutes les routes et sur le websocket (D801, SEC-115).
 
 ## 5. Décisions
 
-Les décisions de ce document portent les numéros P1 à P16. Les numéros D renvoient au registre des autres documents.
+Les décisions de ce document portent les numéros P1 à P22. Les numéros D renvoient au registre des autres documents.
 
 | Pn | Titre | Décidé | État |
 |---|---|---|---|
@@ -180,7 +215,7 @@ Les décisions de ce document portent les numéros P1 à P16. Les numéros D ren
 | P3 | Éditeur ProseMirror en bundle IIFE | `js/doc.js` (`window.pnexDoc`), école `pnexMap`. Tiptap est écarté (collaboration liée à un cloud payant). | Codé. Le schéma est gardé par un test, pas généré. |
 | P4 | WebSocket par page, fan-out Valkey | `/ws/doc/{id}`, protocole y-websocket, présence jamais en base. | Codé. Multi-pods réel non vérifié. |
 | P5 | Versions | Versions nommées figées, diff, restauration. Historique continu avec rétention par org (D72). | Versions codées. Historique continu proposé. |
-| P6 | Mentions `@` | Une mention est un `ResourceRef` résolu au rendu, avec un lien système `mentions` (D179, D184) et des rétroliens. | Proposé (L3). |
+| P6 | Mentions `@` | Une mention est un `ResourceRef` résolu au rendu, avec un lien système `mentions` (D179, D184) et des rétroliens. | Codé. Sans puce vivante (état de l'objet dans la mention). |
 | P7 | Deux sortes de tableaux | (a) vue de collection : les lignes sont des objets (D185), édition par le service ontologique. (b) tableau local IronCalc : une formule lit, jamais n'écrit. | Proposé (L5). |
 | P8 | Mesures | Valeur, unité, tolérance, opérateur. Une mesure publiée va seulement dans une série `*_manual`. | Proposé (L6). |
 | P9 | Procédures et cycle de vie | Cycle brouillon → relecture → validée → obsolète. Procédure en étapes, avec action D183 proposée, jamais de commande device (D123, D128). | Proposé (L6). Le bon de travail GMAO est l'objet `work_order` (`ontology.md`). |
@@ -188,9 +223,15 @@ Les décisions de ce document portent les numéros P1 à P16. Les numéros D ren
 | P11 | Médias, import, export | Import Markdown, export Markdown et PDF. Médias par la médiathèque (D21). Import `.docx`, `.csv`, `.xlsx`, `.geojson` par les extracteurs de `doc-search.md`. | Markdown et PDF codés. Le reste proposé (L4, L5). |
 | P12 | Commentaires | Fils ancrés, résolus ou rouverts. | Codé. Notification des personnes mentionnées proposée. |
 | P13 | Modèles et packs | Modèles fournis par les packs (D190), y compris par type d'objet (D340). | Codé. |
-| P14 | Assistant IA | Lecture et rédaction par le service partagé avec l'UI. Jamais de validation, de signature ni d'action. | Proposé. L'assistant n'a pas d'outil de page. Les routes `docs_*` sont exposées en MCP. |
+| P14 | Assistant IA | Lecture et rédaction par le service partagé avec l'UI. Jamais de validation, de signature ni d'action. | Lecture codée : `search_docs` trouve les pages, `read_note` en lit une. Rédaction proposée. Les routes `docs_*` sont exposées en MCP. |
 | P15 | Sécurité | Liste blanche du schéma, viewer en lecture seule, débit borné, aucun HTML utilisateur (R11–R13). | Codé. |
 | P16 | i18n et accessibilité | `t!` partout, palette `/`, raccourcis Markdown. | Codé. Rendu tablette pour les procédures proposé. |
+| P17 | Recherche dans le texte | Les pages partagent `text_chunks` avec les documents (colonne `doc_id`). Une passe de fond relit les pages modifiées. | Codé. |
+| P18 | Liens entre pages | Rétroliens et noms sans lien, avec leur contexte. Un clic crée le lien. La fiche d'un objet montre les 5 dernières pages qui le citent. | Codé. Au plus 200 pages lues par appel pour les noms sans lien. |
+| P19 | Tableau simple | Nœuds `table`, `table_row`, `table_header`, `table_cell`, texte seulement, sans formule ni largeur de colonne. P7 reste la cible pour les données. | Codé. |
+| P20 | Cases à cocher et encadrés | État `checked` d'un élément de liste et `callout` d'une citation : du texte de la page, pas un objet ni un bon de travail. | Codé. |
+| P21 | Modifications non confirmées | Le navigateur les garde jusqu'à la réponse du serveur. | Codé (§3.2). |
+| P22 | Une page n'a pas de manifeste YAML | Une page est un contenu écrit à plusieurs, pas un réglage (`api.md` D1353) : un `apply` écraserait le texte écrit depuis l'export. Sa forme texte est le Markdown : création, import, export et `/text`. Elle garde les mentions, les liens et la mise en forme (§6.4). Un contenu à livrer avec un pack est un modèle de page (P13). | Acté. |
 
 Choix tranchés de la décision #21 :
 
@@ -214,6 +255,11 @@ GET    /api/v1/docs/{id}                    titre et horodatages
 PATCH  /api/v1/docs/{id}                    renommer
 DELETE /api/v1/docs/{id}                    supprime journal, versions, commentaires, étiquettes
 GET    /api/v1/docs/{id}/text               Markdown du contenu courant
+GET    /api/v1/docs/{id}/mentions           objets cités, titre courant
+GET    /api/v1/docs/{id}/backlinks          pages qui la citent, avec extraits
+GET    /api/v1/ontology/objects/{id}/pages  pages qui citent un objet, avec extraits
+GET    /api/v1/docs/{id}/unlinked-mentions  pages qui la nomment sans lien
+POST   /api/v1/docs/{id}/unlinked-mentions  {page_id} pose les liens dans cette page
 GET    /api/v1/docs/{id}/versions
 POST   /api/v1/docs/{id}/versions           {label}
 GET    /api/v1/docs/{id}/versions/{n}       état Yjs figé (base64)
@@ -232,21 +278,37 @@ GET    /ws/doc/{id}?ticket=…                synchronisation et présence
 
 | Table | Rôle |
 |---|---|
-| `docs` | une ligne par page, avec `snapshot` et `snapshot_seq` |
+| `docs` | une ligne par page, avec `snapshot`, `snapshot_seq` et `indexed_at` |
 | `doc_updates` | journal des mises à jour Yjs après le snapshot |
 | `doc_versions` | versions nommées, état figé, auteur, drapeau IA, approbation |
 | `doc_version_exports` | PDF exportés d'une version |
 | `doc_comments` | fils de commentaires ancrés |
 
-Migration d'origine : `m20261011_000004_pages`.
+Les passages de recherche sont dans `text_chunks.doc_id`, les liens dans `resource_edges` (relation `mentions`).
+
+Migrations : `m20261011_000004_pages`, `m20261218_000239_page_links`.
 
 ### 6.3 Liste blanche du contenu
 
 | Élément | Valeurs |
 |---|---|
-| Nœuds | `paragraph`, `heading`, `blockquote`, `horizontal_rule`, `code_block`, `hard_break`, `bullet_list`, `ordered_list`, `list_item`, `live_block` |
-| Marques | `em`, `strong`, `code`, `link` (`href`, `title`) |
-| Bornes | titre 255 car., commentaire 4000 car., mise à jour 2 Mio, page 8 Mio |
+| Nœuds | `paragraph`, `heading`, `blockquote`, `horizontal_rule`, `code_block`, `hard_break`, `bullet_list`, `ordered_list`, `list_item` (`checked`), `live_block`, `table`, `table_row`, `table_header` et `table_cell` (`colspan`, `rowspan`), `mention` (`object`, `kind`, `label`). `blockquote` a un attribut `callout`. |
+| Marques | `em`, `strong`, `code`, `link` (`href`, `title`), `strike`, `underline`, `highlight` |
+| Bornes | titre 255 car., commentaire 4000 car., mise à jour 2 Mio, page 8 Mio, fusion de cellules 50 |
+
+### 6.4 Forme Markdown
+
+L'éditeur (`doc.js`) et le serveur (`pdf.rs`, `seed.rs`) lisent et écrivent la même forme.
+
+| Élément | Markdown |
+|---|---|
+| Mention | `[Pompe P-12](/ontology/object/<id> "device")` : le titre du lien est la clé de type. Sans lui, c'est un lien ordinaire |
+| Lien vers une page | `[la notice](/pages?id=<id>)` |
+| Case à cocher, encadré | `- [x] fait`, `> [!WARNING]` |
+| Bloc vivant | bloc de code `live-sql <titre>` ou `live-objects <titre>`, avec la requête dans le bloc. Une requête refusée reste un bloc de code |
+| Barré, souligné, surligné | `~~texte~~`, `<u>texte</u>`, `<mark>texte</mark>` |
+
+Les commentaires, les versions et la fusion de cellules n'ont pas de forme Markdown. Les identifiants sont ceux de l'org. Dans une autre org, une mention garde son texte mais s'affiche « introuvable ».
 
 ## 7. Reste à faire
 
@@ -254,17 +316,16 @@ Lots proposés, dans l'ordre :
 
 | Lot | Contenu | Sortie vérifiable |
 |---|---|---|
-| L3 | Mentions `@`, puces vivantes, lien `mentions`, rétroliens, onglet Pages sur chaque objet, blocs graphe et widget | renommer un device met à jour la page |
+| L3 | Puces vivantes (état de l'objet dans la mention), blocs graphe et widget | une mention montre l'état du device |
 | L4 | Médias par glisser-déposer, blocs image, vidéo, PDF et 360, bloc carte, import `.docx` et `.geojson`/`.gpx`/`.kml` | compte rendu d'incident complet dans PNeX |
 | L5 | Vues de collection (tableau, kanban), tableau local IronCalc, fonctions `PNEX.*`, import `.csv`/`.xlsx`, promotion en type | relevé de recette de 40 capteurs avec écarts |
 | L6 | Cycle de vie de page, relecture, bloc procédure, mesures avec tolérance, actions D183 | mesure hors tolérance bloquante sur tablette |
-| L7 | Outils de l'assistant, modèles du pack Maintenance | pack livré avec ses 3 modèles |
+| L7 | Rédaction par l'assistant, modèles du pack Maintenance | pack livré avec ses 3 modèles |
 
 Autres points ouverts :
 
 - Historique continu avec rétention par org : la compaction efface aujourd'hui le journal.
-- Hors ligne mobile : les éditions survivent seulement tant que la page reste ouverte (pas de `y-indexeddb`).
-- Index plein texte des pages : attend une colonne `doc_id` dans `text_chunks` de `doc-search.md`. La recherche globale (D69) ne trouve pas encore le contenu des pages.
+- Hors ligne : une page s'ouvre seulement avec le réseau. Les modifications faites pendant une coupure survivent à la fermeture de l'onglet.
 - Notification des personnes mentionnées dans un commentaire.
 - Vérification multi-pods réelle et test de convergence sous coupures réseau.
 - Hors V1 : mode suggestion et branches, ACL par page et lien public (suit D188), vues calendrier et Gantt des collections (étude GMAO), diagrammes dessinés dans la page, export `.docx` fidèle.

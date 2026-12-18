@@ -1121,6 +1121,7 @@ fn search_group_key(entity_type: &str) -> &'static str {
         "label" => "search-group-label",
         "media" => "search-group-media",
         "document" => "search-group-document",
+        "page" => "search-group-page",
         "layer" => "search-group-layer",
         "function" => "search-group-function",
         "flow" => "search-group-flow",
@@ -1251,6 +1252,9 @@ fn open_hit(
                 mode: String::new(),
             });
         }
+        "page" => {
+            navigator.push(Route::Docs { id: hit.id.clone() });
+        }
         "edge_ref" => {
             navigator.push(Route::EdgeRefs {});
         }
@@ -1338,6 +1342,9 @@ fn HitIcon(entity_type: String) -> Element {
                 },
                 "dashboard" => rsx! {
                     crate::components::icons::Gauge { class: "h-4 w-4" }
+                },
+                "page" => rsx! {
+                    crate::components::icons::FileText { class: "h-4 w-4" }
                 },
                 "edge_ref" | "table" => rsx! {
                     crate::components::icons::Database { class: "h-4 w-4" }

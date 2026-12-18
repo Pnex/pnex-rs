@@ -9826,6 +9826,7 @@ dependencies = [
  "pnex-stitcher",
  "pnex-vision",
  "prost",
+ "pulldown-cmark",
  "quick-xml 0.42.0",
  "rand 0.10.4",
  "rcgen",

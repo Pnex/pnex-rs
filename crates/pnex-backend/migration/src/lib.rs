@@ -228,6 +228,7 @@ mod m20261217_000233_outpost_llm_rows;
 mod m20261217_000234_outpost_approval_rules;
 mod m20261218_000235_outpost_journal_stream;
 mod m20261218_000236_charts;
+mod m20261218_000239_page_links;
 mod m20261218_000240_secret_references;
 
 pub struct Migrator;
@@ -453,6 +454,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261217_000234_outpost_approval_rules::Migration),
             Box::new(m20261218_000235_outpost_journal_stream::Migration),
             Box::new(m20261218_000236_charts::Migration),
+            Box::new(m20261218_000239_page_links::Migration),
             Box::new(m20261218_000240_secret_references::Migration),
         ]
     }

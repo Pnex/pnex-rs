@@ -16,6 +16,8 @@ pub struct Model {
     pub created_by: Option<i64>,
     /// Universal identity row (`objects`), filled by the database trigger.
     pub object_id: Option<Uuid>,
+    /// `updated_at` of the content last read by the index pass.
+    pub indexed_at: Option<DateTimeWithTimeZone>,
     pub created_at: DateTimeWithTimeZone,
     pub updated_at: DateTimeWithTimeZone,
 }

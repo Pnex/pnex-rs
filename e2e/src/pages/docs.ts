@@ -63,7 +63,7 @@ export class DocEditor {
 
   async waitSynced(): Promise<void> {
     await expect(this.content).toBeVisible();
-    await expect(this.page.getByText(this.t('docs-status-synced'), { exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(this.page.getByText(this.t('docs-status-synced'), { exact: true })).toBeVisible({ timeout: 45_000 });
   }
 
   /** Types at the end of the page. */

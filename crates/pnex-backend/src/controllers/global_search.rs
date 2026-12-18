@@ -82,6 +82,7 @@ enum SearchEntityType {
     Tour,
     Media,
     Document,
+    Page,
     Layer,
     Function,
     Flow,
@@ -620,6 +621,41 @@ async fn fetch_documents(
         .collect())
 }
 
+/// Pages, by title or text (pages.md P17). Subtitle = the passage found.
+async fn fetch_pages(
+    db: &DatabaseConnection,
+    org: &OrgContext,
+    mask: &Mask,
+    term: &str,
+    prefix_token: &str,
+    candidate_limit: u64,
+) -> Fetched {
+    if !org.can("docs:read") {
+        return Ok(Vec::new());
+    }
+    let hits = crate::services::doc_search::search_pages(
+        db,
+        org.org.id,
+        term,
+        candidate_limit,
+        &mask.objects,
+    )
+    .await?;
+    Ok(hits
+        .into_iter()
+        .map(|h| Candidate {
+            prefix: fold(&h.title).starts_with(prefix_token),
+            hit: SearchHit {
+                id: h.page_id.to_string(),
+                title: h.title,
+                subtitle: Some(h.snippet.replace(['⟦', '⟧'], "")).filter(|s| !s.is_empty()),
+                updated_at: Some(h.updated_at.to_rfc3339()),
+                kind: None,
+            },
+        })
+        .collect())
+}
+
 /// Labelled objects of any kind (D218): `#value` / `#name:value` matches a
 /// whole label, plain text a contained one. Subtitle = the labels.
 async fn fetch_labels(
@@ -706,14 +742,14 @@ fn rank_and_cap(mut candidates: Vec<Candidate>, take: i64) -> Vec<SearchHit> {
 }
 
 /// Handler: empty `q` → empty 200 (silent default, never 400); otherwise
-/// the 13 groups run concurrently and reassemble in canonical order.
+/// the 14 groups run concurrently and reassemble in canonical order.
 #[utoipa::path(
     get,
     path = "/api/v1/search",
     tag = "search",
     operation_id = "search_global",
     summary = "Global typeahead search",
-    description = "Searches the org objects (labels, devices, POIs, tours, media, documents, annotation layers, functions, flows, dashboards, edge references, Tables, ontology objects) by name. Results are grouped by entity type in a fixed order, empty groups omitted; within a group prefix matches come first, then most recently updated. Not paginated: `limit` caps each group (max 20). An empty `q` returns an empty 200. Read-only, any org member.",
+    description = "Searches the org objects (labels, devices, POIs, tours, media, documents, pages, annotation layers, functions, flows, dashboards, edge references, Tables, ontology objects) by name; documents and pages by their text too. Results are grouped by entity type in a fixed order, empty groups omitted; within a group prefix matches come first, then most recently updated. Not paginated: `limit` caps each group (max 20). An empty `q` returns an empty 200. Read-only, any org member.",
     params(SearchQuery),
     responses(
         (status = 200, body = SearchResponse)
@@ -748,13 +784,14 @@ async fn search(
         .await
         .map_err(|_| Error::InternalServerError)?;
 
-    let (labels, dev, poi, tour, media, docs, layer, func, flow, dash, refs, tables, objs) = tokio::join!(
+    let (labels, dev, poi, tour, media, docs, notes, layer, func, flow, dash, refs, tables, objs) = tokio::join!(
         fetch_labels(&ctx.db, &org, &mask, term, candidate_limit),
         fetch_devices(&ctx.db, org_id, &patterns, prefix_token, candidate_limit),
         fetch_pois(&ctx.db, org_id, &patterns, prefix_token, candidate_limit),
         fetch_tours(&ctx.db, org_id, &patterns, prefix_token, candidate_limit),
         fetch_media(&ctx.db, org_id, &patterns, prefix_token, candidate_limit),
         fetch_documents(&ctx.db, org_id, term, candidate_limit),
+        fetch_pages(&ctx.db, &org, &mask, term, prefix_token, candidate_limit),
         fetch_layers(&ctx.db, org_id, &patterns, prefix_token, candidate_limit),
         fetch_functions(&ctx.db, org_id, &patterns, prefix_token, candidate_limit),
         fetch_flows(&ctx.db, org_id, &patterns, prefix_token, candidate_limit),
@@ -786,6 +823,7 @@ async fn search(
         (SearchEntityType::Tour, tour),
         (SearchEntityType::Media, media),
         (SearchEntityType::Document, docs),
+        (SearchEntityType::Page, notes),
         (SearchEntityType::Layer, layer),
         (SearchEntityType::Function, func),
         (SearchEntityType::Flow, flow),

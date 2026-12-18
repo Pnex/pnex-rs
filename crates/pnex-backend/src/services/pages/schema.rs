@@ -44,10 +44,10 @@ fn check_node<T: ReadTxn>(txn: &T, node: XmlOut, depth: usize) -> Result<(), Inv
                 if !allowed.contains(&key) {
                     return Err(Invalid(format!("attribute `{key}` on `{tag}`")));
                 }
-                if tag.as_ref() == pnex_core::pages::LIVE_BLOCK {
-                    check_live_attr(key, &value)?;
-                } else {
-                    check_attr(key, &value)?;
+                match tag.as_ref() {
+                    pnex_core::pages::LIVE_BLOCK => check_live_attr(key, &value)?,
+                    pnex_core::pages::MENTION => check_mention_attr(key, &value)?,
+                    _ => check_attr(key, &value)?,
                 }
             }
             for child in el.children(txn) {
@@ -76,6 +76,15 @@ fn check_node<T: ReadTxn>(txn: &T, node: XmlOut, depth: usize) -> Result<(), Inv
 /// Typed node attributes: ProseMirror drops a node whose number attribute
 /// is not a number, so a bad value would make every editor delete it.
 fn check_attr(key: &str, value: &Out) -> Result<(), Invalid> {
+    match (key, value) {
+        ("checked", Out::Any(Any::Bool(_))) => return Ok(()),
+        ("callout", Out::Any(Any::String(s)))
+            if pnex_core::pages::CALLOUTS.contains(&s.as_ref()) =>
+        {
+            return Ok(())
+        }
+        _ => {}
+    }
     let n = match value {
         Out::Any(Any::Number(n)) => match (*n).as_i64() {
             Some(n) => n,
@@ -86,6 +95,7 @@ fn check_attr(key: &str, value: &Out) -> Result<(), Invalid> {
     let ok = match key {
         "level" => (1..=6).contains(&n),
         "order" => (1..=1_000_000).contains(&n),
+        "colspan" | "rowspan" => (1..=pnex_core::pages::CELL_SPAN_MAX).contains(&n),
         _ => false,
     };
     if ok {
@@ -100,6 +110,14 @@ fn check_live_attr(key: &str, value: &Out) -> Result<(), Invalid> {
     match value {
         Out::Any(Any::String(s)) if pnex_core::pages::live_attr_ok(key, s) => Ok(()),
         _ => Err(Invalid(format!("live block attribute `{key}`"))),
+    }
+}
+
+/// A mention points to an object id; its other attributes are bounded text (P6).
+fn check_mention_attr(key: &str, value: &Out) -> Result<(), Invalid> {
+    match value {
+        Out::Any(Any::String(s)) if pnex_core::pages::mention_attr_ok(key, s) => Ok(()),
+        _ => Err(Invalid(format!("mention attribute `{key}`"))),
     }
 }
 
@@ -214,6 +232,50 @@ mod tests {
             b.insert_attribute(txn, "title", 3);
         });
         assert!(validate(&number).is_err());
+    }
+
+    #[test]
+    fn checks_the_values_of_checkboxes_callouts_cells_and_mentions() {
+        let one = |tag: &'static str, key: &'static str, value: Any| {
+            validate(&page(|txn, root| {
+                let el = root.push_back(txn, XmlElementPrelim::empty(tag));
+                el.insert_attribute(txn, key, value);
+            }))
+        };
+        assert_eq!(one("list_item", "checked", Any::Bool(true)), Ok(()));
+        assert!(one("list_item", "checked", Any::from("yes")).is_err());
+        assert_eq!(one("blockquote", "callout", Any::from("warning")), Ok(()));
+        assert!(one("blockquote", "callout", Any::from("x onload")).is_err());
+        assert_eq!(one("table_cell", "colspan", Any::Number(2.into())), Ok(()));
+        assert!(one("table_cell", "colspan", Any::Number(5000.into())).is_err());
+        assert!(one("table_cell", "colwidth", Any::Number(5.into())).is_err());
+        let id = uuid::Uuid::new_v4().to_string();
+        assert_eq!(one("mention", "object", Any::from(id)), Ok(()));
+        assert!(one("mention", "object", Any::from("/pages")).is_err());
+    }
+
+    /// Tasks, table, callout, mention and marks as the real editor (`doc.js`) writes them.
+    #[test]
+    fn accepts_the_blocks_of_the_real_editor() {
+        use base64::Engine as _;
+        let b64 = include_str!("yjs_client_blocks.b64").trim();
+        let bytes = base64::engine::general_purpose::STANDARD
+            .decode(b64)
+            .unwrap();
+        let doc = Doc::new();
+        super::super::apply(&doc, &bytes).unwrap();
+        assert_eq!(validate(&doc), Ok(()));
+        let md = super::super::pdf::markdown_of(&doc);
+        for part in [
+            "- [x] ~~a~~ b\n- [ ] c",
+            "> [!WARNING]\n> Hot",
+            "| a \\| b | 2 |",
+            "end [Pump manual](/ontology/object/11111111-2222-3333-4444-555555555555 \"doc\") ~~x~~ <mark>y</mark><u>z</u>",
+        ] {
+            assert!(md.contains(part), "{part} missing from {md}");
+        }
+        let cited = super::super::content::lines(&doc);
+        assert_eq!(cited.iter().flat_map(|l| &l.cites).count(), 1);
     }
 
     /// State written by the real editor stack (Yjs 13.6 + y-prosemirror 1.3,

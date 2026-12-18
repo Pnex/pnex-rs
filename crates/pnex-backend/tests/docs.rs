@@ -1332,3 +1332,306 @@ async fn an_ai_version_waits_for_another_person() {
     })
     .await;
 }
+
+async fn new_page(
+    server: &axum_test::TestServer,
+    env: &Env,
+    org: i64,
+    title: &str,
+    markdown: &str,
+) -> uuid::Uuid {
+    let (st, d) = call(
+        server,
+        "POST",
+        "/api/v1/docs",
+        &env.alice,
+        org,
+        Some(json!({ "title": title, "markdown": markdown })),
+    )
+    .await;
+    assert_eq!(st, 201, "{d}");
+    d["id"].as_str().unwrap().parse().unwrap()
+}
+
+fn titles(list: &Value) -> Vec<&str> {
+    let rows = list["results"].as_array().expect("a page of results");
+    rows.iter().map(|r| r["title"].as_str().unwrap()).collect()
+}
+
+/// The pages citing a page, the ones naming it without a link, and the link added to
+/// their text, from what the index pass reads (pages.md P6).
+#[tokio::test]
+#[serial]
+async fn pages_know_who_mentions_them() {
+    use pnex_backend::services::pages::{self, links};
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let manual = new_page(
+            &server,
+            &env,
+            org,
+            "Pump manual",
+            "# Start\n\nOpen the valve.",
+        )
+        .await;
+        let log = new_page(
+            &server,
+            &env,
+            org,
+            "Shift log",
+            "Read the pump manual before the **start**.",
+        )
+        .await;
+        new_page(
+            &server,
+            &env,
+            org,
+            "Index",
+            &format!("See [the guide](/pages?id={manual}) first."),
+        )
+        .await;
+        links::index_due(&env.db).await.unwrap();
+
+        let base = format!("/api/v1/docs/{manual}");
+        let get = |path: String| {
+            let (server, alice) = (&server, &env.alice);
+            async move { call(server, "GET", &path, alice, org, None).await }
+        };
+        let (st, back) = get(format!("{base}/backlinks")).await;
+        assert_eq!((st, titles(&back)), (200, vec!["Index"]), "{back}");
+        assert_eq!(
+            back["results"][0]["snippets"],
+            json!([{ "before": "See ", "highlight": "the guide", "after": " first." }])
+        );
+        let (_, loose) = get(format!("{base}/unlinked-mentions")).await;
+        assert_eq!(titles(&loose), ["Shift log"], "{loose}");
+
+        // One call links the name where it is written; the text stays.
+        let body = Some(json!({ "page_id": log }));
+        let path = format!("{base}/unlinked-mentions");
+        let (st, r) = call(&server, "POST", &path, &env.alice, org, body.clone()).await;
+        assert_eq!((st, &r["linked"]), (200, &json!(1)), "{r}");
+        let (_, r) = call(&server, "POST", &path, &env.alice, org, body.clone()).await;
+        assert_eq!(r["linked"], 0, "already linked");
+        links::index_due(&env.db).await.unwrap();
+        let (_, back) = get(format!("{base}/backlinks")).await;
+        assert_eq!(back["count"], 2, "{back}");
+        let (_, loose) = get(path.clone()).await;
+        assert_eq!(loose["count"], 0, "{loose}");
+        let (_, text) = get(format!("/api/v1/docs/{log}/text")).await;
+        assert_eq!(
+            text["markdown"],
+            format!("Read the [pump manual](/pages?id={manual}) before the **start**.")
+        );
+        let (_, cited) = get(format!("/api/v1/docs/{log}/mentions")).await;
+        assert_eq!(titles(&cited), ["Pump manual"]);
+        assert_eq!(cited["results"][0]["native_id"], manual.to_string());
+
+        // The same reading from the object sheet, for any type of object.
+        let object = cited["results"][0]["id"].as_str().unwrap().to_owned();
+        let of_object = format!("/api/v1/ontology/objects/{object}/pages");
+        let (st, pages) = get(format!("{of_object}?limit=1")).await;
+        assert_eq!((st, &pages["count"]), (200, &json!(2)), "{pages}");
+        assert_eq!(titles(&pages), ["Shift log"]);
+
+        // A rename shows at once; a text without the link closes it.
+        let (st, _) = call(
+            &server,
+            "PATCH",
+            &base,
+            &env.alice,
+            org,
+            Some(json!({ "title": "Pump P-12" })),
+        )
+        .await;
+        assert_eq!(st, 200);
+        let (_, cited) = get(format!("/api/v1/docs/{log}/mentions")).await;
+        assert_eq!(titles(&cited), ["Pump P-12"]);
+        let doc = pages::load(&env.db, log).await.unwrap();
+        let before = doc.transact().state_vector();
+        {
+            let root = doc.get_or_insert_xml_fragment(pnex_core::pages::FRAGMENT);
+            root.remove_range(&mut doc.transact_mut(), 0, 1);
+        }
+        let update = doc.transact().encode_state_as_update_v1(&before);
+        pages::write_server(&env.db, None, log, update)
+            .await
+            .unwrap();
+        links::index_due(&env.db).await.unwrap();
+        let (_, back) = get(format!("{base}/backlinks")).await;
+        assert_eq!(titles(&back), ["Index"]);
+
+        // Another org sees nothing, a viewer links nothing.
+        let org_b = personal_org(&server, &env.bob).await;
+        let (st, _) = call(&server, "GET", &of_object, &env.bob, org_b, None).await;
+        assert_eq!(st, 404);
+        for p in ["mentions", "backlinks", "unlinked-mentions"] {
+            let path = format!("{base}/{p}");
+            let (st, _) = call(&server, "GET", &path, &env.bob, org_b, None).await;
+            assert_eq!(st, 404, "{p}");
+        }
+        add_viewer(&server, &env.alice, &env.bob, org).await;
+        let (st, _) = call(
+            &server,
+            "GET",
+            &format!("{base}/backlinks"),
+            &env.bob,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(st, 200);
+        let (st, _) = call(&server, "POST", &path, &env.bob, org, body).await;
+        assert_eq!(st, 403);
+    })
+    .await;
+}
+
+/// The global search finds a page by its text, and follows its edits.
+#[tokio::test]
+#[serial]
+async fn the_text_of_a_page_is_searched() {
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let id = new_page(
+            &server,
+            &env,
+            org,
+            "Night shift",
+            "## Faults\n\nCode E-0457 on the compressor.",
+        )
+        .await;
+        pnex_backend::services::pages::links::index_due(&env.db)
+            .await
+            .unwrap();
+        let pages = |v: &Value| -> Vec<Value> {
+            v["groups"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|g| g["entity_type"] == "page")
+                .flat_map(|g| g["results"].as_array().unwrap().clone())
+                .collect()
+        };
+        for q in ["E-0457", "compressor", "night"] {
+            let (st, v) = call(
+                &server,
+                "GET",
+                &format!("/api/v1/search?q={q}"),
+                &env.alice,
+                org,
+                None,
+            )
+            .await;
+            assert_eq!(st, 200, "{v}");
+            let hits = pages(&v);
+            assert_eq!(hits.len(), 1, "{q}: {v}");
+            assert_eq!(hits[0]["id"], id.to_string());
+        }
+        let org_b = personal_org(&server, &env.bob).await;
+        let (_, v) = call(
+            &server,
+            "GET",
+            "/api/v1/search?q=E-0457",
+            &env.bob,
+            org_b,
+            None,
+        )
+        .await;
+        assert!(pages(&v).is_empty());
+    })
+    .await;
+}
+
+/// SEC-115: a marked page reads as missing without a clearance, owner included.
+#[tokio::test]
+#[serial]
+async fn a_marked_page_is_hidden_without_a_clearance() {
+    use pnex_backend::services::pages::links;
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        add_member(&server, &env.alice, &env.bob, org, "member").await;
+        let secret = new_page(&server, &env, org, "Secret plan", "Do not share.").await;
+        let link = format!("See [it](/pages?id={secret}).");
+        let open_page = new_page(&server, &env, org, "Open page", &link).await;
+        links::index_due(&env.db).await.unwrap();
+        let get = |path: String, token: &str| {
+            let (server, token) = (&server, token.to_owned());
+            async move { call(server, "GET", &path, &token, org, None).await }
+        };
+        let cited = format!("/api/v1/docs/{open_page}/mentions");
+        let (_, m) = get(cited.clone(), &env.alice).await;
+        let object = m["results"][0]["id"].as_str().unwrap().to_owned();
+
+        let post = |path: String, body: Value| {
+            let (server, alice) = (&server, &env.alice);
+            async move { call(server, "POST", &path, alice, org, Some(body)).await }
+        };
+        let (st, r) = post(
+            "/api/v1/governance/markings".into(),
+            json!({ "key": "secret", "name": "Secret" }),
+        )
+        .await;
+        assert_eq!(st, 201, "{r}");
+        let (st, r) = post(
+            format!("/api/v1/ontology/objects/{object}/markings"),
+            json!({ "markings": ["secret"] }),
+        )
+        .await;
+        assert_eq!(st, 200, "{r}");
+        let bob = member_id(&server, &env.alice, org, "bob@example.com").await;
+        let (st, r) = post(
+            "/api/v1/governance/clearances".into(),
+            json!({ "user_id": bob, "marking_key": "secret", "purpose": "review", "days": 30 }),
+        )
+        .await;
+        assert_eq!(st, 201, "{r}");
+
+        let base = format!("/api/v1/docs/{secret}");
+        let body = Some(json!({ "label": "First" }));
+        let path = format!("{base}/versions");
+        let (st, v) = call(&server, "POST", &path, &env.bob, org, body).await;
+        assert_eq!(st, 201, "{v}");
+        let mut paths: Vec<String> = ["", "/text", "/versions", "/comments", "/mentions"]
+            .map(|p| format!("{base}{p}"))
+            .into();
+        paths.push(format!("{base}/backlinks"));
+        paths.push(format!("/api/v1/ontology/objects/{object}/pages"));
+        paths.push(format!("{base}/versions/1"));
+        for (token, status) in [(&env.bob, 200), (&env.alice, 404)] {
+            let res = server
+                .get(&format!("{base}/versions/1/pdf"))
+                .add_header("Authorization", format!("Bearer {token}"))
+                .add_header("X-Org-Id", org.to_string())
+                .await;
+            assert_eq!(res.status_code().as_u16(), status, "pdf");
+        }
+        for path in paths {
+            let (st, r) = get(path.clone(), &env.bob).await;
+            assert_eq!(st, 200, "cleared: {path} {r}");
+            let (st, r) = get(path.clone(), &env.alice).await;
+            assert_eq!(st, 404, "not cleared: {path} {r}");
+        }
+        let (_, list) = get("/api/v1/docs".into(), &env.alice).await;
+        assert_eq!(
+            (titles(&list), &list["count"]),
+            (vec!["Open page"], &json!(1))
+        );
+        let (_, list) = get("/api/v1/docs".into(), &env.bob).await;
+        assert_eq!(list["count"], 2);
+        let (st, _) = call(&server, "DELETE", &base, &env.alice, org, None).await;
+        assert_eq!(st, 404);
+
+        let mut ws = open(&server, &env.alice, org, &secret.to_string()).await;
+        match tokio::time::timeout(Duration::from_secs(5), ws.receive_message())
+            .await
+            .expect("close")
+        {
+            WsMessage::Close(Some(f)) => assert_eq!(u16::from(f.code), 4004),
+            other => panic!("expected close, got {other:?}"),
+        }
+        let mut ws = open(&server, &env.bob, org, &secret.to_string()).await;
+        assert!(matches!(next(&mut ws).await, Message::Sync(_)));
+    })
+    .await;
+}
