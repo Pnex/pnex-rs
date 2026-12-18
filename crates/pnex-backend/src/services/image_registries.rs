@@ -308,13 +308,7 @@ pub async fn update(
         (vault::READ, held_read, &input.read_secret),
         (vault::WRITE, held_write, &input.write_secret),
     ] {
-        let picked = matches!(given, Some(pnex_core::SecretFieldInput::Pick { .. }));
-        if moved && held.is_some() && picked && !by.can_write_secrets {
-            return Err(StoreError::DestinationLocked {
-                field: field.to_string(),
-            }
-            .into());
-        }
+        store::keep_destination(by.can_write_secrets, field, held, given.as_ref(), moved)?;
     }
     let w = writer(org_id, by);
     let read = vault::resolve(

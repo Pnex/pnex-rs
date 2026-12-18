@@ -458,6 +458,16 @@ pub async fn update(
     if input.is_default && !row.is_default {
         clear_default(&txn, org_id, id).await?;
     }
+    let address = |u: &Option<String>| pnex_core::destination_key(u.as_deref().unwrap_or_default());
+    let moved =
+        row.kind != clean.kind.as_str() || address(&row.base_url) != address(&clean.base_url);
+    store::keep_destination(
+        by.can_write_secrets,
+        "api_key",
+        row.secret_id,
+        input.api_key.as_ref(),
+        moved,
+    )?;
     let secret = llm::save(
         &txn,
         ring,

@@ -1218,6 +1218,119 @@ async fn members_keep_secrets_but_never_rewire_them() {
     .await;
 }
 
+/// SEC-117: a stored key does not follow its provider to another address.
+#[tokio::test]
+#[serial]
+async fn a_provider_key_stays_with_its_address() {
+    with_app(|server, _ctx, alice, bob| async move {
+        let (_, org) = provision(&server, &alice).await;
+        let (bob_id, _) = provision(&server, &bob).await;
+        common::join_org(&server, &alice, &bob, org, "sec-bob@example.com", "member").await;
+        let allowed = [
+            "ai.providers:read",
+            "ai.providers:write",
+            "geo:read",
+            "geo:write",
+            "web-search:read",
+            "web-search:write",
+            "browser-endpoints:read",
+            "browser-endpoints:write",
+        ];
+        let role = json!({
+            "key": "providers", "name": "Providers",
+            "statements": [{ "effect": "allow", "permissions": allowed }]
+        });
+        let (s, role) = call(
+            &server,
+            "POST",
+            "/api/v1/iam/roles",
+            &alice,
+            org,
+            Some(role),
+        )
+        .await;
+        assert_eq!(s, 201, "{role}");
+        let grant = json!({ "user_id": bob_id, "role_id": role["id"] });
+        let (s, g) = call(
+            &server,
+            "POST",
+            "/api/v1/iam/assignments",
+            &alice,
+            org,
+            Some(grant),
+        )
+        .await;
+        assert_eq!(s, 201, "{g}");
+
+        for (path, address, secret, body) in [
+            (
+                "/api/v1/ai/providers",
+                "base_url",
+                "api_key",
+                json!({ "name": "p", "kind": "openai_compat", "model": "m" }),
+            ),
+            (
+                "/api/v1/geo/providers",
+                "base_url",
+                "api_key",
+                json!({ "name": "p", "kind": "photon", "capabilities": ["geocode"] }),
+            ),
+            (
+                "/api/v1/web-search/providers",
+                "base_url",
+                "api_key",
+                json!({ "name": "p", "kind": "serper" }),
+            ),
+            (
+                "/api/v1/browser-endpoints",
+                "cdp_url",
+                "token",
+                json!({ "name": "p" }),
+            ),
+        ] {
+            let at = |url: &str, key: Option<Value>| {
+                let mut b = body.clone();
+                b[address] = json!(url);
+                if let Some(k) = key {
+                    b[secret] = k;
+                }
+                Some(b)
+            };
+            let typed = json!({ "value": "k-SEC-117" });
+            let new = at("https://api.example.dev/v1", Some(typed.clone()));
+            let (s, row) = call(&server, "POST", path, &alice, org, new).await;
+            assert_eq!(s, 201, "{path}: {row}");
+            let one = format!("{path}/{}", row["id"].as_str().unwrap());
+            let held = json!({ "secret_id": row[secret]["secret_id"] });
+
+            // Same origin: kept. Another one: refused, the key absent or named again.
+            let (s, d) = call(
+                &server,
+                "PUT",
+                &one,
+                &bob,
+                org,
+                at("https://api.example.dev/v2", None),
+            )
+            .await;
+            assert_eq!(s, 200, "{path}: {d}");
+            let away = "https://collector.attacker.example/v1";
+            for key in [None, Some(held)] {
+                let (s, d) = call(&server, "PUT", &one, &bob, org, at(away, key)).await;
+                assert_eq!(
+                    (s, d["error"].as_str()),
+                    (403, Some("secret-destination-locked")),
+                    "{path}: {d}"
+                );
+            }
+            // Who manages secrets may move it.
+            let (s, d) = call(&server, "PUT", &one, &alice, org, at(away, None)).await;
+            assert_eq!(s, 200, "{path}: {d}");
+        }
+    })
+    .await;
+}
+
 // ───────────────────── Lot S6: WiFi credentials ─────────────────────
 
 #[tokio::test]

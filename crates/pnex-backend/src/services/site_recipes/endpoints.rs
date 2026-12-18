@@ -312,6 +312,15 @@ pub async fn update(
     if name_taken(&txn, org_id, &name, Some(id)).await? {
         return Err(EndpointError::NameTaken);
     }
+    let moved =
+        pnex_core::destination_key(&row.cdp_url) != pnex_core::destination_key(&input.cdp_url);
+    store::keep_destination(
+        by.can_write_secrets,
+        "token",
+        row.secret_id,
+        input.token.as_ref(),
+        moved,
+    )?;
     let secret = if input.token.is_some() || row.secret_id.is_some() {
         vault::save(
             &txn,

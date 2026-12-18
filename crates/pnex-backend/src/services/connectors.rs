@@ -361,16 +361,13 @@ pub async fn update(
         });
     }
     // Naming the secret in place again is wiring it to the new host (R9).
-    let picked = matches!(
-        input.password,
-        Some(pnex_core::SecretFieldInput::Pick { .. })
-    );
-    if moved && held.is_some() && picked && !by.can_write_secrets {
-        return Err(StoreError::DestinationLocked {
-            field: "password".into(),
-        }
-        .into());
-    }
+    store::keep_destination(
+        by.can_write_secrets,
+        "password",
+        held,
+        input.password.as_ref(),
+        moved,
+    )?;
     let done = txn
         .execute_raw(stmt(
             "UPDATE connectors SET name = $3, kind = $4, host = $5, port = $6, database = $7, \

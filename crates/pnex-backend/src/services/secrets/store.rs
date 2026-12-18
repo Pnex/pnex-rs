@@ -299,6 +299,24 @@ impl SingleConsumer<'_> {
     }
 }
 
+/// Strict R9 for an object whose address changes: without secrets management, a
+/// typed secret may go to the new address, the stored one may not.
+pub fn keep_destination(
+    can_write_secrets: bool,
+    field: &str,
+    current: Option<Uuid>,
+    input: Option<&SecretFieldInput>,
+    moved: bool,
+) -> Result<(), StoreError> {
+    let typed = matches!(input, Some(SecretFieldInput::Value { .. }));
+    if moved && current.is_some() && !typed && !can_write_secrets {
+        return Err(StoreError::DestinationLocked {
+            field: field.to_string(),
+        });
+    }
+    Ok(())
+}
+
 /// Stores the secret field of a [`SingleConsumer`] and rewrites its usage.
 /// `input = None` keeps `current`; a dedicated secret no longer referenced
 /// is deleted. Returns the secret now referenced.

@@ -315,6 +315,15 @@ pub async fn update(
     if name_taken(&txn, org_id, &name, Some(id)).await? {
         return Err(ProviderError::NameTaken);
     }
+    let moved = row.kind != input.kind.as_str()
+        || pnex_core::destination_key(&row.base_url) != pnex_core::destination_key(&base_url);
+    store::keep_destination(
+        by.can_write_secrets,
+        "api_key",
+        row.secret_id,
+        input.api_key.as_ref(),
+        moved,
+    )?;
     let secret = if input.api_key.is_some() || row.secret_id.is_some() {
         vault::save(
             &txn,
