@@ -39,7 +39,11 @@ test('a chart is created, previewed while written and saved @charts', async ({ a
   const file = await saving;
   expect(file.suggestedFilename()).toMatch(/\.svg$/);
   const svg = readFileSync((await file.path())!, 'utf8');
-  expect(svg).toMatch(/^<svg[^>]+xmlns/);
+  const opens = await page.evaluate((text) => {
+    const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+    return doc.documentElement.tagName === 'svg' && !doc.querySelector('parsererror, script');
+  }, svg);
+  expect(opens).toBe(true);
   expect(svg).toContain('>B</text>');
   await text.fill(good.replace("'B', 5", "'B', 8"));
   await expect(page.getByTestId('chart-widget')).toContainText(app.t('chart-preview-save'));

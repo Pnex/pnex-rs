@@ -118,11 +118,13 @@ function svg(hostId) {
   const h = hosts[hostId];
   if (!h?.full) return null;
   const [width, height] = [h.chart.getWidth(), h.chart.getHeight()];
-  const chart = echarts.init(null, theme(), { renderer: 'svg', ssr: true, width, height });
+  const chart = echarts.init(document.createElement('div'), theme(), { renderer: 'svg', width, height });
   try {
     const surface = getComputedStyle(document.documentElement).getPropertyValue('--color-surface').trim();
     chart.setOption({ backgroundColor: surface, ...h.full, ...packed(h.full, h.rows, height), animation: false });
-    return chart.renderToSVGString();
+    chart.getZr().flush();
+    // Not `renderToSVGString`: it writes a color or a font of the document unescaped.
+    return new XMLSerializer().serializeToString(chart.getDom().querySelector('svg'));
   } finally {
     chart.dispose();
   }

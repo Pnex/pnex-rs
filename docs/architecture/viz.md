@@ -353,7 +353,7 @@ sequenceDiagram
 
 Un tableau de bord déclare des filtres (D1186). Un filtre a un nom, un type de D948 et une valeur par défaut. Un paramètre de graphique se lie à un filtre par `$<nom>`. Un graphique peut aussi émettre : `emits` relie une colonne à un filtre. Un clic sur une marque donne au filtre la valeur de cette colonne. Les autres graphiques liés relisent alors leurs lignes. Le graphique qui émet ne se filtre pas lui-même. Une pastille montre chaque filtre actif, avec un bouton pour l'effacer. Au save, le serveur refuse un `$<nom>` sans filtre du même nom (`chart-filter-missing`). Si une nouvelle version d'un graphique cite un filtre absent, le widget passe en gris avec cette raison.
 
-Chaque graphique affiché porte un bouton « Télécharger en SVG » (D1187). Le navigateur de la personne redessine le graphique hors de la page, à la taille affichée, avec les lignes déjà lues (`renderToSVGString`). Le serveur ne fait rien. Le PDF d'une page (D209, D832) demande un rendu par le navigateur du serveur : il attend le bloc de page qui affiche un graphique.
+Chaque graphique affiché porte un bouton « Télécharger en SVG » (D1187). Le navigateur de la personne redessine le graphique hors de la page, à la taille affichée, avec les lignes déjà lues. Il écrit le fichier par `XMLSerializer`, car `renderToSVGString` n'échappe ni une couleur ni une police du document. Le serveur ne fait rien. Le PDF d'une page (D209, D832) demande un rendu par le navigateur du serveur : il attend le bloc de page qui affiche un graphique.
 
 ## 4. Exigences
 
