@@ -514,6 +514,13 @@ async fn a_rule_of_the_org_chains_the_approvals_of_a_read() {
         assert_eq!(wants, [true, false], "only the read of the rule waits");
         let (_, v) = e.user(&e.alice, "PATCH", &settings, json!({ "keep_rows_hours": 12 })).await;
         assert_eq!(v["approvals"]["licence"]["required"], true, "an absent field keeps its value");
+        for bad in ["a b", "x\"; DROP", &"s".repeat(65)] {
+            assert_eq!(e.user(&e.alice, "PATCH", &settings, json!({ "journal_stream": bad })).await.0, 400, "{bad}");
+        }
+        let (_, v) = e.user(&e.alice, "PATCH", &settings, json!({ "journal_stream": "outpost_client_a" })).await;
+        assert_eq!(v["journal_stream"], "outpost_client_a");
+        let (_, v) = e.user(&e.alice, "PATCH", &settings, json!({ "journal_stream": "" })).await;
+        assert!(v.get("journal_stream").is_none(), "empty clears it: {v}");
 
         let case = e.case_of(e.alice.1).await;
         let read = |name: &str| json!({ "name": name, "version": 1, "params": {}, "case_id": case });

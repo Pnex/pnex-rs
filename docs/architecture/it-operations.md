@@ -606,7 +606,9 @@ Deux journaux portent le même numéro d'action. PNeX tient le sien (`external_c
 - Un paramètre marqué `sensitive` dans la politique est masqué. Les données lues et les secrets n'entrent jamais au journal.
 - Les plafonds et les numéros déjà joués survivent à un redémarrage (`usage.json`, à côté de l'identité). Un plantage en pleine lecture compte le maximum de lignes. Si ce fichier est illisible, l'outpost ne démarre pas. S'il ne peut pas l'écrire, il ne joue rien (`usage_not_kept`).
 - Chaque ligne porte un rang et l'empreinte de la ligne précédente. Une ligne retirée ou changée se voit.
-- PNeX compare les deux journaux. Une action présente d'un seul côté lève une alerte.
+- PNeX compare les deux journaux chaque heure (choix de Shan, 2026-12-18). Le collecteur du client envoie le journal de l'outpost dans un flux OpenObserve de l'org. Un Admin donne le nom de ce flux (`journal_stream`).
+- La comparaison a une heure de retard, pour laisser le collecteur livrer. Une action finie dans PNeX sans ligne au journal, ou une ligne pour une action inconnue de PNeX, prévient les Admins de l'org dans la cloche.
+- La comparaison lit au plus 10 000 lignes par heure et par outpost. Elle ne vérifie pas encore la chaîne des empreintes.
 - PNeX efface les lignes lues après une durée réglée par environnement : 24 heures par défaut, 30 jours au plus (choix de Shan, 2026-12-16). Le journal des demandes reste 90 jours.
 
 **Attention :** l'outpost connaît la personne par ce que PNeX lui dit. Si PNeX est compromis, ce nom peut être faux. Seule une action en mode `mfa` ou `signed` (D1028) le prouve.
@@ -1237,9 +1239,8 @@ Suite de l'outpost, dans cet ordre (état au 2026-12-17) :
 2. Essayer les outils de l'agent (D1337) avec un vrai LLM. Les tests emploient un outpost simulé.
 3. Essayer le job `release` de `images.yml` sur un premier tag `v*` (D1030). Ce pipeline n'a jamais tourné. Shan choisit la date, et reste sur `latest` d'ici là.
 4. Offrir l'agent validateur dans l'écran « Approbations » de l'outpost (D1345). Le serveur l'accepte, le sélecteur propose seulement Membre, Équipe et Rôle.
-5. Comparer automatiquement les deux journaux (D1325).
-6. Finir l'outil isolé (D1344, OT3 à OT6). Il porte la lecture d'une sauvegarde (D1024) et les commandes sur une VM.
-7. Coder les modes `mfa` et `signed` (D1028).
+5. Finir l'outil isolé (D1344, OT3 à OT6). Il porte la lecture d'une sauvegarde (D1024) et les commandes sur une VM.
+6. Coder les modes `mfa` et `signed` (D1028).
 
 Questions pour Shan :
 

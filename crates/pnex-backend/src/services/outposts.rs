@@ -14,17 +14,17 @@ use pnex_core::ontology::proposal::{
     REASON_MAX,
 };
 use pnex_core::outposts::{
-    approval_of, name_is_valid, OutpostAction, OutpostActionCreate, OutpostActionState,
-    OutpostActionView, OutpostApproval, OutpostCertificate, OutpostClaim, OutpostCode,
-    OutpostEnrol, OutpostOutcome, OutpostRead, OutpostResult, OutpostUpdate, OutpostView,
-    ENROL_CODE_PREFIX, EVERY_READ, NAME_MAX, READS_MAX,
+    approval_of, journal_stream_is_valid, name_is_valid, OutpostAction, OutpostActionCreate,
+    OutpostActionState, OutpostActionView, OutpostApproval, OutpostCertificate, OutpostClaim,
+    OutpostCode, OutpostEnrol, OutpostOutcome, OutpostRead, OutpostResult, OutpostUpdate,
+    OutpostView, ENROL_CODE_PREFIX, EVERY_READ, NAME_MAX, READS_MAX,
 };
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DatabaseTransaction, DbErr, QueryResult,
     Statement, TransactionTrait,
 };
 use serde::de::DeserializeOwned;
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 use uuid::Uuid;
 
 use crate::services::agent_gate;
@@ -46,6 +46,12 @@ const ACTIONS_KEPT: &str = "90 days";
 /// The outpost renews every day: it outlives a month without its server.
 const CERT_DAYS: i64 = 30;
 const SWEEP_EVERY: Duration = Duration::from_secs(60);
+/// D1325: the two journals are compared each hour, an hour behind for the collector.
+const JOURNAL_EVERY: Duration = Duration::from_secs(3600);
+const JOURNAL_LAG: &str = "1 hour";
+/// A line comes before its action ends, by the timeout of the action at most.
+const JOURNAL_BEFORE_H: i64 = 6;
+const JOURNAL_LINES_MAX: i64 = 10_000;
 
 #[derive(Debug)]
 pub enum OutpostError {
@@ -102,6 +108,7 @@ fn view(r: &QueryResult) -> Result<OutpostView, DbErr> {
         environment: r.try_get("", "environment")?,
         keep_rows_hours: r.try_get("", "keep_rows_hours")?,
         llm_rows: r.try_get("", "llm_rows")?,
+        journal_stream: r.try_get("", "journal_stream")?,
         online: r.try_get("", "online")?,
         policy_digest: r.try_get("", "policy_digest")?,
         outpost_version: r.try_get("", "outpost_version")?,
@@ -112,7 +119,8 @@ fn view(r: &QueryResult) -> Result<OutpostView, DbErr> {
 }
 
 const COLUMNS: &str =
-    "id, environment, keep_rows_hours, llm_rows, approvals, policy_digest, outpost_version, \
+    "id, environment, keep_rows_hours, llm_rows, approvals, journal_stream, policy_digest, \
+     outpost_version, \
      reads, last_seen_at, created_at, \
      COALESCE(last_seen_at > now() - interval '2 minutes', false) AS online";
 
@@ -243,7 +251,11 @@ pub async fn update(
             &format!(
                 "UPDATE outposts SET keep_rows_hours = COALESCE($3, keep_rows_hours), \
                    llm_rows = COALESCE($4, llm_rows), \
-                   approvals = COALESCE($5, approvals) \
+                   approvals = COALESCE($5, approvals), \
+                   journal_stream = CASE WHEN $6::text IS NULL THEN journal_stream \
+                     ELSE NULLIF($6, '') END, \
+                   journal_checked_until = CASE WHEN $6::text IS NULL THEN journal_checked_until \
+                     ELSE now() END \
                  WHERE org_id = $1 AND id = $2 AND revoked_at IS NULL RETURNING {COLUMNS}"
             ),
             vec![
@@ -252,6 +264,7 @@ pub async fn update(
                 change.keep_rows_hours.into(),
                 change.llm_rows.into(),
                 change.approvals.as_ref().map(|a| json!(a)).into(),
+                change.journal_stream.clone().into(),
             ],
         ))
         .await?
@@ -909,6 +922,191 @@ pub async fn finish(
     Ok(())
 }
 
+/// The actions an outpost's journal says it was asked for, with the time of the line
+/// (D1325). A collector sends a line as it is, as a text field, or with the record split
+/// into `record_<field>` fields: the three forms are read.
+pub fn journal_actions(hits: &[Value], environment: &str) -> Vec<(Uuid, DateTime<Utc>)> {
+    let record = |hit: &Value| -> Option<Map<String, Value>> {
+        if let Some(r) = hit.get("record").and_then(Value::as_object) {
+            return Some(r.clone());
+        }
+        let flat: Map<String, Value> = hit
+            .as_object()?
+            .iter()
+            .filter_map(|(k, v)| Some((k.strip_prefix("record_")?.to_string(), v.clone())))
+            .collect();
+        if !flat.is_empty() {
+            return Some(flat);
+        }
+        hit.as_object()?
+            .values()
+            .filter_map(Value::as_str)
+            .find_map(|text| {
+                let line: Value = serde_json::from_str(text.trim()).ok()?;
+                line.get("record")?.as_object().cloned()
+            })
+    };
+    hits.iter()
+        .filter_map(record)
+        .filter(|r| {
+            r.get("environment").and_then(Value::as_str) == Some(environment)
+                && matches!(
+                    r.get("event").and_then(Value::as_str),
+                    Some("action_requested" | "action_refused")
+                )
+        })
+        .filter_map(|r| {
+            let id = Uuid::parse_str(r.get("action")?.as_str()?).ok()?;
+            let at = DateTime::parse_from_rfc3339(r.get("at")?.as_str()?).ok()?;
+            Some((id, at.with_timezone(&Utc)))
+        })
+        .collect()
+}
+
+/// What one side holds and the other lacks: actions PneX saw end without a journal line,
+/// and journal lines in the window for actions PneX does not know.
+pub fn journal_gaps(
+    ended: &[Uuid],
+    known: &std::collections::HashSet<Uuid>,
+    journal: &[(Uuid, DateTime<Utc>)],
+    window: (DateTime<Utc>, DateTime<Utc>),
+) -> (Vec<Uuid>, Vec<Uuid>) {
+    let logged: std::collections::HashSet<Uuid> = journal.iter().map(|(id, _)| *id).collect();
+    let missing = ended
+        .iter()
+        .filter(|id| !logged.contains(id))
+        .copied()
+        .collect();
+    let mut unknown: Vec<Uuid> = journal
+        .iter()
+        .filter(|(id, at)| *at > window.0 && *at <= window.1 && !known.contains(id))
+        .map(|(id, _)| *id)
+        .collect();
+    unknown.sort();
+    unknown.dedup();
+    (missing, unknown)
+}
+
+/// Compares each outpost's journal with PneX's, an hour behind for the collector, and tells
+/// the admins of its org when an action shows on one side only (D1325).
+pub async fn compare_journals(app: &AppContext) -> Result<(), DbErr> {
+    let db = &app.db;
+    let Some(client) = crate::services::openobserve::OpenobserveSettings::from_config(&app.config)
+        .map(|s| crate::services::openobserve::client::Client::new(&s))
+    else {
+        return Ok(());
+    };
+    let due = db
+        .query_all_raw(stmt(
+            &format!(
+                "SELECT id, org_id, environment, journal_stream, journal_checked_until AS since, \
+                   now() - interval '{JOURNAL_LAG}' AS until FROM outposts \
+                 WHERE journal_stream IS NOT NULL AND revoked_at IS NULL \
+                   AND journal_checked_until <= now() - interval '{JOURNAL_LAG}'"
+            ),
+            vec![],
+        ))
+        .await?;
+    for row in due {
+        let id: Uuid = row.try_get("", "id")?;
+        let org_id: i64 = row.try_get("", "org_id")?;
+        let environment: String = row.try_get("", "environment")?;
+        let stream: String = row.try_get("", "journal_stream")?;
+        let since: DateTime<Utc> = row.try_get("", "since")?;
+        let until: DateTime<Utc> = row.try_get("", "until")?;
+        if !journal_stream_is_valid(&stream) {
+            continue;
+        }
+        let Some(creds) = crate::services::openobserve::provisioned_credentials(db, org_id)
+            .await
+            .map_err(DbErr::Custom)?
+        else {
+            continue;
+        };
+        // An action may end a while after its line: the journal is read from earlier on.
+        let found = client
+            .search_logs(
+                &creds.o2_org,
+                &format!("SELECT * FROM \"{stream}\" ORDER BY _timestamp ASC"),
+                (since - chrono::Duration::hours(JOURNAL_BEFORE_H)).timestamp_micros(),
+                Utc::now().timestamp_micros(),
+                0,
+                JOURNAL_LINES_MAX,
+                &creds.email_passcode,
+            )
+            .await;
+        let hits = match found {
+            Ok(found) => found.hits,
+            Err(e) if e.contains("not found") => Vec::new(),
+            Err(e) => {
+                tracing::warn!(outpost = %id, "journal not read: {e}");
+                continue;
+            }
+        };
+        // shortcut: past JOURNAL_LINES_MAX lines in the window, the rest is not read and
+        // its actions count as missing; page through the search if an outpost gets there.
+        let journal = journal_actions(&hits, &environment);
+        let ids = |rows: Vec<QueryResult>| {
+            rows.iter()
+                .map(|r| r.try_get::<Uuid>("", "id"))
+                .collect::<Result<Vec<_>, _>>()
+        };
+        let ended = ids(db
+            .query_all_raw(stmt(
+                "SELECT id FROM outpost_actions WHERE outpost_id = $1 \
+                   AND state IN ('succeeded', 'refused', 'failed', 'lost') \
+                   AND finished_at > $2 AND finished_at <= $3",
+                vec![id.into(), since.into(), until.into()],
+            ))
+            .await?)?;
+        let logged: Vec<Uuid> = journal.iter().map(|(a, _)| *a).collect();
+        let known = ids(db
+            .query_all_raw(stmt(
+                "SELECT id FROM outpost_actions WHERE outpost_id = $1 AND id = ANY($2)",
+                vec![id.into(), logged.into()],
+            ))
+            .await?)?
+        .into_iter()
+        .collect();
+        let (missing, unknown) = journal_gaps(&ended, &known, &journal, (since, until));
+        if !missing.is_empty() || !unknown.is_empty() {
+            tracing::warn!(outpost = %id, missing = missing.len(), unknown = unknown.len(),
+                "an action shows in one journal only");
+            let admins: Vec<i64> = db
+                .query_all_raw(stmt(
+                    "SELECT user_id FROM organization_members \
+                     WHERE org_id = $1 AND role IN ('owner', 'admin')",
+                    vec![org_id.into()],
+                ))
+                .await?
+                .iter()
+                .filter_map(|r| r.try_get("", "user_id").ok())
+                .collect();
+            let args = json!({
+                "title": environment, "missing": missing.len(), "unknown": unknown.len(),
+                "missing_ids": missing.iter().take(20).map(Uuid::to_string).collect::<Vec<_>>(),
+                "unknown_ids": unknown.iter().take(20).map(Uuid::to_string).collect::<Vec<_>>(),
+            });
+            crate::services::notices::notify(
+                db,
+                org_id,
+                &admins,
+                "outpost_journal_gap",
+                args.as_object().unwrap_or(&Map::new()),
+                Some(&format!("/outposts/{id}")),
+                Some(&environment),
+            )
+            .await?;
+        }
+        db.execute_raw(stmt(
+            "UPDATE outposts SET journal_checked_until = $2 WHERE id = $1",
+            vec![id.into(), until.into()],
+        ))
+        .await?;
+    }
+    Ok(())
+}
+
 /// Ends the reads nobody took or answered, erases the rows past their time, drops the old
 /// lines and the dead certificates.
 pub async fn sweep(db: &DatabaseConnection) -> Result<(), DbErr> {
@@ -936,6 +1134,18 @@ pub async fn sweep(db: &DatabaseConnection) -> Result<(), DbErr> {
 }
 
 pub fn spawn_sweeper(ctx: &AppContext) {
+    let app = ctx.clone();
+    tokio::spawn(async move {
+        loop {
+            tokio::time::sleep(JOURNAL_EVERY).await;
+            if crate::services::singleton::my_turn(&app.db, "outpost-journals", JOURNAL_EVERY).await
+            {
+                if let Err(e) = compare_journals(&app).await {
+                    tracing::warn!("outpost journal comparison failed: {e}");
+                }
+            }
+        }
+    });
     let db = ctx.db.clone();
     tokio::spawn(async move {
         loop {
@@ -947,4 +1157,61 @@ pub fn spawn_sweeper(ctx: &AppContext) {
             }
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_journal_line_is_read_in_the_three_forms_of_a_collector() {
+        let a = Uuid::new_v4();
+        let record = json!({ "event": "action_requested", "action": a, "environment": "prod",
+            "at": "2026-12-18T01:00:00Z", "seq": 3 });
+        let line = json!({ "hash": "h", "record": record }).to_string();
+        let flat: Map<String, Value> = record
+            .as_object()
+            .unwrap()
+            .iter()
+            .map(|(k, v)| (format!("record_{k}"), v.clone()))
+            .collect();
+        let other = json!({ "record": { "event": "action_requested", "action": Uuid::new_v4(),
+            "environment": "test", "at": "2026-12-18T01:00:00Z" } });
+        let started = json!({ "record": { "event": "started", "environment": "prod",
+            "at": "2026-12-18T01:00:00Z" } });
+        let hits = [
+            json!({ "hash": "h", "record": record }),
+            Value::Object(flat),
+            json!({ "log": line, "kubernetes_pod_name": "outpost-0" }),
+            other,
+            started,
+        ];
+        let found = journal_actions(&hits, "prod");
+        assert_eq!(found.len(), 3, "{found:?}");
+        assert!(found.iter().all(|(id, _)| *id == a));
+    }
+
+    #[test]
+    fn an_action_on_one_side_only_is_a_gap() {
+        let at = |h| {
+            DateTime::parse_from_rfc3339(&format!("2026-12-18T{h:02}:00:00Z"))
+                .unwrap()
+                .to_utc()
+        };
+        let (both, silent, forged, old) = (
+            Uuid::new_v4(),
+            Uuid::new_v4(),
+            Uuid::new_v4(),
+            Uuid::new_v4(),
+        );
+        let journal = [(both, at(2)), (forged, at(3)), (old, at(0))];
+        let known = [both].into_iter().collect();
+        let (missing, unknown) = journal_gaps(&[both, silent], &known, &journal, (at(1), at(4)));
+        assert_eq!(missing, [silent], "ended in PneX, absent from the journal");
+        assert_eq!(
+            unknown,
+            [forged],
+            "a line outside the window waits for its own check"
+        );
+    }
 }

@@ -14,11 +14,12 @@ use crate::components::badges::date_label;
 use crate::util::sleep;
 
 /// Kinds the app has a text for; any other shows a generic line.
-const KINDS: [&str; 4] = [
+const KINDS: [&str; 5] = [
     "proposal_request",
     "proposal_reminder",
     "proposal_escalated",
     "proposal_expired",
+    "outpost_journal_gap",
 ];
 
 /// The notice's text, from its kind and its arguments.

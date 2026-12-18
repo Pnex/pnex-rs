@@ -22285,6 +22285,13 @@
               "null"
             ]
           },
+          "journal_stream": {
+            "description": "The OpenObserve log stream of the org where the client's collector sends the\noutpost's journal (D1325): PneX compares it with its own each hour. Empty: none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "keep_rows_hours": {
             "description": "1 to 720 hours; a shorter time also applies to the rows already there.",
             "format": "int32",
@@ -22325,6 +22332,13 @@
           "id": {
             "format": "uuid",
             "type": "string"
+          },
+          "journal_stream": {
+            "description": "Where PneX reads the outpost's own journal, if anywhere (D1325).",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "keep_rows_hours": {
             "format": "int32",
@@ -100318,7 +100332,7 @@
                 }
               }
             },
-            "description": "Invalid `keep_rows_hours` or `approvals` (`routing.<field>`)"
+            "description": "Invalid `keep_rows_hours`, `journal_stream` or `approvals` (`routing.<field>`)"
           },
           "401": {
             "content": {

@@ -176,6 +176,15 @@ pub struct OutpostUpdate {
     /// The approval rules by read name, `*` for the others; replaces them all.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approvals: Option<BTreeMap<String, OutpostApproval>>,
+    /// The OpenObserve log stream of the org where the client's collector sends the
+    /// outpost's journal (D1325): PneX compares it with its own each hour. Empty: none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub journal_stream: Option<String>,
+}
+
+/// A log stream name: letters, digits and `_`, 64 at most.
+pub fn journal_stream_is_valid(name: &str) -> bool {
+    name.len() <= 64 && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
 }
 
 /// Asks for a read whose policy wants an approval: it waits in the proposals inbox.
@@ -215,6 +224,9 @@ pub struct OutpostView {
     /// The approval rules by read name, `*` for the others (D1345).
     #[serde(default)]
     pub approvals: BTreeMap<String, OutpostApproval>,
+    /// Where PneX reads the outpost's own journal, if anywhere (D1325).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub journal_stream: Option<String>,
     /// Seen within the last two minutes.
     pub online: bool,
     /// SHA-256 of the policy it announced last.

@@ -273,7 +273,7 @@ async fn detail(
     request_body = OutpostUpdate,
     responses(
         (status = 200, body = OutpostView),
-        (status = 400, description = "Invalid `keep_rows_hours` or `approvals` (`routing.<field>`)", body = ErrorDetail),
+        (status = 400, description = "Invalid `keep_rows_hours`, `journal_stream` or `approvals` (`routing.<field>`)", body = ErrorDetail),
         (status = 403, description = "Missing permission (`access-denied`)", body = ErrorDetail),
         (status = 404, description = "Not in this org (`outpost-not-found`)", body = ErrorDetail)
     ),
@@ -289,6 +289,16 @@ async fn update(
     if !body.keep_rows_hours.is_none_or(hours_are_valid) {
         return Ok(super::field_error(
             "keep_rows_hours",
+            err_codes::FIELD_INVALID,
+        ));
+    }
+    if !body
+        .journal_stream
+        .as_deref()
+        .is_none_or(pnex_core::outposts::journal_stream_is_valid)
+    {
+        return Ok(super::field_error(
+            "journal_stream",
             err_codes::FIELD_INVALID,
         ));
     }
