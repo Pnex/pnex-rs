@@ -8258,6 +8258,7 @@ agents-env-builds-hint = Activating a build changes the image of the next runs.
 agents-env-log = Build log
 agents-env-log-of = Log of build v{ $v }
 agents-env-log-empty = No log yet. It fills in during the build.
+agents-env-log-none = This build failed without a log, often before it started. Check the secrets of its image registry, then build again.
 agents-edit-task = Task
 agents-edit-task-hint = What the agent does, in one sentence.
 agents-edit-where = Where it works

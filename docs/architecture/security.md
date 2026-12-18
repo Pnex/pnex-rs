@@ -753,6 +753,7 @@ classDiagram
 - Chiffrement AES-256-GCM (aws-lc-rs), nonce aléatoire de 12 octets par écriture, avec la clé de données du propriétaire (§9.8, D1103). L'AAD lie le texte chiffré au domaine (`pnex-secret-v2`), au propriétaire et à la ligne. Une ligne recopiée sur une autre org ou un autre secret ne se déchiffre pas (D112).
 - Le fournisseur de clé maître est obligatoire au boot. Sans lui, le serveur refuse de démarrer (D112, D1104).
 - `secret_usages` est réécrit à chaque sauvegarde d'un consommateur. Il sert la colonne « utilisé par » et le refus de suppression (409 `secret-in-use`, D114).
+- Une colonne qui nomme un secret porte une clé étrangère `ON DELETE SET NULL` vers `org_secrets`. Un secret effacé laisse donc un champ vide, jamais une référence morte (D114).
 - Un **secret dédié** est créé par une saisie au lieu fonctionnel. Il porte un nom dérivé de son lieu et disparaît avec son consommateur s'il n'a plus d'usage.
 
 Consommateurs actuels (`services/secrets/`) : canaux de notification, nœud `named_request`, WiFi, fournisseurs LLM, connecteurs, boîtes mail, flux média, fournisseurs géo, recherche web, points d'accès navigateur, registres d'images.

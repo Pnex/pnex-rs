@@ -52,6 +52,7 @@ Each scan produces an SBOM, the list of what the image contains, in the CycloneD
 
 ## The journal of a build
 - When a build ends, its runner sends the last lines of the build, secrets masked. Read them on the build to see why it failed.
+- **A failed build without a log** often stopped before it started. In the Image registries tab, check that the registry of this environment shows its write secret as set, type it again if not, then start a new build.
 - `environment-build-logs-unavailable`: the journal cannot be read on this deployment right now; the build itself is not affected.
 
 ## The scan policy

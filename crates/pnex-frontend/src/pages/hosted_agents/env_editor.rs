@@ -314,6 +314,10 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
         (dockerfile().len() + files().values().map(String::len).sum::<usize>()).div_ceil(1024);
     let open_name = selected.clone().unwrap_or_else(|| "Dockerfile".to_string());
     let args_count = build_args().len();
+    let log_empty = match &logged {
+        Some(b) if b.state == EnvironmentBuildState::Failed => t!("agents-env-log-none").to_string(),
+        _ => t!("agents-env-log-empty").to_string(),
+    };
     let dock_title = match &logged {
         Some(b) => t!("agents-env-log-of", v : b.number).to_string(),
         None => t!("agents-env-log").to_string(),
@@ -481,7 +485,7 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
                             }
                         },
                         open: output_open,
-                        super::JobLog { log, empty: t!("agents-env-log-empty").to_string() }
+                        super::JobLog { log, empty: log_empty }
                     }
                 }
             },

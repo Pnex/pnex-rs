@@ -573,7 +573,7 @@ async fn a_build_goes_through_a_runner_and_ends_on_a_digest() {
 #[tokio::test]
 #[serial]
 async fn building_needs_its_right_and_a_write_secret() {
-    with_app(|server, env| async move {
+    with_db(|server, env, db| async move {
         unsafe { std::env::set_var("PNEX_IMAGE_BUILDER", BUILDER) };
         let a = personal_org(&server, &env.alice).await;
         let b = personal_org(&server, &env.bob).await;
@@ -629,6 +629,19 @@ async fn building_needs_its_right_and_a_write_secret() {
         .await;
         assert_eq!(s, 409, "{d}");
         assert_eq!(d["error"], "environment-build-no-write-secret", "{d}");
+
+        // The vault lost the write secret behind a registry that still names it.
+        sea_orm::ConnectionTrait::execute_unprepared(&db, "DELETE FROM org_secrets")
+            .await
+            .unwrap();
+        let (s, d) = call(&server, &env.alice, a, "POST", &start, None).await;
+        assert_eq!(s, 409, "{d}");
+        assert_eq!(d["error"], "environment-build-no-write-secret", "{d}");
+        let regs = "/api/v1/image-registries";
+        let (_, r) = call(&server, &env.alice, a, "GET", regs, None).await;
+        for r in r["results"].as_array().unwrap() {
+            assert_eq!(r["has_write_secret"], false, "{r}");
+        }
 
         // Bob as a viewer reads, and cannot build.
         common::join_org(

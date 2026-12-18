@@ -8254,6 +8254,7 @@ agents-env-builds-hint = Activer un build change l'image des prochaines exécuti
 agents-env-log = Journal du build
 agents-env-log-of = Journal du build v{ $v }
 agents-env-log-empty = Pas encore de journal. Il se remplit pendant le build.
+agents-env-log-none = Ce build a échoué sans journal, souvent avant de démarrer. Vérifiez les secrets de son registre d'images, puis relancez-le.
 agents-edit-task = Tâche
 agents-edit-task-hint = Ce que l'agent fait, en une phrase.
 agents-edit-where = Où il travaille

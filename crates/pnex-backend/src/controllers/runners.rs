@@ -378,6 +378,10 @@ async fn claim(State(ctx): State<AppContext>, headers: HeaderMap) -> Result<Resp
         // Nothing to run with: the job fails here, and never reaches a pod.
         let Some(input) = input else {
             let id = parse_id(&job.id)?;
+            tracing::warn!(
+                job = job.id,
+                "build input not readable: registry, version or secret"
+            );
             let failed = RunnerJobFinish {
                 outcome: RunnerJobOutcome::Internal,
                 exit_code: None,
