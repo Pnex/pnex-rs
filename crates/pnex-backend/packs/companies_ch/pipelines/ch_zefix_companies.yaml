@@ -1,0 +1,82 @@
+# The Swiss commercial register (Zefix, Federal Office of Justice) as a
+# Table, once a month: every active entity of the register, ~800k, read from
+# the federal linked-data service LINDAS in one CSV (~480 MB, ~2 min). The
+# register publishes no status (all are active), no creation date, no NOGA
+# activity and no headcount; branches are their own entries (legal forms
+# 0151, 0111) with no link to their head office. Same bytes as last month:
+# nothing is written. Terms of use "Provide the source" (cite the FOJ/Zefix).
+key: ch_zefix_companies
+name: Switzerland, commercial register (Zefix)
+hosts: [lindas.admin.ch]
+large: true
+schedule: 24h
+steps:
+  - enumerate:
+      as: months
+      track: true
+      empty: retry
+      retry_days: 1
+      cross: [{ as: month, periods: month, from: this_month }]
+  - fetch:
+      as: file
+      for_each: months
+      url: "https://lindas.admin.ch/query"
+      headers: { Accept: text/csv, User-Agent: "Mozilla/5.0 (X11; Linux x86_64) data-pipeline" }
+      max_bytes: 1500000000
+      skip_if_unchanged: true
+      params:
+        query: |
+          PREFIX schema: <http://schema.org/>
+          PREFIX admin: <https://schema.ld.admin.ch/>
+          SELECT ?ehraid ?uid ?chid ?legal_name ?legal_form ?bfs_municipality ?street ?postcode ?locality ?canton ?purpose WHERE {
+            ?c a admin:ZefixOrganisation ; schema:legalName ?legal_name ; schema:additionalType ?lf ; admin:municipality ?m ; schema:address ?a .
+            BIND(STRAFTER(STR(?lf), "legalforms/") AS ?legal_form)
+            BIND(STRAFTER(STR(?m), "municipality/") AS ?bfs_municipality)
+            ?c schema:identifier ?ie . ?ie schema:name "CompanyEHRAID" ; schema:value ?ehraid .
+            OPTIONAL { ?c schema:identifier ?iu . ?iu schema:name "CompanyUID" ; schema:value ?uid . }
+            OPTIONAL { ?c schema:identifier ?ic . ?ic schema:name "CompanyCHID" ; schema:value ?chid . }
+            OPTIONAL { ?a schema:streetAddress ?street } OPTIONAL { ?a schema:postalCode ?postcode }
+            OPTIONAL { ?a schema:addressLocality ?locality } OPTIONAL { ?a schema:addressRegion ?canton }
+            OPTIONAL { ?c schema:description ?purpose }
+          }
+  - read:
+      as: rows
+      from: file
+      format: csv
+      columns:
+        - { name: ehraid, at: ehraid }
+        - { name: uid, at: uid, optional: true }
+        - { name: chid, at: chid, optional: true }
+        - { name: name, at: legal_name }
+        - { name: legal_form, at: legal_form, optional: true }
+        - { name: bfs_municipality, at: bfs_municipality, optional: true }
+        - { name: street, at: street, optional: true }
+        - { name: postcode, at: postcode, optional: true }
+        - { name: city, at: locality, optional: true }
+        - { name: canton, at: canton, optional: true }
+        - { name: purpose, at: purpose, optional: true }
+  # A company with its purpose in several languages comes on several rows; the
+  # UID is written as the register shows it, CHE-123.456.789.
+  - sql:
+      as: companies
+      sql: |
+        SELECT ehraid,
+               max(CASE WHEN uid IS NOT NULL THEN concat('CHE-', substr(uid, 4, 3), '.', substr(uid, 7, 3), '.', substr(uid, 10, 3)) END) AS uid,
+               max(chid) AS chid, max(name) AS name, max(legal_form) AS legal_form,
+               max(bfs_municipality) AS bfs_municipality, max(street) AS street, max(postcode) AS postcode,
+               max(city) AS city, max(canton) AS canton, min(purpose) AS purpose
+        FROM rows
+        GROUP BY ehraid
+  - write: { from: companies, table: { name: ch_zefix_companies, replace: true, retain_days: 7, compact_sort: [canton, name], checks: { max_drop_pct: 20, unique: [ehraid] } } }
+tests:
+  - name: one row per company, the UID written as the register shows it
+    today: "2026-12-18"
+    given:
+      # The query, encoded as the fetch sends it.
+      ? "https://lindas.admin.ch/query?query=PREFIX+schema%3A+%3Chttp%3A%2F%2Fschema.org%2F%3E%0APREFIX+admin%3A+%3Chttps%3A%2F%2Fschema.ld.admin.ch%2F%3E%0ASELECT+%3Fehraid+%3Fuid+%3Fchid+%3Flegal_name+%3Flegal_form+%3Fbfs_municipality+%3Fstreet+%3Fpostcode+%3Flocality+%3Fcanton+%3Fpurpose+WHERE+%7B%0A++%3Fc+a+admin%3AZefixOrganisation+%3B+schema%3AlegalName+%3Flegal_name+%3B+schema%3AadditionalType+%3Flf+%3B+admin%3Amunicipality+%3Fm+%3B+schema%3Aaddress+%3Fa+.%0A++BIND%28STRAFTER%28STR%28%3Flf%29%2C+%22legalforms%2F%22%29+AS+%3Flegal_form%29%0A++BIND%28STRAFTER%28STR%28%3Fm%29%2C+%22municipality%2F%22%29+AS+%3Fbfs_municipality%29%0A++%3Fc+schema%3Aidentifier+%3Fie+.+%3Fie+schema%3Aname+%22CompanyEHRAID%22+%3B+schema%3Avalue+%3Fehraid+.%0A++OPTIONAL+%7B+%3Fc+schema%3Aidentifier+%3Fiu+.+%3Fiu+schema%3Aname+%22CompanyUID%22+%3B+schema%3Avalue+%3Fuid+.+%7D%0A++OPTIONAL+%7B+%3Fc+schema%3Aidentifier+%3Fic+.+%3Fic+schema%3Aname+%22CompanyCHID%22+%3B+schema%3Avalue+%3Fchid+.+%7D%0A++OPTIONAL+%7B+%3Fa+schema%3AstreetAddress+%3Fstreet+%7D+OPTIONAL+%7B+%3Fa+schema%3ApostalCode+%3Fpostcode+%7D%0A++OPTIONAL+%7B+%3Fa+schema%3AaddressLocality+%3Flocality+%7D+OPTIONAL+%7B+%3Fa+schema%3AaddressRegion+%3Fcanton+%7D%0A++OPTIONAL+%7B+%3Fc+schema%3Adescription+%3Fpurpose+%7D%0A%7D%0A"
+      : zefix_companies.csv
+    expect:
+      companies:
+        rows: 2
+        contains:
+          - { ehraid: "3", uid: CHE-103.247.810, name: A + A Assureurs Associés SA, city: Genève, canton: GE, postcode: "1201" }

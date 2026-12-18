@@ -1,0 +1,121 @@
+# The establishments of Mexico (INEGI DENUE) as a Table, once a month: every
+# business location of the 32 states, about 6 million, with its trade name,
+# legal name when known, SCIAN activity, headcount band and position. DENUE
+# has no company number (the RFC is not published): sites of one company are
+# grouped only by their legal name (raz_social), often empty. The file
+# addresses never change; INEGI refreshes them about twice a year, so most
+# months bring the same bytes and the write is skipped (D349). A missing file
+# is an HTML page with status 200: its unpack fails and the month is asked
+# again the next day. Términos de Libre Uso de la Información del INEGI
+# (reuse allowed, cite INEGI).
+key: mx_denue_establishments
+name: Mexico, establishments directory (DENUE)
+hosts: [www.inegi.org.mx]
+large: true
+schedule: 24h
+steps:
+  - enumerate:
+      as: months
+      track: true
+      empty: retry
+      retry_days: 1
+      cross: [{ as: month, periods: month, from: this_month }]
+  # One file per state; the State of Mexico (15) comes in two parts.
+  - sql:
+      as: files
+      sql: |
+        SELECT concat('https://www.inegi.org.mx/contenidos/masiva/denue/denue_', part, '_csv.zip') AS url
+        FROM months CROSS JOIN (VALUES ('01'),('02'),('03'),('04'),('05'),('06'),('07'),('08'),('09'),('10'),
+          ('11'),('12'),('13'),('14'),('15_1'),('15_2'),('16'),('17'),('18'),('19'),('20'),('21'),('22'),
+          ('23'),('24'),('25'),('26'),('27'),('28'),('29'),('30'),('31'),('32')) AS parts(part)
+  - fetch: { as: zip, for_each: files, url: "{{url}}", every: 2s, max_bytes: 200000000 }
+  - unpack: { as: csv, from: zip, entries: ["conjunto_de_datos/*.csv"] }
+  - read:
+      as: rows
+      from: csv
+      format: csv
+      encoding: latin1
+      columns:
+        - { name: id, at: ID }
+        - { name: clee, at: CLEE }
+        - { name: name, at: NOM_ESTAB, optional: true }
+        - { name: legal_name, at: RAZ_SOCIAL, optional: true }
+        - { name: scian, at: CODIGO_ACT, optional: true }
+        - { name: activity, at: NOMBRE_ACT, optional: true }
+        - { name: headcount_band, at: PER_OCU, optional: true }
+        - { name: street_type, at: TIPO_VIAL, optional: true }
+        - { name: street, at: NOM_VIAL, optional: true }
+        - { name: number, at: NUMERO_EXT, optional: true }
+        - { name: settlement, at: NOMB_ASENT, optional: true }
+        - { name: postcode, at: COD_POSTAL, optional: true }
+        - { name: state_code, at: CVE_ENT, optional: true }
+        - { name: state, at: ENTIDAD, optional: true }
+        - { name: municipality_code, at: CVE_MUN, optional: true }
+        - { name: municipality, at: MUNICIPIO, optional: true }
+        - { name: locality, at: LOCALIDAD, optional: true }
+        - { name: phone, at: TELEFONO, optional: true }
+        - { name: email, at: CORREOELEC, optional: true }
+        - { name: website, at: WWW, optional: true }
+        - { name: lat, at: LATITUD, type: float, optional: true }
+        - { name: lon, at: LONGITUD, type: float, optional: true }
+        - { name: registered_on, at: FECHA_ALTA, optional: true }
+  # Bands as numbers, as `companies` keeps a headcount: targeting reads them across countries.
+  - sql:
+      as: establishments
+      sql: |
+        SELECT id, clee, btrim(name) AS name, btrim(legal_name) AS legal_name, scian, activity, headcount_band,
+               CASE headcount_band WHEN '0 a 5 personas' THEN 0 WHEN '6 a 10 personas' THEN 6
+                 WHEN '11 a 30 personas' THEN 11 WHEN '31 a 50 personas' THEN 31 WHEN '51 a 100 personas' THEN 51
+                 WHEN '101 a 250 personas' THEN 101 WHEN '251 y más personas' THEN 251 END AS headcount_min,
+               CASE headcount_band WHEN '0 a 5 personas' THEN 5 WHEN '6 a 10 personas' THEN 10
+                 WHEN '11 a 30 personas' THEN 30 WHEN '31 a 50 personas' THEN 50 WHEN '51 a 100 personas' THEN 100
+                 WHEN '101 a 250 personas' THEN 250 END AS headcount_max,
+               btrim(concat_ws(' ', street_type, street, number)) AS address, btrim(settlement) AS settlement,
+               postcode, state_code, state, municipality_code, btrim(municipality) AS municipality,
+               btrim(locality) AS locality, phone, lower(email) AS email, lower(website) AS website,
+               lat, lon, registered_on
+        FROM rows
+  - write: { from: establishments, table: { name: mx_denue_establishments, replace: true, retain_days: 7, compact_sort: [state_code, legal_name], checks: { max_drop_pct: 20, unique: [id] } } }
+tests:
+  - name: the establishments of every state, accents read from Latin-1, bands as numbers
+    today: "2026-12-18"
+    given:
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_01_csv.zip": denue_01.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_02_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_03_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_04_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_05_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_06_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_07_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_08_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_09_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_10_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_11_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_12_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_13_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_14_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_15_1_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_15_2_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_16_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_17_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_18_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_19_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_20_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_21_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_22_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_23_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_24_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_25_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_26_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_27_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_28_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_29_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_30_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_31_csv.zip": denue_empty.zip
+      "https://www.inegi.org.mx/contenidos/masiva/denue/denue_32_csv.zip": denue_empty.zip
+    expect:
+      establishments:
+        rows: 3
+        contains:
+          - { id: "11845140", name: ABONO DE LOMBRIZ EL AGUILA, municipality: Tepezalá, headcount_min: "0", headcount_max: "5", postcode: "20635" }
+          - { id: "6862345", legal_name: AGROPECUARIA CHARCOS DE QUEZADA SA, headcount_min: "11", email: administracion@agropecuariacharcos.com.mx }

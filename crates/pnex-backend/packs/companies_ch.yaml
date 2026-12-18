@@ -1,0 +1,30 @@
+# Country pack "Swiss companies": the Swiss commercial register (Zefix,
+# Federal Office of Justice) as a Table, read once a month from the federal
+# linked-data service LINDAS, and a question that finds a company in it from
+# a flow or an analysis, with no call outside. Every row is an active entity;
+# the register publishes no creation date, no NOGA activity and no headcount.
+# Terms of use "Provide the source".
+key: companies_ch
+name: Swiss companies
+names: {fr: "Entreprises suisses"}
+version: "1.0.0"
+requires: []
+description: The Swiss commercial register (Zefix) as a Table, read once a month, and a search by name.
+descriptions: {fr: "Le registre suisse du commerce (Zefix) en Table, lu une fois par mois, et une recherche par nom."}
+queries:
+  - key: ch_company_by_name
+    name: Swiss companies by name
+    names: {fr: "Entreprises suisses par nom"}
+    description: Active entities of the Swiss commercial register whose name holds these words, the ones in the city or canton first, then the shortest name.
+    params:
+      - { name: name, type: text, description: "Words of the name, in order. Leave out the legal form (AG, GmbH, SA)." }
+      - { name: city, type: text, optional: true, description: "City of the registered office." }
+      - { name: canton, type: text, optional: true, description: "Canton code, such as ZH or GE." }
+    sql: |
+      SELECT uid, chid, ehraid, name, legal_form, street, postcode, city, canton, purpose
+      FROM ch_zefix_companies
+      WHERE strpos(translate(upper(name), 'ÀÂÄÁÇÉÈÊËÍÎÏÑÓÔÖÚÙÛÜ', 'AAAACEEEEIIINOOOUUUU'),
+                   translate(upper(btrim({{name}})), 'ÀÂÄÁÇÉÈÊËÍÎÏÑÓÔÖÚÙÛÜ', 'AAAACEEEEIIINOOOUUUU')) > 0
+      ORDER BY (upper(city) = upper(btrim(coalesce({{city}}, ''))) OR canton = upper(btrim(coalesce({{canton}}, '')))) DESC,
+               character_length(name), uid
+      LIMIT 20

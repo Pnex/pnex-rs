@@ -1,0 +1,33 @@
+# Country pack "Canadian companies": the federal corporations register of
+# Canada (Corporations Canada) as a Table, read once a month, and a question
+# that finds a corporation in it from a flow or an analysis. Companies
+# incorporated in a province are not in it; the register publishes no
+# activity code and no headcount. The Quebec register (REQ) is left out: its
+# file sits behind a bot challenge and its licence forbids commercial use.
+# Open Government Licence - Canada.
+key: companies_ca
+name: Canadian companies
+names: {fr: "Entreprises canadiennes"}
+version: "1.0.0"
+requires: []
+description: The Canadian federal corporations register as a Table, read once a month, and a search by name.
+descriptions: {fr: "Le registre fédéral canadien des sociétés en Table, lu une fois par mois, et une recherche par nom."}
+queries:
+  - key: ca_company_by_name
+    name: Canadian federal corporations by name
+    names: {fr: "Sociétés fédérales canadiennes par nom"}
+    description: Active federal corporations of Canada whose name (English or French form) holds these words, the ones in the city or province first, then the shortest name.
+    params:
+      - { name: name, type: text, description: "Words of the name, in order. Leave out Inc., Ltd., Corp." }
+      - { name: city, type: text, optional: true, description: "City of the registered office." }
+      - { name: province, type: text, optional: true, description: "Province code, such as QC or ON." }
+    sql: |
+      SELECT corporation_number, bn, name, other_name, legislation, status_detail, created_on,
+             street, street2, city, province, postcode
+      FROM ca_federal_corporations
+      WHERE strpos(translate(upper(concat_ws(' ', name, other_name)), 'ÀÂÄÁÇÉÈÊËÍÎÏÑÓÔÖÚÙÛÜ', 'AAAACEEEEIIINOOOUUUU'),
+                   translate(upper(btrim({{name}})), 'ÀÂÄÁÇÉÈÊËÍÎÏÑÓÔÖÚÙÛÜ', 'AAAACEEEEIIINOOOUUUU')) > 0
+      ORDER BY (translate(upper(city), 'ÉÈÊÀÂÔÎÇ', 'EEEAAOIC') = translate(upper(btrim(coalesce({{city}}, ''))), 'ÉÈÊÀÂÔÎÇ', 'EEEAAOIC')
+                OR province = upper(btrim(coalesce({{province}}, '')))) DESC,
+               character_length(name), corporation_number
+      LIMIT 20

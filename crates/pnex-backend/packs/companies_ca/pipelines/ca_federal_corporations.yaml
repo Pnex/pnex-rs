@@ -1,0 +1,73 @@
+# The federal register of Canada (Corporations Canada) as a Table, once a
+# month: every active corporation under a federal act, business (CBCA) and
+# not-for-profit, ~700k. Companies incorporated in a province are not in it.
+# The register publishes no activity code and no headcount. A month whose
+# files are not out yet is asked again the next day. Open Government Licence
+# - Canada (reuse allowed with attribution).
+key: ca_federal_corporations
+name: Canada, federal corporations register
+hosts: [open.canada.ca, d4bf66bykfyaf.cloudfront.net]
+large: true
+schedule: 24h
+steps:
+  - enumerate:
+      as: months
+      track: true
+      empty: retry
+      retry_days: 1
+      cross: [{ as: month, periods: month, from: this_month }]
+  - fetch: { as: catalogue, for_each: months, url: "https://open.canada.ca/data/api/3/action/package_show?id=0032ce54-c5dd-4b66-99a0-320a7b5e99f2" }
+  - extract:
+      as: files
+      from: catalogue
+      json: /result/resources
+      where: { url: "*/corporations-active-*-en.csv" }
+  - sql: { as: fresh, sql: "SELECT url FROM files WHERE starts_with(last_modified, month)" }
+  - fetch: { as: file, for_each: fresh, url: "{{url}}", max_bytes: 1000000000 }
+  - read:
+      as: rows
+      from: file
+      format: csv
+      where: { status: ["Active"] }
+      columns:
+        - { name: corporation_number, at: Corporation number }
+        - { name: bn, at: "Business number (BN)", optional: true }
+        - { name: name, at: Corporate name - form 1 }
+        - { name: other_name, at: Corporate name - form 2, optional: true }
+        - { name: legislation, at: Governing legislation, optional: true }
+        - { name: status, at: Status }
+        - { name: status_detail, at: Status Detail, optional: true }
+        - { name: created_on, at: Anniversary date, type: date, optional: true }
+        - { name: last_filing_year, at: Year of last annual filing, optional: true }
+        - { name: street, at: Street, optional: true }
+        - { name: street2, at: Street 2, optional: true }
+        - { name: city, at: City/town, optional: true }
+        - { name: province, at: Province/territory, optional: true }
+        - { name: country, at: Country, optional: true }
+        - { name: postcode, at: Postal code, optional: true }
+  # The register writes a postal code both as `H3T 1Y6` and `H3T1Y6`.
+  - sql:
+      as: corporations
+      sql: |
+        SELECT corporation_number, bn, name, other_name, legislation, status_detail, created_on,
+               last_filing_year, street, street2, city, province, country,
+               upper(replace(postcode, ' ', '')) AS postcode
+        FROM rows
+  - write: { from: corporations, table: { name: ca_federal_corporations, replace: true, retain_days: 7, checks: { max_drop_pct: 20, unique: [corporation_number] } } }
+tests:
+  - name: the active corporations of the month's files
+    today: "2026-12-18"
+    given:
+      "https://open.canada.ca/data/api/3/action/package_show?id=0032ce54-c5dd-4b66-99a0-320a7b5e99f2": ca_catalogue.json
+      "https://d4bf66bykfyaf.cloudfront.net/corporations-active-cbca-en.csv": ca_corporations_active_cbca.csv
+    expect:
+      corporations:
+        rows: 1
+        contains:
+          - { corporation_number: "2710803", bn: "880387667", name: 2710803 CANADA INC., city: Montréal, province: QC, postcode: H2Z1P5, created_on: "1991-04-29" }
+  - name: a month with no file yet writes nothing
+    today: "2027-01-01"
+    given:
+      "https://open.canada.ca/data/api/3/action/package_show?id=0032ce54-c5dd-4b66-99a0-320a7b5e99f2": ca_catalogue.json
+    expect:
+      fresh: { rows: 0 }

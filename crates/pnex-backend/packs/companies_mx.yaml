@@ -1,0 +1,32 @@
+# Country pack "Mexican companies": the establishments directory of INEGI
+# (DENUE) as a Table, read once a month from its 33 state files, and a
+# question that finds an establishment in it from a flow or an analysis.
+# DENUE has no company number (the RFC is not published): sites of one
+# company share only their legal name, often empty. Términos de Libre Uso de
+# la Información del INEGI.
+key: companies_mx
+name: Mexican companies
+names: {fr: "Entreprises mexicaines"}
+version: "1.0.0"
+requires: []
+description: The Mexican establishments directory (INEGI DENUE) as a Table, read once a month, and a search by name.
+descriptions: {fr: "Le répertoire mexicain des établissements (INEGI DENUE) en Table, lu une fois par mois, et une recherche par nom."}
+queries:
+  - key: mx_establishments_by_name
+    name: Mexican establishments by name
+    names: {fr: "Établissements mexicains par nom"}
+    description: Establishments of the Mexican directory (DENUE) whose trade name or legal name holds these words, the ones in the municipality or state first, then the largest headcount.
+    params:
+      - { name: name, type: text, description: "Words of the trade or legal name, in order. Leave out the legal form (SA de CV)." }
+      - { name: municipality, type: text, optional: true, description: "Municipality, such as Monterrey." }
+      - { name: state, type: text, optional: true, description: "State name, such as Nuevo León." }
+    sql: |
+      SELECT id, clee, name, legal_name, scian, activity, headcount_band, address, settlement, postcode,
+             municipality, state, phone, email, website, lat, lon
+      FROM mx_denue_establishments
+      WHERE strpos(translate(upper(concat_ws(' ', name, legal_name)), 'ÀÂÄÁÇÉÈÊËÍÎÏÑÓÔÖÚÙÛÜ', 'AAAACEEEEIIINOOOUUUU'),
+                   translate(upper(btrim({{name}})), 'ÀÂÄÁÇÉÈÊËÍÎÏÑÓÔÖÚÙÛÜ', 'AAAACEEEEIIINOOOUUUU')) > 0
+      ORDER BY (translate(upper(municipality), 'ÁÉÍÓÚÜÑ', 'AEIOUUN') = translate(upper(btrim(coalesce({{municipality}}, ''))), 'ÁÉÍÓÚÜÑ', 'AEIOUUN')
+                OR translate(upper(state), 'ÁÉÍÓÚÜÑ', 'AEIOUUN') = translate(upper(btrim(coalesce({{state}}, ''))), 'ÁÉÍÓÚÜÑ', 'AEIOUUN')) DESC,
+               coalesce(headcount_min, -1) DESC, id
+      LIMIT 20
