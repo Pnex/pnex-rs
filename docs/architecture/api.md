@@ -238,7 +238,7 @@ Un objet livré par un pack n'est pas exporté : il appartient au pack. Un rôle
 | D1352 | `apply` ne supprime jamais. Un objet absent des fichiers est signalé par `diff`. La suppression passe par `pnex delete -f --yes`. |
 | D1353 | Toute configuration a un `kind`. Les contenus, les fichiers, les données personnelles et les identités n'en ont pas. |
 | D1354 | Un secret s'écrit par manifeste (`kind: Secret`), pour que l'org garde son propre chiffrement au repos (sops, Ansible Vault). La valeur s'écrit et ne se relit jamais. |
-| D1355 | Un `apply` lancé par une machine suit les quatre modes de D563, réglés par l'org. Sans réglage, il dépose une proposition dans « À valider ». Un lancement donne une seule demande, acceptée ou refusée en entier. Le coffre chiffre les valeurs `kind: Secret` de la demande, et PneX les supprime après la décision. La porte couvre `apply` seul : un appel direct à l'API garde les droits du compte (Shan, 2026-12-18). 🔴 à coder. |
+| D1355 | Un `apply` lancé par une machine suit les quatre modes de D563, réglés par l'org. Sans réglage, il dépose une proposition dans « À valider ». Un lancement donne une seule demande, acceptée ou refusée en entier. Le coffre chiffre les valeurs `kind: Secret` de la demande, et PneX les supprime après la décision. Une personne qui accepte applique avec ses propres droits. En mode automatique ou validé par un agent, le compte de service écrit avec ses rôles, par `apply` seul, jamais sur les accès ni les rôles. Un appel direct à l'API reste refusé à un compte de service (Shan, 2026-12-18). 🔴 à coder. |
 | D1356 | L'interface montre le manifeste d'un objet et permet de le copier. L'écriture d'un manifeste reste dans la CLI (Shan, 2026-12-18). Route `GET /api/v1/manifests/{kind}/{name}`. |
 
 ## 6. Interfaces
@@ -314,7 +314,7 @@ Les verbes (D242) et les enums restent à la revue humaine.
 - `pnex logout` oublie la session locale, sans révoquer le refresh token chez Rauthy (48 h au plus).
 - Le port 33418 est partagé par le MCP et la CLI : deux connexions simultanées se refusent (« port busy »).
 - Le binaire macOS n'est pas signé. Contournement : `xattr -d com.apple.quarantine pnex`.
-- Manifestes : un `apply` lancé par une machine (CI, outil GitOps) appelle les routes avec un compte de service, sans passer par la porte de D563. Coder D1355.
+- Manifestes : une machine (CI, outil GitOps) ne peut pas encore lancer `apply`. La CLI n'accepte que la session d'une personne, et le serveur refuse les écritures d'un compte de service (`iam.md` §7). Coder D1355.
 - Manifestes : les types de nœud d'un flow gardent des id qui n'ont pas de `kind` (média, modèle, appareil du registre). Un manifeste qui les porte n'est bon que dans son org.
 - Manifestes : le `spec` d'un `Pipeline` porte son document YAML dans un texte (`document`). Une forme imbriquée demande que le serveur garde les commentaires.
 - Manifestes : l'action « Voir en YAML » manque pour `Chart`, `Folder`, `MapPoint`, `OutboxConsumer` et `Widget`, qui n'ont pas de table de liste. La CLI les lit.
