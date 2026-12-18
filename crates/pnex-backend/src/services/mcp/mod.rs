@@ -18,6 +18,11 @@ use tower::ServiceExt;
 #[derive(Clone)]
 pub struct AppRouter(pub std::sync::Arc<axum::Router>);
 
+/// The same for work no request started, kept in the context. Weak: the router holds the
+/// context, and a strong reference would keep both alive for ever.
+#[derive(Clone)]
+pub struct WeakAppRouter(pub std::sync::Weak<axum::Router>);
+
 /// Protocol revisions this server speaks, newest first.
 pub const PROTOCOL_VERSIONS: &[&str] = &["2025-06-18", "2025-03-26", "2024-11-05"];
 

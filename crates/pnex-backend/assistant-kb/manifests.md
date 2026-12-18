@@ -4,7 +4,7 @@ title: YAML manifests
 kind: feature
 pages: 
 nodes: 
-err_codes: object-key-taken, manifest-none, manifest-too-large
+err_codes: object-key-taken, manifest-none, manifest-too-large, manifest-invalid, manifest-apply-failed, manifest-changed, manifest-applying, manifest-launches-full, access-key-required
 tools: 
 tags: yaml, manifest, as code, gitops, git, backup, export, import, copy to another organization, automation, sops, ansible, key, kubernetes
 ---
@@ -19,8 +19,13 @@ A manifest is a YAML file that describes one configuration object of an organiza
 ## Good to know
 - Applying a file creates or updates. It never deletes and never deploys a flow: a person still deploys.
 - Applying uses the rights of the person signed in, like the interface.
+- A machine, such as a CI, applies files with the access key of a service account. Its files make one request in "To validate" (/proposals), accepted or refused as a whole, with what changes in each object. The person who accepts writes with their own rights.
+- Who decides is set in Access (/access), tab "Service accounts": a person by default, several steps, a validator agent first, or nobody ("Apply at once"). Access itself (roles, teams, service accounts) and what the roles of the account do not allow always wait for a person.
 - Objects delivered by a pack are not exported: they belong to the pack.
 - "No YAML for this object": it was deleted, or a pack or PneX manages it.
-- "Too large to show as YAML here": read the object with the `pnex` command line.
+- "Too large to read or apply here": read the object with the `pnex` command line, or split the files.
+- "The organization changed since these differences were shown": someone changed one of these objects meanwhile. The request now shows the new differences: read them, then accept again.
+- "The apply stopped": one object was refused, and those before it stay written. The request stays open and says on which object it stopped. Correct the file and send it again, or refuse the request.
+- "Too many requests of this service account wait for a decision": decide on those of "To validate" first.
 - Pages, media, measurements and conversations have no manifest: they are content, not settings.
 - "Another object of the same kind in the organization already uses this key": choose another key, or leave it empty to have one made from the name.

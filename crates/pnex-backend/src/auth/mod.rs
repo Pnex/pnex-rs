@@ -41,6 +41,14 @@ pub struct AuthUser {
     pub service: Option<crate::services::iam::service::ServicePrincipal>,
 }
 
+/// Put on a request the server plays itself to apply manifests (api.md D1355): it is the
+/// service account of this key, and may write what its roles allow. An extension of the
+/// request: nothing sent over the network can set it.
+#[derive(Clone, Copy, Debug)]
+pub struct ManifestWriter {
+    pub key_id: uuid::Uuid,
+}
+
 fn bearer_token(parts: &Parts) -> Option<String> {
     let value = parts.headers.get(AUTHORIZATION)?.to_str().ok()?;
     let token = value
@@ -100,17 +108,24 @@ fn service_claims(
 /// Bearer of the request: an IdP access token, or an access key
 /// (`pnex_sk_…`) of a service account.
 async fn authenticate(parts: &Parts, state: &AppContext) -> Result<AuthUser, loco_rs::Error> {
-    let token = bearer_token(parts)
-        .ok_or_else(|| loco_rs::Error::Unauthorized(WWW_AUTHENTICATE.to_string()))?;
+    use crate::services::iam::service;
+    let writer = parts.extensions.get::<ManifestWriter>();
+    let token = match writer {
+        Some(_) => String::new(),
+        None => bearer_token(parts)
+            .ok_or_else(|| loco_rs::Error::Unauthorized(WWW_AUTHENTICATE.to_string()))?,
+    };
 
-    if token.starts_with(crate::services::iam::service::KEY_PREFIX) {
-        let found = crate::services::iam::service::authenticate(&state.db, &token)
-            .await
-            .map_err(|e| {
-                tracing::error!(error = %e, "access key lookup failed");
-                crate::services::compute_limits::db_busy(&e)
-                    .unwrap_or(loco_rs::Error::InternalServerError)
-            })?;
+    if writer.is_some() || token.starts_with(service::KEY_PREFIX) {
+        let found = match writer {
+            Some(w) => service::by_key(&state.db, w.key_id).await,
+            None => service::authenticate(&state.db, &token).await,
+        }
+        .map_err(|e| {
+            tracing::error!(error = %e, "access key lookup failed");
+            crate::services::compute_limits::db_busy(&e)
+                .unwrap_or(loco_rs::Error::InternalServerError)
+        })?;
         let Some((user, sp)) = found else {
             return Err(loco_rs::Error::Unauthorized(WWW_AUTHENTICATE.to_string()));
         };
@@ -293,12 +308,12 @@ impl FromRequestParts<AppContext> for OrgContext {
         let decision = match crate::services::iam::operation_of(&parts.method, matched) {
             Some((_, Access::Org(permission))) => {
                 let d = grants.decide(permission);
-                // V1 service accounts read, never the access service, and
-                // write only the closed list of D891.
+                // A service account reads, never the access service, and writes only
+                // the closed list of D891; applying manifests, what its roles allow.
+                let access = permission.starts_with("iam:") || permission.starts_with("iam.");
+                let applies = parts.extensions.get::<ManifestWriter>().is_some();
                 let service_ok = auth.service.is_none()
-                    || (permission.ends_with(":read")
-                        && !permission.starts_with("iam:")
-                        && !permission.starts_with("iam."))
+                    || (!access && (applies || permission.ends_with(":read")))
                     || pnex_api_contract::iam::SERVICE_WRITES.contains(&permission);
                 if !service_ok {
                     refused = Some(permission);

@@ -139,6 +139,8 @@ pub async fn propose_by<C: ConnectionTrait>(
         | ProposalKind::InstructionVersion
         | ProposalKind::OutpostRead => needs("target_id", &p.target_id)?,
         ProposalKind::VoiceSpan => return Err(invalid("kind", FIELD_INVALID)),
+        // Filed by `manifest_launches::file`, with the documents beside.
+        ProposalKind::ManifestApply => {}
         ProposalKind::ToolCall => {
             if p.values
                 .get("tool")
@@ -172,7 +174,10 @@ pub async fn propose_by<C: ConnectionTrait>(
     if p.confidence.is_some_and(|c| !(0.0..=100.0).contains(&c)) {
         return Err(invalid("confidence", FIELD_INVALID));
     }
-    let agents = matches!(kind, ProposalKind::ToolCall | ProposalKind::OutpostRead);
+    let agents = matches!(
+        kind,
+        ProposalKind::ToolCall | ProposalKind::OutpostRead | ProposalKind::ManifestApply
+    );
     proposal_routing::check(db, org_id, &p.routing, agents).await?;
     if Value::Object(p.values.clone()).to_string().len() > VALUES_MAX_BYTES {
         return Err(invalid(
@@ -841,7 +846,9 @@ async fn apply<C: ConnectionTrait>(
         // A draft of a skill is activated through `ai_instructions::decide_proposal` (D1138).
         | ProposalKind::InstructionVersion
         // A read is queued through `outposts::accept` (it-operations.md D1336).
-        | ProposalKind::OutpostRead => return Err(invalid("kind", FIELD_INVALID)),
+        | ProposalKind::OutpostRead
+        // Manifests are applied through `manifest_launches::accept` (api.md D1355).
+        | ProposalKind::ManifestApply => return Err(invalid("kind", FIELD_INVALID)),
         ProposalKind::CaseEvent => {
             let case_id = text("target_id")
                 .and_then(|t| Uuid::parse_str(&t).ok())

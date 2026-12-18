@@ -18,6 +18,7 @@ use uuid::Uuid;
 use crate::auth::OrgContext;
 use crate::controllers::ontology::{actor, onto_error, parse_uuid};
 use crate::controllers::pagination::{self, PageParams};
+use crate::services::mcp::AppRouter;
 use crate::services::ontology::approvals::{self, Approved};
 use crate::services::ontology::proposals::{self, ExtraLink, Filter};
 
@@ -342,6 +343,8 @@ async fn detail(
 async fn decide(
     State(ctx): State<AppContext>,
     org: OrgContext,
+    axum::Extension(AppRouter(router)): axum::Extension<AppRouter>,
+    headers: axum::http::HeaderMap,
     Path(id): Path<String>,
     Json(body): Json<ProposalDecision>,
 ) -> Result<Response> {
@@ -399,7 +402,12 @@ async fn decide(
             None
         }
     };
-    let decided = decide_now(&ctx, &org, id, kind, &body).await?;
+    let decided = match kind {
+        ProposalKind::ManifestApply => {
+            decide_launch(&ctx, &org, router, headers, id, &body).await?
+        }
+        _ => decide_now(&ctx, &org, id, kind, &body).await?,
+    };
     if last.is_none() || !decided.status().is_success() {
         return Ok(decided);
     }
@@ -408,6 +416,45 @@ async fn decide(
     match proposals::get(&ctx.db, org.org.id, id).await {
         Ok(v) => shown(&ctx, &org, v).await,
         Err(e) => onto_error(e),
+    }
+}
+
+/// Manifests sent by a machine are applied as they were sent, with the rights of the
+/// decider on each route (api.md D1355).
+async fn decide_launch(
+    ctx: &AppContext,
+    org: &OrgContext,
+    router: std::sync::Arc<axum::Router>,
+    headers: axum::http::HeaderMap,
+    id: Uuid,
+    body: &ProposalDecision,
+) -> Result<Response> {
+    use super::manifests::launch_error;
+    use crate::services::manifest_launches::{self, Decider, LaunchError};
+    // Another value is another launch.
+    if body.values.is_some() {
+        return Ok(super::field_error(
+            "values",
+            pnex_core::err_codes::FIELD_INVALID,
+        ));
+    }
+    if body.decision == DecisionKind::Reject {
+        return match manifest_launches::applying(&ctx.db, org.org.id, id).await {
+            Ok(false) => decide_now(ctx, org, id, ProposalKind::ManifestApply, body).await,
+            Ok(true) => launch_error(LaunchError::Applying),
+            Err(e) => launch_error(e),
+        };
+    }
+    let who = Decider {
+        caller: crate::services::manifests::Caller::Request(headers),
+        grants: org.grants.clone(),
+        user_id: org.auth.user.id,
+    };
+    let reason = body.reason.as_deref().map(str::trim);
+    let reason = reason.filter(|r| !r.is_empty()).map(str::to_string);
+    match manifest_launches::accept(ctx, router, org.org.id, id, who, reason).await {
+        Ok(v) => shown(ctx, org, v).await,
+        Err(e) => launch_error(e),
     }
 }
 

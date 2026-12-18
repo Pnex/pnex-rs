@@ -233,6 +233,7 @@ mod m20261218_000238_notebooks;
 mod m20261218_000239_page_links;
 mod m20261218_000240_secret_references;
 mod m20261218_000242_git_connectors;
+mod m20261218_000243_manifest_launches;
 
 pub struct Migrator;
 
@@ -462,6 +463,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261218_000239_page_links::Migration),
             Box::new(m20261218_000240_secret_references::Migration),
             Box::new(m20261218_000242_git_connectors::Migration),
+            Box::new(m20261218_000243_manifest_launches::Migration),
         ]
     }
 }

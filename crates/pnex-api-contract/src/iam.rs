@@ -37,7 +37,8 @@ pub enum Access {
 
 /// The only writes a service account may make (markets-research.md D891):
 /// adds, never a change, a deletion or a physical act.
-pub const SERVICE_WRITES: &[&str] = &["market-decisions:write"];
+/// and filing manifests, which the org decides on (api.md D1355).
+pub const SERVICE_WRITES: &[&str] = &["market-decisions:write", "manifests:apply"];
 
 /// Every permission, with the lowest managed role that holds it.
 pub const PERMISSIONS: &[(&str, Level)] = &[
@@ -193,6 +194,8 @@ pub const PERMISSIONS: &[(&str, Level)] = &[
     // Decisions on the maintenance pack's proposals (parts-docs.md PD1d): an org may
     // keep it to its referents with a custom role.
     ("maintenance:validate", Level::Member),
+    ("manifests:apply", Level::Member),
+    ("manifests:manage", Level::Admin),
     ("media:delete", Level::Member),
     ("media:read", Level::Viewer),
     ("media:test", Level::Member),
@@ -1067,6 +1070,10 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("lab_versions_train", Access::Org("lab:write")),
     // Each object is read through its own route, with its own permission.
     ("manifests_get", Access::User),
+    ("manifests_apply", Access::Org("manifests:apply")),
+    ("manifests_launches_get", Access::Org("proposals:read")),
+    ("manifests_approval_get", Access::Org("manifests:manage")),
+    ("manifests_approval_set", Access::Org("manifests:manage")),
     ("mcp", Access::User),
     ("mcp_resource_metadata", Access::Public),
     ("media_analyses_get", Access::Org("media:read")),

@@ -712,10 +712,11 @@ fn run() -> Result<()> {
         (verb, m) if manifests::VERBS.contains(&verb) => {
             let mut session = Session::load()?;
             let org = org.or(session.org);
-            if org.is_none() {
+            let key = session.is_key();
+            if org.is_none() && !key {
                 bail!("no organisation: pick one with `pnex org <id>` or pass --org");
             }
-            manifests::run(verb, m, &mut |method, path, body| {
+            manifests::run(verb, m, key, &mut |method, path, body| {
                 request_json(&http, &mut session, org, method, path, body)
             })
         }

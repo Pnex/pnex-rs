@@ -429,6 +429,9 @@ impl Hooks for App {
         // kept in `ctx`, it would close a cycle (the router holds `ctx`) and no context
         // would ever free its database pool.
         let replay = crate::services::mcp::AppRouter(std::sync::Arc::new(router.clone()));
+        ctx.shared_store.insert(crate::services::mcp::WeakAppRouter(
+            std::sync::Arc::downgrade(&replay.0),
+        ));
         Ok(router.layer(axum::Extension(replay)))
     }
 

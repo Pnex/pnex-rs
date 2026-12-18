@@ -112,6 +112,7 @@ flowchart LR
   ret[File de rétention : object_erase] --> T
   gov[Gouvernance : dataset_mark] --> T
   op[Lecture à accorder : outpost_read] --> T
+  mf[Manifestes d'une machine : manifest_apply] --> T
   voix[speech_attributions origine voice] -.lecture.-> boite[Boîte « À valider »]
   T --> boite
 ```
@@ -124,6 +125,7 @@ Le pack ne déclare plus d'état `to_validate`. Il déclare qui propose.
 - **Dossiers** : une détection est une proposition `case_event`. `target_id` est le dossier. L'empreinte est `case_event|<dossier>|<key>`, donc un recalcul ne repropose rien. Accepter crée l'événement. Les routes du dossier passent par la décision commune.
 - **Voix** : la boîte lit `speech_attributions` d'origine `voice` (`kind = voice_span`) en lecture seule. La décision reste dans la relecture du média, et la décision commune répond 404. La voix est lue sur place, elle n'est pas copiée dans la table des propositions.
 - **Lecture d'une source privée** : `outpost_read`, demandée par une personne ou un agent depuis un dossier (`it-operations.md` D1336). Une règle d'org ne l'accepte jamais. Seul un agent validateur nommé dans la règle d'accord de l'outpost peut l'accepter seul (D1345).
+- **Manifestes d'une machine** : `manifest_apply`, déposée par un compte de service (`api.md` D1355). Accepter applique tous les fichiers avec les droits du décideur. Une règle d'org ne l'accepte jamais.
 - **Autres kinds** : `tool_call` (écriture d'un agent interne, `agents.md` D785, porte D563), `object_erase` (effacement de données personnelles, `crm.md` D445), `dataset_mark` (marquage d'une Table, `governance.md` D804). Une règle d'org ne les accepte jamais.
 
 ### 3.4 Acceptation automatique (D377)
@@ -329,7 +331,7 @@ Réponses de Shan (2026-12-04) :
 - `approval` est une liste d'étapes `{who, count}`, prises dans l'ordre. Une approbation sans ordre
   est une seule étape avec `count` = N.
 - `who` a la forme du destinataire de D1063 : un membre, une équipe ou un rôle de l'org. Le kind
-  `agent` désigne un agent validateur, toujours en première étape. Seule la porte D563 le met, sur une proposition `tool_call` ou `outpost_read`.
+  `agent` désigne un agent validateur, toujours en première étape. Seule la porte D563 le met, sur une proposition `tool_call`, `outpost_read` ou `manifest_apply`.
 - Un approbateur détient `proposals:decide`, appartient au `who` de l'étape courante et n'a pas
   encore approuvé la proposition. Le serveur refuse les autres (`proposal-not-approver`). Un rôle
   géré est un minimum : un admin approuve une étape `rôle member`. Un rôle de l'org, une équipe

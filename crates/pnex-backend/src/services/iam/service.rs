@@ -70,11 +70,29 @@ pub async fn authenticate(
     db: &DatabaseConnection,
     secret: &str,
 ) -> std::result::Result<Option<(users::Model, ServicePrincipal)>, DbErr> {
+    of_key(db, "k.secret_sha256 = $1", sha256_hex(secret).into()).await
+}
+
+/// The account behind a key the server kept the id of: the same, when it still counts.
+pub async fn by_key(
+    db: &DatabaseConnection,
+    key_id: Uuid,
+) -> std::result::Result<Option<(users::Model, ServicePrincipal)>, DbErr> {
+    of_key(db, "k.id = $1", key_id.into()).await
+}
+
+async fn of_key(
+    db: &DatabaseConnection,
+    which: &'static str,
+    value: sea_orm::Value,
+) -> std::result::Result<Option<(users::Model, ServicePrincipal)>, DbErr> {
     let Some(hit) = KeyHit::find_by_statement(sql(
-        "SELECT k.id AS key_id, sa.id AS account_id, sa.org_id, sa.user_id, k.expires_at, k.point_in_time \
-         FROM iam_access_keys k JOIN iam_service_accounts sa ON sa.id = k.service_account_id \
-         WHERE k.secret_sha256 = $1 AND k.revoked_at IS NULL AND k.expires_at > now()",
-        vec![sha256_hex(secret).into()],
+        &format!(
+            "SELECT k.id AS key_id, sa.id AS account_id, sa.org_id, sa.user_id, k.expires_at, k.point_in_time \
+             FROM iam_access_keys k JOIN iam_service_accounts sa ON sa.id = k.service_account_id \
+             WHERE {which} AND k.revoked_at IS NULL AND k.expires_at > now()"
+        ),
+        vec![value],
     ))
     .one(db)
     .await?

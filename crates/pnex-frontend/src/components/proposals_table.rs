@@ -149,8 +149,12 @@ pub fn ProposalsTable(
                     let a = p.id.clone();
                     let (fix, rej) = (p.clone(), p.clone());
                     // A tool call or a read of a private source runs as proposed.
-                    let correctable =
-                        !matches!(p.kind, ProposalKind::ToolCall | ProposalKind::OutpostRead);
+                    let correctable = !matches!(
+                        p.kind,
+                        ProposalKind::ToolCall
+                            | ProposalKind::OutpostRead
+                            | ProposalKind::ManifestApply
+                    );
                     // A voice is decided where it can be heard.
                     if p.kind == ProposalKind::VoiceSpan {
                         let id = p
@@ -394,6 +398,21 @@ pub fn shown_values(p: &ProposalView) -> serde_json::Map<String, serde_json::Val
         if let Some(serde_json::Value::Object(params)) = out.remove("params") {
             out.extend(params.into_iter().map(|(k, v)| (format!("{{{{{k}}}}}"), v)));
         }
+        return out;
+    }
+    if p.kind == ProposalKind::ManifestApply {
+        // Each object and what changes in it is read on the launch.
+        let objects = p.values.get("objects").and_then(|o| o.as_array());
+        let names: Vec<&str> = objects
+            .into_iter()
+            .flatten()
+            .filter_map(serde_json::Value::as_str)
+            .collect();
+        let mut out = serde_json::Map::new();
+        out.insert(
+            t!("manifest-launch-objects").to_string(),
+            names.join(", ").into(),
+        );
         return out;
     }
     if p.kind == ProposalKind::VoiceSpan {

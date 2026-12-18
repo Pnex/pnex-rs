@@ -20,6 +20,7 @@ use crate::components::crud::layout::ListLayout;
 use crate::components::crud::pager::ListPager;
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
+use crate::components::manifest::LaunchChanges;
 use crate::components::proposals_table::{
     assignee_name, gate_note, given_on, label, shown_values, DecisionDialog,
 };
@@ -81,7 +82,11 @@ impl Group {
                 ProposalKind::LinkUpdate,
                 ProposalKind::LinkClose,
             ],
-            Self::Agent => &[ProposalKind::ToolCall, ProposalKind::InstructionVersion],
+            Self::Agent => &[
+                ProposalKind::ToolCall,
+                ProposalKind::InstructionVersion,
+                ProposalKind::ManifestApply,
+            ],
             Self::Cases => &[
                 ProposalKind::CaseEvent,
                 ProposalKind::VoiceSpan,
@@ -212,7 +217,11 @@ pub fn Proposals(origin: String) -> Element {
                     advance(&id);
                     reload.with_mut(|n| *n += 1);
                 }
-                Err(e) => toasts::error(e),
+                Err(e) => {
+                    toasts::error(e);
+                    // What it would change may have moved: read it again.
+                    reload.with_mut(|n| *n += 1);
+                }
             }
         });
     };
@@ -451,6 +460,7 @@ pub fn Proposals(origin: String) -> Element {
                     // No key: J and K change the content, the drawer does not slide again.
                     if let Some(p) = shown.clone() {
                         Detail {
+                            refresh: reload(),
                             proposal: p,
                             can_decide,
                             on_close: move |_| current.set(None),
@@ -534,6 +544,8 @@ fn Confidence(value: Option<f64>) -> Element {
 #[component]
 fn Detail(
     proposal: ProposalView,
+    /// Changes when the page reads its rows again.
+    refresh: u32,
     can_decide: bool,
     on_close: EventHandler<()>,
     on_accept: EventHandler<String>,
@@ -587,8 +599,10 @@ fn Detail(
     let created = date_label(&p.created_at);
     let decided = p.decided_at.as_deref().map(date_label);
     // A correction is a new write: never with approval steps (D1064).
-    let correctable = !matches!(p.kind, ProposalKind::ToolCall | ProposalKind::OutpostRead)
-        && p.approval.is_empty();
+    let correctable = !matches!(
+        p.kind,
+        ProposalKind::ToolCall | ProposalKind::OutpostRead | ProposalKind::ManifestApply
+    ) && p.approval.is_empty();
     let steps: Vec<(String, Vec<String>)> = p
         .approval
         .iter()
@@ -676,6 +690,8 @@ fn Detail(
                     }
                     if p.kind == ProposalKind::InstructionVersion {
                         SkillDraft { values: p.values.clone() }
+                    } else if p.kind == ProposalKind::ManifestApply {
+                        LaunchChanges { proposal: p.id.clone(), refresh }
                     } else {
                         section { class: "space-y-2",
                             h3 { class: "text-sm font-semibold text-ink", {t!("proposals-changes")} }

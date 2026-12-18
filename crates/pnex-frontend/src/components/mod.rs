@@ -96,6 +96,7 @@ pub mod refresh_rate;
 /// Generic picker of attachable objects (map drawer, D42) —
 /// generalisation of the MediaPicker.
 pub mod resource_picker;
+pub mod routing_editor;
 pub mod secret_field;
 /// Root CA download card with fingerprint + QR code (D70).
 pub mod select_search;

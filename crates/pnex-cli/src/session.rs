@@ -49,10 +49,27 @@ fn now() -> u64 {
 }
 
 impl Session {
+    /// The access key of a service account (a CI has no browser), else the stored session.
     pub fn load() -> Result<Self> {
+        if let Ok(key) = std::env::var("PNEX_ACCESS_KEY") {
+            let url = std::env::var("PNEX_URL")
+                .context("PNEX_ACCESS_KEY needs PNEX_URL, the address of the instance")?;
+            return Ok(Self {
+                url: url.trim_end_matches('/').to_string(),
+                org: None,
+                access_token: key.trim().to_string(),
+                refresh_token: String::new(),
+                expires_at: u64::MAX,
+            });
+        }
         let raw = std::fs::read(path()?)
             .map_err(|_| anyhow::anyhow!("not signed in: run `pnex login <instance url>`"))?;
         serde_json::from_slice(&raw).context("corrupt session file: run `pnex login` again")
+    }
+
+    /// Whether it is an access key: its organisation is that of its service account.
+    pub fn is_key(&self) -> bool {
+        self.refresh_token.is_empty()
     }
 
     pub fn save(&self) -> Result<()> {

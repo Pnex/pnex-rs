@@ -842,6 +842,9 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "resources_versions_approve",
             "instructions_activate",
             "instructions_versions_reject",
+            "manifests_apply",
+            "manifests_approval_get",
+            "manifests_approval_set",
             "proposals_decide",
             "proposals_routing_update",
         ],
@@ -983,6 +986,6 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     ("mcp: the MCP endpoint itself", &["mcp"]),
     (
         "text: the YAML of an object the tools already read field by field, where no field can be redacted",
-        &["manifests_get"],
+        &["manifests_get", "manifests_launches_get"],
     ),
 ];

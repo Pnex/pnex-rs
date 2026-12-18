@@ -182,6 +182,36 @@ Un objet livré par un pack n'est pas exporté : il appartient au pack. Un rôle
 
 **Attention :** `apply` n'est pas une transaction. Si un objet est refusé, les objets déjà écrits restent écrits. Corriger le fichier, puis relancer `apply`.
 
+**Une machine lance `apply` (D1355).** La CLI lit la clé d'un compte de service dans `PNEX_ACCESS_KEY`, et l'adresse dans `PNEX_URL`. Elle envoie alors les fichiers entiers à `POST /api/v1/manifests/apply`. Un lancement donne une proposition `manifest_apply`, acceptée ou refusée en entier.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart TD
+  ci[Machine : pnex apply] --> diff{Un écart ?}
+  diff -->|non| none[unchanged, rien n'est déposé]
+  diff -->|oui| may{Les rôles du compte suffisent, sans toucher aux accès ?}
+  may -->|non| person[Une personne décide]
+  may -->|oui| mode{Réglage de l'org}
+  mode -->|sans réglage, ou étapes| person
+  mode -->|validateur| agent[Un agent validateur décide]
+  mode -->|automatique| sa[Écrit avec les rôles du compte]
+  agent -->|doute| person
+  agent -->|accepte| sa
+  person -->|accepte| own[Écrit avec les droits de la personne]
+```
+
+- Le réglage est dans `/access`, onglet « Comptes de service » (`GET` et `PUT /api/v1/manifests/approval`, droit `manifests:manage`). Il porte `automatic` et le routage des propositions (D1063, D1064).
+- Les types `Role`, `Team` et `ServiceAccount` attendent toujours une personne. Il en va de même pour ce que les rôles du compte ne permettent pas.
+- Le coffre chiffre le texte entier du lancement. Un déclencheur SQL l'efface dès que la proposition quitte l'état `proposed` : décision ou expiration (7 jours par défaut).
+- La proposition nomme les objets. `GET /api/v1/manifests/launches/{id}` rend les différences, sans les valeurs des secrets. Il retire les lignes d'un type que le lecteur n'a pas le droit de lire.
+- À l'acceptation, le serveur compare à nouveau. Si l'org a changé depuis, il répond `manifest-changed` et met les différences à jour. La personne les relit, puis décide.
+- Avant la première écriture, le serveur contrôle que le décideur a tous les droits nécessaires.
+- Les mêmes fichiers renvoyés pendant l'attente rendent la même proposition. Un compte a 20 lancements en attente au plus.
+- Un lancement est borné : 1 Mio de texte, 200 documents, 64 Mio lus et 60 secondes pour écrire, deux à la fois par pod.
+
 ## 4. Exigences
 
 1. Chaque handler public doit porter `#[utoipa::path]` avec une description anglaise qui dit l'effet et le rôle requis.
@@ -238,7 +268,7 @@ Un objet livré par un pack n'est pas exporté : il appartient au pack. Un rôle
 | D1352 | `apply` ne supprime jamais. Un objet absent des fichiers est signalé par `diff`. La suppression passe par `pnex delete -f --yes`. |
 | D1353 | Toute configuration a un `kind`. Les contenus, les fichiers, les données personnelles et les identités n'en ont pas. |
 | D1354 | Un secret s'écrit par manifeste (`kind: Secret`), pour que l'org garde son propre chiffrement au repos (sops, Ansible Vault). La valeur s'écrit et ne se relit jamais. |
-| D1355 | Un `apply` lancé par une machine suit les quatre modes de D563, réglés par l'org. Sans réglage, il dépose une proposition dans « À valider ». Un lancement donne une seule demande, acceptée ou refusée en entier. Le coffre chiffre les valeurs `kind: Secret` de la demande, et PneX les supprime après la décision. Une personne qui accepte applique avec ses propres droits. En mode automatique ou validé par un agent, le compte de service écrit avec ses rôles, par `apply` seul, jamais sur les accès ni les rôles. Un appel direct à l'API reste refusé à un compte de service (Shan, 2026-12-18). 🔴 à coder. |
+| D1355 | Un `apply` lancé par une machine suit les quatre modes de D563, réglés par l'org. Sans réglage, il dépose une proposition dans « À valider ». Un lancement donne une seule demande, acceptée ou refusée en entier. Le coffre chiffre les valeurs `kind: Secret` de la demande, et PneX les supprime après la décision. Une personne qui accepte applique avec ses propres droits. En mode automatique ou validé par un agent, le compte de service écrit avec ses rôles, par `apply` seul, jamais sur les accès ni les rôles. Un appel direct à l'API reste refusé à un compte de service (Shan, 2026-12-18). Livré (§3.5). |
 | D1356 | L'interface montre le manifeste d'un objet et permet de le copier. L'écriture d'un manifeste reste dans la CLI (Shan, 2026-12-18). Route `GET /api/v1/manifests/{kind}/{name}`. |
 
 ## 6. Interfaces
@@ -314,7 +344,8 @@ Les verbes (D242) et les enums restent à la revue humaine.
 - `pnex logout` oublie la session locale, sans révoquer le refresh token chez Rauthy (48 h au plus).
 - Le port 33418 est partagé par le MCP et la CLI : deux connexions simultanées se refusent (« port busy »).
 - Le binaire macOS n'est pas signé. Contournement : `xattr -d com.apple.quarantine pnex`.
-- Manifestes : une machine (CI, outil GitOps) ne peut pas encore lancer `apply`. La CLI n'accepte que la session d'une personne, et le serveur refuse les écritures d'un compte de service (`iam.md` §7). Coder D1355.
+- Manifestes : un fichier `kind: Secret` est toujours un écart, car sa valeur n'est jamais relue. Une CI qui l'envoie à chaque passage dépose donc une demande à chaque passage. Le mettre dans un lancement à part.
+- Manifestes : `pnex apply` avec une clé n'attend pas la décision. Une option d'attente viendra si un usage la demande.
 - Manifestes : les types de nœud d'un flow gardent des id qui n'ont pas de `kind` (média, modèle, appareil du registre). Un manifeste qui les porte n'est bon que dans son org.
 - Manifestes : le `spec` d'un `Pipeline` porte son document YAML dans un texte (`document`). Une forme imbriquée demande que le serveur garde les commentaires.
 - Manifestes : l'action « Voir en YAML » manque pour `Chart`, `Folder`, `MapPoint`, `OutboxConsumer` et `Widget`, qui n'ont pas de table de liste. La CLI les lit.

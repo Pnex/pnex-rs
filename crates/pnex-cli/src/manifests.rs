@@ -6,6 +6,7 @@ use std::path::Path;
 
 use anyhow::{bail, Context, Result};
 use clap::{Arg, ArgAction, ArgMatches, Command};
+use pnex_manifests::manifest::{LaunchState, ManifestAction, ManifestApply, ManifestLaunch};
 use pnex_manifests::{
     apply, delete_one, diff_one, documents, manifest_of, Call, Contract, Doc, Org, Shape,
 };
@@ -33,6 +34,12 @@ pub fn commands() -> Vec<Command> {
         Command::new("apply")
             .about("Create or update the objects of YAML manifests; deletes nothing, deploys nothing")
             .arg(file())
+            .arg(
+                Arg::new("reason")
+                    .long("reason")
+                    .value_name("TEXT")
+                    .help("With an access key: why, shown to who decides (a commit, a ticket)"),
+            )
             .arg(crate::yes_arg()),
         Command::new("diff")
             .about("Show what apply would change, and the objects of the same kinds no file holds; writes nothing")
@@ -52,7 +59,7 @@ pub fn commands() -> Vec<Command> {
     ]
 }
 
-fn read_files(contract: &Contract, args: &ArgMatches) -> Result<Vec<(String, Doc)>> {
+fn read_texts(args: &ArgMatches) -> Result<Vec<(String, String)>> {
     let mut texts = Vec::new();
     for f in args.get_many::<String>("file").expect("required") {
         if f == "-" {
@@ -61,10 +68,14 @@ fn read_files(contract: &Contract, args: &ArgMatches) -> Result<Vec<(String, Doc
             read_path(Path::new(f), &mut texts)?;
         }
     }
+    Ok(texts)
+}
+
+fn read_docs(contract: &Contract, texts: &[(String, String)]) -> Result<Vec<(String, Doc)>> {
     let mut docs = Vec::new();
     let mut seen = BTreeSet::new();
     for (file, text) in texts {
-        for doc in documents(contract, &text).with_context(|| file.clone())? {
+        for doc in documents(contract, text).with_context(|| file.clone())? {
             if !seen.insert((doc.kind.clone(), doc.metadata.name.clone())) {
                 bail!("{file}: {} {} is there twice", doc.kind, doc.metadata.name);
             }
@@ -94,7 +105,11 @@ fn read_path(path: &Path, out: &mut Vec<(String, String)>) -> Result<()> {
     Ok(())
 }
 
-pub fn run(verb: &str, args: &ArgMatches, call: Call) -> Result<()> {
+/// `key`: the caller is a service account, whose `apply` the organisation decides on.
+pub fn run(verb: &str, args: &ArgMatches, key: bool, call: Call) -> Result<()> {
+    if key && verb == "delete" {
+        bail!("an access key applies manifests, it deletes nothing");
+    }
     let spec = serde_json::from_str(SPEC).expect("embedded spec parses");
     let mut org = Org::new(Contract::new(spec), call);
     match verb {
@@ -125,7 +140,7 @@ pub fn run(verb: &str, args: &ArgMatches, call: Call) -> Result<()> {
             Ok(())
         }
         "diff" => {
-            let docs = read_files(&org.contract, args)?;
+            let docs = read_docs(&org.contract, &read_texts(args)?)?;
             for (file, doc) in &docs {
                 let at = || format!("{file}: {} {}", doc.kind, doc.metadata.name);
                 println!("{}", diff_one(&mut org, doc).with_context(at)?);
@@ -143,12 +158,13 @@ pub fn run(verb: &str, args: &ArgMatches, call: Call) -> Result<()> {
             }
             Ok(())
         }
-        _ => write_all(&mut org, verb, args),
+        _ => write_all(&mut org, verb, args, key),
     }
 }
 
-fn write_all(org: &mut Org, verb: &str, args: &ArgMatches) -> Result<()> {
-    let docs = read_files(&org.contract, args)?;
+fn write_all(org: &mut Org, verb: &str, args: &ArgMatches, key: bool) -> Result<()> {
+    let texts = read_texts(args)?;
+    let docs = read_docs(&org.contract, &texts)?;
     // Everything is read and checked before the first write.
     let mut shapes = Vec::new();
     for (file, doc) in &docs {
@@ -177,5 +193,49 @@ fn write_all(org: &mut Org, verb: &str, args: &ArgMatches) -> Result<()> {
         }
         return Ok(());
     }
+    if key {
+        return launch(org, &texts, args.get_one::<String>("reason"));
+    }
     apply(org, &docs, &mut |line| println!("{line}"))
+}
+
+/// Sends the files whole: the organisation decides who accepts them (D1355).
+fn launch(org: &mut Org, texts: &[(String, String)], reason: Option<&String>) -> Result<()> {
+    let mut document = String::new();
+    for (_, text) in texts {
+        if !text.trim_start().starts_with("---") {
+            document.push_str("---\n");
+        }
+        document.push_str(text);
+        document.push('\n');
+    }
+    let body = ManifestApply {
+        document,
+        reason: reason.cloned(),
+    };
+    let path = "/api/v1/manifests/apply";
+    let answer = org.send(Method::POST, path, &serde_json::to_value(body)?)?;
+    let launch: ManifestLaunch = serde_json::from_value(answer)?;
+    for c in &launch.changes {
+        let what = match c.action {
+            ManifestAction::Create => "to create",
+            ManifestAction::Update => "to update",
+            ManifestAction::None => "unchanged",
+            ManifestAction::Unknown => "this account may not read it",
+        };
+        println!("{} {}: {what}", c.kind, c.name);
+    }
+    for line in &launch.result {
+        println!("{line}");
+    }
+    let id = launch.proposal_id.unwrap_or_default();
+    match launch.state {
+        LaunchState::Unchanged => println!("Nothing to apply."),
+        LaunchState::Applied => println!("Applied."),
+        LaunchState::Waiting => println!("Nothing written yet: request {id} waits for a decision."),
+        LaunchState::Failed | LaunchState::Refused | LaunchState::Expired => {
+            bail!("not applied: {}", launch.error.unwrap_or_default())
+        }
+    }
+    Ok(())
 }

@@ -245,6 +245,14 @@ pub const SECRET_WRITE_FORBIDDEN: &str = "secret-write-forbidden";
 pub const MANIFEST_NONE: &str = "manifest-none";
 /// 413 of the same route: too much to read for one manifest.
 pub const MANIFEST_TOO_LARGE: &str = "manifest-too-large";
+/// Launches of `apply` by a machine (api.md D1355). Args of the first two: `detail`.
+pub const MANIFEST_INVALID: &str = "manifest-invalid";
+pub const MANIFEST_APPLY_FAILED: &str = "manifest-apply-failed";
+pub const MANIFEST_CHANGED: &str = "manifest-changed";
+pub const MANIFEST_APPLYING: &str = "manifest-applying";
+pub const MANIFEST_LAUNCHES_FULL: &str = "manifest-launches-full";
+/// The route is for a service account: a person applies with their own rights.
+pub const ACCESS_KEY_REQUIRED: &str = "access-key-required";
 /// Strict R9: only owner/admin attach a vault secret to a field or change
 /// its destination; others keep it as is. Args: `field`.
 pub const SECRET_DESTINATION_LOCKED: &str = "secret-destination-locked";
@@ -1945,6 +1953,12 @@ pub const ALL: &[&str] = &[
     SECRET_WRITE_FORBIDDEN,
     MANIFEST_NONE,
     MANIFEST_TOO_LARGE,
+    MANIFEST_INVALID,
+    MANIFEST_APPLY_FAILED,
+    MANIFEST_CHANGED,
+    MANIFEST_APPLYING,
+    MANIFEST_LAUNCHES_FULL,
+    ACCESS_KEY_REQUIRED,
     SECRET_DESTINATION_LOCKED,
     BUILD_IN_PROGRESS,
     STITCH_JOB_TERMINAL,

@@ -10,6 +10,7 @@ mod apps;
 mod assignments;
 mod governance;
 mod grid;
+mod machine_approval;
 mod roles;
 mod service_accounts;
 mod teams;

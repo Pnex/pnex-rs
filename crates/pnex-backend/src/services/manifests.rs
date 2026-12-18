@@ -11,12 +11,40 @@ use pnex_manifests::{Contract, Org};
 use serde_json::Value;
 use tower::ServiceExt;
 
-const ORG_HEADER: &str = "X-Org-Id";
-/// Bytes of all the answers one piece of work reads. Anyone can fill an org.
-const MAX_BYTES: usize = 16 * 1024 * 1024;
-const MAX_TIME: Duration = Duration::from_secs(20);
+use super::compute_limits::Pool;
+use crate::auth::ManifestWriter;
 
-/// The work read more than [`MAX_BYTES`], or lasted more than [`MAX_TIME`].
+const ORG_HEADER: &str = "X-Org-Id";
+
+/// What one piece of work may use. Anyone can fill an org.
+pub struct Budget {
+    pool: fn() -> &'static Pool,
+    /// Of all the answers it reads.
+    bytes: usize,
+    time: Duration,
+}
+
+pub const READ: Budget = Budget {
+    pool: super::compute_limits::manifest,
+    bytes: 16 * 1024 * 1024,
+    time: Duration::from_secs(20),
+};
+/// Each object written is followed by a new read of its kind.
+pub const WRITE: Budget = Budget {
+    pool: super::compute_limits::manifest_apply,
+    bytes: 64 * 1024 * 1024,
+    time: Duration::from_secs(60),
+};
+
+/// Whose rights the replayed calls have.
+pub enum Caller {
+    /// The caller of a request, by its own credentials.
+    Request(HeaderMap),
+    /// A service account, whose writes are open here only (api.md D1355).
+    Account(ManifestWriter),
+}
+
+/// The work went past its [`Budget`].
 #[derive(Debug)]
 pub struct TooLarge;
 
@@ -47,28 +75,36 @@ impl std::fmt::Display for Refused {
 
 impl std::error::Error for Refused {}
 
-/// Runs `work` on the organisation of the request, as its caller.
+/// Runs `work` on the organisation of `caller`.
 pub async fn with_org<T: Send + 'static>(
     router: std::sync::Arc<axum::Router>,
-    headers: &HeaderMap,
+    caller: Caller,
+    budget: Budget,
     work: impl FnOnce(&mut Org) -> anyhow::Result<T> + Send + 'static,
 ) -> anyhow::Result<T> {
+    let (headers, writer) = match caller {
+        Caller::Request(h) => (h, None),
+        Caller::Account(w) => (HeaderMap::new(), Some(w)),
+    };
     let kept: Vec<_> = [header::AUTHORIZATION.as_str(), ORG_HEADER]
         .into_iter()
         .filter_map(|h| Some((h, headers.get(h)?.clone())))
         .collect();
-    let permit = super::compute_limits::manifest().acquire().await?;
+    let permit = (budget.pool)().acquire().await?;
     let runtime = tokio::runtime::Handle::current();
     // The engine is synchronous: it runs beside the runtime, which plays its calls.
     tokio::task::spawn_blocking(move || {
         // Held here: the work goes on when the client hangs up.
         let _permit = permit;
-        let deadline = tokio::time::Instant::now() + MAX_TIME;
-        let mut left = MAX_BYTES;
+        let deadline = tokio::time::Instant::now() + budget.time;
+        let mut left = budget.bytes;
         let mut call = |method: Method, path: &str, body: Option<&Value>| {
             let mut req = Request::builder().method(method).uri(path);
             for (name, value) in &kept {
                 req = req.header(*name, value);
+            }
+            if let Some(w) = writer {
+                req = req.extension(w);
             }
             let req = match body {
                 Some(b) => req
@@ -112,10 +148,15 @@ mod tests {
             axum::Json(serde_json::json!({ "count": 1_000_000, "results": [row] }))
         };
         let router = axum::Router::new().route("/api/v1/rules", axum::routing::get(page));
-        let read = with_org(router.into(), &HeaderMap::new(), |org| {
-            let shape = pnex_manifests::Shape::new(&org.contract, "Rule")?;
-            org.list(&shape).map(|rows| rows.len())
-        })
+        let read = with_org(
+            router.into(),
+            Caller::Request(HeaderMap::new()),
+            READ,
+            |org| {
+                let shape = pnex_manifests::Shape::new(&org.contract, "Rule")?;
+                org.list(&shape).map(|rows| rows.len())
+            },
+        )
         .await;
         assert!(read.unwrap_err().is::<TooLarge>());
     }

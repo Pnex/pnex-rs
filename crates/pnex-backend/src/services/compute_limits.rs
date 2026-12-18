@@ -13,6 +13,7 @@
 //! | Runtime checks (function test/check, deploy pre-flight) | `PNEX_RUNTIME_CHECK_MAX_CONCURRENT` | 4 | `PNEX_RUNTIME_CHECK_WAIT_MS` | 5000 |
 //! | Large uploads (media, versions, stitch frames, video segments) | `PNEX_UPLOAD_MAX_CONCURRENT` | 4 | `PNEX_UPLOAD_WAIT_MS` | 30000 |
 //! | YAML manifests (every page of the lists an object refers to) | `PNEX_MANIFEST_MAX_CONCURRENT` | 2 | `PNEX_MANIFEST_WAIT_MS` | 5000 |
+//! | Applying the manifests of a machine (up to a minute of writes) | `PNEX_MANIFEST_APPLY_MAX_CONCURRENT` | 2 | `PNEX_MANIFEST_APPLY_WAIT_MS` | 10000 |
 //!
 //! CoolProp is serialized by a global FFI mutex anyway: its pool only
 //! bounds the queue so a burst of diagram requests does not park every
@@ -178,6 +179,17 @@ pub fn runtime_check() -> &'static Pool {
 }
 
 /// Manifests: each read holds the lists the object refers to in memory.
+pub fn manifest_apply() -> &'static Pool {
+    static P: OnceLock<Pool> = OnceLock::new();
+    P.get_or_init(|| {
+        Pool::new(
+            "manifest-apply",
+            env_usize("PNEX_MANIFEST_APPLY_MAX_CONCURRENT", 2),
+            env_wait("PNEX_MANIFEST_APPLY_WAIT_MS", 10_000),
+        )
+    })
+}
+
 pub fn manifest() -> &'static Pool {
     static P: OnceLock<Pool> = OnceLock::new();
     P.get_or_init(|| {

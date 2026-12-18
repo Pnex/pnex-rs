@@ -49,10 +49,14 @@ pub enum ProposalKind {
     /// `outpost_id`, `version` and `params`. Accepting queues it unchanged, with
     /// `outposts:run`; never accepted by an org rule.
     OutpostRead,
+    /// Manifests a service account wants applied (api.md D1355): `values` hold the
+    /// `objects` concerned and their `count`, the differences are on the launch.
+    /// Accepting applies them all with the rights of who decides.
+    ManifestApply,
 }
 
 impl ProposalKind {
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 13] = [
         Self::ObjectCreate,
         Self::ObjectUpdate,
         Self::LinkCreate,
@@ -65,6 +69,7 @@ impl ProposalKind {
         Self::DatasetMark,
         Self::InstructionVersion,
         Self::OutpostRead,
+        Self::ManifestApply,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -81,6 +86,7 @@ impl ProposalKind {
             Self::DatasetMark => "dataset_mark",
             Self::InstructionVersion => "instruction_version",
             Self::OutpostRead => "outpost_read",
+            Self::ManifestApply => "manifest_apply",
         }
     }
 
@@ -179,8 +185,8 @@ pub enum AssigneeKind {
     User,
     Team,
     Role,
-    /// A validator agent (D563): an approval step of a `tool_call` or an `outpost_read`
-    /// only, never an assignee.
+    /// A validator agent (D563): an approval step of a `tool_call`, an
+    /// `outpost_read` or a `manifest_apply` only, never an assignee.
     Agent,
 }
 
@@ -488,6 +494,7 @@ pub fn slot(p: &ProposalInput) -> Option<String> {
         ),
         // Each request stands alone: the caller's scope tells them apart.
         ProposalKind::OutpostRead => format!("{}|{}", kind.as_str(), id(&p.target_id)),
+        ProposalKind::ManifestApply => format!("{}|{}", kind.as_str(), p.origin),
         // One detection of one case: never in competition with another.
         ProposalKind::CaseEvent => format!(
             "{}|{}|{}",

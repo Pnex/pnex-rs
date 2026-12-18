@@ -406,7 +406,7 @@ pub async fn validating(
     run: Uuid,
 ) -> Result<Option<Uuid>, DbErr> {
     db.query_one_raw(stmt(
-        "SELECT id FROM proposals p WHERE org_id = $1 AND kind IN ('tool_call', 'outpost_read') \
+        "SELECT id FROM proposals p WHERE org_id = $1 AND kind IN ('tool_call', 'outpost_read', 'manifest_apply') \
            AND status = 'proposed' AND vals->'validator'->>'run_id' = $2 \
            AND approval->0->'who'->>'kind' = 'agent' \
            AND NOT EXISTS (SELECT 1 FROM proposal_approvals a \
@@ -509,7 +509,8 @@ pub async fn answered(ctx: &AppContext, org_id: i64, id: Uuid, answer: &str) -> 
         .strip_prefix("agent:")
         .and_then(|a| Uuid::parse_str(a).ok());
     let read = p.kind == ProposalKind::OutpostRead;
-    let Some(validator) = validator.filter(|_| read || agent.is_some()) else {
+    let launch = p.kind == ProposalKind::ManifestApply;
+    let Some(validator) = validator.filter(|_| read || launch || agent.is_some()) else {
         return to_human(db, org_id, id).await;
     };
     let why = Some(format!("validator: {reason}"));
@@ -544,6 +545,29 @@ pub async fn answered(ctx: &AppContext, org_id: i64, id: Uuid, answer: &str) -> 
             match crate::services::outposts::accept(db, org_id, &actor, id, &decision).await {
                 Ok(_) => Ok(()),
                 Err(_) => to_human(db, org_id, id).await,
+            }
+        }
+        Ok(Approved::Final { .. }) if launch => {
+            let router = ctx
+                .shared_store
+                .get::<crate::services::mcp::WeakAppRouter>()
+                .and_then(|r| r.0.upgrade());
+            let v = account(db, org_id, validator).await?;
+            let applied = match router {
+                Some(router) => crate::services::manifest_launches::accept_as_account(
+                    ctx, router, org_id, id, v.user_id, why,
+                )
+                .await
+                .map_err(|e| format!("{e:?}")),
+                None => Err("no router in this process".into()),
+            };
+            match applied {
+                Ok(_) => Ok(()),
+                // Refused with the account's rights, or stopped halfway: a person looks.
+                Err(e) => {
+                    tracing::warn!(proposal = %id, error = %e, "manifests not applied: a person decides");
+                    to_human(db, org_id, id).await
+                }
             }
         }
         Ok(Approved::Final { .. }) => {

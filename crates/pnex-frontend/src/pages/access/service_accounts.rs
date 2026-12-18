@@ -100,6 +100,7 @@ pub(crate) fn ServiceAccountsTab(
 
     rsx! {
         p { class: "{FIELD_HELP} mb-3", {t!("access-service-accounts-help")} }
+        super::machine_approval::MachineApproval {}
         ListStates {
             state,
             is_empty,

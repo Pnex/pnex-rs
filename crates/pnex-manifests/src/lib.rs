@@ -4,13 +4,14 @@
 //! Everything goes through the public routes: same checks, rights and 409 as the UI.
 
 use std::cell::OnceCell;
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::rc::Rc;
 
 use anyhow::{bail, Context, Result};
 use http::Method;
 use pnex_api_contract::kinds::{Kind, COMPUTED, KINDS, ORDERS, REFS, VERSIONED, WRITE_ONLY};
-use pnex_core::manifest::{Manifest, API_VERSION};
+pub use pnex_core::manifest;
+use pnex_core::manifest::{Manifest, ManifestAction, ManifestChange, API_VERSION};
 use serde::{de::DeserializeOwned, Serialize};
 use serde_json::{json, Map, Value};
 
@@ -329,6 +330,8 @@ struct Index {
     /// Id as JSON text → name.
     names: HashMap<String, String>,
     ids: HashMap<String, Value>,
+    /// Ids as JSON text, those of what a pack ships included.
+    known: HashSet<String>,
 }
 
 pub struct Org<'a> {
@@ -352,6 +355,11 @@ impl<'a> Org<'a> {
             indexes: HashMap::new(),
             secrets: OnceCell::new(),
         }
+    }
+
+    /// Plays one route that writes.
+    pub fn send(&mut self, method: Method, path: &str, body: &Value) -> Result<Value> {
+        (self.call)(method, path, Some(body))
     }
 
     fn read_list(&mut self, path: &str) -> Result<Vec<Value>> {
@@ -453,7 +461,14 @@ impl<'a> Org<'a> {
             return Ok(index.clone());
         }
         let shape = Shape::new(&self.contract, kind)?;
-        let mut index = Index::default();
+        let mut index = Index {
+            known: self
+                .rows(&shape)?
+                .iter()
+                .map(|r| r["id"].to_string())
+                .collect(),
+            ..Index::default()
+        };
         for r in self.list(&shape)? {
             if let Some(name) = shape.name_of(&r) {
                 let id = r["id"].clone();
@@ -529,7 +544,7 @@ impl<'a> Org<'a> {
     fn resolve(&mut self, spec: Spec) -> Result<Spec> {
         let mut v = Value::Object(spec);
         if v.to_string().contains("\"secret\":") {
-            let vault = self.vault()?.to_vec();
+            let vault: HashMap<_, _> = self.vault()?.iter().cloned().rev().collect();
             each_secret(&mut v, &|o| {
                 let Some(name) = o.get("secret").and_then(Value::as_str) else {
                     return Ok(None);
@@ -537,8 +552,9 @@ impl<'a> Org<'a> {
                 if o.len() != 1 {
                     return Ok(None);
                 }
-                let entry = vault.iter().find(|(n, _)| n == name);
-                let (_, id) = entry.with_context(|| format!("no vault entry named `{name}`"))?;
+                let id = vault
+                    .get(name)
+                    .with_context(|| format!("no vault entry named `{name}`"))?;
                 Ok(Some(json!({ "secret_id": id })))
             })?;
         }
@@ -546,14 +562,13 @@ impl<'a> Org<'a> {
             let Some(name) = r.as_str().map(str::to_string) else {
                 return Ok(());
             };
-            if let Some(id) = self.index(kind)?.ids.get(&name) {
+            let index = self.index(kind)?;
+            if let Some(id) = index.ids.get(&name) {
                 *r = id.clone();
                 return Ok(());
             }
-            let shape = Shape::new(&self.contract, kind)?;
             // Already an id; that of what a pack ships is a name too.
-            if name.is_empty() || is_uuid(&name) || self.rows(&shape)?.iter().any(|o| o["id"] == *r)
-            {
+            if name.is_empty() || is_uuid(&name) || index.known.contains(&r.to_string()) {
                 return Ok(());
             }
             bail!("no {kind} named `{name}`")
@@ -826,21 +841,38 @@ pub fn manifest_of(org: &mut Org, shape: &Shape, live: &Value) -> Result<String>
 
 /// What `apply` would do of a document, one line per change.
 pub fn diff_one(org: &mut Org, doc: &Doc) -> Result<String> {
+    let change = change_of(org, doc)?;
+    let head = format!("{} {}", change.kind, change.name);
+    Ok(match change.action {
+        ManifestAction::Create => format!("{head}: to create"),
+        ManifestAction::None => format!("{head}: unchanged"),
+        _ => format!("{head}: to update\n  {}", change.lines.join("\n  ")),
+    })
+}
+
+/// What `apply` would do of a document. No line holds the value of a secret.
+pub fn change_of(org: &mut Org, doc: &Doc) -> Result<ManifestChange> {
     let shape = Shape::new(&org.contract, &doc.kind)?;
     shape.check(&doc.spec)?;
-    let head = format!("{} {}", doc.kind, doc.metadata.name);
-    let Some(live) = org.find(&shape, &doc.metadata.name)? else {
-        return Ok(format!("{head}: to create"));
+    let found = org.find(&shape, &doc.metadata.name)?;
+    let live = match &found {
+        Some(live) => org.comparable(&shape, shape.live_spec(live))?,
+        None => Spec::new(),
     };
-    let live = org.comparable(&shape, shape.live_spec(&live))?;
     // A name of the same files may not exist yet.
     let file = org.resolve(doc.spec.clone()).unwrap_or(doc.spec.clone());
     let as_sent = file.clone();
     let file = org.comparable(&shape, file)?;
-    let changes = printed_plan(&shape, &live, &file, &as_sent);
-    Ok(match changes.is_empty() {
-        true => format!("{head}: unchanged"),
-        false => format!("{head}: to update\n  {}", changes.join("\n  ")),
+    let lines = printed_plan(&shape, &live, &file, &as_sent);
+    Ok(ManifestChange {
+        kind: shape.k.kind.to_string(),
+        name: doc.metadata.name.clone(),
+        action: match found {
+            None => ManifestAction::Create,
+            Some(_) if lines.is_empty() => ManifestAction::None,
+            Some(_) => ManifestAction::Update,
+        },
+        lines,
     })
 }
 
