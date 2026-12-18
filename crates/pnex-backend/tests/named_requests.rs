@@ -995,24 +995,39 @@ async fn a_flow_plays_a_request_written_in_its_node() {
     unsafe { std::env::remove_var("PNEX_FLOW_RUNTIME_TOKEN") };
 }
 
-/// The shipped GitLab pack (D1232, D1236): installed, its connector given its host and its
-/// token, each of its requests reaches the address and the body GitLab documents.
+/// GitLab comes from the catalogue alone (D1236, D1324): added, its connector given its host
+/// and its token, its requests reach the address and the body GitLab documents.
 #[tokio::test]
 #[serial]
-async fn the_gitlab_pack_is_ready_to_use() {
+async fn the_gitlab_of_the_catalogue_reaches_its_addresses() {
     with_app(|server, [alice, _], _| async move {
         let org = personal_org(&server, &alice).await;
-        let api = Api { server: &server, token: &alice, org };
-        let (s, e) = api.call("POST", "/ontology/packs/gitlab/install", Value::Null).await;
-        assert!(s < 300, "{s} {e}");
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, _) = api
+            .call("POST", "/ontology/packs/gitlab/install", Value::Null)
+            .await;
+        assert_eq!(s, 404, "one GitLab, not two");
+        let (s, e) = api.call("POST", "/api-services/gitlab", json!({})).await;
+        assert_eq!(s, 201, "{e}");
 
         // Answers what it was asked, for the test to read.
         let echo = axum::Router::new().fallback(
             |m: axum::http::Method, h: HeaderMap, uri: axum::http::Uri, body: String| async move {
-                let ok = h.get("private-token").is_some_and(|v| v == "tok");
-                let code = if ok { StatusCode::OK } else { StatusCode::UNAUTHORIZED };
+                let ok = h.get("authorization").is_some_and(|v| v == "Bearer tok");
+                let code = if ok {
+                    StatusCode::OK
+                } else {
+                    StatusCode::UNAUTHORIZED
+                };
                 let sent: Value = serde_json::from_str(&body).unwrap_or_default();
-                (code, axum::Json(json!([{"call": format!("{m} {uri}"), "sent": sent}])))
+                (
+                    code,
+                    axum::Json(json!([{"call": format!("{m} {}", uri.path()), "sent": sent}])),
+                )
             },
         );
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -1020,42 +1035,56 @@ async fn the_gitlab_pack_is_ready_to_use() {
         tokio::spawn(async move { axum::serve(listener, echo).await.unwrap() });
 
         let (_, all) = api.call("GET", "/connectors", Value::Null).await;
-        let found = all["results"].as_array().unwrap().iter().find(|c| c["name"] == "gitlab");
-        let mut c = found.unwrap_or_else(|| panic!("{all}")).clone();
-        assert_eq!(c["host"], "gitlab.com", "{c}");
-        let mut settings = c["rest"].take();
-        settings["base_path"] = json!("/api");
+        let c = all["results"][0].clone();
+        assert_eq!(
+            (&c["name"], &c["host"]),
+            (&json!("gitlab"), &json!("gitlab.com")),
+            "{all}"
+        );
         let path = format!("/connectors/{}", c["id"].as_str().unwrap());
         let body = json!({
             "name": "gitlab", "kind": "rest", "host": "127.0.0.1", "port": port, "tls": false,
-            "rest": settings, "password": {"value": "tok"}, "expected_version": c["version"],
+            "collection": c["collection"], "rest": c["rest"],
+            "password": {"value": "tok"}, "expected_version": c["version"],
         });
         let (s, e) = api.call("PUT", &path, body).await;
         assert_eq!(s, 200, "{e}");
 
         let p = "/api/v4/projects/a%2Fb";
-        let size = "per_page=50";
         let cases = [
-            ("v4_projects", json!({"search": "x y"}), format!("GET /api/v4/projects?membership=true&order_by=last_activity_at&search=x+y&{size}"), json!(null)),
-            ("v4_commits", json!({"project": "a/b", "ref": "main"}), format!("GET {p}/repository/commits?ref_name=main&{size}"), json!(null)),
-            ("v4_releases", json!({"project": "a/b"}), format!("GET {p}/releases?{size}"), json!(null)),
-            ("v4_issues", json!({"project": "a/b", "labels": "bug"}), format!("GET {p}/issues?labels=bug&order_by=updated_at&state=opened&{size}"), json!(null)),
-            ("v4_issue_create", json!({"project": "a/b", "title": "T", "description": "D"}), format!("POST {p}/issues"), json!({"title": "T", "description": "D"})),
-            ("v4_issue_comment", json!({"project": "a/b", "issue": 7, "text": "ok"}), format!("POST {p}/issues/7/notes"), json!({"body": "ok"})),
-            ("v4_issue_state", json!({"project": "a/b", "issue": 7, "action": "close"}), format!("PUT {p}/issues/7"), json!({"state_event": "close"})),
-            ("v4_merge_requests", json!({"project": "a/b", "size": 9}), format!("GET {p}/merge_requests?order_by=updated_at&state=opened&per_page=9"), json!(null)),
-            ("v4_merge_request_comment", json!({"project": "a/b", "merge_request": 3, "text": "ok"}), format!("POST {p}/merge_requests/3/notes"), json!({"body": "ok"})),
-            ("v4_pipelines", json!({"project": "a/b", "status": "failed"}), format!("GET {p}/pipelines?order_by=updated_at&status=failed&{size}"), json!(null)),
-            ("v4_pipeline_jobs", json!({"project": "a/b", "pipeline": 12}), format!("GET {p}/pipelines/12/jobs?per_page=100"), json!(null)),
-            ("v4_pipeline_run", json!({"project": "a/b", "ref": "main"}), format!("POST {p}/pipeline"), json!({"ref": "main"})),
+            (
+                "get_api_v4_projects",
+                json!({"search": "x y"}),
+                "GET /api/v4/projects".to_string(),
+                json!(null),
+            ),
+            (
+                "get_api_v4_projects_id_issues",
+                json!({"id": "a/b", "labels": "bug"}),
+                format!("GET {p}/issues"),
+                json!(null),
+            ),
+            (
+                "post_api_v4_projects_id_issues",
+                json!({"id": "a/b", "body": {"title": "T"}}),
+                format!("POST {p}/issues"),
+                json!({"title": "T"}),
+            ),
+            (
+                "post_api_v4_projects_id_pipeline",
+                json!({"id": "a/b", "body": {"ref": "main"}}),
+                format!("POST {p}/pipeline"),
+                json!({"ref": "main"}),
+            ),
         ];
-        let (_, all) = api.call("GET", "/named-requests?limit=100", Value::Null).await;
-        let shipped = all["results"].as_array().unwrap().iter();
-        assert_eq!(shipped.filter(|r| r["pack"] == "gitlab").count(), cases.len(), "{all}");
         for (key, params, call, sent) in cases {
             let body = json!({"params": params, "confirm": true});
-            let (s, r) = api.test(&format!("gitlab.{key}"), body).await;
-            assert_eq!((s, &r["rows"][0]["call"]), (200, &json!(call)), "{key}: {r}");
+            let (s, r) = api.test(&format!("api.gitlab.{key}"), body).await;
+            assert_eq!(
+                (s, &r["rows"][0]["call"]),
+                (200, &json!(call)),
+                "{key}: {r}"
+            );
             assert_eq!(r["rows"][0]["sent"], sent, "{key}");
         }
     })
@@ -1268,6 +1297,19 @@ async fn an_org_adds_an_api_of_the_catalogue_and_plays_it() {
             .call("POST", "/api-services/..%2Fgitlab", json!({}))
             .await;
         assert_eq!(s, 404);
+        // Keycloak gives its own tokens, on the server of the org.
+        let own = json!({"host": "sso.example.com", "username": "pnex"});
+        let (s, e) = api.call("POST", "/api-services/keycloak", own).await;
+        assert_eq!(s, 201, "{e}");
+        let (_, all) = api.call("GET", "/connectors", Value::Null).await;
+        let c = &all["results"][0];
+        assert_eq!(
+            c["rest"]["token_url"],
+            "https://sso.example.com/realms/master/protocol/openid-connect/token",
+            "{all}"
+        );
+        let path = format!("/connectors/{}", c["id"].as_str().unwrap());
+        assert_eq!(api.call("DELETE", &path, Value::Null).await.0, 204);
         let hidden = "/named-requests/api.forgejo.get_version";
         assert_eq!(api.call("GET", hidden, Value::Null).await.0, 404);
 

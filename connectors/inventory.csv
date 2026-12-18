@@ -420,6 +420,7 @@ Deftform,activepieces,,,,,,,,,,,absent
 Demio,n8n,,,,,,,,,,,absent
 Denser Ai,activepieces,,,,,,,,,,,absent
 departureboard.io,apis.guru,apis.guru,https://api.apis.guru/v2/specs/departureboard.io/2.0/openapi.yaml,1/1,6,6,0,,undeclared,,,generated
+Dependency-Track,,official,http://127.0.0.1:18107/api/openapi.json,1/1,265,259,4,answer:not_json=5 body:form=1,header key + bearer,,dependencytrack/apiserver,generated
 Deputy,airbyte,,,,,,,,,,,absent
 Descript,activepieces,,,,,,,,,,,absent
 Detecting Ai,activepieces,,,,,,,,,,,absent
@@ -842,7 +843,7 @@ Kapso,activepieces,,,,,,,,,,,absent
 Katana,activepieces airbyte,,,,,,,,,,,absent
 Keap,n8n,,,,,,,,,,,absent
 Keka,airbyte,,,,,,,,,,,absent
-Keycloak,apis.guru,official,https://www.keycloak.org/docs-api/latest/rest-api/openapi.json,1/1,415,414,0,answer:not_json=1,undeclared,,quay.io/keycloak/keycloak,generated
+Keycloak,apis.guru,official,https://www.keycloak.org/docs-api/latest/rest-api/openapi.json,1/1,415,414,0,answer:not_json=1,oauth2 client,,quay.io/keycloak/keycloak,generated
 keyserv.solutions,apis.guru,apis.guru,https://api.apis.guru/v2/specs/keyserv.solutions/1.4.5/openapi.yaml,1/1,24,19,0,answer:not_json=1 header=4,undeclared,,,generated
 Kimai,activepieces,,,,,,,,,,,absent
 Kisi,airbyte,,,,,,,,,,,absent
@@ -1146,6 +1147,7 @@ openfintech.io,apis.guru,apis.guru,https://api.apis.guru/v2/specs/openfintech.io
 openindex.ai,apis.guru,apis.guru,https://api.apis.guru/v2/specs/openindex.ai/1.0.0/openapi.yaml,1/1,1,1,0,,bearer,,,generated
 openlinksw.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/openlinksw.com/osdb/1.0.0/openapi.yaml,1/1,10,10,0,,undeclared,,,generated
 Openmic Ai,activepieces,,,,,,,,,,,absent
+OpenObserve,,official,https://github.com/openobserve/openobserve/releases/download/v1.2.0/openapi.json,1/1,554,533,4,answer:not_json=5 body:file=2 body:form=6 body:on_get=2 body:other=6,basic + header key + query key,,openobserve/openobserve,generated
 openpolicy.local,apis.guru,apis.guru,https://api.apis.guru/v2/specs/openpolicy.local/0.28.0/openapi.yaml,1/1,16,12,0,body:other=4,undeclared,,,generated
 OpenProject,,official,https://community.openproject.org/api/v3/spec.json,1/1,349,347,59,answer:not_json=2,basic,,openproject/openproject,generated
 OpenSearch,,official,https://github.com/opensearch-project/opensearch-api-specification/releases/download/main-latest/opensearch-openapi.yaml,1/1,804,775,0,answer:not_json=15 body:on_get=14,undeclared,,opensearchproject/opensearch,generated
@@ -1516,6 +1518,7 @@ solarvps.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/solarvps.com/1.0
 Solarwinds Service Desk,airbyte,,,,,,,,,,,absent
 Sonar Cloud,airbyte,,,,,,,,,,,absent
 sonar.trading,apis.guru,apis.guru,https://api.apis.guru/v2/specs/sonar.trading/1.0/swagger.yaml,1/1,4,4,0,,undeclared,,,generated
+SonarQube,,official,http://127.0.0.1:18108/api/webservices/list,1/1,288,271,4,answer:not_json=10 body:form=7,bearer,,sonarqube,generated
 soundcloud.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/soundcloud.com/1.0.0/openapi.yaml,1/1,59,59,5,,header key + query key,,,generated
 SparkPost,airbyte,,,,,,,,,,,absent
 spectrocoin.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/spectrocoin.com/1.0.0/swagger.yaml,1/1,1,1,0,,undeclared,,,generated

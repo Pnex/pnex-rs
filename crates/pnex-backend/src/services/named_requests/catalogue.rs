@@ -223,6 +223,10 @@ pub async fn add(
             None if sample_host(&c.host) => c.host.clear(),
             None => {}
         }
+        // A service that gives its own tokens, such as Keycloak.
+        if let Some(r) = &mut c.rest {
+            r.token_url = r.token_url.replace("{host}", &c.host);
+        }
         connectors::create_shipped(db, org_id, user_id, &c, &collection)
             .await
             .map_err(AddError::Connector)?;

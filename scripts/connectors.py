@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Coverage of the OpenAPI import over connectors/inventory.csv (connector-catalog.md).
 
-  scripts/connectors.py fetch            download the specs that are missing
-  scripts/connectors.py generate <tool>  write one pack per spec, and the measures
+  scripts/connectors.py fetch [service…]            download the specs that are missing
+  scripts/connectors.py generate <tool> [service…]  write one pack per spec, and the measures
+
+With services, the others and their packs are left alone. Without, `generate` rewrites every
+pack, and one whose spec is not in the cache is lost: fetch everything first.
 
 <tool> is the example `openapi_packs` of pnex-core. The packs go to connectors/packs.
 `generate` writes `operations`, `imported`, `first_page_only`, `refused` and moves a
@@ -13,6 +16,7 @@ The specs stay in connectors/.cache, out of git: their text belongs to their edi
 import concurrent.futures
 import csv
 import hashlib
+import html
 import json
 import pathlib
 import re
@@ -38,6 +42,134 @@ def get(url: str) -> bytes:
     if len(body) > SPEC_MAX:
         raise ValueError("too large")
     return body
+
+
+DEPENDENCY_TRACK = "http://127.0.0.1:18107/api/openapi.json"
+SONARQUBE = "http://127.0.0.1:18108/api/webservices/list"
+
+
+def join(doc: dict, other: dict, prefix: str, word: str) -> dict:
+    """The second API of a service in the document of the first: one connector for both."""
+    other = json.loads(json.dumps(other).replace('"#/', f'"#/{word}/'))
+    doc[word] = other
+    for path, item in other["paths"].items():
+        ops = {k: o for k, o in item.items() if not (isinstance(o, dict) and o.get("x-internal"))}
+        for o in ops.values():
+            if isinstance(o, dict) and "tags" in o:
+                o["tags"] = [f"{word} {t}" for t in o["tags"]]
+        if not path.startswith("/internal/"):
+            doc["paths"][prefix + path] = ops
+    return doc
+
+
+def dependency_track(url: str) -> dict:
+    import yaml  # PyYAML: its second API is served in YAML only
+
+    second = yaml.safe_load(get(url.replace("/api/openapi.json", "/api/v2/openapi.yaml")))
+    doc = json.loads(get(url))
+    for o in (o for item in doc["paths"].values() for o in item.values() if isinstance(o, dict)):
+        # Its pages are declared as text, and twice: by number and by offset.
+        if any(p.get("name") == "pageNumber" for p in o.get("parameters", [])):
+            o["parameters"] = [p for p in o["parameters"] if p.get("name") not in ("offset", "limit")]
+            for p in o["parameters"]:
+                if p.get("name") in ("pageNumber", "pageSize"):
+                    p["schema"] = {"type": "integer", "minimum": 1}
+    return join(doc, second, "/v2", "v2")
+
+
+# An action of SonarQube can have 49 parameters and a request 12: these come first.
+SONAR_FIRST = ["components", "project", "projectKey", "branch", "pullRequest", "issueStatuses", "status",
+               "impactSeverities", "impactSoftwareQualities", "types", "severities", "rules", "languages",
+               "createdAfter", "inNewCodePeriod"]
+
+
+def sonarqube(url: str) -> dict:
+    """SonarQube describes its first API in a format of its own, without the answers: their
+    shape comes from its examples."""
+    base = url.removesuffix("/api/webservices/list")
+
+    def shape(v: object, depth: int = 0) -> dict:
+        if isinstance(v, dict) and depth < 2:
+            return {"type": "object", "properties": {k: shape(x, depth + 1) for k, x in v.items()}}
+        return {"type": "array", "items": {}} if isinstance(v, list) else {}
+
+    def answer(path: str, action: dict) -> dict:
+        if not action["hasResponseExample"]:
+            return {"description": ""}
+        q = urllib.parse.urlencode({"controller": path, "action": action["key"]})
+        example = json.loads(get(f"{base}/api/webservices/response_example?{q}"))
+        if example["format"] != "json":
+            return {"description": "", "content": {"text/plain": {}}}
+        try:
+            rows = json.loads(example["example"])
+            # The meaning of the rows, not the rows.
+            if isinstance(rows, dict) and path == "api/measures":
+                rows = {k: v for k, v in rows.items() if k not in ("metrics", "periods")}
+            schema = shape(rows)
+        except ValueError:  # some examples are cut
+            schema = {}
+        return {"description": "", "content": {"application/json": {"schema": schema}}}
+
+    def text(s: str) -> str:
+        return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", s)).split())
+
+    def param(p: dict) -> dict:
+        about = text(p.get("description", ""))
+        schema: dict = {"type": "string"}
+        if p["key"] in ("p", "ps"):
+            schema = {"type": "integer", "minimum": 1}
+            if "maximumValue" in p:
+                schema["maximum"] = p["maximumValue"]
+        elif "possibleValues" in p and "omma-separated" not in about and "maxValuesAllowed" not in p:
+            schema["enum"] = p["possibleValues"]
+        return {"in": "query", "name": p["key"], "required": p["required"], "description": about, "schema": schema}
+
+    def operation(path: str, action: dict) -> dict:
+        params = [p for p in action.get("params", []) if not p["internal"] and "deprecatedSince" not in p]
+        params.sort(key=lambda p: SONAR_FIRST.index(p["key"]) if p["key"] in SONAR_FIRST else 99)
+        secret = [p for p in params if re.search("password|secret|token", p["key"], re.I)]
+        about = text(action.get("description", ""))
+        op = {"summary": f"{path.removeprefix('api/')} {action['key']}", "description": about,
+              "tags": [path.removeprefix("api/")], "responses": {"200": answer(path, action)},
+              "parameters": [param(p) for p in params if p not in secret]}
+        if any(p["required"] for p in secret):  # a form only: an address ends up in logs
+            op["requestBody"] = {"required": True, "content": {"application/x-www-form-urlencoded": {}}}
+        return op
+
+    paths = {
+        f"/{s['path']}/{a['key']}": {"post" if a["post"] else "get": operation(s["path"], a)}
+        for s in json.loads(get(url))["webServices"] for a in s["actions"]
+        if not a["internal"]
+    }
+    doc = {"openapi": "3.0.0", "info": {"title": "SonarQube"}, "paths": paths}
+    return join(doc, json.loads(get(f"{base}/api/v2/api-docs")), "/api/v2", "v2")
+
+
+# A service that describes its API elsewhere than in one OpenAPI document.
+BUILT = {DEPENDENCY_TRACK: dependency_track, SONARQUBE: sonarqube}
+
+# The title of the folders, and how a machine signs in, where the document says nothing or
+# puts a person's way first.
+SIGN_IN = {
+    DEPENDENCY_TRACK: ("Dependency-Track", {"type": "apiKey", "in": "header", "name": "X-Api-Key"}),
+    SONARQUBE: ("SonarQube", {"type": "http", "scheme": "bearer"}),
+    "https://github.com/openobserve/openobserve/releases/download/v1.2.0/openapi.json":
+        ("OpenObserve", {"type": "http", "scheme": "basic"}),
+    # `{host}`: the server of the org (D1324). Its realm may be another one.
+    "https://www.keycloak.org/docs-api/latest/rest-api/openapi.json":
+        ("Keycloak", {"type": "oauth2", "flows": {"clientCredentials": {
+            "tokenUrl": "https://{host}/realms/master/protocol/openid-connect/token"}}}),
+}
+
+
+def spec_of(url: str) -> bytes:
+    if url not in SIGN_IN:
+        return get(url)
+    title, scheme = SIGN_IN[url]
+    doc = BUILT[url](url) if url in BUILT else json.loads(get(url))
+    doc.setdefault("components", {})["securitySchemes"] = {"machine": scheme}
+    doc["info"]["title"] = title
+    return json.dumps(doc).encode()
 
 
 def rows() -> list[dict]:
@@ -74,13 +206,13 @@ def key_of(name: str) -> str:
     return key if key[:1].isalpha() else f"p_{key}"[:64]
 
 
-def fetch() -> None:
+def fetch(only: list[str]) -> None:
     guru = directory()
-    todo = sorted({u for r in rows() for u in urls(r, guru) if not path_of(u).exists()})
+    todo = sorted({u for r in rows() if not only or r["service"] in only for u in urls(r, guru) if not path_of(u).exists()})
 
     def one(u: str) -> str | None:
         try:
-            path_of(u).write_bytes(get(u))
+            path_of(u).write_bytes(spec_of(u))
         except Exception as e:  # one dead address must not stop the others
             return f"{u}: {e}"
         return None
@@ -91,7 +223,7 @@ def fetch() -> None:
     print("\n".join(failed[:20]))
 
 
-def generate(tool: str) -> None:
+def generate(tool: str, only: list[str]) -> None:
     guru, table = directory(), rows()
     named = {a["versions"][a["preferred"]]["swaggerYamlUrl"]: k for k, a in guru.items()}
     jobs, keys = {}, set()
@@ -109,12 +241,19 @@ def generate(tool: str) -> None:
                 jobs[f] = {"file": f, "key": key, "name": name}
     wanted = set(jobs)
     PACKS.mkdir(exist_ok=True)
-    for old in PACKS.glob("*.yaml"):
-        old.unlink()
+    if only:
+        mine = {str(path_of(u)) for r in table if r["service"] in only for u in urls(r, guru)}
+        jobs = {f: j for f, j in jobs.items() if f in mine}
+        wanted = set(jobs)
+    else:
+        for old in PACKS.glob("*.yaml"):
+            old.unlink()
     lines = "".join(json.dumps(j) + "\n" for j in jobs.values() if pathlib.Path(j["file"]).exists())
     out = subprocess.run([tool, str(PACKS)], input=lines, capture_output=True, text=True, check=True).stdout
     measured = {m["file"]: m for m in map(json.loads, out.splitlines())}
     for r in table:
+        if only and r["service"] not in only:
+            continue
         of = [measured.get(str(path_of(u)), {"error": "unreachable"}) for u in urls(r, guru)]
         good = [m for m in of if "error" not in m]
         refused: dict[str, int] = {}
@@ -153,9 +292,9 @@ def generate(tool: str) -> None:
 
 if __name__ == "__main__":
     match sys.argv[1:]:
-        case ["fetch"]:
-            fetch()
-        case ["generate", tool]:
-            generate(tool)
+        case ["fetch", *only]:
+            fetch(only)
+        case ["generate", tool, *only]:
+            generate(tool, only)
         case _:
             sys.exit(__doc__)

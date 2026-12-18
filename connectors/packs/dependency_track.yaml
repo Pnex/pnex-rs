@@ -1,0 +1,6029 @@
+key: dependency_track
+name: Dependency-Track
+version: "0.1.0"
+connectors:
+- name: dependency_track
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: /api
+    auth: header
+    header_name: X-Api-Key
+queries:
+- key: add_mapping
+  name: Adds an ACL mapping
+  description: <p>Requires permission <strong>ACCESS_MANAGEMENT</strong></p>
+  params:
+  - name: project
+    type: text
+  - name: team
+    type: text
+  folder: Dependency-Track/acl
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/acl/mapping
+    body:
+      project: "{{project}}"
+      team: "{{team}}"
+- key: delete_mapping
+  name: Removes an ACL mapping
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: team_uuid
+    type: uuid
+    description: The UUID of the team to delete the mapping for
+  - name: project_uuid
+    type: uuid
+    description: The UUID of the project to delete the mapping for
+  folder: Dependency-Track/acl
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/acl/mapping/team/{{team_uuid}}/project/{{project_uuid}}
+- key: retrieve_projects
+  name: Returns the projects assigned to the specified team
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_READ</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the team to retrieve mappings for
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: exclude_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally excludes inactive projects from being returned
+  - name: only_root
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally excludes children projects from being returned
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/acl
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/acl/team/{{uuid}}
+    query:
+      excludeInactive: "{{exclude_inactive}}"
+      onlyRoot: "{{only_root}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: retrieve_analysis
+  name: Retrieves an analysis trail
+  description: <p>Requires permission <strong>VIEW_VULNERABILITY</strong></p>
+  params:
+  - name: component
+    type: uuid
+    description: The UUID of the component
+  - name: vulnerability
+    type: uuid
+    description: The UUID of the vulnerability
+  - name: project
+    type: uuid
+    optional: true
+    description: The UUID of the project
+  folder: Dependency-Track/analysis
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/analysis
+    query:
+      component: "{{component}}"
+      project: "{{project}}"
+      vulnerability: "{{vulnerability}}"
+- key: update_analysis
+  name: Records an analysis decision
+  description: >-
+    <p>Requires permission <strong>VULNERABILITY_ANALYSIS</strong></strong> or
+    <strong>VULNERABILITY_ANALYSIS_UPDATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: component, vulnerability. Optional: analysisDetails, analysisJustification, analysisResponse, analysisState, comment, isSuppressed, project, suppressed."
+  folder: Dependency-Track/analysis
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/analysis
+    body: "{{body}}"
+- key: upload_bom
+  name: Upload a supported bill of material format document
+  description: >-
+    <p> Expects CycloneDX and a valid project UUID. If a UUID is not specified,
+    then the <code>projectName</code> and <code>projectVersion</code> must be specified.
+    Optionally, if <code>autoCreate</code> is specified and <code>true</code> and
+    the project does not exist, the project will be created. In this scenario, the
+    principal making the request will additionally need the
+    <strong>PORTFOLIO_MANAGEMENT</strong>, <strong>PORTFOLIO_MANAGEMENT_CREATE</strong>, or
+    <strong>PROJECT_CREATION_UPLOAD</stro…
+  folder: Dependency-Track/bom
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/bom
+- key: upload_bom_base64_encoded
+  name: Upload a supported bill of material format document (upload_bom_base64_encoded)
+  description: >-
+    <p> Expects CycloneDX and a valid project UUID. If a UUID is not specified,
+    then the <code>projectName</code> and <code>projectVersion</code> must be specified.
+    Optionally, if <code>autoCreate</code> is specified and <code>true</code> and
+    the project does not exist, the project will be created. In this scenario, the
+    principal making the request will additionally need the
+    <strong>PORTFOLIO_MANAGEMENT</strong>, <strong>PORTFOLIO_MANAGEMENT_CREATE</strong>, or
+    <strong>PROJECT_CREATION_UPLOAD</stro…
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: bom, project, projectName, projectVersion. Optional: autoCreate, isActive, isLatest, parentName, parentUUID, parentVersion, projectTags."
+  folder: Dependency-Track/bom
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/bom
+    body: "{{body}}"
+- key: export_component_as_cyclone_dx
+  name: Returns dependency metadata for a specific component in CycloneDX format
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the component to export
+  - name: format
+    type: text
+    optional: true
+    description: The format to output (defaults to JSON)
+  - name: version
+    type: text
+    optional: true
+    description: "The CycloneDX Spec variant exported (defaults to: '1.5')"
+  folder: Dependency-Track/bom
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/bom/cyclonedx/component/{{uuid}}
+    query:
+      format: "{{format}}"
+      version: "{{version}}"
+- key: export_project_as_cyclone_dx
+  name: Returns dependency metadata for a project in CycloneDX format
+  description: "<p>Requires permission <strong>VIEW_PORTFOLIO</strong></p> <p> The <code>withVulnerabilities</code> and <code>vdr</code> variants further require any of the following permissions: <ul> <li><strong>VIEW_VULNERABILITY</strong></li> <li><strong>VULNERABILITY_ANALYSIS</strong></li> <li><strong>VULNERABILITY_ANALYSIS_READ</strong></li> </ul> </p>"
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to export
+  - name: format
+    type: text
+    optional: true
+    description: The format to output (defaults to JSON)
+  - name: variant
+    type: text
+    optional: true
+    description: >-
+      Specifies the CycloneDX variant to export. Value options are 'inventory' and
+      'withVulnerabilities'. (defaults to 'inventory')
+  - name: download
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Force the resulting BOM to be downloaded as a file (defaults to 'false')
+  - name: version
+    type: text
+    optional: true
+    description: "The CycloneDX Spec variant exported (defaults to: '1.5')"
+  folder: Dependency-Track/bom
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/bom/cyclonedx/project/{{uuid}}
+    query:
+      download: "{{download}}"
+      format: "{{format}}"
+      variant: "{{variant}}"
+      version: "{{version}}"
+- key: is_token_being_processed
+  name: >-
+    Determines if there are any tasks associated with the token that are being
+    processed, or in the queue to be processed.
+  description: "<p> This endpoint is intended to be used in conjunction with uploading a supported BOM document. Upon upload, a token will be returned. The token can then be queried using this endpoint to determine if any tasks (such as vulnerability analysis) is being performed on the BOM: <ul> <li>A value of <code>true</code> indicates processing is occurring.</li> <li>A value of <code>false</code> indicates that no processing is occurring for the specified token.</li> </ul> However, a value of <code>false</…"
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the token to query
+  folder: Dependency-Track/bom
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/bom/token/{{uuid}}
+- key: get_cvss_scores
+  name: Returns the CVSS base score, impact sub-score and exploitability sub-score
+  params:
+  - name: vector
+    type: text
+    description: A valid CVSSv2, CVSSv3 or CVSSv4 vector
+  folder: Dependency-Track/calculator
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/calculator/cvss
+    query:
+      vector: "{{vector}}"
+- key: get_owasp_rrscores
+  name: >-
+    Returns the OWASP Risk Rating likelihood score, technical impact score and
+    business impact score
+  params:
+  - name: vector
+    type: text
+    description: A valid OWASP Risk Rating vector
+  folder: Dependency-Track/calculator
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/calculator/owasp
+    query:
+      vector: "{{vector}}"
+- key: update_component
+  name: Updates a component
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: classifier, name, project, uuid. Optional: author, authors, blake2b_256, blake2b_384, blake2b_512, blake3, children, copyright, cpe, dependencyGraph, description, directDependencies, expandDependencyGraph, extension, externalReferences, filename, group, isInternal, lastInheritedRiskScore, license, licenseExpression, licenseUrl, md5, metrics, notes, occurrenceCount, parent, properties, publisher, purl, purlCoordinates, repositoryMeta, resolvedLicense, scope, sha1, sha256, sha384, sha3_256, sha3_384, sha3_512, sha512, streebog_256, streebog_512, supplier, swidTagId, version, vulnerabilities."
+  folder: Dependency-Track/component
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/component
+    body: "{{body}}"
+- key: get_component_by_hash
+  name: Returns a list of components that have the specified hash value
+  description: >-
+    <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+    <p><strong>Deprecated</strong>! Use <code>/api/v2/components</code> instead.</p>
+  params:
+  - name: hash
+    type: text
+    description: >-
+      The MD5, SHA-1, SHA-256, SHA-384, SHA-512, SHA3-256, SHA3-384, SHA3-512,
+      BLAKE2b-256, BLAKE2b-384, BLAKE2b-512, BLAKE3, Streebog-256, or Streebog-512 hash of
+      the component to retrieve
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/component
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/component/hash/{{hash}}
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_component_by_identity
+  name: >-
+    Returns a list of components that have the specified component identity. This
+    resource accepts coordinates (group, name, version) or purl, cpe, or sw…
+  description: >-
+    <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+    <p><strong>Deprecated</strong>! Use <code>/api/v2/components</code> instead.</p>
+  params:
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: group
+    type: text
+    optional: true
+    description: The group of the component
+  - name: name
+    type: text
+    optional: true
+    description: The name of the component
+  - name: version
+    type: text
+    optional: true
+    description: The version of the component
+  - name: purl
+    type: text
+    optional: true
+    description: The purl of the component
+  - name: cpe
+    type: text
+    optional: true
+    description: The cpe of the component
+  - name: swid_tag_id
+    type: text
+    optional: true
+    description: The swidTagId of the component
+  - name: project
+    type: uuid
+    optional: true
+    description: The project the component belongs to
+  - name: exclude_inactive_projects
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: When true, only return components from active projects
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/component
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/component/identity
+    query:
+      cpe: "{{cpe}}"
+      excludeInactiveProjects: "{{exclude_inactive_projects}}"
+      group: "{{group}}"
+      name: "{{name}}"
+      project: "{{project}}"
+      purl: "{{purl}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+      swidTagId: "{{swid_tag_id}}"
+      version: "{{version}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: identify_internal_components
+  name: Requests the identification of internal components in the portfolio
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_READ</strong></p>
+  folder: Dependency-Track/component
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/component/internal/identify
+- key: get_dependency_graph_for_component
+  name: Returns the expanded dependency graph to every occurrence of a component
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: project_uuid
+    type: uuid
+    description: The UUID of the project to get the expanded dependency graph for
+  - name: component_uuids
+    type: text
+    description: >-
+      List of UUIDs of the components (separated by |) to get the expanded dependency
+      graph for
+  folder: Dependency-Track/component
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/component/project/{{project_uuid}}/dependencyGraph/{{component_uuids}}
+- key: get_all_components
+  name: Returns a list of all components for a given project
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to retrieve components for
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: only_outdated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally exclude recent components so only outdated components are returned
+  - name: only_direct
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optionally exclude transitive dependencies so only direct dependencies are
+      returned
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/component
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/component/project/{{uuid}}
+    query:
+      onlyDirect: "{{only_direct}}"
+      onlyOutdated: "{{only_outdated}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_component
+  name: Creates a new component
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to create a component for
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: classifier, name, project, uuid. Optional: author, authors, blake2b_256, blake2b_384, blake2b_512, blake3, children, copyright, cpe, dependencyGraph, description, directDependencies, expandDependencyGraph, extension, externalReferences, filename, group, isInternal, lastInheritedRiskScore, license, licenseExpression, licenseUrl, md5, metrics, notes, occurrenceCount, parent, properties, publisher, purl, purlCoordinates, repositoryMeta, resolvedLicense, scope, sha1, sha256, sha384, sha3_256, sha3_384, sha3_512, sha512, streebog_256, streebog_512, supplier, swidTagId, version, vulnerabilities."
+  folder: Dependency-Track/component
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/component/project/{{uuid}}
+    body: "{{body}}"
+- key: get_component_by_uuid
+  name: Returns a specific component
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the component to retrieve
+  - name: include_repository_meta_data
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optionally includes third-party metadata about the component from external
+      repositories
+  folder: Dependency-Track/component
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/component/{{uuid}}
+    query:
+      includeRepositoryMetaData: "{{include_repository_meta_data}}"
+- key: delete_component
+  name: Deletes a component
+  description: <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the component to delete
+  folder: Dependency-Track/component
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/component/{{uuid}}
+- key: get_occurrences
+  name: Returns the occurrences of a component
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/component
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/component/{{uuid}}/occurrence
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_properties
+  name: Returns a list of all properties for the specified component
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the component to retrieve properties for
+  folder: Dependency-Track/componentProperty
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/component/{{uuid}}/property
+- key: create_property
+  name: Creates a new component property
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_CREATE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the component to create a property for
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: propertyName, propertyType. Optional: description, groupName, propertyValue."
+  folder: Dependency-Track/componentProperty
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/component/{{uuid}}/property
+    body: "{{body}}"
+- key: delete_property
+  name: Deletes a config property
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the component to delete a property from
+  - name: property_uuid
+    type: uuid
+    description: The UUID of the component property to delete
+  folder: Dependency-Track/componentProperty
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/component/{{uuid}}/property/{{property_uuid}}
+- key: get_config_properties
+  name: Returns a list of all ConfigProperties for the specified groupName
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_READ</strong></p>
+  folder: Dependency-Track/configProperty
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/configProperty
+- key: update_config_property_1
+  name: Updates a config property
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_UPDATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: groupName, propertyName. Optional: propertyValue."
+  folder: Dependency-Track/configProperty
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/configProperty
+    body: "{{body}}"
+- key: update_config_property
+  name: Updates an array of config properties
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_UPDATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Dependency-Track/configProperty
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/configProperty/aggregate
+    body: "{{body}}"
+- key: get_internal_config_property
+  name: Returns an internal ConfigProperty
+  description: >-
+    <p> Requires authentication, but no permission. Returns both internal and
+    public properties </p>
+  params:
+  - name: group_name
+    type: text
+    description: The group name of the value to retrieve
+  - name: property_name
+    type: text
+    description: The property name of the value to retrieve
+  folder: Dependency-Track/configProperty
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/configProperty/internal/{{group_name}}/{{property_name}}
+- key: get_public_config_property
+  name: Returns a public ConfigProperty
+  description: <p></p>
+  params:
+  - name: group_name
+    type: text
+    description: The group name of the value to retrieve
+  - name: property_name
+    type: text
+    description: The property name of the value to retrieve
+  folder: Dependency-Track/configProperty
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/configProperty/public/{{group_name}}/{{property_name}}
+- key: get_cwes
+  name: getCwes
+  description: Returns a list of all CWEs
+  params:
+  - name: search_text
+    type: text
+    optional: true
+    description: Case-insensitive substring filter matched against CWE name and CWE-ID.
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/cwe
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/cwe
+    query:
+      searchText: "{{search_text}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_cwe
+  name: Returns a specific CWE
+  params:
+  - name: cwe_id
+    type: integer
+    description: The CWE ID of the CWE to retrieve
+  folder: Dependency-Track/cwe
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/cwe/{{cwe_id}}
+- key: get_components_and_services_by_component_uuid
+  name: Returns a list of specific components and services from component UUID
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the component
+  folder: Dependency-Track/dependencyGraph
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/dependencyGraph/component/{{uuid}}/directDependencies
+- key: get_components_and_services_by_project_uuid
+  name: Returns a list of specific components and services from project UUID
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project
+  folder: Dependency-Track/dependencyGraph
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/dependencyGraph/project/{{uuid}}/directDependencies
+- key: is_token_being_processed_1
+  name: >-
+    Determines if there are any tasks associated with the token that are being
+    processed, or in the queue to be processed. (is_token_being_processed_1)
+  description: "<p> This endpoint is intended to be used in conjunction with other API calls which return a token for asynchronous tasks. The token can then be queried using this endpoint to determine if the task is complete: <ul> <li>A value of <code>true</code> indicates processing is occurring.</li> <li>A value of <code>false</code> indicates that no processing is occurring for the specified token.</li> </ul> However, a value of <code>false</code> also does not confirm the token is valid, only that no proce…"
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the token to query
+  folder: Dependency-Track/event
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/event/token/{{uuid}}
+- key: get_all_findings_1
+  name: Returns a list of all findings
+  description: <p>Requires permission <strong>VIEW_VULNERABILITY</strong></p>
+  params:
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: show_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show inactive projects
+  - name: show_suppressed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show suppressed findings
+  - name: severity
+    type: text
+    optional: true
+    description: Filter by severity
+  - name: analysis_status
+    type: text
+    optional: true
+    description: Filter by analysis status
+  - name: vendor_response
+    type: text
+    optional: true
+    description: Filter by vendor response
+  - name: publish_date_from
+    type: text
+    optional: true
+    description: Filter published from this date
+  - name: publish_date_to
+    type: text
+    optional: true
+    description: Filter published to this date
+  - name: attributed_on_date_from
+    type: text
+    optional: true
+    description: Filter attributed on from this date
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/finding
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/finding
+    query:
+      analysisStatus: "{{analysis_status}}"
+      attributedOnDateFrom: "{{attributed_on_date_from}}"
+      publishDateFrom: "{{publish_date_from}}"
+      publishDateTo: "{{publish_date_to}}"
+      severity: "{{severity}}"
+      showInactive: "{{show_inactive}}"
+      showSuppressed: "{{show_suppressed}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+      vendorResponse: "{{vendor_response}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_all_findings
+  name: Returns a list of all findings grouped by vulnerability
+  description: <p>Requires permission <strong>VIEW_VULNERABILITY</strong></p>
+  params:
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: show_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Show inactive projects
+  - name: severity
+    type: text
+    optional: true
+    description: Filter by severity
+  - name: publish_date_from
+    type: text
+    optional: true
+    description: Filter published from this date
+  - name: publish_date_to
+    type: text
+    optional: true
+    description: Filter published to this date
+  - name: text_search_field
+    type: text
+    optional: true
+    description: Filter the text input in these fields
+  - name: text_search_input
+    type: text
+    optional: true
+    description: Filter by this text input
+  - name: cvssv2_from
+    type: text
+    optional: true
+    description: Filter CVSSv2 from this value
+  - name: cvssv2_to
+    type: text
+    optional: true
+    description: Filter CVSSv2 to this value
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/finding
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/finding/grouped
+    query:
+      cvssv2From: "{{cvssv2_from}}"
+      cvssv2To: "{{cvssv2_to}}"
+      publishDateFrom: "{{publish_date_from}}"
+      publishDateTo: "{{publish_date_to}}"
+      severity: "{{severity}}"
+      showInactive: "{{show_inactive}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+      textSearchField: "{{text_search_field}}"
+      textSearchInput: "{{text_search_input}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_findings_by_project
+  name: "Returns a list of all findings for a specific project or generates SARIF file if Accept: application/sarif+json header is provided"
+  description: <p>Requires permission <strong>VIEW_VULNERABILITY</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project
+  - name: search_text
+    type: text
+    optional: true
+    description: >-
+      Case-insensitive substring filter matched against component name, component
+      group, and vulnerability ID. Additionally matched as an exact value against
+      component UUID, vulnerability UUID, and the `componentUuid:vulnerabilityUuid` pair.
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: suppressed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally includes suppressed findings
+  - name: source
+    type: choice
+    values:
+    - NVD
+    - GITHUB
+    - VULNDB
+    - OSSINDEX
+    - INTERNAL
+    - OSV
+    - SNYK
+    - CX
+    - JVN
+    - UNKNOWN
+    optional: true
+    description: Optionally limit findings to specific sources of vulnerability intelligence
+  - name: has_analysis
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to include only projects with existing analysis.
+  - name: epss_from
+    type: number
+    optional: true
+    description: Filter EPSS score from this value (inclusive)
+  - name: epss_to
+    type: number
+    optional: true
+    description: Filter EPSS score to this value (inclusive)
+  - name: is_kev
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Filter by known exploited vulnerability (KEV) status: omit for any, true for KEVs only, false to exclude KEVs"
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/finding
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/finding/project/{{uuid}}
+    query:
+      epssFrom: "{{epss_from}}"
+      epssTo: "{{epss_to}}"
+      hasAnalysis: "{{has_analysis}}"
+      isKev: "{{is_kev}}"
+      searchText: "{{search_text}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+      source: "{{source}}"
+      suppressed: "{{suppressed}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: analyze_project
+  name: Triggers Vulnerability Analysis on a specific project
+  description: <p>Requires permission <strong>VULNERABILITY_ANALYSIS</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to analyze
+  folder: Dependency-Track/finding
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/finding/project/{{uuid}}/analyze
+- key: export_findings_by_project
+  name: Returns the findings for the specified project as FPF
+  description: <p>Requires permission <strong>VIEW_VULNERABILITY</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project
+  folder: Dependency-Track/finding
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/finding/project/{{uuid}}/export
+- key: retrieve_ldap_groups
+  name: Returns the DNs of all accessible groups within the directory
+  description: >-
+    <p> This API performs a pass-through query to the configured LDAP server. <p>
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_READ</strong></p>
+  folder: Dependency-Track/ldap
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/ldap/groups
+- key: add_mapping_1
+  name: Adds a mapping
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_CREATE</strong></p>
+  params:
+  - name: dn
+    type: text
+  - name: team
+    type: text
+  folder: Dependency-Track/ldap
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/ldap/mapping
+    body:
+      dn: "{{dn}}"
+      team: "{{team}}"
+- key: delete_mapping_1
+  name: Removes a mapping
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the mapping to delete
+  folder: Dependency-Track/ldap
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/ldap/mapping/{{uuid}}
+- key: retrieve_ldap_groups_1
+  name: Returns the DNs of all groups mapped to the specified team
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_READ</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the team to retrieve mappings for
+  folder: Dependency-Track/ldap
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/ldap/team/{{uuid}}
+- key: get_licenses
+  name: Returns a list of all licenses with complete metadata for each license
+  params:
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/license
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/license
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_license
+  name: Creates a new custom license
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_CREATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: licenseId, name. Optional: isDeprecatedLicenseId, isFsfLibre, isOsiApproved, licenseComments, licenseText, seeAlso, standardLicenseHeader, standardLicenseTemplate."
+  folder: Dependency-Track/license
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/license
+    body: "{{body}}"
+- key: get_license_listing
+  name: Returns a concise listing of all licenses
+  folder: Dependency-Track/license
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/license/concise
+- key: get_license
+  name: Returns a specific license
+  params:
+  - name: license_id
+    type: text
+    description: The SPDX License ID of the license to retrieve
+  folder: Dependency-Track/license
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/license/{{license_id}}
+- key: delete_license
+  name: Deletes a custom license
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_DELETE</strong></p>
+  params:
+  - name: license_id
+    type: text
+    description: The SPDX License ID of the license to delete
+  folder: Dependency-Track/license
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/license/{{license_id}}
+- key: get_license_groups
+  name: Returns a list of all license groups
+  description: >-
+    <p>Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_READ</strong></p>
+  params:
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/licenseGroup
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/licenseGroup
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: update_license_group
+  name: Updates a license group
+  description: >-
+    <p>Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: name
+    type: text
+    description: New name of the license group
+  - name: uuid
+    type: uuid
+    description: UUID of the license group to update
+  folder: Dependency-Track/licenseGroup
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/licenseGroup
+    body:
+      name: "{{name}}"
+      uuid: "{{uuid}}"
+- key: create_license_group
+  name: Creates a new license group
+  description: >-
+    <p>Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_CREATE</strong></p>
+  params:
+  - name: name
+    type: text
+    description: Name of the license group
+  folder: Dependency-Track/licenseGroup
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/licenseGroup
+    body:
+      name: "{{name}}"
+- key: get_license_group
+  name: Returns a specific license group
+  description: >-
+    <p>Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_READ</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the license group to retrieve
+  folder: Dependency-Track/licenseGroup
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/licenseGroup/{{uuid}}
+- key: delete_license_group
+  name: Deletes a license group
+  description: >-
+    <p>Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the license group to delete
+  folder: Dependency-Track/licenseGroup
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/licenseGroup/{{uuid}}
+- key: add_license_to_license_group
+  name: Adds the license to the specified license group.
+  description: >-
+    <p>Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: A valid license group
+  - name: license_uuid
+    type: uuid
+    description: A valid license
+  folder: Dependency-Track/licenseGroup
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/licenseGroup/{{uuid}}/license/{{license_uuid}}
+- key: remove_license_from_license_group
+  name: Removes the license from the license group.
+  description: >-
+    <p>Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: A valid license group
+  - name: license_uuid
+    type: uuid
+    description: A valid license
+  folder: Dependency-Track/licenseGroup
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/licenseGroup/{{uuid}}/license/{{license_uuid}}
+- key: get_component_current_metrics
+  name: Returns current metrics for a specific component
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the component to retrieve metrics for
+  folder: Dependency-Track/metrics
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/metrics/component/{{uuid}}/current
+- key: get_component_metrics_xdays
+  name: Returns X days of historical metrics for a specific component
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the component to retrieve metrics for
+  - name: days
+    type: integer
+    description: The number of days back to retrieve metrics for
+  folder: Dependency-Track/metrics
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/metrics/component/{{uuid}}/days/{{days}}
+- key: refresh_component_metrics
+  name: Requests a refresh of a specific components metrics
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the component to refresh metrics on
+  folder: Dependency-Track/metrics
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/metrics/component/{{uuid}}/refresh
+- key: get_component_metrics_since
+  name: Returns historical metrics for a specific component from a specific date
+  description: >-
+    <p>Date format must be <code>YYYYMMDD</code>. The date is interpreted as UTC
+    midnight.</p> <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the component to retrieve metrics for
+  - name: date
+    type: text
+    description: The start date (UTC) to retrieve metrics for
+  folder: Dependency-Track/metrics
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/metrics/component/{{uuid}}/since/{{date}}
+- key: get_portfolio_current_metrics
+  name: Returns current metrics for the entire portfolio
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  folder: Dependency-Track/metrics
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/metrics/portfolio/current
+- key: refresh_portfolio_metrics
+  name: Requests a refresh of the portfolio metrics
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_UPDATE</strong></p>
+  folder: Dependency-Track/metrics
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/metrics/portfolio/refresh
+- key: get_portfolio_metrics_since
+  name: Returns historical metrics for the entire portfolio from a specific date
+  description: >-
+    <p>Date format must be <code>YYYYMMDD</code>. The number of days returned is
+    computed against the current UTC date. </p> <p>Requires permission
+    <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: date
+    type: text
+    description: The start date to retrieve metrics for
+  folder: Dependency-Track/metrics
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/metrics/portfolio/since/{{date}}
+- key: get_portfolio_metrics_xdays
+  name: Returns X days of historical metrics for the entire portfolio
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: days
+    type: integer
+    description: The number of days back to retrieve metrics for
+  folder: Dependency-Track/metrics
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/metrics/portfolio/{{days}}/days
+- key: get_project_current_metrics
+  name: Returns current metrics for a specific project
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to retrieve metrics for
+  folder: Dependency-Track/metrics
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/metrics/project/{{uuid}}/current
+- key: get_project_metrics_xdays
+  name: Returns X days of historical metrics for a specific project
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to retrieve metrics for
+  - name: days
+    type: integer
+    description: The number of days back to retrieve metrics for
+  folder: Dependency-Track/metrics
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/metrics/project/{{uuid}}/days/{{days}}
+- key: refresh_project_metrics
+  name: Requests a refresh of a specific projects metrics
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to refresh metrics on
+  folder: Dependency-Track/metrics
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/metrics/project/{{uuid}}/refresh
+- key: get_project_metrics_since
+  name: Returns historical metrics for a specific project from a specific date
+  description: >-
+    <p>Date format must be <code>YYYYMMDD</code>. The date is interpreted as UTC
+    midnight.</p> <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to retrieve metrics for
+  - name: date
+    type: text
+    description: The start date (UTC) to retrieve metrics for
+  folder: Dependency-Track/metrics
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/metrics/project/{{uuid}}/since/{{date}}
+- key: get_vulnerability_metrics
+  name: Returns the sum of all vulnerabilities in the database by year and month
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  folder: Dependency-Track/metrics
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/metrics/vulnerability
+- key: get_all_notification_publishers
+  name: Returns a list of all notification publishers
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_READ</strong></p>
+  folder: Dependency-Track/notification
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/notification/publisher
+- key: update_notification_publisher
+  name: Updates a notification publisher
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_UPDATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: extensionName, name, uuid. Optional: description, template, templateMimeType."
+  folder: Dependency-Track/notification
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/notification/publisher
+    body: "{{body}}"
+- key: create_notification_publisher
+  name: Creates a new notification publisher
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_CREATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: extensionName, name. Optional: description, template, templateMimeType."
+  folder: Dependency-Track/notification
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/notification/publisher
+    body: "{{body}}"
+- key: test_notification_rule
+  name: Dispatches a rule notification test
+  description: <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the rule to test
+  folder: Dependency-Track/notification
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/notification/publisher/test/{{uuid}}
+- key: delete_notification_publisher
+  name: Deletes a notification publisher and all related notification rules
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_DELETE</strong></p>
+  params:
+  - name: notification_publisher_uuid
+    type: uuid
+    description: The UUID of the notification publisher to delete
+  folder: Dependency-Track/notification
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/notification/publisher/{{notification_publisher_uuid}}
+- key: get_notification_publisher_config_schema
+  name: Get notification publisher config schema
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_READ</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+  folder: Dependency-Track/notification
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/notification/publisher/{{uuid}}/configSchema
+- key: get_all_notification_rules
+  name: Returns a list of all notification rules
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_READ</strong></p>
+  params:
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: trigger_type
+    type: choice
+    values:
+    - EVENT
+    - SCHEDULE
+    optional: true
+    description: The notification trigger type to filter on
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/notification
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/notification/rule
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+      triggerType: "{{trigger_type}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: update_notification_rule
+  name: Updates a notification rule
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_UPDATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: level, name, scope, uuid. Optional: enabled, filterExpression, logSuccessfulPublish, notifyChildren, notifyOn, publisherConfig, scheduleCron, scheduleSkipUnchanged, tags."
+  folder: Dependency-Track/notification
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/notification/rule
+    body: "{{body}}"
+- key: create_notification_rule
+  name: Creates a new notification rule
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_CREATE</strong></p>
+  params:
+  - name: level
+    type: choice
+    values:
+    - INFORMATIONAL
+    - WARNING
+    - ERROR
+  - name: name
+    type: text
+  - name: publisher
+    type: json
+  - name: scope
+    type: choice
+    values:
+    - SYSTEM
+    - PORTFOLIO
+  folder: Dependency-Track/notification
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/notification/rule
+    body:
+      level: "{{level}}"
+      name: "{{name}}"
+      publisher: "{{publisher}}"
+      scope: "{{scope}}"
+- key: delete_notification_rule
+  name: Deletes a notification rule
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_DELETE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: UUID of the notification rule to delete
+  folder: Dependency-Track/notification
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/notification/rule
+    body:
+      uuid: "{{uuid}}"
+- key: create_scheduled_notification_rule
+  name: Creates a new scheduled notification rule
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_CREATE</strong></p>
+  params:
+  - name: level
+    type: choice
+    values:
+    - INFORMATIONAL
+    - WARNING
+    - ERROR
+  - name: name
+    type: text
+  - name: publisher
+    type: json
+  - name: scope
+    type: choice
+    values:
+    - SYSTEM
+    - PORTFOLIO
+  folder: Dependency-Track/notification
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/notification/rule/scheduled
+    body:
+      level: "{{level}}"
+      name: "{{name}}"
+      publisher: "{{publisher}}"
+      scope: "{{scope}}"
+- key: add_project_to_rule
+  name: Adds a project to a notification rule
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_UPDATE</strong></p>
+  params:
+  - name: rule_uuid
+    type: uuid
+    description: The UUID of the rule to add a project to
+  - name: project_uuid
+    type: uuid
+    description: The UUID of the project to add to the rule
+  folder: Dependency-Track/notification
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/notification/rule/{{rule_uuid}}/project/{{project_uuid}}
+- key: remove_project_from_rule
+  name: Removes a project from a notification rule
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_DELETE</strong></p>
+  params:
+  - name: rule_uuid
+    type: uuid
+    description: The UUID of the rule to remove the project from
+  - name: project_uuid
+    type: uuid
+    description: The UUID of the project to remove from the rule
+  folder: Dependency-Track/notification
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/notification/rule/{{rule_uuid}}/project/{{project_uuid}}
+- key: add_team_to_rule
+  name: Adds a team to a notification rule
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_UPDATE</strong></p>
+  params:
+  - name: rule_uuid
+    type: uuid
+    description: The UUID of the rule to add a team to
+  - name: team_uuid
+    type: uuid
+    description: The UUID of the team to add to the rule
+  folder: Dependency-Track/notification
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/notification/rule/{{rule_uuid}}/team/{{team_uuid}}
+- key: remove_team_from_rule
+  name: Removes a team from a notification rule
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_DELETE</strong></p>
+  params:
+  - name: rule_uuid
+    type: uuid
+    description: The UUID of the rule to remove the project from
+  - name: team_uuid
+    type: uuid
+    description: The UUID of the project to remove from the rule
+  folder: Dependency-Track/notification
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/notification/rule/{{rule_uuid}}/team/{{team_uuid}}
+- key: retrieve_groups
+  name: Returns a list of all groups
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_READ</strong></p>
+  folder: Dependency-Track/oidc
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/oidc/group
+- key: update_group
+  name: Updates group
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: name
+    type: text
+    description: New name of the group
+  - name: uuid
+    type: uuid
+    description: UUID of the group to update
+  folder: Dependency-Track/oidc
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/oidc/group
+    body:
+      name: "{{name}}"
+      uuid: "{{uuid}}"
+- key: create_group
+  name: Creates group
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_CREATE</strong></p>
+  params:
+  - name: name
+    type: text
+    description: Name of the group to create
+  folder: Dependency-Track/oidc
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/oidc/group
+    body:
+      name: "{{name}}"
+- key: delete_mapping_2
+  name: Deletes a mapping
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: group_uuid
+    type: uuid
+    description: The UUID of the group to delete a mapping for
+  - name: team_uuid
+    type: uuid
+    description: The UUID of the team to delete a mapping for
+  folder: Dependency-Track/oidc
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/oidc/group/{{group_uuid}}/team/{{team_uuid}}/mapping
+- key: delete_group
+  name: Deletes a group
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the group to delete
+  folder: Dependency-Track/oidc
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/oidc/group/{{uuid}}
+- key: retrieve_teams_mapped_to_group
+  name: Returns a list of teams associated with the specified group
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_READ</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the mapping to retrieve the team for
+  folder: Dependency-Track/oidc
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/oidc/group/{{uuid}}/team
+- key: add_mapping_2
+  name: Adds a mapping (add_mapping_2)
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_CREATE</strong></p>
+  params:
+  - name: group
+    type: text
+  - name: team
+    type: text
+  folder: Dependency-Track/oidc
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/oidc/mapping
+    body:
+      group: "{{group}}"
+      team: "{{team}}"
+- key: delete_mapping_by_uuid
+  name: Deletes a mapping (delete_mapping_by_uuid)
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the mapping to delete
+  folder: Dependency-Track/oidc
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/oidc/mapping/{{uuid}}
+- key: get_all_permissions
+  name: Returns a list of all permissions
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_READ</strong></p>
+  folder: Dependency-Track/permission
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/permission
+- key: set_team_permissions
+  name: Replaces a team's permissions with the specified list
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: permissions
+    type: json
+  - name: team
+    type: text
+  folder: Dependency-Track/permission
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/permission/team
+    body:
+      permissions: "{{permissions}}"
+      team: "{{team}}"
+- key: set_user_permissions
+  name: Replaces a users's permissions with the specified list
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: permissions
+    type: json
+  - name: username
+    type: text
+  folder: Dependency-Track/permission
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/permission/user
+    body:
+      permissions: "{{permissions}}"
+      username: "{{username}}"
+- key: add_permission_to_team
+  name: addPermissionToTeam
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: permission
+    type: text
+    description: A valid permission
+  - name: uuid
+    type: uuid
+    description: A valid team uuid
+  folder: Dependency-Track/permission
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/permission/{{permission}}/team/{{uuid}}
+- key: remove_permission_from_team
+  name: removePermissionFromTeam
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: permission
+    type: text
+    description: A valid permission
+  - name: uuid
+    type: uuid
+    description: A valid team uuid
+  folder: Dependency-Track/permission
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/permission/{{permission}}/team/{{uuid}}
+- key: add_permission_to_user
+  name: Adds the permission to the specified username.
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: permission
+    type: text
+    description: A valid permission
+  - name: username
+    type: text
+    description: A valid username
+  folder: Dependency-Track/permission
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/permission/{{permission}}/user/{{username}}
+- key: remove_permission_from_user
+  name: Removes the permission from the user.
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: permission
+    type: text
+    description: A valid permission
+  - name: username
+    type: text
+    description: A valid username
+  folder: Dependency-Track/permission
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/permission/{{permission}}/user/{{username}}
+- key: get_policies
+  name: Returns a list of all policies
+  description: >-
+    <p>Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_READ</strong></p>
+  params:
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/policy
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/policy
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: update_policy
+  name: Updates a policy
+  description: >-
+    <p>Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name, operator, uuid, violationState. Optional: global, includeChildren, invertTagMatch, onlyLatestProjectVersion, policyConditions, projects, tags."
+  folder: Dependency-Track/policy
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/policy
+    body: "{{body}}"
+- key: create_policy
+  name: Creates a new policy
+  description: >-
+    <p>Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_CREATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name, operator, uuid, violationState. Optional: global, includeChildren, invertTagMatch, onlyLatestProjectVersion, policyConditions, projects, tags."
+  folder: Dependency-Track/policy
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/policy
+    body: "{{body}}"
+- key: update_policy_condition
+  name: Updates a policy condition
+  description: >-
+    <p> Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_UPDATE</strong> </p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: operator, subject, uuid, value. Optional: violationType."
+  folder: Dependency-Track/policyCondition
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/policy/condition
+    body: "{{body}}"
+- key: delete_policy_condition
+  name: Deletes a policy condition from an existing policy
+  description: >-
+    <p> Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_UPDATE</strong> </p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the policy condition to delete
+  folder: Dependency-Track/policyCondition
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/policy/condition/{{uuid}}
+- key: add_project_to_policy
+  name: Adds a project to a policy
+  description: >-
+    <p>Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: policy_uuid
+    type: uuid
+    description: The UUID of the policy to add a project to
+  - name: project_uuid
+    type: uuid
+    description: The UUID of the project to add to the rule
+  folder: Dependency-Track/policy
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/policy/{{policy_uuid}}/project/{{project_uuid}}
+- key: remove_project_from_policy
+  name: Removes a project from a policy
+  description: >-
+    <p>Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: policy_uuid
+    type: uuid
+    description: The UUID of the policy to remove the project from
+  - name: project_uuid
+    type: uuid
+    description: The UUID of the project to remove from the policy
+  folder: Dependency-Track/policy
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/policy/{{policy_uuid}}/project/{{project_uuid}}
+- key: get_policy
+  name: Returns a specific policy
+  description: >-
+    <p>Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_READ</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the policy to retrieve
+  folder: Dependency-Track/policy
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/policy/{{uuid}}
+- key: delete_policy
+  name: Deletes a policy
+  description: >-
+    <p>Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the policy to delete
+  folder: Dependency-Track/policy
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/policy/{{uuid}}
+- key: create_policy_condition
+  name: Creates a new policy condition for an existing policy
+  description: >-
+    <p> Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_UPDATE</strong> </p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the policy
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: operator, subject, value. Optional: violationType."
+  folder: Dependency-Track/policyCondition
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/policy/{{uuid}}/condition
+    body: "{{body}}"
+- key: get_projects
+  name: Returns a list of all projects
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: name
+    type: text
+    optional: true
+    description: The optional name of the project to query on
+  - name: exclude_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally excludes inactive projects from being returned
+  - name: only_root
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally excludes children projects from being returned
+  - name: not_assigned_to_team_with_uuid
+    type: uuid
+    optional: true
+    description: The UUID of the team which projects shall be excluded
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/project
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/project
+    query:
+      excludeInactive: "{{exclude_inactive}}"
+      name: "{{name}}"
+      notAssignedToTeamWithUuid: "{{not_assigned_to_team_with_uuid}}"
+      onlyRoot: "{{only_root}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: update_project
+  name: Updates a project
+  description: >-
+    <p> To re-parent the project, set <code>parent</code> to an object containing
+    the new parent's <code>uuid</code>. Omit <code>parent</code> (or set it to
+    <code>null</code>) to remove the parent. Providing <code>parent</code> without a
+    non-null <code>uuid</code> is rejected with 400. </p> <p>Requires permission
+    <strong>PORTFOLIO_MANAGEMENT</strong> or <strong>PORTFOLIO_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: lastBomImport, name, uuid. Optional: accessTeams, active, author, authors, bomRef, children, classifier, collectionLogic, collectionTag, cpe, description, directDependencies, externalReferences, group, inactiveSince, isLatest, lastBomImportFormat, lastInheritedRiskScore, lastVulnerabilityAnalysis, manufacturer, metadata, metrics, parent, publisher, purl, supplier, swidTagId, tags, version, versions."
+  folder: Dependency-Track/project
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/project
+    body: "{{body}}"
+- key: create_project
+  name: Creates a new project
+  description: >-
+    <p> To create the project under a parent, set <code>parent</code> to an object
+    containing the parent's <code>uuid</code>. To create a top-level project, omit
+    <code>parent</code> or set it to <code>null</code>. Providing <code>parent</code>
+    without a non-null <code>uuid</code> is rejected with 400. </p> <p> When portfolio
+    access control is enabled, one or more teams to grant access to can be provided
+    via <code>accessTeams</code>. Either <code>uuid</code> or <code>name</code> of a
+    team must be sp…
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: lastBomImport, name, uuid. Optional: accessTeams, active, author, authors, bomRef, children, classifier, collectionLogic, collectionTag, cpe, description, directDependencies, externalReferences, group, inactiveSince, isLatest, lastBomImportFormat, lastInheritedRiskScore, lastVulnerabilityAnalysis, manufacturer, metadata, metrics, parent, publisher, purl, supplier, swidTagId, tags, version, versions."
+  folder: Dependency-Track/project
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/project
+    body: "{{body}}"
+- key: delete_projects
+  name: Deletes a list of projects specified by their UUIDs
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Dependency-Track/project
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/project/batchDelete
+    body: "{{body}}"
+- key: get_projects_by_classifier
+  name: Returns a list of all projects by classifier
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: classifier
+    type: choice
+    values:
+    - APPLICATION
+    - FRAMEWORK
+    - LIBRARY
+    - CONTAINER
+    - OPERATING_SYSTEM
+    - DEVICE
+    - FIRMWARE
+    - FILE
+    - PLATFORM
+    - DEVICE_DRIVER
+    - MACHINE_LEARNING_MODEL
+    - DATA
+    - CRYPTOGRAPHIC_ASSET
+    description: The classifier to query on
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: exclude_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally excludes inactive projects from being returned
+  - name: only_root
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally excludes children projects from being returned
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/project
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/project/classifier/{{classifier}}
+    query:
+      excludeInactive: "{{exclude_inactive}}"
+      onlyRoot: "{{only_root}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: clone_project
+  name: Clones a project
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_CREATE</strong></p> <p><strong>Deprecated</strong>! Use
+    <code>/api/v2/projects/{uuid}/clone</code> instead.</p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: project, version. Optional: includeACL, includeAuditHistory, includeComponents, includeDependencies, includePolicyViolations, includeProperties, includeServices, includeTags, makeCloneLatest."
+  folder: Dependency-Track/project
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/project/clone
+    body: "{{body}}"
+- key: get_projects_concise
+  name: Returns a list of all projects, in a concise representation.
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: name
+    type: text
+    optional: true
+    description: Name to filter on. Must be exact match.
+  - name: version
+    type: text
+    optional: true
+    description: Version to filter on. Must be exact match.
+  - name: classifier
+    type: text
+    optional: true
+    description: Classifier to filter on. Must be exact match.
+  - name: tag
+    type: text
+    optional: true
+    description: Tag to filter on. Must be exact match.
+  - name: team
+    type: text
+    optional: true
+    description: Team to filter on. Must be exact match.
+  - name: active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to show only active, or only inactive projects.
+  - name: only_root
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to show only root projects, i.e. those without a parent.
+  - name: include_metrics
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to include metrics in the response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/project
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/project/concise
+    query:
+      active: "{{active}}"
+      classifier: "{{classifier}}"
+      includeMetrics: "{{include_metrics}}"
+      name: "{{name}}"
+      onlyRoot: "{{only_root}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+      tag: "{{tag}}"
+      team: "{{team}}"
+      version: "{{version}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_project_children_concise
+  name: Returns a list of a given project's children, in a concise representation.
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: text
+    description: UUID of the project
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: name
+    type: text
+    optional: true
+    description: Name to filter on. Must be exact match.
+  - name: version
+    type: text
+    optional: true
+    description: Version to filter on. Must be exact match.
+  - name: classifier
+    type: text
+    optional: true
+    description: Classifier to filter on. Must be exact match.
+  - name: tag
+    type: text
+    optional: true
+    description: Tag to filter on. Must be exact match.
+  - name: team
+    type: text
+    optional: true
+    description: Team to filter on. Must be exact match.
+  - name: active
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to show only active, or only inactive projects. Omitting the filter
+      will show both.
+  - name: include_metrics
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to include metrics in the response.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/project
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/project/concise/{{uuid}}/children
+    query:
+      active: "{{active}}"
+      classifier: "{{classifier}}"
+      includeMetrics: "{{include_metrics}}"
+      name: "{{name}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+      tag: "{{tag}}"
+      team: "{{team}}"
+      version: "{{version}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_latest_project_by_name
+  name: Returns the latest version of a project by its name
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: name
+    type: text
+    description: The name of the project to retrieve the latest version of
+  folder: Dependency-Track/project
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/project/latest/{{name}}
+- key: get_project_by_name_and_version
+  name: Returns a specific project by its name and version
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: name
+    type: text
+    description: The name of the project to query on
+  - name: version
+    type: text
+    optional: true
+    description: The version of the project to query on
+  folder: Dependency-Track/project
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/project/lookup
+    query:
+      name: "{{name}}"
+      version: "{{version}}"
+- key: get_projects_by_tag
+  name: Returns a list of all projects by tag
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: tag
+    type: text
+    description: The tag to query on
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: exclude_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally excludes inactive projects from being returned
+  - name: only_root
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally excludes children projects from being returned
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/project
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/project/tag/{{tag}}
+    query:
+      excludeInactive: "{{exclude_inactive}}"
+      onlyRoot: "{{only_root}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_projects_without_descendants_of
+  name: Returns a list of all projects without the descendants of the selected project
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project which descendants will be excluded
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: name
+    type: text
+    optional: true
+    description: The optional name of the project to query on
+  - name: exclude_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally excludes inactive projects from being returned
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/project
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/project/withoutDescendantsOf/{{uuid}}
+    query:
+      excludeInactive: "{{exclude_inactive}}"
+      name: "{{name}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_project
+  name: Returns a specific project
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to retrieve
+  folder: Dependency-Track/project
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/project/{{uuid}}
+- key: patch_project
+  name: Partially updates a project
+  description: >-
+    <p> To re-parent the project, set <code>parent</code> to an object containing
+    the new parent's <code>uuid</code>. Omit <code>parent</code> (or set it to
+    <code>null</code>) to leave the parent unchanged. Providing <code>parent</code> without
+    a non-null <code>uuid</code> is rejected with 400. </p> <p>Requires permission
+    <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to modify
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: lastBomImport, name, uuid. Optional: accessTeams, active, author, authors, bomRef, children, classifier, collectionLogic, collectionTag, cpe, description, directDependencies, externalReferences, group, inactiveSince, isLatest, lastBomImportFormat, lastInheritedRiskScore, lastVulnerabilityAnalysis, manufacturer, metadata, metrics, parent, publisher, purl, supplier, swidTagId, tags, version, versions."
+  folder: Dependency-Track/project
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v1/project/{{uuid}}
+    body: "{{body}}"
+- key: delete_project
+  name: Deletes a project
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to delete
+  folder: Dependency-Track/project
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/project/{{uuid}}
+- key: get_children_projects
+  name: Returns a list of all children for a project
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to get the children from
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: exclude_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally excludes inactive projects from being returned
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/project
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/project/{{uuid}}/children
+    query:
+      excludeInactive: "{{exclude_inactive}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_children_projects_by_classifier
+  name: Returns a list of all children for a project by classifier
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to get the children from
+  - name: classifier
+    type: choice
+    values:
+    - APPLICATION
+    - FRAMEWORK
+    - LIBRARY
+    - CONTAINER
+    - OPERATING_SYSTEM
+    - DEVICE
+    - FIRMWARE
+    - FILE
+    - PLATFORM
+    - DEVICE_DRIVER
+    - MACHINE_LEARNING_MODEL
+    - DATA
+    - CRYPTOGRAPHIC_ASSET
+    description: The classifier to query on
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: exclude_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally excludes inactive projects from being returned
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/project
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/project/{{uuid}}/children/classifier/{{classifier}}
+    query:
+      excludeInactive: "{{exclude_inactive}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_children_projects_by_tag
+  name: Returns a list of all children for a project by tag
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to get the children from
+  - name: tag
+    type: text
+    description: The tag to query on
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: exclude_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally excludes inactive projects from being returned
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/project
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/project/{{uuid}}/children/tag/{{tag}}
+    query:
+      excludeInactive: "{{exclude_inactive}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_properties_1
+  name: Returns a list of all ProjectProperties for the specified project
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_READ</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to retrieve properties for
+  folder: Dependency-Track/projectProperty
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/project/{{uuid}}/property
+- key: update_property
+  name: Updates a project property
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to create a property for
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: groupName, propertyName. Optional: propertyValue."
+  folder: Dependency-Track/projectProperty
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/project/{{uuid}}/property
+    body: "{{body}}"
+- key: create_property_1
+  name: Creates a new project property
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_CREATE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to create a property for
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: groupName, propertyName, propertyType. Optional: description, propertyValue."
+  folder: Dependency-Track/projectProperty
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/project/{{uuid}}/property
+    body: "{{body}}"
+- key: delete_property_1
+  name: Deletes a config property (delete_property_1)
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to delete a property from
+  - name: group_name
+    type: text
+    description: Group the property belongs to
+  - name: property_name
+    type: text
+    description: Name of the property
+  folder: Dependency-Track/projectProperty
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/project/{{uuid}}/property
+    body:
+      groupName: "{{group_name}}"
+      propertyName: "{{property_name}}"
+- key: get_repositories
+  name: Returns a list of all repositories
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_READ</strong></p>
+  params:
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/repository
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/repository
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: update_repository
+  name: Updates a repository
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_UPDATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: authenticationRequired, enabled, url, uuid. Optional: internal, password, username."
+  folder: Dependency-Track/repository
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/repository
+    body: "{{body}}"
+- key: create_repository
+  name: Creates a new repository
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_CREATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: authenticationRequired, enabled, identifier, type, url. Optional: internal, password, username."
+  folder: Dependency-Track/repository
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/repository
+    body: "{{body}}"
+- key: get_repository_meta_component
+  name: >-
+    Attempts to resolve the latest version of the component available in the
+    configured repositories
+  params:
+  - name: purl
+    type: text
+    description: The Package URL for the component to query
+  folder: Dependency-Track/repository
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/repository/latest
+    query:
+      purl: "{{purl}}"
+- key: get_repositories_by_type
+  name: Returns repositories that support the specific type
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_READ</strong></p>
+  params:
+  - name: type
+    type: choice
+    values:
+    - MAVEN
+    - NPM
+    - GEM
+    - PYPI
+    - NUGET
+    - HEX
+    - COMPOSER
+    - CARGO
+    - GO_MODULES
+    - CPAN
+    - GITHUB
+    - HACKAGE
+    - NIXPKGS
+    - UNSUPPORTED
+    description: The type of repositories to retrieve
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/repository
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/repository/{{type}}
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: delete_repository
+  name: Deletes a repository
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_DELETE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the repository to delete
+  folder: Dependency-Track/repository
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/repository/{{uuid}}
+- key: update_service
+  name: Updates a service
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name, project, uuid. Optional: authenticated, bomRef, children, crossesTrustBoundary, data, description, endpoints, externalReferences, group, lastInheritedRiskScore, notes, parent, provider, version, vulnerabilities."
+  folder: Dependency-Track/service
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/service
+    body: "{{body}}"
+- key: get_all_services
+  name: Returns a list of all services for a given project
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/service
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/service/project/{{uuid}}
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_service
+  name: Creates a new service
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_CREATE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name, project, uuid. Optional: authenticated, bomRef, children, crossesTrustBoundary, data, description, endpoints, externalReferences, group, lastInheritedRiskScore, notes, parent, provider, version, vulnerabilities."
+  folder: Dependency-Track/service
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/service/project/{{uuid}}
+    body: "{{body}}"
+- key: get_service_by_uuid
+  name: Returns a specific service
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the service to retrieve
+  folder: Dependency-Track/service
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/service/{{uuid}}
+  records: /data
+- key: delete_service
+  name: Deletes a service
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the service to delete
+  folder: Dependency-Track/service
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/service/{{uuid}}
+- key: get_all_tags
+  name: Returns a list of all tags
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/tag
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/tag
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: create_tags
+  name: Creates one or more tags.
+  description: <p>Requires permission <strong>TAG_MANAGEMENT</strong></p>
+  params:
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Dependency-Track/tag
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/tag
+    body: "{{body}}"
+- key: delete_tags
+  name: Deletes one or more tags.
+  description: >-
+    <p>A tag can only be deleted if no projects or policies are assigned to it.</p>
+    <p> Principals with <strong>PORTFOLIO_MANAGEMENT</strong> permission, and access
+    to <em>all</em> assigned projects (if portfolio ACL is enabled), can delete a
+    tag with assigned projects. </p> <p> Principals with
+    <strong>POLICY_MANAGEMENT</strong> permission can delete tags with assigned policies. </p> <p>Requires
+    permission <strong>TAG_MANAGEMENT</strong> or <strong>TAG_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Dependency-Track/tag
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/tag
+    body: "{{body}}"
+- key: get_tags_for_policy
+  name: Returns a list of all tags associated with a given policy
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the policy
+  folder: Dependency-Track/tag
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/tag/policy/{{uuid}}
+- key: get_tagged_collection_projects
+  name: >-
+    Returns a list of all collection projects that use the given tag for their
+    collection logic.
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: name
+    type: text
+    description: Name of the tag to get collection projects for
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/tag
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/tag/{{name}}/collectionProject
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_tagged_notification_rules
+  name: Returns a list of all notification rules assigned to the given tag.
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_READ</strong></p>
+  params:
+  - name: name
+    type: text
+    description: Name of the tag to get notification rules for
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/tag
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/tag/{{name}}/notificationRule
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: tag_notification_rules
+  name: Tags one or more notification rules.
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_UPDATE</strong></p>
+  params:
+  - name: name
+    type: text
+    description: Name of the tag to assign
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Dependency-Track/tag
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/tag/{{name}}/notificationRule
+    body: "{{body}}"
+- key: untag_notification_rules
+  name: Untags one or more notification rules.
+  description: >-
+    <p>Requires permission <strong>SYSTEM_CONFIGURATION</strong> or
+    <strong>SYSTEM_CONFIGURATION_UPDATE</strong></p>
+  params:
+  - name: name
+    type: text
+    description: Name of the tag
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Dependency-Track/tag
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/tag/{{name}}/notificationRule
+    body: "{{body}}"
+- key: get_tagged_policies
+  name: Returns a list of all policies assigned to the given tag.
+  description: >-
+    <p>Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_READ</strong></p>
+  params:
+  - name: name
+    type: text
+    description: Name of the tag to get policies for.
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/tag
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/tag/{{name}}/policy
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: tag_policies
+  name: Tags one or more policies.
+  description: >-
+    <p>Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: name
+    type: text
+    description: Name of the tag to assign
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Dependency-Track/tag
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/tag/{{name}}/policy
+    body: "{{body}}"
+- key: untag_policies
+  name: Untags one or more policies.
+  description: >-
+    <p>Requires permission <strong>POLICY_MANAGEMENT</strong> or
+    <strong>POLICY_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: name
+    type: text
+    description: Name of the tag
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Dependency-Track/tag
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/tag/{{name}}/policy
+    body: "{{body}}"
+- key: get_tagged_projects
+  name: Returns a list of all projects assigned to the given tag.
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: name
+    type: text
+    description: Name of the tag to get projects for.
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/tag
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/tag/{{name}}/project
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: tag_projects
+  name: Tags one or more projects.
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: name
+    type: text
+    description: Name of the tag to assign
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Dependency-Track/tag
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/tag/{{name}}/project
+    body: "{{body}}"
+- key: untag_projects
+  name: Untags one or more projects.
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: name
+    type: text
+    description: Name of the tag
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Dependency-Track/tag
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/tag/{{name}}/project
+    body: "{{body}}"
+- key: get_tagged_vulnerabilities
+  name: Returns a list of all vulnerabilities assigned to the given tag.
+  description: >-
+    <p>Requires permission <strong>VULNERABILITY_MANAGEMENT</strong> or
+    <strong>VULNERABILITY_MANAGEMENT_READ</strong></p>
+  params:
+  - name: name
+    type: text
+    description: Name of the tag to get vulnerabilities for.
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/tag
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/tag/{{name}}/vulnerability
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: untag_vulnerabilities
+  name: Untags one or more vulnerabilities.
+  description: >-
+    <p>Requires permission <strong>VULNERABILITY_MANAGEMENT</strong> or
+    <strong>VULNERABILITY_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: name
+    type: text
+    description: Name of the tag
+  - name: body
+    type: json
+    description: JSON body.
+  folder: Dependency-Track/tag
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/tag/{{name}}/vulnerability
+    body: "{{body}}"
+- key: get_teams
+  name: Returns a list of all teams
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_READ</strong></p>
+  params:
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/team
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/team
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: update_team
+  name: Updates a team's fields
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name, uuid. Optional: apiKeys, ldapUsers, managedUsers, mappedLdapGroups, mappedOidcGroups, oidcUsers, permissions, serviceAccounts."
+  folder: Dependency-Track/team
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/team
+    body: "{{body}}"
+- key: create_team
+  name: Creates a new team
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_CREATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: name, uuid. Optional: apiKeys, ldapUsers, managedUsers, mappedLdapGroups, mappedOidcGroups, oidcUsers, permissions, serviceAccounts."
+  folder: Dependency-Track/team
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/team
+    body: "{{body}}"
+- key: delete_team
+  name: Deletes a team
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: UUID of the team to delete
+  folder: Dependency-Track/team
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/team
+    body:
+      uuid: "{{uuid}}"
+- key: regenerate_api_key
+  name: >-
+    Regenerates an API key by removing the specified key, generating a new one and
+    returning its value
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_CREATE</strong></p>
+  params:
+  - name: public_id_or_key
+    type: text
+    description: The public ID for the API key or for Legacy the complete Key to regenerate
+  folder: Dependency-Track/team
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/team/key/{{public_id_or_key}}
+- key: delete_api_key
+  name: Deletes the specified API key
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: public_id_or_key
+    type: text
+    description: The public ID for the API key or for Legacy the full Key to delete
+  folder: Dependency-Track/team
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/team/key/{{public_id_or_key}}
+- key: update_api_key_comment
+  name: Updates an API key's comment
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: public_id_or_key
+    type: text
+    description: The public ID for the API key or for Legacy the complete Key to comment on
+  folder: Dependency-Track/team
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/team/key/{{public_id_or_key}}/comment
+- key: get_self
+  name: Returns information about the current team.
+  folder: Dependency-Track/team
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/team/self
+  records: /permissions
+- key: available_teams
+  name: Returns a list of Teams that are visible
+  description: >-
+    <p>Optional query parameter <code>searchText</code>. The search is case
+    insensitive and matches team names.</p>
+  params:
+  - name: search_text
+    type: text
+    optional: true
+    description: Optional case-insensitive substring match on team name.
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/team
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/team/visible
+    query:
+      searchText: "{{search_text}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_team
+  name: Returns a specific team
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_READ</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the team to retrieve
+  folder: Dependency-Track/team
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/team/{{uuid}}
+- key: generate_api_key
+  name: Generates an API key and returns its value
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_CREATE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the team to generate a key for
+  folder: Dependency-Track/team
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/team/{{uuid}}/key
+- key: force_change_password
+  name: >-
+    Asserts login credentials and upon successful authentication, verifies
+    passwords match and changes users password
+  description: Upon a successful login, a bearer token will be returned in the response body.
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/user/forceChangePassword
+- key: get_ldap_users
+  name: Returns a list of all LDAP users
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_READ</strong></p>
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/user/ldap
+- key: create_ldap_user
+  name: Creates a new user that references an existing LDAP object.
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_CREATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: username. Optional: dn, email, permissions, teams."
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/user/ldap
+    body: "{{body}}"
+- key: delete_ldap_user
+  name: Deletes a user.
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: username
+    type: text
+    description: Username of the user to delete
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/user/ldap
+    body:
+      username: "{{username}}"
+- key: validate_credentials
+  name: Assert login credentials
+  description: Upon a successful login, a bearer token will be returned in the response body.
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/user/login
+- key: logout
+  name: Invalidates the current session
+  description: Invalidates the current session. No-op when authenticated via API key.
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/user/logout
+- key: get_managed_users
+  name: Returns a list of all managed users
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_READ</strong></p>
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/user/managed
+- key: update_managed_user
+  name: Updates a managed user.
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: lastPasswordChange, username. Optional: confirmPassword, email, forcePasswordChange, fullname, newPassword, nonExpiryPassword, permissions, suspended, teams."
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/user/managed
+    body: "{{body}}"
+- key: create_managed_user
+  name: Creates a new user.
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_CREATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: lastPasswordChange, username. Optional: confirmPassword, email, forcePasswordChange, fullname, newPassword, nonExpiryPassword, permissions, suspended, teams."
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/user/managed
+    body: "{{body}}"
+- key: delete_managed_user
+  name: Deletes a user. (delete_managed_user)
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: username
+    type: text
+    description: Username of the user to delete
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/user/managed
+    body:
+      username: "{{username}}"
+- key: set_user_teams
+  name: Sets specified teams to a user.
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: teams
+    type: json
+  - name: username
+    type: text
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/user/membership
+    body:
+      teams: "{{teams}}"
+      username: "{{username}}"
+- key: get_oidc_users
+  name: Returns a list of all OIDC users
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_READ</strong></p>
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/user/oidc
+- key: create_oidc_user
+  name: Creates a new user that references an existing OpenID Connect user.
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_CREATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: username. Optional: email, permissions, subjectIdentifier, teams."
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/user/oidc
+    body: "{{body}}"
+- key: delete_oidc_user
+  name: Deletes an OpenID Connect user.
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: username
+    type: text
+    description: Username of the user to delete
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/user/oidc
+    body:
+      username: "{{username}}"
+- key: validate_oidc_access_token
+  name: Login with OpenID Connect
+  description: Upon a successful login, a bearer token will be returned in the response body.
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/user/oidc/login
+- key: get_self_1
+  name: Returns information about the current logged in user.
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/user/self
+- key: update_self
+  name: Updates information about the current logged in user.
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: lastPasswordChange, username. Optional: confirmPassword, email, forcePasswordChange, fullname, newPassword, nonExpiryPassword, permissions, suspended, teams."
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/user/self
+    body: "{{body}}"
+- key: get_self_permissions
+  name: Returns the effective permissions of the authenticated user
+  description: >-
+    Returns all permissions the authenticated user has, including those inherited
+    from teams.
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/user/self/permissions
+- key: add_team_to_user
+  name: Adds the username to the specified team.
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: username
+    type: text
+    description: A valid username
+  - name: body
+    type: json
+    description: "JSON body. Optional: uuid."
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/user/{{username}}/membership
+    body: "{{body}}"
+- key: remove_team_from_user
+  name: Removes the username from the specified team.
+  description: >-
+    <p>Requires permission <strong>ACCESS_MANAGEMENT</strong> or
+    <strong>ACCESS_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: username
+    type: text
+    description: A valid username
+  - name: body
+    type: json
+    description: "JSON body. Optional: uuid."
+  folder: Dependency-Track/user
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/user/{{username}}/membership
+    body: "{{body}}"
+- key: upload_vex_1
+  name: Upload a supported VEX document
+  description: >-
+    <p> Expects CycloneDX and a valid project UUID. If a UUID is not specified,
+    then the <code>projectName</code> and <code>projectVersion</code> must be specified.
+    </p> <p> The VEX will be validated against the CycloneDX schema. If schema
+    validation fails, a response with problem details in RFC 9457 format will be returned.
+    In this case, the response's content type will be
+    <code>application/problem+json</code>. </p> <p>Requires permission <strong>VULNERABILITY_ANALYSIS</strong> or
+    <strong>VULNERAB…
+  folder: Dependency-Track/vex
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/vex
+- key: upload_vex
+  name: Upload a supported VEX document (upload_vex)
+  description: >-
+    <p> Expects CycloneDX and a valid project UUID. If a UUID is not specified,
+    then the <code>projectName</code> and <code>projectVersion</code> must be specified.
+    </p> <p> The VEX will be validated against the CycloneDX schema. If schema
+    validation fails, a response with problem details in RFC 9457 format will be returned.
+    In this case, the response's content type will be
+    <code>application/problem+json</code>. </p> <p> The maximum allowed length of the <code>vex</code> value is
+    20'000'000 charact…
+  params:
+  - name: project
+    type: text
+  - name: project_name
+    type: text
+  - name: project_version
+    type: text
+  - name: vex
+    type: text
+  folder: Dependency-Track/vex
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/vex
+    body:
+      project: "{{project}}"
+      projectName: "{{project_name}}"
+      projectVersion: "{{project_version}}"
+      vex: "{{vex}}"
+- key: export_project_as_cyclone_dx_1
+  name: Returns a VEX for a project in CycloneDX format
+  description: >-
+    <p>Requires permission <strong>VULNERABILITY_ANALYSIS</strong> or
+    <strong>VULNERABILITY_ANALYSIS_READ</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to export
+  - name: download
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Force the resulting VEX to be downloaded as a file (defaults to 'false')
+  - name: version
+    type: text
+    optional: true
+    description: "The CycloneDX Spec variant exported (defaults to: '1.5')"
+  folder: Dependency-Track/vex
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/vex/cyclonedx/project/{{uuid}}
+    query:
+      download: "{{download}}"
+      version: "{{version}}"
+- key: get_violations
+  name: Returns a list of all policy violations for the entire portfolio
+  description: <p>Requires permission <strong>VIEW_POLICY_VIOLATION</strong></p>
+  params:
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: suppressed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally includes suppressed violations
+  - name: show_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally includes inactive projects
+  - name: violation_state
+    type: text
+    optional: true
+    description: Filter by violation state
+  - name: risk_type
+    type: text
+    optional: true
+    description: Filter by risk type
+  - name: policy
+    type: text
+    optional: true
+    description: Filter by policy
+  - name: analysis_state
+    type: text
+    optional: true
+    description: Filter by analysis state
+  - name: occurred_on_date_from
+    type: text
+    optional: true
+    description: Filter occurred on from
+  - name: occurred_on_date_to
+    type: text
+    optional: true
+    description: Filter occurred on to
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/violation
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/violation
+    query:
+      analysisState: "{{analysis_state}}"
+      occurredOnDateFrom: "{{occurred_on_date_from}}"
+      occurredOnDateTo: "{{occurred_on_date_to}}"
+      policy: "{{policy}}"
+      riskType: "{{risk_type}}"
+      showInactive: "{{show_inactive}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+      suppressed: "{{suppressed}}"
+      violationState: "{{violation_state}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: retrieve_analysis_1
+  name: Retrieves a violation analysis trail
+  description: <p>Requires permission <strong>VIEW_POLICY_VIOLATION</strong></p>
+  params:
+  - name: component
+    type: uuid
+    description: The UUID of the component
+  - name: policy_violation
+    type: uuid
+    description: The UUID of the policy violation
+  folder: Dependency-Track/violationanalysis
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/violation/analysis
+    query:
+      component: "{{component}}"
+      policyViolation: "{{policy_violation}}"
+  records: /analysisComments
+- key: update_analysis_1
+  name: Records a violation analysis decision
+  description: <p>Requires permission <strong>POLICY_VIOLATION_ANALYSIS</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: component, policyViolation. Optional: analysisState, comment, isSuppressed, suppressed."
+  folder: Dependency-Track/violationanalysis
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/violation/analysis
+    body: "{{body}}"
+- key: get_violations_by_component
+  name: Returns a list of all policy violations for a specific component
+  description: <p>Requires permission <strong>VIEW_POLICY_VIOLATION</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the component
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: suppressed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally includes suppressed violations
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/violation
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/violation/component/{{uuid}}
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+      suppressed: "{{suppressed}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_violations_by_project
+  name: Returns a list of all policy violations for a specific project
+  description: <p>Requires permission <strong>VIEW_POLICY_VIOLATION</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: suppressed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally includes suppressed violations
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/violation
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/violation/project/{{uuid}}
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+      suppressed: "{{suppressed}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_all_vulnerabilities
+  name: Returns a list of all vulnerabilities
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/vulnerability
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/vulnerability
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: update_vulnerability
+  name: updateVulnerability
+  description: >-
+    <p>Requires permission <strong>VULNERABILITY_MANAGEMENT</strong> or
+    <strong>VULNERABILITY_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: friendlyVulnId, source, uuid, vulnId. Optional: affectedActiveProjectCount, affectedComponents, affectedInactiveProjectCount, affectedProjectCount, aliases, components, created, credits, cvssV2BaseScore, cvssV2ExploitabilitySubScore, cvssV2ImpactSubScore, cvssV2Vector, cvssV3BaseScore, cvssV3ExploitabilitySubScore, cvssV3ImpactSubScore, cvssV3Vector, cvssV4Score, cvssV4Vector, cwes, description, detail, epss, epssPercentile, epssScore, isKev, owaspRRBusinessImpactScore, owaspRRLikelihoodScore, owaspRRTechnicalImpactScore, owaspRRVector, patchedVersions, published, recommendation, references, rejected, serviceComponents, severity, subTitle, tags, title, updated, vulnerableVersions."
+  folder: Dependency-Track/vulnerability
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/vulnerability
+    body: "{{body}}"
+- key: create_vulnerability
+  name: Creates a new vulnerability
+  description: >-
+    <p>Requires permission <strong>VULNERABILITY_MANAGEMENT</strong> or
+    <strong>VULNERABILITY_MANAGEMENT_CREATE</strong></p>
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: friendlyVulnId, source, uuid, vulnId. Optional: affectedActiveProjectCount, affectedComponents, affectedInactiveProjectCount, affectedProjectCount, aliases, components, created, credits, cvssV2BaseScore, cvssV2ExploitabilitySubScore, cvssV2ImpactSubScore, cvssV2Vector, cvssV3BaseScore, cvssV3ExploitabilitySubScore, cvssV3ImpactSubScore, cvssV3Vector, cvssV4Score, cvssV4Vector, cwes, description, detail, epss, epssPercentile, epssScore, isKev, owaspRRBusinessImpactScore, owaspRRLikelihoodScore, owaspRRTechnicalImpactScore, owaspRRVector, patchedVersions, published, recommendation, references, rejected, serviceComponents, severity, subTitle, tags, title, updated, vulnerableVersions."
+  folder: Dependency-Track/vulnerability
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v1/vulnerability
+    body: "{{body}}"
+- key: get_vulnerabilities_by_component
+  name: Returns a list of all vulnerabilities for a specific component
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the component to retrieve vulnerabilities for
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: suppressed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally includes suppressed vulnerabilities
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/vulnerability
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/vulnerability/component/{{uuid}}
+    query:
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+      suppressed: "{{suppressed}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_vulnerabilities_by_project
+  name: Returns a list of all vulnerabilities for a specific project
+  description: >-
+    <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+    <p><strong>Deprecated</strong>! Use <code>/api/v1/finding/project/{uuid}</code> instead.</p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to retrieve vulnerabilities for
+  - name: suppressed
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally includes suppressed vulnerabilities
+  folder: Dependency-Track/vulnerability
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/vulnerability/project/{{uuid}}
+    query:
+      suppressed: "{{suppressed}}"
+- key: assign_vulnerability_1
+  name: Assigns a vulnerability to a component
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: source
+    type: text
+    description: The vulnerability source
+  - name: vuln_id
+    type: text
+    description: The vulnId
+  - name: component
+    type: uuid
+    description: The UUID of the component
+  folder: Dependency-Track/vulnerability
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/vulnerability/source/{{source}}/vuln/{{vuln_id}}/component/{{component}}
+- key: unassign_vulnerability_1
+  name: Removes assignment of a vulnerability from a component
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: source
+    type: text
+    description: The vulnerability source
+  - name: vuln_id
+    type: text
+    description: The vulnId
+  - name: component
+    type: uuid
+    description: The UUID of the component
+  folder: Dependency-Track/vulnerability
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/vulnerability/source/{{source}}/vuln/{{vuln_id}}/component/{{component}}
+- key: get_vulnerability_by_vuln_id
+  name: Returns a specific vulnerability
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: source
+    type: text
+  - name: vuln
+    type: text
+  folder: Dependency-Track/vulnerability
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/vulnerability/source/{{source}}/vuln/{{vuln}}
+- key: get_affected_project
+  name: Returns a list of all projects affected by a specific vulnerability
+  description: >-
+    <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p><p>Optional query
+    parameter <code>searchText</code>. The search is case insensitive. So if a search is
+    done for project 'abc' and a project named 'aBc' exists in the knowledgebase,
+    then the latter would appear in the search results</p>
+  params:
+  - name: source
+    type: text
+  - name: vuln
+    type: text
+  - name: sort_name
+    type: text
+    optional: true
+    description: Name of the resource field to sort on.
+  - name: sort_order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Ordering of items when sorting with <code>sortName</code>.
+  - name: search_text
+    type: text
+    optional: true
+    description: Optional case-insensitive substring match on project name.
+  - name: exclude_inactive
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally excludes inactive projects from being returned
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/vulnerability
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/vulnerability/source/{{source}}/vuln/{{vuln}}/projects
+    query:
+      excludeInactive: "{{exclude_inactive}}"
+      searchText: "{{search_text}}"
+      sortName: "{{sort_name}}"
+      sortOrder: "{{sort_order}}"
+  paging:
+    paging: page
+    page_param: pageNumber
+    size_param: pageSize
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: get_vulnerabilities_by_tag
+  name: Returns a list of all vulnerabilities by tag
+  description: <p>Requires permission <strong>VIEW_PORTFOLIO</strong></p>
+  params:
+  - name: tag
+    type: text
+    description: The tag to query on
+  folder: Dependency-Track/vulnerability
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/vulnerability/tag/{{tag}}
+- key: generate_internal_vulnerability_identifier
+  name: Generates an internal vulnerability identifier
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_CREATE</strong></p>
+  folder: Dependency-Track/vulnerability
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/vulnerability/vulnId
+- key: get_vulnerability_by_uuid
+  name: Returns a specific vulnerability (get_vulnerability_by_uuid)
+  description: >-
+    <p>Requires permission <strong>VULNERABILITY_MANAGEMENT</strong> or
+    <strong>VULNERABILITY_MANAGEMENT_READ</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the vulnerability
+  folder: Dependency-Track/vulnerability
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v1/vulnerability/{{uuid}}
+- key: delete_vulnerability
+  name: Deletes a vulnerability
+  description: >-
+    <p>Requires permission <strong>VULNERABILITY_MANAGEMENT</strong> or
+    <strong>VULNERABILITY_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the vulnerability to delete
+  folder: Dependency-Track/vulnerability
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/vulnerability/{{uuid}}
+- key: assign_vulnerability
+  name: Assigns a vulnerability to a component (assign_vulnerability)
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the vulnerability
+  - name: component
+    type: uuid
+    description: The UUID of the component
+  folder: Dependency-Track/vulnerability
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/vulnerability/{{uuid}}/component/{{component}}
+- key: unassign_vulnerability
+  name: Removes assignment of a vulnerability from a component (unassign_vulnerability)
+  description: >-
+    <p>Requires permission <strong>PORTFOLIO_MANAGEMENT</strong> or
+    <strong>PORTFOLIO_MANAGEMENT_DELETE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the vulnerability
+  - name: component
+    type: uuid
+    description: The UUID of the component
+  folder: Dependency-Track/vulnerability
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v1/vulnerability/{{uuid}}/component/{{component}}
+- key: update_vulnerability_tags
+  name: Updates tags for a vulnerability
+  description: >-
+    <p>Requires permission <strong>VULNERABILITY_MANAGEMENT</strong> or
+    <strong>VULNERABILITY_MANAGEMENT_UPDATE</strong></p>
+  params:
+  - name: uuid
+    type: uuid
+    description: UUID of the vulnerability
+  - name: body
+    type: json
+    optional: true
+    description: JSON body.
+  folder: Dependency-Track/vulnerability
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v1/vulnerability/{{uuid}}/tags
+    body: "{{body}}"
+- key: list_components
+  name: List all components
+  description: Retrieves a list of all components matching the provided filter criteria.
+  params:
+  - name: group_contains
+    type: text
+    optional: true
+    description: Filter by group (substring match)
+  - name: name_contains
+    type: text
+    optional: true
+    description: Filter by name (substring match)
+  - name: version_contains
+    type: text
+    optional: true
+    description: Filter by version (substring match)
+  - name: purl_prefix
+    type: text
+    optional: true
+    description: Filter by PURL (prefix match).
+  - name: cpe
+    type: text
+    optional: true
+    description: Filter by CPE (exact match).
+  - name: swid_tag_id_contains
+    type: text
+    optional: true
+    description: Filter by SWID Tag ID (substring match)
+  - name: hash_type
+    type: choice
+    values:
+    - MD5
+    - SHA1
+    - SHA_256
+    - SHA_384
+    - SHA_512
+    - SHA3_256
+    - SHA3_384
+    - SHA3_512
+    - BLAKE2B_256
+    - BLAKE2B_384
+    - BLAKE2B_512
+    - BLAKE3
+    - STREEBOG_256
+    - STREEBOG_512
+    optional: true
+    description: The hash type to filter by
+  - name: hash
+    type: text
+    optional: true
+    description: Filter by hash value (exact match).
+  - name: package_artifact_published_since
+    type: integer
+    optional: true
+    description: Filter by package artifact publish date (inclusive lower bound).
+  - name: package_artifact_published_before
+    type: integer
+    optional: true
+    description: Filter by package artifact publish date (exclusive upper bound).
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/v2 Components
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/components
+    query:
+      cpe: "{{cpe}}"
+      group_contains: "{{group_contains}}"
+      hash: "{{hash}}"
+      hash_type: "{{hash_type}}"
+      name_contains: "{{name_contains}}"
+      package_artifact_published_before: "{{package_artifact_published_before}}"
+      package_artifact_published_since: "{{package_artifact_published_since}}"
+      purl_prefix: "{{purl_prefix}}"
+      swid_tag_id_contains: "{{swid_tag_id_contains}}"
+      version_contains: "{{version_contains}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_page_token
+    cursor_param: page_token
+    max_pages: "{{pages}}"
+- key: create_component_2
+  name: Creates a new component for the project
+  description: Requires permission `PORTFOLIO_MANAGEMENT` or `PORTFOLIO_MANAGEMENT_UPDATE`
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, project_uuid. Optional: authors, classifier, copyright, cpe, description, extension, filename, group, hashes, internal, license, license_expression, license_url, notes, publisher, purl, supplier, swid_tag_id, version."
+  folder: Dependency-Track/v2 Components
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/components
+    body: "{{body}}"
+- key: list_extension_points
+  name: List all extension points
+  description: Returns a list of extension points, sorted by name in ascending order.
+  folder: Dependency-Track/v2 Extensions
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/extension-points
+  records: /items
+- key: list_extensions
+  name: List all extensions
+  description: >-
+    Returns a list of extensions for a given extension point, sorted by name in
+    ascending order.
+  params:
+  - name: extension_point_name
+    type: text
+    description: Name of the extension point
+  folder: Dependency-Track/v2 Extensions
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/extension-points/{{extension_point_name}}/extensions
+  records: /items
+- key: get_extension_config
+  name: Get extension configuration
+  description: Returns the configuration of an extension.
+  params:
+  - name: extension_point_name
+    type: text
+    description: Name of the extension point
+  - name: extension_name
+    type: text
+    description: Name of the extension
+  folder: Dependency-Track/v2 Extensions
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/extension-points/{{extension_point_name}}/extensions/{{extension_name}}/config
+- key: update_extension_config
+  name: Update extension configuration
+  description: Updates the configuration of an extension.
+  params:
+  - name: extension_point_name
+    type: text
+    description: Name of the extension point
+  - name: extension_name
+    type: text
+    description: Name of the extension
+  - name: config
+    type: json
+  folder: Dependency-Track/v2 Extensions
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: >-
+      /v2/extension-points/{{extension_point_name}}/extensions/{{extension_name}}/config
+    body:
+      config: "{{config}}"
+- key: get_extension_config_schema
+  name: Get extension configuration schema
+  description: Returns the JSON schema for an extension's configuration.
+  params:
+  - name: extension_point_name
+    type: text
+    description: Name of the extension point
+  - name: extension_name
+    type: text
+    description: Name of the extension
+  folder: Dependency-Track/v2 Extensions
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: >-
+      /v2/extension-points/{{extension_point_name}}/extensions/{{extension_name}}/config-schema
+- key: test_extension
+  name: Test extension
+  description: Tests an extension.
+  params:
+  - name: extension_point_name
+    type: text
+    description: Name of the extension point
+  - name: extension_name
+    type: text
+    description: Name of the extension
+  - name: body
+    type: json
+    description: "JSON body. Optional: config."
+  folder: Dependency-Track/v2 Extensions
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/extension-points/{{extension_point_name}}/extensions/{{extension_name}}/test
+    body: "{{body}}"
+- key: trigger_kev_data_source_mirror_run
+  name: Trigger a KEV data source mirror run
+  description: Triggers a mirror run for the given KEV data source.
+  params:
+  - name: name
+    type: text
+    description: Name of the KEV data source (e.g. `cisa`, `enisa`).
+  folder: Dependency-Track/v2 Kev Data Sources
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/kev-data-sources/{{name}}/mirror-runs
+- key: get_latest_kev_data_source_mirror_run
+  name: Get the latest KEV data source mirror run
+  description: Returns the status of the most recent mirror run for a given KEV data source.
+  params:
+  - name: name
+    type: text
+    description: Name of the KEV data source (e.g. `cisa`, `enisa`).
+  folder: Dependency-Track/v2 Kev Data Sources
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/kev-data-sources/{{name}}/mirror-runs/latest
+- key: clone_project_2
+  name: Clones a given project.
+  description: Requires permission `PORTFOLIO_MANAGEMENT` or `PORTFOLIO_MANAGEMENT_CREATE`
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to clone
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Required: version. Optional: includes, version_is_latest."
+  folder: Dependency-Track/v2 Projects
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/projects/{{uuid}}/clone
+    body: "{{body}}"
+- key: list_project_components
+  name: Retrieves a list of all components for a given project.
+  description: Requires permission `VIEW_PORTFOLIO`
+  params:
+  - name: uuid
+    type: uuid
+    description: The UUID of the project to retrieve components for
+  - name: only_outdated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Optionally exclude recent components so only outdated components are returned
+  - name: only_direct
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Optionally exclude transitive dependencies so only direct dependencies are
+      returned
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      Optional free-text search term. Matches components whose `group` or `name`
+      contains the given value (case-insensitive).
+  - name: expand
+    type: text
+    optional: true
+    description: >-
+      Optional fields to include in each component response item. Unknown values are
+      silently ignored.
+  - name: sort_direction
+    type: choice
+    values:
+    - ASC
+    - DESC
+    optional: true
+  - name: sort_by
+    type: text
+    optional: true
+    description: >-
+      Field to sort by. Refer to the operation description for information about
+      which fields are sortable.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/v2 Projects
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/projects/{{uuid}}/components
+    query:
+      expand: "{{expand}}"
+      only_direct: "{{only_direct}}"
+      only_outdated: "{{only_outdated}}"
+      q: "{{q}}"
+      sort_by: "{{sort_by}}"
+      sort_direction: "{{sort_direction}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_page_token
+    cursor_param: page_token
+    max_pages: "{{pages}}"
+- key: list_secret_metadata
+  name: List secret metadata
+  description: Returns a paginated list of secret metadata.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      Optional search text to filter secrets by. Filtering uses case-insensitive
+      "starts with" semantics on the secret name.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/v2 Secrets
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/secrets
+    query:
+      q: "{{q}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_page_token
+    cursor_param: page_token
+    max_pages: "{{pages}}"
+- key: create_secret
+  name: Create a secret
+  description: Creates a new secret.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name, value. Optional: description."
+  folder: Dependency-Track/v2 Secrets
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/secrets
+    body: "{{body}}"
+- key: get_secret_metadata
+  name: Get secret metadata
+  description: Returns metadata about a given secret.
+  params:
+  - name: name
+    type: text
+    description: The name of the secret
+  folder: Dependency-Track/v2 Secrets
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/secrets/{{name}}
+- key: update_secret
+  name: Update a secret
+  description: Updates an existing secret.
+  params:
+  - name: name
+    type: text
+    description: The name of the secret
+  - name: body
+    type: json
+    description: "JSON body. Optional: description, value."
+  folder: Dependency-Track/v2 Secrets
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/secrets/{{name}}
+    body: "{{body}}"
+- key: delete_secret
+  name: Delete a secret
+  description: Deletes an existing secret.
+  params:
+  - name: name
+    type: text
+    description: The name of the secret
+  folder: Dependency-Track/v2 Secrets
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/secrets/{{name}}
+- key: list_service_accounts
+  name: List service accounts
+  description: Returns a paginated list of service accounts, ordered by name.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      Optional search text to filter service accounts by. Filtering uses
+      case-insensitive "contains" semantics on the name.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/v2 Service Accounts
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/service-accounts
+    query:
+      q: "{{q}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_page_token
+    cursor_param: page_token
+    max_pages: "{{pages}}"
+- key: create_service_account
+  name: Create a service account
+  description: Creates a new service account.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: email."
+  folder: Dependency-Track/v2 Service Accounts
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/service-accounts
+    body: "{{body}}"
+- key: get_service_account
+  name: Get a service account
+  description: Returns details about a service account.
+  params:
+  - name: name
+    type: text
+    description: The name of the service account, without the `svc:` prefix
+  folder: Dependency-Track/v2 Service Accounts
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/service-accounts/{{name}}
+- key: update_service_account
+  name: Update a service account
+  description: Updates a service account.
+  params:
+  - name: name
+    type: text
+    description: The name of the service account, without the `svc:` prefix
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, suspended."
+  folder: Dependency-Track/v2 Service Accounts
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/service-accounts/{{name}}
+    body: "{{body}}"
+- key: delete_service_account
+  name: Delete a service account
+  description: Deletes a service account.
+  params:
+  - name: name
+    type: text
+    description: The name of the service account, without the `svc:` prefix
+  folder: Dependency-Track/v2 Service Accounts
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/service-accounts/{{name}}
+- key: list_service_account_api_keys
+  name: List the API keys of a service account
+  description: Returns a paginated list of the API keys a service account owns, newest first.
+  params:
+  - name: name
+    type: text
+    description: The name of the service account, without the `svc:` prefix
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/v2 Service Accounts
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/service-accounts/{{name}}/api-keys
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_page_token
+    cursor_param: page_token
+    max_pages: "{{pages}}"
+- key: create_service_account_api_key
+  name: Create an API key for a service account
+  description: Creates a new API key owned by the given service account.
+  params:
+  - name: name
+    type: text
+    description: The name of the service account, without the `svc:` prefix
+  - name: body
+    type: json
+    description: "JSON body. Optional: comment, expires_in_days."
+  folder: Dependency-Track/v2 Service Accounts
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/service-accounts/{{name}}/api-keys
+    body: "{{body}}"
+- key: delete_service_account_api_key
+  name: Delete an API key of a service account
+  description: Deletes a single API key owned by the given service account.
+  params:
+  - name: name
+    type: text
+    description: The name of the service account, without the `svc:` prefix
+  - name: public_id
+    type: text
+    description: The public ID of the API key
+  folder: Dependency-Track/v2 Service Accounts
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/service-accounts/{{name}}/api-keys/{{public_id}}
+- key: list_service_account_workload_identity_bindings
+  name: List the workload identity bindings of a service account
+  description: >-
+    Returns a paginated list of the workload identity bindings for a service
+    account, ordered by provider name and subject.
+  params:
+  - name: name
+    type: text
+    description: The name of the service account, without the `svc:` prefix
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/v2 Service Accounts
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/service-accounts/{{name}}/workload-identity-bindings
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_page_token
+    cursor_param: page_token
+    max_pages: "{{pages}}"
+- key: create_service_account_workload_identity_binding
+  name: Create a workload identity binding for a service account
+  description: Creates a workload identity binding for a service account.
+  params:
+  - name: name
+    type: text
+    description: The name of the service account, without the `svc:` prefix
+  - name: body
+    type: json
+    description: "JSON body. Required: provider_name, subject. Optional: condition."
+  folder: Dependency-Track/v2 Service Accounts
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/service-accounts/{{name}}/workload-identity-bindings
+    body: "{{body}}"
+- key: delete_service_account_workload_identity_binding
+  name: Delete a workload identity binding of a service account
+  description: Deletes a service account's workload identity binding.
+  params:
+  - name: name
+    type: text
+    description: The name of the service account, without the `svc:` prefix
+  - name: binding_id
+    type: uuid
+    description: The identifier of the workload identity binding
+  folder: Dependency-Track/v2 Service Accounts
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/service-accounts/{{name}}/workload-identity-bindings/{{binding_id}}
+- key: trigger_vuln_data_source_mirror_run
+  name: Trigger a vulnerability data source mirror run
+  description: Triggers a mirror run for the given vulnerability data source.
+  params:
+  - name: name
+    type: text
+    description: Name of the vulnerability data source (e.g. `nvd`, `osv`, `github`).
+  folder: Dependency-Track/v2 Vuln Data Sources
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/vuln-data-sources/{{name}}/mirror-runs
+- key: get_latest_vuln_data_source_mirror_run
+  name: Get the latest vulnerability data source mirror run
+  description: >-
+    Returns the status of the most recent mirror run for a given vulnerability data
+    source.
+  params:
+  - name: name
+    type: text
+    description: Name of the vulnerability data source (e.g. `nvd`, `osv`, `github`).
+  folder: Dependency-Track/v2 Vuln Data Sources
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/vuln-data-sources/{{name}}/mirror-runs/latest
+- key: list_vuln_policies
+  name: List vulnerability policies
+  description: >-
+    Returns a paginated list of vulnerability policies, sorted by priority
+    (ascending) and name (ascending).
+  params:
+  - name: name
+    type: text
+    optional: true
+    description: Filter by name (partial match, case-insensitive)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/v2 Vuln Policies
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/vuln-policies
+    query:
+      name: "{{name}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_page_token
+    cursor_param: page_token
+    max_pages: "{{pages}}"
+- key: create_vuln_policy
+  name: Create a vulnerability policy
+  description: Creates a user-managed vulnerability policy.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: analysis, condition, name. Optional: author, description, operation_mode, priority, ratings, valid_from, valid_until."
+  folder: Dependency-Track/v2 Vuln Policies
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/vuln-policies
+    body: "{{body}}"
+- key: get_vuln_policy
+  name: Get a vulnerability policy
+  description: Returns a vulnerability policy.
+  params:
+  - name: uuid
+    type: uuid
+    description: UUID of the vulnerability policy
+  folder: Dependency-Track/v2 Vuln Policies
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/vuln-policies/{{uuid}}
+- key: update_vuln_policy
+  name: Replace a vulnerability policy
+  description: Replaces a user-managed vulnerability policy with the provided data.
+  params:
+  - name: uuid
+    type: uuid
+    description: UUID of the vulnerability policy
+  - name: body
+    type: json
+    description: "JSON body. Required: analysis, condition, name. Optional: author, description, operation_mode, priority, ratings, valid_from, valid_until."
+  folder: Dependency-Track/v2 Vuln Policies
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /v2/vuln-policies/{{uuid}}
+    body: "{{body}}"
+- key: delete_vuln_policy
+  name: Delete a vulnerability policy
+  description: Deletes a user-managed vulnerability policy.
+  params:
+  - name: uuid
+    type: uuid
+    description: UUID of the vulnerability policy
+  folder: Dependency-Track/v2 Vuln Policies
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/vuln-policies/{{uuid}}
+- key: list_vuln_policy_bundles
+  name: List vulnerability policy bundles
+  description: Returns a list of vulnerability policy bundles.
+  folder: Dependency-Track/v2 Vuln Policies
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/vuln-policy-bundles
+  records: /items
+- key: delete_vuln_policy_bundle
+  name: Delete a vulnerability policy bundle
+  description: >-
+    Deletes a vulnerability policy bundle and cascade-deletes all associated
+    policies.
+  params:
+  - name: uuid
+    type: uuid
+    description: UUID of the vulnerability policy bundle
+  folder: Dependency-Track/v2 Vuln Policies
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/vuln-policy-bundles/{{uuid}}
+- key: trigger_vuln_policy_bundle_sync_run
+  name: Trigger a vulnerability policy bundle sync run
+  description: Triggers a synchronization run for the given vulnerability policy bundle.
+  params:
+  - name: uuid
+    type: uuid
+    description: UUID of the vulnerability policy bundle
+  folder: Dependency-Track/v2 Vuln Policies
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/vuln-policy-bundles/{{uuid}}/sync-runs
+- key: get_latest_vuln_policy_bundle_sync_run
+  name: Get the latest vulnerability policy bundle sync run
+  description: >-
+    Returns the status of the most recent synchronization run for a given
+    vulnerability policy bundle.
+  params:
+  - name: uuid
+    type: uuid
+    description: UUID of the vulnerability policy bundle
+  folder: Dependency-Track/v2 Vuln Policies
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/vuln-policy-bundles/{{uuid}}/sync-runs/latest
+- key: list_vuln_kev_assertions
+  name: Lists KEV assertions for a vulnerability
+  description: >-
+    Returns all Known Exploited Vulnerability (KEV) assertions for the given
+    vulnerability, including those asserted for any of its aliases.
+  params:
+  - name: source
+    type: text
+    description: Source of the vulnerability (e.g. `NVD`, `GITHUB`, `OSV`).
+  - name: vuln_id
+    type: text
+    description: Identifier of the vulnerability (e.g. `CVE-2021-44228`).
+  folder: Dependency-Track/v2 Vulns
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/vulns/{{source}}/{{vuln_id}}/kev-assertions
+  records: /items
+- key: list_workload_identity_providers
+  name: List workload identity providers
+  description: Returns a paginated list of workload identity providers, ordered by name.
+  params:
+  - name: q
+    type: text
+    optional: true
+    description: >-
+      Optional search text to filter providers by. Filtering uses case-insensitive
+      "contains" semantics on the name.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Dependency-Track/v2 Workload Identity Providers
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/workload-identity-providers
+    query:
+      q: "{{q}}"
+  records: /items
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /next_page_token
+    cursor_param: page_token
+    max_pages: "{{pages}}"
+- key: create_workload_identity_provider
+  name: Create a workload identity provider
+  description: Creates a new workload identity provider.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: audience, issuer, name, type. Optional: jwks, jwks_url, session_lifetime_seconds."
+  folder: Dependency-Track/v2 Workload Identity Providers
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /v2/workload-identity-providers
+    body: "{{body}}"
+- key: get_workload_identity_provider
+  name: Get a workload identity provider
+  description: Returns details about a workload identity provider.
+  params:
+  - name: name
+    type: text
+    description: The name of the workload identity provider
+  folder: Dependency-Track/v2 Workload Identity Providers
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /v2/workload-identity-providers/{{name}}
+- key: update_workload_identity_provider
+  name: Update a workload identity provider
+  description: Updates a workload identity provider.
+  params:
+  - name: name
+    type: text
+    description: The name of the workload identity provider
+  - name: body
+    type: json
+    description: "JSON body. Optional: audience, issuer, jwks, jwks_url, session_lifetime_seconds."
+  folder: Dependency-Track/v2 Workload Identity Providers
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /v2/workload-identity-providers/{{name}}
+    body: "{{body}}"
+- key: delete_workload_identity_provider
+  name: Delete a workload identity provider
+  description: >-
+    Deletes a workload identity provider and cascade-deletes its bindings. Sessions
+    already created stay valid until they expire.
+  params:
+  - name: name
+    type: text
+    description: The name of the workload identity provider
+  folder: Dependency-Track/v2 Workload Identity Providers
+  connector: dependency_track
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /v2/workload-identity-providers/{{name}}
+- key: get_version
+  name: Returns application version information
+  description: >-
+    Returns a simple json object containing the name of the application and the
+    version
+  folder: Dependency-Track/version
+  connector: dependency_track
+  kind: http
+  request:
+    method: get
+    path: /version

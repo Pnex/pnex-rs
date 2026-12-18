@@ -461,7 +461,7 @@ Une adresse privée reste refusée, même sous la politique `lan`, sauf hôte li
 
 #### Requêtes nommées sur un connecteur (D1160–D1170, D1232–D1239, D1290–D1293)
 
-État au code : la forme YAML, les versions, les routes, le nœud de flow, l'écran et le journal sont codés. L'étape de pipeline et le pack GitLab le sont aussi.
+État au code : la forme YAML, les versions, les routes, le nœud de flow, l'écran et le journal sont codés. L'étape de pipeline l'est aussi.
 
 La requête nommée (D948) s'étend à une cible externe. Le connecteur donne la connexion et ses identifiants. La requête nommée donne ce qu'on demande au connecteur.
 
@@ -1651,8 +1651,8 @@ Choix de Shan (2026-12-13). Les champs de `RestQuery` (D793) servent au pipeline
 ### D1235 — Un résultat coupé se voit et se reprend
 Choix de Shan (2026-12-13). Le nœud rend `truncated` et `next`, et ne coupe jamais une page. Un pipeline garde son erreur `connector-rest-page-limit`.
 
-### D1236 — Un pack par service
-Choix de Shan (2026-12-13). Le connecteur et les requêtes d'un service vivent dans leur propre pack (`gitlab.yaml`). Un pack métier le cite par `requires:`. Deux métiers partagent ainsi un connecteur.
+### D1236 — Un service externe passe par les requêtes nommées du catalogue
+Choix de Shan (2026-12-13), amendé le 2026-12-18. Une API du catalogue (`connector-catalog.md` D1324) n'a pas de pack : le catalogue livre seul son connecteur et ses requêtes. Le pack `gitlab.yaml` est supprimé pour cette raison. La règle est dans `connector-catalog.md` §4, exigences 11 et 12. Un service absent du catalogue garde son propre pack. Un pack métier le cite par `requires:`. Deux métiers partagent ainsi un connecteur.
 
 ### D1237 — Requête nommée obligatoire, et libre à écrire
 Choix de Shan (2026-12-13). Un flow appelle un système externe seulement par `named_request`. L'obligation sert le suivi. Elle ne bloque personne : un membre écrit sa requête à la main dans le nœud, avec une `url` et ses propres secrets. Ce mode garde trois usages de l'ancien nœud : proxy sortant, réponse en texte, adresse du réseau local sous la politique d'egress. Il tient les plafonds d'un flow (500 lignes, 1 Mio, 60 s). Un message ne donne jamais l'adresse entière, seulement des valeurs.
@@ -2040,13 +2040,13 @@ Règles de forme :
 Connecteur et requêtes paginées dans un même pack (D1232–D1234). Le corps d'une route d'org garde la même forme de requête.
 
 ```yaml
-key: gitlab
-name: GitLab
+key: forge
+name: Forge
 version: 1.0.0
 connectors:
-  - name: gitlab
+  - name: forge
     kind: rest
-    host: gitlab.com          # the org changes it for its own server
+    host: forge.example.com   # the org changes it for its own server
     port: 443
     rest:
       base_path: /api
@@ -2057,8 +2057,8 @@ queries:
   - key: v4_pipelines
     name: List pipelines
     names: {fr: Lister les pipelines}
-    folder: GitLab/v4/CI
-    connector: gitlab
+    folder: Forge/v4/CI
+    connector: forge
     kind: http
     mode: read
     params:
@@ -2110,7 +2110,7 @@ Routes (même cycle que `/functions`, D497) :
 - Le runtime des flows ne reçoit jamais un identifiant de connecteur. Le nœud appelle le backend, qui joue la requête et rend le résultat.
 - Le backend revérifie `named-requests:run` sur l'auteur de la version du flow à chaque appel.
 - MCP : `GET` exposés. `POST /named-requests/{request}/test` est `EXCLUDED` (sortant). Les écritures sont `EXCLUDED`.
-- L'id d'une requête d'org est un UUID. Celui d'une requête de pack est `<pack>.<clé>` (`gitlab.v4_pipelines`), sans version : elle suit son pack.
+- L'id d'une requête d'org est un UUID. Celui d'une requête de pack est `<pack>.<clé>` (`forge.v4_pipelines`), sans version : elle suit son pack.
 - Codes : `named-request-not-found`, `named-request-name-taken`, `named-request-version-conflict`, `named-request-connector-missing`, `named-request-page-too-large`, `named-request-in-use`. Au deploy : `named_request_unset`, `named_request_invalid`, `named_request_unresolved`.
 - Tester une écriture `http` ou `graphql` exige `confirm: true`.
 - Tester une écriture SQL l'annule par `ROLLBACK`. Une table MySQL sans transaction (MyISAM) garde l'écriture : PNeX ne peut pas l'annuler.
@@ -2293,7 +2293,6 @@ Hors du chantier : le flux continu (D1059), la capture de changements d'une base
 - Q-NQ5 : tranchée par Shan le 2026-12-13 (D1236).
 - Une étape `connector` de pipeline exige encore le connecteur que la requête nomme. Elle ne peut pas choisir une autre instance (D1291 vaut pour le nœud seul). Q-NQ6 : faut-il le même choix pour l'étape ?
 - La migration inverse de D1290 remet la collection en tête du dossier. Une requête sans dossier y reçoit le nom de sa collection.
-- Premier pack livré : `gitlab.yaml`, 12 requêtes de l'API REST v4, avec un test de rejeu. Les autres services suivent, un YAML chacun, après lecture de la documentation de leur API.
 - Avec le code, dans le même lot :
   - Page du guide utilisateur : écrire, tester et jouer une requête, par l'interface et par la CLI.
 

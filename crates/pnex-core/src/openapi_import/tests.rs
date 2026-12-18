@@ -241,3 +241,36 @@ fn a_hostile_document_ends() {
     )
     .is_some());
 }
+
+#[test]
+fn pages_of_other_names() {
+    let ask = |name: &str, schema: Value, size: &str| {
+        let ps = json!([q(name, schema), q(size, json!({"type": "integer"}))]);
+        one(json!({"/a": {"get": {"parameters": ps, "responses": list()}}}))
+            .query
+            .paging
+            .map(|p| p.paging)
+    };
+    // Counted from 1 only when the document says so.
+    let one_up = json!({"type": "integer", "minimum": 1});
+    assert_eq!(ask("p", one_up.clone(), "ps"), Some(Paging::Page));
+    assert_eq!(ask("pageIndex", one_up, "pageSize"), Some(Paging::Page));
+    assert_eq!(
+        ask("pageIndex", json!({"type": "integer"}), "pageSize"),
+        None
+    );
+    assert_eq!(
+        ask("first", json!({"type": "integer"}), "max"),
+        Some(Paging::Offset)
+    );
+}
+
+#[test]
+fn a_search_gives_what_the_path_names_before_it() {
+    let arrays = json!({"type": "object", "properties": {
+        "issues": {"type": "array"}, "rules": {"type": "array"}
+    }});
+    let found = json!({"200": {"content": {"application/json": {"schema": arrays}}}});
+    let c = one(json!({"/issues/search": {"get": {"responses": found}}}));
+    assert_eq!(c.query.records, "/issues");
+}

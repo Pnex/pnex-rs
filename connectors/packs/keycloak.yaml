@@ -8,7 +8,8 @@ connectors:
   tls: true
   rest:
     base_path: ""
-    auth: none
+    auth: oauth2_client_credentials
+    token_url: https://{host}/realms/master/protocol/openid-connect/token
 queries:
 - key: get_admin_realms
   name: >-
@@ -21,7 +22,7 @@ queries:
     - "true"
     - "false"
     optional: true
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   request:
@@ -37,7 +38,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -53,7 +54,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   request:
@@ -72,7 +73,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: accessCodeLifespan, accessCodeLifespanLogin, accessCodeLifespanUserAction, accessTokenLifespan, accessTokenLifespanForImplicitFlow, accountTheme, actionTokenGeneratedByAdminLifespan, actionTokenGeneratedByUserLifespan, adminEventsDetailsEnabled, adminEventsEnabled, adminPermissionsClient, adminPermissionsEnabled, adminTheme, applicationScopeMappings, applications, attributes, authenticationFlows, authenticatorConfig, browserFlow, browserSecurityHeaders, bruteForceProtected, bruteForceStrategy, certificate, clientAuthenticationFlow, clientOfflineSessionIdleTimeout, clientOfflineSessionMaxLifespan, clientPolicies, clientProfiles, clientScopeMappings, clientScopes, clientSessionIdleTimeout, clientSessionMaxLifespan, clientTemplates, clients, codeSecret, components, defaultDefaultClientScopes, defaultGroups, defaultLocale, defaultOptionalClientScopes, defaultRole, defaultRoles, defaultSignatureAlgorithm, directGrantFlow, displayName, displayNameHtml, dockerAuthenticat…"
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -86,7 +87,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -130,20 +131,19 @@ queries:
     type: text
     optional: true
     description: The direction to sort events by (asc or desc)
-  - name: first
-    type: integer
-    optional: true
-  - name: max
-    type: integer
-    optional: true
-    description: Maximum results size (defaults to 100)
   - name: operation_types
     type: text
     optional: true
   - name: resource_path
     type: text
     optional: true
-  folder: Keycloak Admin REST API/Realms Admin
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   request:
@@ -157,17 +157,21 @@ queries:
       dateFrom: "{{date_from}}"
       dateTo: "{{date_to}}"
       direction: "{{direction}}"
-      first: "{{first}}"
-      max: "{{max}}"
       operationTypes: "{{operation_types}}"
       resourcePath: "{{resource_path}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: delete_admin_realms_realm_admin_events
   name: Delete all admin events
   params:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -182,7 +186,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Attack Detection
+  folder: Keycloak/Attack Detection
   connector: keycloak
   kind: http
   mode: write
@@ -197,7 +201,7 @@ queries:
     description: realm name (not id!)
   - name: user_id
     type: text
-  folder: Keycloak Admin REST API/Attack Detection
+  folder: Keycloak/Attack Detection
   connector: keycloak
   kind: http
   request:
@@ -213,7 +217,7 @@ queries:
     description: realm name (not id!)
   - name: user_id
     type: text
-  folder: Keycloak Admin REST API/Attack Detection
+  folder: Keycloak/Attack Detection
   connector: keycloak
   kind: http
   mode: write
@@ -226,7 +230,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   request:
@@ -240,7 +244,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   request:
@@ -256,7 +260,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: alias, config, id."
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -272,7 +276,7 @@ queries:
     description: realm name (not id!)
   - name: provider_id
     type: text
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   request:
@@ -287,7 +291,7 @@ queries:
   - name: id
     type: text
     description: Configuration id
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   request:
@@ -306,7 +310,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: alias, config, id."
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -323,7 +327,7 @@ queries:
   - name: id
     type: text
     description: Configuration id
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -340,7 +344,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: authenticator, authenticatorConfig, authenticatorFlow, autheticatorFlow, flowId, id, parentFlow, priority, requirement."
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -356,7 +360,7 @@ queries:
     description: realm name (not id!)
   - name: execution_id
     type: text
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   request:
@@ -371,7 +375,7 @@ queries:
   - name: execution_id
     type: text
     description: Execution id
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -391,7 +395,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: alias, config, id."
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -411,7 +415,7 @@ queries:
   - name: id
     type: text
     description: Configuration id
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   request:
@@ -426,7 +430,7 @@ queries:
   - name: execution_id
     type: text
     description: Execution id
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -443,7 +447,7 @@ queries:
   - name: execution_id
     type: text
     description: Execution id
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -457,7 +461,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   request:
@@ -473,7 +477,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: alias, authenticationExecutions, builtIn, description, id, providerId, topLevel."
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -496,7 +500,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -513,7 +517,7 @@ queries:
   - name: flow_alias
     type: text
     description: Flow alias
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   request:
@@ -532,7 +536,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: alias, authenticationConfig, authenticationFlow, configurable, description, displayName, flowId, id, index, level, priority, providerId, requirement, requirementChoices."
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -553,7 +557,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -574,7 +578,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -591,7 +595,7 @@ queries:
   - name: id
     type: text
     description: Flow id
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   request:
@@ -609,7 +613,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: alias, authenticationExecutions, builtIn, description, id, providerId, topLevel."
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -626,7 +630,7 @@ queries:
   - name: id
     type: text
     description: Flow id
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -639,7 +643,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   request:
@@ -651,7 +655,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   request:
@@ -663,7 +667,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   request:
@@ -679,7 +683,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -693,7 +697,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   request:
@@ -708,7 +712,7 @@ queries:
   - name: alias
     type: text
     description: Alias of required action
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   request:
@@ -727,7 +731,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: alias, config, defaultAction, enabled, name, priority, providerId."
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -744,7 +748,7 @@ queries:
   - name: alias
     type: text
     description: Alias of required action
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -760,7 +764,7 @@ queries:
   - name: alias
     type: text
     description: Alias of required action
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   request:
@@ -779,7 +783,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: config."
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -796,7 +800,7 @@ queries:
   - name: alias
     type: text
     description: Alias of required action
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -812,7 +816,7 @@ queries:
   - name: alias
     type: text
     description: Alias of required action
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   request:
@@ -829,7 +833,7 @@ queries:
   - name: alias
     type: text
     description: Alias of required action
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -845,7 +849,7 @@ queries:
   - name: alias
     type: text
     description: Alias of required action
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   mode: write
@@ -860,7 +864,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Authentication Management
+  folder: Keycloak/Authentication Management
   connector: keycloak
   kind: http
   request:
@@ -876,7 +880,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -896,7 +900,7 @@ queries:
     - "true"
     - "false"
     optional: true
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   request:
@@ -915,7 +919,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: globalPolicies, policies."
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -935,7 +939,7 @@ queries:
     - "true"
     - "false"
     optional: true
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   request:
@@ -954,7 +958,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: globalProfiles, profiles."
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -968,7 +972,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Client Registration Policy
+  folder: Keycloak/Client Registration Policy
   connector: keycloak
   kind: http
   request:
@@ -982,7 +986,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Client Scopes
+  folder: Keycloak/Client Scopes
   connector: keycloak
   kind: http
   request:
@@ -998,7 +1002,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: attributes, description, id, name, protocol, protocolMappers."
-  folder: Keycloak Admin REST API/Client Scopes
+  folder: Keycloak/Client Scopes
   connector: keycloak
   kind: http
   mode: write
@@ -1014,7 +1018,7 @@ queries:
     description: realm name (not id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Client Scopes
+  folder: Keycloak/Client Scopes
   connector: keycloak
   kind: http
   request:
@@ -1032,7 +1036,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: attributes, description, id, name, protocol, protocolMappers."
-  folder: Keycloak Admin REST API/Client Scopes
+  folder: Keycloak/Client Scopes
   connector: keycloak
   kind: http
   mode: write
@@ -1048,7 +1052,7 @@ queries:
     description: realm name (not id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Client Scopes
+  folder: Keycloak/Client Scopes
   connector: keycloak
   kind: http
   mode: write
@@ -1067,7 +1071,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   mode: write
@@ -1084,7 +1088,7 @@ queries:
     description: realm name (not id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   request:
@@ -1103,7 +1107,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: config, consentRequired, consentText, id, name, protocol, protocolMapper."
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   mode: write
@@ -1123,7 +1127,7 @@ queries:
   - name: id
     type: text
     description: Mapper id
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   request:
@@ -1145,7 +1149,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: config, consentRequired, consentText, id, name, protocol, protocolMapper."
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   mode: write
@@ -1165,7 +1169,7 @@ queries:
   - name: id
     type: text
     description: Mapper id
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   mode: write
@@ -1183,7 +1187,7 @@ queries:
     type: text
   - name: protocol
     type: text
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   request:
@@ -1198,7 +1202,7 @@ queries:
     description: realm name (not id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -1215,7 +1219,7 @@ queries:
     type: text
   - name: client
     type: text
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -1236,7 +1240,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   mode: write
@@ -1259,7 +1263,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   mode: write
@@ -1280,7 +1284,7 @@ queries:
     type: text
   - name: client
     type: text
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -1306,7 +1310,7 @@ queries:
     - "false"
     optional: true
     description: if false, return roles with their attributes
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -1323,7 +1327,7 @@ queries:
     description: realm name (not id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -1341,7 +1345,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   mode: write
@@ -1361,7 +1365,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   mode: write
@@ -1377,7 +1381,7 @@ queries:
     description: realm name (not id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -1404,7 +1408,7 @@ queries:
     - "false"
     optional: true
     description: if false, return roles with their attributes
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -1423,7 +1427,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   request:
@@ -1437,7 +1441,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Client Scopes
+  folder: Keycloak/Client Scopes
   connector: keycloak
   kind: http
   request:
@@ -1455,7 +1459,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: attributes, description, id, name, protocol, protocolMappers."
-  folder: Keycloak Admin REST API/Client Scopes
+  folder: Keycloak/Client Scopes
   connector: keycloak
   kind: http
   mode: write
@@ -1473,7 +1477,7 @@ queries:
     description: realm name (not id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Client Scopes
+  folder: Keycloak/Client Scopes
   connector: keycloak
   kind: http
   request:
@@ -1493,7 +1497,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: attributes, description, id, name, protocol, protocolMappers."
-  folder: Keycloak Admin REST API/Client Scopes
+  folder: Keycloak/Client Scopes
   connector: keycloak
   kind: http
   mode: write
@@ -1511,7 +1515,7 @@ queries:
     description: realm name (not id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Client Scopes
+  folder: Keycloak/Client Scopes
   connector: keycloak
   kind: http
   mode: write
@@ -1532,7 +1536,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   mode: write
@@ -1549,7 +1553,7 @@ queries:
     description: realm name (not id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   request:
@@ -1570,7 +1574,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: config, consentRequired, consentText, id, name, protocol, protocolMapper."
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   mode: write
@@ -1592,7 +1596,7 @@ queries:
   - name: id
     type: text
     description: Mapper id
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   request:
@@ -1616,7 +1620,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: config, consentRequired, consentText, id, name, protocol, protocolMapper."
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   mode: write
@@ -1638,7 +1642,7 @@ queries:
   - name: id
     type: text
     description: Mapper id
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   mode: write
@@ -1658,7 +1662,7 @@ queries:
     type: text
   - name: protocol
     type: text
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   request:
@@ -1675,7 +1679,7 @@ queries:
     description: realm name (not id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -1694,7 +1698,7 @@ queries:
     type: text
   - name: client
     type: text
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -1717,7 +1721,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   mode: write
@@ -1742,7 +1746,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   mode: write
@@ -1764,7 +1768,7 @@ queries:
     type: text
   - name: client
     type: text
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -1791,7 +1795,7 @@ queries:
     - "false"
     optional: true
     description: if false, return roles with their attributes
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -1810,7 +1814,7 @@ queries:
     description: realm name (not id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -1831,7 +1835,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   mode: write
@@ -1854,7 +1858,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   mode: write
@@ -1873,7 +1877,7 @@ queries:
     description: realm name (not id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -1901,7 +1905,7 @@ queries:
     - "false"
     optional: true
     description: if false, return roles with their attributes
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -1919,7 +1923,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   request:
@@ -1937,7 +1941,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: client-types, global-client-types."
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -1960,14 +1964,6 @@ queries:
     type: text
     optional: true
     description: filter by clientId
-  - name: first
-    type: integer
-    optional: true
-    description: the first result
-  - name: max
-    type: integer
-    optional: true
-    description: the max results to return
   - name: q
     type: text
     optional: true
@@ -1985,7 +1981,13 @@ queries:
     - "false"
     optional: true
     description: filter clients that cannot be viewed in full by admin
-  folder: Keycloak Admin REST API/Clients
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -1993,11 +1995,15 @@ queries:
     path: /admin/realms/{{realm}}/clients
     query:
       clientId: "{{client_id}}"
-      first: "{{first}}"
-      max: "{{max}}"
       q: "{{q}}"
       search: "{{search}}"
       viewableOnly: "{{viewable_only}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: post_admin_realms_realm_clients
   name: Create a new client Client’s client_id must be unique!
   params:
@@ -2008,7 +2014,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: access, adminUrl, alwaysDisplayInConsole, attributes, authenticationFlowBindingOverrides, authorizationServicesEnabled, authorizationSettings, baseUrl, bearerOnly, clientAuthenticatorType, clientId, clientTemplate, consentRequired, defaultClientScopes, defaultRoles, description, directAccessGrantsEnabled, directGrantsOnly, enabled, frontchannelLogout, fullScopeAllowed, id, implicitFlowEnabled, name, nodeReRegistrationTimeout, notBefore, optionalClientScopes, origin, protocol, protocolMappers, publicClient, redirectUris, registeredNodes, registrationAccessToken, rootUrl, secret, serviceAccountsEnabled, standardFlowEnabled, surrogateAuthRequired, type, useTemplateConfig, useTemplateMappers, useTemplateScope, webOrigins."
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   mode: write
@@ -2022,7 +2028,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Client Initial Access
+  folder: Keycloak/Client Initial Access
   connector: keycloak
   kind: http
   request:
@@ -2038,7 +2044,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: count, expiration, webOrigins."
-  folder: Keycloak Admin REST API/Client Initial Access
+  folder: Keycloak/Client Initial Access
   connector: keycloak
   kind: http
   mode: write
@@ -2054,7 +2060,7 @@ queries:
     description: realm name (not id!)
   - name: id
     type: text
-  folder: Keycloak Admin REST API/Client Initial Access
+  folder: Keycloak/Client Initial Access
   connector: keycloak
   kind: http
   mode: write
@@ -2070,7 +2076,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -2089,7 +2095,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: access, adminUrl, alwaysDisplayInConsole, attributes, authenticationFlowBindingOverrides, authorizationServicesEnabled, authorizationSettings, baseUrl, bearerOnly, clientAuthenticatorType, clientId, clientTemplate, consentRequired, defaultClientScopes, defaultRoles, description, directAccessGrantsEnabled, directGrantsOnly, enabled, frontchannelLogout, fullScopeAllowed, id, implicitFlowEnabled, name, nodeReRegistrationTimeout, notBefore, optionalClientScopes, origin, protocol, protocolMappers, publicClient, redirectUris, registeredNodes, registrationAccessToken, rootUrl, secret, serviceAccountsEnabled, standardFlowEnabled, surrogateAuthRequired, type, useTemplateConfig, useTemplateMappers, useTemplateScope, webOrigins."
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   mode: write
@@ -2106,7 +2112,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   mode: write
@@ -2122,7 +2128,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
@@ -2141,7 +2147,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: allowRemoteResourceManagement, authorizationSchema, clientId, decisionStrategy, id, name, policies, policyEnforcementMode, resources, scopes."
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   mode: write
@@ -2162,7 +2168,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: allowRemoteResourceManagement, authorizationSchema, clientId, decisionStrategy, id, name, policies, policyEnforcementMode, resources, scopes."
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   mode: write
@@ -2181,12 +2187,6 @@ queries:
     description: id of client (not client-id!)
   - name: fields
     type: text
-    optional: true
-  - name: first
-    type: integer
-    optional: true
-  - name: max
-    type: integer
     optional: true
   - name: name
     type: text
@@ -2212,7 +2212,13 @@ queries:
   - name: scope
     type: text
     optional: true
-  folder: Keycloak Admin REST API
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
@@ -2220,8 +2226,6 @@ queries:
     path: /admin/realms/{{realm}}/clients/{{client_uuid}}/authz/resource-server/permission
     query:
       fields: "{{fields}}"
-      first: "{{first}}"
-      max: "{{max}}"
       name: "{{name}}"
       owner: "{{owner}}"
       permission: "{{permission}}"
@@ -2229,6 +2233,12 @@ queries:
       resource: "{{resource}}"
       resourceType: "{{resource_type}}"
       scope: "{{scope}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: post_admin_realms_realm_clients_client_uuid_authz_resource_ser_2
   name: post_admin_realms_realm_clients_client_uuid_authz_resource_ser_2
   params:
@@ -2242,7 +2252,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   mode: write
@@ -2263,7 +2273,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: clientId, context, entitlements, resourceType, resources, roleIds, userId."
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   mode: write
@@ -2281,7 +2291,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
@@ -2303,7 +2313,7 @@ queries:
   - name: name
     type: text
     optional: true
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
@@ -2324,12 +2334,6 @@ queries:
     description: id of client (not client-id!)
   - name: fields
     type: text
-    optional: true
-  - name: first
-    type: integer
-    optional: true
-  - name: max
-    type: integer
     optional: true
   - name: name
     type: text
@@ -2355,7 +2359,13 @@ queries:
   - name: scope
     type: text
     optional: true
-  folder: Keycloak Admin REST API
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
@@ -2363,8 +2373,6 @@ queries:
     path: /admin/realms/{{realm}}/clients/{{client_uuid}}/authz/resource-server/policy
     query:
       fields: "{{fields}}"
-      first: "{{first}}"
-      max: "{{max}}"
       name: "{{name}}"
       owner: "{{owner}}"
       permission: "{{permission}}"
@@ -2372,6 +2380,12 @@ queries:
       resource: "{{resource}}"
       resourceType: "{{resource_type}}"
       scope: "{{scope}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: post_admin_realms_realm_clients_client_uuid_authz_resource_ser_4
   name: post_admin_realms_realm_clients_client_uuid_authz_resource_ser_4
   params:
@@ -2385,7 +2399,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   mode: write
@@ -2406,7 +2420,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: clientId, context, entitlements, resourceType, resources, roleIds, userId."
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   mode: write
@@ -2424,7 +2438,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
@@ -2446,7 +2460,7 @@ queries:
   - name: name
     type: text
     optional: true
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
@@ -2480,17 +2494,11 @@ queries:
     - "true"
     - "false"
     optional: true
-  - name: first
-    type: integer
-    optional: true
   - name: matching_uri
     type: choice
     values:
     - "true"
     - "false"
-    optional: true
-  - name: max
-    type: integer
     optional: true
   - name: name
     type: text
@@ -2504,7 +2512,13 @@ queries:
   - name: type
     type: text
     optional: true
-  folder: Keycloak Admin REST API
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
@@ -2514,13 +2528,17 @@ queries:
       _id: "{{id}}"
       deep: "{{deep}}"
       exactName: "{{exact_name}}"
-      first: "{{first}}"
       matchingUri: "{{matching_uri}}"
-      max: "{{max}}"
       name: "{{name}}"
       owner: "{{owner}}"
       scope: "{{scope}}"
       type: "{{type}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: post_admin_realms_realm_clients_client_uuid_authz_resource_ser_6
   name: post_admin_realms_realm_clients_client_uuid_authz_resource_ser_6
   params:
@@ -2570,7 +2588,7 @@ queries:
   - name: scope
     type: text
     optional: true
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   mode: write
@@ -2636,7 +2654,7 @@ queries:
   - name: type
     type: text
     optional: true
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
@@ -2701,7 +2719,7 @@ queries:
   - name: scope
     type: text
     optional: true
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
@@ -2766,7 +2784,7 @@ queries:
   - name: owner
     type: text
     optional: true
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   mode: write
@@ -2831,7 +2849,7 @@ queries:
   - name: scope
     type: text
     optional: true
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   mode: write
@@ -2896,7 +2914,7 @@ queries:
   - name: scope
     type: text
     optional: true
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
@@ -2939,17 +2957,11 @@ queries:
     - "true"
     - "false"
     optional: true
-  - name: first
-    type: integer
-    optional: true
   - name: matching_uri
     type: choice
     values:
     - "true"
     - "false"
-    optional: true
-  - name: max
-    type: integer
     optional: true
   - name: name
     type: text
@@ -2960,7 +2972,13 @@ queries:
   - name: scope
     type: text
     optional: true
-  folder: Keycloak Admin REST API
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
@@ -2971,12 +2989,16 @@ queries:
       _id: "{{id}}"
       deep: "{{deep}}"
       exactName: "{{exact_name}}"
-      first: "{{first}}"
       matchingUri: "{{matching_uri}}"
-      max: "{{max}}"
       name: "{{name}}"
       owner: "{{owner}}"
       scope: "{{scope}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: get_admin_realms_realm_clients_client_uuid_authz_resource_ser_13
   name: get_admin_realms_realm_clients_client_uuid_authz_resource_ser_13
   params:
@@ -3003,17 +3025,11 @@ queries:
     - "true"
     - "false"
     optional: true
-  - name: first
-    type: integer
-    optional: true
   - name: matching_uri
     type: choice
     values:
     - "true"
     - "false"
-    optional: true
-  - name: max
-    type: integer
     optional: true
   - name: name
     type: text
@@ -3024,7 +3040,13 @@ queries:
   - name: scope
     type: text
     optional: true
-  folder: Keycloak Admin REST API
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
@@ -3035,12 +3057,16 @@ queries:
       _id: "{{id}}"
       deep: "{{deep}}"
       exactName: "{{exact_name}}"
-      first: "{{first}}"
       matchingUri: "{{matching_uri}}"
-      max: "{{max}}"
       name: "{{name}}"
       owner: "{{owner}}"
       scope: "{{scope}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: get_admin_realms_realm_clients_client_uuid_authz_resource_ser_14
   name: get_admin_realms_realm_clients_client_uuid_authz_resource_ser_14
   params:
@@ -3050,29 +3076,33 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  - name: first
-    type: integer
-    optional: true
-  - name: max
-    type: integer
-    optional: true
   - name: name
     type: text
     optional: true
   - name: scope_id
     type: text
     optional: true
-  folder: Keycloak Admin REST API
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
     method: get
     path: /admin/realms/{{realm}}/clients/{{client_uuid}}/authz/resource-server/scope
     query:
-      first: "{{first}}"
-      max: "{{max}}"
       name: "{{name}}"
       scopeId: "{{scope_id}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: post_admin_realms_realm_clients_client_uuid_authz_resource_ser_7
   name: post_admin_realms_realm_clients_client_uuid_authz_resource_ser_7
   params:
@@ -3086,7 +3116,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: displayName, iconUri, id, name, policies, resources."
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   mode: write
@@ -3106,7 +3136,7 @@ queries:
   - name: name
     type: text
     optional: true
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
@@ -3126,7 +3156,7 @@ queries:
     description: id of client (not client-id!)
   - name: scope_id
     type: text
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
@@ -3148,7 +3178,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: displayName, iconUri, id, name, policies, resources."
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   mode: write
@@ -3168,7 +3198,7 @@ queries:
     description: id of client (not client-id!)
   - name: scope_id
     type: text
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   mode: write
@@ -3187,7 +3217,7 @@ queries:
     description: id of client (not client-id!)
   - name: scope_id
     type: text
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
@@ -3205,7 +3235,7 @@ queries:
     description: id of client (not client-id!)
   - name: scope_id
     type: text
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
@@ -3221,7 +3251,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API
+  folder: Keycloak
   connector: keycloak
   kind: http
   request:
@@ -3238,7 +3268,7 @@ queries:
     description: id of client (not client-id!)
   - name: attr
     type: text
-  folder: Keycloak Admin REST API/Client Attribute Certificate
+  folder: Keycloak/Client Attribute Certificate
   connector: keycloak
   kind: http
   request:
@@ -3259,7 +3289,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: format, keyAlias, keyPassword, keySize, realmAlias, realmCertificate, storePassword, validity."
-  folder: Keycloak Admin REST API/Client Attribute Certificate
+  folder: Keycloak/Client Attribute Certificate
   connector: keycloak
   kind: http
   mode: write
@@ -3278,7 +3308,7 @@ queries:
     description: id of client (not client-id!)
   - name: attr
     type: text
-  folder: Keycloak Admin REST API/Client Attribute Certificate
+  folder: Keycloak/Client Attribute Certificate
   connector: keycloak
   kind: http
   mode: write
@@ -3300,7 +3330,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: format, keyAlias, keyPassword, keySize, realmAlias, realmCertificate, storePassword, validity."
-  folder: Keycloak Admin REST API/Client Attribute Certificate
+  folder: Keycloak/Client Attribute Certificate
   connector: keycloak
   kind: http
   mode: write
@@ -3320,7 +3350,7 @@ queries:
     description: id of client (not client-id!)
   - name: attr
     type: text
-  folder: Keycloak Admin REST API/Client Attribute Certificate
+  folder: Keycloak/Client Attribute Certificate
   connector: keycloak
   kind: http
   mode: write
@@ -3340,7 +3370,7 @@ queries:
     description: id of client (not client-id!)
   - name: attr
     type: text
-  folder: Keycloak Admin REST API/Client Attribute Certificate
+  folder: Keycloak/Client Attribute Certificate
   connector: keycloak
   kind: http
   mode: write
@@ -3357,7 +3387,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -3372,7 +3402,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   mode: write
@@ -3388,7 +3418,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -3403,7 +3433,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   mode: write
@@ -3419,7 +3449,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -3436,7 +3466,7 @@ queries:
     description: id of client (not client-id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   mode: write
@@ -3455,7 +3485,7 @@ queries:
     description: id of client (not client-id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   mode: write
@@ -3481,7 +3511,7 @@ queries:
   - name: user_id
     type: text
     optional: true
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -3510,7 +3540,7 @@ queries:
   - name: user_id
     type: text
     optional: true
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -3539,7 +3569,7 @@ queries:
   - name: user_id
     type: text
     optional: true
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -3565,7 +3595,7 @@ queries:
   - name: user_id
     type: text
     optional: true
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -3592,7 +3622,7 @@ queries:
   - name: scope
     type: text
     optional: true
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -3621,7 +3651,7 @@ queries:
   - name: scope
     type: text
     optional: true
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -3648,7 +3678,7 @@ queries:
   - name: scope
     type: text
     optional: true
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -3668,7 +3698,7 @@ queries:
     description: id of client (not client-id!)
   - name: provider_id
     type: text
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -3686,7 +3716,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -3708,7 +3738,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: enabled, resource, scopePermissions."
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   mode: write
@@ -3731,7 +3761,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   mode: write
@@ -3750,7 +3780,7 @@ queries:
     description: id of client (not client-id!)
   - name: node
     type: text
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   mode: write
@@ -3766,7 +3796,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -3783,23 +3813,24 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  - name: first
+  - name: size
     type: integer
-    optional: true
-    description: Paging offset
-  - name: max
+    default: 50
+  - name: pages
     type: integer
-    optional: true
-    description: Maximum results size.
-  folder: Keycloak Admin REST API/Clients
+    default: 5
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
     method: get
     path: /admin/realms/{{realm}}/clients/{{client_uuid}}/offline-sessions
-    query:
-      first: "{{first}}"
-      max: "{{max}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: get_admin_realms_realm_clients_client_uuid_optional_client_scope
   name: Get optional client scopes. Only name and ids are returned.
   params:
@@ -3809,7 +3840,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -3826,7 +3857,7 @@ queries:
     description: id of client (not client-id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   mode: write
@@ -3845,7 +3876,7 @@ queries:
     description: id of client (not client-id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   mode: write
@@ -3868,7 +3899,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   mode: write
@@ -3885,7 +3916,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   request:
@@ -3906,7 +3937,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: config, consentRequired, consentText, id, name, protocol, protocolMapper."
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   mode: write
@@ -3928,7 +3959,7 @@ queries:
   - name: id
     type: text
     description: Mapper id
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   request:
@@ -3952,7 +3983,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: config, consentRequired, consentText, id, name, protocol, protocolMapper."
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   mode: write
@@ -3974,7 +4005,7 @@ queries:
   - name: id
     type: text
     description: Mapper id
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   mode: write
@@ -3994,7 +4025,7 @@ queries:
     description: id of client (not client-id!)
   - name: protocol
     type: text
-  folder: Keycloak Admin REST API/Protocol Mappers
+  folder: Keycloak/Protocol Mappers
   connector: keycloak
   kind: http
   request:
@@ -4012,7 +4043,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   mode: write
@@ -4028,7 +4059,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   mode: write
@@ -4050,16 +4081,16 @@ queries:
     - "true"
     - "false"
     optional: true
-  - name: first
-    type: integer
-    optional: true
-  - name: max
-    type: integer
-    optional: true
   - name: search
     type: text
     optional: true
-  folder: Keycloak Admin REST API/Roles
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   request:
@@ -4067,9 +4098,13 @@ queries:
     path: /admin/realms/{{realm}}/clients/{{client_uuid}}/roles
     query:
       briefRepresentation: "{{brief_representation}}"
-      first: "{{first}}"
-      max: "{{max}}"
       search: "{{search}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: post_admin_realms_realm_clients_client_uuid_roles
   name: Create a new role for the realm or client
   params:
@@ -4083,7 +4118,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: attributes, clientRole, composite, composites, containerId, description, id, name, scopeParamRequired."
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   mode: write
@@ -4103,7 +4138,7 @@ queries:
   - name: role_name
     type: text
     description: role's name (not id!)
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   request:
@@ -4125,7 +4160,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: attributes, clientRole, composite, composites, containerId, description, id, name, scopeParamRequired."
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   mode: write
@@ -4145,7 +4180,7 @@ queries:
   - name: role_name
     type: text
     description: role's name (not id!)
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   mode: write
@@ -4164,7 +4199,7 @@ queries:
   - name: role_name
     type: text
     description: role's name (not id!)
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   request:
@@ -4186,7 +4221,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   mode: write
@@ -4210,7 +4245,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   mode: write
@@ -4232,7 +4267,7 @@ queries:
     description: role's name (not id!)
   - name: target_client_uuid
     type: text
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   request:
@@ -4251,7 +4286,7 @@ queries:
   - name: role_name
     type: text
     description: role's name (not id!)
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   request:
@@ -4279,15 +4314,13 @@ queries:
     description: >-
       If false, return a full representation of the {@code GroupRepresentation}
       objects.
-  - name: first
+  - name: size
     type: integer
-    optional: true
-    description: First result to return. Ignored if negative or {@code null}.
-  - name: max
+    default: 50
+  - name: pages
     type: integer
-    optional: true
-    description: Maximum number of results to return. Unbounded if negative.
-  folder: Keycloak Admin REST API/Roles
+    default: 5
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   request:
@@ -4295,8 +4328,12 @@ queries:
     path: /admin/realms/{{realm}}/clients/{{client_uuid}}/roles/{{role_name}}/groups
     query:
       briefRepresentation: "{{brief_representation}}"
-      first: "{{first}}"
-      max: "{{max}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: get_admin_realms_realm_clients_client_uuid_roles_role_name_manag
   name: >-
     Return object stating whether role Authorization permissions have been
@@ -4310,7 +4347,7 @@ queries:
     description: id of client (not client-id!)
   - name: role_name
     type: text
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   request:
@@ -4335,7 +4372,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: enabled, resource, scopePermissions."
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   mode: write
@@ -4363,15 +4400,13 @@ queries:
     - "false"
     optional: true
     description: "Boolean which defines whether brief representations are returned (default: false)"
-  - name: first
+  - name: size
     type: integer
-    optional: true
-    description: first result to return. Ignored if negative or {@code null}.
-  - name: max
+    default: 50
+  - name: pages
     type: integer
-    optional: true
-    description: Maximum number of results to return. Unbounded if negative.
-  folder: Keycloak Admin REST API/Roles
+    default: 5
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   request:
@@ -4379,8 +4414,12 @@ queries:
     path: /admin/realms/{{realm}}/clients/{{client_uuid}}/roles/{{role_name}}/users
     query:
       briefRepresentation: "{{brief_representation}}"
-      first: "{{first}}"
-      max: "{{max}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: get_admin_realms_realm_clients_client_uuid_scope_mappings
   name: >-
     Get all scope mappings for the client
@@ -4392,7 +4431,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -4412,7 +4451,7 @@ queries:
     description: id of client (not client-id!)
   - name: client
     type: text
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -4436,7 +4475,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   mode: write
@@ -4462,7 +4501,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   mode: write
@@ -4485,7 +4524,7 @@ queries:
     description: id of client (not client-id!)
   - name: client
     type: text
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -4513,7 +4552,7 @@ queries:
     - "false"
     optional: true
     description: if false, return roles with their attributes
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -4533,7 +4572,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -4554,7 +4593,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   mode: write
@@ -4577,7 +4616,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   mode: write
@@ -4596,7 +4635,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -4624,7 +4663,7 @@ queries:
     - "false"
     optional: true
     description: if false, return roles with their attributes
-  folder: Keycloak Admin REST API/Scope Mappings
+  folder: Keycloak/Scope Mappings
   connector: keycloak
   kind: http
   request:
@@ -4641,7 +4680,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -4656,7 +4695,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -4673,7 +4712,7 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  folder: Keycloak Admin REST API/Clients
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
@@ -4690,23 +4729,24 @@ queries:
   - name: client_uuid
     type: text
     description: id of client (not client-id!)
-  - name: first
+  - name: size
     type: integer
-    optional: true
-    description: Paging offset
-  - name: max
+    default: 50
+  - name: pages
     type: integer
-    optional: true
-    description: Maximum results size.
-  folder: Keycloak Admin REST API/Clients
+    default: 5
+  folder: Keycloak/Clients
   connector: keycloak
   kind: http
   request:
     method: get
     path: /admin/realms/{{realm}}/clients/{{client_uuid}}/user-sessions
-    query:
-      first: "{{first}}"
-      max: "{{max}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: get_admin_realms_realm_components
   name: get_admin_realms_realm_components
   params:
@@ -4725,7 +4765,7 @@ queries:
   - name: type
     type: text
     optional: true
-  folder: Keycloak Admin REST API/Component
+  folder: Keycloak/Component
   connector: keycloak
   kind: http
   request:
@@ -4746,7 +4786,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: config, id, name, parentId, providerId, providerType, subType."
-  folder: Keycloak Admin REST API/Component
+  folder: Keycloak/Component
   connector: keycloak
   kind: http
   mode: write
@@ -4762,7 +4802,7 @@ queries:
     description: realm name (not id!)
   - name: id
     type: text
-  folder: Keycloak Admin REST API/Component
+  folder: Keycloak/Component
   connector: keycloak
   kind: http
   request:
@@ -4780,7 +4820,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: config, id, name, parentId, providerId, providerType, subType."
-  folder: Keycloak Admin REST API/Component
+  folder: Keycloak/Component
   connector: keycloak
   kind: http
   mode: write
@@ -4796,7 +4836,7 @@ queries:
     description: realm name (not id!)
   - name: id
     type: text
-  folder: Keycloak Admin REST API/Component
+  folder: Keycloak/Component
   connector: keycloak
   kind: http
   mode: write
@@ -4816,7 +4856,7 @@ queries:
   - name: type
     type: text
     optional: true
-  folder: Keycloak Admin REST API/Component
+  folder: Keycloak/Component
   connector: keycloak
   kind: http
   request:
@@ -4830,7 +4870,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   request:
@@ -4842,7 +4882,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   request:
@@ -4856,7 +4896,7 @@ queries:
     description: realm name (not id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -4871,7 +4911,7 @@ queries:
     description: realm name (not id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -4884,7 +4924,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   request:
@@ -4898,7 +4938,7 @@ queries:
     description: realm name (not id!)
   - name: group_id
     type: text
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -4913,7 +4953,7 @@ queries:
     description: realm name (not id!)
   - name: group_id
     type: text
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -4926,7 +4966,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   request:
@@ -4940,7 +4980,7 @@ queries:
     description: realm name (not id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -4955,7 +4995,7 @@ queries:
     description: realm name (not id!)
   - name: client_scope_id
     type: text
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -4990,18 +5030,10 @@ queries:
     type: text
     optional: true
     description: The direction to sort events by (asc or desc)
-  - name: first
-    type: integer
-    optional: true
-    description: Paging offset
   - name: ip_address
     type: text
     optional: true
     description: IP Address
-  - name: max
-    type: integer
-    optional: true
-    description: Maximum results size
   - name: type
     type: text
     optional: true
@@ -5010,7 +5042,13 @@ queries:
     type: text
     optional: true
     description: User id
-  folder: Keycloak Admin REST API/Realms Admin
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   request:
@@ -5021,18 +5059,22 @@ queries:
       dateFrom: "{{date_from}}"
       dateTo: "{{date_to}}"
       direction: "{{direction}}"
-      first: "{{first}}"
       ipAddress: "{{ip_address}}"
-      max: "{{max}}"
       type: "{{type}}"
       user: "{{user}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: delete_admin_realms_realm_events
   name: Delete all events
   params:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -5047,7 +5089,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   request:
@@ -5064,7 +5106,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: adminEventsDetailsEnabled, adminEventsEnabled, enabledEventTypes, eventsEnabled, eventsExpiration, eventsListeners."
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -5080,7 +5122,7 @@ queries:
     description: realm name (not id!)
   - name: path
     type: text
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   request:
@@ -5106,12 +5148,6 @@ queries:
     - "true"
     - "false"
     optional: true
-  - name: first
-    type: integer
-    optional: true
-  - name: max
-    type: integer
-    optional: true
   - name: populate_hierarchy
     type: choice
     values:
@@ -5131,7 +5167,13 @@ queries:
     - "false"
     optional: true
     description: "Boolean which defines whether to return the count of subgroups for each group (default: true"
-  folder: Keycloak Admin REST API/Groups
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak/Groups
   connector: keycloak
   kind: http
   request:
@@ -5140,12 +5182,16 @@ queries:
     query:
       briefRepresentation: "{{brief_representation}}"
       exact: "{{exact}}"
-      first: "{{first}}"
-      max: "{{max}}"
       populateHierarchy: "{{populate_hierarchy}}"
       q: "{{q}}"
       search: "{{search}}"
       subGroupsCount: "{{sub_groups_count}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: post_admin_realms_realm_groups
   name: create or add a top level realm groupSet or create child.
   description: >-
@@ -5159,7 +5205,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: access, attributes, clientRoles, description, id, name, parentId, path, realmRoles, subGroupCount, subGroups."
-  folder: Keycloak Admin REST API/Groups
+  folder: Keycloak/Groups
   connector: keycloak
   kind: http
   mode: write
@@ -5182,7 +5228,7 @@ queries:
     - "true"
     - "false"
     optional: true
-  folder: Keycloak Admin REST API/Groups
+  folder: Keycloak/Groups
   connector: keycloak
   kind: http
   request:
@@ -5199,7 +5245,7 @@ queries:
     description: realm name (not id!)
   - name: group_id
     type: text
-  folder: Keycloak Admin REST API/Groups
+  folder: Keycloak/Groups
   connector: keycloak
   kind: http
   request:
@@ -5217,7 +5263,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: access, attributes, clientRoles, description, id, name, parentId, path, realmRoles, subGroupCount, subGroups."
-  folder: Keycloak Admin REST API/Groups
+  folder: Keycloak/Groups
   connector: keycloak
   kind: http
   mode: write
@@ -5233,7 +5279,7 @@ queries:
     description: realm name (not id!)
   - name: group_id
     type: text
-  folder: Keycloak Admin REST API/Groups
+  folder: Keycloak/Groups
   connector: keycloak
   kind: http
   mode: write
@@ -5264,14 +5310,6 @@ queries:
     - "false"
     optional: true
     description: Boolean which defines whether the params "search" must match exactly or not
-  - name: first
-    type: integer
-    optional: true
-    description: The position of the first result to be returned (pagination offset).
-  - name: max
-    type: integer
-    optional: true
-    description: The maximum number of results that are to be returned. Defaults to 10
   - name: search
     type: text
     optional: true
@@ -5285,7 +5323,13 @@ queries:
     - "false"
     optional: true
     description: "Boolean which defines whether to return the count of subgroups for each subgroup of this group (default: true)"
-  folder: Keycloak Admin REST API/Groups
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak/Groups
   connector: keycloak
   kind: http
   request:
@@ -5294,10 +5338,14 @@ queries:
     query:
       briefRepresentation: "{{brief_representation}}"
       exact: "{{exact}}"
-      first: "{{first}}"
-      max: "{{max}}"
       search: "{{search}}"
       subGroupsCount: "{{sub_groups_count}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: post_admin_realms_realm_groups_group_id_children
   name: Set or create child.
   description: >-
@@ -5313,7 +5361,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: access, attributes, clientRoles, description, id, name, parentId, path, realmRoles, subGroupCount, subGroups."
-  folder: Keycloak Admin REST API/Groups
+  folder: Keycloak/Groups
   connector: keycloak
   kind: http
   mode: write
@@ -5332,7 +5380,7 @@ queries:
     description: realm name (not id!)
   - name: group_id
     type: text
-  folder: Keycloak Admin REST API/Groups
+  folder: Keycloak/Groups
   connector: keycloak
   kind: http
   request:
@@ -5353,7 +5401,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: enabled, resource, scopePermissions."
-  folder: Keycloak Admin REST API/Groups
+  folder: Keycloak/Groups
   connector: keycloak
   kind: http
   mode: write
@@ -5380,15 +5428,13 @@ queries:
       first and last name, email, enabled state, email verification state, federation
       link, and access. Note that it means that namely user attributes, required
       actions, and not before are not returned.)
-  - name: first
+  - name: size
     type: integer
-    optional: true
-    description: Pagination offset
-  - name: max
+    default: 50
+  - name: pages
     type: integer
-    optional: true
-    description: Maximum results size (defaults to 100)
-  folder: Keycloak Admin REST API/Groups
+    default: 5
+  folder: Keycloak/Groups
   connector: keycloak
   kind: http
   request:
@@ -5396,8 +5442,12 @@ queries:
     path: /admin/realms/{{realm}}/groups/{{group_id}}/members
     query:
       briefRepresentation: "{{brief_representation}}"
-      first: "{{first}}"
-      max: "{{max}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: get_admin_realms_realm_groups_group_id_role_mappings
   name: Get role mappings
   params:
@@ -5406,7 +5456,7 @@ queries:
     description: realm name (not id!)
   - name: group_id
     type: text
-  folder: Keycloak Admin REST API/Role Mapper
+  folder: Keycloak/Role Mapper
   connector: keycloak
   kind: http
   request:
@@ -5424,7 +5474,7 @@ queries:
   - name: client_id
     type: text
     description: client id (not clientId!)
-  folder: Keycloak Admin REST API/Client Role Mappings
+  folder: Keycloak/Client Role Mappings
   connector: keycloak
   kind: http
   request:
@@ -5445,7 +5495,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Client Role Mappings
+  folder: Keycloak/Client Role Mappings
   connector: keycloak
   kind: http
   mode: write
@@ -5468,7 +5518,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Client Role Mappings
+  folder: Keycloak/Client Role Mappings
   connector: keycloak
   kind: http
   mode: write
@@ -5487,7 +5537,7 @@ queries:
   - name: client_id
     type: text
     description: client id (not clientId!)
-  folder: Keycloak Admin REST API/Client Role Mappings
+  folder: Keycloak/Client Role Mappings
   connector: keycloak
   kind: http
   request:
@@ -5512,7 +5562,7 @@ queries:
     - "false"
     optional: true
     description: if false, return roles with their attributes
-  folder: Keycloak Admin REST API/Client Role Mappings
+  folder: Keycloak/Client Role Mappings
   connector: keycloak
   kind: http
   request:
@@ -5529,7 +5579,7 @@ queries:
     description: realm name (not id!)
   - name: group_id
     type: text
-  folder: Keycloak Admin REST API/Role Mapper
+  folder: Keycloak/Role Mapper
   connector: keycloak
   kind: http
   request:
@@ -5547,7 +5597,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Role Mapper
+  folder: Keycloak/Role Mapper
   connector: keycloak
   kind: http
   mode: write
@@ -5567,7 +5617,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Role Mapper
+  folder: Keycloak/Role Mapper
   connector: keycloak
   kind: http
   mode: write
@@ -5583,7 +5633,7 @@ queries:
     description: realm name (not id!)
   - name: group_id
     type: text
-  folder: Keycloak Admin REST API/Role Mapper
+  folder: Keycloak/Role Mapper
   connector: keycloak
   kind: http
   request:
@@ -5606,7 +5656,7 @@ queries:
     - "false"
     optional: true
     description: if false, return roles with their attributes
-  folder: Keycloak Admin REST API/Role Mapper
+  folder: Keycloak/Role Mapper
   connector: keycloak
   kind: http
   request:
@@ -5625,7 +5675,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Identity Providers
+  folder: Keycloak/Identity Providers
   connector: keycloak
   kind: http
   mode: write
@@ -5650,14 +5700,6 @@ queries:
     type: text
     optional: true
     description: Filter by identity providers capability
-  - name: first
-    type: integer
-    optional: true
-    description: Pagination offset
-  - name: max
-    type: integer
-    optional: true
-    description: Maximum results size (defaults to 100)
   - name: realm_only
     type: choice
     values:
@@ -5675,7 +5717,13 @@ queries:
     type: text
     optional: true
     description: Filter by identity providers type
-  folder: Keycloak Admin REST API/Identity Providers
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak/Identity Providers
   connector: keycloak
   kind: http
   request:
@@ -5684,11 +5732,15 @@ queries:
     query:
       briefRepresentation: "{{brief_representation}}"
       capability: "{{capability}}"
-      first: "{{first}}"
-      max: "{{max}}"
       realmOnly: "{{realm_only}}"
       search: "{{search}}"
       type: "{{type}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: post_admin_realms_realm_identity_provider_instances
   name: Create a new identity provider
   params:
@@ -5699,7 +5751,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: addReadTokenRoleOnCreate, alias, authenticateByDefault, config, displayName, enabled, firstBrokerLoginFlowAlias, hideOnLogin, internalId, linkOnly, organizationId, organizationLinks, postBrokerLoginFlowAlias, providerId, storeToken, trustEmail, types, updateProfileFirstLogin, updateProfileFirstLoginMode."
-  folder: Keycloak Admin REST API/Identity Providers
+  folder: Keycloak/Identity Providers
   connector: keycloak
   kind: http
   mode: write
@@ -5715,7 +5767,7 @@ queries:
     description: realm name (not id!)
   - name: alias
     type: text
-  folder: Keycloak Admin REST API/Identity Providers
+  folder: Keycloak/Identity Providers
   connector: keycloak
   kind: http
   request:
@@ -5733,7 +5785,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: addReadTokenRoleOnCreate, alias, authenticateByDefault, config, displayName, enabled, firstBrokerLoginFlowAlias, hideOnLogin, internalId, linkOnly, organizationId, organizationLinks, postBrokerLoginFlowAlias, providerId, storeToken, trustEmail, types, updateProfileFirstLogin, updateProfileFirstLoginMode."
-  folder: Keycloak Admin REST API/Identity Providers
+  folder: Keycloak/Identity Providers
   connector: keycloak
   kind: http
   mode: write
@@ -5749,7 +5801,7 @@ queries:
     description: realm name (not id!)
   - name: alias
     type: text
-  folder: Keycloak Admin REST API/Identity Providers
+  folder: Keycloak/Identity Providers
   connector: keycloak
   kind: http
   mode: write
@@ -5768,7 +5820,7 @@ queries:
     type: text
     optional: true
     description: Format to use
-  folder: Keycloak Admin REST API/Identity Providers
+  folder: Keycloak/Identity Providers
   connector: keycloak
   kind: http
   request:
@@ -5787,7 +5839,7 @@ queries:
     description: realm name (not id!)
   - name: alias
     type: text
-  folder: Keycloak Admin REST API/Identity Providers
+  folder: Keycloak/Identity Providers
   connector: keycloak
   kind: http
   request:
@@ -5809,7 +5861,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: enabled, resource, scopePermissions."
-  folder: Keycloak Admin REST API/Identity Providers
+  folder: Keycloak/Identity Providers
   connector: keycloak
   kind: http
   mode: write
@@ -5826,7 +5878,7 @@ queries:
     description: realm name (not id!)
   - name: alias
     type: text
-  folder: Keycloak Admin REST API/Identity Providers
+  folder: Keycloak/Identity Providers
   connector: keycloak
   kind: http
   request:
@@ -5840,7 +5892,7 @@ queries:
     description: realm name (not id!)
   - name: alias
     type: text
-  folder: Keycloak Admin REST API/Identity Providers
+  folder: Keycloak/Identity Providers
   connector: keycloak
   kind: http
   request:
@@ -5858,7 +5910,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: config, id, identityProviderAlias, identityProviderMapper, name."
-  folder: Keycloak Admin REST API/Identity Providers
+  folder: Keycloak/Identity Providers
   connector: keycloak
   kind: http
   mode: write
@@ -5876,7 +5928,7 @@ queries:
     type: text
   - name: id
     type: text
-  folder: Keycloak Admin REST API/Identity Providers
+  folder: Keycloak/Identity Providers
   connector: keycloak
   kind: http
   request:
@@ -5897,7 +5949,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: config, id, identityProviderAlias, identityProviderMapper, name."
-  folder: Keycloak Admin REST API/Identity Providers
+  folder: Keycloak/Identity Providers
   connector: keycloak
   kind: http
   mode: write
@@ -5916,7 +5968,7 @@ queries:
   - name: id
     type: text
     description: Mapper id
-  folder: Keycloak Admin REST API/Identity Providers
+  folder: Keycloak/Identity Providers
   connector: keycloak
   kind: http
   mode: write
@@ -5933,7 +5985,7 @@ queries:
     description: realm name (not id!)
   - name: alias
     type: text
-  folder: Keycloak Admin REST API/Identity Providers
+  folder: Keycloak/Identity Providers
   connector: keycloak
   kind: http
   request:
@@ -5948,7 +6000,7 @@ queries:
   - name: provider_id
     type: text
     description: The provider id to get the factory
-  folder: Keycloak Admin REST API/Identity Providers
+  folder: Keycloak/Identity Providers
   connector: keycloak
   kind: http
   request:
@@ -5962,7 +6014,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Client Attribute Certificate
+  folder: Keycloak/Client Attribute Certificate
   connector: keycloak
   kind: http
   mode: write
@@ -5975,7 +6027,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Key
+  folder: Keycloak/Key
   connector: keycloak
   kind: http
   request:
@@ -5988,7 +6040,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   request:
@@ -6008,7 +6060,7 @@ queries:
     - "true"
     - "false"
     optional: true
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   request:
@@ -6028,7 +6080,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -6044,7 +6096,7 @@ queries:
     description: realm name (not id!)
   - name: locale
     type: text
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -6061,7 +6113,7 @@ queries:
     type: text
   - name: key
     type: text
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -6078,7 +6130,7 @@ queries:
     type: text
   - name: key
     type: text
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -6094,7 +6146,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -6125,20 +6177,12 @@ queries:
     - "false"
     optional: true
     description: Boolean which defines whether the param 'search' must match exactly or not
-  - name: first
-    type: integer
-    optional: true
-    description: The position of the first result to be processed (pagination offset)
   - name: identity_provider
     type: text
     optional: true
     description: >-
       The alias of an identity provider, to only return the organizations linked to
       it. Cannot be combined with 'q'
-  - name: max
-    type: integer
-    optional: true
-    description: The maximum number of results to be returned - defaults to 10
   - name: q
     type: text
     optional: true
@@ -6147,7 +6191,13 @@ queries:
     type: text
     optional: true
     description: A String representing either an organization name or domain
-  folder: Keycloak Admin REST API/Organizations
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -6156,11 +6206,15 @@ queries:
     query:
       briefRepresentation: "{{brief_representation}}"
       exact: "{{exact}}"
-      first: "{{first}}"
       identityProvider: "{{identity_provider}}"
-      max: "{{max}}"
       q: "{{q}}"
       search: "{{search}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: post_admin_realms_realm_organizations
   name: Creates a new organization
   params:
@@ -6171,7 +6225,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: alias, attributes, description, domains, enabled, groups, id, identityProviders, members, name, redirectUrl."
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
@@ -6206,7 +6260,7 @@ queries:
     type: text
     optional: true
     description: A String representing either an organization name or domain
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -6234,7 +6288,7 @@ queries:
     description: >-
       if false, return the full representation. Otherwise, only the basic fields are
       returned.
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -6250,7 +6304,7 @@ queries:
     description: realm name (not id!)
   - name: org_id
     type: text
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -6268,7 +6322,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: alias, attributes, description, domains, enabled, groups, id, identityProviders, members, name, redirectUrl."
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
@@ -6284,7 +6338,7 @@ queries:
     description: realm name (not id!)
   - name: org_id
     type: text
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
@@ -6315,12 +6369,6 @@ queries:
     - "true"
     - "false"
     optional: true
-  - name: first
-    type: integer
-    optional: true
-  - name: max
-    type: integer
-    optional: true
   - name: populate_hierarchy
     type: choice
     values:
@@ -6339,7 +6387,13 @@ queries:
     - "true"
     - "false"
     optional: true
-  folder: Keycloak Admin REST API/Organizations
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -6348,12 +6402,16 @@ queries:
     query:
       briefRepresentation: "{{brief_representation}}"
       exact: "{{exact}}"
-      first: "{{first}}"
-      max: "{{max}}"
       populateHierarchy: "{{populate_hierarchy}}"
       q: "{{q}}"
       search: "{{search}}"
       subGroupsCount: "{{sub_groups_count}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: post_admin_realms_realm_organizations_org_id_groups
   name: Creates a new top-level group or moves an existing group to top-level
   description: >-
@@ -6370,7 +6428,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: access, attributes, clientRoles, description, id, name, parentId, path, realmRoles, subGroupCount, subGroups."
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
@@ -6403,7 +6461,7 @@ queries:
     - "false"
     optional: true
     description: "Whether to return the count of subgroups (default: false)"
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -6429,7 +6487,7 @@ queries:
     - "false"
     optional: true
     description: "Whether to return the count of subgroups (default: false)"
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -6454,7 +6512,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: access, attributes, clientRoles, description, id, name, parentId, path, realmRoles, subGroupCount, subGroups."
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
@@ -6473,7 +6531,7 @@ queries:
     type: text
   - name: group_id
     type: text
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
@@ -6498,14 +6556,6 @@ queries:
     - "false"
     optional: true
     description: Boolean which defines whether the params "search" must match exactly or not
-  - name: first
-    type: integer
-    optional: true
-    description: The position of the first result to be returned (pagination offset).
-  - name: max
-    type: integer
-    optional: true
-    description: The maximum number of results that are to be returned. Defaults to 10
   - name: search
     type: text
     optional: true
@@ -6517,7 +6567,13 @@ queries:
     - "false"
     optional: true
     description: "Whether to return the count of subgroups (default: false)"
-  folder: Keycloak Admin REST API/Organizations
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -6525,10 +6581,14 @@ queries:
     path: /admin/realms/{{realm}}/organizations/{{org_id}}/groups/{{group_id}}/children
     query:
       exact: "{{exact}}"
-      first: "{{first}}"
-      max: "{{max}}"
       search: "{{search}}"
       subGroupsCount: "{{sub_groups_count}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: post_admin_realms_realm_organizations_org_id_groups_group_id_chi
   name: Create or move a subgroup
   description: >-
@@ -6547,7 +6607,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: access, attributes, clientRoles, description, id, name, parentId, path, realmRoles, subGroupCount, subGroups."
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
@@ -6577,15 +6637,13 @@ queries:
       first and last name, email, enabled state, email verification state, federation
       link, and access. Note that it means that namely user attributes, required
       actions, and not before are not returned.)
-  - name: first
+  - name: size
     type: integer
-    optional: true
-    description: Pagination offset
-  - name: max
+    default: 50
+  - name: pages
     type: integer
-    optional: true
-    description: Maximum results size (defaults to 100)
-  folder: Keycloak Admin REST API/Organizations
+    default: 5
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -6593,8 +6651,12 @@ queries:
     path: /admin/realms/{{realm}}/organizations/{{org_id}}/groups/{{group_id}}/members
     query:
       briefRepresentation: "{{brief_representation}}"
-      first: "{{first}}"
-      max: "{{max}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: put_admin_realms_realm_organizations_org_id_groups_group_id_memb
   name: Add a user to this organization group
   description: >-
@@ -6610,7 +6672,7 @@ queries:
     type: text
   - name: user_id
     type: text
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
@@ -6633,7 +6695,7 @@ queries:
     type: text
   - name: user_id
     type: text
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
@@ -6653,7 +6715,7 @@ queries:
     type: text
   - name: group_id
     type: text
-  folder: Keycloak Admin REST API/Role Mapper
+  folder: Keycloak/Role Mapper
   connector: keycloak
   kind: http
   request:
@@ -6676,7 +6738,7 @@ queries:
   - name: client_id
     type: text
     description: client id (not clientId!)
-  folder: Keycloak Admin REST API/Client Role Mappings
+  folder: Keycloak/Client Role Mappings
   connector: keycloak
   kind: http
   request:
@@ -6702,7 +6764,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Client Role Mappings
+  folder: Keycloak/Client Role Mappings
   connector: keycloak
   kind: http
   mode: write
@@ -6730,7 +6792,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Client Role Mappings
+  folder: Keycloak/Client Role Mappings
   connector: keycloak
   kind: http
   mode: write
@@ -6754,7 +6816,7 @@ queries:
   - name: client_id
     type: text
     description: client id (not clientId!)
-  folder: Keycloak Admin REST API/Client Role Mappings
+  folder: Keycloak/Client Role Mappings
   connector: keycloak
   kind: http
   request:
@@ -6783,7 +6845,7 @@ queries:
     - "false"
     optional: true
     description: if false, return roles with their attributes
-  folder: Keycloak Admin REST API/Client Role Mappings
+  folder: Keycloak/Client Role Mappings
   connector: keycloak
   kind: http
   request:
@@ -6804,7 +6866,7 @@ queries:
     type: text
   - name: group_id
     type: text
-  folder: Keycloak Admin REST API/Role Mapper
+  folder: Keycloak/Role Mapper
   connector: keycloak
   kind: http
   request:
@@ -6827,7 +6889,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Role Mapper
+  folder: Keycloak/Role Mapper
   connector: keycloak
   kind: http
   mode: write
@@ -6852,7 +6914,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Role Mapper
+  folder: Keycloak/Role Mapper
   connector: keycloak
   kind: http
   mode: write
@@ -6873,7 +6935,7 @@ queries:
     type: text
   - name: group_id
     type: text
-  folder: Keycloak Admin REST API/Role Mapper
+  folder: Keycloak/Role Mapper
   connector: keycloak
   kind: http
   request:
@@ -6900,7 +6962,7 @@ queries:
     - "false"
     optional: true
     description: if false, return roles with their attributes
-  folder: Keycloak Admin REST API/Role Mapper
+  folder: Keycloak/Role Mapper
   connector: keycloak
   kind: http
   request:
@@ -6917,7 +6979,7 @@ queries:
     description: realm name (not id!)
   - name: org_id
     type: text
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -6938,7 +7000,7 @@ queries:
   - name: body
     type: json
     description: JSON body.
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
@@ -6962,7 +7024,7 @@ queries:
     type: text
   - name: alias
     type: text
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -6988,7 +7050,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: autoMembership, membershipType, organizationId."
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
@@ -7010,7 +7072,7 @@ queries:
     type: text
   - name: alias
     type: text
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
@@ -7045,14 +7107,6 @@ queries:
     - "false"
     optional: true
     description: If true, perform exact match on the search parameter
-  - name: first
-    type: integer
-    optional: true
-    description: The position of the first result (pagination offset)
-  - name: max
-    type: integer
-    optional: true
-    description: The maximum number of results to return
   - name: q
     type: text
     optional: true
@@ -7068,7 +7122,13 @@ queries:
     - "false"
     optional: true
     description: If true, include subgroups count in the response
-  folder: Keycloak Admin REST API/Organizations
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -7078,11 +7138,15 @@ queries:
     query:
       briefRepresentation: "{{brief_representation}}"
       exact: "{{exact}}"
-      first: "{{first}}"
-      max: "{{max}}"
       q: "{{q}}"
       search: "{{search}}"
       subGroupsCount: "{{sub_groups_count}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: get_admin_realms_realm_organizations_org_id_invitations
   name: Get invitations for the organization
   params:
@@ -7094,17 +7158,11 @@ queries:
   - name: email
     type: text
     optional: true
-  - name: first
-    type: integer
-    optional: true
   - name: first_name
     type: text
     optional: true
   - name: last_name
     type: text
-    optional: true
-  - name: max
-    type: integer
     optional: true
   - name: search
     type: text
@@ -7112,7 +7170,13 @@ queries:
   - name: status
     type: text
     optional: true
-  folder: Keycloak Admin REST API/Organizations
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -7120,12 +7184,16 @@ queries:
     path: /admin/realms/{{realm}}/organizations/{{org_id}}/invitations
     query:
       email: "{{email}}"
-      first: "{{first}}"
       firstName: "{{first_name}}"
       lastName: "{{last_name}}"
-      max: "{{max}}"
       search: "{{search}}"
       status: "{{status}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: get_admin_realms_realm_organizations_org_id_invitations_id
   name: Get invitation by ID
   params:
@@ -7136,7 +7204,7 @@ queries:
     type: text
   - name: id
     type: text
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -7152,7 +7220,7 @@ queries:
     type: text
   - name: id
     type: text
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
@@ -7169,7 +7237,7 @@ queries:
     type: text
   - name: id
     type: text
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
@@ -7202,14 +7270,6 @@ queries:
     - "false"
     optional: true
     description: Boolean which defines whether the param 'search' must match exactly or not
-  - name: first
-    type: integer
-    optional: true
-    description: The position of the first result to be processed (pagination offset)
-  - name: max
-    type: integer
-    optional: true
-    description: The maximum number of results to be returned. Defaults to 10
   - name: membership_type
     type: text
     optional: true
@@ -7220,7 +7280,13 @@ queries:
     description: >-
       A String representing either a member's username, e-mail, first name, or last
       name.
-  folder: Keycloak Admin REST API/Organizations
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -7229,10 +7295,14 @@ queries:
     query:
       briefRepresentation: "{{brief_representation}}"
       exact: "{{exact}}"
-      first: "{{first}}"
-      max: "{{max}}"
       membershipType: "{{membership_type}}"
       search: "{{search}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: post_admin_realms_realm_organizations_org_id_members
   name: Adds the user with the specified id as a member of the organization
   description: >-
@@ -7248,7 +7318,7 @@ queries:
   - name: body
     type: json
     description: JSON body.
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
@@ -7264,7 +7334,7 @@ queries:
     description: realm name (not id!)
   - name: org_id
     type: text
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -7272,19 +7342,30 @@ queries:
     path: /admin/realms/{{realm}}/organizations/{{org_id}}/members/count
 - key: post_admin_realms_realm_organizations_org_id_members_invite_exis
   name: Invites an existing user to the organization, using the specified user id
+  description: >-
+    The client_id query parameter is optional. If no client_id is provided, the
+    account client is used. After accepting the invitation the user is redirected to the
+    selected client's home URL; for the account client the organization redirect URL
+    is used instead when configured.
   params:
   - name: realm
     type: text
     description: realm name (not id!)
   - name: org_id
     type: text
-  folder: Keycloak Admin REST API/Organizations
+  - name: client_id
+    type: text
+    optional: true
+    description: Client id
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
   request:
     method: post
     path: /admin/realms/{{realm}}/organizations/{{org_id}}/members/invite-existing-user
+    query:
+      client_id: "{{client_id}}"
 - key: post_admin_realms_realm_organizations_org_id_members_invite_user
   name: >-
     Invites an existing user or sends a registration link to a new user, based on
@@ -7305,7 +7386,7 @@ queries:
     type: text
     optional: true
     description: Client id
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
@@ -7328,7 +7409,7 @@ queries:
     type: text
   - name: member_id
     type: text
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -7349,7 +7430,7 @@ queries:
     type: text
   - name: member_id
     type: text
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
@@ -7376,16 +7457,16 @@ queries:
     - "true"
     - "false"
     optional: true
-  - name: first
-    type: integer
-    optional: true
-  - name: max
-    type: integer
-    optional: true
   - name: search
     type: text
     optional: true
-  folder: Keycloak Admin REST API/Organizations
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -7393,9 +7474,13 @@ queries:
     path: /admin/realms/{{realm}}/organizations/{{org_id}}/members/{{member_id}}/groups
     query:
       briefRepresentation: "{{brief_representation}}"
-      first: "{{first}}"
-      max: "{{max}}"
       search: "{{search}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: put_admin_realms_realm_organizations_org_id_members_member_id_me
   name: Updates the membership type of the member with the specified id
   params:
@@ -7410,7 +7495,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   mode: write
@@ -7440,7 +7525,7 @@ queries:
     description: >-
       if false, return the full representation. Otherwise, only the basic fields are
       returned.
-  folder: Keycloak Admin REST API/Organizations
+  folder: Keycloak/Organizations
   connector: keycloak
   kind: http
   request:
@@ -7467,7 +7552,7 @@ queries:
     - "true"
     - "false"
     optional: true
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -7487,7 +7572,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -7503,7 +7588,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -7522,16 +7607,16 @@ queries:
     - "true"
     - "false"
     optional: true
-  - name: first
-    type: integer
-    optional: true
-  - name: max
-    type: integer
-    optional: true
   - name: search
     type: text
     optional: true
-  folder: Keycloak Admin REST API/Roles
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   request:
@@ -7539,9 +7624,13 @@ queries:
     path: /admin/realms/{{realm}}/roles
     query:
       briefRepresentation: "{{brief_representation}}"
-      first: "{{first}}"
-      max: "{{max}}"
       search: "{{search}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: post_admin_realms_realm_roles
   name: Create a new role for the realm or client (post_admin_realms_realm_roles)
   params:
@@ -7552,7 +7641,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: attributes, clientRole, composite, composites, containerId, description, id, name, scopeParamRequired."
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   mode: write
@@ -7569,7 +7658,7 @@ queries:
   - name: role_id
     type: text
     description: id of role
-  folder: Keycloak Admin REST API/Roles (by ID)
+  folder: Keycloak/Roles (by ID)
   connector: keycloak
   kind: http
   request:
@@ -7588,7 +7677,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: attributes, clientRole, composite, composites, containerId, description, id, name, scopeParamRequired."
-  folder: Keycloak Admin REST API/Roles (by ID)
+  folder: Keycloak/Roles (by ID)
   connector: keycloak
   kind: http
   mode: write
@@ -7605,7 +7694,7 @@ queries:
   - name: role_id
     type: text
     description: id of role
-  folder: Keycloak Admin REST API/Roles (by ID)
+  folder: Keycloak/Roles (by ID)
   connector: keycloak
   kind: http
   mode: write
@@ -7622,25 +7711,29 @@ queries:
     description: realm name (not id!)
   - name: role_id
     type: text
-  - name: first
-    type: integer
-    optional: true
-  - name: max
-    type: integer
-    optional: true
   - name: search
     type: text
     optional: true
-  folder: Keycloak Admin REST API/Roles (by ID)
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak/Roles (by ID)
   connector: keycloak
   kind: http
   request:
     method: get
     path: /admin/realms/{{realm}}/roles-by-id/{{role_id}}/composites
     query:
-      first: "{{first}}"
-      max: "{{max}}"
       search: "{{search}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: post_admin_realms_realm_roles_by_id_role_id_composites
   name: Make the role a composite role by associating some child roles
   params:
@@ -7653,7 +7746,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Roles (by ID)
+  folder: Keycloak/Roles (by ID)
   connector: keycloak
   kind: http
   mode: write
@@ -7674,7 +7767,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Roles (by ID)
+  folder: Keycloak/Roles (by ID)
   connector: keycloak
   kind: http
   mode: write
@@ -7694,7 +7787,7 @@ queries:
     type: text
   - name: client_uuid
     type: text
-  folder: Keycloak Admin REST API/Roles (by ID)
+  folder: Keycloak/Roles (by ID)
   connector: keycloak
   kind: http
   request:
@@ -7709,7 +7802,7 @@ queries:
     description: realm name (not id!)
   - name: role_id
     type: text
-  folder: Keycloak Admin REST API/Roles (by ID)
+  folder: Keycloak/Roles (by ID)
   connector: keycloak
   kind: http
   request:
@@ -7726,7 +7819,7 @@ queries:
     description: realm name (not id!)
   - name: role_id
     type: text
-  folder: Keycloak Admin REST API/Roles (by ID)
+  folder: Keycloak/Roles (by ID)
   connector: keycloak
   kind: http
   request:
@@ -7747,7 +7840,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: enabled, resource, scopePermissions."
-  folder: Keycloak Admin REST API/Roles (by ID)
+  folder: Keycloak/Roles (by ID)
   connector: keycloak
   kind: http
   mode: write
@@ -7764,7 +7857,7 @@ queries:
   - name: role_name
     type: text
     description: role's name (not id!)
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   request:
@@ -7783,7 +7876,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: attributes, clientRole, composite, composites, containerId, description, id, name, scopeParamRequired."
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   mode: write
@@ -7800,7 +7893,7 @@ queries:
   - name: role_name
     type: text
     description: role's name (not id!)
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   mode: write
@@ -7816,7 +7909,7 @@ queries:
   - name: role_name
     type: text
     description: role's name (not id!)
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   request:
@@ -7835,7 +7928,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   mode: write
@@ -7858,7 +7951,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   mode: write
@@ -7879,7 +7972,7 @@ queries:
     description: role's name (not id!)
   - name: target_client_uuid
     type: text
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   request:
@@ -7897,7 +7990,7 @@ queries:
   - name: role_name
     type: text
     description: role's name (not id!)
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   request:
@@ -7923,15 +8016,13 @@ queries:
     description: >-
       If false, return a full representation of the {@code GroupRepresentation}
       objects.
-  - name: first
+  - name: size
     type: integer
-    optional: true
-    description: First result to return. Ignored if negative or {@code null}.
-  - name: max
+    default: 50
+  - name: pages
     type: integer
-    optional: true
-    description: Maximum number of results to return. Unbounded if negative.
-  folder: Keycloak Admin REST API/Roles
+    default: 5
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   request:
@@ -7939,8 +8030,12 @@ queries:
     path: /admin/realms/{{realm}}/roles/{{role_name}}/groups
     query:
       briefRepresentation: "{{brief_representation}}"
-      first: "{{first}}"
-      max: "{{max}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: get_admin_realms_realm_roles_role_name_management_permissions
   name: >-
     Return object stating whether role Authorization permissions have been
@@ -7952,7 +8047,7 @@ queries:
     description: realm name (not id!)
   - name: role_name
     type: text
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   request:
@@ -7973,7 +8068,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: enabled, resource, scopePermissions."
-  folder: Keycloak Admin REST API/Roles
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   mode: write
@@ -7999,15 +8094,13 @@ queries:
     - "false"
     optional: true
     description: "Boolean which defines whether brief representations are returned (default: false)"
-  - name: first
+  - name: size
     type: integer
-    optional: true
-    description: first result to return. Ignored if negative or {@code null}.
-  - name: max
+    default: 50
+  - name: pages
     type: integer
-    optional: true
-    description: Maximum number of results to return. Unbounded if negative.
-  folder: Keycloak Admin REST API/Roles
+    default: 5
+  folder: Keycloak/Roles
   connector: keycloak
   kind: http
   request:
@@ -8015,8 +8108,12 @@ queries:
     path: /admin/realms/{{realm}}/roles/{{role_name}}/users
     query:
       briefRepresentation: "{{brief_representation}}"
-      first: "{{first}}"
-      max: "{{max}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: delete_admin_realms_realm_sessions_session
   name: Remove a specific user session.
   description: >-
@@ -8034,7 +8131,7 @@ queries:
     - "true"
     - "false"
     optional: true
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -8053,7 +8150,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -8118,10 +8215,6 @@ queries:
     description: >-
       Boolean which defines whether the params "last", "first", "email" and
       "username" must match exactly
-  - name: first
-    type: integer
-    optional: true
-    description: Pagination offset
   - name: first_name
     type: text
     optional: true
@@ -8132,11 +8225,13 @@ queries:
     type: text
     optional: true
     description: The alias of an Identity Provider linked to the user
-  - name: idp_user_id
-    type: text
-    optional: true
-    description: The userId at an Identity Provider linked to the user
-  folder: Keycloak Admin REST API/Users
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   request:
@@ -8150,10 +8245,14 @@ queries:
       emailVerified: "{{email_verified}}"
       enabled: "{{enabled}}"
       exact: "{{exact}}"
-      first: "{{first}}"
       firstName: "{{first_name}}"
       idpAlias: "{{idp_alias}}"
-      idpUserId: "{{idp_user_id}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: post_admin_realms_realm_users
   name: Create a new user Username must be unique.
   params:
@@ -8164,7 +8263,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: access, applicationRoles, attributes, clientConsents, clientRoles, createdTimestamp, credentials, disableableCredentialTypes, email, emailVerified, enabled, federatedIdentities, federationLink, firstName, groups, id, issuedVerifiableCredentials, lastName, notBefore, origin, realmRoles, requiredActions, self, serviceAccountClientId, socialLinks, totp, userProfileMetadata, username, verifiableCredentials."
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8178,7 +8277,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   request:
@@ -8194,7 +8293,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: enabled, resource, scopePermissions."
-  folder: Keycloak Admin REST API/Realms Admin
+  folder: Keycloak/Realms Admin
   connector: keycloak
   kind: http
   mode: write
@@ -8279,7 +8378,7 @@ queries:
     type: text
     optional: true
     description: A query to search for custom attributes, in the format 'key1:value2 key2:value2'
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   request:
@@ -8304,7 +8403,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   request:
@@ -8321,7 +8420,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: attributes, groups, unmanagedAttributePolicy."
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8336,7 +8435,7 @@ queries:
   - name: realm
     type: text
     description: realm name (not id!)
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   request:
@@ -8357,7 +8456,7 @@ queries:
     - "false"
     optional: true
     description: Indicates if the user profile metadata should be added to the response
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   request:
@@ -8377,7 +8476,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: access, applicationRoles, attributes, clientConsents, clientRoles, createdTimestamp, credentials, disableableCredentialTypes, email, emailVerified, enabled, federatedIdentities, federationLink, firstName, groups, id, issuedVerifiableCredentials, lastName, notBefore, origin, realmRoles, requiredActions, self, serviceAccountClientId, socialLinks, totp, userProfileMetadata, username, verifiableCredentials."
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8393,7 +8492,7 @@ queries:
     description: realm name (not id!)
   - name: user_id
     type: text
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8413,7 +8512,7 @@ queries:
     description: realm name (not id!)
   - name: user_id
     type: text
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   request:
@@ -8428,7 +8527,7 @@ queries:
     description: realm name (not id!)
   - name: user_id
     type: text
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   request:
@@ -8445,7 +8544,7 @@ queries:
   - name: client
     type: text
     description: Client id
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8460,7 +8559,7 @@ queries:
     description: realm name (not id!)
   - name: user_id
     type: text
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   request:
@@ -8476,7 +8575,7 @@ queries:
     type: text
   - name: credential_id
     type: text
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8499,7 +8598,7 @@ queries:
     description: >-
       The credential that will be the previous element in the list. If set to null,
       the moved credential will be the first element in the list.
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8518,7 +8617,7 @@ queries:
   - name: credential_id
     type: text
     description: The credential to move
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8536,7 +8635,7 @@ queries:
     type: text
   - name: credential_id
     type: text
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8556,7 +8655,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8595,7 +8694,7 @@ queries:
     type: text
     optional: true
     description: Redirect uri
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8615,7 +8714,7 @@ queries:
     description: realm name (not id!)
   - name: user_id
     type: text
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   request:
@@ -8636,7 +8735,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: identityProvider, userId, userName."
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8655,7 +8754,7 @@ queries:
   - name: provider
     type: text
     description: Social login provider id
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8676,16 +8775,16 @@ queries:
     - "true"
     - "false"
     optional: true
-  - name: first
-    type: integer
-    optional: true
-  - name: max
-    type: integer
-    optional: true
   - name: search
     type: text
     optional: true
-  folder: Keycloak Admin REST API/Users
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   request:
@@ -8693,9 +8792,13 @@ queries:
     path: /admin/realms/{{realm}}/users/{{user_id}}/groups
     query:
       briefRepresentation: "{{brief_representation}}"
-      first: "{{first}}"
-      max: "{{max}}"
       search: "{{search}}"
+  paging:
+    paging: offset
+    page_param: first
+    size_param: max
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: get_admin_realms_realm_users_user_id_groups_count
   name: get_admin_realms_realm_users_user_id_groups_count
   params:
@@ -8707,7 +8810,7 @@ queries:
   - name: search
     type: text
     optional: true
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   request:
@@ -8725,7 +8828,7 @@ queries:
     type: text
   - name: group_id
     type: text
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8742,7 +8845,7 @@ queries:
     type: text
   - name: group_id
     type: text
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8757,7 +8860,7 @@ queries:
     description: realm name (not id!)
   - name: user_id
     type: text
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8774,7 +8877,7 @@ queries:
     description: realm name (not id!)
   - name: user_id
     type: text
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8791,7 +8894,7 @@ queries:
     type: text
   - name: client_uuid
     type: text
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   request:
@@ -8809,7 +8912,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: algorithm, config, counter, createdDate, credentialData, device, digits, federationLink, hashIterations, hashedSaltedValue, id, period, priority, salt, secretData, temporary, type, userLabel, value."
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8837,7 +8940,7 @@ queries:
     type: text
     optional: true
     description: redirect uri
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -8855,7 +8958,7 @@ queries:
     description: realm name (not id!)
   - name: user_id
     type: text
-  folder: Keycloak Admin REST API/Role Mapper
+  folder: Keycloak/Role Mapper
   connector: keycloak
   kind: http
   request:
@@ -8875,7 +8978,7 @@ queries:
   - name: client_id
     type: text
     description: client id (not clientId!)
-  folder: Keycloak Admin REST API/Client Role Mappings
+  folder: Keycloak/Client Role Mappings
   connector: keycloak
   kind: http
   request:
@@ -8898,7 +9001,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Client Role Mappings
+  folder: Keycloak/Client Role Mappings
   connector: keycloak
   kind: http
   mode: write
@@ -8923,7 +9026,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Client Role Mappings
+  folder: Keycloak/Client Role Mappings
   connector: keycloak
   kind: http
   mode: write
@@ -8944,7 +9047,7 @@ queries:
   - name: client_id
     type: text
     description: client id (not clientId!)
-  folder: Keycloak Admin REST API/Client Role Mappings
+  folder: Keycloak/Client Role Mappings
   connector: keycloak
   kind: http
   request:
@@ -8971,7 +9074,7 @@ queries:
     - "false"
     optional: true
     description: if false, return roles with their attributes
-  folder: Keycloak Admin REST API/Client Role Mappings
+  folder: Keycloak/Client Role Mappings
   connector: keycloak
   kind: http
   request:
@@ -8990,7 +9093,7 @@ queries:
     description: realm name (not id!)
   - name: user_id
     type: text
-  folder: Keycloak Admin REST API/Role Mapper
+  folder: Keycloak/Role Mapper
   connector: keycloak
   kind: http
   request:
@@ -9010,7 +9113,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Role Mapper
+  folder: Keycloak/Role Mapper
   connector: keycloak
   kind: http
   mode: write
@@ -9032,7 +9135,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Keycloak Admin REST API/Role Mapper
+  folder: Keycloak/Role Mapper
   connector: keycloak
   kind: http
   mode: write
@@ -9050,7 +9153,7 @@ queries:
     description: realm name (not id!)
   - name: user_id
     type: text
-  folder: Keycloak Admin REST API/Role Mapper
+  folder: Keycloak/Role Mapper
   connector: keycloak
   kind: http
   request:
@@ -9074,7 +9177,7 @@ queries:
     - "false"
     optional: true
     description: if false, return roles with their attributes
-  folder: Keycloak Admin REST API/Role Mapper
+  folder: Keycloak/Role Mapper
   connector: keycloak
   kind: http
   request:
@@ -9107,7 +9210,7 @@ queries:
     type: text
     optional: true
     description: Redirect uri
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   mode: write
@@ -9126,7 +9229,7 @@ queries:
     description: realm name (not id!)
   - name: user_id
     type: text
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   request:
@@ -9140,7 +9243,7 @@ queries:
     description: realm name (not id!)
   - name: user_id
     type: text
-  folder: Keycloak Admin REST API/Users
+  folder: Keycloak/Users
   connector: keycloak
   kind: http
   request:
@@ -9172,7 +9275,7 @@ queries:
     type: text
     optional: true
     description: A String representing the workflow name - either partial or exact
-  folder: Keycloak Admin REST API/Workflows
+  folder: Keycloak/Workflows
   connector: keycloak
   kind: http
   request:
@@ -9194,7 +9297,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: cancelInProgress, concurrency, enabled, id, if, name, on, restartInProgress, schedule, state, steps, with."
-  folder: Keycloak Admin REST API/Workflows
+  folder: Keycloak/Workflows
   connector: keycloak
   kind: http
   mode: write
@@ -9219,7 +9322,7 @@ queries:
     type: text
     optional: true
     description: A String representing the id of the step to migrate to
-  folder: Keycloak Admin REST API/Workflows
+  folder: Keycloak/Workflows
   connector: keycloak
   kind: http
   mode: write
@@ -9239,7 +9342,7 @@ queries:
   - name: resource_id
     type: text
     description: Identifier of the resource associated with the scheduled workflows
-  folder: Keycloak Admin REST API/Workflows
+  folder: Keycloak/Workflows
   connector: keycloak
   kind: http
   request:
@@ -9266,7 +9369,7 @@ queries:
     description: >-
       Indicates whether the workflow and step ids should be included in the
       representation or not - defaults to true
-  folder: Keycloak Admin REST API/Workflows
+  folder: Keycloak/Workflows
   connector: keycloak
   kind: http
   request:
@@ -9290,7 +9393,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: cancelInProgress, concurrency, enabled, id, if, name, on, restartInProgress, schedule, state, steps, with."
-  folder: Keycloak Admin REST API/Workflows
+  folder: Keycloak/Workflows
   connector: keycloak
   kind: http
   mode: write
@@ -9308,7 +9411,7 @@ queries:
   - name: id
     type: text
     description: Workflow identifier
-  folder: Keycloak Admin REST API/Workflows
+  folder: Keycloak/Workflows
   connector: keycloak
   kind: http
   mode: write
@@ -9340,7 +9443,7 @@ queries:
       Optional value representing the time to schedule the first workflow step. The
       value is either an integer representing the seconds from now, an integer followed
       by 'ms' representing milliseconds from now, or an ISO-8601 date string.
-  folder: Keycloak Admin REST API/Workflows
+  folder: Keycloak/Workflows
   connector: keycloak
   kind: http
   mode: write
@@ -9365,7 +9468,7 @@ queries:
   - name: resource_id
     type: text
     description: Resource identifier
-  folder: Keycloak Admin REST API/Workflows
+  folder: Keycloak/Workflows
   connector: keycloak
   kind: http
   mode: write

@@ -31,7 +31,7 @@ const OWN_HEADERS: [&str; 6] = [
     "content-type",
     "user-agent",
 ];
-const SIZE_NAMES: [&str; 12] = [
+const SIZE_NAMES: [&str; 13] = [
     "per_page",
     "page_size",
     "limit",
@@ -44,9 +44,12 @@ const SIZE_NAMES: [&str; 12] = [
     "page_limit",
     "results_per_page",
     "perpage",
+    "ps",
 ];
 const PAGE_NAMES: [&str; 4] = ["page", "page_number", "page_no", "pagenumber"];
-const OFFSET_NAMES: [&str; 4] = ["offset", "skip", "start_at", "start"];
+/// A page only when the document says it counts from 1.
+const PAGE_FROM_ONE_NAMES: [&str; 2] = ["page_index", "p"];
+const OFFSET_NAMES: [&str; 5] = ["offset", "skip", "start_at", "start", "first"];
 const CURSOR_NAMES: [&str; 11] = [
     "cursor",
     "page_token",
@@ -71,6 +74,8 @@ const NEXT_NAMES: [&str; 9] = [
     "cursor",
     "continue",
 ];
+/// Ends of a path that name no list: `/issues/search` gives issues.
+const VERBS: [&str; 2] = ["search", "list"];
 const LIST_NAMES: [&str; 11] = [
     "data", "items", "results", "result", "value", "values", "records", "entries", "rows",
     "features", "content",
@@ -720,7 +725,9 @@ impl<'a> Spec<'a> {
                 .filter(|(_, s)| self.is_list(s))
                 .map(|(k, _)| *k)
                 .collect();
-            let last = path.rsplit('/').find(|s| !s.contains('{') && !s.is_empty());
+            let last = path
+                .rsplit('/')
+                .find(|s| !s.contains('{') && !s.is_empty() && !VERBS.contains(s));
             let found = match lists.as_slice() {
                 [] => None,
                 [one] => Some(*one),
@@ -738,7 +745,7 @@ impl<'a> Spec<'a> {
             LIST_NAMES.contains(&k.to_ascii_lowercase().as_str())
                 || path
                     .rsplit('/')
-                    .next()
+                    .find(|s| !VERBS.contains(s))
                     .is_some_and(|s| s.eq_ignore_ascii_case(k))
         };
         let of_one = path.ends_with('}');
@@ -790,7 +797,13 @@ impl<'a> Spec<'a> {
             k == "integer" || k == "number" || k.is_empty()
         };
         let ok = |n: &String| crate::connectors::rest::param_ok(n);
-        let page = find(&PAGE_NAMES).filter(|n| ok(n) && number(n));
+        let from_one = |n: &String| {
+            let s = schema_of(n);
+            s["default"] == 1 || s["minimum"] == 1
+        };
+        let page = find(&PAGE_NAMES)
+            .or_else(|| find(&PAGE_FROM_ONE_NAMES).filter(from_one))
+            .filter(|n| ok(n) && number(n));
         let cursor = find(&CURSOR_NAMES).filter(ok);
         let offset = find(&OFFSET_NAMES).filter(|n| ok(n) && number(n));
         let mut used: Vec<String> = size.into_iter().collect();

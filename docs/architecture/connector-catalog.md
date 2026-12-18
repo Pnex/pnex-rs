@@ -43,7 +43,7 @@ flowchart LR
 
 ### 3.1 Sources de l'inventaire
 
-Relevé du 2026-12-15. L'inventaire compte 1 857 services.
+Relevé du 2026-12-15. L'inventaire compte 1 860 services.
 
 | Source | Services | Licence | Ce que PNeX prend |
 |---|---|---|---|
@@ -147,6 +147,15 @@ Règles de conversion :
 
 Une spécification ment parfois : celle de GitHub annonce l'en-tête `Link`, celle de GitLab ne l'annonce pas, alors que GitLab l'envoie. La sélection peut donc corriger `paging` et `records`, et seul le test contre un vrai serveur fait foi.
 
+Certains services ne donnent leur spécification que depuis un serveur en marche. `connectors/<service>/compose.yaml` lance alors ce serveur, et `scripts/connectors.py fetch <service>` la lit :
+
+- **Dependency-Track** : ses API v1 et v2 sont réunies dans un seul pack, donc un seul connecteur.
+- **SonarQube** : la Web API v1 a son propre format. Le script la convertit, et déduit la forme des réponses de leurs exemples. L'API v2 est dans le même pack. Les opérations internes sont écartées. Une opération qui exige un mot de passe est refusée (`body:form`), car il irait dans l'URL.
+
+Le script dit aussi comment une machine se connecte (`SIGN_IN`), si la spécification ne le dit pas. Pour Keycloak, `{host}` dans l'adresse des jetons devient l'hôte de l'org à l'ajout de l'API.
+
+**Attention :** `generate` sans nom de service réécrit tous les packs, et perd ceux dont la spécification n'est pas dans le cache. Pour un service, donnez son nom.
+
 ### 3.5 Preuve contre un vrai serveur
 
 ```mermaid
@@ -215,6 +224,8 @@ sequenceDiagram
 8. Une image d'une pile locale doit être épinglée par son empreinte.
 9. Le statut `verified` doit venir d'un test qui passe en CI. Une garde doit refuser un `verified` sans pile locale.
 10. Le site, le guide et l'UI doivent compter seulement les services `verified`.
+11. L'accès à un service externe doit passer par les requêtes nommées. Si le service est au catalogue d'API, l'org l'ajoute depuis **Requêtes nommées**, onglet **Catalogue d'API**.
+12. Un pack d'ontologie ne doit jamais livrer le connecteur ni les requêtes d'un service du catalogue. Si une requête du catalogue est fausse ou manque, la correction va dans l'import (`openapi_import`) ou dans la spécification lue, jamais dans un pack écrit à la main.
 
 ## 5. Décisions
 
@@ -246,7 +257,7 @@ Proposée. `auth: query` et `query_name`. La clé reste au coffre. Elle ne para�
 Proposée. « Compatible » compte les services dont la spécification s'importe. « Vérifié » compte les services `verified`. PNeX annonce seulement le second.
 
 ### D1324 — Le catalogue est dans l'application, essai compris
-Choix de Shan, 2026-12-16. Toutes les API générées sont proposées, même jamais essayées : sans elles, personne ne peut les valider. Une org ajoute une API à la fois. Cette décision répond à Q-CO1.
+Choix de Shan, 2026-12-16. Toutes les API générées sont proposées, même jamais essayées : sans elles, personne ne peut les valider. Une org ajoute une API à la fois. Cette décision répond à Q-CO1. Une API du catalogue n'a jamais de pack d'ontologie en double (`pipelines.md` D1236, 2026-12-18).
 
 ## 6. Interfaces
 
@@ -312,9 +323,9 @@ Choix de Shan (2026-12-15) : convertir et générer d'abord, tester plus tard.
 |---|---|
 | Inventaire des services | Fait |
 | Import d'une spécification (`pnex_core::openapi_import`) | Écrit et compilé. Ses tests unitaires sont écrits, **jamais lancés** |
-| Génération d'un pack par spécification (`scripts/connectors.py`) | Fait le 2026-12-15 : 648 services sur 1857, un pack par spécification lue (2 253 packs, 66 Mo). Les packs sont dans `connectors/packs/` |
-| Taux de conversion par service | 67987 opérations converties sur 84965 (80.0 %). Sur ces requêtes, 3358 listes ne lisent que la première page. Le tableau des refus est au §7.1.1 |
-| Appel d'un vrai service par un pack généré | **Pas fait.** Aucun pack généré n'a joué un appel |
+| Génération d'un pack par spécification (`scripts/connectors.py`) | Fait le 2026-12-15 : 651 services sur 1860, un pack par spécification lue (2 256 packs, 66 Mo). Les packs sont dans `connectors/packs/` |
+| Taux de conversion par service | 69050 opérations converties sur 86072 (80.2 %). Sur ces requêtes, 3370 listes ne lisent que la première page. Le tableau des refus est au §7.1.1 |
+| Appel d'un vrai service par un pack généré | Fait à la main le 2026-12-18 pour SonarQube 26.12, Dependency-Track 5.2.3, Keycloak 26.8.3 et OpenObserve 1.0.0 : 17 requêtes, toutes en 200. La connexion OAuth2 de Keycloak n'est pas essayée. Aucun test ne le rejoue, donc leur statut reste `generated` |
 | Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch | Elles démarrent et se remplissent. PNeX ne les a pas appelées |
 | Packs générés dans l'application | Fait le 2026-12-16 (D1324, §3.6) |
 | Écarts E1 à E6 du moteur (§3.2) | Pas fait |
@@ -326,15 +337,15 @@ Choix de Shan (2026-12-15) : convertir et générer d'abord, tester plus tard.
 |---|---|---|
 | `path` | 9 171 | Chemin hors de la forme d'une requête. Ce sont surtout les routes `/#Action=…` d'AWS, qui exigent aussi une signature que PNeX n'a pas |
 | `header` | 5 905 | En-tête obligatoire sans valeur fixe |
-| `answer:not_json` | 814 | Réponse qui n'est pas du JSON |
-| `body:form`, `body:file`, `body:other` | 896 | Corps de formulaire, fichier ou autre format (D1285) |
+| `answer:not_json` | 834 | Réponse qui n'est pas du JSON |
+| `body:form`, `body:file`, `body:other` | 918 | Corps de formulaire, fichier ou autre format (D1285) |
 | `query` | 102 | Nom de paramètre que PNeX refuse, par exemple `$filter` (D1284) |
-| `body:on_get` | 62 | Corps sur un `GET` |
+| `body:on_get` | 64 | Corps sur un `GET` |
 | `form:request.headers invalid` | 28 | En-tête fixe que PNeX interdit |
 
 Authentifications que PNeX n'a pas : OAuth2 avec consentement pour 44 services, clé dans l'URL pour 46 services. Leurs requêtes sont générées, mais leur connecteur ne peut pas se connecter.
 
-Spécifications non lues : 9 sur 2 484 (6 ne sont pas de l'OpenAPI, 1 n'est pas un YAML valide, 2 packs ne se relisent pas).
+Spécifications non lues : 9 sur 2 487 (6 ne sont pas de l'OpenAPI, 1 n'est pas un YAML valide, 2 packs ne se relisent pas).
 
 **Attention :** un statut `generated` dit seulement que la spécification se convertit. Une pagination ou un pointeur de lignes peut être faux tant qu'un vrai serveur n'a pas répondu.
 

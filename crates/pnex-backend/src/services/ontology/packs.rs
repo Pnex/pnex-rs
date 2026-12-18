@@ -61,7 +61,6 @@ const SHIPPED: &[&str] = &[
     include_str!("../../../packs/agent_ops.yaml"),
     include_str!("../../../packs/org_structure.yaml"),
     include_str!("../../../packs/data_catalog.yaml"),
-    include_str!("../../../packs/gitlab.yaml"),
 ];
 
 /// Parsed once per process: an install reads them for every type and link

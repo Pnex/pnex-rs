@@ -1,0 +1,11 @@
+# The server whose API documents `connectors.py fetch` reads (connector-catalog.md §3.4):
+# SonarQube Community 26.12 publishes them nowhere else. Throwaway data.
+name: pnex-connector-sonarqube
+services:
+  server:
+    image: sonarqube@sha256:823d10b1fb7b1524c9abd339f13caefbe52a5d1e26f5b3d436099b0aa7e941dc
+    ports: ["127.0.0.1:18108:9000"]
+    # Its documents are read without an account.
+    environment: {SONAR_FORCEAUTHENTICATION: "false"}
+    # In memory: Elasticsearch refuses a disk with less than 10 % free.
+    tmpfs: ["/opt/sonarqube/data:uid=1000,gid=0,mode=0770,size=2g"]
