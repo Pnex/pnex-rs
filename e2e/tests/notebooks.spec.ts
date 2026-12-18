@@ -124,4 +124,20 @@ test.describe('notebooks', { tag: '@pipelines' }, () => {
     await expect.poll(async () => (await api.get<any>(`/notebooks/${id}`)).current_version_number).toBe(2);
     await api.delete(`/notebooks/${id}`);
   });
+
+  test('the Data panel describes the columns of a table', async ({ app, page, api }) => {
+    test.skip(!WORKER, 'needs a pipeline worker (PNEX_E2E_PIPELINE_WORKER=1)');
+    const key = `p${Date.now().toString(36)}`;
+    const table = await api.post<any>('/datasets', { name: key });
+    await api.upload(`/datasets/${table.id}/transactions/csv`, Buffer.from('name,salary\nAda,5000\n'), 'text/csv');
+    const { id } = await api.post<any>('/notebooks', { document: document(key, [{ name: 'one', type: 'sql', code: 'SELECT 1' }]) });
+    await app.goto(`/notebooks?id=${id}`);
+    await page.getByRole('button', { name: app.t('nb-explorer'), exact: true }).click();
+    await page.getByRole('searchbox', { name: app.t('common-search-name') }).last().fill(key);
+    await page.getByRole('button', { name: /columns$/ }).first().click();
+    await page.getByRole('button', { name: app.t('nb-explorer-profile') }).click();
+    await expect(page.getByRole('main').getByTestId('cell-result')).toContainText('salary', { timeout: 30_000 });
+    await api.delete(`/notebooks/${id}`);
+    await api.delete(`/datasets/${table.id}`);
+  });
 });

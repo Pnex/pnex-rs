@@ -333,7 +333,7 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `crm.md` §7 | 5 | Q-CC1, Q-CC2, Q-CC4, Q-CC6 | aucun |
 | `cases.md` §7 | 10 | Q-T1, Q-T2, Q-T4, Q-M4, Q-GS2 | aucun |
 | `analysis.md` §7 | 1 | — | aucun (D827) |
-| `notebooks.md` §7 | 3 | Q-NB9, Q-NB10, Q-UI4 | NB1 (Q-UI4), NB2 (Q-NB9, Q-NB10) |
+| `notebooks.md` §7 | 2 | Q-NB9, Q-NB10 | NB2 (Q-NB9, Q-NB10) |
 | `pipelines.md` §7 | 18 | Q-BD2, Q-TC1 → Q-TC5, Q-GV1 → Q-GV5, Q-GV7 → Q-GV9 | compaction (Q-BD2), P2.53 (Q-TC1 → Q-TC5), GV2 (Q-GV9) |
 | `connector-catalog.md` §7 | 3 | Q-CO1 → Q-CO3 | CO3 (Q-CO2), Google et Microsoft (Q-CO3) |
 | `due-diligence.md` §7 | 6 | — | DD4 (n°5) |

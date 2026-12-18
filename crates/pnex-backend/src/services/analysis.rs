@@ -352,15 +352,14 @@ async fn readable_tables(
 fn named_by(reads: &Reads) -> impl Fn(&str) -> bool + '_ {
     let texts: Vec<String> = reads.sql.iter().map(|s| s.to_ascii_lowercase()).collect();
     let in_text = |name: &str, lower: &str| {
-        lower
-            .match_indices(&name.to_ascii_lowercase())
-            .any(|(i, _)| {
-                let before = lower[..i].chars().last();
-                let after = lower[i + name.len()..].chars().next();
-                let edge =
-                    |c: Option<char>| !c.is_some_and(|c| c.is_ascii_alphanumeric() || c == '_');
-                edge(before) && edge(after)
-            })
+        // As SQL writes it between quotes.
+        let name = name.to_ascii_lowercase().replace('"', "\"\"");
+        lower.match_indices(&name).any(|(i, _)| {
+            let before = lower[..i].chars().last();
+            let after = lower[i + name.len()..].chars().next();
+            let edge = |c: Option<char>| !c.is_some_and(|c| c.is_ascii_alphanumeric() || c == '_');
+            edge(before) && edge(after)
+        })
     };
     move |name| {
         reads.tables.iter().any(|(t, _)| t == name) || texts.iter().any(|t| in_text(name, t))
@@ -685,4 +684,20 @@ async fn forget(
         }
     }
     Ok(old.len() as u64)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_table_is_found_by_its_whole_name() {
+        let reads = Reads {
+            sql: vec![r#"SELECT * FROM "Pay ""2026""" JOIN staff"#.into()],
+            ..Default::default()
+        };
+        let named = named_by(&reads);
+        assert!(named("pay \"2026\"") && named("Staff"));
+        assert!(!named("staf"));
+    }
 }

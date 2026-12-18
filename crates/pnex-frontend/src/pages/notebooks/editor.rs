@@ -275,6 +275,14 @@ impl Desk {
         });
     }
 
+    /// Adds a cell that describes the columns of a Table, and runs it.
+    fn profile(self, table: &str) {
+        let uid = *self.next_uid.peek();
+        let code = format!("profile(table({}))", serde_json::Value::from(table));
+        self.add(usize::MAX, |name| Cell::Starlark { name, code });
+        self.start(vec![uid]);
+    }
+
     fn change(mut self, uid: u64, cell: Cell) {
         self.slots.with_mut(|all| {
             if let Some(s) = all.iter_mut().find(|s| s.uid == uid) {
@@ -591,7 +599,13 @@ pub(super) fn NotebookEditor(id: String) -> Element {
         }
         match panel() {
             Some(Panel::Explorer) => rsx! {
-                Explorer { can_insert, on_close: move |_| panel.set(None), on_pick: pick }
+                Explorer {
+                    can_insert,
+                    can_profile: can_write && can_run && mode == Mode::Cells && !busy,
+                    on_close: move |_| panel.set(None),
+                    on_pick: pick,
+                    on_profile: move |table: String| desk.profile(&table),
+                }
             },
             Some(Panel::Queries) => rsx! {
                 Queries {

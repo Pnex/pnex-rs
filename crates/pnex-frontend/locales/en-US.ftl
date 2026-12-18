@@ -9363,6 +9363,7 @@ nb-explorer-pick-cell = Click in an SQL or Starlark cell to write a name of this
 nb-explorer-none = No Table with this name.
 nb-explorer-insert = Write this name in the selected cell
 nb-explorer-columns = { $count } columns
+nb-explorer-profile = Describe the columns
 nb-explorer-requests = Named requests
 nb-explorer-marking = Marking { $marking }: only people cleared for it can read the rows
 nb-export = Export as CSV

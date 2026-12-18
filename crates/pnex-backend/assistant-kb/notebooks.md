@@ -13,7 +13,7 @@ A notebook is a document of cells that explores the tables of the organization. 
 
 **Starlark** looks like Python and has no access to files or to the network. `table("name")` reads a table, `objects("type")` the objects of a type, `sql("SELECT …")` a query. Example: `t = table("orders")`, then `show(t)` for the first rows, or `profile(t)` for the empty values, the distinct values and the spread of each column. A Starlark cell sees the names set by the Starlark cells above it: they are run again first, without their output.
 
-**Data** opens the list of tables, columns, object types and named requests; a click writes the name, or the text of the request, in the selected cell. A table shows its markings beside its name.
+**Data** opens the list of tables, columns, object types and named requests; a click writes the name, or the text of the request, in the selected cell. A table shows its markings beside its name. Under the columns of a table, **Describe the columns** adds a cell with its profile and runs it.
 
 **My queries** lists what you ran in the last day, with its state and duration; nobody else sees it. **Put in a new cell** brings the code back.
 

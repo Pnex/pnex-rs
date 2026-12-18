@@ -29,7 +29,10 @@ const ITEM: &str = "w-full truncate rounded-md px-2 py-1 text-left text-sm text-
 pub(super) fn Explorer(
     /// Whether a cell can receive a name.
     can_insert: bool,
+    /// Whether a profile can be added to the notebook and run now.
+    can_profile: bool,
     on_pick: EventHandler<Pick>,
+    on_profile: EventHandler<String>,
     on_close: EventHandler<()>,
 ) -> Element {
     let mut search = use_signal(String::new);
@@ -146,6 +149,16 @@ pub(super) fn Explorer(
                                         "{c.name} "
                                         span { class: "text-xs text-slate", "{c.data_type}" }
                                     }
+                                }
+                                button {
+                                    class: "ml-6 mt-1 text-xs text-slate underline underline-offset-2 hover:text-ink disabled:opacity-60",
+                                    r#type: "button",
+                                    disabled: !can_profile,
+                                    onclick: {
+                                        let name = d.name.clone();
+                                        move |_| on_profile.call(name.clone())
+                                    },
+                                    {t!("nb-explorer-profile")}
                                 }
                             }
                         }

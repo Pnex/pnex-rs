@@ -75,7 +75,7 @@ Le résultat d'une cellule dépend de la personne qui l'exécute. Un autre lecte
 
 Le carnet remplace l'onglet « Requête SQL » de `/pipelines` et prend la route `/notebooks`. Il reprend les éléments du poste d'analyse :
 
-- **Explorateur** : Tables, types d'objets et requêtes nommées. Un marquage s'affiche à côté de la Table.
+- **Explorateur** : Tables, types d'objets et requêtes nommées. Un marquage s'affiche à côté de la Table. « Décrire les colonnes » ajoute une cellule `profile` et l'exécute : le profil est calculé à la demande, jamais à chaque version (Q-UI4, choix de Shan, 2026-12-18).
 - **Éditeur** : coloration et complétion sur les noms de Tables et de colonnes.
 - **Mes requêtes** : requêtes de la personne depuis un jour, avec leur durée et leur état (`GET /analysis/queries`). Une requête revient dans une nouvelle cellule.
 - **Export** : les lignes affichées, en CSV (`GET /analysis/queries/{id}/export`). Le serveur contrôle de nouveau les marquages et écrit une ligne au journal de gouvernance (D803).
@@ -415,7 +415,7 @@ Choix de Shan (2026-12-18). Le worker vient d'abord, puis les routes, puis la pa
 
 ### D1349 — Pas d'état caché entre les cellules
 
-Proposé, codé. Exécuter une cellule évalue d'abord les cellules `starlark` qui la précèdent. Elles construisent des plans sans lire de ligne, donc leur coût est négligeable. Le résultat ne dépend jamais de l'ordre des clics.
+Accepté (choix de Shan, 2026-12-18), codé. Exécuter une cellule évalue d'abord les cellules `starlark` qui la précèdent. Elles construisent des plans sans lire de ligne, donc leur coût est négligeable. Le résultat ne dépend jamais de l'ordre des clics.
 
 Décisions amendées :
 
@@ -470,6 +470,5 @@ Codes écrits : `notebook-plan-invalid`, `notebook-invalid`, `notebook-not-found
 - **Avant le code** : lire le tableau « Suivi » du dernier audit (`CLAUDE.md`, règle du 2026-12-05).
 - **Libellés** : « Modèle de vision » (`media-kind-model`) et le sous-titre de la page Modèles ne parlent que de vision. NB8 les corrige et met à jour `design-system.md` §5.
 - **Accès S3 du worker** : ses identifiants n'ouvrent pas la bibliothèque (SEC-61). NB3 doit dire comment le modèle passe du worker à la bibliothèque. Piste : une adresse signée par le serveur, comme D1310.
-- **Q-UI4** (reprise d'`analysis.md`) : le profil de colonnes de l'explorateur est calculé à chaque version, ou seulement à la demande. `profile(t)` dans une cellule est toujours à la demande. Bloque l'explorateur de NB1.
 - **Q-NB9** : plafond de mémoire et de durée d'un entraînement. `linfa` charge ses données en mémoire : une Table de plusieurs To ne tient pas. Au-delà du plafond, PNeX refuse l'entraînement ou tire un échantillon enregistré. Bloque NB2.
 - **Q-NB10** : le calcul du Vision Lab reste dans le process API (D204), ou passe au worker avec `ml_runs`. Bloque NB2.

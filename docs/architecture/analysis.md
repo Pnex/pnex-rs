@@ -272,6 +272,6 @@ Deux lectures génériques (PE8, `pipelines.md`) mesurent une série autour d'é
 ## 7. Reste à faire
 
 - **Jointure sans clé, résultat faux** (constaté le 2026-12-15, moteur SQL 55.3) : une requête qui joint une Table de 9 millions de lignes à une ligne seule (`CROSS JOIN`) rend 0 ligne au lieu de 35 quand la mémoire tombe à 2 Go. Avec 3 Go, elle rend le bon résultat. La requête `companies_fr.company_by_name` évite cette forme. Reste à reproduire le cas dans un test du moteur, puis à le signaler au projet du moteur SQL.
-- **Poste d'analyse** : absorbé par le carnet (`notebooks.md` §3.2, choix de Shan du 2026-12-16). Q-UI1 à Q-UI3 sont tranchées. Q-UI4 est reprise dans `notebooks.md` §7.
+- **Poste d'analyse** : absorbé par le carnet (`notebooks.md` §3.2, choix de Shan du 2026-12-16). Q-UI1 à Q-UI4 sont tranchées.
 - **D827, worker dédié aux requêtes** : l'ancien texte cite `PNEX_WORKER_QUEUES=analysis`, absent
   du code. Choix de Shan : le coder, ou retirer cette option.
