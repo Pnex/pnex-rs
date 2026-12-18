@@ -316,6 +316,7 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
             | Route::AppBuild { .. }
             | Route::AppRun { .. }
             | Route::Dashboards { .. }
+            | Route::Charts { .. }
             | Route::Map {}
             | Route::Cases {}
             | Route::CaseWorkspace { .. }
@@ -414,6 +415,12 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                     },
                     label: t!("nav-dashboards"),
                     active: matches!(route, Route::Dashboards { .. }),
+                    on_navigate,
+                }
+                NavItem {
+                    to: Route::Charts { id: String::new() },
+                    label: t!("charts-title"),
+                    active: matches!(route, Route::Charts { .. }),
                     on_navigate,
                 }
                 NavItem {

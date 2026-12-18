@@ -158,22 +158,11 @@ pub fn to_json(doc: &NotebookDoc) -> Result<String, String> {
 
 /// A document without cells, under a key made from its name.
 pub fn blank(name: &str) -> NotebookDoc {
-    let words = crate::fold::fold_words(name).join("_");
-    let key: String = words
-        .chars()
-        .filter(|c| c.is_ascii_alphanumeric() || *c == '_')
-        .skip_while(|c| !c.is_ascii_lowercase())
-        .take(64)
-        .collect();
     NotebookDoc {
         api_version: API_VERSION.into(),
         kind: KIND.into(),
         metadata: crate::manifest::Metadata {
-            name: if key.is_empty() {
-                "notebook".into()
-            } else {
-                key
-            },
+            name: crate::manifest::key_from(name, "notebook"),
         },
         spec: NotebookSpec {
             name: name.trim().into(),

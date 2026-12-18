@@ -15,6 +15,7 @@ use crate::pages::access::Access;
 use crate::pages::ai_instructions::{Prompts, Skills};
 use crate::pages::apps::{AppBuild, AppRun, Apps};
 use crate::pages::browser_agents::BrowserAgents;
+use crate::pages::charts::Charts;
 use crate::pages::edge_refs::EdgeRefs;
 use crate::pages::hosted_agents::{AgentTooling, HostedAgents};
 use crate::pages::mailbox_messages::MailboxMessages;
@@ -272,6 +273,10 @@ pub enum Route {
         // Named requests on outside systems (pipelines.md D1160–D1239).
         #[route("/named-requests?:id")]
         NamedRequests { id: String },
+
+        // Charts as code (viz.md D1179); `?id=` opens one.
+        #[route("/charts?:id")]
+        Charts { id: String },
 
         // Notebooks of cells (notebooks.md D1314); `?id=` opens one.
         #[route("/notebooks?:id")]

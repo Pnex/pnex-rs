@@ -303,6 +303,89 @@ pub fn param_violations(query: &NamedQuery, given: &Map<String, Value>) -> Vec<C
     out
 }
 
+/// What a new chart reads, for the person to go on from.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Starter<'a> {
+    /// A query with sample rows.
+    Query,
+    /// One series of a device over time.
+    Series { device: &'a str, metric: &'a str },
+    /// The objects of a type, counted by the values of a property.
+    Objects {
+        type_key: &'a str,
+        property: &'a str,
+    },
+}
+
+/// The document of a new chart.
+pub fn starter(name: &str, what: Starter) -> String {
+    // A JSON string is a YAML string too.
+    let text = |s: &str| Value::from(s).to_string();
+    let key = crate::manifest::key_from(name, "chart");
+    let (data, axes) = match what {
+        Starter::Series { device, metric } => (
+            format!(
+                "source: {{ metric: {}, device_id: {}, window: 24h }}",
+                text(metric),
+                text(device)
+            ),
+            "xAxis: { type: time }
+    yAxis: { type: value, scale: true }
+    series:
+      - { type: line, showSymbol: false, encode: { x: time, y: value } }"
+                .to_string(),
+        ),
+        Starter::Objects { type_key, property } => (
+            format!(
+                "source:
+      metric: \"\"
+      device_id: \"\"
+      window: 1h
+      objects:
+        query: {{ type_key: {type_key} }}
+        group_by: [{{ property: {property} }}]
+        metrics: [{{ key: n, op: count }}]"
+            ),
+            format!(
+                "xAxis: {{ type: value, show: false }}
+    yAxis: {{ type: category, rowHeight: 32, inverse: true }}
+    series:
+      - type: bar
+        barMaxWidth: 16
+        encode: {{ x: n, y: {property} }}
+        label: {{ show: true, position: right }}"
+            ),
+        ),
+        Starter::Query => (
+            "query:
+      sql: |
+        SELECT 'A' AS label, 3 AS value
+        UNION ALL SELECT 'B', 5"
+                .to_string(),
+            "xAxis: { type: category }
+    yAxis: { type: value }
+    series:
+      - { type: bar, barMaxWidth: 48, encode: { x: label, y: value } }"
+                .to_string(),
+        ),
+    };
+    format!(
+        "apiVersion: pnex.io/v1
+kind: Chart
+metadata: {{ name: {key} }}
+spec:
+  name: {}
+  data:
+    {data}
+  echarts:
+    tooltip: {{}}
+    grid: {{ left: 8, right: 48, top: 16, bottom: 8 }}
+    {axes}
+",
+        text(name.trim())
+    )
+}
+
 /// Walks an option wherever ECharts nests another one (`baseOption`, `options`,
 /// `media`).
 fn check_option(out: &mut Vec<ChartViolation>, path: &str, option: &Map<String, Value>) {
@@ -532,6 +615,24 @@ spec:
 
     const NAMED: &str = "{ query: markets/moves }";
     const LINE: &str = "echarts: { series: [{ type: line }] }";
+
+    #[test]
+    fn a_starter_is_a_valid_chart() {
+        let query = parse(&starter("Ventes: \"2026\" #1", Starter::Query)).unwrap();
+        assert_eq!(query.metadata.name, "ventes_2026_1");
+        assert_eq!(query.spec.name, "Ventes: \"2026\" #1");
+        let (device, metric) = ("esp-1", "temperature");
+        let series = parse(&starter("Salon", Starter::Series { device, metric })).unwrap();
+        let source = series.spec.data.source.unwrap();
+        assert_eq!(
+            (source.metric.as_str(), source.device_id.as_str()),
+            (metric, device)
+        );
+        let (type_key, property) = ("deal", "stage");
+        let objects = parse(&starter("Deals", Starter::Objects { type_key, property })).unwrap();
+        let objects = objects.spec.data.source.unwrap().objects.unwrap();
+        assert_eq!(objects.group_by[0].property.as_deref(), Some(property));
+    }
 
     #[test]
     fn the_forms_of_the_spec_are_read() {

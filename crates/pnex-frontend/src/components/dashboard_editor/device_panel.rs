@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
+use pnex_core::chart::{starter, Starter};
 use pnex_core::home::HomeCard;
 use pnex_core::ui_control::{ControlKind, ControlRef, ControlSpec, CreateUiControl, UiControl};
 use pnex_core::SourceRef;
@@ -378,8 +379,8 @@ fn MetricRow(cx: EditorCx, device: String, metric: String, siblings: Vec<String>
     let rows = [
         ("stat", t!("lib-kind-stat").to_string()),
         ("gauge", t!("lib-kind-gauge").to_string()),
-        ("line", t!("lib-kind-line").to_string()),
     ];
+    let (cd, cm) = (device.clone(), metric.clone());
     rsx! {
         // Name on its own line, actions below and wrapping: four buttons
         // (suggested card + value, gauge, chart) overflow the narrow panel.
@@ -407,9 +408,34 @@ fn MetricRow(cx: EditorCx, device: String, metric: String, siblings: Vec<String>
                         metric: metric.clone(),
                     }
                 }
+                button {
+                    class: BTN_SECONDARY_SM,
+                    onclick: move |_| add_chart(cx, cd.clone(), cm.clone()),
+                    {t!("lib-kind-chart")}
+                }
             }
         }
     }
+}
+
+/// Creates the chart of a metric, or takes the one that exists, then adds it.
+fn add_chart(cx: EditorCx, device: String, metric: String) {
+    let name = format!("{device} {metric}");
+    let key = pnex_core::manifest::key_from(&name, "chart");
+    let (device, metric) = (&device, &metric);
+    let document = starter(&name, Starter::Series { device, metric });
+    spawn(async move {
+        match api::charts::create(document).await {
+            Err(e) if e.code.as_deref() != Some(pnex_core::err_codes::CHART_KEY_TAKEN) => {
+                toasts::error(crate::api::error_i18n::localize(&e));
+            }
+            _ => {
+                library::add_configured(cx, pnex_core::CHART, move |w| {
+                    w.options.chart = Some(key);
+                });
+            }
+        }
+    });
 }
 
 #[component]

@@ -60,6 +60,7 @@ enum Shown {
 /// do not filter it.
 async fn read(
     key: String,
+    draft: Option<String>,
     mut filters: Map<String, Value>,
     missing: impl Fn(&str) -> bool,
     (object, bindings): (String, Vec<SeriesBinding>),
@@ -69,9 +70,17 @@ async fn read(
         Ok(c) => c,
         Err(e) => return Shown::Failed(localize(&e), REFRESH),
     };
-    let Ok(doc) = parse(&chart.document) else {
+    let Ok(doc) = parse(draft.as_ref().unwrap_or(&chart.document)) else {
         return Shown::Failed(t!("err-chart-invalid").to_string(), REFRESH);
     };
+    // The server runs the query it saved, never the one being written.
+    let asks = doc.spec.data.query.is_some();
+    if asks
+        && draft.is_some()
+        && parse(&chart.document).map(|c| c.spec.data) != Ok(doc.spec.data.clone())
+    {
+        return Shown::Note(t!("chart-preview-save").to_string());
+    }
     let Some(option) = doc.spec.echarts.map(Value::Object) else {
         return Shown::Note(t!("chart-not-supported").to_string());
     };
@@ -306,8 +315,18 @@ fn pick(vars: &mut BTreeMap<String, String>, name: &str, value: &Value) {
 }
 
 #[component]
-pub fn ChartBody(chart: String) -> Element {
+pub fn ChartBody(
+    chart: String,
+    /// A text to draw instead of the saved one, while it is written, and the version it
+    /// started from: a save reads the rows again.
+    #[props(default)]
+    draft: Option<(Option<i32>, String)>,
+) -> Element {
     let mut key = use_signal(String::new);
+    let mut text = use_signal(|| draft.clone());
+    if *text.peek() != draft {
+        text.set(draft);
+    }
     // Props are not tracked by the resource: an edit in the inspector reads again.
     if *key.peek() != chart {
         key.set(chart);
@@ -317,7 +336,7 @@ pub fn ChartBody(chart: String) -> Element {
     let cx = try_use_context::<AppRunCx>();
     let mut tick = use_signal(|| 0u32);
     let shown = use_resource(move || {
-        let key = key();
+        let (key, draft) = (key(), text().map(|(_, document)| document));
         let _ = tick();
         let values = filters.map(|f| f.values()).unwrap_or_default();
         let object = object
@@ -332,11 +351,13 @@ pub fn ChartBody(chart: String) -> Element {
                 return None;
             }
             // A value being typed: only the last one is read, a new run drops this one.
-            if !values.is_empty() {
+            if !values.is_empty() || draft.is_some() {
                 sleep(Duration::from_millis(300)).await;
             }
-            let missing = |name: &str| !filters.is_some_and(|f| f.has(name));
-            Some(read(key, values, missing, object, app).await)
+            // A preview has no filter: the query takes its defaults.
+            let written = draft.is_some();
+            let missing = |name: &str| !written && !filters.is_some_and(|f| f.has(name));
+            Some(read(key, draft, values, missing, object, app).await)
         }
     });
     // The next read is armed by the end of the one before.
@@ -369,22 +390,24 @@ pub fn ChartBody(chart: String) -> Element {
             })
             .collect()
     };
-    let text = "p-3 text-xs text-slate";
+    let note = "p-3 text-xs text-slate";
     rsx! {
         div { class: "min-h-0 flex-1", "data-testid": "chart-widget",
             match shown.read().clone() {
-                None => rsx! {},
+                None => rsx! {
+                    p { class: note, {t!("common-loading")} }
+                },
                 Some(None) => rsx! {
-                    p { class: text, {t!("chart-not-configured")} }
+                    p { class: note, {t!("chart-not-configured")} }
                 },
                 Some(Some(Shown::Note(why))) => rsx! {
-                    p { class: text, "{why}" }
+                    p { class: note, "{why}" }
                 },
                 Some(Some(Shown::Failed(why, _))) => rsx! {
-                    p { class: text, role: "alert", "{why}" }
+                    p { class: note, role: "alert", "{why}" }
                 },
                 Some(Some(Shown::Drawn(d))) if d.rows.is_empty() => rsx! {
-                    p { class: text, {t!("chart-empty")} }
+                    p { class: note, {t!("chart-empty")} }
                 },
                 Some(Some(Shown::Drawn(d))) => rsx! {
                     EChart {
@@ -417,7 +440,7 @@ pub fn ChartSelect(
     label: Option<String>,
     on_pick: EventHandler<String>,
 ) -> Element {
-    let charts = use_resource(|| async { api::charts::list().await.unwrap_or_default() });
+    let charts = use_resource(|| async { api::charts::list("", "").await.unwrap_or_default() });
     let all = charts.read().clone().unwrap_or_default();
     // A chart deleted since: the key still shows.
     let gone = !current.is_empty() && all.iter().all(|c| c.key != current);

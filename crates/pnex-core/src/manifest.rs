@@ -37,6 +37,22 @@ pub struct ManifestText {
     pub document: String,
 }
 
+/// The key of a document made from the name a person typed.
+pub fn key_from(name: &str, fallback: &str) -> String {
+    let key: String = crate::fold::fold_words(name)
+        .join("_")
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '_')
+        .skip_while(|c| !c.is_ascii_lowercase())
+        .take(64)
+        .collect();
+    if key.is_empty() {
+        fallback.into()
+    } else {
+        key
+    }
+}
+
 impl<S> Manifest<S> {
     /// What is wrong outside the `spec` of a document of this `kind`, as (path, token).
     pub fn envelope_violations(&self, kind: &str) -> Vec<(&'static str, String)> {

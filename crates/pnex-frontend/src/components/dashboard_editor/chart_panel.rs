@@ -31,6 +31,16 @@ pub fn ChartPanel(cx: EditorCx, widget: Widget, can_write: bool) -> Element {
                         });
                 },
             }
+            if let Some(key) = widget.options.chart.clone().filter(|k| !k.is_empty()) {
+                Link {
+                    class: "text-sm text-signal hover:underline",
+                    to: crate::app::Route::Charts {
+                        id: key.replacen('/', ".", 1),
+                    },
+                    new_tab: true,
+                    {t!("chart-edit")}
+                }
+            }
         }
     }
 }

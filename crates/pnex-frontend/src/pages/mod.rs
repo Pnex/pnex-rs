@@ -15,6 +15,7 @@ pub mod auth_callback;
 pub mod calendar;
 pub mod cameras;
 pub mod catalog;
+pub mod charts;
 pub mod controls;
 pub mod dashboard;
 pub mod dashboards;

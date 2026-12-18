@@ -309,7 +309,11 @@ Une `SourceRef` donne aussi des lignes, avec des colonnes fixes :
 | calcul sur des objets | deux colonnes par groupe : le libellé au nom de sa propriété (`group` pour un groupe par lien), et la clé stable dans `<nom>_key`. Puis une colonne par métrique, au nom de sa `key` |
 | historique d'une propriété (`transitions`) | les deux colonnes du groupe, puis `reached`, `rate` et `days` |
 
-Un montant en plusieurs devises n'a pas de nombre unique : sa cellule est vide.
+Un calcul n'additionne jamais deux devises (D580). Un groupe donne donc une ligne par devise, avec la colonne `currency`. Si la réponse contient plusieurs devises, le libellé du groupe porte aussi la devise. Une métrique sans devise est seulement sur la première ligne du groupe, pour ne pas compter deux fois.
+
+`yAxis.rowHeight` est le seul champ que PNeX ajoute à un axe ECharts. Il donne la hauteur d'une ligne en pixels. Les barres horizontales restent alors groupées en haut du cadre, jusqu'à le remplir.
+
+La page `/charts` liste les graphiques de l'org et de ses packs. Son éditeur montre le YAML et son aperçu. L'aperçu dessine le texte en cours d'écriture. Il lit les lignes d'une requête modifiée seulement après le save, car le serveur exécute la requête enregistrée. Un nouveau graphique part d'une requête, d'une série d'un appareil ou d'un type d'objet.
 
 Le document porte un seul moteur de rendu (D1180). `echarts` contient une option Apache ECharts telle quelle. `perspective` contient la configuration d'une vue Perspective : `plugin`, `group_by`, `split_by`, `columns`, `aggregates`, `filter`, `sort`. Le front passe l'option au moteur par la glue JS, comme la carte (D27). Le serveur ne traduit rien. Les graphiques SVG maison de D30 restent pour les instruments : jauge, tuile de valeur, sparkline, indicateur.
 
@@ -611,7 +615,7 @@ echarts:
     - C3, reste : les filtres n'existent pas sur un écran d'application, qui a ses propres variables. Un graphique à source en direct ne lit aucun filtre.
     - C4 : glue Perspective.
     - C5 : export SVG par le navigateur du serveur (D1187).
-    - C6 : outil de l'assistant, fiche de connaissance, écriture par MCP (la lecture est ouverte), IAM, codes d'erreur dans les deux `.ftl`, page du guide utilisateur. L'assistant écrit sur la version lue. La version humaine suivante forme la paire (D1135).
-    - C7 : bascule des widgets `line` et `range_bars` vers le widget `chart`, puis suppression de ces deux types. Shan veut retirer les anciens graphiques (2026-12-18). Le lot vient après C2 et C3. Un manque est à couvrir avant la suppression : les montants en plusieurs devises. Les lectures des annotations (`READING_DISPLAYS`) gardent leur mini-courbe.
+    - C6 : outil de l'assistant, écriture par MCP (la lecture est ouverte), page du guide utilisateur. L'assistant écrit sur la version lue. La version humaine suivante forme la paire (D1135).
+    - C7 : suppression des widgets `line` et `range_bars`. Le pack `crm` n'emploie plus que le widget `chart`. Choix de Shan du 2026-12-18 : les tableaux de bord enregistrés ne sont pas convertis, et leurs anciens graphiques sont à refaire. Les lectures des annotations (`READING_DISPLAYS`) gardent leur mini-courbe.
 21. Bloc vivant de page qui affiche un graphique (D831).
 22. Tableau de bord en YAML (D1188) : après les lots C1 à C6. Les filtres de D1186 vivent d'abord dans le document JSON.
