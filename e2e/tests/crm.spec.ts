@@ -30,14 +30,13 @@ async function crmOrg(api: Api, prefix: string): Promise<{ crm: Api; orgId: numb
 }
 
 /** A bar chart as code over an aggregate of objects; its bars fill the canvas. */
-function chart(key: string, objects: object, encode: string, extra = ''): string {
+function chart(key: string, objects: object, encode: string): string {
   return [
     'apiVersion: pnex.io/v1',
     'kind: Chart',
     `metadata: { name: ${key} }`,
     'spec:',
     `  name: ${key}`,
-    ...(extra ? [`  ${extra}`] : []),
     `  data: { source: { metric: "", device_id: "", window: 1h, objects: ${JSON.stringify(objects)} } }`,
     '  echarts:',
     '    animation: false',
@@ -1056,54 +1055,6 @@ test.describe('numbers over objects on screen', { tag: ['@crm', '@dashboards'] }
     }
   });
 
-  test('a click on a chart as code fills a variable of the application', async ({ page, api, prefix, capture }) => {
-    test.setTimeout(240_000);
-    const { crm, orgId } = await crmOrg(api, prefix);
-    try {
-      for (const [title, status] of [['Lead one', 'new'], ['Lead two', 'new'], ['Lead three', 'qualified']]) {
-        await object(crm, 'lead', title, { status });
-      }
-      await crm.post('/charts', {
-        document: chart('leads', {
-          object_set: 'all_leads',
-          group_by: [{ property: 'status' }],
-          metrics: [{ key: 'n', op: 'count' }],
-        }, 'encode: { x: status, y: n }', 'emits: { status_key: lead_status }'),
-      });
-      const sales = (await crm.list<any>('/apps')).find((a) => a.key === 'sales_follow_up');
-      const screen = sales.screens.find((s: any) => s.key === 'prospecting').dashboard_id;
-      const dash = await crm.get<any>(`/dashboards/${screen}`);
-      const bars = dash.layout.widgets.find((w: any) => w.options.app?.variable === 'lead_status');
-      Object.assign(bars, { type: 'chart', source: [], options: { chart: 'leads' } });
-      await crm.patch(`/dashboards/${screen}`, {
-        expected_version_number: dash.current_version_number,
-        layout: dash.layout,
-      });
-      await crm.post(`/apps/${sales.id}/publish`, { expected_version: sales.version });
-
-      await page.goto('/');
-      await page.evaluate((id) => localStorage.setItem('pnex.org', String(id)), orgId);
-      await page.goto('/apps/sales_follow_up/prospecting');
-      const main = page.getByRole('main');
-      const drawn = main.getByTestId('chart-widget');
-      await expect(drawn.locator('[aria-label*="New"][aria-label*="Qualified"]')).toBeVisible({ timeout: 30_000 });
-      await expect(main.getByText('Filter to fill in')).toBeVisible();
-      // Two bars fill the canvas: the first is New.
-      const canvas = drawn.locator('canvas');
-      const box = (await canvas.boundingBox())!;
-      const first = { x: box.width / 4, y: box.height * 0.9 };
-      await canvas.click({ position: first });
-      const listed = main.locator('table').last().locator('tbody tr');
-      await expect(listed).toHaveCount(2, { timeout: 30_000 });
-      await expect(listed.first()).toContainText(/Lead (one|two)/);
-      await capture('crm-chart-click', { caption: 'A click on a chart as code lists the leads of that status' });
-      await canvas.click({ position: first });
-      await expect(main.getByText('Filter to fill in')).toBeVisible();
-    } finally {
-      await api.forOrg(orgId).delete(`/orgs/${orgId}`).catch(() => {});
-    }
-  });
-
   test('the editor offers the shown object and a filter', async ({ app, page, api, prefix }) => {
     test.setTimeout(240_000);
     const { crm, orgId } = await crmOrg(api, prefix);
@@ -1194,6 +1145,8 @@ test.describe('numbers over objects on screen', { tag: ['@crm', '@dashboards'] }
       const open = await object(crm, 'opportunity', 'Open', { stage: 'proposal', amount: eur(400) });
       await link(crm, 'met_at', won, show);
       await link(crm, 'met_at', open, show);
+      const abroad = await object(crm, 'opportunity', 'Won abroad', { stage: 'won', amount: { amount: 900, currency: 'USD' } });
+      await link(crm, 'met_at', abroad, show);
       const owner = await object(crm, 'person', 'Ann Lee');
       await link(crm, 'owned_by', open, owner);
       const late = await object(crm, 'activity', 'Call back', { ref: 'late', kind: 'call', state: 'to_do', due_on: '2026-01-01' });
@@ -1208,35 +1161,40 @@ test.describe('numbers over objects on screen', { tag: ['@crm', '@dashboards'] }
       await page.goto('/apps/sales_follow_up/pipeline');
       const main = page.getByRole('main');
       await expect(main.getByText('400', { exact: true })).toBeVisible({ timeout: 30_000 });
-      await expect(main.getByTestId('objects-bars').first()).toContainText('1', { timeout: 30_000 });
+      // ECharts writes what it drew for screen readers.
+      const drawn = main.getByTestId('chart-widget').locator('[aria-label]');
+      await expect(drawn.first()).toHaveAttribute('aria-label', /1/, { timeout: 30_000 });
 
       await page.goto('/apps/sales_follow_up/figures');
-      const figures = main.getByTestId('objects-bars');
-      await expect(figures).toHaveCount(4, { timeout: 30_000 });
-      await expect(figures.nth(0)).toContainText('Global Industrie');
-      await expect(figures.nth(0)).toContainText('2500 EUR');
-      await expect(figures.nth(1)).toContainText('50 %');
-      await expect(figures.nth(2)).toContainText('Ann Lee');
+      await expect(drawn).toHaveCount(3, { timeout: 30_000 });
+      // One bar per currency, never added up.
+      await expect(drawn.nth(0)).toHaveAttribute('aria-label', /Global Industrie · EUR.*2500.*Global Industrie · USD.*900/);
+      await expect(drawn.nth(1)).toHaveAttribute('aria-label', /Global Industrie.*66\.7/);
+      await expect(drawn.nth(2)).toHaveAttribute('aria-label', /Ann Lee/);
+      // No follow-up was done: nothing to draw, and said so.
+      await expect(main.getByTestId('chart-widget').nth(3)).toContainText('This chart has no rows.');
       await expect(main.getByTestId('objects-error')).toHaveCount(0);
       await capture('crm-figures', { caption: 'Figures of the sales follow-up application' });
 
-      for (const [screen, bars] of [['results', 3], ['forecast', 1], ['stages', 3], ['prospecting', 5]] as const) {
+      for (const [screen, charts] of [['results', 3], ['forecast', 1], ['stages', 3], ['prospecting', 5]] as const) {
         await page.goto(`/apps/sales_follow_up/${screen}`);
-        await expect(main.getByTestId('objects-bars')).toHaveCount(bars, { timeout: 30_000 });
+        await expect(main.getByTestId('chart-widget')).toHaveCount(charts, { timeout: 30_000 });
+        await expect(main.getByTestId('chart-widget').getByRole('alert')).toHaveCount(0);
         await expect(main.getByTestId('objects-error')).toHaveCount(0);
       }
       // The lead funnel leads the screen, in its order.
-      await expect(main.getByTestId('objects-bars').first()).toContainText(/New[\s\S]*Contacted[\s\S]*Qualified[\s\S]*Converted/);
+      await expect(drawn.first()).toHaveAttribute('aria-label', /New.*Contacted.*Qualified.*Converted/);
       // A click on a status lists its leads under the charts; again, clears.
-      const status = main.getByTestId('objects-bars').nth(2).getByTestId('objects-bar').filter({ hasText: /^New/ });
+      const status = main.getByTestId('chart-widget').nth(2).locator('canvas');
+      // Bars stay packed at the top, the largest first: New.
+      const first = { position: { x: 150, y: 24 } };
       const listed = main.locator('table').last().locator('tbody tr');
       await expect(main.getByText('Filter to fill in')).toBeVisible();
-      await status.click();
-      await expect(status).toHaveAttribute('aria-pressed', 'true');
+      await status.click(first);
       await expect(listed).toHaveCount(2, { timeout: 30_000 });
       await expect(listed.first()).toContainText(/Lead (one|two)/);
       await capture('crm-prospecting', { caption: 'Prospecting screen: the lead funnel, leads today, those of the clicked status' });
-      await status.click();
+      await status.click(first);
       await expect(main.getByText('Filter to fill in')).toBeVisible();
 
       // The reader sets the period of Results; an empty date asks instead of failing.

@@ -1,0 +1,22 @@
+apiVersion: pnex.io/v1
+kind: Chart
+metadata: { name: leads_by_list }
+spec:
+  name: "Leads from lists"
+  names: {fr: "Pistes issues des listes"}
+  data:
+    source:
+      metric: ""
+      device_id: ""
+      window: 1h
+      objects:
+        object_set: all_leads
+        group_by: [{hops: [{link_type: from_list, direction: out}]}]
+        metrics: [{key: leads, op: count}]
+  echarts:
+    tooltip: {}
+    grid: { left: 0, right: 48, top: 8, bottom: 0 }
+    xAxis: { type: value, show: false }
+    yAxis: { type: category, rowHeight: 32, inverse: true, axisTick: { show: false }, axisLine: { show: false } }
+    series:
+      - { type: bar, barMaxWidth: 16, encode: { x: leads, y: group }, label: { show: true, position: right } }

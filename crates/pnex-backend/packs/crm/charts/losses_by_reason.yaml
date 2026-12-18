@@ -1,0 +1,22 @@
+apiVersion: pnex.io/v1
+kind: Chart
+metadata: { name: losses_by_reason }
+spec:
+  name: "Losses by reason"
+  names: {fr: "Pertes par motif"}
+  data:
+    source:
+      metric: ""
+      device_id: ""
+      window: 1h
+      objects:
+        object_set: lost_opportunities
+        group_by: [{property: loss_category}]
+        metrics: [{key: n, op: count}]
+  echarts:
+    tooltip: {}
+    grid: { left: 0, right: 48, top: 8, bottom: 0 }
+    xAxis: { type: value, show: false }
+    yAxis: { type: category, rowHeight: 32, inverse: true, axisTick: { show: false }, axisLine: { show: false } }
+    series:
+      - { type: bar, barMaxWidth: 16, encode: { x: n, y: loss_category }, label: { show: true, position: right } }

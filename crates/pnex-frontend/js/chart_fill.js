@@ -77,6 +77,18 @@ export function fill(option, rows) {
   return out;
 }
 
+// Horizontal bars stay together at the top: one band of `yAxis.rowHeight` pixels per row,
+// until the frame is full (D1185).
+export function packed(option, rows, height) {
+  const base = option.baseOption ?? option;
+  const { rowHeight } = [].concat(base.yAxis ?? {})[0] ?? {};
+  const grid = [].concat(base.grid ?? {})[0] ?? {};
+  if (!(rowHeight > 0) || !rows.length) return null;
+  const top = Number(grid.top) || 0;
+  const room = height - top - (Number(grid.bottom) || 0);
+  return { grid: { ...grid, top, bottom: undefined, height: Math.max(0, Math.min(rows.length * rowHeight, room)) } };
+}
+
 // The columns a clicked mark stands for (D1186), or null.
 export function picked(option, rows, e) {
   if (e.componentType !== 'series') return null;

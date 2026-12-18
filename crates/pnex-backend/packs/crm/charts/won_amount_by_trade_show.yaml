@@ -1,0 +1,22 @@
+apiVersion: pnex.io/v1
+kind: Chart
+metadata: { name: won_amount_by_trade_show }
+spec:
+  name: "Won amount by trade show"
+  names: {fr: "CA gagné par salon"}
+  data:
+    source:
+      metric: ""
+      device_id: ""
+      window: 1h
+      objects:
+        object_set: won_opportunities
+        group_by: [{hops: [{link_type: met_at, direction: out}]}]
+        metrics: [{key: total, op: sum, property: amount}]
+  echarts:
+    tooltip: {}
+    grid: { left: 0, right: 96, top: 8, bottom: 0 }
+    xAxis: { type: value, show: false }
+    yAxis: { type: category, rowHeight: 32, inverse: true, axisTick: { show: false }, axisLine: { show: false } }
+    series:
+      - { type: bar, barMaxWidth: 16, encode: { x: total, y: group }, label: { show: true, position: right, formatter: "{@total} {@currency}" } }

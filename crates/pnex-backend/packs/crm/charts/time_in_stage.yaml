@@ -1,0 +1,20 @@
+apiVersion: pnex.io/v1
+kind: Chart
+metadata: { name: time_in_stage }
+spec:
+  name: "Average time in the stage, ended stays (days)"
+  names: {fr: "Temps moyen dans l'étape, séjours terminés (jours)"}
+  data:
+    source:
+      metric: ""
+      device_id: ""
+      window: 1h
+      objects:
+        transitions: {type_key: opportunity, property: stage}
+  echarts:
+    tooltip: {}
+    grid: { left: 0, right: 48, top: 8, bottom: 0 }
+    xAxis: { type: value, show: false }
+    yAxis: { type: category, rowHeight: 32, inverse: true, axisTick: { show: false }, axisLine: { show: false } }
+    series:
+      - { type: bar, barMaxWidth: 16, encode: { x: days, y: stage }, label: { show: true, position: right } }

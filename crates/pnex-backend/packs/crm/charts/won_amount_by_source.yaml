@@ -1,0 +1,22 @@
+apiVersion: pnex.io/v1
+kind: Chart
+metadata: { name: won_amount_by_source }
+spec:
+  name: "Won amount by source"
+  names: {fr: "CA gagné par source"}
+  data:
+    source:
+      metric: ""
+      device_id: ""
+      window: 1h
+      objects:
+        object_set: won_opportunities
+        group_by: [{property: source}]
+        metrics: [{key: total, op: sum, property: amount}]
+  echarts:
+    tooltip: {}
+    grid: { left: 0, right: 96, top: 8, bottom: 0 }
+    xAxis: { type: value, show: false }
+    yAxis: { type: category, rowHeight: 32, inverse: true, axisTick: { show: false }, axisLine: { show: false } }
+    series:
+      - { type: bar, barMaxWidth: 16, encode: { x: total, y: source }, label: { show: true, position: right, formatter: "{@total} {@currency}" } }

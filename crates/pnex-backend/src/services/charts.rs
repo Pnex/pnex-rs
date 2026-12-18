@@ -436,4 +436,22 @@ mod tests {
             );
         }
     }
+
+    /// An install checks a screen before its pack counts as installed: this is the check
+    /// that a shipped screen names charts its pack has.
+    #[test]
+    fn shipped_screens_name_shipped_charts() {
+        let mut named = 0;
+        for pack in crate::services::ontology::packs::shipped() {
+            let widgets = pack.apps.iter().flat_map(|a| &a.screens);
+            for w in widgets.flat_map(|s| &s.layout.widgets) {
+                let Some(key) = &w.options.chart else {
+                    continue;
+                };
+                assert!(super::shipped().iter().any(|c| &c.key == key), "{key}");
+                named += 1;
+            }
+        }
+        assert!(named > 0);
+    }
 }

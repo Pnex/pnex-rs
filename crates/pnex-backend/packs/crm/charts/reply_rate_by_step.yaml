@@ -1,0 +1,22 @@
+apiVersion: pnex.io/v1
+kind: Chart
+metadata: { name: reply_rate_by_step }
+spec:
+  name: "Reply rate by follow-up step"
+  names: {fr: "Taux de réponse par étape de relance"}
+  data:
+    source:
+      metric: ""
+      device_id: ""
+      window: 1h
+      objects:
+        object_set: follow_ups_done
+        group_by: [{hops: [{link_type: from_step, direction: out}]}]
+        metrics: [{key: replied, op: count, where: {key: replied, op: eq, value: true}}, {key: all, op: count}, {key: rate, ratio: [replied, all], percent: true}]
+  echarts:
+    tooltip: {}
+    grid: { left: 0, right: 48, top: 8, bottom: 0 }
+    xAxis: { type: value, show: false }
+    yAxis: { type: category, rowHeight: 32, inverse: true, axisTick: { show: false }, axisLine: { show: false } }
+    series:
+      - { type: bar, barMaxWidth: 16, encode: { x: rate, y: group }, label: { show: true, position: right, formatter: "{@rate} %" } }

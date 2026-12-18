@@ -1,0 +1,22 @@
+apiVersion: pnex.io/v1
+kind: Chart
+metadata: { name: leads_by_source }
+spec:
+  name: "Leads by source"
+  names: {fr: "Pistes par source"}
+  data:
+    source:
+      metric: ""
+      device_id: ""
+      window: 1h
+      objects:
+        object_set: all_leads
+        group_by: [{property: source}]
+        metrics: [{key: n, op: count}]
+  echarts:
+    tooltip: {}
+    grid: { left: 0, right: 48, top: 8, bottom: 0 }
+    xAxis: { type: value, show: false }
+    yAxis: { type: category, rowHeight: 32, inverse: true, axisTick: { show: false }, axisLine: { show: false } }
+    series:
+      - { type: bar, barMaxWidth: 16, encode: { x: n, y: source }, label: { show: true, position: right } }

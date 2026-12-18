@@ -6,7 +6,7 @@
 //   unmount(hostId)
 // The option and the rows are data: no function, no HTML (R11, D1183).
 import * as echarts from 'echarts';
-import { fill, mark, picked } from './chart_fill.js';
+import { fill, mark, packed, picked } from './chart_fill.js';
 
 const hosts = {};
 const SERIES = ['signal', 'mark', 'ok', 'warn', 'idle', 'signal-300', 'ink'];
@@ -54,11 +54,15 @@ function theme() {
 
 function mount(hostId, el) {
   const chart = echarts.init(el, theme());
-  const resize = new ResizeObserver(() => chart.resize());
-  resize.observe(el);
   const colors = new MutationObserver(() => chart.setTheme(theme()));
   colors.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  const h = { el, chart, resize, colors };
+  const h = { el, chart, colors };
+  h.resize = new ResizeObserver(() => {
+    chart.resize();
+    const grid = h.option && packed(h.option, h.rows, chart.getHeight());
+    if (grid) chart.setOption(grid);
+  });
+  h.resize.observe(el);
   chart.on('click', (e) => {
     h.picked = picked(h.option, h.rows, e);
   });
@@ -77,7 +81,7 @@ function draw(hostId, payload) {
     // `aria` gives the canvas a text for screen readers.
     const full = fill(option, rows);
     const marks = mark(full, rows, on ?? {});
-    h.chart.setOption({ aria: { enabled: true }, ...full }, { notMerge: true });
+    h.chart.setOption({ aria: { enabled: true }, ...full, ...packed(full, rows, h.chart.getHeight()) }, { notMerge: true });
     for (const m of marks) h.chart.dispatchAction({ type: 'select', ...m });
     return true;
   } catch (e) {

@@ -1,0 +1,22 @@
+apiVersion: pnex.io/v1
+kind: Chart
+metadata: { name: win_rate_by_source }
+spec:
+  name: "Win rate by source"
+  names: {fr: "Taux de gain par source"}
+  data:
+    source:
+      metric: ""
+      device_id: ""
+      window: 1h
+      objects:
+        object_set: all_opportunities
+        group_by: [{property: source}]
+        metrics: [{key: won, op: count, where: {key: stage, op: eq, value: won}}, {key: closed, op: count, where: {key: stage, op: in, value: [won, lost]}}, {key: rate, ratio: [won, closed], percent: true}]
+  echarts:
+    tooltip: {}
+    grid: { left: 0, right: 48, top: 8, bottom: 0 }
+    xAxis: { type: value, show: false }
+    yAxis: { type: category, rowHeight: 32, inverse: true, axisTick: { show: false }, axisLine: { show: false } }
+    series:
+      - { type: bar, barMaxWidth: 16, encode: { x: rate, y: source }, label: { show: true, position: right, formatter: "{@rate} %" } }

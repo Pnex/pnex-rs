@@ -82,6 +82,11 @@ pub fn WidgetBody(
         };
     }
 
+    // A screen a pack ships names its widgets per language.
+    let title = match &w.options.app {
+        Some(a) if w.title.trim().is_empty() => crate::components::ontology::tr("", &a.titles),
+        _ => w.title.clone(),
+    };
     // Stale value (D135): the card greys out and says so.
     let stale = points
         .as_deref()
@@ -96,9 +101,9 @@ pub fn WidgetBody(
             },
             title: if stale { t!("db-stale").to_string() } else { String::new() },
             // Header: title + unit.
-            if !w.title.trim().is_empty() || header_unit.is_some() {
+            if !title.trim().is_empty() || header_unit.is_some() {
                 div { class: "flex items-baseline justify-between px-3 pt-2",
-                    span { class: "truncate text-xs font-medium text-gray-500", "{w.title}" }
+                    span { class: "truncate text-xs font-medium text-gray-500", "{title}" }
                     if let Some(unit) = &header_unit {
                         span { class: "ml-2 shrink-0 text-xs text-gray-500", "{unit}" }
                     }

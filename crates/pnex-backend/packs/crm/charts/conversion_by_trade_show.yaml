@@ -1,0 +1,22 @@
+apiVersion: pnex.io/v1
+kind: Chart
+metadata: { name: conversion_by_trade_show }
+spec:
+  name: "Conversion rate by trade show"
+  names: {fr: "Taux de conversion par salon"}
+  data:
+    source:
+      metric: ""
+      device_id: ""
+      window: 1h
+      objects:
+        object_set: all_opportunities
+        group_by: [{hops: [{link_type: met_at, direction: out}]}]
+        metrics: [{key: won, op: count, where: {key: stage, op: eq, value: won}}, {key: all, op: count}, {key: rate, ratio: [won, all], percent: true}]
+  echarts:
+    tooltip: {}
+    grid: { left: 0, right: 48, top: 8, bottom: 0 }
+    xAxis: { type: value, show: false }
+    yAxis: { type: category, rowHeight: 32, inverse: true, axisTick: { show: false }, axisLine: { show: false } }
+    series:
+      - { type: bar, barMaxWidth: 16, encode: { x: rate, y: group }, label: { show: true, position: right, formatter: "{@rate} %" } }

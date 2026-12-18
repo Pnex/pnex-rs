@@ -1,7 +1,7 @@
 //! A saved chart by its key, in a dashboard widget (viz.md D1184) or a notebook cell: its
 //! current version, over the rows its query or its live source gives to the reader.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
 
 use dioxus::prelude::*;
@@ -21,7 +21,7 @@ use crate::components::dashboard_filters::DashFilters;
 use crate::components::dashboard_live::fetch_live_values;
 use crate::components::echart::EChart;
 use crate::components::named_request::raw;
-use crate::components::objects_widget::{group_label, read as read_objects, single, POLL_SECS};
+use crate::components::objects_widget::{group_label, read as read_objects, POLL_SECS};
 use crate::components::range_bars::{request_of, span_text};
 use crate::util::sleep;
 
@@ -207,7 +207,9 @@ fn point_rows(points: &[TelemetryPoint]) -> Vec<Value> {
 }
 
 /// Two columns per group, named by its property (`group` for an object reached by a link):
-/// its label, then its stable key in `<name>_key`, what a click sets. Then one per metric. An amount in several currencies has no single number: null.
+/// its label, then its stable key in `<name>_key`, what a click sets. Then one per metric. Amounts in several currencies are never added
+/// up (D580): the group has one row per currency, in `currency` and in its label. A metric
+/// without a currency is on the first one only, so that nothing counts twice.
 fn object_rows(
     o: &ObjectsSource,
     found: &AggregateResult,
@@ -221,7 +223,20 @@ fn object_rows(
             (asked.or(set_type), None)
         }
     };
-    let row = |g: &AggregateGroup, others: bool| {
+    let currencies = |g: &AggregateGroup| -> BTreeSet<String> {
+        let all = g.values.values().flat_map(|v| v.by_currency.keys());
+        all.cloned().collect()
+    };
+    let groups = || {
+        let others = found.others.iter().map(|g| (g, true));
+        found.groups.iter().map(|g| (g, false)).chain(others)
+    };
+    let several = groups()
+        .flat_map(|(g, _)| currencies(g))
+        .collect::<BTreeSet<_>>()
+        .len()
+        > 1;
+    let row = |g: &AggregateGroup, others: bool, currency: Option<&str>, first: bool| {
         let mut row = Map::new();
         for (i, key) in g.key.iter().enumerate() {
             let property = history.or_else(|| o.group_by.get(i)?.property.as_deref());
@@ -235,6 +250,10 @@ fn object_rows(
             } else {
                 group_label(&one, types, type_key, property)
             };
+            let label = match currency.filter(|_| several && i == 0) {
+                Some(c) => format!("{label} · {c}"),
+                None => label,
+            };
             let name = property.unwrap_or("group");
             row.insert(name.to_string(), label.into());
             row.insert(format!("{name}_key"), json!(key));
@@ -242,20 +261,35 @@ fn object_rows(
         for (metric, v) in &g.values {
             let share = o.metrics.iter().any(|m| &m.key == metric && m.percent);
             // A calculated share or average: one decimal is what a label can show.
-            let shown = single(v).map(|x| match share || history.is_some() {
-                true => (x * 10.0).round() / 10.0,
-                false => x,
-            });
+            let shown = if v.by_currency.is_empty() {
+                v.value
+                    .filter(|_| first)
+                    .map(|x| match share || history.is_some() {
+                        true => (x * 10.0).round() / 10.0,
+                        false => x,
+                    })
+            } else {
+                let amount = currency.and_then(|c| v.by_currency.get(c));
+                amount.map(|x| (x * 100.0).round() / 100.0)
+            };
             row.insert(metric.clone(), json!(shown));
+        }
+        if let Some(c) = currency {
+            row.insert("currency".into(), c.into());
         }
         Value::Object(row)
     };
-    found
-        .groups
-        .iter()
-        .map(|g| row(g, false))
-        .chain(found.others.iter().map(|g| row(g, true)))
-        .collect()
+    let mut rows = Vec::new();
+    for (g, others) in groups() {
+        let currencies = currencies(g);
+        if currencies.is_empty() {
+            rows.push(row(g, others, None, true));
+        }
+        for (i, c) in currencies.iter().enumerate() {
+            rows.push(row(g, others, Some(c), i == 0));
+        }
+    }
+    rows
 }
 
 /// A click sets a variable of the application, a second one clears it (D726).
@@ -459,7 +493,7 @@ mod tests {
             ..Default::default()
         };
         let money = AggregateValue {
-            by_currency: [("EUR".to_string(), 1.0), ("USD".to_string(), 2.0)].into(),
+            by_currency: [("EUR".to_string(), 1.0), ("USD".to_string(), 2.345678)].into(),
             ..Default::default()
         };
         let found = AggregateResult {
@@ -477,10 +511,16 @@ mod tests {
         };
         assert_eq!(
             object_rows(&o, &found, &[], None),
-            [json!({
-                "stage": "won", "stage_key": "won", "group": "Acme", "group_key": "42",
-                "n": 3.0, "amount": null, "share": 33.3,
-            })]
+            [
+                json!({
+                    "stage": "won · EUR", "stage_key": "won", "group": "Acme", "group_key": "42",
+                    "n": 3.0, "amount": 1.0, "share": 33.3, "currency": "EUR",
+                }),
+                json!({
+                    "stage": "won · USD", "stage_key": "won", "group": "Acme", "group_key": "42",
+                    "n": null, "amount": 2.35, "share": null, "currency": "USD",
+                })
+            ]
         );
     }
 

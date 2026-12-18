@@ -1,6 +1,6 @@
 // Run with `bun test js/`.
 import { expect, test } from 'bun:test';
-import { fill, mark, picked } from './chart_fill.js';
+import { fill, mark, packed, picked } from './chart_fill.js';
 
 test('the rows go to the dataset, the transforms stay', () => {
   const rows = [{ kind: 'a', n: 1 }];
@@ -67,4 +67,11 @@ test('the value a click set marks its row, in the series that draw the rows', ()
   expect(filled.series[0].selectedMode).toBe('single');
   expect(mark({ series: { type: 'bar' } }, rows, {})).toEqual([]);
   expect(mark({ series: { type: 'bar' } }, rows, { s: 'lost' })).toEqual([]);
+});
+
+test('a row height packs the bars at the top, within the frame', () => {
+  const option = { grid: { top: 8, bottom: 2, left: 0 }, yAxis: { rowHeight: 30 } };
+  expect(packed(option, [{}, {}], 400).grid).toEqual({ top: 8, bottom: undefined, left: 0, height: 60 });
+  expect(packed(option, [{}, {}], 50).grid.height).toEqual(40);
+  expect(packed({ yAxis: {} }, [{}], 400)).toBeNull();
 });

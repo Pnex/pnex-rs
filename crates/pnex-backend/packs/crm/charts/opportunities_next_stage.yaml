@@ -1,0 +1,20 @@
+apiVersion: pnex.io/v1
+kind: Chart
+metadata: { name: opportunities_next_stage }
+spec:
+  name: "Share that reached the next stage, since tracking began"
+  names: {fr: "Part passée à l'étape suivante, depuis le début du suivi"}
+  data:
+    source:
+      metric: ""
+      device_id: ""
+      window: 1h
+      objects:
+        transitions: {type_key: opportunity, property: stage}
+  echarts:
+    tooltip: {}
+    grid: { left: 0, right: 48, top: 8, bottom: 0 }
+    xAxis: { type: value, show: false }
+    yAxis: { type: category, rowHeight: 32, inverse: true, axisTick: { show: false }, axisLine: { show: false } }
+    series:
+      - { type: bar, barMaxWidth: 16, encode: { x: rate, y: stage }, label: { show: true, position: right, formatter: "{@rate} %" } }

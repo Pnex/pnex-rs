@@ -65,7 +65,7 @@
 key: crm
 name: Sales follow-up
 names: {fr: "Suivi commercial"}
-version: "4.12.0"
+version: "4.13.0"
 requires: [prospecting_b2b, watch]
 description: "Opportunities of an account, their stages and qualification, the people involved, activities and follow-up plans, a morning digest. Questions: which opportunities had no activity for two weeks? What is due today? Which criteria are missing on this opportunity?"
 descriptions: {fr: "Les opportunités d'un compte, leurs étapes et leur qualification, les personnes impliquées, les activités et les plans de relance, un digest du matin. Questions : quelles opportunités n'ont eu aucune activité depuis deux semaines ? Qu'y a-t-il à faire aujourd'hui ? Quels critères manquent sur cette opportunité ?"}
@@ -397,21 +397,19 @@ apps:
             - {id: t2, type: object_table, x: 16, y: 600, w: 516, h: 284, options: {app: {object_set: stalled_opportunities, columns: [title, stage, last_activity], variable: opportunity, screen: opportunity, titles: {fr: "Bloquées : aucune activité depuis 30 jours", en: "Stalled: no activity for 30 days"}}}}
             - {id: t3, type: object_table, x: 548, y: 600, w: 516, h: 284, options: {app: {object_set: opportunities_without_activity, columns: [title, stage, expected_close], variable: opportunity, screen: opportunity, titles: {fr: "Aucune activité enregistrée", en: "No activity recorded"}}}}
             - id: b1
-              type: range_bars
+              type: chart
               x: 1080
               y: 16
               w: 504
               h: 428
-              options: {decimals: 0, app: {titles: {fr: "Opportunités par étape", en: "Opportunities by stage"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {object_set: open_opportunities, group_by: [{property: stage}], metrics: [{key: n, op: count}], show: n}}]
+              options: {chart: crm/opportunities_by_stage, app: {titles: {fr: "Opportunités par étape", en: "Opportunities by stage"}}}
             - id: b2
-              type: range_bars
+              type: chart
               x: 1080
               y: 456
               w: 504
               h: 428
-              options: {decimals: 0, app: {titles: {fr: "Montant par étape", en: "Amount by stage"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {object_set: open_opportunities, group_by: [{property: stage}], metrics: [{key: total, op: sum, property: amount}], show: total}}]
+              options: {chart: crm/amount_by_stage, app: {titles: {fr: "Montant par étape", en: "Amount by stage"}}}
       - key: figures
         name: Figures
         names: {fr: "Chiffres"}
@@ -419,37 +417,33 @@ apps:
           canvas: {width: 1600, height: 900}
           widgets:
             - id: f1
-              type: range_bars
+              type: chart
               x: 16
               y: 16
               w: 776
               h: 428
-              options: {decimals: 0, app: {titles: {fr: "CA gagné par salon", en: "Won amount by trade show"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {object_set: won_opportunities, group_by: [{hops: [{link_type: met_at, direction: out}]}], metrics: [{key: total, op: sum, property: amount}], show: total}}]
+              options: {chart: crm/won_amount_by_trade_show, app: {titles: {fr: "CA gagné par salon", en: "Won amount by trade show"}}}
             - id: f2
-              type: range_bars
+              type: chart
               x: 808
               y: 16
               w: 776
               h: 428
-              options: {decimals: 0, unit: "%", app: {titles: {fr: "Taux de conversion par salon", en: "Conversion rate by trade show"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {object_set: all_opportunities, group_by: [{hops: [{link_type: met_at, direction: out}]}], metrics: [{key: won, op: count, where: {key: stage, op: eq, value: won}}, {key: all, op: count}, {key: rate, ratio: [won, all], percent: true}], show: rate}}]
+              options: {chart: crm/conversion_by_trade_show, app: {titles: {fr: "Taux de conversion par salon", en: "Conversion rate by trade show"}}}
             - id: f3
-              type: range_bars
+              type: chart
               x: 16
               y: 456
               w: 776
               h: 428
-              options: {decimals: 0, app: {titles: {fr: "Activités en retard par commercial", en: "Overdue activities by owner"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {object_set: overdue_activities, group_by: [{hops: [{link_type: activity_on, direction: out}, {link_type: owned_by, direction: out}]}], metrics: [{key: n, op: count}], show: n}}]
+              options: {chart: crm/overdue_activities_by_owner, app: {titles: {fr: "Activités en retard par commercial", en: "Overdue activities by owner"}}}
             - id: f4
-              type: range_bars
+              type: chart
               x: 808
               y: 456
               w: 776
               h: 428
-              options: {decimals: 0, unit: "%", app: {titles: {fr: "Taux de réponse par étape de relance", en: "Reply rate by follow-up step"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {object_set: follow_ups_done, group_by: [{hops: [{link_type: from_step, direction: out}]}], metrics: [{key: replied, op: count, where: {key: replied, op: eq, value: true}}, {key: all, op: count}, {key: rate, ratio: [replied, all], percent: true}], show: rate}}]
+              options: {chart: crm/reply_rate_by_step, app: {titles: {fr: "Taux de réponse par étape de relance", en: "Reply rate by follow-up step"}}}
       - key: results
         name: Results
         names: {fr: "Résultats"}
@@ -483,21 +477,19 @@ apps:
               options: {decimals: 0, app: {titles: {fr: "Montant moyen gagné", en: "Average won amount"}}}
               source: [{metric: "", device_id: "", window: 1h, objects: {object_set: won_opportunities, metrics: [{key: mean, op: avg, property: amount}], show: mean}}]
             - id: r4
-              type: range_bars
+              type: chart
               x: 16
               y: 260
               w: 512
-              h: 350
-              options: {decimals: 0, unit: "%", app: {titles: {fr: "Taux de gain par source", en: "Win rate by source"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {object_set: all_opportunities, group_by: [{property: source}], metrics: [{key: won, op: count, where: {key: stage, op: eq, value: won}}, {key: closed, op: count, where: {key: stage, op: in, value: [won, lost]}}, {key: rate, ratio: [won, closed], percent: true}], show: rate}}]
+              h: 254
+              options: {chart: crm/win_rate_by_source, app: {titles: {fr: "Taux de gain par source", en: "Win rate by source"}}}
             - id: r5
-              type: range_bars
+              type: chart
               x: 544
               y: 260
               w: 512
-              h: 350
-              options: {decimals: 0, app: {titles: {fr: "CA gagné par source", en: "Won amount by source"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {object_set: won_opportunities, group_by: [{property: source}], metrics: [{key: total, op: sum, property: amount}], show: total}}]
+              h: 254
+              options: {chart: crm/won_amount_by_source, app: {titles: {fr: "CA gagné par source", en: "Won amount by source"}}}
             - id: r6
               type: stat
               x: 952
@@ -515,13 +507,12 @@ apps:
               options: {decimals: 0, app: {titles: {fr: "CA gagné sur la période", en: "Won amount over the period"}}}
               source: [{metric: "", device_id: "", window: 1h, objects: {object_set: won_in_period, params: {from: period_from, to: period_to}, metrics: [{key: total, op: sum, property: amount}], show: total}}]
             - id: r8
-              type: range_bars
+              type: chart
               x: 1072
               y: 260
               w: 512
-              h: 350
-              options: {decimals: 0, app: {titles: {fr: "Pertes par motif", en: "Losses by reason"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {object_set: lost_opportunities, group_by: [{property: loss_category}], metrics: [{key: n, op: count}], show: n}}]
+              h: 254
+              options: {chart: crm/losses_by_reason, app: {titles: {fr: "Pertes par motif", en: "Losses by reason"}}}
             - {id: t1, type: object_table, x: 16, y: 530, w: 1568, h: 354, options: {app: {object_set: lost_opportunities, columns: [title, amount, source, loss_category, loss_reason], variable: opportunity, screen: opportunity, titles: {fr: "Opportunités perdues et motifs", en: "Lost opportunities and reasons"}}}}
       - key: forecast
         name: Forecast
@@ -546,13 +537,12 @@ apps:
               options: {decimals: 0, app: {titles: {fr: "Ouvertes sans probabilité, non comptées", en: "Open without a probability, not counted"}}}
               source: [{metric: "", device_id: "", window: 1h, objects: {object_set: open_without_probability, metrics: [{key: n, op: count}], show: n}}]
             - id: f3
-              type: range_bars
+              type: chart
               x: 16
               y: 164
               w: 1568
               h: 340
-              options: {decimals: 0, app: {titles: {fr: "Montant pondéré par mois de clôture prévue", en: "Weighted amount by expected closing month"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {object_set: open_opportunities, group_by: [{property: expected_close, bucket: month}], metrics: [{key: total, op: sum, property: amount, weight: probability}], show: total}}]
+              options: {chart: crm/weighted_amount_by_month, app: {titles: {fr: "Montant pondéré par mois de clôture prévue", en: "Weighted amount by expected closing month"}}}
             - {id: t1, type: object_table, x: 16, y: 520, w: 1400, h: 364, options: {app: {object_set: targets, columns: [title, start_on, end_on, amount, won_amount, reached], titles: {fr: "Objectifs de l'organisation", en: "Targets of the organization"}}}}
             - {id: n1, type: object_form, x: 1432, y: 520, w: 152, h: 100, options: {app: {object_type: sales_target}}}
       # Tendencies from the stream recorded since this version (D722).
@@ -563,29 +553,26 @@ apps:
           canvas: {width: 1600, height: 900}
           widgets:
             - id: s1
-              type: range_bars
+              type: chart
               x: 16
               y: 16
               w: 1568
               h: 280
-              options: {decimals: 0, app: {titles: {fr: "Opportunités ayant atteint chaque étape, depuis le début du suivi", en: "Opportunities that reached each stage, since tracking began"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {transitions: {type_key: opportunity, property: stage}, metrics: [], show: reached}}]
+              options: {chart: crm/opportunities_reached_stage, app: {titles: {fr: "Opportunités ayant atteint chaque étape, depuis le début du suivi", en: "Opportunities that reached each stage, since tracking began"}}}
             - id: s2
-              type: range_bars
+              type: chart
               x: 16
               y: 308
               w: 1568
               h: 280
-              options: {decimals: 0, unit: "%", app: {titles: {fr: "Part passée à l'étape suivante, depuis le début du suivi", en: "Share that reached the next stage, since tracking began"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {transitions: {type_key: opportunity, property: stage}, metrics: [], show: rate}}]
+              options: {chart: crm/opportunities_next_stage, app: {titles: {fr: "Part passée à l'étape suivante, depuis le début du suivi", en: "Share that reached the next stage, since tracking began"}}}
             - id: s3
-              type: range_bars
+              type: chart
               x: 16
               y: 600
               w: 1568
               h: 280
-              options: {decimals: 1, app: {titles: {fr: "Temps moyen dans l'étape, séjours terminés (jours)", en: "Average time in the stage, ended stays (days)"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {transitions: {type_key: opportunity, property: stage}, metrics: [], show: days}}]
+              options: {chart: crm/time_in_stage, app: {titles: {fr: "Temps moyen dans l'étape, séjours terminés (jours)", en: "Average time in the stage, ended stays (days)"}}}
       - key: prospecting
         name: Prospecting
         names: {fr: "Prospection"}
@@ -593,45 +580,40 @@ apps:
           canvas: {width: 1600, height: 1320}
           widgets:
             - id: f1
-              type: range_bars
+              type: chart
               x: 16
               y: 16
               w: 776
               h: 428
-              options: {decimals: 0, app: {titles: {fr: "Pistes ayant atteint chaque statut, depuis le début du suivi", en: "Leads that reached each status, since tracking began"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {transitions: {type_key: lead, property: status}, metrics: [], show: reached}}]
+              options: {chart: crm/leads_reached_status, app: {titles: {fr: "Pistes ayant atteint chaque statut, depuis le début du suivi", en: "Leads that reached each status, since tracking began"}}}
             - id: f2
-              type: range_bars
+              type: chart
               x: 808
               y: 16
               w: 776
               h: 428
-              options: {decimals: 0, unit: "%", app: {titles: {fr: "Part passée au statut suivant, depuis le début du suivi", en: "Share that reached the next status, since tracking began"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {transitions: {type_key: lead, property: status}, metrics: [], show: rate}}]
+              options: {chart: crm/leads_next_status, app: {titles: {fr: "Part passée au statut suivant, depuis le début du suivi", en: "Share that reached the next status, since tracking began"}}}
             - id: p1
-              type: range_bars
+              type: chart
               x: 16
               y: 456
               w: 512
               h: 428
-              options: {decimals: 0, app: {variable: lead_status, titles: {fr: "Pistes par statut, aujourd'hui", en: "Leads by status, today"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {object_set: all_leads, group_by: [{property: status}], metrics: [{key: n, op: count}], show: n}}]
+              options: {chart: crm/leads_by_status, app: {titles: {fr: "Pistes par statut, aujourd'hui", en: "Leads by status, today"}}}
             - id: p2
-              type: range_bars
+              type: chart
               x: 544
               y: 456
               w: 512
               h: 428
-              options: {decimals: 0, app: {titles: {fr: "Pistes par source", en: "Leads by source"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {object_set: all_leads, group_by: [{property: source}], metrics: [{key: n, op: count}], show: n}}]
+              options: {chart: crm/leads_by_source, app: {titles: {fr: "Pistes par source", en: "Leads by source"}}}
             - id: p3
-              type: range_bars
+              type: chart
               x: 1072
               y: 456
               w: 512
               h: 428
-              options: {decimals: 0, unit: "%", app: {titles: {fr: "Pistes converties par source (converties / toutes)", en: "Leads converted by source (converted / all)"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {object_set: all_leads, group_by: [{property: source}], metrics: [{key: converted, op: count, where: {key: status, op: eq, value: converted}}, {key: all, op: count}, {key: rate, ratio: [converted, all], percent: true}], show: rate}}]
+              options: {chart: crm/leads_converted_by_source, app: {titles: {fr: "Pistes converties par source (converties / toutes)", en: "Leads converted by source (converted / all)"}}}
             - {id: t1, type: object_table, x: 16, y: 900, w: 1568, h: 404, options: {app: {object_set: leads_with_status, params: {status: lead_status}, columns: [title, status, company, source, received_on], variable: lead, screen: leads, titles: {fr: "Pistes du statut choisi : cliquez un statut dans « Pistes par statut, aujourd'hui »", en: "Leads in the chosen status: click a status in “Leads by status, today”"}}}}
       - key: shows
         name: Trade shows
@@ -642,14 +624,13 @@ apps:
             - {id: t1, type: object_table, x: 16, y: 16, w: 1400, h: 560, options: {app: {object_set: trade_shows, columns: [title, start_on, end_on, city, list], titles: {fr: "Salons", en: "Trade shows"}}}}
             - {id: n1, type: object_form, x: 1432, y: 16, w: 152, h: 100, options: {app: {object_type: show}}}
             - id: l1
-              type: range_bars
+              type: chart
               title: Leads from lists
               x: 16
               y: 592
               w: 1400
               h: 292
-              options: {app: {titles: {fr: "Pistes issues des listes", en: "Leads from lists"}}}
-              source: [{metric: "", device_id: "", window: 1h, objects: {object_set: all_leads, group_by: [{hops: [{link_type: from_list, direction: out}]}], metrics: [{key: leads, op: count}], show: leads}}]
+              options: {chart: crm/leads_by_list, app: {titles: {fr: "Pistes issues des listes", en: "Leads from lists"}}}
       - key: opportunity
         name: Opportunity
         names: {fr: "Opportunité"}

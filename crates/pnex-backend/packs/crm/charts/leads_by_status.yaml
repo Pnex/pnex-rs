@@ -1,0 +1,23 @@
+apiVersion: pnex.io/v1
+kind: Chart
+metadata: { name: leads_by_status }
+spec:
+  name: "Leads by status, today"
+  names: {fr: "Pistes par statut, aujourd'hui"}
+  data:
+    source:
+      metric: ""
+      device_id: ""
+      window: 1h
+      objects:
+        object_set: all_leads
+        group_by: [{property: status}]
+        metrics: [{key: n, op: count}]
+  emits: { status_key: lead_status }
+  echarts:
+    tooltip: {}
+    grid: { left: 0, right: 48, top: 8, bottom: 0 }
+    xAxis: { type: value, show: false }
+    yAxis: { type: category, rowHeight: 32, inverse: true, axisTick: { show: false }, axisLine: { show: false } }
+    series:
+      - { type: bar, barMaxWidth: 16, encode: { x: n, y: status }, label: { show: true, position: right } }

@@ -1,0 +1,22 @@
+apiVersion: pnex.io/v1
+kind: Chart
+metadata: { name: weighted_amount_by_month }
+spec:
+  name: "Weighted amount by expected closing month"
+  names: {fr: "Montant pondéré par mois de clôture prévue"}
+  data:
+    source:
+      metric: ""
+      device_id: ""
+      window: 1h
+      objects:
+        object_set: open_opportunities
+        group_by: [{property: expected_close, bucket: month}]
+        metrics: [{key: total, op: sum, property: amount, weight: probability}]
+  echarts:
+    tooltip: {}
+    grid: { left: 0, right: 96, top: 8, bottom: 0 }
+    xAxis: { type: value, show: false }
+    yAxis: { type: category, rowHeight: 32, inverse: true, axisTick: { show: false }, axisLine: { show: false } }
+    series:
+      - { type: bar, barMaxWidth: 16, encode: { x: total, y: expected_close }, label: { show: true, position: right, formatter: "{@total} {@currency}" } }
