@@ -1311,13 +1311,38 @@ pub async fn bundle_of<C: ConnectionTrait>(
     run: Uuid,
     kind: InstructionKind,
 ) -> Result<Option<Vec<u8>>, DbErr> {
-    let texts = texts_of(db, org_id, run, kind).await?;
+    let mut texts = texts_of(db, org_id, run, kind).await?;
+    if kind == InstructionKind::Skill && asks_code(db, org_id, run).await? {
+        // Ours wins over a skill of the org with the same name.
+        texts.retain(|(name, _)| name != CODE_SKILL);
+        texts.push((
+            CODE_SKILL.into(),
+            include_str!("agent_query_code.md").into(),
+        ));
+    }
     if texts.is_empty() {
         return Ok(None);
     }
     tar_of(&texts)
         .map(Some)
         .map_err(|e| DbErr::Custom(e.to_string()))
+}
+
+/// The skill that explains [`asks_code`] to the agent.
+const CODE_SKILL: &str = "pnex-code-map";
+
+/// The agent of the run may ask the code map from its sandbox (code-map.md D1373).
+async fn asks_code<C: ConnectionTrait>(db: &C, org_id: i64, run: Uuid) -> Result<bool, DbErr> {
+    Ok(db
+        .query_one_raw(stmt(
+            "SELECT 1 AS ok FROM agent_runs a JOIN agent_versions av \
+               ON av.agent_id = a.agent_id AND av.number = a.agent_version \
+             WHERE a.org_id = $1 AND $2 IN (a.id, a.job_id) \
+               AND av.spec->'tools' @> '[\"query_code\"]'::jsonb",
+            vec![org_id.into(), run.into()],
+        ))
+        .await?
+        .is_some())
 }
 
 /// The entry of the `skills` or `prompts` input the transfer containers get with the claim.

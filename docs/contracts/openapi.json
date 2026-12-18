@@ -30007,7 +30007,8 @@
           "timestamp",
           "uuid",
           "choice",
-          "json"
+          "json",
+          "table"
         ],
         "type": "string"
       },
@@ -42864,6 +42865,91 @@
           }
         ],
         "summary": "LLM call of a run, Anthropic protocol",
+        "tags": [
+          "agent-runs"
+        ]
+      }
+    },
+    "/api/v1/agent-gateway/v1/tools/{name}": {
+      "post": {
+        "description": "Called from a sandbox with its run token (`x-api-key` or bearer), while the run runs. Runs a read-only tool that the record of its agent names (`query_code`: the code maps of the org), with the rights and the clearances of the service account of the agent. The body holds the arguments of the tool. A marked Table also needs the clearance of the person who started the run. Counted like a model call, against the run and the day of the org.",
+        "operationId": "agent_gateway_tool",
+        "parameters": [
+          {
+            "description": "Tool of the agent's record",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "description": "Arguments of the tool; `{}` lists the questions of `query_code`",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Answer of the tool"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`agent-gateway-invalid`, or the code of the refused question"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`agent-run-unauthorized`"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied`: the tool is not in the record, or the account lacks the right"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`agent-run-llm-budget` or `agent-gateway-quota` (args `cap`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Question of a run to PneX",
         "tags": [
           "agent-runs"
         ]

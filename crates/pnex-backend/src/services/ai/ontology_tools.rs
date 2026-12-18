@@ -221,7 +221,7 @@ pub async fn describe_ontology(deps: &ToolDeps<'_>) -> Result<ToolOutcome, ToolE
 /// What the member may not read (crm.md D443), with the schema it needs.
 /// The member's mask: classification (D443) and marked objects (governance.md D801).
 /// Without a known member every marked object stays hidden.
-async fn redaction(deps: &ToolDeps<'_>) -> Result<onto::redact::Redaction, ToolError> {
+pub(super) async fn redaction(deps: &ToolDeps<'_>) -> Result<onto::redact::Redaction, ToolError> {
     let user = deps.actor.as_ref().and_then(|a| a.user_id).unwrap_or(-1);
     onto::redact::Redaction::of(|p| deps.grants.can(p))
         .with_markings(deps.db, deps.org_id, user)

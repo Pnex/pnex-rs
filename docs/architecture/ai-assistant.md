@@ -197,6 +197,7 @@ Le registre est le `match` de `tools::dispatch`. La garde `registry_contains_onl
 | Calendrier | `list_calendar`, `propose_occurrence_change` | `calendar_tools.rs` |
 | Marchés | `market_figures`, `market_rule_test`, `market_session` | `market_tools.rs` |
 | Documents | `search_docs`, `read_chunk`, `open_page` | `doc_tools.rs` |
+| Carte du code (`code-map.md` §6.3) | `query_code` | `code_tools.rs` |
 | Règles de sites | `list_site_recipes`, `get_site_recipe`, `try_site_recipe`, `get_site_recipe_run`, `propose_site_recipe` | `site_tools.rs` |
 | Mail | `list_mailboxes`, `list_mails`, `read_mail` | `mail_tools.rs` |
 

@@ -16,6 +16,7 @@ use crate::state::toasts;
 use pnex_core::agent_runs::{ArtifactOutput, RunCache, RunRepo, RunService};
 use pnex_core::agents::{
     Agent, AgentLevel, AgentRole, AgentSpec, AgentToolInfo, AgentUpdate, AgentVersion, GateMode,
+    HOSTED_TOOLS,
 };
 use pnex_core::ai_instructions::{PromptPin, SkillPin};
 
@@ -188,6 +189,12 @@ impl Draft {
         }
         AgentSpec {
             environment_id: (!self.environment_id.is_empty()).then(|| self.environment_id.clone()),
+            tools: self
+                .tools
+                .iter()
+                .filter(|t| HOSTED_TOOLS.contains(&t.as_str()))
+                .cloned()
+                .collect(),
             command: lines(&self.command),
             env: map(&self.env),
             outputs: self
@@ -402,6 +409,10 @@ pub(super) fn AgentEditor(agent_id: String, on_back: Callback<()>) -> Element {
     let open_list = history_versions.clone();
     let restore_list = history_versions;
     let hosted = draft().level == AgentLevel::Hosted;
+    let tools_hint = match hosted {
+        true => t!("agents-edit-tools-hosted-hint").to_string(),
+        false => t!("agents-edit-tools-hint").to_string(),
+    };
     let locked = !can_write;
     rsx! {
         EditorShell {
@@ -474,15 +485,13 @@ pub(super) fn AgentEditor(agent_id: String, on_back: Callback<()>) -> Element {
                             locked,
                             WhereFields { draft }
                         }
-                        if !hosted {
-                            Section {
-                                title: t!("agents-edit-tools").to_string(),
-                                hint: t!("agents-edit-tools-hint").to_string(),
-                                locked,
-                                ToolsSection { draft, role: current.role }
-                                if draft().needs_validator() {
-                                    ValidatorField { draft, self_id: current.id.clone() }
-                                }
+                        Section {
+                            title: t!("agents-edit-tools").to_string(),
+                            hint: tools_hint.clone(),
+                            locked,
+                            ToolsSection { draft, role: current.role, hosted }
+                            if !hosted && draft().needs_validator() {
+                                ValidatorField { draft, self_id: current.id.clone() }
                             }
                         }
                         Section {
@@ -781,33 +790,40 @@ fn LevelField(draft: Signal<Draft>) -> Element {
     }
 }
 
-/// The assistant tools an internal agent may call, and its most steps (D785).
+/// The assistant tools an internal agent may call, and its most steps (D785). A hosted
+/// agent has the few reads its sandbox may ask for (D1373).
 #[component]
-fn ToolsSection(draft: Signal<Draft>, role: AgentRole) -> Element {
+fn ToolsSection(draft: Signal<Draft>, role: AgentRole, hosted: bool) -> Element {
     let mut draft = draft;
     let tools = use_resource(move || async move { api::hosted_agents::agent_tools().await });
     let d = draft();
     let list = match &*tools.value().read() {
-        Some(Ok(list)) => list.clone(),
+        Some(Ok(list)) => list
+            .iter()
+            .filter(|t| !hosted || HOSTED_TOOLS.contains(&t.name.as_str()))
+            .cloned()
+            .collect(),
         _ => Vec::new(),
     };
     let viewer = role == AgentRole::Viewer;
     rsx! {
         div { class: "space-y-3",
-            div { class: "max-w-xs",
-                label { r#for: "agent-edit-max-steps", class: FIELD_LABEL,
-                    {t!("agents-field-max-steps")}
+            if !hosted {
+                div { class: "max-w-xs",
+                    label { r#for: "agent-edit-max-steps", class: FIELD_LABEL,
+                        {t!("agents-field-max-steps")}
+                    }
+                    input {
+                        id: "agent-edit-max-steps",
+                        class: INPUT,
+                        r#type: "number",
+                        value: "{d.max_steps}",
+                        oninput: move |e| draft.write().max_steps = e.value(),
+                    }
+                    p { class: "text-xs text-slate mt-1", {t!("agents-field-max-steps-hint")} }
                 }
-                input {
-                    id: "agent-edit-max-steps",
-                    class: INPUT,
-                    r#type: "number",
-                    value: "{d.max_steps}",
-                    oninput: move |e| draft.write().max_steps = e.value(),
-                }
-                p { class: "text-xs text-slate mt-1", {t!("agents-field-max-steps-hint")} }
             }
-            if viewer {
+            if viewer && !hosted {
                 p { class: "text-xs text-slate", {t!("agents-edit-tools-viewer")} }
             }
             div { class: "max-h-80 overflow-auto rounded-md border border-gray-200 divide-y divide-gray-100",

@@ -247,13 +247,24 @@ pub struct AgentRunStart {
     pub ticket: Option<crate::agent_chains::WorkTicket>,
 }
 
+/// The tools a hosted agent may call through the gateway (code-map.md D1373). Reads only:
+/// nothing a sandbox sends is ever a write.
+pub const HOSTED_TOOLS: &[&str] = &["query_code"];
+
 /// `(field, token)` of the first problem of a record.
 pub fn spec_error(spec: &AgentSpec) -> Option<(&'static str, &'static str)> {
     match spec.level {
         AgentLevel::Hosted => {
             // No environment yet is allowed: the readiness of a run says it (D1119).
-            if !spec.tools.is_empty() {
+            if !spec
+                .tools
+                .iter()
+                .all(|t| HOSTED_TOOLS.contains(&t.as_str()))
+            {
                 return Some(("tools", "internal_only"));
+            }
+            if spec.tools.len() > HOSTED_TOOLS.len() {
+                return Some(("tools", "duplicate"));
             }
             if spec.max_steps.is_some() {
                 return Some(("max_steps", "internal_only"));
@@ -344,7 +355,10 @@ pub fn spec_error(spec: &AgentSpec) -> Option<(&'static str, &'static str)> {
     }
     // The skills and the prompts arrive under these input names.
     let taken = |name: &str| spec.inputs.iter().any(|i| i == name);
-    if (!spec.skills.is_empty() && taken(crate::ai_instructions::SKILLS_INPUT))
+    // The tools of a hosted agent are explained by a skill of their own.
+    let skills =
+        !spec.skills.is_empty() || (spec.level == AgentLevel::Hosted && !spec.tools.is_empty());
+    if (skills && taken(crate::ai_instructions::SKILLS_INPUT))
         || (!spec.prompts.is_empty() && taken(crate::ai_instructions::PROMPTS_INPUT))
     {
         return Some(("inputs", "reserved"));
@@ -647,6 +661,15 @@ mod tests {
         let mut hosted = spec();
         hosted.tools = vec!["list_flows".into()];
         assert_eq!(spec_error(&hosted), Some(("tools", "internal_only")));
+        hosted.tools = vec!["query_code".into()];
+        assert_eq!(spec_error(&hosted), None);
+        hosted
+            .inputs
+            .push(crate::ai_instructions::SKILLS_INPUT.into());
+        assert_eq!(spec_error(&hosted), Some(("inputs", "reserved")));
+        hosted.inputs.pop();
+        hosted.tools.push("query_code".into());
+        assert_eq!(spec_error(&hosted), Some(("tools", "duplicate")));
         let mut hosted = spec();
         hosted.environment_id = None;
         assert_eq!(spec_error(&hosted), None);

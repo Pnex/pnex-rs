@@ -552,7 +552,9 @@ macro_rules! bound {
                     args.add(text.and_then(|t| t.parse::<chrono::DateTime<chrono::Utc>>().ok()))
                 }
                 ParamKind::Uuid => args.add(bound!(@uuid $args, text)),
-                ParamKind::Text | ParamKind::Choice | ParamKind::Json => args.add(text.map(str::to_string)),
+                ParamKind::Text | ParamKind::Choice | ParamKind::Json | ParamKind::Table => {
+                    args.add(text.map(str::to_string))
+                }
             };
             added.map_err(|e| sql_refused(sqlx::Error::Encode(e)))?;
         }

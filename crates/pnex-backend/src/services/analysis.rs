@@ -296,10 +296,13 @@ pub async fn ask(
                 ));
             }
             _ if Instant::now() > until => {
+                // Nobody waits for it any more: it must not take the turn of another.
+                let waiting = "id = $1 AND state = 'queued'";
+                forget(db, store, waiting, vec![id.into()]).await?;
                 break Err(AnalysisError::Coded(
                     err_codes::ANALYSIS_TIMEOUT,
                     Value::Null,
-                ))
+                ));
             }
             _ => {}
         }

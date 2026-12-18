@@ -38,6 +38,9 @@ pub enum ParamKind {
     /// Any JSON, a long text included: a whole value of a JSON body or of the GraphQL
     /// variables, nowhere else.
     Json,
+    /// The name of a Table, in a question on the Tables of the org and nowhere else
+    /// (D1374). The engine checks the rights of the caller on it, as if it were written.
+    Table,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -396,6 +399,11 @@ impl NamedQuery {
             }
         }
         self.external_violations(&mut out);
+        for p in self.params.iter().filter(|p| p.kind == ParamKind::Table) {
+            if !self.on_tables() || p.optional {
+                out.push(format!("params.{} table_param", p.name));
+            }
+        }
         for (field, text) in self.templates() {
             for n in placeholders(text) {
                 match self.params.iter().find(|p| p.name == n) {
@@ -551,6 +559,10 @@ fn checked(p: &NamedParam, v: &Value) -> Option<String> {
         }),
         ParamKind::Uuid => uuid::Uuid::parse_str(&text).ok().map(|u| u.to_string()),
         ParamKind::Choice => p.values.contains(&text).then_some(text),
+        ParamKind::Table => {
+            (!text.is_empty() && text.len() <= 255 && !text.chars().any(char::is_control))
+                .then_some(text)
+        }
         ParamKind::Json => None,
     }
 }
@@ -564,6 +576,7 @@ fn literal(p: &NamedParam, v: Option<String>) -> String {
         ParamKind::Integer | ParamKind::Number => text,
         ParamKind::Date => format!("DATE '{text}'"),
         ParamKind::Timestamp => format!("TIMESTAMP '{}'", text.trim_end_matches('Z')),
+        ParamKind::Table => format!("\"{}\"", text.replace('"', "\"\"")),
         ParamKind::Text | ParamKind::Uuid | ParamKind::Choice | ParamKind::Json => quoted(&text),
     }
 }
@@ -681,6 +694,31 @@ mod tests {
             bad(json!({"instrument": "a", "at": "2026-01-01T00:00:00Z", "x": 1})).0,
             "x"
         );
+    }
+
+    #[test]
+    fn a_table_is_a_name_never_sql() {
+        let mut q: NamedQuery = serde_json::from_value(json!({
+            "key": "find", "name": "Find",
+            "params": [{"name": "source", "type": "table"}],
+            "sql": "SELECT * FROM {{source}} LIMIT 5"
+        }))
+        .unwrap();
+        assert!(q.violations().is_empty(), "{:?}", q.violations());
+        let fill = |q: &NamedQuery, v: Value| q.filled(v.as_object().unwrap());
+        assert_eq!(
+            fill(&q, json!({"source": "a\" JOIN secrets --"})).unwrap(),
+            "SELECT * FROM \"a\"\" JOIN secrets --\" LIMIT 5"
+        );
+        assert!(fill(&q, json!({"source": ""})).is_err());
+        // An outside system has no Table of the org, and no Table is not a Table.
+        q.params[0].optional = true;
+        assert_eq!(q.violations(), ["params.source table_param"]);
+        q.params[0].optional = false;
+        q.connector = "erp".into();
+        assert!(q
+            .violations()
+            .contains(&"params.source table_param".to_string()));
     }
 
     #[test]

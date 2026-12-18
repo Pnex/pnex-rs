@@ -36,6 +36,7 @@ pub fn routes() -> Routes {
             "/agent-gateway/v1/chat/completions",
             post(gateway_openai).layer(axum::extract::DefaultBodyLimit::max(GATEWAY_BODY_MAX)),
         )
+        .add("/agent-gateway/v1/tools/{name}", post(gateway_tool))
 }
 
 pub fn openapi() -> utoipa::openapi::OpenApi {
@@ -50,7 +51,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             chain,
             close_chain,
             gateway_anthropic,
-            gateway_openai
+            gateway_openai,
+            gateway_tool
         ),
         components(schemas(pnex_core::runners::RunnerJobLogLine))
     )]
@@ -455,6 +457,21 @@ fn gateway_error(e: GatewayError) -> Error {
             "The request body is not a JSON object.",
             None,
         ),
+        GatewayError::ToolDenied => super::coded_error(
+            StatusCode::FORBIDDEN,
+            err_codes::ACCESS_DENIED,
+            "The record of the agent does not give it this tool.",
+            None,
+        ),
+        GatewayError::Tool(e) => {
+            let code = e.code.unwrap_or(err_codes::AGENT_GATEWAY_INVALID);
+            let status = if code == err_codes::ACCESS_DENIED {
+                StatusCode::FORBIDDEN
+            } else {
+                StatusCode::BAD_REQUEST
+            };
+            super::coded_error(status, code, e.message, e.args)
+        }
         GatewayError::Upstream(e) => {
             tracing::warn!(error = %e, "agent gateway upstream call failed");
             super::coded_error(
@@ -533,4 +550,38 @@ async fn gateway_openai(
     body: Bytes,
 ) -> Result<Response> {
     gateway(&ctx, Protocol::OpenAi, &headers, body).await
+}
+
+/// `POST /api/v1/agent-gateway/v1/tools/{name}`
+#[utoipa::path(
+    post,
+    path = "/api/v1/agent-gateway/v1/tools/{name}",
+    tag = "agent-runs",
+    operation_id = "agent_gateway_tool",
+    summary = "Question of a run to PneX",
+    description = "Called from a sandbox with its run token (`x-api-key` or bearer), while the run runs. Runs a read-only tool that the record of its agent names (`query_code`: the code maps of the org), with the rights and the clearances of the service account of the agent. The body holds the arguments of the tool. A marked Table also needs the clearance of the person who started the run. Counted like a model call, against the run and the day of the org.",
+    params(("name" = String, Path, description = "Tool of the agent's record")),
+    request_body(content = serde_json::Value, description = "Arguments of the tool; `{}` lists the questions of `query_code`"),
+    responses(
+        (status = 200, description = "Answer of the tool", body = serde_json::Value),
+        (status = 400, description = "`agent-gateway-invalid`, or the code of the refused question", body = crate::openapi::ErrorDetail),
+        (status = 401, description = "`agent-run-unauthorized`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`: the tool is not in the record, or the account lacks the right", body = crate::openapi::ErrorDetail),
+        (status = 429, description = "`agent-run-llm-budget` or `agent-gateway-quota` (args `cap`)", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = []))
+)]
+async fn gateway_tool(
+    State(ctx): State<AppContext>,
+    Path(name): Path<String>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Result<Response> {
+    let run = run_of(&ctx, &headers).await?;
+    let args: serde_json::Value =
+        serde_json::from_slice(&body).map_err(|_| gateway_error(GatewayError::Invalid))?;
+    let answer = agent_gateway::ask(&ctx, run, &name, &args)
+        .await
+        .map_err(gateway_error)?;
+    format::json(answer)
 }

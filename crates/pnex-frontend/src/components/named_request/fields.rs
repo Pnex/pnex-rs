@@ -26,7 +26,7 @@ const METHODS: [(HttpMethod, &str); 5] = [
     (HttpMethod::Delete, "DELETE"),
 ];
 
-const PARAM_KINDS: [ParamKind; 8] = [
+const PARAM_KINDS: [ParamKind; 9] = [
     ParamKind::Text,
     ParamKind::Integer,
     ParamKind::Number,
@@ -35,6 +35,7 @@ const PARAM_KINDS: [ParamKind; 8] = [
     ParamKind::Uuid,
     ParamKind::Choice,
     ParamKind::Json,
+    ParamKind::Table,
 ];
 
 const PAGINGS: [Paging; 5] = [

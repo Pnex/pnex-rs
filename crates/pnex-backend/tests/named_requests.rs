@@ -824,7 +824,10 @@ async fn a_flow_asks_a_bounded_question_on_the_tables() {
 
         let flow = common::deploy_nodes(&ctx.db, org, json!([
             {"id": "saved", "kind": "named_request", "config": {"saved": {"id": id, "version": 1}}},
-            {"id": "here", "kind": "named_request", "config": {"inline": {"definition": by_name}}}
+            {"id": "here", "kind": "named_request", "config": {"inline": {"definition": by_name}}},
+            {"id": "table", "kind": "named_request", "config": {"params": {"source": "companies"},
+                "inline": {"definition": {"name": "Any", "params": [{"name": "source", "type": "table"}],
+                    "sql": "SELECT siren, size FROM {{source}}"}}}}
         ])).await;
         let ask = |node: &'static str, body: Value| {
             let server = &server;
@@ -857,6 +860,13 @@ async fn a_flow_asks_a_bounded_question_on_the_tables() {
             assert!(text.ends_with("name = 'L''Atelier'"), "{text}");
             assert_eq!(tables["companies"], t["id"], "{tables}");
         }
+        // The Table is the one of the node, whatever the message says (D1374).
+        let ((s, r), (text, _)) = tokio::join!(
+            ask("table", json!({"params": {"source": "salaries"}})),
+            common::answer(&ctx.db, rows.clone())
+        );
+        assert_eq!(s, 200, "{r}");
+        assert!(text.ends_with("FROM \"companies\""), "{text}");
         // A person tries it the same way.
         let (tried, _) = tokio::join!(
             api.test(&id, who.clone()),

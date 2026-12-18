@@ -37,6 +37,13 @@ While the organization has no agent, the page explains the three steps: an envir
 - The organization picks that model in the AI settings, under the usage "Hosted agents". Whatever model the agent asks for, the gateway uses this one.
 - The run gets a run token instead of a key. It works only while the run is running: a stop or the end of the run closes it at once.
 
+## Questions on the code
+- A hosted agent can ask the code map of the organization: search the code, find who uses a function, who changed a file. Tick `query_code` under **Tools** in its record.
+- It asks with the rights of its own account: the agent needs the Member role, and a clearance for each marked Table. For a marked Table, the person who started the run needs the clearance too (`marking-required`). Anyone who may see the agents reads the log of a run, so clear an agent only for what they may read.
+- A question counts as a model call, in the budget of the run and in the day of the organization.
+- The run then gets a skill, `pnex-code-map`, that explains how to ask. The pack `code_map` must be installed.
+- `access-denied` in the run: the tool is not ticked in the version the run started from, or the agent is a viewer.
+
 ## The journal of a run
 - When a run ends, its runner sends the last lines of each container of the sandbox: clone, test services, setup, then the agent, in that order.
 - The secrets of the run are masked, and so is anything shaped like a known credential. A container with more output keeps its last lines only, marked as such.

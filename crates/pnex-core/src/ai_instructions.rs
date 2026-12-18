@@ -366,7 +366,7 @@ fn value_text(p: &NamedParam, v: &serde_json::Value) -> Option<String> {
         ParamKind::Uuid => uuid::Uuid::parse_str(&text).is_ok(),
         ParamKind::Choice => p.values.contains(&text),
         // Refused by the check of a prompt.
-        ParamKind::Json => false,
+        ParamKind::Json | ParamKind::Table => false,
     };
     ok.then_some(text)
 }
@@ -437,7 +437,7 @@ pub fn template_error(
         if !name_ok(&p.name)
             || (p.kind == ParamKind::Choice) == p.values.is_empty()
             || p.default.is_some()
-            || p.kind == ParamKind::Json
+            || matches!(p.kind, ParamKind::Json | ParamKind::Table)
         {
             return Some(("params", format!("invalid:{}", p.name)));
         }

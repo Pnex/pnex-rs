@@ -50,6 +50,16 @@ const ENGINE_WORDS: &[(&str, &str)] = &[
 /// the pack or to a declaration (external-apps.md §3.6). (file, keys, reason).
 const COUPLED: &[(&str, &[&str], &str)] = &[
     (
+        "pnex-pipeline-read/src",
+        &["module"],
+        "a module of source code, as the grammars name it (code-map.md)",
+    ),
+    (
+        "pnex-backend/src/services/ai/code_tools.rs",
+        &["code_map"],
+        "the tool asks the named requests of this pack (code-map.md D1373)",
+    ),
+    (
         "pnex-core/src/analysis.rs",
         &["lead"],
         "SQL window function of a query",

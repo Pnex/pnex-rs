@@ -104,7 +104,7 @@ fn arguments(values: &[(ParamKind, Option<String>)]) -> Result<PgArguments, &'st
                 args.add(text.and_then(|t| t.parse::<chrono::DateTime<chrono::Utc>>().ok()))
             }
             ParamKind::Uuid => args.add(text.and_then(|t| uuid::Uuid::parse_str(t).ok())),
-            ParamKind::Text | ParamKind::Choice | ParamKind::Json => {
+            ParamKind::Text | ParamKind::Choice | ParamKind::Json | ParamKind::Table => {
                 args.add(text.map(str::to_string))
             }
         }

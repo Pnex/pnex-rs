@@ -284,7 +284,7 @@ La clé du fournisseur n'entre jamais dans le bac (D385). Le bac reçoit le toke
 - **Fournisseur** : clé propre de l'agent (`provider_id`, D710), sinon l'usage `agent`, sinon le défaut de l'org. La passerelle remplace le `model` du harnais par celui de l'org.
 - **Protocoles** : Anthropic et OpenAI-compatible, sans traduction. Un écart rend `agent-gateway-protocol-mismatch`.
 - **Budget** : `llm_calls_max` par run (200 par défaut, 10 000 au plus) et compteur quotidien `llm-agent` par org (`settings.ai.agent_daily_calls`, 5 000). Ce budget ne touche ni l'assistant ni les flows (D384).
-- **Journal (D709)** : un événement par appel dans le stream O2 `agent_llm_calls` : run, fournisseur, modèle, statut, tokens, latence, empreintes SHA-256 de la requête et de la réponse. Jamais le contenu.
+- **Journal (D709)** : un événement par appel dans le stream O2 `agent_llm_calls` : run, fournisseur, modèle, statut, tokens, latence, empreintes SHA-256 de la requête et de la réponse. Jamais le contenu. Une question à PNeX va dans `agent_tool_calls` (`code-map.md` §3.4).
 - **Limites** : corps de 8 Mo au plus, client HTTP sous la garde d'egress R8, sans redirection.
 - **Adresse** : `PNEX_AGENT_GATEWAY_URL`, sinon `https://$PNEX_PROD_HOST`. Sans elle, le job échoue au claim.
 
@@ -1029,7 +1029,7 @@ Décisions liées, définies ailleurs : D123, D144 (`ai-assistant.md`, `security
 | Registres | `/image-registries`, `…/{id}`, `…/{id}/test` | `image-registries:*` |
 | Runners (org) | `GET /runners`, `DELETE /runners/{id}`, `POST /runners/join-tokens`, `GET/POST /runner-jobs` | `runners:*` |
 | Runner (machine) | `POST /runner/register`, `/runner/jobs/claim`, `…/{id}/heartbeat`, `…/logs`, `…/sbom`, `…/finish` | `Machine` |
-| Bac (machine) | `POST /agent-gateway/v1/messages`, `…/v1/chat/completions`, `/agent-transfer/inputs/{name}`, `/outputs/{name}`, `/caches/{name}` | `Machine` (token de run, jeton `pnart_`) |
+| Bac (machine) | `POST /agent-gateway/v1/messages`, `…/v1/chat/completions`, `…/v1/tools/{name}` (`code-map.md` D1373), `/agent-transfer/inputs/{name}`, `/outputs/{name}`, `/caches/{name}` | `Machine` (token de run, jeton `pnart_`) |
 | Règles | Une règle est un pipeline d'org (`/pipelines`, PE5.5). `/navigations`, `/navigations/{id}` (`files`, `live`), `GET /pipelines/{id}/flows`, `GET /web-sites` | `pipelines:read`, `browse:use` pour jouer |
 | Navigateurs | `/browser-endpoints`, `…/{id}`, `…/{id}/test` | `browser-endpoints:*` |
 | Système | `GET/PUT /system/agent-limits` | `Platform` |

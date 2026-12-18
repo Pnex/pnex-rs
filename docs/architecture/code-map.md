@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | **CM1 et CM2 codés, le reste est proposé.** D1360 à D1365 et D1376 à D1378 sont des choix de Shan du 2026-12-18. Les autres décisions sont proposées. |
+| **Statut** | **CM1 et CM2 codés, CM3 en partie (§7), le reste est proposé.** D1360 à D1365 et D1376 à D1378 sont des choix de Shan du 2026-12-18, D1373 du 2026-12-19. Les autres décisions sont proposées. |
 | **Numérotation** | D1360–D1379 réservées (D1360–D1378 utilisées), lots CM1–CM5. Entrée roadmap P2.59. |
 | **Remplace** | La spec `pnex-ctx` du 2026-12-04, jamais codée (§5.3). |
 | **Repose sur** | `pipelines.md` (pipelines, Tables Iceberg, requêtes nommées), `operational-platform.md` (D998), `agents.md` (D729), `doc-search.md` (P2), `governance.md`, `security.md` |
@@ -92,15 +92,21 @@ sequenceDiagram
 
 L'agent ne relit pas tout le dépôt. Il reçoit seulement les passages utiles, avec leur adresse exacte.
 
-Les agents de PNeX tournent à deux endroits, donc la carte leur arrive de deux façons :
+Tous les agents posent les mêmes questions. Seul le chemin change :
 
 | Agent | Comment il lit la carte |
 |---|---|
-| **Hébergé** : harnais de l'org, dans un bac | Il reçoit une copie de la carte en entrée de son run (D729). Il la lit sur place, sans réseau. |
+| **Hébergé** : harnais de l'org, dans un bac | Il pose ses questions à PNeX par la passerelle qu'il emploie déjà pour son modèle. |
 | **Interne** : boucle du backend, et l'assistant | Il appelle un outil de lecture, `query_code`. |
 | **Client externe** : outil d'une personne, relié par MCP | Il appelle les requêtes nommées par MCP. |
 
-La fiche de l'agent nomme les cartes permises. Un run lit une carte seulement si l'agent et son lanceur en ont le droit.
+Un agent hébergé pose une question seulement si sa fiche nomme l'outil `query_code`. Le run reçoit alors la compétence `pnex-code-map`, qui explique comment demander. Le jeton de run ouvre la passerelle, et il cesse de marcher à la fin du run.
+
+Les droits sont ceux du compte de l'agent : la permission `analysis:run` (rôle Membre) et l'habilitation pour chaque Table marquée. Pour une Table marquée, la personne qui a lancé le run doit aussi avoir l'habilitation. PNeX vérifie ces droits à chaque question.
+
+Une question compte comme un appel au modèle, dans le budget du run et dans le quota du jour de l'org. Le stream O2 `agent_tool_calls` garde le run, l'outil, la question et son statut, jamais les valeurs.
+
+**Danger :** avant d'habiliter un agent à une Table marquée, vérifiez qui lit ses sorties et qui écrit le code qu'il exécute. Un Lecteur lit le journal du run, et un script du dépôt peut poser une question. Ces personnes voient alors des données pour lesquelles elles n'ont pas d'habilitation.
 
 ### 3.5 Comment PNeX lit un dépôt
 
@@ -175,7 +181,7 @@ Un agent fait confiance à la carte : un faux lien est pire qu'un lien absent. L
 12. Le jeton d'un dépôt doit rester au coffre, en lecture seule (R4, R16). L'adresse doit passer la politique de sortie (R8).
 13. Les secrets reconnus dans le code et dans les messages doivent être masqués avant l'écriture.
 14. Le texte d'un dépôt doit arriver à un modèle comme une donnée, jamais comme une consigne. Un agent interne qui a lu une carte ne doit plus écrire sans accord d'une personne (D840).
-15. Les droits sur la carte doivent être relus à chaque question et au départ de chaque run.
+15. Les droits sur la carte doivent être relus à chaque question.
 
 **Danger :** une carte montre le code de tous ses dépôts. Ne donnez une carte qu'aux personnes et aux agents qui peuvent lire tous ses dépôts. Sinon, une personne voit du code que son outil git lui refuse.
 
@@ -206,7 +212,7 @@ Un agent fait confiance à la carte : un faux lien est pire qu'un lien absent. L
 | **D1370** | Un cas ambigu ne donne aucun lien | §3.6 |
 | **D1371** | Les noms partagés relient les dépôts d'une même carte | Voir une API, son appelant et son déploiement ensemble |
 | **D1372** | PNeX lit seulement le code poussé | Un agent connaît déjà ses changements en cours |
-| **D1373** | Un agent hébergé reçoit la carte en entrée de son run. Un agent interne a l'outil `query_code` | Un bac n'a ni S3 ni outil de PNeX. Une question aux Tables attend dans une file, ce qui est trop lent pour un agent |
+| **D1373** | Un agent hébergé pose ses questions par la passerelle, et un agent interne par l'outil `query_code` (choix de Shan, 2026-12-19). Remplace la copie de la carte en entrée du run | Une réponse prend moins de trois secondes sur pnex-rust. Les droits valent à chaque question, et aucune copie ne reste dans le bac |
 | **D1374** | Une requête nommée reçoit un nouveau type de paramètre, `table` : une Table que l'appelant peut lire | Les mêmes questions pour toutes les cartes. Le moteur vérifie le nom, qui ne devient jamais du SQL libre |
 | **D1375** | Aucun LLM n'est nécessaire pour construire une carte | Pas de coût, et un résultat stable |
 
@@ -219,7 +225,7 @@ Un agent fait confiance à la carte : un faux lien est pire qu'un lien absent. L
 - Les services et les routes dans l'ontologie (C15), levée par D1361.
 - La lecture des changements non poussés, remplacée par D1372.
 
-Le reste est repris : différence par branche (C4, D1367), liens entre dépôts (C5, D1371), lecture seule (C8), pas de LLM (C9, D1375), copie donnée au run (C11, D1373), ambiguïté sans lien (C12, D1370). OpenObserve reste une source de logs (C13). Le cœur reste en Rust (C2).
+Le reste est repris : différence par branche (C4, D1367), liens entre dépôts (C5, D1371), lecture seule (C8), pas de LLM (C9, D1375), lecture par le run (C11, D1373), ambiguïté sans lien (C12, D1370). OpenObserve reste une source de logs (C13). Le cœur reste en Rust (C2).
 
 ## 6. Interfaces
 
@@ -267,7 +273,7 @@ steps:
 
 La Table `shop_sources` dit l'état de chaque fichier lu.
 
-L'horaire n'est pas dans ce document : un pipeline d'org le reçoit par `PUT /pipelines/{id}/schedule` (D934). La commande `pnex apply` crée la carte et son connecteur depuis des fichiers YAML gardés dans git (D1350). Le pack `code_map` livre ce document complet comme modèle, avec les questions du §6.3. Il ne contient aucun type d'ontologie.
+L'horaire n'est pas dans ce document : un pipeline d'org le reçoit par `PUT /pipelines/{id}/schedule` (D934). La commande `pnex apply` crée la carte et son connecteur depuis des fichiers YAML gardés dans git (D1350). Le pack `code_map` livre les questions du §6.3. Il ne contient aucun type d'ontologie.
 
 ### 6.2 Tables
 
@@ -294,6 +300,10 @@ L'horaire n'est pas dans ce document : un pipeline d'org le reçoit par `PUT /pi
 | `code_owners` | Qui connaît ce fichier ? |
 | `code_status` | La carte est-elle à jour ? |
 
+Une question reçoit le nom de la Table à lire, par un paramètre de type `table` (D1374). Le moteur vérifie ce nom et le met entre guillemets. Il ne devient jamais du SQL. Dans un flow, la Table s'écrit dans le nœud : un message ne la choisit jamais.
+
+L'outil `query_code` pose ces questions pour l'assistant et pour un agent interne, avec la permission `analysis:run`. Sans question, il donne la liste des questions et des Tables lisibles. Une personne ne voit ni ne lit une Table marquée sans son habilitation. Le code est un contenu extérieur : après sa lecture, une écriture de l'agent attend une personne (D840).
+
 Le §3.4 dit comment chaque agent les pose. Un flow les pose par le nœud `named_request`, 500 lignes au plus par question (D1240). Une personne les pose dans l'assistant ou dans un carnet. Une org peut ajouter ses propres questions en SQL.
 
 ### 6.4 Droits
@@ -315,7 +325,7 @@ La carte reprend les permissions en place (`iam.md`). Une org les change par ses
 |---|---|
 | **CM1** : historique, codé le 2026-12-18 | Brancher un dépôt et demander qui a changé quoi, quand et pourquoi |
 | **CM2** : code, codé le 2026-12-18, sans la lecture d'un fichier SCIP (D1369) | Chercher dans le code, trouver un symbole et ses appelants |
-| **CM3** : agents et flows | Donner une carte à un agent déployé, relier une erreur à ses commits suspects |
+| **CM3** : agents et flows, en partie codé le 2026-12-19 | Poser les questions du §6.3 dans l'assistant, un flow, un agent interne ou un agent hébergé. Reste à faire : relier une erreur à ses commits suspects, et la comparaison ci-dessous |
 | **CM4** : plusieurs dépôts | Suivre une API, une image ou une Table d'un dépôt à l'autre |
 | **CM5** : recherche par le sens | Trouver du code sans connaître ses mots, après `doc-search.md` P2 |
 

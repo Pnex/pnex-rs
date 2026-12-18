@@ -9,6 +9,8 @@ mod common;
 
 use loco_rs::testing::request::{RequestConfig, RequestConfigBuilder};
 use pnex_backend::app::App;
+use pnex_backend::models::_entities::sea_orm_active_enums::OrgMemberRole;
+use pnex_backend::services::ai::tools::{execute, ToolDeps};
 use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, QueryResult, Statement};
 use serde_json::{json, Value};
 use serial_test::serial;
@@ -1712,6 +1714,304 @@ async fn a_pipeline_reads_the_code_of_a_git_repository_and_links_it() {
         let links = &shown["shop_links"];
         assert!(links.contains("scoped") && links.contains("src/cart.rs"));
         assert!(!shown["shop_passages"].contains("q8w7e6r5t4"), "{shown:?}");
+    })
+    .await;
+}
+
+/// A whole code map: the Tables of [`code_doc`] and the history of the same repository.
+fn map_doc() -> String {
+    let mut doc: Value = serde_json::from_str(&code_doc()).unwrap();
+    let history: Value = serde_json::from_str(&git_doc(&["shop/api.git"], &[])).unwrap();
+    let steps = doc["steps"].as_array_mut().unwrap();
+    for mut s in history["steps"].as_array().unwrap().clone() {
+        // `files` is the list of the code reader here.
+        if s["read"]["as"] == "files" || s["write"]["from"] == "files" {
+            continue;
+        }
+        if s["connector"].is_object() {
+            s["connector"]["as"] = json!("past");
+        }
+        if s["read"].is_object() {
+            s["read"]["from"] = json!("past");
+        }
+        if s["sql"].is_object() {
+            s["sql"]["sql"] = json!(
+                "SELECT repo, sha, author, pseudonym(author_email) AS author_id, committed_at, \
+                 subject, message, co_authors, tickets FROM all_commits"
+            );
+        }
+        steps.push(s);
+    }
+    doc.to_string()
+}
+
+async fn alice_id(db: &DatabaseConnection) -> i64 {
+    let rows = sql(db, "SELECT id FROM users WHERE email = 'alice@example.com'").await;
+    rows[0].try_get("", "id").unwrap()
+}
+
+/// `user` asking through the assistant, with a role.
+fn code_reader(
+    ctx: &loco_rs::app::AppContext,
+    org_id: i64,
+    user: i64,
+    role: OrgMemberRole,
+) -> ToolDeps<'_> {
+    ToolDeps {
+        db: &ctx.db,
+        org_id,
+        grants: pnex_backend::services::iam::Grants::managed(&role),
+        prov: pnex_core::provenance::Provenance {
+            source_ref: "assistant:1".into(),
+            ..Default::default()
+        },
+        o2: None,
+        config: Some(&ctx.config),
+        app: Some(ctx),
+        actor: Some(pnex_backend::services::ontology::Actor {
+            user_id: Some(user),
+            role,
+            source_ref: "assistant:1".into(),
+            ai: Default::default(),
+            transitions: Default::default(),
+            source_dates: false,
+        }),
+        frozen_at: None,
+    }
+}
+
+/// The questions of the pack `code_map` on a real map, asked as an agent asks them
+/// (code-map.md §6.3, D1373, D1374).
+#[tokio::test]
+#[serial]
+async fn the_questions_on_the_code_answer_from_a_git_map() {
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path().join("shop/api.git");
+        std::fs::create_dir_all(dir.join("src")).unwrap();
+        git(&dir, &["init", "-q", "-b", "main"]);
+        let write = |name: &str, code: &str| std::fs::write(dir.join("src").join(name), code);
+        write("cart.rs", "fn total() -> i64 { 0 }\n").unwrap();
+        git(&dir, &["add", "."]);
+        git(&dir, &["commit", "-qm", "Add the cart"]);
+        // The dates of git count in seconds.
+        std::thread::sleep(std::time::Duration::from_millis(1100));
+        write("cart.rs", "fn total() -> i64 {\n    // sum of the basket\n    1\n}\n").unwrap();
+        write("pay.rs", "use crate::cart::total;\nfn pay() {\n    total();\n}\n").unwrap();
+        write("api.rs", "use crate::pay::pay;\nfn checkout() {\n    pay();\n}\n").unwrap();
+        git(&dir, &["add", "-A"]);
+        git(&dir, &["commit", "-qm", "Fix the basket total SHOP-7"]);
+        let (port, _) = spawn_git(root.path().to_path_buf()).await;
+        let connector = json!({ "name": "forge", "kind": "git", "host": "127.0.0.1",
+            "port": port, "tls": false, "password": { "value": "tok" } });
+        let (s, c) = api.call("POST", "/api/v1/connectors", Some(connector)).await;
+        assert_eq!(s, 201, "{c}");
+        let p = api.save("map", &map_doc()).await;
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
+
+        let alice = alice_id(&ctx.db).await;
+        let deps = |role| code_reader(&ctx, org, alice, role);
+        let owner = deps(OrgMemberRole::Owner);
+        let e = execute(&owner, "query_code", &json!({})).await.unwrap_err();
+        assert!(e.message.contains("not installed"), "{}", e.message);
+        let (s, r) = api
+            .call("POST", "/api/v1/ontology/packs/code_map/install", None)
+            .await;
+        assert_eq!(s, 200, "{r}");
+        let e = execute(&deps(OrgMemberRole::Viewer), "query_code", &json!({}))
+            .await
+            .unwrap_err();
+        assert_eq!(e.code, Some("access-denied"), "a viewer has no analysis:run");
+
+        // Without a question: what can be asked, and on which Tables.
+        let listed = execute(&owner, "query_code", &json!({})).await.unwrap().value;
+        assert_eq!(listed["questions"].as_array().unwrap().len(), 8, "{listed}");
+        assert_eq!(
+            listed["tables"],
+            json!({ "passages": ["shop_passages"], "symbols": ["shop_symbols"],
+                "links": ["shop_links"], "sources": ["shop_files"],
+                "commits": ["shop_commits"], "changes": ["shop_changes"] })
+        );
+
+        let ask = |question: &'static str, params: Value| {
+            let owner = &owner;
+            async move {
+                let args = json!({ "question": question, "params": params });
+                execute(owner, "query_code", &args)
+                    .await
+                    .unwrap_or_else(|e| panic!("{question}: {}", e.message))
+                    .value["rows"]
+                    .clone()
+            }
+        };
+        let found = ask("code_search", json!({ "passages": "shop_passages", "words": "BASKET sum" })).await;
+        assert_eq!(found[0]["path"], "src/cart.rs", "{found}");
+        assert_eq!(found[0]["words_found"], 2, "{found}");
+        let found = ask("code_symbol", json!({ "symbols": "shop_symbols", "name": "total" })).await;
+        assert_eq!((&found[0]["path"], &found[0]["line"]), (&json!("src/cart.rs"), &json!(1)), "{found}");
+        let found = ask("code_callers", json!({ "links": "shop_links", "symbol": "total" })).await;
+        assert_eq!((&found[0]["in_symbol"], &found[0]["line"]), (&json!("pay"), &json!(3)), "{found}");
+        // `checkout` reaches `total` through `pay`.
+        let found = ask("code_impact", json!({ "links": "shop_links", "symbol": "total" })).await;
+        let steps: Vec<_> = found.as_array().unwrap().iter().map(|r| (&r["step"], &r["symbol"])).collect();
+        assert_eq!(steps, [(&json!(1), &json!("pay")), (&json!(2), &json!("checkout"))], "{found}");
+        // The path of a stack trace is longer than the one of the repository.
+        let found = ask("code_at", json!({ "passages": "shop_passages", "path": "/app/src/pay.rs", "line": 3 })).await;
+        assert!(found[0]["text"].as_str().unwrap().contains("total()"), "{found}");
+        let of = json!({ "commits": "shop_commits", "changes": "shop_changes", "path": "src/cart.rs" });
+        let found = ask("code_history", of.clone()).await;
+        assert_eq!(found[0]["subject"], "Fix the basket total SHOP-7", "{found}");
+        assert_eq!(found[0]["total"], 2, "{found}");
+        let found = ask("code_owners", of).await;
+        assert_eq!(found[0]["commits"], 2, "{found}");
+        let found = ask("code_status", json!({ "sources": "shop_files" })).await;
+        assert_eq!((&found[0]["state"], &found[0]["files"]), (&json!("read"), &json!(3)), "{found}");
+
+        // The name of a Table is a name, never SQL.
+        for bad in ["shop_links\" WHERE 1=1 --", "nope"] {
+            let args = json!({ "question": "code_callers", "params": { "links": bad, "symbol": "total" } });
+            let e = execute(&owner, "query_code", &args).await.unwrap_err();
+            assert_eq!(e.code, Some("analysis-table-unknown"), "{bad}: {}", e.message);
+        }
+        // A marked Table is neither listed nor read without the clearance (D801).
+        sql(
+            &ctx.db,
+            &format!(
+                "INSERT INTO markings (id, org_id, key, name) \
+                 VALUES ('00000000-0000-0000-0000-0000000000c1', {org}, 'secret', 'Secret')"
+            ),
+        )
+        .await;
+        sql(
+            &ctx.db,
+            "INSERT INTO dataset_markings SELECT id, '00000000-0000-0000-0000-0000000000c1' \
+             FROM datasets WHERE name = 'shop_links' ON CONFLICT DO NOTHING",
+        )
+        .await;
+        let listed = execute(&owner, "query_code", &json!({})).await.unwrap();
+        assert_eq!(listed.value["tables"]["links"], Value::Null);
+        let args = json!({ "question": "code_callers", "params": { "links": "shop_links", "symbol": "total" } });
+        let e = execute(&owner, "query_code", &args).await.unwrap_err();
+        assert!(e.code.is_some(), "{}", e.message);
+        sql(&ctx.db, "DELETE FROM analysis_queries").await;
+    })
+    .await;
+}
+
+/// `PNEX_TEST_REPO=<path> cargo test … -- --ignored --nocapture a_real_map`: how long the
+/// questions take on the map of a real repository, and what they answer.
+#[tokio::test]
+#[serial]
+#[ignore]
+async fn a_real_map_answers_in_time() {
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path().join("shop");
+        std::fs::create_dir_all(&dir).unwrap();
+        let from = format!("file://{}", std::env::var("PNEX_TEST_REPO").unwrap());
+        let clone = ["clone", "-q", "--bare", "--branch=main", "--single-branch"];
+        git(&dir, &[&clone[..], &[&from, "api.git"]].concat());
+        let (port, _) = spawn_git(root.path().to_path_buf()).await;
+        let connector = json!({ "name": "forge", "kind": "git", "host": "127.0.0.1",
+            "port": port, "tls": false, "password": { "value": "tok" } });
+        let (s, c) = api
+            .call("POST", "/api/v1/connectors", Some(connector))
+            .await;
+        assert_eq!(s, 201, "{c}");
+        let p = api.save("map", &map_doc()).await;
+        let start = std::time::Instant::now();
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
+        println!("map built in {:?}", start.elapsed());
+        let install = "/api/v1/ontology/packs/code_map/install";
+        assert_eq!(api.call("POST", install, None).await.0, 200);
+        let alice = alice_id(&ctx.db).await;
+        let owner = code_reader(&ctx, org, alice, OrgMemberRole::Owner);
+        let file = "crates/pnex-backend/src/services/analysis.rs";
+        let past = json!({ "commits": "shop_commits", "changes": "shop_changes", "path": file });
+        let mut failed = 0;
+        for (question, params) in [
+            ("code_status", json!({ "sources": "shop_files" })),
+            (
+                "code_search",
+                json!({ "passages": "shop_passages", "words": "pseudonym email author" }),
+            ),
+            (
+                "code_symbol",
+                json!({ "symbols": "shop_symbols", "name": "readable_tables" }),
+            ),
+            (
+                "code_callers",
+                json!({ "links": "shop_links", "symbol": "readable_tables" }),
+            ),
+            (
+                "code_callers",
+                json!({ "links": "shop_links", "symbol": "record_columns" }),
+            ),
+            (
+                "code_impact",
+                json!({ "links": "shop_links", "symbol": "readable_tables" }),
+            ),
+            (
+                "code_at",
+                json!({ "passages": "shop_passages", "path": format!("/app/{file}"), "line": 270 }),
+            ),
+            ("code_history", past.clone()),
+            ("code_owners", past),
+        ] {
+            let start = std::time::Instant::now();
+            let args = json!({ "question": question, "params": params });
+            match execute(&owner, "query_code", &args).await {
+                Ok(out) => {
+                    let (count, bytes) = (&out.value["count"], out.value.to_string().len());
+                    println!(
+                        "{question}: {count} rows, {bytes} bytes, {:?}",
+                        start.elapsed()
+                    );
+                    for row in out.value["rows"].as_array().unwrap().iter().take(6) {
+                        println!(
+                            "    {}",
+                            row.to_string().chars().take(330).collect::<String>()
+                        );
+                    }
+                }
+                Err(e) => {
+                    failed += 1;
+                    println!("{question}: {}", e.message);
+                }
+            }
+        }
+        // Links taken here and there, for a person to check against the code.
+        let body = json!({ "sql": "SELECT path, line, in_symbol, target, target_path, target_line, \
+            level FROM shop_links WHERE abs(line * 7919 + target_line) % 1009 = 5 LIMIT 60" });
+        let (_, q) = api
+            .call("POST", "/api/v1/analysis/queries", Some(body))
+            .await;
+        let at = format!("/api/v1/analysis/queries/{}", q["id"].as_str().unwrap());
+        for _ in 0..60 {
+            tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+            let (_, r) = api.call("GET", &at, None).await;
+            if r["state"] == "done" || r["state"] == "failed" {
+                for row in r["rows"].as_array().unwrap() {
+                    println!("LINK {row}");
+                }
+                break;
+            }
+        }
+        assert_eq!(failed, 0);
     })
     .await;
 }

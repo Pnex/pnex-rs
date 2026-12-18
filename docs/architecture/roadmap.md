@@ -142,7 +142,7 @@ OP10 dépend aussi d'OP9, livré.
 | Marché du travail | LM0 et pack `labor_market_fr` (BMO, tension). Aucune source d'offres. | `labor-market.md` §7 | LM1, LM3 → LM5. LM2 bloqué. | — |
 | Pièces et documentation | PD0, PD1a–PD1d codés (D960–D971). | `parts-docs.md` §7 | PD2 → PD5 | P2.39 |
 | Chaîne de livraison | PRD proposé (D850–D866), rien de codé. | `software-delivery.md` §7 | Q-SD1 à Q-SD8 d'abord, puis SD0 → SD1 → SD3 → SD4 | P2.23, P2.24, P2.38 |
-| Carte du code | CM1 et CM2 codés : l'historique git et le code dans des Tables (D1360–D1378). | `code-map.md` §7 | CM3 → CM5 | P2.59 |
+| Carte du code | CM1 et CM2 codés : l'historique git et le code dans des Tables. CM3 en partie : questions des agents et des flows (D1360–D1378). | `code-map.md` §7 | Fin de CM3, CM4, CM5 | P2.59 |
 | Exploitation IT et sécurité | PRD proposé (D1001–D1030). L'outpost est codé (P2.58), la topologie ne l'est pas. | `it-operations.md` | Tickets : TK0 → TK5, sans attendre IT0. Topologie : IT0 → IT2, puis deux pistes en parallèle : exploitation et sécurité. IT8 (applications LLM) après Q-IT8 | P2.23, P2.40, P2.42, P2.58 |
 | Catalogue de données | DC0 et LG0 codés, le reste est proposé (D1189–D1206, D1221–D1231). | `catalog.md` §7 | DC1 → DC8 | P2.49 |
 | Petits modèles de décision | PRD proposé (D1207–D1219), rien de codé. | `decision-models.md` §7 | DM0 : mesurer avant de coder | P2.50 |
@@ -227,7 +227,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.56 | Grand volume : collecter et traiter plusieurs To à ressources fixes (D1297–D1313) | **Priorité** depuis le 2026-12-15 (#32). GV1 à GV5 codés. Banc GV0 passé à 75 Go sur un S3 réel, à mémoire constante. Reste du banc : 750 Go, coupures réseau, RustFS. Puis GV6. Q-GV1 à Q-GV5, Q-GV7 à Q-GV11 à trancher. | `pipelines.md` §3.18, §7 |
 | P2.57 | Carnets Starlark, entraînements et registre de modèles, sans Python (D1314–D1323) | NB1 codé le 2026-12-18 (D1348) : worker, routes, page, graphiques, complétion, historique et export. NB0 (étude) et NB8 (section « ML » du menu) peuvent démarrer. | `notebooks.md` |
 | P2.58 | De la demande (ticket, mail, alerte) à la réponse : diagnostic en lecture seule, outpost à politique locale, requêtes nommées, audit, réponse validée ou autonome selon un cadre (D1017–D1030, D1325–D1331, D1334, D1336, D1337, D1344, D1345) | Proposé le 2026-12-16. Q-IT10 à Q-IT17 tranchées. TK2 commencé : lectures PostgreSQL, S3, Redis et Kubernetes codées, sondes dans un pod, contrôles HTTP, réseau et fichier aussi. Emballages Kubernetes, Docker et VM essayés. Écran de gestion livré. Demande depuis un dossier, accord et outil de l'agent livrés (D1334, D1336, D1337). Outil isolé (D1344), règles d'accord avec agent validateur (D1345) et comparaison des deux journaux (D1325) livrés. Images de `main` signées. Suite : essai hors production avec l'image `latest`, première version (D1030), catalogue d'images (Q-IT21), modes `mfa` et `signed`. | `it-operations.md` |
-| P2.59 | Carte du code : code, liens et historique des dépôts dans des Tables | CM1 (historique) et CM2 (code) codés le 2026-12-18. Suite : CM3 (agents et flows). | `code-map.md` §7 |
+| P2.59 | Carte du code : code, liens et historique des dépôts dans des Tables | CM1 (historique) et CM2 (code) codés le 2026-12-18. CM3 : questions des agents et des flows codées le 2026-12-19. Suite : erreurs et commits suspects, comparaison d'un agent avec et sans la carte. | `code-map.md` §7 |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
 

@@ -501,7 +501,7 @@ flowchart LR
 ```
 
 - **Sortes** : `sql` sur un connecteur `postgres` ou `mysql`. `http` et `graphql` sur un connecteur `rest` (D1160).
-- **Paramètres** : les types de D948 (`text`, `integer`, `number`, `date`, `timestamp`, `uuid`, `choice`). Un paramètre s'écrit `{{nom}}`. Le modèle n'a ni boucle, ni condition, ni filtre (D1161).
+- **Paramètres** : les types de D948 (`text`, `integer`, `number`, `date`, `timestamp`, `uuid`, `choice`), et `table` pour une question aux Tables (`code-map.md` D1374). Un paramètre s'écrit `{{nom}}`. Le modèle n'a ni boucle, ni condition, ni filtre (D1161).
 - **Encodage par place** (D1162) :
   - SQL externe : le pilote lie la valeur (`$1`, `?`). Une valeur ne devient jamais du texte SQL.
   - URL : la valeur est encodée en pourcentage. Elle ne change jamais l'hôte.

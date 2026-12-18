@@ -938,6 +938,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "runner_jobs_claim",
             "agent_gateway_messages",
             "agent_gateway_chat_completions",
+            "agent_gateway_tool",
             "runner_jobs_heartbeat",
             "runner_jobs_finish",
             "runner_jobs_sbom",

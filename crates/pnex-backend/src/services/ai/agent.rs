@@ -409,6 +409,7 @@ pub const UNTRUSTED_TOOLS: &[&str] = &[
     "read_chunk",
     "open_page",
     "read_note",
+    "query_code",
 ];
 
 /// What the model reads instead of the result of a held write.

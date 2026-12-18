@@ -2223,3 +2223,118 @@ async fn readiness_says_what_a_run_of_an_agent_still_needs() {
     })
     .await;
 }
+
+/// D1373: a hosted agent asks the code map from its sandbox, with the rights of its own
+/// account, only when its record names the tool and only while its run runs.
+#[tokio::test]
+#[serial]
+async fn a_hosted_agent_asks_the_code_map_with_its_own_rights() {
+    with_db(|server, env, db| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let environment = runnable(&server, &db, &env.alice, org).await;
+        let (s, p) = call(
+            &server,
+            &env.alice,
+            org,
+            "POST",
+            "/api/v1/ontology/packs/code_map/install",
+            None,
+        )
+        .await;
+        assert!(s < 300, "{s} {p}");
+        let runner = enrol(&server, &env.alice, org).await;
+        for (name, role, tools, expected) in [
+            ("asks", "member", json!(["query_code"]), 200),
+            ("silent", "member", json!([]), 403),
+            ("reader", "viewer", json!(["query_code"]), 403),
+        ] {
+            let (s, agent) = call(
+                &server,
+                &env.alice,
+                org,
+                "POST",
+                "/api/v1/agents",
+                Some(json!({ "name": name, "role": role, "spec": {
+                    "environment_id": environment, "timeout_secs": 60, "tools": tools } })),
+            )
+            .await;
+            assert_eq!(s, 201, "{agent}");
+            let runs = format!("/api/v1/agents/{}/runs", agent["id"].as_str().unwrap());
+            let (s, run) = call(&server, &env.alice, org, "POST", &runs, Some(json!({}))).await;
+            assert_eq!(s, 201, "{run}");
+            let job = server
+                .post("/api/v1/runner/jobs/claim")
+                .add_header("Authorization", format!("Bearer {runner}"))
+                .await
+                .json::<Value>();
+            let token = job["sandbox"]["secrets"]["PNEX_RUN_TOKEN"]
+                .as_str()
+                .unwrap()
+                .to_string();
+            let (s, b) = gateway(&server, "tools/query_code", &token, json!({})).await;
+            assert_eq!(s, expected, "{name}: {b}");
+            // Never another tool of the assistant, whatever the role.
+            let (s, b) = gateway(&server, "tools/list_flows", &token, json!({})).await;
+            assert_eq!(s, 403, "{name}: {b}");
+            let explained = job["sandbox"]["artifacts"]["inputs"]
+                .as_array()
+                .is_some_and(|l| l.iter().any(|i| i["name"] == "skills"));
+            assert_eq!(explained, tools != json!([]), "{name}: the skill");
+            if expected == 200 {
+                assert!(b.contains("access-denied"), "{b}");
+                let (_, list) = gateway(&server, "tools/query_code", &token, json!({})).await;
+                assert!(list.contains("code_callers"), "{list}");
+                let (s, b) = gateway(
+                    &server,
+                    "tools/query_code",
+                    &token,
+                    json!({ "question": "code_status", "params": { "sources": "x; drop" } }),
+                )
+                .await;
+                assert_eq!(s, 400, "{b}");
+                // The outputs go to the person who started the run: a Table closed to
+                // that person stays closed, whatever the agent may read.
+                db.execute_unprepared(&format!(
+                    "INSERT INTO datasets (id, org_id, name) VALUES (gen_random_uuid(), {org}, 'hidden'); \
+                     INSERT INTO markings (id, org_id, key, name) VALUES (gen_random_uuid(), {org}, 'secret', 'Secret'); \
+                     INSERT INTO dataset_markings (dataset_id, marking_id) \
+                       SELECT d.id, m.id FROM datasets d, markings m \
+                       WHERE d.org_id = {org} AND m.org_id = {org} AND d.name = 'hidden'; \
+                     INSERT INTO clearances (id, org_id, marking_id, user_id, purpose, expires_at) \
+                       SELECT gen_random_uuid(), {org}, m.id, s.user_id, 'test', now() + interval '1 day' \
+                       FROM markings m, iam_service_accounts s WHERE m.org_id = {org} AND s.org_id = {org}"
+                ))
+                .await
+                .unwrap();
+                let hidden = json!({ "question": "code_status", "params": { "sources": "hidden" } });
+                let (s, b) = gateway(&server, "tools/query_code", &token, hidden).await;
+                assert_eq!(s, 400, "{b}");
+                assert!(b.contains("marking-required") && b.contains("started this run"), "{b}");
+                let res = raw(
+                    &server,
+                    "GET",
+                    "/api/v1/agent-transfer/inputs/skills",
+                    job["sandbox"]["artifacts"]["token"].as_str().unwrap(),
+                    None,
+                    &[],
+                    b"",
+                )
+                .await;
+                let text = String::from_utf8_lossy(res.as_bytes()).to_string();
+                assert!(text.contains("pnex-code-map.md"), "{text}");
+            }
+            let done = server
+                .post(&format!(
+                    "/api/v1/runner/jobs/{}/finish",
+                    job["id"].as_str().unwrap()
+                ))
+                .add_header("Authorization", format!("Bearer {runner}"))
+                .json(&json!({ "outcome": "succeeded", "exit_code": 0 }))
+                .await;
+            assert!(done.status_code().is_success(), "{}", done.text());
+            let (s, _) = gateway(&server, "tools/query_code", &token, json!({})).await;
+            assert_eq!(s, 401, "{name}: the run is over");
+        }
+    })
+    .await;
+}

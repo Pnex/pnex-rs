@@ -5,7 +5,7 @@
 use pnex_core::err_codes;
 use pnex_core::flow::{flow_source_ref, FlowGraph, FlowNodeKind, FlowViolation};
 use pnex_core::named_query::node::{right, DirectTarget, FlowNamedRequest, NamedRequestConfig};
-use pnex_core::named_query::{NamedQuery, NamedRequestResult};
+use pnex_core::named_query::{NamedQuery, NamedRequestResult, ParamKind};
 use sea_orm::DatabaseConnection;
 use serde_json::{json, Value};
 
@@ -80,6 +80,7 @@ pub async fn call(
     else {
         return Err(CallError::NotDeployed);
     };
+    let written = config.params.clone();
     let saved_id = config.saved.as_ref().map(|s| s.id.clone());
     let (request, version, direct) = request_of(db, org_id, config)
         .await
@@ -104,7 +105,16 @@ pub async fn call(
                 origin: &source,
             };
             let after = req.after.as_deref();
-            return Ok(tables::run(db, store, reader, &request, &req.params, after).await?);
+            // The Table is the one written in the node: a message never chooses what the
+            // right of the person who deployed opens (D1374).
+            let mut params = req.params.clone();
+            for p in request.params.iter().filter(|p| p.kind == ParamKind::Table) {
+                params.remove(&p.name);
+                if let Some(table) = written.get(&p.name) {
+                    params.insert(p.name.clone(), table.clone());
+                }
+            }
+            return Ok(tables::run(db, store, reader, &request, &params, after).await?);
         }
     }
     let ask = Ask {
@@ -168,6 +178,18 @@ pub async fn deploy_violations(
                 continue;
             }
         };
+        let from_message = |p: &&pnex_core::named_query::NamedParam| {
+            let value = config.params.get(&p.name).and_then(Value::as_str);
+            p.kind == ParamKind::Table && value.is_some_and(|v| v.starts_with('$'))
+        };
+        if request.params.iter().find(from_message).is_some() {
+            wrong(
+                "named_request_invalid",
+                "the Table of a request is written in the node, a message never chooses it",
+                Value::Null,
+            );
+            continue;
+        }
         let Some(right) = right(&request, direct.is_some()) else {
             continue;
         };

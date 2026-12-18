@@ -38,7 +38,7 @@ pub async fn run(
     let sql = query.filled(params)?;
     let store = store.ok_or(err_codes::ANALYSIS_UNAVAILABLE)?;
     let until = started + RUN_TIME;
-    let _turn = tokio::time::timeout(RUN_TIME, turns(reader.org_id, true).acquire_owned())
+    let turn = tokio::time::timeout(RUN_TIME, turns(reader.org_id, true).acquire_owned())
         .await
         .map_err(|_| err_codes::ANALYSIS_TIMEOUT)?;
     let Reader {
@@ -47,8 +47,16 @@ pub async fn run(
         hide,
         origin,
     } = reader;
-    let found = analysis::ask(db, store, org_id, user, hide, &sql, origin, until)
+    // On its own: a caller that hangs up must not free its turn while the worker still
+    // has the question (SEC-125).
+    let (db, store, origin) = (db.clone(), store.clone(), origin.to_string());
+    let asked = tokio::spawn(async move {
+        let _turn = turn;
+        analysis::ask(&db, &store, org_id, user, hide, &sql, &origin, until).await
+    });
+    let found = asked
         .await
+        .map_err(|_| err_codes::ANALYSIS_UNAVAILABLE)?
         .map_err(|e| match e {
             AnalysisError::Coded(code, args) => RunError::Refused {
                 code,

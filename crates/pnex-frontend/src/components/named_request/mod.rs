@@ -62,6 +62,7 @@ pub fn kind_label(k: ParamKind) -> String {
         ParamKind::Uuid => "UUID".into(),
         ParamKind::Choice => t!("nr-param-choice"),
         ParamKind::Json => "JSON".into(),
+        ParamKind::Table => t!("nr-param-table"),
     }
     .to_string()
 }
@@ -77,6 +78,7 @@ pub fn violation_text(violation: &str) -> String {
         .to_string();
     match (field, token) {
         (_, "unknown_param") => t!("nr-bad-unknown", name: name),
+        (_, "table_param") => t!("nr-bad-table-param", name: param),
         (_, "json_param") => t!("nr-bad-json-param", name: name),
         (_, "token_in_string") => t!("nr-bad-token"),
         (_, "not_integer") => t!("nr-bad-size"),

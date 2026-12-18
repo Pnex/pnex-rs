@@ -1,0 +1,40 @@
+---
+id: code-map
+title: Questions on the code (code map)
+kind: feature
+pages: 
+nodes: named_request
+err_codes: analysis-table-unknown, analysis-result-too-large
+tools: query_code
+tags: code, code map, carte du code, git, repository, dépôt, symbol, symbole, function, fonction, callers, appelants, impact, who changed, qui a changé, history, historique, commit, owner, stack trace, search code, chercher dans le code
+---
+A **code map** is a set of Tables filled by pipelines that read git repositories: the history (`commits`, `changes`) and the code (`files`, `symbols`, `links`, `passages`). See the pipelines card for the two pipelines. The map is not the ontology: it creates no object.
+
+The pack **Code map** gives ready questions on these Tables, as named requests:
+- `code_search`: pieces of code that hold some words;
+- `code_symbol`: where a function or a type is, with its signature;
+- `code_callers`: who uses it;
+- `code_impact`: what depends on it, up to three steps;
+- `code_at`: the code at a line of a file, such as a line of a stack trace;
+- `code_history`: who changed a file or a folder, when and why;
+- `code_owners`: who knows it best;
+- `code_status`: which commit was read, and how many files in each state.
+
+Each question takes the **names of the Tables** it reads, so the same ones serve every map of the organization. Every answer gives the repository, the file, the line and `head`, the commit that was read.
+
+## Who asks them
+- A person, in **Named requests**, or by asking the assistant, which uses `query_code`.
+- A flow, with a `named_request` node.
+- An internal agent whose record allows the tool `query_code`.
+
+All read with the rights of the person who asks: running a question needs `analysis:run`, and a marked Table needs its clearance.
+
+## What to know
+- A link marked `name` is likely, not sure: open the file before relying on it.
+- A use whose symbol is not known has no link. "No caller found" does not prove that a function is unused.
+- The map follows what was pushed, at the last run of its pipeline. Work not pushed is not in it.
+
+## Troubleshooting
+- **The questions are missing**: an administrator installs the pack *Code map* on the Packs page.
+- **Table unknown**: check the name of the Table; a marked Table without the clearance answers the same way.
+- **Result too large**: narrow the question with `repo`, or a more precise path.

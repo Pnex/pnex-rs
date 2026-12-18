@@ -40,6 +40,7 @@ const SHIPPED: &[&str] = &[
     include_str!("../../../packs/companies_mx.yaml"),
     include_str!("../../../packs/companies_ca.yaml"),
     include_str!("../../../packs/business_relations.yaml"),
+    include_str!("../../../packs/code_map.yaml"),
     include_str!("../../../packs/web_presence.yaml"),
     include_str!("../../../packs/quali_watch.yaml"),
     include_str!("../../../packs/watch.yaml"),

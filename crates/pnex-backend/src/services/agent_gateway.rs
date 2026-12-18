@@ -13,15 +13,20 @@ use bytes::Bytes;
 use chrono::Utc;
 use loco_rs::app::AppContext;
 use pnex_core::agent_runs::LlmUsageCount;
+use sea_orm::{ConnectionTrait, DatabaseBackend, Statement};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
+use crate::models::_entities::sea_orm_active_enums::OrgMemberRole;
 use crate::services::agent_runs::{self, RunPrincipal};
 use crate::services::ai::config::ResolvedAiConfig;
 use crate::services::ai::provider::Provider;
+use crate::services::ai::tools::{self, ToolDeps, ToolError};
+use crate::services::ontology::{Actor, AiMark};
 use crate::services::openobserve::{ensure_org_credentials, Client, OpenobserveSettings};
 
 pub const CALLS_STREAM: &str = "agent_llm_calls";
+const TOOLS_STREAM: &str = "agent_tool_calls";
 const AGENT_DAILY_CALLS: u64 = 5000;
 const ANSWER_MAX: usize = 32 * 1024 * 1024;
 const LINE_MAX: usize = 1024 * 1024;
@@ -55,6 +60,9 @@ pub enum GatewayError {
     OrgQuota(u64),
     Invalid,
     Upstream(String),
+    /// The record of the agent does not give this tool.
+    ToolDenied,
+    Tool(ToolError),
 }
 
 /// `settings.ai.agent_daily_calls`, else [`AGENT_DAILY_CALLS`].
@@ -100,10 +108,6 @@ impl Record {
                 u64::try_from(usage.input).unwrap_or(0),
                 u64::try_from(usage.output).unwrap_or(0),
             );
-            let Some(settings) = OpenobserveSettings::from_config(&self.ctx.config) else {
-                return;
-            };
-            let client = Client::new(&settings);
             let event = json!({
                 "_timestamp": Utc::now().timestamp_micros(),
                 "run_id": self.run.id.to_string(),
@@ -117,16 +121,25 @@ impl Record {
                 "request_sha256": self.request_sha256,
                 "response_sha256": response_sha256,
             });
-            let written = async {
-                let creds = ensure_org_credentials(&self.ctx.db, &client, self.run.org_id).await?;
-                client
-                    .ingest_json(&creds.o2_org, CALLS_STREAM, &[event], &creds.email_passcode)
-                    .await
-            };
-            if let Err(e) = written.await {
-                tracing::warn!(error = %e, run = %self.run.id, "gateway call not journaled");
-            }
+            journal(&self.ctx, self.run, CALLS_STREAM, event).await;
         });
+    }
+}
+
+/// Keeps one event of a run in a stream of its org.
+async fn journal(ctx: &AppContext, run: RunPrincipal, stream: &str, event: Value) {
+    let Some(settings) = OpenobserveSettings::from_config(&ctx.config) else {
+        return;
+    };
+    let client = Client::new(&settings);
+    let written = async {
+        let creds = ensure_org_credentials(&ctx.db, &client, run.org_id).await?;
+        client
+            .ingest_json(&creds.o2_org, stream, &[event], &creds.email_passcode)
+            .await
+    };
+    if let Err(e) = written.await {
+        tracing::warn!(error = %e, run = %run.id, "gateway call not journaled");
     }
 }
 
@@ -231,6 +244,22 @@ fn upstream_url(protocol: Protocol, cfg: &ResolvedAiConfig) -> String {
     }
 }
 
+/// Counts one call against the run and the day of its org. A counter that fails refuses.
+async fn charge(ctx: &AppContext, run: RunPrincipal) -> Result<(), GatewayError> {
+    use crate::services::flow_ai::{count_daily, FlowAiError};
+    if !agent_runs::take_call(&ctx.db, run)
+        .await
+        .map_err(|e| GatewayError::Upstream(e.to_string()))?
+    {
+        return Err(GatewayError::RunBudget);
+    }
+    match count_daily(ctx, "llm-agent", run.org_id, daily_cap(ctx)).await {
+        Ok(()) => Ok(()),
+        Err(FlowAiError::Quota(n)) => Err(GatewayError::OrgQuota(n)),
+        Err(_) => Err(GatewayError::Upstream("the daily counter failed".into())),
+    }
+}
+
 /// One call of a run through the gateway.
 pub async fn forward(
     ctx: &AppContext,
@@ -264,18 +293,7 @@ pub async fn forward(
     }
     let parsed: Value = serde_json::from_slice(&body).map_err(|_| GatewayError::Invalid)?;
     let (request, stream) = rewrite(protocol, parsed, &cfg.model, &cfg.settings)?;
-    if !agent_runs::take_call(&ctx.db, run)
-        .await
-        .map_err(|e| GatewayError::Upstream(e.to_string()))?
-    {
-        return Err(GatewayError::RunBudget);
-    }
-    let cap = daily_cap(ctx);
-    if let Err(crate::services::flow_ai::FlowAiError::Quota(n)) =
-        crate::services::flow_ai::count_daily(ctx, "llm-agent", run.org_id, cap).await
-    {
-        return Err(GatewayError::OrgQuota(n));
-    }
+    charge(ctx, run).await?;
     let mut call = crate::services::ai::agent::shared_http()
         .post(upstream_url(protocol, &cfg))
         .timeout(cfg.timeout)
@@ -365,6 +383,125 @@ pub async fn forward(
             .insert(axum::http::header::CONTENT_TYPE, ct);
     }
     Ok(response.into_response())
+}
+
+/// One question of a run to PneX (code-map.md D1373): a tool its agent's record names, run
+/// with the rights and the clearances of the service account of the agent.
+pub async fn ask(
+    ctx: &AppContext,
+    run: RunPrincipal,
+    name: &str,
+    args: &Value,
+) -> Result<Value, GatewayError> {
+    let db = &ctx.db;
+    let unread = |e: sea_orm::DbErr| GatewayError::Upstream(e.to_string());
+    // A run started without an agent has no account, hence no right.
+    let row = db
+        .query_one_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Postgres,
+            "SELECT a.agent_id, a.created_by, g.role, s.user_id FROM agent_runs a \
+             JOIN agents g ON g.id = a.agent_id AND g.org_id = a.org_id \
+             JOIN agent_versions v ON v.agent_id = a.agent_id AND v.number = a.agent_version \
+             JOIN iam_service_accounts s ON s.id = g.service_account_id AND s.org_id = a.org_id \
+             WHERE a.org_id = $1 AND a.id = $2 AND v.spec->'tools' @> jsonb_build_array($3::text)",
+            vec![run.org_id.into(), run.id.into(), name.into()],
+        ))
+        .await
+        .map_err(unread)?
+        .filter(|_| pnex_core::agents::HOSTED_TOOLS.contains(&name))
+        .ok_or(GatewayError::ToolDenied)?;
+    let agent_id: uuid::Uuid = row.try_get("", "agent_id").map_err(unread)?;
+    let role: String = row.try_get("", "role").map_err(unread)?;
+    let user: i64 = row.try_get("", "user_id").map_err(unread)?;
+    let launcher: Option<i64> = row.try_get("", "created_by").map_err(unread)?;
+    charge(ctx, run).await?;
+    let grants = crate::services::iam::store::grants(db, run.org_id, user, None)
+        .await
+        .map_err(unread)?;
+    let source_ref = format!("agent:{agent_id}");
+    let deps = ToolDeps {
+        db,
+        org_id: run.org_id,
+        grants,
+        prov: pnex_core::provenance::Provenance {
+            source_ref: source_ref.clone(),
+            ai_generated: true,
+            ..Default::default()
+        },
+        o2: None,
+        config: Some(&ctx.config),
+        app: Some(ctx),
+        actor: Some(Actor {
+            source_dates: false,
+            transitions: Default::default(),
+            user_id: Some(user),
+            role: if role == "member" {
+                OrgMemberRole::Member
+            } else {
+                OrgMemberRole::Viewer
+            },
+            source_ref,
+            ai: AiMark {
+                generated: true,
+                ..Default::default()
+            },
+        }),
+        frozen_at: None,
+    };
+    let answer = match hidden_from(db, run.org_id, launcher, &args["params"]).await {
+        Err(e) => Err(unread(e)),
+        Ok(true) => Err(GatewayError::Tool(ToolError {
+            message: "the person who started this run is not cleared for this Table".into(),
+            code: Some(pnex_core::err_codes::MARKING_REQUIRED),
+            args: None,
+        })),
+        Ok(false) => tools::execute(&deps, name, args)
+            .await
+            .map(|out| out.value)
+            .map_err(GatewayError::Tool),
+    };
+    let status = match &answer {
+        Ok(_) => "ok",
+        Err(GatewayError::Tool(e)) => e.code.unwrap_or("refused"),
+        Err(_) => "failed",
+    };
+    let event = json!({
+        "_timestamp": Utc::now().timestamp_micros(),
+        "run_id": run.id.to_string(),
+        "agent_id": agent_id.to_string(),
+        "tool": name,
+        "question": args["question"].as_str().map(|q| q.chars().take(80).collect::<String>()),
+        "status": status,
+    });
+    let ctx = ctx.clone();
+    tokio::spawn(async move { journal(&ctx, run, TOOLS_STREAM, event).await });
+    answer
+}
+
+/// Whether `params` name a marked Table that the person who started the run may not read:
+/// the outputs of the run go to that person.
+async fn hidden_from(
+    db: &sea_orm::DatabaseConnection,
+    org_id: i64,
+    launcher: Option<i64>,
+    params: &Value,
+) -> Result<bool, sea_orm::DbErr> {
+    let names: Vec<&str> = params
+        .as_object()
+        .into_iter()
+        .flat_map(|m| m.values().filter_map(Value::as_str))
+        .collect();
+    Ok(db
+        .query_one_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Postgres,
+            "SELECT 1 AS ok FROM datasets d JOIN dataset_markings dm ON dm.dataset_id = d.id \
+             WHERE d.org_id = $1 AND $2::jsonb ? d.name AND NOT EXISTS ( \
+               SELECT 1 FROM clearances c WHERE c.marking_id = dm.marking_id \
+                 AND c.user_id = $3 AND c.revoked_at IS NULL AND c.expires_at > now()) LIMIT 1",
+            vec![org_id.into(), json!(names).into(), launcher.into()],
+        ))
+        .await?
+        .is_some())
 }
 
 #[cfg(test)]

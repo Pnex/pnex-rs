@@ -922,8 +922,8 @@ pub fn validate_layout(l: &DashboardLayout) -> Vec<VizViolation> {
     }
     let mut names = std::collections::HashSet::new();
     for f in &l.filters {
-        // A person types a filter: no raw JSON.
-        if !names.insert(&f.name) || f.kind == ParamKind::Json {
+        // A person types a filter: no raw JSON, and no choice of Table.
+        if !names.insert(&f.name) || matches!(f.kind, ParamKind::Json | ParamKind::Table) {
             let why = format!("filters.{} invalid", f.name);
             v.push(VizViolation::new(None, "bad_filter", why));
         }

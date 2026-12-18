@@ -1,0 +1,165 @@
+# Pack "Code map" (docs/architecture/code-map.md): the questions people, flows
+# and agents ask to the Tables of a code map. It holds no object type: the map
+# is not the ontology (D1361). Each question takes the name of the Table it
+# reads (D1374), so the same ones serve every map of the org. A Table is
+# filled by a pipeline of the org, whose YAML is in §6.1 of the spec.
+# Every answer gives the repository, the commit that was read (`head`), the
+# file and the line.
+key: code_map
+name: Code map
+names: {fr: "Carte du code"}
+version: "1.0.0"
+requires: []
+description: Questions on the code and the history of git repositories read into Tables.
+descriptions: {fr: "Des questions sur le code et l'historique de dépôts git lus dans des Tables."}
+queries:
+  - key: code_search
+    name: Search the code
+    names: {fr: "Chercher dans le code"}
+    description: Pieces of code that hold these words, the ones with the most words first. At most 20.
+    params:
+      - { name: passages, type: table, description: "Table of the passages of the map." }
+      - { name: words, type: text, description: "Words separated by one space, 8 at most." }
+      - { name: repo, type: text, optional: true, description: "Only this repository." }
+    sql: |
+      WITH words AS (
+        SELECT DISTINCT split_part(lower({{words}}), ' ', n) AS word
+        FROM (VALUES (1), (2), (3), (4), (5), (6), (7), (8)) AS v(n)
+        WHERE split_part(lower({{words}}), ' ', n) <> ''
+      )
+      SELECT p.repo, p.branch, p.head, p.path, p.line, p.end_line, p.symbol,
+             count(*) AS words_found, "left"(p.text, 2000) AS excerpt,
+             character_length(p.text) > 2000 AS cut
+      FROM {{passages}} p JOIN words w ON strpos(lower(concat_ws(' ', p.path, p.symbol, p.text)), w.word) > 0
+      WHERE {{repo}} IS NULL OR p.repo = {{repo}}
+      GROUP BY p.repo, p.branch, p.head, p.path, p.line, p.end_line, p.symbol, p.text
+      ORDER BY words_found DESC, character_length(p.text), p.repo, p.branch, p.path, p.line
+      LIMIT 20
+  - key: code_symbol
+    name: Find a symbol
+    names: {fr: "Trouver un symbole"}
+    description: Functions, types and other symbols of this name, with their file, lines and signature. At most 50.
+    params:
+      - { name: symbols, type: table, description: "Table of the symbols of the map." }
+      - { name: name, type: text, description: "Name alone (total) or with its scope (Cart.total)." }
+      - { name: repo, type: text, optional: true, description: "Only this repository." }
+    sql: |
+      SELECT repo, branch, head, path, line, end_line, kind, name, full_name, signature
+      FROM {{symbols}}
+      WHERE (full_name = {{name}} OR name = {{name}} OR ends_with(full_name, concat('.', {{name}})))
+        AND ({{repo}} IS NULL OR repo = {{repo}})
+      ORDER BY full_name = {{name}} DESC, repo, branch, path, line
+      LIMIT 50
+  - key: code_callers
+    name: Who uses a symbol
+    names: {fr: "Qui utilise un symbole"}
+    description: Places that use this symbol. `level` is scoped when the code says where the symbol is (same file, type or import), name when it is likely and to be checked. A use whose symbol is not known is in no answer. At most 200.
+    params:
+      - { name: links, type: table, description: "Table of the links of the map." }
+      - { name: symbol, type: text, description: "Full name of the symbol, as code_symbol gives it." }
+      - { name: repo, type: text, optional: true, description: "Only this repository." }
+    sql: |
+      SELECT repo, branch, head, path, line, in_symbol, kind, level, target, target_path, target_line,
+             count(*) OVER () AS total
+      FROM {{links}}
+      WHERE target = {{symbol}} AND ({{repo}} IS NULL OR repo = {{repo}})
+      ORDER BY repo, branch, path, line
+      LIMIT 200
+  - key: code_impact
+    name: What depends on a symbol
+    names: {fr: "Ce qui dépend d'un symbole"}
+    description: Symbols that use this one, then the ones that use them, up to three steps. `step` is the shortest way. At most 200.
+    params:
+      - { name: links, type: table, description: "Table of the links of the map." }
+      - { name: symbol, type: text, description: "Full name of the symbol, as code_symbol gives it." }
+      - { name: repo, type: text, optional: true, description: "Only this repository." }
+    sql: |
+      WITH one AS (
+        SELECT DISTINCT repo, branch, head, path, in_symbol FROM {{links}}
+        WHERE target = {{symbol}} AND in_symbol <> '' AND ({{repo}} IS NULL OR repo = {{repo}})
+      ),
+      two AS (
+        SELECT DISTINCT u.repo, u.branch, u.head, u.path, u.in_symbol FROM one o JOIN {{links}} u
+        ON u.repo = o.repo AND u.branch = o.branch AND u.target = o.in_symbol AND u.target_path = o.path
+        WHERE u.in_symbol <> ''
+      ),
+      three AS (
+        SELECT DISTINCT u.repo, u.branch, u.head, u.path, u.in_symbol FROM two o JOIN {{links}} u
+        ON u.repo = o.repo AND u.branch = o.branch AND u.target = o.in_symbol AND u.target_path = o.path
+        WHERE u.in_symbol <> ''
+      ),
+      found AS (
+        SELECT 1 AS step, * FROM one UNION ALL SELECT 2 AS step, * FROM two
+        UNION ALL SELECT 3 AS step, * FROM three
+      )
+      SELECT min(step) AS step, repo, branch, head, path, in_symbol AS symbol, count(*) OVER () AS total
+      FROM found WHERE in_symbol <> {{symbol}}
+      GROUP BY repo, branch, head, path, in_symbol
+      ORDER BY step, repo, branch, path, symbol
+      LIMIT 200
+  - key: code_at
+    name: Code at a line
+    names: {fr: "Code à une ligne"}
+    description: The code around a line of a file, such as a line of a stack trace. Compare `head` with the version that runs, lines move between two commits.
+    params:
+      - { name: passages, type: table, description: "Table of the passages of the map." }
+      - { name: path, type: text, description: "Path in the repository, or a longer one that ends with it (/app/src/main.rs)." }
+      - { name: line, type: integer, description: "Line number, from 1." }
+      - { name: repo, type: text, optional: true, description: "Only this repository." }
+    sql: |
+      SELECT repo, branch, head, path, line, end_line, symbol, text
+      FROM {{passages}}
+      WHERE (path = {{path}} OR ends_with({{path}}, concat('/', path)))
+        AND line <= {{line}} AND end_line >= {{line}}
+        AND ({{repo}} IS NULL OR repo = {{repo}})
+      ORDER BY character_length(path) DESC, end_line - line, repo, branch
+      LIMIT 10
+  - key: code_history
+    name: Who changed a file
+    names: {fr: "Qui a changé un fichier"}
+    description: Commits that changed this file or this folder, the last one first, with their author, message and tickets. At most 50.
+    params:
+      - { name: commits, type: table, description: "Table of the commits of the map." }
+      - { name: changes, type: table, description: "Table of the changes of the map." }
+      - { name: path, type: text, description: "File, or folder." }
+      - { name: repo, type: text, optional: true, description: "Only this repository." }
+      - { name: since, type: date, optional: true, description: "Only commits from this day." }
+    sql: |
+      SELECT c.repo, c.sha, c.committed_at, c.author, c.co_authors, c.subject, "left"(c.message, 2000) AS full_message,
+             c.tickets, h.path, h.change, h.previous_path, count(*) OVER () AS total
+      FROM {{changes}} h JOIN {{commits}} c ON c.repo = h.repo AND c.sha = h.sha
+      WHERE (h.path = {{path}} OR h.previous_path = {{path}} OR starts_with(h.path, concat(rtrim({{path}}, '/'), '/')))
+        AND ({{repo}} IS NULL OR h.repo = {{repo}})
+        AND ({{since}} IS NULL OR CAST(c.committed_at AS DATE) >= {{since}})
+      ORDER BY c.committed_at DESC, c.sha, h.path
+      LIMIT 50
+  - key: code_owners
+    name: Who knows a file
+    names: {fr: "Qui connaît un fichier"}
+    description: Authors of the commits that changed this file or this folder, the one with the most commits first. At most 20.
+    params:
+      - { name: commits, type: table, description: "Table of the commits of the map." }
+      - { name: changes, type: table, description: "Table of the changes of the map." }
+      - { name: path, type: text, description: "File, or folder." }
+      - { name: repo, type: text, optional: true, description: "Only this repository." }
+    sql: |
+      SELECT c.repo, c.author_id, max(c.author) AS author, count(DISTINCT c.sha) AS commits,
+             min(c.committed_at) AS first_at, max(c.committed_at) AS last_at
+      FROM {{changes}} h JOIN {{commits}} c ON c.repo = h.repo AND c.sha = h.sha
+      WHERE (h.path = {{path}} OR h.previous_path = {{path}} OR starts_with(h.path, concat(rtrim({{path}}, '/'), '/')))
+        AND ({{repo}} IS NULL OR h.repo = {{repo}})
+      GROUP BY c.repo, c.author_id
+      ORDER BY commits DESC, last_at DESC
+      LIMIT 20
+  - key: code_status
+    name: State of a code map
+    names: {fr: "État d'une carte du code"}
+    description: For each repository and branch, the commit that was read and how many files were read in each state.
+    params:
+      - { name: sources, type: table, description: "Table of the files the code reader gave, with their state." }
+    sql: |
+      SELECT repo, branch, head, state, count(*) AS files, sum(bytes) AS bytes, sum(masked) AS masked
+      FROM {{sources}}
+      GROUP BY repo, branch, head, state
+      ORDER BY repo, branch, state
+      LIMIT 500
