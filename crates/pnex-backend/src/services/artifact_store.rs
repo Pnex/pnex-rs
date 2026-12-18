@@ -537,6 +537,26 @@ impl S3Store {
             .collect())
     }
 
+    /// Deletes every object under `prefix`; returns how many. The closing `/`
+    /// is required: `org_3` would also match `org_30/`.
+    pub async fn delete_prefix(&self, prefix: &str) -> Result<usize, String> {
+        if prefix.len() < 2 || !prefix.ends_with('/') {
+            return Err(format!("S3 delete: {prefix:?} is not a folder"));
+        }
+        let keys: Vec<String> = self
+            .list_prefix(prefix)
+            .await?
+            .into_iter()
+            .map(|(key, _, _)| key)
+            .collect();
+        let count = keys.len();
+        self.operator
+            .delete_iter(keys)
+            .await
+            .map_err(|e| format!("S3 delete {prefix}: {e}"))?;
+        Ok(count)
+    }
+
     /// `Ok(None)` when absent.
     async fn read(&self, key: &str) -> Result<Option<Vec<u8>>, String> {
         match self.operator.read(key).await {

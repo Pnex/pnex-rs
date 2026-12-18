@@ -355,7 +355,7 @@ Nettoyage O2 :
 | Supprimer une plage | `POST …/streams/{name}/delete-range` | `DELETE …/data_by_time_range` |
 | Purger l'org | `POST /api/v1/system/o2/purge` (nom de l'org retapé) | suppression de chaque stream |
 
-O2 exige un début de plage aligné sur l'heure. Le serveur arrondit donc le début vers le bas et la fin vers le haut. Le compacteur traite la suppression plus tard : la réponse veut dire « planifiée ». Les appels de gestion utilisent le compte root d'O2. À la suppression d'une org PNeX, le serveur lit l'identifiant O2 avant la cascade, puis purge les streams en tâche de fond.
+O2 exige un début de plage aligné sur l'heure. Le serveur arrondit donc le début vers le bas et la fin vers le haut. Le compacteur traite la suppression plus tard : la réponse veut dire « planifiée ». Les appels de gestion utilisent le compte root d'O2. À la suppression d'une org PNeX, le serveur lit l'identifiant O2 avant la cascade. Un job de la file (`purge_org`) supprime ensuite les streams et les fichiers de l'org (préfixe `org_{id}/` et images des jobs d'assemblage). Le job refuse une org qui existe encore. Il fait quatre essais, puis reste en échec dans la file avec ses arguments.
 
 **Statut plateforme.** `GET /api/v1/system/status` lance des sondes en parallèle, chacune bornée à 3 s. Chaque composant a un statut `ok`, `degraded`, `down` ou `not_configured`.
 

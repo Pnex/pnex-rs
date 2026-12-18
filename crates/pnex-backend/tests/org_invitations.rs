@@ -589,3 +589,77 @@ async fn unverified_email_neither_promotes_nor_resyncs() {
     })
     .await;
 }
+
+/// Deleting an org removes its stored files, and only its own.
+#[tokio::test]
+#[serial]
+async fn a_deleted_org_leaves_no_file() {
+    use loco_rs::bgworker::BackgroundWorker;
+    use pnex_backend::services::artifact_store::S3Config;
+    use pnex_backend::workers::purge_org::{PurgeOrgArgs, PurgeOrgWorker};
+
+    let base = common::spawn_mock_rauthy().await;
+    unsafe {
+        std::env::set_var("RAUTHY_URL", &base);
+        // Read once per process: the other tests need it, whichever runs first.
+        std::env::set_var("PNEX_PLATFORM_ADMIN_EMAILS", "root@example.com");
+    }
+    let alice = token(&base, ALICE, "Alice", "alice@example.com", true);
+    let config: RequestConfig = RequestConfigBuilder::new().build();
+    loco_rs::testing::request::request_with_config::<App, _, _>(
+        config,
+        move |server, ctx| async move {
+            common::seed_catalogue(&ctx.db).await;
+            let (s, org) = call(
+                &server,
+                "POST",
+                "/api/v1/orgs",
+                &alice,
+                None,
+                Some(json!({ "name": "Short lived" })),
+            )
+            .await;
+            assert!(s < 300, "{s} {org}");
+            let org = org["id"].as_i64().unwrap();
+            let store = S3Config::from_config(&ctx.config).store().expect("store");
+            let mine = format!("org_{org}/media/a/1_x.jpg");
+            let artifact = format!("org_{org}/agent-artifacts/uploads/y");
+            // Same first characters, another org.
+            let neighbour = format!("org_{org}0/media/a/1_x.jpg");
+            for key in [&mine, &artifact, &neighbour] {
+                store
+                    .put_bytes(key, b"x".as_slice().into())
+                    .await
+                    .expect("put");
+            }
+
+            // A job of the queue never empties a living org.
+            let args = PurgeOrgArgs {
+                org_id: org,
+                o2_org: None,
+                stitch_jobs: vec![],
+            };
+            PurgeOrgWorker::build(&ctx)
+                .perform(args)
+                .await
+                .expect_err("living org");
+            assert!(store.size(&mine).await.unwrap().is_some());
+
+            let (s, d) = call(
+                &server,
+                "DELETE",
+                &format!("/api/v1/orgs/{org}"),
+                &alice,
+                Some(org),
+                None,
+            )
+            .await;
+            assert_eq!(s, 204, "{d}");
+            assert!(store.size(&mine).await.unwrap().is_none());
+            assert!(store.size(&artifact).await.unwrap().is_none());
+            assert!(store.size(&neighbour).await.unwrap().is_some());
+            store.delete_key(&neighbour).await.unwrap();
+        },
+    )
+    .await;
+}

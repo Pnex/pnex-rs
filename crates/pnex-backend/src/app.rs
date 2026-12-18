@@ -477,6 +477,10 @@ impl Hooks for App {
                 ctx,
             ))
             .await?;
+        // Files and telemetry of a deleted org.
+        queue
+            .register(crate::workers::purge_org::PurgeOrgWorker::build(ctx))
+            .await?;
         Ok(())
     }
 

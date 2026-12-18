@@ -7,5 +7,6 @@ pub mod check_asr_model;
 pub mod firmware_check;
 pub mod index_document;
 pub mod media_analysis;
+pub mod purge_org;
 pub mod stitch_panorama;
 pub mod transcribe_segment;

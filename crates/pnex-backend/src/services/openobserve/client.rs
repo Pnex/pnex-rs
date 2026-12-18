@@ -575,16 +575,7 @@ impl Client {
                 "log streams",
             )
             .await?;
-        let v: serde_json::Value =
-            serde_json::from_str(&text).map_err(|e| format!("streams unreadable: {e}"))?;
-        Ok(v["list"]
-            .as_array()
-            .map(|a| {
-                a.iter()
-                    .filter_map(|s| s["name"].as_str().map(str::to_string))
-                    .collect()
-            })
-            .unwrap_or_default())
+        stream_names(&text)
     }
 
     /// Field names of a logs stream
@@ -896,13 +887,21 @@ impl Client {
 
     /// Deletes everything the org has in O2, for a deleted org: its metrics and
     /// its logs (object journal, transitions, events). Same contract as above.
-    pub async fn purge_org_streams(
-        &self,
-        org_identifier: &str,
-        email_passcode: &str,
-    ) -> Result<Vec<String>, String> {
+    pub async fn purge_org_streams(&self, org_identifier: &str) -> Result<Vec<String>, String> {
         let mut deleted = self.purge_metric_streams(org_identifier).await?;
-        for stream in self.log_streams(org_identifier, email_passcode).await? {
+        // No passcode left: the cascade deleted it with the org.
+        let (status, text) = self
+            .json_request(
+                reqwest::Method::GET,
+                &format!("/api/{org_identifier}/streams?type=logs"),
+                &self.root_basic,
+                None,
+            )
+            .await?;
+        if !status.is_success() {
+            return Err(format!("log streams {status} : {text}"));
+        }
+        for stream in stream_names(&text)? {
             self.delete_stream_of(org_identifier, &stream, "logs")
                 .await?;
             deleted.push(stream);
@@ -950,6 +949,20 @@ impl Client {
             .map(|r| r.status().is_success())
             .unwrap_or(false)
     }
+}
+
+/// Names of a `GET /api/{org}/streams` answer.
+fn stream_names(text: &str) -> Result<Vec<String>, String> {
+    let v: serde_json::Value =
+        serde_json::from_str(text).map_err(|e| format!("streams unreadable: {e}"))?;
+    Ok(v["list"]
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .filter_map(|s| s["name"].as_str().map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default())
 }
 
 #[cfg(test)]

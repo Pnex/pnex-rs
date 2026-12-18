@@ -24,9 +24,10 @@ use serde::Deserialize;
 use super::pagination;
 use crate::auth::{AuthUser, OrgContext};
 use crate::models::_entities::{
-    organization_members, organizations, sea_orm_active_enums::OrgMemberRole, subscription_tiers,
-    users,
+    openobserve_orgs, organization_members, organizations, sea_orm_active_enums::OrgMemberRole,
+    stitch_jobs, subscription_tiers, users,
 };
+use crate::workers::purge_org::{PurgeOrgArgs, PurgeOrgWorker};
 
 /// Invitations wait this long for an answer.
 const INVITATION_TTL_DAYS: i32 = 14;
@@ -390,6 +391,41 @@ async fn update(
     })
 }
 
+/// Deletes the rows, then queues the purge of what lives outside the database.
+async fn delete_org(ctx: AppContext, org_id: i64) -> Result<()> {
+    // Read before the cascade drops them.
+    let o2_org = openobserve_orgs::Entity::find()
+        .filter(openobserve_orgs::Column::OrgId.eq(org_id))
+        .one(&ctx.db)
+        .await
+        .map_err(db_error)?
+        .map(|row| row.o2_org);
+    let stitch_jobs = stitch_jobs::Entity::find()
+        .filter(stitch_jobs::Column::OrgId.eq(org_id))
+        .all(&ctx.db)
+        .await
+        .map_err(db_error)?
+        .into_iter()
+        .map(|job| job.id)
+        .collect();
+
+    organizations::Entity::delete_by_id(org_id)
+        .exec(&ctx.db)
+        .await
+        .map_err(db_error)?;
+
+    let args = PurgeOrgArgs {
+        org_id,
+        o2_org,
+        stitch_jobs,
+    };
+    // The org is gone: a failure here is for the operator, not for the caller.
+    if let Err(err) = PurgeOrgWorker::perform_later(&ctx, args.clone()).await {
+        tracing::error!(?args, %err, "purge of a deleted org not queued");
+    }
+    Ok(())
+}
+
 /// `DELETE /api/v1/orgs/:id` — owner (`orgs:delete`) and last member only.
 #[utoipa::path(
     delete,
@@ -397,7 +433,7 @@ async fn update(
     tag = "orgs",
     operation_id = "orgs_delete",
     summary = "Delete an organisation",
-    description = "Deletes the org and, by cascade, all its data. Needs `orgs:delete` (owner), and the caller must be the last member; `X-Org-Id` must be the path org. Telemetry streams are purged from OpenObserve in the background (best effort).",
+    description = "Deletes the org and, by cascade, all its data. Needs `orgs:delete` (owner), and the caller must be the last member; `X-Org-Id` must be the path org. Its stored files and its telemetry are purged in the background.",
     params(("id" = i64, Path, description = "Org id")),
     responses(
         (status = 204, description = "Deleted"),
@@ -412,7 +448,6 @@ async fn delete(
     Path(org_id): Path<i64>,
 ) -> Result<Response> {
     same_org(&org, org_id)?;
-    let org = org.org;
     let member_count = organization_members::Entity::find()
         .filter(organization_members::Column::OrgId.eq(org_id))
         .count(&ctx.db)
@@ -425,57 +460,11 @@ async fn delete(
         ));
     }
 
-    // Telemetry lives outside the DB: read the O2 identifier before the
-    // cascade drops `openobserve_orgs`, then purge its streams in the
-    // background (best-effort, D72 — an O2 outage never blocks the delete).
-    let o2_creds = crate::services::openobserve::provisioned_credentials(&ctx.db, org.id)
+    // Detached: the cascade of a large org outlives the timeout of a client, and
+    // a dropped request must not stop between the rows and the purge.
+    tokio::spawn(delete_org(ctx, org_id))
         .await
-        .ok()
-        .flatten();
-
-    organizations::Entity::delete_by_id(org.id)
-        .exec(&ctx.db)
-        .await
-        .map_err(|_| Error::InternalServerError)?;
-
-    if let (Some(creds), Some(settings)) = (
-        o2_creds,
-        crate::services::openobserve::OpenobserveSettings::from_config(&ctx.config),
-    ) {
-        tokio::spawn(async move {
-            // Retried with backoff (O2 restart, rolling update): the org row
-            // is already gone, so this task is the only trace of the purge.
-            // A final failure is logged at error level with the O2 org id
-            // for a manual purge (not durable across a pod restart).
-            let client = crate::services::openobserve::Client::new(&settings);
-            let delays = [5u64, 30, 120, 600];
-            for attempt in 0..=delays.len() {
-                match client
-                    .purge_org_streams(&creds.o2_org, &creds.email_passcode)
-                    .await
-                {
-                    Ok(streams) => {
-                        tracing::info!(
-                            org_id,
-                            purged = streams.len(),
-                            "O2 streams purged after org delete"
-                        );
-                        return;
-                    }
-                    Err(err) if attempt < delays.len() => {
-                        tracing::warn!(org_id, attempt, %err, "O2 purge after org delete failed, retrying");
-                        tokio::time::sleep(std::time::Duration::from_secs(delays[attempt])).await;
-                    }
-                    Err(err) => tracing::error!(
-                        org_id,
-                        o2_org = %creds.o2_org,
-                        %err,
-                        "O2 purge after org delete abandoned: purge this O2 organization manually"
-                    ),
-                }
-            }
-        });
-    }
+        .map_err(|_| Error::InternalServerError)??;
     Ok(StatusCode::NO_CONTENT.into_response())
 }
 

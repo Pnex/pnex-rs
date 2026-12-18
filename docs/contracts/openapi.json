@@ -99638,7 +99638,7 @@
     },
     "/api/v1/orgs/{id}": {
       "delete": {
-        "description": "Deletes the org and, by cascade, all its data. Needs `orgs:delete` (owner), and the caller must be the last member; `X-Org-Id` must be the path org. Telemetry streams are purged from OpenObserve in the background (best effort).",
+        "description": "Deletes the org and, by cascade, all its data. Needs `orgs:delete` (owner), and the caller must be the last member; `X-Org-Id` must be the path org. Its stored files and its telemetry are purged in the background.",
         "operationId": "orgs_delete",
         "parameters": [
           {
