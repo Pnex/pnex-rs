@@ -787,30 +787,6 @@ async fn a_flow_plays_a_saved_request_with_the_right_of_who_deployed_it() {
     unsafe { std::env::remove_var("PNEX_FLOW_RUNTIME_TOKEN") };
 }
 
-/// Plays the pipeline worker (tested in its own crate): answers the next question with
-/// `result`; gives the SQL it got and the tables it could read.
-async fn answer(db: &DatabaseConnection, result: Value) -> (String, Value) {
-    for _ in 0..200 {
-        let got = db
-            .query_one_raw(Statement::from_sql_and_values(
-                DatabaseBackend::Postgres,
-                "UPDATE analysis_queries SET state = 'done', result = $1 \
-                 WHERE state = 'queued' AND background RETURNING sql, tables",
-                vec![result.clone().into()],
-            ))
-            .await
-            .unwrap();
-        if let Some(r) = got {
-            return (
-                r.try_get("", "sql").unwrap(),
-                r.try_get("", "tables").unwrap(),
-            );
-        }
-        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
-    }
-    panic!("no question was asked");
-}
-
 /// D1240: a bounded question on the Tables, with the rights of who deployed the flow.
 #[tokio::test]
 #[serial]
@@ -868,8 +844,10 @@ async fn a_flow_asks_a_bounded_question_on_the_tables() {
         let rows = json!({"columns": ["siren", "size"], "types": ["text", "integer"],
                           "rows": [["012", "41"]], "truncated": false});
         for node in ["saved", "here"] {
-            let ((s, r), (text, tables)) =
-                tokio::join!(ask(node, who.clone()), answer(&ctx.db, rows.clone()));
+            let ((s, r), (text, tables)) = tokio::join!(
+                ask(node, who.clone()),
+                common::answer(&ctx.db, rows.clone())
+            );
             assert_eq!(
                 (s, &r["rows"]),
                 (200, &json!([{"siren": "012", "size": 41}])),
@@ -880,7 +858,10 @@ async fn a_flow_asks_a_bounded_question_on_the_tables() {
             assert_eq!(tables["companies"], t["id"], "{tables}");
         }
         // A person tries it the same way.
-        let (tried, _) = tokio::join!(api.test(&id, who.clone()), answer(&ctx.db, rows.clone()));
+        let (tried, _) = tokio::join!(
+            api.test(&id, who.clone()),
+            common::answer(&ctx.db, rows.clone())
+        );
         assert_eq!(
             (tried.0, &tried.1["rows"][0]["size"]),
             (200, &json!(41)),
@@ -891,7 +872,7 @@ async fn a_flow_asks_a_bounded_question_on_the_tables() {
         // Too many rows: refused, never cut.
         let many = json!({"columns": ["n"], "types": ["integer"], "truncated": false,
                           "rows": (0..501).map(|i| json!([i.to_string()])).collect::<Vec<_>>()});
-        let ((s, e), _) = tokio::join!(ask("here", who.clone()), answer(&ctx.db, many));
+        let ((s, e), _) = tokio::join!(ask("here", who.clone()), common::answer(&ctx.db, many));
         assert_eq!(
             (s, &e["code"]),
             (422, &json!("analysis-result-too-large")),

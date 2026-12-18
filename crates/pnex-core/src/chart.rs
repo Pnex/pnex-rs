@@ -113,6 +113,31 @@ pub struct PerspectiveView {
     pub sort: Vec<Value>,
 }
 
+/// One read of the rows of a chart.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ChartRead {
+    /// Value of each dashboard filter (D1186). A parameter bound to an absent one takes
+    /// the default of the query.
+    #[serde(default)]
+    #[cfg_attr(feature = "openapi", schema(value_type = Object))]
+    pub filters: Map<String, Value>,
+}
+
+impl ChartData {
+    /// The values of the query's parameters, `$name` read from `filters`.
+    pub fn params_with(&self, filters: &Map<String, Value>) -> Map<String, Value> {
+        let value = |v: &Value| match v.as_str().and_then(|s| s.strip_prefix('$')) {
+            Some(name) => filters.get(name).cloned(),
+            None => Some(v.clone()),
+        };
+        self.params
+            .iter()
+            .filter_map(|(k, v)| Some((k.clone(), value(v)?)))
+            .collect()
+    }
+}
+
 /// A problem of a document: where, and a machine token.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -428,6 +453,7 @@ pub struct ChartVersion {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     const BAR: &str = r#"
 apiVersion: pnex.io/v1
@@ -640,6 +666,22 @@ spec:
         assert_eq!(
             wrong("{ query: { name: x, sql: \"SELECT 1\" } }", LINE),
             one("document", "yaml")
+        );
+    }
+
+    #[test]
+    fn a_parameter_reads_its_filter() {
+        let params = json!({ "from": "2026-01-01", "region": "$region", "kind": "$kind" });
+        let data = ChartData {
+            query: None,
+            source: None,
+            params: params.as_object().unwrap().clone(),
+            refresh_s: None,
+        };
+        let filters = json!({ "region": "North", "other": 1 });
+        assert_eq!(
+            Value::Object(data.params_with(filters.as_object().unwrap())),
+            json!({ "from": "2026-01-01", "region": "North" })
         );
     }
 }

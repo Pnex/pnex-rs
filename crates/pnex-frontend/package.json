@@ -8,12 +8,14 @@
     "js:viewers": "esbuild js/viewers.js --bundle --minify --format=iife --outfile=assets/viewers.js",
     "js:map": "esbuild node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs --bundle --format=iife --outfile=assets/.map-worker.js && cp assets/.map-worker.js assets/.map-worker.txt && esbuild js/map.js --bundle --format=iife --loader:.txt=text --outfile=assets/map.js",
     "js:doc": "esbuild js/doc.js --bundle --minify --format=iife --outfile=assets/doc.js",
-    "js:graph": "esbuild js/graph.js --bundle --minify --format=iife --outfile=assets/graph.js"
+    "js:graph": "esbuild js/graph.js --bundle --minify --format=iife --outfile=assets/graph.js",
+    "js:chart": "esbuild js/chart.js --bundle --minify --format=iife --outfile=assets/chart.js"
   },
   "type": "commonjs",
   "dependencies": {
     "@sigma/edge-curve": "3.1.0",
     "@sigma/node-border": "3.0.0",
+    "echarts": "6.1.0",
     "esptool-js": "0.6.1",
     "graphology": "0.26.0",
     "graphology-layout-forceatlas2": "0.10.1",

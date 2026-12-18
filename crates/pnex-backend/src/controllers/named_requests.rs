@@ -503,12 +503,23 @@ async fn test(
     if query.mode == QueryMode::Write && query.kind != QueryKind::Sql && !input.confirm {
         return Ok(super::field_error("confirm", err_codes::FIELD_REQUIRED));
     }
+    play(&ctx, &org, &query, &id, &input).await
+}
+
+/// Runs `query` as the person who asks, for the test of a request or a chart.
+pub(super) async fn play(
+    ctx: &AppContext,
+    org: &OrgContext,
+    query: &NamedQuery,
+    id: &str,
+    input: &NamedRequestTest,
+) -> Result<Response> {
     if query.on_tables() {
         if !org.can("analysis:run") {
             return Err(crate::auth::access_denied("analysis:run"));
         }
         let store = crate::services::datasets::store_of(&ctx.config).ok();
-        let hide = super::ontology::redaction(&ctx, &org)
+        let hide = super::ontology::redaction(ctx, org)
             .await
             .map_err(|_| Error::InternalServerError)?;
         let reader = Reader {
@@ -518,35 +529,27 @@ async fn test(
             origin: "ui",
         };
         let after = input.after.as_deref();
-        let out = tables::run(
-            &ctx.db,
-            store.as_ref(),
-            reader,
-            &query,
-            &input.params,
-            after,
-        )
-        .await;
+        let out = tables::run(&ctx.db, store.as_ref(), reader, query, &input.params, after).await;
         return match out {
             Ok(out) => format::json(out),
             Err(e) => run_error(e),
         };
     }
-    let ring = match crate::controllers::secrets::keyring(&ctx) {
+    let ring = match crate::controllers::secrets::keyring(ctx) {
         Ok(ring) => ring,
         Err(e) => return crate::controllers::secrets::store_error(e),
     };
     let source = format!("user:{}", org.auth.user.id);
     let ask = Ask {
         source: &source,
-        request_id: &id,
+        request_id: id,
         version: input.version,
         to: run::To::Connector,
         params: &input.params,
         after: input.after.as_deref(),
         undo: true,
     };
-    match run::run(&ctx.db, &ring, org.org.id, &query, ask).await {
+    match run::run(&ctx.db, &ring, org.org.id, query, ask).await {
         Ok(out) => format::json(out),
         Err(e) => run_error(e),
     }

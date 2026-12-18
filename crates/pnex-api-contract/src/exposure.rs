@@ -781,6 +781,8 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         &[
             // The call leaves for an outside service (pipelines.md D1166).
             "named_requests_test",
+            // The same, when the query of the chart is on a connector (viz.md D1182).
+            "charts_query",
             // Rows of a private source: an agent reads them by its own tool, once the org
             // lets its LLM see them (it-operations.md D1017, Q-IT7).
             "outposts_actions_create",

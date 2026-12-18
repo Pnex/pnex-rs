@@ -7,12 +7,13 @@ use std::sync::LazyLock;
 use pnex_core::chart::{
     param_violations, parse, Chart, ChartDoc, ChartQuery, ChartVersion, ChartViolation,
 };
-use pnex_core::named_query::QueryMode;
+use pnex_core::named_query::{NamedQuery, QueryMode};
 use pnex_core::provenance::Provenance;
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, QueryResult, Statement,
     TransactionTrait,
 };
+use serde_json::{Map, Value};
 use uuid::Uuid;
 
 use crate::services::named_requests::{self, RequestError};
@@ -140,20 +141,60 @@ pub async fn list(db: &DatabaseConnection, org_id: i64) -> Result<Vec<Chart>, Ch
     Ok(out)
 }
 
+/// `id`: a UUID, the key a dashboard names, or `<pack>.<key>`.
 pub async fn get(db: &DatabaseConnection, org_id: i64, id: &str) -> Result<Chart, ChartError> {
-    let Ok(uuid) = Uuid::parse_str(id) else {
+    if id.contains('.') {
         return of_packs(db, org_id)
             .await?
             .into_iter()
             .find(|c| c.id == id)
             .ok_or(ChartError::NotFound);
-    };
-    let sql = format!("{SELECT} WHERE c.org_id = $1 AND c.id = $2");
+    }
+    let sql = format!("{SELECT} WHERE c.org_id = $1 AND (c.key = $2 OR c.id::text = $2)");
     let row = db
-        .query_one_raw(stmt(&sql, vec![org_id.into(), uuid.into()]))
+        .query_one_raw(stmt(&sql, vec![org_id.into(), id.into()]))
         .await?
         .ok_or(ChartError::NotFound)?;
     Ok(row_chart(&row)?)
+}
+
+/// The query a chart names; it may have changed since the chart was saved.
+async fn named(db: &DatabaseConnection, org_id: i64, name: &str) -> Result<NamedQuery, ChartError> {
+    let wrong =
+        |token: &str| ChartError::Invalid(vec![ChartViolation::new("spec.data.query", token)]);
+    // `<pack>/<key>` is the id `<pack>.<key>` of the registry.
+    let id = name.replacen('/', ".", 1);
+    match named_requests::get(db, org_id, &id).await {
+        Ok(q) if q.query.mode == QueryMode::Read => Ok(q.query),
+        Ok(_) => Err(wrong("read_only")),
+        Err(RequestError::NotFound) => Err(wrong("unknown")),
+        Err(RequestError::Db(e)) => Err(e.into()),
+        Err(_) => Err(wrong("invalid")),
+    }
+}
+
+/// The query of a chart and the values of its parameters, under these filters.
+pub async fn query(
+    db: &DatabaseConnection,
+    org_id: i64,
+    id: &str,
+    filters: &Map<String, Value>,
+) -> Result<(NamedQuery, Map<String, Value>), ChartError> {
+    let doc = parse(&get(db, org_id, id).await?.document).map_err(ChartError::Invalid)?;
+    let data = doc.spec.data;
+    let params = data.params_with(filters);
+    let query = match data.query {
+        Some(ChartQuery::Named(name)) => named(db, org_id, &name).await?,
+        Some(ChartQuery::Inline(q)) => *q,
+        // A live source is read like the one of any widget (D1182).
+        None => {
+            return Err(ChartError::Invalid(vec![ChartViolation::new(
+                "spec.data.query",
+                "required",
+            )]))
+        }
+    };
+    Ok((query, params))
 }
 
 /// What an org may save: a valid document, on a query the org has.
@@ -169,17 +210,7 @@ async fn checked(
         |path: &str, token: &str| Err(ChartError::Invalid(vec![ChartViolation::new(path, token)]));
     match &doc.spec.data.query {
         Some(ChartQuery::Named(name)) => {
-            // `<pack>/<key>` is the id `<pack>.<key>` of the registry.
-            let id = name.replacen('/', ".", 1);
-            let query = match named_requests::get(db, org_id, &id).await {
-                Ok(q) => q.query,
-                Err(RequestError::NotFound) => return one("spec.data.query", "unknown"),
-                Err(RequestError::Db(e)) => return Err(e.into()),
-                Err(_) => return one("spec.data.query", "invalid"),
-            };
-            if query.mode != QueryMode::Read {
-                return one("spec.data.query", "read_only");
-            }
+            let query = named(db, org_id, name).await?;
             let wrong = param_violations(&query, &doc.spec.data.params);
             if !wrong.is_empty() {
                 return Err(ChartError::Invalid(wrong));

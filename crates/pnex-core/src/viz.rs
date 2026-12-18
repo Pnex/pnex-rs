@@ -42,6 +42,7 @@ pub const VIZ_WIDGET_TYPES: &[&str] = &[
     "color",
     "home_card",
     "range_bars",
+    "chart",
     "object_table",
     "object_fields",
     "input",
@@ -62,6 +63,9 @@ pub const APP_WIDGET_TYPES: &[&str] = &[
 
 /// Per range / per time slice bars widget (D182).
 pub const RANGE_BARS: &str = "range_bars";
+
+/// Widget drawing a chart as code (D1184).
+pub const CHART: &str = "chart";
 
 /// Control widget types (D125): each drives one org control
 /// (`WidgetOptions.control`, provisioned at save when absent, D131) and may
@@ -273,6 +277,10 @@ pub struct WidgetOptions {
     /// D182).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub aggregate: Option<crate::aggregate::AggregateWidgetOptions>,
+    /// Key of the chart drawn, `<key>` or `<pack>/<key>` (present iff type is `chart`,
+    /// D1184). Empty until it is picked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chart: Option<String>,
     /// Data of a widget of an application screen (D510, D511), present iff
     /// the type is one of [`APP_WIDGET_TYPES`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1167,6 +1175,16 @@ pub fn validate_widget(
             "aggregate_unexpected",
             "only range bars widgets carry aggregation options".into(),
         );
+    }
+    if (widget_type == CHART) != options.chart.is_some() {
+        push("chart_option", "only a chart widget names a chart".into());
+    }
+    if widget_type == CHART {
+        // Its rows come from the chart.
+        if !source.is_empty() {
+            push("chart_source", "a chart widget reads no series".into());
+        }
+        return;
     }
     if APP_WIDGET_TYPES.contains(&widget_type) {
         // What it names is checked against its application (D508).
@@ -2281,5 +2299,24 @@ mod tests {
         let mut v = Vec::new();
         validate_widget(&w.id, &w.widget_type, &w.source, &w.options, &mut v);
         assert!(v.is_empty(), "{v:?}");
+    }
+
+    #[test]
+    fn a_chart_widget_names_its_chart_and_nothing_else() {
+        let codes = |kind: &str, chart: Option<&str>| {
+            let options = WidgetOptions {
+                chart: chart.map(Into::into),
+                text: (kind == "text").then(|| "note".into()),
+                ..Default::default()
+            };
+            let mut v = Vec::new();
+            validate_widget("w1", kind, &[], &options, &mut v);
+            v.into_iter().map(|v| v.code).collect::<Vec<_>>()
+        };
+        assert!(codes(CHART, Some("markets/moves")).is_empty());
+        // Placed, not picked yet.
+        assert!(codes(CHART, Some("")).is_empty());
+        assert_eq!(codes(CHART, None), ["chart_option"]);
+        assert_eq!(codes("text", Some("moves")), ["chart_option"]);
     }
 }

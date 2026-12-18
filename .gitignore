@@ -49,6 +49,7 @@ crates/pnex-frontend/assets/.map-worker.txt
 crates/pnex-frontend/assets/map.css
 crates/pnex-frontend/assets/doc.js
 crates/pnex-frontend/assets/graph.js
+crates/pnex-frontend/assets/chart.js
 
 crates/pnex-backend/storage/
 # Reference clones (incompatible licences — concepts only, never compiled nor committed)

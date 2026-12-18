@@ -6278,6 +6278,16 @@
         ],
         "type": "object"
       },
+      "ChartRead": {
+        "description": "One read of the rows of a chart.",
+        "properties": {
+          "filters": {
+            "description": "Value of each dashboard filter (D1186). A parameter bound to an absent one takes\nthe default of the query.",
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
       "ChartVersion": {
         "properties": {
           "created_at": {
@@ -40498,6 +40508,13 @@
             "$ref": "#/components/schemas/AppWidgetOptions",
             "description": "Data of a widget of an application screen (D510, D511), present iff\nthe type is one of [`APP_WIDGET_TYPES`]."
           },
+          "chart": {
+            "description": "Key of the chart drawn, `<key>` or `<pack>/<key>` (present iff type is `chart`,\nD1184). Empty until it is picked.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "control": {
             "$ref": "#/components/schemas/ControlRef",
             "description": "Org control driven by a control widget (only on\n[`CONTROL_WIDGET_TYPES`]; absent = the server provisions the widget's\nown control at save, D131)."
@@ -54280,7 +54297,7 @@
             }
           },
           {
-            "description": "Chart id: a UUID, or `<pack>.<key>`",
+            "description": "Chart id: a UUID, the key of an org's chart, or `<pack>.<key>`",
             "in": "path",
             "name": "chart",
             "required": true,
@@ -54448,6 +54465,125 @@
         "tags": [
           "charts"
         ]
+      }
+    },
+    "/api/v1/charts/{chart}/query": {
+      "post": {
+        "description": "Runs the query of the chart under the rights and the markings of the caller, with the limits of a named request (500 rows, 1 MiB), and gives its rows (viz.md D1182). `filters` gives the value of each `$name` its parameters cite; an absent one leaves the default of the query. Requires `viz:read`, plus `analysis:run` for a query on the tables or `named-requests:run` for one on a connector.",
+        "operationId": "charts_query",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Chart id: a UUID, the key of an org's chart, or `<pack>.<key>`",
+            "in": "path",
+            "name": "chart",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChartRead"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NamedRequestResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`chart-invalid` (the query it names is gone or no longer reads), or `field-invalid` on `params.<name>`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `viz:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`chart-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`named-request-connector-missing` (args `connector`)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`named-request-page-too-large`, a `connector-*` refusal, or on the tables an `analysis-*` refusal or `marking-required`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the rows of a chart",
+        "tags": [
+          "charts"
+        ],
+        "x-pnex-as-of": "current_only"
       }
     },
     "/api/v1/charts/{chart}/versions": {

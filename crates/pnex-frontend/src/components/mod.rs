@@ -16,6 +16,7 @@ pub mod board_pinout_editor;
 /// Browser endpoints of the org (agents.md D325).
 pub mod browser_endpoints;
 pub mod build_failure;
+pub mod chart_widget;
 pub mod charts;
 pub mod code_editing;
 pub mod code_highlight;
@@ -34,6 +35,8 @@ pub mod dom_rect;
 /// Reusable lightweight loading overlay (veil + spinner, see the slimmed-down
 /// login) — long server operations: flow delete, builds, etc.
 pub mod download_progress;
+/// A chart drawn by Apache ECharts (viz.md D1180).
+pub mod echart;
 /// Edge reference pickers (WiFi + hosts) for the device wizard.
 pub mod edge_refs_picker;
 /// Unified editor shell (flows/dashboards/studio) — 3-zone bar,

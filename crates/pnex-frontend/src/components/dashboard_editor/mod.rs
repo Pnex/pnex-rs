@@ -16,6 +16,7 @@ mod actions;
 mod app_panel;
 mod appearance;
 mod canvas;
+mod chart_panel;
 mod control_panel;
 mod device_panel;
 pub mod geometry;

@@ -123,6 +123,8 @@ async fn charts_are_versioned_documents() {
             assert_eq!((s, &e["error"]), (409, &json!("chart-key-taken")));
             assert_eq!(other.save(&text).await.0, 201, "a key is the org's");
             let path = format!("/charts/{}", c["id"].as_str().unwrap());
+            let (s, k) = api.call("GET", "/charts/sales", Value::Null).await;
+            assert_eq!((s, &k["id"]), (200, &c["id"]), "a dashboard names the key");
 
             // The next version goes over the one that was read, under the same key.
             let next =
@@ -220,8 +222,22 @@ async fn charts_are_versioned_documents() {
             );
             assert_eq!(api.call("PATCH", pack, next(1, &text)).await.0, 404);
             assert_eq!(api.call("DELETE", pack, Value::Null).await.0, 404);
-            let (s, e) = api.save(&moves).await;
-            assert_eq!(s, 201, "{e}");
+            let (s, q) = api.save(&moves).await;
+            assert_eq!(s, 201, "{q}");
+            // Its rows, under the filter bound to a parameter.
+            let rows = format!("/charts/{}/query", q["id"].as_str().unwrap());
+            let until = |v: &str| json!({ "filters": { "until": v } });
+            let found = json!({ "columns": ["n"], "types": ["integer"], "rows": [["7"]] });
+            let ((s, r), (sql, _)) = tokio::join!(
+                api.call("POST", &rows, until("2026-11-30")),
+                common::answer(&ctx.db, found)
+            );
+            assert_eq!((s, &r["rows"]), (200, &json!([{ "n": 7 }])), "{r}");
+            assert!(sql.contains("2026-11-30"), "{sql}");
+            let (s, e) = api.call("POST", &rows, until("soon")).await;
+            assert_eq!(s, 400, "{e}");
+            assert!(e.to_string().contains("params.to"), "{e}");
+            assert_eq!(other.call("POST", &rows, json!({})).await.0, 404);
             let (s, e) = api
                 .save(&on_query("markets/market_moves", "{ from: soon }"))
                 .await;
@@ -269,6 +285,8 @@ async fn charts_are_versioned_documents() {
             role("viewer").await;
             assert_eq!(api.call("GET", &path, Value::Null).await.0, 200);
             assert_eq!(api.save(&chart("no", "No")).await.0, 403);
+            let (s, e) = api.call("POST", &rows, until("2026-11-30")).await;
+            assert_eq!((s, &e["error"]), (403, &json!("access-denied")), "{e}");
             assert_eq!(api.call("PATCH", &path, next(2, &text)).await.0, 403);
             assert_eq!(api.call("DELETE", &path, Value::Null).await.0, 403);
 

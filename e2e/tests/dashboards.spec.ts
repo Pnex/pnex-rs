@@ -93,4 +93,46 @@ test.describe('dashboards', { tag: '@dashboards' }, () => {
     await ed.back();
     await flows.delete(flowName);
   });
+
+  test('chart widget draws a chart as code', async ({ app, api, prefix, capture }) => {
+    const key = `${prefix}_sales`.replace(/[^\w]/g, '_').toLowerCase();
+    const title = `${prefix} sales`;
+    const document = [
+      'apiVersion: pnex.io/v1',
+      'kind: Chart',
+      `metadata: { name: ${key} }`,
+      'spec:',
+      `  name: ${title}`,
+      '  data: { query: { sql: "SELECT 1 AS total" } }',
+      '  echarts:',
+      '    xAxis: { type: category }',
+      '    yAxis: { type: value }',
+      '    series: [{ type: bar, encode: { x: region, y: total } }]',
+    ].join('\n');
+    const chart = await api.post<{ id: string }>('/charts', { document });
+    // The stack may run no analysis worker: the rows come from here.
+    await app.page.route(`**/api/v1/charts/${key}/query`, (route) =>
+      route.fulfill({
+        json: { rows: [{ region: 'North', total: 7 }, { region: 'South', total: 4 }], truncated: false, duration_ms: 1 },
+      }),
+    );
+
+    const dashboards = new DashboardsPage(app);
+    await dashboards.open();
+    const name = `${prefix} board`;
+    const editor = await dashboards.create(name);
+    await editor.addWidget(app.t('lib-kind-chart'));
+    await editor.field('chart-label').selectOption({ value: key });
+    await editor.save();
+    await editor.back();
+    const drawn = app.page.getByTestId('chart-widget');
+    await expect(drawn.locator('canvas')).toBeVisible();
+    // ECharts writes what it drew for screen readers.
+    await expect(drawn.locator('[aria-label*="North"]')).toBeVisible();
+    await capture('dashboard-chart-widget', { caption: 'Chart as code on a dashboard' });
+
+    await dashboards.backToList();
+    await dashboards.delete(name);
+    await api.delete(`/charts/${chart.id}`);
+  });
 });

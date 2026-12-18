@@ -468,7 +468,7 @@ Studio :
 | Bibliothèque | `GET\|POST /api/v1/viz/widgets`, `GET\|PATCH\|DELETE /{id}` | `viz:*` |
 | Télémétrie | `POST /api/v1/telemetry/series/query`, `POST /api/v1/telemetry/aggregate/query` | `telemetry:read` |
 | Contrôles | `GET\|POST /api/v1/controls`, `GET\|PATCH\|DELETE /{id}`, `GET /values?ids=`, `POST /{id}/value` | `controls:*`, `controls:operate` |
-| Graphiques | `GET\|POST /api/v1/charts`, `GET\|PATCH\|DELETE /{chart}`, `GET /{chart}/versions[/{n}]`. `{chart}` est un UUID, ou `<pack>.<nom>` en lecture | `viz:*` |
+| Graphiques | `GET\|POST /api/v1/charts`, `GET\|PATCH\|DELETE /{chart}`, `POST /{chart}/query`, `GET /{chart}/versions[/{n}]`. `{chart}` est un UUID, ou `<pack>.<nom>` en lecture | `viz:*` |
 | Calculs | `POST /api/v1/ontology/aggregate/query`, `POST /api/v1/apps/{id}/object-sets/{name}/aggregate/query` | `ontology:read` |
 | Parcours | `GET\|POST /api/v1/tours`, `GET\|PATCH\|DELETE /{id}`, `GET /{id}/versions[/{n}]`, `POST /{id}/publish`, `POST /{id}/unpublish`, `POST\|DELETE /{id}/share` | `tours:*` |
 | Public | `GET /api/v1/public/tours/{token}`, `GET /{token}/assets/{asset_id}?v=n` | aucune |
@@ -596,7 +596,7 @@ echarts:
     - **B** : une option par broche, « À la perte du lien » : « Revenir à l'état sûr » (défaut) ou « Garder l'état ». Le firmware garde le niveau en flash (NVS, LittleFS) et le reprend au reboot. Le serveur n'écrit rien, donc D123 reste intact.
     - **C**, déconseillé : le flow reçoit « device revenu » et réécrit la valeur.
 20. **Graphiques as code (D1179–D1188)** : le lot C1 est livré (document, versions, routes, validation, `charts/` d'un pack). Lots restants :
-    - C2 : widget `chart`, glue ECharts (build réduite aux types utilisés), remplissage du `dataset` et des `rows` (D1185).
+    - C2, reste : `data.source` dans le widget, et la réponse de moins de 5 min qui sert encore (D831). La route `query` relit à chaque appel. Le widget, la glue ECharts, le `dataset` et les `rows` (D1185) sont écrits. La glue porte tout ECharts, car un document peut citer chaque type (395 Ko compressés).
     - C3 : filtres du tableau de bord et filtre croisé (D1186).
     - C4 : glue Perspective.
     - C5 : export SVG par le navigateur du serveur (D1187).

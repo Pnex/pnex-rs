@@ -20,7 +20,7 @@ pub fn default_size(widget_type: &str) -> (i64, i64) {
         "indicator" => (220, 120),
         "text" => (260, 120),
         "thermo_chart" => (480, 360),
-        "range_bars" => (420, 300),
+        "range_bars" | "chart" => (420, 300),
         "object_table" => (720, 400),
         "object_fields" => (420, 300),
         "input" => (280, 110),

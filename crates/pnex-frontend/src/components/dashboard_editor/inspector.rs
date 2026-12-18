@@ -226,6 +226,7 @@ fn widget_panel(
             // A static symbol (no source) has no binding either.
             if !pnex_core::APP_WIDGET_TYPES.contains(&w.widget_type.as_str())
                 && w.widget_type != "text" && w.widget_type != "thermo_chart"
+                && w.widget_type != pnex_core::CHART
                 && w.widget_type != pnex_core::home::HOME_WIDGET_TYPE
                 && !(w.widget_type == "symbol" && w.source.is_empty())
                 && !(is_control && w.source.is_empty())
@@ -462,6 +463,9 @@ fn widget_panel(
             if w.widget_type == pnex_core::RANGE_BARS {
                 RangeBarsPanel { cx, widget: w.clone(), can_write }
             }
+            if w.widget_type == pnex_core::CHART {
+                super::chart_panel::ChartPanel { cx, widget: w.clone(), can_write }
+            }
             // Options par type
             // Empty branches below: thermo_chart options live in ThermoPanel
             // (above), a static symbol's in SymbolOptionsPanel. Comments stay
@@ -489,7 +493,7 @@ fn widget_panel(
 
             } else if w.widget_type == "symbol" && w.source.is_empty() {
 
-            } else if is_control || is_app {
+            } else if is_control || is_app || w.widget_type == pnex_core::CHART {
 
             } else {
                 div { class: "grid grid-cols-2 gap-2",

@@ -146,6 +146,9 @@ fn App() -> Element {
         // Case graph (cases.md) — Sigma.js + graphology, IIFE
         // exposing window.pnexGraph (see graph_viewer.rs).
         script { src: asset!("/assets/graph.js") }
+        // Charts as code (viz.md D1180) — Apache ECharts, IIFE exposing
+        // window.pnexChart (see components/echart.rs).
+        script { src: asset!("/assets/chart.js") }
         style { {VIEWERS_CSS_INLINE} }
         link { rel: "stylesheet", href: asset!("/assets/viewers.css") }
         style { {MAP_CSS_INLINE} }

@@ -78,6 +78,7 @@ pub fn new_widget(layout: &mut DashboardLayout, id: String, widget_type: &str, x
             }),
         )
     } else if widget_type == "text"
+        || widget_type == pnex_core::CHART
         || pnex_core::CONTROL_WIDGET_TYPES.contains(&widget_type)
         || pnex_core::APP_WIDGET_TYPES.contains(&widget_type)
     {
@@ -118,6 +119,7 @@ pub fn new_widget(layout: &mut DashboardLayout, id: String, widget_type: &str, x
         options: WidgetOptions {
             thermo,
             aggregate: (widget_type == pnex_core::RANGE_BARS).then(Default::default),
+            chart: (widget_type == pnex_core::CHART).then(Default::default),
             app: pnex_core::APP_WIDGET_TYPES
                 .contains(&widget_type)
                 .then(Default::default),

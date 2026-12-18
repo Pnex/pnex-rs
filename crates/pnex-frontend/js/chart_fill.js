@@ -1,0 +1,78 @@
+// Puts the rows of a chart into its ECharts option (viz.md D1181, D1183, D1185).
+// Pure: the option and the rows come as JSON, a new option comes out.
+
+const FLOWS = new Set(['sankey', 'graph']);
+const TREES = new Set(['tree', 'treemap', 'sunburst']);
+
+const num = (v) => (v === null || v === '' || !Number.isFinite(Number(v)) ? 0 : Number(v));
+
+// One node per distinct name, one link per row.
+function flow(series, rows) {
+  const { source, target, value } = series.rows;
+  const names = new Set();
+  const links = [];
+  for (const row of rows) {
+    if (row[source] == null || row[target] == null) continue;
+    const link = { source: String(row[source]), target: String(row[target]), value: num(row[value]) };
+    names.add(link.source).add(link.target);
+    links.push(link);
+  }
+  return { data: [...names].map((name) => ({ name })), links };
+}
+
+// `path` goes from the widest column to the finest; a null ends the branch.
+function tree(series, rows) {
+  const { path, value } = series.rows;
+  const root = { children: new Map(), value: 0 };
+  for (const row of rows) {
+    let at = root;
+    for (const column of path) {
+      if (row[column] == null) break;
+      const name = String(row[column]);
+      if (!at.children.has(name)) at.children.set(name, { children: new Map(), value: 0 });
+      at = at.children.get(name);
+      at.value += num(row[value]);
+    }
+  }
+  const out = (node) =>
+    [...node.children].map(([name, n]) => {
+      const children = out(n);
+      return children.length ? { name, value: n.value, children } : { name, value: n.value };
+    });
+  const data = out(root);
+  // A `tree` draws its first root only.
+  return { data: series.type === 'tree' && data.length > 1 ? [{ name: '', children: data }] : data };
+}
+
+function fillSeries(series, rows) {
+  if (!series?.rows) return series;
+  const { rows: _, ...rest } = series;
+  if (FLOWS.has(series.type)) return { ...rest, ...flow(series, rows) };
+  if (TREES.has(series.type)) return { ...rest, ...tree(series, rows) };
+  return rest;
+}
+
+// ECharts nests an option in another (`baseOption`, `options`, `media`): every
+// tooltip draws text and never HTML (R11), every series gets its rows.
+function walk(v, rows) {
+  if (Array.isArray(v)) return v.map((x) => walk(x, rows));
+  if (v === null || typeof v !== 'object') return v;
+  const each = (x, one) => (Array.isArray(x) ? x.map(one) : one(x));
+  return Object.fromEntries(
+    Object.entries(v).map(([k, x]) => {
+      const inner = walk(x, rows);
+      if (k === 'tooltip') return [k, each(inner, (t) => ({ ...t, renderMode: 'richText' }))];
+      if (k === 'series') return [k, each(inner, (s) => fillSeries(s, rows))];
+      return [k, inner];
+    }),
+  );
+}
+
+export function fill(option, rows) {
+  const out = walk(option, rows);
+  const base = out.baseOption ?? out;
+  const [first, ...others] = [].concat(base.dataset ?? {});
+  base.dataset = [{ ...first, source: rows }, ...others];
+  base.tooltip ??= { renderMode: 'richText' };
+  return out;
+}

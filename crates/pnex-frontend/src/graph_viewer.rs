@@ -82,11 +82,21 @@ pub async fn take_event(host_id: &str, prev_seq: u64) -> Option<GraphEvent> {
     (ev.seq > prev_seq && ev.host == host_id).then_some(ev)
 }
 
-#[cfg(target_arch = "wasm32")]
 async fn invoke(method: &str, host_id: &str, arg: Option<&str>) -> Option<Value> {
+    call("pnexGraph", method, host_id, arg).await
+}
+
+/// Calls `window.<object>.<method>(host_id, arg)`; `None` while the bundle is missing.
+#[cfg(target_arch = "wasm32")]
+pub(crate) async fn call(
+    object: &str,
+    method: &str,
+    host_id: &str,
+    arg: Option<&str>,
+) -> Option<Value> {
     use wasm_bindgen::{JsCast, JsValue};
     let global = js_sys::global();
-    let object = js_sys::Reflect::get(&global, &JsValue::from_str("pnexGraph")).ok()?;
+    let object = js_sys::Reflect::get(&global, &JsValue::from_str(object)).ok()?;
     if object.is_undefined() {
         return None;
     }
@@ -120,14 +130,19 @@ async fn last_event() -> Option<String> {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-async fn invoke(method: &str, host_id: &str, arg: Option<&str>) -> Option<Value> {
+pub(crate) async fn call(
+    object: &str,
+    method: &str,
+    host_id: &str,
+    arg: Option<&str>,
+) -> Option<Value> {
     // Strings injected into JS source are escaped (media_viewer.rs school).
     let host_q = host_id.replace(['\'', '\\'], "");
     let arg_q = arg
         .map(|a| format!(", '{}'", a.replace('\\', "\\\\").replace('\'', "\\'")))
         .unwrap_or_default();
     let js = format!(
-        "const g = window.pnexGraph; if (!g) return null; \
+        "const g = window.{object}; if (!g) return null; \
          const r = g.{method}('{host_q}'{arg_q}); return r === undefined ? false : r"
     );
     let out = dioxus::document::eval(&js).await.ok()?;

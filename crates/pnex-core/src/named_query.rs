@@ -561,6 +561,38 @@ fn literal(p: &NamedParam, v: Option<String>) -> String {
     }
 }
 
+/// The rows of a result of `/analysis` (`columns`, `types`, `rows` as text): each one an
+/// object, a number and a boolean as such.
+pub fn typed_rows(found: &Value) -> Vec<Value> {
+    let list = |k: &str| found[k].as_array().cloned().unwrap_or_default();
+    let (columns, types) = (list("columns"), list("types"));
+    list("rows")
+        .iter()
+        .map(|row| {
+            columns
+                .iter()
+                .enumerate()
+                .filter_map(|(i, c)| Some((c.as_str()?.to_string(), cell(&row[i], types.get(i)))))
+                .collect::<serde_json::Map<_, _>>()
+                .into()
+        })
+        .collect()
+}
+
+fn cell(v: &Value, kind: Option<&Value>) -> Value {
+    let typed = match (v.as_str(), kind.and_then(Value::as_str)) {
+        (Some(t), Some("integer")) => t.parse::<i64>().ok().map(Value::from),
+        // Not a number stays text: JSON has none.
+        (Some(t), Some("number")) => {
+            let n = t.parse::<f64>().ok().filter(|n| n.is_finite());
+            n.map(Value::from)
+        }
+        (Some(t), Some("boolean")) => t.parse::<bool>().ok().map(Value::from),
+        _ => None,
+    };
+    typed.unwrap_or_else(|| v.clone())
+}
+
 #[cfg(test)]
 mod tests {
 
@@ -651,5 +683,21 @@ mod tests {
         let v = q.violations();
         assert!(v.contains(&"sql select_only".to_string()), "{v:?}");
         assert!(v.contains(&"sql unknown_param:nope".to_string()), "{v:?}");
+    }
+
+    #[test]
+    fn a_cell_keeps_its_type() {
+        let found = json!({
+            "columns": ["n", "x", "ok", "code", "none"],
+            "types": ["integer", "number", "boolean", "text", "integer"],
+            "rows": [["7", "1.5", "true", "007", null], ["8", "NaN", "false", "1", "2"]]
+        });
+        assert_eq!(
+            typed_rows(&found),
+            vec![
+                json!({"n": 7, "x": 1.5, "ok": true, "code": "007", "none": null}),
+                json!({"n": 8, "x": "NaN", "ok": false, "code": "1", "none": 2}),
+            ]
+        );
     }
 }

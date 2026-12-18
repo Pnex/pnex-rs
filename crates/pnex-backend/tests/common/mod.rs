@@ -764,3 +764,31 @@ pub async fn deploy_nodes(
     am.update(db).await.unwrap();
     id
 }
+
+/// Plays the pipeline worker (tested in its own crate): answers the next question with
+/// `result`; gives the SQL it got and the tables it could read.
+pub async fn answer(
+    db: &sea_orm::DatabaseConnection,
+    result: serde_json::Value,
+) -> (String, serde_json::Value) {
+    use sea_orm::{ConnectionTrait, DatabaseBackend, Statement};
+    for _ in 0..200 {
+        let got = db
+            .query_one_raw(Statement::from_sql_and_values(
+                DatabaseBackend::Postgres,
+                "UPDATE analysis_queries SET state = 'done', result = $1 \
+                 WHERE state = 'queued' AND background RETURNING sql, tables",
+                vec![result.clone().into()],
+            ))
+            .await
+            .unwrap();
+        if let Some(r) = got {
+            return (
+                r.try_get("", "sql").unwrap(),
+                r.try_get("", "tables").unwrap(),
+            );
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+    panic!("no question was asked");
+}

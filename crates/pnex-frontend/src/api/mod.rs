@@ -15,6 +15,7 @@ pub mod builds;
 /// Cameras & recordings (vision.md D75–D80).
 pub mod cameras;
 pub mod cases;
+pub mod charts;
 pub mod client;
 pub mod config;
 /// Org controls (D125–D127): surfaces write, flows listen.

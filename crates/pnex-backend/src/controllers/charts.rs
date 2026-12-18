@@ -4,12 +4,13 @@
 
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
-use axum::routing::get;
+use axum::routing::{get, post};
 use axum::Json;
 use loco_rs::controller::format;
 use loco_rs::prelude::*;
-use pnex_core::chart::{Chart, ChartVersion, CreateChart, UpdateChart};
+use pnex_core::chart::{Chart, ChartRead, ChartVersion, CreateChart, UpdateChart};
 use pnex_core::err_codes;
+use pnex_core::named_query::{NamedRequestResult, NamedRequestTest};
 use uuid::Uuid;
 
 use crate::auth::OrgContext;
@@ -24,13 +25,14 @@ pub fn routes() -> Routes {
         .prefix("/api/v1/charts")
         .add("", get(list).post(create))
         .add("/{chart}", get(one).patch(update).delete(remove))
+        .add("/{chart}/query", post(query))
         .add("/{chart}/versions", get(versions))
         .add("/{chart}/versions/{version_number}", get(version))
 }
 
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
-    #[openapi(paths(list, create, one, update, remove, versions, version))]
+    #[openapi(paths(list, create, one, update, remove, query, versions, version))]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()
 }
@@ -172,7 +174,7 @@ async fn create(
     operation_id = "charts_get",
     summary = "Get a chart",
     description = "One chart with the document of its current version. Requires `viz:read`.",
-    params(("chart" = String, Path, description = "Chart id: a UUID, or `<pack>.<key>`")),
+    params(("chart" = String, Path, description = "Chart id: a UUID, the key of an org's chart, or `<pack>.<key>`")),
     responses(
         (status = 200, body = Chart),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
@@ -316,4 +318,45 @@ async fn version(
         Ok(v) => format::json(v),
         Err(e) => chart_error(e),
     }
+}
+
+/// `POST /api/v1/charts/{chart}/query`
+#[utoipa::path(
+    post,
+    path = "/api/v1/charts/{chart}/query",
+    tag = "charts",
+    operation_id = "charts_query",
+    summary = "Read the rows of a chart",
+    description = "Runs the query of the chart under the rights and the markings of the caller, with the limits of a named request (500 rows, 1 MiB), and gives its rows (viz.md D1182). `filters` gives the value of each `$name` its parameters cite; an absent one leaves the default of the query. Requires `viz:read`, plus `analysis:run` for a query on the tables or `named-requests:run` for one on a connector.",
+    params(("chart" = String, Path, description = "Chart id: a UUID, the key of an org's chart, or `<pack>.<key>`")),
+    request_body = ChartRead,
+    responses(
+        (status = 200, body = NamedRequestResult),
+        (status = 400, description = "`chart-invalid` (the query it names is gone or no longer reads), or `field-invalid` on `params.<name>`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`chart-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`named-request-connector-missing` (args `connector`)", body = crate::openapi::ErrorDetail),
+        (status = 422, description = "`named-request-page-too-large`, a `connector-*` refusal, or on the tables an `analysis-*` refusal or `marking-required`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn query(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+    Json(input): Json<ChartRead>,
+) -> Result<Response> {
+    let (query, params) = match charts::query(&ctx.db, org.org.id, &id, &input.filters).await {
+        Ok(found) => found,
+        Err(e) => return chart_error(e),
+    };
+    // `play` asks `analysis:run` itself for a query on the tables.
+    if !query.on_tables() && !org.can("named-requests:run") {
+        return Err(crate::auth::access_denied("named-requests:run"));
+    }
+    let ask = NamedRequestTest {
+        params,
+        ..Default::default()
+    };
+    super::named_requests::play(&ctx, &org, &query, &format!("chart:{id}"), &ask).await
 }

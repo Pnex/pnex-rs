@@ -5,7 +5,7 @@
 use std::time::Instant;
 
 use pnex_core::err_codes;
-use pnex_core::named_query::{NamedQuery, NamedRequestResult};
+use pnex_core::named_query::{typed_rows, NamedQuery, NamedRequestResult};
 use sea_orm::DatabaseConnection;
 use serde_json::{json, Map, Value};
 
@@ -63,7 +63,7 @@ pub async fn run(
                 err_codes::ANALYSIS_UNAVAILABLE.into()
             }
         })?;
-    let rows = rows(&found);
+    let rows = typed_rows(&found);
     if found["truncated"] == true
         || rows.len() > ROWS_MAX
         || Value::from(rows.clone()).to_string().len() > BYTES_MAX
@@ -78,56 +78,4 @@ pub async fn run(
         duration_ms: started.elapsed().as_millis() as u64,
         ..Default::default()
     })
-}
-
-/// Each row as an object, a number and a boolean as such.
-fn rows(found: &Value) -> Vec<Value> {
-    let list = |k: &str| found[k].as_array().cloned().unwrap_or_default();
-    let (columns, types) = (list("columns"), list("types"));
-    list("rows")
-        .iter()
-        .map(|row| {
-            columns
-                .iter()
-                .enumerate()
-                .filter_map(|(i, c)| Some((c.as_str()?.to_string(), cell(&row[i], types.get(i)))))
-                .collect::<Map<_, _>>()
-                .into()
-        })
-        .collect()
-}
-
-fn cell(v: &Value, kind: Option<&Value>) -> Value {
-    let typed = match (v.as_str(), kind.and_then(Value::as_str)) {
-        (Some(t), Some("integer")) => t.parse::<i64>().ok().map(Value::from),
-        // Not a number stays text: JSON has none.
-        (Some(t), Some("number")) => {
-            let n = t.parse::<f64>().ok().filter(|n| n.is_finite());
-            n.map(Value::from)
-        }
-        (Some(t), Some("boolean")) => t.parse::<bool>().ok().map(Value::from),
-        _ => None,
-    };
-    typed.unwrap_or_else(|| v.clone())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_cell_keeps_its_type() {
-        let found = json!({
-            "columns": ["n", "x", "ok", "code", "none"],
-            "types": ["integer", "number", "boolean", "text", "integer"],
-            "rows": [["7", "1.5", "true", "007", null], ["8", "NaN", "false", "1", "2"]]
-        });
-        assert_eq!(
-            rows(&found),
-            vec![
-                json!({"n": 7, "x": 1.5, "ok": true, "code": "007", "none": null}),
-                json!({"n": 8, "x": "NaN", "ok": false, "code": "1", "none": 2}),
-            ]
-        );
-    }
 }

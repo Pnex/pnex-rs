@@ -1423,6 +1423,8 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("charts_delete", Access::Org("viz:delete")),
     ("charts_get", Access::Org("viz:read")),
     ("charts_list", Access::Org("viz:read")),
+    // Plus the right its query needs: `analysis:run` or `named-requests:run`.
+    ("charts_query", Access::Org("viz:read")),
     ("charts_update", Access::Org("viz:write")),
     ("charts_version_get", Access::Org("viz:read")),
     ("charts_versions", Access::Org("viz:read")),

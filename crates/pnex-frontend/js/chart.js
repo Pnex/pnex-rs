@@ -1,0 +1,87 @@
+// Draws a chart as code with Apache ECharts (viz.md D1180), bundled as an IIFE
+// into assets/chart.js and loaded by main.rs like graph.js.
+//
+// window.pnexChart:
+//   draw(hostId, payload) → bool    {option, rows}, as JSON; mounts on the first call
+//   unmount(hostId)
+// The option and the rows are data: no function, no HTML (R11, D1183).
+import * as echarts from 'echarts';
+import { fill } from './chart_fill.js';
+
+const hosts = {};
+const SERIES = ['signal', 'mark', 'ok', 'warn', 'idle', 'signal-300', 'ink'];
+
+function theme() {
+  const css = getComputedStyle(document.documentElement);
+  const of = (k) => css.getPropertyValue(`--color-${k}`).trim();
+  const axis = {
+    axisLine: { lineStyle: { color: of('line-strong') } },
+    axisTick: { lineStyle: { color: of('line-strong') } },
+    axisLabel: { color: of('slate') },
+    nameTextStyle: { color: of('slate') },
+    splitLine: { lineStyle: { color: of('line') } },
+  };
+  const beside = { color: of('ink'), textBorderWidth: 0 };
+  return {
+    color: SERIES.map(of),
+    backgroundColor: 'transparent',
+    textStyle: { color: of('ink'), fontFamily: getComputedStyle(document.body).fontFamily },
+    title: { textStyle: { color: of('ink') }, subtextStyle: { color: of('slate') } },
+    // Its default place, the bottom, covers the labels of the x axis.
+    legend: { top: 0, textStyle: { color: of('slate') } },
+    // The default mark is hollow and filled white, whatever the theme.
+    line: { symbol: 'circle' },
+    // Labels next to a node, on the page: the default is dark in both themes.
+    sankey: { label: beside },
+    graph: { label: beside },
+    tree: { label: beside },
+    tooltip: {
+      backgroundColor: of('surface'),
+      borderColor: of('line-strong'),
+      textStyle: { color: of('ink') },
+    },
+    categoryAxis: axis,
+    valueAxis: axis,
+    logAxis: axis,
+    timeAxis: axis,
+  };
+}
+
+function mount(hostId, el) {
+  const chart = echarts.init(el, theme());
+  const resize = new ResizeObserver(() => chart.resize());
+  resize.observe(el);
+  const colors = new MutationObserver(() => chart.setTheme(theme()));
+  colors.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  hosts[hostId] = { el, chart, resize, colors };
+  return hosts[hostId];
+}
+
+function draw(hostId, payload) {
+  const el = document.getElementById(hostId);
+  if (!el) return false;
+  if (hosts[hostId] && hosts[hostId].el !== el) unmount(hostId);
+  const { option, rows } = JSON.parse(payload);
+  try {
+    const { chart } = hosts[hostId] ?? mount(hostId, el);
+    // `aria` gives the canvas a text for screen readers.
+    chart.setOption({ aria: { enabled: true }, ...fill(option, rows) }, { notMerge: true });
+    return true;
+  } catch (e) {
+    // ECharts throws on data it cannot lay out, such as a loop in a sankey.
+    console.warn('chart not drawn:', e);
+    unmount(hostId);
+    return false;
+  }
+}
+
+function unmount(hostId) {
+  const h = hosts[hostId];
+  if (!h) return;
+  h.resize.disconnect();
+  h.colors.disconnect();
+  h.chart.dispose();
+  delete hosts[hostId];
+}
+
+window.pnexChart = { draw, unmount };

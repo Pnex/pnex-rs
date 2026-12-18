@@ -124,6 +124,9 @@ pub fn WidgetBody(
                 "thermo_chart" => rsx! {
                     ThermoChart { widget: widget.clone(), values }
                 },
+                pnex_core::CHART => rsx! {
+                    crate::components::chart_widget::ChartBody { widget: widget.clone() }
+                },
                 "range_bars" => rsx! {
                     crate::components::range_bars::RangeBarsBody { widget: widget.clone() }
                 },
