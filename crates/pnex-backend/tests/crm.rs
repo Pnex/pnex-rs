@@ -350,7 +350,10 @@ async fn the_pack_ships_its_screens() {
         for key in ["pipeline", "figures", "results", "forecast", "prospecting"] {
             let (_, screen) = call(&server, "GET", &format!("/api/v1/apps/{id}/screens/{key}"), &env.alice, org, None).await;
             for w in screen["layout"]["widgets"].as_array().unwrap() {
-                let Some(o) = w["source"][0].get("objects") else { continue };
+                let o = objects_of(&server, &env.alice, org, w).await;
+                if o.is_null() {
+                    continue;
+                }
                 if let Some(t) = o.get("transitions") {
                     // 503 without O2: the property must still have a funnel (400 otherwise).
                     let (st, r) = call(&server, "POST", "/api/v1/ontology/transitions/query", &env.alice, org, Some(t.clone())).await;
@@ -380,6 +383,18 @@ async fn the_pack_ships_its_screens() {
         assert_eq!(list["count"], 0, "{list}");
     })
     .await;
+}
+
+/// What a widget counts: its own source, or the one of the chart it shows (viz.md D1184).
+async fn objects_of(server: &axum_test::TestServer, token: &str, org: i64, w: &Value) -> Value {
+    let Some(chart) = w["options"]["chart"].as_str() else {
+        return w["source"][0]["objects"].clone();
+    };
+    let path = format!("/api/v1/charts/{}", chart.replacen('/', ".", 1));
+    let (st, c) = call(server, "GET", &path, token, org, None).await;
+    assert_eq!(st, 200, "{chart}: {c}");
+    let doc = pnex_core::chart::parse(c["document"].as_str().unwrap()).unwrap();
+    serde_json::to_value(doc.spec.data.source.unwrap().objects).unwrap()
 }
 
 /// The figures of the Results and Prospecting screens and the stalled list
@@ -444,15 +459,6 @@ async fn the_results_screens_count_what_is_there() {
             )
             .await;
         }
-        let source_of = |screen: Value, widget: &str| {
-            screen["layout"]["widgets"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|w| w["id"] == widget)
-                .unwrap()["source"][0]["objects"]
-                .clone()
-        };
         let aggregate = |key: &'static str, widget: &'static str| {
             let (server, token, id) = (&server, env.alice.clone(), id.clone());
             async move {
@@ -466,7 +472,9 @@ async fn the_results_screens_count_what_is_there() {
                 )
                 .await;
                 assert_eq!(st, 200, "{screen}");
-                let o = source_of(screen, widget);
+                let widgets = screen["layout"]["widgets"].as_array().unwrap();
+                let w = widgets.iter().find(|w| w["id"] == widget).unwrap();
+                let o = objects_of(server, &token, org, w).await;
                 let set = o["object_set"].as_str().unwrap().to_string();
                 // The default period of the Results screen, around today.
                 let today = chrono::Utc::now().date_naive();

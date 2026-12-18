@@ -134,7 +134,7 @@ pub(super) fn tools() -> Vec<ToolDef> {
             let n = len("hits") + len("pages");
             trace(
                 "ai-trace-doc-hits",
-                json!({"count": n}),
+                json!({"count": n.to_string()}),
                 format!("{n} document passage(s)"),
             )
         },
