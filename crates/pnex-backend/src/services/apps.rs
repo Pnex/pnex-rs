@@ -9,6 +9,7 @@ use pnex_core::apps::{
     bind, check, check_build, check_object_sets, params_of, AppBuildInput, AppInput, AppScope,
     AppScreen, AppScreenView, AppVariable, AppView, AppWidgetOptions, ObjectSetDef, VariableKind,
 };
+use pnex_core::chart::ChartDoc;
 use pnex_core::err_codes::{
     FIELD_INVALID_UUID, FIELD_NOT_FOUND, FIELD_OUT_OF_SCOPE, FIELD_REQUIRED, FIELD_UNIQUE,
 };
@@ -608,7 +609,8 @@ pub async fn publish(
         let layout = layout_at(db, dashboard, current)
             .await?
             .ok_or(AppError::NotFound)?;
-        violations.extend(check_screen(&s, &app, &layout));
+        let charts = crate::services::charts::of_layout(db, org_id, &layout).await?;
+        violations.extend(check_screen(&s, &app, &layout, &charts));
         screen.published_version = Some(current);
     }
     if !violations.is_empty() {
@@ -658,22 +660,43 @@ pub fn check_screen(
     s: &crate::services::ontology::OrgSchema,
     app: &AppView,
     layout: &DashboardLayout,
+    charts: &BTreeMap<String, ChartDoc>,
 ) -> Vec<VizViolation> {
     let mut out = Vec::new();
     for w in &layout.widgets {
-        for o in w.source.iter().filter_map(|s| s.objects.as_ref()) {
+        let chart = w.options.chart.as_ref().and_then(|k| charts.get(k));
+        let drawn = chart.and_then(|c| c.spec.data.source.as_ref());
+        for o in w
+            .source
+            .iter()
+            .chain(drawn)
+            .filter_map(|s| s.objects.as_ref())
+        {
             let mut bad = |code: &str, msg: String| {
                 out.push(VizViolation::new(Some(&w.id), code, msg));
             };
             // A bar click writes its value into this variable (D726).
-            let picked = w
-                .options
-                .app
-                .as_ref()
-                .and_then(|a| a.variable.as_deref())
-                .and_then(|n| app.variables.iter().find(|v| v.name == n));
+            let set_by_bar = w.options.app.as_ref().and_then(|a| a.variable.as_deref());
+            // A chart names the column it writes, the key of its group.
+            let by = o.group_by.first().and_then(|g| g.property.as_deref());
+            let key = by.map(|by| format!("{by}_key"));
+            let mut picked: Vec<_> = app
+                .variables
+                .iter()
+                .filter(|v| set_by_bar == Some(v.name.as_str()))
+                .map(|v| (v, true))
+                .collect();
+            for (column, name) in chart.iter().flat_map(|c| &c.spec.emits) {
+                match app.variables.iter().find(|v| &v.name == name) {
+                    Some(v) => picked.push((v, key.as_ref() == Some(column))),
+                    None => bad(
+                        "app_variable_unknown",
+                        format!("unknown variable \"{name}\""),
+                    ),
+                }
+            }
             if let Some(t) = &o.transitions {
-                if let Some(v) = picked {
+                for (v, _) in picked {
                     // A funnel bar counts what passed a value, not what holds it.
                     bad(
                         "app_variable_kind",
@@ -710,9 +733,9 @@ pub fn check_screen(
                     Some(_) => {}
                 }
             }
-            if let Some(v) = picked {
-                let by = o.group_by.first().and_then(|g| g.property.as_deref());
-                let fits = v.kind == VariableKind::Enum
+            for (v, of_key) in picked {
+                let fits = of_key
+                    && v.kind == VariableKind::Enum
                     && by.is_some()
                     && v.property.as_deref() == by
                     && v.type_key == set.query.type_key;
@@ -839,14 +862,15 @@ fn check_widget(
 
 /// Checks a screen before a save, with its application read here.
 pub async fn check_screen_of(
-    db: &impl ConnectionTrait,
+    db: &DatabaseConnection,
     org_id: i64,
     app_id: Uuid,
     layout: &DashboardLayout,
 ) -> Result<Vec<VizViolation>> {
     let app = get(db, org_id, app_id).await?;
     let s = crate::services::ontology::schema(db, org_id).await?;
-    Ok(check_screen(&s, &app, layout))
+    let charts = crate::services::charts::of_layout(db, org_id, layout).await?;
+    Ok(check_screen(&s, &app, layout, &charts))
 }
 
 /// A write through a screen keeps to its application's scope (D511).
@@ -931,7 +955,8 @@ pub async fn install_shipped(
         .collect();
     let schema = crate::services::ontology::schema(db, org_id).await?;
     for s in &shipped.screens {
-        let violations = check_screen(&schema, &planned, &s.layout);
+        let charts = crate::services::charts::of_layout(db, org_id, &s.layout).await?;
+        let violations = check_screen(&schema, &planned, &s.layout, &charts);
         if !violations.is_empty() {
             return Err(AppError::Violations(violations));
         }

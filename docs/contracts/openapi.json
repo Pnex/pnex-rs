@@ -20977,7 +20977,7 @@
             "$ref": "#/components/schemas/OntologyQuery"
           },
           "show": {
-            "description": "The metric shown.",
+            "description": "The metric shown. A chart as code reads them all and leaves it out.",
             "type": "string"
           },
           "transitions": {
@@ -20985,10 +20985,6 @@
             "description": "Reads the history of a property instead of objects; `metrics` stays empty."
           }
         },
-        "required": [
-          "metrics",
-          "show"
-        ],
         "type": "object"
       },
       "ObservationView": {

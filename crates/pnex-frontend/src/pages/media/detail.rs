@@ -152,10 +152,7 @@ pub(super) fn MediaDetail(
 
     let (rows, versions_error) = match &*versions.value().read() {
         Some(Ok(rows)) => (rows.clone(), None),
-        Some(Err(err)) => (
-            Vec::new(),
-            Some(crate::api::error_i18n::localize(err)),
-        ),
+        Some(Err(err)) => (Vec::new(), Some(crate::api::error_i18n::localize(err))),
         None => (Vec::new(), None),
     };
 
@@ -764,10 +761,6 @@ fn save_bytes(filename: &str, mime: &str, bytes: Result<Vec<u8>, crate::api::err
             toasts::success(t!("media-download-done"))
         }
         Ok(_) => toasts::error(t!("media-download-failed")),
-        Err(err) => toasts::error(format!(
-            "{} : {}",
-            t!("media-download-failed"),
-            err.message
-        )),
+        Err(err) => toasts::error(format!("{} : {}", t!("media-download-failed"), err.message)),
     }
 }

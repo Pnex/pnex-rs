@@ -245,7 +245,10 @@ mod tests {
     #[test]
     fn url_host_drops_www_port_kept_and_credentials() {
         assert_eq!(url_host("https://www.example.com/a?b"), Some("example.com"));
-        assert_eq!(url_host("http://u:p@example.com:81"), Some("example.com:81"));
+        assert_eq!(
+            url_host("http://u:p@example.com:81"),
+            Some("example.com:81")
+        );
         assert_eq!(url_host("https:///x"), None);
         assert_eq!(url_host("nope"), None);
     }

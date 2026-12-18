@@ -334,6 +334,22 @@ async fn a_screen_reads_and_writes_inside_its_application() {
         let (st, e) = call(&server, "POST", "/api/v1/dashboards", &alice, org, Some(json!({"name": "D", "layout": {
             "canvas": {"width": 1600, "height": 900}, "widgets": [bars]}}))).await;
         assert_eq!((st, e["errors"]["violations"][0]["code"].as_str()), (400, Some("app_widget_outside_app")), "{e}");
+        // A chart as code reads an object set, and its click follows the same rule.
+        for (variable, code) in [("ghost", "app_variable_unknown"), ("lang", "app_variable_kind")] {
+            let document = format!("apiVersion: pnex.io/v1\nkind: Chart\nmetadata: {{ name: by_{variable} }}\nspec:\n  name: By lang\n  \
+                emits: {{ lang_key: {variable} }}\n  data: {{ source: {{ metric: \"\", device_id: \"\", window: 1h, objects: {{ object_set: by_lang, \
+                params: {{ lang: lang }}, group_by: [{{ property: lang }}], metrics: [{{ key: n, op: count }}] }} }} }}\n  \
+                echarts: {{ series: [{{ type: bar }}] }}\n");
+            let (st, c) = call(&server, "POST", "/api/v1/charts", &alice, org, Some(json!({"document": document}))).await;
+            assert_eq!(st, 201, "{c}");
+            let chart = widget("chart", json!({"chart": c["key"]}));
+            let (st, e) = put(save(1, chart.clone())).await;
+            let found = &e["errors"]["violations"];
+            assert_eq!((st, found.as_array().map(Vec::len), found[0]["code"].as_str()), (400, Some(1), Some(code)), "{e}");
+            let (st, e) = call(&server, "POST", "/api/v1/dashboards", &alice, org, Some(json!({"name": "D", "layout": {
+                "canvas": {"width": 1600, "height": 900}, "widgets": [chart]}}))).await;
+            assert_eq!((st, e["errors"]["violations"][0]["code"].as_str()), (400, Some("app_widget_outside_app")), "{e}");
+        }
         let (st, e) = put(save(1, widget("action_button", json!({"app": {"variable": "picked", "action": "draft.review"}})))).await;
         assert_eq!((st, e["errors"]["violations"][0]["code"].as_str()), (400, Some("app_action_not_permitted")), "{e}");
         let (st, e) = put(save(1, widget("object_form", json!({"app": {"object_type": "draft"}})))).await;

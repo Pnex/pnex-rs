@@ -8,7 +8,6 @@ use dioxus_i18n::t;
 use crate::api;
 use crate::api::media::{MediaAsset, MediaFilters, MediaKind, UploadParams};
 use crate::components::badges::date_label;
-use crate::components::ui::{State, StateMark};
 use crate::components::confirm::ConfirmDialog;
 use crate::components::crud::filters::{FilterBar, LabelFilterInput, SearchInput};
 use crate::components::crud::layout::ListLayout;
@@ -18,6 +17,7 @@ use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::icons;
 use crate::components::labels_editor::{LabelChips, LabelsEditor};
 use crate::components::modal::Modal;
+use crate::components::ui::{State, StateMark};
 use crate::state::toasts;
 use crate::util::{media_blob_url_tracked, sleep, trigger_download};
 
@@ -181,9 +181,8 @@ pub fn Media(label: String) -> Element {
         Some(Ok(hits)) => (hits.clone(), None),
         Some(Err(err)) => (Vec::new(), Some(crate::api::error_i18n::localize(err))),
     };
-    let filtering = !search().trim().is_empty()
-        || !filter_label().trim().is_empty()
-        || filter_kind() != "all";
+    let filtering =
+        !search().trim().is_empty() || !filter_label().trim().is_empty() || filter_kind() != "all";
     // Nothing found is only said once both searches answered.
     let nothing = is_empty && hits.is_empty() && hits_error.is_none();
     let list_state = if nothing && passages.pending() {

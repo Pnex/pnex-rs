@@ -528,11 +528,17 @@ spec:
         ));
         let source =
             "{ source: { metric: temperature, device_id: 01234567-89ab-cdef-0123-456789abcdef, window: 24h } }";
+        let by_stage = "{ source: { metric: \"\", device_id: \"\", window: 1h, objects: { object_set: open, \
+             group_by: [{ property: stage }, { property: source }], metrics: [{ key: n, op: count }] } } }";
+        let stages = "{ source: { metric: \"\", device_id: \"\", window: 1h, \
+             objects: { transitions: { type_key: deal, property: stage } } } }";
         let view =
             "perspective: { plugin: Datagrid, group_by: [region], aggregates: { revenue: sum } }";
         for (data, render) in [
             (NAMED, LINE),
             (source, LINE),
+            (by_stage, "emits: { stage_key: stage }\necharts: { series: [{ type: bar }] }"),
+            (stages, LINE),
             (NAMED, view),
             (
                 "{ query: a/b, params: { region: $region } }",

@@ -1382,7 +1382,9 @@ fn check_objects_source<F: FnMut(&str, String)>(
     o: &crate::ontology::aggregate::ObjectsSource,
     push: &mut F,
 ) {
-    if !OBJECTS_WIDGET_TYPES.contains(&widget_type) {
+    // A chart draws every column: no single figure, no fixed split.
+    let chart = widget_type == CHART;
+    if !chart && !OBJECTS_WIDGET_TYPES.contains(&widget_type) {
         push(
             "objects_widget",
             "this widget cannot show an aggregate of objects".into(),
@@ -1391,13 +1393,13 @@ fn check_objects_source<F: FnMut(&str, String)>(
     }
     // One group per value of the property, with fixed figures (D722).
     if o.transitions.is_some() {
-        if widget_type != RANGE_BARS || o.object_set.is_some() || o.query.is_some() {
+        if !(chart || widget_type == RANGE_BARS) || o.object_set.is_some() || o.query.is_some() {
             push(
                 "objects_selection",
                 "a history is read alone, as bars".into(),
             );
         }
-        if !["reached", "rate", "days"].contains(&o.show.as_str()) {
+        if !chart && !["reached", "rate", "days"].contains(&o.show.as_str()) {
             push("objects_show", format!("unknown metric \"{}\"", o.show));
         }
         return;
@@ -1411,6 +1413,9 @@ fn check_objects_source<F: FnMut(&str, String)>(
     let request = o.request(o.query.clone().unwrap_or_default());
     if let Err((field, _)) = crate::ontology::aggregate::check(&request) {
         push("objects_invalid", format!("invalid aggregate: {field}"));
+    }
+    if chart {
+        return;
     }
     if !o.metrics.iter().any(|m| m.key == o.show) {
         push("objects_show", format!("unknown metric \"{}\"", o.show));

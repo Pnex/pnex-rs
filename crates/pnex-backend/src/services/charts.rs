@@ -2,6 +2,7 @@
 //! version after version, and those of the packs it installed. The text is kept
 //! as written; nothing here reads rows.
 
+use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
 use pnex_core::chart::{
@@ -9,6 +10,7 @@ use pnex_core::chart::{
 };
 use pnex_core::named_query::{NamedQuery, QueryMode};
 use pnex_core::provenance::Provenance;
+use pnex_core::DashboardLayout;
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, QueryResult, Statement,
     TransactionTrait,
@@ -156,6 +158,32 @@ pub async fn get(db: &DatabaseConnection, org_id: i64, id: &str) -> Result<Chart
         .await?
         .ok_or(ChartError::NotFound)?;
     Ok(row_chart(&row)?)
+}
+
+/// The charts the widgets of a layout name, by that name. One that is gone, or that a
+/// later rule refuses, is left out.
+pub async fn of_layout(
+    db: &DatabaseConnection,
+    org_id: i64,
+    layout: &DashboardLayout,
+) -> Result<BTreeMap<String, ChartDoc>, DbErr> {
+    let mut out = BTreeMap::new();
+    for w in &layout.widgets {
+        let Some(key) = w.options.chart.as_deref().filter(|k| !k.is_empty()) else {
+            continue;
+        };
+        // `<pack>/<key>` is the id `<pack>.<key>`.
+        match get(db, org_id, &key.replacen('/', ".", 1)).await {
+            Ok(c) => {
+                if let Ok(doc) = parse(&c.document) {
+                    out.insert(key.to_string(), doc);
+                }
+            }
+            Err(ChartError::Db(e)) => return Err(e),
+            Err(_) => {}
+        }
+    }
+    Ok(out)
 }
 
 /// The query a chart names; it may have changed since the chart was saved.

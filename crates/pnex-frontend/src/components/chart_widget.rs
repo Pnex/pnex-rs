@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
+use pnex_core::apps::AppView;
 use pnex_core::chart::{parse, ChartRead};
 use pnex_core::ontology::aggregate::{bind_object, AggregateGroup, AggregateResult, ObjectsSource};
 use pnex_core::ontology::api::ObjectTypeView;
@@ -14,9 +15,11 @@ use serde_json::{json, Map, Value};
 
 use crate::api;
 use crate::api::error_i18n::localize;
+use crate::components::app_widgets::AppRunCx;
 use crate::components::dashboard_filters::DashFilters;
 use crate::components::dashboard_live::fetch_live_values;
 use crate::components::echart::EChart;
+use crate::components::named_request::raw;
 use crate::components::objects_widget::{group_label, read as read_objects, single, POLL_SECS};
 use crate::util::sleep;
 
@@ -45,8 +48,8 @@ struct Drawn {
 #[derive(Clone, PartialEq)]
 enum Shown {
     Drawn(Drawn),
-    /// Another renderer.
-    Unsupported,
+    /// Nothing to draw nor to read again: another renderer, a variable still empty.
+    Note(String),
     /// The reason, and the delay before the next read.
     Failed(String, u32),
 }
@@ -58,6 +61,7 @@ async fn read(
     mut filters: Map<String, Value>,
     missing: impl Fn(&str) -> bool,
     (object, bindings): (String, Vec<SeriesBinding>),
+    app: Option<(AppView, BTreeMap<String, String>)>,
 ) -> Shown {
     let chart = match api::charts::get(&key).await {
         Ok(c) => c,
@@ -67,7 +71,7 @@ async fn read(
         return Shown::Failed(t!("err-chart-invalid").to_string(), REFRESH);
     };
     let Some(option) = doc.spec.echarts.map(Value::Object) else {
-        return Shown::Unsupported;
+        return Shown::Note(t!("chart-not-supported").to_string());
     };
     let emits = doc.spec.emits;
     if let Some(mut source) = doc.spec.data.source {
@@ -76,7 +80,7 @@ async fn read(
         if let (Some(q), false) = (query, object.is_empty()) {
             bind_object(q, &object);
         }
-        return read_source(option, source, emits).await;
+        return read_source(option, source, emits, app).await;
     }
     if let Some(name) = doc.spec.data.filters().find(|n| missing(n)) {
         let why = t!("chart-filter-missing", name: name.to_string());
@@ -94,14 +98,36 @@ async fn read(
     }
 }
 
-async fn read_source(option: Value, source: SourceRef, emits: BTreeMap<String, String>) -> Shown {
+async fn read_source(
+    option: Value,
+    source: SourceRef,
+    emits: BTreeMap<String, String>,
+    app: Option<(AppView, BTreeMap<String, String>)>,
+) -> Shown {
     if let Some(o) = &source.objects {
         let wait = POLL_SECS as u32;
+        let set = app.as_ref().and_then(|(a, _)| {
+            let set = a.object_sets.get(o.object_set.as_deref()?)?;
+            set.query.type_key.clone()
+        });
+        // Only the parameters of this source, filled from the variables. One left
+        // empty is said, not sent (D508).
+        let app = app.map(|(a, vars)| {
+            let value = |v: &String| vars.get(v).filter(|x| !x.is_empty()).cloned();
+            let given = o.params.iter();
+            let params: BTreeMap<_, _> = given
+                .filter_map(|(p, v)| Some((p.clone(), value(v)?)))
+                .collect();
+            (a.id, params)
+        });
+        if app.as_ref().is_some_and(|(_, p)| p.len() < o.params.len()) {
+            return Shown::Note(t!("apps-filter-pending").to_string());
+        }
         let types = api::ontology::types().await.unwrap_or_default();
-        return match read_objects(o, None).await {
+        return match read_objects(o, app).await {
             Ok(found) => Shown::Drawn(Drawn {
                 option,
-                rows: object_rows(o, &found, &types),
+                rows: object_rows(o, &found, &types, set.as_deref()),
                 wait,
                 emits,
             }),
@@ -137,12 +163,20 @@ fn point_rows(points: &[TelemetryPoint]) -> Vec<Value> {
         .collect()
 }
 
-/// One column per group, named by its property (`group` for an object reached by a link),
-/// then one per metric. An amount in several currencies has no single number: null.
-fn object_rows(o: &ObjectsSource, found: &AggregateResult, types: &[ObjectTypeView]) -> Vec<Value> {
+/// Two columns per group, named by its property (`group` for an object reached by a link):
+/// its label, then its stable key in `<name>_key`, what a click sets. Then one per metric. An amount in several currencies has no single number: null.
+fn object_rows(
+    o: &ObjectsSource,
+    found: &AggregateResult,
+    types: &[ObjectTypeView],
+    set_type: Option<&str>,
+) -> Vec<Value> {
     let (type_key, history) = match &o.transitions {
         Some(t) => (Some(t.type_key.as_str()), Some(t.property.as_str())),
-        None => (o.query.as_ref().and_then(|q| q.type_key.as_deref()), None),
+        None => {
+            let asked = o.query.as_ref().and_then(|q| q.type_key.as_deref());
+            (asked.or(set_type), None)
+        }
     };
     let row = |g: &AggregateGroup, others: bool| {
         let mut row = Map::new();
@@ -158,7 +192,9 @@ fn object_rows(o: &ObjectsSource, found: &AggregateResult, types: &[ObjectTypeVi
             } else {
                 group_label(&one, types, type_key, property)
             };
-            row.insert(property.unwrap_or("group").to_string(), label.into());
+            let name = property.unwrap_or("group");
+            row.insert(name.to_string(), label.into());
+            row.insert(format!("{name}_key"), json!(key));
         }
         for (metric, v) in &g.values {
             row.insert(metric.clone(), json!(single(v)));
@@ -173,6 +209,19 @@ fn object_rows(o: &ObjectsSource, found: &AggregateResult, types: &[ObjectTypeVi
         .collect()
 }
 
+/// A click sets a variable of the application, a second one clears it (D726).
+fn pick(vars: &mut BTreeMap<String, String>, name: &str, value: &Value) {
+    if value.is_null() {
+        return;
+    }
+    let value = raw(value);
+    if vars.get(name) == Some(&value) {
+        vars.remove(name);
+    } else {
+        vars.insert(name.to_string(), value);
+    }
+}
+
 #[component]
 pub fn ChartBody(widget: Widget) -> Element {
     let mut key = use_signal(String::new);
@@ -183,6 +232,7 @@ pub fn ChartBody(widget: Widget) -> Element {
     }
     let filters = try_use_context::<DashFilters>();
     let object = try_use_context::<ShownObject>();
+    let cx = try_use_context::<AppRunCx>();
     let mut tick = use_signal(|| 0u32);
     let shown = use_resource(move || {
         let key = key();
@@ -191,6 +241,10 @@ pub fn ChartBody(widget: Widget) -> Element {
         let object = object
             .map(|o| (o.id.cloned(), o.bindings.cloned().unwrap_or_default()))
             .unwrap_or_default();
+        let app = cx.map(|c| {
+            let _ = (c.tick)();
+            (c.app.cloned(), c.vars.cloned())
+        });
         async move {
             if key.is_empty() {
                 return None;
@@ -200,7 +254,7 @@ pub fn ChartBody(widget: Widget) -> Element {
                 sleep(Duration::from_millis(300)).await;
             }
             let missing = |name: &str| !filters.is_some_and(|f| f.has(name));
-            Some(read(key, values, missing, object).await)
+            Some(read(key, values, missing, object, app).await)
         }
     });
     // The next read is armed by the end of the one before.
@@ -228,8 +282,8 @@ pub fn ChartBody(widget: Widget) -> Element {
                 Some(None) => rsx! {
                     p { class: text, {t!("chart-not-configured")} }
                 },
-                Some(Some(Shown::Unsupported)) => rsx! {
-                    p { class: text, {t!("chart-not-supported")} }
+                Some(Some(Shown::Note(why))) => rsx! {
+                    p { class: text, "{why}" }
                 },
                 Some(Some(Shown::Failed(why, _))) => rsx! {
                     p { class: text, role: "alert", "{why}" }
@@ -242,11 +296,13 @@ pub fn ChartBody(widget: Widget) -> Element {
                         option: d.option,
                         rows: d.rows,
                         on_pick: move |row: Value| {
-                            let Some(mut filters) = filters else {
-                                return;
-                            };
                             for (column, name) in &d.emits {
-                                filters.set(name, row[column].clone());
+                                let value = &row[column];
+                                if let Some(mut vars) = cx.map(|c| c.vars) {
+                                    pick(&mut vars.write(), name, value);
+                                } else if let Some(mut filters) = filters {
+                                    filters.set(name, value.clone());
+                                }
                             }
                         },
                     }
@@ -296,8 +352,23 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(
-            object_rows(&o, &found, &[]),
-            [json!({ "stage": "won", "group": "Acme", "n": 3.0, "amount": null })]
+            object_rows(&o, &found, &[], None),
+            [json!({
+                "stage": "won", "stage_key": "won", "group": "Acme", "group_key": "42",
+                "n": 3.0, "amount": null,
+            })]
         );
+    }
+
+    #[test]
+    fn a_second_click_clears_the_variable() {
+        let mut vars = BTreeMap::new();
+        pick(&mut vars, "stage", &json!("won"));
+        assert_eq!(vars["stage"], "won");
+        pick(&mut vars, "stage", &json!("lost"));
+        assert_eq!(vars["stage"], "lost");
+        pick(&mut vars, "stage", &Value::Null);
+        pick(&mut vars, "stage", &json!("lost"));
+        assert!(vars.is_empty());
     }
 }

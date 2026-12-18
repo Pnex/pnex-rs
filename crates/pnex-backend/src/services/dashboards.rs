@@ -123,18 +123,12 @@ async fn check_chart_filters(
     org_id: i64,
     layout: &DashboardLayout,
 ) -> Result<(), DashboardWriteError> {
-    use crate::services::charts::{self, ChartError};
+    let charts = crate::services::charts::of_layout(db, org_id, layout)
+        .await
+        .map_err(|_| DashboardWriteError::Db)?;
     let mut v = Vec::new();
     for w in &layout.widgets {
-        let Some(key) = w.options.chart.as_deref().filter(|k| !k.is_empty()) else {
-            continue;
-        };
-        let chart = match charts::get(db, org_id, key).await {
-            Ok(c) => c,
-            Err(ChartError::NotFound) => continue,
-            Err(_) => return Err(DashboardWriteError::Db),
-        };
-        let Ok(doc) = pnex_core::chart::parse(&chart.document) else {
+        let Some(doc) = w.options.chart.as_ref().and_then(|k| charts.get(k)) else {
             continue;
         };
         let source = doc.spec.data.source.as_ref();
@@ -143,6 +137,14 @@ async fn check_chart_filters(
                 Some(&w.id),
                 "object_source_without_type",
                 "the chart reads the object shown: the dashboard needs an object type",
+            ));
+        }
+        let objects = source.and_then(|s| s.objects.as_ref());
+        if objects.is_some_and(|o| o.object_set.is_some()) {
+            v.push(VizViolation::new(
+                Some(&w.id),
+                "app_widget_outside_app",
+                "the chart reads an object set: it exists only on a screen of an application",
             ));
         }
         for name in doc.spec.filters() {

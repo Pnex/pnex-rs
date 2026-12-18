@@ -305,7 +305,8 @@ Une `SourceRef` donne aussi des lignes, avec des colonnes fixes :
 | Source | Colonnes |
 |---|---|
 | série, clé de mémoire | `time` (millisecondes depuis 1970) et `value` |
-| calcul sur des objets | une colonne par groupe, au nom de sa propriété (`group` pour un groupe par lien), puis une colonne par métrique, au nom de sa `key` |
+| calcul sur des objets | deux colonnes par groupe : le libellé au nom de sa propriété (`group` pour un groupe par lien), et la clé stable dans `<nom>_key`. Puis une colonne par métrique, au nom de sa `key` |
+| historique d'une propriété (`transitions`) | les deux colonnes du groupe, puis `reached`, `rate` et `days` |
 
 Un montant en plusieurs devises n'a pas de nombre unique : sa cellule est vide.
 

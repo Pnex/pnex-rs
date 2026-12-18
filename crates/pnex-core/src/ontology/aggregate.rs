@@ -179,8 +179,10 @@ pub struct ObjectsSource {
     pub params: BTreeMap<String, String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub group_by: Vec<GroupKey>,
+    #[serde(default)]
     pub metrics: Vec<Metric>,
-    /// The metric shown.
+    /// The metric shown. A chart as code reads them all and leaves it out.
+    #[serde(default)]
     pub show: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<u32>,

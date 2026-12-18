@@ -33,9 +33,9 @@ use crate::pages::web_sites::{WebSiteStudio, WebSites};
 use crate::pages::{
     self, AdminStatus, Annotations, AuthCallback, Calendar, Cameras, CaseWorkspace, Cases, Catalog,
     Controls, Dashboard, Dashboards, Devices, Docs, Events, Firmware, Flows, FluidMixtures,
-    Functions, Lab, LabProjectPage, Map, Media, MediaReview, MediaSheet, Models, NotFound, Notifications,
-    Ontology, OntologyObject, OntologyType, Orgs, OrgsCurrent, Profile, Secrets, ShareTour,
-    Showcase, Sites, StreamReview, Streams, Studio, System, VoiceId,
+    Functions, Lab, LabProjectPage, Map, Media, MediaReview, MediaSheet, Models, NotFound,
+    Notifications, Ontology, OntologyObject, OntologyType, Orgs, OrgsCurrent, Profile, Secrets,
+    ShareTour, Showcase, Sites, StreamReview, Streams, Studio, System, VoiceId,
 };
 use dioxus::prelude::*;
 
