@@ -353,7 +353,7 @@ sequenceDiagram
 
 Un tableau de bord déclare des filtres (D1186). Un filtre a un nom, un type de D948 et une valeur par défaut. Un paramètre de graphique se lie à un filtre par `$<nom>`. Un graphique peut aussi émettre : `emits` relie une colonne à un filtre. Un clic sur une marque donne au filtre la valeur de cette colonne. Les autres graphiques liés relisent alors leurs lignes. Le graphique qui émet ne se filtre pas lui-même. Une pastille montre chaque filtre actif, avec un bouton pour l'effacer. Au save, le serveur refuse un `$<nom>` sans filtre du même nom (`chart-filter-missing`). Si une nouvelle version d'un graphique cite un filtre absent, le widget passe en gris avec cette raison.
 
-L'export d'un graphique passe par le navigateur du serveur (D1187, D325). Le serveur lit d'abord les lignes, sous les droits de la personne qui exporte. Il ouvre ensuite une page de rendu, sans session, dans un contexte de navigation neuf. La page reçoit l'option et les lignes, et rend le SVG par `renderToSVGString`. Le PDF (D209, D832) intègre ce SVG. Sans navigateur, l'export montre les lignes en tableau, avec « Valeur au … UTC ».
+Chaque graphique affiché porte un bouton « Télécharger en SVG » (D1187). Le navigateur de la personne redessine le graphique hors de la page, à la taille affichée, avec les lignes déjà lues (`renderToSVGString`). Le serveur ne fait rien. Le PDF d'une page (D209, D832) demande un rendu par le navigateur du serveur : il attend le bloc de page qui affiche un graphique.
 
 ## 4. Exigences
 
@@ -453,7 +453,7 @@ Graphiques (D1179–D1184 : choix délégué par Shan, D1185–D1188 : choix de 
 - **D1184** : le widget `chart` vise un graphique par sa clé et suit sa version courante.
 - **D1185** : sankey, graph, tree, treemap et sunburst lisent leurs lignes par `rows`, des colonnes nommées.
 - **D1186** : filtres déclarés par le tableau de bord, liés par `$<nom>`, avec filtre croisé par `emits`.
-- **D1187** : export SVG par le navigateur du serveur (D325), tableau de lignes en repli.
+- **D1187** : export SVG par un bouton du graphique, dans le navigateur de la personne (choix de Shan, 2026-12-18). Le rendu par le navigateur du serveur (D325), avec un tableau de lignes en repli, attend le PDF d'une page.
 - **D1188** : le tableau de bord passe en YAML après les lots C1 à C6 des graphiques.
 
 Studio :
@@ -618,6 +618,6 @@ echarts:
     - C2, reste : la réponse de moins de 5 min qui sert encore (D831). La route `query` relit à chaque appel. Le widget, `data.source`, la glue ECharts, le `dataset` et les `rows` (D1185) sont écrits. La glue porte tout ECharts, car un document peut citer chaque type (395 Ko compressés).
     - C3, reste : les filtres n'existent pas sur un écran d'application, qui a ses propres variables. Un graphique à source en direct ne lit aucun filtre.
     - C4 : glue Perspective, reportée (choix de Shan, 2026-12-18) jusqu'à un besoin réel de tableau croisé. Un document `perspective` s'enregistre, rien ne le dessine.
-    - C5 : export SVG par le navigateur du serveur (D1187).
+    - C5, reste : rendu d'un graphique par le navigateur du serveur, pour le PDF d'une page (D1187). Il vient avec le point 21.
 21. Bloc vivant de page qui affiche un graphique (D831).
 22. Tableau de bord en YAML (D1188) : après les lots C1 à C6. Les filtres de D1186 vivent d'abord dans le document JSON.

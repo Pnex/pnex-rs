@@ -2174,6 +2174,7 @@ chart-filter-clear = Clear the filter { $name }
 chart-filter-missing = This chart reads the filter { $name }, which this dashboard does not have.
 chart-source-unavailable = The live source of this chart cannot be read.
 chart-empty = This chart has no rows.
+chart-download-svg = Download as SVG
 chart-draw-failed = This chart cannot be drawn from these rows.
 err-chart-invalid = This chart is not valid.
 err-chart-not-found = This chart no longer exists, or its pack is not installed.

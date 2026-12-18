@@ -26,6 +26,8 @@ A series gives the columns `time` and `value`. Objects give one column named as 
 
 `yAxis.rowHeight` keeps horizontal bars together at the top, with that many pixels per row.
 
+**Download it.** Move the pointer over a drawn chart and use the button at its top right, “Download as SVG”. The file shows the chart as it is on the screen, without the tooltips.
+
 **With the assistant.** Ask it to list, read, write or change a chart. It writes the same document, on the version it has read, and each version keeps who wrote it. In a document it writes itself, a query reads the Tables only. It never deletes a chart.
 
 **Show it.** In a dashboard or the screen of an application, add the widget **Chart** and pick it in the **Inspector**. In a dashboard, **From a device** makes the chart of a metric in one click. A notebook shows a chart in a cell.

@@ -1,5 +1,6 @@
 // The page of the charts as code (viz.md D1179): created from a form, edited as YAML beside
 // its preview, then shown by its key.
+import { readFileSync } from 'node:fs';
 import { expect, test } from '../src/fixtures.ts';
 
 test('a chart is created, previewed while written and saved @charts', async ({ app, page, prefix, capture }) => {
@@ -17,7 +18,7 @@ test('a chart is created, previewed while written and saved @charts', async ({ a
 
   const text = page.getByRole('textbox', { name: app.t('charts-document') });
   await expect(text).toHaveValue(/kind: Chart/, { timeout: 30_000 });
-  const drawn = page.getByTestId('chart-widget').locator('[aria-label]');
+  const drawn = page.getByTestId('chart-widget').locator('div[role=img]');
   await expect(drawn).toHaveAttribute('aria-label', /A.*3.*B.*5/, { timeout: 60_000 });
   const save = page.getByRole('button', { name: app.t('common-save'), exact: true });
   await expect(save).toBeDisabled();
@@ -32,6 +33,14 @@ test('a chart is created, previewed while written and saved @charts', async ({ a
   await text.fill(good.replace('type: bar', 'type: pie').replace('encode: { x: label, y: value }', 'encode: { itemName: label, value: value }'));
   await expect(drawn).toHaveAttribute('aria-label', /pie/i, { timeout: 30_000 });
   await capture('chart-editor', { caption: 'A chart as code and its preview' });
+  const saving = page.waitForEvent('download');
+  await page.getByTestId('chart-widget').hover();
+  await page.getByRole('button', { name: app.t('chart-download-svg') }).click();
+  const file = await saving;
+  expect(file.suggestedFilename()).toMatch(/\.svg$/);
+  const svg = readFileSync((await file.path())!, 'utf8');
+  expect(svg).toMatch(/^<svg[^>]+xmlns/);
+  expect(svg).toContain('>B</text>');
   await text.fill(good.replace("'B', 5", "'B', 8"));
   await expect(page.getByTestId('chart-widget')).toContainText(app.t('chart-preview-save'));
   b = 8;

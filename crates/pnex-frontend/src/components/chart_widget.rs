@@ -471,6 +471,7 @@ pub fn ChartBody(
                     EChart {
                         option: d.option,
                         rows: d.rows,
+                        name: key(),
                         on: chosen(&d.emits),
                         on_pick: move |row: Value| {
                             for (column, name) in &d.emits {

@@ -2173,6 +2173,7 @@ chart-filter-clear = Effacer le filtre { $name }
 chart-filter-missing = Ce graphique lit le filtre { $name }, absent de ce tableau de bord.
 chart-source-unavailable = La source en direct de ce graphique est illisible.
 chart-empty = Ce graphique n'a aucune ligne.
+chart-download-svg = Télécharger en SVG
 chart-draw-failed = Ce graphique ne peut pas être dessiné avec ces lignes.
 err-chart-invalid = Ce graphique n'est pas valide.
 err-chart-not-found = Ce graphique n'existe plus, ou son pack n'est pas installé.

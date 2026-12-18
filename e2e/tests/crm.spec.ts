@@ -1148,7 +1148,7 @@ test.describe('numbers over objects on screen', { tag: ['@crm', '@dashboards'] }
       const main = page.getByRole('main');
       await expect(main.getByText('400', { exact: true })).toBeVisible({ timeout: 30_000 });
       // ECharts writes what it drew for screen readers.
-      const drawn = main.getByTestId('chart-widget').locator('[aria-label]');
+      const drawn = main.getByTestId('chart-widget').locator('div[role=img]');
       await expect(drawn.first()).toHaveAttribute('aria-label', /1/, { timeout: 30_000 });
 
       await page.goto('/apps/sales_follow_up/figures');

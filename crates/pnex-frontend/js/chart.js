@@ -3,6 +3,7 @@
 //
 // window.pnexChart:
 //   draw(hostId, payload) → bool    {option, rows, on}, as JSON; mounts on the first call
+//   svg(hostId) → text of the chart as a standalone SVG, or null
 //   unmount(hostId)
 // The option and the rows are data: no function, no HTML (R11, D1183).
 import * as echarts from 'echarts';
@@ -77,11 +78,12 @@ function draw(hostId, payload) {
   const { option, rows, on } = JSON.parse(payload);
   try {
     const h = hosts[hostId] ?? mount(hostId, el);
-    Object.assign(h, { option, rows });
+    Object.assign(h, { option, rows, full: null });
     // `aria` gives the canvas a text for screen readers.
     const full = fill(option, rows);
     const marks = mark(full, rows, on ?? {});
     h.chart.setOption({ aria: { enabled: true }, ...full, ...packed(full, rows, h.chart.getHeight()) }, { notMerge: true });
+    h.full = full;
     for (const m of marks) h.chart.dispatchAction({ type: 'select', ...m });
     return true;
   } catch (e) {
@@ -110,4 +112,20 @@ function take(hostId) {
   return JSON.stringify(row);
 }
 
-window.pnexChart = { draw, unmount, picked: take };
+// Drawn again off the page, at the size shown, on the surface color: the theme of the
+// page gives light texts, which a transparent file would lose on white.
+function svg(hostId) {
+  const h = hosts[hostId];
+  if (!h?.full) return null;
+  const [width, height] = [h.chart.getWidth(), h.chart.getHeight()];
+  const chart = echarts.init(null, theme(), { renderer: 'svg', ssr: true, width, height });
+  try {
+    const surface = getComputedStyle(document.documentElement).getPropertyValue('--color-surface').trim();
+    chart.setOption({ backgroundColor: surface, ...h.full, ...packed(h.full, h.rows, height), animation: false });
+    return chart.renderToSVGString();
+  } finally {
+    chart.dispose();
+  }
+}
+
+window.pnexChart = { draw, svg, unmount, picked: take };
