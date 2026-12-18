@@ -30,6 +30,7 @@ pub fn Shell() -> Element {
             ShellContent {}
             AssistantPanel {}
             ToastContainer {}
+            crate::components::select_search::SelectSearch {}
         },
     }
 }

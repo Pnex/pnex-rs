@@ -1,6 +1,7 @@
 use super::helpers::*;
 use super::*;
 
+use crate::components::select_search::{name_matches, ListFilter};
 use crate::components::ui::FIELD_LABEL;
 use pnex_core::media_ingest::{MediaSourceConfig, MediaSourceEmit};
 
@@ -19,6 +20,7 @@ pub(super) fn MediaSourceForm(
             move || async move { api::media_streams::list_all().await.unwrap_or_default() },
         );
     let mut picked = use_signal(move || initial.streams.clone());
+    let query = use_signal(String::new);
     let emit = initial.emit;
     let mut conf_raw =
         use_signal(move || initial.min_confidence.map(v_to_string).unwrap_or_default());
@@ -67,8 +69,9 @@ pub(super) fn MediaSourceForm(
                 if loaded && rows.is_empty() {
                     p { class: "text-xs text-amber-700", {t!("flows-media-source-no-stream")} }
                 }
-                ul { class: "space-y-1",
-                    for (slug, name) in rows {
+                ListFilter { count: rows.len(), value: query }
+                ul { class: "max-h-60 space-y-1 overflow-y-auto",
+                    for (slug, name) in rows.into_iter().filter(|(s, n)| name_matches(&format!("{n} {s}"), &query())) {
                         li { key: "{slug}",
                             label { class: "flex items-center gap-2 text-sm",
                                 input {

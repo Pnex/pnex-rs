@@ -57,6 +57,7 @@ tasks:
       # must trigger the rebuild (observed 2026-09-12: .ftl fix
       # served stale because dev:frontend was "up to date").
       - crates/pnex-frontend/locales/**/*
+      - crates/pnex-frontend/js/select_search.js
       - crates/pnex-frontend/assets/**/*
       - crates/pnex-frontend/Dioxus.toml
       - crates/pnex-core/src/**/*
@@ -94,6 +95,7 @@ tasks:
       # must trigger the rebuild (observed 2026-09-12: .ftl fix
       # served stale because dev:frontend was "up to date").
       - crates/pnex-frontend/locales/**/*
+      - crates/pnex-frontend/js/select_search.js
       - crates/pnex-frontend/assets/**/*
       - crates/pnex-frontend/Dioxus.toml
       - crates/pnex-frontend/patch-android-manifest.py
@@ -584,6 +586,7 @@ tasks:
       # must trigger the rebuild (observed 2026-09-12: .ftl fix
       # served stale because dev:frontend was "up to date").
       - crates/pnex-frontend/locales/**/*
+      - crates/pnex-frontend/js/select_search.js
       - crates/pnex-frontend/assets/**/*
       - crates/pnex-frontend/Dioxus.toml
       - crates/pnex-core/src/**/*

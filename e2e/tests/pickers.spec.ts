@@ -22,6 +22,16 @@ test.describe('choice lists', () => {
       const form = await notifications.newChannel('slack');
       await form.root.getByRole('button', { name: app.t('secret-field-pick') }).first().click();
       await expect(form.root.locator('option').filter({ hasText: `${prefix} key ` })).toHaveCount(101);
+      // Too many for a menu: the select opens a search (js/select_search.js).
+      const select = form.root.locator('select').filter({ hasText: `${prefix} key 100` });
+      await select.click();
+      const search = form.root.page().getByTestId('select-search');
+      await expect(search.getByRole('option')).toHaveCount(8);
+      await search.getByRole('combobox').fill(`${prefix} KEY 100`);
+      await expect(search.getByRole('option')).toHaveText([`${prefix} key 100`]);
+      await search.getByRole('combobox').press('Enter');
+      await expect(search).toBeHidden();
+      await expect(select).toHaveValue(ids[100]);
     } finally {
       for (const id of ids) await api.delete(`/secrets/${id}`).catch(() => {});
     }

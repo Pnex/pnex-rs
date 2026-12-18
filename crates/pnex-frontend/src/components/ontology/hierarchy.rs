@@ -24,6 +24,9 @@ use crate::app::Route;
 /// Lines of a group shown before "show the others".
 const FOLD: usize = 6;
 
+/// Lines of the tree shown before "show the others".
+const TREE_FOLD: usize = 30;
+
 const INPUT: &str = "px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white";
 
 #[component]
@@ -36,6 +39,7 @@ pub fn HierarchyPanel(
     let mut key = use_signal(|| initial.key.clone());
     let mut at = use_signal(String::new);
     let gaps_only = use_signal(|| false);
+    let mut whole = use_signal(|| false);
     let hid = id.clone();
     let view = use_resource(move || {
         let id = hid.clone();
@@ -50,13 +54,24 @@ pub fn HierarchyPanel(
         }
         Some(Ok(v)) => {
             let v = v.clone();
-            let shown: Vec<_> = v
+            let mut shown: Vec<_> = v
                 .nodes
                 .iter()
                 .cloned()
                 .enumerate()
                 .filter(|(i, n)| !gaps_only() || *i == 0 || n.white_space)
                 .collect();
+            // The opened object always shows.
+            let fold = shown
+                .iter()
+                .position(|(_, n)| n.current)
+                .map_or(TREE_FOLD, |i| TREE_FOLD.max(i + 1));
+            let folded = if whole() {
+                0
+            } else {
+                shown.len().saturating_sub(fold)
+            };
+            shown.truncate(shown.len() - folded);
             let tree = rsx! {
                 ul { class: "space-y-1", "data-testid": "onto-hierarchy",
                     for (i, n) in shown {
@@ -105,6 +120,13 @@ pub fn HierarchyPanel(
                                 }
                             }
                         }
+                    }
+                }
+                if folded > 0 {
+                    button {
+                        class: "text-xs text-signal-700 hover:underline",
+                        onclick: move |_| whole.set(true),
+                        {t!("onto-around-more", count : folded)}
                     }
                 }
                 if v.truncated {

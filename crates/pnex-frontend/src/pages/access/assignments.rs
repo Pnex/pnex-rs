@@ -12,6 +12,7 @@ use crate::components::badges::date_label;
 use crate::components::confirm::ConfirmDialog;
 use crate::components::crud::form::FormDialog;
 use crate::components::crud::layout::DANGER_BTN;
+use crate::components::crud::pager::{page_slice, ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::ui::{FIELD_HELP, FIELD_LABEL, INPUT};
@@ -114,6 +115,9 @@ pub(crate) fn AssignmentsTab(
     });
     let (d1, d2) = (dir.clone(), dir.clone());
 
+    let page = use_signal(|| 0i64);
+    let count = rows.len() as i64;
+    let rows = page_slice(&rows, page().clamp(0, (count - 1).max(0) / PAGE_SIZE));
     let columns = vec![
         Column::new(
             t!("access-col-holder").to_string(),
@@ -160,6 +164,7 @@ pub(crate) fn AssignmentsTab(
                 rows,
                 row_key: RowKey::new(|a: &Assignment| a.id.clone()),
             }
+            ListPager { count, page }
         }
         if creating() {
             AssignDialog {

@@ -13,6 +13,7 @@ use crate::api::iam::Role;
 use crate::components::confirm::ConfirmDialog;
 use crate::components::crud::form::FormDialog;
 use crate::components::crud::layout::DANGER_BTN;
+use crate::components::crud::pager::{page_slice, ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::ui::{BTN_SECONDARY_SM, FIELD_HELP, FIELD_LABEL, INPUT};
@@ -47,6 +48,9 @@ pub(crate) fn RolesTab(reload: Signal<u32>, add: Signal<AddRequest>, can_write: 
     let editing_now = editing.read().clone();
     let confirm_now = confirm.read().clone();
 
+    let page = use_signal(|| 0i64);
+    let count = rows.len() as i64;
+    let rows = page_slice(&rows, page().clamp(0, (count - 1).max(0) / PAGE_SIZE));
     let columns = vec![
         Column::new(t!("access-col-role").to_string(), |r: &Role| {
             rsx! {
@@ -108,6 +112,7 @@ pub(crate) fn RolesTab(reload: Signal<u32>, add: Signal<AddRequest>, can_write: 
                 rows,
                 row_key: RowKey::new(|r: &Role| r.key.clone()),
             }
+            ListPager { count, page }
         }
         if let Some(role) = editing_now {
             RoleDialog {

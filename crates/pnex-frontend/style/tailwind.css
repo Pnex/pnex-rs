@@ -11,6 +11,7 @@
 @import "./fonts.css";
 @import "./dark.css";
 @source "../src";
+@source "../js/select_search.js";
 
 /* `dark:` follows the app theme (state::theme), not only the OS. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

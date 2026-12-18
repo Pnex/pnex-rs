@@ -15,6 +15,7 @@ use crate::api;
 use crate::app::Route;
 use crate::components::crud::filters::{FilterBar, LabelFilterInput, SearchInput};
 use crate::components::crud::layout::ListLayout;
+use crate::components::crud::pager::{page_slice, ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
@@ -72,6 +73,9 @@ pub fn Apps() -> Element {
         Some(Err(e)) => (Some(Err(e.clone())), Vec::new()),
     };
     let is_empty = matches!(&state, Some(Ok(()))) && rows.is_empty();
+    let page = use_signal(|| 0i64);
+    let count = rows.len() as i64;
+    let rows = page_slice(&rows, page().clamp(0, (count - 1).max(0) / PAGE_SIZE));
     let columns = vec![
         Column::new(t!("apps-col-app").to_string(), move |a: &AppView| {
             let labels = row_labels.get(&a.id).cloned().unwrap_or_default();
@@ -158,6 +162,7 @@ pub fn Apps() -> Element {
                     rows,
                     row_key: RowKey::new(|a: &AppView| a.id.clone()),
                 }
+                ListPager { count, page }
             }
         }
     }

@@ -13,7 +13,7 @@ use crate::api;
 use crate::components::badges::date_label;
 use crate::components::crud::form::FormDialog;
 use crate::components::crud::layout::ListLayout;
-use crate::components::crud::pager::{ListPager, PAGE_SIZE};
+use crate::components::crud::pager::{page_slice, ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::gerbe::Gerbe;
@@ -355,6 +355,7 @@ fn OrgDetail(org_id: i64, on_back: Callback<()>, on_changed: Callback<()>) -> El
     let mut member_email = use_signal(String::new);
     let mut member_role = use_signal(|| OrgRole::Viewer);
     let mut confirm_delete = use_signal(|| false);
+    let page = use_signal(|| 0i64);
 
     let detail = use_resource(move || async move {
         let _ = reload();
@@ -372,7 +373,11 @@ fn OrgDetail(org_id: i64, on_back: Callback<()>, on_changed: Callback<()>) -> El
             let can_see_invitations =
                 crate::state::access::role_can(detail.role, "orgs.invitations:read");
             let is_owner = detail.role == OrgRole::Owner;
-            let members = detail.members.clone();
+            let count = detail.members.len() as i64;
+            let members = page_slice(
+                &detail.members,
+                page().clamp(0, (count - 1).max(0) / PAGE_SIZE),
+            );
             let name = detail.name.clone();
             rsx! {
                 div { class: "bg-white rounded-lg border border-line",
@@ -506,6 +511,7 @@ fn OrgDetail(org_id: i64, on_back: Callback<()>, on_changed: Callback<()>) -> El
                                 {member_row(member, org_id, can_write, refresh, reload)}
                             }
                         }
+                        ListPager { count, page }
                         if can_see_invitations {
                             OrgInvitations { org_id, reload }
                         }

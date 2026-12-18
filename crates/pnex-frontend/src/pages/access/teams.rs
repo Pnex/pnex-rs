@@ -10,9 +10,11 @@ use crate::api::iam::Team;
 use crate::components::confirm::ConfirmDialog;
 use crate::components::crud::form::FormDialog;
 use crate::components::crud::layout::DANGER_BTN;
+use crate::components::crud::pager::{page_slice, ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::modal::Modal;
+use crate::components::select_search::{name_matches, ListFilter};
 use crate::components::ui::{BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
 use crate::state::{org, toasts};
 
@@ -35,6 +37,9 @@ pub(crate) fn TeamsTab(reload: Signal<u32>, add: Signal<AddRequest>, can_write: 
     let members_now = members_of.read().clone();
     let confirm_now = confirm.read().clone();
 
+    let page = use_signal(|| 0i64);
+    let count = rows.len() as i64;
+    let rows = page_slice(&rows, page().clamp(0, (count - 1).max(0) / PAGE_SIZE));
     let columns = vec![
         Column::new(t!("access-col-team").to_string(), |t: &Team| {
             rsx! {
@@ -88,6 +93,7 @@ pub(crate) fn TeamsTab(reload: Signal<u32>, add: Signal<AddRequest>, can_write: 
                 rows,
                 row_key: RowKey::new(|t: &Team| t.id.clone()),
             }
+            ListPager { count, page }
         }
         if let Some(team) = editing_now {
             TeamDialog {
@@ -291,13 +297,15 @@ fn TeamMembers(team: Team, on_close: EventHandler<()>) -> Element {
         _ => Vec::new(),
     };
     let team_id = team.id.clone();
+    let query = use_signal(String::new);
     rsx! {
         Modal {
             title: t!("access-team-members-title", name : team.name.clone()).to_string(),
             max_width: "max-w-md".to_string(),
             on_close: move |_| on_close.call(()),
+            ListFilter { count: rows.len(), value: query }
             div { class: "max-h-96 overflow-y-auto divide-y divide-line",
-                for m in rows {
+                for m in rows.into_iter().filter(|m| name_matches(&member_label(m), &query())) {
                     MemberRow {
                         key: "{m.user_id}",
                         team_id: team_id.clone(),

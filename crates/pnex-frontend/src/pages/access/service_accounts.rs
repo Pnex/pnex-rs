@@ -13,6 +13,7 @@ use crate::components::badges::date_label;
 use crate::components::confirm::ConfirmDialog;
 use crate::components::crud::form::FormDialog;
 use crate::components::crud::layout::DANGER_BTN;
+use crate::components::crud::pager::{page_slice, ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::modal::Modal;
@@ -45,6 +46,9 @@ pub(crate) fn ServiceAccountsTab(
     let keys_now = keys_of.read().clone();
     let confirm_now = confirm.read().clone();
 
+    let page = use_signal(|| 0i64);
+    let count = rows.len() as i64;
+    let rows = page_slice(&rows, page().clamp(0, (count - 1).max(0) / PAGE_SIZE));
     let columns = vec![
         Column::new(
             t!("access-col-service-account").to_string(),
@@ -105,6 +109,7 @@ pub(crate) fn ServiceAccountsTab(
                 rows,
                 row_key: RowKey::new(|a: &ServiceAccount| a.id.clone()),
             }
+            ListPager { count, page }
         }
         if let Some(account) = editing_now {
             AccountDialog {

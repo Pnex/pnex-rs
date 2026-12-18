@@ -14,6 +14,7 @@ use crate::api;
 use crate::components::confirm::ConfirmDialog;
 use crate::components::crud::form::FormDialog;
 use crate::components::crud::layout::DANGER_BTN;
+use crate::components::crud::pager::{page_slice, ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::ontology::{link_label, type_label};
@@ -38,6 +39,9 @@ pub(crate) fn AppsTab(reload: Signal<u32>, add: Signal<AddRequest>, can_write: b
     };
     let editing_now = editing.read().clone();
     let confirm_now = confirm.read().clone();
+    let page = use_signal(|| 0i64);
+    let count = rows.len() as i64;
+    let rows = page_slice(&rows, page().clamp(0, (count - 1).max(0) / PAGE_SIZE));
     let columns = vec![
         Column::new(t!("access-col-app").to_string(), |a: &AppView| {
             rsx! {
@@ -87,6 +91,7 @@ pub(crate) fn AppsTab(reload: Signal<u32>, add: Signal<AddRequest>, can_write: b
                 rows,
                 row_key: RowKey::new(|a: &AppView| a.id.clone()),
             }
+            ListPager { count, page }
         }
         if let Some(app) = editing_now {
             AppDialog {

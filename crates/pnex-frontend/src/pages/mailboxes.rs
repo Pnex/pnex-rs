@@ -25,6 +25,7 @@ use crate::components::icons;
 use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
 use crate::components::modal::{Modal, MODAL_FOOTER};
 use crate::components::secret_field::{can_manage_secrets, SecretDraft, SecretField};
+use crate::components::select_search::{name_matches, ListFilter};
 use crate::components::ui::{State, StateMark, BTN_SECONDARY, FIELD_HELP, FIELD_LABEL, INPUT};
 use crate::state::{org, session, toasts};
 
@@ -779,14 +780,16 @@ fn TextField(
 /// Teams that read a shared mailbox; none = the admins only.
 #[component]
 fn TeamPicker(teams: Vec<Team>, mut picked: Signal<Vec<String>>) -> Element {
+    let query = use_signal(String::new);
     rsx! {
         fieldset {
             legend { class: FIELD_LABEL, {t!("mailboxes-field-teams")} }
             if teams.is_empty() {
                 p { class: FIELD_HELP, {t!("mailboxes-no-teams")} }
             }
-            div { class: "space-y-1",
-                for team in teams {
+            ListFilter { count: teams.len(), value: query }
+            div { class: "max-h-60 space-y-1 overflow-y-auto",
+                for team in teams.into_iter().filter(|t| name_matches(&t.name, &query())) {
                     label {
                         key: "{team.id}",
                         class: "flex items-center gap-2 text-sm text-gray-700",

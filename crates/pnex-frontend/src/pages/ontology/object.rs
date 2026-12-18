@@ -16,6 +16,7 @@ use crate::components::charts::{ChartSeries, TimeSeriesChart};
 use crate::components::confirm::ConfirmDialog;
 use crate::components::crud::form::FormDialog;
 use crate::components::crud::layout::{ListLayout, DANGER_BTN};
+use crate::components::crud::pager::{page_slice, ListPager, PAGE_SIZE};
 use crate::components::ontology::graph_view::GraphView;
 use crate::components::ontology::property_input::{
     prop_label, prop_meaning, PropertyInput, PropertyValue,
@@ -597,6 +598,7 @@ fn LinksPanel(
     let mut as_of = use_signal(String::new);
     let mut history = use_signal(|| false);
     let mut adding = use_signal(|| false);
+    let page = use_signal(|| 0i64);
     let oid = object.id.clone();
     let links = use_resource(move || {
         let id = oid.clone();
@@ -613,6 +615,8 @@ fn LinksPanel(
         Some(Ok(l)) => l.clone(),
         _ => Vec::new(),
     };
+    let count = rows.len() as i64;
+    let rows = page_slice(&rows, page().clamp(0, (count - 1).max(0) / PAGE_SIZE));
     let me = object.id.clone();
     rsx! {
         div { class: SECTION,
@@ -674,6 +678,7 @@ fn LinksPanel(
                     }
                 }
             }
+            ListPager { count, page }
         }
         if adding() {
             LinkForm {
