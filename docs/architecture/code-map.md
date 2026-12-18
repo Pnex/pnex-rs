@@ -112,7 +112,7 @@ La fiche de l'agent nomme les cartes permises. Un run lit une carte seulement si
 
 Une lecture complète à chaque changement donne toujours le bon résultat, même après une réécriture de l'historique. Elle coûte plus cher sur un très gros dépôt.
 
-Avec `contents: true`, l'étape prend le code au lieu de l'historique (CM2). Elle télécharge les fichiers actuels de chaque branche, sans les anciens commits. Le format `code` lit ensuite les fichiers, les symboles, les références et les passages. Une carte complète a donc deux étapes `connector` : une pour l'historique, une pour le code.
+Avec `contents: true`, l'étape prend le code au lieu de l'historique (CM2). Elle télécharge les fichiers actuels de chaque branche, sans les anciens commits. Le format `code` lit ensuite les fichiers, les symboles, les références, les liens et les passages. Une carte complète a donc deux étapes `connector` : une pour l'historique, une pour le code.
 
 Tree-sitter lit onze langages : Rust, Python, JavaScript, TypeScript, Go, Java, C, C++, C#, PHP et Ruby. Un fichier texte d'un autre langage donne seulement des passages. La Table `files` dit l'état de chaque fichier :
 
@@ -132,15 +132,32 @@ Le worker remplace par `***` les secrets qu'il reconnaît, avant d'analyser le f
 
 ### 3.6 Quand PNeX n'est pas sûr
 
-Chaque lien du code dit comment PNeX l'a trouvé :
+Le format `code` lit les liens avec `records: links`. Le lecteur relie l'usage d'un nom à son symbole, dans le même dépôt et la même branche. Il regarde ce qui précède le nom et les imports du fichier.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart TD
+  u[Usage d'un nom] --> w{Le code dit où est<br/>le symbole ?}
+  w -->|même type, même fichier,<br/>import, module| s[scoped]
+  w -->|non| v{Le type qui porte la méthode<br/>est nommé dans le fichier ?}
+  v -->|oui| n[name]
+  v -->|non| x[Aucun lien]
+```
 
 | Niveau | Sens |
 |---|---|
-| `exact` | Confirmé par le compilateur du dépôt (fichier SCIP) |
-| `scoped` | Trouvé par le même fichier, un import ou un type déclaré |
-| `name` | Trouvé par un nom unique, à vérifier |
+| `scoped` | Le code dit où est le symbole |
+| `name` | Le lien est probable, à vérifier |
 
-Si plusieurs symboles sont possibles, PNeX ne crée pas le lien et le compte. Un agent fait confiance à la carte : un faux lien est pire qu'un lien absent.
+- Un nom seul ne relie jamais une méthode : `x.clone()` ne dit pas le type de `x`.
+- Si un fichier importe un nom d'une bibliothèque, PNeX ne le relie pas à un symbole du dépôt.
+- Si plus de 2 000 symboles portent le même nom, PNeX ne relie pas ce nom. Cette limite protège le worker, commun à toutes les orgs.
+- Si plusieurs symboles sont possibles, PNeX ne crée pas le lien (D1370). Les `records: references` donnent tous les usages, avec ou sans lien.
+
+Un agent fait confiance à la carte : un faux lien est pire qu'un lien absent. La carte ne dit donc jamais qu'un symbole est inutilisé.
 
 ## 4. Exigences
 
@@ -240,22 +257,8 @@ steps:
   - connector: { as: raw, name: forge, git: { repositories: [shop/api.git], contents: true } }
   - read: { as: files, from: raw, format: code, records: files }
   - read: { as: symbols, from: raw, format: code, records: symbols }
-  - read: { as: references, from: raw, format: code, records: references }
+  - read: { as: links, from: raw, format: code, records: links }
   - read: { as: passages, from: raw, format: code, records: passages }
-  # a name with several owners gives no link (D1370)
-  - sql:
-      as: links
-      sql: >
-        SELECT r.repo, r.branch, r.head, r.path, r.line, r.in_symbol, r.kind,
-          s.full_name AS target, s.path AS target_path, s.line AS target_line,
-          CASE WHEN s.path = r.path THEN 'scoped' ELSE 'name' END AS level
-        FROM "references" r JOIN (SELECT *,
-            count(*) OVER (PARTITION BY repo, branch, language, name) AS in_repo,
-            count(*) OVER (PARTITION BY repo, branch, path, name) AS in_file
-          FROM symbols) s
-        ON s.repo = r.repo AND s.branch = r.branch AND s.language = r.language
-          AND s.name = r.name
-          AND (s.in_repo = 1 OR (s.path = r.path AND s.in_file = 1))
   - write: { from: files, table: { name: shop_sources, replace: true } }
   - write: { from: symbols, table: { name: shop_symbols, replace: true } }
   - write: { from: links, table: { name: shop_links, replace: true } }
@@ -274,7 +277,7 @@ L'horaire n'est pas dans ce document : un pipeline d'org le reçoit par `PUT /pi
 | `changes` | un fichier ajouté, modifié, renommé ou supprimé par un commit. Une fusion n'a pas de ligne |
 | `files` | un fichier présent dans une branche |
 | `symbols` | un symbole, avec son fichier et ses lignes |
-| `links` | un lien du code, calculé en SQL depuis les références, dans un dépôt ou entre deux dépôts, avec son niveau |
+| `links` | un usage relié à son symbole dans le dépôt, avec son niveau (§3.6) |
 | `shared_names` | un nom partagé, fourni ou utilisé par un dépôt |
 | `passages` | un morceau de code, pour la recherche |
 

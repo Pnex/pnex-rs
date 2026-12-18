@@ -1642,22 +1642,10 @@ fn code_doc() -> String {
         json!({ "write": { "from": from, "table":
             { "name": format!("shop_{from}"), "replace": true } } })
     };
-    // A name with several owners gives no link (D1370).
-    let links = "SELECT r.repo, r.branch, r.head, r.path, r.line, r.in_symbol, r.kind, \
-        s.full_name AS target, s.path AS target_path, s.line AS target_line, \
-        CASE WHEN s.path = r.path THEN 'scoped' ELSE 'name' END AS level \
-        FROM \"references\" r JOIN (SELECT *, \
-          count(*) OVER (PARTITION BY repo, branch, language, name) AS in_repo, \
-          count(*) OVER (PARTITION BY repo, branch, path, name) AS in_file \
-          FROM symbols) s \
-        ON s.repo = r.repo AND s.branch = r.branch AND s.language = r.language \
-          AND s.name = r.name \
-          AND (s.in_repo = 1 OR (s.path = r.path AND s.in_file = 1))";
     json!({ "key": "shop_source", "steps": [
         { "connector": { "as": "raw", "name": "forge",
             "git": { "repositories": ["shop/api.git"], "contents": true } } },
-        read("files"), read("symbols"), read("references"), read("passages"),
-        { "sql": { "as": "links", "sql": links } },
+        read("files"), read("symbols"), read("links"), read("passages"),
         write("files"), write("symbols"), write("links"), write("passages")
     ] })
     .to_string()
@@ -1685,7 +1673,7 @@ async fn a_pipeline_reads_the_code_of_a_git_repository_and_links_it() {
         for (name, code) in [
             (
                 "pay.rs",
-                "fn pay() {\n    total();\n    log();\n    here();\n}\nfn here() {}\n",
+                "use crate::cart::total;\nfn pay() {\n    total();\n    log();\n    here();\n}\nfn here() {}\n",
             ),
             ("cart.rs", "fn total() {}\nfn log() {}\nfn here() {}\n"),
             (

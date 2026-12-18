@@ -662,7 +662,7 @@ pub enum Format {
 pub const GIT_RECORDS: [&str; 3] = ["commits", "changes", "files"];
 
 /// What the `code` format reads.
-pub const CODE_RECORDS: [&str; 4] = ["files", "symbols", "references", "passages"];
+pub const CODE_RECORDS: [&str; 5] = ["files", "symbols", "references", "links", "passages"];
 
 impl Format {
     /// What `records` may name, for a format that has its own list.
@@ -716,8 +716,19 @@ fn record_columns(format: Format, records: &str) -> Vec<Column> {
         (Format::Code, "references") => &[
             ("kind", Text),
             ("name", Text),
+            ("qualifier", Text),
             ("in_symbol", Text),
             ("line", Integer),
+        ],
+        (Format::Code, "links") => &[
+            ("kind", Text),
+            ("name", Text),
+            ("in_symbol", Text),
+            ("line", Integer),
+            ("target", Text),
+            ("target_path", Text),
+            ("target_line", Integer),
+            ("level", Text),
         ],
         (Format::Code, "passages") => &[
             ("line", Integer),

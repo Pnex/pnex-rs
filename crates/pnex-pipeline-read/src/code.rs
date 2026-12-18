@@ -16,6 +16,7 @@ use tree_sitter::{
 };
 
 use super::git::{each_file, open, Content};
+use super::links::{Imports, Index};
 use super::secrets;
 use super::source::Source;
 use super::typed::{push_record, Typed};
@@ -63,16 +64,28 @@ const RUST_MORE: &str = "(impl_item type: (_) @name) @scope
 (call_expression function: (scoped_identifier name: (identifier) @name)) @reference.call
 (call_expression function: (generic_function function: (identifier) @name)) @reference.call
 (const_item name: (identifier) @name) @definition.constant
-(static_item name: (identifier) @name) @definition.constant";
+(static_item name: (identifier) @name) @definition.constant
+(type_identifier) @name @reference.type
+(use_declaration argument: (_) @name) @import";
 const PYTHON_MORE: &str =
-    "(class_definition superclasses: (argument_list (identifier) @name)) @reference.implementation";
-const TS_MORE: &str = "(type_alias_declaration name: (type_identifier) @name) @definition.type
-(enum_declaration name: (identifier) @name) @definition.type";
+    "(class_definition superclasses: (argument_list (identifier) @name)) @reference.implementation
+(type (identifier) @name) @reference.type
+(import_from_statement) @name @import";
+const JS_MORE: &str = "(import_statement) @name @import";
+const TS_MORE: &str = "(import_statement) @name @import
+(type_alias_declaration name: (type_identifier) @name) @definition.type
+(enum_declaration name: (identifier) @name) @definition.type
+(type_identifier) @name @reference.type";
 const CPP_MORE: &str =
     "(call_expression function: (qualified_identifier name: (identifier) @name)) @reference.call";
+/// Each type a file names says which methods its values may have.
+const TYPES: &str = "(type_identifier) @name @reference.type";
+const CSHARP_MORE: &str = "(parameter type: (identifier) @name) @reference.type
+(variable_declaration type: (identifier) @name) @reference.type";
 const PHP_MORE: &str = "(function_call_expression function: (name) @name) @reference.call
 (object_creation_expression (name) @name) @reference.class
-(base_clause (name) @name) @reference.implementation";
+(base_clause (name) @name) @reference.implementation
+(named_type (name) @name) @reference.type";
 
 static GRAMMARS: [Grammar; 12] = [
     grammar!(
@@ -93,7 +106,8 @@ static GRAMMARS: [Grammar; 12] = [
         "javascript",
         ["js", "jsx", "mjs", "cjs"],
         tree_sitter_javascript::LANGUAGE,
-        tree_sitter_javascript::TAGS_QUERY
+        tree_sitter_javascript::TAGS_QUERY,
+        JS_MORE
     ),
     grammar!(
         "typescript",
@@ -115,20 +129,24 @@ static GRAMMARS: [Grammar; 12] = [
         "go",
         ["go"],
         tree_sitter_go::LANGUAGE,
-        tree_sitter_go::TAGS_QUERY
+        tree_sitter_go::TAGS_QUERY,
+        TYPES
     ),
     grammar!(
         "java",
         ["java"],
         tree_sitter_java::LANGUAGE,
-        tree_sitter_java::TAGS_QUERY
+        tree_sitter_java::TAGS_QUERY,
+        TYPES,
+        "(import_declaration (_) @name) @import"
     ),
     grammar!(
         "c",
         ["c", "h"],
         tree_sitter_c::LANGUAGE,
         tree_sitter_c::TAGS_QUERY,
-        C_CALLS
+        C_CALLS,
+        TYPES
     ),
     grammar!(
         "cpp",
@@ -136,13 +154,15 @@ static GRAMMARS: [Grammar; 12] = [
         tree_sitter_cpp::LANGUAGE,
         tree_sitter_cpp::TAGS_QUERY,
         C_CALLS,
-        CPP_MORE
+        CPP_MORE,
+        TYPES
     ),
     grammar!(
         "csharp",
         ["cs"],
         tree_sitter_c_sharp::LANGUAGE,
-        tree_sitter_c_sharp::TAGS_QUERY
+        tree_sitter_c_sharp::TAGS_QUERY,
+        CSHARP_MORE
     ),
     grammar!(
         "php",
@@ -177,17 +197,17 @@ impl Grammar {
 
 /// A name the code gives (`line` and `end_line` count from 1).
 #[derive(Debug, Clone, PartialEq)]
-struct Symbol {
-    kind: String,
-    name: String,
+pub(crate) struct Symbol {
+    pub kind: String,
+    pub name: String,
     /// The symbols around it, outermost first.
-    scope: String,
-    line: usize,
-    end_line: usize,
+    pub scope: String,
+    pub line: usize,
+    pub end_line: usize,
 }
 
 impl Symbol {
-    fn full(&self) -> String {
+    pub fn full(&self) -> String {
         match self.scope.is_empty() {
             true => self.name.clone(),
             false => format!("{}.{}", self.scope, self.name),
@@ -197,20 +217,42 @@ impl Symbol {
 
 /// A name the code uses.
 #[derive(Debug, Clone, PartialEq)]
-struct Reference {
-    kind: String,
-    name: String,
+pub(crate) struct Reference {
+    pub kind: String,
+    pub name: String,
+    /// What the code writes just before the name: `x` in `x.pay()`, `Cart` in
+    /// `Cart::pay()`, empty when it is not a name (`cart().pay()`).
+    pub qualifier: Option<String>,
     /// The symbol it is used in, with its scope.
-    within: String,
-    line: usize,
+    pub within: String,
+    pub line: usize,
 }
 
 #[derive(Default)]
-struct Parsed {
-    symbols: Vec<Symbol>,
-    references: Vec<Reference>,
+pub(crate) struct Parsed {
+    pub symbols: Vec<Symbol>,
+    pub references: Vec<Reference>,
+    pub imports: Imports,
     /// The grammar did not understand a part of the file.
     partial: bool,
+}
+
+/// The name before the one that starts at `at`, when one leads to the other.
+fn qualifier(src: &str, at: usize) -> Option<String> {
+    let before = src[..at].trim_end();
+    let before = ["?.", "->", "::", ".", "\\"]
+        .into_iter()
+        .find_map(|s| before.strip_suffix(s))?
+        .trim_end();
+    let word = |c: char| c.is_alphanumeric() || c == '_' || c == '$';
+    let start = before.trim_end_matches(word).len();
+    Some(
+        before[start..]
+            .trim_start_matches('$')
+            .chars()
+            .take(NAME_MAX)
+            .collect(),
+    )
 }
 
 /// A place of the file that holds a name.
@@ -260,7 +302,8 @@ fn parse(g: &Grammar, src: &str) -> Option<Parsed> {
     let mut cursor = QueryCursor::new();
     cursor.set_match_limit(4096);
     let mut found: Vec<Found> = Vec::new();
-    let mut used: Vec<(usize, usize, String, String)> = Vec::new();
+    let mut imports = Imports::default();
+    let mut used: Vec<(usize, usize, String, &str)> = Vec::new();
     let mut check = |_: &tree_sitter::QueryCursorState| flow();
     let mut matches = cursor.matches_with_options(
         query,
@@ -276,7 +319,9 @@ fn parse(g: &Grammar, src: &str) -> Option<Parsed> {
                 tag if tag == "scope" || tag.starts_with("definition.") => {
                     place = Some((tag, whole(c.node)))
                 }
-                tag if tag.starts_with("reference.") => place = Some((tag, c.node)),
+                tag if tag == "import" || tag.starts_with("reference.") => {
+                    place = Some((tag, c.node))
+                }
                 _ => {}
             }
         }
@@ -286,12 +331,20 @@ fn parse(g: &Grammar, src: &str) -> Option<Parsed> {
         let Ok(said) = n.utf8_text(bytes) else {
             continue;
         };
+        if tag == "import" {
+            imports.add(g.name, said);
+            continue;
+        }
         if said.is_empty() || said.len() > NAME_MAX {
             continue;
         }
         if let Some(kind) = tag.strip_prefix("reference.") {
             let line = n.start_position().row + 1;
-            used.push((n.start_byte(), line, kind.to_string(), said.to_string()));
+            let kind = match g.name == "rust" && src[n.end_byte()..].starts_with("!") {
+                true => "macro",
+                false => kind,
+            };
+            used.push((n.start_byte(), line, kind.to_string(), said));
             continue;
         }
         let kind = tag.strip_prefix("definition.").map(str::to_string);
@@ -329,6 +382,7 @@ fn parse(g: &Grammar, src: &str) -> Option<Parsed> {
 
     let mut out = Parsed {
         partial: tree.root_node().has_error(),
+        imports,
         ..Default::default()
     };
     used.retain(|(at, ..)| !defined.contains(at));
@@ -361,7 +415,8 @@ fn parse(g: &Grammar, src: &str) -> Option<Parsed> {
             close(open, at);
             out.references.push(Reference {
                 kind,
-                name,
+                name: name.to_string(),
+                qualifier: qualifier(src, at),
                 within: path(open),
                 line,
             });
@@ -422,8 +477,13 @@ fn symbol_of(symbols: &[Symbol], start: usize, end: usize) -> Option<String> {
         .map(Symbol::full)
 }
 
+/// Text a person wrote, not the output of a tool.
+fn is_source(s: &str) -> bool {
+    !s.contains('\0') && !s.lines().any(|l| l.len() > LINE_MAX)
+}
+
 /// `records`: `files` (each file and how it was read), `symbols`,
-/// `references` or `passages`.
+/// `references`, `links` (the references whose symbol is known) or `passages`.
 pub(crate) fn read_code<'a, S: Source>(
     r: &Read,
     row: &Cols,
@@ -439,6 +499,21 @@ pub(crate) fn read_code<'a, S: Source>(
         return typed.finish();
     };
     repo.within(REPOSITORY_TIME);
+    let mut index = Index::default();
+    if what == "links" {
+        // A use may come before its symbol: every symbol first.
+        each_file(&mut repo, &heads, &mut |f, content| {
+            let (Some(g), Content::Bytes(b)) = (Grammar::of(f.path), content) else {
+                return Ok(());
+            };
+            let Some(src) = std::str::from_utf8(&b).ok().filter(|s| is_source(s)) else {
+                return Ok(());
+            };
+            let (clean, _) = secrets::masked(src, true);
+            let symbols = parse(g, &clean).unwrap_or_default().symbols;
+            index.add(f.branch, g.name, f.path, symbols)
+        })?;
+    }
     let mut line = 0;
     each_file(&mut repo, &heads, &mut |f, content| {
         let mut push = |mut rec: Value| -> Result<(), Failure> {
@@ -464,7 +539,7 @@ pub(crate) fn read_code<'a, S: Source>(
             .filter(|s| !s.contains('\0'));
         let state = match src {
             None => Some("binary"),
-            Some(s) if s.lines().any(|l| l.len() > LINE_MAX) => Some("generated"),
+            Some(s) if !is_source(s) => Some("generated"),
             Some(_) => None,
         };
         let (Some(src), None) = (src, state) else {
@@ -506,7 +581,18 @@ pub(crate) fn read_code<'a, S: Source>(
                 for u in &parsed.references {
                     push(json!({
                         "language": language, "kind": u.kind, "name": u.name,
-                        "in_symbol": u.within, "line": u.line,
+                        "qualifier": u.qualifier, "in_symbol": u.within, "line": u.line,
+                    }))?;
+                }
+            }
+            "links" => {
+                let uses = (&parsed.references[..], &parsed.imports);
+                let links = language.map(|l| index.links(f.branch, l, f.path, uses));
+                for (u, to, level) in links.unwrap_or_default() {
+                    push(json!({
+                        "language": language, "kind": u.kind, "name": u.name,
+                        "in_symbol": u.within, "line": u.line, "target": to.symbol.full(),
+                        "target_path": to.path, "target_line": to.symbol.line, "level": level,
                     }))?;
                 }
             }
@@ -529,10 +615,10 @@ pub(crate) fn read_code<'a, S: Source>(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
-    fn read(path: &str, src: &str) -> Parsed {
+    pub(crate) fn read(path: &str, src: &str) -> Parsed {
         parse(Grammar::of(path).unwrap(), src).unwrap()
     }
 
@@ -666,7 +752,7 @@ mod tests {
             ]
         );
         assert!(uses.contains(&"call check in Cart.add".into()), "{uses:?}");
-        assert!(uses.contains(&"call vec in tests.one".into()), "{uses:?}");
+        assert!(uses.contains(&"macro vec in tests.one".into()), "{uses:?}");
     }
 
     #[test]

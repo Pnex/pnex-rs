@@ -9,6 +9,7 @@ pub mod erased;
 mod extract;
 mod formats;
 mod git;
+mod links;
 pub mod page;
 mod plan;
 mod secrets;
