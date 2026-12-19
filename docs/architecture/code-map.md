@@ -298,7 +298,10 @@ L'horaire n'est pas dans ce document : un pipeline d'org le reçoit par `PUT /pi
 | `code_at` | Quel code est à cette ligne, à ce commit ? |
 | `code_history` | Qui a changé ce fichier, quand, pourquoi ? |
 | `code_owners` | Qui connaît ce fichier ? |
+| `code_suspects` | Quels commits récents ont changé les fichiers de cette erreur ? |
 | `code_status` | La carte est-elle à jour ? |
+
+La question `code_suspects` reçoit le texte de l'erreur, avec sa pile d'appels. Elle y cherche les chemins des fichiers de la carte, puis donne les derniers commits qui les ont changés. L'heure de l'erreur écarte les commits plus récents. Un commit rendu est une piste à vérifier : la carte ne dit pas s'il a changé la ligne de l'erreur. Une pile Java donne une classe sans son dossier. Dans ce cas, `code_symbol` trouve d'abord le fichier.
 
 Une question reçoit le nom de la Table à lire, par un paramètre de type `table` (D1374). Le moteur vérifie ce nom et le met entre guillemets. Il ne devient jamais du SQL. Dans un flow, la Table s'écrit dans le nœud : un message ne la choisit jamais.
 
@@ -325,7 +328,7 @@ La carte reprend les permissions en place (`iam.md`). Une org les change par ses
 |---|---|
 | **CM1** : historique, codé le 2026-12-18 | Brancher un dépôt et demander qui a changé quoi, quand et pourquoi |
 | **CM2** : code, codé le 2026-12-18, sans la lecture d'un fichier SCIP (D1369) | Chercher dans le code, trouver un symbole et ses appelants |
-| **CM3** : agents et flows, en partie codé le 2026-12-19 | Poser les questions du §6.3 dans l'assistant, un flow, un agent interne ou un agent hébergé. Reste à faire : relier une erreur à ses commits suspects, et la comparaison ci-dessous |
+| **CM3** : agents et flows, en partie codé le 2026-12-19 | Poser les questions du §6.3 dans l'assistant, un flow, un agent interne ou un agent hébergé. Relier une erreur à ses commits suspects. Reste à faire : la comparaison ci-dessous |
 | **CM4** : plusieurs dépôts | Suivre une API, une image ou une Table d'un dépôt à l'autre |
 | **CM5** : recherche par le sens | Trouver du code sans connaître ses mots, après `doc-search.md` P2 |
 

@@ -36,7 +36,7 @@ pub enum ParamKind {
     /// One of `values`.
     Choice,
     /// Any JSON, a long text included: a whole value of a JSON body or of the GraphQL
-    /// variables, nowhere else.
+    /// variables, or its JSON text in a question on the Tables of the org. Nowhere else.
     Json,
     /// The name of a Table, in a question on the Tables of the org and nowhere else
     /// (D1374). The engine checks the rights of the caller on it, as if it were written.
@@ -410,6 +410,8 @@ impl NamedQuery {
                     None => out.push(format!("{field} unknown_param:{n}")),
                     Some(p)
                         if p.kind == ParamKind::Json
+                            // On Tables it is a quoted text, for one longer than `text` takes.
+                            && !(field == "sql" && self.on_tables())
                             && !matches!(field, "request.body" | "graphql.variables") =>
                     {
                         out.push(format!("{field} json_param:{n}"));
@@ -719,6 +721,21 @@ mod tests {
         assert!(q
             .violations()
             .contains(&"params.source table_param".to_string()));
+    }
+
+    #[test]
+    fn json_is_a_quoted_text_on_tables_only() {
+        let mut q: NamedQuery = serde_json::from_value(json!({
+            "key": "find", "name": "Find",
+            "params": [{"name": "error", "type": "json"}],
+            "sql": "SELECT {{error}} AS e"
+        }))
+        .unwrap();
+        assert!(q.violations().is_empty(), "{:?}", q.violations());
+        let sql = q.filled(json!({"error": "a' OR 1=1 --\nb"}).as_object().unwrap());
+        assert_eq!(sql.unwrap(), r#"SELECT '"a'' OR 1=1 --\nb"' AS e"#);
+        q.connector = "erp".into();
+        assert!(q.violations().contains(&"sql json_param:error".to_string()));
     }
 
     #[test]

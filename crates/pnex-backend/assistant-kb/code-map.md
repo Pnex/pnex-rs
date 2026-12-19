@@ -18,6 +18,7 @@ The pack **Code map** gives ready questions on these Tables, as named requests:
 - `code_at`: the code at a line of a file, such as a line of a stack trace;
 - `code_history`: who changed a file or a folder, when and why;
 - `code_owners`: who knows it best;
+- `code_suspects`: the last commits that changed the files an error names, from the text of the error and, if known, its time;
 - `code_status`: which commit was read, and how many files in each state.
 
 Each question takes the **names of the Tables** it reads, so the same ones serve every map of the organization. Every answer gives the repository, the file, the line and `head`, the commit that was read.
@@ -34,7 +35,10 @@ All read with the rights of the person who asks: running a question needs `analy
 - A use whose symbol is not known has no link. "No caller found" does not prove that a function is unused.
 - The map follows what was pushed, at the last run of its pipeline. Work not pushed is not in it.
 
+- A suspect commit is a lead to check, not a proven cause. The Table keeps no line numbers for a commit: open the commit to see if it changed the line of the error.
+
 ## Troubleshooting
 - **The questions are missing**: an administrator installs the pack *Code map* on the Packs page.
+- **`code_suspects` gives no row**: the error names no file of the map. A Java trace gives a class without its folder: find the file with `code_symbol`, then ask `code_history`.
 - **Table unknown**: check the name of the Table; a marked Table without the clearance answers the same way.
 - **Result too large**: narrow the question with `repo`, or a more precise path.

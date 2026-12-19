@@ -8,7 +8,7 @@
 key: code_map
 name: Code map
 names: {fr: "Carte du code"}
-version: "1.0.0"
+version: "1.1.0"
 requires: []
 description: Questions on the code and the history of git repositories read into Tables.
 descriptions: {fr: "Des questions sur le code et l'historique de dépôts git lus dans des Tables."}
@@ -150,6 +150,43 @@ queries:
         AND ({{repo}} IS NULL OR h.repo = {{repo}})
       GROUP BY c.repo, c.author_id
       ORDER BY commits DESC, last_at DESC
+      LIMIT 20
+  - key: code_suspects
+    name: Commits behind an error
+    names: {fr: "Commits derrière une erreur"}
+    description: Last commits that changed the files an error names, the most recent first. `named_files` are the files of the error, `changed_files` how many files the commit changed in all. A suspect is a lead to check, not a cause. A trace that gives class names without folders (Java) names no file, find its path with code_symbol then ask code_history. At most 20.
+    params:
+      - { name: commits, type: table, description: "Table of the commits of the map." }
+      - { name: changes, type: table, description: "Table of the changes of the map." }
+      - { name: error, type: json, description: "Text of the error with its stack trace, as one JSON string." }
+      - { name: until, type: timestamp, optional: true, description: "Time of the error, or of the deployed version. Later commits are left out." }
+      - { name: repo, type: text, optional: true, description: "Only this repository." }
+    sql: |
+      WITH trace AS (
+        -- JSON text: `\\` is the separator of a Windows path, `\n` the end of a line.
+        SELECT concat(regexp_replace(concat(' ', replace({{error}}, '\\', '/')),
+          '(\\[nrt]|[\s:;,?"''`<>|\\])+[(\[]*', ' ', 'g'), ' ') AS words
+      ),
+      paths AS (
+        SELECT DISTINCT repo, path FROM {{changes}} WHERE {{repo}} IS NULL OR repo = {{repo}}
+      ),
+      found AS (
+        SELECT p.repo, p.path FROM paths p JOIN trace t
+        ON strpos(t.words, concat('/', p.path, ' ')) > 0 OR strpos(t.words, concat(' ', p.path, ' ')) > 0
+      ),
+      named AS (
+        SELECT f.repo, f.path FROM found f
+        LEFT JOIN found longer ON longer.repo = f.repo AND ends_with(longer.path, concat('/', f.path))
+        WHERE longer.path IS NULL
+      )
+      SELECT c.repo, c.sha, c.committed_at, c.author, c.co_authors, c.subject, c.tickets,
+             string_agg(n.path, ', ') AS named_files, count(*) AS changed_files
+      FROM {{changes}} h JOIN {{commits}} c ON c.repo = h.repo AND c.sha = h.sha
+      LEFT JOIN named n ON n.repo = h.repo AND n.path = h.path
+      WHERE {{until}} IS NULL OR c.committed_at <= {{until}}
+      GROUP BY c.repo, c.sha, c.committed_at, c.author, c.co_authors, c.subject, c.tickets
+      HAVING count(n.path) > 0
+      ORDER BY c.committed_at DESC, c.sha
       LIMIT 20
   - key: code_status
     name: State of a code map

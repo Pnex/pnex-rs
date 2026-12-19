@@ -1832,7 +1832,7 @@ async fn the_questions_on_the_code_answer_from_a_git_map() {
 
         // Without a question: what can be asked, and on which Tables.
         let listed = execute(&owner, "query_code", &json!({})).await.unwrap().value;
-        assert_eq!(listed["questions"].as_array().unwrap().len(), 8, "{listed}");
+        assert_eq!(listed["questions"].as_array().unwrap().len(), 9, "{listed}");
         assert_eq!(
             listed["tables"],
             json!({ "passages": ["shop_passages"], "symbols": ["shop_symbols"],
@@ -1871,6 +1871,32 @@ async fn the_questions_on_the_code_answer_from_a_git_map() {
         assert_eq!(found[0]["total"], 2, "{found}");
         let found = ask("code_owners", of).await;
         assert_eq!(found[0]["commits"], 2, "{found}");
+        // The files an error names, whatever the way its language writes them.
+        let suspects = |error: &str, until: Option<&str>| {
+            let mut p = json!({ "commits": "shop_commits", "changes": "shop_changes", "error": error });
+            if let Some(until) = until {
+                p["until"] = json!(until);
+            }
+            ask("code_suspects", p)
+        };
+        for error in [
+            "it's broken\n  at total (/app/src/cart.rs:3:5)\n  at main (src/cart.rs:9)",
+            "File \"C:\\build\\src\\cart.rs\", line 3",
+        ] {
+            let found = suspects(error, None).await;
+            assert_eq!(found.as_array().unwrap().len(), 2, "{error}: {found}");
+            assert_eq!(found[0]["subject"], "Fix the basket total SHOP-7", "{found}");
+            assert_eq!(found[0]["named_files"], "src/cart.rs", "{found}");
+            assert_eq!(found[0]["changed_files"], 3, "{found}");
+        }
+        let first = suspects("src/cart.rs:1", None).await[1]["committed_at"].as_str().unwrap().to_string();
+        let first = format!("{}Z", first.replace(' ', "T").trim_end_matches('Z'));
+        let found = suspects("src/cart.rs:1", Some(&first)).await;
+        assert_eq!(found.as_array().unwrap().len(), 1, "{first}: {found}");
+        assert_eq!(found[0]["subject"], "Add the cart", "{found}");
+        for other in ["src/cart.rsx:1", "mysrc/cart.rs:1", "cart.rs:1"] {
+            assert_eq!(suspects(other, None).await, json!([]), "{other}");
+        }
         let found = ask("code_status", json!({ "sources": "shop_files" })).await;
         assert_eq!((&found[0]["state"], &found[0]["files"]), (&json!("read"), &json!(3)), "{found}");
 
@@ -1971,6 +1997,11 @@ async fn a_real_map_answers_in_time() {
             ),
             ("code_history", past.clone()),
             ("code_owners", past),
+            (
+                "code_suspects",
+                json!({ "commits": "shop_commits", "changes": "shop_changes",
+                    "error": format!("panicked at /app/{file}:270:9:\n   at crates/pnex-core/src/analysis.rs:40") }),
+            ),
         ] {
             let start = std::time::Instant::now();
             let args = json!({ "question": question, "params": params });
