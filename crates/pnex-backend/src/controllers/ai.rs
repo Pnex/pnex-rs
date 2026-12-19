@@ -950,6 +950,7 @@ async fn run_conversation_turn(
         app: Some(ctx),
         actor: Some(crate::services::ontology::Actor {
             source_dates: false,
+            performer: Some(pnex_core::ontology::schema::Performer::Agent),
             transitions: crate::services::ontology::TransitionRights::Grants(org.grants.clone()),
             user_id: Some(org.auth.user.id),
             role: org.role,

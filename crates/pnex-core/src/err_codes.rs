@@ -1256,6 +1256,9 @@ pub const ONTOLOGY_TRANSITION_REFUSED: &str = "ontology-transition-refused";
 /// The declared transition needs a permission or a role the author lacks (D1062);
 /// `args.property`, `args.to`.
 pub const ONTOLOGY_TRANSITION_FORBIDDEN: &str = "ontology-transition-forbidden";
+/// The declared transition is made by a person, an agent or a flow, and the author is
+/// none of those it accepts (D1411); `args.property`, `args.to`, `args.by`.
+pub const ONTOLOGY_TRANSITION_PERFORMER: &str = "ontology-transition-performer";
 /// Making a property unique (D302) on a type whose objects already share\nvalues; `args.property`, `args.values` (first duplicates, comma-separated).
 pub const ONTOLOGY_UNIQUE_DUPLICATES: &str = "ontology-unique-duplicates";
 /// A person is attached to a case only once its processing basis is declared
@@ -1812,6 +1815,7 @@ pub const ALL: &[&str] = &[
     PROPOSAL_NOT_APPROVER,
     ONTOLOGY_TRANSITION_REFUSED,
     ONTOLOGY_TRANSITION_FORBIDDEN,
+    ONTOLOGY_TRANSITION_PERFORMER,
     ONTOLOGY_UNIQUE_DUPLICATES,
     CASE_LEGAL_BASIS_REQUIRED,
     ONTOLOGY_LINK_MEMBER_ONLY,

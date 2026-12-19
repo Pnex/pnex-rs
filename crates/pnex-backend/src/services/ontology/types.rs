@@ -2,6 +2,7 @@
 //! concurrency (`expected_version` → 409), delete when unused.
 
 use pnex_core::ontology::api::{ObjectTypeInput, ObjectTypeVersionView, ObjectTypeView};
+use pnex_core::ontology::schema::{performer_lifted, Performer};
 use pnex_core::ontology::ObjectTypeDef;
 use sea_orm::sea_query::Expr;
 use sea_orm::{
@@ -205,6 +206,29 @@ async fn insert_version<C: ConnectionTrait>(
 
 /// Appends a version on top of `expected_version` (409 otherwise). Existing
 /// objects keep their properties; they are re-validated at their next write.
+/// Before a write of `def` asked by `performer`: only a person changes who makes a
+/// transition, or a machine would lift the rule, write, then put it back (D1411).
+pub async fn check_performers(
+    db: &DatabaseConnection,
+    org_id: i64,
+    performer: Option<Performer>,
+    def: &ObjectTypeDef,
+) -> Result<()> {
+    if performer == Some(Performer::Human) {
+        return Ok(());
+    }
+    let s = schema(db, org_id).await?;
+    let held = s.object_type(&def.key).map(|t| t.properties.as_slice());
+    match performer_lifted(held.unwrap_or_default(), &def.properties) {
+        None => Ok(()),
+        Some((d, t, _)) => Err(OntologyError::TransitionPerformer {
+            property: d.key.clone(),
+            to: t.to.clone(),
+            by: Performer::Human,
+        }),
+    }
+}
+
 pub async fn update(
     db: &DatabaseConnection,
     org_id: i64,

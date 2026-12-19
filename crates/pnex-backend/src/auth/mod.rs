@@ -180,6 +180,11 @@ async fn authenticate(parts: &Parts, state: &AppContext) -> Result<AuthUser, loc
     })
 }
 
+/// Put on a request replayed for a `tools/call`: an AI client writes it, not the person
+/// (business-automation.md D1411). An extension, like [`ManifestWriter`].
+#[derive(Clone, Copy, Debug)]
+pub struct McpCall;
+
 /// Authenticated user + selected org (`X-Org-Id`) + effective role.
 pub struct OrgContext {
     pub auth: AuthUser,
@@ -189,6 +194,8 @@ pub struct OrgContext {
     /// Membership role plus assigned roles (iam.md D286): what the engine
     /// decides with.
     pub grants: crate::services::iam::Grants,
+    /// Who writes: a person, an AI client through MCP, or an access key (none).
+    pub performer: Option<pnex_core::ontology::schema::Performer>,
 }
 
 impl OrgContext {
@@ -360,7 +367,18 @@ impl FromRequestParts<AppContext> for OrgContext {
             point_in_time_gate(op, parts.uri.query())?;
         }
 
+        // The token of an AI client counts as one on every route, not only through the MCP.
+        // shortcut: a client that asks for no MCP resource looks like the person, until the
+        // access tokens name their client.
+        let ai_client = parts.extensions.get::<McpCall>().is_some()
+            || auth.claims.aud.as_ref().is_some_and(|a| a.is_mcp());
+        let performer = match (&auth.service, ai_client) {
+            (Some(_), _) => None,
+            (None, true) => Some(pnex_core::ontology::schema::Performer::Agent),
+            (None, false) => Some(pnex_core::ontology::schema::Performer::Human),
+        };
         Ok(OrgContext {
+            performer,
             role,
             grants,
             org,

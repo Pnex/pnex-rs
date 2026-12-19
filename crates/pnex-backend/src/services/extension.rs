@@ -1558,6 +1558,7 @@ pub(crate) async fn link_publisher_as(
     };
     let actor = ontology::Actor {
         source_dates: false,
+        performer: None,
         transitions: Default::default(),
         user_id: None,
         role: crate::models::_entities::sea_orm_active_enums::OrgMemberRole::Member,

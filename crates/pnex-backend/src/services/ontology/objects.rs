@@ -410,7 +410,8 @@ pub(super) fn stamp(
 }
 
 /// Checks the declared transitions of a change (proposals.md D1062): refused when no
-/// transition goes there, forbidden without its permission or role, and
+/// transition goes there or it is made by someone else (D1411), forbidden without its
+/// permission or role, and
 /// `TransitionNeedsApproval` when one asks for approvals: then nothing is written.
 pub(super) fn check_transitions(
     def: &ObjectTypeDef,
@@ -461,6 +462,13 @@ pub(super) fn check_transitions(
         };
         if let Some(k) = t.requires.iter().find(|k| empty(k)) {
             return Err(super::invalid(k.clone(), FIELD_REQUIRED));
+        }
+        if let Some(by) = t.by.filter(|by| !by.accepts(actor.performer)) {
+            return Err(OntologyError::TransitionPerformer {
+                property: d.key.clone(),
+                to: new.unwrap_or_default().to_string(),
+                by,
+            });
         }
         if matches!(actor.transitions, R::Approved) {
             continue;

@@ -160,6 +160,14 @@ fn onto_error(e: OntologyError) -> ToolError {
             format!("the user may not set {property} to '{to}'"),
             Some(json!({ "property": property, "to": to })),
         ),
+        OntologyError::TransitionPerformer { property, to, by } => coded(
+            c::ONTOLOGY_TRANSITION_PERFORMER,
+            match by {
+                pnex_core::ontology::schema::Performer::Human => format!("only a person sets {property} to '{to}', on the page of the object; do not retry"),
+                _ => format!("another kind of author sets {property} to '{to}'; do not retry"),
+            },
+            Some(json!({ "property": property, "to": to, "by": by })),
+        ),
         OntologyError::TransitionNeedsApproval { .. } => coded(
             c::ONTOLOGY_TRANSITION_REFUSED,
             "this change of value needs approvals".into(),
@@ -553,6 +561,9 @@ pub async fn save_object_type(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolO
     let view = match expected {
         None => types::create(deps.db, deps.org_id, &deps.prov, &def, None).await,
         Some(v) => {
+            types::check_performers(deps.db, deps.org_id, a.performer, &def)
+                .await
+                .map_err(onto_error)?;
             let key = def.key.clone();
             types::update(
                 deps.db,

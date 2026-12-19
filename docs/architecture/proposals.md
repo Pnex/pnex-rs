@@ -265,6 +265,7 @@ stateDiagram-v2
 Une énumération d'un type peut déclarer ses `transitions`. Chaque transition donne :
 - `from` et `to` ;
 - `permission` : la permission ou le rôle qui la fait ;
+- `by` : facultatif, l'exécutant (`human`, `agent` ou `flow`, `business-automation.md` D1411) ;
 - `requires` : les propriétés qui doivent avoir une valeur ;
 - `approval` : facultatif, le nombre d'approbateurs et leur rôle (D1064).
 

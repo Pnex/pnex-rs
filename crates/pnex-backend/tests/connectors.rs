@@ -1775,6 +1775,7 @@ fn code_reader(
             ai: Default::default(),
             transitions: Default::default(),
             source_dates: false,
+            performer: None,
         }),
         frozen_at: None,
     }

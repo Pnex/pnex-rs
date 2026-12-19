@@ -122,6 +122,7 @@ async fn actor(db: &DatabaseConnection, r: &FlowNodeRef) -> std::result::Result<
     };
     Ok(Actor {
         source_dates: false,
+        performer: Some(pnex_core::ontology::schema::Performer::Flow),
         transitions: super::TransitionRights::Grants(grants),
         user_id: None,
         role: OrgMemberRole::Member,

@@ -70,6 +70,7 @@ impl Account {
             user_id: self.user_id,
             role: self.role,
             grants: self.grants.clone(),
+            performer: Some(pnex_core::ontology::schema::Performer::Agent),
         }
     }
 }
@@ -537,6 +538,7 @@ pub async fn answered(ctx: &AppContext, org_id: i64, id: Uuid, answer: &str) -> 
                 },
                 transitions: crate::services::ontology::TransitionRights::Grants(v.grants),
                 source_dates: false,
+                performer: Some(pnex_core::ontology::schema::Performer::Agent),
             };
             let decision = ProposalDecision {
                 seen: None,

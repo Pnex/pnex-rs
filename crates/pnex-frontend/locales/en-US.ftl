@@ -7194,6 +7194,11 @@ err-proposal-decided = This proposal was already decided, or a newer one replace
 err-proposal-own = You filed this proposal: another person accepts it.
 err-ontology-transition-refused = The type does not allow { $property } to go from “{ $from }” to “{ $to }”.
 err-ontology-transition-forbidden = Setting { $property } to “{ $to }” needs a permission or a role you do not have.
+err-ontology-transition-performer = Setting { $property } to “{ $to }” is reserved: { $by ->
+    [human] only a person does it
+    [agent] an agent or a person does it
+   *[flow] a flow or a person does it
+}.
 err-proposal-not-approver = You are not an approver of this step, or you approved it already.
 web-sites-delete-recipe = Delete the rule
 web-sites-delete-confirm = The rule is deleted; its runs stay in the journal.

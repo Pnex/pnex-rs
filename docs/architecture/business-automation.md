@@ -56,6 +56,17 @@ Chaque transition déclarée (D1062) dit qui la fait. La porte D563 dit qui déc
 - `by: human` : seule une personne peut faire la transition. Elle s'applique directement. Le serveur refuse une machine.
 - `by: agent` : l'agent propose. Le mode D563 dit si la transition s'applique seule.
 - `by: flow` : le flow fait la transition avec les droits du membre qui l'a déployé. Un flow exposé suit `run_as` (§3.4).
+- Sans `by`, la transition reste ouverte à tout auteur qui a les droits.
+
+Le serveur refuse un mauvais exécutant avec `ontology-transition-performer` :
+- Une personne peut remplacer un agent ou un flow. Ainsi, une panne de la machine ne bloque pas le processus.
+- Une machine ne remplace jamais une personne, ni une autre sorte de machine.
+- L'assistant et un client MCP comptent comme des agents. Une clé d'accès n'est aucun des trois exécutants.
+- Le jeton d'un client MCP compte comme un agent sur toutes les routes, même sans passer par le MCP.
+- Une propriété avec un `by` doit déclarer une valeur initiale (une transition sans `from`). Une création ne peut donc pas écrire une étape réservée.
+- Seule une personne change les transitions d'une propriété qui a un `by`. L'installation d'un pack livré remet les transitions du pack.
+- Une personne qui accepte une proposition compte comme l'exécutante. Un agent validateur ne peut pas accepter une transition `by: human`.
+- Un pipeline passe outre, car la source affirme l'état (D998).
 
 Un accord se demande par `approval` (D1062, D1064), quel que soit l'exécutant. La transition crée alors une proposition. `role` garde son sens actuel : le rôle minimal de l'auteur.
 
@@ -297,8 +308,8 @@ Ces commandes complètent celles de `hub.md` §6.
 
 | Lot | Contenu | Dépend de |
 |---|---|---|
-| BA-L0 | D1294 | — |
-| BA-L1 | Exécutant par transition, mode en réglage de l'org | D1062 |
+| BA-L0 | **Codé** (2026-12-19) : D1294 | — |
+| BA-L1 | **Codé** : `by` sur une transition (D1411). Reste : mode par transition en réglage de l'org (D1412), champs `agent`, `flow`, `due` et `escalate_to` | D1062 |
 | BA-L2 | Déclencheur sur état | BA-L0 |
 | BA-L3 | Premier pack à transitions : bon de travail de maintenance | BA-L1, BA-L2 |
 | BA-L4 | Nœuds `api_in` et `api_out` (modes, mapping d'appel, `waiting_human`, callback, flux SSE), raccourci « Exposer cette requête » | BA-L0 |
@@ -310,4 +321,4 @@ Ces commandes complètent celles de `hub.md` §6.
 | BA-L9 | SAML, SCIM, export d'audit | — |
 | BA-L10 | « Décris ta tâche » | BA-L6 |
 
-Aucune question ouverte.
+Une question reste ouverte : une personne peut-elle faire une transition `by: agent` ou `by: flow` ? Le code l'accepte.

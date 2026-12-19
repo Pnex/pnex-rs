@@ -30393,6 +30393,15 @@
         },
         "type": "object"
       },
+      "Performer": {
+        "description": "Who makes a declared transition (business-automation.md D1411).",
+        "enum": [
+          "human",
+          "agent",
+          "flow"
+        ],
+        "type": "string"
+      },
       "PermissionInfo": {
         "description": "One permission of the registry.",
         "properties": {
@@ -40353,6 +40362,10 @@
               "$ref": "#/components/schemas/ApprovalStep"
             },
             "type": "array"
+          },
+          "by": {
+            "$ref": "#/components/schemas/Performer",
+            "description": "Who makes the change; absent: anyone."
           },
           "from": {
             "description": "The value left; absent: an initial value, at creation.",
@@ -102862,7 +102875,7 @@
         "x-pnex-as-of": "timeless"
       },
       "put": {
-        "description": "Replaces the definition of an org type with `def`, creating a new type version; existing objects keep their data. `expected_version` (optimistic concurrency) must match the current version when set. System types are read-only. Org owner or admin only.",
+        "description": "Replaces the definition of an org type with `def`, creating a new type version; existing objects keep their data. `expected_version` (optimistic concurrency) must match the current version when set. System types are read-only. Org owner or admin only. Only a person changes the transitions of a property that names who makes one (`by`).",
         "operationId": "ontology_types_update",
         "parameters": [
           {

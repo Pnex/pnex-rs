@@ -324,6 +324,7 @@ pub async fn write_rows(
     // A pipeline writes what its source affirms (proposals.md D1062, D998).
     let actor = Actor {
         source_dates: true,
+        performer: None,
         transitions: super::TransitionRights::Bypass,
         user_id: w.author,
         role,

@@ -11,6 +11,7 @@ use pnex_core::ontology::proposal::{
     DecisionKind, ProposalDecision, ProposalInput, ProposalKind, ProposalStatus, ProposalView,
     REASON_MAX,
 };
+use pnex_core::ontology::schema::Performer;
 use pnex_core::ontology::write_back::ValueChange;
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, QueryResult, Statement, TransactionTrait,
@@ -343,6 +344,16 @@ pub async fn file(
 
 fn digest(text: &str) -> String {
     hex::encode(sha2::Sha256::digest(text.as_bytes()))
+}
+
+/// The machine that filed a proposal, from its origin. Any other origin is no performer:
+/// a transition that names one then waits for a person.
+fn machine_of(origin: &str) -> Option<Performer> {
+    match origin.split_once(':')?.0 {
+        "flow" => Some(Performer::Flow),
+        "agent" | "assistant" => Some(Performer::Agent),
+        _ => None,
+    }
 }
 
 /// Proposes, then accepts under the org's rule `rule` (D377): no user
@@ -1006,6 +1017,13 @@ pub async fn decide(
                     transitions: match p.approval.is_empty() {
                         true => actor.transitions.clone(),
                         false => super::TransitionRights::Approved,
+                    },
+                    // A person decides for anyone; a machine never does more than who asked,
+                    // and answers for the values it corrected.
+                    performer: match actor.performer {
+                        Some(Performer::Human) => actor.performer,
+                        _ if d.values.is_some() => actor.performer,
+                        _ => machine_of(&p.origin),
                     },
                     ..actor.clone()
                 };

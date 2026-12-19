@@ -7190,6 +7190,11 @@ err-proposal-decided = Cette proposition a déjà été tranchée, ou une plus r
 err-proposal-own = Vous avez déposé cette proposition : une autre personne la valide.
 err-ontology-transition-refused = Le type ne permet pas de passer { $property } de « { $from } » à « { $to } ».
 err-ontology-transition-forbidden = Passer { $property } à « { $to } » demande une permission ou un rôle que vous n'avez pas.
+err-ontology-transition-performer = Passer { $property } à « { $to } » est réservé : { $by ->
+    [human] seule une personne le fait
+    [agent] un agent ou une personne le fait
+   *[flow] un flow ou une personne le fait
+}.
 err-proposal-not-approver = Vous n'approuvez pas cette étape, ou vous l'avez déjà approuvée.
 web-sites-delete-recipe = Supprimer la règle
 web-sites-delete-confirm = La règle est supprimée ; ses passages restent au journal.

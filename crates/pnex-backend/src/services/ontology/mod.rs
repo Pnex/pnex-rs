@@ -124,6 +124,13 @@ pub enum OntologyError {
     /// The author lacks the transition's permission or role (D1062).
     #[error("transition forbidden: {property} -> {to}")]
     TransitionForbidden { property: String, to: String },
+    /// The transition is made by someone else (business-automation.md D1411).
+    #[error("the transition is made by someone else")]
+    TransitionPerformer {
+        property: String,
+        to: String,
+        by: pnex_core::ontology::schema::Performer,
+    },
     /// The transition needs approvals: nothing is written yet (D1062, D1064).
     #[error("transition needs approval")]
     TransitionNeedsApproval {
@@ -354,6 +361,9 @@ pub struct Actor {
     /// It copies an outside system (a pipeline, an `@external` upsert): the dates of a
     /// change it gives win over the server's (D723).
     pub source_dates: bool,
+    /// Who it is for a transition that names its performer (business-automation.md D1411);
+    /// `None`: a machine that is neither an agent nor a flow.
+    pub performer: Option<pnex_core::ontology::schema::Performer>,
 }
 
 /// What an author may do with the declared transitions of a type (proposals.md D1062).
@@ -392,6 +402,7 @@ impl Actor {
             ai: AiMark::default(),
             transitions: TransitionRights::Role,
             source_dates: false,
+            performer: Some(pnex_core::ontology::schema::Performer::Human),
         }
     }
 }

@@ -396,7 +396,9 @@ fn request(tool: &Tool, params: &Value, headers: &HeaderMap) -> Result<Request<B
 
     let mut path = tool.path.clone();
     let mut query = form_urlencoded::Serializer::new(String::new());
-    let mut req = Request::builder().method(tool.method.clone());
+    let mut req = Request::builder()
+        .method(tool.method.clone())
+        .extension(crate::auth::McpCall);
     let mut org_set = false;
     // The org of an `/orgs/{id}…` path is the org of the call (SEC-75).
     let path_org = tool

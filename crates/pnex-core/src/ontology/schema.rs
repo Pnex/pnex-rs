@@ -326,6 +326,28 @@ pub const TRANSITIONS_MAX: usize = 64;
 /// Managed roles a transition may ask for, lowest first.
 pub const MANAGED_ROLES: [&str; 4] = ["viewer", "member", "admin", "owner"];
 
+/// Who makes a declared transition (business-automation.md D1411).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum Performer {
+    /// A person only: a machine is refused.
+    Human,
+    /// An AI agent, or a person in its place.
+    Agent,
+    /// A deployed flow, or a person in its place.
+    Flow,
+}
+
+impl Performer {
+    /// Whether `who` may make a transition declared for `self`; `None` is a machine that is
+    /// neither an agent nor a flow (an access key, a job of the server).
+    #[must_use]
+    pub fn accepts(self, who: Option<Performer>) -> bool {
+        who == Some(Performer::Human) || who == Some(self)
+    }
+}
+
 /// A declared change of an enum property's value (proposals.md D1062).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -335,6 +357,9 @@ pub struct Transition {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub from: Option<String>,
     pub to: String,
+    /// Who makes the change; absent: anyone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub by: Option<Performer>,
     /// IAM permission the author must hold.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub permission: Option<String>,
@@ -379,6 +404,21 @@ pub fn check_transition<'a>(
         .iter()
         .find(|t| t.from.as_deref() == old && t.to == new)
         .map_or(TransitionCheck::Refused, TransitionCheck::Allowed)
+}
+
+/// The first transition kept to a performer whose property `after` changes the transitions of.
+/// All of them count: another way to the same value would be a way around (D1411).
+pub fn performer_lifted<'a>(
+    before: &'a [PropertyDef],
+    after: &[PropertyDef],
+) -> Option<(&'a PropertyDef, &'a Transition, Performer)> {
+    before.iter().find_map(|d| {
+        let (t, by) = d.transitions.iter().find_map(|t| Some((t, t.by?)))?;
+        let same = after
+            .iter()
+            .any(|o| o.key == d.key && o.transitions == d.transitions);
+        (!same).then_some((d, t, by))
+    })
 }
 
 /// Writes the dates of `history` properties: a client's value is ignored, the
@@ -776,7 +816,11 @@ pub fn check_defs(
                 return Err(err(at("transitions"), FIELD_INVALID));
             };
             let known = |k: &String| defs.iter().any(|o| o.key == *k);
-            let bad = d.transitions.len() > TRANSITIONS_MAX
+            // Without an initial value, a creation would write any of them (D1411).
+            let open_start = d.transitions.iter().any(|t| t.by.is_some())
+                && d.transitions.iter().all(|t| t.from.is_some());
+            let bad = open_start
+                || d.transitions.len() > TRANSITIONS_MAX
                 || d.transitions.iter().enumerate().any(|(j, t)| {
                     !values.contains(&t.to)
                         || t.from.as_ref().is_some_and(|f| !values.contains(f) || *f == t.to)
@@ -1445,6 +1489,7 @@ mod tests {
         let t = |from: Option<&str>, to: &str| Transition {
             from: from.map(String::from),
             to: to.into(),
+            by: None,
             permission: None,
             role: None,
             requires: Vec::new(),
@@ -1487,6 +1532,12 @@ mod tests {
             check_transition(&status, None, Some("requested")),
             TransitionCheck::Allowed(_)
         ));
+        for by in [Performer::Human, Performer::Agent, Performer::Flow] {
+            assert!(by.accepts(Some(Performer::Human)) && by.accepts(Some(by)));
+            assert!(!by.accepts(None));
+        }
+        assert!(!Performer::Human.accepts(Some(Performer::Agent)));
+        assert!(!Performer::Flow.accepts(Some(Performer::Agent)));
         let defs = |tr: Transition| {
             let mut s = status.clone();
             s.transitions = vec![tr];

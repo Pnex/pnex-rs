@@ -24,6 +24,15 @@ impl Aud {
             Aud::Many(list) => list.iter().any(|s| s == expected),
         }
     }
+
+    /// Asked for by an AI client: RFC 8707 resource of the MCP endpoint (api.md §3.3).
+    pub fn is_mcp(&self) -> bool {
+        let list = match self {
+            Aud::One(s) => std::slice::from_ref(s),
+            Aud::Many(list) => list,
+        };
+        list.iter().any(|s| s.ends_with("/api/v1/mcp"))
+    }
 }
 
 #[derive(Clone, Debug, Deserialize)]

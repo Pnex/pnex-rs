@@ -386,6 +386,7 @@ async fn record_object(
     // A collection writes what the source says (proposals.md D1062, D998).
     let actor = Actor {
         source_dates: false,
+        performer: None,
         transitions: crate::services::ontology::TransitionRights::Bypass,
         user_id: None,
         role: crate::models::_entities::sea_orm_active_enums::OrgMemberRole::Member,

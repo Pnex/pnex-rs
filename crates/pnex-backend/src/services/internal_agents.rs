@@ -411,6 +411,7 @@ async fn play(ctx: &AppContext, c: Claimed, journal: &mut Journal) -> Result<End
         app: Some(ctx),
         actor: Some(Actor {
             source_dates: false,
+            performer: Some(pnex_core::ontology::schema::Performer::Agent),
             transitions: Default::default(),
             user_id: Some(plan.account_user),
             role: match plan.role {
@@ -768,6 +769,8 @@ pub struct Decider {
     pub user_id: i64,
     pub role: OrgMemberRole,
     pub grants: crate::services::iam::Grants,
+    /// An agent, when it validates or applies alone.
+    pub performer: Option<pnex_core::ontology::schema::Performer>,
 }
 
 /// Accepts a `tool_call` proposal: its exact arguments go through `tools::execute` with the
@@ -829,6 +832,7 @@ pub async fn accept_tool_call(
         app: Some(ctx),
         actor: Some(Actor {
             source_dates: false,
+            performer: decider.performer,
             transitions: crate::services::ontology::TransitionRights::Grants(grants.clone()),
             user_id: Some(decider.user_id),
             role: decider.role,

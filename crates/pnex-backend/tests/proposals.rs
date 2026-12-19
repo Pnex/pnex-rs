@@ -1459,3 +1459,105 @@ async fn declared_transitions_guard_a_status_and_are_traced() {
     })
     .await;
 }
+
+/// business-automation.md D1411: a transition names who makes it. A person may stand in for
+/// an agent or a flow, a machine never for a person, and no machine for another.
+#[tokio::test]
+#[serial]
+async fn a_transition_is_made_by_its_performer() {
+    use pnex_backend::models::_entities::sea_orm_active_enums::OrgMemberRole;
+    use pnex_backend::services::ontology::{objects, proposals, Actor, OntologyError};
+    use pnex_core::ontology::api::ObjectInput;
+    use pnex_core::ontology::proposal::{
+        DecisionKind, ProposalDecision, ProposalInput, ProposalKind,
+    };
+    use pnex_core::ontology::schema::Performer;
+    with_app(|server, env| async move {
+        let (_, me) = call(&server, "GET", "/api/v1/user-info", &env.alice, 0, None).await;
+        let org = me["orgs"][0]["id"].as_i64().unwrap();
+        let def = |transitions: Value| json!({"key": "claim", "name": "Claim",
+            "properties": [{"key": "status", "name": "Status", "kind": "enum",
+                "values": ["open", "triaged", "signed", "sent"], "transitions": transitions}]});
+        let mut steps = json!([
+            {"from": "open", "to": "triaged", "by": "agent"},
+            {"from": "triaged", "to": "signed", "by": "human"},
+            {"from": "signed", "to": "sent", "by": "flow"}
+        ]);
+        let types = "/api/v1/ontology/types";
+        let (st, t) = call(&server, "POST", types, &env.alice, org, Some(json!({"def": def(steps.clone())}))).await;
+        assert_eq!(st, 400, "no initial value, so a creation could write any: {t}");
+        steps.as_array_mut().unwrap().push(json!({"to": "open"}));
+        let (st, t) = call(&server, "POST", types, &env.alice, org, Some(json!({"def": def(steps.clone())}))).await;
+        assert_eq!(st, 201, "{t}");
+        let body = |status: &str, version: Option<i64>| json!({"type_key": "claim", "title": "C-1",
+            "properties": {"status": status}, "expected_version": version});
+        let (st, o) = call(&server, "POST", "/api/v1/ontology/objects", &env.alice, org, Some(body("open", None))).await;
+        assert_eq!(st, 201, "{o}");
+        let id = o["id"].as_str().unwrap().to_string();
+        let uuid: uuid::Uuid = id.parse().unwrap();
+        let as_one = |performer| Actor { performer, ..Actor::manual(1, OrgMemberRole::Owner) };
+        let set = |performer, status: &str, version| {
+            let (db, actor) = (env.db.clone(), as_one(performer));
+            let input: ObjectInput = serde_json::from_value(body(status, Some(version))).unwrap();
+            async move { objects::update(&db, org, &actor, uuid, &input).await }
+        };
+        let refused = |r: Result<_, OntologyError>, by| {
+            assert!(matches!(&r, Err(OntologyError::TransitionPerformer { by: b, .. }) if *b == by), "{by:?}");
+            let _: Result<pnex_core::ontology::api::ObjectView, _> = r;
+        };
+        refused(set(None, "triaged", 1).await, Performer::Agent);
+        refused(set(Some(Performer::Flow), "triaged", 1).await, Performer::Agent);
+        set(Some(Performer::Agent), "triaged", 1).await.unwrap();
+
+        refused(set(Some(Performer::Agent), "signed", 2).await, Performer::Human);
+        // An AI client writes through MCP, whoever signed it in.
+        let msg = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+            "name": "ontology_objects_update", "arguments": {"id": id, "body": body("signed", Some(2))}}});
+        let (st, r) = call(&server, "POST", "/api/v1/mcp", &env.alice, org, Some(msg)).await;
+        assert!(st == 200 && r.to_string().contains("ontology-transition-performer"), "{r}");
+        let born: ObjectInput = serde_json::from_value(body("signed", None)).unwrap();
+        let born = objects::create(&env.db, org, &as_one(Some(Performer::Agent)), &born).await;
+        assert!(matches!(born, Err(OntologyError::TransitionRefused { .. })), "born signed");
+        // Nor does its own token, used without the MCP.
+        let own = common::mint_token(&common::TokenSpec {
+            sub: "00000000-0000-0000-0000-00000000000a".into(),
+            issuer: format!("{}/auth/v1/", std::env::var("RAUTHY_URL").unwrap()),
+            audience: json!(["pnex", "https://pnex.example.com/api/v1/mcp"]),
+            ..Default::default()
+        });
+        let path = format!("/api/v1/ontology/objects/{id}");
+        let (st, r) = call(&server, "PUT", &path, &own, org, Some(body("signed", Some(2)))).await;
+        assert_eq!((st, r["error"].as_str()), (403, Some("ontology-transition-performer")), "{r}");
+        // It does not open another way to the value either; what it leaves as is passes.
+        let mut around = steps.clone();
+        around.as_array_mut().unwrap().push(json!({"from": "open", "to": "signed"}));
+        let path = "/api/v1/ontology/types/claim";
+        let put = |steps: Value, version: i64| json!({"def": def(steps), "expected_version": version});
+        let (st, r) = call(&server, "PUT", path, &own, org, Some(put(around.clone(), 1))).await;
+        assert_eq!((st, r["error"].as_str()), (403, Some("ontology-transition-performer")), "{r}");
+        let (st, r) = call(&server, "PUT", path, &own, org, Some(put(steps.clone(), 1))).await;
+        assert_eq!(st, 200, "{r}");
+        let (st, r) = call(&server, "PUT", path, &env.alice, org, Some(put(around, 2))).await;
+        assert_eq!(st, 200, "{r}");
+        // An agent may propose it; another agent does not accept it, a person does.
+        let filed = proposals::propose(&env.db, org, &ProposalInput {
+            kind: Some(ProposalKind::ObjectUpdate),
+            type_key: "claim".into(),
+            target_id: Some(id.clone()),
+            values: json!({"status": "signed"}).as_object().unwrap().clone(),
+            base_version: Some(2),
+            origin: "agent:a".into(),
+            ..Default::default()
+        }).await.unwrap().unwrap();
+        let accept = ProposalDecision { seen: None, decision: DecisionKind::Accept, reason: None, values: None };
+        let by_agent = proposals::decide(&env.db, org, &as_one(Some(Performer::Agent)), filed, &accept).await;
+        assert!(matches!(by_agent, Err(OntologyError::TransitionPerformer { .. })));
+        let (st, p) = call(&server, "POST", &format!("/api/v1/proposals/{filed}/decision"), &env.alice, org,
+            Some(json!({"decision": "accept"}))).await;
+        assert_eq!((st, p["status"].as_str()), (200, Some("accepted")), "{p}");
+
+        refused(set(Some(Performer::Agent), "sent", 3).await, Performer::Flow);
+        set(Some(Performer::Flow), "sent", 3).await.unwrap();
+    })
+    .await;
+}

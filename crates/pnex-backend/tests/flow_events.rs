@@ -301,6 +301,7 @@ async fn an_ontology_change_is_kept_with_the_write_that_made_it() {
         let (_, other) = create("place", "Harbour").await;
         let actor = Actor {
             source_dates: false,
+            performer: None,
             transitions: Default::default(),
             user_id: None,
             role: OrgMemberRole::Admin,

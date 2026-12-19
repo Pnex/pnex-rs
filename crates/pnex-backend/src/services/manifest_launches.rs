@@ -664,6 +664,7 @@ async fn run(
         ai: Default::default(),
         transitions: ontology::TransitionRights::Grants(who.grants),
         source_dates: false,
+        performer: None,
     };
     let reason = reason.map(|r| r.chars().take(REASON_MAX).collect());
     Ok(proposals::mark_accepted(db, org_id, &actor, id, &id.to_string(), reason).await?)

@@ -4,7 +4,7 @@ title: Proposals to validate
 kind: feature
 pages: /proposals
 nodes: 
-err_codes: proposal-decided, proposal-own, proposal-not-approver, ontology-version-conflict, ontology-transition-refused, ontology-transition-forbidden, write-back-conflict, write-back-unmapped, write-back-object-gone, write-back-outcome-unknown, write-back-no-version, write-back-no-external-id, write-back-not-a-number
+err_codes: proposal-decided, proposal-own, proposal-not-approver, ontology-version-conflict, ontology-transition-refused, ontology-transition-forbidden, ontology-transition-performer, write-back-conflict, write-back-unmapped, write-back-object-gone, write-back-outcome-unknown, write-back-no-version, write-back-no-external-id, write-back-not-a-number
 tools: 
 tags: assignee, destinataire, due date, échéance, escalation, escalade, expired, expirée, reassign, réassigner, mine, à moi, my teams, mes équipes, batch, lot, keyboard, clavier, voice, voix, recognized voice, voix reconnue, automatic, automatique, rule, règle, to validate, à valider, proposal, proposition, accept, accepter, reject, rejeter, inbox, review, machine, community data, wikidata, candidate, candidat, decided by, décidé par, field note, note terrain, validator, valideur, approval, approbation, step, étape, transition, status, statut, write-back, écriture retour, external system, système externe, before, avant
 ---
@@ -37,6 +37,7 @@ Viewers read the proposals but do not decide. A person never accepts a proposal 
 - *proposal-own*: you filed this proposal; another member accepts it.
 - *ontology-transition-refused*: the type does not allow this change of status (for example *requested* straight to *done*); go through the steps in between.
 - *ontology-transition-forbidden*: this change of status is kept to a permission or a role you do not have; ask a member who has it.
+- *ontology-transition-performer*: this change of status is kept to a person, an agent or a flow. When it is kept to a person, make it yourself on the page of the object: an agent, the assistant or a flow is refused. When it is kept to an agent or a flow, a member with the rights can also make it by hand. Only a person changes the transitions of such a property on the page of the type.
 - *proposal-not-approver*: the step that waits is not yours (see Approvals in the detail panel), or you approved it already: another person of that step approves it.
 - *ontology-version-conflict* on accepting a change: the object was edited since the value was read; the proposal stays to validate; reject it if it no longer applies.
 

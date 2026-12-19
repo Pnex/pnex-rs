@@ -238,6 +238,7 @@ async fn project_locked(db: &DatabaseConnection, org_id: i64, job: Uuid) -> Resu
     // A scan writes what the environment says (proposals.md D1062, D998).
     let actor = Actor {
         source_dates: false,
+        performer: None,
         transitions: crate::services::ontology::TransitionRights::Bypass,
         user_id: None,
         role: OrgMemberRole::Admin,

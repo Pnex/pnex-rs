@@ -433,6 +433,7 @@ pub async fn ask(
         app: Some(ctx),
         actor: Some(Actor {
             source_dates: false,
+            performer: Some(pnex_core::ontology::schema::Performer::Agent),
             transitions: Default::default(),
             user_id: Some(user),
             role: if role == "member" {

@@ -620,6 +620,7 @@ async fn accept_tool_call(
         user_id: org.auth.user.id,
         role: org.role,
         grants: org.grants.clone(),
+        performer: org.performer,
     };
     match internal_agents::accept_tool_call(ctx, org.org.id, decider, id, reason).await {
         Ok(v) => shown(ctx, org, v).await,

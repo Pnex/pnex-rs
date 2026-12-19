@@ -261,6 +261,12 @@ pub(crate) fn onto_error(e: OntologyError) -> Result<Response> {
             "This change of value needs a permission or a role you do not have.",
             Some(serde_json::json!({ "property": property, "to": to })),
         )),
+        OntologyError::TransitionPerformer { property, to, by } => Err(coded_error(
+            StatusCode::FORBIDDEN,
+            err_codes::ONTOLOGY_TRANSITION_PERFORMER,
+            "This change of value is made by someone else: a person, an agent or a flow.",
+            Some(serde_json::json!({ "property": property, "to": to, "by": by })),
+        )),
         // Never left unhandled: the service turns it into a proposal.
         OntologyError::TransitionNeedsApproval { .. } => coded(
             StatusCode::CONFLICT,
@@ -438,6 +444,7 @@ pub(crate) fn paged<T: serde::Serialize>(
 pub(crate) fn actor(org: &OrgContext) -> Actor {
     Actor {
         transitions: onto::TransitionRights::Grants(org.grants.clone()),
+        performer: org.performer,
         ..Actor::manual(org.auth.user.id, org.role)
     }
 }
@@ -541,7 +548,7 @@ async fn create_type(
     tag = "ontology",
     operation_id = "ontology_types_update",
     summary = "Publish a new version of an object type",
-    description = "Replaces the definition of an org type with `def`, creating a new type version; existing objects keep their data. `expected_version` (optimistic concurrency) must match the current version when set. System types are read-only. Org owner or admin only.",
+    description = "Replaces the definition of an org type with `def`, creating a new type version; existing objects keep their data. `expected_version` (optimistic concurrency) must match the current version when set. System types are read-only. Org owner or admin only. Only a person changes the transitions of a property that names who makes one (`by`).",
     params(("key" = String, Path, description = "Type key")),
     request_body = pnex_core::ontology::api::ObjectTypeInput,
     responses(
@@ -558,6 +565,9 @@ async fn update_type(
     Path(key): Path<String>,
     Json(input): Json<ObjectTypeInput>,
 ) -> Result<Response> {
+    if let Err(e) = types::check_performers(&ctx.db, org.org.id, org.performer, &input.def).await {
+        return onto_error(e);
+    }
     reply(
         types::update(
             &ctx.db,
