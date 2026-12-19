@@ -1,7 +1,8 @@
 # Ask the code map
 
 The organization keeps a map of its git repositories: files, symbols, who uses what, and who
-changed what. Ask it before you read a repository file by file.
+changed what. Ask it about a repository you have no clone of. In a clone, `grep` and `git` answer
+faster: ask the map there only for what they do not find.
 
 List the questions, their parameters and the Tables that answer them:
 

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | **CM1 et CM2 codés, CM3 en partie (§7), le reste est proposé.** D1360 à D1365 et D1376 à D1378 sont des choix de Shan du 2026-12-18, D1373 du 2026-12-19. Les autres décisions sont proposées. |
+| **Statut** | **CM1 à CM3 codés (§7), le reste est proposé.** D1360 à D1365 et D1376 à D1378 sont des choix de Shan du 2026-12-18, D1373 du 2026-12-19. Les autres décisions sont proposées. |
 | **Numérotation** | D1360–D1379 réservées (D1360–D1378 utilisées), lots CM1–CM5. Entrée roadmap P2.59. |
 | **Remplace** | La spec `pnex-ctx` du 2026-12-04, jamais codée (§5.3). |
 | **Repose sur** | `pipelines.md` (pipelines, Tables Iceberg, requêtes nommées), `operational-platform.md` (D998), `agents.md` (D729), `doc-search.md` (P2), `governance.md`, `security.md` |
@@ -328,11 +328,11 @@ La carte reprend les permissions en place (`iam.md`). Une org les change par ses
 |---|---|
 | **CM1** : historique, codé le 2026-12-18 | Brancher un dépôt et demander qui a changé quoi, quand et pourquoi |
 | **CM2** : code, codé le 2026-12-18, sans la lecture d'un fichier SCIP (D1369) | Chercher dans le code, trouver un symbole et ses appelants |
-| **CM3** : agents et flows, en partie codé le 2026-12-19 | Poser les questions du §6.3 dans l'assistant, un flow, un agent interne ou un agent hébergé. Relier une erreur à ses commits suspects. Reste à faire : la comparaison ci-dessous |
+| **CM3** : agents et flows, codé le 2026-12-19 | Poser les questions du §6.3 dans l'assistant, un flow, un agent interne ou un agent hébergé. Relier une erreur à ses commits suspects |
 | **CM4** : plusieurs dépôts | Suivre une API, une image ou une Table d'un dépôt à l'autre |
 | **CM5** : recherche par le sens | Trouver du code sans connaître ses mots, après `doc-search.md` P2 |
 
-Chaque lot se prouve sur un vrai dépôt. Il livre aussi l'écran, la CLI, l'IAM, la fiche de l'assistant et le guide. Le lot CM3 compare un agent avec la carte et le même agent sans la carte : justesse, durée, jetons.
+Chaque lot se prouve sur un vrai dépôt. Il livre aussi l'écran, la CLI, l'IAM, la fiche de l'assistant et le guide. Le lot CM3 a comparé un agent avec la carte et le même agent sans la carte (`docs/journal/code-map-bench-2026-12-19.md`). Dans un clone, les deux agents répondent juste, et la carte coûte plus de temps et de jetons. Elle sert donc là où aucun clone n'existe : l'assistant, un flow, un autre dépôt. Ces cas n'ont pas été mesurés.
 
 Les lots CM1 à CM3 forment la première livraison (D1378). Leur ordre suit les dépendances : les agents et les flows ont besoin de l'historique et du code. Les lots CM4 et CM5 viennent ensuite.
 
