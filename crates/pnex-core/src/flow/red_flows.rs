@@ -364,6 +364,15 @@ pub fn to_red_flows_json_with(
                 "pnex_version": meta.version_number,
                 "pnex_org_id": meta.org_id,
             }),
+            FlowNodeKind::TableConsumer { config } => serde_json::json!({
+                "type": "pnex-table-consumer",
+                "dataset": config.dataset,
+                "from": config.from,
+                "pnex_node_id": n.id,
+                "pnex_flow_id": meta.flow_id,
+                "pnex_version": meta.version_number,
+                "pnex_org_id": meta.org_id,
+            }),
             FlowNodeKind::PipelineTrigger { config } => serde_json::json!({
                 "type": "pnex-pipeline-trigger",
                 "pipeline": config.pipeline,

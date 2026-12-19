@@ -1096,6 +1096,12 @@ pub const DATASET_SOURCE_TOO_LARGE: &str = "dataset-source-too-large";
 pub const DATASET_SOURCE_INTERRUPTED: &str = "dataset-source-interrupted";
 /// The version asked for has left its retention.
 pub const DATASET_VERSION_PURGED: &str = "dataset-version-purged";
+/// The next rows of a `table_consumer` node left with their version (D1242).
+pub const TABLE_CURSOR_PURGED: &str = "table-cursor-purged";
+/// The runtime stopped too many times on the same page of a `table_consumer` node.
+pub const TABLE_PAGE_STUCK: &str = "table-page-stuck";
+/// The org has its maximum of deployed `table_consumer` nodes; args `{max}`.
+pub const TABLE_CONSUMER_LIMIT: &str = "table-consumer-limit";
 /// The object storage holding the datasets is not reachable.
 pub const DATASET_STORAGE_UNAVAILABLE: &str = "dataset-storage-unavailable";
 /// No such upload on this table.
@@ -1749,6 +1755,9 @@ pub const ALL: &[&str] = &[
     DATASET_SOURCE_TOO_LARGE,
     DATASET_SOURCE_INTERRUPTED,
     DATASET_VERSION_PURGED,
+    TABLE_CURSOR_PURGED,
+    TABLE_PAGE_STUCK,
+    TABLE_CONSUMER_LIMIT,
     DATASET_STORAGE_UNAVAILABLE,
     INGEST_STAGING_UNAVAILABLE,
     INGEST_ENTRY_MISSING,

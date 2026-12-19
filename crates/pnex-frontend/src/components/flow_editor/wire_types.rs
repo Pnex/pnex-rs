@@ -87,6 +87,7 @@ fn port_type(node: &FlowNode, port: usize) -> PortType {
         | FlowNodeKind::PageWrite { .. }
         | FlowNodeKind::ActionTrigger { .. }
         | FlowNodeKind::DatasetTrigger { .. }
+        | FlowNodeKind::TableConsumer { .. }
         | FlowNodeKind::PipelineTrigger { .. }
         | FlowNodeKind::OntologyTrigger { .. }
         | FlowNodeKind::AgentRun { .. }

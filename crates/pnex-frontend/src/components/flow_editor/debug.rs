@@ -171,6 +171,10 @@ pub(crate) fn status_label(st: &pnex_core::vision::NodeStatus) -> String {
     let counter = if st.code.starts_with("vision-") {
         t!("flow-status-count-analysed", analysed: stat("analysed"), emitted: stat("emitted"))
             .to_string()
+    } else if let Some(behind) = st.stats.get("behind") {
+        t!("flow-status-count-behind", behind: *behind).to_string()
+    } else if pnex_core::err_codes::exists(&st.code) {
+        return state;
     } else if st.code.starts_with("control-") {
         t!("flow-status-count-commands", commands: stat("commands")).to_string()
     } else if st.code.starts_with("calc-") || st.code.starts_with("device-write-") {
@@ -206,6 +210,11 @@ pub(crate) fn status_text(code: &str) -> String {
         "named-request-refused" => t!("flow-status-named-request-refused").to_string(),
         "ontology-ok" => t!("flow-status-ontology-ok").to_string(),
         "ontology-refused" => t!("flow-status-ontology-refused").to_string(),
+        "table-reading" => t!("flow-status-table-reading").to_string(),
+        "table-unreachable" => t!("flow-status-table-unreachable").to_string(),
+        code if pnex_core::err_codes::exists(code) => {
+            api::error_i18n::resolve(&pnex_core::err_codes::fluent_key(code), None)
+        }
         other => other.to_string(),
     }
 }
@@ -240,6 +249,7 @@ fn status_stat_text(key: &str) -> String {
         "last_infer_ms" => t!("flow-status-stat-last-infer-ms").to_string(),
         "passed" => t!("flow-status-stat-passed").to_string(),
         "rejected" => t!("flow-status-stat-rejected").to_string(),
+        "behind" => t!("flow-status-stat-behind").to_string(),
         other => other.to_string(),
     }
 }

@@ -49,3 +49,39 @@ pub struct FlowEventsAck {
     pub node: FlowNodeRef,
     pub up_to: i64,
 }
+
+/// `POST /internal/flow/events/table-page`: a `table_consumer` node takes the next rows
+/// of its Table (pipelines.md D1241).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct TablePageRequest {
+    pub node: FlowNodeRef,
+    /// The page the flow finished since the last call.
+    #[serde(default)]
+    pub finished: Option<i64>,
+    /// First call of the node since its runtime started.
+    #[serde(default)]
+    pub start: bool,
+    /// The node stops: it only says what is finished.
+    #[serde(default)]
+    pub last: bool,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct TablePageReply {
+    /// None when the flow read everything, or `error`.
+    pub page: Option<TablePage>,
+    /// Writes of the Table not finished yet.
+    #[serde(default)]
+    pub behind: u64,
+    /// Why no page comes, as a code shown on the node.
+    #[serde(default)]
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct TablePage {
+    pub id: i64,
+    /// `table.rows` or `table.reset`.
+    pub topic: String,
+    pub rows: Vec<serde_json::Value>,
+}

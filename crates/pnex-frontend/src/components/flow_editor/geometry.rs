@@ -224,6 +224,7 @@ pub fn accepts_input(node: &FlowNode) -> bool {
             | FlowNodeKind::ControlSource { .. }
             | FlowNodeKind::ActionTrigger { .. }
             | FlowNodeKind::DatasetTrigger { .. }
+            | FlowNodeKind::TableConsumer { .. }
             | FlowNodeKind::PipelineTrigger { .. }
             | FlowNodeKind::OntologyTrigger { .. }
             | FlowNodeKind::AgentRunFinished { .. }

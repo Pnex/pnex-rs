@@ -146,3 +146,90 @@ fn a_flow_killed_while_behind_finishes_every_event() {
     let twice = s.finished.values().filter(|n| **n > 1).count();
     assert!(twice <= 100, "{twice} events came twice");
 }
+
+/// A `table_consumer` (pipelines.md D1241) on the real binary: the next page leaves only
+/// once the flow finished the one before, and a flow killed gets its page again.
+#[test]
+fn a_table_is_read_one_finished_page_at_a_time() {
+    const PAGES: i64 = 30;
+    #[derive(Default)]
+    struct Table {
+        cursor: i64,
+        /// Page → rows that reached the end of the flow.
+        rows: BTreeMap<i64, u32>,
+    }
+    let state = Arc::new(Mutex::new(Table::default()));
+    let shared = state.clone();
+    let (addr, _) = start_canned_server(move |req| {
+        let ok = |v: Value| (200, "application/json", v.to_string());
+        let body: Value = serde_json::from_str(&req.body).unwrap();
+        if req.path.ends_with("table-page") {
+            let mut s = shared.lock().unwrap();
+            if let Some(page) = body["finished"].as_i64() {
+                let done = s.rows.get(&page).copied().unwrap_or(0);
+                assert!(done >= 3, "page {page} finished after {done} rows");
+                s.cursor = page;
+            }
+            let id = s.cursor + 1;
+            let page = (id <= PAGES && body["last"] != true).then(|| {
+                let rows: Vec<Value> = (0..3).map(|n| json!({ "p": id, "n": n })).collect();
+                json!({ "id": id, "topic": "table.rows", "rows": rows })
+            });
+            return ok(json!({ "page": page, "behind": PAGES - s.cursor }));
+        }
+        std::thread::sleep(Duration::from_millis(10));
+        let p = body["params"]["p"].as_str().unwrap().parse().unwrap();
+        *shared.lock().unwrap().rows.entry(p).or_default() += 1;
+        ok(json!({ "rows": [], "truncated": false, "status": 200, "duration_ms": 1 }))
+    });
+    let stamp = |id: &str, extra: Value| {
+        let mut node = json!({
+            "id": id, "z": "pnexflow1",
+            "pnex_node_id": id, "pnex_flow_id": 1, "pnex_version": 1, "pnex_org_id": 7
+        });
+        node.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        node
+    };
+    let flows = json!([
+        { "id": "pnexflow1", "type": "tab", "label": "table", "pnex_flow_id": 1 },
+        stamp("t", json!({ "type": "pnex-table-consumer", "dataset": "series", "from": "now", "wires": [["f"]] })),
+        { "id": "f", "type": "function", "z": "pnexflow1", "outputs": 1, "wires": [["h"]],
+          "func": "return [msg.payload.map(r => ({ payload: { p: String(r.p) } }))];" },
+        stamp("h", json!({ "type": "pnex-named-request", "params": { "p": "$msg.payload.p" },
+                           "output": "array", "on_error": "reject", "wires": [[]] })),
+    ]);
+    let home = common::tmp_home("table-consumer");
+    let file = home.join("flows.json");
+    std::fs::write(&file, flows.to_string()).unwrap();
+    let (events, ontology) = (
+        format!("http://{addr}/internal/flow/events"),
+        format!("http://{addr}/internal/flow/ontology"),
+    );
+    let _rt = common::RuntimeProc::spawn_with_env(
+        &file,
+        &home,
+        [
+            ("PNEX_FLOW_EVENTS_URL", events.as_str()),
+            ("PNEX_FLOW_ONTOLOGY_URL", ontology.as_str()),
+            ("PNEX_FLOW_WRITE_TOKEN", "token"),
+            ("VALKEY_URL", "redis://127.0.0.1:1"),
+        ],
+    );
+    let until = |what: &str, page: i64| {
+        let deadline = Instant::now() + Duration::from_secs(45);
+        while state.lock().unwrap().cursor < page {
+            let cursor = state.lock().unwrap().cursor;
+            assert!(Instant::now() < deadline, "{what}: cursor {cursor}");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    };
+    until("half way", PAGES / 2);
+    let pid = pid_of(&home).expect("process of the flow");
+    unsafe { libc::kill(pid, libc::SIGKILL) };
+    until("all", PAGES);
+    let s = state.lock().unwrap();
+    let twice = s.rows.values().filter(|n| **n > 3).count();
+    assert!(twice <= 1, "{twice} pages came twice");
+}

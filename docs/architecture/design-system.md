@@ -286,6 +286,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Lignes versionnées qu'un pipeline lit et écrit (D569, Q-P7) | Table | Table | ni « jeu de données », ni « dataset » à l'écran (sauf images de Vision Lab et ressources data.gouv.fr) |
 | Document YAML d'étapes qui lit une source ou des tables et écrit une table ou l'ontologie (D934) | Pipeline | Pipeline | pas « flux », pas « flow », pas « import » |
 | Opération fermée d'un pipeline : `fetch`, `read`, `sql`, `write`… (D936) | Étape | Step | pas « traitement », pas « transformation », pas « nœud » (= flow) |
+| Nœud de flow qui reçoit les lignes écrites dans une Table, page par page (D1241) | Consommateur de table | Table consumer | pas « déclencheur de table » (= une version, sans ses lignes) |
 | Résultat nommé d'une étape, lu par l'étape suivante, qui vit le temps de l'exécution (D935) | Table de travail | Working table | pas « table temporaire », pas « table » seule (= Table versionnée) |
 | Réécriture des petits fichiers d'une Table en gros fichiers, mêmes lignes (D1116) | Compaction | Compaction | pas « compactage », pas « optimisation » |
 | Ce qui alimente un objet de données et ce qu'il alimente : sources, pipelines, Tables, types d'objets, flows (D1089) | Lignage | Lineage | pas « filiation », pas « provenance » (= origine d'une version, D184, D1066) |

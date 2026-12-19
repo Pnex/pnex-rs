@@ -178,15 +178,14 @@ Abonnement d'un outpost : la section `subscriptions` de sa politique (`deploy/ou
 | Lot | Contenu | Dépend de |
 |---|---|---|
 | **SV1b** | Pipeline `stalled` notifié | — |
-| **SV2b** | Nœud `table_consumer` (D1241) : les lignes arrivent dans un flow en moins d'une minute | — |
 | **SV2c** | JetStream, agrégation du webhook à la réception, lecteur IT1 sur la même agrégation | IT1 pour le lecteur |
 | **SV4** | Normale apprise : entraînement par entité, saisonnalité hebdomadaire | NB2 |
 | **SV5** | Score combiné, proposition `case_event`, retours humains | SV3, SV4 |
 | **SV6** | Règles Sigma compilées en SQL | Plus tard |
 
-Ordre conseillé : SV2b, puis SV2c.
+Ordre conseillé : SV2c, puis SV1b.
 
-**Attention :** une règle passe toutes les 5 minutes. Elle ne tient donc pas la détection en 1 minute. Seul un flow (`anomaly`) la tient, nourri par `table_consumer` (SV2b).
+**Attention :** une règle passe toutes les 5 minutes. Elle ne tient donc pas la détection en 1 minute. Seul un flow (`anomaly`) la tient, nourri par `table_consumer` (`pipelines.md` D1241).
 
 Mesures, dont les deux premières sans fiche dans `docs/journal/` :
 

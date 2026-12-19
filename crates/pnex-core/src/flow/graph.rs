@@ -203,6 +203,11 @@ pub enum FlowNodeKind {
         #[serde(default)]
         config: crate::pipelines::DatasetTriggerConfig,
     },
+    /// Source of the rows written to a table, page by page (pipelines.md D1241).
+    TableConsumer {
+        #[serde(default)]
+        config: crate::pipelines::TableConsumerConfig,
+    },
     /// Event source fed by the progress of one pipeline (pipelines.md D1082).
     PipelineTrigger {
         #[serde(default)]
@@ -476,6 +481,9 @@ impl<'de> Deserialize<'de> for FlowNodeKind {
                     config: opt_config(config)?,
                 }),
                 "dataset_trigger" => Ok(Self::DatasetTrigger {
+                    config: opt_config(config)?,
+                }),
+                "table_consumer" => Ok(Self::TableConsumer {
                     config: opt_config(config)?,
                 }),
                 "pipeline_trigger" => Ok(Self::PipelineTrigger {

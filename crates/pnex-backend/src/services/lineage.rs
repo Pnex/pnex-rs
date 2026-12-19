@@ -224,7 +224,7 @@ async fn flow_nodes(
          FROM flows f JOIN flow_versions v ON v.id = f.deployed_version_id, \
            jsonb_array_elements(coalesce(v.graph->'nodes', '[]'::jsonb)) n \
          WHERE f.org_id = $1 AND ($2::bigint IS NULL OR f.id = $2) \
-           AND n->>'kind' IN ('dataset_trigger', 'ontology_trigger', 'pipeline_trigger', 'pipeline_ask')",
+           AND n->>'kind' IN ('dataset_trigger', 'table_consumer', 'ontology_trigger', 'pipeline_trigger', 'pipeline_ask')",
         vec![org.into(), flow.into()],
     ))
     .await?
@@ -520,7 +520,9 @@ async fn neighbors(db: &DatabaseConnection, org: i64, node: &str) -> Result<Opti
                 }
             }
             for n in flow_nodes(db, org, None).await? {
-                if n.kind == "dataset_trigger" && config_str(&n.config, "dataset") == name {
+                if matches!(n.kind.as_str(), "dataset_trigger" | "table_consumer")
+                    && config_str(&n.config, "dataset") == name
+                {
                     add(
                         &mut f,
                         Dir::Downstream,
@@ -581,7 +583,7 @@ async fn neighbors(db: &DatabaseConnection, org: i64, node: &str) -> Result<Opti
             }
             for n in flow_nodes(db, org, Some(flow)).await? {
                 match n.kind.as_str() {
-                    "dataset_trigger" => {
+                    "dataset_trigger" | "table_consumer" => {
                         let name = config_str(&n.config, "dataset").to_string();
                         for t in tables_named(db, org, &[name]).await? {
                             add(&mut f, Dir::Upstream, Kind::Table, t, Edge::Trigger);

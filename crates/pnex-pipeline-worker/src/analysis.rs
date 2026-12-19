@@ -10,7 +10,12 @@ use datafusion::arrow::compute::{can_cast_types, cast};
 use datafusion::arrow::datatypes::{DataType, Schema};
 use datafusion::catalog::MemorySchemaProvider;
 use datafusion::error::DataFusionError;
+#[allow(deprecated)]
+use datafusion::parquet::arrow::async_reader::ParquetObjectReader;
+use datafusion::parquet::arrow::ParquetRecordBatchStreamBuilder;
+use datafusion::parquet::errors::ParquetError;
 use datafusion::prelude::{DataFrame, SessionContext};
+use futures::TryStreamExt;
 use pnex_core::analysis::{OBJECTS_SCHEMA, ROWS_MAX};
 use pnex_core::err_codes;
 use pnex_core::notebook::plan::Rows;
@@ -22,6 +27,9 @@ use super::{cut, engine, Failure, Input, Worker};
 
 /// D826: how long a query may run, and how heavy its rows may be.
 pub(crate) const QUERY_TIMEOUT: Duration = Duration::from_secs(60);
+/// D1241: rows of a page of a Table, and how heavy they are.
+const PAGE_ROWS: usize = 500;
+const PAGE_BYTES: usize = 1024 * 1024;
 const RESULT_MAX_BYTES: usize = 10 * 1024 * 1024;
 
 /// A query the server queued, with what it may read.
@@ -89,6 +97,7 @@ impl Worker {
     pub(crate) async fn run_query(&self, q: Queued) -> Result<(), sqlx::Error> {
         self.empty_spill_dir();
         let outcome = match &q.job {
+            Some(job) if job.get("file").is_some() => self.file_rows(job).await,
             Some(job) => self.cell_results(&q, job).await,
             None => self.query_rows(&q).await,
         };
@@ -112,6 +121,43 @@ impl Worker {
         .execute(&self.pool)
         .await?;
         Ok(())
+    }
+
+    /// A page of one file of a Table (pipelines.md D1241): the rows from `row`, in the
+    /// order of the file, so that the next page starts where this one ends.
+    async fn file_rows(&self, job: &Value) -> Result<Value, Failure> {
+        let (Some(file), Some(row)) = (job["file"].as_str(), job["row"].as_u64()) else {
+            return Err(Failure::storage("a page names its file and its first row"));
+        };
+        // shortcut: deprecated without a replacement in parquet; implement
+        // `AsyncFileReader` when a DataFusion upgrade removes it.
+        #[allow(deprecated)]
+        let object = ParquetObjectReader::new(self.store.clone(), file.into());
+        let run = async {
+            let reader = ParquetRecordBatchStreamBuilder::new(object)
+                .await?
+                .with_batch_size(PAGE_ROWS)
+                .with_offset(row as usize)
+                .with_limit(PAGE_ROWS)
+                .build()?;
+            let schema = reader.schema().clone();
+            let batches: Vec<RecordBatch> = reader.try_collect().await?;
+            Ok::<_, ParquetError>(rows_of(&schema, &batches))
+        };
+        let mut page = tokio::time::timeout(QUERY_TIMEOUT, run)
+            .await
+            .map_err(|_| Failure::new(err_codes::ANALYSIS_TIMEOUT, Value::Null))?
+            .map_err(Failure::storage)?;
+        // Always one row at least: the cursor must move.
+        let names: usize = page.columns.iter().map(|c| c.len() + 6).sum();
+        let mut bytes = 0;
+        let light = page.rows.iter().take_while(|r| {
+            bytes += names + r.iter().flatten().map(String::len).sum::<usize>();
+            bytes <= PAGE_BYTES
+        });
+        let keep = light.count().max(1);
+        page.rows.truncate(keep);
+        bounded(json!(page))
     }
 
     async fn query_rows(&self, q: &Queued) -> Result<Value, Failure> {

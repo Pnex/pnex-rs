@@ -6,6 +6,7 @@ pub(crate) const PALETTE_KINDS: [PaletteKind; 62] = [
     PaletteKind::ControlSource,
     PaletteKind::ActionTrigger,
     PaletteKind::DatasetTrigger,
+    PaletteKind::TableConsumer,
     PaletteKind::PipelineTrigger,
     PaletteKind::OntologyTrigger,
     PaletteKind::AgentRunFinished,
@@ -109,6 +110,7 @@ pub(crate) fn kind_key(kind: PaletteKind) -> &'static str {
         PaletteKind::ControlSource => "control-source",
         PaletteKind::ActionTrigger => "action-trigger",
         PaletteKind::DatasetTrigger => "dataset-trigger",
+        PaletteKind::TableConsumer => "table-consumer",
         PaletteKind::PipelineTrigger => "pipeline-trigger",
         PaletteKind::OntologyTrigger => "ontology-trigger",
         PaletteKind::AgentRun => "agent-run",
@@ -207,6 +209,7 @@ fn kind_glyph(kind: PaletteKind) -> PaletteIcon {
         PaletteKind::ControlSource => PaletteIcon::SlidersHorizontal,
         PaletteKind::ActionTrigger => PaletteIcon::Zap,
         PaletteKind::DatasetTrigger => PaletteIcon::Zap,
+        PaletteKind::TableConsumer => PaletteIcon::Zap,
         PaletteKind::PipelineTrigger => PaletteIcon::Workflow,
         PaletteKind::OntologyTrigger => PaletteIcon::Zap,
         PaletteKind::AgentRun => PaletteIcon::Sparkles,
@@ -275,6 +278,7 @@ pub(crate) fn kind_of(kind: &FlowNodeKind) -> PaletteKind {
         FlowNodeKind::ControlSource { .. } => PaletteKind::ControlSource,
         FlowNodeKind::ActionTrigger { .. } => PaletteKind::ActionTrigger,
         FlowNodeKind::DatasetTrigger { .. } => PaletteKind::DatasetTrigger,
+        FlowNodeKind::TableConsumer { .. } => PaletteKind::TableConsumer,
         FlowNodeKind::PipelineTrigger { .. } => PaletteKind::PipelineTrigger,
         FlowNodeKind::OntologyTrigger { .. } => PaletteKind::OntologyTrigger,
         FlowNodeKind::AgentRun { .. } => PaletteKind::AgentRun,
@@ -341,6 +345,7 @@ pub(crate) fn kind_category(kind: PaletteKind) -> PaletteCategory {
         | PaletteKind::ControlSource
         | PaletteKind::ActionTrigger
         | PaletteKind::DatasetTrigger
+        | PaletteKind::TableConsumer
         | PaletteKind::PipelineTrigger
         | PaletteKind::OntologyTrigger
         | PaletteKind::AgentRunFinished
@@ -582,6 +587,10 @@ pub(crate) fn kind_labels(kind: PaletteKind) -> (String, String) {
         PaletteKind::DatasetTrigger => (
             t!("flows-palette-dataset-trigger").to_string(),
             t!("flows-palette-dataset-trigger-help").to_string(),
+        ),
+        PaletteKind::TableConsumer => (
+            t!("flows-palette-table-consumer").to_string(),
+            t!("flows-palette-table-consumer-help").to_string(),
         ),
         PaletteKind::PipelineTrigger => (
             t!("flows-palette-pipeline-trigger").to_string(),

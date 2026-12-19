@@ -51,6 +51,7 @@ mod pipeline_ask;
 mod pipeline_trigger;
 mod proxy;
 mod site_crawl;
+mod table_consumer;
 mod web_search;
 mod web_visit;
 

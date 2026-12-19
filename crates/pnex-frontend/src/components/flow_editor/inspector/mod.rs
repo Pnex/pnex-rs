@@ -220,6 +220,9 @@ fn kind_form(node: &FlowNode, cx: EditorCx, can_write: bool, flow_id: i64) -> El
         FlowNodeKind::PipelineTrigger { config } => rsx! {
             PipelineTriggerForm { cx, initial: config.clone(), can_write }
         },
+        FlowNodeKind::TableConsumer { config } => rsx! {
+            TableConsumerForm { cx, initial: config.clone(), can_write }
+        },
         FlowNodeKind::DatasetTrigger { config } => rsx! {
             DatasetTriggerForm { cx, initial: config.clone(), can_write }
         },
@@ -353,6 +356,7 @@ mod device;
 mod event_log;
 mod function;
 mod group;
+mod table_consumer;
 pub(crate) use group::GroupInspector;
 mod helpers;
 mod inject;
@@ -419,6 +423,7 @@ use range_upsert::RangeUpsertForm;
 use reg::{RegPidForm, RegTtForm};
 use simple::{DebugForm, DisplayForm, MetricForm};
 use site_crawl::SiteCrawlForm;
+use table_consumer::TableConsumerForm;
 use text_decide::TextDecideForm;
 use topic_classify::TopicClassifyForm;
 use value::{CalcForm, ValueForm};

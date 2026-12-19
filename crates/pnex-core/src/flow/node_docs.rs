@@ -35,7 +35,7 @@ pub const FLOW_AUTHORING_RULES: &[(&str, &str)] = &[
     ),
     (
         "canonical_pipeline",
-        "inject (trigger) → device_read → calc → metric. A flow runs continuously: a periodic inject (repeat_secs) is the default idiom. Event sources (camera_source, control_source, action_trigger, dataset_trigger, pipeline_trigger, agent_run_finished, media_source) need no inject.",
+        "inject (trigger) → device_read → calc → metric. A flow runs continuously: a periodic inject (repeat_secs) is the default idiom. Event sources (camera_source, control_source, action_trigger, dataset_trigger, table_consumer, pipeline_trigger, agent_run_finished, media_source) need no inject.",
     ),
     (
         "payload_key_rule",
@@ -480,6 +480,15 @@ pub const NODE_DOCS: &[NodeDoc] = &[
             ("on", "\"committed\" (default): each new version; \"synced\": each run of an org pipeline whose write objects step read this table"),
         ],
         notes: "Message: payload = {dataset_id, dataset, reference, counts, changed, ts_ms}, topic = dataset.committed or dataset.synced. reference is the version (committed) or <pipeline id>@<run id> (synced). counts holds rows and bytes (committed) or created, updated and closed (synced). changed holds up to 10,000 ids of objects the run changed; empty on committed. A run that failed sends no synced. A message never carries rows, and a flow never writes a table; it may ask a pack pipeline for rows with pipeline_ask. An event stays until the flow finished it, 7 days at most: what comes while the flow is stopped is sent at its restart, and after an abrupt stop of the runtime an event can arrive twice. It can arrive up to a few tens of seconds after the commit.",
+    },
+    NodeDoc {
+        kind: "table_consumer",
+        summary: "Source of the rows written to one table of the organization, page by page, each page once the flow finished the one before. One output port, no input.",
+        config: &[
+            ("dataset", "name of the table — must exist at deploy"),
+            ("from", "\"now\" (default): only what is written after the first deploy; \"beginning\": first every row the table holds, then what is written"),
+        ],
+        notes: "Message: topic = table.rows, payload = an array of rows (objects), 500 rows and 1 MiB at most; numbers and booleans keep their type, the rest is text. topic = table.reset with an empty payload says that a write replaced the whole table: its rows follow. To handle rows one by one, split the array in a function node (return [rows.map(r => ({payload: r}))]). The next page leaves when every copy of the message is done, so a slow flow slows only its own reading. A page can arrive twice after an abrupt stop or an erasure: write with a key. Deleted rows are never announced. Rows arrive about 10 s after they are written. The right datasets:read and the clearances of the person who deployed are read again at each page. The node shows how many writes wait. It stops on table-cursor-purged (the flow was stopped longer than the table keeps its versions) and on table-page-stuck (the runtime stopped 5 times on the same page); deploy the flow again to start it: after a purge it starts where `from` says, after a stuck page it tries that page again. Changing the table or `from` starts over. At most 20 per organization. For one bounded question use named_request; to react to a new version without its rows use dataset_trigger.",
     },
     NodeDoc {
         kind: "pipeline_trigger",

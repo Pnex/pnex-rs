@@ -84,6 +84,7 @@ pub fn routes() -> Routes {
         .add("/internal/flow/mail/send", post(flow_mail_send))
         // Durable events of the trigger nodes (flow-engine.md D1294).
         .add("/internal/flow/events/read", post(flow_events_read))
+        .add("/internal/flow/events/table-page", post(flow_table_page))
         .add("/internal/flow/events/ack", post(flow_events_ack))
         // Website navigation rules played by flows (agents.md D327).
         // Web search candidates of web_search nodes (web-presence.md D361).
@@ -976,6 +977,24 @@ async fn flow_events_ack(
     }
     let r = crate::services::flow_events::ack(&ctx.db, &req).await;
     ontology_reply(req.node.org_id, r.map(|()| serde_json::json!({})))
+}
+
+/// `POST /internal/flow/events/table-page` — the next rows of a `table_consumer` node
+/// (pipelines.md D1241).
+async fn flow_table_page(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    axum::Json(req): axum::Json<pnex_core::flow_events::TablePageRequest>,
+) -> Result<Response> {
+    if !flow_token_ok(&ctx, &headers) {
+        return Ok(StatusCode::UNAUTHORIZED.into_response());
+    }
+    if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
+        return Ok(r);
+    }
+    let store = crate::services::datasets::store_of(&ctx.config).ok();
+    let r = crate::services::table_consumer::read(&ctx.db, store.as_ref(), &req).await;
+    ontology_reply(req.node.org_id, r)
 }
 
 async fn flow_ontology_upsert(

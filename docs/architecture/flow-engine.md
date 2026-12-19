@@ -507,7 +507,7 @@ Tests de référence : `tests/flows.rs::deploy_edit_rollback_cycle_with_runtime`
 - **D998** : les flows organisent, les pipelines ingèrent (`operational-platform.md`).
 - **D1137** (acceptée le 2026-12-10, codée) : le nœud `llm_text` peut nommer une compétence de l'org (`skill`, nom ou uuid). Chaque appel lit sa version active et l'ajoute aux consignes, avant la tâche du flow. La sortie ajoute `payload.skill = {id, number}` et `msg.ai = {model, skill}`. Le nœud `object_upsert` lit `msg.ai` et marque chaque propriété écrite avec ce modèle et cette version (provenance de la retouche, `proposals.md` §3.5). `msg.ai` reste quand un nœud réécrit le payload. Il n'y a pas d'épingle de version : l'activation humaine après lecture du diff est la seule porte. Une compétence absente ou sans version active est une erreur du nœud, jamais un repli sur la consigne seule.
 - **D1174** (`ai-instructions.md`, acceptée le 2026-12-11, codée) : `llm_text` et `vision_caption` peuvent citer un prompt d'org (`prompt_ref`) et relier ses paramètres au message (`params`). Le nœud garde son prompt écrit sur place.
-- **D1240–D1242** (2026-12-14, choix de Shan, D1240 codée) : un flow lit une Table par une question bornée (`named_request`) ou par un consommateur (`table_consumer`). Les pages d'un consommateur passent derrière les événements des devices et des triggers (`pipelines.md` §3.7).
+- **D1240–D1242** (2026-12-14, choix de Shan, codées) : un flow lit une Table par une question bornée (`named_request`) ou par un consommateur (`table_consumer`). Les pages d'un consommateur passent derrière les événements des devices et des triggers (`pipelines.md` §3.7).
 - **D1111** (2026-12-06, choix de Shan) : le graphe d'un flow suit l'identité commune des graphes (`design-system.md` D1111). Liens à angle droit, une icône par kind, six teintes par famille.
 - **D1112** (2026-12-06, choix de Shan) : « Réorganiser » range une colonne par étape, de gauche à droite, sans bandes. « Ajuster » cadre la vue (§3.11).
 - **D1113** (2026-12-06, choix de Shan) : un groupe de nœuds est visuel, créé à la main ou par l'ajout rapide « Entrées / Traitement / Sorties ». Il vit dans `FlowGraph.groups` et n'est jamais projeté dans `flows.json` (§3.11).
@@ -650,11 +650,10 @@ pub usage_7d: Option<FlowUsageTotals>,
     - Emplacements : colonne de la liste `/flows` (triable par CPU), et une seule pastille « Consommation » dans l'en-tête de l'éditeur, avec deux courbes horaires (choix de Shan du 2026-12-06). Cette pastille réunit le CPU, la mémoire des fonctions, les jetons et le coût LLM, et remplace `FlowLlmUsageChip`. Option : repère « flow gourmand ».
     - États : flow avec données, flow `draft` ou jamais déployé (« — »), déployé depuis moins d'une heure, flow sans fonction (mémoire « non mesurée »), mode sombre.
     - Contraintes : textes par `t!`, « Consommation » au lexique (`design-system.md` §7) et dans `lexicon_guard.rs`, secondes CPU et Mio en format localisé, le chip relit `/usage` au plus toutes les 60 s.
-13. **Parcourir une Table** (D1241–D1242) : nœud `table_consumer`, file basse priorité dans le runtime. Choix faits : `pipelines.md` D1241.
-14. **Isolation des flows, suite** (D1338, étude : `docs/journal/flow-isolation-2026-12-17.md`) :
+13. **Isolation des flows, suite** (D1338, étude : `docs/journal/flow-isolation-2026-12-17.md`) :
     1. Placement par flow : D106 place encore une org entière sur un worker. Le jeton de fencing doit passer de l'org au flow. Une grosse org s'étale alors sur plusieurs workers.
     2. Capacité : un worker doit refuser un flow qu'il ne peut pas porter. `PNEX_FLOW_WORKER_CAPACITY` compte des flows, pas de la mémoire.
     3. Partage du CPU entre les process d'un worker : à étudier (cgroup dans un pod).
     4. Mémoire sur Kubernetes : la limite du worker est de 4 Gio (chart `pnex-deploy` 0.9.1). Reste à essayer `singleProcessOOMKill` du kubelet. Sans cette option, une rafale peut encore faire tuer le conteneur entier.
     5. File sans limite de la bibliothèque `redis` avant le premier nœud : à borner pour la caméra et les contrôles.
-15. **Contenu lourd par référence** (D1339) : fixer le seuil, les nœuds qui déposent et lisent un contenu, sa durée de vie sur S3 et les droits de lecture.
+14. **Contenu lourd par référence** (D1339) : fixer le seuil, les nœuds qui déposent et lisent un contenu, sa durée de vie sur S3 et les droits de lecture.

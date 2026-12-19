@@ -273,6 +273,42 @@ pub async fn ask(
     let id = queue(db, store, org_id, user, hide, sized(sql)?, None, from)
         .await?
         .ok_or(AnalysisError::Busy)?;
+    answer(db, store, id, until).await
+}
+
+/// The next rows of one file of a Table, from its row `row` (pipelines.md D1241), read by
+/// the worker. The caller checked that `user` may read them.
+pub async fn file_rows(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    org_id: i64,
+    user: i64,
+    file: &str,
+    row: u64,
+    until: Instant,
+) -> Result<Value, AnalysisError> {
+    let id = Uuid::new_v4();
+    db.execute_raw(stmt(
+        "INSERT INTO analysis_queries (id, org_id, user_id, sql, background, job) \
+         VALUES ($1, $2, $3, '', true, $4::jsonb)",
+        vec![
+            id.into(),
+            org_id.into(),
+            user.into(),
+            json!({ "file": file, "row": row }).to_string().into(),
+        ],
+    ))
+    .await?;
+    answer(db, store, id, until).await
+}
+
+/// Waits for the answer of a question nobody keeps, then deletes it.
+async fn answer(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    id: Uuid,
+    until: Instant,
+) -> Result<Value, AnalysisError> {
     let mut pause = Duration::from_millis(50);
     let answer = loop {
         tokio::time::sleep(pause).await;

@@ -125,7 +125,17 @@ impl DurableSource {
         })
     }
 
-    async fn post<T: DeserializeOwned>(
+    pub(crate) fn node(&self) -> &FlowNodeRef {
+        &self.node
+    }
+
+    /// What a node that stops still says, under the close timeout of the engine.
+    pub(crate) async fn last_word(&self, path: &str, body: &impl Serialize) {
+        let sent = self.post::<serde_json::Value>(path, body);
+        let _ = tokio::time::timeout(LAST_ACK, sent).await;
+    }
+
+    pub(crate) async fn post<T: DeserializeOwned>(
         &self,
         path: &str,
         body: &impl Serialize,

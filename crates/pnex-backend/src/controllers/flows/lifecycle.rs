@@ -911,6 +911,16 @@ async fn deploy_version(
         conflicts.extend(unknown_controls_for_deploy(&ctx, org.org.id, &candidate_graph).await?);
         conflicts.extend(unknown_actions_for_deploy(&ctx, org.org.id, &candidate_graph).await?);
         conflicts.extend(unknown_datasets_for_deploy(&ctx, org.org.id, &candidate_graph).await?);
+        conflicts.extend(
+            crate::services::table_consumer::deploy_violations(
+                &ctx.db,
+                &org,
+                flow.id,
+                &candidate_graph,
+            )
+            .await
+            .map_err(|_| Error::InternalServerError)?,
+        );
         conflicts.extend(unknown_pipelines_for_deploy(&ctx, org.org.id, &candidate_graph).await?);
         conflicts.extend(dynamic_recipients_for_deploy(&ctx, org.org.id, &candidate_graph).await?);
         conflicts.extend(mailboxes_for_deploy(&ctx, &org, &candidate_graph).await?);
@@ -1008,6 +1018,9 @@ async fn deploy_version(
             .await
             .map_err(|_| Error::InternalServerError)?;
     }
+    crate::services::table_consumer::resume(&ctx.db, flow.id)
+        .await
+        .map_err(|_| Error::InternalServerError)?;
     // The deployed version's secrets stay in use while it runs (lot S5).
     if let Err(e) = crate::services::secrets::flow::sync_usages(&ctx.db, flow.id).await {
         tracing::error!(flow_id = flow.id, error = %e, "flow secret usages sync failed");

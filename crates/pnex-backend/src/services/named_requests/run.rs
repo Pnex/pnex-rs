@@ -96,7 +96,7 @@ const ORG_QUESTIONS_MAX: usize = 4;
 
 type Turns = HashMap<(i64, bool), Arc<Semaphore>>;
 
-pub(super) fn turns(org_id: i64, tables: bool) -> Arc<Semaphore> {
+pub(crate) fn turns(org_id: i64, tables: bool) -> Arc<Semaphore> {
     static TURNS: LazyLock<Mutex<Turns>> = LazyLock::new(Mutex::default);
     let max = if tables {
         ORG_QUESTIONS_MAX

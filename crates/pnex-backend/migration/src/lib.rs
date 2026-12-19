@@ -237,6 +237,7 @@ mod m20261218_000243_manifest_launches;
 mod m20261219_000241_outpost_subscriptions;
 mod m20261219_000244_identity_links;
 mod m20261219_000245_flow_events;
+mod m20261219_000246_flow_table_cursors;
 
 pub struct Migrator;
 
@@ -470,6 +471,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261218_000243_manifest_launches::Migration),
             Box::new(m20261219_000244_identity_links::Migration),
             Box::new(m20261219_000245_flow_events::Migration),
+            Box::new(m20261219_000246_flow_table_cursors::Migration),
         ]
     }
 }

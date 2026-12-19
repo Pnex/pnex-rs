@@ -687,6 +687,48 @@ impl DatasetTriggerConfig {
     }
 }
 
+/// Topics of a `table_consumer` message.
+pub const TABLE_ROWS: &str = "table.rows";
+pub const TABLE_RESET: &str = "table.reset";
+/// `table_consumer` nodes an org may have deployed (D1241).
+pub const TABLE_CONSUMERS_MAX: usize = 20;
+
+/// Configuration of the `table_consumer` flow node (D1241).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TableConsumerConfig {
+    #[serde(default)]
+    pub dataset: String,
+    /// `now` (default) or `beginning`.
+    #[serde(default)]
+    pub from: String,
+}
+
+impl TableConsumerConfig {
+    pub fn from_beginning(&self) -> bool {
+        self.from == "beginning"
+    }
+
+    /// Save validation: an unset node is a valid draft.
+    pub fn check(&self) -> Option<(&'static str, String)> {
+        let from_ok = matches!(self.from.as_str(), "" | "now" | "beginning");
+        if !from_ok || (!self.dataset.is_empty() && !valid_name(&self.dataset)) {
+            return Some((
+                "table_consumer_invalid",
+                "invalid table or start".to_string(),
+            ));
+        }
+        None
+    }
+
+    /// Deploy gate and runtime build: the Table is named.
+    pub fn check_deployable(&self) -> Option<(&'static str, String)> {
+        if self.dataset.trim().is_empty() {
+            return Some(("table_consumer_unset", "pick a table".to_string()));
+        }
+        self.check()
+    }
+}
+
 pub const PIPELINE_RUN_FINISHED: &str = "pipeline.run_finished";
 pub const PIPELINE_PARTITION_COMPLETED: &str = "pipeline.partition_completed";
 pub const PIPELINE_CAUGHT_UP: &str = "pipeline.caught_up";
@@ -942,6 +984,24 @@ mod tests {
             on: "other".into(),
         };
         assert_eq!(bad.check().unwrap().0, "dataset_trigger_invalid");
+    }
+
+    #[test]
+    fn a_table_consumer_names_its_table_and_a_known_start() {
+        let cfg = |dataset: &str, from: &str| TableConsumerConfig {
+            dataset: dataset.into(),
+            from: from.into(),
+        };
+        assert!(cfg("", "").check().is_none());
+        assert_eq!(
+            cfg("", "").check_deployable().unwrap().0,
+            "table_consumer_unset"
+        );
+        assert!(cfg("clean", "beginning").check_deployable().is_none());
+        assert_eq!(
+            cfg("clean", "later").check().unwrap().0,
+            "table_consumer_invalid"
+        );
     }
 }
 

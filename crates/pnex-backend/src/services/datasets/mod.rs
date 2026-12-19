@@ -634,6 +634,31 @@ pub async fn files_of_transactions(
     Ok((made == transactions.iter().copied().collect()).then_some(files))
 }
 
+/// Files of the version `snapshot` of a dataset, by key. An erasure forgets every former
+/// version: the files left are then those of the current one.
+pub(crate) async fn files_at(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    id: Uuid,
+    snapshot: Option<i64>,
+) -> Result<Vec<ViewFile>, DatasetError> {
+    let Some((_, table)) = versions::current(db, store, id).await? else {
+        return Ok(Vec::new());
+    };
+    let found = match snapshot {
+        Some(s) => versions::at(db, store, &table, s).await,
+        None => Err(DatasetError::VersionPurged),
+    };
+    let mut files = match (found, table.snapshot()) {
+        (Err(DatasetError::VersionPurged), Some(now)) => {
+            versions::at(db, store, &table, now).await?
+        }
+        (found, _) => found?,
+    };
+    files.sort_by(|a, b| a.key.cmp(&b.key));
+    Ok(files)
+}
+
 /// Bytes of the org's committed files still in storage.
 pub async fn used_bytes(db: &DatabaseConnection, org_id: i64) -> Result<u64, DbErr> {
     let row = db

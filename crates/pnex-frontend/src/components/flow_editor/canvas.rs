@@ -668,6 +668,7 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
         pnex_core::FlowNodeKind::ControlSource { .. } => kind_labels(PaletteKind::ControlSource),
         pnex_core::FlowNodeKind::ActionTrigger { .. } => kind_labels(PaletteKind::ActionTrigger),
         pnex_core::FlowNodeKind::DatasetTrigger { .. } => kind_labels(PaletteKind::DatasetTrigger),
+        pnex_core::FlowNodeKind::TableConsumer { .. } => kind_labels(PaletteKind::TableConsumer),
         pnex_core::FlowNodeKind::PipelineTrigger { .. } => {
             kind_labels(PaletteKind::PipelineTrigger)
         }
@@ -1665,6 +1666,10 @@ fn node_subtitle(node: &FlowNode) -> String {
             }
         }
         pnex_core::FlowNodeKind::DatasetTrigger { config } => match config.dataset.as_str() {
+            "" => "—".into(),
+            d => d.to_string(),
+        },
+        pnex_core::FlowNodeKind::TableConsumer { config } => match config.dataset.as_str() {
             "" => "—".into(),
             d => d.to_string(),
         },
