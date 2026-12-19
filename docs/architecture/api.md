@@ -1,4 +1,4 @@
-# API HTTP : contrat OpenAPI, serveur MCP et CLI `pnex` (D238–D253, D1350–D1356)
+# API HTTP : contrat OpenAPI, serveur MCP et CLI `pnex` (D238–D253, D1350–D1356, D1410)
 
 ## 1. Résumé
 
@@ -145,7 +145,7 @@ Un manifeste décrit l'état voulu d'un objet de configuration :
 ```yaml
 apiVersion: pnex.io/v1
 kind: Rule
-metadata: { name: Cold room too warm }
+metadata: { name: Cold room too warm, org: Atelier Nord }
 spec:
   enabled: true
   channel_id: Ops mail
@@ -163,7 +163,12 @@ spec:
 - Le `kind: Secret` crée ou remplace une entrée du coffre. Il est le seul à porter une valeur, dans `spec.value`. Aucune lecture ne rend cette valeur (R4, R16). `apply` l'envoie donc à chaque fois, et `diff` ne l'affiche pas.
 - Le manifeste d'un `Chart` ou d'un `Notebook` part tel qu'il est écrit, commentaires compris. Le serveur contrôle son `spec`, et `get` rend le même texte.
 - Un champ secret posé dans un flow ou un canal accepte aussi `{value: …}` : le serveur range la valeur dans le coffre. `diff` ne l'affiche pas.
-- L'org vient de la session, jamais du fichier (R1).
+- `metadata.org` porte le nom de l'org de l'objet. Il l'emporte sur `--org` et sur l'org par défaut. Sans lui, `pnex` prend `--org`, puis l'org par défaut (D1410).
+- Le fichier choisit l'org, il ne donne aucun droit. `pnex` cherche le nom parmi les orgs de l'appelant, puis envoie l'id dans `X-Org-Id`. Le serveur contrôle l'appartenance et les permissions à chaque appel (R1, R2).
+- Des fichiers peuvent viser plusieurs orgs. `pnex` contrôle tous les documents avant la première écriture, puis écrit org par org.
+- `get` et l'interface écrivent toujours `org`. Pour copier un objet vers une autre org, changer ou retirer cette ligne.
+- Une clé d'accès n'a qu'une org. Le serveur refuse un document qui en nomme une autre (422 `manifest-invalid`). Avec une clé, `get` n'écrit pas `org`, car la clé ne lit pas ce nom.
+- Le texte enregistré d'un `Chart` ou d'un `Notebook` ne porte pas `org`. Le moteur l'ajoute à la lecture et le retire à l'envoi.
 
 Le moteur est dans `crates/pnex-manifests`, commun à la CLI et au serveur. Le serveur l'utilise pour `GET /api/v1/manifests/{kind}/{name}` (D1356) : il rejoue les routes de l'objet avec le jeton de l'appelant, donc avec ses droits. Le MCP n'expose pas cette route, car il ne peut pas masquer un champ dans un texte.
 
@@ -273,6 +278,7 @@ flowchart TD
 | D1354 | Un secret s'écrit par manifeste (`kind: Secret`), pour que l'org garde son propre chiffrement au repos (sops, Ansible Vault). La valeur s'écrit et ne se relit jamais. |
 | D1355 | Un `apply` lancé par une machine suit les quatre modes de D563, réglés par compte de service (Shan, 2026-12-18). Sans réglage, il dépose une proposition dans « À valider ». Un lancement donne une seule demande, acceptée ou refusée en entier. Le coffre chiffre les valeurs `kind: Secret` de la demande, et PneX les supprime après la décision. Une personne qui accepte applique avec ses propres droits. En mode automatique ou validé par un agent, le compte de service écrit avec ses rôles, par `apply` seul, jamais sur les accès ni les rôles. Un appel direct à l'API reste refusé à un compte de service (Shan, 2026-12-18). Livré (§3.5). |
 | D1356 | L'interface montre le manifeste d'un objet et permet de le copier. L'écriture d'un manifeste reste dans la CLI (Shan, 2026-12-18). Route `GET /api/v1/manifests/{kind}/{name}`. |
+| D1410 | `metadata.org` nomme l'org d'un objet, par son nom. Le fichier l'emporte sur `--org`. `get` et l'interface l'écrivent toujours (Shan, 2026-12-19). |
 
 ## 6. Interfaces
 

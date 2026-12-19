@@ -244,6 +244,14 @@ async fn without_a_setting_a_person_accepts_the_whole_launch_with_their_own_righ
         let left = format!("SELECT count(ciphertext)::text AS v FROM manifest_launches WHERE proposal_id = '{id}'");
         assert_eq!(text(&e.app.db, &left).await.as_deref(), Some("0"), "erased with the decision");
 
+        // The organisation of the file is that of the account, or nothing is filed.
+        let (code, v) = e.call(&key, "POST", "/manifests/apply", json!({ "document": taxonomy("lines, org: elsewhere") })).await;
+        assert_eq!((code, v["error"].as_str()), (422, Some("manifest-invalid")), "{v}");
+        let info = e.ok(&e.alice, "GET", "/user-info", Value::Null).await;
+        let own = format!("erp, org: {}", info["orgs"][0]["name"]);
+        let named = connector("localhost").replace("name: erp }", &format!("name: {own} }}"));
+        assert_eq!(e.launch(&key, &named).await["state"], "unchanged");
+
         // Already as written: nothing is filed.
         let same = e.launch(&key, &connector("localhost")).await;
         assert_eq!((&same["state"], &same["proposal_id"]), (&json!("unchanged"), &Value::Null), "{same}");

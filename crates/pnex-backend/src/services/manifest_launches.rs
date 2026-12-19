@@ -22,7 +22,7 @@ use uuid::Uuid;
 
 use super::compute_limits::Saturated;
 use super::iam::{service, store, Grants};
-use super::manifests::{with_org, Caller, Refused, TooLarge, READ, WRITE};
+use super::manifests::{org_name, with_org, Caller, Refused, TooLarge, READ, WRITE};
 use super::ontology::{proposal_routing, proposals, Actor, OntologyError};
 use super::secrets::{Keyring, Sealed};
 use super::{agent_gate, db_lock, ontology};
@@ -199,6 +199,12 @@ fn read(org: &mut Org, text: &str) -> anyhow::Result<Vec<(String, Doc)>> {
         if i == DOCS_MAX {
             anyhow::bail!("more than {DOCS_MAX} documents in one launch");
         }
+        if doc.metadata.org.is_some() && doc.metadata.org != org.name {
+            anyhow::bail!(
+                "{at}: `org` is not the organisation of this service account, `{}`",
+                org.name.as_deref().unwrap_or_default()
+            );
+        }
         if !seen.insert((doc.kind.clone(), doc.metadata.name.clone())) {
             anyhow::bail!("{at}: {} {} is there twice", doc.kind, doc.metadata.name);
         }
@@ -310,7 +316,9 @@ pub async fn file(
 
     let caller = Caller::Account(ManifestWriter { key_id: sp.key_id });
     let text = document.clone();
+    let name = org_name(db, org_id).await?;
     let changes = with_org(router.clone(), caller, READ, move |org| {
+        org.name = name;
         let docs = read(org, &text)?;
         compare(org, &docs)
     })
@@ -606,7 +614,9 @@ async fn run(
         Tried(Vec<String>, Option<String>),
     }
     let before = shown.clone();
+    let name = org_name(db, org_id).await?;
     let done = with_org(router, who.caller, WRITE, move |org| {
+        org.name = name;
         let docs = read(org, &text)?;
         let now = compare(org, &docs)?;
         if now != before {

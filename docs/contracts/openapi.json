@@ -83760,7 +83760,7 @@
     },
     "/api/v1/manifests/apply": {
       "post": {
-        "description": "For the access key of a service account; a person applies with their own rights (`pnex apply`) and gets 403 `access-key-required`. Files one request for all the documents, with their differences, and the setting of the service account decides who accepts it: a person by default, a validator agent, several steps, or nobody (`automatic`). Accepted by a person, it writes with that person's rights; accepted by a validator or automatically, with the roles of the service account. What those roles do not allow, and access and roles (`Role`, `Team`, `ServiceAccount`), always wait for a person. Deletes nothing and deploys no flow. `unchanged` files nothing; the same documents sent again while they wait answer the same request. The documents are kept encrypted and erased with the decision. Needs `manifests:apply`.",
+        "description": "For the access key of a service account; a person applies with their own rights (`pnex apply`) and gets 403 `access-key-required`. Files one request for all the documents, with their differences, and the setting of the service account decides who accepts it: a person by default, a validator agent, several steps, or nobody (`automatic`). Accepted by a person, it writes with that person's rights; accepted by a validator or automatically, with the roles of the service account. A document whose `metadata.org` names another organisation than that of the service account is refused. What those roles do not allow, and access and roles (`Role`, `Team`, `ServiceAccount`), always wait for a person. Deletes nothing and deploys no flow. `unchanged` files nothing; the same documents sent again while they wait answer the same request. The documents are kept encrypted and erased with the decision. Needs `manifests:apply`.",
         "operationId": "manifests_apply",
         "parameters": [
           {
@@ -83843,7 +83843,7 @@
                 }
               }
             },
-            "description": "`manifest-invalid`: unknown kind, field or name, with `args.detail`"
+            "description": "`manifest-invalid`: unknown kind, field or name, or another organisation, with `args.detail`"
           }
         },
         "security": [
@@ -84116,7 +84116,7 @@
     },
     "/api/v1/manifests/{kind}/{name}": {
       "get": {
-        "description": "The object as `pnex get <kind> <name>` prints it: `apiVersion`, `kind`, `metadata.name`, `spec`. Other objects are named instead of given by id, and a secret is a vault name, never a value. The object is read with the caller's rights on its own routes. 404 `manifest-none` for an unknown kind or object, and for an object of a pack or managed by PneX, which no manifest can write. 413 `manifest-too-large` past 16 MiB read or 20 seconds, 503 `server-busy` when too many are read at once.",
+        "description": "The object as `pnex get <kind> <name>` prints it: `apiVersion`, `kind`, `metadata.name`, `metadata.org` (the name of the organisation), `spec`. Other objects are named instead of given by id, and a secret is a vault name, never a value. The object is read with the caller's rights on its own routes. 404 `manifest-none` for an unknown kind or object, and for an object of a pack or managed by PneX, which no manifest can write. 413 `manifest-too-large` past 16 MiB read or 20 seconds, 503 `server-busy` when too many are read at once.",
         "operationId": "manifests_get",
         "parameters": [
           {

@@ -14,7 +14,7 @@ use tower::ServiceExt;
 use super::compute_limits::Pool;
 use crate::auth::ManifestWriter;
 
-const ORG_HEADER: &str = "X-Org-Id";
+pub const ORG_HEADER: &str = "X-Org-Id";
 
 /// What one piece of work may use. Anyone can fill an org.
 pub struct Budget {
@@ -74,6 +74,16 @@ impl std::fmt::Display for Refused {
 }
 
 impl std::error::Error for Refused {}
+
+/// What `metadata.org` says for this organisation.
+pub async fn org_name(
+    db: &sea_orm::DatabaseConnection,
+    id: i64,
+) -> Result<Option<String>, sea_orm::DbErr> {
+    use sea_orm::EntityTrait;
+    let org = crate::models::_entities::organizations::Entity::find_by_id(id);
+    Ok(org.one(db).await?.map(|o| o.name))
+}
 
 /// Runs `work` on the organisation of `caller`.
 pub async fn with_org<T: Send + 'static>(

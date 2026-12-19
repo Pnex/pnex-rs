@@ -42,7 +42,7 @@ fn refused(e: anyhow::Error) -> Result<Response> {
     tag = "manifests",
     operation_id = "manifests_get",
     summary = "Read an object as a YAML manifest",
-    description = "The object as `pnex get <kind> <name>` prints it: `apiVersion`, `kind`, `metadata.name`, `spec`. Other objects are named instead of given by id, and a secret is a vault name, never a value. The object is read with the caller's rights on its own routes. 404 `manifest-none` for an unknown kind or object, and for an object of a pack or managed by PneX, which no manifest can write. 413 `manifest-too-large` past 16 MiB read or 20 seconds, 503 `server-busy` when too many are read at once.",
+    description = "The object as `pnex get <kind> <name>` prints it: `apiVersion`, `kind`, `metadata.name`, `metadata.org` (the name of the organisation), `spec`. Other objects are named instead of given by id, and a secret is a vault name, never a value. The object is read with the caller's rights on its own routes. 404 `manifest-none` for an unknown kind or object, and for an object of a pack or managed by PneX, which no manifest can write. 413 `manifest-too-large` past 16 MiB read or 20 seconds, 503 `server-busy` when too many are read at once.",
     params(
         ("kind" = String, Path, description = "Kind of the object, e.g. `Flow`"),
         ("name" = String, Path, description = "Its `metadata.name`, or its id"),
@@ -53,6 +53,7 @@ fn refused(e: anyhow::Error) -> Result<Response> {
 )]
 #[debug_handler(state = AppContext)]
 async fn get(
+    State(ctx): State<AppContext>,
     _auth: AuthUser,
     axum::Extension(AppRouter(router)): axum::Extension<AppRouter>,
     headers: HeaderMap,
@@ -69,7 +70,14 @@ async fn get(
     let Some(k) = KINDS.iter().find(|k| k.kind == kind) else {
         return Err(none());
     };
+    // The calls below check the membership: the name goes out only with an object they read.
+    let id = headers.get(manifests::ORG_HEADER);
+    let org_name = match id.and_then(|v| v.to_str().ok()?.parse().ok()) {
+        Some(id) => manifests::org_name(&ctx.db, id).await?,
+        None => None,
+    };
     let read = manifests::with_org(router, Caller::Request(headers), READ, move |org| {
+        org.name = org_name;
         let shape = Shape::new(&org.contract, k.kind)?;
         let Some(live) = org.find_any(&shape, &name)? else {
             return Ok(None);
@@ -146,14 +154,14 @@ pub(super) fn launch_error(e: LaunchError) -> Result<Response> {
     tag = "manifests",
     operation_id = "manifests_apply",
     summary = "Apply YAML manifests from a machine",
-    description = "For the access key of a service account; a person applies with their own rights (`pnex apply`) and gets 403 `access-key-required`. Files one request for all the documents, with their differences, and the setting of the service account decides who accepts it: a person by default, a validator agent, several steps, or nobody (`automatic`). Accepted by a person, it writes with that person's rights; accepted by a validator or automatically, with the roles of the service account. What those roles do not allow, and access and roles (`Role`, `Team`, `ServiceAccount`), always wait for a person. Deletes nothing and deploys no flow. `unchanged` files nothing; the same documents sent again while they wait answer the same request. The documents are kept encrypted and erased with the decision. Needs `manifests:apply`.",
+    description = "For the access key of a service account; a person applies with their own rights (`pnex apply`) and gets 403 `access-key-required`. Files one request for all the documents, with their differences, and the setting of the service account decides who accepts it: a person by default, a validator agent, several steps, or nobody (`automatic`). Accepted by a person, it writes with that person's rights; accepted by a validator or automatically, with the roles of the service account. A document whose `metadata.org` names another organisation than that of the service account is refused. What those roles do not allow, and access and roles (`Role`, `Team`, `ServiceAccount`), always wait for a person. Deletes nothing and deploys no flow. `unchanged` files nothing; the same documents sent again while they wait answer the same request. The documents are kept encrypted and erased with the decision. Needs `manifests:apply`.",
     request_body = ManifestApply,
     responses(
         (status = 200, description = "The launch: `state` says whether it waits, was applied or failed", body = ManifestLaunch),
         (status = 403, description = "`access-key-required`, or missing permission (`access-denied`)", body = crate::openapi::ErrorDetail),
         (status = 409, description = "`manifest-launches-full`: 20 launches of this account wait already", body = crate::openapi::ErrorDetail),
         (status = 413, description = "`manifest-too-large`: more than 1 MiB, or too much to compare", body = crate::openapi::ErrorDetail),
-        (status = 422, description = "`manifest-invalid`: unknown kind, field or name, with `args.detail`", body = crate::openapi::ErrorDetail)
+        (status = 422, description = "`manifest-invalid`: unknown kind, field or name, or another organisation, with `args.detail`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]

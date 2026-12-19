@@ -11,16 +11,37 @@ use anyhow::{bail, Context, Result};
 use http::Method;
 use pnex_api_contract::kinds::{Kind, COMPUTED, KINDS, ORDERS, REFS, VERSIONED, WRITE_ONLY};
 pub use pnex_core::manifest;
-use pnex_core::manifest::{Manifest, ManifestAction, ManifestChange, API_VERSION};
-use serde::{de::DeserializeOwned, Serialize};
+use pnex_core::manifest::{ManifestAction, ManifestChange, API_VERSION};
+use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
 /// The largest page a list serves.
 const PAGE: usize = 100;
 
 pub type Spec = Map<String, Value>;
-pub type Doc = Manifest<Spec>;
 pub type Call<'a> = &'a mut dyn FnMut(Method, &str, Option<&Value>) -> Result<Value>;
+
+/// One document of a file. Only here does it say its organisation: what a chart or a
+/// notebook keeps does not.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Doc {
+    #[serde(rename = "apiVersion")]
+    pub api_version: String,
+    pub kind: String,
+    pub metadata: Metadata,
+    pub spec: Spec,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Metadata {
+    /// Unique by kind in the organisation.
+    pub name: String,
+    /// Name of the organisation the object belongs to. It wins over the one of the caller.
+    #[serde(default)]
+    pub org: Option<String>,
+}
 
 // ─────────────────────────── the API contract ───────────────────────────
 
@@ -344,6 +365,8 @@ struct Index {
 
 pub struct Org<'a> {
     pub contract: Contract,
+    /// Its name, when known: written in the manifests it gives.
+    pub name: Option<String>,
     call: Call<'a>,
     /// Objects of each kind, as listed, read once.
     lists: HashMap<&'static str, Vec<Value>>,
@@ -363,6 +386,7 @@ impl<'a> Org<'a> {
     pub fn new(contract: Contract, call: Call<'a>) -> Self {
         Self {
             contract,
+            name: None,
             call,
             lists: HashMap::new(),
             indexes: HashMap::new(),
@@ -705,17 +729,124 @@ pub fn documents(contract: &Contract, text: &str) -> Result<Vec<Doc>> {
         let shape = Shape::new(contract, &doc.kind)?;
         doc.kind = shape.k.kind.to_string();
         if shape.is_text() {
+            let text = match doc.metadata.org {
+                None => text,
+                Some(_) => with_org(&text, None).with_context(|| {
+                    format!(
+                        "{} {}: write `org` on its own line under `metadata`",
+                        doc.kind, doc.metadata.name
+                    )
+                })?,
+            };
             doc.spec = Spec::from_iter([("document".to_string(), text.into())]);
         }
     }
     Ok(docs)
 }
 
-fn to_yaml(kind: &str, name: &str, spec: &Spec) -> Result<String> {
+/// The text of one document with this `metadata.org`, or without any: the rest is kept as
+/// written, comments included. None when `metadata` has a form that is not followed here.
+fn with_org(text: &str, org: Option<&str>) -> Option<String> {
+    let one = |t: &str| parse(t).ok().filter(|d| d.len() == 1)?.pop();
+    let mut wanted = one(text)?;
+    wanted.metadata.org = org.map(Into::into);
+    // Each edit is read again: a word of a comment or of the `spec` never passes for `org`.
+    org_edits(text, org)
+        .into_iter()
+        .find(|t| one(t).is_some_and(|d| d == wanted))
+}
+
+/// The first edits worth trying, few: each one is a copy of the text.
+fn org_edits(text: &str, org: Option<&str>) -> Vec<String> {
+    let mut out = Vec::new();
+    let without = |from: usize, to: usize| format!("{}{}", &text[..from], &text[to..]);
+    // Where a key may be between braces; a word of a comment mostly is not.
+    let in_braces = |at: usize| {
+        let before = text[..at].trim_end_matches('"').trim_end();
+        before.ends_with(['{', ','])
+    };
+    for (at, word) in text.match_indices("metadata") {
+        if out.len() >= 20 {
+            break;
+        }
+        if !(at == 0 || text[..at].ends_with('\n') || in_braces(at)) {
+            continue;
+        }
+        let after = &text[at + word.len()..];
+        let json = after.starts_with('"');
+        let Some(value) = after.trim_start_matches('"').strip_prefix(':') else {
+            continue;
+        };
+        let start = text.len() - value.trim_start_matches([' ', '\t']).len();
+        let line = org.map(|o| {
+            let key = if json { "\"org\"" } else { "org" };
+            format!("{key}: {}", json!(o))
+        });
+        if text[start..].starts_with('{') {
+            let open = start + 1;
+            if let Some(line) = line {
+                out.push(format!("{} {line},{}", &text[..open], &text[open..]));
+                continue;
+            }
+            for (i, _) in text[open..].match_indices("org") {
+                if out.len() >= 20 {
+                    break;
+                }
+                if !in_braces(open + i) {
+                    continue;
+                }
+                let key = text[..open + i].trim_end_matches('"').trim_end().len();
+                let ends = text[open + i..].match_indices([',', '}']).take(20);
+                for (j, end) in ends {
+                    let end_at = open + i + j;
+                    out.push(match end {
+                        "," => without(key, end_at + 1),
+                        _ => without(
+                            text[..key].trim_end_matches(',').len(),
+                            text[..end_at].trim_end().len(),
+                        ),
+                    });
+                }
+            }
+            continue;
+        }
+        let mut from = start + text[start..].find('\n').map_or(0, |i| i + 1);
+        for l in text[from..].split_inclusive('\n') {
+            let body = l.trim_start();
+            let indent = &l[..l.len() - body.len()];
+            if body.is_empty() {
+                from += l.len();
+                continue;
+            }
+            if indent.is_empty() {
+                break;
+            }
+            if let Some(line) = &line {
+                out.push(format!(
+                    "{}{indent}{line}\n{}",
+                    &text[..from],
+                    &text[from..]
+                ));
+                break;
+            }
+            if body.trim_start_matches('"').starts_with("org") {
+                out.push(without(from, from + l.len()));
+            }
+            from += l.len();
+        }
+    }
+    out
+}
+
+fn to_yaml(kind: &str, name: &str, org: Option<&str>, spec: &Spec) -> Result<String> {
+    let mut metadata = json!({ "name": name });
+    if let Some(org) = org {
+        metadata["org"] = org.into();
+    }
     Ok(serde_saphyr::to_string(&Plain(&json!({
         "apiVersion": API_VERSION,
         "kind": kind,
-        "metadata": { "name": name },
+        "metadata": metadata,
         "spec": spec,
     })))?)
 }
@@ -959,8 +1090,12 @@ pub fn manifest_of(org: &mut Org, shape: &Shape, live: &Value) -> Result<String>
     let spec = org.export(shape.live_spec(live))?;
     let text = spec.get("document").and_then(Value::as_str);
     match text.filter(|_| shape.is_text()) {
-        Some(text) => Ok(text.to_string()),
-        None => to_yaml(shape.k.kind, &name, &spec),
+        Some(text) => Ok(org
+            .name
+            .as_deref()
+            .and_then(|o| with_org(text, Some(o)))
+            .unwrap_or_else(|| text.to_string())),
+        None => to_yaml(shape.k.kind, &name, org.name.as_deref(), &spec),
     }
 }
 
@@ -1436,7 +1571,7 @@ mod tests {
         let doc = |name: String, spec: Value| Doc {
             api_version: API_VERSION.into(),
             kind: "NotifyChannel".into(),
-            metadata: manifest::Metadata { name },
+            metadata: Metadata { name, org: None },
             spec: spec.as_object().unwrap().clone(),
         };
         let docs: Vec<Doc> = (0..200)
@@ -1614,6 +1749,42 @@ mod tests {
         assert_eq!(body["document"], file["document"]);
     }
 
+    /// The organisation goes in and out of a text without touching the rest of it.
+    #[test]
+    fn a_text_document_says_its_organisation_in_the_file_only() {
+        let c = contract();
+        let head = "# metadata: {org: no}\napiVersion: pnex.io/v1\nkind: Chart\n";
+        let tail = "spec: {org: kept, note: 'metadata: {org: no}'} # tall\n";
+        for metadata in [
+            "metadata: {name: sales}\n",
+            "metadata: { name: sales } # org\n",
+            "metadata:\n  # its key\n  name: sales # org: no\n",
+        ] {
+            let text = format!("{head}{metadata}{tail}");
+            for org in ["Atelier", "A, {b}: \"c\" # é, org"] {
+                let given = with_org(&text, Some(org)).unwrap();
+                let doc = documents(&c, &given).unwrap().remove(0);
+                assert_eq!(doc.metadata.org.as_deref(), Some(org));
+                assert_eq!(doc.spec["document"], text, "{given}");
+            }
+        }
+        let json = r#"{"apiVersion": "pnex.io/v1", "kind": "Chart", "metadata": {"name": "a"}, "spec": {}}"#;
+        let given = with_org(json, Some("Atelier")).unwrap();
+        assert_eq!(with_org(&given, None).unwrap(), json);
+        for written in [
+            "{name: sales, org: Atelier}",
+            "\n  name: sales\n  org: Atelier",
+        ] {
+            let text = format!("{head}metadata: {written}\n{tail}");
+            let doc = documents(&c, &text).unwrap().remove(0);
+            let kept = doc.spec["document"].as_str().unwrap();
+            assert!(parse(kept).unwrap()[0].metadata.org.is_none(), "{kept}");
+        }
+        // A form that is not followed is refused, never sent with its organisation.
+        let odd = format!("{head}metadata:\n  name: sales\n  ? org\n  : Atelier\n{tail}");
+        assert!(documents(&c, &odd).is_err());
+    }
+
     #[test]
     fn a_manifest_reads_back_as_written() {
         let spec = json!({
@@ -1621,11 +1792,12 @@ mod tests {
             "text": "yes", "number": 1.5, "count": 3, "empty": {}, "list": [], "date": "2026-12-18",
         });
         let spec = spec.as_object().unwrap().clone();
-        let text = to_yaml("Function", "f", &spec).unwrap();
+        let text = to_yaml("Function", "f", Some("Night & day: 2"), &spec).unwrap();
         let two = format!("---\n{text}---\n{text}");
         let docs = parse(&two).unwrap();
         assert_eq!(docs.len(), 2);
         assert_eq!(docs[1].spec, spec);
+        assert_eq!(docs[1].metadata.org.as_deref(), Some("Night & day: 2"));
         assert!(parse(&text.replace("pnex.io/v1", "v9")).is_err());
         assert!(parse(&format!("{text}status: {{}}\n")).is_err());
     }

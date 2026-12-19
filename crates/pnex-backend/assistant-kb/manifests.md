@@ -12,6 +12,7 @@ A manifest is a YAML file that describes one configuration object of an organiza
 
 ## What a manifest holds
 - `apiVersion: pnex.io/v1`, `kind` (Flow, Dashboard, Rule, Agent, Connector, Secret…), `metadata.name`, and `spec`: the settings of the object.
+- `metadata.org` is the name of the organization. The file decides: it wins over the organization chosen in the command line. Without it, the command line uses its own. To copy an object to another organization, change or remove this line. In the YAML editor of a chart or a notebook, remove it too: the page already says the organization.
 - An object is found by its name. Flows, dashboards, functions, tours, folders, missions, map points, Lab projects and firmware projects can share a displayed name, so each has a **key** instead: made from the name at creation, unique in the organization, never changed by a rename.
 - A setting that points to another object holds its name, not its number.
 - A password field names an entry of the vault. Only the Secret kind carries a value, and no read gives it back.

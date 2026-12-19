@@ -42,6 +42,7 @@ async fn an_object_is_read_as_a_manifest_with_the_rights_of_the_caller() {
         common::seed_catalogue(&ctx.db).await;
         let (_, info) = call(&s, &alice, 0, "/api/v1/user-info", None).await;
         let org = info["orgs"][0]["id"].as_i64().expect("personal org");
+        let org_name = info["orgs"][0]["name"].clone();
         let (_, info) = call(&s, &bob, 0, "/api/v1/user-info", None).await;
         let other = info["orgs"][0]["id"].as_i64().expect("personal org");
 
@@ -81,6 +82,8 @@ async fn an_object_is_read_as_a_manifest_with_the_rights_of_the_caller() {
             flow.contains("repeat_secs: 0.5\n") && flow.contains("k: 1\n"),
             "{flow}"
         );
+        let metadata = |text: &str| serde_saphyr::from_str::<Value>(text).unwrap()["metadata"].clone();
+        assert_eq!(metadata(flow)["org"], org_name);
         // Its name does as well, and gives the same file.
         let (_, named) = call(&s, &alice, org, "/api/v1/manifests/Connector/erp", None).await;
         assert_eq!(named, read);

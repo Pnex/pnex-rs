@@ -344,6 +344,43 @@ async fn files_are_applied_compared_and_deleted() {
     let out = cli.ok(org, &["apply", "-f", all, "--yes"]).await;
     assert!(out.contains("Function double: updated"), "{out}");
 
+    // `org` in a file wins over `--org`, and one launch may hold several organisations.
+    let body = r#"{"name": "Second: site"}"#;
+    cli.ok(
+        org,
+        &["raw", "POST", "/api/v1/orgs", "--body", body, "--yes"],
+    )
+    .await;
+    let file = |name: &str, metadata: &str| {
+        let text = format!(
+            "apiVersion: pnex.io/v1\nkind: Taxonomy\nmetadata: {metadata}\nspec: {{ description: d }}\n"
+        );
+        write(&home.join("orgs"), name, &text);
+    };
+    file("a.yaml", "{ name: here }");
+    file("b.yaml", "{ name: there, org: 'Second: site' }");
+    file("c.yaml", "{ name: nowhere, org: Third }");
+    let orgs = home.join("orgs");
+    let orgs = orgs.to_str().unwrap();
+    let (ok, out) = cli.run(org, &["apply", "-f", orgs]).await;
+    assert!(
+        !ok && out.contains("`Third`") && !out.contains("created"),
+        "{out}"
+    );
+    std::fs::remove_file(home.join("orgs/c.yaml")).unwrap();
+    let out = cli.ok(org, &["apply", "-f", orgs]).await;
+    assert_eq!(out.matches(": created").count(), 2, "{out}");
+    assert!(out.contains("Organisation Second: site:"), "{out}");
+    assert!(out.contains("Files without `org`:"), "{out}");
+    let here = cli.ok(org, &["get", "Taxonomy"]).await;
+    assert!(
+        here.contains("name: here") && !here.contains("name: there"),
+        "{here}"
+    );
+    assert!(here.contains("  org: "), "{here}");
+    let out = cli.ok(org, &["delete", "-f", orgs, "--yes"]).await;
+    assert_eq!(out.matches(": deleted").count(), 2, "{out}");
+
     // Nothing is deleted without being asked.
     let (ok, out) = cli.run(org, &["delete", "-f", all]).await;
     assert!(!ok && out.contains("--yes"), "{out}");
