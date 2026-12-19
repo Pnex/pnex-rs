@@ -14,6 +14,7 @@ mod progress;
 mod steps;
 mod studio;
 mod table;
+mod webhook_series;
 
 pub use pack::PackPipeline;
 pub use studio::PipelineStudio;

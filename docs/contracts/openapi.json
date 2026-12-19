@@ -7282,6 +7282,10 @@
             "$ref": "#/components/schemas/RestSettings",
             "description": "Settings of a `rest` connector."
           },
+          "series_state": {
+            "$ref": "#/components/schemas/SeriesState",
+            "description": "For a `webhook` connector that adds its events up."
+          },
           "tls": {
             "description": "Whether the connection requires TLS.",
             "type": "boolean"
@@ -36698,6 +36702,79 @@
         ],
         "type": "object"
       },
+      "SeriesFilter": {
+        "additionalProperties": false,
+        "description": "Keeps the events whose field has one of these values, as text.",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "in": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "field",
+          "in"
+        ],
+        "type": "object"
+      },
+      "SeriesFunction": {
+        "enum": [
+          "count",
+          "sum",
+          "min",
+          "max"
+        ],
+        "type": "string"
+      },
+      "SeriesMeasure": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "description": "The number read; none for a count.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "function": {
+            "$ref": "#/components/schemas/SeriesFunction"
+          },
+          "name": {
+            "type": "string"
+          },
+          "only": {
+            "$ref": "#/components/schemas/SeriesFilter"
+          }
+        },
+        "required": [
+          "name",
+          "function"
+        ],
+        "type": "object"
+      },
+      "SeriesPart": {
+        "additionalProperties": false,
+        "description": "One part of what an entity is: the column it becomes, and where it is read.",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "field"
+        ],
+        "type": "object"
+      },
       "SeriesPoint": {
         "description": "One point of a recomposed series (D181).",
         "properties": {
@@ -36747,35 +36824,77 @@
         "type": "object"
       },
       "SeriesSpec": {
-        "description": "A series reference of the batch: metric, device and/or labels, window preset.",
+        "additionalProperties": false,
+        "description": "Fields are paths with dots: `user.name`.",
         "properties": {
-          "device_id": {
-            "type": "string"
-          },
-          "labels": {
-            "additionalProperties": {
-              "type": "string"
+          "by": {
+            "description": "What an entity is: one series per distinct values of these fields.",
+            "items": {
+              "$ref": "#/components/schemas/SeriesPart"
             },
-            "description": "Free label selector (D171); with labels, `device_id` may be empty\n(the read then sums the matching series).",
-            "propertyNames": {
-              "type": "string"
+            "type": "array"
+          },
+          "max_entities": {
+            "description": "Entities of one step at most; the events of the others are counted as `overflow`.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "measures": {
+            "items": {
+              "$ref": "#/components/schemas/SeriesMeasure"
             },
-            "type": "object"
+            "type": "array"
           },
-          "metric": {
+          "step_secs": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "time": {
             "type": "string"
           },
-          "window": {
-            "description": "Window preset (`viz::VIZ_WINDOW_PRESETS`).",
-            "type": "string"
+          "time_unit": {
+            "$ref": "#/components/schemas/SeriesTimeUnit"
           }
         },
         "required": [
-          "metric",
-          "device_id",
-          "window"
+          "time",
+          "by",
+          "step_secs",
+          "measures",
+          "max_entities"
         ],
         "type": "object"
+      },
+      "SeriesState": {
+        "description": "How the series of a webhook go, set by the server.",
+        "properties": {
+          "error": {
+            "description": "Machine code of what stops them, until a step passes.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kept_until": {
+            "description": "End of the last step kept.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "SeriesTimeUnit": {
+        "enum": [
+          "rfc3339",
+          "seconds",
+          "millis",
+          "micros"
+        ],
+        "type": "string"
       },
       "SeriesView": {
         "properties": {
@@ -41880,9 +41999,46 @@
         ],
         "type": "object"
       },
+      "WebhookSeries": {
+        "description": "The series a webhook makes of its events (live-monitoring.md D1393).",
+        "properties": {
+          "environment": {
+            "description": "The `environment` label of the metrics.",
+            "type": "string"
+          },
+          "grace_secs": {
+            "description": "Seconds a late event is waited for after its step.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "description": "Start of the name of each metric: `<name>_<measure>`.",
+            "type": "string"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/SeriesSpec"
+          },
+          "table": {
+            "description": "Name of the Table that receives the rows.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "environment",
+          "table",
+          "spec"
+        ],
+        "type": "object"
+      },
       "WebhookSettings": {
         "description": "How the sender of a webhook signs its calls (pipelines.md D795): HMAC-SHA256 of\nthe body, or of `<timestamp>.<body>` when a timestamp header is named, with the\nconnector's secret, hex encoded after `signature_prefix`.",
         "properties": {
+          "series": {
+            "$ref": "#/components/schemas/WebhookSeries",
+            "description": "Adds the events up on receipt and drops the bodies; absent = the calls are kept\nuntil a pipeline reads them."
+          },
           "signature_header": {
             "type": "string"
           },
@@ -56557,7 +56713,7 @@
         "x-pnex-as-of": "current_only"
       },
       "post": {
-        "description": "Saves the access to an outside PostgreSQL database. The password goes to the vault, either a typed value, which needs `secrets:write`, or a secret picked from it. Requires `connectors:write`.",
+        "description": "Saves the access to an outside PostgreSQL database. The password goes to the vault, either a typed value, which needs `secrets:write`, or a secret picked from it. Requires `connectors:write`, and `datasets:write` with `webhook.series`.",
         "operationId": "connectors_create",
         "parameters": [
           {
@@ -56794,7 +56950,7 @@
         "x-pnex-as-of": "current_only"
       },
       "put": {
-        "description": "Replaces the connector, on the version that was read (`expected_version`). An absent `password` keeps the current one, unless the host or port changes: the password must then be given again, so that it never goes to a host its author did not mean it for. Requires `connectors:write`.",
+        "description": "Replaces the connector, on the version that was read (`expected_version`). An absent `password` keeps the current one, unless the host or port changes: the password must then be given again, so that it never goes to a host its author did not mean it for. Changing how `webhook.series` adds events up starts again at the next step. Requires `connectors:write`, and `datasets:write` with `webhook.series`.",
         "operationId": "connectors_update",
         "parameters": [
           {
@@ -76325,7 +76481,7 @@
     },
     "/api/v1/hooks/{id}": {
       "post": {
-        "description": "Keeps one JSON call for the webhook connector `id`, read later by an import into a table. Public: the call must carry the HMAC-SHA256 signature of its body (or of `<timestamp>.<body>` when the connector names a timestamp header) made with the connector's secret, hex encoded in the connector's signature header. 1 MiB at most.",
+        "description": "Keeps one JSON call for the webhook connector `id`, read later by an import into a table. When the connector has `webhook.series`, the body holds events (one, a list, or one per line): they are added up by entity and time step, then dropped, and the same signed call counts once. Public: the call must carry the HMAC-SHA256 signature of its body (or of `<timestamp>.<body>` when the connector names a timestamp header) made with the connector's secret, hex encoded in the connector's signature header. 1 MiB at most.",
         "operationId": "hooks_receive",
         "parameters": [
           {
@@ -76359,7 +76515,7 @@
                 }
               }
             },
-            "description": "`hook-body-invalid`"
+            "description": "`hook-body-invalid`, or `hook-events-unreadable` when no event has the fields the series read"
           },
           "401": {
             "content": {

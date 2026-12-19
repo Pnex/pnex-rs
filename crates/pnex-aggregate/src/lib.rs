@@ -18,8 +18,11 @@ use serde::{Deserialize, Serialize};
 
 /// Longest entity value kept, in bytes: an event cannot grow the memory by its text.
 const VALUE_MAX: usize = 256;
+/// A larger number is no measure: added up, it would pass what a float holds.
+const NUMBER_MAX: f64 = 1e200;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema), schema(as = SeriesTimeUnit))]
 #[serde(rename_all = "snake_case")]
 pub enum TimeUnit {
     #[default]
@@ -30,6 +33,7 @@ pub enum TimeUnit {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema), schema(as = SeriesFunction))]
 #[serde(rename_all = "snake_case")]
 pub enum Function {
     Count,
@@ -40,6 +44,7 @@ pub enum Function {
 
 /// Keeps the events whose field has one of these values, as text.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema), schema(as = SeriesFilter))]
 #[serde(deny_unknown_fields)]
 pub struct Filter {
     pub field: String,
@@ -48,6 +53,7 @@ pub struct Filter {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema), schema(as = SeriesMeasure))]
 #[serde(deny_unknown_fields)]
 pub struct Measure {
     pub name: String,
@@ -61,6 +67,7 @@ pub struct Measure {
 
 /// One part of what an entity is: the column it becomes, and where it is read.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema), schema(as = SeriesPart))]
 #[serde(deny_unknown_fields)]
 pub struct Part {
     pub name: String,
@@ -69,6 +76,7 @@ pub struct Part {
 
 /// Fields are paths with dots: `user.name`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema), schema(as = SeriesSpec))]
 #[serde(deny_unknown_fields)]
 pub struct Spec {
     pub time: String,
@@ -122,6 +130,37 @@ pub struct Row {
     pub entity: Vec<String>,
     /// In the order of [`Spec::measures`]; none when no event of the step had the number.
     pub values: Vec<Option<f64>>,
+}
+
+/// What some events add to one entity over one step: adding it to another of the same
+/// entity and step gives what all their events give together.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Partial {
+    pub at: i64,
+    pub entity: Vec<String>,
+    /// In the order of [`Spec::measures`], as the three below.
+    pub counts: Vec<f64>,
+    pub sums: Vec<f64>,
+    /// None when no event had the number.
+    pub mins: Vec<Option<f64>>,
+    pub maxs: Vec<Option<f64>>,
+}
+
+impl Partial {
+    pub fn row(self, measures: &[Measure]) -> Row {
+        let value = |(i, m): (usize, &Measure)| match m.function {
+            Function::Count => Some(self.counts[i]),
+            _ if self.counts[i] == 0.0 => None,
+            Function::Sum => Some(self.sums[i]),
+            Function::Min => self.mins[i],
+            Function::Max => self.maxs[i],
+        };
+        Row {
+            at: self.at,
+            values: measures.iter().enumerate().map(value).collect(),
+            entity: self.entity,
+        }
+    }
 }
 
 /// What became of the events, since the start.
@@ -268,7 +307,8 @@ impl Aggregator {
             match number {
                 None => sum.add(1.0),
                 Some(slot) => {
-                    if let Some(v) = cells[*slot].as_ref().and_then(Cell::number) {
+                    let number = cells[*slot].as_ref().and_then(Cell::number);
+                    if let Some(v) = number.filter(|v| v.abs() <= NUMBER_MAX) {
                         sum.add(v);
                     }
                 }
@@ -308,6 +348,27 @@ impl Aggregator {
         out
     }
 
+    /// What the events pushed add up to, for a caller that keeps the open steps itself.
+    pub fn take(&mut self) -> Vec<Partial> {
+        let steps = std::mem::take(&mut self.steps).into_iter();
+        let all = steps.flat_map(|(at, entities)| entities.into_iter().map(move |e| (at, e)));
+        all.map(|(at, (key, sums))| Partial {
+            at,
+            entity: parts(&key),
+            counts: sums.iter().map(|s| s.count as f64).collect(),
+            sums: sums.iter().map(|s| s.sum).collect(),
+            mins: sums
+                .iter()
+                .map(|s| (s.count > 0).then_some(s.min))
+                .collect(),
+            maxs: sums
+                .iter()
+                .map(|s| (s.count > 0).then_some(s.max))
+                .collect(),
+        })
+        .collect()
+    }
+
     /// Start of the first step still open to events: committed with the position.
     pub fn closed_before(&self) -> i64 {
         self.closed_before
@@ -323,7 +384,12 @@ fn push_part(key: &mut String, value: &str) {
     use std::fmt::Write;
     let end = value.floor_char_boundary(VALUE_MAX);
     let _ = write!(key, "{end}:");
-    key.push_str(&value[..end]);
+    // PostgreSQL refuses a NUL, and with it every row of the step.
+    key.extend(
+        value[..end]
+            .chars()
+            .map(|c| if c == '\0' { ' ' } else { c }),
+    );
 }
 
 fn parts(mut key: &str) -> Vec<String> {
@@ -414,6 +480,21 @@ mod tests {
     }
 
     #[test]
+    fn sums_taken_give_the_rows_of_the_same_events() {
+        let event =
+            json!({"at": T, "user": {"name": "ada"}, "host": "h", "outcome": "failure", "ms": 3});
+        let (mut whole, mut open) = (
+            Aggregator::new(logins(), 0).unwrap(),
+            Aggregator::new(logins(), 0).unwrap(),
+        );
+        push(&mut whole, event.clone());
+        push(&mut open, event);
+        let taken = open.take().into_iter().map(|p| p.row(&logins().measures));
+        assert_eq!(taken.collect::<Vec<_>>(), whole.close(T + 60));
+        assert!(open.close(T + 60).is_empty(), "taken once");
+    }
+
+    #[test]
     fn a_crash_neither_loses_nor_doubles_an_event() {
         let event = |s: i64| json!({"at": T + s, "user": {"name": "ada"}, "host": "h", "outcome": "failure"});
         // Out of order around the limit of the step.
@@ -477,6 +558,26 @@ mod tests {
             json!({"at": T + 60, "user": {"name": "é".repeat(500)}, "host": "h"}),
         );
         assert_eq!(a.close(T + 120)[0].entity[0], "é".repeat(128));
+    }
+
+    #[test]
+    fn no_event_makes_a_step_the_database_refuses() {
+        let mut a = Aggregator::new(logins(), 0).unwrap();
+        for bytes in [
+            json!(1e308),
+            json!(-1e308),
+            json!("inf"),
+            json!("NaN"),
+            json!(4),
+        ] {
+            let user = json!({"name": "a\0b"});
+            push(
+                &mut a,
+                json!({"at": T, "user": user, "host": "h", "bytes": bytes}),
+            );
+        }
+        let rows = a.close(T + 60);
+        assert_eq!(values(&rows, "bytes"), [("a b/h".to_string(), 0, 4.0)]);
     }
 
     #[test]

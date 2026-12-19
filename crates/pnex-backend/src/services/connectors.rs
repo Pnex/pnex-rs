@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use pnex_core::connectors::{
     egress_policy, Connector, ConnectorHosts, ConnectorInput, ConnectorKind, ConnectorTest,
-    RestAuth, RestSettings, WebhookSettings, ALLOWED_HOSTS_MAX, HOST_MAX,
+    RestAuth, RestSettings, WebhookSeries, WebhookSettings, ALLOWED_HOSTS_MAX, HOST_MAX,
 };
 use pnex_core::err_codes;
 use pnex_core::named_query::node::{DirectAuth, DirectProxy, DirectTarget};
@@ -22,6 +22,7 @@ use uuid::Uuid;
 
 use crate::services::secrets::store::{self, StoreError, Writer};
 use crate::services::secrets::{connector as vault, Keyring};
+use crate::services::webhook_series;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
 
@@ -61,6 +62,9 @@ fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
 const SELECT: &str = "SELECT id, name, kind, host, port, database, username, tls, \
     settings, secret_id IS NOT NULL AS has_password, secret_id, \
     (SELECT s.name FROM org_secrets s WHERE s.id = connectors.secret_id) AS secret_id_name, collection, version, \
+    (SELECT jsonb_build_object('error', s.error, 'kept_until', \
+       to_char(s.kept_until AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')) \
+     FROM series_subscriptions s WHERE s.connector_id = connectors.id) AS series_state, \
     to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS created_at, \
     to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS updated_at \
     FROM connectors";
@@ -114,6 +118,9 @@ fn view(r: &QueryResult) -> Result<Connector, DbErr> {
         tls: r.try_get("", "tls")?,
         rest: rest_of(r, kind)?,
         webhook: webhook_of(r, kind)?,
+        series_state: r
+            .try_get::<Option<serde_json::Value>>("", "series_state")?
+            .and_then(|v| serde_json::from_value(v).ok()),
         has_password: r.try_get("", "has_password")?,
         password: crate::services::secrets::store::view_of(r, "secret_id")?,
         collection: r.try_get("", "collection")?,
@@ -121,6 +128,11 @@ fn view(r: &QueryResult) -> Result<Connector, DbErr> {
         created_at: r.try_get("", "created_at")?,
         updated_at: r.try_get("", "updated_at")?,
     })
+}
+
+fn series_of(input: &ConnectorInput) -> Option<&WebhookSeries> {
+    let webhook = (input.kind == ConnectorKind::Webhook).then_some(input.webhook.as_ref());
+    webhook.flatten()?.series.as_ref()
 }
 
 fn checked(input: &ConnectorInput) -> Result<(), ConnectorError> {
@@ -231,6 +243,7 @@ pub async fn create(
     )
     .await?;
     insert(&txn, org_id, by.user_id, id, input, secret).await?;
+    webhook_series::save(&txn, org_id, id, series_of(input), false).await?;
     txn.commit().await?;
     get(db, org_id, id).await
 }
@@ -397,6 +410,11 @@ pub async fn update(
             current: current.version,
         });
     }
+    let before = current.webhook.as_ref().and_then(|w| w.series.as_ref());
+    let series = series_of(input);
+    let sums = |s: &WebhookSeries| (s.name.clone(), s.spec.clone());
+    let changed = before.map(sums) != series.map(sums);
+    webhook_series::save(&txn, org_id, id, series, changed).await?;
     txn.commit().await?;
     get(db, org_id, id).await
 }

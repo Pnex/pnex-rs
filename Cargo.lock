@@ -10023,6 +10023,7 @@ dependencies = [
  "rdkafka",
  "serde",
  "serde_json",
+ "utoipa",
 ]
 
 [[package]]
@@ -10092,6 +10093,7 @@ dependencies = [
  "opendal",
  "parquet 59.3.3",
  "percent-encoding",
+ "pnex-aggregate",
  "pnex-api-contract",
  "pnex-asr",
  "pnex-coolprop",
@@ -10211,6 +10213,7 @@ dependencies = [
  "lzma-rs",
  "petgraph",
  "phonenumber",
+ "pnex-aggregate",
  "prost",
  "quick-xml 0.42.0",
  "reqwest 0.12.28",
@@ -10413,6 +10416,7 @@ dependencies = [
  "log",
  "ndk-context",
  "ndk-sys",
+ "pnex-aggregate",
  "pnex-api-contract",
  "pnex-core",
  "pnex-stitcher",

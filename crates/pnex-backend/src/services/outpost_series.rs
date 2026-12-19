@@ -54,13 +54,13 @@ pub async fn announce(
 ) -> Result<(), DbErr> {
     let txn = db.begin().await?;
     txn.execute_raw(stmt(
-        "UPDATE outpost_subscriptions SET announced = false WHERE outpost_id = $1",
+        "UPDATE series_subscriptions SET announced = false WHERE outpost_id = $1",
         vec![outpost.into()],
     ))
     .await?;
     for s in subscriptions {
         txn.execute_raw(stmt(
-            "INSERT INTO outpost_subscriptions (outpost_id, name, spec) VALUES ($1, $2, $3) \
+            "INSERT INTO series_subscriptions (outpost_id, name, spec) VALUES ($1, $2, $3) \
              ON CONFLICT (outpost_id, name) DO UPDATE SET spec = EXCLUDED.spec, announced = true",
             vec![outpost.into(), s.name.as_str().into(), json!(s).into()],
         ))
@@ -109,7 +109,7 @@ pub async fn bind(
     for (name, id) in chosen {
         let done = txn
             .execute_raw(stmt(
-                "UPDATE outpost_subscriptions s SET dataset_id = $4, error = NULL \
+                "UPDATE series_subscriptions s SET dataset_id = $4, error = NULL \
                  FROM outposts o WHERE o.id = s.outpost_id AND o.org_id = $1 \
                    AND o.revoked_at IS NULL AND s.outpost_id = $2 AND s.name = $3",
                 vec![
@@ -124,22 +124,27 @@ pub async fn bind(
             return Err(BindError::Unknown);
         }
     }
-    let total: i64 = txn
-        .query_one_raw(stmt(
-            "SELECT coalesce(sum(jsonb_array_length(s.spec->'measures') \
-               * (s.spec->>'max_entities')::bigint), 0)::bigint AS n \
-             FROM outpost_subscriptions s JOIN outposts o ON o.id = s.outpost_id \
-             WHERE o.org_id = $1 AND o.revoked_at IS NULL AND s.announced \
-               AND s.dataset_id IS NOT NULL",
-            vec![org_id.into()],
-        ))
-        .await?
-        .map_or(Ok(0), |r| r.try_get("", "n"))?;
+    let total = followed(&txn, org_id).await?;
     if total > SERIES_MAX as i64 {
         return Err(BindError::TooMany);
     }
     txn.commit().await?;
     Ok(())
+}
+
+/// Series the subscriptions of an org with a Table add up to.
+pub async fn followed(db: &impl ConnectionTrait, org_id: i64) -> Result<i64, DbErr> {
+    db.query_one_raw(stmt(
+        "SELECT coalesce(sum(jsonb_array_length(s.spec->'measures') \
+           * (s.spec->>'max_entities')::bigint), 0)::bigint AS n \
+         FROM series_subscriptions s LEFT JOIN outposts o ON o.id = s.outpost_id \
+           LEFT JOIN connectors c ON c.id = s.connector_id \
+         WHERE (c.org_id = $1 OR (o.org_id = $1 AND o.revoked_at IS NULL)) AND s.announced \
+           AND s.dataset_id IS NOT NULL",
+        vec![org_id.into()],
+    ))
+    .await?
+    .map_or(Ok(0), |r| r.try_get("", "n"))
 }
 
 /// The identifier of an entity in the metrics: the same for the same names of the org,
@@ -238,63 +243,106 @@ fn points(
     .collect()
 }
 
-/// Keeps one step. A step already kept changes nothing and is no error: the outpost sends
-/// again what it has no answer for.
+/// A subscription as its steps are kept.
+pub struct Follow {
+    id: Uuid,
+    of: OutpostSubscription,
+    table: Option<Uuid>,
+    kept: Option<DateTime<Utc>>,
+}
+
+const FOLLOW: &str = "SELECT id, spec, dataset_id, kept_until FROM series_subscriptions";
+
+impl Follow {
+    fn read(row: &sea_orm::QueryResult) -> Result<Self, DbErr> {
+        let spec: serde_json::Value = row.try_get("", "spec")?;
+        Ok(Self {
+            id: row.try_get("", "id")?,
+            of: serde_json::from_value(spec).map_err(|e| DbErr::Custom(format!("spec: {e}")))?,
+            table: row.try_get("", "dataset_id")?,
+            kept: row.try_get("", "kept_until")?,
+        })
+    }
+
+    pub async fn of(db: &DatabaseConnection, id: Uuid) -> Result<Option<Self>, DbErr> {
+        let row = db
+            .query_one_raw(stmt(&format!("{FOLLOW} WHERE id = $1"), vec![id.into()]))
+            .await?;
+        row.as_ref().map(Self::read).transpose()
+    }
+}
+
+/// Keeps one step an outpost sends.
 pub async fn keep(
     ctx: &AppContext,
     who: &OutpostPrincipal,
     step: &OutpostSeries,
 ) -> Result<(), SeriesError> {
-    let db = &ctx.db;
-    let row = db
+    let row = ctx
+        .db
         .query_one_raw(stmt(
-            "SELECT id, spec, dataset_id, kept_until FROM outpost_subscriptions \
-             WHERE outpost_id = $1 AND name = $2 AND announced",
+            &format!("{FOLLOW} WHERE outpost_id = $1 AND name = $2 AND announced"),
             vec![who.id.into(), step.name.as_str().into()],
         ))
         .await?
         .ok_or(SeriesError::Unknown)?;
-    let spec: serde_json::Value = row.try_get("", "spec")?;
-    let of: OutpostSubscription =
-        serde_json::from_value(spec).map_err(|e| DbErr::Custom(format!("spec: {e}")))?;
-    if let Some(field) = violation(&of, step) {
+    write(
+        ctx,
+        who.org_id,
+        &who.environment,
+        &Follow::read(&row)?,
+        step,
+    )
+    .await
+}
+
+/// Writes one step. A step already kept changes nothing and is no error: the sender sends
+/// again what it has no answer for.
+pub async fn write(
+    ctx: &AppContext,
+    org_id: i64,
+    environment: &str,
+    follow: &Follow,
+    step: &OutpostSeries,
+) -> Result<(), SeriesError> {
+    let (db, of) = (&ctx.db, &follow.of);
+    if let Some(field) = violation(of, step) {
         return Err(SeriesError::Invalid(field));
     }
-    let Some(table) = row.try_get::<Option<Uuid>>("", "dataset_id")? else {
+    let Some(table) = follow.table else {
         return Err(SeriesError::NoTable);
     };
-    let kept: Option<DateTime<Utc>> = row.try_get("", "kept_until")?;
-    if kept.is_some_and(|k| step.at < k.timestamp()) {
+    if follow.kept.is_some_and(|k| step.at < k.timestamp()) {
         return Ok(());
     }
-    let id: Uuid = row.try_get("", "id")?;
-    let key = key_of(db, who.org_id).await?;
+    let id = follow.id;
+    let key = key_of(db, org_id).await?;
     let ids: Vec<String> = step
         .rows
         .iter()
         .map(|r| identifier(&key, &of.by, &r.entity))
         .collect();
     let written = async {
-        let batch = batch(&of, step, &ids).map_err(|e| DatasetError::Storage(e.to_string()))?;
+        let batch = batch(of, step, &ids).map_err(|e| DatasetError::Storage(e.to_string()))?;
         let store = datasets::store_of(&ctx.config)?;
         let read = Read {
             step: Some((id, step.at, step.at + i64::from(of.step_secs))),
             ..Read::default()
         };
-        datasets::append_read(db, &store, who.org_id, table, &batch, read).await
+        datasets::append_read(db, &store, org_id, table, &batch, read).await
     }
     .await;
     if let Err(e) = written {
         db.execute_raw(stmt(
-            "UPDATE outpost_subscriptions SET error = $2 WHERE id = $1",
+            "UPDATE series_subscriptions SET error = $2 WHERE id = $1",
             vec![id.into(), e.code().into()],
         ))
         .await?;
         return Err(SeriesError::Table(e));
     }
     // The Table is the reference: a point the metrics refuse is not sent again.
-    let points = points(&of, &who.environment, step, &ids);
-    let (ctx, org_id) = (ctx.clone(), who.org_id);
+    let points = points(of, environment, step, &ids);
+    let ctx = ctx.clone();
     tokio::spawn(async move { ingest_points(&ctx, org_id, &points).await });
     Ok(())
 }

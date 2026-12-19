@@ -7,6 +7,7 @@ description = "Web UI PNEX — Dioxus 0.7, pure CSR, served statically by the Lo
 
 [dependencies]
 dioxus = { version = "=0.8.0-alpha.4", features = ["router"] }
+pnex-aggregate = { path = "../pnex-aggregate" }
 pnex-core = { workspace = true }
 # serde-only (NEVER v4: getrandom does not compile on wasm32) — reading notif UUIDs.
 uuid = { version = "1", default-features = false, features = ["serde"] }

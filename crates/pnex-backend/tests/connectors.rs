@@ -1206,6 +1206,144 @@ async fn a_webhook_keeps_signed_calls_for_a_pipeline() {
     .await;
 }
 
+#[tokio::test]
+#[serial]
+async fn a_webhook_adds_its_events_up_and_keeps_none_of_them() {
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let (s, t) = api
+            .call(
+                "POST",
+                "/api/v1/datasets",
+                Some(json!({ "name": "logins" })),
+            )
+            .await;
+        assert_eq!(s, 201, "{t}");
+        let hook = |table: &str, most: u32| {
+            json!({ "name": "siem", "kind": "webhook", "webhook": { "series": {
+                "name": "auth", "environment": "prod", "table": table,
+                "spec": { "time": "at", "time_unit": "seconds", "step_secs": 10,
+                    "max_entities": most, "by": [{ "name": "account", "field": "user.name" }],
+                    "measures": [
+                        { "name": "events", "function": "count" },
+                        { "name": "slowest", "function": "max", "field": "ms" }
+                    ] }
+            } } })
+        };
+        for (body, field) in [
+            (hook("absent", 2), "webhook.series.table"),
+            (hook("logins", 9_000), "webhook.series.spec"),
+        ] {
+            let (s, e) = api.call("POST", "/api/v1/connectors", Some(body)).await;
+            assert_eq!(s, 400, "{e}");
+            assert!(e["errors"]["fields"][field].is_string(), "{e}");
+        }
+        let (s, c) = api
+            .call("POST", "/api/v1/connectors", Some(hook("logins", 2)))
+            .await;
+        assert_eq!(s, 201, "{c}");
+        let id = c["id"].as_str().unwrap().to_string();
+        let (_, sec) = api
+            .call("POST", &format!("/api/v1/connectors/{id}/secret"), None)
+            .await;
+        let secret = sec["secret"].as_str().unwrap().to_string();
+        let send = async |body: String| {
+            let sig = signature(&secret, body.as_bytes());
+            call_hook(&server, &id, Some(sig), &body).await
+        };
+
+        // As if it had been followed for a while.
+        let step = chrono::Utc::now().timestamp().div_euclid(10) * 10 - 100;
+        sql(
+            &ctx.db,
+            &format!("UPDATE series_subscriptions SET closed_until = {step} RETURNING 1 AS x"),
+        )
+        .await;
+        let event = |s: i64, who: &str, ms: i64| {
+            json!({ "at": step + s, "user": { "name": who }, "ms": ms }).to_string()
+        };
+        // A list, lines, the same call again, a third entity past the maximum, a late event.
+        let list = format!("[{},{}]", event(0, "ada", 5), event(3, "bob", 1));
+        let lines = format!("{}\n{}", event(9, "ada", 8), event(12, "ada", 2));
+        let more = format!("[{},{}]", event(5, "eve", 1), event(-1, "ada", 99));
+        for body in [&list, &lines, &list, &more] {
+            let (s, e) = send(body.clone()).await;
+            assert_eq!(s, 202, "{e}");
+        }
+        let (s, e) = send(r#"{"user":"ada"}"#.into()).await;
+        assert_eq!(
+            (s, e["error"].as_str()),
+            (400, Some("hook-events-unreadable")),
+            "{e}"
+        );
+        let inbox = sql(&ctx.db, "SELECT count(*) AS n FROM connector_inbox").await;
+        assert_eq!(inbox[0].try_get::<i64>("", "n").unwrap(), 0);
+        let sums = sql(
+            &ctx.db,
+            "SELECT entity->>0 AS who, at, counts[1] AS n, maxs[2] AS slow FROM webhook_sums \
+             ORDER BY at, who",
+        )
+        .await;
+        let sums: Vec<(String, i64, f64, f64)> = sums
+            .iter()
+            .map(|r| {
+                (
+                    r.try_get("", "who").unwrap(),
+                    r.try_get::<i64>("", "at").unwrap() - step,
+                    r.try_get("", "n").unwrap(),
+                    r.try_get("", "slow").unwrap(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            sums,
+            [
+                ("ada".into(), 0, 2.0, 8.0),
+                ("bob".into(), 0, 1.0, 1.0),
+                ("ada".into(), 10, 1.0, 2.0)
+            ]
+        );
+
+        // The first step is over: two rows, once.
+        use pnex_backend::services::webhook_series::close_due;
+        for _ in 0..2 {
+            close_due(&ctx, step + 15).await.unwrap();
+        }
+        let (_, tables) = api.call("GET", "/api/v1/datasets", None).await;
+        assert_eq!(table_rows(&tables, "logins"), 2, "{tables}");
+        let (_, c) = api
+            .call("GET", &format!("/api/v1/connectors/{id}"), None)
+            .await;
+        assert!(c["series_state"]["kept_until"].is_string(), "{c}");
+        assert_eq!(c["series_state"]["error"], Value::Null, "{c}");
+        // An event of the step kept comes too late.
+        let (s, _) = send(event(1, "ada", 1)).await;
+        assert_eq!(s, 202);
+        close_due(&ctx, step + 20).await.unwrap();
+        let (_, tables) = api.call("GET", "/api/v1/datasets", None).await;
+        assert_eq!(table_rows(&tables, "logins"), 3, "{tables}");
+
+        // Without its Table, the sender keeps its events.
+        sql(
+            &ctx.db,
+            "UPDATE series_subscriptions SET dataset_id = NULL RETURNING 1 AS x",
+        )
+        .await;
+        let (s, e) = send(event(30, "ada", 1)).await;
+        assert_eq!(
+            (s, e["error"].as_str()),
+            (503, Some("hook-inbox-full")),
+            "{e}"
+        );
+    })
+    .await;
+}
+
 /// Needs a MySQL server with TLS (any MySQL 8 generates its certificates):
 /// `docker run -d -p 127.0.0.1:33306:3306 -e MYSQL_ROOT_PASSWORD=pnex
 /// -e MYSQL_DATABASE=outside -e MYSQL_USER=reader -e MYSQL_PASSWORD=reader mysql:8.4`,

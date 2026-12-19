@@ -162,6 +162,7 @@ pub(crate) fn ConnectorForm(
     let sig_header = use_signal(|| hook0.signature_header.clone());
     let sig_prefix = use_signal(|| hook0.signature_prefix.clone());
     let ts_header = use_signal(|| hook0.timestamp_header.clone());
+    let series = use_signal(|| hook0.series.clone());
     // Not edited here: the page of named requests sets it (D1292).
     let served = start.as_ref().map(|c| c.collection.clone());
     let collection = use_signal(move || served.unwrap_or(collection));
@@ -211,6 +212,7 @@ pub(crate) fn ConnectorForm(
                 signature_header: sig_header().trim().to_string(),
                 signature_prefix: sig_prefix().trim().to_string(),
                 timestamp_header: ts_header().trim().to_string(),
+                series: series(),
             }),
             password: password().to_input(),
             collection: collection(),
@@ -302,6 +304,10 @@ pub(crate) fn ConnectorForm(
                     }
                 }
                 if k == ConnectorKind::Webhook {
+                    super::webhook_series::SeriesFields {
+                        series,
+                        state: initial.as_ref().and_then(|c| c.series_state.clone()),
+                    }
                     WebhookFields { sig_header, sig_prefix, ts_header }
                 }
                 if let Some(label) = secret {

@@ -1070,7 +1070,7 @@ async fn commit(
     if let Some((subscription, start, end)) = read.step {
         let moved = tx
             .execute_raw(stmt(
-                "UPDATE outpost_subscriptions SET kept_until = to_timestamp($3), error = NULL \
+                "UPDATE series_subscriptions SET kept_until = to_timestamp($3), error = NULL \
                  WHERE id = $1 AND (kept_until IS NULL OR kept_until <= to_timestamp($2))",
                 vec![subscription.into(), start.into(), end.into()],
             ))

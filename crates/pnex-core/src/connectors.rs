@@ -132,7 +132,7 @@ fn root() -> String {
 /// How the sender of a webhook signs its calls (pipelines.md D795): HMAC-SHA256 of
 /// the body, or of `<timestamp>.<body>` when a timestamp header is named, with the
 /// connector's secret, hex encoded after `signature_prefix`.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct WebhookSettings {
     #[serde(default = "signature_header")]
@@ -142,6 +142,74 @@ pub struct WebhookSettings {
     /// Header holding the Unix time of the call; empty = no replay window.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub timestamp_header: String,
+    /// Adds the events up on receipt and drops the bodies; absent = the calls are kept
+    /// until a pipeline reads them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub series: Option<WebhookSeries>,
+}
+
+/// The series a webhook makes of its events (live-monitoring.md D1393).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct WebhookSeries {
+    /// Start of the name of each metric: `<name>_<measure>`.
+    pub name: String,
+    /// The `environment` label of the metrics.
+    pub environment: String,
+    /// Name of the Table that receives the rows.
+    pub table: String,
+    /// Seconds a late event is waited for after its step.
+    #[serde(default)]
+    pub grace_secs: u32,
+    pub spec: pnex_aggregate::Spec,
+}
+
+/// Longest wait for late events.
+pub const GRACE_MAX_SECS: u32 = 3600;
+
+impl WebhookSeries {
+    /// The columns it gives, as an outpost announces them.
+    pub fn subscription(&self) -> crate::outposts::OutpostSubscription {
+        crate::outposts::OutpostSubscription {
+            name: self.name.clone(),
+            by: self.spec.by.iter().map(|p| p.name.clone()).collect(),
+            measures: self.spec.measures.iter().map(|m| m.name.clone()).collect(),
+            step_secs: self.spec.step_secs,
+            max_entities: u32::try_from(self.spec.max_entities).unwrap_or(u32::MAX),
+        }
+    }
+
+    fn violation(&self) -> Option<(&'static str, String)> {
+        use crate::outposts::name_is_valid;
+        let invalid = |field| Some((field, "invalid".to_string()));
+        if !name_is_valid(&self.name) {
+            return invalid("webhook.series.name");
+        }
+        if !name_is_valid(&self.environment) {
+            return invalid("webhook.series.environment");
+        }
+        if self.table.trim().is_empty() {
+            return Some(("webhook.series.table", "required".into()));
+        }
+        if self.grace_secs > GRACE_MAX_SECS {
+            return Some(("webhook.series.grace_secs", format!("max:{GRACE_MAX_SECS}")));
+        }
+        if self.spec.violation().is_some() || !self.subscription().is_valid() {
+            return invalid("webhook.series.spec");
+        }
+        None
+    }
+}
+
+/// How the series of a webhook go, set by the server.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct SeriesState {
+    /// End of the last step kept.
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub kept_until: Option<String>,
+    /// Machine code of what stops them, until a step passes.
+    pub error: Option<String>,
 }
 
 impl Default for WebhookSettings {
@@ -150,6 +218,7 @@ impl Default for WebhookSettings {
             signature_header: signature_header(),
             signature_prefix: signature_prefix(),
             timestamp_header: String::new(),
+            series: None,
         }
     }
 }
@@ -187,7 +256,7 @@ impl WebhookSettings {
         {
             return Some(("webhook.signature_prefix", "invalid".into()));
         }
-        None
+        self.series.as_ref().and_then(WebhookSeries::violation)
     }
 
     /// The bytes the sender signed.
@@ -301,6 +370,9 @@ pub struct Connector {
     /// Settings of a `webhook` connector.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub webhook: Option<WebhookSettings>,
+    /// For a `webhook` connector that adds its events up.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub series_state: Option<SeriesState>,
     /// Whether a password is set.
     pub has_password: bool,
     /// Vault reference of the password, never its value.
@@ -717,6 +789,7 @@ mod tests {
         assert_eq!(w.signed_payload(Some("17"), b"{}"), b"{}");
         let ts = WebhookSettings {
             timestamp_header: "X-Timestamp".into(),
+            series: None,
             ..w
         };
         assert_eq!(ts.signed_payload(Some("17"), b"{}"), b"17.{}");

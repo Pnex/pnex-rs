@@ -32,12 +32,12 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
     tag = "connectors",
     operation_id = "hooks_receive",
     summary = "Receive a webhook call",
-    description = "Keeps one JSON call for the webhook connector `id`, read later by an import into a table. Public: the call must carry the HMAC-SHA256 signature of its body (or of `<timestamp>.<body>` when the connector names a timestamp header) made with the connector's secret, hex encoded in the connector's signature header. 1 MiB at most.",
+    description = "Keeps one JSON call for the webhook connector `id`, read later by an import into a table. When the connector has `webhook.series`, the body holds events (one, a list, or one per line): they are added up by entity and time step, then dropped, and the same signed call counts once. Public: the call must carry the HMAC-SHA256 signature of its body (or of `<timestamp>.<body>` when the connector names a timestamp header) made with the connector's secret, hex encoded in the connector's signature header. 1 MiB at most.",
     params(("id" = String, Path, format = "uuid", description = "Webhook connector id (UUID)")),
     request_body(content = serde_json::Value, content_type = "application/json"),
     responses(
         (status = 202, description = "Kept"),
-        (status = 400, description = "`hook-body-invalid`", body = crate::openapi::ErrorDetail),
+        (status = 400, description = "`hook-body-invalid`, or `hook-events-unreadable` when no event has the fields the series read", body = crate::openapi::ErrorDetail),
         (status = 401, description = "`hook-signature-invalid`: no such webhook, or a missing, wrong or stale signature", body = crate::openapi::ErrorDetail),
         (status = 503, description = "`hook-inbox-full`", body = crate::openapi::ErrorDetail)
     ),
@@ -83,6 +83,11 @@ async fn receive(
             StatusCode::BAD_REQUEST,
             err_codes::HOOK_BODY_INVALID,
             "The body is not JSON.",
+        ),
+        Err(HookRefusal::Events) => refused(
+            StatusCode::BAD_REQUEST,
+            err_codes::HOOK_EVENTS_UNREADABLE,
+            "No event has the fields the series of this webhook read.",
         ),
         Err(HookRefusal::Full | HookRefusal::Unavailable) => refused(
             StatusCode::SERVICE_UNAVAILABLE,

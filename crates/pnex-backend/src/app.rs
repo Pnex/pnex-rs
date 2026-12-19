@@ -351,6 +351,7 @@ impl Hooks for App {
         }
         // Chained runs, stale tables, dataset events (pipelines.md D575–D578).
         crate::services::data_builds::spawn(ctx);
+        crate::services::webhook_series::spawn(ctx);
         // Server site crawls (partners.md D307).
         crate::services::crawl::spawn_scheduler(ctx);
         crate::services::markets::spawn_scheduler(ctx);

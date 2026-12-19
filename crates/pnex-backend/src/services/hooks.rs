@@ -1,5 +1,6 @@
 //! Incoming webhooks (pipelines.md D795): a call signed with the connector's secret
 //! lands in its inbox, in the connector's org (R1); an import reads the inbox later.
+//! With series, its events are added up and nothing of them is kept (D1393).
 //! Nothing of the request names the org, and nothing tells an unknown connector
 //! from a bad signature.
 
@@ -21,6 +22,8 @@ pub enum HookRefusal {
     /// Unknown connector, no secret, bad or stale signature: one answer.
     Signature,
     Body,
+    /// No event has the fields the series read.
+    Events,
     Full,
     Unavailable,
 }
@@ -79,6 +82,10 @@ pub async fn receive(
     mac.verify_slice(&given)
         .map_err(|_| HookRefusal::Signature)?;
 
+    if let Some(series) = &settings.series {
+        let signed = settings.signed_payload(timestamp.as_deref(), body);
+        return crate::services::webhook_series::receive(db, id, series, &signed, body).await;
+    }
     let json: serde_json::Value = serde_json::from_slice(body).map_err(|_| HookRefusal::Body)?;
     let room = db
         .query_one_raw(stmt(

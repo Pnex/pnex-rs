@@ -879,6 +879,8 @@ pub const CONNECTOR_CURSOR_UNORDERED: &str = "connector-cursor-unordered";
 pub const HOOK_SIGNATURE_INVALID: &str = "hook-signature-invalid";
 /// A signed webhook call whose body is not JSON.
 pub const HOOK_BODY_INVALID: &str = "hook-body-invalid";
+/// None of the events of a webhook call has the fields its series read.
+pub const HOOK_EVENTS_UNREADABLE: &str = "hook-events-unreadable";
 /// The webhook's inbox holds too many unread calls.
 pub const HOOK_INBOX_FULL: &str = "hook-inbox-full";
 /// A webhook connector without a secret yet.
@@ -1630,6 +1632,7 @@ pub const ALL: &[&str] = &[
     CONNECTOR_CURSOR_UNORDERED,
     HOOK_SIGNATURE_INVALID,
     HOOK_BODY_INVALID,
+    HOOK_EVENTS_UNREADABLE,
     HOOK_INBOX_FULL,
     HOOK_SECRET_MISSING,
     MARKING_REQUIRED,

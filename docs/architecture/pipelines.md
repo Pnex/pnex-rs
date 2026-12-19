@@ -1355,7 +1355,7 @@ Authentification, pagination et colonnes en YAML. Aucun connecteur par éditeur 
 Curseur avancé après le commit. `full_every` relance une lecture complète.
 
 ### D795 — Webhooks entrants vers une table
-HMAC-SHA256, boîte `connector_inbox`, `202` immédiat, lecture par l'import du connecteur. PNeX génère le secret, ou l'utilisateur colle celui que le service impose (choix de Shan, 2026-11-20).
+HMAC-SHA256, boîte `connector_inbox`, `202` immédiat, lecture par l'import du connecteur. PNeX génère le secret, ou l'utilisateur colle celui que le service impose (choix de Shan, 2026-11-20). Un webhook d'événements peut additionner à la réception au lieu de garder ses appels (`live-monitoring.md` D1393).
 
 ### D796 — Pas de stockage cloud externe (levée)
 Levée par `catalog.md` D1199 (choix de Shan, 2026-12-12) : un connecteur lit et écrit un compartiment du client. Tant que le lot DC1 n'est pas codé, seul le S3 de PNeX est lu. Une écriture retour vers un S3 externe (un `PUT` d'objet après une acceptation) n'est pas un stockage : `ontology.md` D1069 la permet (choix de Shan, 2026-12-04).

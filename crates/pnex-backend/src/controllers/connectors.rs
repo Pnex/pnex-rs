@@ -32,6 +32,15 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
     <Doc as utoipa::OpenApi>::openapi()
 }
 
+/// The series of a webhook write a Table.
+fn series_need_tables(org: &OrgContext, input: &ConnectorInput) -> Result<()> {
+    let series = input.webhook.as_ref().is_some_and(|w| w.series.is_some());
+    if series && !org.can("datasets:write") {
+        return Err(crate::auth::access_denied("datasets:write"));
+    }
+    Ok(())
+}
+
 pub(crate) fn connector_error(e: ConnectorError) -> Result<Response> {
     Err(match e {
         ConnectorError::Invalid { field, token } => return Ok(super::field_error(&field, &token)),
@@ -116,7 +125,7 @@ async fn list(
     tag = "connectors",
     operation_id = "connectors_create",
     summary = "Create a connector",
-    description = "Saves the access to an outside PostgreSQL database. The password goes to the vault, either a typed value, which needs `secrets:write`, or a secret picked from it. Requires `connectors:write`.",
+    description = "Saves the access to an outside PostgreSQL database. The password goes to the vault, either a typed value, which needs `secrets:write`, or a secret picked from it. Requires `connectors:write`, and `datasets:write` with `webhook.series`.",
     request_body = pnex_core::connectors::ConnectorInput,
     responses(
         (status = 201, body = pnex_core::connectors::Connector),
@@ -135,6 +144,7 @@ async fn create(
         Ok(ring) => ring,
         Err(e) => return crate::controllers::secrets::store_error(e),
     };
+    series_need_tables(&org, &input)?;
     match connectors::create(&ctx.db, &ring, org.org.id, author(&org), &input).await {
         Ok(c) => Ok((StatusCode::CREATED, Json(c)).into_response()),
         Err(e) => connector_error(e),
@@ -175,7 +185,7 @@ async fn one(
     tag = "connectors",
     operation_id = "connectors_update",
     summary = "Replace a connector",
-    description = "Replaces the connector, on the version that was read (`expected_version`). An absent `password` keeps the current one, unless the host or port changes: the password must then be given again, so that it never goes to a host its author did not mean it for. Requires `connectors:write`.",
+    description = "Replaces the connector, on the version that was read (`expected_version`). An absent `password` keeps the current one, unless the host or port changes: the password must then be given again, so that it never goes to a host its author did not mean it for. Changing how `webhook.series` adds events up starts again at the next step. Requires `connectors:write`, and `datasets:write` with `webhook.series`.",
     params(("id" = String, Path, format = "uuid", description = "Connector id (UUID)")),
     request_body = pnex_core::connectors::ConnectorInput,
     responses(
@@ -197,6 +207,7 @@ async fn update(
         Ok(ring) => ring,
         Err(e) => return crate::controllers::secrets::store_error(e),
     };
+    series_need_tables(&org, &input)?;
     match connectors::update(&ctx.db, &ring, org.org.id, author(&org), id, &input).await {
         Ok(c) => format::json(c),
         Err(e) => connector_error(e),

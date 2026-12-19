@@ -61,7 +61,7 @@ Les SIEM et les stores de logs n'offrent pas d'abonnement avec reprise. PNeX acc
 | Mode | Sources | Dans PNeX |
 |---|---|---|
 | **Broker en amont** | Kafka ou JetStream, placé par le client avant son SIEM | Outpost, cible `kafka` de sa politique (SV2a). JetStream pas codé |
-| **Envoi par la source** | SIEM ou store de logs qui sait envoyer ses événements ou ses alertes par HTTP | Connecteur `webhook` et sa boîte `connector_inbox` (D795), avec les limites ci-dessous |
+| **Envoi par la source** | SIEM ou store de logs qui sait envoyer ses événements ou ses alertes par HTTP | Connecteur `webhook` et sa boîte `connector_inbox` (D795), ou agrégation à la réception (D1393) |
 | **Lecture avec curseur** | SIEM ou store de logs interrogeable par une API, historique | Proposé : D1002, lot IT1 d'`it-operations.md` |
 
 SV2a code le premier mode avec Kafka. Les trois modes passent par la même agrégation.
@@ -96,11 +96,33 @@ sequenceDiagram
 - **Premier démarrage** : `from: now` saute le pas en cours, qui serait incomplet. `from: beginning` lit tout ce que Kafka garde.
 - **Trou dans Kafka** : si Kafka a purgé des événements non lus, l'outpost écrit `events_lost` dans son journal.
 
-**Limites du webhook actuel.** Trois points du code s'opposent à un flux live :
+**Webhook d'événements (SV2c).** Une personne choisit, dans le formulaire du connecteur `webhook`, d'additionner les événements. Sans ce choix, la boîte `connector_inbox` garde les appels (D795).
 
-- `connector_inbox` garde le corps brut de chaque appel dans PostgreSQL, 7 jours au plus. Cela contredit D1393. Pour un flux d'événements, le serveur doit donc agréger à la réception et jeter le corps (Q-SV6). Un crash peut perdre les événements du pas en cours.
-- Une boîte garde 100 000 appels non lus, puis répond `503 hook-inbox-full`. Un limiteur compte aussi les appels.
-- Chaque appel doit porter une signature HMAC. Il reste à vérifier que ces sources savent signer.
+```mermaid
+sequenceDiagram
+  participant S as Source
+  participant P as Serveur
+  participant D as Sommes ouvertes
+  participant T as Table
+  S->>P: appel signé (un événement, une liste, ou un par ligne)
+  P->>D: ajouter les sommes du pas et de l'entité
+  P-->>S: 202, le corps est jeté
+  loop toutes les 5 s
+    P->>D: fermer les pas finis
+    P->>T: écrire les lignes du pas, une seule fois
+    P->>P: écrire les points des métriques
+  end
+```
+
+- **Même suite que l'outpost** : la même table des abonnements, le même format de Table, le même identifiant dans les métriques.
+- **Appel répété** : le serveur garde l'empreinte de chaque appel tant qu'un de ses pas est ouvert. Le même appel compte donc une fois.
+- **Crash** : les sommes ouvertes vivent dans PostgreSQL, sans aucun événement. Un redémarrage ne perd rien de ce qui a reçu `202`.
+- **Retardataires** : un pas attend `grace_secs` après sa fin. Un événement plus tardif ne compte pas.
+- **Premier démarrage** : les séries commencent au pas suivant. Changer un champ ou une mesure repart aussi au pas suivant.
+- **Table absente ou en refus** : le serveur répond `503 hook-inbox-full` si la Table a disparu, ou si elle refuse un pas depuis une heure. La source garde alors ses événements.
+- **Champs introuvables** : si aucun événement n'a les champs attendus, la source reçoit `400 hook-events-unreadable`. Le connecteur affiche la même raison.
+- **Débit** : les appels d'un même webhook s'ajoutent l'un après l'autre, et le limiteur commun accepte 600 appels par minute et par adresse. La source doit donc grouper ses événements, 1 Mio par appel au plus. Pour 100 000 événements par seconde, la voie est l'outpost.
+- **Signature** : chaque appel porte une signature HMAC. Il reste à vérifier que les SIEM visés savent signer.
 
 ### 3.3 Deux horizons (SV3, SV4, SV5)
 
@@ -119,7 +141,7 @@ sequenceDiagram
 | Échec de pipeline | Échec et blocage notifiés (`notified_at`, `pipeline_stalls`) | — |
 | Entraînement | Carnets (NB1), registre `ml_models` | `ml.train` (NB2, bloqué par Q-NB9 et Q-NB10) |
 | Enquête | Dossiers, détecteurs, propositions `case_event` | Proposition issue d'une série |
-| Abonnement | Outpost sur Kafka, webhook et sa boîte | `nats_jetstream`, lecteur avec curseur (IT1), agrégation du webhook |
+| Abonnement | Outpost sur Kafka, webhook (boîte ou agrégation) | `nats_jetstream`, lecteur avec curseur (IT1) |
 | Durabilité | Livraison au moins une fois (D1294) | — |
 
 ## 4. Exigences
@@ -170,6 +192,8 @@ Abonnement d'un outpost : la section `subscriptions` de sa politique (`deploy/ou
 | `POST /api/v1/outpost/actions/claim`, `subscriptions` | L'outpost annonce ses abonnements |
 | `PATCH /api/v1/outposts/{id}`, `tables` | Une personne choisit la Table. La lecture de l'outpost rend le même champ `tables`. Droits `outposts:manage` et `datasets:write` |
 | `POST /api/v1/outpost/series` | L'outpost donne un pas fini |
+| `POST` et `PUT /api/v1/connectors`, `webhook.series` | Une personne décrit les séries d'un webhook. Droits `connectors:write` et `datasets:write` |
+| `POST /api/v1/hooks/{id}` | La source envoie ses événements |
 | Table | `at`, `series`, une colonne par nom, une colonne par mesure |
 | Métriques | `<abonnement>_<mesure>`, avec `device_id` = `series` et `environment` |
 
@@ -177,7 +201,7 @@ Abonnement d'un outpost : la section `subscriptions` de sa politique (`deploy/ou
 
 | Lot | Contenu | Dépend de |
 |---|---|---|
-| **SV2c** | JetStream, agrégation du webhook à la réception, lecteur IT1 sur la même agrégation | IT1 pour le lecteur |
+| **SV2c** | JetStream, lecteur IT1 sur la même agrégation | IT1 pour le lecteur |
 | **SV4** | Normale apprise : entraînement par entité, saisonnalité hebdomadaire | NB2 |
 | **SV5** | Score combiné, proposition `case_event`, retours humains | SV3, SV4 |
 | **SV6** | Règles Sigma compilées en SQL | Plus tard |
@@ -200,7 +224,7 @@ Questions :
 - **Q-SV3** (tranchée par Shan le 2026-12-19) : les séries vivent dans les métriques et dans une Table.
 - **Q-SV4** (tranchée par Shan le 2026-12-19) : 10 000 séries par org. Mesure du 2026-12-19 : 10 000 séries de 200 points prennent 50 Mo dans Valkey.
 - **Q-SV5** (tranchée par Shan le 2026-12-19) : seuil par défaut haut, réglé par l'org.
-- **Q-SV6** (tranchée par Shan le 2026-12-19) : le webhook agrège à la réception, sans garder le corps. La perte du pas en cours après un crash est admise.
+- **Q-SV6** (tranchée par Shan le 2026-12-19) : le webhook agrège à la réception, sans garder le corps. La perte du pas en cours après un crash était admise : le code n'en perd aucun.
 - **Q-SV7** (tranchée par Shan le 2026-12-19) : l'abonnement passe par l'outpost, avec l'agrégation chez le client.
 - **Q-SV8** (tranchée par Shan le 2026-12-19) : un crate Rust propre, sans Arroyo.
 - **Q-SV9** (tranchée par Shan le 2026-12-19) : une détection sans enquête ouverte propose un nouveau dossier.

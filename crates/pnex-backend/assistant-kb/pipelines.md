@@ -67,6 +67,8 @@ With `contents: true`, the same step takes the **source files of each branch as 
 
 A **webhook** connector receives the calls another system sends to its own address. **Generate a secret** shows it once: give it to the sender, which signs each call with it (or paste in PneX the secret the sender imposes). Unsigned or wrongly signed calls are refused. Each call waits up to 7 days in the webhook; a pipeline's `connector` step that names it reads the new calls into its table, and an import reading that table takes a later call of the same record as its newer state. Declare the columns (`rest: {columns: …}`) when the calls do not all carry the same fields.
 
+For a stream of events (a SIEM, a log store), choose **Add their events up as series, and drop them** in the form of the webhook. Name the time field, the fields that make one series each (account, host), the measures (number of events, sum, minimum, maximum, each with an optional filter on a field), how often a row leaves, and an empty table that receives the rows. A call carries one event, a list, or one event per line; nothing of the events is kept, and a call sent twice counts once. The metrics are named *series name_measure*, and carry an identifier instead of the names, which stay in the table. The table needs `datasets:write`. Changing a field or a measure starts again at the next step.
+
 A **Table consumer** node gives the rows themselves: choose the table and the **Start** (*Now*, or *From the beginning* to get every row first). Each message holds up to 500 rows in `payload`, and the next page leaves once the flow has finished the one before. *table.reset* as topic says that the whole table was replaced and that its rows follow. Deleted rows are not announced. New rows arrive about 10 seconds after they are written. The node reads with the rights and clearances of the person who deployed the flow, and shows how many writes wait. After an abrupt stop, a page can arrive twice.
 
 ## Troubleshooting
@@ -84,7 +86,8 @@ A **Table consumer** node gives the rows themselves: choose the table and the **
 - ***connector-rest-no-records*.** The JSON answer holds no list where the pipeline looks: fix the records path of the pipeline.
 - ***connector-rest-page-limit*.** More pages than the pipeline allows: raise its page limit or narrow its parameters.
 - ***hook-signature-invalid*.** The sender signs with another secret, or with the old one after **Generate a secret**: give it the current secret.
-- ***hook-inbox-full*.** Calls pile up unread: schedule the pipeline that reads the webhook.
+- ***hook-inbox-full*.** Calls pile up unread: schedule the pipeline that reads the webhook. For a webhook that adds its events up, its table was deleted, or has refused the rows for an hour: open the connector, read the error, and choose a table whose columns fit.
+- ***hook-events-unreadable*.** None of the events received has the fields the webhook reads: open the connector and check the time field, its format, and the fields of the entity against an event of the sender.
 - ***connector-rest-host-changed*.** The API sent a next page on another host; the pipeline stopped and kept nothing from that run.
 - **A run stays queued, then ends in *build-timeout*, or a save with tests waits then fails.** No pipeline worker runs the SQL on this server: ask the platform admin.
 - ***pipeline-input-missing* or *pipeline-input-empty*.** A table read does not exist or has no version: load it or run what fills it.
