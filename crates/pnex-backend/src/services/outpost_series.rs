@@ -10,7 +10,9 @@ use arrow_array::{ArrayRef, Float64Array, RecordBatch, StringArray, TimestampMic
 use arrow_schema::{DataType, Field, Schema, TimeUnit};
 use chrono::{DateTime, Utc};
 use loco_rs::app::AppContext;
-use pnex_core::outposts::{OutpostSeries, OutpostSubscription, SERIES_COLUMNS, SERIES_MAX};
+use pnex_core::outposts::{
+    OutpostSeries, OutpostSeriesStart, OutpostSubscription, SERIES_COLUMNS, SERIES_MAX,
+};
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, Statement, TransactionTrait,
 };
@@ -270,6 +272,41 @@ impl Follow {
             .await?;
         row.as_ref().map(Self::read).transpose()
     }
+}
+
+/// Start of the first step of a subscription not kept yet. `ask.first` is taken once, when
+/// the subscription has no position.
+pub async fn start(
+    db: &DatabaseConnection,
+    who: &OutpostPrincipal,
+    ask: &OutpostSeriesStart,
+) -> Result<Option<i64>, SeriesError> {
+    let row = db
+        .query_one_raw(stmt(
+            &format!("{FOLLOW} WHERE outpost_id = $1 AND name = $2 AND announced"),
+            vec![who.id.into(), ask.name.as_str().into()],
+        ))
+        .await?
+        .ok_or(SeriesError::Unknown)?;
+    let follow = Follow::read(&row)?;
+    let (Some(first), None) = (ask.first, follow.kept) else {
+        return Ok(follow.kept.map(|k| k.timestamp()));
+    };
+    let width = i64::from(follow.of.step_secs);
+    // At most the step after the one under way.
+    if first < 0 || first % width != 0 || first > Utc::now().timestamp() + width {
+        return Err(SeriesError::Invalid("first"));
+    }
+    let row = db
+        .query_one_raw(stmt(
+            "UPDATE series_subscriptions SET kept_until = coalesce(kept_until, to_timestamp($2)) \
+             WHERE id = $1 RETURNING kept_until",
+            vec![follow.id.into(), (first as f64).into()],
+        ))
+        .await?
+        .ok_or(SeriesError::Unknown)?;
+    let kept: DateTime<Utc> = row.try_get("", "kept_until")?;
+    Ok(Some(kept.timestamp()))
 }
 
 /// Keeps one step an outpost sends.

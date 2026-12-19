@@ -82,13 +82,23 @@ targets:
     password_file: /run/secrets/kafka-reader/password
     mechanism: SCRAM-SHA-512
     ca_file: /etc/pnex-outpost/kafka-ca.pem
+  # The same with a NATS JetStream. The account only reads: publish on `$JS.API.STREAM.INFO.*`,
+  # `$JS.API.STREAM.MSG.GET.*`, `$JS.API.CONSUMER.*` and subscribe to its inbox.
+  # events-nats:
+  #   kind: nats
+  #   servers: [nats-0.nats.svc:4222]
+  #   username: pnex_stream
+  #   password_file: /run/secrets/nats-reader/password
+  #   ca_file: /etc/pnex-outpost/nats-ca.pem
 # Streams read here and added up by entity and time step: no event leaves, only these
 # columns do, and only once someone chose in PneX the Table that receives them.
 subscriptions:
   - name: logins
     target: events
     topic: auth-events
-    # `beginning` reads what Kafka still keeps, the first time.
+    # With a `nats` target, `topic` is the stream and `subject` may name a part of it:
+    # subject: auth.>
+    # `beginning` reads what the source still keeps, the first time.
     from: now
     time: "@timestamp"
     time_unit: rfc3339

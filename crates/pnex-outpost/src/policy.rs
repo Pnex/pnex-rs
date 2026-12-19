@@ -83,6 +83,7 @@ pub enum Target {
     Files(Folder),
     Tool(Tool),
     Kafka(Kafka),
+    Nats(Nats),
 }
 
 /// A Kafka the client runs. The account needs to read the topic, and the group
@@ -98,6 +99,23 @@ pub struct Kafka {
     pub password_file: Option<PathBuf>,
     #[serde(default)]
     pub mechanism: Mechanism,
+    #[serde(default)]
+    pub tls: Tls,
+    #[serde(default)]
+    pub ca_file: Option<PathBuf>,
+}
+
+/// A NATS server with JetStream. The account only reads: the state of the stream, its
+/// last message, and a consumer that goes with the connection.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Nats {
+    /// `host:port`, to learn the others.
+    pub servers: Vec<String>,
+    #[serde(default)]
+    pub username: Option<String>,
+    #[serde(default)]
+    pub password_file: Option<PathBuf>,
     #[serde(default)]
     pub tls: Tls,
     #[serde(default)]
@@ -488,7 +506,7 @@ struct ActionDoc {
 pub enum From {
     #[default]
     Now,
-    /// The oldest event Kafka keeps.
+    /// The oldest event the source keeps.
     Beginning,
 }
 
@@ -500,7 +518,11 @@ fn grace_secs() -> u32 {
 struct SubscriptionDoc {
     name: String,
     target: String,
+    /// The topic of a Kafka, the stream of a NATS.
     topic: String,
+    /// Of a NATS stream: the subjects read, all when absent.
+    #[serde(default)]
+    subject: Option<String>,
     #[serde(default)]
     from: From,
     #[serde(default = "grace_secs")]
@@ -516,6 +538,7 @@ pub struct Subscription {
     pub name: String,
     pub target: String,
     pub topic: String,
+    pub subject: Option<String>,
     pub from: From,
     /// Left to the events that arrive out of order, once a step is over.
     pub grace_secs: u32,
@@ -625,6 +648,16 @@ impl Policy {
                         ));
                     }
                 }
+                Target::Nats(n) => {
+                    if n.servers.is_empty() {
+                        bad.push(format!("targets.{name}: servers: a list of host:port"));
+                    }
+                    if n.username.is_some() != n.password_file.is_some() {
+                        bad.push(format!(
+                            "targets.{name}: username and password_file go together"
+                        ));
+                    }
+                }
                 _ => {}
             }
         }
@@ -715,8 +748,11 @@ impl Policy {
                 bad.push(format!("{at}: declared twice"));
             }
             match doc.targets.get(&s.target) {
-                Some(Target::Kafka(_)) => {}
-                Some(_) => bad.push(format!("{at}: target: a kafka expected")),
+                Some(Target::Kafka(_)) if s.subject.is_some() => {
+                    bad.push(format!("{at}: subject: for a nats target only"));
+                }
+                Some(Target::Kafka(_) | Target::Nats(_)) => {}
+                Some(_) => bad.push(format!("{at}: target: a kafka or a nats expected")),
                 None => bad.push(format!("{at}: unknown target {}", s.target)),
             }
             if s.grace_secs > 3600 {
@@ -733,6 +769,7 @@ impl Policy {
                 name: s.name,
                 target: s.target,
                 topic: s.topic,
+                subject: s.subject,
                 from: s.from,
                 grace_secs: s.grace_secs,
                 spec,
@@ -859,7 +896,12 @@ mod tests {
         for word in ["user.name", "auth-events", "kafka", "9093"] {
             assert!(!said.contains(word), "{word}");
         }
-        assert!(refused("target: events", "target: api").contains("a kafka expected"));
+        assert!(refused("target: events", "target: api").contains("a kafka or a nats expected"));
+        assert!(refused(
+            "topic: auth-events",
+            "topic: auth-events\n    subject: auth.>"
+        )
+        .contains("for a nats target only"));
         assert!(refused("target: events", "target: gone").contains("unknown target"));
         assert!(
             refused("topic: auth-events", "topic: auth-events\n    sql: x")

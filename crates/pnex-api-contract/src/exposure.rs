@@ -936,6 +936,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "outpost_actions_claim",
             "outpost_actions_finish",
             "outpost_series_write",
+            "outpost_series_start",
             "runner_jobs_claim",
             "agent_gateway_messages",
             "agent_gateway_chat_completions",

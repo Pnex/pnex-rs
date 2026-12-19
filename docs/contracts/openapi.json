@@ -23325,6 +23325,19 @@
         ],
         "type": "object"
       },
+      "OutpostSeriesKept": {
+        "properties": {
+          "kept_until": {
+            "description": "Start of the first step not kept, Unix seconds. Absent: none was, and none was asked.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "OutpostSeriesRow": {
         "properties": {
           "entity": {
@@ -23349,6 +23362,27 @@
         "required": [
           "entity",
           "values"
+        ],
+        "type": "object"
+      },
+      "OutpostSeriesStart": {
+        "description": "Asks where a subscription starts again, for a stream that keeps no position itself.",
+        "properties": {
+          "first": {
+            "description": "Start of the first step, when none was kept yet: a multiple of `step_secs`, Unix\nseconds. It is remembered.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "The subscription.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
         ],
         "type": "object"
       },
@@ -104762,6 +104796,71 @@
           {}
         ],
         "summary": "Give one finished step of a subscription",
+        "tags": [
+          "outposts"
+        ]
+      }
+    },
+    "/api/v1/outpost/series/start": {
+      "post": {
+        "description": "Called by the outpost that follows a stream which keeps no position for it. Answers the start of the first step not kept. A subscription followed for the first time takes `first` as its position.",
+        "operationId": "outpost_series_start",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutpostSeriesStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutpostSeriesKept"
+                }
+              }
+            },
+            "description": "The position"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `first`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Unknown, revoked or expired certificate (`outpost-unauthorized`)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "A subscription this outpost does not announce (`outpost-not-found`)"
+          }
+        },
+        "security": [
+          {}
+        ],
+        "summary": "Say where a subscription starts again",
         "tags": [
           "outposts"
         ]

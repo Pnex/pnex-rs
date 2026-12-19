@@ -814,6 +814,21 @@ async fn a_step_enters_the_chosen_table_once() {
         assert_eq!((s, err["error"].as_str()), (409, Some("outpost-series-no-table")));
         assert_eq!(e.machine("", "series", step(at, ada(1.0))).await.0, 401);
 
+        // Where a stream without a position of its own starts again: asked once, then kept.
+        let start = |first: Value| json!({ "name": "logins", "first": first });
+        let (s, said) = e.machine(&cert, "series/start", start(Value::Null)).await;
+        assert_eq!((s, said), (200, json!({})));
+        for bad in [at + 1, -60, at + 86_400] {
+            assert_eq!(e.machine(&cert, "series/start", start(json!(bad))).await.0, 400, "{bad}");
+        }
+        for first in [json!(at), json!(at + 60), Value::Null] {
+            let (s, said) = e.machine(&cert, "series/start", start(first)).await;
+            assert_eq!((s, said), (200, json!({ "kept_until": at })));
+        }
+        assert_eq!(e.machine("", "series/start", start(Value::Null)).await.0, 401);
+        let other = json!({ "name": "other", "first": at });
+        assert_eq!(e.machine(&cert, "series/start", other).await.0, 404);
+
         // A Table of the org, for a subscription that exists.
         let table = |name: &str| json!({ "name": name });
         let (s, t) = e.user(&e.alice, "POST", "/datasets", table("login_failures")).await;

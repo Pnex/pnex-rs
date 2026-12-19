@@ -9,6 +9,7 @@ pub mod files;
 pub mod http;
 pub mod identity;
 pub mod k8s;
+pub mod nats;
 pub mod net;
 pub mod policy;
 pub mod redis;

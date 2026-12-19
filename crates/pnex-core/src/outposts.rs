@@ -102,6 +102,26 @@ pub struct OutpostSeriesRow {
     pub values: Vec<Option<f64>>,
 }
 
+/// Asks where a subscription starts again, for a stream that keeps no position itself.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostSeriesStart {
+    /// The subscription.
+    pub name: String,
+    /// Start of the first step, when none was kept yet: a multiple of `step_secs`, Unix
+    /// seconds. It is remembered.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first: Option<i64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostSeriesKept {
+    /// Start of the first step not kept, Unix seconds. Absent: none was, and none was asked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kept_until: Option<i64>,
+}
+
 /// A subscription as the org sees it, with the Table that receives it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]

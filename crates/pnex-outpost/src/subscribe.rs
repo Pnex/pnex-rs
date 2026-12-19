@@ -26,11 +26,14 @@ const PARTITIONS_EVERY: Duration = Duration::from_secs(300);
 pub trait Outside {
     /// Gives a finished step to the server, until it keeps it. `false`: stop.
     fn keep(&self, step: OutpostSeries) -> bool;
-    /// Events Kafka dropped before they were read.
-    fn lost(&self, events: i64);
+    /// Events the source dropped before they were read, when it says how many.
+    fn lost(&self, events: Option<i64>);
+    /// Start of the first step the server has not kept. `first`: where a subscription
+    /// followed for the first time begins; none, at the oldest event.
+    fn started(&self, first: Option<i64>) -> Result<Option<i64>, String>;
 }
 
-fn now() -> i64 {
+pub(crate) fn now() -> i64 {
     chrono::Utc::now().timestamp()
 }
 
@@ -159,7 +162,7 @@ fn start(
         ));
     }
     if lost > 0 {
-        out.lost(lost);
+        out.lost(Some(lost));
     }
     // Kept at once: an empty partition must not look new at the next start.
     commit(c, &sub.topic, &offsets, closed_before)?;
@@ -172,7 +175,7 @@ fn start(
 }
 
 /// The rows of `close`, oldest step first, as one message per step.
-fn steps(name: &str, rows: Vec<Row>) -> Vec<OutpostSeries> {
+pub(crate) fn steps(name: &str, rows: Vec<Row>) -> Vec<OutpostSeries> {
     let mut out: Vec<OutpostSeries> = Vec::new();
     for row in rows {
         if out.last().is_none_or(|s| s.at != row.at) {
@@ -283,8 +286,11 @@ mod tests {
             }
             true
         }
-        fn lost(&self, events: i64) {
-            panic!("{events} lost");
+        fn lost(&self, events: Option<i64>) {
+            panic!("{events:?} lost");
+        }
+        fn started(&self, _: Option<i64>) -> Result<Option<i64>, String> {
+            unreachable!("Kafka keeps its own position");
         }
     }
 
@@ -293,6 +299,7 @@ mod tests {
             name: "logins".into(),
             target: "events".into(),
             topic: "auth".into(),
+            subject: None,
             from,
             grace_secs: 0,
             spec: serde_json::from_value(json!({

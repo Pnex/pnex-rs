@@ -8,13 +8,14 @@ use std::time::{Duration, Instant};
 
 use pnex_core::outposts::{
     OutpostCertificate, OutpostClaim, OutpostEnrol, OutpostOutcome, OutpostRenew, OutpostResult,
-    OutpostSeries,
+    OutpostSeries, OutpostSeriesStart,
 };
 use pnex_outpost::api::{Api, IDENTITY_REFUSED};
 use pnex_outpost::audit::Audit;
 use pnex_outpost::engine::Engine;
 use pnex_outpost::identity;
-use pnex_outpost::policy::{Policy, Server, Target};
+use pnex_outpost::nats;
+use pnex_outpost::policy::{Kafka, Nats, Policy, Server, Target};
 use pnex_outpost::subscribe::{self, Outside};
 use rcgen::KeyPair;
 use serde_json::json;
@@ -105,6 +106,11 @@ const AGAIN: Duration = Duration::from_secs(10);
 /// The client in force: a renewal changes it under the subscriptions.
 type Shared = Arc<RwLock<Arc<Api>>>;
 
+enum Source {
+    Kafka(Kafka),
+    Nats(Nats),
+}
+
 struct Line {
     name: String,
     api: Shared,
@@ -140,7 +146,19 @@ impl Outside for Line {
         }
     }
 
-    fn lost(&self, events: i64) {
+    fn started(&self, first: Option<i64>) -> Result<Option<i64>, String> {
+        let api = self.api.read().unwrap_or_else(PoisonError::into_inner);
+        let (api, ask) = (
+            api.clone(),
+            OutpostSeriesStart {
+                name: self.name.clone(),
+                first,
+            },
+        );
+        self.runtime.block_on(api.start(&ask))
+    }
+
+    fn lost(&self, events: Option<i64>) {
         let about = json!({ "subscription": self.name, "events": events });
         let _ = self.audit.write("events_lost", about);
     }
@@ -153,10 +171,12 @@ fn follow(
     audit: &Audit<std::io::Stdout>,
 ) -> Vec<std::thread::JoinHandle<()>> {
     let start = |s: &pnex_outpost::policy::Subscription| {
-        let Some(Target::Kafka(kafka)) = policy.targets.get(&s.target) else {
-            unreachable!("checked with the policy");
+        let source = match policy.targets.get(&s.target) {
+            Some(Target::Kafka(k)) => Source::Kafka(k.clone()),
+            Some(Target::Nats(n)) => Source::Nats(n.clone()),
+            _ => unreachable!("checked with the policy"),
         };
-        let (sub, kafka) = (s.clone(), kafka.clone());
+        let sub = s.clone();
         let group = format!("pnex-outpost-{}-{}", policy.environment, s.name);
         let line = Line {
             name: s.name.clone(),
@@ -168,7 +188,11 @@ fn follow(
             let never = AtomicBool::new(false);
             let mut last = String::new();
             loop {
-                if let Err(e) = subscribe::follow(&sub, &kafka, &group, &line, &never) {
+                let done = match &source {
+                    Source::Kafka(k) => subscribe::follow(&sub, k, &group, &line, &never),
+                    Source::Nats(n) => nats::follow(&sub, n, &line, &never, &line.runtime),
+                };
+                if let Err(e) = done {
                     let why = json!({ "subscription": sub.name, "reason": e });
                     if e != last && line.audit.write("subscription_failed", why).is_err() {
                         return;

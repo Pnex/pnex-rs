@@ -302,6 +302,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("outpost_actions_claim", Access::Machine),
     ("outpost_actions_finish", Access::Machine),
     ("outpost_series_write", Access::Machine),
+    ("outpost_series_start", Access::Machine),
     ("runner_jobs_claim", Access::Machine),
     ("agent_gateway_messages", Access::Machine),
     ("agent_gateway_chat_completions", Access::Machine),

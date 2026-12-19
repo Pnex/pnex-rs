@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use pnex_core::outposts::{
     OutpostAction, OutpostCertificate, OutpostClaim, OutpostEnrol, OutpostRenew, OutpostResult,
-    OutpostSeries,
+    OutpostSeries, OutpostSeriesKept, OutpostSeriesStart,
 };
 use reqwest::{redirect, Certificate, Client, Identity, StatusCode};
 use serde::{de::DeserializeOwned, Serialize};
@@ -96,6 +96,12 @@ impl Api {
         self.ask::<_, serde_json::Value>("series", step)
             .await
             .map(|_| ())
+    }
+
+    /// Start of the first step of a subscription the server has not kept.
+    pub async fn start(&self, ask: &OutpostSeriesStart) -> Result<Option<i64>, String> {
+        let said: Option<OutpostSeriesKept> = self.ask("series/start", ask).await?;
+        Ok(said.and_then(|s| s.kept_until))
     }
 
     pub async fn finish(&self, result: &OutpostResult) -> Result<(), String> {

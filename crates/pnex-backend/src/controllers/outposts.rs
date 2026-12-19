@@ -14,8 +14,9 @@ use pnex_core::outposts::{
     name_is_valid, OutpostAction, OutpostActionCreate, OutpostActionState, OutpostActionView,
     OutpostCertificate, OutpostClaim, OutpostCode, OutpostCreate, OutpostEnrol, OutpostOutcome,
     OutpostProposalCreate, OutpostRead, OutpostRenew, OutpostResult, OutpostSeries,
-    OutpostSeriesRow, OutpostSubscription, OutpostSubscriptionView, OutpostUpdate, OutpostView,
-    KEEP_ROWS_HOURS_MAX, NAME_MAX, READS_MAX, SERIES_MAX, SUBSCRIPTIONS_MAX,
+    OutpostSeriesKept, OutpostSeriesRow, OutpostSeriesStart, OutpostSubscription,
+    OutpostSubscriptionView, OutpostUpdate, OutpostView, KEEP_ROWS_HOURS_MAX, NAME_MAX, READS_MAX,
+    SERIES_MAX, SUBSCRIPTIONS_MAX,
 };
 use serde::Deserialize;
 use serde_json::Value;
@@ -57,6 +58,7 @@ pub fn routes() -> Routes {
             "/outpost/series",
             post(series).layer(DefaultBodyLimit::max(SERIES_BODY_MAX)),
         )
+        .add("/outpost/series/start", post(series_start))
 }
 
 #[derive(Debug, Deserialize, utoipa::IntoParams)]
@@ -769,15 +771,49 @@ async fn series(
     let who = principal(&ctx, &headers).await?;
     match outpost_series::keep(&ctx, &who, &body).await {
         Ok(()) => Ok(StatusCode::NO_CONTENT.into_response()),
-        Err(SeriesError::Unknown) => Err(not_found()),
-        Err(SeriesError::Invalid(field)) => Ok(super::field_error(field, err_codes::FIELD_INVALID)),
-        Err(SeriesError::NoTable) => Err(super::coded_error(
+        Err(e) => series_error(e),
+    }
+}
+
+fn series_error(e: SeriesError) -> Result<Response> {
+    match e {
+        SeriesError::Unknown => Err(not_found()),
+        SeriesError::Invalid(field) => Ok(super::field_error(field, err_codes::FIELD_INVALID)),
+        SeriesError::NoTable => Err(super::coded_error(
             StatusCode::CONFLICT,
             err_codes::OUTPOST_SERIES_NO_TABLE,
             "Nobody chose a Table for this subscription yet",
             None,
         )),
-        Err(SeriesError::Table(e)) => super::datasets::dataset_error(e),
+        SeriesError::Table(e) => super::datasets::dataset_error(e),
+    }
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/outpost/series/start",
+    tag = "outposts",
+    operation_id = "outpost_series_start",
+    summary = "Say where a subscription starts again",
+    description = "Called by the outpost that follows a stream which keeps no position for it. Answers the start of the first step not kept. A subscription followed for the first time takes `first` as its position.",
+    request_body = OutpostSeriesStart,
+    responses(
+        (status = 200, description = "The position", body = OutpostSeriesKept),
+        (status = 400, description = "Invalid `first`", body = ErrorDetail),
+        (status = 401, description = "Unknown, revoked or expired certificate (`outpost-unauthorized`)", body = ErrorDetail),
+        (status = 404, description = "A subscription this outpost does not announce (`outpost-not-found`)", body = ErrorDetail)
+    ),
+    security(())
+)]
+async fn series_start(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    Json(body): Json<OutpostSeriesStart>,
+) -> Result<Response> {
+    let who = principal(&ctx, &headers).await?;
+    match outpost_series::start(&ctx.db, &who, &body).await {
+        Ok(kept_until) => format::json(OutpostSeriesKept { kept_until }),
+        Err(e) => series_error(e),
     }
 }
 
@@ -800,7 +836,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             renew,
             claim,
             finish,
-            series
+            series,
+            series_start
         ),
         components(schemas(
             OutpostView,
