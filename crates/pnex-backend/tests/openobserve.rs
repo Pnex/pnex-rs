@@ -510,10 +510,9 @@ async fn spawn_mock_o2() -> (String, Arc<Mutex<MockState>>) {
                 move |Path(org): Path<String>, body: String| {
                     let s = s.clone();
                     async move {
-                        let sql = serde_json::from_str::<serde_json::Value>(&body)
-                            .ok()
-                            .and_then(|v| v["query"]["sql"].as_str().map(str::to_string))
-                            .unwrap_or_default();
+                        let asked: serde_json::Value =
+                            serde_json::from_str(&body).unwrap_or_default();
+                        let sql = asked["query"]["sql"].as_str().unwrap_or_default();
                         let metric = sql
                             .split("FROM \"")
                             .nth(1)
@@ -521,6 +520,43 @@ async fn spawn_mock_o2() -> (String, Arc<Mutex<MockState>>) {
                             .unwrap_or_default()
                             .to_string();
                         let guard = s.lock().unwrap();
+                        // Slots of one series (silence rules): one per sample here.
+                        if let Some(device) = sql
+                            .split("device_id = '")
+                            .nth(1)
+                            .and_then(|rest| rest.split('\'').next())
+                        {
+                            let known = guard.ingested.iter().any(|p| p.0 == org && p.2 == metric);
+                            if !known {
+                                return (
+                                    axum::http::StatusCode::BAD_REQUEST,
+                                    axum::Json(serde_json::json!({ "code": 20002,
+                                        "message": format!("Search stream not found: {metric}") })),
+                                );
+                            }
+                            let bound = |k: &str| asked["query"][k].as_i64().unwrap_or_default();
+                            let mut at: Vec<i64> = guard
+                                .ingested
+                                .iter()
+                                .filter(|p| p.0 == org && p.2 == metric)
+                                .filter(|p| {
+                                    p.3.iter().any(|(k, v)| k == "device_id" && v == device)
+                                })
+                                .map(|p| p.5 * 1000)
+                                .filter(|t| (bound("start_time")..bound("end_time")).contains(t))
+                                .collect();
+                            at.sort_unstable();
+                            let hits: Vec<_> = at
+                                .iter()
+                                .map(|t| serde_json::json!({ "first_ts": t, "last_ts": t }))
+                                .collect();
+                            return (
+                                axum::http::StatusCode::OK,
+                                axum::Json(
+                                    serde_json::json!({ "total": hits.len(), "hits": hits }),
+                                ),
+                            );
+                        }
                         let mut last: HashMap<String, i64> = HashMap::new();
                         for (o2_org, _, m, labels, _, ts_ms) in &guard.ingested {
                             if o2_org != &org || m != &metric {
@@ -537,7 +573,10 @@ async fn spawn_mock_o2() -> (String, Arc<Mutex<MockState>>) {
                             .into_iter()
                             .map(|(d, ts)| serde_json::json!({"device_id": d, "last_ts": ts}))
                             .collect();
-                        axum::Json(serde_json::json!({"total": hits.len(), "hits": hits}))
+                        (
+                            axum::http::StatusCode::OK,
+                            axum::Json(serde_json::json!({"total": hits.len(), "hits": hits})),
+                        )
                     }
                 }
             }),
@@ -1206,6 +1245,91 @@ async fn visualization_catalog_and_series_against_mock() {
             let body: serde_json::Value = res.json();
             assert_eq!(body["available"], true);
             assert_eq!(body["points"].as_array().unwrap().len(), 0);
+        },
+    )
+    .await;
+}
+
+/// D1394: a silence rule fires once when a measure stops, rests while it stays
+/// silent, ends when a point returns, and never fires on a store outage.
+#[tokio::test]
+#[serial]
+async fn a_silence_rule_fires_once_per_silence() {
+    let kc = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &kc) };
+    let alice = common::valid_token(
+        &kc,
+        "00000000-0000-0000-0000-00000000000a",
+        "alice",
+        "alice@example.com",
+    );
+    let (o2_base, mock) = spawn_mock_o2().await;
+    unsafe { std::env::set_var("PNEX_O2_URL", &o2_base) };
+    let config: RequestConfig = RequestConfigBuilder::new().build();
+    loco_rs::testing::request::request_with_config::<App, _, _>(
+        config,
+        move |server, ctx| async move {
+            unsafe { std::env::remove_var("PNEX_O2_URL") };
+            use pnex_backend::services::rules::pass;
+            use sea_orm::ConnectionTrait;
+            ctx.db.execute_unprepared("DELETE FROM rules").await.unwrap();
+            let org = personal_org(&server, &alice).await;
+            let create = |name: &str, metric: &str| {
+                server
+                    .post("/api/v1/rules")
+                    .add_header("Authorization", format!("Bearer {alice}"))
+                    .add_header("X-Org-Id", org.to_string())
+                    .json(&serde_json::json!({ "name": name, "condition": {
+                        "kind": "silence", "device_id": "pump-1", "metric": metric, "silent_minutes": 10 } }))
+            };
+            let res = create("Flow stopped", "flow").await;
+            assert_eq!(res.status_code(), 201, "{}", res.text());
+            let id = res.json::<serde_json::Value>()["id"].as_str().unwrap().to_string();
+
+            // No credentials yet: nothing can be read, nothing fires.
+            assert_eq!(pass(&ctx).await.unwrap(), 0);
+
+            let creds = ensure_org_credentials(&ctx.db, &o2_client(&o2_base), org)
+                .await
+                .expect("provision");
+            let send = |minutes_ago: i64| {
+                let at = chrono::Utc::now().timestamp_millis() - minutes_ago * 60_000;
+                mock.lock().unwrap().ingested.push((
+                    creds.o2_org.clone(),
+                    String::new(),
+                    "flow".into(),
+                    vec![("device_id".into(), "pump-1".into())],
+                    1.0,
+                    at,
+                ));
+            };
+            send(50);
+            send(45);
+            send(4);
+            assert_eq!(pass(&ctx).await.unwrap(), 0, "a point 4 minutes ago");
+            // The replay finds the gap from 45 to 4 minutes ago; the silence before the
+            // first point began before the window.
+            let replay = server
+                .post(&format!("/api/v1/rules/{id}/replay"))
+                .add_header("Authorization", format!("Bearer {alice}"))
+                .add_header("X-Org-Id", org.to_string())
+                .json(&serde_json::json!({ "window": "1h" }))
+                .await
+                .json::<serde_json::Value>();
+            assert_eq!(replay["complete"], true, "{replay}");
+            assert_eq!(replay["events"].as_array().unwrap().len(), 1, "{replay}");
+
+            mock.lock().unwrap().ingested.pop();
+            assert_eq!(pass(&ctx).await.unwrap(), 1, "silent for 45 minutes");
+            assert_eq!(pass(&ctx).await.unwrap(), 0, "once per silence");
+            send(0);
+            assert_eq!(pass(&ctx).await.unwrap(), 0, "the silence ended");
+            mock.lock().unwrap().ingested.pop();
+            assert_eq!(pass(&ctx).await.unwrap(), 1, "a new silence");
+
+            // A measure nobody ever sent is an absence too.
+            assert_eq!(create("Never sent", "pressure").await.status_code(), 201);
+            assert_eq!(pass(&ctx).await.unwrap(), 1);
         },
     )
     .await;

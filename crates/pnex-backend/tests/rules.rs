@@ -208,3 +208,70 @@ async fn a_rule_proposes_a_linked_object() {
     })
     .await;
 }
+
+/// D1394: without a measure, a silence rule watches the last contact of the device.
+#[tokio::test]
+#[serial]
+async fn a_silence_rule_watches_a_device() {
+    with_app(|server, env, ctx| async move {
+        use pnex_backend::services::{device_liveness::mark_seen, rules::pass};
+        let org = personal_org(&server, &env.alice).await;
+        let a = env.alice.as_str();
+        sql(&ctx.db, "DELETE FROM rules").await;
+        let (s, d) = call(
+            &server,
+            a,
+            org,
+            "POST",
+            "/api/v1/devices",
+            Some(json!({
+            "device_id": "pump-1", "predefined_device_name": "generic_esp8266" })),
+        )
+        .await;
+        assert_eq!(s, 201, "{d}");
+        let device = d["id"].as_i64().unwrap();
+        let rule = |minutes: u32| {
+            json!({ "name": "Pump silent", "condition": {
+            "kind": "silence", "device_id": "pump-1", "silent_minutes": minutes } })
+        };
+        let (s, e) = call(&server, a, org, "POST", "/api/v1/rules", Some(rule(4))).await;
+        assert!(
+            s == 400
+                && e["errors"]["fields"]
+                    .get("condition.silent_minutes")
+                    .is_some(),
+            "{e}"
+        );
+        let (s, r) = call(&server, a, org, "POST", "/api/v1/rules", Some(rule(10))).await;
+        assert_eq!(s, 201, "{r}");
+        let id = r["id"].as_str().unwrap().to_string();
+
+        let ago = |m: i64| chrono::Utc::now() - chrono::TimeDelta::minutes(m);
+        mark_seen(device, ago(3)).await.unwrap();
+        assert_eq!(pass(&ctx).await.unwrap(), 0);
+        mark_seen(device, ago(11)).await.unwrap();
+        assert_eq!(pass(&ctx).await.unwrap(), 1);
+        assert_eq!(pass(&ctx).await.unwrap(), 0, "once per silence");
+        mark_seen(device, ago(0)).await.unwrap();
+        assert_eq!(pass(&ctx).await.unwrap(), 0);
+        let (_, r) = call(&server, a, org, "GET", &format!("/api/v1/rules/{id}"), None).await;
+        assert_eq!(
+            (r["firing"].as_bool(), r["last_fired_at"].is_null()),
+            (Some(false), false),
+            "{r}"
+        );
+
+        // Past contacts are not kept: the replay says it cannot tell.
+        let (s, p) = call(
+            &server,
+            a,
+            org,
+            "POST",
+            &format!("/api/v1/rules/{id}/replay"),
+            Some(json!({ "window": "24h" })),
+        )
+        .await;
+        assert_eq!((s, p["complete"].as_bool()), (200, Some(false)), "{p}");
+    })
+    .await;
+}

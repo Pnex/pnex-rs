@@ -366,6 +366,68 @@ pub async fn series_points(
     })
 }
 
+/// The slots with points of a watched series between two instants (µs), `None`
+/// when the store did not answer: an outage is no silence.
+async fn spans(
+    db: &DatabaseConnection,
+    client: Option<&crate::services::openobserve::Client>,
+    org_id: i64,
+    c: &RuleCondition,
+    bounds: (i64, i64),
+) -> Option<Vec<(i64, i64)>> {
+    let creds = crate::services::openobserve::provisioned_credentials(db, org_id)
+        .await
+        .ok()
+        .flatten()?;
+    crate::services::visualization::sample_spans(
+        client?,
+        &creds.o2_org,
+        &c.metric,
+        &c.device_id,
+        bounds,
+        silent_us(c),
+        &creds.email_passcode,
+    )
+    .await
+    .map_err(|e| tracing::warn!(org_id, metric = %c.metric, error = %e, "silence read failed"))
+    .ok()
+}
+
+fn silent_us(c: &RuleCondition) -> i64 {
+    i64::from(c.silent_minutes) * 60_000_000
+}
+
+/// D1394: nothing came for `silent_minutes`, from the series or, without a
+/// measure, from the device itself. `None` when that cannot be read.
+async fn is_silent(
+    db: &DatabaseConnection,
+    client: Option<&crate::services::openobserve::Client>,
+    org_id: i64,
+    c: &RuleCondition,
+) -> Option<bool> {
+    let now = chrono::Utc::now().timestamp_micros();
+    let since = now - silent_us(c);
+    if !c.metric.is_empty() {
+        return Some(spans(db, client, org_id, c, (since, now)).await?.is_empty());
+    }
+    use crate::models::_entities::device_registries as dr;
+    use sea_orm::{ColumnTrait, EntityTrait, QueryFilter};
+    let device = dr::Entity::find()
+        .filter(dr::Column::OrgId.eq(org_id))
+        .filter(dr::Column::DeviceId.eq(&c.device_id))
+        .one(db)
+        .await
+        .ok()?;
+    let Some(device) = device else {
+        return Some(true);
+    };
+    let seen = crate::services::device_liveness::seen_of(db, device.id)
+        .await
+        .ok()?;
+    let recent = seen.last_seen.is_some_and(|t| t.timestamp_micros() > since);
+    Some(!seen.connected && !recent)
+}
+
 /// Sends the message of a rule: by its channel, or in-app to the org.
 async fn notify(ctx: &loco_rs::app::AppContext, org_id: i64, rule: &Rule, body: String) {
     let msg = pnex_notify::Message {
@@ -444,7 +506,8 @@ pub(crate) async fn to_channel(
 
 /// D829: one pass over the enabled rules. An objects rule notifies the objects
 /// that started matching since the last pass (its first pass only records them);
-/// a series rule notifies when its condition starts holding long enough.
+/// a series rule notifies when its condition starts holding long enough, a silence
+/// rule when nothing came for long enough.
 pub async fn pass(ctx: &loco_rs::app::AppContext) -> Result<u64, DbErr> {
     let db = &ctx.db;
     let rows = db
@@ -514,6 +577,24 @@ pub async fn pass(ctx: &loco_rs::app::AppContext) -> Result<u64, DbErr> {
                 });
                 (json!({ "holding": holding }), holding, message)
             }
+            RuleKind::Silence => {
+                let Some(silent) = is_silent(db, client.as_ref(), org_id, c).await else {
+                    continue;
+                };
+                let message = (silent && !rule.firing).then(|| {
+                    fired_on.push((c.device_id.clone(), None));
+                    let what = if c.metric.is_empty() {
+                        "sign of life"
+                    } else {
+                        &c.metric
+                    };
+                    format!(
+                        "No {what} from {} for {} minutes.",
+                        c.device_id, c.silent_minutes
+                    )
+                });
+                (json!({ "silent": silent }), silent, message)
+            }
         };
         if let Some(body) = &message {
             notify(ctx, org_id, &rule, body.clone()).await;
@@ -554,14 +635,16 @@ async fn propose(
     use pnex_core::ontology::proposal::{ProposalInput, ProposalKind};
     let now = chrono::Utc::now().timestamp_micros();
     for (key, value) in fired_on.iter().take(PROPOSALS_PER_PASS) {
-        let found = match value {
-            None => match Uuid::parse_str(key) {
+        let found = match rule.condition.kind {
+            RuleKind::Objects => match Uuid::parse_str(key) {
                 Ok(id) => objects::find(db, org_id, id).await.ok(),
                 Err(_) => None,
             },
-            Some(_) => objects::find_by_native(db, org_id, "device", key)
-                .await
-                .ok(),
+            RuleKind::Series | RuleKind::Silence => {
+                objects::find_by_native(db, org_id, "device", key)
+                    .await
+                    .ok()
+            }
         };
         let target = found.map(|o| o.id.to_string());
         let input = ProposalInput {
@@ -621,6 +704,29 @@ pub async fn replay(
                 })
                 .collect();
             Ok(RuleReplay { events, complete })
+        }
+        RuleKind::Silence => {
+            let end = chrono::Utc::now().timestamp_micros();
+            let start = end - seconds * 1_000_000;
+            // The past contacts of a device are not kept, only its last one.
+            let found = if c.metric.is_empty() {
+                None
+            } else {
+                spans(db, client, org_id, c, (start - silent_us(c), end)).await
+            };
+            Ok(RuleReplay {
+                complete: found.is_some(),
+                events: found
+                    .map(|s| pnex_core::rules::silence_events(&s, start, end, silent_us(c)))
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|t| RuleEvent {
+                        at: at(t),
+                        object_id: None,
+                        value: None,
+                    })
+                    .collect(),
+            })
         }
         RuleKind::Objects => {
             // Every object of the type the caller sees, then their history.

@@ -141,6 +141,41 @@ fn last_seen_of(hits: &[serde_json::Value]) -> HashMap<String, i64> {
         .collect()
 }
 
+/// First and last sample times (µs) of one series in each slot of `slot_us` that
+/// has samples, oldest first. A gap of `slot_us` or more always falls between two
+/// slots, so it is read exactly whatever the number of samples.
+pub(crate) async fn sample_spans(
+    client: &Client,
+    o2_org: &str,
+    metric: &str,
+    device_id: &str,
+    (start_us, end_us): (i64, i64),
+    slot_us: i64,
+    passcode: &str,
+) -> Result<Vec<(i64, i64)>, String> {
+    if !valid_metric_name(metric) || !valid_device_label(device_id) {
+        return Err("invalid series".into());
+    }
+    let sql = format!(
+        "SELECT _timestamp / {slot_us} AS slot, min(_timestamp) AS first_ts, \
+           max(_timestamp) AS last_ts FROM \"{metric}\" WHERE device_id = '{device_id}' \
+         GROUP BY slot ORDER BY slot"
+    );
+    let found = client
+        .search_metrics(o2_org, &sql, start_us, end_us, 10_000, passcode)
+        .await;
+    match found {
+        Ok(r) => Ok(r
+            .hits
+            .iter()
+            .filter_map(|h| Some((h.get("first_ts")?.as_i64()?, h.get("last_ts")?.as_i64()?)))
+            .collect()),
+        // A measure nobody ever sent has no stream: no sample, not a failure.
+        Err(e) if e.contains("stream not found") => Ok(Vec::new()),
+        Err(e) => Err(e),
+    }
+}
+
 /// Cached last-sample times (`device_id → µs`) of one metric over the last
 /// `window_secs` — shared by the catalog and the home "latest measurements".
 pub(crate) async fn cached_last_seen(

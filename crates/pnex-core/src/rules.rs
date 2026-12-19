@@ -13,6 +13,10 @@ pub const NAME_MAX: usize = 120;
 pub const FILTERS_MAX: usize = 20;
 /// Longest a series must hold its condition, in minutes.
 pub const HOLD_MAX_MINUTES: u32 = 24 * 60;
+/// Shortest silence watched, in minutes: the interval between two passes, so a
+/// point that ends a silence is always seen by the next pass.
+pub const SILENT_MIN_MINUTES: u32 = 5;
+pub const SILENT_MAX_MINUTES: u32 = 7 * 24 * 60;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -23,6 +27,8 @@ pub enum RuleKind {
     Objects,
     /// A series stays past a threshold for a while.
     Series,
+    /// A series, or a device, gives nothing for a while (live-monitoring.md D1394).
+    Silence,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -76,9 +82,10 @@ pub struct RuleCondition {
     pub type_key: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub filters: Vec<PropertyFilter>,
-    // ── series ──
+    // ── series, silence ──
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub device_id: String,
+    /// The measure; empty on a silence rule = any sign of life of the device.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub metric: String,
     #[serde(default)]
@@ -88,6 +95,9 @@ pub struct RuleCondition {
     /// Minutes the series must hold the condition before the rule fires.
     #[serde(default)]
     pub hold_minutes: u32,
+    /// Minutes without a point before a silence rule fires.
+    #[serde(default)]
+    pub silent_minutes: u32,
 }
 
 /// D829: the object a rule proposes when it fires, linked to what fired it (the
@@ -190,6 +200,20 @@ impl RuleInput {
                     return Some((
                         "condition.hold_minutes",
                         format!("range:0:{HOLD_MAX_MINUTES}"),
+                    ));
+                }
+            }
+            RuleKind::Silence => {
+                if !crate::naming::valid_device_label(&c.device_id) {
+                    return Some(("condition.device_id", "required".into()));
+                }
+                if !c.metric.is_empty() && !crate::naming::valid_metric_name(&c.metric) {
+                    return Some(("condition.metric", "invalid".into()));
+                }
+                if !(SILENT_MIN_MINUTES..=SILENT_MAX_MINUTES).contains(&c.silent_minutes) {
+                    return Some((
+                        "condition.silent_minutes",
+                        format!("range:{SILENT_MIN_MINUTES}:{SILENT_MAX_MINUTES}"),
                     ));
                 }
             }
@@ -371,6 +395,22 @@ pub fn series_events(
     out
 }
 
+/// D1394: the instants in `(start, end]` a series had been silent for `silent_us`,
+/// once per silence. `spans` are the first and last points of consecutive slots no
+/// longer than `silent_us`, oldest first, read from `start - silent_us`.
+pub fn silence_events(spans: &[(i64, i64)], start: i64, end: i64, silent_us: i64) -> Vec<i64> {
+    let mut last = start - silent_us;
+    let mut out = Vec::new();
+    for &(first, next) in spans.iter().chain([&(end, end)]) {
+        let at = last + silent_us;
+        if at > start && at <= first {
+            out.push(at);
+        }
+        last = next;
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -477,6 +517,17 @@ mod tests {
     }
 
     #[test]
+    fn a_silence_fires_once_until_a_point_returns() {
+        // Silent for 10: after 20, after 45, and since 80 up to now.
+        let spans = [(12, 20), (40, 45), (58, 64), (70, 80)];
+        assert_eq!(silence_events(&spans, 20, 100, 10), vec![30, 55, 90]);
+        // Already silent when the window opens: it fired before.
+        assert!(silence_events(&[], 20, 100, 10).is_empty());
+        assert_eq!(silence_events(&[(15, 15)], 20, 100, 10), vec![25]);
+        assert!(silence_events(&[(95, 99)], 98, 100, 10).is_empty());
+    }
+
+    #[test]
     fn a_proposed_title_names_what_fired() {
         let p = RuleProposal {
             type_key: "work_order".into(),
@@ -544,6 +595,27 @@ mod tests {
             ..ok.clone()
         };
         assert_eq!(series.violation().unwrap().0, "condition.device_id");
+        let silence = |device: &str, metric: &str, silent_minutes| {
+            let condition = RuleCondition {
+                kind: RuleKind::Silence,
+                device_id: device.into(),
+                metric: metric.into(),
+                silent_minutes,
+                ..Default::default()
+            };
+            RuleInput {
+                condition,
+                ..ok.clone()
+            }
+            .violation()
+            .map(|v| v.0)
+        };
+        assert_eq!(silence("pump-1", "", 5), None);
+        assert_eq!(silence("pump-1", "flow", 10), None);
+        assert_eq!(silence("", "flow", 10), Some("condition.device_id"));
+        assert_eq!(silence("p'1", "flow", 10), Some("condition.device_id"));
+        assert_eq!(silence("p", "a\" b", 10), Some("condition.metric"));
+        assert_eq!(silence("p", "flow", 4), Some("condition.silent_minutes"));
         let bad = RuleInput {
             condition: RuleCondition {
                 filters: vec![f("a b", FilterOp::Eq, json!(1))],

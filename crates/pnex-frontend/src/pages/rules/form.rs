@@ -5,6 +5,7 @@ use dioxus_i18n::t;
 use pnex_core::ontology::api::{FilterOp, PropertyFilter};
 use pnex_core::rules::{
     Cmp, Rule, RuleAction, RuleCondition, RuleInput, RuleKind, RuleProposal, SESSION_SUMMARY_TYPE,
+    SILENT_MAX_MINUTES, SILENT_MIN_MINUTES,
 };
 use serde_json::Value;
 
@@ -13,7 +14,7 @@ use crate::api;
 use crate::api::error_i18n::localize;
 use crate::components::crud::form::FormDialog;
 use crate::components::ontology::filter_row::FilterRow;
-use crate::components::ui::{BTN_SECONDARY_SM, FIELD_ERROR, FIELD_LABEL, INPUT};
+use crate::components::ui::{BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT};
 
 const CMPS: [Cmp; 4] = [Cmp::Gt, Cmp::Gte, Cmp::Lt, Cmp::Lte];
 const RADIO_ROW: &str = "flex items-start gap-3 rounded-md border border-line px-3 py-2 cursor-pointer has-[:checked]:border-signal has-[:checked]:bg-signal-50";
@@ -34,6 +35,10 @@ pub(super) fn RuleForm(
     let mut cmp = use_signal(|| start.cmp);
     let mut threshold = use_signal(|| start.threshold.to_string());
     let mut hold = use_signal(|| start.hold_minutes.to_string());
+    let mut silent = use_signal(|| match start.silent_minutes {
+        0 => "10".to_string(),
+        n => n.to_string(),
+    });
     let mut channel = use_signal(|| {
         initial
             .as_ref()
@@ -77,6 +82,11 @@ pub(super) fn RuleForm(
                 .parse()
                 .unwrap_or(f64::NAN),
             hold_minutes: hold().trim().parse().unwrap_or(0),
+            silent_minutes: if kind() == RuleKind::Silence {
+                silent().trim().parse().unwrap_or(0)
+            } else {
+                0
+            },
         },
         propose: propose().map(|p| RuleProposal {
             values: propose_values(),
@@ -159,6 +169,7 @@ pub(super) fn RuleForm(
                     for (value, label, help) in [
                         (RuleKind::Objects, t!("rules-kind-objects"), t!("rules-kind-objects-help")),
                         (RuleKind::Series, t!("rules-kind-series"), t!("rules-kind-series-help")),
+                        (RuleKind::Silence, t!("rules-kind-silence"), t!("rules-kind-silence-help")),
                     ]
                     {
                         label { key: "{label}", class: RADIO_ROW,
@@ -254,8 +265,27 @@ pub(super) fn RuleForm(
                                 value: "{metric}",
                                 oninput: move |e| metric.set(e.value()),
                             }
+                            if k == RuleKind::Silence {
+                                p { class: FIELD_HELP, {t!("rules-silence-metric-help")} }
+                            }
                         }
                     }
+                }
+                if k == RuleKind::Silence {
+                    div {
+                        label { class: FIELD_LABEL, r#for: "rule-silent", {t!("rules-silent")} }
+                        input {
+                            id: "rule-silent",
+                            class: "{INPUT} tabular-nums",
+                            r#type: "number",
+                            min: "{SILENT_MIN_MINUTES}",
+                            max: "{SILENT_MAX_MINUTES}",
+                            value: "{silent}",
+                            oninput: move |e| silent.set(e.value()),
+                        }
+                    }
+                }
+                if k == RuleKind::Series {
                     div { class: "grid grid-cols-1 gap-3 sm:grid-cols-3",
                         div {
                             label { class: FIELD_LABEL, r#for: "rule-cmp", {t!("rules-cmp")} }

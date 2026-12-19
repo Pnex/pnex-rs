@@ -40,6 +40,14 @@ fn watches(c: &RuleCondition, names: &HashMap<String, String>) -> String {
             let cmp = cmp_label(c.cmp);
             format!("{} / {} {cmp} {}", c.device_id, c.metric, c.threshold)
         }
+        RuleKind::Silence => {
+            let what = if c.metric.is_empty() {
+                c.device_id.clone()
+            } else {
+                format!("{} / {}", c.device_id, c.metric)
+            };
+            format!("{what} · {}", t!("rules-silent-for", n: c.silent_minutes))
+        }
     }
 }
 
