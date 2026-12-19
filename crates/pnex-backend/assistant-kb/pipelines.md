@@ -73,6 +73,7 @@ A **Table consumer** node gives the rows themselves: choose the table and the **
 - ***pipeline-host-paused*.** The site refused calls (429, 503, dropped connection): the pause starts at one minute and doubles at each refusal, up to an hour. Nothing to do: runs resume at the time shown. A pause that comes back every day means the document asks too often: raise its `every:`.
 - ***pipeline-run-lost*.** The server restarted during the run: the next run takes back the items it had not read.
 - **The estimated end says *Not measured yet*.** No run finished in the last 24 hours: start a run or wait for its schedule.
+- **"Pipeline … no longer moves" in the notifications.** Its runs end, but none has read anything for over an hour while items still wait: open its **Observe** mode and look at its last runs and the **Errors** card. The message comes once, and again only after it has read something and stopped again.
 - **A run stays queued while others of the organization run.** The organization runs as many pipelines at once as its cap allows: the run starts when one ends. Ask the platform admin to raise the cap.
 - ***concurrency-conflict* when saving.** A `connector` step or a write with `replace: true` reads in order: set `runs: 1`.
 - **A cursor read says *Catching up* after each run.** The source held more than one read takes: each run reads a slice in cursor order and the next one goes on at once. A slice never splits the rows of one cursor value; when a single value holds more than a read takes, the run fails: choose a finer cursor column.

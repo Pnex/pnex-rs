@@ -662,16 +662,80 @@ struct Pace {
     stalled: bool,
 }
 
+/// [`Pace`] of the pipeline `$2` of the org `$1`, or of the row a query joins it to.
+fn pace_sql(org: &str, pipeline: &str) -> String {
+    format!(
+        "SELECT COALESCE(SUM(items) FILTER (WHERE state <> 'running'), 0)::float8 / 24 AS rate, \
+           COALESCE(SUM(items) FILTER (WHERE state = 'running' \
+             OR finished_at > now() - interval '1 hour'), 0) = 0 \
+           AND COALESCE((array_agg(items ORDER BY finished_at DESC) \
+             FILTER (WHERE state <> 'running'))[1], 0) = 0 AS stalled \
+         FROM pipeline_runs WHERE org_id = {org} AND pipeline = {pipeline} \
+           AND (state = 'running' OR finished_at > now() - interval '24 hours')"
+    )
+}
+
+/// The pipelines that stopped reading while items wait, and that nobody was told about:
+/// `(org, pipeline, name)`. One that a pause or another pipeline holds back is not stuck.
+pub async fn newly_stalled(
+    db: &DatabaseConnection,
+    now: DateTime<Utc>,
+) -> Result<Vec<(i64, String, String)>, crate::services::datasets::DatasetError> {
+    // It read again: the next stall is another one.
+    db.execute_unprepared(
+        "DELETE FROM pipeline_stalls s USING pipeline_runs r \
+         WHERE r.org_id = s.org_id AND r.pipeline = s.pipeline AND r.items > 0 \
+           AND (r.state = 'running' OR r.finished_at > s.notified_at)",
+    )
+    .await?;
+    let due = db
+        .query_all_raw(stmt(
+            &format!(
+                "SELECT p.org_id, p.pipeline FROM (SELECT DISTINCT org_id, pipeline \
+                   FROM pipeline_progress WHERE retired_at IS NULL AND pending + waiting > 0) p \
+                 JOIN LATERAL ({}) pace ON pace.rate > 0 AND pace.stalled \
+                 WHERE NOT EXISTS (SELECT 1 FROM pipeline_stalls s \
+                   WHERE s.org_id = p.org_id AND s.pipeline = p.pipeline)",
+                pace_sql("p.org_id", "p.pipeline")
+            ),
+            vec![],
+        ))
+        .await?;
+    let mut out = Vec::new();
+    for r in &due {
+        let (org, key): (i64, String) = (r.try_get("", "org_id")?, r.try_get("", "pipeline")?);
+        let one = super::board::BoardQuery {
+            state: None,
+            q: None,
+            origin: None,
+            only: Some(vec![key.clone()]),
+            limit: 1,
+            offset: 0,
+        };
+        let page = super::board::board(db, org, &one, now).await?;
+        let stuck = |s| {
+            matches!(
+                s,
+                PipelineState::CatchingUp | PipelineState::Due | PipelineState::Failed
+            )
+        };
+        let Some(row) = page.rows.into_iter().find(|r| stuck(r.state)) else {
+            continue;
+        };
+        db.execute_raw(stmt(
+            "INSERT INTO pipeline_stalls (org_id, pipeline) VALUES ($1, $2)",
+            vec![org.into(), key.clone().into()],
+        ))
+        .await?;
+        out.push((org, key, row.name));
+    }
+    Ok(out)
+}
+
 async fn pace(db: &impl ConnectionTrait, org: i64, pipeline: &str) -> Result<Pace, DbErr> {
     let r = db
         .query_one_raw(stmt(
-            "SELECT COALESCE(SUM(items) FILTER (WHERE state <> 'running'), 0)::float8 / 24 AS rate, \
-               COALESCE(SUM(items) FILTER (WHERE state = 'running' \
-                 OR finished_at > now() - interval '1 hour'), 0) = 0 \
-               AND COALESCE((array_agg(items ORDER BY finished_at DESC) \
-                 FILTER (WHERE state <> 'running'))[1], 0) = 0 AS stalled \
-             FROM pipeline_runs WHERE org_id = $1 AND pipeline = $2 \
-               AND (state = 'running' OR finished_at > now() - interval '24 hours')",
+            &pace_sql("$1", "$2"),
             vec![org.into(), pipeline.into()],
         ))
         .await?

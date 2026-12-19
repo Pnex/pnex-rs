@@ -698,6 +698,27 @@ async fn notify_failed_jobs(db: &DatabaseConnection) -> Result<(), DbErr> {
     Ok(())
 }
 
+/// Warns once for each time a pipeline stops reading while its source still has items
+/// (live-monitoring.md SV1b): its runs end well, so nothing else says it.
+async fn notify_stalled(db: &DatabaseConnection) -> Result<(), DbErr> {
+    let found = crate::services::pipeline_engine::observe::newly_stalled(db, chrono::Utc::now());
+    let found = found.await.map_err(|e| match e {
+        crate::services::datasets::DatasetError::Db(e) => e,
+        e => DbErr::Custom(e.code().into()),
+    })?;
+    for (org_id, pipeline, name) in found {
+        let msg = pnex_notify::Message {
+            subject: Some(format!("Pipeline {name} no longer moves")),
+            body: format!(
+                "The pipeline {name} has read nothing for over an hour, and items still wait."
+            ),
+            meta: json!({ "kind": "pipeline-stalled", "pipeline": name, "ref": pipeline }),
+        };
+        notify_org(db, org_id, "pipeline", msg).await;
+    }
+    Ok(())
+}
+
 /// Warns once for each time a dataset goes without a new version for too long (D576).
 /// No run happens then: only a sweep can see it.
 async fn notify_stale(db: &DatabaseConnection) -> Result<(), DbErr> {
@@ -781,6 +802,7 @@ pub async fn tick(db: &DatabaseConnection) -> Result<(), DbErr> {
     }
     notify_failed_jobs(db).await?;
     notify_stale(db).await?;
+    notify_stalled(db).await?;
     db.execute_raw(stmt(
         &format!("DELETE FROM data_builds WHERE finished_at < now() - interval '{BUILDS_KEPT}'"),
         vec![],

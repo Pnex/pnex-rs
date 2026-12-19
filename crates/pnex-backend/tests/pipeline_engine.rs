@@ -468,6 +468,39 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
         let stalled = json!({ "at": null, "reason": "stalled" });
         assert_eq!(p["eta"], stalled, "{p}");
         assert_eq!(p["positions"][0]["partitions"][0]["eta"], stalled, "{p}");
+        // SV1b: said once, and again only after it read something.
+        let told = || async {
+            pnex_backend::services::data_builds::tick(&ctx.db).await.unwrap();
+            let rows = ctx
+                .db
+                .query_all_raw(Statement::from_string(
+                    sea_orm::DatabaseBackend::Postgres,
+                    "SELECT notified_at::text AS at FROM pipeline_stalls",
+                ))
+                .await
+                .unwrap();
+            rows.iter()
+                .map(|r| r.try_get::<String>("", "at").unwrap())
+                .collect::<Vec<_>>()
+        };
+        let first = told().await;
+        assert_eq!(first.len(), 1);
+        assert_eq!(told().await, first);
+        ctx.db
+            .execute_unprepared(&format!(
+                "UPDATE pipeline_runs SET finished_at = now() \
+                 WHERE org_id = {org} AND pipeline = 'markets/histdata_m1' AND state = 'done'"
+            ))
+            .await
+            .unwrap();
+        assert!(told().await.is_empty());
+        ctx.db
+            .execute_unprepared(&format!(
+                "UPDATE pipeline_runs SET finished_at = now() - interval '3 hours' \
+                 WHERE org_id = {org} AND pipeline = 'markets/histdata_m1' AND state = 'done'"
+            ))
+            .await
+            .unwrap();
         // Between two runs hours apart, the last one read: an end is given.
         ctx.db
             .execute_unprepared(&format!(

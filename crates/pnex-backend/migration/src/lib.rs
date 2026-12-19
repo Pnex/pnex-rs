@@ -238,6 +238,7 @@ mod m20261219_000241_outpost_subscriptions;
 mod m20261219_000244_identity_links;
 mod m20261219_000245_flow_events;
 mod m20261219_000246_flow_table_cursors;
+mod m20261219_000247_pipeline_stalls;
 
 pub struct Migrator;
 
@@ -472,6 +473,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261219_000244_identity_links::Migration),
             Box::new(m20261219_000245_flow_events::Migration),
             Box::new(m20261219_000246_flow_table_cursors::Migration),
+            Box::new(m20261219_000247_pipeline_stalls::Migration),
         ]
     }
 }

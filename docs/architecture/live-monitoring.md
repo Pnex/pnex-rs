@@ -52,7 +52,7 @@ Une règle (D829) a un troisième genre : `silence`. Toutes les 5 minutes, le pa
 - **Panne du stockage des séries** : la règle garde son état et n'envoie rien.
 - **Rejeu** : il donne l'instant exact de chaque absence d'une série. PNeX ne garde pas les contacts passés d'un appareil, donc ce rejeu répond `complete: false`.
 
-Un pipeline `stalled` reste affiché sans notification (§7, SV1b).
+**Pipeline bloqué (SV1b)** : ses runs finissent bien, mais il ne lit plus rien depuis une heure et des éléments attendent. PNeX prévient l'org une fois par blocage. Un pipeline en pause, en cours ou retenu par un autre ne déclenche rien.
 
 ### 3.2 Entrée des événements (SV2)
 
@@ -116,7 +116,7 @@ sequenceDiagram
 | Court terme | `anomaly` (z robuste, bande de prévision, rupture), `forecast` (ETS, linéaire) | Plafonds : 10 000 séries par nœud, 5 000 points par série |
 | Fenêtres persistées | Valkey, 30 jours (`series.rs`) | — |
 | Règles | Seuil sur une série ou filtre d'objets, absence (D1394), passage de 5 minutes, rejeu (D830) | — |
-| Échec de pipeline | Notifié (`notified_at`) | `stalled` non notifié |
+| Échec de pipeline | Échec et blocage notifiés (`notified_at`, `pipeline_stalls`) | — |
 | Entraînement | Carnets (NB1), registre `ml_models` | `ml.train` (NB2, bloqué par Q-NB9 et Q-NB10) |
 | Enquête | Dossiers, détecteurs, propositions `case_event` | Proposition issue d'une série |
 | Abonnement | Outpost sur Kafka, webhook et sa boîte | `nats_jetstream`, lecteur avec curseur (IT1), agrégation du webhook |
@@ -177,13 +177,12 @@ Abonnement d'un outpost : la section `subscriptions` de sa politique (`deploy/ou
 
 | Lot | Contenu | Dépend de |
 |---|---|---|
-| **SV1b** | Pipeline `stalled` notifié | — |
 | **SV2c** | JetStream, agrégation du webhook à la réception, lecteur IT1 sur la même agrégation | IT1 pour le lecteur |
 | **SV4** | Normale apprise : entraînement par entité, saisonnalité hebdomadaire | NB2 |
 | **SV5** | Score combiné, proposition `case_event`, retours humains | SV3, SV4 |
 | **SV6** | Règles Sigma compilées en SQL | Plus tard |
 
-Ordre conseillé : SV2c, puis SV1b.
+Ordre conseillé : SV2c, puis SV5.
 
 **Attention :** une règle passe toutes les 5 minutes. Elle ne tient donc pas la détection en 1 minute. Seul un flow (`anomaly`) la tient, nourri par `table_consumer` (`pipelines.md` D1241).
 
