@@ -40769,6 +40769,7 @@
             "enum": [
               "rows"
             ],
+            "title": "Rows",
             "type": "string"
           },
           {
@@ -40776,6 +40777,7 @@
             "enum": [
               "profile"
             ],
+            "title": "Profile",
             "type": "string"
           },
           {

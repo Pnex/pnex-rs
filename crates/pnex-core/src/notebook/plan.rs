@@ -193,8 +193,10 @@ pub struct Output {
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum View {
     /// The first rows.
+    #[cfg_attr(feature = "openapi", schema(title = "Rows"))]
     Rows,
     /// Per column: empty and distinct values, bounds, quantiles, histogram.
+    #[cfg_attr(feature = "openapi", schema(title = "Profile"))]
     Profile,
     Plot(Plot),
 }

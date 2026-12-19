@@ -274,6 +274,26 @@ fn french_heuristic() {
 
 /// Every `$ref` resolves to a component (a type used only through
 /// `IntoParams` must be listed in its controller's `components(schemas)`).
+/// The Rust SDK generator names an untitled variant after its type: two plain
+/// strings in one `oneOf` give an enum that does not compile.
+#[test]
+fn string_variants_of_a_one_of_have_a_title() {
+    let spec = spec_value();
+    let mut offenders = Vec::new();
+    for (name, schema) in spec["components"]["schemas"].as_object().unwrap() {
+        let untitled = schema["oneOf"].as_array().map_or(0, |variants| {
+            variants
+                .iter()
+                .filter(|v| v["type"] == "string" && v["title"].is_null())
+                .count()
+        });
+        if untitled > 1 {
+            offenders.push(name.clone());
+        }
+    }
+    report("oneOf with several untitled string variants", offenders);
+}
+
 #[test]
 fn every_ref_resolves() {
     fn walk(value: &serde_json::Value, schemas: &serde_json::Value, out: &mut Vec<String>) {
