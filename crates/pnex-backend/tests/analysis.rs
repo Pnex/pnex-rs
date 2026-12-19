@@ -293,3 +293,44 @@ async fn a_named_query_runs_with_typed_values() {
     })
     .await;
 }
+
+/// D1395: the question the docs of the `anomaly` node give runs on a Table, one row per
+/// series with its instants and values as lists of numbers.
+#[tokio::test]
+#[serial]
+async fn a_question_gives_the_history_of_each_series() {
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let a = env.alice.as_str();
+        sql(&ctx.db, "DELETE FROM analysis_queries").await;
+        let csv = b"account,minute,failures\nada,2026-12-19T10:01:00Z,4\nada,2026-12-19T10:00:00Z,3\nbob,2026-12-19T10:00:00Z,0\n";
+        common::load_table(&server, a, org, "login_failures", csv).await;
+        let worker = common::spawn_pipeline_worker();
+        let text = "SELECT account AS topic, \
+            string_agg(CAST(date_part('epoch', CAST(minute AS timestamp)) AS text), ',' ORDER BY minute) AS at, \
+            string_agg(CAST(failures AS text), ',' ORDER BY minute) AS value \
+            FROM login_failures GROUP BY account ORDER BY topic";
+        let (s, q) = call(&server, a, org, "POST", "/api/v1/analysis/queries", Some(json!({ "sql": text }))).await;
+        assert_eq!(s, 202, "{q}");
+        let path = format!("/api/v1/analysis/queries/{}", q["id"].as_str().unwrap());
+        let mut done = Value::Null;
+        for _ in 0..150 {
+            done = call(&server, a, org, "GET", &path, None).await.1;
+            if done["state"] == "done" || done["state"] == "failed" {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+        }
+        worker.abort();
+        assert_eq!(done["state"], "done", "{done}");
+        let rows = done["rows"].as_array().unwrap_or_else(|| panic!("{done}"));
+        assert_eq!(rows.len(), 2, "{done}");
+        let numbers = |v: &Value| -> Vec<f64> {
+            v.as_str().unwrap().split(',').map(|x| x.parse().unwrap()).collect()
+        };
+        assert_eq!(rows[0][0], "ada", "{done}");
+        assert_eq!(numbers(&rows[0][1]), [1797674400.0, 1797674460.0], "{done}");
+        assert_eq!(numbers(&rows[0][2]), [3.0, 4.0], "{done}");
+    })
+    .await;
+}

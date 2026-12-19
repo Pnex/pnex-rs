@@ -100,7 +100,7 @@ impl SeriesStore {
         Self {
             node,
             cap,
-            max_series: pnex_core::predictive::PREDICT_MAX_SERIES,
+            max_series: pnex_core::predictive::max_series(cap),
             series: Mutex::new(HashMap::new()),
             persist: None,
             clock: Default::default(),
@@ -191,8 +191,59 @@ impl SeriesStore {
                 .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             f(s)
         };
-        self.save(&topic, sample).await;
+        self.save(&topic, &[sample], false).await;
         result
+    }
+
+    /// D1395: puts past samples before those a series has, scoring nothing. Only what
+    /// is older than its first sample goes in, so a history sent again (each deploy)
+    /// changes nothing.
+    pub async fn seed(&self, topic: &str, mut history: Vec<Sample>) {
+        let topic = clamp_topic(topic);
+        let known = self
+            .series
+            .lock()
+            .expect("series lock")
+            .contains_key(&topic);
+        let loaded = if known {
+            None
+        } else {
+            Some(self.load(&topic).await)
+        };
+        history.sort_by(|a, b| a.t.total_cmp(&b.t));
+        let samples: Vec<Sample> = {
+            let mut map = self.series.lock().expect("series lock");
+            if let Some(persisted) = loaded {
+                self.evict_if_full(&mut map);
+                map.insert(
+                    topic.clone(),
+                    Series {
+                        samples: persisted.into(),
+                        touched: self
+                            .clock
+                            .fetch_add(1, std::sync::atomic::Ordering::Relaxed),
+                        ..Default::default()
+                    },
+                );
+            }
+            let s = map.get_mut(&topic).expect("series inserted above");
+            if let Some(first) = s.samples.front() {
+                history.retain(|h| h.t < first.t);
+            }
+            let room = self.cap.saturating_sub(s.samples.len());
+            let added = history.split_off(history.len().saturating_sub(room));
+            if added.is_empty() {
+                return;
+            }
+            for h in added.into_iter().rev() {
+                s.samples.push_front(h);
+            }
+            // The indexes moved: changes of the past are recorded again, not reported.
+            s.last_changepoint = None;
+            s.changepoint_primed = false;
+            s.samples.iter().copied().collect()
+        };
+        self.save(&topic, &samples, true).await;
     }
 
     fn evict_if_full(&self, map: &mut HashMap<String, Series>) {
@@ -236,14 +287,19 @@ impl SeriesStore {
         }
     }
 
-    async fn save(&self, topic: &str, sample: Sample) {
+    /// Appends `samples` to the persisted window, or replaces it with them.
+    async fn save(&self, topic: &str, samples: &[Sample], replace: bool) {
         let Some(p) = &self.persist else { return };
         let key = format!("{}{topic}", p.prefix);
         let mut conn = p.conn.clone();
         let cap = self.cap as isize;
+        let values: Vec<String> = samples.iter().map(encode).collect();
         let op = async move {
-            redis::pipe()
-                .rpush(&key, encode(&sample))
+            let mut pipe = redis::pipe();
+            if replace {
+                pipe.atomic().del(&key).ignore();
+            }
+            pipe.rpush(&key, values)
                 .ignore()
                 .ltrim(&key, -cap, -1)
                 .ignore()
@@ -306,6 +362,24 @@ mod tests {
             .push("b", Sample { t: 1.0, v: 8.0 }, |s| s.values())
             .await;
         assert_eq!(b, vec![9.0, 8.0]);
+    }
+
+    #[tokio::test]
+    async fn a_history_goes_before_the_live_samples_once() {
+        let at = |t: f64| Sample { t, v: t };
+        let store = SeriesStore::memory("test", 5);
+        store.push("a", at(10.0), |_| ()).await;
+        // Unsorted, longer than the room left, and overlapping the live sample.
+        let history = || [3.0, 1.0, 2.0, 4.0, 5.0, 11.0].map(at).to_vec();
+        store.seed("a", history()).await;
+        let now = |s: &SeriesStore| s.series.lock().unwrap()["a"].times();
+        assert_eq!(now(&store), [2.0, 3.0, 4.0, 5.0, 10.0]);
+        store.seed("a", history()).await;
+        assert_eq!(now(&store), [2.0, 3.0, 4.0, 5.0, 10.0]);
+        // A series never seen: its first live sample finds a full window.
+        store.seed("b", history()).await;
+        let b = store.push("b", at(12.0), |s| s.times()).await;
+        assert_eq!(b, [3.0, 4.0, 5.0, 11.0, 12.0]);
     }
 
     #[tokio::test]

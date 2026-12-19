@@ -136,6 +136,9 @@ impl AnomalyNode {
     }
 
     async fn execute(&self, msg: MsgHandle, cancel: CancellationToken) -> Result<()> {
+        if crate::seeded(NODE, &msg, &self.store).await? {
+            return Ok(());
+        }
         let (topic, value) = crate::read_input(NODE, &msg, &self.config.key).await?;
         let sample = Sample {
             t: now_secs(),

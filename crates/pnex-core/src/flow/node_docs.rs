@@ -718,7 +718,7 @@ pub const NODE_DOCS: &[NodeDoc] = &[
             ("season_length", "forecast_band: samples per cycle, 0 = none"),
             ("hazard", "changepoint: expected samples between changes (default 250)"),
         ],
-        notes: "Port 0 = {value, anomaly, score, expected, lower, upper, warming_up, samples}; port 1 = boolean anomaly state (wire it to a pnex_notify trigger).",
+        notes: "Port 0 = {value, anomaly, score, expected, lower, upper, warming_up, samples}; port 1 = boolean anomaly state (wire it to a pnex_notify trigger). A payload that is a list is a history: rows {topic, at (Unix seconds), value}, or one row per series with at and value as two lists (arrays, or the comma-separated text of string_agg). It fills the windows behind the live values, scores nothing and gives no output, so a new series starts warm. Typical wiring: inject (once) → named_request on a Table, output array, e.g. SELECT account AS topic, string_agg(CAST(date_part('epoch', minute) AS text), ',' ORDER BY minute) AS at, string_agg(CAST(failures AS text), ',' ORDER BY minute) AS value FROM login_failures WHERE minute > {{since}} GROUP BY account → this node. Past 500 series or 1 MiB, split the question (by a letter of the topic, for example). Series tracked: 10000 with the default window, fewer with a longer one (419 at 5000).",
     },
     NodeDoc {
         kind: "forecast",
@@ -735,7 +735,7 @@ pub const NODE_DOCS: &[NodeDoc] = &[
             ("direction", "\"above\" (default) | \"below\""),
             ("every", "refit every N samples 1..=1000 (default 1)"),
         ],
-        notes: "Port 0 = {value, points, breach, breach_in_secs, breach_at, …}; port 1 = boolean breach (notify trigger); port 2 = seconds until the predicted breach.",
+        notes: "A list payload is a history that fills the windows, as for anomaly. Port 0 = {value, points, breach, breach_in_secs, breach_at, …}; port 1 = boolean breach (notify trigger); port 2 = seconds until the predicted breach.",
     },
     NodeDoc {
         kind: "weather",

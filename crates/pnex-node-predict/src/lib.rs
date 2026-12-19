@@ -6,6 +6,9 @@
 //! scalar payload (booleans → 1/0), or the `key` field of an object
 //! payload. Non-numeric input is rejected without panic. The algorithms are
 //! pure ([`algo`]); windows and persistence live in [`series`].
+//!
+//! A payload that is a list is a history, not a value: it fills the windows and
+//! gives no output ([`history_of`], live-monitoring.md D1395).
 
 pub mod algo;
 mod anomaly;
@@ -74,6 +77,57 @@ async fn read_input(node: &str, msg: &MsgHandle, key: &str) -> Result<(String, f
     Ok((topic, value))
 }
 
+/// The numbers of a history field: one, a list, or the text `1,2` of a `string_agg`.
+fn numbers(v: Option<&serde_json::Value>) -> Option<Vec<f64>> {
+    match v? {
+        serde_json::Value::Array(a) => a.iter().map(|x| x.as_f64()).collect(),
+        serde_json::Value::String(s) => s
+            .split(',')
+            .map(|x| x.trim().parse().ok().filter(|x: &f64| x.is_finite()))
+            .collect(),
+        one => Some(vec![one.as_f64()?]),
+    }
+}
+
+/// D1395: the past samples by topic of rows `{topic, at, value}`, `at` in Unix seconds;
+/// `at` and `value` are numbers, or two lists of the same length.
+fn history_of(
+    rows: &[serde_json::Value],
+) -> std::result::Result<std::collections::BTreeMap<String, Vec<series::Sample>>, String> {
+    let mut out = std::collections::BTreeMap::<String, Vec<series::Sample>>::new();
+    for (i, row) in rows.iter().enumerate() {
+        let bad = || format!("history row {i} : expected topic, at (Unix seconds) and value");
+        let topic = row["topic"].as_str().ok_or_else(bad)?;
+        let at = numbers(row.get("at")).ok_or_else(bad)?;
+        let value = numbers(row.get("value")).ok_or_else(bad)?;
+        if at.len() != value.len() {
+            return Err(format!("history row {i} : at and value differ in length"));
+        }
+        let samples = at
+            .into_iter()
+            .zip(value)
+            .map(|(t, v)| series::Sample { t, v });
+        out.entry(topic.to_string()).or_default().extend(samples);
+    }
+    Ok(out)
+}
+
+/// Fills the windows when the payload is a history; `false` when it is a value.
+async fn seeded(node: &str, msg: &MsgHandle, store: &series::SeriesStore) -> Result<bool> {
+    let rows = match msg.read().await.get("payload") {
+        Some(Variant::Array(rows)) => serde_json::to_value(rows),
+        _ => return Ok(false),
+    };
+    let history = rows
+        .map_err(|e| e.to_string())
+        .and_then(|r| history_of(r.as_array().map_or(&[][..], Vec::as_slice)))
+        .map_err(|e| PnexFlowError::InvalidOperation(format!("{node} : {e}")))?;
+    for (topic, samples) in history {
+        store.seed(&topic, samples).await;
+    }
+    Ok(true)
+}
+
 fn to_variant(node: &str, v: serde_json::Value) -> Result<Variant> {
     serde_json::from_value(v).map_err(|e| {
         PnexFlowError::InvalidOperation(format!("{node} : result not convertible : {e}")).into()
@@ -111,4 +165,35 @@ async fn envelopes(
         });
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn a_history_is_read_by_row_by_list_and_as_a_sql_answer_writes_it() {
+        let rows = [
+            json!({"topic": "a", "at": 1, "value": 10.5}),
+            json!({"topic": "a", "at": 2, "value": 11}),
+            json!({"topic": "b", "at": [1, 2], "value": [3, 4]}),
+            json!({"topic": "c", "at": "1,2", "value": "5.0, 6.5"}),
+        ];
+        let h = history_of(&rows).unwrap();
+        let values = |t: &str| h[t].iter().map(|s| (s.t, s.v)).collect::<Vec<_>>();
+        assert_eq!(values("a"), [(1.0, 10.5), (2.0, 11.0)]);
+        assert_eq!(values("b"), [(1.0, 3.0), (2.0, 4.0)]);
+        assert_eq!(values("c"), [(1.0, 5.0), (2.0, 6.5)]);
+        for bad in [
+            json!({"topic": "a", "at": "2026-01-01", "value": 1}),
+            json!({"topic": "a", "at": [1, 2], "value": [1]}),
+            json!({"topic": "a", "at": "1,2", "value": "1,NaN"}),
+            json!({"at": 1, "value": 1}),
+            json!(3),
+        ] {
+            assert!(history_of(&[bad]).is_err());
+        }
+        assert!(history_of(&[]).unwrap().is_empty());
+    }
 }

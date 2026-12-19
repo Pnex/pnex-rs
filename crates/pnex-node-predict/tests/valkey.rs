@@ -43,6 +43,14 @@ async fn history_survives_a_new_store() {
         .push("u", Sample { t: 0.0, v: 1.0 }, |s| s.values())
         .await;
     assert_eq!(other, vec![1.0]);
+    // A history replaces the persisted window, live samples last.
+    let past = |t: f64| Sample { t, v: t };
+    second.seed("u", vec![past(-2.0), past(-1.0)]).await;
+    let third = SeriesStore::with_url("test", 4, &url, 999_999, 1, &node_id);
+    let seeded = third
+        .push("u", Sample { t: 1.0, v: 2.0 }, |s| s.values())
+        .await;
+    assert_eq!(seeded, vec![-2.0, -1.0, 1.0, 2.0]);
     // Cleanup (the keys would otherwise live for the 30-day TTL).
     let mut conn = redis::Client::open(url.as_str())
         .unwrap()

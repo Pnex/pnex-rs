@@ -15,9 +15,17 @@ pub const PREDICT_WINDOW_MIN: u32 = 16;
 pub const PREDICT_WINDOW_MAX: u32 = 5000;
 /// Smallest warm-up accepted before a node starts scoring / forecasting.
 pub const PREDICT_MIN_SAMPLES_FLOOR: u32 = 8;
-/// Distinct series (`msg.topic` values) tracked by one node; the least
-/// recently updated series is evicted beyond this.
-pub const PREDICT_MAX_SERIES: usize = 64;
+/// Distinct series (`msg.topic` values) tracked by one node at most
+/// (live-monitoring.md D1395).
+pub const PREDICT_MAX_SERIES: usize = 10_000;
+/// Samples held by one node at most: 16 bytes each in memory, about 25 in Valkey.
+const PREDICT_MAX_SAMPLES: usize = 2_100_000;
+
+/// Series a node with this window tracks; the least recently updated one is evicted
+/// beyond.
+pub fn max_series(window: usize) -> usize {
+    (PREDICT_MAX_SAMPLES / window.max(1)).clamp(1, PREDICT_MAX_SERIES)
+}
 /// Forecast horizon bound (steps).
 pub const FORECAST_HORIZON_MAX: u32 = 1000;
 /// Anomaly node output ports: 0 = detail object, 1 = boolean state.
