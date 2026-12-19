@@ -24,6 +24,7 @@ const TABLES: &[(&str, &[&str])] = &[
         &["head", "path", "line", "full_name", "signature"],
     ),
     ("links", &["head", "path", "in_symbol", "target", "level"]),
+    ("names", &["head", "path", "role", "name", "written"]),
     ("sources", &["head", "path", "state", "masked"]),
     (
         "commits",
@@ -141,7 +142,7 @@ pub(super) fn tools() -> Vec<ToolDef> {
     vec![ToolDef {
         spec: ToolSpec {
             name: "query_code",
-            description: "Reads the code maps of the org: the code and the history of its git repositories, stored in Tables. Call it without `question` first: it lists the questions (search the code, find a symbol, who uses it, what depends on it, the code at a line, who changed a file, who knows it, the state of the map) with their parameters, and the Tables that answer them. Then give `question` and `params`. Every row gives the repository, the file, the line and the commit that was read: cite them. `cut` says that rows are missing: narrow the question. Read-only.",
+            description: "Reads the code maps of the org: the code and the history of its git repositories, stored in Tables. Call it without `question` first: it lists the questions (search the code, find a symbol, who uses it, what depends on it, which repositories share a route, an image, a topic, a table or a variable, the code at a line, who changed a file, who knows it, the state of the map) with their parameters, and the Tables that answer them. Then give `question` and `params`. Every row gives the repository, the file, the line and the commit that was read: cite them. `cut` says that rows are missing: narrow the question. Read-only.",
             input_schema: serde_json::from_str(r#"{"type":"object","properties":{"question":{"type":"string","description":"Key of a question, such as code_search. Empty: list the questions and the Tables."},"params":{"type":"object","description":"Values of the parameters of the question, by name."}}}"#).expect("static schema"),
         },
         summary: |v| {

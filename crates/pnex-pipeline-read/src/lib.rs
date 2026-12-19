@@ -10,6 +10,7 @@ mod extract;
 mod formats;
 mod git;
 mod links;
+mod names;
 pub mod page;
 mod plan;
 mod secrets;

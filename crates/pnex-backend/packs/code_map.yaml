@@ -8,7 +8,7 @@
 key: code_map
 name: Code map
 names: {fr: "Carte du code"}
-version: "1.1.0"
+version: "1.2.0"
 requires: []
 description: Questions on the code and the history of git repositories read into Tables.
 descriptions: {fr: "Des questions sur le code et l'historique de dépôts git lus dans des Tables."}
@@ -96,6 +96,57 @@ queries:
       FROM found WHERE in_symbol <> {{symbol}}
       GROUP BY repo, branch, head, path, in_symbol
       ORDER BY step, repo, branch, path, symbol
+      LIMIT 200
+  - key: code_shared
+    name: Who shares a name
+    names: {fr: "Qui partage un nom"}
+    description: Places of every repository of the map that provide or use this API route, image, topic, table or environment variable, the ones that provide it first. `written` is what the file says. The same name does not prove that two repositories talk to each other, check the host or the registry in `written`. A name built at run time is in no answer. At most 200.
+    params:
+      - { name: names, type: table, description: "Table of the names of the map." }
+      - { name: name, type: text, description: "Route without its host (/orders/{id}), image without its version (shop/api), topic, table or variable." }
+      - { name: kind, type: text, optional: true, description: "Only route, image, topic, table or env." }
+      - { name: repo, type: text, optional: true, description: "Only this repository." }
+    sql: |
+      SELECT kind, name, role, repo, branch, head, path, line, in_symbol, written, count(*) OVER () AS total
+      FROM {{names}}
+      WHERE (name = {{name}} OR name = rtrim(regexp_replace(regexp_replace({{name}},
+              '\{[^}/]*\}', '{}', 'g'), '/:[A-Za-z0-9_]+', '/{}', 'g'), '/'))
+        AND ({{kind}} IS NULL OR kind = {{kind}})
+        AND ({{repo}} IS NULL OR repo = {{repo}})
+      ORDER BY role, kind, repo, branch, path, line
+      LIMIT 200
+  - key: code_between
+    name: What links the repositories
+    names: {fr: "Ce qui relie les dépôts"}
+    description: Names that one repository provides and another one uses, with one place on each side. `providers` is how many could be the one that is used, 1 is the clearest link. A repository that provides a name itself is not linked to another for it, except for an environment variable. At most 200.
+    params:
+      - { name: names, type: table, description: "Table of the names of the map." }
+      - { name: kind, type: text, optional: true, description: "Only route, image, topic, table or env." }
+      - { name: repo, type: text, optional: true, description: "Only the links from or to this repository." }
+    sql: |
+      WITH given AS (
+        SELECT kind, name, repo, branch, max(head) AS head, min(concat(path, ':', line)) AS place
+        FROM {{names}} WHERE role = 'provides' AND ({{kind}} IS NULL OR kind = {{kind}})
+        GROUP BY kind, name, repo, branch
+      ),
+      taken AS (
+        SELECT kind, name, repo, branch, max(head) AS head, min(concat(path, ':', line)) AS place, count(*) AS uses
+        FROM {{names}} WHERE role = 'uses' AND ({{kind}} IS NULL OR kind = {{kind}})
+        GROUP BY kind, name, repo, branch
+      ),
+      own AS (SELECT DISTINCT kind, name, repo FROM given WHERE kind <> 'env'),
+      linked AS (
+        SELECT t.kind, t.name, g.repo AS provided_by, g.branch AS provided_branch, g.head AS provided_head,
+               g.place AS provided_at, t.repo AS used_by, t.branch AS used_branch, t.head AS used_head,
+               t.place AS used_at, t.uses,
+               count(*) OVER (PARTITION BY t.kind, t.name, t.repo, t.branch) AS providers
+        FROM taken t JOIN given g ON g.kind = t.kind AND g.name = t.name AND g.repo <> t.repo
+        LEFT JOIN own o ON o.kind = t.kind AND o.name = t.name AND o.repo = t.repo
+        WHERE o.name IS NULL
+      )
+      SELECT *, count(*) OVER () AS total FROM linked
+      WHERE {{repo}} IS NULL OR provided_by = {{repo}} OR used_by = {{repo}}
+      ORDER BY providers, kind, name, provided_by, used_by, provided_branch, used_branch
       LIMIT 200
   - key: code_at
     name: Code at a line

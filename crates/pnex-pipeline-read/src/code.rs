@@ -17,6 +17,7 @@ use tree_sitter::{
 
 use super::git::{each_file, open, Content};
 use super::links::{Imports, Index};
+use super::names::shared_names;
 use super::secrets;
 use super::source::Source;
 use super::typed::{push_record, Typed};
@@ -486,7 +487,8 @@ fn is_source(s: &str) -> bool {
 }
 
 /// `records`: `files` (each file and how it was read), `symbols`,
-/// `references`, `links` (the references whose symbol is known) or `passages`.
+/// `references`, `links` (the references whose symbol is known), `names` (those
+/// other repositories may share) or `passages`.
 pub(crate) fn read_code<'a, S: Source>(
     r: &Read,
     row: &Cols,
@@ -596,6 +598,14 @@ pub(crate) fn read_code<'a, S: Source>(
                         "language": language, "kind": u.kind, "name": u.name,
                         "in_symbol": u.within, "line": u.line, "target": to.symbol.full(),
                         "target_path": to.path, "target_line": to.symbol.line, "level": level,
+                    }))?;
+                }
+            }
+            "names" => {
+                for n in shared_names(f.path, language, &clean, &parsed.symbols) {
+                    push(json!({
+                        "language": language, "kind": n.kind, "role": n.role, "name": n.name,
+                        "written": n.written, "in_symbol": n.in_symbol, "line": n.line,
                     }))?;
                 }
             }

@@ -11,7 +11,7 @@ const MASK: &str = "***";
 
 /// ASCII words: the engine is many times slower on the Unicode ones, as soon as
 /// a file holds an accent.
-fn pattern(s: &str) -> Regex {
+pub(crate) fn pattern(s: &str) -> Regex {
     let s = s
         .replace(r"\b", r"(?-u:\b)")
         .replace(r"[\w", "[0-9A-Za-z_")

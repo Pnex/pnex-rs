@@ -471,7 +471,7 @@ Un connecteur `git` désigne un serveur git : un hôte, un port, TLS et un jeton
 - Sans `refs`, PneX lit la branche par défaut.
 - Le serveur télécharge l'historique, sans le contenu des fichiers si le serveur git le permet. Il ne décode rien.
 - Le worker décode le fichier sans réseau. `records` vaut `commits`, `changes` ou `files`.
-- Avec `contents: true`, l'étape prend les fichiers actuels de chaque branche, sans l'historique. Le format `code` les lit : `records` vaut `files`, `symbols`, `references`, `links` ou `passages`.
+- Avec `contents: true`, l'étape prend les fichiers actuels de chaque branche, sans l'historique. Le format `code` les lit : `records` vaut `files`, `symbols`, `references`, `links`, `names` ou `passages`.
 - Si aucune branche n'a bougé, l'étape ne donne aucun fichier et les Tables restent telles quelles.
 - Si une branche a bougé, l'étape relit tous ses dépôts.
 

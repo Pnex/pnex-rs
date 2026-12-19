@@ -1635,7 +1635,7 @@ async fn a_pack_brings_its_connector_and_never_overwrites_it() {
 }
 
 /// The code of a repository into Tables, its links in SQL (code-map.md CM2).
-fn code_doc() -> String {
+fn code_doc(repositories: &[&str]) -> String {
     let read = |records: &str| {
         json!({ "read": { "as": records, "from": "raw", "format": "code",
             "records": records } })
@@ -1646,9 +1646,9 @@ fn code_doc() -> String {
     };
     json!({ "key": "shop_source", "steps": [
         { "connector": { "as": "raw", "name": "forge",
-            "git": { "repositories": ["shop/api.git"], "contents": true } } },
-        read("files"), read("symbols"), read("links"), read("passages"),
-        write("files"), write("symbols"), write("links"), write("passages")
+            "git": { "repositories": repositories, "contents": true } } },
+        read("files"), read("symbols"), read("links"), read("names"), read("passages"),
+        write("files"), write("symbols"), write("links"), write("names"), write("passages")
     ] })
     .to_string()
 }
@@ -1696,7 +1696,7 @@ async fn a_pipeline_reads_the_code_of_a_git_repository_and_links_it() {
             .await;
         assert_eq!(s, 201, "{c}");
 
-        let p = api.save("source", &code_doc()).await;
+        let p = api.save("source", &code_doc(&["shop/api.git"])).await;
         let r = api.run(&ctx, &p).await;
         assert_eq!(r["state"], "done", "{r}");
         let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
@@ -1719,9 +1719,9 @@ async fn a_pipeline_reads_the_code_of_a_git_repository_and_links_it() {
 }
 
 /// A whole code map: the Tables of [`code_doc`] and the history of the same repository.
-fn map_doc() -> String {
-    let mut doc: Value = serde_json::from_str(&code_doc()).unwrap();
-    let history: Value = serde_json::from_str(&git_doc(&["shop/api.git"], &[])).unwrap();
+fn map_doc(repositories: &[&str]) -> String {
+    let mut doc: Value = serde_json::from_str(&code_doc(repositories)).unwrap();
+    let history: Value = serde_json::from_str(&git_doc(repositories, &[])).unwrap();
     let steps = doc["steps"].as_array_mut().unwrap();
     for mut s in history["steps"].as_array().unwrap().clone() {
         // `files` is the list of the code reader here.
@@ -1807,12 +1807,25 @@ async fn the_questions_on_the_code_answer_from_a_git_map() {
         write("api.rs", "use crate::pay::pay;\nfn checkout() {\n    pay();\n}\n").unwrap();
         git(&dir, &["add", "-A"]);
         git(&dir, &["commit", "-qm", "Fix the basket total SHOP-7"]);
+        // Another repository calls the first one, and runs its image.
+        let web = root.path().join("shop/web.git");
+        std::fs::create_dir_all(&web).unwrap();
+        git(&web, &["init", "-q", "-b", "main"]);
+        let put = |at: &std::path::Path, name: &str, text: &str| std::fs::write(at.join(name), text).unwrap();
+        put(&web, "cart.js", "function load(id) {\n  return fetch(`${BASE}/orders/${id}`);\n}\n");
+        put(&web, "compose.yaml", "services:\n  api:\n    image: shop/api:1.2\n");
+        git(&web, &["add", "."]);
+        git(&web, &["commit", "-qm", "Call the orders"]);
+        put(&dir, "orders.py", "@app.get('/orders/{order_id}')\ndef one(order_id):\n    pass\n");
+        put(&dir, "build.sh", "docker build -t shop/api:dev .\n");
+        git(&dir, &["add", "-A"]);
+        git(&dir, &["commit", "-qm", "Serve the orders"]);
         let (port, _) = spawn_git(root.path().to_path_buf()).await;
         let connector = json!({ "name": "forge", "kind": "git", "host": "127.0.0.1",
             "port": port, "tls": false, "password": { "value": "tok" } });
         let (s, c) = api.call("POST", "/api/v1/connectors", Some(connector)).await;
         assert_eq!(s, 201, "{c}");
-        let p = api.save("map", &map_doc()).await;
+        let p = api.save("map", &map_doc(&["shop/api.git", "shop/web.git"])).await;
         let r = api.run(&ctx, &p).await;
         assert_eq!(r["state"], "done", "{r}");
 
@@ -1832,11 +1845,11 @@ async fn the_questions_on_the_code_answer_from_a_git_map() {
 
         // Without a question: what can be asked, and on which Tables.
         let listed = execute(&owner, "query_code", &json!({})).await.unwrap().value;
-        assert_eq!(listed["questions"].as_array().unwrap().len(), 9, "{listed}");
+        assert_eq!(listed["questions"].as_array().unwrap().len(), 11, "{listed}");
         assert_eq!(
             listed["tables"],
             json!({ "passages": ["shop_passages"], "symbols": ["shop_symbols"],
-                "links": ["shop_links"], "sources": ["shop_files"],
+                "links": ["shop_links"], "names": ["shop_names"], "sources": ["shop_files"],
                 "commits": ["shop_commits"], "changes": ["shop_changes"] })
         );
 
@@ -1862,6 +1875,28 @@ async fn the_questions_on_the_code_answer_from_a_git_map() {
         let found = ask("code_impact", json!({ "links": "shop_links", "symbol": "total" })).await;
         let steps: Vec<_> = found.as_array().unwrap().iter().map(|r| (&r["step"], &r["symbol"])).collect();
         assert_eq!(steps, [(&json!(1), &json!("pay")), (&json!(2), &json!("checkout"))], "{found}");
+        // A route and an image go from one repository to the other (D1371).
+        let found = ask("code_shared", json!({ "names": "shop_names", "name": "/orders/:id" })).await;
+        let sides: Vec<_> = found.as_array().unwrap().iter()
+            .map(|r| (&r["role"], &r["repo"], &r["in_symbol"], &r["line"])).collect();
+        assert_eq!(
+            sides,
+            [(&json!("provides"), &json!("shop/api"), &json!("one"), &json!(1)),
+             (&json!("uses"), &json!("shop/web"), &json!("load"), &json!(2))],
+            "{found}"
+        );
+        let found = ask("code_between", json!({ "names": "shop_names" })).await;
+        let links: Vec<_> = found.as_array().unwrap().iter()
+            .map(|r| (&r["kind"], &r["provided_by"], &r["provided_at"], &r["used_by"], &r["used_at"])).collect();
+        let (api_repo, web_repo) = (json!("shop/api"), json!("shop/web"));
+        assert_eq!(
+            links,
+            [(&json!("image"), &api_repo, &json!("build.sh:1"), &web_repo, &json!("compose.yaml:3")),
+             (&json!("route"), &api_repo, &json!("orders.py:1"), &web_repo, &json!("cart.js:2"))],
+            "{found}"
+        );
+        let none = ask("code_between", json!({ "names": "shop_names", "repo": "shop/other" })).await;
+        assert_eq!(none, json!([]));
         // The path of a stack trace is longer than the one of the repository.
         let found = ask("code_at", json!({ "passages": "shop_passages", "path": "/app/src/pay.rs", "line": 3 })).await;
         assert!(found[0]["text"].as_str().unwrap().contains("total()"), "{found}");
@@ -1898,7 +1933,7 @@ async fn the_questions_on_the_code_answer_from_a_git_map() {
             assert_eq!(suspects(other, None).await, json!([]), "{other}");
         }
         let found = ask("code_status", json!({ "sources": "shop_files" })).await;
-        assert_eq!((&found[0]["state"], &found[0]["files"]), (&json!("read"), &json!(3)), "{found}");
+        assert_eq!((&found[0]["state"], &found[0]["files"]), (&json!("read"), &json!(4)), "{found}");
 
         // The name of a Table is a name, never SQL.
         for bad in ["shop_links\" WHERE 1=1 --", "nope"] {
@@ -1957,7 +1992,7 @@ async fn a_real_map_answers_in_time() {
             .call("POST", "/api/v1/connectors", Some(connector))
             .await;
         assert_eq!(s, 201, "{c}");
-        let p = api.save("map", &map_doc()).await;
+        let p = api.save("map", &map_doc(&["shop/api.git"])).await;
         let start = std::time::Instant::now();
         let r = api.run(&ctx, &p).await;
         assert_eq!(r["state"], "done", "{r}");

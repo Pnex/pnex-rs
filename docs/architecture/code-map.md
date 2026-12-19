@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | **CM1 à CM3 codés (§7), le reste est proposé.** D1360 à D1365 et D1376 à D1378 sont des choix de Shan du 2026-12-18, D1373 du 2026-12-19. Les autres décisions sont proposées. |
+| **Statut** | **CM1 à CM4 codés (§7), le reste est proposé.** D1360 à D1365 et D1376 à D1378 sont des choix de Shan du 2026-12-18, D1373 du 2026-12-19. Les autres décisions sont proposées. |
 | **Numérotation** | D1360–D1379 réservées (D1360–D1378 utilisées), lots CM1–CM5. Entrée roadmap P2.59. |
 | **Remplace** | La spec `pnex-ctx` du 2026-12-04, jamais codée (§5.3). |
 | **Repose sur** | `pipelines.md` (pipelines, Tables Iceberg, requêtes nommées), `operational-platform.md` (D998), `agents.md` (D729), `doc-search.md` (P2), `governance.md`, `security.md` |
@@ -169,6 +169,24 @@ flowchart TD
 
 Un agent fait confiance à la carte : un faux lien est pire qu'un lien absent. La carte ne dit donc jamais qu'un symbole est inutilisé.
 
+### 3.7 Suivre un nom d'un dépôt à l'autre
+
+Le format `code` lit les noms partagés avec `records: names` (CM4). Chaque ligne dit si le dépôt fournit le nom ou s'il l'utilise. Deux lignes de même nom relient deux dépôts de la carte.
+
+| Nom | Le dépôt le fournit | Le dépôt l'utilise |
+|---|---|---|
+| `route` | Un serveur, une annotation ou un fichier OpenAPI la déclare | Un client HTTP ou `curl` l'appelle |
+| `image` | Une commande `build` ou une CI la construit | Un `FROM`, un fichier Compose, Kubernetes ou Helm la prend |
+| `topic` | Le code y publie | Le code s'y abonne |
+| `table` | `CREATE TABLE` | `FROM`, `JOIN`, `INSERT INTO`, `UPDATE` |
+| `env` | Un `.env`, un Dockerfile ou un fichier YAML la règle | Le code la lit |
+
+PNeX écrit le nom de la même façon des deux côtés. Une route perd son hôte, et ses parties variables deviennent `{}`. Une image perd sa version. La colonne `written` garde ce que le fichier dit.
+
+- PNeX ignore un commentaire et un document (`.md`) : ils donnent des exemples, pas des faits.
+- Un nom construit à l'exécution ne donne aucune ligne. Exemple : une route dont le préfixe est dans un autre fichier.
+- Le même nom ne prouve pas un lien. Deux dépôts peuvent avoir chacun une route `/health`. Si un dépôt fournit lui-même un nom, `code_between` ne le relie pas à un autre, sauf pour une variable d'environnement. La colonne `providers` dit combien de dépôts peuvent être le bon.
+
 ## 4. Exigences
 
 1. La carte ne doit rien écrire dans l'ontologie de PNeX.
@@ -268,10 +286,12 @@ steps:
   - read: { as: files, from: raw, format: code, records: files }
   - read: { as: symbols, from: raw, format: code, records: symbols }
   - read: { as: links, from: raw, format: code, records: links }
+  - read: { as: names, from: raw, format: code, records: names }
   - read: { as: passages, from: raw, format: code, records: passages }
   - write: { from: files, table: { name: shop_sources, replace: true } }
   - write: { from: symbols, table: { name: shop_symbols, replace: true } }
   - write: { from: links, table: { name: shop_links, replace: true } }
+  - write: { from: names, table: { name: shop_names, replace: true } }
   - write: { from: passages, table: { name: shop_passages, replace: true } }
 ```
 
@@ -288,7 +308,7 @@ L'horaire n'est pas dans ce document : un pipeline d'org le reçoit par `PUT /pi
 | `files` | un fichier présent dans une branche |
 | `symbols` | un symbole, avec son fichier et ses lignes |
 | `links` | un usage relié à son symbole dans le dépôt, avec son niveau (§3.6) |
-| `shared_names` | un nom partagé, fourni ou utilisé par un dépôt |
+| `names` | un nom partagé, fourni ou utilisé par un dépôt (§3.7) |
 | `passages` | un morceau de code, pour la recherche |
 
 ### 6.3 Questions livrées
@@ -298,7 +318,9 @@ L'horaire n'est pas dans ce document : un pipeline d'org le reçoit par `PUT /pi
 | `code_search` | Où est ce sujet ? |
 | `code_symbol` | Que contient ce symbole, où est-il ? |
 | `code_callers` | Qui l'utilise ? |
-| `code_impact` | Qu'est-ce qui en dépend, dans toute la carte ? |
+| `code_impact` | Qu'est-ce qui en dépend, dans son dépôt ? |
+| `code_shared` | Quels dépôts fournissent ou utilisent cette route, cette image, ce topic, cette table SQL ou cette variable ? |
+| `code_between` | Qu'est-ce qui relie les dépôts de la carte ? |
 | `code_at` | Quel code est à cette ligne, à ce commit ? |
 | `code_history` | Qui a changé ce fichier, quand, pourquoi ? |
 | `code_owners` | Qui connaît ce fichier ? |
@@ -333,11 +355,11 @@ La carte reprend les permissions en place (`iam.md`). Une org les change par ses
 | **CM1** : historique, codé le 2026-12-18 | Brancher un dépôt et demander qui a changé quoi, quand et pourquoi |
 | **CM2** : code, codé le 2026-12-18, sans la lecture d'un fichier SCIP (D1369) | Chercher dans le code, trouver un symbole et ses appelants |
 | **CM3** : agents et flows, codé le 2026-12-19 | Poser les questions du §6.3 dans l'assistant, un flow, un agent interne ou un agent hébergé. Relier une erreur à ses commits suspects |
-| **CM4** : plusieurs dépôts | Suivre une API, une image ou une Table d'un dépôt à l'autre |
+| **CM4** : plusieurs dépôts, codé le 2026-12-19 | Suivre une API, une image ou une Table d'un dépôt à l'autre |
 | **CM5** : recherche par le sens | Trouver du code sans connaître ses mots, après `doc-search.md` P2 |
 
 Chaque lot se prouve sur un vrai dépôt. Il livre aussi l'écran, la CLI, l'IAM, la fiche de l'assistant et le guide. Le lot CM3 a comparé un agent avec la carte et le même agent sans la carte (`docs/journal/code-map-bench-2026-12-19.md`). Dans un clone, les deux agents répondent juste, et la carte coûte plus de temps et de jetons. Elle sert donc là où aucun clone n'existe : l'assistant, un flow, un autre dépôt. Sans clone, un agent a répondu juste à cinq questions sur cinq, et un flow a relié une erreur à ses commits (`docs/journal/code-map-trial-2026-12-19.md`). Restent à essayer : l'assistant, et un agent hébergé dans un vrai bac.
 
-Les lots CM1 à CM3 forment la première livraison (D1378). Leur ordre suit les dépendances : les agents et les flows ont besoin de l'historique et du code. Les lots CM4 et CM5 viennent ensuite.
+Les lots CM1 à CM3 forment la première livraison (D1378). Leur ordre suit les dépendances : les agents et les flows ont besoin de l'historique et du code. Le lot CM4 a suivi. Le lot CM5 attend les embeddings de `doc-search.md` P2.
 
 Hors de ce PRD : les demandes de fusion, la CI et les déploiements (`software-delivery.md`).
