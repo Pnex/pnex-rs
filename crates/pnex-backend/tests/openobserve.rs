@@ -672,6 +672,25 @@ async fn provisioning_idempotent() {
 
 /// PG row lost: the org is found again by name (no 2nd org), the user's
 /// password is reset by root, passcode re-read, row recreated.
+/// The first data of an org comes from several writers at once: one that kept the
+/// identifier of a second org would write where nobody reads.
+#[tokio::test]
+#[serial]
+async fn writers_at_once_share_one_org() {
+    with_app(|server, auth, ctx, o2_base, mock| async move {
+        let org = personal_org(&server, &auth).await;
+        let client = o2_client(&o2_base);
+        let all = futures_util::future::join_all(
+            (0..8).map(|_| ensure_org_credentials(&ctx.db, &client, org)),
+        )
+        .await;
+        let all: Vec<_> = all.into_iter().map(|c| c.unwrap().o2_org).collect();
+        assert!(all.iter().all(|o| *o == all[0]), "{all:?}");
+        assert_eq!(mock.lock().unwrap().org_creates, 1);
+    })
+    .await;
+}
+
 #[tokio::test]
 #[serial]
 async fn provisioning_recovers_lost_row() {

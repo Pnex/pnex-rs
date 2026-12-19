@@ -6,12 +6,17 @@
 
 use loco_rs::prelude::*;
 use sea_orm::{
-    sea_query::OnConflict, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, Set,
+    sea_query::OnConflict, ColumnTrait, ConnectionTrait, DatabaseConnection, EntityTrait,
+    QueryFilter, Set,
 };
 
 use crate::models::_entities::{openobserve_orgs, sea_orm_active_enums::OpenobserveOrgStatus};
 
 use super::client::Client;
+use crate::services::db_lock::{ns, TenantLock};
+
+/// Longer than one creation, which is five calls to O2.
+const LOCK_WAIT: std::time::Duration = std::time::Duration::from_secs(30);
 
 /// Credentials ready to ingest: O2 identifier (URL segment) + Basic
 /// `email:passcode`.
@@ -56,7 +61,10 @@ pub fn generate_password() -> String {
     chars.into_iter().collect()
 }
 
-async fn row_of(db: &DatabaseConnection, org_id: i64) -> Result<Option<openobserve_orgs::Model>> {
+async fn row_of<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+) -> Result<Option<openobserve_orgs::Model>> {
     openobserve_orgs::Entity::find()
         .filter(openobserve_orgs::Column::OrgId.eq(org_id))
         .one(db)
@@ -65,8 +73,8 @@ async fn row_of(db: &DatabaseConnection, org_id: i64) -> Result<Option<openobser
 }
 
 /// Upsert of the provisioning state (success, or failure with a message).
-async fn record(
-    db: &DatabaseConnection,
+async fn record<C: ConnectionTrait>(
+    db: &C,
     org_id: i64,
     o2_org: Option<String>,
     token: Option<String>,
@@ -109,53 +117,42 @@ pub async fn ensure_org_credentials(
     client: &Client,
     org_id: i64,
 ) -> Result<OrgCredentials, String> {
-    if let Some(row) = row_of(db, org_id).await.map_err(|e| format!("db : {e}"))? {
-        if row.status == OpenobserveOrgStatus::Provisioned {
-            if let Some(token) = row.ingestion_token.clone() {
-                return Ok(OrgCredentials {
-                    o2_org: row.o2_org.clone(),
-                    email_passcode: token,
-                });
-            }
-        }
+    let db_err = |e: DbErr| format!("db : {e}");
+    if let Some(creds) = provisioned_credentials(db, org_id).await? {
+        return Ok(creds);
     }
-
-    let result = provision(db, client, org_id).await;
-    match result {
-        Ok(creds) => {
-            record(
-                db,
-                org_id,
-                Some(creds.o2_org.clone()),
-                Some(creds.email_passcode.clone()),
-                OpenobserveOrgStatus::Provisioned,
-                None,
-            )
-            .await
-            .map_err(|e| format!("db : {e}"))?;
-            Ok(creds)
-        }
-        Err(msg) => {
-            let _ = record(
-                db,
-                org_id,
-                None,
-                None,
-                OpenobserveOrgStatus::Failed,
-                Some(msg.clone()),
-            )
-            .await;
-            Err(msg)
-        }
+    // The first data of an org comes from several writers at once, and O2 takes two
+    // orgs of one name: the loser would write where nobody reads.
+    let lock = TenantLock::acquire(db, ns::O2_ORG, org_id, LOCK_WAIT)
+        .await
+        .map_err(db_err)?;
+    if let Some(creds) = provisioned_credentials(lock.conn(), org_id).await? {
+        return Ok(creds);
     }
+    let result = provision(client, org_id).await;
+    let (o2_org, token, status, error) = match &result {
+        Ok(c) => (
+            Some(c.o2_org.clone()),
+            Some(c.email_passcode.clone()),
+            OpenobserveOrgStatus::Provisioned,
+            None,
+        ),
+        Err(msg) => (None, None, OpenobserveOrgStatus::Failed, Some(msg.clone())),
+    };
+    let saved = record(lock.conn(), org_id, o2_org, token, status, error).await;
+    lock.release().await;
+    if result.is_ok() {
+        saved.map_err(|e| format!("db : {e}"))?;
+    }
+    result
 }
 
 /// The org's credentials **read-only** — `None` if the org is not
 /// provisioned yet. Module doctrine: never provision on the
 /// user HTTP path (dashboard); an org without data simply gets
 /// `telemetry.available == false`.
-pub async fn provisioned_credentials(
-    db: &DatabaseConnection,
+pub async fn provisioned_credentials<C: ConnectionTrait>(
+    db: &C,
     org_id: i64,
 ) -> Result<Option<OrgCredentials>, String> {
     let row = row_of(db, org_id).await.map_err(|e| format!("db : {e}"))?;
@@ -169,11 +166,7 @@ pub async fn provisioned_credentials(
         }))
 }
 
-async fn provision(
-    _db: &DatabaseConnection,
-    client: &Client,
-    org_id: i64,
-) -> Result<OrgCredentials, String> {
+async fn provision(client: &Client, org_id: i64) -> Result<OrgCredentials, String> {
     let name = format!("pnex_org_{org_id}");
     // O2 does not deduplicate names: search before creating.
     let identifier = match client.find_org_by_name(&name).await? {

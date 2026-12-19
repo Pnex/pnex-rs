@@ -55,6 +55,8 @@ pub mod ns {
     pub const MANIFEST_LAUNCH: i32 = 0x504e_0011;
     /// Identity links of one org (ontology.md D1403): a group is read, then extended.
     pub const ONTOLOGY_IDENTITY: i32 = 0x504e_0012;
+    /// First-use creation of the OpenObserve org of one org (key = org id).
+    pub const O2_ORG: i32 = 0x504e_0013;
 }
 
 /// Advisory lock key used by the boot migration (single int8 form).
@@ -105,6 +107,12 @@ impl TenantLock {
         .await?;
         xact_lock(&txn, ns, key).await?;
         Ok(Self { txn })
+    }
+
+    /// The carrier transaction, for a caller whose few reads and writes fit in it:
+    /// it then holds one connection, and waiters cannot starve it of a second one.
+    pub fn conn(&self) -> &DatabaseTransaction {
+        &self.txn
     }
 
     /// Releases the lock (commits the empty carrier transaction). Dropping
