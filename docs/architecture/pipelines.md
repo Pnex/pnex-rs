@@ -331,8 +331,7 @@ flowchart LR
   tab -->|D1241 pages| wk[Worker DataFusion]
   wk -->|file basse priorité| tc[table_consumer]
   tc --> tr[Traitement]
-  tr --> ack[table_ack]
-  ack -->|avance le curseur| wk
+  tr -->|page traitée : le curseur avance| wk
 ```
 
 **Question bornée** (D1240). Elle sert à une recherche par clé, un top-N, un agrégat ou l'enrichissement d'un message. Elle passe par le moteur de `/analysis` : SQL D572, droits de qui déploie, marquages et filtrage des lignes (D557). Elle rend 500 lignes et 1 Mio au plus, sans `next`. Un résultat plus gros est refusé (`analysis-result-too-large`) : le besoin relève d'un consommateur ou d'un pipeline (D998).
@@ -351,16 +350,14 @@ flowchart LR
 sequenceDiagram
   participant W as Worker
   participant C as table_consumer
-  participant A as table_ack
+  participant A as Flow en aval
   W->>W: lit le curseur du nœud
   W->>C: page (table.rows)
-  C->>A: traitement en aval
-  A->>W: acquitte
+  C->>A: traitement
+  A->>W: page traitée (jeton de livraison)
   W->>W: avance le curseur
   alt transaction snapshot
     W->>C: table.reset, puis pages
-  else transaction delete
-    W->>C: table.deleted (clés)
   else version purgée
     W->>C: erreur table-cursor-purged, arrêt
   end
@@ -370,7 +367,10 @@ sequenceDiagram
 - **Pages côté worker** : le worker lit les pages par DataFusion, sous D572. Le runtime reçoit seulement des pages prêtes.
 - **Démarrage** : `from` vaut `now` (défaut) ou `beginning`. `now` part de la dernière transaction commitée au déploiement. `beginning` parcourt d'abord la vue courante, puis l'incrément.
 - **Snapshot** : le flow reçoit `table.reset`, puis toutes les lignes du `snapshot`. Une Table écrite en `snapshot` à chaque exécution renvoie donc toutes ses lignes à chaque exécution.
-- **Acquittement** : une page non acquittée repart au prochain essai, comme dans la boîte d'envoi (`ontology.md` D1061). La page suivante part seulement après l'acquittement. Un flow lent ralentit sa propre lecture, jamais le runtime.
+- **Acquittement** : il est automatique. Le jeton de livraison du moteur (D1294) acquitte la page quand le flow a fini avec sa dernière copie. Une page non acquittée repart au prochain essai, comme dans la boîte d'envoi (`ontology.md` D1061). La page suivante part seulement après l'acquittement. Un flow lent ralentit sa propre lecture, jamais le runtime.
+- **Suppressions** : une suppression ou un effacement ne prévient pas le flow. Le flow reçoit seulement les ajouts et les remplacements. Toute Table convient donc, même sans clé déclarée.
+- **Retard** : le nœud affiche le nombre de transactions pas encore lues.
+- **Plafond** : 20 consommateurs déployés par org.
 - **Version purgée** : un flow arrêté plus longtemps que `retain_days` peut avoir un curseur sur une version purgée. Le nœud s'arrête avec une erreur visible et rien ne part. Un humain choisit « reprendre au dernier snapshot » ou « reprendre au présent » (D1242).
 
 ### 3.8 Réglages du moteur SQL
@@ -1193,9 +1193,9 @@ Tests attendus :
 ### 4.5 Lire une Table depuis un flow (D1240 codé, D1241–D1242 pas codés)
 
 1. Un `table_consumer` doit être une source : aucune entrée câblée.
-2. Un `table_consumer` doit avoir un `table_ack` en aval, sinon le déploiement est refusé (`table-ack-unset`).
+2. Le déploiement doit refuser plus de 20 `table_consumer` dans une org (`table-consumer-limit`).
 3. Un consommateur ne doit avoir qu'une page en vol.
-4. Le curseur doit avancer seulement à l'acquittement.
+4. Le curseur doit avancer seulement quand le flow a fini de traiter la page.
 5. Le runtime de flows ne doit jamais lire un fichier Parquet.
 6. Les droits de qui déploie doivent être relus à chaque page. Une perte de droit doit arrêter la lecture et mettre une erreur visible sur le nœud.
 7. Une question bornée (D1240) ne doit jamais rendre de `next`.
@@ -1684,8 +1684,8 @@ Choix de Shan (2026-12-13) : un droit IAM pour la personne qui lit et qui écrit
 ### D1240 — Question bornée sur les Tables, sans pagination
 Choix de Shan (2026-12-14), codé. Un flow peut jouer une requête nommée sur les Tables (D948), par le moteur de `/analysis` et sous les droits de qui déploie. Un résultat de plus de 500 lignes ou 1 Mio est une erreur, jamais un résultat coupé (§3.7). La requête vient d'un pack, de l'org ou du nœud. Le droit d'analyse suffit pour l'écrire dans un nœud.
 
-### D1241 — Consommateur de Table : `table_consumer` et `table_ack`
-Choix de Shan (2026-12-14), pas codé. Un nœud source parcourt une Table page par page. Son curseur suit les transactions et avance seulement à l'acquittement. Le worker lit le Parquet, jamais le runtime (D573).
+### D1241 — Consommateur de Table : `table_consumer`
+Choix de Shan (2026-12-14, précisé le 2026-12-19), pas codé. Un nœud source parcourt une Table page par page. Son curseur suit les transactions. Il avance quand le flow a fini la page, par le jeton de livraison de D1294 : le nœud `table_ack` est abandonné. Le flow reçoit les ajouts et les remplacements, pas les suppressions. Le nœud affiche son retard. Une org déploie 20 consommateurs au plus. Le worker lit le Parquet, jamais le runtime (D573).
 
 ### D1242 — Protection du temps réel et droits
 Choix de Shan (2026-12-14), pas codé. Les pages d'un consommateur passent derrière les événements des devices et des triggers. Les droits de qui déploie sont relus à chaque page. Un curseur sur une version purgée arrête le nœud, et un humain choisit la reprise. Un `table_consumer` déployé ajoute une arête Table → flow au lignage, comme `dataset_trigger` (D1089). Un pool de runtime séparé pour les flows de fond reste possible plus tard, sans changer le modèle.
@@ -2175,11 +2175,10 @@ Sortie d'une lecture paginée : `{"rows": […], "truncated": true, "next": "…
 |---|---|
 | `table.rows` | tableau de lignes, 500 lignes et 1 Mio au plus |
 | `table.reset` | un `snapshot` remplace la vue, ses lignes suivent en `table.rows` |
-| `table.deleted` | clés retirées par une transaction `delete` |
 
 | Code | Cas |
 |---|---|
-| `table-ack-unset` | déploiement d'un `table_consumer` sans `table_ack` en aval |
+| `table-consumer-limit` | déploiement de plus de 20 `table_consumer` dans l'org |
 | `table-cursor-purged` | le curseur pointe sur une version purgée |
 
 ### 6.7 Grand volume (D1297–D1310, proposé)
@@ -2319,13 +2318,8 @@ Hors du chantier : le flux continu (D1059), la capture de changements d'une base
 - Le worker fait un travail à la fois. Une longue étape de pipeline retient les questions des flows, qui échouent après 60 secondes. Un second worker lève cette limite.
 - Un déploiement ne vérifie pas que la Table nommée existe. Le premier appel le dit (`analysis-table-unknown`).
 - Une question déployée n'ajoute pas d'arête Table → flow au lignage.
-- Préalable de `table.deleted` : la transaction `delete` (D569) n'existe pas encore dans le code.
-- Avec le code, dans le même lot : `NodeDoc` des deux nœuds (`node_docs.rs`), lexique (`design-system.md` §7) et sa garde, codes d'erreur dans les deux `.ftl`, fiche `assistant-kb`.
-- Q-TC1 : clé des lignes dans `table.deleted`. La colonne déclarée par `PUT /datasets/{id}/identity`, ou toute la ligne ?
-- Q-TC2 : `table_consumer` sur une Table sans clé déclarée. Refusé, ou `table.deleted` sans clés ?
-- Q-TC3 : où voir le retard d'un consommateur (transactions non lues) ? Page Système ou carte du flow ?
-- Q-TC4 : faut-il un plafond de consommateurs par org ?
-- Q-TC5 : comment un consommateur apprend-il un effacement (§3.11) ? La proposition l'envoie en `table.deleted`. Or un effacement réécrit les fichiers sans créer de transaction : le curseur ne le voit pas. La file garde seulement une empreinte, et envoyer la clé diffuserait la valeur à effacer.
+- `table_consumer` n'annonce ni suppression ni effacement. La transaction `delete` (D569) n'existe pas encore dans le code.
+- Avec le code, dans le même lot : `NodeDoc` du nœud (`node_docs.rs`), lexique (`design-system.md` §7) et sa garde, codes d'erreur dans les deux `.ftl`, fiche `assistant-kb`.
 
 **Imports et tables :**
 

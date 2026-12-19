@@ -223,7 +223,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.50 | Modèles de décision : petits modèles qui imitent un expert, un par question (D1207–D1219) | Proposé le 2026-12-12, rien de codé. | `decision-models.md` |
 | P2.51 | Champ de recherche à la place des longues listes de choix | Audit du 2026-12-12, constats L1–L21 ouverts : 11 listes coupées sans message. Reporté par Shan. | `docs/journal/audit-2026-12-12-lists.md` |
 | P2.52 | Reconstruction splat : photos, panoramas 360 ou vidéo vers un média `splat` | Proposé le 2026-12-14, rien de codé. | `splat-reconstruction.md` |
-| P2.53 | Lire les Tables depuis un flow : question bornée, consommateur à curseur (D1240–D1242) | Question bornée codée (D1240). Consommateur pas codé. Q-TC1 à Q-TC5 à trancher. | `pipelines.md` §3.7 |
+| P2.53 | Lire les Tables depuis un flow : question bornée, consommateur à curseur (D1240–D1242) | Question bornée codée (D1240). Consommateur pas codé. Choix faits le 2026-12-19. | `pipelines.md` §3.7 |
 | P2.54 | Relations d'affaires : concurrence, appels d'offres, contrats, litiges, carte « Écosystème » (D1260–D1270) | Codé le 2026-12-14. Reste : lecture de la presse (BR6), contrats de tiers (BR7). | `business-relations.md` |
 | P2.55 | Catalogue de connecteurs : inventaire, import OpenAPI vers des requêtes nommées, preuve contre un vrai serveur (D1280–D1288) | Catalogue dans l'application (D1324), aucune API essayée sur le vrai service. Q-CO2 et Q-CO3 à trancher. | `connector-catalog.md` |
 | P2.56 | Grand volume : collecter et traiter plusieurs To à ressources fixes (D1297–D1313) | **Priorité** depuis le 2026-12-15 (#32). GV1 à GV5 codés. Banc GV0 passé à 75 Go sur un S3 réel, à mémoire constante. Reste du banc : 750 Go, coupures réseau, RustFS. Puis GV6. Q-GV1 à Q-GV5, Q-GV7 à Q-GV11 à trancher. | `pipelines.md` §3.18, §7 |
@@ -342,7 +342,7 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `cases.md` §7 | 10 | Q-T1, Q-T2, Q-T4, Q-M4, Q-GS2 | aucun |
 | `analysis.md` §7 | 1 | — | aucun (D827) |
 | `notebooks.md` §7 | 2 | Q-NB9, Q-NB10 | NB2 (Q-NB9, Q-NB10) |
-| `pipelines.md` §7 | 18 | Q-BD2, Q-TC1 → Q-TC5, Q-GV1 → Q-GV5, Q-GV7 → Q-GV9 | compaction (Q-BD2), P2.53 (Q-TC1 → Q-TC5), GV2 (Q-GV9) |
+| `pipelines.md` §7 | 13 | Q-BD2, Q-GV1 → Q-GV5, Q-GV7 → Q-GV9 | compaction (Q-BD2), GV2 (Q-GV9) |
 | `connector-catalog.md` §7 | 3 | Q-CO1 → Q-CO3 | CO3 (Q-CO2), Google et Microsoft (Q-CO3) |
 | `due-diligence.md` §7 | 6 | — | DD4 (n°5) |
 | `business-relations.md` §7 | 3 | Q-BR3, Q-BR4, Q-BR6 | usage réel des litiges (Q-BR4, Q-BR6) |
