@@ -8,10 +8,12 @@
 //! written is dropped, so no event counts twice.
 
 mod fields;
+mod positions;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use fields::{Cell, Fields};
+pub use positions::Positions;
 use serde::{Deserialize, Serialize};
 
 /// Longest entity value kept, in bytes: an event cannot grow the memory by its text.
@@ -202,32 +204,33 @@ impl Aggregator {
     }
 
     /// Adds one event; `now` is the clock, in Unix seconds. An event dated after the step
-    /// that follows is refused: it would close every step before it.
-    pub fn push(&mut self, event: &[u8], now: i64) {
+    /// that follows is refused: it would close every step before it. Gives the time of the
+    /// event when its step is open, for [`Positions::read`].
+    pub fn push(&mut self, event: &[u8], now: i64) -> Option<i64> {
         let Some(cells) = self.fields.read(event) else {
             self.stats.unreadable += 1;
-            return;
+            return None;
         };
         let cell = |path: &str| cells[self.fields.known(path)].as_ref();
         let Some(at) = cell(&self.spec.time).and_then(|c| c.time(self.spec.time_unit)) else {
             self.stats.unreadable += 1;
-            return;
+            return None;
         };
         let step = i64::from(self.spec.step_secs);
         let start = at.div_euclid(step) * step;
         if start < self.closed_before {
             self.stats.late += 1;
-            return;
+            return None;
         }
         if start > now + step {
             self.stats.future += 1;
-            return;
+            return None;
         }
         self.key.clear();
         for b in &self.spec.by {
             let Some(c) = cell(b) else {
                 self.stats.unreadable += 1;
-                return;
+                return Some(at);
             };
             c.with_text(|t| push_part(&mut self.key, t));
         }
@@ -235,7 +238,7 @@ impl Aggregator {
         if !entities.contains_key(&self.key) {
             if entities.len() >= self.spec.max_entities {
                 self.stats.overflow += 1;
-                return;
+                return Some(at);
             }
             entities.insert(self.key.clone(), vec![EMPTY; self.spec.measures.len()]);
         }
@@ -259,6 +262,7 @@ impl Aggregator {
             }
         }
         self.stats.counted += 1;
+        Some(at)
     }
 
     /// Ends the steps that are over at `time` (Unix seconds) and gives their points. A

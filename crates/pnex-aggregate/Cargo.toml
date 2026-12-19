@@ -10,3 +10,8 @@ description = "Turns a stream of JSON events into series by entity and time step
 serde = { workspace = true }
 serde_json = { workspace = true }
 chrono = { workspace = true }
+
+[dev-dependencies]
+# The bench of SV0 (`examples/kafka.rs`).
+futures-executor = "0.3"
+rdkafka = { version = "0.40", default-features = false, features = ["cmake-build"] }
