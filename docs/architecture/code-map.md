@@ -185,6 +185,7 @@ PNeX écrit le nom de la même façon des deux côtés. Une route perd son hôte
 
 - PNeX ignore un commentaire et un document (`.md`) : ils donnent des exemples, pas des faits.
 - Un nom construit à l'exécution ne donne aucune ligne. Exemple : une route dont le préfixe est dans un autre fichier.
+- Une route réduite à sa racine (`/api/v1`) et une variable du système (`HOME`) ne donnent aucune ligne.
 - Le même nom ne prouve pas un lien. Deux dépôts peuvent avoir chacun une route `/health`. Si un dépôt fournit lui-même un nom, `code_between` ne le relie pas à un autre, sauf pour une variable d'environnement. La colonne `providers` dit combien de dépôts peuvent être le bon.
 
 ## 4. Exigences
@@ -358,7 +359,7 @@ La carte reprend les permissions en place (`iam.md`). Une org les change par ses
 | **CM4** : plusieurs dépôts, codé le 2026-12-19 | Suivre une API, une image ou une Table d'un dépôt à l'autre |
 | **CM5** : recherche par le sens | Trouver du code sans connaître ses mots, après `doc-search.md` P2 |
 
-Chaque lot se prouve sur un vrai dépôt. Il livre aussi l'écran, la CLI, l'IAM, la fiche de l'assistant et le guide. Le lot CM3 a comparé un agent avec la carte et le même agent sans la carte (`docs/journal/code-map-bench-2026-12-19.md`). Dans un clone, les deux agents répondent juste, et la carte coûte plus de temps et de jetons. Elle sert donc là où aucun clone n'existe : l'assistant, un flow, un autre dépôt. Sans clone, un agent a répondu juste à cinq questions sur cinq, et un flow a relié une erreur à ses commits (`docs/journal/code-map-trial-2026-12-19.md`). Restent à essayer : l'assistant, et un agent hébergé dans un vrai bac.
+Chaque lot se prouve sur un vrai dépôt. Il livre aussi l'écran, la CLI, l'IAM, la fiche de l'assistant et le guide. Le lot CM3 a comparé un agent avec la carte et le même agent sans la carte (`docs/journal/code-map-bench-2026-12-19.md`). Dans un clone, les deux agents répondent juste, et la carte coûte plus de temps et de jetons. Elle sert donc là où aucun clone n'existe : l'assistant, un flow, un autre dépôt. Sans clone, un agent a répondu juste à cinq questions sur cinq, et un flow a relié une erreur à ses commits (`docs/journal/code-map-trial-2026-12-19.md`). Le lot CM4 a relié neuf vrais dépôts (`docs/journal/code-map-names-trial-2026-12-19.md`). Restent à essayer : l'assistant, et un agent hébergé dans un vrai bac.
 
 Les lots CM1 à CM3 forment la première livraison (D1378). Leur ordre suit les dépendances : les agents et les flows ont besoin de l'historique et du code. Le lot CM4 a suivi. Le lot CM5 attend les embeddings de `doc-search.md` P2.
 

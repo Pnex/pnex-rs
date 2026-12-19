@@ -18,6 +18,9 @@ const SYMBOLS_BACK: usize = 1_000;
 /// How far an attribute may be from the function it describes.
 const ATTRIBUTE_LINES: usize = 60;
 
+/// Variables every machine has: they link nothing.
+const SYSTEM: [&str; 7] = ["HOME", "LANG", "PATH", "PWD", "SHELL", "TMPDIR", "USER"];
+
 const PROVIDES: &str = "provides";
 const USES: &str = "uses";
 
@@ -300,8 +303,14 @@ fn route(said: &str, goes_on: bool) -> Option<String> {
         true => path.push_str("{}"),
         false => path.truncate(path.trim_end_matches('/').len()),
     }
-    let named = |s: &str| s != "{}" && s.contains(|c: char| c.is_alphabetic());
-    path.split('/').any(named).then_some(path)
+    is_named(&path).then_some(path)
+}
+
+/// Whether something is left beside the variable parts and the root of an API.
+fn is_named(template: &str) -> bool {
+    template
+        .split('/')
+        .any(|s| !is_root(s) && s.contains(|c: char| c.is_alphabetic()))
 }
 
 /// An image without its version: one side builds it, the other pins it.
@@ -336,13 +345,15 @@ fn is_comment(line: &str) -> bool {
         || (line.starts_with('#') && !line.starts_with("#["))
 }
 
+/// A part every API has: `api`, `v1`.
+fn is_root(part: &str) -> bool {
+    let version = part.strip_prefix('v');
+    part == "api" || version.is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
+}
+
 /// Whether a text alone, outside a call, is a route.
 fn is_api(path: &str) -> bool {
-    let first = path.split('/').nth(1).unwrap_or_default();
-    let version = first
-        .strip_prefix('v')
-        .is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()));
-    (first == "api" || version) && path.split('/').count() > 2
+    path.split('/').nth(1).is_some_and(is_root)
 }
 
 /// The names a file gives to other repositories, or takes from them, in its order.
@@ -383,8 +394,9 @@ pub(crate) fn shared_names(
                 }
                 "image" if stages.contains(said) => None,
                 "image" => image(said),
-                "topic" => Some(template(said)),
+                "topic" => Some(template(said)).filter(|n| is_named(n)),
                 "table" => table(said),
+                "env" if SYSTEM.contains(&said) => None,
                 _ => Some(said.to_string()),
             };
             if let Some(name) = name.filter(|_| seen.insert((rule.kind, at))) {
@@ -627,6 +639,10 @@ mod tests {
             ("a.js", Some("javascript"), "open('/tmp/file')"),
             ("a.js", Some("javascript"), "fetch(`${BASE}/${id}`)"),
             ("a.js", Some("javascript"), "stream.subscribe((x) => x)"),
+            ("a.js", Some("javascript"), "bus.publish(`${TOPIC}`, 1)"),
+            ("a.js", Some("javascript"), "const ROOT = '/api/v1'"),
+            ("a.js", Some("javascript"), "fetch(`${BASE}/api/v1${path}`)"),
+            ("a.js", Some("javascript"), "process.env.HOME"),
             ("a.py", Some("python"), "from orders import pay"),
             ("a.rs", Some("rust"), "let s = \"UPDATE the orders\";"),
             ("README.md", None, "curl http://shop.example/orders"),
