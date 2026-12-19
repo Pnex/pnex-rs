@@ -111,7 +111,7 @@ Une question compte comme un appel au modèle, dans le budget du run et dans le 
 ### 3.5 Comment PNeX lit un dépôt
 
 1. Le connecteur `git` demande au serveur git où en est chaque branche. Le jeton reste au coffre.
-2. Si aucune branche n'a bougé, le run s'arrête là. Il ne télécharge rien et n'écrit rien.
+2. Si aucune branche n'a bougé, le run s'arrête là. Il ne télécharge rien et n'écrit rien. Après une mise à jour de PneX, le premier run relit tout, car le nouveau lecteur peut trouver plus.
 3. Sinon, le serveur télécharge l'historique de tous les dépôts de l'étape, sans le contenu des fichiers. Il garde chaque dépôt comme un fichier au format « git bundle ».
 4. Le worker décode ce fichier sans réseau (étapes `read`). Il n'exécute jamais le code du dépôt.
 5. Le serveur remplace les Tables. Une Table contient donc toujours tous les dépôts de la carte.
@@ -150,7 +150,9 @@ flowchart TD
   w -->|même type, même fichier,<br/>import, module| s[scoped]
   w -->|non| v{Le type qui porte la méthode<br/>est nommé dans le fichier ?}
   v -->|oui| n[name]
-  v -->|non| x[Aucun lien]
+  v -->|non| d{Le dossier nommé<br/>contient la fonction ?}
+  d -->|oui| n
+  d -->|non| x[Aucun lien]
 ```
 
 | Niveau | Sens |
@@ -158,6 +160,8 @@ flowchart TD
 | `scoped` | Le code dit où est le symbole |
 | `name` | Le lien est probable, à vérifier |
 
+- Un dossier peut réexporter la fonction d'un de ses fichiers. `shop::pay()` mène alors à `shop/inner.rs`, au niveau `name`.
+- En Rust, C++, PHP et Ruby, `shop.pay()` ne mène jamais au module `shop` : `shop` est alors une valeur.
 - Un nom seul ne relie jamais une méthode : `x.clone()` ne dit pas le type de `x`.
 - Si un fichier importe un nom d'une bibliothèque, PNeX ne le relie pas à un symbole du dépôt.
 - Si plus de 2 000 symboles portent le même nom, PNeX ne relie pas ce nom. Cette limite protège le worker, commun à toutes les orgs.
@@ -332,7 +336,7 @@ La carte reprend les permissions en place (`iam.md`). Une org les change par ses
 | **CM4** : plusieurs dépôts | Suivre une API, une image ou une Table d'un dépôt à l'autre |
 | **CM5** : recherche par le sens | Trouver du code sans connaître ses mots, après `doc-search.md` P2 |
 
-Chaque lot se prouve sur un vrai dépôt. Il livre aussi l'écran, la CLI, l'IAM, la fiche de l'assistant et le guide. Le lot CM3 a comparé un agent avec la carte et le même agent sans la carte (`docs/journal/code-map-bench-2026-12-19.md`). Dans un clone, les deux agents répondent juste, et la carte coûte plus de temps et de jetons. Elle sert donc là où aucun clone n'existe : l'assistant, un flow, un autre dépôt. Ces cas n'ont pas été mesurés.
+Chaque lot se prouve sur un vrai dépôt. Il livre aussi l'écran, la CLI, l'IAM, la fiche de l'assistant et le guide. Le lot CM3 a comparé un agent avec la carte et le même agent sans la carte (`docs/journal/code-map-bench-2026-12-19.md`). Dans un clone, les deux agents répondent juste, et la carte coûte plus de temps et de jetons. Elle sert donc là où aucun clone n'existe : l'assistant, un flow, un autre dépôt. Sans clone, un agent a répondu juste à cinq questions sur cinq, et un flow a relié une erreur à ses commits (`docs/journal/code-map-trial-2026-12-19.md`). Restent à essayer : l'assistant, et un agent hébergé dans un vrai bac.
 
 Les lots CM1 à CM3 forment la première livraison (D1378). Leur ordre suit les dépendances : les agents et les flows ont besoin de l'historique et du code. Les lots CM4 et CM5 viennent ensuite.
 

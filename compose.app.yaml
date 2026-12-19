@@ -143,6 +143,8 @@ services:
     environment:
       PNEX_PIPELINE_DATABASE_URL: ${PNEX_PIPELINE_DATABASE_URL:-postgres://pnex:pnex@postgres:5432/pnex}
       PNEX_PIPELINE_DATABASE_ROLE: pnex_pipeline_worker
+      # `pseudonym()` in pipeline SQL: 32 characters at least, else the function is absent.
+      PNEX_PSEUDONYM_KEY: ${PNEX_PSEUDONYM_KEY:-}
       PNEX_S3_ENDPOINT: ${PNEX_S3_ENDPOINT:-http://rustfs:9000}
       PNEX_S3_BUCKET: ${PNEX_S3_BUCKET:-pnex}
       PNEX_S3_REGION: ${PNEX_S3_REGION:-}

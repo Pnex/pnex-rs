@@ -40,6 +40,12 @@ impl Target {
             matches!(stem, Some("mod" | "index" | "__init__")) || self.path.ends_with(".go");
         stem == Some(name) || (of_folder && folder == Some(name))
     }
+
+    /// Whether it is in a file of the folder `name`, which may give it as its own
+    /// (`pub use inner::pay`).
+    fn is_in_folder(&self, name: &str) -> bool {
+        self.path.rsplit('/').nth(1) == Some(name)
+    }
 }
 
 /// The symbols of a repository by branch, language and name.
@@ -269,7 +275,7 @@ impl File<'_> {
         };
         let targets: Vec<&Target> = targets.iter().filter(fits).collect();
         // The first rule that finds something answers: the surest ones come first.
-        for step in 0..4 {
+        for step in 0..5 {
             let mut found = targets
                 .iter()
                 .filter_map(|t| Some((*t, self.rule(step, u, t)?)));
@@ -288,6 +294,8 @@ impl File<'_> {
         let around = !top && u.within.starts_with(&format!("{scope}."));
         // Where `pay()` may be `this.pay()`.
         let free = !method || matches!(self.language, "java" | "csharp" | "cpp" | "ruby");
+        // `shop.pay()` names a module only where `::` does not.
+        let module = u.by_path || !matches!(self.language, "rust" | "cpp" | "php" | "ruby");
         match (u.qualifier.as_deref(), step) {
             (None, 0) => sure(here && free && around),
             (None, 1) => sure(here && free && top),
@@ -303,7 +311,7 @@ impl File<'_> {
             (Some(q), _) if is_self(q) => None,
             (Some(q), 0) => sure(here && t.owner() == Some(q)),
             (Some(q), 1) if t.owner() == Some(q) => lead(q),
-            (Some(q), 2) => sure(top && t.is_in_module(q)),
+            (Some(q), 2) => sure(module && top && t.is_in_module(q)),
             // A type that does not hold it: `Vec::new()`.
             (Some(q), 3) if q.starts_with(char::is_uppercase) => None,
             // `x.pay()`, where this file names the type that holds `pay`.
@@ -311,6 +319,7 @@ impl File<'_> {
                 let owner = t.owner().filter(|o| self.mentioned.contains(o))?;
                 lead(owner).map(|_| "name")
             }
+            (Some(q), 4) => (module && top && t.is_in_folder(q)).then_some("name"),
             _ => None,
         }
     }
@@ -361,6 +370,41 @@ mod tests {
             ),
             ["3 new -> Key.new (name)", "4 clone -> Key.clone (name)"]
         );
+    }
+
+    /// `pub use inner::pay` in `shop/mod.rs`, then `shop::pay()` elsewhere.
+    #[test]
+    fn a_folder_gives_the_functions_of_its_files() {
+        let pay = "pub fn pay() {}\n";
+        let a = "fn a() {\n    crate::shop::pay();\n    other::pay();\n}\n";
+        assert_eq!(
+            links("rust", &[("src/shop/inner.rs", pay), ("src/a.rs", a)]),
+            ["2 pay -> pay (name)"]
+        );
+        // A value of that name still leads to the method of its type.
+        let method = "pub struct Till;\nimpl Till {\n    pub fn pay(&self) {}\n}\n";
+        let value = "use crate::till::Till;\nfn a(shop: Till) {\n    shop.pay();\n}\n";
+        assert_eq!(
+            links(
+                "rust",
+                &[
+                    ("src/shop/inner.rs", pay),
+                    ("src/till.rs", method),
+                    ("src/a.rs", value)
+                ]
+            ),
+            ["2 Till -> Till (scoped)", "3 pay -> Till.pay (name)"]
+        );
+        // A value is no module, be it named as a folder or as a file.
+        let value = "fn a(shop: &Till, inner: &Till) {\n    shop.pay();\n    inner.pay();\n}\n";
+        assert!(links("rust", &[("src/shop/inner.rs", pay), ("src/a.rs", value)]).is_empty());
+        // Two files of the folder hold one: which one it gives is not known.
+        let two = [
+            ("src/shop/inner.rs", pay),
+            ("src/shop/old.rs", pay),
+            ("src/a.rs", a),
+        ];
+        assert!(links("rust", &two).is_empty());
     }
 
     #[test]

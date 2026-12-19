@@ -223,6 +223,8 @@ pub(crate) struct Reference {
     /// What the code writes just before the name: `x` in `x.pay()`, `Cart` in
     /// `Cart::pay()`, empty when it is not a name (`cart().pay()`).
     pub qualifier: Option<String>,
+    /// Whether `::` joins them: in `x.pay()`, `x` is a value where modules use `::`.
+    pub by_path: bool,
     /// The symbol it is used in, with its scope.
     pub within: String,
     pub line: usize,
@@ -417,6 +419,7 @@ fn parse(g: &Grammar, src: &str) -> Option<Parsed> {
                 kind,
                 name: name.to_string(),
                 qualifier: qualifier(src, at),
+                by_path: src[..at].trim_end().ends_with("::"),
                 within: path(open),
                 line,
             });

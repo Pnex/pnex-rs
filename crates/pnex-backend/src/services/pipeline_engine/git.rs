@@ -302,8 +302,8 @@ async fn history(
 }
 
 /// The repositories of `q`, each with its bundle. None when no branch moved
-/// since `kept`, `seed` being the same: the Tables already hold the answer.
-/// One that moved takes them all, so that a Table replaced is whole.
+/// since `kept`, `seed` and the version of PneX being the same: the Tables already
+/// hold the answer. One that moved takes them all, so that a Table replaced is whole.
 pub(super) async fn read(
     q: &GitQuery,
     t: &mut RestTarget,
@@ -315,6 +315,8 @@ pub(super) async fn read(
     let mut repos = Vec::new();
     let mut print = Sha256::new();
     print.update(seed);
+    // A newer reader may find more in the same commit.
+    print.update(crate::app::app_version());
     for path in &q.repositories {
         let repo = look(t, path, &q.refs).await?;
         print.update(format!("\n{path}"));
