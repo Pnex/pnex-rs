@@ -493,7 +493,15 @@ pub(super) async fn plan(
         None => at.clone(),
     };
     let archived = q.include_archived && q.as_of.is_none();
-    let mut start = vec![format!("o.org_id = {org}"), object_validity(&at, archived)];
+    // Marked objects the caller is not cleared for are no row and no count (governance.md
+    // D801). They leave at every step, not at the end: a filter matching one would else be
+    // answered by what it is linked to (SEC-126).
+    let mut live = object_validity(&at, archived);
+    if let Some(hidden) = hide.objects.as_ref().filter(|h| !h.is_empty()) {
+        let p = sql.bind(hidden.iter().cloned().collect::<Vec<String>>());
+        live.push_str(&format!(" AND NOT (o.id::text = ANY({p}))"));
+    }
+    let mut start = vec![format!("o.org_id = {org}"), live.clone()];
     if q.skip_erased {
         start.push("o.erased_at IS NULL".into());
     }
@@ -632,8 +640,7 @@ pub(super) async fn plan(
             super::identity::closure(&format!("g{n}"), &format!("m{n}"), &org, &ev),
             format!(
                 "h{n} AS (SELECT o.* FROM {source} o WHERE o.id = ANY(ARRAY(SELECT id FROM g{n})) \
-                   AND {}{})",
-                object_validity(&at, archived),
+                   AND {live}{})",
                 if q.skip_erased {
                     " AND o.erased_at IS NULL"
                 } else {
@@ -677,23 +684,12 @@ pub(super) async fn plan(
         }
         // `IN`, not a join with `DISTINCT`: an object reached twice is one row
         // without comparing whole rows, their jsonb included.
-        let ov = object_validity(&at, archived);
         let last = if i + 1 == q.traverse.len() {
             reached.as_str()
         } else {
             ""
         };
-        ctes.extend(step(i + 1, format!("o.id IN ({reach}) AND {ov}{last}")));
-    }
-    let mut last = format!("h{}", q.traverse.len());
-    // Marked objects the caller is not cleared for are no row and no count
-    // (governance.md D801): a filter or an aggregate would read their values.
-    if let Some(hidden) = hide.objects.as_ref().filter(|h| !h.is_empty()) {
-        let p = sql.bind(hidden.iter().cloned().collect::<Vec<String>>());
-        ctes.push(format!(
-            "vis AS (SELECT * FROM {last} WHERE NOT (id::text = ANY({p})))"
-        ));
-        last = "vis".into();
+        ctes.extend(step(i + 1, format!("o.id IN ({reach}) AND {live}{last}")));
     }
     Ok(Plan {
         s,
@@ -702,7 +698,7 @@ pub(super) async fn plan(
             true => format!("RECURSIVE {}", ctes.join(", ")),
             false => ctes.join(", "),
         },
-        last,
+        last: format!("h{}", q.traverse.len()),
         source,
         at,
         title_hidden,

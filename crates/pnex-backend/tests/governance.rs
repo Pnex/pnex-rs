@@ -239,6 +239,11 @@ async fn a_marked_object_is_masked_and_cannot_be_written() {
         let (_, ada) = call(&server, a, org, "POST", "/api/v1/ontology/objects", Some(mk("Ada", "5000"))).await;
         let (_, joe) = call(&server, a, org, "POST", "/api/v1/ontology/objects", Some(mk("Joe", "3000"))).await;
         let ada_id = ada["id"].as_str().unwrap().to_string();
+        // One person in two records: the link must not answer for the marked one.
+        let (s, l) = call(&server, a, org, "POST", "/api/v1/ontology/links", Some(json!({
+            "link_type": "same_as", "source_id": ada_id, "target_id": joe["id"],
+            "attributes": { "reason": "same badge" } }))).await;
+        assert_eq!(s, 201, "{l}");
         call(&server, a, org, "POST", "/api/v1/governance/markings",
             Some(json!({ "key": "hr", "name": "HR" }))).await;
         let (s, m) = call(&server, a, org, "POST", &format!("/api/v1/ontology/objects/{ada_id}/markings"),
@@ -259,6 +264,20 @@ async fn a_marked_object_is_masked_and_cannot_be_written() {
         assert_eq!(s, 200, "{q}");
         assert_eq!(q["count"], 1, "{q}");
         assert_eq!(q["rows"][0]["object"]["id"], joe["id"], "{q}");
+        // Nor does a visible object linked to it say that a filter matched it (SEC-126).
+        let same = json!([{ "link_type": "same_as" }]);
+        for q in [
+            json!({ "type_key": "employee", "resolve_identity": true,
+                    "filters": [{ "key": "salary", "op": "eq", "value": "5000" }] }),
+            json!({ "type_key": "employee", "resolve_identity": true, "text": "Ada" }),
+            json!({ "type_key": "employee", "traverse": same,
+                    "filters": [{ "key": "salary", "op": "eq", "value": "5000" }] }),
+            json!({ "type_key": "employee", "traverse": same, "resolve_identity": true,
+                    "reached": [{ "key": "salary", "op": "eq", "value": "5000" }] }),
+        ] {
+            let (s, r) = call(&server, b, org, "POST", "/api/v1/ontology/query", Some(q.clone())).await;
+            assert_eq!((s, r["count"].as_i64()), (200, Some(0)), "{q} -> {r}");
+        }
         // No write on what one cannot read.
         let (s, e) = call(&server, b, org, "DELETE", &one, None).await;
         assert_eq!((s, e["error"].as_str()), (403, Some("marking-required")), "{e}");
