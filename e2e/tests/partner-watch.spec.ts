@@ -164,6 +164,7 @@ test.describe('partner network watch', { tag: ['@watch', '@i18n'] }, () => {
     // Analyze from the programme page: the action dialog, then the run.
     const analyze = async (id: string) => {
       await app.goto(`/ontology/object/${id}`);
+      await page.getByTestId('more-actions').click();
       await page.getByRole('button', { name: /^(Analyze|Analyser)$/ }).click();
       const dlg = dialog(page, app.tr('onto-action-title'));
       await dlg.getByRole('button', { name: app.t('onto-action-run') }).click();

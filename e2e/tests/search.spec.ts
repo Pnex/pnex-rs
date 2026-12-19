@@ -24,6 +24,7 @@ test.describe('search', { tag: ['@search', '@i18n'] }, () => {
 
     await hit.click();
     await expect(page).toHaveURL(/\/functions/);
-    await expect(page.getByRole('main').locator('input').first()).toHaveValue(name);
+    // The editor title is a button that renames the function.
+    await expect(page.getByTitle(app.t('eshell-rename'))).toHaveText(name);
   });
 });
