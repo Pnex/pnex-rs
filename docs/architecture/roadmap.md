@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Statut** | Vue de pilotage, revue le 2026-12-10. Les docs de domaine font foi pour le détail. |
-| **Numérotation** | Entrées **P0.1…P2.61** (§2), registre des décisions produit **#1…#33** (§4). Le code et les docs citent ces numéros. |
+| **Numérotation** | Entrées **P0.1…P2.62** (§2), registre des décisions produit **#1…#33** (§4). Le code et les docs citent ces numéros. |
 
 ## Résumé
 
@@ -145,6 +145,7 @@ OP10 dépend aussi d'OP9, livré.
 | Carte du code | CM1 et CM2 codés : l'historique git et le code dans des Tables. CM3 codé : questions des agents et des flows. CM4 codé : noms partagés entre dépôts (D1360–D1378). | `code-map.md` §7 | CM5 | P2.59 |
 | Exploitation IT et sécurité | PRD proposé (D1001–D1030). L'outpost est codé (P2.58), la topologie ne l'est pas. | `it-operations.md` | Tickets : TK0 → TK5, sans attendre IT0. Topologie : IT0 → IT2, puis deux pistes en parallèle : exploitation et sécurité. IT8 (applications LLM) après Q-IT8 | P2.23, P2.40, P2.42, P2.58 |
 | Surveillance par abonnement | PRD proposé (D1391–D1401), rien de codé. | `live-monitoring.md` §7 | SV1 et SV3, puis SV0, puis SV2. SV4 attend NB2 | P2.61 |
+| Automatisation d'entreprise | Spec proposée (D1411–D1436), rien de codé. Pas à coder maintenant. | `business-automation.md` §7 | BA-L0 (D1294), puis BA-L1 → BA-L10 | P2.62 |
 | Catalogue de données | DC0 et LG0 codés, le reste est proposé (D1189–D1206, D1221–D1231). | `catalog.md` §7 | DC1 → DC8 | P2.49 |
 | Petits modèles de décision | PRD proposé (D1207–D1219), rien de codé. | `decision-models.md` §7 | DM0 : mesurer avant de coder | P2.50 |
 | Due diligence | PRD proposé (D468–D483), rien de codé. | `due-diligence.md` §7 | DD0 → DD2 | P2.32 |
@@ -231,6 +232,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.59 | Carte du code : code, liens et historique des dépôts dans des Tables | CM1 (historique) et CM2 (code) codés le 2026-12-18. CM3 : questions des agents et des flows, commits suspects d'une erreur, codés le 2026-12-19. Comparaison faite : dans un clone, la carte n'aide pas un agent. Sans clone, il répond juste à cinq questions sur cinq. CM4 : routes, images, topics, tables et variables suivis d'un dépôt à l'autre, codé le 2026-12-19. Suite : CM5, après `doc-search.md` P2. | `code-map.md` §7 |
 | P2.60 | Média externe : documents du client lus sur place (S3, Nextcloud, SFTP, SharePoint, Google Drive), versions suivies, classement proposé (D1380–D1390) | Proposé le 2026-12-18, rien de codé. Questions tranchées le même jour. Ordre : ME1 → ME3, OCR, ME4, ME5. | `media.md` §3.15 |
 | P2.61 | Surveillance par abonnement : flux live d'un broker agrégé en séries, règle d'absence, normale apprise, détection en proposition (D1391–D1401) | Proposé le 2026-12-19, rien de codé. SV1 (règle d'absence) peut démarrer sans réponse. Q-SV1 à Q-SV9 à trancher. | `live-monitoring.md` |
+| P2.62 | Automatisation d'entreprise : exécutant par transition, flow exposé par API et MCP, kits FDE, ontologie commune (D1411–D1436) | Proposé le 2026-12-19, rien de codé. Questions tranchées le même jour. Prérequis : D1294. | `business-automation.md` |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
 

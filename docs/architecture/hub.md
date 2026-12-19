@@ -4,7 +4,7 @@
 |---|---|
 | **Statut** | Proposé, gelé. Aucune ligne de code. Le lot OP12 dégèle le hub (D562, `operational-platform.md`). |
 | **Licence** | MIT (projet), DCO sur les contributions |
-| **Renvois** | `ontology.md` (D176, D184, D190), `security.md` (R1–R23, coffre D110), `firmware.md` (D87–D94), `flow-engine.md` (fonctions JS / Starlark), `pages.md` P13 (modèles de page), `api.md` (CLI `pnex`) |
+| **Renvois** | `ontology.md` (D176, D184, D190), `security.md` (R1–R23, coffre D110), `firmware.md` (D87–D94), `flow-engine.md` (fonctions JS / Starlark), `pages.md` P13 (modèles de page), `api.md` (CLI `pnex`), `business-automation.md` (kits FDE, ontologie commune, D1429–D1433) |
 
 ## 1. Résumé
 
@@ -196,6 +196,7 @@ Critères d'acceptation de la v1 (P1 à P3) : un tableau de bord multi-appareils
 - **Kit = pack** (2026-10-10, ancienne question 7) : un pack métier D190 est un kit officiel. Un seul manifeste, une seule installation.
 - **Identité de l'auteur** (2026-10-10) : le compte GitHub seul (demande de fusion + DCO), sans lien avec le compte Rauthy.
 - **D562** : le lot OP12 dégèle le hub et admet les kits payants.
+- **Kits payants** (2026-12-19) : même catalogue que les kits gratuits, avec une marque et un filtre (`business-automation.md`, Q-BA6).
 - **D184** : `origin` est la provenance de l'objet installé.
 - **D110** : un besoin secret se résout au coffre de l'org.
 
@@ -265,7 +266,7 @@ Prérequis non vérifiés dans le code :
 Questions ouvertes à Shan :
 
 1. Kit « matériel d'abord » : faut-il un objet `firmware_profile`, ou la variante de carte et ses capabilities suffisent-elles ? Le firmware custom (D87–D94) est candidat.
-2. Un kit peut-il dépendre d'un autre kit en v1 ?
+2. Tranchée le 2026-12-19 : un kit ne dépend pas d'un autre kit (`business-automation.md`, Q-BA4).
 3. Fonctions en source seule. À revoir si WASM entre un jour dans la stack.
 4. Modération : des co-mainteneurs par catégorie (`CODEOWNERS`) quand le volume monte ?
 5. Index : GitHub Pages seul, ou un miroir (Codeberg, stockage objet) ?

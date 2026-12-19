@@ -1,0 +1,313 @@
+# Automatisation d'entreprise : processus humain + IA, expositions, kits FDE (D1411–D1436)
+
+| | |
+|---|---|
+| **Roadmap** | P2.62 |
+| **Statut** | Proposé le 2026-12-19 (demande de Shan). Shan a tranché les 13 questions le même jour (§5.1). Rien n'est codé, et ce n'est pas à coder maintenant. Les chantiers en cours doivent en tenir compte. |
+| **Numérotation** | D1411–D1436 (BA1–BA20 dans la demande), lots BA-L0–BA-L10, questions Q-BA1–Q-BA13 (tranchées). |
+| **Prérequis** | D1294 codée : les événements de flow restent dans PostgreSQL (`flow-engine.md` §3.12). |
+| **Repose sur** | `proposals.md` (D1062–D1065), `operational-platform.md` (D556, D563, D998), `flow-engine.md` (D1100, D1294, D1339), `hub.md`, `connector-catalog.md`, `ontology.md`, `governance.md` (D801, D805), `iam.md`, `api.md` (D1156, D1355), `notifications.md` |
+
+## 1. Résumé
+
+PNeX doit pouvoir automatiser toute tâche d'une organisation, de la TPE au grand groupe. Des ingénieurs de déploiement (FDE) montent les cas d'usage chez un client et les réutilisent chez le suivant. Le noyau a déjà les briques : ontologie, transitions, aiguillage, porte de validation, paire IA / humain, flows et connecteurs. Ce document ajoute ce qui les relie : les processus, les expositions, les kits FDE et un socle commun. Le noyau reste générique : il ne contient aucun cas d'usage d'un client.
+
+## 2. Concepts
+
+| Terme | Définition |
+|---|---|
+| **Processus** | Énumération d'un type d'objet qui déclare ses transitions (D1062). L'objet porte l'état. |
+| **Exécutant** | Qui fait une transition : `human`, `agent` ou `flow`. |
+| **Déclencheur sur état** | Départ d'un flow quand un objet entre dans un état. |
+| **Exposition** | Flow qu'un appelant lance par l'API ou par MCP, grâce à son nœud d'entrée `api_in`. |
+| **Mapping d'appel** | Règles de `api_in` qui relient les paramètres d'un appel (chemin, query, corps, en-têtes) au message. |
+| **Agent spécialisé** | Nœud agent dont le périmètre est une partie de l'ontologie : types et actions permis. |
+| **Run** | Une exécution d'un flow exposé, avec un `run_id` et un statut. |
+| **Kit** | Lot versionné qui livre un cas d'usage (`hub.md`) : slots, besoins, paramètres. |
+| **Ontologie commune** | Petit jeu de types partagés. Les slots des kits s'y rattachent. |
+| **Tap** | Dépôt Git de kits, public ou privé à un client. |
+| **FDE** | *Forward deployed engineer* : ingénieur qui déploie des kits chez un client et en écrit de nouveaux. |
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+    ext[Système externe ou agent MCP] -->|POST run| fx[Flow exposé, api_in]
+    fx --> obj[Objet de l'ontologie, état]
+    obj -->|entrée dans un état| trig[Flow déclenché]
+    trig -->|transition| gate{Porte D563}
+    gate -->|autonomous| obj
+    gate -->|human ou chain| prop[Proposition, À valider]
+    prop -->|décision| obj
+    fx -.->|callback, waiting_human| ext
+    kit[Kit] -.->|livre| obj
+    kit -.->|livre| trig
+    kit -.->|livre| fx
+```
+
+## 3. Fonctionnement
+
+### 3.1 Exécutant d'une transition
+
+Chaque transition déclarée (D1062) dit qui la fait. La porte D563 dit qui décide (exemple : §6.1).
+
+- `by: human` : seule une personne peut faire la transition. Elle s'applique directement. Le serveur refuse une machine.
+- `by: agent` : l'agent propose. Le mode D563 dit si la transition s'applique seule.
+- `by: flow` : le flow fait la transition avec les droits du membre qui l'a déployé. Un flow exposé suit `run_as` (§3.4).
+
+Un accord se demande par `approval` (D1062, D1064), quel que soit l'exécutant. La transition crée alors une proposition. `role` garde son sens actuel : le rôle minimal de l'auteur.
+
+Le mode est un réglage de l'org. Il n'est écrit ni dans le pack, ni dans le flow (`proposals.md` §7). Sans réglage, une personne décide. Le doute d'une machine va toujours à une personne.
+
+### 3.2 Déclencheur sur état
+
+Le nœud `ontology_trigger` reçoit une option : l'objet entre dans un état donné (`object.entered_state`). Il n'y a pas de nœud nouveau. Tous les événements de ce nœud passent par `flow_events` (D1294) : ils ne se perdent plus.
+
+Un pipeline recopie l'état d'une source (D998). Par défaut, cette copie ne déclenche rien. Le déclencheur peut la demander avec `include_pipelines: true`.
+
+### 3.3 Vue processus
+
+Une seule vue sert à concevoir le processus et à le piloter :
+
+- Le diagramme d'états montre une icône par exécutant et le mode sur chaque flèche.
+- Chaque état montre le nombre d'objets en cours, en retard (`due_at` passé) et en escalade.
+- Un clic sur un état ouvre la liste de ses objets.
+- Un clic sur un objet ouvre sa trace (`object_transition_trace`, D1065).
+
+L'éditeur écrit la déclaration des transitions du pack. Il ne crée pas de deuxième modèle.
+
+### 3.4 Exposition d'un flow
+
+Le flow est le seul objet exposable. Une requête, un modèle et un agent spécialisé sont des nœuds dans ce flow. Il y a donc un seul runtime, une seule trace et un seul passage par D563. Si un besoin dépasse les nœuds actuels (modèle lourd, Iceberg), un nœud évolue ou s'ajoute. PNeX n'ajoute jamais un second mécanisme d'exposition.
+
+L'exposition se déclare sur le nœud `api_in` (exemple : §6.2) :
+
+- **Entrée** : `api_in` porte la route, la méthode, le mapping d'appel, les appelants et le mode d'appel.
+- **Mapping d'appel** : il emploie des filtres déclarés (`default`, `max`, `min`, `enum`, `format`). Il ne contient pas de code.
+- **Réponse** : `api_out` donne la réponse.
+- **Droits** : `run_as` vaut `caller` par défaut, donc les droits de l'appelant. Il peut nommer un compte de service. Un admin de l'org crée ce compte pour une seule exposition, avec ses propres rôles. Les transitions du flow suivent alors ces rôles. Il ne prend jamais en silence les droits du membre qui a déployé.
+- **Contrat** : les schémas d'entrée et de sortie se déduisent de `api_in` et de `api_out`. L'OpenAPI de l'org les publie.
+
+| Besoin | Nœud derrière `api_in` |
+|---|---|
+| Lire une base ou une Table | `named_request` : paramètres liés, aucun SQL construit depuis l'appel. L'auteur du flow choisit une Table synchronisée ou la source en direct |
+| Lire des objets | Lecture d'objets, avec les droits et les marquages de l'appelant (D801) |
+| Appliquer un modèle | `predict`, à créer |
+| Agent spécialisé | Nœud agent avec un `scope` : types et actions permis. Le reste est refusé et tracé. L'agent ne garde aucune mémoire entre deux appels : ce qui dure va dans un objet |
+| Écrire | `object_upsert`, transition ou connecteur externe, toujours par D563 |
+| Étape humaine | Transition à approbation, ou mode `human` ou `chain` : le run passe en `waiting_human` |
+
+**Action physique.** L'exposition d'un flow qui agit sur un device est refusée jusqu'au lot OP10. Ensuite, l'exploitant règle les accès et le mode, comme pour tout flow. Les protections de D564 (enveloppe, fraîcheur, acquittement, classes) restent obligatoires.
+
+**Raccourcis de l'UI** : « Exposer cette requête », « Exposer ce modèle » et « Exposer cet agent » créent un flow minimal `api_in → nœud → api_out`. L'utilisateur peut ensuite l'enrichir comme tout flow.
+
+### 3.5 Modes d'appel
+
+| Mode | Réponse |
+|---|---|
+| `sync` | `200` et la sortie. Après `sync_timeout` : `504`, et PNeX annule le run. |
+| `async` | `202`, `run_id` et `Location: /runs/{id}`. |
+| `auto` (défaut) | Attend `sync_timeout`. Puis `200` si le run a fini, sinon `202`. |
+
+Un run qui passe en `waiting_human` répond tout de suite `202` et son `run_id`, même en mode `sync`. PNeX ne l'annule pas.
+
+### 3.6 Cycle d'un run
+
+```mermaid
+stateDiagram-v2
+  [*] --> queued
+  queued --> running
+  running --> waiting_human : étape humaine
+  waiting_human --> running : acceptée
+  waiting_human --> failed : rejetée ou expirée
+  running --> succeeded
+  running --> failed
+  queued --> cancelled
+  running --> cancelled
+  waiting_human --> cancelled
+```
+
+En `waiting_human`, le run donne l'id de la proposition, son `assignee` et son `due_at`. L'appelant lit la suite par `GET /runs/{id}`, ou en direct par le flux SSE `GET /runs/{id}/events`. Il peut aussi donner une `callback_url` à l'appel : PNeX y envoie un callback signé (HMAC).
+
+### 3.7 Kits FDE
+
+Un kit livre un cas d'usage complet. Il peut contenir :
+
+- des types d'ontologie, ou des extensions de types communs
+- des pipelines, des flows, des déclencheurs et des transitions
+- des expositions et des écrans d'application
+- des compétences et des prompts
+- des fixtures et des tests.
+
+Le format, les slots, les besoins et les paramètres sont ceux de `hub.md`. Les expositions d'un kit forment son interface publique. Un kit ne dépend pas d'un autre kit. Il dépend seulement de l'ontologie commune et d'une plage de versions de PNeX.
+
+**Ontologie commune.** Les types de base sont : Organisation, Personne, Équipe, Site, Actif, Article, Commande, Facture, Paiement, Ticket, Document, Contrat. Un client les étend sans les casser. Un type entre dans la liste seulement si trois kits en ont besoin.
+
+**Catalogue.** Chaque kit déclare son secteur, son processus, ses connecteurs requis, sa maturité (`draft`, `deployed`, `verified`) et sa plage de versions de PNeX. Le catalogue ajoute le nombre d'installations. Il cherche sur ces champs et signale les doublons probables. Les kits payants (D562) sont dans le même catalogue, avec une marque et un filtre.
+
+**Retour vers le noyau.** Ce que trois kits refont devient un type commun, un nœud natif ou un kit officiel.
+
+### 3.8 Connecteurs vérifiés
+
+`connectors/inventory.csv` liste 1 860 services, dont 651 générés et 1 vérifié (2026-12-19). Les services auto-hébergeables passent en premier. Leurs piles locales existent déjà (Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch). Les outils les plus courants suivent : comptabilité, banque, CRM, messagerie, suite bureautique, ERP. Chaque connecteur doit passer la preuve contre un vrai serveur (`connector-catalog.md` §3.5), en lecture et en écriture. Une écriture vers une source externe passe par D563 (D1327).
+
+### 3.9 Petite et grande organisation
+
+| | Petite organisation | Grande organisation |
+|---|---|---|
+| **Déploiement** | SaaS, en un clic | Auto-hébergé |
+| **Création** | « Décris ta tâche » : un agent génère le kit, dépose une proposition, une personne valide | FDE, kits et taps privés |
+| **Identité** | Comptes locaux, OIDC | SSO SAML, provisioning SCIM |
+| **Cycle de vie** | Une seule instance | Promotion de dev vers prod par les branches (D556) |
+| **Audit** | Dans PNeX | Export vers le SIEM du client |
+
+### 3.10 Travail d'un FDE chez un client
+
+L'accès du FDE est tracé et limité dans le temps. Il développe sur des données pseudonymisées (D805). Chaque client a son tap privé. Le code d'un client ne passe chez un autre que par une publication explicite.
+
+## 4. Exigences
+
+1. Un run accepté (`202`) et un événement de déclencheur ne doivent jamais se perdre (D1294).
+2. La même `Idempotency-Key` pendant 24 h doit rendre le même `run_id`.
+3. Une entrée hors schéma doit répondre `422` sans créer de run.
+4. Aucun chemin (API, MCP, déclencheur, agent) ne doit contourner la porte D563.
+5. Une lecture derrière une exposition doit appliquer les droits et les marquages de l'appelant (D801).
+6. Chaque transition, run et décision doit avoir une trace : qui, quoi, preuves, version du flow et de la compétence.
+7. Le quota et la consommation doivent se compter par appelant et par kit (D1100 étendue).
+8. Un contenu au-delà du seuil doit passer par S3 (D1339).
+9. Un kit doit refuser de s'installer sur une version de PNeX hors de sa plage.
+10. La CI des taps doit rejouer les tests de chaque kit à chaque release de PNeX.
+11. Un kit ne doit contenir ni ID local, ni secret, ni nom de client.
+12. Le serveur doit refuser d'exposer un flow à action physique avant OP10, par l'API comme par MCP.
+13. Un callback doit passer la garde de sortie (R8, `security.md`), car l'appelant choisit son adresse.
+
+## 5. Décisions
+
+Statut : proposées le 2026-12-19, aucune codée. Les réponses de Shan (§5.1) les précisent. La colonne « Demande » garde le numéro d'origine.
+
+| Décision | Demande | Contenu |
+|---|---|---|
+| **D1411** | BA1 | L'exécutant (`by`) se déclare sur la transition, dans le pack. |
+| **D1412** | BA2 | Le mode D563 d'une transition est un réglage de l'org. |
+| **D1413** | BA3 | Le déclencheur `object.entered_state` est une option de `ontology_trigger`. Il passe par `flow_events`. |
+| **D1414** | BA4 | Un pipeline ne déclenche rien par défaut (D998). |
+| **D1415** | BA5 | Une seule vue processus sert à la conception et au pilotage. |
+| **D1416** | BA6 | Le flow est le seul objet exposable. Requête, modèle et agent sont des nœuds. |
+| **D1417** | BA6b | L'exposition se déclare sur `api_in`, versionnée avec le flow. `api_out` donne la réponse. |
+| **D1418** | BA6c | Le mapping d'appel est déclaratif, sans code. Les paramètres d'une requête restent liés. |
+| **D1419** | BA6d | Un nœud agent a un périmètre d'ontologie (types, actions). Tout ce qui en sort est refusé et tracé. |
+| **D1420** | BA6e | Un nouveau besoin fait évoluer un nœud, jamais un second mécanisme d'exposition. |
+| **D1421** | BA6f | Les raccourcis « Exposer cette requête », « ce modèle », « cet agent » créent un flow minimal. |
+| **D1422** | BA6g | `run_as` se déclare sur `api_in` : `caller` par défaut, ou un compte de service dédié, créé par un admin. |
+| **D1423** | BA7 | Il y a trois modes d'appel. `auto` est le défaut. |
+| **D1424** | BA8 | `waiting_human` fait partie du contrat public. |
+| **D1425** | BA9 | Le callback est signé. Seul l'appelant fixe sa cible. |
+| **D1426** | BA10 | Il n'y a pas de route anonyme. |
+| **D1427** | BA11 | MCP sert les mêmes expositions, avec les mêmes schémas et les mêmes droits (D1156). |
+| **D1428** | BA12 | Un changement de schéma incompatible crée une nouvelle version de route. |
+| **D1429** | BA13 | Le kit est l'unité de livraison d'un cas d'usage. |
+| **D1430** | BA14 | Les expositions d'un kit forment son interface publique. |
+| **D1431** | BA15 | L'ontologie commune reste courte, selon la règle des trois kits. |
+| **D1432** | BA16 | Chaque client a son tap privé. |
+| **D1433** | BA17 | La maturité d'un kit est `draft`, `deployed` ou `verified`. |
+| **D1434** | BA18 | Un connecteur compte seulement s'il est vérifié. |
+| **D1435** | BA19 | SSO SAML et SCIM ouvrent l'entrée des grands comptes. |
+| **D1436** | BA20 | « Décris ta tâche » produit une proposition, jamais un déploiement direct. |
+
+### 5.1 Réponses de Shan (2026-12-19)
+
+| Question | Réponse |
+|---|---|
+| **Q-BA1** Attente d'une personne | `202` immédiat, même en mode `sync` |
+| **Q-BA2** Flux SSE d'un run | Oui, livré avec les nœuds `api_in` et `api_out` (BA-L4) |
+| **Q-BA3** Route publique sans compte | Seulement si un client réel la demande |
+| **Q-BA4** Dépendance entre kits | Non |
+| **Q-BA5** Premiers connecteurs | Les services auto-hébergeables |
+| **Q-BA6** Kits payants | Même catalogue |
+| **Q-BA7** Base externe | Table synchronisée ou source en direct, au choix de l'auteur du flow |
+| **Q-BA8** Mémoire d'un agent par appelant | Non |
+| **Q-BA9** Compte de service de `run_as` | Un par exposition, créé par un admin de l'org |
+| **Q-BA10** `mode` dans le pack | Retiré : seule l'org règle le mode |
+| **Q-BA11** Sens de `by: human` | Transition réservée à une personne. Un accord se demande par `approval` |
+| **Q-BA12** Déclencheur sur état | Extension de `ontology_trigger` |
+| **Q-BA13** Action physique exposée | Permise avec OP10, sous les protections de D564. Refusée avant |
+
+## 6. Interfaces
+
+### 6.1 Transitions avec exécutant
+
+`by`, `agent`, `flow`, `due` et `escalate_to` sont nouveaux. `approval` est le champ codé de D1062.
+
+```yaml
+transitions:
+  - from: requested
+    to: qualified
+    by: agent
+    agent: purchase-qualifier
+  - from: qualified
+    to: approved
+    by: human
+    approval:
+      - { who: { kind: role, ref: manager }, count: 1 }
+    due: 48h
+    escalate_to: role:director
+  - from: approved
+    to: ordered
+    by: flow
+    flow: erp-order
+```
+
+### 6.2 Flow exposé
+
+```yaml
+nodes:
+  - id: in
+    kind: api_in
+    route: orders/{customer_id}        # GET /api/v1/x/orders/{customer_id}
+    method: GET
+    mode: sync
+    map:
+      customer_id: path.customer_id
+      since: query.since | default("30d")
+      limit: query.limit | max(500)
+    callers: [role:portal]
+    run_as: caller                     # caller | service_account:<name>
+  - id: q
+    kind: named_request                # D1240, bound parameters
+    request: open_orders_by_customer
+  - id: out
+    kind: api_out
+    body: { orders: payload.rows }
+```
+
+### 6.3 CLI des kits
+
+Ces commandes complètent celles de `hub.md` §6.
+
+| Commande | Effet |
+|---|---|
+| `pnex kit new` | Crée un squelette. Un agent peut le générer depuis une description |
+| `pnex kit test` | Installe le kit sur une instance éphémère, charge les fixtures et lance les tests |
+| `pnex kit publish` | Publie sur un tap public ou privé |
+| `pnex kit install`, `pnex kit bind` | Installe le kit, puis lie ses slots chez le client |
+
+## 7. Reste à faire
+
+| Lot | Contenu | Dépend de |
+|---|---|---|
+| BA-L0 | D1294 | — |
+| BA-L1 | Exécutant par transition, mode en réglage de l'org | D1062 |
+| BA-L2 | Déclencheur sur état | BA-L0 |
+| BA-L3 | Premier pack à transitions : bon de travail de maintenance | BA-L1, BA-L2 |
+| BA-L4 | Nœuds `api_in` et `api_out` (modes, mapping d'appel, `waiting_human`, callback, flux SSE), raccourci « Exposer cette requête » | BA-L0 |
+| BA-L4b | Raccourcis modèle et agent, nœud agent à périmètre d'ontologie | BA-L4 |
+| BA-L5 | Vue processus | BA-L3 |
+| BA-L6 | Kits P1–P3 de `hub.md` et ontologie commune | BA-L3 |
+| BA-L7 | Exposition par MCP | BA-L4 |
+| BA-L8 | Connecteurs vérifiés prioritaires | — |
+| BA-L9 | SAML, SCIM, export d'audit | — |
+| BA-L10 | « Décris ta tâche » | BA-L6 |
+
+Aucune question ouverte.
