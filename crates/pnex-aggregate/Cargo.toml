@@ -1,0 +1,12 @@
+[package]
+name = "pnex-aggregate"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Turns a stream of JSON events into series by entity and time step (live-monitoring.md D1392, D1393)"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }

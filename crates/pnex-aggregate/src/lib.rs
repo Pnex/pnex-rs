@@ -1,0 +1,514 @@
+//! Events in, series out (live-monitoring.md D1392, D1393): counts, sums, minimums and
+//! maximums by entity over fixed time steps. Declared, never a script. No event is kept:
+//! only the fields the declaration names are read, then added up.
+//!
+//! The caller owns the source and the clock. It pushes events, closes the steps that are
+//! over, writes their points, and only then commits its position. After a crash it reads
+//! again from that position with the same `closed_before`: an event of a step already
+//! written is dropped, so no event counts twice.
+
+mod fields;
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+
+use fields::{Cell, Fields};
+use serde::{Deserialize, Serialize};
+
+/// Longest entity value kept, in bytes: an event cannot grow the memory by its text.
+const VALUE_MAX: usize = 256;
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TimeUnit {
+    #[default]
+    Rfc3339,
+    Seconds,
+    Millis,
+    Micros,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Function {
+    Count,
+    Sum,
+    Min,
+    Max,
+}
+
+/// Keeps the events whose field has one of these values, as text.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Filter {
+    pub field: String,
+    #[serde(rename = "in")]
+    pub values: BTreeSet<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Measure {
+    pub name: String,
+    pub function: Function,
+    /// The number read; none for a count.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub field: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub only: Option<Filter>,
+}
+
+/// Fields are paths with dots: `user.name`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Spec {
+    pub time: String,
+    #[serde(default)]
+    pub time_unit: TimeUnit,
+    /// What an entity is: one series per distinct values of these fields.
+    pub by: Vec<String>,
+    pub step_secs: u32,
+    pub measures: Vec<Measure>,
+    /// Entities of one step at most; the events of the others are counted as `overflow`.
+    pub max_entities: usize,
+}
+
+impl Spec {
+    /// First thing wrong, as `field token`.
+    pub fn violation(&self) -> Option<&'static str> {
+        if self.time.is_empty() {
+            return Some("time required");
+        }
+        if self.by.is_empty() || self.by.iter().any(String::is_empty) {
+            return Some("by required");
+        }
+        if !(1..=86_400).contains(&self.step_secs) {
+            return Some("step_secs range:1:86400");
+        }
+        if self.max_entities == 0 {
+            return Some("max_entities required");
+        }
+        let names: BTreeSet<&str> = self.measures.iter().map(|m| m.name.as_str()).collect();
+        if names.is_empty() || names.contains("") || names.len() != self.measures.len() {
+            return Some("measures invalid");
+        }
+        let wrong = |m: &Measure| (m.function == Function::Count) == m.field.is_some();
+        self.measures
+            .iter()
+            .any(wrong)
+            .then_some("measures.field invalid")
+    }
+}
+
+/// One value of one series: the step starts at `at` (Unix seconds).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Point {
+    pub measure: String,
+    /// In the order of [`Spec::by`].
+    pub entity: Vec<String>,
+    pub at: i64,
+    pub value: f64,
+}
+
+/// What became of the events, since the start.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
+pub struct Stats {
+    pub counted: u64,
+    /// No JSON, no time, or no entity.
+    pub unreadable: u64,
+    /// Of a step already closed.
+    pub late: u64,
+    /// Dated after the clock of the caller.
+    pub future: u64,
+    /// Of an entity past [`Spec::max_entities`].
+    pub overflow: u64,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct Sum {
+    count: u64,
+    sum: f64,
+    min: f64,
+    max: f64,
+}
+
+const EMPTY: Sum = Sum {
+    count: 0,
+    sum: 0.0,
+    min: f64::INFINITY,
+    max: f64::NEG_INFINITY,
+};
+
+impl Sum {
+    fn add(&mut self, v: f64) {
+        self.count += 1;
+        self.sum += v;
+        self.min = self.min.min(v);
+        self.max = self.max.max(v);
+    }
+
+    /// `None` when no event of the step had the measure. A count of none is 0.
+    fn value(&self, f: Function) -> Option<f64> {
+        match f {
+            Function::Count => Some(self.count as f64),
+            _ if self.count == 0 => None,
+            Function::Sum => Some(self.sum),
+            Function::Min => Some(self.min),
+            Function::Max => Some(self.max),
+        }
+    }
+}
+
+pub struct Aggregator {
+    spec: Spec,
+    fields: Fields,
+    /// Where each measure reads its number and its filter.
+    reads: Vec<(Option<usize>, Option<usize>)>,
+    steps: BTreeMap<i64, HashMap<String, Vec<Sum>>>,
+    closed_before: i64,
+    stats: Stats,
+    /// Reused between events.
+    key: String,
+}
+
+impl Aggregator {
+    /// `closed_before`: what [`Self::closed_before`] said when the position the caller
+    /// reads from was committed; 0 for a first run.
+    pub fn new(spec: Spec, closed_before: i64) -> Result<Self, &'static str> {
+        if let Some(v) = spec.violation() {
+            return Err(v);
+        }
+        let mut fields = Fields::default();
+        fields.slot(&spec.time);
+        for b in &spec.by {
+            fields.slot(b);
+        }
+        let reads = spec
+            .measures
+            .iter()
+            .map(|m| {
+                let only = m.only.as_ref().map(|f| fields.slot(&f.field));
+                (m.field.as_ref().map(|f| fields.slot(f)), only)
+            })
+            .collect();
+        Ok(Self {
+            spec,
+            fields,
+            reads,
+            steps: BTreeMap::new(),
+            closed_before,
+            stats: Stats::default(),
+            key: String::new(),
+        })
+    }
+
+    /// Adds one event; `now` is the clock, in Unix seconds. An event dated after the step
+    /// that follows is refused: it would close every step before it.
+    pub fn push(&mut self, event: &[u8], now: i64) {
+        let Some(cells) = self.fields.read(event) else {
+            self.stats.unreadable += 1;
+            return;
+        };
+        let cell = |path: &str| cells[self.fields.known(path)].as_ref();
+        let Some(at) = cell(&self.spec.time).and_then(|c| c.time(self.spec.time_unit)) else {
+            self.stats.unreadable += 1;
+            return;
+        };
+        let step = i64::from(self.spec.step_secs);
+        let start = at.div_euclid(step) * step;
+        if start < self.closed_before {
+            self.stats.late += 1;
+            return;
+        }
+        if start > now + step {
+            self.stats.future += 1;
+            return;
+        }
+        self.key.clear();
+        for b in &self.spec.by {
+            let Some(c) = cell(b) else {
+                self.stats.unreadable += 1;
+                return;
+            };
+            c.with_text(|t| push_part(&mut self.key, t));
+        }
+        let entities = self.steps.entry(start).or_default();
+        if !entities.contains_key(&self.key) {
+            if entities.len() >= self.spec.max_entities {
+                self.stats.overflow += 1;
+                return;
+            }
+            entities.insert(self.key.clone(), vec![EMPTY; self.spec.measures.len()]);
+        }
+        let sums = entities.get_mut(&self.key).expect("inserted above");
+        for ((m, (number, only)), sum) in self.spec.measures.iter().zip(&self.reads).zip(sums) {
+            if let (Some(f), Some(slot)) = (&m.only, only) {
+                let kept = cells[*slot]
+                    .as_ref()
+                    .is_some_and(|c| c.with_text(|t| f.values.contains(t)));
+                if !kept {
+                    continue;
+                }
+            }
+            match number {
+                None => sum.add(1.0),
+                Some(slot) => {
+                    if let Some(v) = cells[*slot].as_ref().and_then(Cell::number) {
+                        sum.add(v);
+                    }
+                }
+            }
+        }
+        self.stats.counted += 1;
+    }
+
+    /// Ends the steps that are over at `time` (Unix seconds) and gives their points. A
+    /// later event of one of them is late.
+    pub fn close(&mut self, time: i64) -> Vec<Point> {
+        let step = i64::from(self.spec.step_secs);
+        let before = time.div_euclid(step) * step;
+        if before <= self.closed_before {
+            return Vec::new();
+        }
+        self.closed_before = before;
+        let open = self.steps.split_off(&before);
+        let over = std::mem::replace(&mut self.steps, open);
+        let mut out = Vec::new();
+        for (at, entities) in over {
+            for (key, sums) in entities {
+                let entity = parts(&key);
+                for (m, sum) in self.spec.measures.iter().zip(&sums) {
+                    if let Some(value) = sum.value(m.function) {
+                        out.push(Point {
+                            measure: m.name.clone(),
+                            entity: entity.clone(),
+                            at,
+                            value,
+                        });
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// Start of the first step still open to events: committed with the position.
+    pub fn closed_before(&self) -> i64 {
+        self.closed_before
+    }
+
+    pub fn stats(&self) -> Stats {
+        self.stats
+    }
+}
+
+/// `3:abc`: no value can pass for two.
+fn push_part(key: &mut String, value: &str) {
+    use std::fmt::Write;
+    let end = value.floor_char_boundary(VALUE_MAX);
+    let _ = write!(key, "{end}:");
+    key.push_str(&value[..end]);
+}
+
+fn parts(mut key: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    while let Some((len, rest)) = key.split_once(':') {
+        let (value, next) = rest.split_at(len.parse().unwrap_or(rest.len()));
+        out.push(value.to_string());
+        key = next;
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::{json, Value};
+
+    const T: i64 = 1_797_674_400;
+
+    fn spec(v: Value) -> Spec {
+        serde_json::from_value(v).unwrap()
+    }
+
+    fn logins() -> Spec {
+        spec(json!({
+            "time": "at", "time_unit": "seconds", "by": ["user.name", "host"],
+            "step_secs": 60, "max_entities": 3,
+            "measures": [
+                {"name": "failures", "function": "count",
+                 "only": {"field": "outcome", "in": ["failure", "denied"]}},
+                {"name": "bytes", "function": "sum", "field": "bytes"},
+                {"name": "slowest", "function": "max", "field": "ms"},
+                {"name": "fastest", "function": "min", "field": "ms"}
+            ]
+        }))
+    }
+
+    fn push(a: &mut Aggregator, v: Value) {
+        a.push(v.to_string().as_bytes(), T + 60);
+    }
+
+    fn values(points: &[Point], measure: &str) -> Vec<(String, i64, f64)> {
+        let mut out: Vec<_> = points
+            .iter()
+            .filter(|p| p.measure == measure)
+            .map(|p| (p.entity.join("/"), p.at - T, p.value))
+            .collect();
+        out.sort_by(|a, b| (a.1, &a.0).cmp(&(b.1, &b.0)));
+        out
+    }
+
+    #[test]
+    fn events_add_up_by_entity_and_step() {
+        let mut a = Aggregator::new(logins(), 0).unwrap();
+        let event = |s: i64, user: &str, outcome: &str, ms: f64| {
+            json!({"noise": {"user": [1, {"name": "x"}]},
+            "at": T + s, "user": {"name": user, "id": 4}, "host": "h1", "outcome": outcome,
+            "bytes": 10, "ms": ms})
+        };
+        push(&mut a, event(0, "ada", "failure", 5.0));
+        push(&mut a, event(59, "ada", "denied", 1.5));
+        push(&mut a, event(30, "bob", "success", 9.0));
+        push(&mut a, event(60, "ada", "failure", 2.0));
+        let first = a.close(T + 119);
+        let (ada, bob) = ("ada/h1".to_string(), "bob/h1".to_string());
+        // A count of none is a point: the series goes on at 0.
+        let failures = [(ada.clone(), 0, 2.0), (bob.clone(), 0, 0.0)];
+        assert_eq!(values(&first, "failures"), failures);
+        assert_eq!(
+            values(&first, "bytes"),
+            [(ada.clone(), 0, 20.0), (bob.clone(), 0, 10.0)]
+        );
+        assert_eq!(
+            values(&first, "slowest"),
+            [(ada.clone(), 0, 5.0), (bob.clone(), 0, 9.0)]
+        );
+        assert_eq!(
+            values(&first, "fastest"),
+            [(ada.clone(), 0, 1.5), (bob, 0, 9.0)]
+        );
+        assert!(a.close(T + 119).is_empty(), "closed once");
+        assert_eq!(values(&a.close(T + 120), "failures"), [(ada, 60, 1.0)]);
+        assert_eq!(a.stats().counted, 4);
+    }
+
+    #[test]
+    fn a_crash_neither_loses_nor_doubles_an_event() {
+        let event = |s: i64| json!({"at": T + s, "user": {"name": "ada"}, "host": "h", "outcome": "failure"});
+        // Out of order around the limit of the step.
+        let log = [event(10), event(61), event(20), event(70), event(80)];
+        let mut a = Aggregator::new(logins(), 0).unwrap();
+        log[..4].iter().for_each(|e| push(&mut a, e.clone()));
+        assert_eq!(values(&a.close(T + 60), "failures")[0].2, 2.0);
+        // Crash. The position committed is before the first event of the open step: the
+        // events from 61 come again, one of them of the step already written.
+        let mut b = Aggregator::new(logins(), a.closed_before()).unwrap();
+        log[1..].iter().for_each(|e| push(&mut b, e.clone()));
+        let again = values(&b.close(T + 120), "failures");
+        assert_eq!(again, [("ada/h".to_string(), 60, 3.0)]);
+        assert_eq!(b.stats().late, 1);
+    }
+
+    #[test]
+    fn what_cannot_count_is_counted_apart() {
+        let mut a = Aggregator::new(logins(), T).unwrap();
+        let event = |s: i64, user: Value| json!({"at": T + s, "user": {"name": user}, "host": "h"});
+        a.push(b"not json", T);
+        a.push(b"[1]", T);
+        push(&mut a, json!({"at": T, "host": "h"}));
+        push(
+            &mut a,
+            json!({"at": "soon", "user": {"name": "a"}, "host": "h"}),
+        );
+        push(&mut a, event(-1, json!("a")));
+        push(&mut a, event(86_400 * 365, json!("a")));
+        for i in 0..5 {
+            push(&mut a, event(0, json!(i)));
+        }
+        // The entities that were there still count.
+        push(&mut a, event(0, json!(0)));
+        let want = Stats {
+            counted: 4,
+            unreadable: 4,
+            late: 1,
+            future: 1,
+            overflow: 2,
+        };
+        assert_eq!(a.stats(), want);
+    }
+
+    #[test]
+    fn an_entity_value_never_passes_for_another() {
+        let mut a = Aggregator::new(logins(), 0).unwrap();
+        for (user, host) in [("a", "b1:c"), ("a1:b", "c"), ("é:\"\\\n", "")] {
+            push(
+                &mut a,
+                json!({"at": T, "user": {"name": user}, "host": host}),
+            );
+        }
+        let points = a.close(T + 60);
+        let mut seen: Vec<_> = points
+            .iter()
+            .filter(|p| p.measure == "failures")
+            .map(|p| p.entity.clone())
+            .collect();
+        seen.sort();
+        assert_eq!(seen, [["a", "b1:c"], ["a1:b", "c"], ["é:\"\\\n", ""]]);
+        // A long one is cut, on a character.
+        push(
+            &mut a,
+            json!({"at": T + 60, "user": {"name": "é".repeat(500)}, "host": "h"}),
+        );
+        assert_eq!(a.close(T + 120)[0].entity[0], "é".repeat(128));
+    }
+
+    #[test]
+    fn times_are_read_in_their_unit() {
+        for (unit, at) in [
+            ("rfc3339", json!("2026-12-19T11:00:00.5+01:00")),
+            ("seconds", json!(T as f64 + 0.5)),
+            ("millis", json!(T * 1000)),
+            ("micros", json!(T * 1_000_000)),
+        ] {
+            let mut s = logins();
+            s.time_unit = serde_json::from_value(json!(unit)).unwrap();
+            let mut a = Aggregator::new(s, 0).unwrap();
+            push(
+                &mut a,
+                json!({"at": at, "user": {"name": "a"}, "host": "h"}),
+            );
+            assert_eq!(a.close(T + 60)[0].at, T, "{unit}");
+        }
+    }
+
+    #[test]
+    fn numbers_survive_arbitrary_precision() {
+        let n = |t: &str| json!({"$serde_json::private::Number": t});
+        let mut a = Aggregator::new(logins(), 0).unwrap();
+        let event = |ms: &str| {
+            json!({"at": n(&T.to_string()), "user": {"name": n("42")}, "host": "h",
+            "bytes": n("-3"), "ms": n(ms)})
+        };
+        push(&mut a, event("1.5"));
+        push(&mut a, event("7"));
+        let points = a.close(T + 60);
+        let one = |m: &str| values(&points, m)[0].clone();
+        assert_eq!(one("slowest"), ("42/h".into(), 0, 7.0));
+        assert_eq!(one("bytes").2, -6.0);
+    }
+
+    #[test]
+    fn a_wrong_declaration_is_refused() {
+        let with = |k: &str, v: Value| {
+            let mut s = serde_json::to_value(logins()).unwrap();
+            s[k] = v;
+            Aggregator::new(spec(s), 0).err()
+        };
+        assert_eq!(with("by", json!([])), Some("by required"));
+        assert_eq!(with("step_secs", json!(0)), Some("step_secs range:1:86400"));
+        assert_eq!(with("measures", json!([])), Some("measures invalid"));
+        let no_field = json!([{"name": "x", "function": "sum"}]);
+        assert_eq!(with("measures", no_field), Some("measures.field invalid"));
+        assert_eq!(with("step_secs", json!(60)), None);
+    }
+}

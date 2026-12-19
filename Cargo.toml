@@ -45,6 +45,8 @@ members = [
     "crates/pnex-node-memory",
     # Predictive telemetry (augurs): anomaly + forecast flow nodes.
     "crates/pnex-node-predict",
+    # Events of a client's broker added up as series (live-monitoring.md D1392).
+    "crates/pnex-aggregate",
     # CoolProp in-process (thermophysical properties) — C++ vendored in
     # vendor/CoolProp, exception-guards patch applied at build time.
     "crates/pnex-coolprop-sys",
