@@ -21,6 +21,106 @@ pub struct OutpostClaim {
     /// What its policy allows, sent until one call succeeds; absent = as announced before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reads: Option<Vec<OutpostRead>>,
+    /// The streams its policy follows (live-monitoring.md D1392), sent with `reads`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub subscriptions: Option<Vec<OutpostSubscription>>,
+}
+
+/// A stream an outpost reads at the client and adds up as series: the columns it gives,
+/// never where nor how it reads them.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostSubscription {
+    pub name: String,
+    /// What an entity is: one text column each.
+    pub by: Vec<String>,
+    /// One number column each.
+    pub measures: Vec<String>,
+    pub step_secs: u32,
+    /// Entities of one step at most.
+    pub max_entities: u32,
+}
+
+/// Series (entities × measures) an org follows at most (Q-SV4).
+pub const SERIES_MAX: usize = 10_000;
+pub const SUBSCRIPTIONS_MAX: usize = 20;
+/// Columns every Table of series starts with: the start of the step, and the identifier
+/// that stands for the entity in the metrics.
+pub const SERIES_COLUMNS: [&str; 2] = ["at", "series"];
+
+/// A column of a Table of series: written without quotes in SQL.
+pub fn series_column_is_valid(name: &str) -> bool {
+    name.len() <= NAME_MAX
+        && name.starts_with(|c: char| c.is_ascii_lowercase())
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+        && !SERIES_COLUMNS.contains(&name)
+}
+
+impl OutpostSubscription {
+    pub fn is_valid(&self) -> bool {
+        let mut seen = std::collections::BTreeSet::new();
+        name_is_valid(&self.name)
+            && !self.by.is_empty()
+            && !self.measures.is_empty()
+            && (1..=86_400).contains(&self.step_secs)
+            && self.max_entities > 0
+            && self.series() <= SERIES_MAX
+            && self
+                .by
+                .iter()
+                .chain(&self.measures)
+                .all(|c| series_column_is_valid(c) && seen.insert(c))
+    }
+
+    pub fn series(&self) -> usize {
+        self.measures
+            .len()
+            .saturating_mul(self.max_entities as usize)
+    }
+}
+
+/// The rows of one finished step.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostSeries {
+    /// The subscription.
+    pub name: String,
+    /// Start of the step, Unix seconds, a multiple of `step_secs`. A step already kept is
+    /// kept once: sending it again changes nothing.
+    pub at: i64,
+    pub rows: Vec<OutpostSeriesRow>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostSeriesRow {
+    /// In the order of `by`.
+    pub entity: Vec<String>,
+    /// In the order of `measures`.
+    pub values: Vec<Option<f64>>,
+}
+
+/// A subscription as the org sees it, with the Table that receives it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostSubscriptionView {
+    #[serde(flatten)]
+    pub subscription: OutpostSubscription,
+    /// Chosen by a person; nothing comes in before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub dataset_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dataset_name: Option<String>,
+    /// End of the last step kept.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub kept_until: Option<String>,
+    /// Machine code of what stops it, until a step passes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
 }
 
 /// A read an outpost can play, as it announces it (D1334): never the text of the request,
@@ -180,6 +280,10 @@ pub struct OutpostUpdate {
     /// outpost's journal (D1325): PneX compares it with its own each hour. Empty: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub journal_stream: Option<String>,
+    /// The Table that receives each subscription named here, empty for none; the others
+    /// keep theirs. Also needs `datasets:write`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tables: Option<BTreeMap<String, String>>,
 }
 
 /// A log stream name: letters, digits and `_`, 64 at most.
@@ -235,6 +339,9 @@ pub struct OutpostView {
     /// The reads its policy allows, as it announced them last. `approval` counts the rules
     /// of the org.
     pub reads: Vec<OutpostRead>,
+    /// The streams its policy follows, as it announced them last.
+    #[serde(default)]
+    pub subscriptions: Vec<OutpostSubscriptionView>,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub last_seen_at: Option<String>,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]

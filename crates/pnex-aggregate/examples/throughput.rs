@@ -14,7 +14,7 @@ const START: i64 = 1_797_674_400;
 
 fn main() {
     let spec: Spec = serde_json::from_value(json!({
-        "time": "@timestamp", "by": ["user.name"], "step_secs": 60, "max_entities": 10_000,
+        "time": "@timestamp", "by": [{"name": "account", "field": "user.name"}], "step_secs": 60, "max_entities": 10_000,
         "measures": [
             {"name": "failures", "function": "count", "only": {"field": "event.outcome", "in": ["failure"]}},
             {"name": "bytes", "function": "sum", "field": "network.bytes"}
@@ -52,9 +52,9 @@ fn main() {
         let pushed = began.elapsed();
         let points = a.close(START + 60).len();
         let closed = began.elapsed() - pushed;
-        assert_eq!((a.stats().counted, points), (EVENTS as u64, 20_000));
+        assert_eq!((a.stats().counted, points), (EVENTS as u64, 10_000));
         println!(
-            "round {round}: {:>9.0} events/s, {size} bytes each, {points} points closed in {closed:?}",
+            "round {round}: {:>9.0} events/s, {size} bytes each, {points} rows closed in {closed:?}",
             EVENTS as f64 / pushed.as_secs_f64()
         );
     }

@@ -157,7 +157,7 @@ server {
     # Outposts: their client certificate is their only identity.
     location ^~ /api/v1/outpost/ {
         proxy_pass http://$pnex_backend;
-        client_max_body_size 2m;
+        client_max_body_size 8m;
     }
 
     location ^~ /api/v1/ota/firmware/ {

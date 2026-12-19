@@ -464,6 +464,10 @@ pub const OUTPOST_CODE_INVALID: &str = "outpost-code-invalid";
 pub const OUTPOST_CSR_INVALID: &str = "outpost-csr-invalid";
 /// Unknown, revoked or expired client certificate.
 pub const OUTPOST_UNAUTHORIZED: &str = "outpost-unauthorized";
+/// Nobody chose the Table of a subscription yet.
+pub const OUTPOST_SERIES_NO_TABLE: &str = "outpost-series-no-table";
+/// The subscriptions with a Table add up to more series than an org follows.
+pub const OUTPOST_SERIES_LIMIT: &str = "outpost-series-limit";
 
 // ── Org controls (D125–D127, viz.md) ──────────────────────
 
@@ -1467,6 +1471,8 @@ pub const ALL: &[&str] = &[
     OUTPOST_CODE_INVALID,
     OUTPOST_CSR_INVALID,
     OUTPOST_UNAUTHORIZED,
+    OUTPOST_SERIES_NO_TABLE,
+    OUTPOST_SERIES_LIMIT,
     FIELD_INVALID_BODY,
     REQUEST_INVALID,
     FLOW_INVALID,

@@ -933,6 +933,9 @@ pub struct Read<'a> {
     pub run: Option<Uuid>,
     /// The member who sent the file, when no pipeline writes.
     pub by: Option<i64>,
+    /// The subscription of an outpost, with the start and the end of the step (Unix
+    /// seconds): its position moves with the rows, or neither does.
+    pub step: Option<(Uuid, i64, i64)>,
 }
 
 /// Makes the transaction visible: the next version of the Iceberg table, then its
@@ -1038,6 +1041,19 @@ async fn commit(
             ],
         ))
         .await?;
+    }
+    if let Some((subscription, start, end)) = read.step {
+        let moved = tx
+            .execute_raw(stmt(
+                "UPDATE outpost_subscriptions SET kept_until = to_timestamp($3), error = NULL \
+                 WHERE id = $1 AND (kept_until IS NULL OR kept_until <= to_timestamp($2))",
+                vec![subscription.into(), start.into(), end.into()],
+            ))
+            .await?;
+        // The same step, sent twice at once, is already kept.
+        if moved.rows_affected() == 0 {
+            return Err(DatasetError::TransactionAborted);
+        }
     }
     tx.commit().await?;
     Ok(())
@@ -1160,11 +1176,24 @@ pub async fn append_batch(
     id: Uuid,
     batch: &arrow_array::RecordBatch,
 ) -> Result<DatasetTransaction, DatasetError> {
+    append_read(db, store, org_id, id, batch, Read::default()).await
+}
+
+/// [`append_batch`], saying what the rows come from.
+pub(crate) async fn append_read(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    org_id: i64,
+    id: Uuid,
+    batch: &arrow_array::RecordBatch,
+    read: Read<'_>,
+) -> Result<DatasetTransaction, DatasetError> {
     let (tx, rx) = tokio::sync::mpsc::channel(2);
     // The receiver is alive and has room: the sends cannot fail.
     let _ = tx.send(Some(batch.clone())).await;
     let _ = tx.send(None).await;
-    append_stream(db, store, org_id, id, rx)
+    let kind = DatasetTransactionKind::Append;
+    write_stream(db, store, org_id, id, kind, rx, read)
         .await?
         .ok_or(DatasetError::NotFound)
 }

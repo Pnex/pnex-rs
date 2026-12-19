@@ -499,7 +499,7 @@ fn speech_points(
 ) -> Vec<LabelledPoint> {
     let mut out: Vec<LabelledPoint> = speech_ms
         .map(|ms| LabelledPoint {
-            name: "media_speech_seconds",
+            name: "media_speech_seconds".into(),
             labels: vec![("stream", slug.to_string())],
             value: f64::from(ms) / 1000.0,
             timestamp_ms: ts,
@@ -510,7 +510,7 @@ fn speech_points(
         speaking_ms(speakers)
             .into_iter()
             .map(|(label, ms)| LabelledPoint {
-                name: "media_speaker_seconds",
+                name: "media_speaker_seconds".into(),
                 labels: vec![("stream", slug.to_string()), ("speaker", label)],
                 value: ms as f64 / 1000.0,
                 timestamp_ms: ts,
@@ -678,7 +678,7 @@ mod tests {
         let points = speech_points("inter", 1_000, Some(2500), &turns);
         let names: Vec<_> = points
             .iter()
-            .map(|p| (p.name, p.labels.clone(), p.value))
+            .map(|p| (&*p.name, p.labels.clone(), p.value))
             .collect();
         assert_eq!(
             names,

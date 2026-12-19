@@ -784,3 +784,104 @@ async fn an_agent_reads_by_name_and_sees_rows_only_once_opened() {
     })
     .await;
 }
+
+#[tokio::test]
+#[serial]
+async fn a_step_enters_the_chosen_table_once() {
+    with_app(|e| async move {
+        let body = json!({ "environment": "client-prod" });
+        let (_, made) = e.user(&e.alice, "POST", "/outposts", body).await;
+        let path = format!("/outposts/{}", made["outpost_id"].as_str().unwrap());
+        let (_, signed) = e.enrol("client-prod", made["code"].as_str().unwrap()).await;
+        let cert = cert(&signed);
+        let announce = |max: u32, by: &str| {
+            json!({
+                "environment": "client-prod", "policy_digest": "", "outpost_version": "",
+                "subscriptions": [{ "name": "logins", "by": [by], "measures": ["failures", "bytes"],
+                    "step_secs": 60, "max_entities": max }]
+            })
+        };
+        let at = chrono::Utc::now().timestamp() / 60 * 60 - 600;
+        let step = |at: i64, rows: Value| json!({ "name": "logins", "at": at, "rows": rows });
+        let ada = |n: f64| json!([{ "entity": ["ada"], "values": [n, null] }]);
+
+        // Said by the outpost, then waits for a person.
+        let (s, err) = e.machine(&cert, "actions/claim", announce(5000, "at")).await;
+        assert_eq!(s, 400, "a reserved column: {err}");
+        assert_eq!(e.machine(&cert, "series", step(at, ada(1.0))).await.0, 404);
+        assert_eq!(e.machine(&cert, "actions/claim", announce(5000, "account")).await.0, 204);
+        let (s, err) = e.machine(&cert, "series", step(at, ada(1.0))).await;
+        assert_eq!((s, err["error"].as_str()), (409, Some("outpost-series-no-table")));
+        assert_eq!(e.machine("", "series", step(at, ada(1.0))).await.0, 401);
+
+        // A Table of the org, for a subscription that exists.
+        let table = |name: &str| json!({ "name": name });
+        let (s, t) = e.user(&e.alice, "POST", "/datasets", table("login_failures")).await;
+        assert!(s < 300, "{t}");
+        let (_, other) = e.user(&e.bob, "POST", "/datasets", table("bob")).await;
+        let choose = |name: &str, id: &Value| json!({ "tables": { name: id } });
+        assert_eq!(e.user(&e.alice, "PATCH", &path, choose("logins", &other["id"])).await.0, 404);
+        assert_eq!(e.user(&e.alice, "PATCH", &path, choose("gone", &t["id"])).await.0, 404);
+        assert_eq!(e.user(&e.bob, "PATCH", &path, choose("logins", &other["id"])).await.0, 404);
+        let (s, seen) = e.user(&e.alice, "PATCH", &path, choose("logins", &t["id"])).await;
+        assert_eq!(s, 200, "{seen}");
+        assert_eq!(seen["subscriptions"][0]["dataset_name"], "login_failures");
+
+        // Malformed steps.
+        let ahead = at + 86_400;
+        for bad in [
+            step(at + 1, ada(1.0)),
+            step(ahead, ada(1.0)),
+            step(at, json!([])),
+            step(at, json!([{ "entity": ["a", "b"], "values": [1, 2] }])),
+            step(at, json!([{ "entity": ["a"], "values": [1] }])),
+        ] {
+            let (s, err) = e.machine(&cert, "series", bad.clone()).await;
+            assert_eq!(s, 400, "{bad}: {err}");
+        }
+
+        // Kept once, whatever comes again.
+        let two = json!([
+            { "entity": ["ada"], "values": [3.0, null] }, { "entity": ["bob"], "values": [0.0, 12.5] }
+        ]);
+        let (s, err) = e.machine(&cert, "series", step(at, two.clone())).await;
+        assert_eq!(s, 204, "{err}");
+        assert_eq!(e.machine(&cert, "series", step(at, two)).await.0, 204);
+        // The same step twice at once: one is refused or sees it kept, none doubles it.
+        let next = step(at + 60, ada(4.0));
+        let (a, b) = tokio::join!(
+            e.machine(&cert, "series", next.clone()),
+            e.machine(&cert, "series", next.clone())
+        );
+        assert!([a.0, b.0].contains(&204), "{a:?} {b:?}");
+        assert_eq!(e.machine(&cert, "series", next).await.0, 204);
+        let (_, t) = e.user(&e.alice, "GET", &format!("/datasets/{}", t["id"].as_str().unwrap()), json!({})).await;
+        assert_eq!(t["rows"], 3, "{t}");
+        let names: Vec<&str> = t["columns"].as_array().unwrap().iter().map(|c| c["name"].as_str().unwrap()).collect();
+        assert_eq!(names, ["at", "series", "account", "failures", "bytes"]);
+        let (_, seen) = e.user(&e.alice, "GET", &path, json!({})).await;
+        let until = seen["subscriptions"][0]["kept_until"].as_str().unwrap();
+        let until = chrono::DateTime::parse_from_rfc3339(until).unwrap().timestamp();
+        assert_eq!(until, at + 120);
+
+        // Other columns no longer fit the Table: said on the page, nothing written.
+        assert_eq!(e.machine(&cert, "actions/claim", announce(5000, "host")).await.0, 204);
+        let (s, err) = e.machine(&cert, "series", step(at + 120, ada(1.0))).await;
+        assert_eq!((s, err["error"].as_str()), (409, Some("dataset-schema-mismatch")), "{err}");
+        let (_, seen) = e.user(&e.alice, "GET", &path, json!({})).await;
+        assert_eq!(seen["subscriptions"][0]["error"], "dataset-schema-mismatch");
+
+        // A second outpost would pass what an org follows.
+        let body = json!({ "environment": "second" });
+        let (_, made) = e.user(&e.alice, "POST", "/outposts", body).await;
+        let path = format!("/outposts/{}", made["outpost_id"].as_str().unwrap());
+        let (_, signed) = e.enrol("second", made["code"].as_str().unwrap()).await;
+        let mut said = announce(1, "account");
+        said["environment"] = json!("second");
+        let second = self::cert(&signed);
+        assert_eq!(e.machine(&second, "actions/claim", said).await.0, 204);
+        let (s, err) = e.user(&e.alice, "PATCH", &path, choose("logins", &t["id"])).await;
+        assert_eq!((s, err["error"].as_str()), (409, Some("outpost-series-limit")), "{err}");
+    })
+    .await;
+}

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | SV1 (D1394), SV3 (D1395) et le crate d'agrégation `pnex-aggregate` (D1392) codés le 2026-12-19. SV0 est mesuré : la cible est tenue. SV1 couvre les séries et les appareils. Le reste est proposé. Shan a tranché toutes les questions sauf Q-SV2 le même jour. |
+| **Statut** | SV1 (D1394), SV3 (D1395) et le crate d'agrégation `pnex-aggregate` (D1392) codés le 2026-12-19. SV0 est mesuré : la cible est tenue. SV2a (Kafka, l'outpost, la Table et les métriques) est codé le même jour. SV1 couvre les séries et les appareils. Le reste est proposé. Shan a tranché toutes les questions sauf Q-SV2 le même jour. |
 | **Numérotation** | D1391–D1401, lots SV0–SV6, questions Q-SV1–Q-SV9. |
 | **Repose sur** | `it-operations.md` (D1001, D1002, D1012, D1018), `flow-engine.md` (§3.12, D1294), `runtime.md` (D1128), `pipelines.md` (D795, D1078), `notebooks.md` (NB2), `vision.md` §3.10, `cases.md` (K30), `analysis.md` (D829, D830) |
 
@@ -60,18 +60,41 @@ Les SIEM et les stores de logs n'offrent pas d'abonnement avec reprise. PNeX acc
 
 | Mode | Sources | Dans PNeX |
 |---|---|---|
-| **Broker en amont** | Kafka ou JetStream, placé par le client avant son SIEM | Nouveau : connecteurs `kafka` et `nats_jetstream` |
+| **Broker en amont** | Kafka ou JetStream, placé par le client avant son SIEM | Outpost, cible `kafka` de sa politique (SV2a). JetStream pas codé |
 | **Envoi par la source** | SIEM ou store de logs qui sait envoyer ses événements ou ses alertes par HTTP | Connecteur `webhook` et sa boîte `connector_inbox` (D795), avec les limites ci-dessous |
 | **Lecture avec curseur** | SIEM ou store de logs interrogeable par une API, historique | Proposé : D1002, lot IT1 d'`it-operations.md` |
 
-SV2 code le premier mode. Les trois modes passent par la même agrégation.
+SV2a code le premier mode avec Kafka. Les trois modes passent par la même agrégation.
 
 - L'outpost lit le broker et agrège chez le client. Les événements bruts ne quittent pas le client. Seules les séries partent vers PNeX.
 - Un flow ne lit jamais le broker : le runtime interdit les nœuds socket (`node_types.rs`, SEC-1).
 - L'outpost valide la position après l'écriture des séries dans PNeX. Un crash rejoue des événements et n'en perd aucun.
 - Un rejeu ne doit pas compter un événement deux fois. L'agrégation est donc idempotente par entité et par pas.
 - L'agrégation est déclarée (groupement, pas, mesure). Elle n'est pas un script. Un crate Rust la calcule sur des fenêtres fixes : compte, somme, minimum, maximum.
-- PNeX écrit chaque série à deux endroits. Les métriques servent au live, aux règles et aux tableaux de bord. La Table sert à l'entraînement et au SQL.
+- PNeX écrit chaque série à deux endroits. Les métriques servent au live, aux règles et aux tableaux de bord. La Table sert à l'entraînement et au SQL. Elle fait foi : un point que les métriques refusent ne repart pas.
+
+```mermaid
+sequenceDiagram
+  participant K as Kafka du client
+  participant O as Outpost
+  participant P as PNeX
+  participant T as Table
+  O->>P: annonce l'abonnement (colonnes seulement)
+  Note over P: une personne choisit la Table
+  K->>O: événements
+  O->>O: additionne par entité et par pas
+  O->>P: un pas fini
+  P->>T: lignes et position, en une transaction
+  P->>P: métriques, avec un identifiant
+  P-->>O: gardé
+  O->>K: valide la position
+```
+
+- **Table choisie par une personne** : l'outpost annonce le nom, les colonnes, le pas et le plafond de l'abonnement. Il n'annonce ni le sujet, ni les champs des événements. Sans Table, le pas reste chez l'outpost, qui le propose de nouveau toutes les 10 secondes.
+- **Une seule fois** : la transaction qui ajoute les lignes avance aussi `kept_until`. Un pas renvoyé est donc ignoré.
+- **Noms** : la Table garde les noms, sous ses marquages et ses effacements. Les métriques portent un identifiant dérivé par HMAC, avec une clé propre à l'org. La colonne `series` de la Table relie les deux.
+- **Premier démarrage** : `from: now` saute le pas en cours, qui serait incomplet. `from: beginning` lit tout ce que Kafka garde.
+- **Trou dans Kafka** : si Kafka a purgé des événements non lus, l'outpost écrit `events_lost` dans son journal.
 
 **Limites du webhook actuel.** Trois points du code s'opposent à un flux live :
 
@@ -96,7 +119,7 @@ SV2 code le premier mode. Les trois modes passent par la même agrégation.
 | Échec de pipeline | Notifié (`notified_at`) | `stalled` non notifié |
 | Entraînement | Carnets (NB1), registre `ml_models` | `ml.train` (NB2, bloqué par Q-NB9 et Q-NB10) |
 | Enquête | Dossiers, détecteurs, propositions `case_event` | Proposition issue d'une série |
-| Abonnement | Webhook et sa boîte | Connecteurs `kafka` et `nats_jetstream`, lecteur avec curseur (IT1) |
+| Abonnement | Outpost sur Kafka, webhook et sa boîte | `nats_jetstream`, lecteur avec curseur (IT1), agrégation du webhook |
 | Durabilité | Livraison au moins une fois (D1294) | — |
 
 ## 4. Exigences
@@ -116,8 +139,8 @@ SV2 code le premier mode. Les trois modes passent par la même agrégation.
 Toutes datent du 2026-12-19. D1394 et D1395 sont codées. Shan a fixé le contenu de D1392, D1393, D1395 et D1399. Les autres sont proposées.
 
 - **D1391** — PNeX s'abonne, il ne collecte pas. La collecte et le stockage des logs restent chez le client.
-- **D1392** — L'outpost porte l'abonnement, agrège chez le client et valide la position après l'écriture (D1018). L'agrégation est un crate Rust, sans Arroyo. Le client Kafka est `rdkafka` (choix de Shan).
-- **D1393** — PNeX garde seulement les séries agrégées, en métriques et dans une Table. Un webhook d'événements agrège à la réception et jette le corps.
+- **D1392** — L'outpost porte l'abonnement, agrège chez le client et valide la position après l'écriture (D1018). L'agrégation est un crate Rust, sans Arroyo. Le client Kafka est `rdkafka`. Une personne choisit la Table de chaque abonnement. Un flow reçoit les lignes par `table_consumer` (D1241). Choix de Shan.
+- **D1393** — PNeX garde seulement les séries agrégées, en métriques et dans une Table. Un webhook d'événements agrège à la réception et jette le corps. Les métriques portent un identifiant, jamais un nom (choix de Shan).
 - **D1394** — La règle d'absence est un genre de règle (`RuleKind::Silence`), sur le passage existant.
 - **D1395** — `anomaly` et `forecast` démarrent à chaud depuis une Table, par un nœud `named_request`, sans lecteur propre. Un nœud suit 10 000 séries au plus.
 - **D1396** — Deux horizons : le court terme dans le flow, la normale apprise dans un carnet.
@@ -140,21 +163,30 @@ Condition d'une règle d'absence (`pnex-core/src/rules.rs`) :
 | `metric` | La mesure surveillée. Vide : tout signe de vie de l'appareil |
 | `silent_minutes` | Durée sans point avant le déclenchement, de 5 à 10 080 minutes |
 
-Les formes des connecteurs et de l'agrégation se fixent avec SV2.
+Abonnement d'un outpost : la section `subscriptions` de sa politique (`deploy/outpost/policy.example.yaml`, vérifiée par un test).
+
+| Interface | Rôle |
+|---|---|
+| `POST /api/v1/outpost/actions/claim`, `subscriptions` | L'outpost annonce ses abonnements |
+| `PATCH /api/v1/outposts/{id}`, `tables` | Une personne choisit la Table. Droits `outposts:manage` et `datasets:write` |
+| `POST /api/v1/outpost/series` | L'outpost donne un pas fini |
+| Table | `at`, `series`, une colonne par nom, une colonne par mesure |
+| Métriques | `<abonnement>_<mesure>`, avec `device_id` = `series` et `environment` |
 
 ## 7. Reste à faire
 
 | Lot | Contenu | Dépend de |
 |---|---|---|
 | **SV1b** | Pipeline `stalled` notifié | — |
-| **SV2** | Abonnement Kafka et JetStream, agrégation en séries. La même agrégation sert au webhook et au lecteur IT1 | IT1 pour la lecture avec curseur |
+| **SV2b** | Nœud `table_consumer` (D1241) : les lignes arrivent dans un flow en moins d'une minute | — |
+| **SV2c** | JetStream, agrégation du webhook à la réception, lecteur IT1 sur la même agrégation | IT1 pour le lecteur |
 | **SV4** | Normale apprise : entraînement par entité, saisonnalité hebdomadaire | NB2 |
 | **SV5** | Score combiné, proposition `case_event`, retours humains | SV3, SV4 |
 | **SV6** | Règles Sigma compilées en SQL | Plus tard |
 
-Ordre conseillé : SV2, avec Kafka d'abord.
+Ordre conseillé : SV2b, puis SV2c.
 
-**Attention :** une règle passe toutes les 5 minutes. Elle ne tient donc pas la détection en 1 minute. Seul un flow (`anomaly`) la tient, si l'arrivée d'un point le déclenche.
+**Attention :** une règle passe toutes les 5 minutes. Elle ne tient donc pas la détection en 1 minute. Seul un flow (`anomaly`) la tient, nourri par `table_consumer` (SV2b).
 
 Mesures, dont les deux premières sans fiche dans `docs/journal/` :
 

@@ -61,7 +61,7 @@ pub fn encode(points: &[TelemetryPoint]) -> Option<Vec<u8>> {
 /// the key set is a whitelist by construction; the caller bounds the
 /// cardinality of the values.
 pub struct LabelledPoint {
-    pub name: &'static str,
+    pub name: std::borrow::Cow<'static, str>,
     pub labels: Vec<(&'static str, String)>,
     pub value: f64,
     pub timestamp_ms: i64,
@@ -75,7 +75,7 @@ pub fn encode_labelled(points: &[LabelledPoint]) -> Option<Vec<u8>> {
         .map(|p| TimeSeries {
             labels: std::iter::once(Label {
                 name: "__name__".into(),
-                value: sanitize_metric_name(p.name),
+                value: sanitize_metric_name(&p.name),
             })
             .chain(p.labels.iter().map(|(k, v)| Label {
                 name: (*k).into(),
@@ -147,13 +147,13 @@ mod tests {
     fn labelled_points_keep_their_labels() {
         let pb = encode_labelled(&[
             LabelledPoint {
-                name: "media_capture_up",
+                name: "media_capture_up".into(),
                 labels: vec![("stream", "inter".into())],
                 value: 1.0,
                 timestamp_ms: 5,
             },
             LabelledPoint {
-                name: "media_capture_gap_seconds",
+                name: "media_capture_gap_seconds".into(),
                 labels: vec![],
                 value: f64::NAN,
                 timestamp_ms: 5,

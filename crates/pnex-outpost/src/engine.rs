@@ -94,8 +94,8 @@ impl<W: Write> Engine<W> {
         &self.policy
     }
 
-    pub fn audit(&mut self) -> &mut Audit<W> {
-        &mut self.audit
+    pub fn audit(&self) -> &Audit<W> {
+        &self.audit
     }
 
     /// The place of the action in the policy and its bound request, or why it is refused.
@@ -454,7 +454,7 @@ mod tests {
         a.name = "all-users".into();
         let r = e.handle(&a, now).await;
         assert_eq!(r.outcome, OutpostOutcome::Refused);
-        let text = String::from_utf8(e.audit.out().clone()).unwrap();
+        let text = String::from_utf8(e.audit.out()).unwrap();
         assert!(text.contains("action_requested") && text.contains("not_in_policy"));
         assert!(text.contains("agent:7@run") && text.contains("case-1"));
     }

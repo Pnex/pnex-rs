@@ -24,6 +24,7 @@ use crate::state::toasts;
 
 mod approvals;
 mod detail;
+mod subscriptions;
 pub use detail::OutpostDetail;
 pub(super) use detail::{is_open, ReadDrawer};
 

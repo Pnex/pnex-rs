@@ -113,6 +113,7 @@ fn view(r: &QueryResult) -> Result<OutpostView, DbErr> {
         policy_digest: r.try_get("", "policy_digest")?,
         outpost_version: r.try_get("", "outpost_version")?,
         reads,
+        subscriptions: parsed("subscriptions", r.try_get("", "subscriptions")?)?,
         last_seen_at: iso(r, "last_seen_at")?,
         created_at: iso(r, "created_at")?.unwrap_or_default(),
     })
@@ -122,6 +123,11 @@ const COLUMNS: &str =
     "id, environment, keep_rows_hours, llm_rows, approvals, journal_stream, policy_digest, \
      outpost_version, \
      reads, last_seen_at, created_at, \
+     coalesce((SELECT jsonb_agg(s.spec || jsonb_strip_nulls(jsonb_build_object( \
+         'dataset_id', s.dataset_id, 'dataset_name', d.name, 'kept_until', s.kept_until, \
+         'error', s.error)) ORDER BY s.name) \
+       FROM outpost_subscriptions s LEFT JOIN datasets d ON d.id = s.dataset_id \
+       WHERE s.outpost_id = outposts.id AND s.announced), '[]'::jsonb) AS subscriptions, \
      COALESCE(last_seen_at > now() - interval '2 minutes', false) AS online";
 
 pub async fn create(
@@ -842,6 +848,9 @@ pub async fn claim(
             vec![who.id.into(), json!(reads).into()],
         ))
         .await?;
+    }
+    if let Some(subscriptions) = &said.subscriptions {
+        crate::services::outpost_series::announce(db, who.id, subscriptions).await?;
     }
     let Some(r) = db
         .query_one_raw(stmt(

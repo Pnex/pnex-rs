@@ -70,6 +70,10 @@ pub fn OutpostDetail(id: String) -> Element {
                 if let Some(o) = found.clone() {
                     div { class: "space-y-6",
                         Status { outpost: o.clone() }
+                        super::subscriptions::Subscriptions {
+                            outpost: o.clone(),
+                            on_saved: move |_| reload.with_mut(|r| *r += 1),
+                        }
                         super::approvals::Approvals {
                             outpost: o.clone(),
                             on_saved: move |_| reload.with_mut(|r| *r += 1),

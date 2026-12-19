@@ -59,6 +59,14 @@ pub struct Measure {
     pub only: Option<Filter>,
 }
 
+/// One part of what an entity is: the column it becomes, and where it is read.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Part {
+    pub name: String,
+    pub field: String,
+}
+
 /// Fields are paths with dots: `user.name`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -67,7 +75,7 @@ pub struct Spec {
     #[serde(default)]
     pub time_unit: TimeUnit,
     /// What an entity is: one series per distinct values of these fields.
-    pub by: Vec<String>,
+    pub by: Vec<Part>,
     pub step_secs: u32,
     pub measures: Vec<Measure>,
     /// Entities of one step at most; the events of the others are counted as `overflow`.
@@ -80,7 +88,7 @@ impl Spec {
         if self.time.is_empty() {
             return Some("time required");
         }
-        if self.by.is_empty() || self.by.iter().any(String::is_empty) {
+        if self.by.is_empty() || self.by.iter().any(|p| p.field.is_empty()) {
             return Some("by required");
         }
         if !(1..=86_400).contains(&self.step_secs) {
@@ -89,9 +97,14 @@ impl Spec {
         if self.max_entities == 0 {
             return Some("max_entities required");
         }
-        let names: BTreeSet<&str> = self.measures.iter().map(|m| m.name.as_str()).collect();
-        if names.is_empty() || names.contains("") || names.len() != self.measures.len() {
-            return Some("measures invalid");
+        if self.measures.is_empty() {
+            return Some("measures required");
+        }
+        let mut names = BTreeSet::new();
+        let columns = self.by.iter().map(|p| &p.name);
+        let mut columns = columns.chain(self.measures.iter().map(|m| &m.name));
+        if !columns.all(|n| !n.is_empty() && names.insert(n)) {
+            return Some("names duplicate");
         }
         let wrong = |m: &Measure| (m.function == Function::Count) == m.field.is_some();
         self.measures
@@ -101,14 +114,14 @@ impl Spec {
     }
 }
 
-/// One value of one series: the step starts at `at` (Unix seconds).
+/// The measures of one entity over one step, which starts at `at` (Unix seconds).
 #[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct Point {
-    pub measure: String,
+pub struct Row {
+    pub at: i64,
     /// In the order of [`Spec::by`].
     pub entity: Vec<String>,
-    pub at: i64,
-    pub value: f64,
+    /// In the order of [`Spec::measures`]; none when no event of the step had the number.
+    pub values: Vec<Option<f64>>,
 }
 
 /// What became of the events, since the start.
@@ -182,7 +195,7 @@ impl Aggregator {
         let mut fields = Fields::default();
         fields.slot(&spec.time);
         for b in &spec.by {
-            fields.slot(b);
+            fields.slot(&b.field);
         }
         let reads = spec
             .measures
@@ -228,7 +241,7 @@ impl Aggregator {
         }
         self.key.clear();
         for b in &self.spec.by {
-            let Some(c) = cell(b) else {
+            let Some(c) = cell(&b.field) else {
                 self.stats.unreadable += 1;
                 return Some(at);
             };
@@ -265,9 +278,9 @@ impl Aggregator {
         Some(at)
     }
 
-    /// Ends the steps that are over at `time` (Unix seconds) and gives their points. A
-    /// later event of one of them is late.
-    pub fn close(&mut self, time: i64) -> Vec<Point> {
+    /// Ends the steps that are over at `time` (Unix seconds) and gives their rows, oldest
+    /// first. A later event of one of them is late.
+    pub fn close(&mut self, time: i64) -> Vec<Row> {
         let step = i64::from(self.spec.step_secs);
         let before = time.div_euclid(step) * step;
         if before <= self.closed_before {
@@ -278,19 +291,19 @@ impl Aggregator {
         let over = std::mem::replace(&mut self.steps, open);
         let mut out = Vec::new();
         for (at, entities) in over {
-            for (key, sums) in entities {
-                let entity = parts(&key);
-                for (m, sum) in self.spec.measures.iter().zip(&sums) {
-                    if let Some(value) = sum.value(m.function) {
-                        out.push(Point {
-                            measure: m.name.clone(),
-                            entity: entity.clone(),
-                            at,
-                            value,
-                        });
-                    }
+            out.extend(entities.into_iter().map(|(key, sums)| {
+                Row {
+                    at,
+                    entity: parts(&key),
+                    values: self
+                        .spec
+                        .measures
+                        .iter()
+                        .zip(&sums)
+                        .map(|(m, sum)| sum.value(m.function))
+                        .collect(),
                 }
-            }
+            }));
         }
         out
     }
@@ -336,7 +349,7 @@ mod tests {
 
     fn logins() -> Spec {
         spec(json!({
-            "time": "at", "time_unit": "seconds", "by": ["user.name", "host"],
+            "time": "at", "time_unit": "seconds", "by": [{"name": "account", "field": "user.name"}, {"name": "host", "field": "host"}],
             "step_secs": 60, "max_entities": 3,
             "measures": [
                 {"name": "failures", "function": "count",
@@ -352,11 +365,15 @@ mod tests {
         a.push(v.to_string().as_bytes(), T + 60);
     }
 
-    fn values(points: &[Point], measure: &str) -> Vec<(String, i64, f64)> {
-        let mut out: Vec<_> = points
+    fn values(rows: &[Row], measure: &str) -> Vec<(String, i64, f64)> {
+        let i = logins()
+            .measures
             .iter()
-            .filter(|p| p.measure == measure)
-            .map(|p| (p.entity.join("/"), p.at - T, p.value))
+            .position(|m| m.name == measure)
+            .unwrap();
+        let mut out: Vec<_> = rows
+            .iter()
+            .filter_map(|r| Some((r.entity.join("/"), r.at - T, r.values[i]?)))
             .collect();
         out.sort_by(|a, b| (a.1, &a.0).cmp(&(b.1, &b.0)));
         out
@@ -451,11 +468,7 @@ mod tests {
             );
         }
         let points = a.close(T + 60);
-        let mut seen: Vec<_> = points
-            .iter()
-            .filter(|p| p.measure == "failures")
-            .map(|p| p.entity.clone())
-            .collect();
+        let mut seen: Vec<_> = points.iter().map(|p| p.entity.clone()).collect();
         seen.sort();
         assert_eq!(seen, [["a", "b1:c"], ["a1:b", "c"], ["é:\"\\\n", ""]]);
         // A long one is cut, on a character.
@@ -510,7 +523,9 @@ mod tests {
         };
         assert_eq!(with("by", json!([])), Some("by required"));
         assert_eq!(with("step_secs", json!(0)), Some("step_secs range:1:86400"));
-        assert_eq!(with("measures", json!([])), Some("measures invalid"));
+        assert_eq!(with("measures", json!([])), Some("measures required"));
+        let twice = json!([{"name": "host", "function": "count"}]);
+        assert_eq!(with("measures", twice), Some("names duplicate"));
         let no_field = json!([{"name": "x", "function": "sum"}]);
         assert_eq!(with("measures", no_field), Some("measures.field invalid"));
         assert_eq!(with("step_secs", json!(60)), None);

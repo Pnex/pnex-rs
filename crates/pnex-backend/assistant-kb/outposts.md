@@ -4,7 +4,7 @@ title: Outposts (reading a private source, by named reads only)
 kind: feature
 pages: /outposts, /outposts/:id
 nodes:
-err_codes: outpost-not-found, outpost-approval-required, outpost-environment-taken, outpost-environment-mismatch, outpost-code-invalid, outpost-csr-invalid, outpost-unauthorized
+err_codes: outpost-not-found, outpost-approval-required, outpost-environment-taken, outpost-environment-mismatch, outpost-code-invalid, outpost-csr-invalid, outpost-unauthorized, outpost-series-no-table, outpost-series-limit
 tools: list_outpost_reads, ask_outpost_read, case_outpost_reads
 tags: outpost, private source, enrolment code, policy, PostgreSQL, S3, Redis, Kubernetes, Docker, VM, named read, audit, revoke
 ---
@@ -40,6 +40,13 @@ They are listed in the **Outposts** page (menu Sources), one per environment, wi
 ## Its reads
 - The page of an outpost lists every read: who asked, when, for which case, and how it ended. A click shows the values and the rows, while they are kept.
 - **Refused**: the policy does not allow this read, or its hourly limit is reached. **Expired**: no outpost took it within five minutes. **Lost**: the outpost took it and never answered.
+
+## Following a stream
+- Its policy may also follow a Kafka topic of the organization: sign-ins, network logs, any JSON events. The outpost adds them up where they are, by entity (an account, a machine) and by time step, and sends only the finished counts. No event leaves.
+- The page of the outpost lists them under **Subscriptions**. Someone with `outposts:manage` and `datasets:write` chooses the **Table** that receives each one. Until then the outpost waits; Kafka keeps the events as long as its own settings say.
+- The Table has one row per entity and step: `at` (start of the step), `series`, the names, the measures. The metrics receive the same values under `<subscription>_<measure>`, where `series` replaces the names: look it up in the Table to know who it is.
+- An organization follows 10,000 series at most (entities × measures, over its subscriptions with a Table).
+- **The columns are not those of the Table**: the policy changed. Choose a new Table, or put the columns back.
 
 ## When it does not work
 - **Never connected**: the code is older than one hour or already used, the environment differs from the one of the policy, or the program cannot reach the address of the server. Create a new enrolment code.

@@ -23052,6 +23052,16 @@
               "array",
               "null"
             ]
+          },
+          "subscriptions": {
+            "description": "The streams its policy follows (live-monitoring.md D1392), sent with `reads`.",
+            "items": {
+              "$ref": "#/components/schemas/OutpostSubscription"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
           }
         },
         "required": [
@@ -23237,6 +23247,142 @@
         ],
         "type": "object"
       },
+      "OutpostSeries": {
+        "description": "The rows of one finished step.",
+        "properties": {
+          "at": {
+            "description": "Start of the step, Unix seconds, a multiple of `step_secs`. A step already kept is\nkept once: sending it again changes nothing.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "description": "The subscription.",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/OutpostSeriesRow"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "at",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "OutpostSeriesRow": {
+        "properties": {
+          "entity": {
+            "description": "In the order of `by`.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "values": {
+            "description": "In the order of `measures`.",
+            "items": {
+              "format": "double",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "entity",
+          "values"
+        ],
+        "type": "object"
+      },
+      "OutpostSubscription": {
+        "description": "A stream an outpost reads at the client and adds up as series: the columns it gives,\nnever where nor how it reads them.",
+        "properties": {
+          "by": {
+            "description": "What an entity is: one text column each.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "max_entities": {
+            "description": "Entities of one step at most.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "measures": {
+            "description": "One number column each.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "step_secs": {
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "by",
+          "measures",
+          "step_secs",
+          "max_entities"
+        ],
+        "type": "object"
+      },
+      "OutpostSubscriptionView": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/OutpostSubscription"
+          },
+          {
+            "properties": {
+              "dataset_id": {
+                "description": "Chosen by a person; nothing comes in before.",
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "dataset_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "error": {
+                "description": "Machine code of what stops it, until a step passes.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kept_until": {
+                "description": "End of the last step kept.",
+                "format": "date-time",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
+          }
+        ],
+        "description": "A subscription as the org sees it, with the Table that receives it."
+      },
       "OutpostUpdate": {
         "properties": {
           "approvals": {
@@ -23271,6 +23417,19 @@
             "description": "Lets the LLM of the organization see the rows of every read, past ones included.",
             "type": [
               "boolean",
+              "null"
+            ]
+          },
+          "tables": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The Table that receives each subscription named here, empty for none; the others\nkeep theirs. Also needs `datasets:write`.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": [
+              "object",
               "null"
             ]
           }
@@ -23343,6 +23502,13 @@
             "description": "The reads its policy allows, as it announced them last. `approval` counts the rules\nof the org.",
             "items": {
               "$ref": "#/components/schemas/OutpostRead"
+            },
+            "type": "array"
+          },
+          "subscriptions": {
+            "description": "The streams its policy follows, as it announced them last.",
+            "items": {
+              "$ref": "#/components/schemas/OutpostSubscriptionView"
             },
             "type": "array"
           }
@@ -104098,7 +104264,7 @@
                 }
               }
             },
-            "description": "Invalid `reads`"
+            "description": "Invalid `reads` or `subscriptions`"
           },
           "401": {
             "content": {
@@ -104293,6 +104459,74 @@
           {}
         ],
         "summary": "Renew the certificate of an outpost",
+        "tags": [
+          "outposts"
+        ]
+      }
+    },
+    "/api/v1/outpost/series": {
+      "post": {
+        "description": "Called by the outpost that follows the stream. The rows go to the Table a person chose for this subscription, then to the metrics, where an identifier stands for each entity. A step already kept changes nothing.",
+        "operationId": "outpost_series_write",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutpostSeries"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Kept"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `at` or `rows`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Unknown, revoked or expired certificate (`outpost-unauthorized`)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "A subscription this outpost does not announce (`outpost-not-found`)"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No Table chosen yet (`outpost-series-no-table`), or the Table refuses the rows (`dataset-schema-mismatch`, `dataset-quota`…)"
+          }
+        },
+        "security": [
+          {}
+        ],
+        "summary": "Give one finished step of a subscription",
         "tags": [
           "outposts"
         ]
@@ -104613,7 +104847,7 @@
         "x-pnex-as-of": "current_only"
       },
       "patch": {
-        "description": "Sets how long the server keeps the rows read through this outpost (a shorter time also erases older rows), whether the LLM sees them, and the approval rules by read name: `required` makes a read wait even when the policy lets it go alone, `routing` says who is told, the approval steps in order, the reminder, the takeover and the expiry. A rule never lifts an approval the policy wants. An absent field keeps its value. Needs `outposts:manage`.",
+        "description": "Sets how long the server keeps the rows read through this outpost (a shorter time also erases older rows), whether the LLM sees them, and the approval rules by read name: `required` makes a read wait even when the policy lets it go alone, `routing` says who is told, the approval steps in order, the reminder, the takeover and the expiry. A rule never lifts an approval the policy wants. `tables` gives each subscription named in it the Table that receives its series, empty for none: nothing comes in before. An absent field keeps its value. Needs `outposts:manage`, and `datasets:write` with `tables`.",
         "operationId": "outposts_update",
         "parameters": [
           {
@@ -104696,7 +104930,17 @@
                 }
               }
             },
-            "description": "Not in this org (`outpost-not-found`)"
+            "description": "Not in this org (`outpost-not-found`, `dataset-not-found`), or a subscription this outpost does not announce"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "More series than an org follows (`outpost-series-limit`), or a Table an import fills (`dataset-reserved`)"
           }
         },
         "security": [

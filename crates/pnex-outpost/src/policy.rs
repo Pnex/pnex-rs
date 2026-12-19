@@ -4,8 +4,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
+use pnex_aggregate::Spec;
 use pnex_core::named_query::{NamedParam, NamedQuery};
-use pnex_core::outposts::{name_is_valid, OutpostRead, READS_MAX};
+use pnex_core::outposts::{
+    name_is_valid, OutpostRead, OutpostSubscription, READS_MAX, SUBSCRIPTIONS_MAX,
+};
 use serde::{Deserialize, Serialize};
 
 const API_VERSION: &str = "pnex.io/outpost/v1";
@@ -21,7 +24,10 @@ struct Document {
     server: Server,
     limits: Limits,
     targets: BTreeMap<String, Target>,
+    #[serde(default)]
     actions: Vec<ActionDoc>,
+    #[serde(default)]
+    subscriptions: Vec<SubscriptionDoc>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -76,6 +82,47 @@ pub enum Target {
     Net(Endpoint),
     Files(Folder),
     Tool(Tool),
+    Kafka(Kafka),
+}
+
+/// A Kafka the client runs. The account needs to read the topic, and the group
+/// `pnex-outpost-<environment>-<subscription>`, where the position is kept.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Kafka {
+    /// `host:port`, to learn the others.
+    pub brokers: Vec<String>,
+    #[serde(default)]
+    pub username: Option<String>,
+    #[serde(default)]
+    pub password_file: Option<PathBuf>,
+    #[serde(default)]
+    pub mechanism: Mechanism,
+    #[serde(default)]
+    pub tls: Tls,
+    #[serde(default)]
+    pub ca_file: Option<PathBuf>,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+pub enum Mechanism {
+    #[default]
+    #[serde(rename = "SCRAM-SHA-512")]
+    Sha512,
+    #[serde(rename = "SCRAM-SHA-256")]
+    Sha256,
+    #[serde(rename = "PLAIN")]
+    Plain,
+}
+
+impl Mechanism {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Sha512 => "SCRAM-SHA-512",
+            Self::Sha256 => "SCRAM-SHA-256",
+            Self::Plain => "PLAIN",
+        }
+    }
 }
 
 /// A service seen from the inside, without any account.
@@ -435,6 +482,59 @@ struct ActionDoc {
     request: serde_json::Map<String, serde_json::Value>,
 }
 
+/// Where a subscription starts the first time.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum From {
+    #[default]
+    Now,
+    /// The oldest event Kafka keeps.
+    Beginning,
+}
+
+fn grace_secs() -> u32 {
+    5
+}
+
+#[derive(Debug, Deserialize)]
+struct SubscriptionDoc {
+    name: String,
+    target: String,
+    topic: String,
+    #[serde(default)]
+    from: From,
+    #[serde(default = "grace_secs")]
+    grace_secs: u32,
+    /// The rest says what is added up, and refuses a field it does not know.
+    #[serde(flatten)]
+    spec: serde_json::Map<String, serde_json::Value>,
+}
+
+/// A stream followed here: only its series leave (live-monitoring.md D1393).
+#[derive(Debug, Clone)]
+pub struct Subscription {
+    pub name: String,
+    pub target: String,
+    pub topic: String,
+    pub from: From,
+    /// Left to the events that arrive out of order, once a step is over.
+    pub grace_secs: u32,
+    pub spec: Spec,
+}
+
+impl Subscription {
+    /// What the server learns: no topic, no field of the events.
+    fn announced(&self) -> OutpostSubscription {
+        OutpostSubscription {
+            name: self.name.clone(),
+            by: self.spec.by.iter().map(|p| p.name.clone()).collect(),
+            measures: self.spec.measures.iter().map(|m| m.name.clone()).collect(),
+            step_secs: self.spec.step_secs,
+            max_entities: u32::try_from(self.spec.max_entities).unwrap_or(u32::MAX),
+        }
+    }
+}
+
 /// A read the policy allows.
 #[derive(Debug)]
 pub struct Action {
@@ -458,6 +558,7 @@ pub struct Policy {
     pub limits: Limits,
     pub targets: BTreeMap<String, Target>,
     pub actions: Vec<Action>,
+    pub subscriptions: Vec<Subscription>,
     /// SHA-256 of the file.
     pub digest: String,
 }
@@ -481,8 +582,8 @@ impl Policy {
         if doc.limits.actions_per_hour == 0 || doc.limits.rows_per_day == 0 {
             bad.push("limits: must be above zero".into());
         }
-        if doc.actions.is_empty() {
-            bad.push("actions: none allowed".into());
+        if doc.actions.is_empty() && doc.subscriptions.is_empty() {
+            bad.push("actions, subscriptions: none allowed".into());
         }
         if doc.actions.len() > READS_MAX {
             bad.push(format!("actions: {READS_MAX} at most"));
@@ -513,6 +614,16 @@ impl Policy {
                 Target::Tool(t) => {
                     let wrong = t.violation(&doc.server.identity_file);
                     bad.extend(wrong.map(|v| format!("targets.{name}: {v}")));
+                }
+                Target::Kafka(k) => {
+                    if k.brokers.is_empty() || k.brokers.iter().any(|b| b.contains(',')) {
+                        bad.push(format!("targets.{name}: brokers: a list of host:port"));
+                    }
+                    if k.username.is_some() != k.password_file.is_some() {
+                        bad.push(format!(
+                            "targets.{name}: username and password_file go together"
+                        ));
+                    }
                 }
                 _ => {}
             }
@@ -593,6 +704,49 @@ impl Policy {
                 approval: a.approval,
             });
         }
+        if doc.subscriptions.len() > SUBSCRIPTIONS_MAX {
+            bad.push(format!("subscriptions: {SUBSCRIPTIONS_MAX} at most"));
+        }
+        let mut seen = BTreeSet::new();
+        let mut subscriptions = Vec::new();
+        for s in doc.subscriptions {
+            let at = format!("subscriptions.{}", s.name);
+            if !seen.insert(s.name.clone()) {
+                bad.push(format!("{at}: declared twice"));
+            }
+            match doc.targets.get(&s.target) {
+                Some(Target::Kafka(_)) => {}
+                Some(_) => bad.push(format!("{at}: target: a kafka expected")),
+                None => bad.push(format!("{at}: unknown target {}", s.target)),
+            }
+            if s.grace_secs > 3600 {
+                bad.push(format!("{at}: grace_secs up to 3600"));
+            }
+            let spec: Spec = match serde_json::from_value(s.spec.into()) {
+                Ok(spec) => spec,
+                Err(e) => {
+                    bad.push(format!("{at}: {e}"));
+                    continue;
+                }
+            };
+            let sub = Subscription {
+                name: s.name,
+                target: s.target,
+                topic: s.topic,
+                from: s.from,
+                grace_secs: s.grace_secs,
+                spec,
+            };
+            if let Some(v) = sub.spec.violation() {
+                bad.push(format!("{at}: {v}"));
+            } else if !sub.announced().is_valid() {
+                bad.push(format!(
+                    "{at}: name, column names (a-z, 0-9, _) or more than {} series",
+                    pnex_core::outposts::SERIES_MAX
+                ));
+            }
+            subscriptions.push(sub);
+        }
         if !bad.is_empty() {
             return Err(bad);
         }
@@ -602,8 +756,17 @@ impl Policy {
             limits: doc.limits,
             targets: doc.targets,
             actions,
+            subscriptions,
             digest: crate::sha256(yaml.as_bytes()),
         })
+    }
+
+    /// The streams the server is told of.
+    pub fn announced_subscriptions(&self) -> Vec<OutpostSubscription> {
+        self.subscriptions
+            .iter()
+            .map(Subscription::announced)
+            .collect()
     }
 
     /// What the server learns of this policy (D1334).
@@ -684,6 +847,31 @@ mod tests {
         ] {
             assert!(!said.contains(word), "{word}");
         }
+    }
+
+    #[test]
+    fn a_subscription_tells_its_columns_only() {
+        let p = Policy::parse(EXAMPLE).expect("the example");
+        let said = p.announced_subscriptions();
+        assert_eq!(said[0].by, ["account"]);
+        assert!(said.iter().all(OutpostSubscription::is_valid));
+        let said = serde_json::to_string(&said).expect("json");
+        for word in ["user.name", "auth-events", "kafka", "9093"] {
+            assert!(!said.contains(word), "{word}");
+        }
+        assert!(refused("target: events", "target: api").contains("a kafka expected"));
+        assert!(refused("target: events", "target: gone").contains("unknown target"));
+        assert!(
+            refused("topic: auth-events", "topic: auth-events\n    sql: x")
+                .contains("unknown field `sql`")
+        );
+        assert!(refused("name: account,", "name: series,").contains("column names"));
+        assert!(refused("max_entities: 5000", "max_entities: 5001").contains("more than"));
+        assert!(
+            refused("function: sum, field: network.bytes", "function: sum")
+                .contains("measures.field")
+        );
+        assert!(refused("    username: pnex_stream\n", "").contains("go together"));
     }
 
     #[test]

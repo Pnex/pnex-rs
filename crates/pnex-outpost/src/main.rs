@@ -2,16 +2,20 @@
 //! `pnex-outpost check <policy.yaml>`: says what is wrong with a policy, for its review.
 //! The standard output is the journal; diagnostics go to the standard error.
 
+use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, PoisonError, RwLock};
 use std::time::{Duration, Instant};
 
 use pnex_core::outposts::{
     OutpostCertificate, OutpostClaim, OutpostEnrol, OutpostOutcome, OutpostRenew, OutpostResult,
+    OutpostSeries,
 };
 use pnex_outpost::api::{Api, IDENTITY_REFUSED};
 use pnex_outpost::audit::Audit;
 use pnex_outpost::engine::Engine;
 use pnex_outpost::identity;
-use pnex_outpost::policy::{Policy, Server};
+use pnex_outpost::policy::{Policy, Server, Target};
+use pnex_outpost::subscribe::{self, Outside};
 use rcgen::KeyPair;
 use serde_json::json;
 use tokio::signal::unix::{signal, SignalKind};
@@ -95,6 +99,89 @@ async fn connect(policy: &Policy) -> Result<(Api, Option<&'static str>), String>
     }
 }
 
+/// Between two tries of a subscription, or of a step the server does not take.
+const AGAIN: Duration = Duration::from_secs(10);
+
+/// The client in force: a renewal changes it under the subscriptions.
+type Shared = Arc<RwLock<Arc<Api>>>;
+
+struct Line {
+    name: String,
+    api: Shared,
+    audit: Audit<std::io::Stdout>,
+    runtime: tokio::runtime::Handle,
+}
+
+impl Outside for Line {
+    fn keep(&self, step: OutpostSeries) -> bool {
+        let about = json!({ "subscription": self.name, "at": step.at, "rows": step.rows.len() });
+        if self.audit.write("series_leaving", about).is_err() {
+            return false;
+        }
+        let mut last = String::new();
+        loop {
+            let api = self
+                .api
+                .read()
+                .unwrap_or_else(PoisonError::into_inner)
+                .clone();
+            let Err(e) = self.runtime.block_on(api.series(&step)) else {
+                return true;
+            };
+            // Once by reason: a Table not chosen yet can wait for days.
+            if e != last {
+                let why = json!({ "subscription": self.name, "reason": e });
+                if self.audit.write("series_waiting", why).is_err() {
+                    return false;
+                }
+                last = e;
+            }
+            std::thread::sleep(AGAIN);
+        }
+    }
+
+    fn lost(&self, events: i64) {
+        let about = json!({ "subscription": self.name, "events": events });
+        let _ = self.audit.write("events_lost", about);
+    }
+}
+
+/// One thread by subscription. It ends only when the journal does.
+fn follow(
+    policy: &Policy,
+    api: &Shared,
+    audit: &Audit<std::io::Stdout>,
+) -> Vec<std::thread::JoinHandle<()>> {
+    let start = |s: &pnex_outpost::policy::Subscription| {
+        let Some(Target::Kafka(kafka)) = policy.targets.get(&s.target) else {
+            unreachable!("checked with the policy");
+        };
+        let (sub, kafka) = (s.clone(), kafka.clone());
+        let group = format!("pnex-outpost-{}-{}", policy.environment, s.name);
+        let line = Line {
+            name: s.name.clone(),
+            api: api.clone(),
+            audit: audit.clone(),
+            runtime: tokio::runtime::Handle::current(),
+        };
+        std::thread::spawn(move || {
+            let never = AtomicBool::new(false);
+            let mut last = String::new();
+            loop {
+                if let Err(e) = subscribe::follow(&sub, &kafka, &group, &line, &never) {
+                    let why = json!({ "subscription": sub.name, "reason": e });
+                    if e != last && line.audit.write("subscription_failed", why).is_err() {
+                        return;
+                    }
+                    last = e;
+                }
+                std::thread::sleep(AGAIN);
+            }
+        })
+    };
+    policy.subscriptions.iter().map(start).collect()
+}
+
 async fn serve(path: &str) -> Result<(), String> {
     let lost = |e: std::io::Error| format!("journal: {e}");
     let policy = match load(path) {
@@ -106,8 +193,8 @@ async fn serve(path: &str) -> Result<(), String> {
             return Err(e);
         }
     };
-    let mut audit = Audit::new(std::io::stdout(), &policy.environment);
-    let (mut api, how) = match connect(&policy).await {
+    let audit = Audit::new(std::io::stdout(), &policy.environment);
+    let (api, how) = match connect(&policy).await {
         Ok(done) => done,
         Err(e) => {
             let why = json!({ "reason": e });
@@ -124,16 +211,25 @@ async fn serve(path: &str) -> Result<(), String> {
         policy_digest: policy.digest.clone(),
         outpost_version: env!("CARGO_PKG_VERSION").into(),
         reads: Some(policy.reads()),
+        subscriptions: Some(policy.announced_subscriptions()),
     };
     let mut engine = Engine::new(policy, audit)?;
     let about = json!({
         "version": claim.outpost_version, "policy": claim.policy_digest,
         "actions": engine.policy().actions.len(),
+        "subscriptions": engine.policy().subscriptions.len(),
     });
     engine.audit().write("started", about).map_err(lost)?;
+    let mut api = Arc::new(api);
+    let shared: Shared = Arc::new(RwLock::new(api.clone()));
+    let followers = follow(engine.policy(), &shared, engine.audit());
     let mut stop = signal(SignalKind::terminate()).map_err(|e| e.to_string())?;
     let mut linked = true;
     loop {
+        // Started again whole, by what keeps this process alive.
+        if followers.iter().any(|f| f.is_finished()) {
+            return Err("a subscription stopped".into());
+        }
         // An action under way always ends: the stop is read between two.
         let claimed = tokio::select! {
             _ = stop.recv() => break,
@@ -142,6 +238,7 @@ async fn serve(path: &str) -> Result<(), String> {
         if claimed.is_ok() {
             // The server keeps them; the policy only changes with a restart.
             claim.reads = None;
+            claim.subscriptions = None;
         }
         if claimed.is_ok() != linked {
             linked = claimed.is_ok();
@@ -152,7 +249,8 @@ async fn serve(path: &str) -> Result<(), String> {
         if linked && Instant::now() >= renew_at {
             let (event, why, wait) = match renew(&api, &engine.policy().server).await {
                 Ok(fresh) => {
-                    api = fresh;
+                    api = Arc::new(fresh);
+                    *shared.write().unwrap_or_else(PoisonError::into_inner) = api.clone();
                     ("identity_renewed", json!({}), RENEW_EVERY)
                 }
                 Err(e) => ("renewal_failed", json!({ "reason": e }), RENEW_RETRY),

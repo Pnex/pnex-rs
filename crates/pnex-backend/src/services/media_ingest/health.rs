@@ -113,8 +113,8 @@ pub async fn sample<C: sea_orm::ConnectionTrait>(
 }
 
 fn points(slug: &str, h: &Health, now: DateTime<Utc>) -> [LabelledPoint; 4] {
-    let p = |name, value| LabelledPoint {
-        name,
+    let p = |name: &'static str, value| LabelledPoint {
+        name: name.into(),
         labels: vec![("stream", slug.to_string())],
         value,
         timestamp_ms: now.timestamp_millis(),

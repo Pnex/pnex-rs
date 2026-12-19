@@ -73,6 +73,34 @@ targets:
     ca_file: /etc/pnex-outpost/s3-ca.pem
     ports: [9000]
     memory_mb: 256
+  # An account that may read the topics below and, as a group,
+  # `pnex-outpost-<environment>-<subscription>`.
+  events:
+    kind: kafka
+    brokers: [kafka-0.kafka.svc:9093, kafka-1.kafka.svc:9093]
+    username: pnex_stream
+    password_file: /run/secrets/kafka-reader/password
+    mechanism: SCRAM-SHA-512
+    ca_file: /etc/pnex-outpost/kafka-ca.pem
+# Streams read here and added up by entity and time step: no event leaves, only these
+# columns do, and only once someone chose in PneX the Table that receives them.
+subscriptions:
+  - name: logins
+    target: events
+    topic: auth-events
+    # `beginning` reads what Kafka still keeps, the first time.
+    from: now
+    time: "@timestamp"
+    time_unit: rfc3339
+    step_secs: 60
+    # Left to the events that arrive late.
+    grace_secs: 5
+    by:
+      - { name: account, field: user.name }
+    measures:
+      - { name: failures, function: count, only: { field: event.outcome, in: [failure] } }
+      - { name: bytes, function: sum, field: network.bytes }
+    max_entities: 5000
 actions:
   - use: sql.select
     name: licence-by-site

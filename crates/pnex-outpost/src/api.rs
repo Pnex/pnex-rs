@@ -5,6 +5,7 @@ use std::time::Duration;
 
 use pnex_core::outposts::{
     OutpostAction, OutpostCertificate, OutpostClaim, OutpostEnrol, OutpostRenew, OutpostResult,
+    OutpostSeries,
 };
 use reqwest::{redirect, Certificate, Client, Identity, StatusCode};
 use serde::{de::DeserializeOwned, Serialize};
@@ -88,6 +89,13 @@ impl Api {
     /// The next action, if one waits.
     pub async fn claim(&self, claim: &OutpostClaim) -> Result<Option<OutpostAction>, String> {
         self.ask("actions/claim", claim).await
+    }
+
+    /// Gives one finished step of a subscription.
+    pub async fn series(&self, step: &OutpostSeries) -> Result<(), String> {
+        self.ask::<_, serde_json::Value>("series", step)
+            .await
+            .map(|_| ())
     }
 
     pub async fn finish(&self, result: &OutpostResult) -> Result<(), String> {

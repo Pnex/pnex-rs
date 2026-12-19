@@ -32,7 +32,7 @@ fn clock() -> f64 {
 
 fn spec() -> Spec {
     serde_json::from_value(json!({
-        "time": "at", "time_unit": "millis", "by": ["user.name"], "step_secs": STEP,
+        "time": "at", "time_unit": "millis", "by": [{"name": "account", "field": "user.name"}], "step_secs": STEP,
         "max_entities": ACCOUNTS,
         "measures": [{"name": "events", "function": "count"}]
     }))
@@ -175,7 +175,7 @@ impl<'a> Reader<'a> {
             let last = points.iter().map(|p| p.at).max().expect("not empty");
             delays.push(clock() - (last + i64::from(STEP)) as f64);
             for p in points {
-                written.insert((p.entity[0].clone(), p.at), p.value);
+                written.insert((p.entity[0].clone(), p.at), p.values[0].unwrap_or_default());
             }
             if self.commit {
                 self.save();

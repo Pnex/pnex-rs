@@ -13,8 +13,9 @@ use pnex_core::ontology::proposal::ProposalView;
 use pnex_core::outposts::{
     name_is_valid, OutpostAction, OutpostActionCreate, OutpostActionState, OutpostActionView,
     OutpostCertificate, OutpostClaim, OutpostCode, OutpostCreate, OutpostEnrol, OutpostOutcome,
-    OutpostProposalCreate, OutpostRead, OutpostRenew, OutpostResult, OutpostUpdate, OutpostView,
-    KEEP_ROWS_HOURS_MAX, NAME_MAX, READS_MAX,
+    OutpostProposalCreate, OutpostRead, OutpostRenew, OutpostResult, OutpostSeries,
+    OutpostSeriesRow, OutpostSubscription, OutpostSubscriptionView, OutpostUpdate, OutpostView,
+    KEEP_ROWS_HOURS_MAX, NAME_MAX, READS_MAX, SERIES_MAX, SUBSCRIPTIONS_MAX,
 };
 use serde::Deserialize;
 use serde_json::Value;
@@ -23,6 +24,7 @@ use uuid::Uuid;
 use crate::auth::OrgContext;
 use crate::controllers::pagination::PageParams;
 use crate::openapi::ErrorDetail;
+use crate::services::outpost_series::{self, BindError, SeriesError};
 use crate::services::outposts::{self, OutpostError, OutpostPrincipal, ReadsOf};
 use crate::services::settings::IngestSettings;
 
@@ -30,6 +32,8 @@ use crate::services::settings::IngestSettings;
 const FINISH_BODY_MAX: usize = 2 * 1024 * 1024;
 /// What the policy of an outpost can allow at most.
 const ROWS_MAX: usize = 500;
+/// One step of an outpost: the same as its location in nginx.
+const SERIES_BODY_MAX: usize = 8 * 1024 * 1024;
 const CSR_MAX: usize = 8 * 1024;
 
 pub fn routes() -> Routes {
@@ -48,6 +52,10 @@ pub fn routes() -> Routes {
         .add(
             "/outpost/actions/finish",
             post(finish).layer(DefaultBodyLimit::max(FINISH_BODY_MAX)),
+        )
+        .add(
+            "/outpost/series",
+            post(series).layer(DefaultBodyLimit::max(SERIES_BODY_MAX)),
         )
 }
 
@@ -268,14 +276,15 @@ async fn detail(
     tag = "outposts",
     operation_id = "outposts_update",
     summary = "Change the settings of an outpost",
-    description = "Sets how long the server keeps the rows read through this outpost (a shorter time also erases older rows), whether the LLM sees them, and the approval rules by read name: `required` makes a read wait even when the policy lets it go alone, `routing` says who is told, the approval steps in order, the reminder, the takeover and the expiry. A rule never lifts an approval the policy wants. An absent field keeps its value. Needs `outposts:manage`.",
+    description = "Sets how long the server keeps the rows read through this outpost (a shorter time also erases older rows), whether the LLM sees them, and the approval rules by read name: `required` makes a read wait even when the policy lets it go alone, `routing` says who is told, the approval steps in order, the reminder, the takeover and the expiry. A rule never lifts an approval the policy wants. `tables` gives each subscription named in it the Table that receives its series, empty for none: nothing comes in before. An absent field keeps its value. Needs `outposts:manage`, and `datasets:write` with `tables`.",
     params(("id" = String, Path, format = "uuid", description = "Outpost id")),
     request_body = OutpostUpdate,
     responses(
         (status = 200, body = OutpostView),
         (status = 400, description = "Invalid `keep_rows_hours`, `journal_stream` or `approvals` (`routing.<field>`)", body = ErrorDetail),
         (status = 403, description = "Missing permission (`access-denied`)", body = ErrorDetail),
-        (status = 404, description = "Not in this org (`outpost-not-found`)", body = ErrorDetail)
+        (status = 404, description = "Not in this org (`outpost-not-found`, `dataset-not-found`), or a subscription this outpost does not announce", body = ErrorDetail),
+        (status = 409, description = "More series than an org follows (`outpost-series-limit`), or a Table an import fills (`dataset-reserved`)", body = ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -305,6 +314,24 @@ async fn update(
     if let Some(rules) = &body.approvals {
         if let Err(e) = outposts::check_approvals(&ctx.db, org.org.id, rules).await {
             return super::ontology::onto_error(e);
+        }
+    }
+    if let Some(tables) = &body.tables {
+        if !org.can("datasets:write") {
+            return Err(crate::auth::access_denied("datasets:write"));
+        }
+        match outpost_series::bind(&ctx.db, org.org.id, id, tables).await {
+            Ok(()) => {}
+            Err(BindError::Unknown) => return Err(not_found()),
+            Err(BindError::Table(e)) => return super::datasets::dataset_error(e),
+            Err(BindError::TooMany) => {
+                return Err(super::coded_error(
+                    StatusCode::CONFLICT,
+                    err_codes::OUTPOST_SERIES_LIMIT,
+                    "The subscriptions with a Table add up to more series than an org follows",
+                    Some(serde_json::json!({ "max": SERIES_MAX })),
+                ))
+            }
         }
     }
     let view = outposts::update(&ctx.db, org.org.id, id, &body)
@@ -638,7 +665,7 @@ async fn renew(
     responses(
         (status = 200, body = OutpostAction),
         (status = 204, description = "Nothing waits"),
-        (status = 400, description = "Invalid `reads`", body = ErrorDetail),
+        (status = 400, description = "Invalid `reads` or `subscriptions`", body = ErrorDetail),
         (status = 401, description = "Unknown, revoked or expired certificate (`outpost-unauthorized`)", body = ErrorDetail),
         (status = 409, description = "The policy names another environment (`outpost-environment-mismatch`)", body = ErrorDetail)
     ),
@@ -664,6 +691,14 @@ async fn claim(
         .is_some_and(|r| r.len() > READS_MAX || !r.iter().all(OutpostRead::is_valid))
     {
         return Ok(super::field_error("reads", err_codes::FIELD_INVALID));
+    }
+    if body.subscriptions.as_ref().is_some_and(|s| {
+        s.len() > SUBSCRIPTIONS_MAX || !s.iter().all(OutpostSubscription::is_valid)
+    }) {
+        return Ok(super::field_error(
+            "subscriptions",
+            err_codes::FIELD_INVALID,
+        ));
     }
     match outposts::claim(&ctx.db, &who, &body)
         .await
@@ -709,6 +744,43 @@ async fn finish(
     Ok(StatusCode::NO_CONTENT.into_response())
 }
 
+#[utoipa::path(
+    post,
+    path = "/api/v1/outpost/series",
+    tag = "outposts",
+    operation_id = "outpost_series_write",
+    summary = "Give one finished step of a subscription",
+    description = "Called by the outpost that follows the stream. The rows go to the Table a person chose for this subscription, then to the metrics, where an identifier stands for each entity. A step already kept changes nothing.",
+    request_body = OutpostSeries,
+    responses(
+        (status = 204, description = "Kept"),
+        (status = 400, description = "Invalid `at` or `rows`", body = ErrorDetail),
+        (status = 401, description = "Unknown, revoked or expired certificate (`outpost-unauthorized`)", body = ErrorDetail),
+        (status = 404, description = "A subscription this outpost does not announce (`outpost-not-found`)", body = ErrorDetail),
+        (status = 409, description = "No Table chosen yet (`outpost-series-no-table`), or the Table refuses the rows (`dataset-schema-mismatch`, `dataset-quota`…)", body = ErrorDetail)
+    ),
+    security(())
+)]
+async fn series(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    Json(body): Json<OutpostSeries>,
+) -> Result<Response> {
+    let who = principal(&ctx, &headers).await?;
+    match outpost_series::keep(&ctx, &who, &body).await {
+        Ok(()) => Ok(StatusCode::NO_CONTENT.into_response()),
+        Err(SeriesError::Unknown) => Err(not_found()),
+        Err(SeriesError::Invalid(field)) => Ok(super::field_error(field, err_codes::FIELD_INVALID)),
+        Err(SeriesError::NoTable) => Err(super::coded_error(
+            StatusCode::CONFLICT,
+            err_codes::OUTPOST_SERIES_NO_TABLE,
+            "Nobody chose a Table for this subscription yet",
+            None,
+        )),
+        Err(SeriesError::Table(e)) => super::datasets::dataset_error(e),
+    }
+}
+
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
     #[openapi(
@@ -727,7 +799,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             enrol,
             renew,
             claim,
-            finish
+            finish,
+            series
         ),
         components(schemas(
             OutpostView,
@@ -744,7 +817,11 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             OutpostRead,
             OutpostAction,
             OutpostResult,
-            OutpostOutcome
+            OutpostOutcome,
+            OutpostSubscription,
+            OutpostSubscriptionView,
+            OutpostSeries,
+            OutpostSeriesRow
         ))
     )]
     struct Doc;
