@@ -8,7 +8,7 @@
 key: code_map
 name: Code map
 names: {fr: "Carte du code"}
-version: "1.2.0"
+version: "1.2.1"
 requires: []
 description: Questions on the code and the history of git repositories read into Tables.
 descriptions: {fr: "Des questions sur le code et l'historique de dépôts git lus dans des Tables."}
@@ -100,12 +100,12 @@ queries:
   - key: code_shared
     name: Who shares a name
     names: {fr: "Qui partage un nom"}
-    description: Places of every repository of the map that provide or use this API route, image, topic, table or environment variable, the ones that provide it first. `written` is what the file says. The same name does not prove that two repositories talk to each other, check the host or the registry in `written`. A name built at run time is in no answer. At most 200.
+    description: Places of every repository of the map that provide or use this API route, image, topic, table or environment variable, the ones that provide it first. `written` is what the file says. The same name does not prove that two repositories talk to each other, check the host or the registry in `written`. Never call the list complete, a name built at run time, a shell variable, or a file of a language the map does not know (PowerShell, a web server template) is in no answer. At most 200.
     params:
       - { name: names, type: table, description: "Table of the names of the map." }
       - { name: name, type: text, description: "Route without its host (/orders/{id}), image without its version (shop/api), topic, table or variable." }
       - { name: kind, type: text, optional: true, description: "Only route, image, topic, table or env." }
-      - { name: repo, type: text, optional: true, description: "Only this repository." }
+      - { name: repo, type: text, optional: true, description: "Only this repository, with its full name (shop/api)." }
     sql: |
       SELECT kind, name, role, repo, branch, head, path, line, in_symbol, written, count(*) OVER () AS total
       FROM {{names}}
@@ -118,11 +118,11 @@ queries:
   - key: code_between
     name: What links the repositories
     names: {fr: "Ce qui relie les dépôts"}
-    description: Names that one repository provides and another one uses, with one place on each side. `providers` is how many could be the one that is used, 1 is the clearest link. A repository that provides a name itself is not linked to another for it, except for an environment variable. At most 200.
+    description: Names that one repository provides and another one uses, with one place on each side. `providers` is how many could be the one that is used, 1 is the clearest link. A repository that provides a name itself is not linked to another for it, except for an environment variable. No row does not prove that nothing links them. At most 200.
     params:
       - { name: names, type: table, description: "Table of the names of the map." }
       - { name: kind, type: text, optional: true, description: "Only route, image, topic, table or env." }
-      - { name: repo, type: text, optional: true, description: "Only the links from or to this repository." }
+      - { name: repo, type: text, optional: true, description: "Only the links from or to this repository, with its full name (shop/api)." }
     sql: |
       WITH given AS (
         SELECT kind, name, repo, branch, max(head) AS head, min(concat(path, ':', line)) AS place
@@ -242,7 +242,7 @@ queries:
   - key: code_status
     name: State of a code map
     names: {fr: "État d'une carte du code"}
-    description: For each repository and branch, the commit that was read and how many files were read in each state.
+    description: For each repository and branch, the commit that was read and how many files were read in each state. `masked` counts the secrets that were hidden in these files, no file is left out for it. A `text` file has no symbol, its language is not known.
     params:
       - { name: sources, type: table, description: "Table of the files the code reader gave, with their state." }
     sql: |

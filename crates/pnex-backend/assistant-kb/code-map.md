@@ -35,7 +35,7 @@ All read with the rights of the person who asks: running a question needs `analy
 ## What to know
 - A link marked `name` is likely, not sure: open the file before relying on it.
 - A use whose symbol is not known has no link. "No caller found" does not prove that a function is unused.
-- Two repositories that write the same name may not talk to each other: `written` shows the host or the registry, and `providers` how many repositories give that name. A name the code builds at run time is in no answer.
+- Two repositories that write the same name may not talk to each other: `written` shows the host or the registry, and `providers` how many repositories give that name. A name the code builds at run time, a shell variable, or a file of a language the map does not know (PowerShell, a web server template) is in no answer: never call a list complete.
 - The map follows what was pushed, at the last run of its pipeline. Work not pushed is not in it.
 
 - A suspect commit is a lead to check, not a proven cause. The Table keeps no line numbers for a commit: open the commit to see if it changed the line of the error.

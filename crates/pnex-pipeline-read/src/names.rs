@@ -156,7 +156,7 @@ static RULES: LazyLock<Vec<Rule>> = LazyLock::new(|| {
             "image",
             USES,
             &[Data],
-            r#"(?m)^[ \t]*(?:-[ \t]*)?["']?image["']?:[ \t]*["']?(?P<name>[^\s"'#,]+)"#,
+            r#"(?m)(?:^[ \t]*(?:-[ \t]*)?|[{,][ \t]*)["']?image["']?:[ \t]*["']?(?P<name>[^\s"'#,]+)"#,
         ),
         // Helm: the registry tells an image from a repository of code.
         rule(
@@ -543,6 +543,12 @@ mod tests {
                 "compose.yaml",
                 None,
                 "    image: ${REG:-docker.io/shop}/api:${TAG:?run it}",
+                "1 uses image shop/api",
+            ),
+            (
+                "pod.yaml",
+                None,
+                "  - { name: api, image: \"shop/api:1\", command: [run] }",
                 "1 uses image shop/api",
             ),
             (
