@@ -7,7 +7,7 @@ use std::collections::{BTreeSet, HashSet};
 
 use pnex_core::ontology::api::{Neighborhood, ObjectImpact, ObjectPath};
 use pnex_core::ontology::graph::{Edge, Subgraph};
-use pnex_core::ontology::REL_DIFFERENT_FROM;
+use pnex_core::ontology::{REL_DIFFERENT_FROM, REL_SAME_AS};
 use sea_orm::{
     ConnectionTrait, DatabaseConnection, EntityTrait, QueryFilter, Statement, TransactionTrait,
 };
@@ -38,6 +38,8 @@ enum Way {
 struct Loaded {
     edges: Vec<(i64, Uuid, Uuid)>,
     ids: HashSet<i64>,
+    /// The `same_as` links that cost no hop (D1404).
+    free: HashSet<i64>,
     truncated: bool,
 }
 
@@ -75,6 +77,28 @@ impl Loaded {
             }
         }
         Ok(reached)
+    }
+
+    /// Adds to `side` the other records of its objects (D1404): no hop, unseen ones only.
+    async fn same_entity(
+        &mut self,
+        db: &DatabaseConnection,
+        org_id: i64,
+        side: &mut Vec<Uuid>,
+        seen: &mut HashSet<Uuid>,
+    ) -> Result<()> {
+        let same = [REL_SAME_AS.to_string()];
+        let mut layer = side.clone();
+        while !layer.is_empty() && !self.truncated {
+            let before = self.edges.len();
+            let reached = self
+                .expand(db, org_id, &layer, Way::Both, &same, PATH_EDGES_MAX)
+                .await?;
+            self.free.extend(self.edges[before..].iter().map(|e| e.0));
+            layer = reached.into_iter().filter(|n| seen.insert(*n)).collect();
+            side.extend(&layer);
+        }
+        Ok(())
     }
 }
 
@@ -211,7 +235,9 @@ pub async fn neighborhood(
 /// Shortest path from the nearest of `starts` to `to`, searched from both
 /// ends, each level expanding the smaller side: two half-depth balls instead
 /// of one full-depth ball. Every link of both balls is loaded, so the first
-/// meeting gives the shortest path unless the search was cut.
+/// meeting gives the shortest path unless the search was cut. With `identity`,
+/// going from a record to another one of the same entity is free (D1404).
+#[allow(clippy::too_many_arguments)]
 async fn between(
     db: &DatabaseConnection,
     org_id: i64,
@@ -219,14 +245,26 @@ async fn between(
     to: Uuid,
     depth: u32,
     relations: &[String],
+    identity: bool,
     starts_cut: bool,
 ) -> Result<ObjectPath> {
     let mut loaded = Loaded::default();
     let mut seen_from: HashSet<Uuid> = starts.iter().copied().collect();
     let mut seen_to = HashSet::from([to]);
     let (mut from_side, mut to_side) = (starts.clone(), vec![to]);
+    let mut met = false;
+    if identity {
+        loaded
+            .same_entity(db, org_id, &mut from_side, &mut seen_from)
+            .await?;
+        loaded
+            .same_entity(db, org_id, &mut to_side, &mut seen_to)
+            .await?;
+        met = !seen_from.is_disjoint(&seen_to);
+    }
     let mut hops = 0;
-    while hops < depth && !from_side.is_empty() && !to_side.is_empty() {
+    while !met && !loaded.truncated && hops < depth && !from_side.is_empty() && !to_side.is_empty()
+    {
         let forward = from_side.len() <= to_side.len();
         let side = if forward { &from_side } else { &to_side };
         let reached = loaded
@@ -237,25 +275,28 @@ async fn between(
         } else {
             (&mut seen_to, &seen_from)
         };
-        let next: Vec<Uuid> = reached.into_iter().filter(|n| mine.insert(*n)).collect();
-        let met = next.iter().any(|n| other.contains(n));
+        let mut next: Vec<Uuid> = reached.into_iter().filter(|n| mine.insert(*n)).collect();
+        if identity {
+            loaded.same_entity(db, org_id, &mut next, mine).await?;
+        }
+        met = next.iter().any(|n| other.contains(n));
         if forward {
             from_side = next;
         } else {
             to_side = next;
         }
         hops += 1;
-        if met || loaded.truncated {
-            break;
-        }
     }
     let edges: Vec<Edge> = loaded
         .edges
         .iter()
-        .map(|(_, s, t)| Edge {
+        .map(|(id, s, t)| Edge {
             source: s.to_string(),
             target: t.to_string(),
-            link_type: String::new(),
+            link_type: match loaded.free.contains(id) {
+                true => REL_SAME_AS.into(),
+                false => String::new(),
+            },
         })
         .collect();
     let starts: Vec<String> = starts.iter().map(Uuid::to_string).collect();
@@ -283,6 +324,7 @@ async fn between(
 
 /// Shortest path between two objects (links in either direction), within
 /// `depth` hops, along `relations` only when given: the objects along it.
+/// `identity` reads the records of one entity as one ([`between`]).
 pub async fn path(
     db: &DatabaseConnection,
     org_id: i64,
@@ -290,6 +332,7 @@ pub async fn path(
     to: Uuid,
     depth: u32,
     relations: &[String],
+    identity: bool,
 ) -> Result<ObjectPath> {
     super::objects::find(db, org_id, to).await?;
     let origin = super::objects::find(db, org_id, from).await?;
@@ -299,7 +342,17 @@ pub async fn path(
             truncated: false,
         });
     }
-    between(db, org_id, vec![from], to, depth, relations, false).await
+    between(
+        db,
+        org_id,
+        vec![from],
+        to,
+        depth,
+        relations,
+        identity,
+        false,
+    )
+    .await
 }
 
 /// Shortest path to `to` from the nearest object at the source of an open
@@ -312,6 +365,7 @@ pub async fn path_from_any(
     to: Uuid,
     depth: u32,
     relations: &[String],
+    identity: bool,
 ) -> Result<ObjectPath> {
     let mut starts: Vec<Uuid> = db
         .query_all_raw(Statement::from_sql_and_values(
@@ -336,7 +390,7 @@ pub async fn path_from_any(
     if starts.is_empty() {
         return Err(OntologyError::NotFound);
     }
-    between(db, org_id, starts, to, depth, relations, cut).await
+    between(db, org_id, starts, to, depth, relations, identity, cut).await
 }
 
 /// Cascading impact: objects downstream (or upstream) of `start`.

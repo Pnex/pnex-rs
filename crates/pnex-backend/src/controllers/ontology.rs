@@ -1345,6 +1345,9 @@ struct PathQuery {
     /// these types, comma-separated (`follows_account` = the team that
     /// follows accounts); the shortest path from any of them wins (D338).
     from_links: Option<String>,
+    /// Read the records joined by open `same_as` links as one entity: going
+    /// from one to the other costs no hop, whatever `links` says (D1404).
+    resolve_identity: Option<bool>,
 }
 
 #[utoipa::path(
@@ -1353,7 +1356,7 @@ struct PathQuery {
     tag = "ontology",
     operation_id = "ontology_path",
     summary = "Find a path between two objects",
-    description = "Shortest chain of open links, followed in either direction, within 4 hops, from `from` or from the nearest object at the source of an open link of a `from_links` type (several starts), along the given link types only when `links` is set: the objects along it, ends included. 404 when there is no such path. When the search stops at its cap, `truncated` is true on a path found (a shorter one may exist), and no path found gives 503 rather than a false 404. Any org member.",
+    description = "Shortest chain of open links, followed in either direction, within 4 hops, from `from` or from the nearest object at the source of an open link of a `from_links` type (several starts), along the given link types only when `links` is set: the objects along it, ends included. With `resolve_identity`, the records of one real entity count as one object: the path shows the records it goes through. 404 when there is no such path. When the search stops at its cap, `truncated` is true on a path found (a shorter one may exist), and no path found gives 503 rather than a false 404. Any org member.",
     params(PathQuery),
     responses(
         (status = 200, body = pnex_core::ontology::api::ObjectPath),
@@ -1388,12 +1391,22 @@ async fn path(
         return onto_error(onto::invalid("to", err_codes::FIELD_REQUIRED));
     };
     let to = parse_uuid(&to)?;
+    let same = q.resolve_identity.unwrap_or(false);
     let r = match (q.from, from_links.is_empty()) {
         (Some(from), _) => {
-            graph::path(&ctx.db, org.org.id, parse_uuid(&from)?, to, depth, &links).await
+            graph::path(
+                &ctx.db,
+                org.org.id,
+                parse_uuid(&from)?,
+                to,
+                depth,
+                &links,
+                same,
+            )
+            .await
         }
         (None, false) => {
-            graph::path_from_any(&ctx.db, org.org.id, &from_links, to, depth, &links).await
+            graph::path_from_any(&ctx.db, org.org.id, &from_links, to, depth, &links, same).await
         }
         (None, true) => return onto_error(onto::invalid("from", err_codes::FIELD_REQUIRED)),
     };
@@ -1793,7 +1806,7 @@ async fn close_link(
     tag = "ontology",
     operation_id = "ontology_query",
     summary = "Run an ontology query",
-    description = "Read-only declarative query: selects objects (by type, ids, title text, property filters, label, containment), traverses up to 4 link hops, optionally joins the last value of `series` properties and the links of each row (`with_links`), then pages (`limit` up to 500, `offset`). `count` is the total before paging. Any org member.",
+    description = "Read-only declarative query: selects objects (by type, ids, title text, property filters, label, containment), traverses up to 4 link hops, optionally reads every record of one real entity together (`resolve_identity`), joins the last value of `series` properties and the links of each row (`with_links`), then pages (`limit` up to 500, `offset`). `count` is the total before paging. Any org member.",
     request_body = pnex_core::ontology::api::OntologyQuery,
     responses(
         (status = 200, body = pnex_core::ontology::api::QueryResult),
@@ -1840,7 +1853,7 @@ async fn run_query(
     tag = "ontology",
     operation_id = "ontology_aggregate_query",
     summary = "Aggregate the objects of an ontology query",
-    description = "Read-only: count, distinct count, sum, average, minimum, maximum and ratios over the objects a query selects, optionally split by property, date or link (two hops). A money property answers one value per currency, never a total across them. An object linked to two targets counts in both groups. Refused when it names a property or title the caller may not read. Permission: ontology:read.",
+    description = "Read-only: count, distinct count, sum, average, minimum, maximum and ratios over the objects a query selects, optionally split by property, date or link (two hops). A money property answers one value per currency, never a total across them. An object linked to two targets counts in both groups. With `resolve_identity` in the query, it still counts records, not entities. Refused when it names a property or title the caller may not read. Permission: ontology:read.",
     request_body = pnex_core::ontology::aggregate::AggregateQuery,
     responses(
         (status = 200, body = pnex_core::ontology::aggregate::AggregateResult),

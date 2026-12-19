@@ -549,7 +549,7 @@ Le reste (édition d'un événement, d'une note, d'un rôle) passe par `/api/v1/
 ## 7. Reste à faire
 
 - **Écran** : journal O2 des changements par lots (K35) ; séries à bornes absolues et ligne de mesures ; cercle de zone dessiné à la souris ; zone sur `map_pin` ; bouton de la vue chronologique du graphe (GS5).
-- **Navigation et argent** : vues enregistrées (K50, Q-M3), certitude dans le graphe (K52), regroupement (K53), arbre de détention (K58), arcs sur la carte (K59), repli du Sankey en flux net (K57), lecture du groupe d'identité (`ontology.md` D1404), import FollowTheMoney (K61), dossier de démo sur données ouvertes.
+- **Navigation et argent** : vues enregistrées (K50, Q-M3), certitude dans le graphe (K52), regroupement (K53), arbre de détention (K58), arcs sur la carte (K59), repli du Sankey en flux net (K57), import FollowTheMoney (K61), dossier de démo sur données ouvertes.
 - **Enquête média** : chronologie des citations, détecteurs de discours K44 avec vérification mot pour mot, comparateur, motifs d'écart, réponse de la personne.
 - **Direct et historique ailleurs (D1332)** :
   1. Le dossier passe sa date (`?at=`) à la page d'objet, qui lit ses liens à cette date.

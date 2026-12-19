@@ -304,6 +304,12 @@ pub struct OntologyQuery {
     pub latest: Vec<String>,
     #[serde(default)]
     pub include_archived: bool,
+    /// Reads the objects joined by `same_as` links as one real entity (D1404):
+    /// the start set and every hop also take the other records of each object,
+    /// at no hop. Each filter still tests one record. A row is always one
+    /// record, `identity` says which ones go together.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub resolve_identity: bool,
     /// Each row carries its external ids (D369), system → id.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub with_external_ids: bool,
@@ -352,6 +358,10 @@ pub struct QueryRow {
     /// The row has more links than `links` shows: read them by object.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub links_truncated: bool,
+    /// With `resolve_identity`: the same value on every record of one real
+    /// entity; absent when the object is alone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub identity: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

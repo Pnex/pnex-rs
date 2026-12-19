@@ -6,6 +6,10 @@ use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 
 use petgraph::algo::{is_cyclic_directed, kosaraju_scc};
 use petgraph::graph::{DiGraph, NodeIndex};
+use petgraph::visit::EdgeRef;
+use petgraph::Direction::{Incoming, Outgoing};
+
+use super::REL_SAME_AS;
 
 /// A directed edge `source → target` labelled with its link type.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -49,7 +53,8 @@ impl Subgraph {
     }
 
     /// Shortest path to `to` from the nearest of `starts`, links followed in
-    /// both directions; the ids along the path, ends included.
+    /// both directions; the ids along the path, ends included. An edge labelled
+    /// `same_as` costs nothing: both ends are one real entity (D1404).
     pub fn nearest_path(&self, starts: &[String], to: &str) -> Option<Vec<String>> {
         let target = *self.index.get(to)?;
         let starts: HashSet<NodeIndex> = starts
@@ -57,22 +62,38 @@ impl Subgraph {
             .filter_map(|s| self.index.get(s).copied())
             .collect();
         // Walked from the target, so following the parents gives the path in order.
-        let mut parent = HashMap::from([(target, target)]);
+        // Free edges go to the front of the queue, so the nearest start leaves it first.
+        let mut best = HashMap::from([(target, (0u32, target))]);
         let mut queue = VecDeque::from([target]);
         while let Some(n) = queue.pop_front() {
             if starts.contains(&n) {
                 let (mut path, mut at) = (vec![self.graph[n].clone()], n);
                 while at != target {
-                    at = parent[&at];
+                    at = best[&at].1;
                     path.push(self.graph[at].clone());
                 }
                 return Some(path);
             }
-            for next in self.graph.neighbors_undirected(n) {
-                parent.entry(next).or_insert_with(|| {
-                    queue.push_back(next);
-                    n
-                });
+            let cost = best[&n].0;
+            for e in self
+                .graph
+                .edges_directed(n, Outgoing)
+                .chain(self.graph.edges_directed(n, Incoming))
+            {
+                let next = match e.source() == n {
+                    true => e.target(),
+                    false => e.source(),
+                };
+                let free = e.weight() == REL_SAME_AS;
+                let cost = cost + u32::from(!free);
+                if best.get(&next).is_some_and(|(c, _)| *c <= cost) {
+                    continue;
+                }
+                best.insert(next, (cost, n));
+                match free {
+                    true => queue.push_front(next),
+                    false => queue.push_back(next),
+                }
             }
         }
         None
@@ -129,6 +150,28 @@ mod tests {
         let starts = ["far", "near", "unknown"].map(String::from);
         assert_eq!(g.nearest_path(&starts, "end").unwrap(), ["near", "end"]);
         assert!(g.nearest_path(&["unknown".to_string()], "end").is_none());
+    }
+
+    #[test]
+    fn going_to_another_record_of_the_same_entity_is_free() {
+        let same = |s: &str, t: &str| Edge {
+            link_type: REL_SAME_AS.into(),
+            ..e(s, t)
+        };
+        // Two real links through three records of one person, against three direct ones.
+        let g = Subgraph::new(&[
+            e("car", "p1"),
+            same("p1", "p2"),
+            same("p3", "p2"),
+            e("p3", "house"),
+            e("car", "x"),
+            e("x", "y"),
+            e("y", "house"),
+        ]);
+        assert_eq!(
+            g.shortest_path("car", "house").unwrap(),
+            ["car", "p1", "p2", "p3", "house"]
+        );
     }
 
     #[test]

@@ -652,6 +652,93 @@ async fn an_identity_is_a_link_that_never_contradicts_another() {
     .await;
 }
 
+/// D1404: with `resolve_identity`, the records of one entity are read as one, at no hop and at
+/// the instant of the query; without it nothing changes.
+#[tokio::test]
+#[serial]
+async fn the_records_of_one_entity_are_read_as_one() {
+    with_app(|server, env| async move {
+        let (server, t) = (&server, env.alice.as_str());
+        let org = personal_org(server, t).await;
+        call(server, "POST", "/api/v1/ontology/packs/investigation/install", t, org, None).await;
+        let mut ids = Vec::new();
+        for name in ["A", "B", "C", "D", "E1", "E2", "E3", "E4"] {
+            ids.push(object(server, t, org, "person", name, json!({})).await["id"].as_str().unwrap().to_string());
+        }
+        let phone = object(server, t, org, "identifier", "phone", json!({"kind": "phone", "value": "+33600000000"})).await["id"].as_str().unwrap().to_string();
+        let before = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Micros, true);
+        let mut ab = 0;
+        // A = B = C. B and D use the phone; C knows E1, who knows E2, and so on to E4.
+        for (ty, from, to) in [
+            ("same_as", &ids[0], &ids[1]), ("same_as", &ids[2], &ids[1]),
+            ("uses_identifier", &ids[1], &phone), ("uses_identifier", &ids[3], &phone),
+            ("knows", &ids[2], &ids[4]), ("knows", &ids[4], &ids[5]), ("knows", &ids[5], &ids[6]), ("knows", &ids[6], &ids[7]),
+        ] {
+            let attributes = if ty == "same_as" { json!({"reason": "same passport"}) } else { json!({}) };
+            let (st, l) = link(server, t, org, json!({"link_type": ty, "source_id": from, "target_id": to, "attributes": attributes})).await;
+            assert_eq!(st, 201, "{l}");
+            if ab == 0 {
+                ab = l["id"].as_i64().unwrap();
+            }
+        }
+        let ask = |mut q: Value, same: bool| async move {
+            if same {
+                q["resolve_identity"] = json!(true);
+            }
+            let (st, r) = call(server, "POST", "/api/v1/ontology/query", t, org, Some(q)).await;
+            assert_eq!(st, 200, "{r}");
+            let rows = r["rows"].as_array().unwrap();
+            assert_eq!(r["count"], rows.len(), "{r}");
+            let titles: Vec<String> = rows.iter().map(|o| o["object"]["title"].as_str().unwrap().to_string()).collect();
+            let keys: Vec<Value> = rows.iter().map(|o| o["identity"].clone()).collect();
+            (titles.join(" "), keys)
+        };
+
+        // The start set, then each hop, take the other records.
+        let a = json!({"ids": [ids[0]]});
+        assert_eq!(ask(a.clone(), false).await.0, "A");
+        let (titles, keys) = ask(a.clone(), true).await;
+        assert_eq!(titles, "A B C");
+        assert!(keys[0].is_string() && keys.iter().all(|k| *k == keys[0]), "{keys:?}");
+        let used = json!({"ids": [ids[0]], "traverse": [{"link_type": "uses_identifier"}]});
+        assert_eq!(ask(used.clone(), false).await.0, "");
+        assert_eq!(ask(used, true).await.0, "phone");
+        let users = json!({"ids": [phone], "traverse": [{"link_type": "uses_identifier", "direction": "in"}]});
+        assert_eq!(ask(users.clone(), false).await.0, "B D");
+        let (titles, keys) = ask(users, true).await;
+        assert_eq!(titles, "A B C D");
+        assert!(keys[2].is_string() && keys[3].is_null(), "D is alone: {keys:?}");
+        // Before the links were recorded, nobody knew.
+        assert_eq!(ask(json!({"ids": [ids[0]], "as_of": before}), true).await.0, "A");
+        let (st, n) = call(server, "POST", "/api/v1/ontology/aggregate/query", t, org, Some(json!({
+            "query": {"ids": [ids[0]], "resolve_identity": true}, "metrics": [{"key": "n", "op": "count"}]
+        }))).await;
+        assert_eq!((st, &n["groups"][0]["values"]["n"]["value"]), (200, &json!(3.0)), "records, not entities: {n}");
+
+        // A path goes from one record to the other for free, whatever `links` says.
+        let walk = |to: &str, rest: &str| {
+            let url = format!("/api/v1/ontology/path?from={}&to={to}{rest}", ids[0]);
+            async move {
+                let (st, p) = call(server, "GET", &url, t, org, None).await;
+                let titles: Vec<String> = p["path"].as_array().into_iter().flatten().map(|o| o["title"].as_str().unwrap().to_string()).collect();
+                (st, titles.join(" "))
+            }
+        };
+        let same = "&resolve_identity=true";
+        assert_eq!(walk(&ids[2], same).await, (200, "A B C".into()));
+        assert_eq!(walk(&ids[3], "&links=uses_identifier").await.0, 404);
+        assert_eq!(walk(&ids[3], &format!("&links=uses_identifier{same}")).await, (200, "A B phone D".into()));
+        assert_eq!(walk(&ids[7], "").await.0, 404, "six links");
+        assert_eq!(walk(&ids[7], same).await, (200, "A B C E1 E2 E3 E4".into()));
+
+        // Closing the link parts them at once.
+        let (st, e) = call(server, "POST", &format!("/api/v1/ontology/links/{ab}/close"), t, org, Some(json!({}))).await;
+        assert_eq!(st, 200, "{e}");
+        assert_eq!(ask(a, true).await.0, "A");
+    })
+    .await;
+}
+
 /// D589: past the cap, the answer says it is partial; it is never a silent cut.
 #[tokio::test]
 #[serial]

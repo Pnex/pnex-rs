@@ -21,6 +21,7 @@ pub mod feed;
 pub mod flow_nodes;
 pub mod graph;
 pub mod hierarchy;
+mod identity;
 pub mod imports;
 pub mod link_types;
 pub mod links;

@@ -43,9 +43,11 @@ One person may have several records (several names, papers or cars), a company m
 - **is the same entity as**: both objects are the same real thing. Each keeps its own facts and their sources.
 - **is a different entity from**: they are two things, whatever they share. It keeps anyone from joining them later.
 - Both need a **Reason** (what proves it) and join two objects of the same type. A shared phone, car or address is a clue, not a proof: a car is lent, a passport is stolen.
-- Wrong? **Close** the link: nothing else has to be undone.
+- As soon as an object has another record, its page has a **Same entity** tab: every record, why they go together, their properties side by side with the record each value comes from, and the links of all of them. **Separate** takes a record out.
+- Wrong? **Separate** there, or **Close** the link in *Links*: nothing else has to be undone.
 - *These objects would be both the same entity and two different ones* (`ontology-identity-conflict`): the links are followed from one object to the next. If A is B and B is C, A and C cannot be different. Open the *Links* tab of each object, find the link that is wrong, close it, then try again.
-- Today the object page and the queries still show each object alone: the *Graph* tab shows what is linked. PNeX does not look for likely matches by itself.
+- In a case, *How is it linked to…* goes from one record to another for free. A query reads each record alone unless it sets `resolve_identity`; a count then still counts records, not people.
+- PNeX does not look for likely matches by itself.
 - The assistant opens such a link only when the user states the identity, never from a likeness it noticed.
 
 ## Binding and replacing a sensor

@@ -616,6 +616,7 @@ mod tests {
                 }))
                 .unwrap()],
                 links_truncated: false,
+                identity: None,
             }],
         };
         Redaction::ALL.query(&s, &mut r);

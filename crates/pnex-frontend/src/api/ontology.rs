@@ -291,7 +291,8 @@ pub async fn page_from_template(
 }
 
 /// Shortest chain of links between two objects (both directions, bounded),
-/// along `links` only when not empty.
+/// along `links` only when not empty. The records of one real entity count as
+/// one object (D1404).
 pub async fn path(from: &str, to: &str, links: &[&str]) -> Result<ObjectPath, ApiError> {
     let only = if links.is_empty() {
         String::new()
@@ -300,7 +301,7 @@ pub async fn path(from: &str, to: &str, links: &[&str]) -> Result<ObjectPath, Ap
     };
     let found: ObjectPath = client::request(
         Method::GET,
-        &format!("{BASE}/path?from={from}&to={to}{only}"),
+        &format!("{BASE}/path?from={from}&to={to}{only}&resolve_identity=true"),
         None,
     )
     .await?;

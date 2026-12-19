@@ -5,6 +5,7 @@
 //! types and link here through their object page.
 
 mod chart;
+mod identity;
 pub mod object;
 mod observations;
 mod outbox;

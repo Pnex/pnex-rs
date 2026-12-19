@@ -1311,14 +1311,21 @@ lien qui est faux.
 
 ### D1404 — Lire le groupe comme une seule entité
 
-Proposé, pas codé (lot ER2).
+Codé (lot ER2, 2026-12-19).
 
-- La requête D185 reçoit l'option `resolve_identity`. Au départ et à chaque saut, elle étend chaque
-  objet à son groupe. `same_as` ne compte pas dans les 4 sauts. Le chemin reçoit la même option.
+- La requête D185 a l'option `resolve_identity`. Au départ et à chaque saut, elle étend chaque objet à
+  son groupe. `same_as` ne compte pas dans les 4 sauts. La route `GET /ontology/path` a la même option.
 - Le groupe se calcule à la lecture, à l'instant `as_of`. PNeX ne stocke aucune fiche maîtresse.
-- Chaque fait rendu nomme sa fiche d'origine. Deux valeurs différentes s'affichent côte à côte.
-- La page d'un objet et le graphe d'un dossier montrent le groupe. Une action défait un lien.
-- Un groupe lu a 100 objets au plus. Au-delà, `truncated` le dit (exigence 14).
+- Une ligne de résultat reste une fiche. Les fiches d'une même entité portent la même valeur
+  `identity`. Un agrégat compte donc des fiches, pas des entités.
+- Un filtre teste une seule fiche. Un objet dont le nom est sur une fiche et le passeport sur une autre
+  ne répond pas à un filtre sur les deux.
+- L'onglet « Même entité » d'un objet montre ses fiches, les motifs, les propriétés et les liens. Deux
+  valeurs différentes s'affichent côte à côte, chacune avec sa fiche. « Séparer » ferme un lien.
+- L'onglet lit 100 fiches au plus et donne le total. La requête n'a pas de borne propre, comme un saut.
+- Mesure sur 150 k objets et 1,3 M liens (2026-12-19) : 3 ms pour une personne et deux sauts, 0,4 s pour
+  les 100 k personnes, 5 s pour les 100 k personnes et un saut.
+- Le chemin d'un dossier suit toujours le groupe. Le graphe du dossier dessine les liens `same_as`.
 - Le masquage des données personnelles s'applique à chaque fiche, comme sans l'option.
 
 ### D1405 — Les règles de rapprochement sont dans les packs
@@ -1709,9 +1716,10 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   cas du tableau.
 - **D1220, rejeu** : le rejeu d'une compétence (D1138) ne connaît pas le flow d'origine. Il donne
   seulement les définitions des types que la donnée nomme.
-- **Résolution d'identité** : les liens et leur contrôle sont codés (D1402, D1403). Restent la lecture
-  du groupe (ER2, D1404), puis les règles et les données typées (ER3, D1405, D1406).
-- **ER2, coût** : mesurer l'extension au groupe sur 100 k objets avant de fixer la borne de 100.
+- **Résolution d'identité** : les liens et leur contrôle sont codés (D1402, D1403), ainsi que
+  la lecture du groupe (D1404). Restent les règles et les données typées (ER3, D1405, D1406).
+- **D1404, suite** : l'option dans le nœud de flow `ontology_query`, un filtre qui teste le groupe
+  entier, un compte d'entités.
 - **D1403, concurrence** : un flow écrit un lien hors transaction. Deux écritures au même instant
   peuvent donc se contredire. À corriger avant tout rapprochement en masse.
 - **Actions D183** : éditeur d'actions dans l'éditeur de type, préconditions, retour de résultat par

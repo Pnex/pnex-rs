@@ -361,7 +361,7 @@ pub async fn run(
     // A traversal costs more than its page: walk it once for the page and the
     // count, on ids, then read the whole rows of the page only. A plain
     // selection counts and pages faster apart, each from an index.
-    let traversed = !q.traverse.is_empty();
+    let traversed = !q.traverse.is_empty() || q.resolve_identity;
     let page = if traversed {
         format!(
             "WITH {with}, page AS MATERIALIZED (\
@@ -403,6 +403,7 @@ pub async fn run(
             external_ids: ids.remove(&o.id).unwrap_or_default(),
             links: Default::default(),
             links_truncated: false,
+            identity: None,
         })
         .collect();
     // The last telemetry value is the present's: never joined to a read
@@ -411,9 +412,17 @@ pub async fn run(
         super::series::join_latest(db, client, org_id, &s, &q.latest, &mut out).await?;
     }
     let as_of = parse_instant("as_of", q.as_of.as_deref())?;
+    let valid_at = parse_instant("valid_at", q.valid_at.as_deref())?;
+    if q.resolve_identity {
+        let ids: Vec<uuid::Uuid> = rows.iter().map(|o| o.id).collect();
+        let hidden = |id: &str| hide.hides_object(id);
+        let mut keys = super::identity::keys(db, org_id, &ids, as_of, valid_at, hidden).await?;
+        for (row, id) in out.iter_mut().zip(&ids) {
+            row.identity = keys.remove(id);
+        }
+    }
     if !q.with_links.is_empty() {
         let ids: Vec<uuid::Uuid> = rows.iter().map(|o| o.id).collect();
-        let valid_at = parse_instant("valid_at", q.valid_at.as_deref())?;
         let mut links =
             super::links::of_rows(db, org_id, &q.with_links, &ids, as_of, valid_at).await?;
         for (row, o) in out.iter_mut().zip(&rows) {
@@ -609,10 +618,31 @@ pub(super) async fn plan(
     } else {
         "objects".to_string()
     };
-    let mut ctes = vec![format!(
-        "h0 AS (SELECT o.* FROM {source} o WHERE {})",
-        start.join(" AND ")
-    )];
+    let ev = match q.as_of.is_some() {
+        true => known_link("e", &at, &valid),
+        false => validity("e", &valid, false),
+    };
+    // Step `n`: the objects matching `cond`, with the other records of each when asked (D1404).
+    // `ANY(ARRAY(..))`, not `IN`: the planner guesses a recursive CTE far too large and would
+    // read the whole table for a handful of records (630 ms against 3 ms on 100k objects).
+    let step = |n: usize, cond: String| match q.resolve_identity {
+        false => vec![format!("h{n} AS (SELECT o.* FROM {source} o WHERE {cond})")],
+        true => vec![
+            format!("m{n} AS (SELECT o.id FROM {source} o WHERE {cond})"),
+            super::identity::closure(&format!("g{n}"), &format!("m{n}"), &org, &ev),
+            format!(
+                "h{n} AS (SELECT o.* FROM {source} o WHERE o.id = ANY(ARRAY(SELECT id FROM g{n})) \
+                   AND {}{})",
+                object_validity(&at, archived),
+                if q.skip_erased {
+                    " AND o.erased_at IS NULL"
+                } else {
+                    ""
+                },
+            ),
+        ],
+    };
+    let mut ctes = step(0, start.join(" AND "));
     // Conditions on the objects the last hop reaches, same masking as `filters`.
     let mut reached = String::new();
     for (i, f) in q.reached.clone().iter_mut().enumerate() {
@@ -635,10 +665,6 @@ pub(super) async fn plan(
             Direction::Out => ("source_object_id", "target_object_id"),
             Direction::In => ("target_object_id", "source_object_id"),
         };
-        let ev = match q.as_of.is_some() {
-            true => known_link("e", &at, &valid),
-            false => validity("e", &valid, false),
-        };
         let walk = |from: &str, to: &str| {
             format!(
                 "SELECT e.{to} FROM h{i} h JOIN resource_edges e ON e.{from} = h.id \
@@ -651,16 +677,13 @@ pub(super) async fn plan(
         }
         // `IN`, not a join with `DISTINCT`: an object reached twice is one row
         // without comparing whole rows, their jsonb included.
-        ctes.push(format!(
-            "h{n} AS (SELECT o.* FROM {source} o WHERE o.id IN ({reach}) AND {ov}{last})",
-            n = i + 1,
-            ov = object_validity(&at, archived),
-            last = if i + 1 == q.traverse.len() {
-                reached.as_str()
-            } else {
-                ""
-            },
-        ));
+        let ov = object_validity(&at, archived);
+        let last = if i + 1 == q.traverse.len() {
+            reached.as_str()
+        } else {
+            ""
+        };
+        ctes.extend(step(i + 1, format!("o.id IN ({reach}) AND {ov}{last}")));
     }
     let mut last = format!("h{}", q.traverse.len());
     // Marked objects the caller is not cleared for are no row and no count
@@ -675,7 +698,10 @@ pub(super) async fn plan(
     Ok(Plan {
         s,
         sql,
-        with: ctes.join(", "),
+        with: match q.resolve_identity {
+            true => format!("RECURSIVE {}", ctes.join(", ")),
+            false => ctes.join(", "),
+        },
         last,
         source,
         at,

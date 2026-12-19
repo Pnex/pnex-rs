@@ -31,8 +31,8 @@ use crate::state::toasts;
 
 const BTN_PRIMARY_SM: &str = crate::components::ui::BTN_PRIMARY_SM;
 const GHOST: &str = crate::components::ui::BTN_GHOST;
-const BTN: &str = crate::components::ui::BTN_SECONDARY_SM;
-const SECTION: &str = "bg-white rounded-lg border border-gray-200 p-4 space-y-3";
+pub(super) const BTN: &str = crate::components::ui::BTN_SECONDARY_SM;
+pub(super) const SECTION: &str = "bg-white rounded-lg border border-gray-200 p-4 space-y-3";
 const INPUT: &str = "px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white";
 /// Property a pack declares on the types whose employee list on LinkedIn
 /// can be captured (D779): the engine names no type (D441).
@@ -57,6 +57,16 @@ pub fn OntologyObject(id: String) -> Element {
     let hierarchy = use_resource(move || {
         let id = hid.clone();
         async move { api::ontology::hierarchy(&id, "", "").await.ok() }
+    });
+    // The records of the same real entity (D1404); re-read when a link changes.
+    let mut relinked = use_signal(|| 0u32);
+    let rid = id.clone();
+    let records = use_resource(move || {
+        let id = rid.clone();
+        async move {
+            let _ = (reload(), relinked());
+            super::identity::records(id).await
+        }
     });
     let mut tab = use_signal(|| "overview".to_string());
     let mut editing = use_signal(|| false);
@@ -166,6 +176,19 @@ pub fn OntologyObject(id: String) -> Element {
     {
         tabs.insert(4, ("hierarchy", t!("onto-tab-hierarchy")));
     }
+    let records = records
+        .read()
+        .clone()
+        .flatten()
+        .filter(|r| r.rows.len() > 1);
+    if let Some(r) = &records {
+        tabs.insert(1, ("identity", t!("onto-tab-identity", count : r.count)));
+    }
+    // Once the last other record is parted, its tab is gone: the overview shows.
+    let selected = match tab() == "identity" && records.is_none() {
+        true => "overview".to_string(),
+        false => tab(),
+    };
     // D231: any object has a gallery, except a media itself.
     if o.type_key != pnex_core::resources::KIND_MEDIA_ASSET {
         tabs.insert(3, ("gallery", t!("onto-tab-gallery")));
@@ -326,8 +349,8 @@ pub fn OntologyObject(id: String) -> Element {
                             r#type: "button",
                             role: "tab",
                             "data-tab": "{key}",
-                            class: if tab() == key { super::TAB_ACTIVE } else { super::TAB_IDLE },
-                            aria_selected: tab() == key,
+                            class: if selected == key { super::TAB_ACTIVE } else { super::TAB_IDLE },
+                            aria_selected: selected == key,
                             onclick: move |_| tab.set(key.to_string()),
                             "{label}"
                         }
@@ -339,6 +362,16 @@ pub fn OntologyObject(id: String) -> Element {
                         types: all_types.clone(),
                         link_types: all_links.clone(),
                         can_write: can_write && !closed,
+                        on_changed: move |_| relinked.with_mut(|r| *r += 1),
+                    }
+                } else if let Some(r) = records.clone().filter(|_| tab() == "identity") {
+                    super::identity::IdentityPanel {
+                        id: o.id.clone(),
+                        records: r,
+                        type_view: tv.clone(),
+                        link_types: all_links.clone(),
+                        can_write,
+                        on_changed: move |_| relinked.with_mut(|r| *r += 1),
                     }
                 } else if tab() == "graph" {
                     GraphPanel {
@@ -547,7 +580,9 @@ const FIRST_LINKS: usize = 5;
 const FIRST_PAGES: usize = 5;
 
 /// Properties of the sheet: a series has its own tab.
-fn sheet_properties(type_view: &ObjectTypeView) -> Vec<pnex_core::ontology::PropertyDef> {
+pub(super) fn sheet_properties(
+    type_view: &ObjectTypeView,
+) -> Vec<pnex_core::ontology::PropertyDef> {
     type_view
         .def
         .properties
@@ -558,7 +593,7 @@ fn sheet_properties(type_view: &ObjectTypeView) -> Vec<pnex_core::ontology::Prop
 }
 
 /// A property with something to read; a masked one counts, its value exists.
-fn is_filled(object: &ObjectView, key: &str) -> bool {
+pub(super) fn is_filled(object: &ObjectView, key: &str) -> bool {
     object.redacted.iter().any(|k| k == key)
         || match object.properties.get(key) {
             None | Some(Value::Null) => false,
@@ -903,8 +938,13 @@ fn LinksPanel(
     types: Vec<ObjectTypeView>,
     link_types: Vec<LinkTypeView>,
     can_write: bool,
+    on_changed: Callback<()>,
 ) -> Element {
     let mut reload = use_signal(|| 0u32);
+    let mut changed = move || {
+        reload.with_mut(|r| *r += 1);
+        on_changed.call(());
+    };
     let mut valid_at = use_signal(String::new);
     let mut as_of = use_signal(String::new);
     let mut history = use_signal(|| false);
@@ -985,7 +1025,7 @@ fn LinksPanel(
                         me: me.clone(),
                         link_types: link_types.clone(),
                         can_write,
-                        on_closed: move |_| reload.with_mut(|r| *r += 1),
+                        on_closed: move |_| changed(),
                     }
                 }
             }
@@ -1000,7 +1040,7 @@ fn LinksPanel(
                 on_close: move |_| adding.set(false),
                 on_saved: move |_| {
                     adding.set(false);
-                    reload.with_mut(|r| *r += 1);
+                    changed();
                 },
             }
         }
@@ -1008,7 +1048,7 @@ fn LinksPanel(
 }
 
 /// The other end of a link seen from `me`, and what the link says of it.
-fn other_end(
+pub(super) fn other_end(
     link: &LinkView,
     me: &str,
     link_types: &[LinkTypeView],

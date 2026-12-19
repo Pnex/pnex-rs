@@ -172,6 +172,50 @@ test.describe('ontology', { tag: ['@ontology', '@i18n'] }, () => {
   });
 });
 
+test.describe('same entity', { tag: ['@ontology', '@i18n'] }, () => {
+  test('the records of one person are read together, then parted', async ({
+    app,
+    page,
+    api,
+    prefix,
+    capture,
+  }) => {
+    const install = () => api.post('/ontology/packs/investigation/install', {});
+    await install().catch(install);
+    const make = (type_key: string, title: string, properties = {}) =>
+      api.post('/ontology/objects', { type_key, title: `${prefix} ${title}`, properties });
+    const jean = await make('person', 'Jean Dupont', { notes: 'Seen in Lyon' });
+    const john = await make('person', 'John Martin', { notes: 'Seen in Lille' });
+    const phone = await make('identifier', 'phone', { kind: 'phone', value: `+336${String(Date.now()).slice(-8)}` });
+    const link = (link_type: string, source_id: string, target_id: string, attributes = {}) =>
+      api.post('/ontology/links', { link_type, source_id, target_id, attributes });
+    await link('uses_identifier', john.id, phone.id);
+
+    // Alone: no tab.
+    await app.goto(`/ontology/object/${jean.id}`);
+    await expect(page.getByRole('tab', { name: app.t('onto-tab-links') })).toBeVisible();
+    const tab = page.locator('[data-tab="identity"]');
+    await expect(tab).toHaveCount(0);
+
+    await link('same_as', jean.id, john.id, { reason: 'Same fingerprints' });
+    await page.reload();
+    await tab.click();
+    const panel = page.getByTestId('onto-identity');
+    await expect(panel).toContainText('Same fingerprints');
+    // Both values, each with the record that gives it; the phone of the other record.
+    const notes = panel.locator('[data-prop="notes"]');
+    await expect(notes).toContainText('Seen in Lyon');
+    await expect(notes).toContainText('Seen in Lille');
+    await expect(notes).toContainText(john.title);
+    await expect(page.getByTestId('onto-identity-links')).toContainText(phone.title);
+    await capture('same-entity', { caption: 'Two records of one person, read together' });
+
+    await panel.getByTestId('onto-identity-undo').click();
+    await expect(tab).toHaveCount(0);
+    await expect(page.getByTestId('onto-overview')).toBeVisible();
+  });
+});
+
 test.describe('type dashboards', { tag: ['@ontology', '@dashboards'] }, () => {
   test('a pump dashboard is drawn for the pump picked by the viewer', async ({ app, page, api, prefix }) => {
     await api.post('/ontology/packs/maintenance/install', {}).catch(() =>
