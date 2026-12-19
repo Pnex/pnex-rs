@@ -232,9 +232,9 @@ mod m20261218_000237_object_keys;
 mod m20261218_000238_notebooks;
 mod m20261218_000239_page_links;
 mod m20261218_000240_secret_references;
-mod m20261219_000241_outpost_subscriptions;
 mod m20261218_000242_git_connectors;
 mod m20261218_000243_manifest_launches;
+mod m20261219_000241_outpost_subscriptions;
 mod m20261219_000244_identity_links;
 mod m20261219_000245_flow_events;
 
