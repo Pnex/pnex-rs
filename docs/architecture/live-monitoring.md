@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | Proposé le 2026-12-19. Rien n'est codé. |
+| **Statut** | SV1 (D1394), SV3 (D1395) et le crate d'agrégation `pnex-aggregate` (D1392) codés le 2026-12-19. SV1 couvre les séries et les appareils. Le reste est proposé. Shan a tranché toutes les questions sauf Q-SV2 le même jour. |
 | **Numérotation** | D1391–D1401, lots SV0–SV6, questions Q-SV1–Q-SV9. |
 | **Repose sur** | `it-operations.md` (D1001, D1002, D1012, D1018), `flow-engine.md` (§3.12, D1294), `runtime.md` (D1128), `pipelines.md` (D795, D1078), `notebooks.md` (NB2), `vision.md` §3.10, `cases.md` (K30), `analysis.md` (D829, D830) |
 
@@ -45,9 +45,14 @@ flowchart LR
 
 ### 3.1 Règle d'absence (SV1)
 
-Une règle (D829) reçoit un troisième genre : `silence`. Le passage de 5 minutes lit le dernier point de la série. La règle se déclenche si ce point est plus vieux que `silent_minutes`. Elle se déclenche une seule fois tant que la série reste muette. Le retour d'un point termine le déclenchement.
+Une règle (D829) a un troisième genre : `silence`. Toutes les 5 minutes, le passage cherche un point de la série sur les `silent_minutes` dernières minutes. Sans point, la règle se déclenche. Elle se déclenche une seule fois tant que la série reste muette. Le retour d'un point termine le déclenchement.
 
-La règle couvre aussi deux états que PNeX affiche sans les notifier : un device silencieux (`device_liveness`) et un pipeline `stalled`.
+- **Appareil** : sans mesure, la règle surveille le dernier contact de l'appareil (`device_liveness`).
+- **Série jamais reçue** : elle compte comme une absence. Une faute de frappe dans un nom se voit donc au premier passage.
+- **Panne du stockage des séries** : la règle garde son état et n'envoie rien.
+- **Rejeu** : il donne l'instant exact de chaque absence d'une série. PNeX ne garde pas les contacts passés d'un appareil, donc ce rejeu répond `complete: false`.
+
+Un pipeline `stalled` reste affiché sans notification (§7, SV1b).
 
 ### 3.2 Entrée des événements (SV2)
 
@@ -61,30 +66,33 @@ Les SIEM et les stores de logs n'offrent pas d'abonnement avec reprise. PNeX acc
 
 SV2 code le premier mode. Les trois modes passent par la même agrégation.
 
-- Le worker lit le broker. Un flow ne le lit jamais : le runtime interdit les nœuds socket (`node_types.rs`, SEC-1).
-- Le worker valide la position après l'écriture des séries. Un crash rejoue des événements et n'en perd aucun.
+- L'outpost lit le broker et agrège chez le client. Les événements bruts ne quittent pas le client. Seules les séries partent vers PNeX.
+- Un flow ne lit jamais le broker : le runtime interdit les nœuds socket (`node_types.rs`, SEC-1).
+- L'outpost valide la position après l'écriture des séries dans PNeX. Un crash rejoue des événements et n'en perd aucun.
 - Un rejeu ne doit pas compter un événement deux fois. L'agrégation est donc idempotente par entité et par pas.
-- L'agrégation est déclarée (groupement, pas, mesure). Elle n'est pas un script.
+- L'agrégation est déclarée (groupement, pas, mesure). Elle n'est pas un script. Un crate Rust la calcule sur des fenêtres fixes : compte, somme, minimum, maximum.
+- PNeX écrit chaque série à deux endroits. Les métriques servent au live, aux règles et aux tableaux de bord. La Table sert à l'entraînement et au SQL.
 
 **Limites du webhook actuel.** Trois points du code s'opposent à un flux live :
 
-- `connector_inbox` garde le corps brut de chaque appel dans PostgreSQL, 7 jours au plus. Cela contredit D1393 (Q-SV6).
+- `connector_inbox` garde le corps brut de chaque appel dans PostgreSQL, 7 jours au plus. Cela contredit D1393. Pour un flux d'événements, le serveur doit donc agréger à la réception et jeter le corps (Q-SV6). Un crash peut perdre les événements du pas en cours.
 - Une boîte garde 100 000 appels non lus, puis répond `503 hook-inbox-full`. Un limiteur compte aussi les appels.
 - Chaque appel doit porter une signature HMAC. Il reste à vérifier que ces sources savent signer.
 
 ### 3.3 Deux horizons (SV3, SV4, SV5)
 
-- **Démarrage à chaud (SV3)** : au déploiement, `anomaly` remplit sa fenêtre depuis une Table d'historique. Aujourd'hui, une série nouvelle part vide. Le plafond de 64 séries par nœud (`PREDICT_MAX_SERIES`) monte après une mesure du coût Valkey.
+- **Démarrage à chaud (SV3)** : `anomaly` et `forecast` acceptent une liste de lignes `{topic, at, value}` comme historique. Les lignes entrent avant les points live, sans score ni sortie. Un historique déjà reçu ne change rien. Au déploiement, un nœud `inject` déclenche un nœud `named_request`, qui lit la Table (D1240) et donne la liste. Une question rend 500 séries et 1 Mio au plus. Au-delà, le flow pose plusieurs questions.
+- **Plafond de séries (SV3)** : il dépend de la fenêtre. Un nœud suit 10 000 séries avec une fenêtre de 200 points, et 419 avec 5 000 points.
 - **Normale apprise (SV4)** : un carnet entraîne la normale par entité, sur une version de Table. L'entraînement exclut les incidents connus. L'algorithme est non supervisé. `linfa` 0.9 n'a pas de forêt d'isolation : il faut l'ajouter.
-- **Combinaison (SV5)** : le flow compare chaque point aux deux horizons. Le score combine la rupture récente et l'écart à la normale. Au-dessus du seuil, le flow dépose une proposition `case_event`. Les décisions humaines servent au réglage des seuils et au prochain entraînement.
+- **Combinaison (SV5)** : le flow compare chaque point aux deux horizons. Le score combine la rupture récente et l'écart à la normale. Au-dessus du seuil, le flow dépose une proposition `case_event`. Sans enquête ouverte, il propose un nouveau dossier qui contient la détection. Le seuil par défaut est haut. L'org le règle, et le rejeu montre l'effet sur le passé. Les décisions humaines servent au réglage des seuils et au prochain entraînement.
 
 ### 3.4 Ce que le code permet déjà
 
 | Besoin | Existe | Manque |
 |---|---|---|
-| Court terme | `anomaly` (z robuste, bande de prévision, rupture), `forecast` (ETS, linéaire) | Démarrage à chaud. Plafonds : 64 séries par nœud, 5 000 points par série |
+| Court terme | `anomaly` (z robuste, bande de prévision, rupture), `forecast` (ETS, linéaire) | Plafonds : 10 000 séries par nœud, 5 000 points par série |
 | Fenêtres persistées | Valkey, 30 jours (`series.rs`) | — |
-| Règles | Seuil sur une série ou filtre d'objets, passage de 5 minutes, rejeu (D830) | Absence |
+| Règles | Seuil sur une série ou filtre d'objets, absence (D1394), passage de 5 minutes, rejeu (D830) | — |
 | Échec de pipeline | Notifié (`notified_at`) | `stalled` non notifié |
 | Entraînement | Carnets (NB1), registre `ml_models` | `ml.train` (NB2, bloqué par Q-NB9 et Q-NB10) |
 | Enquête | Dossiers, détecteurs, propositions `case_event` | Proposition issue d'une série |
@@ -93,11 +101,11 @@ SV2 code le premier mode. Les trois modes passent par la même agrégation.
 
 ## 4. Exigences
 
-1. Un crash du worker pendant un abonnement ne doit perdre aucun événement confirmé par le broker. Le banc suit le modèle de `benches/flow-durability`.
+1. Un crash de l'outpost pendant un abonnement ne doit perdre aucun événement confirmé par le broker. Le banc suit le modèle de `benches/flow-durability`.
 2. PNeX ne doit garder aucun événement brut (D1001).
 3. Aucun flow ne doit ouvrir de socket (SEC-1).
 4. Une règle d'absence doit se déclencher 5 minutes au plus après `silent_minutes`, et une seule fois par silence.
-5. Une série nouvelle doit avoir une fenêtre remplie dès son premier point, si la Table d'historique la contient (SV3).
+5. Une série doit avoir une fenêtre remplie dès que le nœud a reçu son historique, même si un point live est arrivé avant (SV3).
 6. Un entraînement doit garder la version de la Table, les paramètres, les métriques et la liste des incidents exclus.
 7. Aucune détection ne doit entrer dans un dossier sans geste humain (K30).
 8. Une proposition rejetée ne doit jamais revenir (K30).
@@ -105,17 +113,17 @@ SV2 code le premier mode. Les trois modes passent par la même agrégation.
 
 ## 5. Décisions
 
-Toutes sont proposées le 2026-12-19. Aucune n'est acceptée.
+Toutes datent du 2026-12-19. D1394 et D1395 sont codées. Shan a fixé le contenu de D1392, D1393, D1395 et D1399. Les autres sont proposées.
 
 - **D1391** — PNeX s'abonne, il ne collecte pas. La collecte et le stockage des logs restent chez le client.
-- **D1392** — Le worker porte l'abonnement et valide la position après l'écriture.
-- **D1393** — Seules les séries agrégées entrent dans PNeX.
+- **D1392** — L'outpost porte l'abonnement, agrège chez le client et valide la position après l'écriture (D1018). L'agrégation est un crate Rust, sans Arroyo. Le client Kafka est `rdkafka` (choix de Shan).
+- **D1393** — PNeX garde seulement les séries agrégées, en métriques et dans une Table. Un webhook d'événements agrège à la réception et jette le corps.
 - **D1394** — La règle d'absence est un genre de règle (`RuleKind::Silence`), sur le passage existant.
-- **D1395** — `anomaly` démarre à chaud depuis une Table.
+- **D1395** — `anomaly` et `forecast` démarrent à chaud depuis une Table, par un nœud `named_request`, sans lecteur propre. Un nœud suit 10 000 séries au plus.
 - **D1396** — Deux horizons : le court terme dans le flow, la normale apprise dans un carnet.
 - **D1397** — La normale se calcule par entité et par heure de la semaine.
 - **D1398** — L'entraînement exclut les incidents connus.
-- **D1399** — Une détection donne une proposition `case_event`, jamais une action directe.
+- **D1399** — Une détection donne une proposition `case_event`, jamais une action directe. Sans enquête ouverte, elle propose un nouveau dossier.
 - **D1400** — PNeX garde les décisions humaines sur les propositions, pour le réglage et le réentraînement.
 - **D1401** — Les règles Sigma se compilent en SQL, sur le store du client ou DataFusion. Personne ne les réécrit à la main. D1401 propose une réponse à Q-IT6.
 
@@ -128,38 +136,39 @@ Condition d'une règle d'absence (`pnex-core/src/rules.rs`) :
 | Champ | Sens |
 |---|---|
 | `kind` | `silence` |
-| `device_id`, `metric` | La série surveillée, comme pour une règle `series` |
-| `silent_minutes` | Durée sans point avant le déclenchement |
+| `device_id` | L'appareil surveillé, ou celui de la série |
+| `metric` | La mesure surveillée. Vide : tout signe de vie de l'appareil |
+| `silent_minutes` | Durée sans point avant le déclenchement, de 5 à 10 080 minutes |
 
-Les formes des connecteurs et de l'agrégation se fixent avec SV2, après Q-SV1 à Q-SV3.
+Les formes des connecteurs et de l'agrégation se fixent avec SV2.
 
 ## 7. Reste à faire
 
 | Lot | Contenu | Dépend de |
 |---|---|---|
-| **SV0** | Banc : débit et latence de détection, au débit annoncé par le client | Q-SV1 |
-| **SV1** | Règle d'absence | — |
-| **SV2** | Abonnement Kafka et JetStream, agrégation en séries. La même agrégation sert au webhook et au lecteur IT1 | Q-SV2, Q-SV3, Q-SV6 à Q-SV8, IT1 pour la lecture avec curseur |
-| **SV3** | `anomaly` : démarrage à chaud, plafond de séries relevé | Q-SV4 pour le plafond |
+| **SV0** | Agrégation mesurée. Reste le banc avec un broker et un générateur : 100 000 événements par seconde, détection en 1 minute | — |
+| **SV1b** | Pipeline `stalled` notifié | — |
+| **SV2** | Abonnement Kafka et JetStream, agrégation en séries. La même agrégation sert au webhook et au lecteur IT1 | SV0. IT1 pour la lecture avec curseur |
 | **SV4** | Normale apprise : entraînement par entité, saisonnalité hebdomadaire | NB2 |
-| **SV5** | Score combiné, proposition `case_event`, retours humains | SV3, SV4, Q-SV5, Q-SV9 |
+| **SV5** | Score combiné, proposition `case_event`, retours humains | SV3, SV4 |
 | **SV6** | Règles Sigma compilées en SQL | Plus tard |
 
-Ordre conseillé : SV1 et SV3 (petits, utiles partout), puis SV0, puis SV2.
+Ordre conseillé : SV0, puis SV2 avec Kafka d'abord.
 
-Mesures de départ pour SV0, sans fiche dans `docs/journal/` (à refaire) :
+Mesures de départ pour SV0, dont les deux premières sans fiche dans `docs/journal/` :
 
 - VM de 12 vCPU, 2026-12-17 : 139 500 messages par seconde depuis Kafka (100 octets), 32 800 depuis JetStream, en entrée seule.
-- Portable, une seule mesure : environ 10 000 messages JSON traités par seconde sur 1 thread, 19 800 sur 4 threads.
+- Portable, une seule mesure : environ 10 000 messages JSON traités par seconde sur 1 thread, 19 800 sur 4 threads. La cible de 100 000 demande donc environ 5 fois plus. Ce chiffre mesure le moteur de flows.
+- Crate `pnex-aggregate`, 2026-12-19 : 1,8 million d'événements par seconde sur 1 thread (`docs/journal/bench-aggregate-2026-12-19.md`). Le broker n'est pas dans cette mesure.
 
-Questions ouvertes :
+Questions :
 
-- **Q-SV1** : quel débit d'événements et quelle latence de détection le client attend-il ?
-- **Q-SV2** : les logs du client passent-ils déjà par Kafka avant son SIEM ? Sinon, quel SIEM ou quel store ? La réponse choisit entre l'envoi et la lecture avec curseur. Iggy (D1128) reste interne à PNeX.
-- **Q-SV3** : où vivent les séries ? Métriques OpenObserve (remote-write existant), Table, ou les deux ?
-- **Q-SV4** : quelle cardinalité viser (entités × mesures), et quel coût Valkey au-delà de 64 séries par nœud ?
-- **Q-SV5** : quels seuils par défaut pour le score combiné, et qui les règle ?
-- **Q-SV6** : le webhook garde le corps brut jusqu'à 7 jours. Faut-il agréger à la réception, ou admettre ce tampon dans D1393 ?
-- **Q-SV7** : un broker de cloud interne est une source privée. L'outpost est la seule voie vers une telle source (D1018). L'abonnement passe-t-il par l'outpost, avec l'agrégation chez le client ?
-- **Q-SV8** : l'agrégation en fenêtre utilise-t-elle Arroyo (D1059, prévu pour le flux continu), ou un code propre au worker ?
-- **Q-SV9** : une proposition `case_event` appartient à un dossier. Quel dossier reçoit une détection sans enquête ouverte ?
+- **Q-SV1** (tranchée par Shan le 2026-12-19) : 100 000 événements par seconde, détection en 1 minute.
+- **Q-SV2** (ouverte, non bloquante) : les logs du client passent-ils par Kafka, par JetStream ou seulement par son SIEM ? Le client n'a pas répondu. Shan demande d'éprouver le système sans attendre. Hypothèse de travail : Kafka, alimenté par un générateur. Iggy (D1128) reste interne à PNeX.
+- **Q-SV3** (tranchée par Shan le 2026-12-19) : les séries vivent dans les métriques et dans une Table.
+- **Q-SV4** (tranchée par Shan le 2026-12-19) : 10 000 séries par org. Mesure du 2026-12-19 : 10 000 séries de 200 points prennent 50 Mo dans Valkey.
+- **Q-SV5** (tranchée par Shan le 2026-12-19) : seuil par défaut haut, réglé par l'org.
+- **Q-SV6** (tranchée par Shan le 2026-12-19) : le webhook agrège à la réception, sans garder le corps. La perte du pas en cours après un crash est admise.
+- **Q-SV7** (tranchée par Shan le 2026-12-19) : l'abonnement passe par l'outpost, avec l'agrégation chez le client.
+- **Q-SV8** (tranchée par Shan le 2026-12-19) : un crate Rust propre, sans Arroyo.
+- **Q-SV9** (tranchée par Shan le 2026-12-19) : une détection sans enquête ouverte propose un nouveau dossier.

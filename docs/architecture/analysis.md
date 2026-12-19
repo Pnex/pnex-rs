@@ -187,7 +187,8 @@ Une requête sur une table marquée laisse une ligne `governance_reads`, comme u
 
 ### D829 — Règles : une condition, une alerte ou une proposition (AN2)
 
-Une règle porte sur un type d'objet (filtres D185) ou sur une série (seuil, durée). Elle notifie.
+Une règle porte sur un type d'objet (filtres D185) ou sur une série (seuil, durée). Elle peut aussi
+porter sur l'absence d'une série ou d'un appareil (`live-monitoring.md` D1394). Elle notifie.
 Elle peut aussi proposer un objet lié à ce qui a déclenché (choix de Shan, 2026-11-20). Proposer
 demande `proposals:file` à l'auteur de la règle, à l'enregistrement et à chaque passage.
 

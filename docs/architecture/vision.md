@@ -344,7 +344,7 @@ Une version qui contient du texte IA doit être approuvée par un humain avant l
 
 ### 3.10 Nœuds prédictifs (`anomaly`, `forecast`)
 
-Ces nœuds de télémétrie viennent du même pilier ML (crate `pnex-node-predict`, contrat `pnex_core::predictive`, augurs). Chaque `msg.topic` est une série numérique. La fenêtre glissante (64 séries au plus par nœud) est persistée dans Valkey (`pnex:series:v1:{org}:{flow}:{node}:{topic}`, TTL 30 j). Un redéploiement garde donc l'historique.
+Ces nœuds de télémétrie viennent du même pilier ML (crate `pnex-node-predict`, contrat `pnex_core::predictive`, augurs). Chaque `msg.topic` est une série numérique. La fenêtre glissante (10 000 séries au plus par nœud, moins si la fenêtre dépasse 210 points) est persistée dans Valkey (`pnex:series:v1:{org}:{flow}:{node}:{topic}`, TTL 30 j). Un redéploiement garde donc l'historique. Une liste de lignes `{topic, at, value}` remplit la fenêtre sans produire de sortie (`live-monitoring.md` D1395).
 
 - `anomaly` : méthodes `robust_z` (défaut), `forecast_band` ou `changepoint` (BOCPD maison). Port 0 = détail, port 1 = booléen pour une notification.
 - `forecast` : méthodes `ets` ou `linear`. Avec un seuil, le nœud donne le délai de franchissement. Ports : détail, booléen, secondes avant franchissement.
