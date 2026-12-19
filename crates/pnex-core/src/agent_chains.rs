@@ -17,11 +17,6 @@ use serde_json::Value;
 
 use crate::ontology::flow::FlowNodeRef;
 
-/// Valkey pub/sub channel of the ended runs of an org.
-pub fn finished_channel(org_id: i64) -> String {
-    format!("pnex:agentrun:v1:{org_id}")
-}
-
 pub const RUNS_MAX_DEFAULT: i32 = 10;
 pub const LLM_CALLS_MAX_DEFAULT: i32 = 500;
 pub const ROUNDS_MAX_DEFAULT: i32 = 3;

@@ -425,9 +425,13 @@ pub async fn create_object(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOutc
     let a = actor(deps)?;
     let input: ObjectInput = serde_json::from_value(args.clone())
         .map_err(|e| ToolError::from(format!("invalid arguments: {e}")))?;
-    let o = objects::create(deps.db, deps.org_id, &a, &input)
-        .await
-        .map_err(onto_error)?;
+    let o = crate::services::ontology::changes::committed!(deps.db, |txn| objects::create(
+        txn,
+        deps.org_id,
+        &a,
+        &input
+    ))
+    .map_err(onto_error)?;
     outcome(
         json!({ "object_id": o.id, "title": o.title, "type_key": o.type_key, "version": o.version }),
     )
@@ -494,9 +498,13 @@ pub async fn open_link(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOutcome,
     if s.link_type(&input.link_type).is_some_and(|l| l.member_only) {
         return Err(onto_error(OntologyError::LinkMemberOnly));
     }
-    let l = links::create(deps.db, deps.org_id, &a, &input)
-        .await
-        .map_err(onto_error)?;
+    let l = crate::services::ontology::changes::committed!(deps.db, |txn| links::create(
+        txn,
+        deps.org_id,
+        &a,
+        &input
+    ))
+    .map_err(onto_error)?;
     outcome(
         json!({ "link_id": l.id, "link_type": l.link_type, "source": l.source.title, "target": l.target.title }),
     )
@@ -510,9 +518,14 @@ pub async fn close_link(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOutcome
         .and_then(Value::as_i64)
         .ok_or_else(|| ToolError::from("argument 'link_id' missing (integer)"))?;
     let valid_to = args.get("valid_to").and_then(Value::as_str);
-    let l = links::close(deps.db, deps.org_id, &a, id, valid_to)
-        .await
-        .map_err(onto_error)?;
+    let l = crate::services::ontology::changes::committed!(deps.db, |txn| links::close(
+        txn,
+        deps.org_id,
+        &a,
+        id,
+        valid_to
+    ))
+    .map_err(onto_error)?;
     outcome(
         json!({ "link_id": l.id, "link_type": l.link_type, "source": l.source.title, "target": l.target.title, "valid_to": l.valid_to }),
     )

@@ -2,9 +2,10 @@
 """Event loss of the PneX flow runtime against Apache NiFi. Stdlib only, needs docker.
 
 Same shape on both sides: entry -> one sequential HTTP POST -> collector. Each side uses its
-native entry: PneX the pub/sub channel the server publishes on, NiFi ListenHTTP.
-An event is "accepted" when the entry took it (PUBLISH reached a subscriber, HTTP 200).
-Only NiFi's sender can retry a refusal: a PUBLISH without a subscriber is gone.
+native entry: PneX the events its server keeps (D1294), NiFi ListenHTTP. The collector plays
+the PneX server: events and cursor in memory here, in `flow_events` and `flow_cursors` for real
+(crates/pnex-backend/tests/flow_events.rs covers those). Valkey only carries the wake-up.
+An event is "accepted" when the entry took it (kept, HTTP 200).
 
   benches/flow-durability/run.py [pnex|nifi|all]     (PNEX_BIN = the runtime binary)
 """
@@ -26,6 +27,7 @@ class Collector(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     disable_nagle_algorithm = True  # Else each answer waits 40 ms for a delayed ACK.
     seen, delay = collections.Counter(), 0.0
+    events, cursor = [], 0  # Position n is events[n - 1].
 
     def do_POST(self):
         if self.headers.get("Transfer-Encoding") == "chunked":
@@ -36,10 +38,19 @@ class Collector(http.server.BaseHTTPRequestHandler):
             self.rfile.readline()
         else:
             body = self.rfile.read(int(self.headers["Content-Length"]))
-        time.sleep(Collector.delay)
         event = json.loads(body)
-        Collector.seen[str(event.get("params", event)["reference"])] += 1
-        answer = b'{"rows":[],"truncated":false,"next":null,"status":200,"duration_ms":1}'
+        if self.path.endswith("/events/read"):
+            after = Collector.cursor if event.get("after") is None else event["after"]
+            found = Collector.events[after:after + event["limit"]]
+            answer = json.dumps({"events": [{"position": after + i + 1, "payload": e} for i, e in enumerate(found)],
+                                 "next": after + len(found), "more": after + len(found) < len(Collector.events), "skipped": None}).encode()
+        elif self.path.endswith("/events/ack"):
+            Collector.cursor = max(Collector.cursor, event["up_to"])
+            answer = b"{}"
+        else:
+            time.sleep(Collector.delay)
+            Collector.seen[str(event.get("params", event)["reference"])] += 1
+            answer = b'{"rows":[],"truncated":false,"next":null,"status":200,"duration_ms":1}'
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(answer)))
@@ -74,7 +85,8 @@ class Pnex:
         self.home = tempfile.mkdtemp(prefix="bench-flow-")
         flow = [
             {"id": "pnexflow1", "type": "tab", "label": "bench", "pnex_flow_id": 1},
-            {"id": "in", "type": "pnex-dataset-trigger", "z": "pnexflow1", "dataset": "clean", "on": "committed", "pnex_org_id": 1, "wires": [["out"]]},
+            {"id": "in", "type": "pnex-dataset-trigger", "z": "pnexflow1", "dataset": "clean", "on": "committed",
+             "pnex_node_id": "in", "pnex_flow_id": 1, "pnex_version": 1, "pnex_org_id": 1, "wires": [["out"]]},
             {"id": "out", "type": "pnex-named-request", "z": "pnexflow1", "params": {"reference": "$msg.payload.reference"}, "output": "array", "on_error": "reject",
              "pnex_node_id": "out", "pnex_flow_id": 1, "pnex_version": 1, "pnex_org_id": 1, "wires": [[]]},
         ]
@@ -97,17 +109,20 @@ class Pnex:
 
     def spawn(self):
         env = {"PATH": os.environ["PATH"], "PNEX_EGRESS": "open", "VALKEY_URL": f"redis://127.0.0.1:{VALKEY}",
-               "PNEX_FLOW_ONTOLOGY_URL": f"http://{HOST}:{SINK}/internal/flow/ontology", "PNEX_FLOW_WRITE_TOKEN": "bench"}
+               "PNEX_FLOW_ONTOLOGY_URL": f"http://{HOST}:{SINK}/internal/flow/ontology",
+               "PNEX_FLOW_EVENTS_URL": f"http://{HOST}:{SINK}/internal/flow/events", "PNEX_FLOW_WRITE_TOKEN": "bench"}
         self.proc = subprocess.Popen([PNEX_BIN, f"{self.home}/flows.json", "--home", self.home], env=env, stdout=subprocess.DEVNULL, stderr=open(f"{self.home}/log", "a"))
 
     def subscribed(self):
-        self.cmd("PUBSUB", "NUMSUB", "pnex:ds:v1:1")
+        self.cmd("PUBSUB", "NUMSUB", "pnex:flowev:v1:1")
         self.redis.readline(), self.redis.readline()
         return int(self.redis.readline()[1:]) > 0
 
     def send(self, ref, pad):
         event = {"event": "dataset.committed", "dataset_id": "d1", "dataset": "clean", "reference": ref, "counts": {"pad": pad}, "changed": [], "ts_ms": 5}
-        return int(self.cmd("PUBLISH", "pnex:ds:v1:1", json.dumps(event))[1:]) > 0
+        Collector.events.append(event)
+        self.cmd("PUBLISH", "pnex:flowev:v1:1", "")
+        return True
 
     def crash(self):
         self.proc.send_signal(signal.SIGKILL)

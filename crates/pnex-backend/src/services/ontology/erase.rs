@@ -421,12 +421,16 @@ async fn erase_in<C: ConnectionTrait>(
     // The journal never receives what was erased.
     let mut before = view(row, s);
     Redaction::ALL.object(s, &mut before);
-    changes::submit(Change::object(
-        org_id,
-        "object.erase",
-        &actor.source_ref,
-        serde_json::to_value(&before).unwrap_or_default(),
-        &after,
-    ));
+    changes::write(
+        db,
+        vec![Change::object(
+            org_id,
+            "object.erase",
+            &actor.source_ref,
+            serde_json::to_value(&before).unwrap_or_default(),
+            &after,
+        )],
+    )
+    .await?;
     Ok(after)
 }

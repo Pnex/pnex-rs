@@ -14,12 +14,13 @@ use pnex_core::agent_chains::{
 use pnex_core::err_codes;
 use pnex_core::flow::FlowNodeKind;
 use pnex_core::site_recipe::{RunStatus, STRING_MAX};
-use sea_orm::{ConnectionTrait, DatabaseConnection};
+use sea_orm::{ConnectionTrait, DatabaseConnection, TransactionTrait};
 use serde_json::{json, Value};
 use uuid::Uuid;
 
 use super::purpose::Purpose;
 use super::{browser, stmt, NewRun, RecipeError};
+use crate::services::flow_events;
 use crate::services::ontology::flow_nodes::{deployed, NodeError};
 
 fn refused(code: &str, args: Value) -> AgentRunNodeReply {
@@ -180,20 +181,57 @@ pub async fn finished(ctx: &AppContext, org_id: i64, run_id: Uuid, recipe_id: Uu
             }
         }
     }
-    let event = crate::services::agent_chains::claim_finished(&ctx.db, org_id, job).await;
-    let Ok(Some(mut event)) = event else {
-        return;
+    let end = RuleEnd {
+        recipe_id,
+        outcome,
+        outputs,
+        extracts: view
+            .extracts
+            .into_iter()
+            .map(|e| (e.name, e.text))
+            .collect(),
     };
-    event.recipe_id = Some(recipe_id.to_string());
-    event.outcome = Some(outcome.to_string());
-    event.outputs = outputs;
-    event.extracts = view
-        .extracts
-        .into_iter()
-        .map(|e| (e.name, e.text))
-        .collect();
+    match record_end(&ctx.db, org_id, job, end).await {
+        Ok(false) => return,
+        Ok(true) => {}
+        Err(e) => {
+            tracing::warn!(org_id, run = %run_id, error = %e, "rule run end not recorded");
+            return;
+        }
+    }
     let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
-    crate::services::agent_chains::publish_event(valkey, org_id, &event).await;
+    if let Err(e) = flow_events::publish(&ctx.db, valkey, org_id).await {
+        tracing::warn!(org_id, run = %run_id, error = %e, "rule run end not published yet");
+    }
+}
+
+/// What a rule run adds to the end of its agent run.
+struct RuleEnd {
+    recipe_id: Uuid,
+    outcome: &'static str,
+    outputs: BTreeMap<String, String>,
+    extracts: BTreeMap<String, String>,
+}
+
+/// Claims and records the end together (D1294). `false` when it was already claimed.
+async fn record_end(
+    db: &DatabaseConnection,
+    org_id: i64,
+    job: Uuid,
+    end: RuleEnd,
+) -> Result<bool, sea_orm::DbErr> {
+    let txn = db.begin().await?;
+    let Some(mut event) = crate::services::agent_chains::claim_finished(&txn, org_id, job).await?
+    else {
+        return Ok(false);
+    };
+    event.recipe_id = Some(end.recipe_id.to_string());
+    event.outcome = Some(end.outcome.to_string());
+    event.outputs = end.outputs;
+    event.extracts = end.extracts;
+    flow_events::record(&txn, org_id, flow_events::AGENT_RUN, &event).await?;
+    txn.commit().await?;
+    Ok(true)
 }
 
 /// Name of a new document: the title of its page, with the extract's name when

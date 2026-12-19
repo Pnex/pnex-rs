@@ -457,8 +457,8 @@ async fn record_object(
             .await
         }
         None => {
-            objects::create(
-                db,
+            crate::services::ontology::changes::committed!(db, |txn| objects::create(
+                txn,
                 c.org_id,
                 &actor,
                 &ObjectInput {
@@ -470,8 +470,7 @@ async fn record_object(
                     properties: props,
                     expected_version: None,
                 },
-            )
-            .await
+            ))
         }
     };
     let object = match written {
@@ -482,8 +481,8 @@ async fn record_object(
         }
     };
     if let (Some(link_type), Some(to)) = (&record.link_type, &record.link_to) {
-        let open = links::create(
-            db,
+        let open = crate::services::ontology::changes::committed!(db, |txn| links::create(
+            txn,
             c.org_id,
             &actor,
             &LinkInput {
@@ -494,8 +493,7 @@ async fn record_object(
                 valid_from: None,
                 valid_to: None,
             },
-        )
-        .await;
+        ));
         // Already open (409) is the usual case after the first crawl.
         if let Err(e) = open {
             tracing::debug!(page = %row.id, error = %e, "crawl page link kept");

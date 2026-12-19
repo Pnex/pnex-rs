@@ -11,8 +11,8 @@ use std::time::Duration;
 use pnex_core::err_codes;
 use pnex_core::pipeline::doc::Document;
 use pnex_core::pipelines::{
-    dataset_channel, find_cycle, next_step, plan, Build, BuildState, BuildStep, BuildStepState,
-    BuildTargetKind, DatasetEvent, GraphNode, PlanError, DATASET_COMMITTED, DATASET_SYNCED,
+    find_cycle, next_step, plan, Build, BuildState, BuildStep, BuildStepState, BuildTargetKind,
+    GraphNode, PlanError, DATASET_COMMITTED,
 };
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, QueryResult, Statement,
@@ -25,13 +25,10 @@ use crate::models::_entities::sea_orm_active_enums::OrgMemberRole;
 const TICK_EVERY: Duration = Duration::from_secs(15);
 /// A step that never ends, usually a queue no worker takes.
 const STEP_TIMEOUT: &str = "12 hours";
-/// A Valkey frame has no replay: older commits are not announced late.
-const PUBLISH_WITHIN: &str = "1 hour";
 const PUBLISH_BATCH: i64 = 500;
 const DUE_BATCH: i64 = 20;
 /// Same as the versions of a table.
 const BUILDS_KEPT: &str = "90 days";
-const VALKEY_TIMEOUT: Duration = Duration::from_secs(5);
 
 #[derive(Debug)]
 pub enum BuildError {
@@ -735,163 +732,31 @@ async fn notify_stale(db: &DatabaseConnection) -> Result<(), DbErr> {
     Ok(())
 }
 
-async fn send(conn: &mut redis::aio::ConnectionManager, org_id: i64, event: &DatasetEvent) -> bool {
-    let Ok(frame) = serde_json::to_string(event) else {
-        return false;
-    };
-    let op = redis::AsyncCommands::publish::<_, _, i64>(conn, dataset_channel(org_id), frame);
-    match tokio::time::timeout(VALKEY_TIMEOUT, op).await {
-        Ok(Ok(_)) => true,
-        Ok(Err(e)) => {
-            tracing::warn!(error = %e, "dataset event: valkey error");
-            false
-        }
-        Err(_) => {
-            tracing::warn!("dataset event: valkey timeout");
-            false
-        }
-    }
-}
-
-/// Announces new versions and the objects a run wrote from them to flows
-/// (D578, D1050). Kept in place until
-/// sent, so a pod lost between commit and publication loses no event, and a commit
-/// from the worker, which has no Valkey, gets one too.
-pub async fn publish_events(
-    db: &DatabaseConnection,
-    conn: &mut redis::aio::ConnectionManager,
-) -> Result<(), DbErr> {
-    let late = format!("now() - interval '{PUBLISH_WITHIN}'");
-    let now_ms = chrono::Utc::now().timestamp_millis();
+/// Turns the committed versions into flow events (D578, D1294): the worker that commits
+/// them has no Valkey. An old commit keeps its date, so a late one is not announced.
+pub async fn record_commits(db: &DatabaseConnection) -> Result<(), DbErr> {
     db.execute_raw(stmt(
-        &format!(
-            "UPDATE dataset_transactions SET published_at = now() \
-             WHERE state = 'committed' AND published_at IS NULL AND committed_at < {late}"
-        ),
-        vec![],
+        "WITH due AS ( \
+           SELECT id FROM dataset_transactions \
+           WHERE state = 'committed' AND published_at IS NULL ORDER BY seq LIMIT $1 \
+         ), sent AS ( \
+           UPDATE dataset_transactions t SET published_at = now() FROM due, datasets d \
+           WHERE t.id = due.id AND d.id = t.dataset_id \
+           RETURNING t.id, t.org_id, t.seq, t.rows, t.bytes, t.committed_at, t.dataset_id, d.name \
+         ) \
+         INSERT INTO flow_events (org_id, kind, created_at, payload) \
+         SELECT org_id, $2, committed_at, jsonb_build_object('event', $3::text, \
+           'dataset_id', dataset_id, 'dataset', name, 'reference', id, \
+           'counts', jsonb_build_object('rows', rows, 'bytes', bytes), \
+           'ts_ms', (extract(epoch FROM committed_at) * 1000)::bigint) \
+         FROM sent ORDER BY seq",
+        vec![
+            PUBLISH_BATCH.into(),
+            crate::services::flow_events::DATASET.into(),
+            DATASET_COMMITTED.into(),
+        ],
     ))
     .await?;
-    let commits = db
-        .query_all_raw(stmt(
-            "SELECT t.id, t.org_id, t.rows, t.bytes, d.id AS dataset_id, d.name \
-             FROM dataset_transactions t JOIN datasets d ON d.id = t.dataset_id \
-             WHERE t.state = 'committed' AND t.published_at IS NULL ORDER BY t.seq LIMIT $1",
-            vec![PUBLISH_BATCH.into()],
-        ))
-        .await?;
-    for r in &commits {
-        let id: Uuid = r.try_get("", "id")?;
-        let event = DatasetEvent {
-            event: DATASET_COMMITTED.into(),
-            dataset_id: r.try_get::<Uuid>("", "dataset_id")?.to_string(),
-            dataset: r.try_get("", "name")?,
-            reference: id.to_string(),
-            counts: json!({
-                "rows": r.try_get::<i64>("", "rows")?,
-                "bytes": r.try_get::<i64>("", "bytes")?,
-            }),
-            changed: Vec::new(),
-            ts_ms: now_ms,
-        };
-        if !send(conn, r.try_get("", "org_id")?, &event).await {
-            return Ok(());
-        }
-        db.execute_raw(stmt(
-            "UPDATE dataset_transactions SET published_at = now() WHERE id = $1",
-            vec![id.into()],
-        ))
-        .await?;
-    }
-    db.execute_raw(stmt(
-        &format!("DELETE FROM dataset_syncs WHERE created_at < {late}"),
-        vec![],
-    ))
-    .await?;
-    let syncs = db
-        .query_all_raw(stmt(
-            "SELECT s.id, s.org_id, s.dataset_id, s.reference, s.counts, s.changed, d.name \
-             FROM dataset_syncs s JOIN datasets d ON d.id = s.dataset_id \
-             ORDER BY s.created_at LIMIT $1",
-            vec![PUBLISH_BATCH.into()],
-        ))
-        .await?;
-    for r in &syncs {
-        let id: Uuid = r.try_get("", "id")?;
-        let event = DatasetEvent {
-            event: DATASET_SYNCED.into(),
-            dataset_id: r.try_get::<Uuid>("", "dataset_id")?.to_string(),
-            dataset: r.try_get("", "name")?,
-            reference: r.try_get("", "reference")?,
-            counts: r.try_get("", "counts")?,
-            changed: serde_json::from_value(r.try_get("", "changed")?).unwrap_or_default(),
-            ts_ms: now_ms,
-        };
-        if !send(conn, r.try_get("", "org_id")?, &event).await {
-            return Ok(());
-        }
-        db.execute_raw(stmt(
-            "DELETE FROM dataset_syncs WHERE id = $1",
-            vec![id.into()],
-        ))
-        .await?;
-    }
-    publish_pipeline_events(db, conn, &late, now_ms).await
-}
-
-/// Sends the progress events runs queued (D1082), in the same way: kept until
-/// sent, dropped after `PUBLISH_WITHIN`.
-async fn publish_pipeline_events(
-    db: &DatabaseConnection,
-    conn: &mut redis::aio::ConnectionManager,
-    late: &str,
-    now_ms: i64,
-) -> Result<(), DbErr> {
-    db.execute_raw(stmt(
-        &format!("DELETE FROM pipeline_events WHERE created_at < {late}"),
-        vec![],
-    ))
-    .await?;
-    let events = db
-        .query_all_raw(stmt(
-            "SELECT id, org_id, pipeline, event, payload FROM pipeline_events \
-             ORDER BY created_at LIMIT $1",
-            vec![PUBLISH_BATCH.into()],
-        ))
-        .await?;
-    for r in &events {
-        let id: Uuid = r.try_get("", "id")?;
-        let event = pnex_core::pipelines::PipelineEvent {
-            event: r.try_get("", "event")?,
-            pipeline: r.try_get("", "pipeline")?,
-            payload: r.try_get("", "payload")?,
-            ts_ms: now_ms,
-        };
-        let Ok(frame) = serde_json::to_string(&event) else {
-            continue;
-        };
-        let org: i64 = r.try_get("", "org_id")?;
-        let op = redis::AsyncCommands::publish::<_, _, i64>(
-            conn,
-            pnex_core::pipelines::pipeline_channel(org),
-            frame,
-        );
-        match tokio::time::timeout(VALKEY_TIMEOUT, op).await {
-            Ok(Ok(_)) => {}
-            Ok(Err(e)) => {
-                tracing::warn!(error = %e, "pipeline event: valkey error");
-                return Ok(());
-            }
-            Err(_) => {
-                tracing::warn!("pipeline event: valkey timeout");
-                return Ok(());
-            }
-        }
-        db.execute_raw(stmt(
-            "DELETE FROM pipeline_events WHERE id = $1",
-            vec![id.into()],
-        ))
-        .await?;
-    }
     Ok(())
 }
 
@@ -941,10 +806,12 @@ pub fn spawn(ctx: &loco_rs::app::AppContext) {
                         tracing::warn!("compaction tick failed: {e}");
                     }
                 }
-                if let Some(mut conn) = crate::services::shared_valkey::conn(&config).await {
-                    if let Err(e) = publish_events(&db, &mut conn).await {
-                        tracing::warn!("dataset events not published: {e}");
-                    }
+                if let Err(e) = record_commits(&db).await {
+                    tracing::warn!("dataset events not recorded: {e}");
+                }
+                let valkey = crate::services::shared_valkey::conn(&config).await;
+                if let Err(e) = crate::services::flow_events::sweep(&db, valkey).await {
+                    tracing::warn!("flow events not published: {e}");
                 }
             }
             tokio::time::sleep(TICK_EVERY).await;

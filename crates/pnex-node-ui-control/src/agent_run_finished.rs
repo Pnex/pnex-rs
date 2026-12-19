@@ -1,16 +1,13 @@
 //! `pnex-agent-run-finished` — event source of the ended agent runs (agents.md
 //! D713).
 //!
-//! When a run ends, the backend publishes its summary once on `pnex:agentrun:v1:{org}`.
-//! This node subscribes to the org channel and emits one message per ended run matching
-//! its filter (`payload` = `msg.run` = summary, `msg.chain_id`, `topic` = job state). No
-//! replay: a run that ends while the flow is stopped is not emitted.
+//! The server keeps the summary of each ended run (flow-engine.md D1294). This node emits
+//! one message per ended run matching its filter (`payload` = `msg.run` = summary,
+//! `msg.chain_id`, `topic` = job state).
 
 use std::sync::Arc;
-use std::time::Duration;
 
 use async_trait::async_trait;
-use futures_util::StreamExt;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
@@ -22,10 +19,10 @@ use pnex_flow_core::runtime::nodes::*;
 use pnex_flow_core::{PnexFlowError, Result};
 use pnex_flow_macro::*;
 
-use pnex_core::agent_chains::{finished_channel, AgentRunFinishedConfig, AgentRunFinishedEvent};
+use crate::durable::DurableSource;
+use pnex_core::agent_chains::{AgentRunFinishedConfig, AgentRunFinishedEvent};
 
 const NODE: &str = "pnex-agent-run-finished";
-const BACKOFF_MAX_SECS: u64 = 30;
 
 #[derive(Debug, Deserialize)]
 struct NodeConfig {
@@ -38,17 +35,12 @@ struct NodeConfig {
     recipe_id: String,
     #[serde(default)]
     outcome: String,
-    /// Stamped by the deploy projection.
-    #[serde(default)]
-    pnex_org_id: i64,
 }
 
 #[flow_node("pnex-agent-run-finished", red_name = "pnex-agent-run-finished")]
 struct AgentRunFinishedNode {
     base: BaseFlowNodeState,
-    config: NodeConfig,
-    trigger: AgentRunFinishedConfig,
-    client: redis::Client,
+    source: DurableSource,
 }
 
 impl NodeConfig {
@@ -87,71 +79,10 @@ impl AgentRunFinishedNode {
         if let Some((code, message)) = cfg.trigger().check() {
             return Err(PnexFlowError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
         }
-        if cfg.pnex_org_id <= 0 {
-            return Err(PnexFlowError::BadFlowsJson(format!(
-                "{NODE} : pnex_org_id missing from the artifact (redeploy the flow)"
-            ))
-            .into());
-        }
-        let url = std::env::var("VALKEY_URL")
-            .ok()
-            .filter(|u| !u.trim().is_empty())
-            .ok_or_else(|| {
-                PnexFlowError::InvalidOperation(format!(
-                    "{NODE} [agent_run_bus_unavailable] : VALKEY_URL is not set in the runtime environment"
-                ))
-            })?;
-        let client = redis::Client::open(url.as_str()).map_err(|e| {
-            PnexFlowError::InvalidOperation(format!("{NODE} : invalid VALKEY_URL: {e}"))
-        })?;
         Ok(Box::new(AgentRunFinishedNode {
             base: base_node,
-            trigger: cfg.trigger(),
-            config: cfg,
-            client,
+            source: DurableSource::from_config(NODE, config)?,
         }))
-    }
-
-    /// One subscription session: returns when the connection drops (the
-    /// caller reconnects) or the node stops.
-    async fn session(&self, stop: &CancellationToken) -> std::result::Result<(), String> {
-        let channel = finished_channel(self.config.pnex_org_id);
-        let mut pubsub = self
-            .client
-            .get_async_pubsub()
-            .await
-            .map_err(|e| format!("valkey connect failed: {e}"))?;
-        pubsub
-            .subscribe(&channel)
-            .await
-            .map_err(|e| format!("valkey subscribe failed: {e}"))?;
-        log::info!("{NODE} [{}] : subscribed to {channel}", self.name());
-        let mut stream = pubsub.on_message();
-        loop {
-            let msg = tokio::select! {
-                _ = stop.cancelled() => return Ok(()),
-                m = stream.next() => match m {
-                    Some(m) => m,
-                    None => return Err("valkey subscription closed".into()),
-                },
-            };
-            let Ok(raw) = msg.get_payload::<String>() else {
-                continue;
-            };
-            let Ok(ev) = serde_json::from_str::<AgentRunFinishedEvent>(&raw) else {
-                continue;
-            };
-            if !ev.matches(&self.trigger) {
-                continue;
-            }
-            let envelope = Envelope {
-                port: 0,
-                msg: MsgHandle::with_properties(body_of(&ev)),
-            };
-            if let Err(e) = self.fan_out_one(envelope, stop.child_token()).await {
-                log::warn!("{NODE} [{}] : fan-out failed: {e}", self.name());
-            }
-        }
     }
 }
 
@@ -162,20 +93,13 @@ impl FlowNodeBehavior for AgentRunFinishedNode {
     }
 
     async fn run(self: Arc<Self>, stop_token: CancellationToken) {
-        let mut backoff = 1u64;
-        while !stop_token.is_cancelled() {
-            match self.session(&stop_token).await {
-                Ok(()) => break,
-                Err(e) => {
-                    log::warn!("{NODE} [{}] : {e} — retry in {backoff} s", self.name());
-                    tokio::select! {
-                        _ = stop_token.cancelled() => break,
-                        _ = tokio::time::sleep(Duration::from_secs(backoff)) => {}
-                    }
-                    backoff = (backoff * 2).min(BACKOFF_MAX_SECS);
-                }
-            }
-        }
+        self.source
+            .run(self.as_ref(), &stop_token, |v| {
+                AgentRunFinishedEvent::deserialize(v)
+                    .ok()
+                    .map(|ev| body_of(&ev))
+            })
+            .await;
     }
 }
 

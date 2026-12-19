@@ -65,7 +65,12 @@ pub async fn add_page(
     .await?;
     // The identity trigger gave the page its object row.
     let page = objects::find_by_native(db, org_id, KIND_DOC, &row.id.to_string()).await?;
-    links::create(db, org_id, actor, &in_case(case_id, page.id)).await?;
+    crate::services::ontology::changes::committed!(db, |txn| links::create(
+        txn,
+        org_id,
+        actor,
+        &in_case(case_id, page.id)
+    ))?;
     Ok(DocSummary {
         id: row.id,
         title: row.title,
@@ -220,7 +225,9 @@ pub async fn from_object(
             target_id: id.to_string(),
             ..Default::default()
         };
-        links::create(db, org_id, actor, &input).await?;
+        crate::services::ontology::changes::committed!(db, |txn| links::create(
+            txn, org_id, actor, &input
+        ))?;
     }
     Ok(DocSummary {
         id: row.id,

@@ -3,7 +3,9 @@
 //! audit table in the database; retention is O2's (D72).
 //!
 //! Writes are best effort and queued (`notify_journal` school): a journal
-//! failure never fails the write it describes. Reads never provision O2.
+//! failure never fails the write it describes. The events the flows follow are kept in the
+//! database instead, in the same transaction ([`write`], flow-engine.md D1294).
+//! Reads never provision O2.
 //! A transaction wraps its work in [`deferred`] so its changes are queued
 //! only once it committed (pipelines.md D350).
 
@@ -16,12 +18,11 @@ use std::time::Duration;
 
 use loco_rs::prelude::*;
 use pnex_core::ontology::api::{ChangeView, LinkView, ObjectView};
-use pnex_core::ontology::trigger::{
-    ontology_channel, OntologyEvent, ON_LINK, ON_OBJECT, ON_PROPOSAL,
-};
+use pnex_core::ontology::trigger::{OntologyEvent, ON_LINK, ON_OBJECT, ON_PROPOSAL};
 use serde_json::Value;
 use tokio::sync::mpsc;
 
+use crate::services::flow_events;
 use crate::services::openobserve::{
     ensure_org_credentials, provisioned_credentials, Client, OpenobserveSettings,
 };
@@ -276,7 +277,7 @@ fn client(ctx: &AppContext) -> Option<Client> {
     OpenobserveSettings::from_config(&ctx.config).map(|s| Client::new(&s))
 }
 
-/// The bus event of a change (operational-platform.md D998): `None` for what
+/// The flow event of a change (operational-platform.md D998): `None` for what
 /// a flow does not follow (an action invocation).
 pub fn event_of(c: &Change, at_us: i64) -> Option<OntologyEvent> {
     let parse = |d: &Doc| serde_json::from_str::<Value>(&d.0).unwrap_or(Value::Null);
@@ -340,32 +341,59 @@ pub fn event_of(c: &Change, at_us: i64) -> Option<OntologyEvent> {
     Some(ev)
 }
 
-/// Publishes the batch's events on each org's ontology channel, best
-/// effort: a flow is told, never relied on (no replay).
-async fn publish_events(ctx: &AppContext, batch: &[Queued]) {
-    let mut by_org: HashMap<i64, Vec<String>> = HashMap::new();
-    for (c, at) in batch {
-        if let Some(frame) = event_of(c, *at).and_then(|e| serde_json::to_string(&e).ok()) {
-            by_org.entry(c.org_id).or_default().push(frame);
-        }
-    }
-    if by_org.is_empty() {
-        return;
-    }
-    let Some(mut conn) = crate::services::shared_valkey::conn(&ctx.config).await else {
-        return;
+/// Journals changes and keeps their events for the flows that follow their type
+/// (flow-engine.md D1294), on the connection that made them: with a transaction, a flow
+/// hears a change if and only if it is committed. One call is one org.
+pub async fn write(
+    db: &impl sea_orm::ConnectionTrait,
+    changes: Vec<Change>,
+) -> std::result::Result<(), DbErr> {
+    let Some(org_id) = changes.first().map(|c| c.org_id) else {
+        return Ok(());
     };
-    for (org_id, frames) in by_org {
-        let channel = ontology_channel(org_id);
-        let mut pipe = redis::pipe();
-        for f in &frames {
-            pipe.publish(&channel, f).ignore();
-        }
-        let op = pipe.query_async::<()>(&mut conn);
-        match tokio::time::timeout(Duration::from_secs(5), op).await {
-            Ok(Ok(())) => {}
-            Ok(Err(e)) => tracing::warn!(org_id, error = %e, "ontology events publish failed"),
-            Err(_) => tracing::warn!(org_id, "ontology events publish timed out"),
+    let mut types: Vec<String> = changes.iter().map(|c| c.type_key.clone()).collect();
+    types.sort();
+    types.dedup();
+    let followed = flow_events::followed_types(db, org_id, types).await?;
+    let at = chrono::Utc::now().timestamp_micros();
+    let events: Vec<Value> = changes
+        .iter()
+        .filter(|c| followed.contains(&c.type_key))
+        .filter_map(|c| event_of(c, at))
+        .filter_map(|e| serde_json::to_value(e).ok())
+        .collect();
+    if !events.is_empty() {
+        flow_events::record_many(db, org_id, flow_events::ONTOLOGY, events).await?;
+    }
+    changes.into_iter().for_each(submit);
+    Ok(())
+}
+
+/// Runs one write of the ontology in its own transaction, for a caller that has none:
+/// `committed!(db, |txn| links::close(txn, org_id, actor, id, None))`.
+macro_rules! committed {
+    ($db:expr, |$txn:ident| $write:expr) => {
+        $crate::services::ontology::changes::deferred(async {
+            let txn = sea_orm::TransactionTrait::begin($db).await?;
+            let $txn = &txn;
+            let written = $write.await?;
+            txn.commit().await?;
+            $crate::services::ontology::changes::flush();
+            Ok::<_, $crate::services::ontology::OntologyError>(written)
+        })
+        .await
+    };
+}
+pub(crate) use committed;
+
+/// Hands the committed events of the batch to the flows. What fails here leaves with the
+/// next sweep.
+async fn publish_events(ctx: &AppContext, batch: &[Queued]) {
+    let orgs: std::collections::BTreeSet<i64> = batch.iter().map(|(c, _)| c.org_id).collect();
+    let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
+    for org_id in orgs {
+        if let Err(e) = flow_events::publish(&ctx.db, valkey.clone(), org_id).await {
+            tracing::warn!(org_id, error = %e, "ontology events not published");
         }
     }
 }

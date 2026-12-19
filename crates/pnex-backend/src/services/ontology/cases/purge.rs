@@ -125,11 +125,10 @@ pub async fn purge(
                 .await?;
             }
             super::snapshots::forget(&txn, org_id, id).await?;
-            txn.commit().await?;
-                crate::services::ontology::changes::flush();
-            crate::services::resources::purge_for(db, org_id, &c.type_key, &c.native_id).await?;
             // The journal records the purge, never the purged data again.
-            changes::submit(Change {
+            changes::write(
+                &txn,
+                vec![Change {
                 org_id,
                 action: "object.purge".into(),
                 object_id: c.id.clone(),
@@ -137,7 +136,12 @@ pub async fn purge(
                 source_ref: actor.source_ref.clone(),
                 before: Value::Null.into(),
                 after: Value::Null.into(),
-            });
+            }],
+            )
+            .await?;
+            txn.commit().await?;
+                crate::services::ontology::changes::flush();
+            crate::services::resources::purge_for(db, org_id, &c.type_key, &c.native_id).await?;
         }
         Ok(picked.len())
     })

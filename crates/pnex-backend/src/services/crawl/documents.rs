@@ -256,16 +256,17 @@ pub(crate) async fn link(
                 return Ok(());
             }
             all.extend(attrs);
-            links::update(db, org_id, &actor, e.id, &all)
-                .await
-                .map_err(|e| format!("{e:?}"))?;
+            crate::services::ontology::changes::committed!(db, |txn| links::update(
+                txn, org_id, &actor, e.id, &all
+            ))
+            .map_err(|e| format!("{e:?}"))?;
         }
         None => {
             if declared("first_seen") {
                 attrs.insert("first_seen".into(), Value::from(today()));
             }
-            links::create(
-                db,
+            crate::services::ontology::changes::committed!(db, |txn| links::create(
+                txn,
                 org_id,
                 &actor,
                 &pnex_core::ontology::api::LinkInput {
@@ -276,8 +277,7 @@ pub(crate) async fn link(
                     valid_from: None,
                     valid_to: None,
                 },
-            )
-            .await
+            ))
             .map_err(|e| format!("{e:?}"))?;
         }
     }

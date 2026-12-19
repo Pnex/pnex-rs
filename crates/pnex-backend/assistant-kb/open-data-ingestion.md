@@ -28,7 +28,7 @@ The RS register gives each **competency** of your RS certifications (one per par
 A pipeline reads an outside database with a `connector` step: an admin saves a **connector** (address, user, password in the vault) on the Connectors tab of Pipelines, then the step names it with one read-only query. Its result is a CSV file for a `read`, then a table with the same versions, schedule and checks as any other. A private address needs the platform administrator's approval for that host.
 
 ## Reacting to new data in a flow
-A **Table trigger** node starts a flow when a table gets a new version, or when a sync from that table is applied. Name the table in the node: it must exist when you deploy. The message says which version and how many rows, or which objects changed, never the rows themselves. Events can arrive up to a few tens of seconds after the data, and those that come while the flow is stopped are not replayed.
+A **Table trigger** node starts a flow when a table gets a new version, or when a sync from that table is applied. Name the table in the node: it must exist when you deploy. The message says which version and how many rows, or which objects changed, never the rows themselves. Events can arrive up to a few tens of seconds after the data, and those that come while the flow is stopped are sent when it starts again, for 7 days. After an abrupt stop of the flow runtime, an event can arrive twice.
 
 ## Troubleshooting
 - **Deploy refused, the table does not exist**: the name in the Table trigger node must match a table of the organization exactly. A pipeline creates its table at its first run: run it once, then deploy.

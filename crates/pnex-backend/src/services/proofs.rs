@@ -609,9 +609,12 @@ async fn link_parts(
     };
     if let Some(lt) = proof_link.filter(|l| s.link_type(l).is_some()) {
         for (target, kind) in &targets {
-            if let Err(e) =
-                links::create(db, org_id, &actor, &link(object, lt.clone(), *target, kind)).await
-            {
+            if let Err(e) = crate::services::ontology::changes::committed!(db, |txn| links::create(
+                txn,
+                org_id,
+                &actor,
+                &link(object, lt.clone(), *target, kind)
+            )) {
                 tracing::warn!(page = %page, error = %e, "proof part not linked");
             }
         }
@@ -659,14 +662,12 @@ async fn link_parts(
             continue;
         }
         for (target, kind) in &targets {
-            if let Err(e) = links::create(
-                db,
+            if let Err(e) = crate::services::ontology::changes::committed!(db, |txn| links::create(
+                txn,
                 org_id,
                 &actor,
                 &link(source, relation.clone(), *target, kind),
-            )
-            .await
-            {
+            )) {
                 tracing::warn!(page = %page, error = %e, "evidence not linked to its proof");
             }
         }

@@ -236,12 +236,14 @@ async fn queue_event(
     event: &str,
     payload: Value,
 ) -> Result<(), DbErr> {
-    db.execute_raw(stmt(
-        "INSERT INTO pipeline_events (org_id, pipeline, event, payload) VALUES ($1, $2, $3, $4)",
-        vec![org.into(), pipeline.into(), event.into(), payload.into()],
-    ))
-    .await?;
-    Ok(())
+    let event = pnex_core::pipelines::PipelineEvent {
+        event: event.into(),
+        pipeline: pipeline.into(),
+        payload,
+        ts_ms: chrono::Utc::now().timestamp_millis(),
+    };
+    use crate::services::flow_events;
+    flow_events::record(db, org, flow_events::PIPELINE, &event).await
 }
 
 /// Queues the progress events of a closed run for flows (D1082): its end,

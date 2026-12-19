@@ -1159,7 +1159,7 @@ async fn synced(
         .iter()
         .find_map(|s| s.counts.as_ref().map(|c| c["counts"].clone()))
         .unwrap_or(Value::Null);
-    let changed: Vec<Value> = db
+    let changed: Vec<String> = db
         .query_all_raw(stmt(
             "SELECT id::text AS id FROM objects \
              WHERE org_id = $1 AND source_ref = $2 AND updated_at >= $3 LIMIT $4",
@@ -1172,20 +1172,28 @@ async fn synced(
         ))
         .await?
         .iter()
-        .filter_map(|r| r.try_get::<String>("", "id").ok().map(Value::String))
+        .filter_map(|r| r.try_get::<String>("", "id").ok())
         .collect();
-    db.execute_raw(stmt(
-        "INSERT INTO dataset_syncs (org_id, dataset_id, reference, counts, changed) \
-         VALUES ($1, $2, $3, $4, $5)",
-        vec![
-            job.org_id.into(),
-            dataset.into(),
-            format!("{}@{}", job.pipeline_id, job.id).into(),
-            counts.into(),
-            Value::Array(changed).into(),
-        ],
-    ))
-    .await?;
+    let Some(row) = db
+        .query_one_raw(stmt(
+            "SELECT name FROM datasets WHERE id = $1",
+            vec![dataset.into()],
+        ))
+        .await?
+    else {
+        return Ok(());
+    };
+    let event = pnex_core::pipelines::DatasetEvent {
+        event: pnex_core::pipelines::DATASET_SYNCED.into(),
+        dataset_id: dataset.to_string(),
+        dataset: row.try_get("", "name")?,
+        reference: format!("{}@{}", job.pipeline_id, job.id),
+        counts,
+        changed,
+        ts_ms: chrono::Utc::now().timestamp_millis(),
+    };
+    use crate::services::flow_events;
+    flow_events::record(db, job.org_id, flow_events::DATASET, &event).await?;
     Ok(())
 }
 

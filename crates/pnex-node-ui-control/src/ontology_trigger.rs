@@ -1,17 +1,13 @@
 //! `pnex-ontology-trigger`: event source of one object type
 //! (operational-platform.md D998, pipelines.md D999).
 //!
-//! The server publishes object, link and decided-proposal events on
-//! `pnex:onto:v1:{org}`. This node subscribes to the org channel and emits one
-//! message per event it matches. The message names the object, never its values:
-//! the flow reads them back. No replay: a frame missed while the flow is stopped
-//! is gone.
+//! The server keeps the object, link and decided-proposal events (flow-engine.md D1294).
+//! This node emits one message per event it matches. The message names the object, never
+//! its values: the flow reads them back.
 
 use std::sync::Arc;
-use std::time::Duration;
 
 use async_trait::async_trait;
-use futures_util::StreamExt;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
@@ -23,10 +19,10 @@ use pnex_flow_core::runtime::nodes::*;
 use pnex_flow_core::{PnexFlowError, Result};
 use pnex_flow_macro::*;
 
-use pnex_core::ontology::trigger::{ontology_channel, OntologyEvent, OntologyTriggerConfig};
+use crate::durable::DurableSource;
+use pnex_core::ontology::trigger::{OntologyEvent, OntologyTriggerConfig};
 
 const NODE: &str = "pnex-ontology-trigger";
-const BACKOFF_MAX_SECS: u64 = 30;
 
 #[derive(Debug, Deserialize)]
 struct NodeConfig {
@@ -43,11 +39,6 @@ struct NodeConfig {
     origin: String,
     #[serde(default)]
     skip_own: bool,
-    /// Stamped by the deploy projection.
-    #[serde(default)]
-    pnex_org_id: i64,
-    #[serde(default)]
-    pnex_flow_id: i64,
 }
 
 impl NodeConfig {
@@ -66,11 +57,7 @@ impl NodeConfig {
 #[flow_node("pnex-ontology-trigger", red_name = "pnex-ontology-trigger")]
 struct OntologyTriggerNode {
     base: BaseFlowNodeState,
-    config: NodeConfig,
-    trigger: OntologyTriggerConfig,
-    /// Source prefix of the flow's own writes.
-    own_source: String,
-    client: redis::Client,
+    source: DurableSource,
 }
 
 /// Message body of one event.
@@ -96,72 +83,10 @@ impl OntologyTriggerNode {
         if let Some((code, message)) = cfg.trigger().check_deployable() {
             return Err(PnexFlowError::BadFlowsJson(format!("{NODE} [{code}] : {message}")).into());
         }
-        if cfg.pnex_org_id <= 0 {
-            return Err(PnexFlowError::BadFlowsJson(format!(
-                "{NODE} : pnex_org_id missing from the artifact (redeploy the flow)"
-            ))
-            .into());
-        }
-        let url = std::env::var("VALKEY_URL")
-            .ok()
-            .filter(|u| !u.trim().is_empty())
-            .ok_or_else(|| {
-                PnexFlowError::InvalidOperation(format!(
-                    "{NODE} : VALKEY_URL is not set in the runtime environment"
-                ))
-            })?;
-        let client = redis::Client::open(url.as_str()).map_err(|e| {
-            PnexFlowError::InvalidOperation(format!("{NODE} : invalid VALKEY_URL: {e}"))
-        })?;
         Ok(Box::new(OntologyTriggerNode {
             base: base_node,
-            trigger: cfg.trigger(),
-            own_source: format!("flow:{}@", cfg.pnex_flow_id),
-            config: cfg,
-            client,
+            source: DurableSource::from_config(NODE, config)?,
         }))
-    }
-
-    /// One subscription session: returns when the connection drops (the caller
-    /// reconnects) or the node stops.
-    async fn session(&self, stop: &CancellationToken) -> std::result::Result<(), String> {
-        let channel = ontology_channel(self.config.pnex_org_id);
-        let mut pubsub = self
-            .client
-            .get_async_pubsub()
-            .await
-            .map_err(|e| format!("valkey connect failed: {e}"))?;
-        pubsub
-            .subscribe(&channel)
-            .await
-            .map_err(|e| format!("valkey subscribe failed: {e}"))?;
-        log::info!("{NODE} [{}] : subscribed to {channel}", self.name());
-        let mut stream = pubsub.on_message();
-        loop {
-            let msg = tokio::select! {
-                _ = stop.cancelled() => return Ok(()),
-                m = stream.next() => match m {
-                    Some(m) => m,
-                    None => return Err("valkey subscription closed".into()),
-                },
-            };
-            let Ok(raw) = msg.get_payload::<String>() else {
-                continue;
-            };
-            let Ok(ev) = serde_json::from_str::<OntologyEvent>(&raw) else {
-                continue;
-            };
-            if !self.trigger.matches(&ev, &self.own_source) {
-                continue;
-            }
-            let envelope = Envelope {
-                port: 0,
-                msg: MsgHandle::with_properties(body_of(&ev)),
-            };
-            if let Err(e) = self.fan_out_one(envelope, stop.child_token()).await {
-                log::warn!("{NODE} [{}] : fan-out failed: {e}", self.name());
-            }
-        }
     }
 }
 
@@ -172,20 +97,11 @@ impl FlowNodeBehavior for OntologyTriggerNode {
     }
 
     async fn run(self: Arc<Self>, stop_token: CancellationToken) {
-        let mut backoff = 1u64;
-        while !stop_token.is_cancelled() {
-            match self.session(&stop_token).await {
-                Ok(()) => break,
-                Err(e) => {
-                    log::warn!("{NODE} [{}] : {e} — retry in {backoff} s", self.name());
-                    tokio::select! {
-                        _ = stop_token.cancelled() => break,
-                        _ = tokio::time::sleep(Duration::from_secs(backoff)) => {}
-                    }
-                    backoff = (backoff * 2).min(BACKOFF_MAX_SECS);
-                }
-            }
-        }
+        self.source
+            .run(self.as_ref(), &stop_token, |v| {
+                OntologyEvent::deserialize(v).ok().map(|ev| body_of(&ev))
+            })
+            .await;
     }
 }
 
@@ -222,11 +138,8 @@ mod tests {
             "object_type": "person",
             "on": ["object", "proposal"],
             "skip_own": true,
-            "pnex_org_id": 3,
-            "pnex_flow_id": 9,
         });
         let cfg = NodeConfig::deserialize(&raw).unwrap();
-        assert_eq!(cfg.pnex_flow_id, 9);
         assert!(cfg.trigger().check_deployable().is_none());
     }
 }

@@ -1,21 +1,16 @@
 //! Ontology change events (operational-platform.md D998, pipelines.md
-//! D999): the bus frame and the `ontology-trigger` node config. serde-only,
+//! D999): the event and the `ontology-trigger` node config. serde-only,
 //! wasm32-safe.
 //!
-//! The server publishes one [`OntologyEvent`] per object change, per end of
-//! a link change and per decided proposal, best effort and without replay.
-//! The frame names the object, never its properties: a flow reads the
+//! The server keeps one [`OntologyEvent`] per object change, per end of
+//! a link change and per decided proposal (flow-engine.md D1294).
+//! The event names the object, never its properties: a flow reads the
 //! current state back with `ontology_query`, so a late event never acts on
 //! stale values.
 
 use serde::{Deserialize, Serialize};
 
 use super::schema::valid_key;
-
-/// Valkey pub/sub channel of the org ontology events.
-pub fn ontology_channel(org_id: i64) -> String {
-    format!("pnex:onto:v1:{org_id}")
-}
 
 pub const ON_OBJECT: &str = "object";
 pub const ON_LINK: &str = "link";

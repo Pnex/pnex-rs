@@ -13,7 +13,7 @@ use include_dir::{include_dir, Dir};
 use loco_rs::app::AppContext;
 use pnex_core::pipeline::doc::{duration_ms, Document};
 use pnex_core::pipeline::track;
-use sea_orm::{ConnectionTrait, DatabaseConnection, Statement};
+use sea_orm::{ConnectionTrait, DatabaseConnection, Statement, TransactionTrait};
 use serde_json::{json, Value};
 use uuid::Uuid;
 
@@ -1484,7 +1484,8 @@ async fn kept_for(
         .await?;
     }
     if let Some(property) = &target.stamp {
-        let stamped = db
+        let txn = db.begin().await?;
+        let stamped = txn
             .query_one_raw(stmt(
                 "UPDATE objects SET properties = properties || jsonb_build_object($3::text, $4::text) \
                  WHERE org_id = $1 AND id = $2 AND valid_to IS NULL RETURNING type_key",
@@ -1498,7 +1499,7 @@ async fn kept_for(
             .await?;
         // Journaled like any change, so the flows following the property hear it (D999).
         if let Some(type_key) = stamped.and_then(|r| r.try_get::<String>("", "type_key").ok()) {
-            crate::services::ontology::changes::submit(crate::services::ontology::changes::Change {
+            let change = crate::services::ontology::changes::Change {
                 org_id: org,
                 action: "object.stamp".into(),
                 object_id: object.to_string(),
@@ -1506,8 +1507,10 @@ async fn kept_for(
                 source_ref: "pipeline".into(),
                 before: json!({ "properties": {} }).into(),
                 after: json!({ "properties": serde_json::Map::from_iter([(property.clone(), json!(asset.to_string()))]) }).into(),
-            });
+            };
+            crate::services::ontology::changes::write(&txn, vec![change]).await?;
         }
+        txn.commit().await?;
     }
     Ok(())
 }

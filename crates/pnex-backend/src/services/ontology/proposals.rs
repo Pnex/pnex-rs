@@ -1052,8 +1052,8 @@ pub async fn decide(
             }
         }
         let view = get(&txn, org_id, id).await?;
+        decided_changes(&txn, org_id, actor, &view, wanted).await?;
         txn.commit().await?;
-        decided_changes(org_id, actor, &view, wanted);
         changes::flush();
         Ok(view)
     })
@@ -1085,12 +1085,19 @@ async fn wait_for(
 
 /// Journals a decision on each object it concerns, which also tells the flows
 /// following them (operational-platform.md D998, `ontology_trigger`).
-fn decided_changes(org_id: i64, actor: &Actor, p: &ProposalView, decision: ProposalStatus) {
+async fn decided_changes<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    actor: &Actor,
+    p: &ProposalView,
+    decision: ProposalStatus,
+) -> Result<()> {
     let decision = match decision {
         ProposalStatus::Accepted => "accepted",
         ProposalStatus::Rejected => "rejected",
-        _ => return,
+        _ => return Ok(()),
     };
+    let mut written = Vec::with_capacity(p.refs.len());
     for (i, r) in p.refs.iter().enumerate() {
         let other = p
             .refs
@@ -1098,7 +1105,7 @@ fn decided_changes(org_id: i64, actor: &Actor, p: &ProposalView, decision: Propo
             .enumerate()
             .find(|(j, _)| *j != i)
             .map(|(_, o)| o.id.clone());
-        changes::submit(changes::Change {
+        written.push(changes::Change {
             org_id,
             action: format!("proposal.{decision}"),
             object_id: r.id.clone(),
@@ -1115,4 +1122,6 @@ fn decided_changes(org_id: i64, actor: &Actor, p: &ProposalView, decision: Propo
             .into(),
         });
     }
+    changes::write(db, written).await?;
+    Ok(())
 }

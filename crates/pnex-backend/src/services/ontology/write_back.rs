@@ -347,7 +347,7 @@ async fn send(db: &DatabaseConnection, r: &QueryResult) -> Result<(), Outcome> {
             // The record moved since PneX last wrote or read it: the proposal no longer
             // holds (D1069). Without a known version the first write sets it.
             if known.is_some_and(|k| k != now) {
-                conflict(org_id, &object, &consumer);
+                conflict(db, org_id, &object, &consumer).await?;
                 return Err(Outcome::Conflict);
             }
             call(&out, &mut target, update, &marks, true).await?;
@@ -466,8 +466,13 @@ async fn call(
 
 /// Tells the flows following the object that its write-back met a conflict: one of them
 /// proposes again from the tool's current state (D1069).
-fn conflict(org_id: i64, object: &crate::models::_entities::objects::Model, consumer: &str) {
-    changes::submit(changes::Change {
+async fn conflict(
+    db: &impl ConnectionTrait,
+    org_id: i64,
+    object: &crate::models::_entities::objects::Model,
+    consumer: &str,
+) -> Result<(), DbErr> {
+    let change = changes::Change {
         org_id,
         action: "proposal.write_conflict".into(),
         object_id: object.id.to_string(),
@@ -475,6 +480,8 @@ fn conflict(org_id: i64, object: &crate::models::_entities::objects::Model, cons
         source_ref: format!("write_back:{consumer}"),
         before: Value::Null.into(),
         after: serde_json::json!({ "consumer": consumer, "code": CONFLICT }).into(),
-    });
+    };
+    changes::write(db, vec![change]).await?;
     changes::flush();
+    Ok(())
 }

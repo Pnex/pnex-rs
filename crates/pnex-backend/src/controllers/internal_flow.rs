@@ -81,6 +81,9 @@ pub fn routes() -> Routes {
         .add("/internal/flow/mail/replay", post(flow_mail_replay))
         .add("/internal/flow/mail/ack", post(flow_mail_ack))
         .add("/internal/flow/mail/send", post(flow_mail_send))
+        // Durable events of the trigger nodes (flow-engine.md D1294).
+        .add("/internal/flow/events/read", post(flow_events_read))
+        .add("/internal/flow/events/ack", post(flow_events_ack))
         // Website navigation rules played by flows (agents.md D327).
         // Web search candidates of web_search nodes (web-presence.md D361).
         .add("/internal/flow/web-search", post(flow_web_search))
@@ -937,6 +940,40 @@ async fn flow_mail_ack(
         return Ok(r);
     }
     let r = crate::services::mail::replay::ack(&ctx.db, &req).await;
+    ontology_reply(req.node.org_id, r.map(|()| serde_json::json!({})))
+}
+
+/// `POST /internal/flow/events/read` — the next events of a trigger node, after its
+/// cursor when it starts (D1294).
+async fn flow_events_read(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    axum::Json(req): axum::Json<pnex_core::flow_events::FlowEventsRequest>,
+) -> Result<Response> {
+    if !flow_token_ok(&ctx, &headers) {
+        return Ok(StatusCode::UNAUTHORIZED.into_response());
+    }
+    if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
+        return Ok(r);
+    }
+    let r = crate::services::flow_events::read(&ctx.db, &req).await;
+    ontology_reply(req.node.org_id, r)
+}
+
+/// `POST /internal/flow/events/ack` — the flow finished these events: the cursor of the
+/// node moves forward.
+async fn flow_events_ack(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    axum::Json(req): axum::Json<pnex_core::flow_events::FlowEventsAck>,
+) -> Result<Response> {
+    if !flow_token_ok(&ctx, &headers) {
+        return Ok(StatusCode::UNAUTHORIZED.into_response());
+    }
+    if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
+        return Ok(r);
+    }
+    let r = crate::services::flow_events::ack(&ctx.db, &req).await;
     ontology_reply(req.node.org_id, r.map(|()| serde_json::json!({})))
 }
 

@@ -57,6 +57,8 @@ pub mod ns {
     pub const ONTOLOGY_IDENTITY: i32 = 0x504e_0012;
     /// First-use creation of the OpenObserve org of one org (key = org id).
     pub const O2_ORG: i32 = 0x504e_0013;
+    /// Positions of the flow events of an org (D1294).
+    pub const FLOW_EVENTS: i32 = 0x504e_0014;
 }
 
 /// Advisory lock key used by the boot migration (single int8 form).

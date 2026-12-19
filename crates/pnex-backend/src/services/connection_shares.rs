@@ -115,7 +115,9 @@ pub async fn set(
     .await?;
     if !shared {
         if let Some(person) = person {
-            stop(db, org_id, actor, network, user.id, person).await?;
+            ontology::changes::committed!(db, |txn| stop(
+                txn, org_id, actor, network, user.id, person
+            ))?;
         }
     }
     get(db, org_id, user.id, network).await
@@ -152,7 +154,10 @@ async fn member_person(
         title,
         ..Default::default()
     };
-    let v = ontology::objects::create_with(db, &s, org_id, actor, &input).await?;
+    let v =
+        crate::services::ontology::changes::committed!(db, |txn| ontology::objects::create_with(
+            txn, &s, org_id, actor, &input
+        ))?;
     Uuid::parse_str(&v.id).map_err(|_| OntologyError::NotFound)
 }
 
@@ -228,8 +233,11 @@ async fn stop<C: ConnectionTrait>(
             origin: from.clone(),
             ..Default::default()
         };
-        if let Err(e) = ontology::proposals::propose(db, org_id, &p).await {
-            tracing::warn!(org_id, %id, error = %e, "erasure not proposed");
+        match ontology::proposals::propose(db, org_id, &p).await {
+            // The transaction is lost: nothing here may look saved.
+            Err(e @ OntologyError::Db(_)) => return Err(e),
+            Err(e) => tracing::warn!(org_id, %id, error = %e, "erasure not proposed"),
+            Ok(_) => {}
         }
     }
     Ok(())

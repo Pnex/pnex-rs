@@ -102,6 +102,12 @@ pub(crate) fn apply_runtime_env(cmd: &mut tokio::process::Command, settings: &Fl
                 "PNEX_FLOW_MAIL_URL",
                 url.replace("/internal/flow/device-write", "/internal/flow/mail"),
             )
+            // Durable events of the trigger nodes (D1294): base of
+            // `/internal/flow/events/{read,ack}`.
+            .env(
+                "PNEX_FLOW_EVENTS_URL",
+                url.replace("/internal/flow/device-write", "/internal/flow/events"),
+            )
             // Web search candidates (web-presence.md D361).
             .env(
                 "PNEX_FLOW_WEB_SEARCH_URL",

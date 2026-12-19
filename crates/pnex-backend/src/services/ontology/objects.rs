@@ -584,13 +584,17 @@ pub async fn create_with<C: ConnectionTrait>(
     trace_transitions(db, def, actor, None, &row).await?;
     let v = view(&row, s);
     super::recurrence::refresh_row_logged(db, &row, def).await;
-    changes::submit(Change::object(
-        org_id,
-        "object.create",
-        &actor.source_ref,
-        Value::Null,
-        &v,
-    ));
+    changes::write(
+        db,
+        vec![Change::object(
+            org_id,
+            "object.create",
+            &actor.source_ref,
+            Value::Null,
+            &v,
+        )],
+    )
+    .await?;
     Ok(v)
 }
 
@@ -790,13 +794,17 @@ pub async fn update_in_with<C: ConnectionTrait>(
     trace_transitions(db, def, actor, Some(&row), &updated).await?;
     let after = view(&updated, s);
     super::recurrence::refresh_row_logged(db, &updated, def).await;
-    changes::submit(Change::object(
-        org_id,
-        "object.update",
-        &actor.source_ref,
-        serde_json::to_value(&before).unwrap_or_default(),
-        &after,
-    ));
+    changes::write(
+        db,
+        vec![Change::object(
+            org_id,
+            "object.update",
+            &actor.source_ref,
+            serde_json::to_value(&before).unwrap_or_default(),
+            &after,
+        )],
+    )
+    .await?;
     Ok((after, conclusion))
 }
 
@@ -837,15 +845,19 @@ pub async fn archive<C: ConnectionTrait>(
     crate::services::resources::purge_for(db, org_id, &row.type_key, &row.native_id).await?;
     super::recurrence::refresh_logged(db, org_id, id).await;
     let before = view(&row, &s);
-    changes::submit(Change {
-        org_id,
-        action: "object.archive".into(),
-        object_id: row.id.to_string(),
-        type_key: row.type_key.clone(),
-        source_ref: actor.source_ref.clone(),
-        before: changes::Doc::of(&before),
-        after: Value::Null.into(),
-    });
+    changes::write(
+        db,
+        vec![Change {
+            org_id,
+            action: "object.archive".into(),
+            object_id: row.id.to_string(),
+            type_key: row.type_key.clone(),
+            source_ref: actor.source_ref.clone(),
+            before: changes::Doc::of(&before),
+            after: Value::Null.into(),
+        }],
+    )
+    .await?;
     Ok(())
 }
 
@@ -1051,11 +1063,12 @@ pub async fn create_many_with<C: ConnectionTrait>(
             .all(db)
             .await?;
         refresh_recurrences(db, s, &rows).await;
+        let mut written = Vec::with_capacity(rows.len());
         for row in &rows {
             if let Some(def) = s.object_type(&row.type_key) {
                 trace_transitions(db, def, actor, None, row).await?;
             }
-            changes::submit(Change::object(
+            written.push(Change::object(
                 org_id,
                 "object.create",
                 &actor.source_ref,
@@ -1063,6 +1076,7 @@ pub async fn create_many_with<C: ConnectionTrait>(
                 &view(row, s),
             ));
         }
+        changes::write(db, written).await?;
     }
     Ok(ids)
 }
@@ -1174,12 +1188,13 @@ pub async fn update_many_with<C: ConnectionTrait>(
             });
         }
         refresh_recurrences(db, s, &updated).await;
+        let mut written = Vec::with_capacity(updated.len());
         for after in &updated {
             if let Some(def) = s.object_type(&after.type_key) {
                 trace_transitions(db, def, actor, rows.get(&after.id), after).await?;
             }
             let before = rows.get(&after.id).map(|b| view(b, s));
-            changes::submit(Change::object(
+            written.push(Change::object(
                 org_id,
                 "object.update",
                 &actor.source_ref,
@@ -1187,6 +1202,7 @@ pub async fn update_many_with<C: ConnectionTrait>(
                 &view(after, s),
             ));
         }
+        changes::write(db, written).await?;
     }
     Ok(())
 }

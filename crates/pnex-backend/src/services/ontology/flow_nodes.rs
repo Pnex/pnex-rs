@@ -594,7 +594,12 @@ pub async fn upsert(
                 return Ok(ack(true, l.create(db, org, &actor, &input).await?));
             }
             let Some((system, eid)) = &external else {
-                return Ok(ack(true, objects::create(db, org, &actor, &input).await?));
+                return Ok(ack(
+                    true,
+                    crate::services::ontology::changes::committed!(db, |txn| objects::create(
+                        txn, org, &actor, &input
+                    ))?,
+                ));
             };
             // The object and its identity, in one transaction (D369).
             let object = super::changes::deferred(async {
@@ -981,17 +986,14 @@ pub async fn link(
         return Ok(serde_json::json!({ "proposed": true, "proposal_id": id }));
     }
     Ok(view(match (open, config.close) {
-        (Some(e), true) => {
-            // shortcut: two writes, not one transaction (each journals on its
-            // own); a failure between them leaves the link open with its new
-            // attributes, and the next message closes it.
+        (Some(e), true) => crate::services::ontology::changes::committed!(db, |txn| async {
             if !req.attributes.is_empty() {
                 let mut attrs = e.attributes.as_object().cloned().unwrap_or_default();
                 attrs.extend(req.attributes.clone());
-                links::update(db, org, &actor, e.id, &attrs).await?;
+                links::update(txn, org, &actor, e.id, &attrs).await?;
             }
-            links::close(db, org, &actor, e.id, req.valid_from.as_deref()).await?
-        }
+            links::close(txn, org, &actor, e.id, req.valid_from.as_deref()).await
+        })?,
         (None, true) => return Err(OntologyError::NotFound.into()),
         (Some(e), false) if !keeps_best(&config.keep_best, &e.attributes, &req.attributes) => {
             links::views(db, org, &[e]).await?.remove(0)
@@ -999,17 +1001,22 @@ pub async fn link(
         (Some(e), false) => {
             let mut attrs = e.attributes.as_object().cloned().unwrap_or_default();
             attrs.extend(req.attributes.clone());
-            let v = links::update(db, org, &actor, e.id, &attrs).await?;
-            if let (true, Some((system, eid))) = (unnamed, &identity) {
-                let target = super::external_ids::Target::Link(v.id);
-                super::external_ids::attach_new(db, org, target, system, eid).await?;
-            }
-            v
+            crate::services::ontology::changes::committed!(db, |txn| async {
+                let v = links::update(txn, org, &actor, e.id, &attrs).await?;
+                if let (true, Some((system, eid))) = (unnamed, &identity) {
+                    let target = super::external_ids::Target::Link(v.id);
+                    super::external_ids::attach_new(txn, org, target, system, eid).await?;
+                }
+                Ok::<_, OntologyError>(v)
+            })?
         }
         (None, false) => {
             let input = link_input(&config.link_type, src, tgt, req);
             let Some((system, eid)) = &identity else {
-                return Ok(view(links::create(db, org, &actor, &input).await?));
+                return Ok(view(crate::services::ontology::changes::committed!(
+                    db,
+                    |txn| links::create(txn, org, &actor, &input)
+                )?));
             };
             // The link and its identity, in one transaction (D369).
             super::changes::deferred(async {

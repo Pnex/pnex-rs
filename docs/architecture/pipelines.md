@@ -242,7 +242,7 @@ flowchart LR
   f3 -->|tout refusé| f1
 ```
 
-`ontology_trigger` publie les objets créés ou modifiés, les liens ouverts ou fermés et les propositions décidées sur `pnex:onto:v1:{org}`, depuis le journal des changements. La publication est au mieux, sans rejeu. Le message nomme l'objet, jamais ses propriétés. `pipeline_ask` relit la configuration déployée, plafonne par jour (`per_day`) et refuse un objet sous opposition (D341). Il utilise l'agent de celui qui a déployé le flow, ou un agent commun (D550).
+`ontology_trigger` publie les objets créés ou modifiés, les liens ouverts ou fermés et les propositions décidées par `flow_events`, dans la transaction du changement (D1294, `flow-engine.md` §3.12). Le message nomme l'objet, jamais ses propriétés. `pipeline_ask` relit la configuration déployée, plafonne par jour (`per_day`) et refuse un objet sous opposition (D341). Il utilise l'agent de celui qui a déployé le flow, ou un agent commun (D550).
 
 Les captures de profil (D333) et la liste d'employés (D779) sont aussi des pipelines du pack `prospecting_b2b` (`profile_capture_<réseau>`, `people_capture_linkedin`), écrits par `write: media` (D996). Les relations du membre sont lues par `my_connections_linkedin`, une page par ligne demandée. Son écriture déclare `share: linkedin` : le serveur écrit aussi les lignes dans chaque org où le membre partage ses relations (`crm.md` §3.6). Les relations d'un contact (D976) sont lues par `connections_capture_linkedin` : la route donne la sélection d'organisations, la fonction `linkedin_contact_connections` garde seulement les personnes de cette sélection, et les cartes brutes sont effacées (`keep: false`).
 
@@ -304,7 +304,7 @@ sequenceDiagram
   S->>W: étape sql (pipeline_step_jobs)
   W->>W: SQL DataFusion
   S->>C: write : contrôles, commit + lignage
-  S->>S: dataset.committed sur pnex:ds:v1:{org}
+  S->>S: dataset.committed dans flow_events
 ```
 
 Le serveur prend les exécutions des pipelines d'org dans `pipeline_jobs` et joue leurs étapes, comme celles d'un pipeline de pack. Au début de l'exécution, il relit les droits de qui l'a lancée : chaque cible d'écriture demande le droit de sa route (`ontology:write` pour des objets). Un pipeline d'org n'écrit jamais la table d'un import pas encore converti (`table_reserved`). Une étape `browse` joue dans l'agent navigateur de qui a lancé l'exécution (D782) et demande `browse:use`. À la reprise de la ligne, le serveur relit ses droits. S'il en a perdu un, la ligne échoue (`access-denied`). Un pipeline d'org ne peut ni partager vers une autre org (`share`), ni porter son propre horaire (`schedule`) : la route de planification s'en charge. Il peut attendre les réglages d'un pack (`requires`). Il peut nommer dans `after` d'autres pipelines de son org : une exécution enchaînée les lance d'abord, dans cet ordre (D1050). Les réponses de ses tests sont écrites dans le document (`given:`, `tables:` en CSV), 64 Ko au plus.
@@ -1158,7 +1158,7 @@ Limites encore en constantes :
 9. Une réponse ne doit jamais nommer une autre org, ni ses pipelines, ni ses comptes (R1).
 10. `…/progress`, `…/partitions` et `…/coverage` doivent demander `datasets:read` et l'accès aux marquages des Tables écrites. `…/runs`, `…/errors` et la pause d'hôte doivent demander `pipelines:read`. Chaque route a son test 403 (R2, D1076).
 11. Une route de lecture doit rester bornée : 366 cases de période et 200 partitions au plus par appel. Les autres partitions se lisent page par page (D1081).
-12. Un événement de plus d'une heure ne doit jamais partir, comme `dataset.committed` (D1082). D1294 (`flow-engine.md` §3.12, pas codée) porte cette limite à 7 jours.
+12. Un événement de plus de 7 jours ne doit jamais partir, comme `dataset.committed` (D1082, D1294).
 13. Une écriture de position ne doit jamais ralentir un run : battement et compteurs au plus toutes les 5 s (D1077).
 14. Le parallélisme effectif ne doit jamais dépasser le plafond de l'org. Aucune variable d'environnement ne doit le régler (D1086).
 15. Deux runs ne doivent jamais prendre le même élément. Une écriture `replace: true` ou une étape `connector` avec `runs` au-dessus de 1 doit être refusée à la validation (D1086).
@@ -1545,14 +1545,14 @@ Le serveur publie trois événements, choix de Shan (2026-12-04, noms neutres) :
 - `pipeline.partition_completed` : une partition est complète. Il porte la partition (objet et chaîne), son `complete_through` et la dernière transaction de chaque Table écrite.
 - `pipeline.caught_up` : la source n'a plus rien à donner, pour toutes les positions du pipeline.
 
-Une partition est complète quand aucun élément n'est `pending`, `waiting` ni `failed` à reprendre. Un élément `empty` réglé compte comme fini. Un client peut donc lancer sa synchro sans lire `…/progress`. La publication suit la forme de `dataset.committed` : marque en base, rien après une heure (§3.9). Un flow de l'org reçoit l'événement par un nouveau nœud `pipeline_trigger` (choix de Shan, 2026-12-04). `dataset_trigger` garde les seuls événements de Table. Un webhook vers un client externe est un nœud HTTP de ce flow, sans nouveau canal sortant (D998).
+Une partition est complète quand aucun élément n'est `pending`, `waiting` ni `failed` à reprendre. Un élément `empty` réglé compte comme fini. Un client peut donc lancer sa synchro sans lire `…/progress`. La publication suit la forme de `dataset.committed` : l'événement reste 7 jours dans `flow_events` (D1294). Un flow de l'org reçoit l'événement par un nouveau nœud `pipeline_trigger` (choix de Shan, 2026-12-04). `dataset_trigger` garde les seuls événements de Table. Un webhook vers un client externe est un nœud HTTP de ce flow, sans nouveau canal sortant (D998).
 
 Mise en œuvre (lot 4, 2026-12-05) :
-- **File** : le run met ses événements dans `pipeline_events` à sa fin. Le publieur de `dataset.committed` les envoie sur le canal Valkey de l'org, puis les supprime.
+- **File** : le run met ses événements dans `flow_events` à sa fin (D1294, `flow-engine.md` §3.12).
 - **Charges** : `run_finished` porte `run`, `reason`, `items`, `rows` et `code`. `partition_completed` porte `partition`, `axes`, `complete_through` et `tables` (nom de Table vers dernière transaction). `caught_up` porte `run`.
 - **Élément ouvert** : `pending`, `waiting`, ou `failed` avec une reprise prévue (`retry_after`). Un `failed` sans reprise prévue compte comme fini.
 - **Sur transition seulement** : `partition_completed` part quand une partition touchée par le run devient complète. `caught_up` part une fois, quand `pipeline_runs.source_left` passe de vrai (ou absent) à faux. Un run en échec ne dit rien de la source.
-- **Nœud** : `pipeline_trigger` prend `pipeline` (uuid d'org ou `<pack>/<key>`) et `on` (vide pour tous, ou `run_finished`, `partition_completed`, `caught_up`). Comme pour `dataset_trigger`, `msg.topic` porte le nom complet (`pipeline.run_finished`). Le nœud écoute seulement le canal de l'org du flow, posé par le serveur au déploiement, jamais par la configuration (R1, R5). Le déploiement vérifie que le pipeline existe (`pipeline-not-found`). Violations : `pipeline_trigger_unset`, `pipeline_trigger_invalid`.
+- **Nœud** : `pipeline_trigger` prend `pipeline` (uuid d'org ou `<pack>/<key>`) et `on` (vide pour tous, ou `run_finished`, `partition_completed`, `caught_up`). Comme pour `dataset_trigger`, `msg.topic` porte le nom complet (`pipeline.run_finished`). Le serveur relit le nœud dans la version déployée : il donne seulement les événements de l'org du flow (R1, R5). Le déploiement vérifie que le pipeline existe (`pipeline-not-found`). Violations : `pipeline_trigger_unset`, `pipeline_trigger_invalid`.
 
 ### D1083 — Reprendre les éléments en échec
 `POST …/items/retry` remet à prendre les éléments `failed` d'un pipeline, avec un filtre facultatif par `code` et par partition. La route demande `pipelines:run`. Elle ne lance pas de run : le prochain run prend ces éléments. Le MCP la garde `EXCLUDED` (motif sortant).

@@ -753,8 +753,8 @@ d'un modèle de page : `body` en anglais, `bodies.fr` pour le français, avec le
 ### D1061 — Boîte d'envoi durable
 
 Choix de Shan (2026-12-03). La boîte d'envoi donne à un outil externe tous les changements de l'org
-qu'il suit, sans perte. Le canal `ontology_trigger` reste au mieux, sans rejeu : il réveille un flow,
-mais une synchro sortante (`direction: out`, D369) ne peut pas compter sur lui.
+qu'il suit, sans perte. Le nœud `ontology_trigger` garde ses événements 7 jours (D1294) : il réveille
+un flow, mais une synchro sortante (`direction: out`, D369) a besoin de tout l'historique.
 
 La boîte d'envoi repose sur le flux des changements D435 (`external-apps.md`), et non sur une
 seconde file (choix de Shan, 2026-12-03).
@@ -1720,8 +1720,6 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   la lecture du groupe (D1404). Restent les règles et les données typées (ER3, D1405, D1406).
 - **D1404, suite** : l'option dans le nœud de flow `ontology_query`, un filtre qui teste le groupe
   entier, un compte d'entités.
-- **D1403, concurrence** : un flow écrit un lien hors transaction. Deux écritures au même instant
-  peuvent donc se contredire. À corriger avant tout rapprochement en masse.
 - **Actions D183** : éditeur d'actions dans l'éditeur de type, préconditions, retour de résultat par
   le flow, plafond de débit par objet. Pas d'action système (archiver) en V1.
 - **Étiquetage d'ingestion** `object=<kind>/<id>` sur les points de télémétrie (D181) : non fait. La

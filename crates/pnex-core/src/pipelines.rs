@@ -625,11 +625,6 @@ pub struct BuildInput {
     pub target_id: String,
 }
 
-/// Valkey pub/sub channel of an org's dataset events.
-pub fn dataset_channel(org_id: i64) -> String {
-    format!("pnex:ds:v1:{org_id}")
-}
-
 /// `dataset.committed`, or `dataset.synced` once a sync is applied (D578).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct DatasetEvent {
@@ -690,11 +685,6 @@ impl DatasetTriggerConfig {
         }
         self.check()
     }
-}
-
-/// Valkey pub/sub channel of an org's pipeline events (D1082).
-pub fn pipeline_channel(org_id: i64) -> String {
-    format!("pnex:pl:v1:{org_id}")
 }
 
 pub const PIPELINE_RUN_FINISHED: &str = "pipeline.run_finished";

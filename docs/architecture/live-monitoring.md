@@ -89,7 +89,7 @@ SV2 code le premier mode. Les trois modes passent par la même agrégation.
 | Entraînement | Carnets (NB1), registre `ml_models` | `ml.train` (NB2, bloqué par Q-NB9 et Q-NB10) |
 | Enquête | Dossiers, détecteurs, propositions `case_event` | Proposition issue d'une série |
 | Abonnement | Webhook et sa boîte | Connecteurs `kafka` et `nats_jetstream`, lecteur avec curseur (IT1) |
-| Durabilité | Spec D1294 | Code. Le banc du 2026-12-15 a perdu 33 % des événements d'un flow en retard |
+| Durabilité | Livraison au moins une fois (D1294) | — |
 
 ## 4. Exigences
 

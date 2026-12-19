@@ -750,8 +750,9 @@ async fn import_account_trades(
         return too_large();
     }
     let actor = super::ontology::actor(&org);
-    match acc::import(
-        &ctx.db,
+    // One transaction: the trades, the account and what the flows hear of it.
+    match crate::services::ontology::changes::committed!(&ctx.db, |txn| acc::import(
+        txn,
         org.org.id,
         &actor,
         &q.platform,
@@ -761,9 +762,7 @@ async fn import_account_trades(
         &trades,
         source,
         Utc::now(),
-    )
-    .await
-    {
+    )) {
         Ok(r) => format::json(r),
         Err(e) => super::ontology::onto_error(e),
     }

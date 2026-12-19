@@ -110,7 +110,9 @@ where
                 }
             })
             .collect();
-        let ids = ontology::objects::create_many_with(db, schema, org_id, actor, &inputs).await?;
+        let ids = crate::services::ontology::changes::committed!(db, |txn| {
+            ontology::objects::create_many_with(txn, schema, org_id, actor, &inputs)
+        })?;
         for (value, id) in chunk.iter().zip(ids) {
             found.insert((*value).clone(), id);
         }
@@ -296,14 +298,13 @@ async fn project_locked(db: &DatabaseConnection, org_id: i64, job: Uuid) -> Resu
         .await?
         .contains_key(&bom)
     {
-        ontology::links::create_with(
-            db,
+        crate::services::ontology::changes::committed!(db, |txn| ontology::links::create_with(
+            txn,
             &schema,
             org_id,
             &actor,
             &link(HAS_BOM, image, bom, Map::new()),
-        )
-        .await?;
+        ))?;
     }
 
     // Components: an image never changes, so what is already listed stays.
@@ -341,7 +342,9 @@ async fn project_locked(db: &DatabaseConnection, org_id: i64, job: Uuid) -> Resu
         .map(|c| link(LISTS, bom, *c, Map::new()))
         .collect();
     for chunk in new_links.chunks(CHUNK) {
-        ontology::links::create_many_with(db, &schema, org_id, &actor, chunk).await?;
+        crate::services::ontology::changes::committed!(db, |txn| {
+            ontology::links::create_many_with(txn, &schema, org_id, &actor, chunk)
+        })?;
     }
 
     // Exposures follow the latest scan: new ones open, gone ones close.
@@ -373,18 +376,22 @@ async fn project_locked(db: &DatabaseConnection, org_id: i64, job: Uuid) -> Resu
                 ("packages", json!(short(&exposure.packages.join(", ")))),
                 ("fixed_in", json!(short(&exposure.fixed.join(", ")))),
             ]);
-            ontology::links::create_with(
+            crate::services::ontology::changes::committed!(
                 db,
-                &schema,
-                org_id,
-                &actor,
-                &link(EXPOSED, image, vulnerability, attributes),
-            )
-            .await?;
+                |txn| ontology::links::create_with(
+                    txn,
+                    &schema,
+                    org_id,
+                    &actor,
+                    &link(EXPOSED, image, vulnerability, attributes),
+                )
+            )?;
         }
     }
     for gone in open.into_values() {
-        ontology::links::close(db, org_id, &actor, gone, None).await?;
+        crate::services::ontology::changes::committed!(db, |txn| ontology::links::close(
+            txn, org_id, &actor, gone, None
+        ))?;
     }
     Ok(())
 }

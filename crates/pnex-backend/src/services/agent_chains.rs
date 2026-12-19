@@ -4,20 +4,20 @@
 //! its summary is published once on the org channel for the `agent_run_finished` nodes.
 
 use std::collections::BTreeMap;
-use std::time::Duration;
 
 use pnex_core::agent_chains::{
-    finished_channel, AgentChain, AgentRunFinishedEvent, ChainLimits, ChainState,
-    EXHAUSTED_LLM_CALLS, EXHAUSTED_ROUNDS, EXHAUSTED_RUNS,
+    AgentChain, AgentRunFinishedEvent, ChainLimits, ChainState, EXHAUSTED_LLM_CALLS,
+    EXHAUSTED_ROUNDS, EXHAUSTED_RUNS,
 };
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, QueryResult, Statement,
+    TransactionTrait,
 };
 use uuid::Uuid;
 
 use crate::services::agent_runs::AgentRunError;
+use crate::services::flow_events;
 
-const VALKEY_TIMEOUT: Duration = Duration::from_secs(2);
 const ISO: &str = "'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"'";
 
 fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
@@ -276,8 +276,6 @@ pub async fn claim_finished<C: ConnectionTrait>(
 }
 
 /// Publishes the end of the run behind `job` to the deployed flows of the org.
-// shortcut: claimed before the publish, so a Valkey outage loses that one event (no
-// retry); add an outbox swept in the background if flows ever miss ends in practice.
 pub async fn publish_finished(
     db: &DatabaseConnection,
     valkey: Option<redis::aio::ConnectionManager>,
@@ -285,14 +283,17 @@ pub async fn publish_finished(
     org_id: i64,
     job: Uuid,
 ) -> Result<(), DbErr> {
-    let Some(mut event) = claim_finished(db, org_id, job).await? else {
+    // Claimed and recorded together: a server that stops in between loses no end (D1294).
+    let txn = db.begin().await?;
+    let Some(mut event) = claim_finished(&txn, org_id, job).await? else {
         return Ok(());
     };
     if let Some(store) = store {
         event.texts = output_texts(store, org_id, &event).await;
     }
-    publish_event(valkey, org_id, &event).await;
-    Ok(())
+    flow_events::record(&txn, org_id, flow_events::AGENT_RUN, &event).await?;
+    txn.commit().await?;
+    flow_events::publish(db, valkey, org_id).await
 }
 
 /// Largest output a flow receives as text (D1053), as the `texts` of an `agent_run` node.
@@ -325,28 +326,6 @@ async fn output_texts(
 /// UTF-8 without NUL: a tar output has NUL bytes in its headers.
 fn as_text(bytes: Vec<u8>) -> Option<String> {
     String::from_utf8(bytes).ok().filter(|t| !t.contains('\0'))
-}
-
-/// Publishes one claimed run end on the org channel; a failure is logged.
-pub async fn publish_event(
-    valkey: Option<redis::aio::ConnectionManager>,
-    org_id: i64,
-    event: &AgentRunFinishedEvent,
-) {
-    let run = &event.run_id;
-    let Some(mut conn) = valkey else {
-        tracing::warn!(org_id, %run, "run end not published: no valkey");
-        return;
-    };
-    let Ok(frame) = serde_json::to_string(event) else {
-        return;
-    };
-    let op = redis::AsyncCommands::publish::<_, _, i64>(&mut conn, finished_channel(org_id), frame);
-    match tokio::time::timeout(VALKEY_TIMEOUT, op).await {
-        Ok(Ok(_)) => {}
-        Ok(Err(e)) => tracing::warn!(org_id, %run, error = %e, "run end not published"),
-        Err(_) => tracing::warn!(org_id, %run, "run end not published: valkey timeout"),
-    }
 }
 
 /// One message of a deployed `agent_run` node (D713). The runtime is untrusted: the agent,

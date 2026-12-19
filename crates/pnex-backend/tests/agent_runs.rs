@@ -1723,42 +1723,30 @@ async fn a_run_gets_the_pinned_skills_of_its_agent_never_a_draft() {
     .await;
 }
 
-/// Subscribes to the run ends of `org` (D713).
-async fn run_ends(org: i64) -> tokio::sync::mpsc::UnboundedReceiver<Value> {
-    use futures_util::StreamExt;
-    let url = std::env::var("PNEX_TEST_APP_VALKEY_URL")
-        .unwrap_or_else(|_| "redis://127.0.0.1:6379/14".into());
-    let client = redis::Client::open(url).unwrap();
-    let mut pubsub = client.get_async_pubsub().await.unwrap();
-    pubsub
-        .subscribe(pnex_core::agent_chains::finished_channel(org))
-        .await
-        .unwrap();
-    let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
-    tokio::spawn(async move {
-        let mut stream = pubsub.on_message();
-        while let Some(m) = stream.next().await {
-            let raw: String = m.get_payload().unwrap();
-            if tx.send(serde_json::from_str(&raw).unwrap()).is_err() {
-                break;
-            }
-        }
-    });
-    rx
-}
-
-/// The next end of `run`, if one comes within `secs`.
-async fn end_of(
-    rx: &mut tokio::sync::mpsc::UnboundedReceiver<Value>,
+/// The recorded ends of `run` (D713, D1294), once there are `count` or after `secs`.
+async fn ends_of(
+    db: &sea_orm::DatabaseConnection,
     run: &Value,
+    count: usize,
     secs: u64,
-) -> Option<Value> {
+) -> Vec<Value> {
     let deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(secs);
     loop {
-        let ev = tokio::time::timeout_at(deadline, rx.recv()).await.ok()??;
-        if ev["run_id"] == *run {
-            return Some(ev);
+        let ends: Vec<Value> = db
+            .query_all_raw(sea_orm::Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Postgres,
+                "SELECT payload FROM flow_events WHERE kind = 'agent_run' AND payload->>'run_id' = $1",
+                vec![run.as_str().unwrap().into()],
+            ))
+            .await
+            .unwrap()
+            .iter()
+            .map(|r| r.try_get("", "payload").unwrap())
+            .collect();
+        if ends.len() >= count || tokio::time::Instant::now() > deadline {
+            return ends;
         }
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
     }
 }
 
@@ -1811,7 +1799,6 @@ async fn chains_bound_their_runs_hold_a_subject_and_publish_each_end_once() {
 
         // Its end is published once, with its outputs by name and a short text output
         // as its text (D1053).
-        let mut ends = run_ends(org).await;
         let runner = enrol(&server, &env.alice, org).await;
         let job = server
             .post("/api/v1/runner/jobs/claim")
@@ -1851,9 +1838,8 @@ async fn chains_bound_their_runs_hold_a_subject_and_publish_each_end_once() {
         .await
         .unwrap();
         assert_eq!(finish().await, 204);
-        let ev = end_of(&mut ends, &first["id"], 10)
-            .await
-            .expect("the end is published");
+        let ends = ends_of(&db, &first["id"], 1, 10).await;
+        let ev = ends.first().expect("the end is recorded");
         assert_eq!(ev["chain_id"], chain.as_str());
         assert_eq!(ev["subject"], "repo#1");
         assert_eq!(ev["state"], "succeeded");
@@ -1889,8 +1875,9 @@ async fn chains_bound_their_runs_hold_a_subject_and_publish_each_end_once() {
         }
         assert_eq!(n, 1, "ticket, run and merge request linked");
         finish().await;
-        assert!(
-            end_of(&mut ends, &first["id"], 2).await.is_none(),
+        assert_eq!(
+            ends_of(&db, &first["id"], 2, 2).await.len(),
+            1,
             "never twice (D398)"
         );
 
@@ -1910,9 +1897,8 @@ async fn chains_bound_their_runs_hold_a_subject_and_publish_each_end_once() {
             call(&server, &env.alice, org, "POST", &stop, None).await.0,
             200
         );
-        let ev = end_of(&mut ends, &second["id"], 10)
-            .await
-            .expect("a stop is an end");
+        let ends = ends_of(&db, &second["id"], 1, 10).await;
+        let ev = ends.first().expect("a stop is an end");
         assert_eq!(ev["outcome"], "stopped");
         let (s, b) = start(json!({ "chain_id": chain })).await;
         assert_eq!(s, 409, "{b}");

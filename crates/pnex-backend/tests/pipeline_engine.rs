@@ -347,8 +347,9 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
             .query_all_raw(Statement::from_string(
                 sea_orm::DatabaseBackend::Postgres,
                 format!(
-                    "SELECT event, payload FROM pipeline_events WHERE org_id = {org} \
-                     AND pipeline = 'markets/histdata_m1' ORDER BY created_at"
+                    "SELECT payload->>'event' AS event, payload->'payload' AS payload FROM flow_events \
+                     WHERE org_id = {org} AND kind = 'pipeline' \
+                     AND payload->>'pipeline' = 'markets/histdata_m1' ORDER BY id"
                 ),
             ))
             .await

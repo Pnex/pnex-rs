@@ -58,14 +58,13 @@ async fn ensure_link(
     {
         return Ok(());
     }
-    ontology::links::create_with(
-        db,
+    crate::services::ontology::changes::committed!(db, |txn| ontology::links::create_with(
+        txn,
         schema,
         org_id,
         actor,
         &link(relation, source, target, Map::new()),
-    )
-    .await?;
+    ))?;
     Ok(())
 }
 

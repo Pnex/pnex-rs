@@ -1954,11 +1954,8 @@ async fn a_flow_asks_the_person_search_and_only_profiles_naming_the_person_are_k
         let install = Install::new();
         let a = pair(&server, &env.alice, org, &install).await;
 
-        // The ontology events of the org, as a flow's trigger hears them.
         let url = std::env::var("PNEX_TEST_APP_VALKEY_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379/14".into());
         let client = redis::Client::open(url).unwrap();
-        let mut events = client.get_async_pubsub().await.unwrap();
-        events.subscribe(pnex_core::ontology::trigger::ontology_channel(org)).await.unwrap();
 
         unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", "tok-ext-1") };
         let alice_id: i64 = env
@@ -1975,6 +1972,14 @@ async fn a_flow_asks_the_person_search_and_only_profiles_naming_the_person_are_k
         let flow = deploy_nodes(&env.db, org, alice_id, json!([
             {"id": "s", "kind": "pipeline_ask", "config": {"pipeline": "prospecting_b2b/person_match_linkedin", "per_day": 2}}
         ])).await;
+        // An ontology trigger of the flow follows the persons.
+        env.db
+            .execute_unprepared(&format!(
+                "INSERT INTO flow_cursors (flow_id, node_id, org_id, object_type, position, delivered, retry_until) \
+                 VALUES ({flow}, 't', {org}, 'person', 0, 0, 0)"
+            ))
+            .await
+            .unwrap();
         // A ceiling left by an earlier run of this test the same day.
         let mut conn = client.get_multiplexed_async_connection().await.unwrap();
         let day = chrono::Utc::now().format("%Y%m%d");
@@ -2022,19 +2027,19 @@ async fn a_flow_asks_the_person_search_and_only_profiles_naming_the_person_are_k
         assert!(!links.to_string().contains("uses_identifier"), "{links}");
 
         // The stamp reaches the flows following the property.
-        let mut stream = events.on_message();
-        let heard = tokio::time::timeout(std::time::Duration::from_secs(15), async {
-            while let Some(m) = futures_util::StreamExt::next(&mut stream).await {
-                let ev: Value = serde_json::from_str(&m.get_payload::<String>().unwrap()).unwrap();
-                if ev["object_id"] == elodie && ev["changed"].to_string().contains("match_to_score") {
-                    return ev;
-                }
-            }
-            Value::Null
-        })
-        .await
-        .expect("the stamp event");
-        assert_eq!(heard["event"], "object", "{heard}");
+        let stamped = env
+            .db
+            .query_all_raw(sea_orm::Statement::from_string(
+                sea_orm::DatabaseBackend::Postgres,
+                format!(
+                    "SELECT 1 AS n FROM flow_events WHERE org_id = {org} AND kind = 'ontology' \
+                     AND payload->>'event' = 'object' AND payload->>'object_id' = '{elodie}' \
+                     AND payload->'changed' ? 'match_to_score'"
+                ),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(stamped.len(), 1);
 
         // The ceiling of the day (2): the second row is refused.
         let (_, r) = ask(json!([row(&elodie), row(&elodie)])).await;

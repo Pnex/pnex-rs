@@ -1572,7 +1572,11 @@ pub(crate) async fn link_publisher_as(
         valid_from: None,
         valid_to: None,
     };
-    if let Err(e) = ontology::links::create(&ctx.db, org_id, &actor, &input).await {
+    if let Err(e) =
+        crate::services::ontology::changes::committed!(&ctx.db, |txn| ontology::links::create(
+            txn, org_id, &actor, &input
+        ))
+    {
         if !matches!(e, ontology::OntologyError::Invalid { .. }) {
             tracing::warn!(error = %e, "published_by link not written");
         }

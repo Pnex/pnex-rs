@@ -256,7 +256,7 @@ pub async fn patch(
     if done.rows_affected() == 0 {
         return Err(AttributionError::Conflict);
     }
-    sync_appearance(db, org_id, actor, asset_id, cur.object_id).await?;
+    sync_now(db, org_id, actor, asset_id, cur.object_id).await?;
     find(db, org_id, asset_id, id).await
 }
 
@@ -278,7 +278,25 @@ pub async fn delete(
     if done.rows_affected() == 0 {
         return Err(AttributionError::NotFound);
     }
-    sync_appearance(db, org_id, actor, asset_id, cur.object_id).await
+    sync_now(db, org_id, actor, asset_id, cur.object_id).await
+}
+
+/// `sync_appearance` in its own transaction.
+async fn sync_now(
+    db: &DatabaseConnection,
+    org_id: i64,
+    actor: &Actor,
+    asset_id: Uuid,
+    object_id: Uuid,
+) -> Result<(), AttributionError> {
+    crate::services::ontology::changes::deferred(async {
+        let txn = db.begin().await?;
+        sync_appearance(&txn, org_id, actor, asset_id, object_id).await?;
+        txn.commit().await?;
+        crate::services::ontology::changes::flush();
+        Ok(())
+    })
+    .await
 }
 
 /// Keeps the ontology in step (D278, cases.md K17): a person with a

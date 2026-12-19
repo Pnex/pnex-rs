@@ -49,6 +49,7 @@ pub use api::*;
 
 pub mod builds;
 pub mod egress;
+pub mod flow_events;
 pub mod geo;
 /// Position tracks of a case: normalisation, signal gaps, sampling,
 /// generalisation (cases.md K25–K28).

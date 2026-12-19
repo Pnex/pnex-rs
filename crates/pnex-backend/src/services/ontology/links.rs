@@ -13,9 +13,9 @@ use pnex_core::ontology::{
     REL_DIFFERENT_FROM, REL_MEASURES, REL_SAME_AS,
 };
 use sea_orm::prelude::DateTimeWithTimeZone;
-use sea_orm::sea_query::Expr;
+use sea_orm::sea_query::{Expr, OnConflict};
 use sea_orm::{
-    ActiveModelTrait, ColumnTrait, Condition, ConnectionTrait, DatabaseConnection, EntityTrait,
+    ColumnTrait, Condition, ConnectionTrait, DatabaseConnection, DbErr, EntityTrait,
     FromQueryResult, QueryFilter, QueryOrder, Set,
 };
 use serde_json::{Map, Value};
@@ -502,7 +502,7 @@ pub async fn create_with<C: ConnectionTrait>(
     if open && is_identity_link(&lt.key) {
         check_identity(db, org_id, &lt.key, src.id, tgt.id).await?;
     }
-    let row = resource_edges::ActiveModel {
+    let new = resource_edges::ActiveModel {
         org_id: Set(org_id),
         relation: Set(lt.key.clone()),
         source_kind: Set(src.type_key.clone()),
@@ -517,24 +517,27 @@ pub async fn create_with<C: ConnectionTrait>(
         ai_model: Set(actor.ai.model.clone()),
         approved_by: Set(actor.ai.approved_by),
         ..Default::default()
-    }
-    .insert(db)
-    .await
-    .map_err(|e| match e.sql_err() {
-        Some(sea_orm::SqlErr::UniqueConstraintViolation(_)) => OntologyError::KeyTaken,
-        _ => e.into(),
-    })?;
+    };
+    // A refused INSERT would abort the transaction of a caller that accepts an open link.
+    let row = resource_edges::Entity::insert(new)
+        .on_conflict(OnConflict::new().do_nothing().to_owned())
+        .exec_with_returning(db)
+        .await
+        .map_err(|e| match e {
+            DbErr::RecordNotFound(_) => OntologyError::KeyTaken,
+            e => e.into(),
+        })?;
     let v = views(db, org_id, &[row]).await?.remove(0);
     let events: &[&str] = if open {
         &["link.open"]
     } else {
         &["link.open", "link.close"]
     };
-    for kind in events {
-        for c in Change::link(org_id, kind, &actor.source_ref, &v) {
-            changes::submit(c);
-        }
-    }
+    let written = events
+        .iter()
+        .flat_map(|kind| Change::link(org_id, kind, &actor.source_ref, &v))
+        .collect();
+    changes::write(db, written).await?;
     Ok(v)
 }
 
@@ -609,10 +612,11 @@ pub async fn update_with<C: ConnectionTrait>(
         .await?
         .ok_or(OntologyError::NotFound)?;
     let v = views(db, org_id, &[row]).await?.remove(0);
-    for mut c in Change::link(org_id, "link.update", &actor.source_ref, &v) {
-        c.before = before.clone().into();
-        changes::submit(c);
-    }
+    let mut written = Change::link(org_id, "link.update", &actor.source_ref, &v);
+    written
+        .iter_mut()
+        .for_each(|c| c.before = before.clone().into());
+    changes::write(db, written.into()).await?;
     Ok(v)
 }
 
@@ -657,9 +661,8 @@ pub async fn close<C: ConnectionTrait>(
         .await?
         .ok_or(OntologyError::NotFound)?;
     let v = views(db, org_id, &[row]).await?.remove(0);
-    for c in Change::link(org_id, "link.close", &actor.source_ref, &v) {
-        changes::submit(c);
-    }
+    let written = Change::link(org_id, "link.close", &actor.source_ref, &v);
+    changes::write(db, written.into()).await?;
     Ok(v)
 }
 
@@ -878,11 +881,11 @@ pub async fn create_many_with<C: ConnectionTrait>(
                 Some(sea_orm::SqlErr::UniqueConstraintViolation(_)) => OntologyError::KeyTaken,
                 _ => e.into(),
             })?;
-        for v in views_from(&rows, &ends) {
-            for c in Change::link(org_id, "link.open", &actor.source_ref, &v) {
-                changes::submit(c);
-            }
-        }
+        let written = views_from(&rows, &ends)
+            .iter()
+            .flat_map(|v| Change::link(org_id, "link.open", &actor.source_ref, v))
+            .collect();
+        changes::write(db, written).await?;
     }
     Ok(())
 }
@@ -943,20 +946,21 @@ pub async fn update_many_with<C: ConnectionTrait>(
             ))
             .all(db)
             .await?;
+        let mut written = Vec::with_capacity(updated.len() * 2);
         for v in views(db, org_id, &updated).await? {
             for mut c in Change::link(org_id, "link.update", &actor.source_ref, &v) {
                 c.before = before.get(&v.id).cloned().unwrap_or_default().into();
-                changes::submit(c);
+                written.push(c);
             }
         }
+        changes::write(db, written).await?;
     }
     Ok(())
 }
 
 /// D1403: no group of `same_as` links holds two objects said to be different. The group is
 /// followed whole: A same as B, B same as C and A different from C is refused.
-// shortcut: the lock holds only inside a transaction (a flow writes without one); two such
-// writes at the same instant may contradict each other, wrap them when a flow judges in bulk.
+/// The lock holds until the transaction of the caller ends.
 async fn check_identity<C: ConnectionTrait>(
     db: &C,
     org_id: i64,

@@ -6,7 +6,6 @@
 
 mod common;
 
-use futures_util::StreamExt;
 use loco_rs::testing::request::{RequestConfig, RequestConfigBuilder};
 use pnex_backend::app::App;
 use pnex_backend::services::data_builds;
@@ -867,7 +866,7 @@ async fn a_table_without_a_new_version_warns_once() {
 
 #[tokio::test]
 #[serial]
-async fn commits_and_syncs_reach_the_channel_of_their_org_once() {
+async fn commits_and_syncs_reach_the_flow_events_of_their_org_once() {
     with_app(|server, env, ctx| async move {
         let org = personal_org(&server, &env.alice).await;
         let api = Api {
@@ -876,17 +875,6 @@ async fn commits_and_syncs_reach_the_channel_of_their_org_once() {
             org,
         };
         let db = &ctx.db;
-        let url = std::env::var("PNEX_TEST_APP_VALKEY_URL")
-            .unwrap_or_else(|_| "redis://127.0.0.1:6379/14".to_string());
-        let client = redis::Client::open(url).unwrap();
-        let mut sub = client.get_async_pubsub().await.unwrap();
-        sub.subscribe(pnex_core::pipelines::dataset_channel(org))
-            .await
-            .unwrap();
-        let mut conn = pnex_backend::services::shared_valkey::conn(&ctx.config)
-            .await
-            .expect("valkey is configured for tests");
-
         let (s, e) = api
             .call("POST", "/api/v1/ontology/packs/quali_watch/install", None)
             .await;
@@ -897,30 +885,32 @@ async fn commits_and_syncs_reach_the_channel_of_their_org_once() {
         let run = common::run_org_pipeline(&server, &ctx, &env.alice, org, &certs).await;
         worker.abort();
         assert_eq!(run["state"], "done", "{run}");
-        // An old commit is not announced late.
-        let old = api.table("old_table", b"a\n1\n").await;
-        sql(
-            db,
-            &format!(
-                "UPDATE dataset_transactions SET committed_at = now() - interval '2 hours' \
-                 WHERE dataset_id = '{old}'"
-            ),
-        )
-        .await;
-        data_builds::publish_events(db, &mut conn).await.unwrap();
-        let mut stream = sub.on_message();
-        let mut next = async || {
-            let msg = tokio::time::timeout(Duration::from_secs(5), stream.next())
-                .await
-                .expect("an event")
-                .unwrap();
-            serde_json::from_str::<Value>(&msg.get_payload::<String>().unwrap()).unwrap()
-        };
-        let commit = next().await;
+        // Both reach the flow events of the org, once.
+        for _ in 0..2 {
+            data_builds::record_commits(db).await.unwrap();
+        }
+        let events: Vec<Value> = db
+            .query_all_raw(sea_orm::Statement::from_string(
+                sea_orm::DatabaseBackend::Postgres,
+                format!(
+                    "SELECT payload FROM flow_events WHERE org_id = {org} AND kind = 'dataset' \
+                     ORDER BY payload->>'event'"
+                ),
+            ))
+            .await
+            .unwrap()
+            .iter()
+            .map(|r| r.try_get("", "payload").unwrap())
+            .collect();
+        assert_eq!(events.len(), 2, "{events:?}");
+        let (commit, synced) = (&events[0], &events[1]);
+        // The shape a trigger reads.
+        for e in &events {
+            serde_json::from_value::<pnex_core::pipelines::DatasetEvent>(e.clone()).unwrap();
+        }
         assert_eq!(commit["event"], "dataset.committed", "{commit}");
         assert_eq!(commit["dataset"], "certs_table", "{commit}");
         assert_eq!(commit["counts"]["rows"], 1, "{commit}");
-        let synced = next().await;
         assert_eq!(synced["event"], "dataset.synced", "{synced}");
         assert_eq!(synced["dataset"], "certs_table", "{synced}");
         assert_eq!(
@@ -930,11 +920,6 @@ async fn commits_and_syncs_reach_the_channel_of_their_org_once() {
         );
         assert_eq!(synced["counts"]["created"], 1, "{synced}");
         assert_eq!(synced["changed"].as_array().unwrap().len(), 1, "{synced}");
-
-        // Already sent: nothing more comes.
-        data_builds::publish_events(db, &mut conn).await.unwrap();
-        let quiet = tokio::time::timeout(Duration::from_millis(500), stream.next()).await;
-        assert!(quiet.is_err(), "sent once");
     })
     .await;
 }

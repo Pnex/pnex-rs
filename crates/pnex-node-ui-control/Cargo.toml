@@ -16,7 +16,7 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 # Control bus: SUBSCRIBE (pub/sub) + MGET of the last values (emit_on_start).
 redis = { workspace = true }
-tokio = { version = "1", default-features = false, features = ["time", "sync", "macros"] }
+tokio = { version = "1", default-features = false, features = ["time", "sync", "macros", "rt"] }
 futures-util = { version = "0.3", default-features = false }
 async-trait = "0.1"
 tokio-util = "0.7"
