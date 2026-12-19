@@ -1249,7 +1249,7 @@ Questions pour Shan :
 - **Q-IT3** (tranchée par Shan le 2026-11-24) : plus tard, en lecture seule (LLDP, SNMP par l'agent edge). La comparaison du découvert avec le déclaré reste la valeur de PNeX (D1004).
 - **Q-IT4** (tranchée par Shan le 2026-12-03) : un pack commun porte les types partagés. `it_topology` et `software_delivery` en dépendent. Le nom du pack reste à fixer.
 - **Q-IT5** (tranchée par Shan le 2026-12-03) : les alertes entrent par webhook signé (D795) dès IT3.
-- **Q-IT6** : règles Sigma lues comme format de règle de signal, ou hors périmètre ?
+- **Q-IT6** : règles Sigma lues comme format de règle de signal, ou hors périmètre ? Réponse proposée : `live-monitoring.md` D1401.
 - **Q-IT7** (tranchée par Shan le 2026-12-03) : au choix de l'org. Par défaut, le LLM du run d'enquête ne reçoit aucun contenu de log. Si l'org active le réglage, il reçoit un extrait borné, avec les marquages appliqués (D188), et seulement le LLM de l'org (D119).
 - **Q-IT8** : premier format de trace LLM lu par IT8 ? L'API d'un outil d'observabilité LLM (Langfuse, traces LangGraph), ou OTLP avec les conventions `gen_ai` d'OpenTelemetry.
 - **Q-IT9** : le texte des prompts et des réponses entre-t-il dans PNeX, ou seulement les métadonnées (jetons, coût, modèle) ? Le texte peut porter des données personnelles (`governance.md`, marquages).

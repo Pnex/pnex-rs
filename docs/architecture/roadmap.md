@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Statut** | Vue de pilotage, revue le 2026-12-10. Les docs de domaine font foi pour le détail. |
-| **Numérotation** | Entrées **P0.1…P2.59** (§2), registre des décisions produit **#1…#33** (§4). Le code et les docs citent ces numéros. |
+| **Numérotation** | Entrées **P0.1…P2.61** (§2), registre des décisions produit **#1…#33** (§4). Le code et les docs citent ces numéros. |
 
 ## Résumé
 
@@ -144,6 +144,7 @@ OP10 dépend aussi d'OP9, livré.
 | Chaîne de livraison | PRD proposé (D850–D866), rien de codé. | `software-delivery.md` §7 | Q-SD1 à Q-SD8 d'abord, puis SD0 → SD1 → SD3 → SD4 | P2.23, P2.24, P2.38 |
 | Carte du code | CM1 et CM2 codés : l'historique git et le code dans des Tables. CM3 en partie : questions des agents et des flows (D1360–D1378). | `code-map.md` §7 | Fin de CM3, CM4, CM5 | P2.59 |
 | Exploitation IT et sécurité | PRD proposé (D1001–D1030). L'outpost est codé (P2.58), la topologie ne l'est pas. | `it-operations.md` | Tickets : TK0 → TK5, sans attendre IT0. Topologie : IT0 → IT2, puis deux pistes en parallèle : exploitation et sécurité. IT8 (applications LLM) après Q-IT8 | P2.23, P2.40, P2.42, P2.58 |
+| Surveillance par abonnement | PRD proposé (D1391–D1401), rien de codé. | `live-monitoring.md` §7 | SV1 et SV3, puis SV0, puis SV2. SV4 attend NB2 | P2.61 |
 | Catalogue de données | DC0 et LG0 codés, le reste est proposé (D1189–D1206, D1221–D1231). | `catalog.md` §7 | DC1 → DC8 | P2.49 |
 | Petits modèles de décision | PRD proposé (D1207–D1219), rien de codé. | `decision-models.md` §7 | DM0 : mesurer avant de coder | P2.50 |
 | Due diligence | PRD proposé (D468–D483), rien de codé. | `due-diligence.md` §7 | DD0 → DD2 | P2.32 |
@@ -228,6 +229,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.57 | Carnets Starlark, entraînements et registre de modèles, sans Python (D1314–D1323) | NB1 codé le 2026-12-18 (D1348) : worker, routes, page, graphiques, complétion, historique et export. NB0 (étude) et NB8 (section « ML » du menu) peuvent démarrer. | `notebooks.md` |
 | P2.58 | De la demande (ticket, mail, alerte) à la réponse : diagnostic en lecture seule, outpost à politique locale, requêtes nommées, audit, réponse validée ou autonome selon un cadre (D1017–D1030, D1325–D1331, D1334, D1336, D1337, D1344, D1345) | Proposé le 2026-12-16. Q-IT10 à Q-IT17 tranchées. TK2 commencé : lectures PostgreSQL, S3, Redis et Kubernetes codées, sondes dans un pod, contrôles HTTP, réseau et fichier aussi. Emballages Kubernetes, Docker et VM essayés. Écran de gestion livré. Demande depuis un dossier, accord et outil de l'agent livrés (D1334, D1336, D1337). Outil isolé (D1344), règles d'accord avec agent validateur (D1345) et comparaison des deux journaux (D1325) livrés. Images de `main` signées. Suite : essai hors production avec l'image `latest`, première version (D1030), catalogue d'images (Q-IT21), modes `mfa` et `signed`. | `it-operations.md` |
 | P2.59 | Carte du code : code, liens et historique des dépôts dans des Tables | CM1 (historique) et CM2 (code) codés le 2026-12-18. CM3 : questions des agents et des flows, commits suspects d'une erreur, codés le 2026-12-19. Comparaison faite : dans un clone, la carte n'aide pas un agent. Suite : CM4, plusieurs dépôts. | `code-map.md` §7 |
+| P2.61 | Surveillance par abonnement : flux live d'un broker agrégé en séries, règle d'absence, normale apprise, détection en proposition (D1391–D1401) | Proposé le 2026-12-19, rien de codé. SV1 (règle d'absence) peut démarrer sans réponse. Q-SV1 à Q-SV9 à trancher. | `live-monitoring.md` |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
 
@@ -329,6 +331,7 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `legal-research.md` §7 | 8 | Q-LR1 → Q-LR3, Q-LR5 → Q-LR8 | LR7 (Q-LR8), les autres sans lot |
 | `operational-platform.md` §10 | 3 | Q-O2, Q-O4, Q-O5 | OP6, OP10, OP1 (Q-O3 reportée) |
 | `it-operations.md` | 3 | Q-IT6, Q-IT8, Q-IT9 | IT8 (Q-IT8, Q-IT9) |
+| `live-monitoring.md` §7 | 9 | Q-SV1 → Q-SV9 | SV0 (Q-SV1), SV2 (Q-SV2, Q-SV3, Q-SV6 → Q-SV8), SV3 (Q-SV4), SV5 (Q-SV5, Q-SV9) |
 | `mail.md` §7 | 4 | Q-M1, Q-M2, Q-M4, Q-M5 | M4 (Q-M4) ; trois défauts à confirmer |
 | `markets-research.md` §7 | 10 | Q-MK1 → Q-MK4, Q-IN1 → Q-IN4 | aucun ; deux licences (ACLED, HistData) |
 | `partners.md` §7 | 9 | Q-PW1, Q-PW2, Q-PW5, Q-N2, Q-N5, Q-N9 → Q-N12 | aucun ; défauts tenus |
