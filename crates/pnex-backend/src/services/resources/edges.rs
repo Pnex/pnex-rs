@@ -94,7 +94,10 @@ pub async fn create_edge(
         .await
         .map_err(|_| ResourceError::Db)?;
     // Validity is ONE question asked of the registry — never a match here.
-    if !reg.allows_relation(relation, source_kind, target_kind) {
+    // An identity needs its reason and its checks: written by the ontology only (D1403).
+    if pnex_core::ontology::is_identity_link(relation)
+        || !reg.allows_relation(relation, source_kind, target_kind)
+    {
         return Err(ResourceError::RelationInvalid);
     }
     for (kind, id) in [(source_kind, source_id), (target_kind, target_id)] {

@@ -299,7 +299,10 @@ pub enum BundleEnd {
 
 impl LinkTypeDef {
     pub fn allows(&self, key: &str, from: &str, to: &str) -> bool {
-        self.key == key && self.from_types.contains(from) && self.to_types.contains(to)
+        self.key == key
+            && self.from_types.contains(from)
+            && self.to_types.contains(to)
+            && (!is_identity_link(key) || from == to)
     }
 
     /// The ends in the order they are stored: a symmetric link has one order per pair, so
@@ -310,6 +313,11 @@ impl LinkTypeDef {
             false => (source, target),
         }
     }
+}
+
+/// Does this link type judge whether two objects are one real entity (D1402)?
+pub fn is_identity_link(key: &str) -> bool {
+    key == REL_SAME_AS || key == REL_DIFFERENT_FROM
 }
 
 /// Is `key` taken by a system type or a system link type?
@@ -883,8 +891,49 @@ pub fn system_link_types() -> Vec<LinkTypeDef> {
         },
         // What a page cites (pages.md P6): kept in step with its text by the server.
         link(REL_MENTIONS, TypeSet::only(&[KIND_DOC]), TypeSet::Any),
+        // Two objects, one real entity, or the opposite (ontology.md D1402): never a merge,
+        // closing the link undoes it.
+        LinkTypeDef {
+            description: "Both objects are the same real entity, as judged by someone for the \
+                          reason given. Each object keeps its own facts. A shared name, phone, \
+                          vehicle or address is a clue, not this link."
+                .into(),
+            symmetric: true,
+            propose_erase_targets: true,
+            attributes: vec![identity_reason()],
+            ..link(REL_SAME_AS, TypeSet::Any, TypeSet::Any)
+        },
+        LinkTypeDef {
+            description: "The two objects are different real entities, whatever they have in \
+                          common. They can never be in the same group of same_as links."
+                .into(),
+            symmetric: true,
+            attributes: vec![identity_reason()],
+            ..link(REL_DIFFERENT_FROM, TypeSet::Any, TypeSet::Any)
+        },
     ]
 }
+
+/// Why two objects are, or are not, one entity: always written, and erased with a person.
+fn identity_reason() -> PropertyDef {
+    PropertyDef {
+        required: true,
+        classification: schema::Classification::Personal,
+        ..prop(
+            IDENTITY_REASON,
+            PropertyKind::Text {
+                max_len: Some(2000),
+            },
+        )
+    }
+}
+
+/// Two objects are one real entity (system link, D1402).
+pub const REL_SAME_AS: &str = "same_as";
+/// Two objects are different real entities (system link, D1402).
+pub const REL_DIFFERENT_FROM: &str = "different_from";
+/// Attribute of both: what the judgement rests on.
+pub const IDENTITY_REASON: &str = "reason";
 
 /// A page cites an object (system link, pages.md P6).
 pub const REL_MENTIONS: &str = "mentions";
@@ -945,6 +994,16 @@ mod tests {
             if let TypeSet::Only(keys) = &l.from_types {
                 assert!(keys.iter().all(known), "{keys:?}");
             }
+        }
+    }
+
+    #[test]
+    fn an_identity_link_joins_two_objects_of_one_type() {
+        for key in [REL_SAME_AS, REL_DIFFERENT_FROM] {
+            let links = system_link_types();
+            let l = links.iter().find(|l| l.key == key).unwrap();
+            assert!(l.symmetric && l.allows(key, "person", "person"));
+            assert!(!l.allows(key, "person", "organization"));
         }
     }
 

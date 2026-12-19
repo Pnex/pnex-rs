@@ -98017,7 +98017,7 @@
                 }
               }
             },
-            "description": "`ontology-link-cardinality` (an open link already takes this place), `ontology-already-exists`, `ontology-erased` (an end was erased), `prospecting-opposed`"
+            "description": "`ontology-link-cardinality` (an open link already takes this place), `ontology-identity-conflict` (`same_as` and `different_from` would contradict each other), `ontology-already-exists`, `ontology-erased` (an end was erased), `prospecting-opposed`"
           }
         },
         "security": [

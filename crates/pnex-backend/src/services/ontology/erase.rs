@@ -168,14 +168,19 @@ async fn propose_other_holders<C: ConnectionTrait>(
     }
 }
 
-/// The live targets of the erased `id` through `propose_erase_targets` links
-/// become erasure proposals. Best effort, like the other holders.
+/// The live targets of the erased `id` through `propose_erase_targets` links, either end
+/// when the link is symmetric, become erasure proposals. Best effort, like the other holders.
 async fn propose_shared_targets<C: ConnectionTrait>(db: &C, s: &OrgSchema, org_id: i64, id: Uuid) {
-    let relations: Vec<String> = s
-        .links
-        .iter()
-        .filter(|(l, _, _)| l.propose_erase_targets)
-        .map(|(l, _, _)| l.key.clone())
+    let shared = || {
+        s.links
+            .iter()
+            .map(|(l, _, _)| l)
+            .filter(|l| l.propose_erase_targets)
+    };
+    let relations: Vec<String> = shared().map(|l| l.key.clone()).collect();
+    let symmetric: Vec<String> = shared()
+        .filter(|l| l.symmetric)
+        .map(|l| l.key.clone())
         .collect();
     if relations.is_empty() {
         return;
@@ -184,10 +189,13 @@ async fn propose_shared_targets<C: ConnectionTrait>(db: &C, s: &OrgSchema, org_i
         .query_all_raw(Statement::from_sql_and_values(
             DatabaseBackend::Postgres,
             "SELECT DISTINCT o.id, o.type_key FROM resource_edges e
-             JOIN objects o ON o.org_id = e.org_id AND o.id = e.target_object_id
-             WHERE e.org_id = $1 AND e.source_object_id = $2 AND e.relation = ANY($3)
+             JOIN objects o ON o.org_id = e.org_id AND o.id = CASE
+               WHEN e.source_object_id = $2 THEN e.target_object_id ELSE e.source_object_id END
+             WHERE e.org_id = $1
+               AND ((e.source_object_id = $2 AND e.relation = ANY($3))
+                 OR (e.target_object_id = $2 AND e.relation = ANY($4)))
                AND o.valid_to IS NULL AND o.erased_at IS NULL",
-            vec![org_id.into(), id.into(), relations.into()],
+            vec![org_id.into(), id.into(), relations.into(), symmetric.into()],
         ))
         .await;
     let found = match found {

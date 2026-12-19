@@ -53,6 +53,8 @@ pub mod ns {
     pub const TABLE_WRITE: i32 = 0x504e_0010;
     /// Manifests of a machine: one launch of an org applied at a time.
     pub const MANIFEST_LAUNCH: i32 = 0x504e_0011;
+    /// Identity links of one org (ontology.md D1403): a group is read, then extended.
+    pub const ONTOLOGY_IDENTITY: i32 = 0x504e_0012;
 }
 
 /// Advisory lock key used by the boot migration (single int8 form).

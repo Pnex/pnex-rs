@@ -83,6 +83,9 @@ pub enum OntologyError {
     /// One-to-one / one-to-many violated by an open link.
     #[error("link cardinality")]
     LinkCardinality,
+    /// Two objects would be both one entity and different ones (D1403).
+    #[error("identity conflict")]
+    IdentityConflict,
     /// `corroborated` needs two pieces of distinct origins (cases.md K7).
     #[error("claim unsourced")]
     ClaimUnsourced,

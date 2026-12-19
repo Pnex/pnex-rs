@@ -9,7 +9,8 @@ use pnex_core::err_codes::{FIELD_INVALID, FIELD_REQUIRED};
 use pnex_core::ontology::api::{LinkInput, LinkView, ObjectRef};
 use pnex_core::ontology::schema::check_values;
 use pnex_core::ontology::{
-    PropertyKind, DEPICTS_POSE, MEASURES_METRIC, MEASURES_PROPERTY, REL_DEPICTS, REL_MEASURES,
+    is_identity_link, PropertyKind, DEPICTS_POSE, MEASURES_METRIC, MEASURES_PROPERTY, REL_DEPICTS,
+    REL_DIFFERENT_FROM, REL_MEASURES, REL_SAME_AS,
 };
 use sea_orm::prelude::DateTimeWithTimeZone;
 use sea_orm::sea_query::Expr;
@@ -498,6 +499,9 @@ pub async fn create_with<C: ConnectionTrait>(
     {
         return Err(OntologyError::LinkCardinality);
     }
+    if open && is_identity_link(&lt.key) {
+        check_identity(db, org_id, &lt.key, src.id, tgt.id).await?;
+    }
     let row = resource_edges::ActiveModel {
         org_id: Set(org_id),
         relation: Set(lt.key.clone()),
@@ -710,8 +714,8 @@ struct NewEdge<'a> {
 }
 
 /// `create_with` for many open links (imports): the same checks, ends
-/// loaded and cardinalities checked per batch. `measures`, `depicts` and
-/// links given a `valid_to` keep the one-by-one path.
+/// loaded and cardinalities checked per batch. `measures`, `depicts`, identity
+/// links and links given a `valid_to` keep the one-by-one path.
 pub async fn create_many_with<C: ConnectionTrait>(
     db: &C,
     s: &OrgSchema,
@@ -795,7 +799,11 @@ pub async fn create_many_with<C: ConnectionTrait>(
             if opposed.contains(&(*sid, *tid)) {
                 continue;
             }
-            if lt.key == REL_MEASURES || lt.key == REL_DEPICTS || input.valid_to.is_some() {
+            if lt.key == REL_MEASURES
+                || lt.key == REL_DEPICTS
+                || is_identity_link(&lt.key)
+                || input.valid_to.is_some()
+            {
                 create_with(db, s, org_id, actor, input).await?;
                 continue;
             }
@@ -943,6 +951,54 @@ pub async fn update_many_with<C: ConnectionTrait>(
         }
     }
     Ok(())
+}
+
+/// D1403: no group of `same_as` links holds two objects said to be different. The group is
+/// followed whole: A same as B, B same as C and A different from C is refused.
+// shortcut: the lock holds only inside a transaction (a flow writes without one); two such
+// writes at the same instant may contradict each other, wrap them when a flow judges in bulk.
+async fn check_identity<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    key: &str,
+    a: Uuid,
+    b: Uuid,
+) -> Result<()> {
+    use crate::services::db_lock::{ns, xact_lock};
+    xact_lock(db, ns::ONTOLOGY_IDENTITY, org_id).await?;
+    // `same_as` would join both groups; `different_from` only asks whether `b` is in the
+    // group of `a`.
+    let (starts, arg, conflict): (_, sea_orm::Value, _) = if key == REL_SAME_AS {
+        (
+            vec![a, b],
+            REL_DIFFERENT_FROM.into(),
+            "resource_edges d WHERE d.org_id = $1 AND d.relation = $4 AND d.valid_to IS NULL \
+               AND d.source_object_id IN (SELECT id FROM grp) \
+               AND d.target_object_id IN (SELECT id FROM grp)",
+        )
+    } else {
+        (vec![a], b.into(), "grp WHERE id = $4")
+    };
+    let hit = db
+        .query_one_raw(bulk_stmt(
+            &format!(
+                "WITH RECURSIVE grp(id) AS ( \
+                   SELECT unnest($2::uuid[]) \
+                   UNION \
+                   SELECT CASE WHEN e.source_object_id = g.id THEN e.target_object_id \
+                               ELSE e.source_object_id END \
+                   FROM grp g JOIN resource_edges e ON e.org_id = $1 AND e.relation = $3 \
+                     AND e.valid_to IS NULL \
+                     AND (e.source_object_id = g.id OR e.target_object_id = g.id) \
+                 ) SELECT 1 AS hit FROM {conflict} LIMIT 1"
+            ),
+            vec![org_id.into(), starts.into(), REL_SAME_AS.into(), arg],
+        ))
+        .await?;
+    match hit {
+        Some(_) => Err(OntologyError::IdentityConflict),
+        None => Ok(()),
+    }
 }
 
 /// D933: either end's type refuses the other's, in both directions.

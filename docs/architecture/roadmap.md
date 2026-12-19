@@ -107,7 +107,7 @@ OP10 dépend aussi d'OP9, livré.
 | Domaine | État | Doc | Prochains lots | P |
 |---|---|---|---|---|
 | Plateforme opérationnelle | OP1 en grande partie livré. OP2, OP3, OP5 (AN1–AN4), OP9 livrés. | `operational-platform.md` §11 | OP4, OP6, OP8, OP10–OP15 selon la demande client | P2.36 |
-| Ontologie | Noyau 0.2.0 livré (D176–D191), actions D183, D367, D368, D369. | `ontology.md` | Éditeur d'actions, mesures 100 k objets, calendrier GMAO (compteurs, équipes, `.ics`), annexe C | P2.14, P2.20 |
+| Ontologie | Noyau 0.2.0 livré (D176–D191), actions D183, D367, D368, D369. | `ontology.md` | Résolution d'identité (ER2, ER3 : D1404–D1406), éditeur d'actions, mesures 100 k objets, calendrier GMAO (compteurs, équipes, `.ics`), annexe C | P2.14, P2.20 |
 | Pipelines, Tables, connecteurs | Moteur codé (D934–D953), lots PE0–PE9 livrés, connecteurs OP2 livrés. | `pipelines.md` §7 | Écarts connus du moteur, compaction (D1116–D1118, à valider), consommateur de Table (D1241–D1242) | P2.53 |
 | Gouvernance | G1–G7 livrés (D798–D806), D801 et marquages livrés. | `governance.md` §7 | SAML à la demande | — |
 | IAM | I0, I1, I3 livrés, I2, I6 et I7 partiels. | `iam.md` §16 | I4, I5, `allowed` dans les DTO (I2), simulateur d'accès (I7) | P2.25 |

@@ -579,6 +579,79 @@ async fn a_system_link_key_left_in_the_org_is_listed_once() {
     .await;
 }
 
+/// D1402, D1403: an identity is a link with its reason, between two objects of one type; a
+/// group never holds two objects said to be different, and closing the link undoes it.
+#[tokio::test]
+#[serial]
+async fn an_identity_is_a_link_that_never_contradicts_another() {
+    with_app(|server, env| async move {
+        let (server, t) = (&server, env.alice.as_str());
+        let org = personal_org(server, t).await;
+        call(server, "POST", "/api/v1/ontology/packs/investigation/install", t, org, None).await;
+        let mut ids = Vec::new();
+        for name in ["A", "B", "C", "D"] {
+            ids.push(object(server, t, org, "person", name, json!({})).await["id"].as_str().unwrap().to_string());
+        }
+        let company = object(server, t, org, "organization", "Acme", json!({})).await["id"].as_str().unwrap().to_string();
+        let judge = |ty: &str, from: &str, to: &str| {
+            json!({"link_type": ty, "source_id": from, "target_id": to, "attributes": {"reason": "same passport"}})
+        };
+
+        let (st, e) = link(server, t, org, json!({"link_type": "same_as", "source_id": ids[0], "target_id": ids[1]})).await;
+        assert_eq!((st, &e["errors"]["fields"]["attributes.reason"]), (400, &json!("required")), "{e}");
+        let (st, e) = link(server, t, org, judge("same_as", &ids[0], &company)).await;
+        assert_eq!((st, e["error"].as_str()), (400, Some("ontology-link-not-allowed")));
+
+        let (st, ab) = link(server, t, org, judge("same_as", &ids[0], &ids[1])).await;
+        assert_eq!(st, 201, "{ab}");
+        let (st, _) = link(server, t, org, judge("same_as", &ids[1], &ids[0])).await;
+        assert_eq!(st, 409, "one link per pair, whichever end writes it");
+        let (st, e) = link(server, t, org, judge("same_as", &ids[2], &ids[1])).await;
+        assert_eq!(st, 201, "{e}");
+
+        // A = B = C: A and C cannot be different, though no link joins them.
+        let (st, e) = link(server, t, org, judge("different_from", &ids[2], &ids[0])).await;
+        assert_eq!((st, e["error"].as_str()), (409, Some("ontology-identity-conflict")), "{e}");
+        // D differs from A: it cannot join the group through C.
+        let (st, e) = link(server, t, org, judge("different_from", &ids[0], &ids[3])).await;
+        assert_eq!(st, 201, "{e}");
+        let (st, e) = link(server, t, org, judge("same_as", &ids[3], &ids[2])).await;
+        assert_eq!((st, e["error"].as_str()), (409, Some("ontology-identity-conflict")), "{e}");
+
+        // Being different does not connect two objects.
+        let (st, _) = call(server, "GET", &format!("/api/v1/ontology/path?from={}&to={}", ids[0], ids[3]), t, org, None).await;
+        assert_eq!(st, 404);
+        let (st, p) = call(server, "GET", &format!("/api/v1/ontology/path?from={}&to={}", ids[0], ids[2]), t, org, None).await;
+        assert_eq!((st, p["path"].as_array().map(Vec::len)), (200, Some(3)), "{p}");
+
+        // The old route of edges has no reason and no check: it refuses them.
+        let (st, _) = call(server, "POST", "/api/v1/resources/edges", t, org, Some(json!({
+            "relation": "same_as", "source_kind": "person", "source_id": ids[3], "target_kind": "person", "target_id": ids[0]
+        }))).await;
+        assert_eq!(st, 400);
+
+        // A judgement found wrong is undone by closing it.
+        let (st, e) = call(server, "POST", &format!("/api/v1/ontology/links/{}/close", ab["id"]), t, org, Some(json!({}))).await;
+        assert_eq!(st, 200, "{e}");
+        let (st, e) = link(server, t, org, judge("same_as", &ids[3], &ids[2])).await;
+        assert_eq!(st, 201, "{e}");
+
+        // Erasing C proposes erasing B and D, its other records, whichever end they are.
+        let (st, e) = call(server, "POST", &format!("/api/v1/ontology/objects/{}/erase", ids[2]), t, org, None).await;
+        assert_eq!(st, 200, "{e}");
+        let (_, l) = call(server, "GET", "/api/v1/proposals", t, org, None).await;
+        let mut proposed: Vec<&str> = l["results"].as_array().unwrap().iter()
+            .filter(|p| p["kind"] == "object_erase")
+            .map(|p| p["refs"][0]["id"].as_str().unwrap())
+            .collect();
+        proposed.sort_unstable();
+        let mut expected = vec![ids[1].as_str(), ids[3].as_str()];
+        expected.sort_unstable();
+        assert_eq!(proposed, expected, "{l}");
+    })
+    .await;
+}
+
 /// D589: past the cap, the answer says it is partial; it is never a silent cut.
 #[tokio::test]
 #[serial]

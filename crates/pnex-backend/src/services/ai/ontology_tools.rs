@@ -115,6 +115,11 @@ fn onto_error(e: OntologyError) -> ToolError {
             "an open link already takes this place: close it first (close_link), then open the new one".into(),
             None,
         ),
+        OntologyError::IdentityConflict => coded(
+            c::ONTOLOGY_IDENTITY_CONFLICT,
+            "these objects would be both the same entity and different ones: show the user both links, never close one yourself".into(),
+            None,
+        ),
         OntologyError::ClaimUnsourced => coded(
             c::ONTOLOGY_CLAIM_UNSOURCED,
             "a claim becomes corroborated only with two pieces of distinct origins linked by sourced_by; never change a claim's status yourself, the user does".into(),
@@ -697,7 +702,7 @@ pub(super) fn tools() -> Vec<ToolDef> {
         ToolDef {
             spec: ToolSpec {
                 name: "open_link",
-                description: "Opens a typed link between two objects (link types from describe_ontology), optionally valid_from a past RFC 3339 instant. To bind a sensor to an object's series property: link_type 'measures', source = the device object, target = the object, attributes {metric, property}.",
+                description: "Opens a typed link between two objects (link types from describe_ontology), optionally valid_from a past RFC 3339 instant. To bind a sensor to an object's series property: link_type 'measures', source = the device object, target = the object, attributes {metric, property}. same_as and different_from (attributes {reason}) judge an identity: only when the user states it, never from a likeness you noticed.",
                 input_schema: serde_json::from_str(r#"{"type":"object","properties":{"link_type":{"type":"string"},"source_id":{"type":"string"},"target_id":{"type":"string"},"attributes":{"type":"object"},"valid_from":{"type":"string"}},"required":["link_type","source_id","target_id"]}"#).expect("static schema"),
             },
             summary: |v| link_summary("ai-trace-ontology-link-opened", v),

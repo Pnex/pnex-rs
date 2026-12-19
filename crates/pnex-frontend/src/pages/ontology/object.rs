@@ -8,7 +8,8 @@ use pnex_core::ontology::api::{
     LinkClose, LinkInput, LinkTypeView, LinkView, ObjectTypeView, ObjectView,
 };
 use pnex_core::ontology::{
-    PropertyKind, MEASURES_METRIC, MEASURES_PROPERTY, REL_MEASURES, REL_MENTIONS,
+    is_identity_link, PropertyKind, TypeSet, MEASURES_METRIC, MEASURES_PROPERTY, REL_MEASURES,
+    REL_MENTIONS,
 };
 use serde_json::{Map, Value};
 
@@ -1196,7 +1197,9 @@ fn LinkForm(
     };
     let lt = link_types.iter().find(|l| l.def.key == key).cloned();
     let other_types = lt.as_ref().map(|l| {
-        if outgoing {
+        if is_identity_link(&l.def.key) {
+            TypeSet::only(&[&object.type_key])
+        } else if outgoing {
             l.def.to_types.clone()
         } else {
             l.def.from_types.clone()

@@ -3,6 +3,7 @@
 //! `pnex_core::ontology::schema::check_values` (same rules as the server).
 
 use dioxus::prelude::*;
+use dioxus_i18n::prelude::i18n;
 use dioxus_i18n::t;
 use pnex_core::ontology::schema::Normalize;
 use pnex_core::ontology::{PropertyDef, PropertyKind};
@@ -10,10 +11,13 @@ use serde_json::{json, Map, Value};
 
 const INPUT: &str = crate::components::ui::INPUT;
 
-/// Label of a property: its name, else its key.
+/// Label of a property: its name, else the translated system key (`onto-attr-<key>`), else its
+/// key.
 pub fn prop_label(d: &PropertyDef) -> String {
     if d.name.trim().is_empty() {
-        d.key.clone()
+        i18n()
+            .try_translate(&format!("onto-attr-{}", d.key))
+            .unwrap_or_else(|_| d.key.clone())
     } else {
         super::tr(&d.name, &d.names)
     }

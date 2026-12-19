@@ -7,6 +7,7 @@ use std::collections::{BTreeSet, HashSet};
 
 use pnex_core::ontology::api::{Neighborhood, ObjectImpact, ObjectPath};
 use pnex_core::ontology::graph::{Edge, Subgraph};
+use pnex_core::ontology::REL_DIFFERENT_FROM;
 use sea_orm::{
     ConnectionTrait, DatabaseConnection, EntityTrait, QueryFilter, Statement, TransactionTrait,
 };
@@ -77,7 +78,8 @@ impl Loaded {
     }
 }
 
-/// Open links at the given ends of `frontier`; `None` past the time cap.
+/// Open links at the given ends of `frontier`; `None` past the time cap. `different_from`
+/// sets two objects apart (D1402): followed only when asked for.
 async fn level(
     db: &DatabaseConnection,
     org_id: i64,
@@ -90,7 +92,7 @@ async fn level(
         format!(
             "SELECT id, source_object_id, target_object_id FROM resource_edges \
              WHERE {column} = ANY($2::uuid[]) AND {other} IS NOT NULL AND org_id = $1 \
-               AND valid_to IS NULL AND (cardinality($3::text[]) = 0 OR relation = ANY($3))"
+               AND valid_to IS NULL AND (relation = ANY($3) OR (cardinality($3::text[]) = 0 AND relation <> '{REL_DIFFERENT_FROM}'))"
         )
     };
     let (down, up) = (

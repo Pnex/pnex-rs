@@ -4,9 +4,9 @@ title: Ontology — objects, links and their history
 kind: feature
 pages: /ontology, /ontology/object/:id, /ontology/types/:type_key
 nodes: action_trigger, object_upsert, ontology_query, link_upsert, ontology_outbox_read, ontology_outbox_ack
-err_codes: access-denied, ontology-not-found, ontology-already-exists, ontology-version-conflict, ontology-type-in-use, ontology-write-forbidden, ontology-system-read-only, ontology-link-not-allowed, ontology-link-cardinality, ontology-action-no-flow, ontology-action-unavailable, ontology-action-unknown, ontology-external-id-taken, ontology-external-version-conflict, outbox-consumer-taken, outbox-consumer-not-found
+err_codes: access-denied, ontology-not-found, ontology-already-exists, ontology-version-conflict, ontology-type-in-use, ontology-write-forbidden, ontology-system-read-only, ontology-link-not-allowed, ontology-link-cardinality, ontology-identity-conflict, ontology-action-no-flow, ontology-action-unavailable, ontology-action-unknown, ontology-external-id-taken, ontology-external-version-conflict, outbox-consumer-taken, outbox-consumer-not-found
 tools: describe_ontology, query_ontology, aggregate_objects, get_object, create_object, update_object, open_link, close_link, propose_action, save_object_type
-tags: recurrence, récurrence, maintenance plan, plan de maintenance, ontology, ontologie, object, objet, type, link, lien, relation, pump, pompe, machine, site, line, ligne, equipment, équipement, asset, actif, sensor replacement, remplacement capteur, history, historique, as of, true on, known on, vrai le, su le, graph, graphe, gallery, galerie, 3D model, modèle 3D, glb, pose, skeleton, squelette, reference picture, image de référence, pack, maintenance, yaml, provenance, action, start maintenance, mettre en maintenance, trigger, déclencheur, external id, identifiant externe, outside system, système externe, sync, synchro, outbox, boîte d'envoi, consumer, consommateur, change feed
+tags: recurrence, récurrence, maintenance plan, plan de maintenance, ontology, ontologie, object, objet, type, link, lien, relation, pump, pompe, machine, site, line, ligne, equipment, équipement, asset, actif, sensor replacement, remplacement capteur, history, historique, as of, true on, known on, vrai le, su le, graph, graphe, gallery, galerie, 3D model, modèle 3D, glb, pose, skeleton, squelette, reference picture, image de référence, pack, maintenance, yaml, provenance, action, start maintenance, mettre en maintenance, trigger, déclencheur, external id, identifiant externe, outside system, système externe, sync, synchro, outbox, boîte d'envoi, consumer, consommateur, change feed, same person, même personne, same entity, même entité, duplicate, doublon, merge, fusion, alias, identity, identité
 ---
 The Ontology page (Knowledge › Ontology) models the real things of the organization — sites, lines, machines, pumps, or any type you define — as objects with typed properties, linked to each other over time. Devices, media, dashboards, tours, POIs, flows and folders are objects too (system types): they keep their own pages, and each of those pages has an **Object page** button.
 
@@ -37,6 +37,16 @@ A type, each of its properties and a link type may carry a **Definition**: what 
 - The assistant, the agents, the MCP clients and the *AI text* node of the flows receive it with the data, nothing to configure: "amount" is then read as *without tax* when the definition says so. In a flow, keep the property keys: a function that renames a key loses its definition.
 - A pack upgrade never replaces a definition somebody of the organization wrote.
 - An answer that misreads a field is often a field without a definition: write one, then ask again.
+
+## Two objects, one real thing
+One person may have several records (several names, papers or cars), a company may come from two registers. Nothing is merged: a link says it. On the object page, *Links* › **Add a link**:
+- **is the same entity as**: both objects are the same real thing. Each keeps its own facts and their sources.
+- **is a different entity from**: they are two things, whatever they share. It keeps anyone from joining them later.
+- Both need a **Reason** (what proves it) and join two objects of the same type. A shared phone, car or address is a clue, not a proof: a car is lent, a passport is stolen.
+- Wrong? **Close** the link: nothing else has to be undone.
+- *These objects would be both the same entity and two different ones* (`ontology-identity-conflict`): the links are followed from one object to the next. If A is B and B is C, A and C cannot be different. Open the *Links* tab of each object, find the link that is wrong, close it, then try again.
+- Today the object page and the queries still show each object alone: the *Graph* tab shows what is linked. PNeX does not look for likely matches by itself.
+- The assistant opens such a link only when the user states the identity, never from a likeness it noticed.
 
 ## Binding and replacing a sensor
 On the object page, *Time* › **Bind a sensor**: choose the device and the metric it publishes. When the sensor is replaced, **Replace the sensor**: the old binding is closed and a new one opens from the new device. The object's curve stays continuous across both sensors, and a type dashboard follows the new sensor without any change.

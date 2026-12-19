@@ -33,6 +33,13 @@ struct Rule {
 const INFRA_PAGES: &[&str] = &["system-", "admin-", "err-o2-", "toast-system-"];
 
 const RULES: &[Rule] = &[
+    // ontology.md D1402: two objects that are one real thing are linked, never merged.
+    Rule {
+        scope: Scope::Fr,
+        term: "doublon",
+        use_instead: "même entité", // english-guard: allow (lexicon word)
+        allowed_keys: &[],
+    },
     // it-operations.md D1018: the program next to a private source is an « Outpost » in both
     // languages.
     Rule {

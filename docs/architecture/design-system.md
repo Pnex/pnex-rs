@@ -257,6 +257,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Classement libre d'un objet, pour filtrer et chercher (D42) | Étiquettes | Labels | ni une propriété d'ontologie, ni une annotation |
 | Fait métier typé d'un objet | Propriété | Property | une étiquette |
 | Relation typée entre deux objets | Lien | Link | une étiquette |
+| Jugement qui dit que deux objets sont une seule chose réelle (ontology.md D1402) | Même entité | Same entity | pas « fusion » ni « doublon » : rien n'est fusionné |
 | Carte d'une société : son groupe, ses fournisseurs, ses clients, qui elle affronte (business-relations.md D1263) | Écosystème | Ecosystem | pas la carte géographique |
 | Consultation ouverte par un acheteur, publique ou privée | Appel d'offres | Tender | pas « marché » ni « consultation » seuls |
 | Conflit entre des parties, devant un juge ou non | Litige | Dispute | — |

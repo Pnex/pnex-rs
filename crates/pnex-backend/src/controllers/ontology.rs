@@ -188,6 +188,11 @@ pub(crate) fn onto_error(e: OntologyError) -> Result<Response> {
             err_codes::ONTOLOGY_LINK_CARDINALITY,
             "An open link already takes this place; close it first.",
         ),
+        OntologyError::IdentityConflict => coded(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_IDENTITY_CONFLICT,
+            "These objects would be both the same entity and different ones; close the link that is wrong first.",
+        ),
         OntologyError::Erased => coded(
             StatusCode::CONFLICT,
             err_codes::ONTOLOGY_ERASED,
@@ -1673,7 +1678,7 @@ fn changes_unavailable() -> Error {
         (status = 400, description = "Invalid field (field → token), or `ontology-link-not-allowed`", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`ontology-write-forbidden`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found` (link type or object)", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-link-cardinality` (an open link already takes this place), `ontology-already-exists`, `ontology-erased` (an end was erased), `prospecting-opposed`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`ontology-link-cardinality` (an open link already takes this place), `ontology-identity-conflict` (`same_as` and `different_from` would contradict each other), `ontology-already-exists`, `ontology-erased` (an end was erased), `prospecting-opposed`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]

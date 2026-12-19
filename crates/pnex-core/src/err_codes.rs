@@ -660,6 +660,8 @@ pub const ONTOLOGY_SYSTEM_READ_ONLY: &str = "ontology-system-read-only";
 pub const ONTOLOGY_LINK_NOT_ALLOWED: &str = "ontology-link-not-allowed";
 /// An open link already takes this place (one-to-one, or a series already bound).
 pub const ONTOLOGY_LINK_CARDINALITY: &str = "ontology-link-cardinality";
+/// Two objects would be both the same entity and different ones (ontology.md D1403).
+pub const ONTOLOGY_IDENTITY_CONFLICT: &str = "ontology-identity-conflict";
 /// A claim is corroborated only with two pieces of distinct origins (cases.md K7).
 pub const ONTOLOGY_CLAIM_UNSOURCED: &str = "ontology-claim-unsourced";
 /// No deployed flow holds an `action-trigger` for this action (D183).
@@ -1491,6 +1493,7 @@ pub const ALL: &[&str] = &[
     ONTOLOGY_SYSTEM_READ_ONLY,
     ONTOLOGY_LINK_NOT_ALLOWED,
     ONTOLOGY_LINK_CARDINALITY,
+    ONTOLOGY_IDENTITY_CONFLICT,
     ONTOLOGY_CLAIM_UNSOURCED,
     ONTOLOGY_ACTION_NO_FLOW,
     ONTOLOGY_ACTION_UNAVAILABLE,

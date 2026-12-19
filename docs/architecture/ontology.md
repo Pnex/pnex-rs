@@ -36,6 +36,8 @@ dans des packs. Ce document fixe le modèle, ses règles de lecture et d'écritu
 - **Couche d'org** : ce que l'org surcharge dans un pack (réglages, libellés, couleurs).
 - **Proposition** : écriture machine en attente d'une décision humaine (D367).
 - **Définition** : phrase qui dit ce que représente un type, une propriété ou un type de lien (D1220).
+- **Identité** : jugement qui dit que deux objets sont, ou ne sont pas, la même entité réelle (D1402).
+- **Groupe d'identité** : objets reliés de proche en proche par des liens `same_as` ouverts (D1403).
 - **Étiquette** : classement libre `clé:valeur` d'un objet, sans schéma (D42, D218).
 
 ```mermaid
@@ -473,6 +475,8 @@ du capteur. Le remplacement de C47 par C88 ne casse donc ni le flow, ni le dashb
 17. Une IA qui lit un objet doit recevoir les définitions écrites de ses types et propriétés (D1220).
 18. Chaque type d'un pack doit avoir une définition, en anglais et en français (`shipped_packs_are_valid`).
 19. Une définition doit dire un fait vérifié dans le code ou le pack. Un point inconnu doit être dit inconnu.
+20. Un lien `same_as` ou `different_from` doit relier deux objets du même type et porter son motif (D1402).
+21. Un groupe d'identité ne doit jamais contenir deux objets reliés par un lien `different_from` ouvert (D1403).
 
 ## 8. Risques
 
@@ -1258,6 +1262,108 @@ Options écartées :
 - La position calculée par l'application : chaque application refait le travail, et les autres ne la
   voient pas.
 
+### D1402 — Une identité est un lien, jamais une fusion
+
+Décision de Shan du 2026-12-19. Elle remplace la fusion de doublons (`cases.md` K62). Codé.
+
+Une même personne peut avoir plusieurs fiches : plusieurs noms, plusieurs pièces d'identité,
+plusieurs véhicules. Le même cas existe pour une société lue dans deux registres, ou pour une machine
+connue de deux outils. Une fusion perd l'origine de chaque fait, et une fusion fausse ne se défait pas.
+
+Deux liens système portent le jugement :
+
+| Lien | Sens |
+|---|---|
+| `same_as` | les deux objets sont la même entité réelle |
+| `different_from` | les deux objets sont deux entités différentes, malgré ce qu'ils partagent |
+
+- Les deux liens sont symétriques. Ils relient deux objets du même type, quel que soit ce type.
+- L'attribut `reason` est obligatoire : il dit ce qui prouve le jugement. C'est une donnée personnelle.
+- Chaque objet garde ses propriétés, ses liens et leur provenance.
+- Fermer le lien défait le jugement. Le lien fermé reste dans l'historique.
+- Un lien ouvert est un jugement rendu. Une identité seulement possible est une proposition
+  `link_create` (D367), avec sa confiance et ses preuves.
+- Un chemin et un voisinage ne suivent pas `different_from`, sauf si l'appelant le demande.
+- Effacer une personne propose l'effacement des fiches reliées par `same_as`, dans les deux sens.
+- L'ancienne route `POST /resources/edges` refuse ces deux liens, car elle ne porte pas de motif.
+
+### D1403 — Un groupe ne se contredit jamais
+
+Codé. Un **groupe d'identité** est l'ensemble des objets reliés de proche en proche par des liens
+`same_as` ouverts.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  A[Fiche A] ---|same_as| B[Fiche B]
+  B ---|same_as| C[Fiche C]
+  A -. "different_from : refusé" .- C
+  D[Fiche D] ---|different_from| A
+  D -. "same_as : refusé" .- C
+```
+
+Le serveur lit le groupe entier avant d'écrire. Il refuse un lien qui mettrait deux objets déclarés
+différents dans le même groupe, avec 409 `ontology-identity-conflict`. Une personne ferme alors le
+lien qui est faux.
+
+### D1404 — Lire le groupe comme une seule entité
+
+Proposé, pas codé (lot ER2).
+
+- La requête D185 reçoit l'option `resolve_identity`. Au départ et à chaque saut, elle étend chaque
+  objet à son groupe. `same_as` ne compte pas dans les 4 sauts. Le chemin reçoit la même option.
+- Le groupe se calcule à la lecture, à l'instant `as_of`. PNeX ne stocke aucune fiche maîtresse.
+- Chaque fait rendu nomme sa fiche d'origine. Deux valeurs différentes s'affichent côte à côte.
+- La page d'un objet et le graphe d'un dossier montrent le groupe. Une action défait un lien.
+- Un groupe lu a 100 objets au plus. Au-delà, `truncated` le dit (exigence 14).
+- Le masquage des données personnelles s'applique à chaque fiche, comme sans l'option.
+
+### D1405 — Les règles de rapprochement sont dans les packs
+
+Proposé, pas codé (lot ER3). Un type de pack déclare ses indices. Le moteur ne connaît aucun métier.
+
+| Indice | Exemple | Effet |
+|---|---|---|
+| Fort | même numéro de passeport et même pays | une proposition |
+| Faible | nom proche, même véhicule, même adresse | s'ajoute à d'autres indices |
+| Contraire | deux lieux éloignés à la même heure, dates de naissance différentes | retire la proposition et le dit |
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  E[Objet ou lien changé] --> F[Flow de rapprochement]
+  F --> P[Proposition same_as et ses indices]
+  P --> G{Mode de l'org D563}
+  G -->|accepté| L[Lien same_as]
+  G -->|rejeté| R[Jamais reproposé]
+```
+
+- Le rapprochement est un lien déduit. Il tourne donc dans un flow, pas dans un pipeline (D998).
+- Sans réglage de l'org, une personne décide (D563).
+- Entre deux personnes, PNeX peut proposer `same_as` (choix de Shan, 2026-12-19, qui lève
+  l'interdiction K11 pour ce cas). Les deux fiches doivent être dans un dossier dont la base de
+  traitement est déclarée (K38). Une personne décide toujours, quel que soit le réglage de l'org.
+- Une proposition qui réunit deux groupes de plusieurs fiches va toujours à une personne. Un seul lien
+  faux y relie beaucoup d'objets.
+- Un indice partagé par beaucoup d'objets, comme le téléphone d'un standard, perd son poids.
+- Un rejet dit « pas assez de preuves ». Il n'écrit pas `different_from`, qui est un autre jugement.
+
+### D1406 — Les pièces d'identité et les véhicules deviennent des données typées
+
+Proposé, pas codé (lot ER3). Le pack `investigation` reçoit trois ajouts.
+
+- **Pièce d'identité** : nature, pays émetteur, numéro, dates de validité. Le numéro seul ne suffit
+  pas comme clé, car deux pays peuvent donner le même.
+- **Véhicule** : un objet relié à sa plaque par un lien daté. Une plaque change, le véhicule reste.
+- **Nom porté** : un objet relié à la personne par un lien daté et sourcé. Il remplace le texte libre
+  `aliases`, que le moteur ne peut ni dater ni comparer.
+
 ## Annexe A — Ontologie et stockage graphe
 
 ### A1. Principes
@@ -1603,6 +1709,11 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   cas du tableau.
 - **D1220, rejeu** : le rejeu d'une compétence (D1138) ne connaît pas le flow d'origine. Il donne
   seulement les définitions des types que la donnée nomme.
+- **Résolution d'identité** : les liens et leur contrôle sont codés (D1402, D1403). Restent la lecture
+  du groupe (ER2, D1404), puis les règles et les données typées (ER3, D1405, D1406).
+- **ER2, coût** : mesurer l'extension au groupe sur 100 k objets avant de fixer la borne de 100.
+- **D1403, concurrence** : un flow écrit un lien hors transaction. Deux écritures au même instant
+  peuvent donc se contredire. À corriger avant tout rapprochement en masse.
 - **Actions D183** : éditeur d'actions dans l'éditeur de type, préconditions, retour de résultat par
   le flow, plafond de débit par objet. Pas d'action système (archiver) en V1.
 - **Étiquetage d'ingestion** `object=<kind>/<id>` sur les points de télémétrie (D181) : non fait. La

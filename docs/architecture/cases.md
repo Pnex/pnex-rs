@@ -404,7 +404,7 @@ Modèle d'enquête (K1–K19) :
 | K8 | Hypothèses et modèles RCA | tableau sans score, cinq modèles de pages, page de conclusion versionnée |
 | K9 | Confinement | par l'org ; ACL par dossier repoussées avec D188 |
 | K10 | Imports « données seules » | traces : K26 ; tableaux : imports d'ontologie (K61) |
-| K11 | Extraction proposée | entités et affirmations proposées en revue, jamais imposées ; aucune inférence sur les personnes |
+| K11 | Extraction proposée | entités et affirmations proposées en revue, jamais imposées ; aucune inférence sur les personnes, sauf proposer que deux fiches sont la même personne (`ontology.md` D1405, choix de Shan du 2026-12-19) |
 | K12 | Intégrité et gel | gel = K33 ; pas d'horodatage qualifié |
 | K13 | Modèles de dossier | non codés ; les modèles de pages vivent dans les packs |
 | K14 | Vues synchronisées | remplacée par K24 (un seul curseur) |
@@ -465,7 +465,7 @@ Navigation et argent (K48–K64) :
 | K59 | Arcs financiers sur la carte | non fait |
 | K60 | Pack `finance` | reporté : `investigation` porte `owns.share` |
 | K61 | Chemins d'import | tableaux : imports d'ontologie ; nœuds `object_upsert` / `link_upsert` ; FollowTheMoney non fait |
-| K62 | Fusion de doublons | validée par un humain, réversible ; non faite |
+| K62 | Fusion de doublons | remplacée par les liens `same_as` et `different_from` (`ontology.md` D1402) : rien n'est fusionné |
 | K63 | Sources ouvertes | catalogue documenté, aucun connecteur imposé ; registres de bénéficiaires effectifs jamais contournés |
 | K64 | Données personnelles et neutralité | K38 et K45 s'appliquent ; une fuite reste une affirmation |
 
@@ -549,7 +549,7 @@ Le reste (édition d'un événement, d'une note, d'un rôle) passe par `/api/v1/
 ## 7. Reste à faire
 
 - **Écran** : journal O2 des changements par lots (K35) ; séries à bornes absolues et ligne de mesures ; cercle de zone dessiné à la souris ; zone sur `map_pin` ; bouton de la vue chronologique du graphe (GS5).
-- **Navigation et argent** : vues enregistrées (K50, Q-M3), certitude dans le graphe (K52), regroupement (K53), arbre de détention (K58), arcs sur la carte (K59), repli du Sankey en flux net (K57), fusion de doublons (K62), import FollowTheMoney (K61), dossier de démo sur données ouvertes.
+- **Navigation et argent** : vues enregistrées (K50, Q-M3), certitude dans le graphe (K52), regroupement (K53), arbre de détention (K58), arcs sur la carte (K59), repli du Sankey en flux net (K57), lecture du groupe d'identité (`ontology.md` D1404), import FollowTheMoney (K61), dossier de démo sur données ouvertes.
 - **Enquête média** : chronologie des citations, détecteurs de discours K44 avec vérification mot pour mot, comparateur, motifs d'écart, réponse de la personne.
 - **Direct et historique ailleurs (D1332)** :
   1. Le dossier passe sa date (`?at=`) à la page d'objet, qui lit ses liens à cette date.
