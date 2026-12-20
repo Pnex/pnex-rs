@@ -16,8 +16,8 @@ use pnex_core::ontology::proposal::{
 use pnex_core::outposts::{
     approval_of, journal_stream_is_valid, name_is_valid, OutpostAction, OutpostActionCreate,
     OutpostActionState, OutpostActionView, OutpostApproval, OutpostCertificate, OutpostClaim,
-    OutpostCode, OutpostEnrol, OutpostOutcome, OutpostRead, OutpostResult, OutpostUpdate,
-    OutpostView, ENROL_CODE_PREFIX, EVERY_READ, NAME_MAX, READS_MAX,
+    OutpostCode, OutpostEnrol, OutpostOutcome, OutpostRead, OutpostResult, OutpostSubscriptionView,
+    OutpostUpdate, OutpostView, ENROL_CODE_PREFIX, EVERY_READ, NAME_MAX, READS_MAX,
 };
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DatabaseTransaction, DbErr, QueryResult,
@@ -102,7 +102,18 @@ fn view(r: &QueryResult) -> Result<OutpostView, DbErr> {
     for read in &mut reads {
         read.approval |= approval_of(&approvals, &read.name).is_some_and(|a| a.required);
     }
+    let subscriptions: Vec<OutpostSubscriptionView> =
+        parsed("subscriptions", r.try_get("", "subscriptions")?)?;
     Ok(OutpostView {
+        tables: subscriptions
+            .iter()
+            .map(|s| {
+                (
+                    s.subscription.name.clone(),
+                    s.dataset_id.clone().unwrap_or_default(),
+                )
+            })
+            .collect(),
         approvals,
         id: r.try_get::<Uuid>("", "id")?.to_string(),
         environment: r.try_get("", "environment")?,
@@ -113,7 +124,7 @@ fn view(r: &QueryResult) -> Result<OutpostView, DbErr> {
         policy_digest: r.try_get("", "policy_digest")?,
         outpost_version: r.try_get("", "outpost_version")?,
         reads,
-        subscriptions: parsed("subscriptions", r.try_get("", "subscriptions")?)?,
+        subscriptions,
         last_seen_at: iso(r, "last_seen_at")?,
         created_at: iso(r, "created_at")?.unwrap_or_default(),
     })

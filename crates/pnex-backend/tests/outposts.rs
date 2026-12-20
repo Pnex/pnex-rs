@@ -819,6 +819,8 @@ async fn a_step_enters_the_chosen_table_once() {
         let (s, t) = e.user(&e.alice, "POST", "/datasets", table("login_failures")).await;
         assert!(s < 300, "{t}");
         let (_, other) = e.user(&e.bob, "POST", "/datasets", table("bob")).await;
+        let (_, seen) = e.user(&e.alice, "GET", &path, json!({})).await;
+        assert_eq!(seen["tables"], json!({ "logins": "" }));
         let choose = |name: &str, id: &Value| json!({ "tables": { name: id } });
         assert_eq!(e.user(&e.alice, "PATCH", &path, choose("logins", &other["id"])).await.0, 404);
         assert_eq!(e.user(&e.alice, "PATCH", &path, choose("gone", &t["id"])).await.0, 404);
@@ -826,6 +828,7 @@ async fn a_step_enters_the_chosen_table_once() {
         let (s, seen) = e.user(&e.alice, "PATCH", &path, choose("logins", &t["id"])).await;
         assert_eq!(s, 200, "{seen}");
         assert_eq!(seen["subscriptions"][0]["dataset_name"], "login_failures");
+        assert_eq!(seen["tables"], json!({ "logins": t["id"] }), "read as it is written");
 
         // Malformed steps.
         let ahead = at + 86_400;

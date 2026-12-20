@@ -23559,6 +23559,16 @@
               "$ref": "#/components/schemas/OutpostSubscriptionView"
             },
             "type": "array"
+          },
+          "tables": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The Table of each of these subscriptions, empty for none, as an update writes it.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
           }
         },
         "required": [

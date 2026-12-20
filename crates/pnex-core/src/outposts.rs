@@ -342,6 +342,9 @@ pub struct OutpostView {
     /// The streams its policy follows, as it announced them last.
     #[serde(default)]
     pub subscriptions: Vec<OutpostSubscriptionView>,
+    /// The Table of each of these subscriptions, empty for none, as an update writes it.
+    #[serde(default)]
+    pub tables: BTreeMap<String, String>,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub last_seen_at: Option<String>,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]

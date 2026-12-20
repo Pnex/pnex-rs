@@ -168,7 +168,7 @@ Abonnement d'un outpost : la section `subscriptions` de sa politique (`deploy/ou
 | Interface | Rôle |
 |---|---|
 | `POST /api/v1/outpost/actions/claim`, `subscriptions` | L'outpost annonce ses abonnements |
-| `PATCH /api/v1/outposts/{id}`, `tables` | Une personne choisit la Table. Droits `outposts:manage` et `datasets:write` |
+| `PATCH /api/v1/outposts/{id}`, `tables` | Une personne choisit la Table. La lecture de l'outpost rend le même champ `tables`. Droits `outposts:manage` et `datasets:write` |
 | `POST /api/v1/outpost/series` | L'outpost donne un pas fini |
 | Table | `at`, `series`, une colonne par nom, une colonne par mesure |
 | Métriques | `<abonnement>_<mesure>`, avec `device_id` = `series` et `environment` |
