@@ -296,6 +296,10 @@ pub struct PropertyFilter {
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct OntologyQuery {
+    /// Key of an object set of the org (ontology.md D1441): only its objects,
+    /// read with the caller's rights. Everything else here narrows it further.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub object_set: Option<String>,
     /// Start set: objects of this type (all types when absent).
     #[serde(default)]
     pub type_key: Option<String>,

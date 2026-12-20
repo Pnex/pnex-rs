@@ -115,6 +115,8 @@ pub const KINDS: &[Kind] = &[
     crud!("Notebook", "key", "notebooks"),
     crud!("NotifyChannel", "name", "notify_channels"),
     crud!("NotifyTemplate", "name", "notify_templates"),
+    // A filter has no key: it stays with the person who saved it.
+    crud!("ObjectSet", "key", "ontology_object_sets"),
     Kind {
         wrap: [Some("def"), Some("def"), Some("def")],
         ..crud!("ObjectType", "key", "ontology_types")
@@ -223,12 +225,8 @@ pub const NOT_CONFIG: &[(&str, &[&str])] = &[
         &["asr_models_create", "media_upload", "ml_models_create"],
     ),
     (
-        "personal: conversations, saved filters and voices belong to a person",
-        &[
-            "ai_conversations_create",
-            "ontology_object_sets_create",
-            "voice_id_profiles_create",
-        ],
+        "personal: conversations and voices belong to a person",
+        &["ai_conversations_create", "voice_id_profiles_create"],
     ),
     (
         "identity: enrolled by the machine or the person it names",

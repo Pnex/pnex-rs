@@ -257,6 +257,7 @@ pub async fn query(
     let filters = resolved_filters(db, req, &config.filters).await?;
     let q = OntologyQuery {
         type_key: Some(config.object_type.clone()),
+        object_set: config.object_set.clone(),
         filters,
         order_by: config.order_by.clone(),
         descending: config.descending,
@@ -1286,6 +1287,24 @@ pub async fn deploy_violations(
                 Some(n.id.as_str()),
                 code,
                 message,
+            ));
+        }
+    }
+    for n in &g.nodes {
+        let object_set = match &n.kind {
+            FlowNodeKind::OntologyQuery { config } => &config.object_set,
+            FlowNodeKind::OntologyAggregate { config } => &config.object_set,
+            _ => continue,
+        };
+        let Some(key) = object_set else { continue };
+        if super::object_sets::query_of(db, org_id, key)
+            .await?
+            .is_none()
+        {
+            out.push(pnex_core::FlowViolation::new(
+                Some(n.id.as_str()),
+                pnex_core::err_codes::ONTOLOGY_NODE_UNKNOWN,
+                "the node names an object set absent from the organization",
             ));
         }
     }

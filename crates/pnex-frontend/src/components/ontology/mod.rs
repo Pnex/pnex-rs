@@ -14,6 +14,7 @@ pub mod open_case;
 pub mod page_from_template;
 pub mod property_input;
 pub mod ref_search;
+pub mod set_picker;
 
 use dioxus::prelude::*;
 use dioxus_i18n::prelude::i18n;
