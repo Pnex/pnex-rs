@@ -78,7 +78,7 @@ pub struct ProcessDecision {
     #[serde(default)]
     pub automatic: bool,
     /// Steps of people, who is told, reminder, takeover and expiry.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "super::proposal::Routing::is_empty")]
     pub routing: super::proposal::Routing,
 }
 
