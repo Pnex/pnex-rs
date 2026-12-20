@@ -11,7 +11,7 @@ use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, QueryResult, Statement,
     TransactionTrait,
 };
-use serde_json::{json, Value};
+use serde_json::json;
 
 use super::{invalid, proposal_routing, Actor, OntologyError, OrgSchema, Result};
 
@@ -300,6 +300,8 @@ pub(super) async fn change(
 
 #[cfg(test)]
 mod tests {
+    use serde_json::Value;
+
     use super::*;
 
     #[test]

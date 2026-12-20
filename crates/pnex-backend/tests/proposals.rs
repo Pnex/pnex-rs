@@ -78,6 +78,7 @@ async fn call(
         "POST" => server.post(path),
         "PUT" => server.put(path),
         "PATCH" => server.patch(path),
+        "DELETE" => server.delete(path),
         _ => unreachable!(),
     }
     .add_header("Authorization", format!("Bearer {token}"))
