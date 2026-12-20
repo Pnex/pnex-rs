@@ -4036,7 +4036,7 @@ async fn queries_filter_and_return_external_ids() {
         for (token, o) in [(&env.alice, org), (&env.bob, org_b)] {
             call(&server, "POST", "/api/v1/ontology/packs/maintenance/install", token, o, None).await;
         }
-        let p1 = object(&server, &env.alice, org, "pump", "P1", json!({"serial": "1"})).await;
+        let p1 = object(&server, &env.alice, org, "pump", "P1", json!({"serial": "1", "rated_flow": 3})).await;
         let p2 = object(&server, &env.alice, org, "pump", "P2", json!({"serial": "2"})).await;
         let p3 = object(&server, &env.alice, org, "pump", "P3", json!({"serial": "3"})).await;
         let pb = object(&server, &env.bob, org_b, "pump", "PB", json!({"serial": "1"})).await;
@@ -4061,6 +4061,11 @@ async fn queries_filter_and_return_external_ids() {
         let (st, r) = q(&env.alice, org, pump(json!({"key": "@external:erp", "op": "eq", "value": "42"}))).await;
         assert_eq!((st, ids(&r)), (200, vec![p1["id"].clone()]), "{r}");
         assert!(r["rows"][0].get("external_ids").is_none(), "only on request: {r}");
+        // A form sends text: it finds the number, and text that looks like one stays text.
+        for (key, op, n) in [("rated_flow", "eq", 1), ("rated_flow", "ne", 2), ("serial", "eq", 1)] {
+            let (_, r) = q(&env.alice, org, pump(json!({"key": key, "op": op, "value": "3"}))).await;
+            assert_eq!(r["count"], n, "{key} {op}: {r}");
+        }
         let (_, r) = q(&env.alice, org, pump(json!({"key": "@external:erp", "op": "eq", "value": 42}))).await;
         assert_eq!(ids(&r), vec![p1["id"].clone()], "a number is its text");
         let (_, r) = q(&env.alice, org, pump(json!({"key": "@external:erp", "op": "in", "value": ["42", "43", "99"]}))).await;
