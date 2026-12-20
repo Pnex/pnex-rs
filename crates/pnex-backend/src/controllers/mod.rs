@@ -74,6 +74,7 @@ pub mod notebooks;
 pub mod notices;
 pub mod notify;
 pub mod oauth2;
+pub mod object_sets;
 pub mod ontology;
 pub mod ontology_feed;
 pub mod ontology_outbox;

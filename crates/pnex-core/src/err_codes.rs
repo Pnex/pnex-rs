@@ -682,6 +682,8 @@ pub const ONTOLOGY_ACTION_NO_FLOW: &str = "ontology-action-no-flow";
 pub const ONTOLOGY_ACTION_REFUSED: &str = "ontology-action-refused";
 /// The object or a link the action wrote changed since, or it was undone already (D1439).
 pub const ONTOLOGY_ACTION_CHANGED_SINCE: &str = "ontology-action-changed-since";
+/// A filter or an object set changed by someone who is not its author (D1440, D1441).
+pub const ONTOLOGY_NOT_AUTHOR: &str = "ontology-not-author";
 /// The action bus (Valkey) is unavailable: the action was not sent.
 pub const ONTOLOGY_ACTION_UNAVAILABLE: &str = "ontology-action-unavailable";
 /// The change journal (OpenObserve) of an object cannot be read (503).
@@ -1551,6 +1553,7 @@ pub const ALL: &[&str] = &[
     ONTOLOGY_ACTION_NO_FLOW,
     ONTOLOGY_ACTION_REFUSED,
     ONTOLOGY_ACTION_CHANGED_SINCE,
+    ONTOLOGY_NOT_AUTHOR,
     ONTOLOGY_ACTION_UNAVAILABLE,
     ONTOLOGY_CHANGES_UNAVAILABLE,
     CHANGES_CURSOR_EXPIRED,

@@ -1557,6 +1557,8 @@ Choix de Shan. Chaque personne garde ses filtres pour s'en servir à nouveau. Se
 - Le partage va à une personne, à une équipe ou à l'org.
 - Partager un filtre ne donne jamais accès à un objet. Chacun voit ses seuls objets.
 - L'auteur fait d'un filtre un ensemble d'objets de l'org s'il a le droit de créer un ensemble.
+- Un filtre et un ensemble sont une même donnée (table `object_sets`). Une clé en fait un ensemble. Cette clé ne change plus.
+- Une machine ne partage pas un filtre, ne crée pas d'ensemble et ne modifie pas ce que d'autres utilisent.
 - Quand l'auteur quitte l'org, ses filtres jamais partagés sont effacés. Un filtre partagé continue de servir. Un administrateur peut le reprendre à son nom ou l'effacer (choix de Shan, 2026-12-20).
 
 ### D1441 — L'ensemble d'objets est une notion de l'org, l'explorateur la montre (E5, E13)
@@ -1574,6 +1576,13 @@ Dans l'onglet Objets, une personne doit pouvoir :
 - chercher par le sens **dans** un ensemble, jamais sur toute l'org d'abord (lot ON7)
 
 Le moteur a déjà les filtres, les sauts, les agrégats (D579) et le tableau croisé (AN4). Le lot branche l'écran dessus.
+
+Sont faits : le filtre par propriété depuis une liste, le passage aux objets liés, le chemin, les filtres enregistrés et les ensembles. Restent à faire dans ON3 :
+
+- le filtre depuis un graphique et la comparaison de deux ensembles
+- l'action et l'export sur la sélection
+- l'emploi d'un ensemble par une règle, un flow, une page, un tableau de bord ou un agent
+- le manifeste YAML d'un ensemble
 
 ### D1442 — Un droit par ligne compare un attribut de la personne à l'objet (E3)
 
@@ -1711,8 +1720,7 @@ Ces exigences suivent la liste du §7.
 | `POST /objects/{id}/actions/{key}` | `write_role` du type | rend les objets et liens modifiés |
 | `POST /objects/{id}/actions/{key}/check` | `write_role` du type | essai à blanc |
 | `POST /action-runs/{id}/undo` | auteur ou `admin` | annule (D1439) |
-| `/filters`, `/filters/{id}`, `/filters/{id}/share` | auteur seul en écriture, ou `admin` si l'auteur est parti | filtres enregistrés |
-| `/object-sets`, `/object-sets/{id}` | `ontology:read`, `ontology:write` pour créer, auteur ou `admin` pour modifier | ensembles de l'org |
+| `/object-sets`, `/object-sets/{id}` | `ontology:read`, `ontology.filters:write` pour garder un filtre, `ontology:write` en plus pour un ensemble. L'auteur modifie, ou un `admin` pour un ensemble et un filtre sans auteur | filtres et ensembles |
 | `/scenarios`, `/scenarios/{id}/submit` | `ontology:write` | scénarios |
 | `/branches`, `/branches/{id}/merge` | `ontology.schema:write` | branches |
 

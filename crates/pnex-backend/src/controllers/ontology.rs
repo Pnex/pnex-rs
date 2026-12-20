@@ -347,6 +347,11 @@ pub(crate) fn onto_error(e: OntologyError) -> Result<Response> {
             err_codes::ONTOLOGY_ACTION_CHANGED_SINCE,
             "What the action wrote changed since: it cannot be undone.",
         ),
+        OntologyError::NotAuthor => coded(
+            StatusCode::FORBIDDEN,
+            err_codes::ONTOLOGY_NOT_AUTHOR,
+            "Only its author changes it, or an admin once it is an object set or its author left.",
+        ),
         OntologyError::ActionUnavailable => coded(
             StatusCode::SERVICE_UNAVAILABLE,
             err_codes::ONTOLOGY_ACTION_UNAVAILABLE,

@@ -217,6 +217,9 @@ pub const PERMISSIONS: &[(&str, Level)] = &[
     ("notify:read", Level::Viewer),
     ("notify:test", Level::Member),
     ("notify:write", Level::Member),
+    // Their own saved filters (D1440); a set of the org also takes `ontology:write`.
+    ("ontology.filters:delete", Level::Viewer),
+    ("ontology.filters:write", Level::Viewer),
     ("ontology.personal:read", Level::Viewer),
     ("ontology.schema:delete", Level::Admin),
     ("ontology.schema:read", Level::Viewer),
@@ -1299,6 +1302,20 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     (
         "ontology_packs_install",
         Access::Org("ontology.schema:write"),
+    ),
+    (
+        "ontology_object_sets_create",
+        Access::Org("ontology.filters:write"),
+    ),
+    (
+        "ontology_object_sets_delete",
+        Access::Org("ontology.filters:delete"),
+    ),
+    ("ontology_object_sets_get", Access::Org("ontology:read")),
+    ("ontology_object_sets_list", Access::Org("ontology:read")),
+    (
+        "ontology_object_sets_update",
+        Access::Org("ontology.filters:write"),
     ),
     ("ontology_packs_list", Access::Org("ontology.schema:read")),
     (

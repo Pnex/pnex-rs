@@ -212,6 +212,11 @@ fn onto_error(e: OntologyError) -> ToolError {
             "what the action wrote changed since".into(),
             None,
         ),
+        OntologyError::NotAuthor => coded(
+            c::ONTOLOGY_NOT_AUTHOR,
+            "only its author changes it".into(),
+            None,
+        ),
         OntologyError::ActionNoFlow => coded(c::ONTOLOGY_ACTION_NO_FLOW, "no deployed flow handles this action".into(), None),
         OntologyError::ActionUnavailable => coded(c::ONTOLOGY_ACTION_UNAVAILABLE, "the action bus is unavailable".into(), None),
         OntologyError::UniqueDuplicates { property, values } => coded(

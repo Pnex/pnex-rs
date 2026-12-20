@@ -6,6 +6,7 @@
 
 mod chart;
 mod conversions;
+mod explore;
 mod identity;
 pub mod object;
 mod observations;
@@ -100,11 +101,23 @@ pub fn Ontology(tab: String, type_key: String) -> Element {
 #[component]
 fn ObjectsTab(initial_type: String, tabs: Element) -> Element {
     let mut reload = use_signal(|| 0u32);
-    let mut type_key = use_signal(move || initial_type.clone());
+    let mut page = use_signal(|| 0i64);
+    let mut base = use_signal(move || OntologyQuery {
+        type_key: Some(initial_type.clone()).filter(|t| !t.is_empty()),
+        ..Default::default()
+    });
+    let type_key = use_memo(move || base.read().type_key.clone().unwrap_or_default());
+    // A saved query starts from its own type: the others do not carry over.
+    let mut pick_type = move |key: String| {
+        base.set(OntologyQuery {
+            type_key: Some(key).filter(|t| !t.is_empty()),
+            ..Default::default()
+        });
+        page.set(0);
+    };
     let search = use_signal(String::new);
     // D218: own label filter ("name" or "name:value").
     let filter_label = use_signal(String::new);
-    let mut page = use_signal(|| 0i64);
     let mut creating = use_signal(|| false);
     let can_write = crate::state::access::can("ontology:write");
     let navigator = use_navigator();
@@ -112,18 +125,17 @@ fn ObjectsTab(initial_type: String, tabs: Element) -> Element {
     let types = use_resource(move || async move { api::ontology::types().await });
     let list = use_resource(move || {
         let q = OntologyQuery {
-            type_key: Some(type_key()).filter(|t| !t.is_empty()),
-            text: Some(search().trim().to_string()).filter(|t| !t.is_empty()),
-            label: Some(filter_label().trim().to_string()).filter(|t| !t.is_empty()),
             limit: Some(PAGE_SIZE as u64),
             offset: Some((page() * PAGE_SIZE) as u64),
-            ..Default::default()
+            ..explore::effective(&base.read(), &search.read(), &filter_label.read())
         };
         async move {
             let _ = reload();
             api::ontology::query(&q).await
         }
     });
+    let links = use_resource(|| async { api::ontology::link_types().await.unwrap_or_default() });
+    let all_links = links.read().clone().unwrap_or_default();
     let all_types: Vec<ObjectTypeView> = types
         .read()
         .as_ref()
@@ -180,10 +192,7 @@ fn ObjectsTab(initial_type: String, tabs: Element) -> Element {
                     class: "px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white",
                     "data-testid": "onto-type-filter",
                     aria_label: t!("onto-col-type"),
-                    onchange: move |e| {
-                        type_key.set(e.value());
-                        page.set(0);
-                    },
+                    onchange: move |e| pick_type(e.value()),
                     option { value: "", selected: type_key().is_empty(), {t!("onto-all-types")} }
                     for t in all_types.iter() {
                         option {
@@ -211,6 +220,18 @@ fn ObjectsTab(initial_type: String, tabs: Element) -> Element {
                         reload.with_mut(|r| *r += 1);
                     },
                 }
+            }
+            explore::SavedQueries {
+                base,
+                search,
+                label: filter_label,
+                page,
+            }
+            explore::ExploreBar {
+                base,
+                page,
+                types: all_types.clone(),
+                links: all_links,
             }
             ListStates {
                 state,
@@ -243,10 +264,7 @@ fn ObjectsTab(initial_type: String, tabs: Element) -> Element {
                     TypePicker {
                         types: creatable.clone(),
                         on_close: move |_| creating.set(false),
-                        on_pick: move |key: String| {
-                            type_key.set(key);
-                            page.set(0);
-                        },
+                        on_pick: move |key: String| pick_type(key),
                     }
                 }
             }

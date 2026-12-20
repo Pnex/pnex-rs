@@ -681,6 +681,10 @@ async fn remove_membership(
     crate::services::connection_shares::forget_member(&txn, org_id, user_id)
         .await
         .map_err(|_| Error::InternalServerError)?;
+    // Their own filters go, those they shared stay (ontology.md D1440).
+    crate::services::ontology::object_sets::forget_member(&txn, org_id, user_id)
+        .await
+        .map_err(|_| Error::InternalServerError)?;
     txn.commit().await.map_err(|_| Error::InternalServerError)
 }
 
@@ -691,7 +695,7 @@ async fn remove_membership(
     tag = "orgs",
     operation_id = "orgs_members_remove",
     summary = "Remove a member",
-    description = "Needs `orgs.members:delete` (owner or admin); removing an owner also needs `orgs.owners:write` (owner) and never the last owner. Also deletes the member assistant conversations in this org and stops their connection shares there, as if turned off (D999). `X-Org-Id` must be the path org; leaving is `POST /api/v1/orgs/{id}/leave`.",
+    description = "Needs `orgs.members:delete` (owner or admin); removing an owner also needs `orgs.owners:write` (owner) and never the last owner. Also deletes the member assistant conversations and unshared filters in this org and stops their connection shares there, as if turned off (D999). `X-Org-Id` must be the path org; leaving is `POST /api/v1/orgs/{id}/leave`.",
     params(("id" = i64, Path, description = "Org id"), ("user_id" = i64, Path, description = "User id of the member")),
     responses(
         (status = 204, description = "Removed"),

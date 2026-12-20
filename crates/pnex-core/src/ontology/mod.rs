@@ -20,6 +20,7 @@ pub mod import;
 pub mod layout;
 pub mod meaning;
 pub mod money;
+pub mod object_set;
 pub mod ownership;
 pub mod page_render;
 pub mod proposal;

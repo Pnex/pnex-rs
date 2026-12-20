@@ -5,6 +5,7 @@ use pnex_core::ontology::api::{
     ObjectInput, ObjectPath, ObjectTypeInput, ObjectTypeVersionView, ObjectTypeView, ObjectView,
     OntologyQuery, PackView, QueryResult, SeriesView, TransitionRules,
 };
+use pnex_core::ontology::object_set::{ObjectSetInput, ObjectSetView};
 use pnex_core::ontology::LinkTypeDef;
 use reqwest::Method;
 
@@ -127,6 +128,28 @@ pub async fn delete_link_type(key: &str) -> Result<Option<()>, ApiError> {
         None,
     )
     .await
+}
+
+/// The saved filters the caller may use and the object sets of the org (D1440, D1441).
+pub async fn object_sets() -> Result<Vec<ObjectSetView>, ApiError> {
+    client::request_all(&format!("{BASE}/object-sets")).await
+}
+
+/// Creates one (`id` absent) or changes it on `expected_version`.
+pub async fn save_object_set(
+    id: Option<&str>,
+    input: &ObjectSetInput,
+) -> Result<ObjectSetView, ApiError> {
+    let (method, path) = match id {
+        Some(id) => (Method::PUT, format!("{BASE}/object-sets/{}", urlencode(id))),
+        None => (Method::POST, format!("{BASE}/object-sets")),
+    };
+    client::request(method, &path, body(input)).await
+}
+
+pub async fn delete_object_set(id: &str) -> Result<Option<()>, ApiError> {
+    let path = format!("{BASE}/object-sets/{}", urlencode(id));
+    client::request_opt(Method::DELETE, &path, None).await
 }
 
 pub async fn query(q: &OntologyQuery) -> Result<QueryResult, ApiError> {

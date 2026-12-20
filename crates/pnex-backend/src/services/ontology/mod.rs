@@ -28,6 +28,7 @@ pub mod imports;
 pub mod link_types;
 pub mod links;
 mod matching;
+pub mod object_sets;
 pub mod objects;
 pub mod opposition;
 pub mod outbox;
@@ -164,6 +165,9 @@ pub enum OntologyError {
     /// What the action wrote moved since: no undo (D1439).
     #[error("action changed since")]
     ActionChangedSince,
+    /// A filter or an object set is changed by its author (D1440, D1441).
+    #[error("not the author")]
+    NotAuthor,
     /// A property made unique is already shared by live objects (D302).
     #[error("unique duplicates")]
     UniqueDuplicates {
