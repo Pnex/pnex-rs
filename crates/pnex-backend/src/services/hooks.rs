@@ -25,6 +25,8 @@ pub enum HookRefusal {
     /// No event has the fields the series read.
     Events,
     Full,
+    /// The detection rules take too long on these events.
+    Slow,
     Unavailable,
 }
 
@@ -84,7 +86,8 @@ pub async fn receive(
 
     if let Some(series) = &settings.series {
         let signed = settings.signed_payload(timestamp.as_deref(), body);
-        return crate::services::webhook_series::receive(db, id, series, &signed, body).await;
+        return crate::services::webhook_series::receive(db, org_id, id, series, &signed, body)
+            .await;
     }
     let json: serde_json::Value = serde_json::from_slice(body).map_err(|_| HookRefusal::Body)?;
     let room = db

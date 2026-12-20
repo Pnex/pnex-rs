@@ -468,6 +468,8 @@ pub const OUTPOST_UNAUTHORIZED: &str = "outpost-unauthorized";
 pub const OUTPOST_SERIES_NO_TABLE: &str = "outpost-series-no-table";
 /// The subscriptions with a Table add up to more series than an org follows.
 pub const OUTPOST_SERIES_LIMIT: &str = "outpost-series-limit";
+/// The policy of the outpost lets no detection rule run on this subscription.
+pub const OUTPOST_DETECTIONS_CLOSED: &str = "outpost-detections-closed";
 
 // ── Org controls (D125–D127, viz.md) ──────────────────────
 
@@ -872,6 +874,8 @@ pub const CONNECTOR_REST_STATUS: &str = "connector-rest-status";
 pub const CONNECTOR_GIT_REPOSITORY: &str = "connector-git-repository";
 /// A branch the repository does not have.
 pub const CONNECTOR_GIT_BRANCH: &str = "connector-git-branch";
+/// No tag of the repository matches the one asked.
+pub const CONNECTOR_GIT_TAG: &str = "connector-git-tag";
 /// The API answered something other than JSON.
 pub const CONNECTOR_REST_NOT_JSON: &str = "connector-rest-not-json";
 /// No array of records where the request says they are.
@@ -889,6 +893,8 @@ pub const HOOK_SIGNATURE_INVALID: &str = "hook-signature-invalid";
 pub const HOOK_BODY_INVALID: &str = "hook-body-invalid";
 /// None of the events of a webhook call has the fields its series read.
 pub const HOOK_EVENTS_UNREADABLE: &str = "hook-events-unreadable";
+/// The detection rules take too long on the events of one call.
+pub const HOOK_RULES_SLOW: &str = "hook-rules-slow";
 /// The webhook's inbox holds too many unread calls.
 pub const HOOK_INBOX_FULL: &str = "hook-inbox-full";
 /// A webhook connector without a secret yet.
@@ -1375,6 +1381,17 @@ pub const CHART_INLINE_DATA: &str = "chart-inline-data";
 pub const CHART_EXTERNAL_URL: &str = "chart-external-url";
 /// Token of a violation: `rows` on a type that reads the dataset (D1185).
 pub const CHART_ROWS_TYPE: &str = "chart-rows-type";
+/// A detection rule breaks a rule (detection-rules.md D1460): `violations` of `path`,
+/// `token`, and `message` from the Sigma reader.
+pub const DETECTION_RULE_INVALID: &str = "detection-rule-invalid";
+pub const DETECTION_RULE_NOT_FOUND: &str = "detection-rule-not-found";
+pub const DETECTION_RULE_KEY_TAKEN: &str = "detection-rule-key-taken";
+/// The rule changed since it was read (args `expected`, `current`).
+pub const DETECTION_RULE_VERSION_CONFLICT: &str = "detection-rule-version-conflict";
+/// The org holds as many detection rules as it may.
+pub const DETECTION_RULE_LIMIT: &str = "detection-rule-limit";
+/// The detection rules of the org take their processor: try again.
+pub const DETECTION_RULES_BUSY: &str = "detection-rules-busy";
 /// Dashboard widget violations.
 pub const WIDGET_INVALID: &str = "widget-invalid";
 /// Tour document violations.
@@ -1494,6 +1511,7 @@ pub const ALL: &[&str] = &[
     OUTPOST_UNAUTHORIZED,
     OUTPOST_SERIES_NO_TABLE,
     OUTPOST_SERIES_LIMIT,
+    OUTPOST_DETECTIONS_CLOSED,
     FIELD_INVALID_BODY,
     REQUEST_INVALID,
     FLOW_INVALID,
@@ -1507,6 +1525,12 @@ pub const ALL: &[&str] = &[
     CHART_INLINE_DATA,
     CHART_EXTERNAL_URL,
     CHART_ROWS_TYPE,
+    DETECTION_RULE_INVALID,
+    DETECTION_RULE_NOT_FOUND,
+    DETECTION_RULE_KEY_TAKEN,
+    DETECTION_RULE_VERSION_CONFLICT,
+    DETECTION_RULE_LIMIT,
+    DETECTION_RULES_BUSY,
     WIDGET_INVALID,
     TOUR_INVALID,
     ANNOTATION_LAYER_INVALID,
@@ -1636,6 +1660,7 @@ pub const ALL: &[&str] = &[
     CONNECTOR_REST_STATUS,
     CONNECTOR_GIT_REPOSITORY,
     CONNECTOR_GIT_BRANCH,
+    CONNECTOR_GIT_TAG,
     CONNECTOR_REST_NOT_JSON,
     CONNECTOR_REST_NO_RECORDS,
     CONNECTOR_REST_HOST_CHANGED,
@@ -1644,6 +1669,7 @@ pub const ALL: &[&str] = &[
     HOOK_SIGNATURE_INVALID,
     HOOK_BODY_INVALID,
     HOOK_EVENTS_UNREADABLE,
+    HOOK_RULES_SLOW,
     HOOK_INBOX_FULL,
     HOOK_SECRET_MISSING,
     MARKING_REQUIRED,

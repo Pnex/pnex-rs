@@ -8325,6 +8325,18 @@
         ],
         "type": "object"
       },
+      "CreateDetectionRule": {
+        "properties": {
+          "document": {
+            "description": "The manifest, or a Sigma rule alone: the server then wraps it, not enabled.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document"
+        ],
+        "type": "object"
+      },
       "CreateDevice": {
         "description": "Body of `POST /api/v1/devices`.\n\nWhen an inactive device already carries this `device_id` in the org, it\nis reactivated (200 + `{\"reactivated\": true}`) instead of created.",
         "properties": {
@@ -9831,6 +9843,39 @@
         ],
         "type": "object"
       },
+      "DetectionFinding": {
+        "description": "What one rule found in one step for one entity.",
+        "properties": {
+          "count": {
+            "description": "Events that matched.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "entity": {
+            "description": "In the order of `by`; a part the events did not carry is empty.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rule": {
+            "description": "Id of the rule.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rule",
+          "version",
+          "entity",
+          "count"
+        ],
+        "type": "object"
+      },
       "DetectionKind": {
         "description": "What a case detector found (the name of its detector, without version).",
         "enum": [
@@ -9844,6 +9889,33 @@
           "series_anomaly"
         ],
         "type": "string"
+      },
+      "DetectionLevel": {
+        "description": "How serious a match is, in the words of Sigma.",
+        "enum": [
+          "informational",
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ],
+        "type": "string"
+      },
+      "DetectionMatch": {
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "value": {
+            "description": "The value of the event, as JSON text when it is not a text.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "value"
+        ],
+        "type": "object"
       },
       "DetectionResult": {
         "description": "Result of one inference (test endpoint, flow node).",
@@ -9875,6 +9947,183 @@
           "height",
           "took_ms",
           "detections"
+        ],
+        "type": "object"
+      },
+      "DetectionRule": {
+        "description": "A detection rule of the org.",
+        "properties": {
+          "author": {
+            "description": "Who wrote the Sigma rule: named wherever it matches, as its licence asks.",
+            "type": "string"
+          },
+          "current_version_number": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "document": {
+            "description": "The YAML document as written.",
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "key": {
+            "description": "`metadata.name`, fixed after creation.",
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/DetectionLevel"
+          },
+          "name": {
+            "description": "Title of the Sigma rule.",
+            "type": "string"
+          },
+          "source": {
+            "description": "The events it reads: product, category, service.",
+            "type": "string"
+          },
+          "tags": {
+            "description": "Its tags, `attack.t1070.001` among them.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "enabled",
+          "level",
+          "author",
+          "source",
+          "tags",
+          "current_version_number",
+          "document",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "DetectionRuleVersion": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "document": {
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "version_number": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version_number",
+          "document",
+          "provenance",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "DetectionSource": {
+        "additionalProperties": false,
+        "description": "What a stream carries, in the words of Sigma (D1472): the rules that are on and ask for\nnothing else run on it.",
+        "properties": {
+          "category": {
+            "description": "As `process_creation`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Field of the rules to field of the events, for the names `naming` does not give.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "naming": {
+            "description": "`ecs_windows`, `ecs_linux`, `sysmon` or `fibratus_windows`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "product": {
+            "description": "As `windows`. Left out, the rules of every product run.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "service": {
+            "description": "As `security`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "DetectionTest": {
+        "properties": {
+          "document": {
+            "type": "string"
+          },
+          "event": {
+            "description": "One event, as the source writes it. It is not kept.",
+            "type": "object"
+          }
+        },
+        "required": [
+          "document",
+          "event"
+        ],
+        "type": "object"
+      },
+      "DetectionTestResult": {
+        "properties": {
+          "fields": {
+            "description": "What made the rule match.",
+            "items": {
+              "$ref": "#/components/schemas/DetectionMatch"
+            },
+            "type": "array"
+          },
+          "matched": {
+            "type": "boolean"
+          },
+          "missing": {
+            "description": "Fields the rule reads and the event does not carry: a wrong name never matches.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "matched",
+          "fields",
+          "missing"
         ],
         "type": "object"
       },
@@ -23620,6 +23869,49 @@
         ],
         "type": "object"
       },
+      "OutpostRules": {
+        "description": "The rules that are on, for one subscription. None, when the org runs none there.",
+        "properties": {
+          "digest": {
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/RunningRule"
+            },
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DetectionSource"
+          }
+        },
+        "required": [
+          "digest",
+          "source",
+          "rules"
+        ],
+        "type": "object"
+      },
+      "OutpostRulesAsk": {
+        "description": "Asks for the rules of a subscription.",
+        "properties": {
+          "digest": {
+            "description": "The `digest` of those it runs: nothing comes back when they did not change.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "The subscription.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
       "OutpostSeries": {
         "description": "The rows of one finished step.",
         "properties": {
@@ -23627,6 +23919,13 @@
             "description": "Start of the step, Unix seconds, a multiple of `step_secs`. A step already kept is\nkept once: sending it again changes nothing.",
             "format": "int64",
             "type": "integer"
+          },
+          "findings": {
+            "description": "What the rules found in the same events.",
+            "items": {
+              "$ref": "#/components/schemas/DetectionFinding"
+            },
+            "type": "array"
           },
           "name": {
             "description": "The subscription.",
@@ -23637,6 +23936,16 @@
               "$ref": "#/components/schemas/OutpostSeriesRow"
             },
             "type": "array"
+          },
+          "unseen": {
+            "description": "Fields the rules read that no event carried since the rules last changed. Absent:\nno rule ran.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
           }
         },
         "required": [
@@ -23717,6 +24026,10 @@
             },
             "type": "array"
           },
+          "detections": {
+            "description": "Its policy lets the rules of the org run on the events, at the client\n(detection-rules.md D1459).",
+            "type": "boolean"
+          },
           "max_entities": {
             "description": "Entities of one step at most.",
             "format": "int32",
@@ -23783,6 +24096,13 @@
                   "string",
                   "null"
                 ]
+              },
+              "unseen_fields": {
+                "description": "Fields the rules read that no event of this stream carried: a rule that reads one\nmay never match.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
               }
             },
             "type": "object"
@@ -23797,6 +24117,19 @@
               "$ref": "#/components/schemas/OutpostApproval"
             },
             "description": "The approval rules by read name, `*` for the others; replaces them all.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "detections": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/StreamDetection"
+            },
+            "description": "The rules on each subscription named here, an empty `table` for none; the others keep\ntheirs.\nIts policy must say `detections: true`. Also needs `detections:write` and\n`datasets:write`.",
             "propertyNames": {
               "type": "string"
             },
@@ -23858,6 +24191,16 @@
           "created_at": {
             "format": "date-time",
             "type": "string"
+          },
+          "detections": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/StreamDetection"
+            },
+            "description": "The rules on each of these subscriptions, as an update writes them.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
           },
           "environment": {
             "type": "string"
@@ -25804,6 +26147,78 @@
             "description": "Items of this page.",
             "items": {
               "$ref": "#/components/schemas/Decision"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_DetectionRule": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/DetectionRule"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_DetectionRuleVersion": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/DetectionRuleVersion"
             },
             "type": "array"
           }
@@ -36173,6 +36588,28 @@
         ],
         "type": "object"
       },
+      "RunningRule": {
+        "description": "A rule to run: its version and its whole document.",
+        "properties": {
+          "document": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "document"
+        ],
+        "type": "object"
+      },
       "SafeState": {
         "description": "Rest state of an output (link loss, boot, admission); default low.",
         "enum": [
@@ -37260,6 +37697,13 @@
               "string",
               "null"
             ]
+          },
+          "unseen_fields": {
+            "description": "Fields the detection rules read that no event carried.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -38735,6 +39179,23 @@
             "type": "object"
           }
         },
+        "type": "object"
+      },
+      "StreamDetection": {
+        "additionalProperties": false,
+        "description": "The rules of the org on one stream, and the Table of what they find.",
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/DetectionSource"
+          },
+          "table": {
+            "description": "Name of the Table that receives the findings.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "table"
+        ],
         "type": "object"
       },
       "StreamHealth": {
@@ -41151,6 +41612,23 @@
         ],
         "type": "object"
       },
+      "UpdateDetectionRule": {
+        "properties": {
+          "document": {
+            "type": "string"
+          },
+          "expected_version_number": {
+            "description": "The version the document was written on.",
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expected_version_number",
+          "document"
+        ],
+        "type": "object"
+      },
       "UpdateDeviceBoard": {
         "description": "Body of `PUT /api/v1/devices/{id}/board` — moves the device to another\nboard variant of the same chip (O39). Takes effect at the next build.",
         "properties": {
@@ -42428,6 +42906,10 @@
       "WebhookSeries": {
         "description": "The series a webhook makes of its events (live-monitoring.md D1393).",
         "properties": {
+          "detection": {
+            "$ref": "#/components/schemas/StreamDetection",
+            "description": "The rules on the same events (detection-rules.md D1453); absent, none runs."
+          },
           "environment": {
             "description": "The `environment` label of the metrics.",
             "type": "string"
@@ -57139,7 +57621,7 @@
         "x-pnex-as-of": "current_only"
       },
       "post": {
-        "description": "Saves the access to an outside PostgreSQL database. The password goes to the vault, either a typed value, which needs `secrets:write`, or a secret picked from it. Requires `connectors:write`, and `datasets:write` with `webhook.series`.",
+        "description": "Saves the access to an outside PostgreSQL database. The password goes to the vault, either a typed value, which needs `secrets:write`, or a secret picked from it. Requires `connectors:write`, and `datasets:write` with `webhook.series`, and `detections:write` to change its `detection`.",
         "operationId": "connectors_create",
         "parameters": [
           {
@@ -57376,7 +57858,7 @@
         "x-pnex-as-of": "current_only"
       },
       "put": {
-        "description": "Replaces the connector, on the version that was read (`expected_version`). An absent `password` keeps the current one, unless the host or port changes: the password must then be given again, so that it never goes to a host its author did not mean it for. Changing how `webhook.series` adds events up starts again at the next step. Requires `connectors:write`, and `datasets:write` with `webhook.series`.",
+        "description": "Replaces the connector, on the version that was read (`expected_version`). An absent `password` keeps the current one, unless the host or port changes: the password must then be given again, so that it never goes to a host its author did not mean it for. Changing how `webhook.series` adds events up starts again at the next step. Requires `connectors:write`, and `datasets:write` with `webhook.series`, and `detections:write` to change its `detection`.",
         "operationId": "connectors_update",
         "parameters": [
           {
@@ -61648,6 +62130,770 @@
         "tags": [
           "datasets"
         ]
+      }
+    },
+    "/api/v1/detection-rules": {
+      "get": {
+        "description": "The detection rules of the org by title, each with its YAML document, its severity, its author and the events it reads (detection-rules.md D1460). Requires `detections:read`. Paginated (`limit`/`offset`), filtered by `search` (title, key or source), `level`, `enabled` and `label`.",
+        "operationId": "detection_rules_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Part of the name (case-insensitive).",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only this severity.",
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/DetectionLevel"
+            }
+          },
+          {
+            "description": "Only the rules that are on, or off.",
+            "in": "query",
+            "name": "enabled",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_DetectionRule"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `label` filter"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `detections:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the detection rules",
+        "tags": [
+          "detection-rules"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "post": {
+        "description": "Saves version 1 of a rule from its YAML manifest (`apiVersion: pnex.io/v1`, `kind: DetectionRule`, `metadata.name`, `spec` with `enabled`, `values` and `rule`), or from a Sigma rule alone, then kept word for word and not enabled. `spec.values` gives each `%name%` of a template its values; a rule cannot be enabled without them. Requires `detections:write`. A document sent by an AI client stays a draft: only a person turns a rule on.",
+        "operationId": "detection_rules_create",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDetectionRule"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetectionRule"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rule-invalid` (`errors.violations`: `path`, `token`, `message`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `detections:write`): the caller's role does not grant it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rule-key-taken` · `detection-rule-limit`"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rules-busy`: the rules of the org take their processor"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a detection rule",
+        "tags": [
+          "detection-rules"
+        ]
+      }
+    },
+    "/api/v1/detection-rules/test": {
+      "post": {
+        "description": "Reads a document, a manifest or a Sigma rule alone, and runs it on one event. Answers whether it matches, the values that made it match, and the fields the rule reads that the event does not carry. Neither the document nor the event is kept. Requires `detections:write`.",
+        "operationId": "detection_rules_test",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DetectionTest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetectionTestResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rule-invalid` (`errors.violations`: `path`, `token`, `message`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `detections:write`): the caller's role does not grant it"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rules-busy`: the rules of the org take their processor"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Try a detection rule on one event",
+        "tags": [
+          "detection-rules"
+        ]
+      }
+    },
+    "/api/v1/detection-rules/{rule}": {
+      "delete": {
+        "description": "Removes a rule and its versions. Requires `detections:delete`.",
+        "operationId": "detection_rules_delete",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Rule id (UUID)",
+            "in": "path",
+            "name": "rule",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `detections:delete`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rule-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a detection rule",
+        "tags": [
+          "detection-rules"
+        ]
+      },
+      "get": {
+        "description": "One rule with the document of its current version. Requires `detections:read`.",
+        "operationId": "detection_rules_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Rule id (UUID) or key",
+            "in": "path",
+            "name": "rule",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetectionRule"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `detections:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rule-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a detection rule",
+        "tags": [
+          "detection-rules"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "patch": {
+        "description": "Adds a version, on the one that was read (`expected_version_number`). `metadata.name`, the `key` of the rule, cannot change. Requires `detections:write`. A document sent by an AI client stays a draft: only a person turns a rule on. Nor does it change a rule that is on.",
+        "operationId": "detection_rules_update",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Rule id (UUID)",
+            "in": "path",
+            "name": "rule",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDetectionRule"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetectionRule"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rule-invalid` (`errors.violations`: `path`, `token`, `message`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `detections:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rule-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rule-version-conflict` (args `expected`, `current`) · `detection-rule-limit`"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rules-busy`: the rules of the org take their processor"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save a new version of a detection rule",
+        "tags": [
+          "detection-rules"
+        ]
+      }
+    },
+    "/api/v1/detection-rules/{rule}/versions": {
+      "get": {
+        "description": "Every version the org saved, the latest first. Requires `detections:read`. Paginated (`limit`/`offset`).",
+        "operationId": "detection_rules_versions",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Rule id (UUID)",
+            "in": "path",
+            "name": "rule",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_DetectionRuleVersion"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `detections:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rule-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the versions of a detection rule",
+        "tags": [
+          "detection-rules"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/detection-rules/{rule}/versions/{version_number}": {
+      "get": {
+        "description": "The document of one version, as it was written. Requires `detections:read`.",
+        "operationId": "detection_rules_version_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Rule id (UUID)",
+            "in": "path",
+            "name": "rule",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Version number",
+            "in": "path",
+            "name": "version_number",
+            "required": true,
+            "schema": {
+              "format": "int32",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetectionRuleVersion"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `detections:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rule-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get one version of a detection rule",
+        "tags": [
+          "detection-rules"
+        ],
+        "x-pnex-as-of": "current_only"
       }
     },
     "/api/v1/device-capabilities": {
@@ -76971,7 +78217,7 @@
                 }
               }
             },
-            "description": "`hook-inbox-full`"
+            "description": "`hook-inbox-full`, or the detection rules take too long on these events (`hook-rules-slow`)"
           }
         },
         "security": [
@@ -105490,9 +106736,77 @@
         ]
       }
     },
+    "/api/v1/outpost/rules": {
+      "post": {
+        "description": "Called by the outpost that follows a stream its policy opens to the rules. Answers those of the org that are on, whole, with what the stream carries: the outpost runs them at the client.",
+        "operationId": "outpost_rules_read",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutpostRulesAsk"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutpostRules"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "204": {
+            "description": "The same as `digest`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Unknown, revoked or expired certificate (`outpost-unauthorized`)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "A subscription this outpost does not announce (`outpost-not-found`)"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The rules of the org are busy (`detection-rules-busy`)"
+          }
+        },
+        "security": [
+          {}
+        ],
+        "summary": "Read the detection rules of a subscription",
+        "tags": [
+          "outposts"
+        ]
+      }
+    },
     "/api/v1/outpost/series": {
       "post": {
-        "description": "Called by the outpost that follows the stream. The rows go to the Table a person chose for this subscription, then to the metrics, where an identifier stands for each entity. A step already kept changes nothing.",
+        "description": "Called by the outpost that follows the stream. What the detection rules found goes to the Table of the findings, and the rows go to the Table a person chose for this subscription, then to the metrics, where an identifier stands for each entity. A step already kept changes nothing.",
         "operationId": "outpost_series_write",
         "requestBody": {
           "content": {
@@ -105516,7 +106830,7 @@
                 }
               }
             },
-            "description": "Invalid `at` or `rows`"
+            "description": "Invalid `at`, `rows`, `findings` or `unseen`"
           },
           "401": {
             "content": {
@@ -105938,7 +107252,7 @@
         "x-pnex-as-of": "current_only"
       },
       "patch": {
-        "description": "Sets how long the server keeps the rows read through this outpost (a shorter time also erases older rows), whether the LLM sees them, and the approval rules by read name: `required` makes a read wait even when the policy lets it go alone, `routing` says who is told, the approval steps in order, the reminder, the takeover and the expiry. A rule never lifts an approval the policy wants. `tables` gives each subscription named in it the Table that receives its series, empty for none: nothing comes in before. An absent field keeps its value. Needs `outposts:manage`, and `datasets:write` with `tables`.",
+        "description": "Sets how long the server keeps the rows read through this outpost (a shorter time also erases older rows), whether the LLM sees them, and the approval rules by read name: `required` makes a read wait even when the policy lets it go alone, `routing` says who is told, the approval steps in order, the reminder, the takeover and the expiry. A rule never lifts an approval the policy wants. `tables` gives each subscription named in it the Table that receives its series, empty for none: nothing comes in before. `detections` puts the detection rules of the org that are on to each subscription named in it, with what its events are and the Table of what they find, empty to take them off; the policy of the outpost must let them run. An absent field keeps its value. Needs `outposts:manage`, `datasets:write` with `tables` or `detections`, and `detections:write` with `detections`.",
         "operationId": "outposts_update",
         "parameters": [
           {
@@ -106031,7 +107345,7 @@
                 }
               }
             },
-            "description": "More series than an org follows (`outpost-series-limit`), or a Table an import fills (`dataset-reserved`)"
+            "description": "More series than an org follows (`outpost-series-limit`), a subscription whose policy lets no rule run (`outpost-detections-closed`), or a Table an import fills (`dataset-reserved`)"
           }
         },
         "security": [

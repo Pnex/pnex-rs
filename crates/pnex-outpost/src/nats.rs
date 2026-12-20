@@ -14,10 +14,9 @@ use time::OffsetDateTime;
 use tokio::runtime::Handle;
 
 use crate::policy::{From, Nats, Subscription, Tls};
-use crate::subscribe::{now, steps, Outside};
+use crate::subscribe::{close, now, Outside, Watch, READ_AT_ONCE};
 
 const CLOSE_EVERY: Duration = Duration::from_millis(250);
-const READ_AT_ONCE: usize = 1000;
 /// What the clock of a source may be ahead of the clock of NATS.
 const SKEW_SECS: i64 = 60;
 
@@ -106,20 +105,24 @@ pub fn follow(
     })?;
     let mut messages = messages.ready_chunks(READ_AT_ONCE);
     let mut sums = Aggregator::new(sub.spec.clone(), kept.unwrap_or(0))?;
+    let mut watch = Watch::start(sub, out)?;
     let (mut last_read, mut high) = (0, 0);
     while !stop.load(Ordering::Relaxed) {
         let read =
             runtime.block_on(async { tokio::time::timeout(CLOSE_EVERY, messages.next()).await });
         let idle = read.is_err();
-        for m in read
+        let read: Result<Vec<_>, _> = read
             .unwrap_or_else(|_| Some(Vec::new()))
             .ok_or("nats: the stream ended")?
-        {
-            let m = m.map_err(failed)?;
+            .into_iter()
+            .collect();
+        let read = read.map_err(failed)?;
+        if let Some(m) = read.last() {
             last_read = m.info().map_err(failed)?.stream_sequence;
-            if let Some(at) = sums.push(&m.payload, now()) {
-                high = high.max(at);
-            }
+        }
+        let events: Vec<&[u8]> = read.iter().map(|m| &m.payload[..]).collect();
+        for at in watch.push(&events, &mut sums).into_iter().flatten() {
+            high = high.max(at);
         }
         // Read before the question: an event that arrives after the answer is not early.
         let clock = now();
@@ -130,12 +133,13 @@ pub fn follow(
                 time = clock;
             }
         }
-        let rows = sums.close(time - i64::from(sub.grace_secs));
-        for done in steps(&sub.name, rows) {
+        let time = time - i64::from(sub.grace_secs);
+        for done in close(&sub.name, &mut sums, &watch, time) {
             if !out.keep(done) {
                 return Ok(());
             }
         }
+        watch.refresh(sub, out);
     }
     Ok(())
 }

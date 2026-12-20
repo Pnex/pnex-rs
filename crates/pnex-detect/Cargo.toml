@@ -1,0 +1,19 @@
+[package]
+name = "pnex-detect"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Reads Sigma rules and matches them against events (detection-rules.md D1454)"
+
+[dependencies]
+pnex-core = { path = "../pnex-core" }
+# Exact: a new version first plays every published test case again (detection-rules.md §4).
+rsigma-eval = "=0.31.0"
+rsigma-parser = "=0.31.0"
+regex = "1"
+serde_json = { workspace = true }
+
+[dev-dependencies]
+# The allocator of the outpost, for the measure of `examples/corpus.rs`.
+tikv-jemallocator = "0.7"

@@ -1,0 +1,335 @@
+//! The detection rules of an org on its streams (detection-rules.md D1453, D1472): which
+//! ones run on each, and what they find, written once per step to the Table a person chose.
+//! A finding names the rule, the entity and a count. The event stays where it passed.
+
+use std::collections::HashMap;
+use std::sync::{Arc, LazyLock, Mutex, PoisonError};
+
+use arrow_array::{ArrayRef, Int64Array, RecordBatch, StringArray, TimestampMicrosecondArray};
+use arrow_schema::{DataType, Field, Schema, TimeUnit};
+use pnex_core::detection::{DetectionFinding, RunningRule, StreamDetection, FIELD_MAX_BYTES};
+use pnex_core::outposts::OutpostRules;
+use pnex_detect::stream::RuleSet;
+use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, Statement};
+use serde_json::json;
+use sha2::{Digest, Sha256};
+use uuid::Uuid;
+
+use crate::services::datasets::{self, DatasetError};
+use crate::services::rule_turn;
+
+/// Rule sets a replica keeps ready for its webhooks: all the public Windows rules take
+/// 130 MB.
+const READY_MAX: usize = 8;
+
+fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
+    Statement::from_sql_and_values(DatabaseBackend::Postgres, sql, values)
+}
+
+/// The Table named in the settings of a stream, which a person may load.
+pub async fn table_of(
+    db: &impl ConnectionTrait,
+    org_id: i64,
+    d: &StreamDetection,
+) -> Result<Option<Uuid>, DbErr> {
+    db.query_one_raw(stmt(
+        "SELECT id FROM datasets WHERE org_id = $1 AND name = $2 AND import_id IS NULL",
+        vec![org_id.into(), d.table.as_str().into()],
+    ))
+    .await?
+    .map(|r| r.try_get("", "id"))
+    .transpose()
+}
+
+/// Puts rules on the stream `which` finds, or takes them off.
+pub async fn set(
+    db: &impl ConnectionTrait,
+    which: &str,
+    owner: Uuid,
+    name: &str,
+    d: Option<&StreamDetection>,
+    table: Option<Uuid>,
+) -> Result<(), DbErr> {
+    db.execute_raw(stmt(
+        &format!(
+            "UPDATE series_subscriptions SET detection = $3, findings_dataset_id = $4, \
+               unseen = '[]', unseen_for = NULL, error = NULL WHERE {which}"
+        ),
+        vec![
+            owner.into(),
+            name.into(),
+            d.map(|d| json!(d)).into(),
+            table.into(),
+        ],
+    ))
+    .await
+    .map(drop)
+}
+
+/// Bytes of the documents of the rules that are on: every one published takes 12 MB.
+const ON_MAX_BYTES: i64 = 32 * 1024 * 1024;
+
+/// Whether the rules that are on are too large together.
+pub async fn too_large(db: &impl ConnectionTrait, org_id: i64) -> Result<bool, DbErr> {
+    db.query_one_raw(stmt(
+        "SELECT coalesce(sum(octet_length(v.doc)), 0) > $2 AS v FROM detection_rules r \
+         JOIN detection_rule_versions v \
+           ON v.rule_id = r.id AND v.version_number = r.current_version_number \
+         WHERE r.org_id = $1 AND r.enabled",
+        vec![org_id.into(), ON_MAX_BYTES.into()],
+    ))
+    .await?
+    .map_or(Ok(false), |r| r.try_get("", "v"))
+}
+
+/// What names the rules that are on and the stream they run on: any change gives another.
+async fn digest(
+    db: &DatabaseConnection,
+    org_id: i64,
+    d: &StreamDetection,
+) -> Result<String, DbErr> {
+    let on: String = db
+        .query_one_raw(stmt(
+            "SELECT coalesce(string_agg(id || '@' || current_version_number, ',' ORDER BY id), '') AS v \
+             FROM detection_rules WHERE org_id = $1 AND enabled",
+            vec![org_id.into()],
+        ))
+        .await?
+        .map_or(Ok(String::new()), |r| r.try_get("", "v"))?;
+    Ok(hex::encode(Sha256::digest(
+        json!([d.source, on]).to_string(),
+    )))
+}
+
+/// The rules of a stream, unless `known` still names them.
+pub async fn rules(
+    db: &DatabaseConnection,
+    org_id: i64,
+    detection: Option<&StreamDetection>,
+    known: Option<&str>,
+) -> Result<Option<OutpostRules>, DbErr> {
+    let Some(d) = detection else {
+        let none = OutpostRules::default();
+        return Ok((known != Some(none.digest.as_str())).then_some(none));
+    };
+    let digest = digest(db, org_id, d).await?;
+    if known == Some(digest.as_str()) {
+        return Ok(None);
+    }
+    // Two rules saved at the same moment may pass the limit together.
+    if too_large(db, org_id).await? {
+        return Err(DbErr::Custom("too many bytes of detection rules".into()));
+    }
+    let rows = db
+        .query_all_raw(stmt(
+            "SELECT r.id, r.current_version_number, v.doc FROM detection_rules r \
+             JOIN detection_rule_versions v \
+               ON v.rule_id = r.id AND v.version_number = r.current_version_number \
+             WHERE r.org_id = $1 AND r.enabled ORDER BY r.id",
+            vec![org_id.into()],
+        ))
+        .await?;
+    let rules = rows.iter().map(|r| {
+        Ok(RunningRule {
+            id: r.try_get::<Uuid>("", "id")?.to_string(),
+            version: r.try_get("", "current_version_number")?,
+            document: r.try_get("", "doc")?,
+        })
+    });
+    Ok(Some(OutpostRules {
+        digest,
+        source: d.source.clone(),
+        rules: rules.collect::<Result<_, DbErr>>()?,
+    }))
+}
+
+/// A rule set ready to run, and the digest of its rules.
+pub type Ready = (String, Arc<RuleSet>);
+
+/// The rules of a webhook, ready: read again only when one changed. Many calls at once
+/// prepare them once, and hold no other webhook. `None`: the rules of the org are busy.
+pub async fn ready(
+    db: &DatabaseConnection,
+    org_id: i64,
+    stream: Uuid,
+    d: &StreamDetection,
+) -> Result<Option<Ready>, DbErr> {
+    type One = Arc<tokio::sync::Mutex<Option<Ready>>>;
+    static ALL: LazyLock<Mutex<HashMap<(i64, Uuid), One>>> = LazyLock::new(Default::default);
+    let key = (org_id, stream);
+    let one = {
+        let mut all = ALL.lock().unwrap_or_else(PoisonError::into_inner);
+        if all.len() >= READY_MAX && !all.contains_key(&key) {
+            // An org with many webhooks takes the place of its own first.
+            let mut held = all.keys().copied();
+            let other = held.clone().find(|k| k.0 == org_id).or_else(|| held.next());
+            other.map(|k| all.remove(&k));
+        }
+        all.entry(key).or_default().clone()
+    };
+    let mut one = one.lock_owned().await;
+    let known = one.as_ref().map(|(digest, _)| digest.as_str());
+    let given = match (rules(db, org_id, Some(d), known).await?, &*one) {
+        (None, Some(ready)) => return Ok(Some(ready.clone())),
+        (given, _) => given.unwrap_or_default(),
+    };
+    // Goes on when the caller hangs up: the next call finds them ready.
+    let prepared = tokio::spawn(async move {
+        let digest = given.digest.clone();
+        let read = move || RuleSet::new(&given.source, &given.rules);
+        let Some(read) = rule_turn::run(org_id, read).await else {
+            return Ok(None);
+        };
+        let (set, refused) =
+            read.map_err(|v| DbErr::Custom(format!("rules: {} {}", v.path, v.code)))?;
+        if !refused.is_empty() {
+            let ids: Vec<&str> = refused.iter().map(|(id, _)| id.as_str()).collect();
+            tracing::warn!(org_id, rules = ?ids, "detection rules that cannot run on a webhook");
+        }
+        let ready = (digest, Arc::new(set));
+        *one = Some(ready.clone());
+        Ok(Some(ready))
+    });
+    prepared
+        .await
+        .map_err(|e| DbErr::Custom(format!("the reader of rules stopped: {e}")))?
+}
+
+/// Keeps the fields no event carried. With the digest of the rules, only those told before
+/// that are still missing: each call of a webhook sees a few events.
+pub async fn unseen(
+    db: &impl ConnectionTrait,
+    stream: Uuid,
+    digest: Option<&str>,
+    fields: &[String],
+) -> Result<(), DbErr> {
+    // A hint only: a name the database would refuse is left out.
+    let fit = |f: &&String| f.len() <= FIELD_MAX_BYTES && !f.contains('\0');
+    let fields: Vec<&String> = fields.iter().filter(fit).collect();
+    db.execute_raw(stmt(
+        "UPDATE series_subscriptions SET unseen_for = $2, unseen = CASE \
+           WHEN $2::text IS NULL OR unseen_for IS DISTINCT FROM $2 \
+             THEN jsonb_path_query_array($3, '$[0 to 199]') \
+           ELSE (SELECT coalesce(jsonb_agg(f ORDER BY f), '[]') FROM jsonb_array_elements(unseen) f \
+                 WHERE $3 @> f) END \
+         WHERE id = $1 AND ($2::text IS NULL OR unseen_for IS DISTINCT FROM $2 \
+           OR EXISTS (SELECT 1 FROM jsonb_array_elements(unseen) f WHERE NOT $3 @> f))",
+        vec![
+            stream.into(),
+            digest.map(str::to_string).into(),
+            json!(fields).into(),
+        ],
+    ))
+    .await?;
+    Ok(())
+}
+
+/// Where findings are written.
+pub struct Found<'a> {
+    pub stream: &'a str,
+    pub environment: &'a str,
+    pub by: &'a [String],
+    /// The identifier of the entity of each finding, as in the series.
+    pub series: &'a [String],
+    pub at: i64,
+}
+
+/// The findings of a step as the rows of a Table: every stream of an org may share one.
+pub async fn batch(
+    db: &DatabaseConnection,
+    org_id: i64,
+    of: &Found<'_>,
+    findings: &[DetectionFinding],
+) -> Result<RecordBatch, DatasetError> {
+    let ids: Vec<Uuid> = findings
+        .iter()
+        .filter_map(|f| Uuid::parse_str(&f.rule).ok())
+        .collect();
+    let rows = db
+        .query_all_raw(stmt(
+            "SELECT id, key, name, level, author FROM detection_rules \
+             WHERE org_id = $1 AND id = ANY($2)",
+            vec![org_id.into(), ids.into()],
+        ))
+        .await?;
+    let mut known: HashMap<String, [String; 4]> = HashMap::new();
+    for r in rows {
+        let about = [
+            r.try_get("", "key")?,
+            r.try_get("", "name")?,
+            r.try_get("", "level")?,
+            r.try_get("", "author")?,
+        ];
+        known.insert(r.try_get::<Uuid>("", "id")?.to_string(), about);
+    }
+    let n = findings.len();
+    // A rule deleted since keeps its id: what it found is told all the same.
+    let about = |i: usize| -> ArrayRef {
+        Arc::new(
+            findings
+                .iter()
+                .map(|f| match known.get(&f.rule) {
+                    Some(a) => Some(a[i].clone()),
+                    None => (i == 0).then(|| f.rule.clone()),
+                })
+                .collect::<StringArray>(),
+        )
+    };
+    let text = |v: &str| -> ArrayRef { Arc::new(StringArray::from(vec![v.to_string(); n])) };
+    let entity = findings.iter().map(|f| {
+        let parts: serde_json::Map<_, _> = of
+            .by
+            .iter()
+            .cloned()
+            .zip(f.entity.iter().map(|e| json!(e)))
+            .collect();
+        Some(serde_json::Value::Object(parts).to_string())
+    });
+    let number = |v: Vec<i64>| -> ArrayRef { Arc::new(Int64Array::from(v)) };
+    let at = TimestampMicrosecondArray::from(vec![of.at * 1_000_000; n]).with_timezone("+00:00");
+    let columns: Vec<(&str, ArrayRef)> = vec![
+        ("at", Arc::new(at)),
+        ("series", Arc::new(StringArray::from(of.series.to_vec()))),
+        ("entity", Arc::new(entity.collect::<StringArray>())),
+        ("rule", about(0)),
+        ("title", about(1)),
+        ("level", about(2)),
+        ("author", about(3)),
+        (
+            "rule_version",
+            number(findings.iter().map(|f| f.version.into()).collect()),
+        ),
+        ("count", number(findings.iter().map(|f| f.count).collect())),
+        ("stream", text(of.stream)),
+        ("environment", text(of.environment)),
+    ];
+    let when = DataType::Timestamp(TimeUnit::Microsecond, Some("+00:00".into()));
+    let fields: Vec<Field> = columns
+        .iter()
+        .map(|(name, c)| match *name {
+            "at" => Field::new(*name, when.clone(), true),
+            _ => Field::new(*name, c.data_type().clone(), true),
+        })
+        .collect();
+    let columns = columns.into_iter().map(|(_, c)| c).collect();
+    RecordBatch::try_new(Arc::new(Schema::new(fields)), columns)
+        .map_err(|e| DatasetError::Storage(e.to_string()))
+}
+
+/// Writes them. Sent twice, they are kept once.
+pub async fn write(
+    db: &DatabaseConnection,
+    store: &crate::services::artifact_store::S3Store,
+    org_id: i64,
+    table: Uuid,
+    rows: &RecordBatch,
+    step: (Uuid, i64, i64),
+) -> Result<(), DatasetError> {
+    let read = datasets::Read {
+        found_step: Some(step),
+        ..Default::default()
+    };
+    datasets::append_read(db, store, org_id, table, rows, read)
+        .await
+        .map(drop)
+}

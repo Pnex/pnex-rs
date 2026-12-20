@@ -147,6 +147,57 @@ test.describe('outposts', { tag: ['@outposts', '@i18n'] }, () => {
     await capture('subscriptions-worst');
   });
 
+  test('the detection rules are put on a subscription its policy opens', async ({ app, page, capture }) => {
+    const sub = (name: string, rest: object) => ({
+      name, by: ['account'], measures: ['failures'], step_secs: 60, max_entities: 1000,
+      dataset_id: ID, dataset_name: 'login_failures', kept_until: '2026-12-17T08:00:00Z', error: null, ...rest,
+    });
+    let detections: Record<string, any> = {};
+    let sent: any;
+    await page.route(`**/api/v1/outposts/${ID}`, async (r) => {
+      if (r.request().method() === 'PATCH') {
+        sent = r.request().postDataJSON();
+        detections = sent.detections;
+      }
+      const subscriptions = [
+        sub('logins', { detections: true, unseen_fields: ['Image', 'ParentImage'] }),
+        sub('firewall', { detections: false }),
+      ];
+      await r.fulfill({ json: { ...outpost(1, 'datacentre'), subscriptions, detections } });
+    });
+    await page.route(`**/api/v1/outposts/${ID}/actions?*`, (r) => r.fulfill({ json: page_of([]) }));
+    await app.goto(`/outposts/${ID}`);
+    await expect(page.getByText(app.t('detect-stream-closed'))).toHaveCount(1);
+    const id = '#outpost-detect-logins';
+    const save = page.getByRole('button', { name: app.t('detect-stream-save') });
+    await expect(save).toHaveCount(0);
+    await page.locator(`${id}-on`).check();
+    await expect(save).toBeDisabled();
+    await page.locator(`${id}-product`).fill('windows');
+    await page.locator(`${id}-service`).fill('security');
+    await page.locator(`${id}-fields`).fill('EventID');
+    await expect(page.getByRole('alert')).toBeVisible();
+    await page.locator(`${id}-fields`).fill('EventID = event.code');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await page.locator(`${id}-table`).fill('findings');
+    await page.getByText(app.tr('detect-stream-unseen')).click();
+    await capture('detection-stream', { caption: 'The detection rules on a subscription of an outpost' });
+    await save.click();
+    await expect(save).toHaveCount(0);
+    expect(sent.detections.logins).toEqual({
+      source: { product: 'windows', service: 'security', fields: { EventID: 'event.code' } },
+      table: 'findings',
+    });
+    // Without a Table, the server takes them off.
+    await page.locator(`${id}-on`).uncheck();
+    await save.click();
+    await expect.poll(() => sent.detections.logins.table).toBe('');
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+    ).toBeLessThanOrEqual(1);
+  });
+
   test('a read is asked from a case and sits on its timeline', async ({ app, page, api, prefix, capture }) => {
     await api.post('/ontology/packs/investigation/install', {}).catch(() => undefined);
     const c = await api.post('/ontology/objects', {

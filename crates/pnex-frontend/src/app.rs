@@ -16,6 +16,7 @@ use crate::pages::ai_instructions::{Prompts, Skills};
 use crate::pages::apps::{AppBuild, AppRun, Apps};
 use crate::pages::browser_agents::BrowserAgents;
 use crate::pages::charts::Charts;
+use crate::pages::detection_rules::DetectionRules;
 use crate::pages::edge_refs::EdgeRefs;
 use crate::pages::hosted_agents::{AgentTooling, HostedAgents};
 use crate::pages::mailbox_messages::MailboxMessages;
@@ -269,6 +270,10 @@ pub enum Route {
         // Rules: conditions that notify, and their replay (analysis.md D829–D830).
         #[route("/rules")]
         Rules {},
+
+        // Detection rules on events (detection-rules.md D1460); `?id=` opens one.
+        #[route("/detection-rules?:id")]
+        DetectionRules { id: String },
 
         // Named requests on outside systems (pipelines.md D1160–D1239).
         #[route("/named-requests?:id")]

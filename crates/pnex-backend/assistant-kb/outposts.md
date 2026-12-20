@@ -46,6 +46,7 @@ They are listed in the **Outposts** page (menu Sources), one per environment, wi
 - The page of the outpost lists them under **Subscriptions**. Someone with `outposts:manage` and `datasets:write` chooses the **Table** that receives each one. Until then the outpost waits; the source keeps the events as long as its own settings say.
 - The Table has one row per entity and step: `at` (start of the step), `series`, the names, the measures. The metrics receive the same values under `<subscription>_<measure>`, where `series` replaces the names: look it up in the Table to know who it is.
 - An organization follows 10,000 series at most (entities × measures, over its subscriptions with a Table).
+- When the policy says `detections: true` under a subscription, the detection rules of the organization can also run on its events, at the client: tick **Run the detection rules on these events** and choose the Table of the findings.
 - **The columns are not those of the Table**: the policy changed. Choose a new Table, or put the columns back.
 
 ## When it does not work

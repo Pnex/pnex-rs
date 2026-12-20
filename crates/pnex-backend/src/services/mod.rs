@@ -37,6 +37,7 @@ pub mod datasets;
 /// Cross-pod serialization helpers (advisory locks, unique violations).
 pub mod db_lock;
 pub mod decide;
+pub mod detection_rules;
 pub mod device_bus;
 pub mod device_liveness;
 pub mod device_pki;
@@ -130,6 +131,7 @@ pub mod regulator;
 pub mod resources;
 pub mod retention;
 pub mod revisions;
+pub mod rule_turn;
 pub mod rules;
 pub mod runners;
 /// Shared Valkey connection for small cross-pod auth/security state.
@@ -147,6 +149,7 @@ pub mod software_supply;
 pub mod stitch;
 pub mod stop;
 pub mod storage_reconcile;
+pub mod stream_detection;
 pub mod surface_controls;
 pub mod system_mail;
 pub mod system_status;

@@ -62,7 +62,7 @@ fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
 const SELECT: &str = "SELECT id, name, kind, host, port, database, username, tls, \
     settings, secret_id IS NOT NULL AS has_password, secret_id, \
     (SELECT s.name FROM org_secrets s WHERE s.id = connectors.secret_id) AS secret_id_name, collection, version, \
-    (SELECT jsonb_build_object('error', s.error, 'kept_until', \
+    (SELECT jsonb_build_object('error', s.error, 'unseen_fields', s.unseen, 'kept_until', \
        to_char(s.kept_until AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')) \
      FROM series_subscriptions s WHERE s.connector_id = connectors.id) AS series_state, \
     to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS created_at, \

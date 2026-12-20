@@ -527,6 +527,10 @@ struct SubscriptionDoc {
     from: From,
     #[serde(default = "grace_secs")]
     grace_secs: u32,
+    /// Lets the detection rules of the org run here on these events; what they find leaves,
+    /// the events do not (detection-rules.md D1459).
+    #[serde(default)]
+    detections: bool,
     /// The rest says what is added up, and refuses a field it does not know.
     #[serde(flatten)]
     spec: serde_json::Map<String, serde_json::Value>,
@@ -542,6 +546,7 @@ pub struct Subscription {
     pub from: From,
     /// Left to the events that arrive out of order, once a step is over.
     pub grace_secs: u32,
+    pub detections: bool,
     pub spec: Spec,
 }
 
@@ -554,6 +559,7 @@ impl Subscription {
             measures: self.spec.measures.iter().map(|m| m.name.clone()).collect(),
             step_secs: self.spec.step_secs,
             max_entities: u32::try_from(self.spec.max_entities).unwrap_or(u32::MAX),
+            detections: self.detections,
         }
     }
 }
@@ -772,6 +778,7 @@ impl Policy {
                 subject: s.subject,
                 from: s.from,
                 grace_secs: s.grace_secs,
+                detections: s.detections,
                 spec,
             };
             if let Some(v) = sub.spec.violation() {

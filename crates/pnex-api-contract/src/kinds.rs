@@ -71,6 +71,8 @@ pub const KINDS: &[Kind] = &[
     crud!("Connector", "name", "connectors"),
     crud!("Control", "key", "controls"),
     crud!("Dashboard", "key", "dashboards"),
+    // As for a chart, the whole YAML text.
+    crud!("DetectionRule", "key", "detection_rules"),
     Kind {
         create: "edge_hosts_upsert",
         ..crud!("EdgeHost", "host", "edge_hosts", list_only)

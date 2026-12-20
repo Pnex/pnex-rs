@@ -163,6 +163,21 @@ impl Partial {
     }
 }
 
+/// What a rule matched, over one step for one entity: adding the counts of two of the same
+/// gives what all their events give together.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Found {
+    pub at: i64,
+    pub rule: String,
+    /// In the order of [`Spec::by`]; empty where the events had no value.
+    pub entity: Vec<String>,
+    pub count: u64,
+}
+
+/// Entities a step keeps for its findings. Past them a rule still tells what it found,
+/// without the entity.
+const FOUND_MAX: usize = 10_000;
+
 /// What became of the events, since the start.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
 pub struct Stats {
@@ -222,6 +237,10 @@ pub struct Aggregator {
     stats: Stats,
     /// Reused between events.
     key: String,
+    /// The open step of the last event pushed.
+    last: Option<i64>,
+    /// By step, then by rule and entity.
+    found: BTreeMap<i64, HashMap<(String, String), u64>>,
 }
 
 impl Aggregator {
@@ -252,6 +271,8 @@ impl Aggregator {
             closed_before,
             stats: Stats::default(),
             key: String::new(),
+            last: None,
+            found: BTreeMap::new(),
         })
     }
 
@@ -259,6 +280,7 @@ impl Aggregator {
     /// that follows is refused: it would close every step before it. Gives the time of the
     /// event when its step is open, for [`Positions::read`].
     pub fn push(&mut self, event: &[u8], now: i64) -> Option<i64> {
+        self.last = None;
         let Some(cells) = self.fields.read(event) else {
             self.stats.unreadable += 1;
             return None;
@@ -279,12 +301,20 @@ impl Aggregator {
             return None;
         }
         self.key.clear();
+        let mut named = true;
         for b in &self.spec.by {
-            let Some(c) = cell(&b.field) else {
-                self.stats.unreadable += 1;
-                return Some(at);
-            };
-            c.with_text(|t| push_part(&mut self.key, t));
+            match cell(&b.field) {
+                Some(c) => c.with_text(|t| push_part(&mut self.key, t)),
+                None => {
+                    named = false;
+                    push_part(&mut self.key, "");
+                }
+            }
+        }
+        self.last = Some(start);
+        if !named {
+            self.stats.unreadable += 1;
+            return Some(at);
         }
         let entities = self.steps.entry(start).or_default();
         if !entities.contains_key(&self.key) {
@@ -316,6 +346,43 @@ impl Aggregator {
         }
         self.stats.counted += 1;
         Some(at)
+    }
+
+    /// Notes that a rule matched the last event pushed, even one whose entity is not
+    /// counted: hiding behind many entities hides nothing. An event of a closed step is
+    /// dropped, as in the sums.
+    pub fn found(&mut self, rule: &str) {
+        let Some(at) = self.last else { return };
+        let step = self.found.entry(at).or_default();
+        let mut key = (rule.to_string(), self.key.clone());
+        if step.len() >= FOUND_MAX && !step.contains_key(&key) {
+            key.1 = "0:".repeat(self.spec.by.len());
+        }
+        *step.entry(key).or_default() += 1;
+    }
+
+    /// What the rules found in the steps closed so far, oldest first.
+    pub fn close_found(&mut self) -> Vec<Found> {
+        let open = self.found.split_off(&self.closed_before);
+        let over = std::mem::replace(&mut self.found, open);
+        Self::all_found(over)
+    }
+
+    /// What the rules found, for a caller that keeps the open steps itself.
+    pub fn take_found(&mut self) -> Vec<Found> {
+        Self::all_found(std::mem::take(&mut self.found))
+    }
+
+    fn all_found(steps: BTreeMap<i64, HashMap<(String, String), u64>>) -> Vec<Found> {
+        let each = steps.into_iter();
+        let each = each.flat_map(|(at, found)| found.into_iter().map(move |f| (at, f)));
+        each.map(|(at, ((rule, key), count))| Found {
+            at,
+            rule,
+            entity: parts(&key),
+            count,
+        })
+        .collect()
     }
 
     /// Ends the steps that are over at `time` (Unix seconds) and gives their rows, oldest
@@ -477,6 +544,66 @@ mod tests {
         assert!(a.close(T + 119).is_empty(), "closed once");
         assert_eq!(values(&a.close(T + 120), "failures"), [(ada, 60, 1.0)]);
         assert_eq!(a.stats().counted, 4);
+    }
+
+    #[test]
+    fn what_a_rule_finds_follows_the_steps() {
+        let mut a = Aggregator::new(logins(), T).unwrap();
+        let event = |at: i64, user: &str| json!({"at": at, "user": {"name": user}, "host": "h"});
+        for (at, user) in [
+            (T, "ada"),
+            (T, "ada"),
+            (T + 60, "ada"),
+            (T - 1, "late"),
+            (T, "b"),
+            (T, "c"),
+            // Past the entities counted, and without a name: still found.
+            (T, "hidden"),
+        ] {
+            push(&mut a, event(at, user));
+            a.found("r1");
+        }
+        push(&mut a, json!({"at": T, "host": "h"}));
+        a.found("r1");
+        push(&mut a, json!({"user": {"name": "no time"}}));
+        a.found("r1");
+        assert!(a.close_found().is_empty(), "the step is open");
+        a.close(T + 60);
+        let mut found: Vec<_> = a
+            .close_found()
+            .into_iter()
+            .map(|f| (f.at - T, f.rule, f.entity.join("/"), f.count))
+            .collect();
+        found.sort();
+        let one = |who: &str, n| (0, "r1".to_string(), format!("{who}/h"), n);
+        assert_eq!(
+            found,
+            [
+                one("", 1),
+                one("ada", 2),
+                one("b", 1),
+                one("c", 1),
+                one("hidden", 1)
+            ]
+        );
+        assert_eq!(a.take_found().len(), 1);
+        assert!(a.close_found().is_empty());
+    }
+
+    #[test]
+    fn many_entities_never_hide_a_rule() {
+        let mut a = Aggregator::new(logins(), 0).unwrap();
+        for i in 0..FOUND_MAX + 5 {
+            push(
+                &mut a,
+                json!({"at": T, "user": {"name": i.to_string()}, "host": "h"}),
+            );
+            a.found("r1");
+        }
+        let found = a.take_found();
+        let total: u64 = found.iter().map(|f| f.count).sum();
+        assert_eq!(total as usize, FOUND_MAX + 5);
+        assert!(found.iter().any(|f| f.entity == ["", ""] && f.count == 5));
     }
 
     #[test]

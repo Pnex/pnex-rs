@@ -234,6 +234,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.61 | Surveillance par abonnement : flux live d'un broker agrégé en séries, règle d'absence, normale apprise, détection en proposition (D1391–D1401) | SV1 (règle d'absence) et SV3 (démarrage à chaud) codés le 2026-12-19. 8 questions sur 9 tranchées. SV0 mesuré : 100 000 événements par seconde. SV2 (Kafka, JetStream, webhook, `table_consumer`) codé. SV5 (détection dans un dossier) codé le 2026-12-20. Suite : SV4. | `live-monitoring.md` |
 | P2.62 | Automatisation d'entreprise : exécutant par transition, flow exposé par API et MCP, kits FDE, ontologie commune (D1411–D1436) | En cours : D1294 et D1411 codés. | `business-automation.md` |
 | P2.63 | Ontologie complète : conversion d'un type, action atomique, explorateur, droits par ligne, interfaces, scénario, branche (D1437–D1452) | PRD du 2026-12-20. ON1 (D1437) est codé, ON2 (D1438, D1439) l'est en partie. | `ontology.md` §12 |
+| P2.64 | Règles de détection sur les événements : format Sigma, catalogue par pipeline git, exécution dans l'outpost et au webhook, exceptions, enchaînements, couverture ATT&CK, agents IA surveillés (D1453–D1472) | DR1 et DR3 codés le 2026-12-20 (moteur, règles versionnées, page, essai, lecture en direct dans l'outpost et au webhook). Suite : DR2. | `detection-rules.md` |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
 
@@ -334,8 +335,9 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `software-delivery.md` §7 | 8 | Q-SD1 → Q-SD8 | tous les lots SD, dès SD0 |
 | `legal-research.md` §7 | 8 | Q-LR1 → Q-LR3, Q-LR5 → Q-LR8 | LR7 (Q-LR8), les autres sans lot |
 | `operational-platform.md` §10 | 3 | Q-O2, Q-O4, Q-O5 | OP6, OP10, OP1 (Q-O3 reportée) |
-| `it-operations.md` | 3 | Q-IT6, Q-IT8, Q-IT9 | IT8 (Q-IT8, Q-IT9) |
+| `it-operations.md` | 2 | Q-IT8, Q-IT9 | IT8 (Q-IT8, Q-IT9) |
 | `live-monitoring.md` §7 | 1 | Q-SV2 | aucun |
+| `detection-rules.md` §7 | 3 | Q-DR2, Q-DR3, Q-DR4 | DR8 (Q-DR3) |
 | `mail.md` §7 | 4 | Q-M1, Q-M2, Q-M4, Q-M5 | M4 (Q-M4) ; trois défauts à confirmer |
 | `markets-research.md` §7 | 10 | Q-MK1 → Q-MK4, Q-IN1 → Q-IN4 | aucun ; deux licences (ACLED, HistData) |
 | `partners.md` §7 | 9 | Q-PW1, Q-PW2, Q-PW5, Q-N2, Q-N5, Q-N9 → Q-N12 | aucun ; défauts tenus |

@@ -17,6 +17,7 @@ path = "src/main.rs"
 pnex-core = { workspace = true }
 pnex-confine = { workspace = true }
 pnex-aggregate = { path = "../pnex-aggregate" }
+pnex-detect = { path = "../pnex-detect" }
 # librdkafka, with its own OpenSSL: the static binary has no system library. MIT, BSD-2.
 rdkafka = { version = "0.40", default-features = false, features = ["cmake-build", "ssl-vendored"] }
 # JetStream, with the crypto provider of the project (D1106). Apache-2.0. Without `nkeys`,
@@ -51,6 +52,8 @@ rustix = { version = "1", features = ["fs", "process"] }
 sha2 = "0.11"
 hex = "0.4"
 tracing = "0.1"
+# The rules read on every processor: the allocator of musl makes them wait for each other.
+tikv-jemallocator = "0.7"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 
 [dev-dependencies]

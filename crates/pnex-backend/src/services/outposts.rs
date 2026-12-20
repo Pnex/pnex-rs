@@ -114,6 +114,7 @@ fn view(r: &QueryResult) -> Result<OutpostView, DbErr> {
                 )
             })
             .collect(),
+        detections: parsed("detections", r.try_get("", "detections")?)?,
         approvals,
         id: r.try_get::<Uuid>("", "id")?.to_string(),
         environment: r.try_get("", "environment")?,
@@ -136,9 +137,14 @@ const COLUMNS: &str =
      reads, last_seen_at, created_at, \
      coalesce((SELECT jsonb_agg(s.spec || jsonb_strip_nulls(jsonb_build_object( \
          'dataset_id', s.dataset_id, 'dataset_name', d.name, 'kept_until', s.kept_until, \
-         'error', s.error)) ORDER BY s.name) \
+         'error', s.error, 'unseen_fields', s.unseen)) ORDER BY s.name) \
        FROM series_subscriptions s LEFT JOIN datasets d ON d.id = s.dataset_id \
        WHERE s.outpost_id = outposts.id AND s.announced), '[]'::jsonb) AS subscriptions, \
+     coalesce((SELECT jsonb_object_agg(s.name, s.detection || jsonb_build_object( \
+         'table', coalesce(d.name, s.detection->>'table'))) \
+       FROM series_subscriptions s LEFT JOIN datasets d ON d.id = s.findings_dataset_id \
+       WHERE s.outpost_id = outposts.id AND s.announced AND s.detection IS NOT NULL), \
+       '{}'::jsonb) AS detections, \
      COALESCE(last_seen_at > now() - interval '2 minutes', false) AS online";
 
 pub async fn create(

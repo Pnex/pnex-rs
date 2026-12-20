@@ -19,6 +19,7 @@ pub mod config;
 pub mod context;
 pub mod conversations;
 pub mod dashboard_tools;
+pub mod detection_tools;
 pub mod diagnose;
 pub mod doc_tools;
 pub mod error;

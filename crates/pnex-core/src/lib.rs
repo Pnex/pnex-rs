@@ -76,6 +76,7 @@ pub mod thermo_quantities;
 pub use thermo_quantities::*;
 
 pub mod decide;
+pub mod detection;
 pub mod devices;
 pub use devices::*;
 

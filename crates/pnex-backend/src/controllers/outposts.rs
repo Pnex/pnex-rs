@@ -13,8 +13,8 @@ use pnex_core::ontology::proposal::ProposalView;
 use pnex_core::outposts::{
     name_is_valid, OutpostAction, OutpostActionCreate, OutpostActionState, OutpostActionView,
     OutpostCertificate, OutpostClaim, OutpostCode, OutpostCreate, OutpostEnrol, OutpostOutcome,
-    OutpostProposalCreate, OutpostRead, OutpostRenew, OutpostResult, OutpostSeries,
-    OutpostSeriesKept, OutpostSeriesRow, OutpostSeriesStart, OutpostSubscription,
+    OutpostProposalCreate, OutpostRead, OutpostRenew, OutpostResult, OutpostRules, OutpostRulesAsk,
+    OutpostSeries, OutpostSeriesKept, OutpostSeriesRow, OutpostSeriesStart, OutpostSubscription,
     OutpostSubscriptionView, OutpostUpdate, OutpostView, KEEP_ROWS_HOURS_MAX, NAME_MAX, READS_MAX,
     SERIES_MAX, SUBSCRIPTIONS_MAX,
 };
@@ -59,6 +59,7 @@ pub fn routes() -> Routes {
             post(series).layer(DefaultBodyLimit::max(SERIES_BODY_MAX)),
         )
         .add("/outpost/series/start", post(series_start))
+        .add("/outpost/rules", post(rules))
 }
 
 #[derive(Debug, Deserialize, utoipa::IntoParams)]
@@ -278,7 +279,7 @@ async fn detail(
     tag = "outposts",
     operation_id = "outposts_update",
     summary = "Change the settings of an outpost",
-    description = "Sets how long the server keeps the rows read through this outpost (a shorter time also erases older rows), whether the LLM sees them, and the approval rules by read name: `required` makes a read wait even when the policy lets it go alone, `routing` says who is told, the approval steps in order, the reminder, the takeover and the expiry. A rule never lifts an approval the policy wants. `tables` gives each subscription named in it the Table that receives its series, empty for none: nothing comes in before. An absent field keeps its value. Needs `outposts:manage`, and `datasets:write` with `tables`.",
+    description = "Sets how long the server keeps the rows read through this outpost (a shorter time also erases older rows), whether the LLM sees them, and the approval rules by read name: `required` makes a read wait even when the policy lets it go alone, `routing` says who is told, the approval steps in order, the reminder, the takeover and the expiry. A rule never lifts an approval the policy wants. `tables` gives each subscription named in it the Table that receives its series, empty for none: nothing comes in before. `detections` puts the detection rules of the org that are on to each subscription named in it, with what its events are and the Table of what they find, empty to take them off; the policy of the outpost must let them run. An absent field keeps its value. Needs `outposts:manage`, `datasets:write` with `tables` or `detections`, and `detections:write` with `detections`.",
     params(("id" = String, Path, format = "uuid", description = "Outpost id")),
     request_body = OutpostUpdate,
     responses(
@@ -286,7 +287,7 @@ async fn detail(
         (status = 400, description = "Invalid `keep_rows_hours`, `journal_stream` or `approvals` (`routing.<field>`)", body = ErrorDetail),
         (status = 403, description = "Missing permission (`access-denied`)", body = ErrorDetail),
         (status = 404, description = "Not in this org (`outpost-not-found`, `dataset-not-found`), or a subscription this outpost does not announce", body = ErrorDetail),
-        (status = 409, description = "More series than an org follows (`outpost-series-limit`), or a Table an import fills (`dataset-reserved`)", body = ErrorDetail)
+        (status = 409, description = "More series than an org follows (`outpost-series-limit`), a subscription whose policy lets no rule run (`outpost-detections-closed`), or a Table an import fills (`dataset-reserved`)", body = ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -322,18 +323,18 @@ async fn update(
         if !org.can("datasets:write") {
             return Err(crate::auth::access_denied("datasets:write"));
         }
-        match outpost_series::bind(&ctx.db, org.org.id, id, tables).await {
-            Ok(()) => {}
-            Err(BindError::Unknown) => return Err(not_found()),
-            Err(BindError::Table(e)) => return super::datasets::dataset_error(e),
-            Err(BindError::TooMany) => {
-                return Err(super::coded_error(
-                    StatusCode::CONFLICT,
-                    err_codes::OUTPOST_SERIES_LIMIT,
-                    "The subscriptions with a Table add up to more series than an org follows",
-                    Some(serde_json::json!({ "max": SERIES_MAX })),
-                ))
+        if let Err(e) = outpost_series::bind(&ctx.db, org.org.id, id, tables).await {
+            return bind_error(e);
+        }
+    }
+    if let Some(detections) = &body.detections {
+        for needed in ["detections:write", "datasets:write"] {
+            if !org.can(needed) {
+                return Err(crate::auth::access_denied(needed));
             }
+        }
+        if let Err(e) = outpost_series::detect(&ctx.db, org.org.id, id, detections).await {
+            return bind_error(e);
         }
     }
     let view = outposts::update(&ctx.db, org.org.id, id, &body)
@@ -752,11 +753,11 @@ async fn finish(
     tag = "outposts",
     operation_id = "outpost_series_write",
     summary = "Give one finished step of a subscription",
-    description = "Called by the outpost that follows the stream. The rows go to the Table a person chose for this subscription, then to the metrics, where an identifier stands for each entity. A step already kept changes nothing.",
+    description = "Called by the outpost that follows the stream. What the detection rules found goes to the Table of the findings, and the rows go to the Table a person chose for this subscription, then to the metrics, where an identifier stands for each entity. A step already kept changes nothing.",
     request_body = OutpostSeries,
     responses(
         (status = 204, description = "Kept"),
-        (status = 400, description = "Invalid `at` or `rows`", body = ErrorDetail),
+        (status = 400, description = "Invalid `at`, `rows`, `findings` or `unseen`", body = ErrorDetail),
         (status = 401, description = "Unknown, revoked or expired certificate (`outpost-unauthorized`)", body = ErrorDetail),
         (status = 404, description = "A subscription this outpost does not announce (`outpost-not-found`)", body = ErrorDetail),
         (status = 409, description = "No Table chosen yet (`outpost-series-no-table`), or the Table refuses the rows (`dataset-schema-mismatch`, `dataset-quota`…)", body = ErrorDetail)
@@ -775,6 +776,26 @@ async fn series(
     }
 }
 
+fn bind_error(e: BindError) -> Result<Response> {
+    match e {
+        BindError::Unknown => Err(not_found()),
+        BindError::Invalid(field) => Ok(super::field_error(&field, err_codes::FIELD_INVALID)),
+        BindError::Table(e) => super::datasets::dataset_error(e),
+        BindError::TooMany => Err(super::coded_error(
+            StatusCode::CONFLICT,
+            err_codes::OUTPOST_SERIES_LIMIT,
+            "The subscriptions with a Table add up to more series than an org follows",
+            Some(serde_json::json!({ "max": SERIES_MAX })),
+        )),
+        BindError::Closed(name) => Err(super::coded_error(
+            StatusCode::CONFLICT,
+            err_codes::OUTPOST_DETECTIONS_CLOSED,
+            "The policy of the outpost lets no rule run on this subscription",
+            Some(serde_json::json!({ "name": name })),
+        )),
+    }
+}
+
 fn series_error(e: SeriesError) -> Result<Response> {
     match e {
         SeriesError::Unknown => Err(not_found()),
@@ -783,6 +804,12 @@ fn series_error(e: SeriesError) -> Result<Response> {
             StatusCode::CONFLICT,
             err_codes::OUTPOST_SERIES_NO_TABLE,
             "Nobody chose a Table for this subscription yet",
+            None,
+        )),
+        SeriesError::Busy => Err(super::coded_error(
+            StatusCode::SERVICE_UNAVAILABLE,
+            err_codes::DETECTION_RULES_BUSY,
+            "The detection rules of the org are busy; try again in a moment.",
             None,
         )),
         SeriesError::Table(e) => super::datasets::dataset_error(e),
@@ -817,6 +844,36 @@ async fn series_start(
     }
 }
 
+#[utoipa::path(
+    post,
+    path = "/api/v1/outpost/rules",
+    tag = "outposts",
+    operation_id = "outpost_rules_read",
+    summary = "Read the detection rules of a subscription",
+    description = "Called by the outpost that follows a stream its policy opens to the rules. Answers those of the org that are on, whole, with what the stream carries: the outpost runs them at the client.",
+    request_body = OutpostRulesAsk,
+    responses(
+        (status = 200, body = OutpostRules),
+        (status = 204, description = "The same as `digest`"),
+        (status = 401, description = "Unknown, revoked or expired certificate (`outpost-unauthorized`)", body = ErrorDetail),
+        (status = 404, description = "A subscription this outpost does not announce (`outpost-not-found`)", body = ErrorDetail),
+        (status = 503, description = "The rules of the org are busy (`detection-rules-busy`)", body = ErrorDetail)
+    ),
+    security(())
+)]
+async fn rules(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    Json(body): Json<OutpostRulesAsk>,
+) -> Result<Response> {
+    let who = principal(&ctx, &headers).await?;
+    match outpost_series::rules(&ctx.db, &who, &body).await {
+        Ok(Some(rules)) => format::json(rules),
+        Ok(None) => Ok(StatusCode::NO_CONTENT.into_response()),
+        Err(e) => series_error(e),
+    }
+}
+
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
     #[openapi(
@@ -837,7 +894,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             claim,
             finish,
             series,
-            series_start
+            series_start,
+            rules
         ),
         components(schemas(
             OutpostView,
@@ -857,6 +915,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             OutpostOutcome,
             OutpostSubscription,
             OutpostSubscriptionView,
+            OutpostRulesAsk,
+            OutpostRules,
             OutpostSeries,
             OutpostSeriesRow
         ))
