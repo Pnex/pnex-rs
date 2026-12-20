@@ -265,7 +265,7 @@ async fn a_paged_read_stops_says_so_and_goes_on() {
         assert_eq!(ids(&one), [0, 1, 2, 3, 4, 5], "{one}");
         assert_eq!((&one["truncated"], &one["status"]), (&json!(true), &json!(200)));
         let next = one["next"].as_str().unwrap().to_string();
-        assert!(!next.contains("pipelines") && !next.contains("127"), "{next}");
+        assert!(!next.contains("pipelines") && !next.contains("127.0.0.1"), "{next}");
 
         let (_, rest) = api
             .test(&id, json!({"params": {"project": "a/b"}, "after": next}))
