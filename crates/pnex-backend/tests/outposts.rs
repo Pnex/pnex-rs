@@ -948,7 +948,9 @@ async fn rules_reach_the_stream_its_policy_opens_and_what_they_find_is_kept_once
         both["tables"] = json!({ "logins": ids[0] });
         let (s, seen) = e.user(&e.alice, "PATCH", &path, both).await;
         assert_eq!(s, 200, "{seen}");
-        assert_eq!(seen["detections"], on("found", "sysmon")["detections"], "as it is written");
+        let mut written = on("found", "sysmon")["detections"].clone();
+        written["logins"]["cases"] = json!({ "from": "high" });
+        assert_eq!(seen["detections"], written, "as it is written, with the level that asks");
 
         // Only the rules that are on, whole, and only when they changed.
         let sigma = "title: Log cleared\nlevel: high\nauthor: A. Writer\nlogsource: { product: windows }\n\
