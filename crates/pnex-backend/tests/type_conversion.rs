@@ -404,3 +404,59 @@ async fn a_pack_ships_its_conversions_or_does_not_upgrade() {
     })
     .await;
 }
+
+/// SEC-132: the YAML of a pack is not a way around a step kept to a person (D1411).
+#[tokio::test]
+#[serial]
+async fn a_machine_imports_no_pack_that_lifts_a_step_kept_to_a_person() {
+    with_app(|server, alice, _| async move {
+        let org = personal_org(&server, &alice).await;
+        let own = common::mint_token(&common::TokenSpec {
+            sub: "00000000-0000-0000-0000-00000000000a".into(),
+            issuer: format!("{}/auth/v1/", std::env::var("RAUTHY_URL").unwrap()),
+            audience: json!(["pnex", "https://pnex.example.com/api/v1/mcp"]),
+            ..Default::default()
+        });
+        let status = |by: Option<&str>| {
+            let mut signed = json!({ "from": "open", "to": "signed" });
+            if let Some(by) = by {
+                signed["by"] = json!(by);
+            }
+            json!([{ "key": "status", "kind": "enum", "values": ["open", "signed"],
+                "transitions": [{ "to": "open" }, signed] }])
+        };
+        let typed = |version: &str, by: Option<&str>| {
+            json!({ "key": "claims", "name": "Claims", "version": version,
+                "types": [{ "key": "claim", "name": "Claim", "properties": status(by) }] })
+        };
+        let extended = |version: &str, by: Option<&str>| {
+            json!({ "key": "signed_media", "name": "Signed media", "version": version,
+                "extends": [{ "type": "media_asset", "properties": status(by) }] })
+        };
+        let import = |token: &str, pack: Value| {
+            let req = server
+                .post("/api/v1/ontology/import")
+                .add_header("Authorization", format!("Bearer {token}"))
+                .add_header("X-Org-Id", org.to_string())
+                .text(pack.to_string());
+            async move {
+                let res = req.await;
+                (res.status_code().as_u16(), res.text())
+            }
+        };
+        for pack in [&typed as &dyn Fn(&str, Option<&str>) -> Value, &extended] {
+            let (st, e) = import(&alice, pack("1.0.0", Some("human"))).await;
+            assert_eq!(st, 200, "{e}");
+            let (st, e) = import(&own, pack("1.1.0", None)).await;
+            assert!(
+                st == 403 && e.contains("ontology-transition-performer"),
+                "{st} {e}"
+            );
+            let (st, e) = import(&own, pack("1.2.0", Some("human"))).await;
+            assert_eq!(st, 200, "nothing lifted: {e}");
+            let (st, e) = import(&alice, pack("1.3.0", None)).await;
+            assert_eq!(st, 200, "a person decides: {e}");
+        }
+    })
+    .await;
+}

@@ -2082,11 +2082,12 @@ async fn export(State(ctx): State<AppContext>, org: OrgContext) -> Result<Respon
     tag = "ontology",
     operation_id = "ontology_import",
     summary = "Import a pack from YAML",
-    description = "Installs a pack given as YAML text (schema as code): creates or versions its object types, link types and page templates in the org. Its `conversions` say what becomes of the stored values a new version refuses; only a person may import a pack that has some. Body up to 512 KiB. Org owner or admin only.",
+    description = "Installs a pack given as YAML text (schema as code): creates or versions its object types, link types and page templates in the org. Its `conversions` say what becomes of the stored values a new version refuses; only a person may import a pack that has some, or that changes a transition kept to a performer (403 `ontology-transition-performer`). Body up to 512 KiB. Org owner or admin only.",
     request_body(content = String, content_type = "application/yaml", description = "Pack YAML"),
     responses(
         (status = 200, body = pnex_core::ontology::api::PackView),
         (status = 400, description = "Not UTF-8, unreadable YAML or invalid content (field → token)", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`ontology-transition-performer`: a machine would change a step kept to a performer", body = crate::openapi::ErrorDetail),
         (status = 409, description = "`ontology-already-exists`, `ontology-system-read-only`, or `ontology-type-breaking` (args.breaking): the new version would make stored values wrong, nothing is written", body = crate::openapi::ErrorDetail),
         (status = 413, description = "Body over the limit")
     ),
@@ -2105,6 +2106,9 @@ async fn import(
         Err(e) => return onto_error(e),
     };
     if let Err(e) = person_converts(&org, !pack.conversions.is_empty()) {
+        return onto_error(e);
+    }
+    if let Err(e) = packs::check_performers(&ctx.db, org.org.id, org.performer, &pack).await {
         return onto_error(e);
     }
     reply(packs::install(&ctx.db, org.org.id, Some(org.auth.user.id), &pack).await)

@@ -1219,6 +1219,44 @@ async fn upgraded_extension(
     Ok((props, conv))
 }
 
+/// Before the import of `pack` asked by `performer`: the definitions it writes keep every
+/// step reserved to a performer, unless a person asks (D1411, SEC-132).
+pub async fn check_performers(
+    db: &DatabaseConnection,
+    org_id: i64,
+    performer: Option<pnex_core::ontology::schema::Performer>,
+    pack: &Pack,
+) -> Result<()> {
+    let s = schema(db, org_id).await?;
+    let before = packs::Entity::find()
+        .filter(packs::Column::OrgId.eq(org_id))
+        .filter(packs::Column::Key.eq(pack.key.as_str()))
+        .one(db)
+        .await?
+        .as_ref()
+        .map(last_shipped)
+        .unwrap_or_default();
+    let display = display_layer(db, org_id, &pack.key).await?;
+    let mut ignored = Vec::new();
+    for t in &pack.types {
+        let def = upgraded_type(db, org_id, &s, &before, &display, pack, t, &mut ignored).await?;
+        types::check_performers(db, org_id, performer, &def).await?;
+    }
+    for (i, e) in pack.extends.iter().enumerate() {
+        let Some(local) = s.object_type(&e.type_key) else {
+            continue;
+        };
+        let (properties, _) =
+            upgraded_extension(db, org_id, &s, &display, pack, i, &mut ignored).await?;
+        let def = ObjectTypeDef {
+            properties,
+            ..local.clone()
+        };
+        types::check_performers(db, org_id, performer, &def).await?;
+    }
+    Ok(())
+}
+
 /// Properties (`<type>.<key>`) whose stored values this version of the pack would make
 /// wrong, its own conversions applied (D1437). Reads only.
 async fn breaking(
