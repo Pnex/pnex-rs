@@ -1557,10 +1557,13 @@ Choix de Shan. Chaque personne garde ses filtres pour s'en servir à nouveau. Se
 - Le partage va à une personne, à une équipe ou à l'org.
 - Partager un filtre ne donne jamais accès à un objet. Chacun voit ses seuls objets.
 - L'auteur fait d'un filtre un ensemble d'objets de l'org s'il a le droit de créer un ensemble.
+- Quand l'auteur quitte l'org, ses filtres jamais partagés sont effacés. Un filtre partagé continue de servir. Un administrateur peut le reprendre à son nom ou l'effacer (choix de Shan, 2026-12-20).
 
 ### D1441 — L'ensemble d'objets est une notion de l'org, l'explorateur la montre (E5, E13)
 
 Choix de Shan, qui étend D434. Un ensemble nommé sert aux applications, règles, flows, pages, tableaux de bord et agents. Il se calcule avec les droits du lecteur.
+
+Tout membre peut créer un ensemble et se servir de ceux des autres. Seuls son auteur et un administrateur le modifient ou l'effacent, car des applications et des règles en dépendent (choix de Shan, 2026-12-20).
 
 Dans l'onglet Objets, une personne doit pouvoir :
 
@@ -1708,8 +1711,8 @@ Ces exigences suivent la liste du §7.
 | `POST /objects/{id}/actions/{key}` | `write_role` du type | rend les objets et liens modifiés |
 | `POST /objects/{id}/actions/{key}/check` | `write_role` du type | essai à blanc |
 | `POST /action-runs/{id}/undo` | auteur ou `admin` | annule (D1439) |
-| `/filters`, `/filters/{id}`, `/filters/{id}/share` | auteur seul en écriture | filtres enregistrés |
-| `/object-sets`, `/object-sets/{id}` | `ontology:read`, `ontology:write` | ensembles de l'org |
+| `/filters`, `/filters/{id}`, `/filters/{id}/share` | auteur seul en écriture, ou `admin` si l'auteur est parti | filtres enregistrés |
+| `/object-sets`, `/object-sets/{id}` | `ontology:read`, `ontology:write` pour créer, auteur ou `admin` pour modifier | ensembles de l'org |
 | `/scenarios`, `/scenarios/{id}/submit` | `ontology:write` | scénarios |
 | `/branches`, `/branches/{id}/merge` | `ontology.schema:write` | branches |
 
@@ -1725,9 +1728,8 @@ Le tableau de D563 reçoit trois lignes. Leur mode par défaut est `human` :
 
 Ces choix reviennent à Shan.
 
-1. **Auteur parti (D1440)** : que devient un filtre partagé quand son auteur quitte l'org ? Proposition : un administrateur le reprend ou l'efface.
-2. **Attributs (D1442)** : viennent-ils seulement de PNeX, ou aussi de l'annuaire de l'org ?
-3. **Propriété composée (D1445)** : écartée aujourd'hui. Rouvrir si un pack a un vrai cas.
+1. **Attributs (D1442)** : viennent-ils seulement de PNeX, ou aussi de l'annuaire de l'org ?
+2. **Propriété composée (D1445)** : écartée aujourd'hui. Rouvrir si un pack a un vrai cas.
 
 ## Annexe A — Ontologie et stockage graphe
 
