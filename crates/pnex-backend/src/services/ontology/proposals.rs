@@ -37,8 +37,10 @@ const COLUMNS: &str = "p.id, p.kind, p.status, p.type_key, p.target_id, p.source
          AND f.id::text = split_part(split_part(p.origin, ':', 2), '@', 1)) \
        WHEN 'agent' THEN (SELECT a.name FROM agents a WHERE a.org_id = p.org_id \
          AND a.id::text = split_part(p.origin, ':', 2)) \
-       WHEN 'assistant' THEN (SELECT w.full_name FROM users w WHERE w.id::text = split_part(p.origin, ':', 2)) \
-       WHEN 'manual' THEN (SELECT w.full_name FROM users w WHERE w.id::text = split_part(p.origin, ':', 2)) \
+       WHEN 'assistant' THEN (SELECT w.full_name FROM users w JOIN organization_members m ON m.user_id = w.id \
+         AND m.org_id = p.org_id WHERE w.id::text = split_part(p.origin, ':', 2)) \
+       WHEN 'manual' THEN (SELECT w.full_name FROM users w JOIN organization_members m ON m.user_id = w.id \
+         AND m.org_id = p.org_id WHERE w.id::text = split_part(p.origin, ':', 2)) \
      END AS origin_name, \
      p.assignee_kind, p.assignee_ref, p.due_at, p.expires_at, p.escalated_at, p.approval, \
      p.before";
