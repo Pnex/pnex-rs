@@ -247,6 +247,7 @@ mod m20261220_000252_object_sets;
 mod m20261220_000260_detection_rules;
 mod m20261220_000261_stream_detection;
 mod m20261220_000262_detection_sources;
+mod m20261220_000263_detection_exceptions;
 
 pub struct Migrator;
 
@@ -490,6 +491,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261220_000260_detection_rules::Migration),
             Box::new(m20261220_000261_stream_detection::Migration),
             Box::new(m20261220_000262_detection_sources::Migration),
+            Box::new(m20261220_000263_detection_exceptions::Migration),
         ]
     }
 }

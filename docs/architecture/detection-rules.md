@@ -1,4 +1,4 @@
-# Règles de détection sur les événements (D1453–D1473)
+# Règles de détection sur les événements (D1453–D1475)
 
 | | |
 |---|---|
@@ -24,7 +24,7 @@ PNeX reprend le format public Sigma et toutes les règles du projet SigmaHQ. Une
 | **Source d'événements** | Produit, catégorie et service d'un flux : `windows` et `process_creation`, par exemple. Une règle nomme la source qu'elle lit. |
 | **Correspondance de champs** | Liste qui relie les noms de champs d'un flux aux noms que les règles lisent. |
 | **Modèle** | Règle qui porte une valeur à fournir, écrite `%nom%`. Exemple : la liste des comptes d'administration. |
-| **Exception** | Objet séparé qui écarte des événements connus pour une ou plusieurs règles. La règle ne change pas. |
+| **Exception** | Entrée de `spec.exceptions` qui écarte des événements attendus. Le texte Sigma de la règle ne change pas. |
 | **Cas de test** | Événement réel, avec la règle qu'il doit déclencher ou non. |
 | **Constat** | Résultat d'une règle pour un objet et un pas : la règle, sa version, les champs de groupe et le compte. |
 | **Enchaînement** | Règle qui relie plusieurs règles dans le temps. Exemple : dix échecs, puis un succès. |
@@ -195,11 +195,27 @@ flowchart TD
   E -->|non| N
 ```
 
-La suite reprend D1399 : une proposition par épisode, une personne décide. L'org change le seuil de gravité. Elle peut aussi demander un flow pour toutes les gravités.
+La suite reprend D1399 : une personne décide. L'org change le seuil de gravité sur chaque flux (`cases.from`), jusqu'à « jamais ». Elle peut aussi demander un flow pour toutes les gravités.
+
+- **Objet connu** : le flux dit le type d'objet, la propriété unique et la partie de l'entité qui le nomment (`cases.object_type`, `cases.key`, `cases.by`). Sans ce réglage, la proposition porte l'entité en texte.
+- **Une question par entité** (D1474) : une règle qui se déclenche ensuite rejoint la proposition ouverte. Après une décision, les règles déjà nommées restent muettes un jour pour cette entité. Une règle nouvelle pose une nouvelle question, dans le dossier de la première si elle est acceptée.
+- **Afflux** : un pas pose 20 questions au plus, les plus graves d'abord. Les autres entités partagent une seule question, qui nomme chaque règle et son compte. La Table garde toutes les lignes.
+- **Échec** : si l'objet ou sa clé n'existe plus, la proposition part avec l'entité en texte.
 
 ### 3.6 Exceptions et réglage prouvé
 
-Une exception est un objet à part (`kind: DetectionException`), au format des filtres Sigma. Une nouvelle version de la règle ne l'efface donc pas.
+Une exception est une entrée de `spec.exceptions`, dans le manifeste de la règle (D1475). Son contenu est la section `filter` d'un filtre Sigma, sans `rules`. Une nouvelle version de la source change seulement `spec.rule`, donc elle n'efface pas l'exception.
+
+```yaml
+spec:
+  enabled: true
+  exceptions:
+    - reason: Sauvegarde de nuit
+      until: 2027-03-20
+      filter:
+        selection: { SubjectUserName: svc-backup }
+        condition: not selection
+```
 
 ```mermaid
 sequenceDiagram
@@ -215,7 +231,9 @@ sequenceDiagram
 ```
 
 - **Preuves** : l'exception cite 3 rejets au moins, de 2 personnes au moins, comme une compétence apprise (D1135).
-- **Fin de vie** : une exception porte une date de fin. Sans date, une personne écrit pourquoi.
+- **Fin de vie** : une exception porte une date de fin (`until`, en UTC). Sans date, une personne écrit pourquoi (`reason`). Le lendemain de la date, la règle voit de nouveau ces événements.
+- **Essai** : l'essai d'un texte dit si la règle se déclenche et si une exception écarte l'événement.
+- **Limite** : une règle porte 50 exceptions au plus. Une exception vaut pour sa règle seule.
 - **Limite** : PNeX n'a pas l'événement rejeté (§3.4). L'agent lit seulement les champs du constat. Un cas de test plus précis vient du client, qui colle l'événement.
 
 ### 3.7 Enchaînements
@@ -286,13 +304,15 @@ Dans le périmètre choisi par Shan, forme proposée :
 
 Proposées :
 
-- **D1460** — Une règle de détection et une exception sont des objets à manifeste (`DetectionRule`, `DetectionException`). La correspondance est un réglage du flux (D1472).
+- **D1460** — Une règle de détection est un objet à manifeste (`DetectionRule`). La correspondance est un réglage du flux (D1472).
 - **D1461** — Le document Sigma reste mot pour mot dans l'objet. PNeX n'invente pas de format.
 - **D1462** — Les noms de champs vivent dans la correspondance, jamais dans une règle modifiée.
 - **D1467** — Le lecteur `code` donne `records: contents`, utile à tout fichier texte d'un dépôt.
 - **D1468** — Un constat est une série avec une colonne `rule` (D1393). Aucune seconde mécanique d'envoi.
 - **D1472** — Le flux déclare sa source Sigma, sa correspondance de champs et sa Table des constats. Une règle qui demande une autre source ne tourne pas sur ce flux. Une règle qui demande une précision que le flux ne donne pas tourne quand même : PNeX préfère un constat de trop à un angle mort. D1472 remplace la liste de flux dans la règle et l'objet `FieldMapping`.
 - **D1473** — Le catalogue est l'ensemble des règles désactivées de l'org, pas une Table à part. Une seule liste, un seul droit et un seul historique suffisent.
+- **D1474** — Une entité d'un flux porte une seule question ouverte. Les règles suivantes la rejoignent, et une règle décidée reste muette un jour.
+- **D1475** — Une exception vit dans le manifeste de sa règle, pas dans un objet à part. Elle hérite des versions, des droits, de l'historique et de la proposition de mise à jour. Une exception commune à plusieurs règles se répète dans chacune. Un objet commun se justifie si une org en répète beaucoup.
 - **D1469** — Une règle retirée par SigmaHQ reste active chez l'org. Une proposition demande de la désactiver.
 - **D1470** — Le pack `detection` porte les techniques ATT&CK comme objets, reliés aux règles et aux dossiers.
 
@@ -316,9 +336,9 @@ Réglage selon D563 :
 | Proposition `detection_rule_update` | Nouveau texte ou retrait d'une règle activée ou modifiée |
 | `POST /api/v1/detection-rules/test` | Essai d'un texte sur un événement, sans rien garder |
 | Outils `list_`, `get_`, `test_`, `create_` et `update_detection_rule` | L'assistant écrit un brouillon |
-| `kind: DetectionRule`, `DetectionException` | Manifestes, donc `pnex apply`, `diff` et `get` |
+| `kind: DetectionRule` | Manifeste, donc `pnex apply`, `diff` et `get` |
 | `detections: true` dans `subscriptions` | Accord du client, dans la politique de l'outpost |
-| `detections` dans `PATCH /api/v1/outposts/{id}` | Source, correspondance et Table des constats d'un abonnement. Droits `outposts:manage`, `detections:write` et `datasets:write` |
+| `detections` dans `PATCH /api/v1/outposts/{id}` | Source, correspondance, Table des constats et suite (`cases`) d'un abonnement. Droits `outposts:manage`, `detections:write` et `datasets:write` |
 | `webhook.series.detection` dans un connecteur | Le même réglage pour un webhook |
 | `POST /api/v1/outpost/rules` | L'outpost lit les règles d'un abonnement. Réponse 204 si elles n'ont pas changé |
 | Table des constats | `at`, `series`, `entity` (JSON), `rule`, `title`, `level`, `author`, `rule_version`, `count`, `stream`, `environment` |
@@ -331,13 +351,13 @@ Réglage selon D563 :
 | **DR1** ✅ | Moteur, objet, versions, manifeste, page avec un essai sur un événement, outils de l'assistant | 3 807 règles lues sur 3 807, 470 cas vus sur 474 |
 | **DR2** ✅ | Pack `detection`, lecteur `contents`, tags dans le connecteur `git`, lien vers la source, propositions de mise à jour (D1471), activation en lot | Une seconde lecture sans changement ne fait rien |
 | **DR3** ✅ | Moteur dans l'outpost et le webhook, correspondances, champs manquants, constats | Une ligne coupée ne perd ni ne double un constat. Moteur seul, sur 16 cœurs : 118 000 événements par seconde avec 1 815 règles, 95 000 avec 3 048. Reste à mesurer : la chaîne Kafka entière, avec un mélange réel d'événements |
-| **DR4** | Gravité vers proposition, exceptions | Une attaque jouée donne un seul dossier |
+| **DR4** ✅ | Gravité vers proposition, exceptions | Une attaque jouée donne un seul dossier |
 | **DR5** | Couverture ATT&CK | Une source coupée passe à « aveugle » |
 | **DR6** | Enchaînements | Dix échecs puis un succès, avec un arrêt au milieu |
 | **DR7** | Réglage assisté et prouvé | Une exception trop large est refusée |
 | **DR8** | Règles pour les agents IA | Une injection connue met l'action en attente |
 
-Ordre : DR4, puis DR5 à DR8.
+Ordre : DR5 à DR8.
 
 Questions :
 

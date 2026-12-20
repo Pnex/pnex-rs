@@ -291,7 +291,7 @@ async fn create(
         // Two rules of one title: the id of each tells them apart.
         key.truncate(55);
         key = format!("{key}_{}", &text_sha(&format!("{}:{}", f.repo, f.id))[..8]);
-        text = manifest(&key, false, &doc.spec.values, &doc.spec.rule);
+        text = manifest(&key, &doc.spec);
     }
     let id = Uuid::new_v4();
     let mut values = vec![id.into(), org_id.into(), key.clone().into()];
@@ -305,9 +305,10 @@ async fn create(
     ]);
     db.execute_raw(stmt(
         "INSERT INTO detection_rules (id, org_id, key, name, enabled, level, author, source, \
-           tags, text_sha, upstream_repo, upstream_id, upstream_ref, upstream_path, \
-           upstream_by, upstream_sha) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $10)",
+           tags, text_sha, exception_ends, upstream_repo, upstream_id, upstream_ref, \
+           upstream_path, upstream_by, upstream_sha) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::text[]::date[], $12, $13, $14, \
+           $15, $16, $10)",
         values,
     ))
     .await?;
@@ -436,7 +437,9 @@ pub async fn accept(
     let next = match text("change") {
         Some("gone") if !rule.enabled => None,
         Some("gone") => Some(with_enabled(&rule.document, false).unwrap_or_else(|| {
-            manifest(&rule.key, false, &current.spec.values, &current.spec.rule)
+            let mut off = current.spec.clone();
+            off.enabled = false;
+            manifest(&rule.key, &off)
         })),
         // Taken on the page of the rule meanwhile.
         _ if text("to") == Some(&now) => None,

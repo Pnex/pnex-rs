@@ -4,8 +4,9 @@
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::detection::{
-    manifest, parse, with_enabled, with_rule, DetectionLevel, DetectionRule, DetectionTestResult,
-    DetectionUpstream, DetectionViolation, SwitchedDetectionRules,
+    manifest, parse, with_enabled, with_exception, with_rule, DetectionException, DetectionLevel,
+    DetectionRule, DetectionTestResult, DetectionUpstream, DetectionViolation,
+    SwitchedDetectionRules,
 };
 
 use crate::api;
@@ -21,6 +22,7 @@ use crate::components::crud::layout::{ListLayout, DANGER_BTN};
 use crate::components::crud::pager::{ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
+use crate::components::detection_fields::level_label;
 use crate::components::editor_shell::{EditorShell, EditorStatus, StatusTone};
 use crate::components::icons;
 use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
@@ -50,17 +52,6 @@ const STARTER_EVENT: &str = "{\n  \"EventID\": 1102\n}\n";
 
 fn open(id: String) {
     navigator().push(Route::DetectionRules { id });
-}
-
-fn level_label(l: DetectionLevel) -> String {
-    match l {
-        DetectionLevel::Critical => t!("detect-level-critical"),
-        DetectionLevel::High => t!("detect-level-high"),
-        DetectionLevel::Medium => t!("detect-level-medium"),
-        DetectionLevel::Low => t!("detect-level-low"),
-        DetectionLevel::Informational => t!("detect-level-informational"),
-    }
-    .to_string()
 }
 
 fn state_label(on: bool) -> String {
@@ -560,12 +551,9 @@ fn RuleEditor(id: String) -> Element {
             return;
         };
         let key: String = doc.metadata.name.chars().take(59).collect();
-        let document = manifest(
-            &format!("{key}_copy"),
-            false,
-            &doc.spec.values,
-            &doc.spec.rule,
-        );
+        let mut spec = doc.spec;
+        spec.enabled = false;
+        let document = manifest(&format!("{key}_copy"), &spec);
         busy.set(true);
         spawn(async move {
             match api::detection_rules::create(document).await {
@@ -643,6 +631,7 @@ fn RuleEditor(id: String) -> Element {
                             }
                         }
                         Facts { rule: rule.clone() }
+                        Exceptions { document: text, can_write }
                         if can_write {
                             Try { document: text }
                         }
@@ -722,6 +711,75 @@ fn Facts(rule: DetectionRule) -> Element {
     }
 }
 
+/// Days an exception lasts when nobody says more.
+const EXCEPTION_DAYS: i64 = 90;
+
+/// The exceptions of the text on screen, and one more to fill in.
+#[component]
+fn Exceptions(document: Signal<String>, can_write: bool) -> Element {
+    let today = chrono::Utc::now().date_naive();
+    let day = |d: chrono::NaiveDate| d.format("%Y-%m-%d").to_string();
+    let now = day(today);
+    let until = day(today + chrono::Duration::days(EXCEPTION_DAYS));
+    let doc = parse(&document.read());
+    let readable = doc.is_ok();
+    let all = doc.map(|d| d.spec.exceptions).unwrap_or_default();
+    let add = move |_| {
+        let one = DetectionException {
+            reason: t!("detect-exception-reason").to_string(),
+            until: Some(until.clone()),
+            filter: [
+                (
+                    "selection".to_string(),
+                    serde_json::json!({ "User": "svc-backup" }),
+                ),
+                ("condition".to_string(), "not selection".into()),
+            ]
+            .into(),
+        };
+        let next = with_exception(&document.peek(), &one);
+        match next {
+            Some(text) => document.set(text),
+            None => toasts::error(t!("detect-exception-by-hand").to_string()),
+        }
+    };
+    rsx! {
+        section { class: "space-y-2 text-sm", "data-testid": "detection-exceptions",
+            h3 { class: FIELD_LABEL, {t!("detect-exceptions")} }
+            if all.is_empty() {
+                p { class: FIELD_HELP, {t!("detect-exceptions-none")} }
+            }
+            ul { class: "space-y-1",
+                for (i, e) in all.into_iter().enumerate() {
+                    li { key: "{i}", class: "break-words text-ink",
+                        "{e.reason} "
+                        span { class: "text-slate",
+                            {
+                                match e.until.clone() {
+                                    None => t!("detect-exception-no-end").to_string(),
+                                    Some(day) if e.holds(&now) => {
+                                        t!("detect-exception-until", day : day).to_string()
+                                    }
+                                    Some(day) => t!("detect-exception-ended", day : day).to_string(),
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if can_write {
+                button {
+                    class: BTN_SECONDARY_SM,
+                    r#type: "button",
+                    disabled: !readable,
+                    onclick: add,
+                    {t!("detect-exception-add")}
+                }
+            }
+        }
+    }
+}
+
 /// The text on screen, saved or not, on one event.
 #[component]
 fn Try(document: Signal<String>) -> Element {
@@ -782,6 +840,8 @@ fn Try(document: Signal<String>) -> Element {
                         p { class: "font-medium text-ink",
                             if r.matched {
                                 {t!("detect-matched")}
+                            } else if r.excepted {
+                                {t!("detect-excepted")}
                             } else {
                                 {t!("detect-not-matched")}
                             }

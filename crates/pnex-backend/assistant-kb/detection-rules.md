@@ -32,8 +32,13 @@ Then say what the events are, in the words of the rules (product, category, serv
 
 A finding is one row per rule, entity and step: the title, level and author of the rule, the entity and a count. The event is never kept. **Fields never seen in these events** lists what the rules read and the stream never carried: those rules may never find anything.
 
+**What follows a finding.** **Propose in a case from** sets the level, on each stream: `High` at first, or **Never, the Table is enough**. From that level, **To validate** gets one question per entity. A rule that matches later on the same entity joins the open question. Once someone decided, the rules it named stay quiet for a day on that entity. Say which object type and which property hold the entity (a server by its name): the question then goes to the open cases that hold this object. Otherwise, accepting opens a new case. A step asks 20 questions at most, the worst first; the others share one, and the Table keeps every row.
+
+**Exceptions.** An exception leaves out events that you expect, and the Sigma rule stays as its author wrote it. **Add an exception** in the editor puts one to fill in: `reason`, `until` (its last day, UTC) and `filter`, with a `selection` and `condition: not selection`. Without `until`, `reason` is asked. **Try** says when an exception leaves the event out. An exception is about its rule only, and a new text from the source keeps it.
+
 **The document.** `apiVersion: pnex.io/v1`, `kind: DetectionRule`, `metadata.name` (the key, fixed after creation) and `spec`:
 - `enabled`;
+- `exceptions`: see above, 50 at most;
 - `values`: what each `%name%` of a template stands for, `values: { admins: [svc-backup] }`. A rule with `|expand` cannot be turned on without its values;
 - `rule`: the Sigma rule, with `title`, `author`, `logsource`, `detection`, `level` and `tags` (`attack.t1070.001` is an ATT&CK technique).
 
@@ -51,6 +56,8 @@ The licence of the public Sigma rules asks to keep their author: PneX shows it b
 - ***hook-rules-slow*.** The rules take more than five seconds on one call of a webhook: send smaller calls, say the product and category of the events so that fewer rules run, or turn rules off. The sender keeps its events and sends them again.
 - ***detection-rules-busy*.** The rules of the organization are already at work, on its streams or on a try. Try again in a moment.
 - **A rule that is on finds nothing live.** Check that its source fits the stream, then read **Fields never seen in these events** and give the other names.
+- **The same question does not come back.** A rule already decided on stays quiet for a day on that entity; its findings are in the Table.
+- **A rule no longer sees known events.** Read its exceptions: one of them may be too wide. Press **Try** with the event.
 - ***detection-rule-key-taken*.** A rule has this key already: change `metadata.name`, or the title of a pasted rule.
 - ***detection-rule-version-conflict*.** Someone saved the rule since it was opened: copy your text, reload the page, then put your changes back.
 - ***detection-rules-changed*.** The list no longer has the number of rules you confirmed: look at it again, then press the button.

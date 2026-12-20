@@ -5,13 +5,14 @@
 pub mod stream;
 
 use pnex_core::detection::{
-    parse, DetectionDoc, DetectionLevel, DetectionMatch, DetectionTestResult, DetectionViolation,
-    FIELD_MAX_BYTES,
+    parse, DetectionDoc, DetectionException, DetectionLevel, DetectionMatch, DetectionTestResult,
+    DetectionViolation, FIELD_MAX_BYTES,
 };
 use rsigma_eval::pipeline::{parse_pipeline, Pipeline};
 use rsigma_eval::{Engine, EvalError, Event, JsonEvent, ResultBody, RuleFieldSet};
 use rsigma_parser::{
-    parse_sigma_yaml, Detection, Level, Modifier, SigmaCollection, SigmaRule, SigmaValue,
+    parse_sigma_yaml, Detection, FilterRule, Level, Modifier, SigmaCollection, SigmaRule,
+    SigmaValue,
 };
 use serde_json::{json, Value};
 
@@ -44,14 +45,30 @@ impl std::fmt::Debug for Rule {
 impl Rule {
     /// Everything a document may get wrong, in the words of its author's file.
     pub fn read(yaml: &str) -> Result<Self, Vec<DetectionViolation>> {
-        Self::read_for(yaml, &[])
+        Self::read_for(yaml, &[], "")
+    }
+
+    /// The same without the exceptions that ended before `today`, as `2027-03-20`.
+    pub fn read_on(yaml: &str, today: &str) -> Result<Self, Vec<DetectionViolation>> {
+        Self::read_for(yaml, &[], today)
     }
 
     /// The same on a stream that names its fields another way.
-    fn read_for(yaml: &str, naming: &[Pipeline]) -> Result<Self, Vec<DetectionViolation>> {
-        let doc = parse(yaml)?;
+    fn read_for(
+        yaml: &str,
+        naming: &[Pipeline],
+        today: &str,
+    ) -> Result<Self, Vec<DetectionViolation>> {
+        Self::of(parse(yaml)?, naming, today)
+    }
+
+    fn of(
+        doc: DetectionDoc,
+        naming: &[Pipeline],
+        today: &str,
+    ) -> Result<Self, Vec<DetectionViolation>> {
         let one = |code: &str, message: String| vec![DetectionViolation::rule(code, message)];
-        let read = parse_sigma_yaml(&doc.spec.rule).map_err(|e| one("sigma", e.to_string()))?;
+        let mut read = parse_sigma_yaml(&doc.spec.rule).map_err(|e| one("sigma", e.to_string()))?;
         let wrong: Vec<_> = read
             .errors()
             .map(|d| DetectionViolation::rule("sigma", d.message.clone()))
@@ -62,13 +79,24 @@ impl Rule {
         if !(read.correlations.is_empty() && read.filters.is_empty()) || read.rules.len() != 1 {
             return Err(vec![DetectionViolation::new("spec.rule", "one_rule")]);
         }
-        let regex_bytes = check_regexes(&read.rules[0])?;
-        let fields = RuleFieldSet::collect(&read, naming, false);
+        for (i, e) in doc.spec.exceptions.iter().enumerate() {
+            let filter = filter(e).map_err(|m| {
+                let at = format!("spec.exceptions[{i}].filter");
+                vec![DetectionViolation::new(at, "sigma").with(m)]
+            })?;
+            if e.holds(today) {
+                read.filters.push(filter);
+            }
+        }
+        let named = read.rules[0].detection.named.values();
+        let others = read.filters.iter().flat_map(|f| f.detection.named.values());
+        let regex_bytes = check_regexes(named.chain(others))?;
+        let fields = RuleFieldSet::collect(&read, naming, true);
         let fields = fields
             .iter()
             .filter(|(_, o)| {
-                o.sources
-                    .contains(&rsigma_eval::fields::FieldSource::Detection)
+                use rsigma_eval::fields::FieldSource::{Detection, Filter};
+                o.sources.contains(&Detection) || o.sources.contains(&Filter)
             })
             .map(|(name, _)| name.to_string())
             .collect::<Vec<_>>();
@@ -118,8 +146,14 @@ impl Rule {
         if let Some(waiting) = self.engine.rules_with_runtime_placeholders().first() {
             return Err(vec![missing(&waiting.placeholders)]);
         }
+        let borrowed = event;
         let event = JsonEvent::borrow(event);
         let found = self.engine.evaluate(&event);
+        let excepted = found.is_empty() && !self.doc.spec.exceptions.is_empty() && {
+            let mut plain = self.doc.clone();
+            plain.spec.exceptions.clear();
+            Self::of(plain, &[], "")?.test(borrowed)?.matched
+        };
         let fields = found.iter().flat_map(|r| match &r.body {
             ResultBody::Detection(d) => d.matched_fields.as_slice(),
             ResultBody::Correlation(_) => &[],
@@ -127,6 +161,7 @@ impl Rule {
         let text = |v: &Value| v.as_str().map_or_else(|| v.to_string(), str::to_string);
         Ok(DetectionTestResult {
             matched: !found.is_empty(),
+            excepted,
             fields: fields
                 .map(|f| DetectionMatch {
                     field: f.field.clone(),
@@ -141,6 +176,20 @@ impl Rule {
                 .collect(),
         })
     }
+}
+
+/// An exception as the Sigma filter of its rule.
+fn filter(e: &DetectionException) -> Result<FilterRule, String> {
+    // JSON is YAML. The source is asked by the reader only: the filter holds on its rule.
+    let text =
+        json!({ "title": "exception", "logsource": { "product": "any" }, "filter": e.filter });
+    let read = parse_sigma_yaml(&text.to_string()).map_err(|e| e.to_string())?;
+    if let Some(wrong) = read.errors().next() {
+        return Err(wrong.message.clone());
+    }
+    let mut filter = read.filters.into_iter().next().ok_or("no filter")?;
+    filter.logsource = None;
+    Ok(filter)
 }
 
 fn missing(names: &[String]) -> DetectionViolation {
@@ -177,9 +226,11 @@ fn engine(
 }
 
 /// The memory they may take together.
-fn check_regexes(rule: &SigmaRule) -> Result<usize, Vec<DetectionViolation>> {
+fn check_regexes<'a>(
+    named: impl Iterator<Item = &'a Detection>,
+) -> Result<usize, Vec<DetectionViolation>> {
     let (mut found, mut wildcards) = (Vec::new(), 0);
-    for d in rule.detection.named.values() {
+    for d in named {
         regexes(d, &mut found, &mut wildcards);
     }
     if found.len() > REGEX_MAX {
@@ -294,6 +345,36 @@ mod tests {
             .unwrap();
         assert!(!miss.matched);
         assert_eq!(miss.missing, ["EventID", "Host"]);
+    }
+
+    #[test]
+    fn an_exception_leaves_out_what_the_org_expects_until_its_last_day() {
+        let text = doc("  s:\n    EventID: 1102\n  condition: s\n");
+        let with = |filter: &str| {
+            let added = format!(
+                "spec:\n  values: {{ known: [svc] }}\n  exceptions:\n    - until: 2027-03-20\n      filter: {filter}\n"
+            );
+            text.replace("spec:\n", &added)
+        };
+        let known = with("{ selection: { User|expand: '%known%' }, condition: not selection }");
+        let event = |user: &str| json!({ "EventID": 1102, "User": user });
+        let on = |day: &str, user: &str| {
+            let r = Rule::read_on(&known, day)
+                .unwrap()
+                .test(&event(user))
+                .unwrap();
+            (r.matched, r.excepted)
+        };
+        assert_eq!(on("2027-03-20", "svc"), (false, true));
+        assert_eq!(on("2027-03-20", "eve"), (true, false));
+        assert_eq!(on("2027-03-21", "svc"), (true, false), "it ended");
+        let wrong = Rule::read(&with("{ selection: { User: a } }")).unwrap_err();
+        assert_eq!(
+            (wrong[0].path.as_str(), wrong[0].code.as_str()),
+            ("spec.exceptions[0].filter", "sigma")
+        );
+        let heavy = with("{ selection: { User|re: '(a{1000}){1000}' }, condition: not selection }");
+        assert!(Rule::read(&heavy).is_err(), "its expressions count too");
     }
 
     #[test]

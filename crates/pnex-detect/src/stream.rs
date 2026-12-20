@@ -85,18 +85,19 @@ pub fn named(name: &str) -> Option<(&str, i32)> {
 
 impl RuleSet {
     /// The rules this stream may carry, and the ids of those that cannot run with what is
-    /// wrong: one of them holds none of the rest.
+    /// wrong: one of them holds none of the rest. `today`: see [`Rule::read_on`].
     #[allow(clippy::type_complexity)]
     pub fn new(
         source: &DetectionSource,
         given: &[RunningRule],
+        today: &str,
     ) -> Result<(Self, Vec<(String, Vec<DetectionViolation>)>), DetectionViolation> {
         let naming = naming(source)?;
         let (mut names, mut compiled, mut wrong) = (Vec::new(), Vec::new(), Vec::new());
         let mut fields = std::collections::BTreeSet::new();
         let mut regex_bytes = 0;
         for r in given {
-            let rule = match Rule::read_for(&r.document, &naming) {
+            let rule = match Rule::read_for(&r.document, &naming, today) {
                 Ok(rule) => rule,
                 Err(v) => {
                     wrong.push((r.id.clone(), v));
@@ -240,7 +241,7 @@ mod tests {
             rule("blind", "product: windows", "Other", true),
             broken,
         ];
-        let (set, wrong) = RuleSet::new(&source, &given).unwrap();
+        let (set, wrong) = RuleSet::new(&source, &given, "2027-03-20").unwrap();
         assert_eq!((wrong.len(), wrong[0].0.as_str()), (1, "broken"));
         assert_eq!(set.len(), 3);
         let mut unseen = set.unseen();
@@ -269,13 +270,36 @@ mod tests {
     }
 
     #[test]
+    fn an_exception_reads_the_names_of_the_stream() {
+        let source = DetectionSource {
+            fields: [("User".to_string(), "user.name".to_string())].into(),
+            ..Default::default()
+        };
+        let mut r = rule("one", "product: windows", "EventID", true);
+        let added = "spec:\n  exceptions:\n    - until: 2027-03-20\n      \
+            filter: { selection: { User: svc }, condition: not selection }\n";
+        r.document = r.document.replace("spec:\n", added);
+        let found = |day: &str, user: &str| {
+            let (set, wrong) = RuleSet::new(&source, std::slice::from_ref(&r), day).unwrap();
+            assert!(wrong.is_empty(), "{wrong:?}");
+            let event = json!({ "EventID": 1102, "user": { "name": user } }).to_string();
+            set.find(event.as_bytes(), &mut set.unseen()).len()
+        };
+        assert_eq!(
+            (found("2027-03-20", "svc"), found("2027-03-20", "eve")),
+            (0, 1)
+        );
+        assert_eq!(found("2027-03-21", "svc"), 1);
+    }
+
+    #[test]
     fn an_unknown_naming_is_refused_and_the_known_ones_read() {
         let with = |n: &str| {
             let source = DetectionSource {
                 naming: Some(n.into()),
                 ..Default::default()
             };
-            RuleSet::new(&source, &[]).err().map(|v| v.path)
+            RuleSet::new(&source, &[], "").err().map(|v| v.path)
         };
         assert_eq!(with("nope").as_deref(), Some("naming"));
         for n in pnex_core::detection::NAMINGS {

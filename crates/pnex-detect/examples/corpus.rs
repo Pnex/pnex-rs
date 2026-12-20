@@ -57,7 +57,7 @@ fn measure(rules: &[RunningRule], events: &[Vec<u8>], product: &str, category: O
         ..Default::default()
     };
     let (before, start) = (memory(), Instant::now());
-    let (set, refused) = RuleSet::new(&source, rules).unwrap_or_else(|v| panic!("{v:?}"));
+    let (set, refused) = RuleSet::new(&source, rules, "").unwrap_or_else(|v| panic!("{v:?}"));
     let (built, memory) = (start.elapsed(), memory().saturating_sub(before));
     let (mut unseen, mut found, mut n) = (set.unseen(), 0, 0);
     let many: Vec<&[u8]> = events.iter().cycle().take(2048).map(|e| &e[..]).collect();

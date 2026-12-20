@@ -174,6 +174,7 @@ pub(super) fn SeriesFields(
             SeriesForm { s: s.clone(), series }
             DetectionFields {
                 id: "conn-detect",
+                by: s.subscription().by,
                 value: s.detection,
                 unseen: state.map(|s| s.unseen_fields).unwrap_or_default(),
                 tables: "conn-series-tables",

@@ -157,7 +157,8 @@ pub async fn detect(
     for (name, d) in detections {
         let open = txn
             .query_one_raw(stmt(
-                "SELECT coalesce((s.spec->>'detections')::boolean, false) AS open \
+                "SELECT coalesce((s.spec->>'detections')::boolean, false) AS open, \
+                   s.spec->'by' AS by \
                  FROM series_subscriptions s JOIN outposts o ON o.id = s.outpost_id \
                  WHERE o.org_id = $1 AND o.revoked_at IS NULL AND o.id = $2 AND s.name = $3",
                 vec![org_id.into(), outpost.into(), name.as_str().into()],
@@ -173,6 +174,12 @@ pub async fn detect(
             Some(d) => {
                 if let Some(field) = d.source.violation() {
                     let at = format!("detections.{name}.source.{field}");
+                    return Err(BindError::Invalid(at));
+                }
+                let by: serde_json::Value = open.try_get("", "by")?;
+                let by: Vec<String> = serde_json::from_value(by).unwrap_or_default();
+                if let Some(field) = d.cases.violation(&by) {
+                    let at = format!("detections.{name}.cases.{field}");
                     return Err(BindError::Invalid(at));
                 }
                 let found = stream_detection::table_of(&txn, org_id, d).await?;
@@ -520,9 +527,9 @@ async fn keep_findings(
     name_of: &impl Fn(&Vec<String>) -> String,
 ) -> Result<(), SeriesError> {
     // Taken off since: what the rules still found is nobody's.
-    if follow.detection.is_none() {
+    let Some(detection) = &follow.detection else {
         return Ok(());
-    }
+    };
     let db = &ctx.db;
     if let Some(fields) = &step.unseen {
         stream_detection::unseen(db, follow.id, None, fields).await?;
@@ -539,8 +546,20 @@ async fn keep_findings(
         series: &series,
         at: step.at,
     };
-    let rows = stream_detection::batch(db, org_id, &of, &step.findings).await?;
+    let rules = stream_detection::found_rules(db, org_id, &step.findings).await?;
+    let rows = stream_detection::batch(&of, &step.findings, &rules)?;
     let store = datasets::store_of(&ctx.config)?;
+    // Before the Table, which says that the step is done: sent again, it proposes nothing new.
+    stream_detection::propose(
+        db,
+        org_id,
+        follow.id,
+        &of,
+        detection,
+        &step.findings,
+        &rules,
+    )
+    .await?;
     let end = step.at + i64::from(follow.of.step_secs);
     let position = (follow.id, step.at, end);
     Ok(stream_detection::write(db, &store, org_id, table, &rows, position).await?)

@@ -159,6 +159,7 @@ test.describe('live series', { tag: '@pipelines' }, () => {
     await form.locator('#conn-detect-product').fill('windows');
     await form.locator('#conn-detect-fields').fill('EventID = event.code');
     await form.locator('#conn-detect-table').fill(`findings_${slug}`);
+    await expect(form.locator('#conn-detect-from')).toHaveValue('high');
     await capture('webhook-detection', { caption: 'Detection rules on a webhook', target: form });
     await form.getByRole('button', { name: app.t('pipe-save'), exact: true }).click();
     const shown = page.getByRole('dialog').filter({ has: page.getByLabel(app.t('pipe-connector-url')) });
@@ -183,6 +184,12 @@ test.describe('live series', { tag: '@pipelines' }, () => {
         { timeout: 90_000, intervals: [2000] },
       )
       .toBeGreaterThan(0);
+    // The rule is a high one: a person is asked about that account. Another rule of the org
+    // that asked first has this rule join its question.
+    await app.goto('/proposals');
+    const asked = page.getByRole('row').filter({ hasText: 'log cleared: account ada' });
+    await expect(asked.first()).toBeVisible({ timeout: 30_000 });
+    await capture('detection-proposal', { caption: 'What a detection rule found, to validate' });
 
     // The form tells the field no event carried.
     await app.goto('/pipelines');

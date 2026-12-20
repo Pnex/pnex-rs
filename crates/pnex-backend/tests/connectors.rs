@@ -1451,9 +1451,12 @@ async fn a_webhook_runs_the_rules_on_its_events_and_keeps_what_they_find() {
                     "naming": naming, "fields": { "EventID": "event.code" } } }
             } } })
         };
+        let mut no_part = hook("found", "sysmon");
+        no_part["webhook"]["series"]["detection"]["cases"] = json!({ "by": "host" });
         for (body, field) in [
             (hook("absent", "sysmon"), "webhook.series.detection.table"),
             (hook("found", "nope"), "webhook.series.detection.source"),
+            (no_part, "webhook.series.detection.cases"),
         ] {
             let (s, e) = api.call("POST", "/api/v1/connectors", Some(body)).await;
             assert_eq!(s, 400, "{e}");
@@ -1513,13 +1516,70 @@ async fn a_webhook_runs_the_rules_on_its_events_and_keeps_what_they_find() {
         let left = sql(&ctx.db, "SELECT count(*) AS n FROM webhook_findings").await;
         assert_eq!(left[0].try_get::<i64>("", "n").unwrap(), 0);
 
+        // A high rule asks a person: one question per entity, and one for the events without.
+        let asked = async || {
+            let (s, p) = api.call("GET", "/api/v1/proposals?limit=100", None).await;
+            assert_eq!(s, 200, "{p}");
+            let mut all = p["results"].as_array().unwrap().clone();
+            all.retain(|p| p["kind"] == "case_event");
+            all.sort_by_key(|p| p["title"].to_string());
+            all
+        };
+        let first = asked().await;
+        let titles: Vec<_> = first.iter().map(|p| p["title"].as_str().unwrap()).collect();
+        assert_eq!(titles, ["Log cleared", "Log cleared: account ada"], "{first:?}");
+        assert_eq!(first[1]["values"]["payload"]["rules"][0]["count"], 2);
+        assert_eq!(first[1]["values"]["new_case"], true);
+        // Another rule on the same entity joins the open question. A low one asks nothing.
+        for (title, level, code) in [("Account added", "critical", 4720), ("Logon", "low", 4624)] {
+            let sigma = sigma.replace("Log cleared", title).replace("high", level);
+            let sigma = sigma.replace("1102", &code.to_string());
+            let doc = pnex_core::detection::wrap(&sigma).unwrap();
+            let doc = pnex_core::detection::with_enabled(&doc, true).unwrap();
+            let body = Some(json!({ "document": doc }));
+            let (s, e) = api.call("POST", "/api/v1/detection-rules", body).await;
+            assert_eq!(s, 201, "{e}");
+        }
+        let later = [event(11, "ada", 4720), event(12, "ada", 4624), event(13, "ada", 1102)];
+        assert_eq!(send(later.join("\n")).await.0, 202);
+        close_due(&ctx, step + 25).await.unwrap();
+        let now = asked().await;
+        assert_eq!(now.len(), 2, "{now:?}");
+        let rules = now[1]["values"]["payload"]["rules"].as_array().unwrap();
+        let rules: Vec<_> = rules.iter().map(|r| r["title"].as_str().unwrap()).collect();
+        assert_eq!(rules, ["Log cleared", "Account added"]);
+        // Accepted, it opens a case. A rule it did not name asks again, in that same case.
+        let path = format!("/api/v1/proposals/{}/decision", now[1]["id"].as_str().unwrap());
+        let body = Some(json!({ "decision": "accept" }));
+        let (s, e) = api.call("POST", &path, body).await;
+        assert_eq!(s, 200, "{e}");
+        let sigma = sigma.replace("Log cleared", "Log stopped").replace("1102", "1100");
+        let doc = pnex_core::detection::wrap(&sigma).unwrap();
+        let doc = pnex_core::detection::with_enabled(&doc, true).unwrap();
+        let body = Some(json!({ "document": doc }));
+        assert_eq!(api.call("POST", "/api/v1/detection-rules", body).await.0, 201);
+        let last = [event(21, "ada", 1100), event(22, "ada", 1102)];
+        assert_eq!(send(last.join("\n")).await.0, 202);
+        close_due(&ctx, step + 35).await.unwrap();
+        let after = asked().await;
+        let new: Vec<_> = after
+            .iter()
+            .filter(|p| p["title"] == "Log stopped: account ada")
+            .collect();
+        assert_eq!(new.len(), 1, "{after:?}");
+        assert_eq!(new[0]["values"]["new_case"], false);
+        let cases = sql(&ctx.db, "SELECT o.id::text AS id FROM objects o WHERE type_key = 'case'").await;
+        assert_eq!(cases.len(), 1);
+        let case: String = cases[0].try_get("", "id").unwrap();
+        assert_eq!(new[0]["refs"][0]["id"], json!(case));
+
         // A flood of names leaves the step small enough to be kept: past its room, a match
         // counts without its entity.
         let many = "INSERT INTO webhook_findings (subscription_id, at, rule, key, entity, count) \
              SELECT s.id, s.closed_until, 'r@1', n::text, to_jsonb(ARRAY[n::text]), 1 \
              FROM series_subscriptions s, generate_series(1, 9999) n RETURNING 1 AS x";
         sql(&ctx.db, many).await;
-        let flood: Vec<String> = ["a", "b", "c"].iter().map(|w| event(11, w, 1102)).collect();
+        let flood: Vec<String> = ["a", "b", "c"].iter().map(|w| event(31, w, 1102)).collect();
         let (s, e) = send(flood.join("\n")).await;
         assert_eq!(s, 202, "{e}");
         let kept = sql(
@@ -1558,7 +1618,7 @@ async fn a_webhook_runs_the_rules_on_its_events_and_keeps_what_they_find() {
         // Without the Table of the findings, the sender keeps its events.
         let gone = "UPDATE series_subscriptions SET findings_dataset_id = NULL RETURNING 1 AS x";
         sql(&ctx.db, gone).await;
-        assert_eq!(send(event(30, "ada", 1)).await.0, 503);
+        assert_eq!(send(event(32, "ada", 1)).await.0, 503);
     })
     .await;
 }

@@ -131,6 +131,37 @@ async fn detection_rules_are_versioned_documents() {
                 .await;
             assert_eq!(first["document"], json!(off));
 
+            // An exception leaves out what the org expects, until its last day.
+            let with = |until: &str| {
+                let added = format!(
+                    "spec:\n  exceptions:\n    - until: {until}\n      \
+                     filter: {{ selection: {{ Host: lab }}, condition: not selection }}\n"
+                );
+                on.replace("spec:\n", &added)
+            };
+            let (s, e) = api.call("PATCH", &path, change(&with("soon"), 2)).await;
+            assert_eq!(s, 400);
+            assert_eq!(
+                e["errors"]["violations"][0]["path"],
+                "spec.exceptions[0].until"
+            );
+            let (s, e) = api
+                .call("PATCH", &path, change(&with("2099-01-01"), 2))
+                .await;
+            assert_eq!(s, 200, "{e}");
+            for (until, matched, excepted) in
+                [("2099-01-01", false, true), ("2020-01-01", true, false)]
+            {
+                let body =
+                    json!({ "document": with(until), "event": { "EventID": 1102, "Host": "lab" } });
+                let (s, t) = api.call("POST", "/detection-rules/test", body).await;
+                assert_eq!(s, 200, "{t}");
+                assert_eq!(
+                    (&t["matched"], &t["excepted"]),
+                    (&json!(matched), &json!(excepted))
+                );
+            }
+
             // The list, and what it filters on.
             let mut more = SIGMA.replace("Security log cleared", "Odd login");
             more = more.replace("level: high", "level: low");
@@ -177,7 +208,7 @@ async fn detection_rules_are_versioned_documents() {
             for (method, path) in [("GET", path.clone()), ("DELETE", path.clone())] {
                 assert_eq!(other.call(method, &path, Value::Null).await.0, 404);
             }
-            assert_eq!(other.call("PATCH", &path, change(&on, 2)).await.0, 404);
+            assert_eq!(other.call("PATCH", &path, change(&on, 3)).await.0, 404);
 
             // A model writes a draft; it neither turns a rule on nor changes one that is.
             let mcp = async |name: &str, args: Value| {
@@ -192,7 +223,7 @@ async fn detection_rules_are_versioned_documents() {
             )
             .await;
             assert!(said.contains("person_only"), "{said}");
-            let off_again = json!({ "rule": v2["id"], "body": change(&off, 2) });
+            let off_again = json!({ "rule": v2["id"], "body": change(&off, 3) });
             let said = mcp("detection_rules_update", off_again).await;
             assert!(said.contains("person_only"), "{said}");
             let draft = off.replace("security_log_cleared", "by_a_model");
@@ -218,7 +249,7 @@ async fn detection_rules_are_versioned_documents() {
                 model
                     .save(&on.replace("security_log_cleared", "again"))
                     .await,
-                model.call("PATCH", &path, change(&off, 2)).await,
+                model.call("PATCH", &path, change(&off, 3)).await,
             ] {
                 assert_eq!(s, 400, "{e}");
                 assert!(e.to_string().contains("person_only"), "{e}");
@@ -232,7 +263,7 @@ async fn detection_rules_are_versioned_documents() {
             for (method, path, body) in [
                 ("POST", "/detection-rules", json!({ "document": SIGMA })),
                 ("POST", "/detection-rules/test", tried),
-                ("PATCH", path.as_str(), change(&on, 2)),
+                ("PATCH", path.as_str(), change(&on, 3)),
                 ("DELETE", path.as_str(), Value::Null),
             ] {
                 let (s, e) = reader.call(method, path, body).await;

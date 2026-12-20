@@ -199,6 +199,7 @@ fn Rules(
             let none = StreamDetection {
                 source: Default::default(),
                 table: String::new(),
+                cases: Default::default(),
             };
             let change = OutpostUpdate {
                 detections: Some(BTreeMap::from([(name, draft().unwrap_or(none))])),
@@ -227,6 +228,7 @@ fn Rules(
                 value: draft(),
                 unseen: sub.unseen_fields.clone(),
                 tables: "{list}",
+                by: sub.subscription.by.clone(),
                 on_set: move |d| draft.set(d),
             }
             if let Some(error) = error() {

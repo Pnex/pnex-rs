@@ -123,6 +123,9 @@ pub struct OutpostRules {
     pub digest: String,
     pub source: DetectionSource,
     pub rules: Vec<RunningRule>,
+    /// Day of the server, as `2027-03-20`: the exceptions that ended before are not run.
+    #[serde(default)]
+    pub today: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

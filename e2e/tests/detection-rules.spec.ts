@@ -46,6 +46,16 @@ test('a Sigma rule is pasted, tried, turned on and versioned @detection', async 
   await save.click();
   await expect(save).toBeDisabled({ timeout: 30_000 });
   await expect(page.getByText(app.t('detect-level-critical')).first()).toBeVisible();
+
+  // An exception comes into the text, and the try says that it leaves the event out.
+  await page.getByRole('button', { name: app.t('detect-exception-add') }).click();
+  await expect(text).toHaveValue(/exceptions:[\s\S]*svc-backup/);
+  await event.fill('{ "EventID": 1102, "User": "svc-backup" }');
+  await tryIt.click();
+  await expect(page.getByText(app.t('detect-excepted'))).toBeVisible();
+  await capture('detection-exception', { caption: 'An exception of a detection rule' });
+  await save.click();
+  await expect(save).toBeDisabled({ timeout: 30_000 });
   await page.getByRole('button', { name: app.t('functions-history') }).click();
   await expect(page.getByText(/v1\b/).first()).toBeVisible({ timeout: 30_000 });
 

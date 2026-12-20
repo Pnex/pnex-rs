@@ -22,7 +22,49 @@ pub const FIELD_MAX_BYTES: usize = 256;
 
 pub type DetectionDoc = Manifest<DetectionSpec>;
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+/// Exceptions of one rule: the engine takes 64 filters.
+pub const EXCEPTIONS_MAX: usize = 50;
+const REASON_MAX_CHARS: usize = 1024;
+
+/// Events the org expects: the rule leaves them out (D1475).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DetectionException {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub reason: String,
+    /// Its last day (UTC), as `2027-03-20`. Without one, `reason` is asked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub until: Option<String>,
+    /// The `filter` section of a Sigma filter, without `rules`: the events its `condition`
+    /// refuses are left out.
+    pub filter: BTreeMap<String, Value>,
+}
+
+impl DetectionException {
+    /// Whether it still holds on a day; on no day, it does.
+    pub fn holds(&self, today: &str) -> bool {
+        self.until.as_deref().is_none_or(|last| today <= last)
+    }
+
+    fn violation(&self) -> Option<(&'static str, &'static str)> {
+        let date = |d: &str| d.len() == 10 && d.parse::<chrono::NaiveDate>().is_ok();
+        if self.until.as_deref().is_some_and(|d| !date(d)) {
+            return Some(("until", "invalid"));
+        }
+        if self.until.is_none() && self.reason.trim().is_empty() {
+            return Some(("reason", "required"));
+        }
+        if self.reason.chars().count() > REASON_MAX_CHARS {
+            return Some(("reason", "invalid"));
+        }
+        // It is about the rule that holds it, and no other.
+        self.filter
+            .contains_key("rules")
+            .then_some(("filter.rules", "invalid"))
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DetectionSpec {
     #[serde(default)]
@@ -30,6 +72,9 @@ pub struct DetectionSpec {
     /// What each `%name%` of a template stands for.
     #[serde(default)]
     pub values: BTreeMap<String, Vec<String>>,
+    /// They stay when the source of the rule changes its text.
+    #[serde(default)]
+    pub exceptions: Vec<DetectionException>,
     /// The Sigma rule as its author wrote it.
     pub rule: String,
 }
@@ -188,6 +233,9 @@ pub struct DetectionTest {
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct DetectionTestResult {
     pub matched: bool,
+    /// The rule matches, and one of its exceptions leaves the event out.
+    #[serde(default)]
+    pub excepted: bool,
     /// What made the rule match.
     pub fields: Vec<DetectionMatch>,
     /// Fields the rule reads and the event does not carry: a wrong name never matches.
@@ -266,6 +314,57 @@ pub struct StreamDetection {
     pub source: DetectionSource,
     /// Name of the Table that receives the findings.
     pub table: String,
+    #[serde(default)]
+    pub cases: DetectionCases,
+}
+
+/// What a finding becomes besides its row in the Table (D1458): a person decides.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct DetectionCases {
+    /// A rule of this level or above proposes an event in a case. Left out: `high`; `null`:
+    /// never.
+    #[serde(default = "DetectionCases::from_high")]
+    pub from: Option<DetectionLevel>,
+    /// Type of the object an entity names; empty when it names none.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub object_type: String,
+    /// Its unique property that holds the entity, or `external:<system>`.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub key: String,
+    /// The part of the entity that names the object; empty for the first.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub by: String,
+}
+
+impl Default for DetectionCases {
+    fn default() -> Self {
+        Self {
+            from: Self::from_high(),
+            object_type: String::new(),
+            key: String::new(),
+            by: String::new(),
+        }
+    }
+}
+
+impl DetectionCases {
+    fn from_high() -> Option<DetectionLevel> {
+        Some(DetectionLevel::High)
+    }
+
+    /// The first field that is wrong, on a stream whose entities have these parts.
+    pub fn violation(&self, by: &[String]) -> Option<&'static str> {
+        let long = |s: &str| s.len() > SOURCE_TEXT_MAX || s.contains('\0');
+        if long(&self.object_type) || self.object_type.is_empty() != self.key.is_empty() {
+            return Some("object_type");
+        }
+        if long(&self.key) {
+            return Some("key");
+        }
+        (!self.by.is_empty() && !by.contains(&self.by)).then_some("by")
+    }
 }
 
 /// What one rule found in one step for one entity.
@@ -343,6 +442,16 @@ pub fn parse(yaml: &str) -> Result<DetectionDoc, Vec<DetectionViolation>> {
             out.push(DetectionViolation::new(path, "invalid"));
         }
     }
+    if doc.spec.exceptions.len() > EXCEPTIONS_MAX {
+        let code = format!("max_items:{EXCEPTIONS_MAX}");
+        out.push(DetectionViolation::new("spec.exceptions", code));
+    }
+    for (i, e) in doc.spec.exceptions.iter().enumerate() {
+        if let Some((field, code)) = e.violation() {
+            let path = format!("spec.exceptions[{i}].{field}");
+            out.push(DetectionViolation::new(path, code));
+        }
+    }
     // The reader of rules takes minutes on a text nested without end; this one refuses it.
     if let Err(e) = serde_saphyr::from_str::<serde::de::IgnoredAny>(&doc.spec.rule) {
         out.push(DetectionViolation::rule("sigma", e.to_string()));
@@ -367,27 +476,31 @@ pub fn wrap(text: &str) -> Option<String> {
     }
     let head: Head = serde_saphyr::from_str(text).ok()?;
     let key = key_from(&head.title, "rule");
-    Some(manifest(&key, false, &BTreeMap::new(), text))
+    let spec = DetectionSpec {
+        rule: text.to_string(),
+        ..Default::default()
+    };
+    Some(manifest(&key, &spec))
 }
 
 /// The manifest of a Sigma rule, its text word for word.
-pub fn manifest(
-    key: &str,
-    enabled: bool,
-    values: &BTreeMap<String, Vec<String>>,
-    rule: &str,
-) -> String {
+pub fn manifest(key: &str, spec: &DetectionSpec) -> String {
     let mut out = format!(
         "apiVersion: {API_VERSION}\nkind: {KIND}\nmetadata: {{ name: {key} }}\n\
-         spec:\n  enabled: {enabled}\n"
+         spec:\n  enabled: {}\n",
+        spec.enabled
     );
-    if !values.is_empty() {
+    if !spec.values.is_empty() {
         // JSON is YAML, whatever the values hold.
-        out.push_str(&format!("  values: {}\n", serde_json::json!(values)));
+        out.push_str(&format!("  values: {}\n", serde_json::json!(spec.values)));
+    }
+    if !spec.exceptions.is_empty() {
+        out.push_str("  exceptions:\n");
+        out.extend(spec.exceptions.iter().map(item));
     }
     // `|2`: the block starts two columns further, whatever its first line is.
     out.push_str("  rule: |2\n");
-    for line in rule.trim_end().lines() {
+    for line in spec.rule.trim_end().lines() {
         if !line.trim().is_empty() {
             out.push_str("    ");
             out.push_str(line.trim_end());
@@ -397,15 +510,45 @@ pub fn manifest(
     out
 }
 
-/// The same document around another Sigma rule: its key, its switch and its values stay.
+/// An exception as an entry of `spec.exceptions`, one field per line.
+fn item(e: &DetectionException) -> String {
+    let mut out = format!("    - reason: {}\n", serde_json::json!(e.reason));
+    if let Some(until) = &e.until {
+        out.push_str(&format!("      until: {until}\n"));
+    }
+    out.push_str("      filter:\n");
+    for (name, value) in &e.filter {
+        out.push_str(&format!("        {}: {value}\n", serde_json::json!(name)));
+    }
+    out
+}
+
+/// The same text with one more exception, the first of them; `None` when `spec` is not
+/// written line by line.
+pub fn with_exception(text: &str, e: &DetectionException) -> Option<String> {
+    let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
+    let spec = lines.iter().position(|l| l.trim_end() == "spec:")?;
+    let at = |start: &str| lines[spec + 1..].iter().position(|l| l.starts_with(start));
+    match (at("  exceptions:"), at("  enabled:")) {
+        (Some(n), _) => lines.insert(spec + n + 2, item(e).trim_end().to_string()),
+        (None, n) => {
+            let added = format!("  exceptions:\n{}", item(e).trim_end());
+            lines.insert(spec + 1 + n.map_or(0, |n| n + 1), added);
+        }
+    }
+    let out = lines.join("\n") + "\n";
+    // Whatever the text looks like, only the exception may have come.
+    let (old, new) = (parse(text).ok()?, parse(&out).ok()?);
+    let mut wanted = old;
+    wanted.spec.exceptions.insert(0, e.clone());
+    (new == wanted).then_some(out)
+}
+
+/// The same document around another Sigma rule: all that the org set stays.
 pub fn with_rule(text: &str, rule: &str) -> Option<String> {
-    let doc = parse(text).ok()?;
-    Some(manifest(
-        &doc.metadata.name,
-        doc.spec.enabled,
-        &doc.spec.values,
-        rule,
-    ))
+    let mut doc = parse(text).ok()?;
+    doc.spec.rule = rule.to_string();
+    Some(manifest(&doc.metadata.name, &doc.spec))
 }
 
 /// The same text with the rule on or off; `None` when `spec` is not written line by line.
@@ -453,6 +596,84 @@ mod tests {
         // A manifest, or anything else, is not a Sigma rule.
         assert_eq!(wrap(&wrap(SIGMA).unwrap()), None);
         assert_eq!(wrap("title: x"), None);
+    }
+
+    #[test]
+    fn a_stream_proposes_the_high_findings_unless_told_otherwise() {
+        let read = |v: Value| serde_json::from_value::<StreamDetection>(v).unwrap();
+        let old = read(serde_json::json!({ "table": "found" }));
+        assert_eq!(old.cases.from, Some(DetectionLevel::High));
+        let never = read(serde_json::json!({ "table": "found", "cases": { "from": null } }));
+        assert_eq!(never.cases.from, None);
+        // Never stays never once saved and read again.
+        assert_eq!(read(serde_json::json!(never)), never);
+        let by = ["host".to_string()];
+        let cases = |object_type: &str, key: &str, by: &str| DetectionCases {
+            object_type: object_type.into(),
+            key: key.into(),
+            by: by.into(),
+            ..Default::default()
+        };
+        assert_eq!(cases("server", "fqdn", "host").violation(&by), None);
+        assert_eq!(cases("server", "", "").violation(&by), Some("object_type"));
+        assert_eq!(cases("server", "fqdn", "user").violation(&by), Some("by"));
+    }
+
+    #[test]
+    fn an_exception_is_added_and_outlives_a_new_text() {
+        let e = DetectionException {
+            reason: "Backup: \"nightly\"".into(),
+            until: Some("2027-03-20".into()),
+            filter: BTreeMap::from([
+                ("selection".into(), serde_json::json!({ "User": "svc" })),
+                ("condition".into(), "not selection".into()),
+            ]),
+        };
+        let text = wrap(SIGMA).unwrap();
+        let one = with_exception(&text, &e).unwrap();
+        let two = with_exception(
+            &one,
+            &DetectionException {
+                until: None,
+                ..e.clone()
+            },
+        )
+        .unwrap();
+        let read = parse(&two).unwrap();
+        assert_eq!(
+            (read.spec.exceptions.len(), &read.spec.exceptions[1]),
+            (2, &e)
+        );
+        let newer = with_rule(&two, "title: x\n").unwrap();
+        assert_eq!(parse(&newer).unwrap().spec.exceptions, read.spec.exceptions);
+        assert!(e.holds("2027-03-20") && !e.holds("2027-03-21") && e.holds(""));
+        // Written on one line: left to the author.
+        assert_eq!(
+            with_exception(&text.replace("spec:\n", "spec:\n  exceptions: []\n"), &e),
+            None
+        );
+        let wrong = |change: fn(&mut DetectionException)| {
+            let mut bad = e.clone();
+            change(&mut bad);
+            let spec = DetectionSpec {
+                exceptions: vec![bad],
+                rule: SIGMA.into(),
+                ..Default::default()
+            };
+            parse(&manifest("r", &spec)).unwrap_err()[0].path.clone()
+        };
+        assert_eq!(
+            wrong(|e| e.until = Some("2027-02-30".into())),
+            "spec.exceptions[0].until"
+        );
+        assert_eq!(
+            wrong(|e| (e.until, e.reason) = (None, " ".into())),
+            "spec.exceptions[0].reason"
+        );
+        assert_eq!(
+            wrong(|e| drop(e.filter.insert("rules".into(), "any".into()))),
+            "spec.exceptions[0].filter.rules"
+        );
     }
 
     #[test]

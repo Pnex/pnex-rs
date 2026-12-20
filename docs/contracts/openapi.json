@@ -9843,6 +9843,29 @@
         ],
         "type": "object"
       },
+      "DetectionCases": {
+        "additionalProperties": false,
+        "description": "What a finding becomes besides its row in the Table (D1458): a person decides.",
+        "properties": {
+          "by": {
+            "description": "The part of the entity that names the object; empty for the first.",
+            "type": "string"
+          },
+          "from": {
+            "$ref": "#/components/schemas/DetectionLevel",
+            "description": "A rule of this level or above proposes an event in a case. Left out: `high`; `null`:\nnever."
+          },
+          "key": {
+            "description": "Its unique property that holds the entity, or `external:<system>`.",
+            "type": "string"
+          },
+          "object_type": {
+            "description": "Type of the object an entity names; empty when it names none.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "DetectionFinding": {
         "description": "What one rule found in one step for one entity.",
         "properties": {
@@ -10128,6 +10151,10 @@
       },
       "DetectionTestResult": {
         "properties": {
+          "excepted": {
+            "description": "The rule matches, and one of its exceptions leaves the event out.",
+            "type": "boolean"
+          },
           "fields": {
             "description": "What made the rule match.",
             "items": {
@@ -24077,6 +24104,10 @@
           },
           "source": {
             "$ref": "#/components/schemas/DetectionSource"
+          },
+          "today": {
+            "description": "Day of the server, as `2027-03-20`: the exceptions that ended before are not run.",
+            "type": "string"
           }
         },
         "required": [
@@ -39440,6 +39471,9 @@
         "additionalProperties": false,
         "description": "The rules of the org on one stream, and the Table of what they find.",
         "properties": {
+          "cases": {
+            "$ref": "#/components/schemas/DetectionCases"
+          },
           "source": {
             "$ref": "#/components/schemas/DetectionSource"
           },

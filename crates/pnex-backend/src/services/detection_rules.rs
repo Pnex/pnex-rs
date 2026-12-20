@@ -182,7 +182,8 @@ pub async fn test(
         let v = DetectionViolation::new("event", format!("max_bytes:{EVENT_MAX_BYTES}"));
         return Err(DetectionError::Invalid(vec![v]));
     }
-    let work = move || Rule::read(&wrap(&text).unwrap_or(text))?.test(&event);
+    let today = super::stream_detection::today();
+    let work = move || Rule::read_on(&wrap(&text).unwrap_or(text), &today)?.test(&event);
     rule_turn::run(org_id, work)
         .await
         .ok_or(DetectionError::Busy)?
@@ -199,6 +200,8 @@ pub(super) fn text_sha(rule: &str) -> String {
 /// What a list shows, out of the rule itself.
 pub(super) fn columns(rule: &Rule) -> Vec<sea_orm::Value> {
     let s = &rule.sigma;
+    let ends = rule.doc.spec.exceptions.iter();
+    let ends: Vec<String> = ends.filter_map(|e| e.until.clone()).collect();
     vec![
         s.title.trim().into(),
         rule.doc.spec.enabled.into(),
@@ -207,6 +210,7 @@ pub(super) fn columns(rule: &Rule) -> Vec<sea_orm::Value> {
         rule.source().into(),
         s.tags.clone().into(),
         text_sha(&rule.doc.spec.rule).into(),
+        ends.into(),
     ]
 }
 
@@ -252,7 +256,8 @@ pub(super) async fn save(
     values.extend(columns);
     db.execute_raw(stmt(
         "UPDATE detection_rules SET current_version_number = $2, name = $3, enabled = $4, \
-           level = $5, author = $6, source = $7, tags = $8, text_sha = $9, updated_at = now(), \
+           level = $5, author = $6, source = $7, tags = $8, text_sha = $9, \
+           exception_ends = $10::text[]::date[], updated_at = now(), \
            upstream_sha = CASE WHEN upstream_newer_sha = $9 THEN $9 ELSE upstream_sha END, \
            upstream_newer = CASE WHEN upstream_newer_sha = $9 THEN NULL ELSE upstream_newer END, \
            upstream_newer_sha = nullif(upstream_newer_sha, $9) \
@@ -287,7 +292,8 @@ pub async fn create(
     let txn = db.begin().await?;
     txn.execute_raw(stmt(
         "INSERT INTO detection_rules (id, org_id, key, name, enabled, level, author, source, \
-           tags, text_sha) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
+           tags, text_sha, exception_ends) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::text[]::date[])",
         values,
     ))
     .await?;

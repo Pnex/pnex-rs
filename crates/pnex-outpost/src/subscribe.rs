@@ -70,7 +70,7 @@ impl Watch {
         let Some(given) = out.rules(self.digest.as_deref())? else {
             return Ok(());
         };
-        let (set, refused) = RuleSet::new(&given.source, &given.rules)
+        let (set, refused) = RuleSet::new(&given.source, &given.rules, &given.today)
             .map_err(|v| format!("rules: {} {}", v.path, v.code))?;
         out.watching(set.len(), refused.into_iter().map(|(id, _)| id).collect());
         let unseen = set.unseen();
