@@ -8,8 +8,9 @@ use axum::{Extension, Json};
 use loco_rs::controller::format;
 use loco_rs::prelude::*;
 use pnex_core::detection::{
-    CreateDetectionRule, DetectionLevel, DetectionRule, DetectionRuleVersion, DetectionTest,
-    DetectionTestResult, SwitchDetectionRules, SwitchedDetectionRules, UpdateDetectionRule,
+    CreateDetectionRule, DetectionCoverage, DetectionLevel, DetectionRule, DetectionRuleVersion,
+    DetectionTest, DetectionTestResult, SwitchDetectionRules, SwitchedDetectionRules,
+    UpdateDetectionRule,
 };
 use pnex_core::err_codes;
 use pnex_core::ontology::schema::Performer;
@@ -40,13 +41,16 @@ pub fn routes() -> Routes {
         .add("/{rule}", get(one).patch(update).delete(remove))
         .add("/test", post(test))
         .add("/enable", post(enable))
+        .add("/coverage", get(coverage))
         .add("/{rule}/versions", get(versions))
         .add("/{rule}/versions/{version_number}", get(version))
 }
 
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
-    #[openapi(paths(list, create, one, update, remove, test, enable, versions, version))]
+    #[openapi(paths(
+        list, create, one, update, remove, test, enable, versions, version, coverage
+    ))]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()
 }
@@ -211,6 +215,31 @@ async fn create(
     let person = is_person(&org, mcp.is_some());
     match detection_rules::create(&ctx.db, org.org.id, &by, &input.document, person).await {
         Ok(c) => Ok((StatusCode::CREATED, Json(c)).into_response()),
+        Err(e) => rule_error(e),
+    }
+}
+
+/// `GET /api/v1/detection-rules/coverage`
+#[utoipa::path(
+    get,
+    path = "/api/v1/detection-rules/coverage",
+    tag = "detection-rules",
+    operation_id = "detection_rules_coverage",
+    summary = "ATT&CK coverage of the detection rules",
+    description = "Each ATT&CK technique of the pack `detection`, with the rules that name it in \
+        their tags: covered when a rule is on and a stream sent it what it reads in the last 24 \
+        hours, blind when no stream does, available when its rules are off. Requires \
+        `detections:read`.",
+    responses(
+        (status = 200, body = DetectionCoverage),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 503, description = "`detection-rules-busy`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn coverage(State(ctx): State<AppContext>, org: OrgContext) -> Result<Response> {
+    match crate::services::detection_coverage::coverage(&ctx.db, org.org.id).await {
+        Ok(c) => format::json(c),
         Err(e) => rule_error(e),
     }
 }

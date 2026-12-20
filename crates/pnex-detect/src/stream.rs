@@ -20,7 +20,7 @@ const EVENTS_A_PART: usize = 64;
 
 /// A part the stream does not tell keeps the rule: one finding too many rather than a blind
 /// spot.
-fn may_carry(source: &DetectionSource, rule: &Rule) -> bool {
+pub fn may_carry(source: &DetectionSource, rule: &Rule) -> bool {
     let asked = &rule.sigma.logsource;
     let fits = |a: &Option<String>, b: &Option<String>| match (a, b) {
         (Some(a), Some(b)) => a.eq_ignore_ascii_case(b.trim()),

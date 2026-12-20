@@ -505,6 +505,7 @@ pub const EXPOSED: &[&str] = &[
     "notebooks_version_get",
     "notebooks_versions",
     // Its own query on a connector is refused through MCP (viz.md D1182).
+    "detection_rules_coverage",
     "detection_rules_create",
     "detection_rules_get",
     "detection_rules_list",

@@ -8108,6 +8108,16 @@
         ],
         "type": "object"
       },
+      "CoverageState": {
+        "description": "How well the rules of an org watch one ATT&CK technique (D1470).",
+        "enum": [
+          "none",
+          "available",
+          "blind",
+          "covered"
+        ],
+        "type": "string"
+      },
       "CoverageStep": {
         "description": "How the coverage groups periods: the step of the progress axis or wider (D1081).",
         "enum": [
@@ -8119,6 +8129,80 @@
           "year"
         ],
         "type": "string"
+      },
+      "CoverageTactic": {
+        "description": "A tactic of ATT&CK, as the pack `detection` brings it.",
+        "properties": {
+          "id": {
+            "description": "`TA0005`.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "CoverageTechnique": {
+        "description": "A technique and the rules that name it.",
+        "properties": {
+          "former_ids": {
+            "description": "Ids ATT&CK withdrew for it: a rule may still name it by one of them.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "description": "`T1059.001`.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "object_id": {
+            "description": "Its object.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "rules_off": {
+            "description": "Rules that name it and are off.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "rules_on": {
+            "description": "Rules that name it and are on.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CoverageState"
+          },
+          "tactics": {
+            "description": "Ids of its tactics.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "object_id",
+          "tactics",
+          "former_ids",
+          "state",
+          "rules_on",
+          "rules_off"
+        ],
+        "type": "object"
       },
       "CrawlDone": {
         "description": "End of an agent crawl: the pages it read; a complete walk counts the\nmissing ones (`gone` after two).",
@@ -9864,6 +9948,36 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "DetectionCoverage": {
+        "description": "The ATT&CK techniques and what watches them. Without the pack `detection`, both lists are\nempty.",
+        "properties": {
+          "tactics": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageTactic"
+            },
+            "type": "array"
+          },
+          "techniques": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageTechnique"
+            },
+            "type": "array"
+          },
+          "unknown": {
+            "description": "Technique ids the rules name and ATT&CK does not know.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "tactics",
+          "techniques",
+          "unknown"
+        ],
         "type": "object"
       },
       "DetectionFinding": {
@@ -62694,6 +62808,76 @@
         "tags": [
           "detection-rules"
         ]
+      }
+    },
+    "/api/v1/detection-rules/coverage": {
+      "get": {
+        "description": "Each ATT&CK technique of the pack `detection`, with the rules that name it in their tags: covered when a rule is on and a stream sent it what it reads in the last 24 hours, blind when no stream does, available when its rules are off. Requires `detections:read`.",
+        "operationId": "detection_rules_coverage",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetectionCoverage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `detections:read`): the caller's role does not grant it"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rules-busy`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ATT&CK coverage of the detection rules",
+        "tags": [
+          "detection-rules"
+        ],
+        "x-pnex-as-of": "current_only"
       }
     },
     "/api/v1/detection-rules/enable": {

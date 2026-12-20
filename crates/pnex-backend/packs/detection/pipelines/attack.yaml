@@ -1,0 +1,84 @@
+# The techniques of MITRE ATT&CK Enterprise (detection-rules.md D1470), from its STIX file:
+# one row per technique and tactic. A technique ATT&CK revoked names the one that replaced it,
+# so a rule tagged with the former number still counts. Left out: deprecated techniques.
+# © The MITRE Corporation; ATT&CK® is a registered trademark of The MITRE Corporation.
+key: attack
+name: MITRE ATT&CK techniques
+hosts: [raw.githubusercontent.com]
+steps:
+  - fetch:
+      as: file
+      url: "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack.json"
+      max_bytes: 268435456
+  - read:
+      as: objects
+      from: file
+      format: json
+      records: /objects
+      skip_invalid: true
+      columns:
+        - { name: type }
+        - { name: stix_id, at: id }
+        - { name: name, optional: true }
+        - { name: attack_id, at: /external_references/0/external_id, optional: true }
+        - { name: source, at: /external_references/0/source_name, optional: true }
+        - { name: url, at: /external_references/0/url, optional: true }
+        - { name: revoked, type: bool, optional: true }
+        - { name: deprecated, at: x_mitre_deprecated, type: bool, optional: true }
+        - { name: subtechnique, at: x_mitre_is_subtechnique, type: bool, optional: true }
+        - { name: shortname, at: x_mitre_shortname, optional: true }
+        - { name: phase0, at: /kill_chain_phases/0/phase_name, optional: true }
+        - { name: phase1, at: /kill_chain_phases/1/phase_name, optional: true }
+        - { name: phase2, at: /kill_chain_phases/2/phase_name, optional: true }
+        - { name: phase3, at: /kill_chain_phases/3/phase_name, optional: true }
+        - { name: relationship, at: relationship_type, optional: true }
+        - { name: source_ref, optional: true }
+        - { name: target_ref, optional: true }
+  - sql:
+      as: former
+      sql: |
+        SELECT n.attack_id AS now_id, string_agg(o.attack_id, ',' ORDER BY o.attack_id) AS ids
+        FROM objects r
+        JOIN objects o ON o.stix_id = r.source_ref
+        JOIN objects n ON n.stix_id = r.target_ref
+        WHERE r.type = 'relationship' AND r.relationship = 'revoked-by'
+          AND o.attack_id IS NOT NULL AND n.attack_id IS NOT NULL
+        GROUP BY n.attack_id
+  - sql:
+      as: techniques
+      sql: |
+        WITH known AS (
+          SELECT * FROM objects WHERE source = 'mitre-attack' AND attack_id IS NOT NULL),
+        tactics AS (SELECT attack_id, name, shortname, url FROM known WHERE type = 'x-mitre-tactic'),
+        live AS (
+          SELECT * FROM known WHERE type = 'attack-pattern'
+            AND NOT coalesce(revoked, false) AND NOT coalesce(deprecated, false)),
+        phases AS (
+          SELECT attack_id, phase0 AS phase FROM live UNION
+          SELECT attack_id, phase1 FROM live UNION
+          SELECT attack_id, phase2 FROM live UNION
+          SELECT attack_id, phase3 FROM live)
+        SELECT l.attack_id, l.name, l.url, coalesce(l.subtechnique, false) AS subtechnique,
+               coalesce(f.ids, '') AS replaces, t.attack_id AS tactic_id, t.name AS tactic_name,
+               t.shortname AS tactic_shortname, t.url AS tactic_url
+        FROM live l
+        JOIN phases p ON p.attack_id = l.attack_id
+        JOIN tactics t ON t.shortname = p.phase
+        LEFT JOIN former f ON f.now_id = l.attack_id
+  - write: { from: techniques, table: { name: attack_techniques, replace: true } }
+tests:
+  - name: live techniques in each of their tactics, with the numbers they replaced
+    given:
+      "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack.json": enterprise-attack.json
+    expect:
+      former:
+        rows: 1
+        contains:
+          - { now_id: T1685.005, ids: T1070.001 }
+      techniques:
+        rows: 5
+        columns: [attack_id, name, url, subtechnique, replaces, tactic_id, tactic_name, tactic_shortname, tactic_url]
+        contains:
+          - { attack_id: T1685.005, name: Clear Windows Event Logs, subtechnique: true, replaces: T1070.001, tactic_id: TA0112, tactic_shortname: defense-impairment }
+          - { attack_id: T1059.001, name: PowerShell, replaces: "", tactic_id: TA0002 }
+          - { attack_id: T1070, subtechnique: false, tactic_id: TA0005 }

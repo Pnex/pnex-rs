@@ -48,6 +48,11 @@ impl Rule {
         Self::read_for(yaml, &[], "")
     }
 
+    /// The fields it reads, its exceptions' included.
+    pub fn fields(&self) -> &[String] {
+        &self.fields
+    }
+
     /// The same without the exceptions that ended before `today`, as `2027-03-20`.
     pub fn read_on(yaml: &str, today: &str) -> Result<Self, Vec<DetectionViolation>> {
         Self::read_for(yaml, &[], today)

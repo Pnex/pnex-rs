@@ -265,6 +265,9 @@ fn RuleList() -> Element {
             add_label: Some(t!("detect-add").to_string()),
             on_add: move |_| adding.set(true),
             on_refresh: move |_| reload.with_mut(|r| *r += 1),
+            actions: rsx! {
+                Link { class: BTN_SECONDARY_SM, to: Route::DetectionCoveragePage {}, {t!("detect-coverage")} }
+            },
             filters: rsx! {
                 FilterBar {
                     SearchInput {

@@ -1,8 +1,8 @@
 //! Detection rules (detection-rules.md D1453–D1462).
 
 use pnex_core::detection::{
-    CreateDetectionRule, DetectionRule, DetectionRuleVersion, DetectionTest, DetectionTestResult,
-    SwitchDetectionRules, SwitchedDetectionRules, UpdateDetectionRule,
+    CreateDetectionRule, DetectionCoverage, DetectionRule, DetectionRuleVersion, DetectionTest,
+    DetectionTestResult, SwitchDetectionRules, SwitchedDetectionRules, UpdateDetectionRule,
 };
 use pnex_core::Paginated;
 use reqwest::Method;
@@ -75,4 +75,9 @@ pub async fn versions(id: &str) -> Result<Vec<DetectionRuleVersion>, ApiError> {
 pub async fn test(document: String, event: Value) -> Result<DetectionTestResult, ApiError> {
     let input = DetectionTest { document, event };
     client::request(Method::POST, &format!("{BASE}/test"), body(&input)).await
+}
+
+/// What the rules watch, technique by technique of ATT&CK.
+pub async fn coverage() -> Result<DetectionCoverage, ApiError> {
+    client::request(Method::GET, &format!("{BASE}/coverage"), None).await
 }

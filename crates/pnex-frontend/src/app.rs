@@ -16,6 +16,7 @@ use crate::pages::ai_instructions::{Prompts, Skills};
 use crate::pages::apps::{AppBuild, AppRun, Apps};
 use crate::pages::browser_agents::BrowserAgents;
 use crate::pages::charts::Charts;
+use crate::pages::detection_coverage::DetectionCoveragePage;
 use crate::pages::detection_rules::DetectionRules;
 use crate::pages::edge_refs::EdgeRefs;
 use crate::pages::hosted_agents::{AgentTooling, HostedAgents};
@@ -274,6 +275,10 @@ pub enum Route {
         // Detection rules on events (detection-rules.md D1460); `?id=` opens one.
         #[route("/detection-rules?:id")]
         DetectionRules { id: String },
+
+        // What the rules watch, technique by technique of ATT&CK (detection-rules.md D1470).
+        #[route("/detection-rules/coverage")]
+        DetectionCoveragePage {},
 
         // Named requests on outside systems (pipelines.md D1160–D1239).
         #[route("/named-requests?:id")]

@@ -77,7 +77,8 @@ test('the pack brings the public rules, off, and they turn on together @detectio
   const org = await api.post<{ id: number }>('/orgs', { name: `${prefix} sigma ${Date.now().toString(36)}` });
   const scoped = api.forOrg(org.id);
   await scoped.post('/ontology/packs/detection/install', {});
-  const [pipe] = await scoped.list<{ id: string }>('/pipelines');
+  const pipes = await scoped.list<{ id: string; name: string }>('/pipelines');
+  const pipe = pipes.find((p) => /Sigma/.test(p.name))!;
   const run = async () => {
     await scoped.post(`/pipelines/${pipe.id}/runs`, {});
     await expect
@@ -112,4 +113,54 @@ test('the pack brings the public rules, off, and they turn on together @detectio
   expect(rule.upstream.version).toMatch(/^r20/);
   await app.goto(`/detection-rules?id=${rule.id}`);
   await expect(page.getByTestId('detection-source')).toContainText('SigmaHQ/sigma');
+});
+
+// The ATT&CK coverage (D1470): techniques written as the pack's import writes them, offline.
+test('the coverage tells which techniques the rules watch @detection', async ({ app, api, page, prefix, capture }) => {
+  test.setTimeout(120_000);
+  const org = await api.post<{ id: number }>('/orgs', { name: `${prefix} attack ${Date.now().toString(36)}` });
+  const scoped = api.forOrg(org.id);
+  await scoped.post('/ontology/packs/detection/install', {});
+  const object = (type_key: string, title: string, properties: Record<string, unknown>) =>
+    scoped.post<{ id: string }>('/ontology/objects', { type_key, title, properties });
+  const tactic = await object('attack_tactic', 'Defense Impairment', { attack_id: 'TA0112' });
+  const techniques = [
+    ['T1685', 'Disable or Modify Tools', ''],
+    ['T1685.005', 'Clear Windows Event Logs', 'T1070.001'],
+    ['T1562', 'Impair Defenses', ''],
+  ];
+  for (const [attack_id, title, replaces] of techniques) {
+    const t = await object('attack_technique', title, { attack_id, replaces, subtechnique: attack_id.includes('.') });
+    await scoped.post('/ontology/links', { link_type: 'in_tactic', source_id: t.id, target_id: tactic.id });
+  }
+  // On, under the id ATT&CK withdrew, with no stream: blind. Off: available.
+  const rule = (name: string, enabled: boolean, tag: string) =>
+    scoped.post('/detection-rules', {
+      document:
+        `apiVersion: pnex.io/v1\nkind: DetectionRule\nmetadata: { name: ${name} }\nspec:\n  enabled: ${enabled}\n` +
+        `  rule: |\n    title: ${prefix} ${name}\n    logsource: { product: windows }\n    detection:\n` +
+        `      s: { EventID: 1102 }\n      condition: s\n    tags: [${tag}]\n`,
+    });
+  await rule('cleared', true, 'attack.t1070.001');
+  await rule('impaired', false, 'attack.t1562');
+  await rule('unknown', false, 'attack.t9999');
+
+  await app.goto('/detection-rules');
+  await page.evaluate((id) => localStorage.setItem('pnex.org', String(id)), org.id);
+  await app.goto('/detection-rules');
+  await page.getByRole('link', { name: app.t('detect-coverage') }).click();
+  const matrix = page.getByTestId('detection-coverage');
+  const column = matrix.getByRole('region', { name: 'Defense Impairment' });
+  await expect(column.getByRole('button', { name: /Disable or Modify Tools/ })).toContainText(app.t('detect-coverage-blind'), {
+    timeout: 30_000,
+  });
+  await expect(column.getByRole('button', { name: /Impair Defenses/ })).toContainText(app.t('detect-coverage-available'));
+  await expect(page.getByText('T9999')).toBeVisible();
+  await capture('detection-coverage', { caption: 'The ATT&CK techniques by tactic, and what watches them' });
+
+  // One state at a time, then the rules of a technique.
+  await page.getByRole('button', { name: new RegExp(app.t('detect-coverage-blind')) }).first().click();
+  await expect(column.getByRole('button', { name: /Impair Defenses/ })).toHaveCount(0);
+  await column.getByRole('button', { name: /Disable or Modify Tools/ }).click();
+  await expect(page.getByTestId('detection-coverage-rules')).toContainText(`${prefix} cleared`);
 });

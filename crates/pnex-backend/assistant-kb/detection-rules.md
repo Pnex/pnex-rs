@@ -2,7 +2,7 @@
 id: detection-rules
 title: Detection rules
 kind: feature
-pages: /detection-rules
+pages: /detection-rules, /detection-rules/coverage
 nodes:
 err_codes: outpost-detections-closed, hook-rules-slow, detection-rules-busy, detection-rules-changed, detection-rule-invalid, detection-rule-not-found, detection-rule-key-taken, detection-rule-version-conflict, detection-rule-limit
 tools: list_detection_rules, get_detection_rule, test_detection_rule, create_detection_rule, update_detection_rule
@@ -48,7 +48,11 @@ A finding is one row per rule, entity and step: the title, level and author of t
 
 The licence of the public Sigma rules asks to keep their author: PneX shows it beside the rule.
 
+**ATT&CK coverage.** **Detection rules › ATT&CK coverage** shows the techniques of MITRE ATT&CK by tactic. Each has a state: *Covered* (a rule is on and its source sent what it reads in the last 24 hours), *Blind* (a rule is on, but its source is silent or lacks a field), *Available* (its rules are all off) or *No rule*. Click a technique to see its rules. The techniques come from the import **ATT&CK techniques** of the pack Detection rules.
+
 ## Troubleshooting
+- **The coverage page is empty.** Install the pack Detection rules, then run its import ATT&CK techniques.
+- **A technique stays blind.** Its rule is on, but no stream sent events in the last 24 hours, or the stream never sent a field the rule reads. Open the stream and read **Fields never seen in these events**.
 - ***detection-rule-invalid*.** The message names the place and gives the words of the Sigma reader. "One rule" means that the text holds several rules, or a correlation.
 - **Values are missing.** The rule is a template: add `values` under `spec`, or leave it off.
 - **The rule never matches.** Try it on a real event and read the missing fields.

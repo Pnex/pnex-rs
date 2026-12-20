@@ -255,7 +255,11 @@ La page montre les techniques ATT&CK par tactique. Chaque technique a un état :
 | Disponible | Une règle du catalogue, inactive |
 | Sans règle | Aucune règle connue |
 
-L'état « aveugle » réutilise la règle d'absence (D1394). Un cas de test rejoué avec succès s'affiche comme preuve.
+Les techniques et les tactiques viennent du fichier STIX public de MITRE ATT&CK, par l'import « Techniques ATT&CK » du pack `detection`. Cet import tourne chaque semaine. Une technique est un objet `attack_technique`, reliée à ses tactiques par le lien `in_tactic`.
+
+Une règle nomme une technique par un tag : `attack.t1059.001`. ATT&CK retire parfois un identifiant au profit d'un autre. La propriété `replaces` garde l'ancien identifiant : une règle qui le porte compte pour la nouvelle technique.
+
+Une source est « vivante » si son flux a écrit un pas depuis 24 heures. Un champ manque si le flux le signale dans ses champs jamais vus. La page compte une technique avec ses sous-techniques.
 
 ### 3.9 Règles pour les agents IA
 
@@ -341,6 +345,7 @@ Réglage selon D563 :
 | `detections` dans `PATCH /api/v1/outposts/{id}` | Source, correspondance, Table des constats et suite (`cases`) d'un abonnement. Droits `outposts:manage`, `detections:write` et `datasets:write` |
 | `webhook.series.detection` dans un connecteur | Le même réglage pour un webhook |
 | `POST /api/v1/outpost/rules` | L'outpost lit les règles d'un abonnement. Réponse 204 si elles n'ont pas changé |
+| `GET /api/v1/detection-rules/coverage` | Chaque technique, ses tactiques, son état et ses règles activées ou désactivées. Droit `detections:read` |
 | Table des constats | `at`, `series`, `entity` (JSON), `rule`, `title`, `level`, `author`, `rule_version`, `count`, `stream`, `environment` |
 | Correspondances fournies par `rsigma` | `ecs_windows`, `ecs_linux`, `sysmon`, `fibratus_windows`. Le flux ajoute ses propres champs |
 
@@ -352,12 +357,12 @@ Réglage selon D563 :
 | **DR2** ✅ | Pack `detection`, lecteur `contents`, tags dans le connecteur `git`, lien vers la source, propositions de mise à jour (D1471), activation en lot | Une seconde lecture sans changement ne fait rien |
 | **DR3** ✅ | Moteur dans l'outpost et le webhook, correspondances, champs manquants, constats | Une ligne coupée ne perd ni ne double un constat. Moteur seul, sur 16 cœurs : 118 000 événements par seconde avec 1 815 règles, 95 000 avec 3 048. Reste à mesurer : la chaîne Kafka entière, avec un mélange réel d'événements |
 | **DR4** ✅ | Gravité vers proposition, exceptions | Une attaque jouée donne un seul dossier |
-| **DR5** | Couverture ATT&CK | Une source coupée passe à « aveugle » |
+| **DR5** ✅ | Couverture ATT&CK : pack, page, `GET /api/v1/detection-rules/coverage` | Une source coupée passe à « aveugle » |
 | **DR6** | Enchaînements | Dix échecs puis un succès, avec un arrêt au milieu |
 | **DR7** | Réglage assisté et prouvé | Une exception trop large est refusée |
 | **DR8** | Règles pour les agents IA | Une injection connue met l'action en attente |
 
-Ordre : DR5 à DR8.
+Ordre : DR6 à DR8. Une preuve rejouée sur une technique (§3.8) attend DR7.
 
 Questions :
 

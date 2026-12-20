@@ -250,6 +250,74 @@ pub struct DetectionMatch {
     pub value: String,
 }
 
+/// How well the rules of an org watch one ATT&CK technique (D1470).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum CoverageState {
+    /// No rule known.
+    None,
+    /// Rules in the catalogue, none on.
+    Available,
+    /// A rule is on, but no live stream gives it what it reads.
+    Blind,
+    /// A rule is on, and a stream sent it every field it reads in the last 24 hours.
+    Covered,
+}
+
+/// A tactic of ATT&CK, as the pack `detection` brings it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct CoverageTactic {
+    /// `TA0005`.
+    pub id: String,
+    pub name: String,
+}
+
+/// A technique and the rules that name it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct CoverageTechnique {
+    /// `T1059.001`.
+    pub id: String,
+    pub name: String,
+    /// Its object.
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub object_id: String,
+    /// Ids of its tactics.
+    pub tactics: Vec<String>,
+    /// Ids ATT&CK withdrew for it: a rule may still name it by one of them.
+    pub former_ids: Vec<String>,
+    pub state: CoverageState,
+    /// Rules that name it and are on.
+    pub rules_on: u32,
+    /// Rules that name it and are off.
+    pub rules_off: u32,
+}
+
+/// The ATT&CK techniques and what watches them. Without the pack `detection`, both lists are
+/// empty.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct DetectionCoverage {
+    pub tactics: Vec<CoverageTactic>,
+    pub techniques: Vec<CoverageTechnique>,
+    /// Technique ids the rules name and ATT&CK does not know.
+    pub unknown: Vec<String>,
+}
+
+/// The ATT&CK technique a tag names, as `T1059.001`: `attack.t1059.001` names one,
+/// `attack.ta0002` or `attack.execution` none.
+pub fn attack_technique(tag: &str) -> Option<String> {
+    let id = tag.trim().strip_prefix("attack.t")?;
+    let (main, sub) = id.split_once('.').unwrap_or((id, ""));
+    let digits = |s: &str, n: usize| s.len() == n && s.bytes().all(|b| b.is_ascii_digit());
+    if !digits(main, 4) || !(sub.is_empty() || digits(sub, 3)) {
+        return None;
+    }
+    Some(format!("T{id}"))
+}
+
 /// How a stream names its fields, when it follows a naming the engine knows.
 pub const NAMINGS: [&str; 4] = ["ecs_windows", "ecs_linux", "sysmon", "fibratus_windows"];
 const SOURCE_FIELDS_MAX: usize = 500;
@@ -596,6 +664,24 @@ mod tests {
         // A manifest, or anything else, is not a Sigma rule.
         assert_eq!(wrap(&wrap(SIGMA).unwrap()), None);
         assert_eq!(wrap("title: x"), None);
+    }
+
+    #[test]
+    fn a_tag_names_a_technique_or_nothing() {
+        assert_eq!(
+            attack_technique("attack.t1059.001").as_deref(),
+            Some("T1059.001")
+        );
+        assert_eq!(attack_technique("attack.t1070").as_deref(), Some("T1070"));
+        for other in [
+            "attack.ta0002",
+            "attack.execution",
+            "attack.t10",
+            "attack.t1059.1",
+            "cve.2021",
+        ] {
+            assert_eq!(attack_technique(other), None, "{other}");
+        }
     }
 
     #[test]

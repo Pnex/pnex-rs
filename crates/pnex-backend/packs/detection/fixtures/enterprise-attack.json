@@ -1,0 +1,221 @@
+{
+ "type": "bundle",
+ "id": "bundle--fixture",
+ "objects": [
+  {
+   "type": "x-mitre-tactic",
+   "id": "x-mitre-tactic--43c49635-f2fa-44f2-92b9-0ee980bbf4ef",
+   "name": "Defense Impairment",
+   "revoked": false,
+   "x_mitre_deprecated": false,
+   "x_mitre_shortname": "defense-impairment",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/tactics/TA0112",
+     "external_id": "TA0112"
+    }
+   ]
+  },
+  {
+   "type": "x-mitre-tactic",
+   "id": "x-mitre-tactic--4ca45d45-df4d-4613-8980-bac22d278fa5",
+   "name": "Execution",
+   "revoked": false,
+   "x_mitre_deprecated": false,
+   "x_mitre_shortname": "execution",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/tactics/TA0002",
+     "external_id": "TA0002"
+    }
+   ]
+  },
+  {
+   "type": "x-mitre-tactic",
+   "id": "x-mitre-tactic--78b23412-0651-46d7-a540-170a1ce8bd5a",
+   "name": "Stealth",
+   "revoked": false,
+   "x_mitre_deprecated": false,
+   "x_mitre_shortname": "stealth",
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/tactics/TA0005",
+     "external_id": "TA0005"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--6495ae23-3ab4-43c5-a94f-5638a2c31fd2",
+   "name": "Clear Windows Event Logs",
+   "revoked": true,
+   "x_mitre_deprecated": false,
+   "x_mitre_is_subtechnique": true,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "stealth"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/techniques/T1070/001",
+     "external_id": "T1070.001"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--7385dfaf-6886-4229-9ecd-6fd678040830",
+   "name": "Command and Scripting Interpreter",
+   "revoked": false,
+   "x_mitre_deprecated": false,
+   "x_mitre_is_subtechnique": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "execution"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/techniques/T1059",
+     "external_id": "T1059"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--75b9a4d2-d4e2-4ca1-9aab-1badd9e05fd0",
+   "name": "Clear Windows Event Logs",
+   "revoked": false,
+   "x_mitre_deprecated": false,
+   "x_mitre_is_subtechnique": true,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "defense-impairment"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/techniques/T1685/005",
+     "external_id": "T1685.005"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--799ace7f-e227-4411-baa0-8868704f2a69",
+   "name": "Indicator Removal",
+   "revoked": false,
+   "x_mitre_deprecated": false,
+   "x_mitre_is_subtechnique": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "stealth"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/techniques/T1070",
+     "external_id": "T1070"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--970a3432-3237-47ad-bcca-7d8cbb217736",
+   "name": "PowerShell",
+   "revoked": false,
+   "x_mitre_deprecated": false,
+   "x_mitre_is_subtechnique": true,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "execution"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/techniques/T1059/001",
+     "external_id": "T1059.001"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--bbde9781-60aa-4b8a-a911-895b0c1b3872",
+   "name": "Disable or Modify Tools",
+   "revoked": false,
+   "x_mitre_deprecated": false,
+   "x_mitre_is_subtechnique": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "defense-impairment"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/techniques/T1685",
+     "external_id": "T1685"
+    }
+   ]
+  },
+  {
+   "type": "attack-pattern",
+   "id": "attack-pattern--45d84c8b-c1e2-474d-a14d-69b5de0a2bc0",
+   "name": "Source",
+   "x_mitre_deprecated": true,
+   "x_mitre_is_subtechnique": false,
+   "kill_chain_phases": [
+    {
+     "kill_chain_name": "mitre-attack",
+     "phase_name": "execution"
+    }
+   ],
+   "external_references": [
+    {
+     "source_name": "mitre-attack",
+     "url": "https://attack.mitre.org/techniques/T1153",
+     "external_id": "T1153"
+    }
+   ]
+  },
+  {
+   "type": "relationship",
+   "id": "relationship--d0622b0a-96bd-4472-9c3c-c7992495dbe8",
+   "revoked": false,
+   "relationship_type": "revoked-by",
+   "source_ref": "attack-pattern--6495ae23-3ab4-43c5-a94f-5638a2c31fd2",
+   "target_ref": "attack-pattern--75b9a4d2-d4e2-4ca1-9aab-1badd9e05fd0"
+  },
+  {
+   "type": "relationship",
+   "id": "relationship--00038d0e-7fc7-41c3-9055-edb4d87ea912",
+   "revoked": false,
+   "x_mitre_deprecated": false,
+   "relationship_type": "uses",
+   "source_ref": "malware--6a21e3a4-5ffe-4581-af9a-6a54c7536f44",
+   "target_ref": "attack-pattern--707399d6-ab3e-4963-9315-d9d3818cd6a0",
+   "external_references": [
+    {
+     "source_name": "CheckPoint Volatile Cedar March 2015",
+     "description": "Threat Intelligence and Research. (2015, March 30). VOLATILE CEDAR. Retrieved February 8, 2021.",
+     "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2015/03/20082004/volatile-cedar-technical-report.pdf"
+    }
+   ]
+  }
+ ]
+}
