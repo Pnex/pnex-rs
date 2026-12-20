@@ -18,7 +18,7 @@ use super::objects::view;
 use super::{invalid, parse_instant, schema, Result};
 use crate::models::_entities::objects;
 
-const DEFAULT_LIMIT: u64 = 50;
+pub(super) const DEFAULT_LIMIT: u64 = 50;
 /// Link types joined to the rows of one query (as the flow node).
 const WITH_LINKS_MAX: usize = 8;
 /// Conditions of a query that reads whole entities: each one walks the links again.
@@ -480,6 +480,31 @@ pub async fn run(
         entities,
         rows: out,
     })
+}
+
+/// Ids of every object a query selects, sorted, at most `max` + 1; its page is ignored.
+pub(super) async fn every_id(
+    db: &DatabaseConnection,
+    org_id: i64,
+    q: &OntologyQuery,
+    hide: super::redact::Redaction,
+    max: usize,
+) -> Result<Vec<uuid::Uuid>> {
+    let Plan {
+        sql, with, last, ..
+    } = plan(db, org_id, q, hide).await?;
+    let text = format!(
+        "WITH {with} SELECT DISTINCT id FROM {last} ORDER BY id LIMIT {}",
+        max + 1
+    );
+    let postgres = sea_orm::DatabaseBackend::Postgres;
+    let rows = rows_timed(
+        db,
+        Statement::from_sql_and_values(postgres, text, sql.params),
+    )
+    .await?;
+    let ids = rows.iter().map(|r| r.try_get("", "id"));
+    Ok(ids.collect::<std::result::Result<_, _>>()?)
 }
 
 /// Rows of a statement whose cost the caller chooses: it cannot hold a connection for long.

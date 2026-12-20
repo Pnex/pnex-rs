@@ -78,3 +78,41 @@ pub struct ObjectSetView {
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub updated_at: String,
 }
+
+/// Most objects of one side of a comparison.
+pub const COMPARE_MAX: usize = 200_000;
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum ComparePart {
+    #[default]
+    Both,
+    OnlyLeft,
+    OnlyRight,
+}
+
+/// Two queries, and the part of the answer whose objects are listed.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct CompareQuery {
+    pub left: OntologyQuery,
+    pub right: OntologyQuery,
+    #[serde(default)]
+    pub part: ComparePart,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub limit: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offset: Option<u64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct CompareResult {
+    pub both: i64,
+    pub only_left: i64,
+    pub only_right: i64,
+    /// One page of the ids of `part`, in a stable order.
+    pub ids: Vec<String>,
+}

@@ -7296,6 +7296,80 @@
         ],
         "type": "object"
       },
+      "ComparePart": {
+        "enum": [
+          "both",
+          "only_left",
+          "only_right"
+        ],
+        "type": "string"
+      },
+      "CompareQuery": {
+        "additionalProperties": false,
+        "description": "Two queries, and the part of the answer whose objects are listed.",
+        "properties": {
+          "left": {
+            "$ref": "#/components/schemas/OntologyQuery"
+          },
+          "limit": {
+            "format": "int64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "offset": {
+            "format": "int64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "part": {
+            "$ref": "#/components/schemas/ComparePart"
+          },
+          "right": {
+            "$ref": "#/components/schemas/OntologyQuery"
+          }
+        },
+        "required": [
+          "left",
+          "right"
+        ],
+        "type": "object"
+      },
+      "CompareResult": {
+        "properties": {
+          "both": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "ids": {
+            "description": "One page of the ids of `part`, in a stable order.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "only_left": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "only_right": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "both",
+          "only_left",
+          "only_right",
+          "ids"
+        ],
+        "type": "object"
+      },
       "CompileDiagnostic": {
         "description": "One compiler diagnostic. `in_sketch` = points at the user's `main.cpp`\n(projected in the editor gutter); others are listed with their file.",
         "properties": {
@@ -101048,6 +101122,86 @@
         "tags": [
           "ontology"
         ]
+      }
+    },
+    "/api/v1/ontology/object-sets/compare/query": {
+      "post": {
+        "description": "Read-only: how many objects two queries share and how many only one of them selects, with one page of the ids of `part`. Read the objects with `ids` in `POST /api/v1/ontology/query`. The caller counts only the objects they may see; 200,000 objects at most on each side. Permission: ontology:read.",
+        "operationId": "ontology_object_sets_compare_query",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid query, or more than 200,000 objects (`left` or `right` → `max_length`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `ontology:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Compare two queries",
+        "tags": [
+          "ontology"
+        ],
+        "x-pnex-as-of": "current_only"
       }
     },
     "/api/v1/ontology/object-sets/{id}": {

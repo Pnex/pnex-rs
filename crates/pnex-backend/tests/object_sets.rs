@@ -290,6 +290,22 @@ async fn a_filter_is_shared_and_a_set_belongs_to_the_org() {
                 "an admin changes a set: {e}"
             );
 
+            // Two queries side by side.
+            let mut ids = Vec::new();
+            for title in ["North", "South", "Northeast"] {
+                let site = json!({ "type_key": "test_site", "title": title, "properties": {} });
+                let (st, o) = call(&server, "POST", "/api/v1/ontology/objects", &alice, org, Some(site)).await;
+                assert_eq!(st, 201, "{o}");
+                ids.push(o["id"].clone());
+            }
+            let text = |t: &str| json!({ "type_key": "test_site", "text": t });
+            for (part, shown) in [("both", &ids[2]), ("only_left", &ids[0]), ("only_right", &ids[1])] {
+                let body = json!({ "left": text("north"), "right": { "type_key": "test_site", "ids": [ids[1], ids[2]] }, "part": part });
+                let (st, r) = call(&server, "POST", &format!("{SETS}/compare/query"), &dave, org, Some(body)).await;
+                assert_eq!(st, 200, "{r}");
+                assert_eq!(r, json!({ "both": 1, "only_left": 1, "only_right": 1, "ids": [shown] }));
+            }
+
             // Another org reads nothing of it.
             let (_, other) = (0, me(bob.clone()).await);
             let home = other["orgs"]

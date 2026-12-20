@@ -8,7 +8,7 @@ use pnex_core::ontology::api::{
 };
 use pnex_core::ontology::object_set::{ObjectSetInput, ObjectSetView, SetShare, SetShareKind};
 use pnex_core::ontology::proposal::AssigneeKind;
-use pnex_core::ontology::TypeSet;
+use pnex_core::ontology::{PropertyDef, TypeSet};
 use serde_json::Value;
 
 use crate::api;
@@ -91,20 +91,20 @@ fn end_props(
     q: &OntologyQuery,
     links: &[LinkTypeView],
     types: &[ObjectTypeView],
-) -> Vec<(String, String)> {
+) -> Vec<PropertyDef> {
     let here = end_types(q, links);
     if here == TypeSet::Any {
         return Vec::new();
     }
-    let mut out: Vec<(String, String)> = Vec::new();
+    let mut out: Vec<PropertyDef> = Vec::new();
     for p in types
         .iter()
         .filter(|t| here.contains(&t.def.key))
         .flat_map(|t| &t.def.properties)
         .filter(|p| !p.kind.is_temporal())
     {
-        if !out.iter().any(|(k, _)| *k == p.key) {
-            out.push((p.key.clone(), prop_label(p)));
+        if !out.iter().any(|o| o.key == p.key) {
+            out.push(p.clone());
         }
     }
     out
@@ -127,6 +127,8 @@ const HOPS_MAX: usize = 4;
 pub(super) fn ExploreBar(
     base: Signal<OntologyQuery>,
     page: Signal<i64>,
+    /// The query as the list runs it, its text and labels included.
+    run: OntologyQuery,
     types: Vec<ObjectTypeView>,
     links: Vec<LinkTypeView>,
 ) -> Element {
@@ -156,7 +158,11 @@ pub(super) fn ExploreBar(
     let steps: Vec<String> = q.traverse.iter().map(hop_label).collect();
     let started_with = q.filters.iter().filter(|f| complete(f)).count();
     let last = steps.len();
-    let props = end_props(&q, &links, &types);
+    let defs = end_props(&q, &links, &types);
+    let props: Vec<(String, String)> = defs
+        .iter()
+        .map(|p| (p.key.clone(), prop_label(p)))
+        .collect();
     let mut rows = q.clone();
     let filters = row_filters(&mut rows).clone();
     let next = next_links(&q, &links);
@@ -261,6 +267,11 @@ pub(super) fn ExploreBar(
                     p { class: "text-xs text-slate", {t!("onto-explore-blocked", max : HOPS_MAX)} }
                 }
             }
+            super::counts::ValueCounts {
+                query: run,
+                props: defs,
+                on_filter: move |f: PropertyFilter| edit(&mut |q| row_filters(q).push(f.clone())),
+            }
         }
     }
 }
@@ -299,6 +310,7 @@ pub(super) fn SavedQueries(
     let mut opened = use_signal(String::new);
     let mut saving = use_signal(|| false);
     let mut deleting = use_signal(|| false);
+    let mut comparing = use_signal(|| false);
     let mut sets = use_resource(|| async { api::ontology::object_sets().await });
     let all = sets
         .read()
@@ -306,6 +318,7 @@ pub(super) fn SavedQueries(
         .and_then(|r| r.as_ref().ok())
         .cloned()
         .unwrap_or_default();
+    let to_compare = all.clone();
     let failed = matches!(&*sets.read(), Some(Err(_)));
     let current = all.iter().find(|s| s.id == opened()).cloned();
     let groups: Vec<(String, Vec<ObjectSetView>)> = [
@@ -388,6 +401,15 @@ pub(super) fn SavedQueries(
                         {t!("onto-save-query")}
                     }
                 }
+                if !to_compare.is_empty() {
+                    button {
+                        r#type: "button",
+                        class: BTN_SECONDARY_SM,
+                        "data-testid": "onto-compare",
+                        onclick: move |_| comparing.set(true),
+                        {t!("onto-compare")}
+                    }
+                }
                 if can_delete {
                     button {
                         r#type: "button",
@@ -419,6 +441,13 @@ pub(super) fn SavedQueries(
                     sets.restart();
                     toasts::success(t!("onto-set-saved").to_string());
                 },
+            }
+        }
+        if comparing() {
+            super::compare::CompareDialog {
+                query: effective(&base(), &search(), &label()),
+                sets: to_compare,
+                on_close: move |_| comparing.set(false),
             }
         }
         if deleting() {
