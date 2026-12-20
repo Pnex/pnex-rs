@@ -30,6 +30,7 @@ pub(super) fn RuleForm(
     let mut kind = use_signal(|| start.kind);
     let mut type_key = use_signal(|| start.type_key.clone());
     let mut filters = use_signal(|| start.filters.clone());
+    let mut object_set = use_signal(|| start.object_set.clone());
     let mut device = use_signal(|| start.device_id.clone());
     let mut metric = use_signal(|| start.metric.clone());
     let mut cmp = use_signal(|| start.cmp);
@@ -73,6 +74,7 @@ pub(super) fn RuleForm(
             kind: kind(),
             type_key: type_key(),
             filters: filters(),
+            object_set: object_set(),
             device_id: device().trim().to_string(),
             metric: metric().trim().to_string(),
             cmp: cmp(),
@@ -196,6 +198,7 @@ pub(super) fn RuleForm(
                             onchange: move |e| {
                                 type_key.set(e.value());
                                 filters.set(Vec::new());
+                                object_set.set(None);
                             },
                             option { value: "", selected: chosen_type.is_empty(), {t!("gov-choose")} }
                             for (key, label) in type_choices {
@@ -209,6 +212,12 @@ pub(super) fn RuleForm(
                         }
                     }
                     if !chosen_type.is_empty() {
+                        crate::components::ontology::set_picker::SetPicker {
+                            id: "rule-set",
+                            type_key: chosen_type.clone(),
+                            value: object_set(),
+                            on_pick: move |k| object_set.set(k),
+                        }
                         div { class: "space-y-2",
                             p { class: FIELD_LABEL, {t!("rules-filters")} }
                             for (i, f) in filters().into_iter().enumerate() {

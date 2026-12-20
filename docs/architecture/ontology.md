@@ -1577,10 +1577,15 @@ Dans l'onglet Objets, une personne doit pouvoir :
 
 Le moteur a déjà les filtres, les sauts, les agrégats (D579) et le tableau croisé (AN4). Le lot branche l'écran dessus.
 
-Sont faits : le filtre par propriété, depuis une liste ou le compte par valeur, le passage aux objets liés, le chemin, les filtres enregistrés, les ensembles, la comparaison, l'export CSV et l'action sur les objets cochés d'une page. Restent à faire dans ON3 :
+Sont faits : le filtre par propriété, depuis une liste ou le compte par valeur, le passage aux objets liés, le chemin, les filtres enregistrés, les ensembles, la comparaison, l'export CSV et l'action sur les objets cochés d'une page. Un ensemble a aussi un manifeste YAML, de `kind: ObjectSet`, retrouvé par sa clé. Un filtre n'en a pas, car il appartient à une personne.
 
-- l'emploi d'un ensemble par une règle, un flow, une page, un tableau de bord ou un agent
-- le manifeste YAML d'un ensemble
+Une requête nomme un ensemble par sa clé, dans `object_set`. Les autres champs de la requête réduisent encore la sélection. Ce champ sert donc à tout ce qui lit des objets : règle, flow, bloc de page, tableau de bord, assistant, agent et API.
+
+- Le serveur calcule l'ensemble à chaque lecture, avec les droits du lecteur. Une règle garde les droits de son auteur.
+- Un ensemble ne peut pas en nommer un autre, car il pourrait se nommer lui-même. Un filtre enregistré peut nommer un ensemble.
+- Un ensemble effacé, ou qui nomme un type disparu, donne une erreur sur `object_set`. Une règle qui le nomme ne se déclenche plus.
+- Une clé d'API à date fixe ne peut pas nommer d'ensemble, car sa définition est celle d'aujourd'hui.
+- Modifier un ensemble change ce que lisent les flows et les règles qui le nomment, sans nouveau déploiement.
 
 ### D1442 — Un droit par ligne compare un attribut de la personne à l'objet (E3)
 

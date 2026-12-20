@@ -22748,6 +22748,13 @@
               "null"
             ]
           },
+          "object_set": {
+            "description": "Key of an object set of the org (ontology.md D1441): only its objects,\nread with the caller's rights. Everything else here narrows it further.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "offset": {
             "format": "int64",
             "minimum": 0,
@@ -35911,6 +35918,13 @@
           "metric": {
             "description": "The measure; empty on a silence rule = any sign of life of the device.",
             "type": "string"
+          },
+          "object_set": {
+            "description": "Key of an object set of the org: only its objects (ontology.md D1441).",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "silent_minutes": {
             "description": "Minutes without a point before a silence rule fires.",
@@ -105701,7 +105715,7 @@
     },
     "/api/v1/ontology/query": {
       "post": {
-        "description": "Read-only declarative query: selects objects (by type, ids, title text, property filters, label, containment), traverses up to 4 link hops, optionally reads every record of one real entity together (`resolve_identity`), joins the last value of `series` properties and the links of each row (`with_links`), then pages (`limit` up to 500, `offset`). `count` is the total before paging. Any org member.",
+        "description": "Read-only declarative query: selects objects (by type, object set of the org, ids, title text, property filters, label, containment), traverses up to 4 link hops, optionally reads every record of one real entity together (`resolve_identity`), joins the last value of `series` properties and the links of each row (`with_links`), then pages (`limit` up to 500, `offset`). `count` is the total before paging. Any org member.",
         "operationId": "ontology_query",
         "parameters": [
           {

@@ -313,6 +313,8 @@ pub(crate) struct Draft {
     /// Columns of a crosstab (AN4), only with `group`.
     column: String,
     filters: Vec<PropertyFilter>,
+    /// Key of an object set of the org (ontology.md D1441).
+    object_set: Option<String>,
 }
 
 impl Draft {
@@ -341,6 +343,7 @@ impl Draft {
                 .get(1)
                 .and_then(|g| g.property.clone())
                 .unwrap_or_default(),
+            object_set: q.query.object_set,
             filters: q.query.filters,
         }
     }
@@ -377,6 +380,7 @@ impl Draft {
             let q = AggregateQuery {
                 query: OntologyQuery {
                     type_key: Some(self.type_key.clone()),
+                    object_set: self.object_set.clone(),
                     filters: self.filters.clone(),
                     ..Default::default()
                 },
@@ -569,6 +573,7 @@ pub(crate) fn ObjectsFields(draft: Signal<Draft>, types: Vec<ObjectTypeView>) ->
                     draft
                         .with_mut(|d| {
                             d.type_key = e.value();
+                            d.object_set = None;
                             d.property.clear();
                             d.group.clear();
                         })
@@ -662,6 +667,12 @@ pub(crate) fn ObjectsFields(draft: Signal<Draft>, types: Vec<ObjectTypeView>) ->
             }
         }
         if !d.type_key.is_empty() {
+            crate::components::ontology::set_picker::SetPicker {
+                id: "live-set",
+                type_key: d.type_key.clone(),
+                value: d.object_set.clone(),
+                on_pick: move |k| draft.with_mut(|d| d.object_set = k),
+            }
             div { class: "space-y-2",
                 p { class: FIELD_LABEL, {t!("rules-filters")} }
                 for (i, f) in d.filters.clone().into_iter().enumerate() {

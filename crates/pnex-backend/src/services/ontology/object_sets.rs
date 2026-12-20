@@ -2,7 +2,7 @@
 //! result: whoever runs it sees their own objects.
 
 use pnex_core::err_codes::{FIELD_INVALID, FIELD_MAX_LENGTH, FIELD_REQUIRED};
-use pnex_core::ontology::api::QUERY_LIMIT_MAX;
+use pnex_core::ontology::api::{OntologyQuery, QUERY_LIMIT_MAX};
 use pnex_core::ontology::object_set::{
     ComparePart, CompareQuery, CompareResult, ObjectSetInput, ObjectSetView, SetShare,
     SetShareKind, COMPARE_MAX, DESCRIPTION_MAX, NAME_MAX, PER_AUTHOR_MAX, SHARES_MAX,
@@ -121,6 +121,25 @@ pub async fn get(db: &DatabaseConnection, who: &Reader, id: Uuid) -> Result<Obje
     Ok(who.view(&row)?)
 }
 
+/// The query of the org's set `key`: anyone in the org may use one.
+pub(crate) async fn query_of(
+    db: &DatabaseConnection,
+    org_id: i64,
+    key: &str,
+) -> Result<Option<OntologyQuery>> {
+    let row = db
+        .query_one_raw(stmt(
+            "SELECT query FROM object_sets WHERE org_id = $1 AND key = $2",
+            vec![org_id.into(), key.into()],
+        ))
+        .await?;
+    row.map(|r| {
+        serde_json::from_value(r.try_get("", "query")?)
+            .map_err(|e| DbErr::Json(e.to_string()).into())
+    })
+    .transpose()
+}
+
 /// What a save stores; running the query is its check.
 async fn checked(
     db: &DatabaseConnection,
@@ -162,6 +181,10 @@ async fn checked(
             .await?;
     }
     let mut query = input.query.clone();
+    // A set that names another could name itself.
+    if input.key.is_some() && query.object_set.is_some() {
+        return Err(invalid("query.object_set", FIELD_INVALID));
+    }
     (query.limit, query.offset) = (Some(1), None);
     super::query::run(db, None, who.org_id, &query, hide).await?;
     query.limit = None;

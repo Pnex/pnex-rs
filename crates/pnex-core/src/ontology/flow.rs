@@ -46,6 +46,9 @@ pub struct OntologyQueryConfig {
     pub object_type: String,
     #[serde(default)]
     pub filters: Vec<PropertyFilter>,
+    /// Key of an object set of the org: only its objects (ontology.md D1441).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub object_set: Option<String>,
     /// Property to sort on (title by default).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub order_by: Option<String>,
@@ -80,6 +83,9 @@ pub struct OntologyAggregateConfig {
     pub object_type: String,
     #[serde(default)]
     pub filters: Vec<PropertyFilter>,
+    /// Key of an object set of the org: only its objects (ontology.md D1441).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub object_set: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub group_by: Vec<GroupKey>,
     #[serde(default)]
@@ -94,6 +100,7 @@ impl OntologyAggregateConfig {
         AggregateQuery {
             query: super::api::OntologyQuery {
                 type_key: Some(self.object_type.clone()),
+                object_set: self.object_set.clone(),
                 filters,
                 ..Default::default()
             },
@@ -109,6 +116,7 @@ impl OntologyAggregateConfig {
         let filters = OntologyQueryConfig {
             object_type: self.object_type.clone(),
             filters: self.filters.clone(),
+            object_set: self.object_set.clone(),
             ..Default::default()
         };
         if let Some(problem) = filters.check() {
@@ -413,6 +421,7 @@ impl OntologyQueryConfig {
         if !key_ok(&self.object_type)
             || self.filters.iter().any(|f| !filter_ok(&f.key))
             || self.order_by.as_deref().is_some_and(|k| !valid_key(k))
+            || self.object_set.as_deref().is_some_and(|k| !valid_key(k))
         {
             return bad("ontology_query_invalid", "invalid type or property key");
         }

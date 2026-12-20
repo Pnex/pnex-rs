@@ -1938,7 +1938,7 @@ async fn close_link(
     tag = "ontology",
     operation_id = "ontology_query",
     summary = "Run an ontology query",
-    description = "Read-only declarative query: selects objects (by type, ids, title text, property filters, label, containment), traverses up to 4 link hops, optionally reads every record of one real entity together (`resolve_identity`), joins the last value of `series` properties and the links of each row (`with_links`), then pages (`limit` up to 500, `offset`). `count` is the total before paging. Any org member.",
+    description = "Read-only declarative query: selects objects (by type, object set of the org, ids, title text, property filters, label, containment), traverses up to 4 link hops, optionally reads every record of one real entity together (`resolve_identity`), joins the last value of `series` properties and the links of each row (`with_links`), then pages (`limit` up to 500, `offset`). `count` is the total before paging. Any org member.",
     request_body = pnex_core::ontology::api::OntologyQuery,
     responses(
         (status = 200, body = pnex_core::ontology::api::QueryResult),
@@ -1954,8 +1954,9 @@ async fn run_query(
     if org.point_in_time() && q.as_of.as_deref().is_none_or(str::is_empty) {
         return Err(crate::auth::as_of_required("as_of"));
     }
-    // Labels and containment are current state: not dated (D900).
-    let undated = q.label.as_deref().is_some_and(|l| !l.trim().is_empty())
+    // Labels, containment and what a set selects are current state: not dated (D900).
+    let undated = q.object_set.is_some()
+        || q.label.as_deref().is_some_and(|l| !l.trim().is_empty())
         || q.within.as_deref().is_some_and(|w| !w.is_empty());
     if org.point_in_time() && undated {
         return Err(crate::auth::as_of_unsupported());

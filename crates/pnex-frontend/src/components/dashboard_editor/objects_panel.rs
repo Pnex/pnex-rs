@@ -370,6 +370,25 @@ pub fn ObjectsSourcePanel(cx: EditorCx, widget: Widget, can_write: bool) -> Elem
                     }
                 }
             }
+            if app.is_none() && !follows_object {
+                if let Some((q, t)) = o.query.as_ref().zip(type_key.clone()) {
+                    crate::components::ontology::set_picker::SetPicker {
+                        id: "objects-org-set",
+                        type_key: t,
+                        value: q.object_set.clone(),
+                        disabled: !can_write,
+                        on_pick: move |k: Option<String>| {
+                            change(
+                                &mut |s| {
+                                    if let Some(q) = s.query.as_mut() {
+                                        q.object_set = k.clone();
+                                    }
+                                },
+                            );
+                        },
+                    }
+                }
+            }
             if o.query.is_some() {
                 label { class: FIELD_LABEL, {t!("objects-filters")} }
                 for (i, f) in filters.iter().cloned().enumerate() {
