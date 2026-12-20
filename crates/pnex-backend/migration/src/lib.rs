@@ -240,6 +240,7 @@ mod m20261219_000245_flow_events;
 mod m20261219_000246_flow_table_cursors;
 mod m20261219_000247_pipeline_stalls;
 mod m20261219_000248_webhook_series;
+mod m20261220_000250_converted_history;
 
 pub struct Migrator;
 
@@ -476,6 +477,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261219_000246_flow_table_cursors::Migration),
             Box::new(m20261219_000247_pipeline_stalls::Migration),
             Box::new(m20261219_000248_webhook_series::Migration),
+            Box::new(m20261220_000250_converted_history::Migration),
         ]
     }
 }

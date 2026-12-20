@@ -136,6 +136,18 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
     <Doc as utoipa::OpenApi>::openapi()
 }
 
+/// A conversion may remove values: only a person gives one (D1437).
+fn person_converts(org: &OrgContext, converts: bool) -> std::result::Result<(), OntologyError> {
+    let person = org.performer == Some(pnex_core::ontology::schema::Performer::Human);
+    match person || !converts {
+        true => Ok(()),
+        false => Err(onto::invalid(
+            "conversions",
+            pnex_core::err_codes::FIELD_INVALID,
+        )),
+    }
+}
+
 /// Service error → HTTP answer (field errors as `field-invalid`).
 pub(crate) fn onto_error(e: OntologyError) -> Result<Response> {
     let coded = |status, code: &str, msg: &str| Err(coded_error(status, code, msg, None));
@@ -168,6 +180,15 @@ pub(crate) fn onto_error(e: OntologyError) -> Result<Response> {
             err_codes::ONTOLOGY_TYPE_IN_USE,
             "The type is still in use.",
         ),
+        OntologyError::TypeBreaking { breaking } => {
+            let properties = pnex_core::ontology::conversion::summary(&breaking);
+            Err(coded_error(
+                StatusCode::CONFLICT,
+                err_codes::ONTOLOGY_TYPE_BREAKING,
+                format!("Stored values would become wrong: {properties}. Say what becomes of them with `conversions`."),
+                Some(serde_json::json!({ "properties": properties, "breaking": breaking })),
+            ))
+        }
         OntologyError::WriteForbidden => coded(
             StatusCode::FORBIDDEN,
             err_codes::ONTOLOGY_WRITE_FORBIDDEN,
@@ -548,14 +569,14 @@ async fn create_type(
     tag = "ontology",
     operation_id = "ontology_types_update",
     summary = "Publish a new version of an object type",
-    description = "Replaces the definition of an org type with `def`, creating a new type version; existing objects keep their data. `expected_version` (optimistic concurrency) must match the current version when set. System types are read-only. Org owner or admin only. Only a person changes the transitions of a property that names who makes one (`by`).",
+    description = "Replaces the definition of an org type with `def`, creating a new type version. A change that makes stored values wrong, or removes a property that holds some, is refused (`ontology-type-breaking`) unless `conversions` says what becomes of them: `cast`, `move`, `fill` or `drop`, applied in order to the live objects, all or none. Only a person gives conversions. The history keeps the previous values. `expected_version` (optimistic concurrency) must match the current version when set. System types are read-only. Org owner or admin only. Only a person changes the transitions of a property that names who makes one (`by`).",
     params(("key" = String, Path, description = "Type key")),
     request_body = pnex_core::ontology::api::ObjectTypeInput,
     responses(
         (status = 200, body = pnex_core::ontology::api::ObjectTypeView),
         (status = 400, description = "Invalid definition (field → token)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-version-conflict` (args.current = current version), `ontology-system-read-only`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`ontology-version-conflict` (args.current = current version), `ontology-type-breaking` (args.breaking: property, reason, count, examples), `ontology-system-read-only`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -565,6 +586,9 @@ async fn update_type(
     Path(key): Path<String>,
     Json(input): Json<ObjectTypeInput>,
 ) -> Result<Response> {
+    if let Err(e) = person_converts(&org, !input.conversions.is_empty()) {
+        return onto_error(e);
+    }
     if let Err(e) = types::check_performers(&ctx.db, org.org.id, org.performer, &input.def).await {
         return onto_error(e);
     }
@@ -688,14 +712,14 @@ async fn create_link_type(
     tag = "ontology",
     operation_id = "ontology_link_types_update",
     summary = "Publish a new version of a link type",
-    description = "Replaces the definition of an org link type; `expected_version` must match the current version when set. System link types are read-only. Org owner or admin only.",
+    description = "Replaces the definition of an org link type; `expected_version` must match the current version when set. A change that makes open links wrong is refused (`ontology-type-breaking`): `conversions` says what becomes of attribute values, and links outside a new cardinality or new end types must be closed first. Only a person gives conversions. System link types are read-only. Org owner or admin only.",
     params(("key" = String, Path, description = "Link type key")),
     request_body = pnex_core::ontology::api::LinkTypeInput,
     responses(
         (status = 200, body = pnex_core::ontology::api::LinkTypeView),
         (status = 400, description = "Invalid definition (field → token)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-version-conflict` (args.current), `ontology-system-read-only`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`ontology-version-conflict` (args.current), `ontology-type-breaking` (args.breaking), `ontology-system-read-only`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -705,7 +729,11 @@ async fn update_link_type(
     Path(key): Path<String>,
     Json(input): Json<LinkTypeInput>,
 ) -> Result<Response> {
-    reply(link_types::update(&ctx.db, org.org.id, &key, &input).await)
+    if let Err(e) = person_converts(&org, !input.conversions.is_empty()) {
+        return onto_error(e);
+    }
+    let by = format!("manual:{}", org.auth.user.id);
+    reply(link_types::update(&ctx.db, org.org.id, &key, &by, &input).await)
 }
 
 #[utoipa::path(
@@ -2054,12 +2082,12 @@ async fn export(State(ctx): State<AppContext>, org: OrgContext) -> Result<Respon
     tag = "ontology",
     operation_id = "ontology_import",
     summary = "Import a pack from YAML",
-    description = "Installs a pack given as YAML text (schema as code): creates or versions its object types, link types and page templates in the org. Body up to 512 KiB. Org owner or admin only.",
+    description = "Installs a pack given as YAML text (schema as code): creates or versions its object types, link types and page templates in the org. Its `conversions` say what becomes of the stored values a new version refuses; only a person may import a pack that has some. Body up to 512 KiB. Org owner or admin only.",
     request_body(content = String, content_type = "application/yaml", description = "Pack YAML"),
     responses(
         (status = 200, body = pnex_core::ontology::api::PackView),
         (status = 400, description = "Not UTF-8, unreadable YAML or invalid content (field → token)", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-already-exists`, `ontology-system-read-only`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`ontology-already-exists`, `ontology-system-read-only`, or `ontology-type-breaking` (args.breaking): the new version would make stored values wrong, nothing is written", body = crate::openapi::ErrorDetail),
         (status = 413, description = "Body over the limit")
     ),
     security(("bearer" = [], "org" = []))
@@ -2076,5 +2104,8 @@ async fn import(
         Ok(p) => p,
         Err(e) => return onto_error(e),
     };
+    if let Err(e) = person_converts(&org, !pack.conversions.is_empty()) {
+        return onto_error(e);
+    }
     reply(packs::install(&ctx.db, org.org.id, Some(org.auth.user.id), &pack).await)
 }

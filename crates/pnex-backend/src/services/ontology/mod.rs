@@ -14,6 +14,7 @@ pub mod aggregate;
 pub mod approvals;
 pub mod cases;
 pub mod changes;
+mod convert;
 pub mod erase;
 pub mod evidence;
 pub mod external_ids;
@@ -64,6 +65,14 @@ pub enum OntologyError {
     /// A type still has live objects (or a link type open links).
     #[error("type in use")]
     TypeInUse,
+    /// Stored values would become wrong and no conversion says what becomes of them (D1437).
+    #[error(
+        "type breaking: {}",
+        pnex_core::ontology::conversion::summary(breaking)
+    )]
+    TypeBreaking {
+        breaking: Vec<pnex_core::ontology::conversion::Breaking>,
+    },
     /// The caller's role is below the type's write role (D188).
     #[error("write forbidden")]
     WriteForbidden,

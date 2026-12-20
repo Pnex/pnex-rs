@@ -123,6 +123,12 @@ impl Redaction {
             .collect()
     }
 
+    /// The definition no longer names the property: what it was classified is unknown, so a
+    /// masked caller does not read it in the history (D1437).
+    fn hides_unnamed(&self) -> bool {
+        self.personal || self.sensitive
+    }
+
     /// Removes the hidden properties of an object of `type_key`; returns
     /// the removed keys.
     fn properties(
@@ -134,16 +140,27 @@ impl Redaction {
         let Some(def) = s.object_type(type_key) else {
             return Vec::new();
         };
-        let hidden: Vec<String> = def
-            .properties
-            .iter()
-            .filter(|p| self.hides(p.classification) && props.contains_key(&p.key))
-            .map(|p| p.key.clone())
+        let hidden: Vec<String> = props
+            .keys()
+            .filter(|k| match def.properties.iter().find(|p| p.key == **k) {
+                Some(p) => self.hides(p.classification),
+                None => self.hides_unnamed(),
+            })
+            .cloned()
             .collect();
         for k in &hidden {
             props.remove(k);
         }
         hidden
+    }
+
+    /// [`Self::properties`] for the attributes of a link. A system link type holds
+    /// attributes its definition does not name.
+    fn attributes(&self, def: &pnex_core::ontology::LinkTypeDef, attrs: &mut Map<String, Value>) {
+        attrs.retain(|k, _| match def.attributes.iter().find(|a| a.key == *k) {
+            Some(a) => !self.hides(a.classification),
+            None => def.system || !self.hides_unnamed(),
+        });
     }
 
     pub fn object(&self, s: &OrgSchema, v: &mut ObjectView) {
@@ -218,11 +235,7 @@ impl Redaction {
         if self.hides_object(&l.source.id) || self.hides_object(&l.target.id) {
             l.attributes.clear();
         } else if let Some(def) = s.link_type(&l.link_type) {
-            for a in &def.attributes {
-                if self.hides(a.classification) {
-                    l.attributes.remove(&a.key);
-                }
-            }
+            self.attributes(def, &mut l.attributes);
         }
         self.object_ref(s, &mut l.source);
         self.object_ref(s, &mut l.target);
@@ -282,6 +295,17 @@ impl Redaction {
             p.changes.clear();
             p.evidence = Value::Null;
             return;
+        }
+        let objects = matches!(
+            p.kind,
+            ProposalKind::ObjectCreate | ProposalKind::ObjectUpdate
+        );
+        if let Some(d) = s.object_type(&p.type_key).filter(|_| objects) {
+            let named = |k: &str| k == TITLE || d.properties.iter().any(|a| a.key == k);
+            if self.hides_unnamed() {
+                p.values.retain(|k, _| named(k));
+                p.changes.retain(|c| named(&c.key));
+            }
         }
         p.values.retain(|k, _| !hidden.contains(k));
         p.changes.retain(|c| !hidden.contains(&c.key));
@@ -372,11 +396,7 @@ impl Redaction {
                 if let (Some(def), Some(Value::Object(attrs))) =
                     (lt.and_then(|k| s.link_type(&k)), o.get_mut("attributes"))
                 {
-                    for a in &def.attributes {
-                        if self.hides(a.classification) {
-                            attrs.remove(&a.key);
-                        }
-                    }
+                    self.attributes(def, attrs);
                 }
                 let key = |k: &str| o.get(k).and_then(Value::as_str).map(String::from);
                 if let (Some(t), Some(id)) = (key("type_key"), key("id")) {
@@ -513,6 +533,19 @@ mod tests {
                 .unwrap()
         );
         assert_eq!(v.redacted, vec!["notes".to_string(), TITLE.into()]);
+    }
+
+    #[test]
+    fn a_property_the_type_lost_is_hidden_from_a_masked_caller() {
+        let s = schema();
+        let mut v = ann();
+        v.properties.insert("phone".into(), json!("0102"));
+        let full = v.clone();
+        Redaction::NONE.object(&s, &mut v);
+        assert_eq!(v, full);
+        Redaction::of(|p| p == PERSONAL_READ).object(&s, &mut v);
+        assert!(!v.properties.contains_key("phone"), "{:?}", v.properties);
+        assert_eq!(v.properties["wikidata"], "Q1");
     }
 
     #[test]

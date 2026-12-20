@@ -256,6 +256,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Donnée portée par un message de flow (`msg.payload`) | Payload | Payload | terme technique des flows, défini dans l'aide de l'éditeur ; pas « charge utile » |
 | Classement libre d'un objet, pour filtrer et chercher (D42) | Étiquettes | Labels | ni une propriété d'ontologie, ni une annotation |
 | Fait métier typé d'un objet | Propriété | Property | une étiquette |
+| Règle qui dit ce que deviennent les valeurs enregistrées quand un type change (ontology.md D1437) | Conversion | Conversion | pas « migration » |
 | Relation typée entre deux objets | Lien | Link | une étiquette |
 | Jugement qui dit que deux objets sont une seule chose réelle (ontology.md D1402) | Même entité | Same entity | pas « fusion » ni « doublon » : rien n'est fusionné |
 | Ce que deux fiches partagent, ou ce qui les oppose, dans un rapprochement (ontology.md D1405) | Indice | Clue | pas « règle » ni « critère » : un indice ne prouve rien |

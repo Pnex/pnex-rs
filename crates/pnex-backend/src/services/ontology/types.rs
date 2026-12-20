@@ -2,6 +2,7 @@
 //! concurrency (`expected_version` → 409), delete when unused.
 
 use pnex_core::ontology::api::{ObjectTypeInput, ObjectTypeVersionView, ObjectTypeView};
+use pnex_core::ontology::conversion::Conversion;
 use pnex_core::ontology::schema::{performer_lifted, Performer};
 use pnex_core::ontology::ObjectTypeDef;
 use sea_orm::sea_query::Expr;
@@ -204,8 +205,6 @@ async fn insert_version<C: ConnectionTrait>(
     Ok(())
 }
 
-/// Appends a version on top of `expected_version` (409 otherwise). Existing
-/// objects keep their properties; they are re-validated at their next write.
 /// Before a write of `def` asked by `performer`: only a person changes who makes a
 /// transition, or a machine would lift the rule, write, then put it back (D1411).
 pub async fn check_performers(
@@ -229,7 +228,44 @@ pub async fn check_performers(
     }
 }
 
+/// In the transaction that wrote version `version` of the type: converts the stored
+/// values, or refuses when one would become wrong (D1437).
+async fn convert_values<C: ConnectionTrait>(
+    txn: &C,
+    org_id: i64,
+    s: &OrgSchema,
+    def: &ObjectTypeDef,
+    version: i32,
+    prov: &pnex_core::provenance::Provenance,
+    conversions: &[Conversion],
+) -> Result<()> {
+    let old = s.object_type(&def.key);
+    if let Some(old) = old {
+        let write = Some((s, version, prov));
+        let breaking =
+            super::convert::objects_of(txn, org_id, old, def, conversions, write).await?;
+        if !breaking.is_empty() {
+            return Err(OntologyError::TypeBreaking { breaking });
+        }
+    }
+    // Converted values may meet: every unique property is checked again.
+    let held = old.filter(|_| conversions.is_empty());
+    check_new_unique(txn, org_id, held, def).await
+}
+
+/// Appends a version on top of `expected_version` (409 otherwise). A change that makes a
+/// stored value wrong is refused without a conversion (D1437).
 pub async fn update(
+    db: &DatabaseConnection,
+    org_id: i64,
+    key: &str,
+    prov: &pnex_core::provenance::Provenance,
+    input: &ObjectTypeInput,
+) -> Result<ObjectTypeView> {
+    super::changes::deferred(update_held(db, org_id, key, prov, input)).await
+}
+
+async fn update_held(
     db: &DatabaseConnection,
     org_id: i64,
     key: &str,
@@ -250,7 +286,6 @@ pub async fn update(
             pnex_core::err_codes::FIELD_REQUIRED,
         ));
     };
-    check_new_unique(db, org_id, s.object_type(key), &input.def).await?;
     let txn = db.begin().await?;
     let row = find_row(&txn, org_id, key).await?;
     let next = expected + 1;
@@ -272,7 +307,9 @@ pub async fn update(
         });
     }
     insert_version(&txn, org_id, row.id, next, &input.def, prov).await?;
+    convert_values(&txn, org_id, &s, &input.def, next, prov, &input.conversions).await?;
     txn.commit().await?;
+    super::changes::flush();
     let owner = s
         .types
         .iter()
@@ -303,8 +340,19 @@ async fn extend_system(
     input: &ObjectTypeInput,
 ) -> Result<ObjectTypeView> {
     pnex_core::ontology::schema::check_defs(&input.def.properties, "properties", &|k| s.knows(k))?;
-    check_new_unique(db, org_id, Some(&def), &input.def).await?;
     def.properties = input.def.properties.clone();
+    // The built-in properties stay, named in the input or not.
+    let mut whole = def.clone();
+    whole.properties = pnex_core::ontology::system_object_types()
+        .into_iter()
+        .find(|t| t.key == def.key)
+        .map(|t| t.properties)
+        .unwrap_or_default();
+    for p in &def.properties {
+        if !whole.properties.iter().any(|b| b.key == p.key) {
+            whole.properties.push(p.clone());
+        }
+    }
     let expected = input.expected_version.unwrap_or(0);
     let txn = db.begin().await?;
     match find_row(&txn, org_id, &def.key).await {
@@ -340,7 +388,10 @@ async fn extend_system(
             insert_version(&txn, org_id, row.id, expected + 1, &def, prov).await?;
         }
     }
+    let conversions = &input.conversions;
+    convert_values(&txn, org_id, s, &whole, expected + 1, prov, conversions).await?;
     txn.commit().await?;
+    super::changes::flush();
     let scope = format!("type:{}", def.key);
     super::packs::record_display(
         db,

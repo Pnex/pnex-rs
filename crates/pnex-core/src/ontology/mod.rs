@@ -11,6 +11,7 @@ pub mod aggregate;
 pub mod api;
 pub mod check;
 pub mod clue;
+pub mod conversion;
 pub mod external;
 pub mod flow;
 pub mod graph;

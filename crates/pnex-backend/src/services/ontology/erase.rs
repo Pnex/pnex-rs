@@ -41,6 +41,15 @@ pub fn personal_keys(s: &OrgSchema, type_key: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// The properties an erasure leaves in the recorded states: those the definition names and
+/// does not call personal. A value whose property left the type (D1437) is not among them.
+fn kept_keys(defs: &[pnex_core::ontology::PropertyDef]) -> Vec<String> {
+    defs.iter()
+        .filter(|p| !p.classification.is_personal())
+        .map(|p| p.key.clone())
+        .collect()
+}
+
 /// Erases object `id`; an object already erased is returned as is.
 /// Objects reached by the hooks of the services that own personal
 /// material (profile captures) are erased with it.
@@ -370,27 +379,32 @@ async fn erase_in<C: ConnectionTrait>(
             .filter(|a| a.classification.is_personal())
             .map(|a| a.key.clone())
             .collect();
-        if keys.is_empty() {
+        if !keys.is_empty() {
+            db.execute_raw(Statement::from_sql_and_values(
+                DatabaseBackend::Postgres,
+                "UPDATE resource_edges SET attributes = attributes - $4::text[]
+                 WHERE org_id = $1 AND relation = $2
+                   AND (source_object_id = $3 OR target_object_id = $3)",
+                vec![
+                    org_id.into(),
+                    lt.key.clone().into(),
+                    row.id.into(),
+                    keys.into(),
+                ],
+            ))
+            .await?;
+        }
+        // A system link type keeps attributes its definition does not name.
+        if lt.system {
             continue;
         }
-        db.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Postgres,
-            "UPDATE resource_edges SET attributes = attributes - $4::text[]
-             WHERE org_id = $1 AND relation = $2
-               AND (source_object_id = $3 OR target_object_id = $3)",
-            vec![
-                org_id.into(),
-                lt.key.clone().into(),
-                row.id.into(),
-                keys.clone().into(),
-            ],
-        ))
-        .await?;
         // Their recorded past states too (D913): a read at an earlier
         // instant must not bring the erased values back.
         db.execute_raw(Statement::from_sql_and_values(
             DatabaseBackend::Postgres,
-            "UPDATE link_versions v SET attributes = v.attributes - $4::text[]
+            "UPDATE link_versions v SET attributes = COALESCE((
+               SELECT jsonb_object_agg(a.key, a.value) FROM jsonb_each(v.attributes) a
+               WHERE a.key = ANY($4::text[])), '{}'::jsonb)
              FROM resource_edges e
              WHERE v.edge_id = e.id AND e.org_id = $1 AND e.relation = $2
                AND (e.source_object_id = $3 OR e.target_object_id = $3)",
@@ -398,21 +412,22 @@ async fn erase_in<C: ConnectionTrait>(
                 org_id.into(),
                 lt.key.clone().into(),
                 row.id.into(),
-                keys.into(),
+                kept_keys(&lt.attributes).into(),
             ],
         ))
         .await?;
     }
     // Same for the object's own recorded states (D900).
-    let personal = personal_keys(s, &row.type_key);
     db.execute_raw(Statement::from_sql_and_values(
         DatabaseBackend::Postgres,
-        "UPDATE object_versions SET properties = properties - $2::text[],
+        "UPDATE object_versions SET properties = COALESCE((
+             SELECT jsonb_object_agg(p.key, p.value) FROM jsonb_each(properties) p
+             WHERE p.key = ANY($2::text[])), '{}'::jsonb),
            title = CASE WHEN $3 THEN $4 ELSE title END
          WHERE object_id = $1",
         vec![
             row.id.into(),
-            personal.into(),
+            kept_keys(&def.properties).into(),
             title_personal.into(),
             erased_title(&row.id.to_string()).into(),
         ],

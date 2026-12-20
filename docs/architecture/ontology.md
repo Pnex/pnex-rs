@@ -1413,7 +1413,7 @@ une personne propose d'effacer ses pièces et ses noms portés.
 
 ## 12. Ontologie complète (D1437–D1452)
 
-**Statut** : PRD du 2026-12-20, rien n'est codé. L'étude `docs/journal/ontology-2026-12-20.md` liste 16 manques (E1 à E16). Shan veut les traiter tous. Un choix marqué « Shan » est pris. Le reste attend sa relecture.
+**Statut** : PRD du 2026-12-20. Le lot ON1 (D1437) est codé, le reste ne l'est pas. L'étude `docs/journal/ontology-2026-12-20.md` liste 16 manques (E1 à E16). Shan veut les traiter tous. Un choix marqué « Shan » est pris. Le reste attend sa relecture.
 
 ### 12.1 Termes
 
@@ -1485,10 +1485,16 @@ sequenceDiagram
 ```
 
 - Une conversion est `cast`, `move` (vers une autre propriété), `fill` (valeur pour les vides) ou `drop`.
-- `cast` refuse si une seule valeur ne se convertit pas. Le serveur rend le nombre de ces valeurs et des exemples lisibles par l'appelant.
-- L'historique garde les anciennes valeurs, même après `drop`.
-- Un pack livre ses conversions avec sa version. Sans elles, la montée de version est bloquée (`blocked_by`, D1159).
-- La même règle vaut pour les attributs d'un lien, sa cardinalité et ses types de bout.
+- Les conversions s'appliquent dans l'ordre donné. Une seule valeur encore fausse annule tout.
+- `move` refuse si la propriété d'arrivée porte déjà une autre valeur. `drop` retire toutes les valeurs d'une propriété supprimée. Si la propriété reste, `drop` retire seulement les valeurs que la nouvelle définition refuse.
+- Le refus donne, par propriété, la raison, le nombre d'objets et 3 objets en exemple. Il ne donne jamais une valeur : le lecteur ouvre l'objet avec ses propres droits.
+- La conversion porte sur les objets actifs et les liens ouverts. Un objet archivé et un lien fermé gardent leurs valeurs : ils sont de l'historique.
+- L'historique garde les anciennes valeurs, même après `drop`. Le journal peut perdre une ligne (D184). Le serveur copie donc l'état d'avant dans `object_versions`, puis y garde chaque état suivant de l'objet.
+- Une valeur dont la propriété a quitté le type reste protégée. Un lecteur sans le droit de lire les données personnelles ou sensibles ne la voit pas dans l'historique. Un effacement la retire (SEC-131).
+- Seule une personne donne une conversion. Un client IA, un agent ou une clé d'accès reçoit le refus. L'import YAML d'un pack qui porte des conversions suit la même règle.
+- Un pack livre ses conversions avec sa version, dans `conversions:`, par `type:<clé>` ou `link:<clé>`. Elles mènent aux définitions livrées, quelle que soit la version installée. Un `move` ou un `drop` ne touche que les propriétés que le pack a livrées.
+- Sans ces conversions, la montée de version est refusée avant la première écriture. `GET /packs` le dit dans `breaking`.
+- La même règle vaut pour les attributs d'un lien. Sa cardinalité et ses types de bout n'ont pas de conversion : une personne ferme d'abord les liens en trop.
 
 ### D1438 — Une action écrit elle-même, en une transaction (E1)
 
@@ -2055,7 +2061,9 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   cas du tableau.
 - **D1220, rejeu** : le rejeu d'une compétence (D1138) ne connaît pas le flow d'origine. Il donne
   seulement les définitions des types que la donnée nomme.
-- **Ontologie complète** : lots ON1 à ON7 (§12.2) et choix de Shan (§12.6). Chaque nouveau terme
+- **D1437** : le changement d'unité d'un nombre n'est pas vu comme cassant, et aucune conversion ne multiplie une valeur. Renommer une valeur d'énumération demande d'ajouter la nouvelle, de corriger les objets, puis de retirer l'ancienne. Choix à faire par Shan : ajouter une conversion `map` (ancienne valeur → nouvelle) et une conversion d'unité.
+- **D1437 et D1412** : une règle de décision qui nomme une propriété ou une valeur convertie doit suivre la conversion. À faire quand D1412 est livré.
+- **Ontologie complète** : lots ON2 à ON7 (§12.2) et choix de Shan (§12.6). Chaque nouveau terme
   visible entre au lexique (`design-system.md` §7) et dans sa garde avec son lot.
 - **Actions D183** : éditeur d'actions dans l'éditeur de type, retour de résultat par
   le flow, plafond de débit par objet. Conditions : D1438. Pas d'action système (archiver) en V1.

@@ -4312,6 +4312,47 @@
         ],
         "type": "object"
       },
+      "BreakReason": {
+        "description": "Why stored values block a change of a type.",
+        "enum": [
+          "removed",
+          "invalid",
+          "missing",
+          "occupied",
+          "cardinality",
+          "ends"
+        ],
+        "type": "string"
+      },
+      "Breaking": {
+        "description": "A property (`from_types`, `to_types`, `one_target`, `one_source` for the rules of a\nlink type) whose stored values block the change.",
+        "properties": {
+          "count": {
+            "description": "Objects (or links) touched.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "examples": {
+            "description": "Ids of some of these objects (the source of a link), never their values: opening\none applies the reader's own rights.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "property": {
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/BreakReason"
+          }
+        },
+        "required": [
+          "property",
+          "reason",
+          "count"
+        ],
+        "type": "object"
+      },
       "BrowserAgent": {
         "description": "A browser agent of the org (a device of the `browser_agent` model).",
         "properties": {
@@ -7720,6 +7761,42 @@
           "values"
         ],
         "type": "object"
+      },
+      "Conversion": {
+        "additionalProperties": false,
+        "description": "What to do with the stored values of one property. They apply in the order given.",
+        "properties": {
+          "op": {
+            "$ref": "#/components/schemas/ConversionOp"
+          },
+          "property": {
+            "type": "string"
+          },
+          "to": {
+            "description": "`move` only: the property that receives the value.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "description": "`fill` only: the value given."
+          }
+        },
+        "required": [
+          "property",
+          "op"
+        ],
+        "type": "object"
+      },
+      "ConversionOp": {
+        "enum": [
+          "cast",
+          "move",
+          "fill",
+          "drop"
+        ],
+        "type": "string"
       },
       "CountMin": {
         "additionalProperties": false,
@@ -16481,6 +16558,13 @@
       },
       "LinkTypeInput": {
         "properties": {
+          "conversions": {
+            "description": "What becomes of the stored values the new definition refuses (D1437).",
+            "items": {
+              "$ref": "#/components/schemas/Conversion"
+            },
+            "type": "array"
+          },
           "def": {
             "$ref": "#/components/schemas/LinkTypeDef"
           },
@@ -21624,6 +21708,13 @@
       "ObjectTypeInput": {
         "description": "Create (`expected_version` absent) or new version of an org type.",
         "properties": {
+          "conversions": {
+            "description": "What becomes of the stored values the new definition refuses (D1437).",
+            "items": {
+              "$ref": "#/components/schemas/Conversion"
+            },
+            "type": "array"
+          },
           "def": {
             "$ref": "#/components/schemas/ObjectTypeDef"
           },
@@ -23824,6 +23915,13 @@
             "description": "Type and link type keys of the pack the org holds as its own (or\nanother pack's): installing it is refused until they go (D1159).",
             "items": {
               "type": "string"
+            },
+            "type": "array"
+          },
+          "breaking": {
+            "description": "Properties (`<type>.<key>`) whose stored values the pack's version would make wrong\nwithout saying what becomes of them: upgrading is refused (D1437).",
+            "items": {
+              "$ref": "#/components/schemas/Breaking"
             },
             "type": "array"
           },
@@ -97944,7 +98042,7 @@
     },
     "/api/v1/ontology/import": {
       "post": {
-        "description": "Installs a pack given as YAML text (schema as code): creates or versions its object types, link types and page templates in the org. Body up to 512 KiB. Org owner or admin only.",
+        "description": "Installs a pack given as YAML text (schema as code): creates or versions its object types, link types and page templates in the org. Its `conversions` say what becomes of the stored values a new version refuses; only a person may import a pack that has some. Body up to 512 KiB. Org owner or admin only.",
         "operationId": "ontology_import",
         "parameters": [
           {
@@ -98018,7 +98116,7 @@
                 }
               }
             },
-            "description": "`ontology-already-exists`, `ontology-system-read-only`"
+            "description": "`ontology-already-exists`, `ontology-system-read-only`, or `ontology-type-breaking` (args.breaking): the new version would make stored values wrong, nothing is written"
           },
           "413": {
             "description": "Body over the limit"
@@ -98281,7 +98379,7 @@
         ]
       },
       "put": {
-        "description": "Replaces the definition of an org link type; `expected_version` must match the current version when set. System link types are read-only. Org owner or admin only.",
+        "description": "Replaces the definition of an org link type; `expected_version` must match the current version when set. A change that makes open links wrong is refused (`ontology-type-breaking`): `conversions` says what becomes of attribute values, and links outside a new cardinality or new end types must be closed first. Only a person gives conversions. System link types are read-only. Org owner or admin only.",
         "operationId": "ontology_link_types_update",
         "parameters": [
           {
@@ -98373,7 +98471,7 @@
                 }
               }
             },
-            "description": "`ontology-version-conflict` (args.current), `ontology-system-read-only`"
+            "description": "`ontology-version-conflict` (args.current), `ontology-type-breaking` (args.breaking), `ontology-system-read-only`"
           }
         },
         "security": [
@@ -103066,7 +103164,7 @@
         "x-pnex-as-of": "timeless"
       },
       "put": {
-        "description": "Replaces the definition of an org type with `def`, creating a new type version; existing objects keep their data. `expected_version` (optimistic concurrency) must match the current version when set. System types are read-only. Org owner or admin only. Only a person changes the transitions of a property that names who makes one (`by`).",
+        "description": "Replaces the definition of an org type with `def`, creating a new type version. A change that makes stored values wrong, or removes a property that holds some, is refused (`ontology-type-breaking`) unless `conversions` says what becomes of them: `cast`, `move`, `fill` or `drop`, applied in order to the live objects, all or none. Only a person gives conversions. The history keeps the previous values. `expected_version` (optimistic concurrency) must match the current version when set. System types are read-only. Org owner or admin only. Only a person changes the transitions of a property that names who makes one (`by`).",
         "operationId": "ontology_types_update",
         "parameters": [
           {
@@ -103158,7 +103256,7 @@
                 }
               }
             },
-            "description": "`ontology-version-conflict` (args.current = current version), `ontology-system-read-only`"
+            "description": "`ontology-version-conflict` (args.current = current version), `ontology-type-breaking` (args.breaking: property, reason, count, examples), `ontology-system-read-only`"
           }
         },
         "security": [

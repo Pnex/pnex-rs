@@ -233,7 +233,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.60 | Média externe : documents du client lus sur place (S3, Nextcloud, SFTP, SharePoint, Google Drive), versions suivies, classement proposé (D1380–D1390) | Proposé le 2026-12-18, rien de codé. Questions tranchées le même jour. Ordre : ME1 → ME3, OCR, ME4, ME5. | `media.md` §3.15 |
 | P2.61 | Surveillance par abonnement : flux live d'un broker agrégé en séries, règle d'absence, normale apprise, détection en proposition (D1391–D1401) | SV1 (règle d'absence) et SV3 (démarrage à chaud) codés le 2026-12-19. 8 questions sur 9 tranchées. SV0 mesuré : 100 000 événements par seconde. SV2 (Kafka, JetStream, webhook, `table_consumer`) codé. SV5 (détection dans un dossier) codé le 2026-12-20. Suite : SV4. | `live-monitoring.md` |
 | P2.62 | Automatisation d'entreprise : exécutant par transition, flow exposé par API et MCP, kits FDE, ontologie commune (D1411–D1436) | En cours : D1294 et D1411 codés. | `business-automation.md` |
-| P2.63 | Ontologie complète : conversion d'un type, action atomique, explorateur, droits par ligne, interfaces, scénario, branche (D1437–D1452) | PRD du 2026-12-20, rien n'est codé. Premier lot : ON1. | `ontology.md` §12 |
+| P2.63 | Ontologie complète : conversion d'un type, action atomique, explorateur, droits par ligne, interfaces, scénario, branche (D1437–D1452) | PRD du 2026-12-20. ON1 (D1437) est codé. Prochain lot : ON2. | `ontology.md` §12 |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
 

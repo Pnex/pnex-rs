@@ -13,6 +13,7 @@ use pnex_core::ontology::api::{
     LinkTypeInput, ObjectTypeInput, Pack, PackSettingView, PackSettingsInput, PackView,
     PageTemplate,
 };
+use pnex_core::ontology::conversion::{Breaking, Conversion, ConversionOp};
 use pnex_core::ontology::{LinkTypeDef, Names, ObjectTypeDef, PropertyDef, TypeSet};
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseConnection, EntityTrait, QueryFilter,
@@ -23,6 +24,7 @@ use uuid::Uuid;
 
 use pnex_core::err_codes::FIELD_INVALID;
 
+use super::convert::{links_of, objects_of};
 use super::{invalid, link_types, schema, types, OntologyError, Result};
 use crate::models::_entities::packs;
 
@@ -226,6 +228,11 @@ pub async fn list(db: &DatabaseConnection, org_id: i64) -> Result<Vec<PackView>>
         } else {
             conflicts(&s, &owners, &p)
         };
+        let row = installed.iter().find(|i| i.key == p.key);
+        let breaking = match row.filter(|i| i.version != p.version && blocked_by.is_empty()) {
+            Some(i) => breaking(db, org_id, &s, &last_shipped(i), &p).await?,
+            None => Vec::new(),
+        };
         let (settings, (kept, differs), causal_stats) = match installed_version {
             Some(_) => (
                 settings_view(&p, layers.get(&p.key).unwrap_or(&Value::Null)),
@@ -244,6 +251,7 @@ pub async fn list(db: &DatabaseConnection, org_id: i64) -> Result<Vec<PackView>>
             causal_stats,
             retired: Vec::new(),
             blocked_by,
+            breaking,
             key: p.key,
             name: p.name,
             version: p.version,
@@ -778,6 +786,19 @@ fn check(s: &super::OrgSchema, pack: &Pack) -> Result<()> {
     for i in 0..pack.extends.len() {
         extended_properties(s, pack, i)?;
     }
+    for scope in pack.conversions.keys() {
+        let named = match scope.split_once(':') {
+            Some(("type", k)) => {
+                pack.types.iter().any(|t| t.key == k)
+                    || pack.extends.iter().any(|e| e.type_key == k)
+            }
+            Some(("link", k)) => pack.link_types.iter().any(|l| l.key == k),
+            _ => false,
+        };
+        if !named {
+            return Err(invalid(format!("conversions.{scope}"), FIELD_INVALID));
+        }
+    }
     use pnex_core::ai_instructions::{body_error, name_error, template_error};
     for (i, n) in pack.instructions.iter().enumerate() {
         let twice = pack.instructions[..i].iter().any(|o| o.name == n.name);
@@ -875,12 +896,10 @@ async fn install_locked(
             causal_stats: Vec::new(),
             retired: Vec::new(),
             blocked_by: Vec::new(),
+            breaking: Vec::new(),
         });
     }
-    let before: Shipped = installed
-        .and_then(|p| p.shipped_properties)
-        .and_then(|v| serde_json::from_value(v).ok())
-        .unwrap_or_default();
+    let before = installed.as_ref().map(last_shipped).unwrap_or_default();
     let mut retired = Vec::new();
     // A pack is written against the shipped version of what it builds on:
     // an older dependency is upgraded first (a no-op when it is current).
@@ -908,6 +927,11 @@ async fn install_locked(
     let keys = conflicts(&s, &owners, pack);
     if !keys.is_empty() {
         return Err(OntologyError::PackKeysTaken { keys });
+    }
+    // Before the first write: an upgrade stopped halfway would mix two versions.
+    let breaking = breaking(db, org_id, &s, &before, pack).await?;
+    if !breaking.is_empty() {
+        return Err(OntologyError::TypeBreaking { breaking });
     }
     let display = display_layer(db, org_id, &pack.key).await?;
     // Create the missing types first with an empty schema so that types of
@@ -946,36 +970,17 @@ async fn install_locked(
             types::set_pack(db, org_id, &t.key, &pack.key).await?;
         }
         let current = types::get(db, org_id, &t.key).await?.version;
-        let mut def = match s.object_type(&t.key) {
-            Some(local) => keep_org_additions(t, local),
-            None => t.clone(),
+        let def = upgraded_type(db, org_id, &s, &before, &display, pack, t, &mut retired).await?;
+        let conversions = match s.object_type(&t.key) {
+            Some(local) => conversions_of(
+                pack,
+                &format!("type:{}", t.key),
+                &before,
+                &local.properties,
+                &t.properties,
+            ),
+            None => Vec::new(),
         };
-        let scope = format!("type:{}", t.key);
-        let shipped: Vec<&str> = t.properties.iter().map(|p| p.key.as_str()).collect();
-        retire(
-            db,
-            org_id,
-            &before,
-            &scope,
-            &shipped,
-            &mut def.properties,
-            &mut retired,
-        )
-        .await?;
-        // A clue the pack no longer ships goes, and one on a property that is gone.
-        let old = before.get(&format!("clues:{}", t.key));
-        def.clues.retain(|c| {
-            let dropped = old.is_some_and(|o| o.contains(&serde_json::json!(c).to_string()));
-            (t.clues.contains(c) || !dropped)
-                && (c.on != pnex_core::ontology::clue::ClueOn::Property
-                    || def.properties.iter().any(|p| p.key == c.key))
-        });
-        apply_display(&display, &scope, &mut def.properties);
-        apply_meaning(
-            display.get(&scope),
-            &mut def.description,
-            &mut def.descriptions,
-        );
         types::update(
             db,
             org_id,
@@ -987,13 +992,14 @@ async fn install_locked(
             &ObjectTypeInput {
                 def,
                 expected_version: Some(current),
+                conversions,
             },
         )
         .await?;
     }
     install_extensions(db, org_id, pack, &mut retired).await?;
     for l in &pack.link_types {
-        install_link(db, org_id, &s, &pack.key, l, &before, &mut retired).await?;
+        install_link(db, org_id, &s, pack, l, &before, &mut retired).await?;
     }
     super::imports::install_copies(db, org_id, pack, &[]).await?;
     install_connectors(db, org_id, user_id, pack).await?;
@@ -1054,12 +1060,224 @@ async fn install_locked(
         causal_stats: Vec::new(),
         retired,
         blocked_by: Vec::new(),
+        breaking: Vec::new(),
     })
 }
 
 /// Property keys a pack ships, by `type:<key>` and `link:<key>` (D368), and its clues, by
 /// `clues:<type>`.
 type Shipped = std::collections::BTreeMap<String, Vec<String>>;
+
+/// What the last install of the pack shipped.
+fn last_shipped(row: &packs::Model) -> Shipped {
+    row.shipped_properties
+        .clone()
+        .and_then(|v| serde_json::from_value(v).ok())
+        .unwrap_or_default()
+}
+
+/// The conversions of `pack` for `scope` (`type:<key>`, `link:<key>`) that concern this org
+/// (D1437). A `move` or a `drop` of a property the pack no longer ships applies only to a
+/// property its last install shipped: the org may have made its own of the same key since.
+fn conversions_of(
+    pack: &Pack,
+    scope: &str,
+    before: &Shipped,
+    local: &[PropertyDef],
+    shipped: &[PropertyDef],
+) -> Vec<Conversion> {
+    let has = |props: &[PropertyDef], key: &str| props.iter().any(|p| p.key == key);
+    let all = pack.conversions.get(scope).into_iter().flatten();
+    all.filter(|c| {
+        has(shipped, &c.property)
+            || (has(local, &c.property)
+                && before.get(scope).is_some_and(|b| b.contains(&c.property)))
+    })
+    .cloned()
+    .collect()
+}
+
+/// Takes out of `props` the properties `conversions` empty and the pack no longer ships.
+fn drop_converted(
+    conversions: &[Conversion],
+    shipped: &[PropertyDef],
+    props: &mut Vec<PropertyDef>,
+) {
+    props.retain(|p| {
+        shipped.iter().any(|s| s.key == p.key)
+            || !conversions.iter().any(|c| {
+                c.property == p.key && matches!(c.op, ConversionOp::Move | ConversionOp::Drop)
+            })
+    });
+}
+
+/// The definition an install writes for the type `t`: the pack's, with what the org added
+/// and the org's display layer.
+#[allow(clippy::too_many_arguments)]
+async fn upgraded_type(
+    db: &DatabaseConnection,
+    org_id: i64,
+    s: &super::OrgSchema,
+    before: &Shipped,
+    display: &Value,
+    pack: &Pack,
+    t: &ObjectTypeDef,
+    retired: &mut Vec<String>,
+) -> Result<ObjectTypeDef> {
+    let scope = format!("type:{}", t.key);
+    let mut def = match s.object_type(&t.key) {
+        Some(local) => {
+            let mut def = keep_org_additions(t, local);
+            let conv = conversions_of(pack, &scope, before, &local.properties, &t.properties);
+            drop_converted(&conv, &t.properties, &mut def.properties);
+            def
+        }
+        None => t.clone(),
+    };
+    let shipped: Vec<&str> = t.properties.iter().map(|p| p.key.as_str()).collect();
+    let props = &mut def.properties;
+    retire(db, org_id, before, &scope, &shipped, props, retired).await?;
+    // A clue the pack no longer ships goes, and one on a property that is gone.
+    let old = before.get(&format!("clues:{}", t.key));
+    def.clues.retain(|c| {
+        let dropped = old.is_some_and(|o| o.contains(&serde_json::json!(c).to_string()));
+        (t.clues.contains(c) || !dropped)
+            && (c.on != pnex_core::ontology::clue::ClueOn::Property
+                || def.properties.iter().any(|p| p.key == c.key))
+    });
+    apply_display(display, &scope, &mut def.properties);
+    apply_meaning(
+        display.get(&scope),
+        &mut def.description,
+        &mut def.descriptions,
+    );
+    Ok(def)
+}
+
+/// [`upgraded_type`] for a link type the org holds.
+#[allow(clippy::too_many_arguments)]
+async fn upgraded_link(
+    db: &DatabaseConnection,
+    org_id: i64,
+    before: &Shipped,
+    display: &Value,
+    pack: &Pack,
+    l: &LinkTypeDef,
+    local: &LinkTypeDef,
+    retired: &mut Vec<String>,
+) -> Result<LinkTypeDef> {
+    let scope = format!("link:{}", l.key);
+    let mut def = keep_org_link_additions(l, local);
+    let conv = conversions_of(pack, &scope, before, &local.attributes, &l.attributes);
+    drop_converted(&conv, &l.attributes, &mut def.attributes);
+    let shipped: Vec<&str> = l.attributes.iter().map(|p| p.key.as_str()).collect();
+    let attrs = &mut def.attributes;
+    retire(db, org_id, before, &scope, &shipped, attrs, retired).await?;
+    apply_display(display, &scope, &mut def.attributes);
+    apply_meaning(
+        display.get(&scope),
+        &mut def.description,
+        &mut def.descriptions,
+    );
+    Ok(def)
+}
+
+/// An extended type as an install writes it, with the conversions of its properties.
+async fn upgraded_extension(
+    db: &DatabaseConnection,
+    org_id: i64,
+    s: &super::OrgSchema,
+    display: &Value,
+    pack: &Pack,
+    i: usize,
+    retired: &mut Vec<String>,
+) -> Result<(Vec<PropertyDef>, Vec<Conversion>)> {
+    let e = &pack.extends[i];
+    let mut props = extended_properties(s, pack, i)?;
+    let Some(target) = s.object_type(&e.type_key) else {
+        return Err(invalid(format!("extends.{i}.type"), FIELD_INVALID));
+    };
+    // What the extension no longer ships leaves the type unless an object holds
+    // a value for it. A kept one stays the pack's: a later version shipping it
+    // again replaces it instead of colliding.
+    let scope = format!("type:{}", e.type_key);
+    let gone: Vec<PropertyDef> = target
+        .properties
+        .iter()
+        .filter(|p| p.pack.as_deref() == Some(pack.key.as_str()))
+        .filter(|p| !e.properties.iter().any(|q| q.key == p.key))
+        .cloned()
+        .collect();
+    let before: Shipped = [(scope.clone(), gone.iter().map(|p| p.key.clone()).collect())].into();
+    let conv = conversions_of(pack, &scope, &before, &target.properties, &e.properties);
+    props.extend(gone);
+    // The rest of the type stays: only what this pack added may leave it.
+    drop_converted(&conv, &e.properties, &mut props);
+    let shipped: Vec<&str> = e.properties.iter().map(|p| p.key.as_str()).collect();
+    retire(db, org_id, &before, &scope, &shipped, &mut props, retired).await?;
+    apply_display(display, &scope, &mut props);
+    Ok((props, conv))
+}
+
+/// Properties (`<type>.<key>`) whose stored values this version of the pack would make
+/// wrong, its own conversions applied (D1437). Reads only.
+async fn breaking(
+    db: &DatabaseConnection,
+    org_id: i64,
+    s: &super::OrgSchema,
+    before: &Shipped,
+    pack: &Pack,
+) -> Result<Vec<Breaking>> {
+    let display = display_layer(db, org_id, &pack.key).await?;
+    let mut out = Vec::new();
+    let mut add = |key: &str, found: Vec<Breaking>| {
+        out.extend(found.into_iter().map(|b| Breaking {
+            property: format!("{key}.{}", b.property),
+            ..b
+        }));
+    };
+    let mut ignored = Vec::new();
+    for t in &pack.types {
+        let Some(local) = s.object_type(&t.key) else {
+            continue;
+        };
+        let scope = format!("type:{}", t.key);
+        let conv = conversions_of(pack, &scope, before, &local.properties, &t.properties);
+        let def = upgraded_type(db, org_id, s, before, &display, pack, t, &mut ignored).await?;
+        add(
+            &t.key,
+            objects_of(db, org_id, local, &def, &conv, None).await?,
+        );
+    }
+    for (i, e) in pack.extends.iter().enumerate() {
+        let Some(local) = s.object_type(&e.type_key) else {
+            continue;
+        };
+        let (properties, conv) =
+            upgraded_extension(db, org_id, s, &display, pack, i, &mut ignored).await?;
+        let def = ObjectTypeDef {
+            properties,
+            ..local.clone()
+        };
+        add(
+            &e.type_key,
+            objects_of(db, org_id, local, &def, &conv, None).await?,
+        );
+    }
+    for l in &pack.link_types {
+        let Some(local) = s.link_type(&l.key) else {
+            continue;
+        };
+        let scope = format!("link:{}", l.key);
+        let conv = conversions_of(pack, &scope, before, &local.attributes, &l.attributes);
+        let def = upgraded_link(db, org_id, before, &display, pack, l, local, &mut ignored).await?;
+        add(
+            &l.key,
+            links_of(db, org_id, local, &def, &conv, None).await?,
+        );
+    }
+    Ok(out)
+}
 
 fn shipped_properties(pack: &Pack) -> Value {
     let keys = |props: &[PropertyDef]| props.iter().map(|p| p.key.clone()).collect::<Vec<_>>();
@@ -1198,28 +1416,12 @@ async fn install_extensions(
     let s = schema(db, org_id).await?;
     let display = display_layer(db, org_id, &pack.key).await?;
     for (i, e) in pack.extends.iter().enumerate() {
-        let mut props = extended_properties(&s, pack, i)?;
+        let (properties, conversions) =
+            upgraded_extension(db, org_id, &s, &display, pack, i, retired).await?;
         let Some((target, version, _)) = s.types.iter().find(|(t, _, _)| t.key == e.type_key)
         else {
             return Err(invalid(format!("extends.{i}.type"), FIELD_INVALID));
         };
-        // What the extension no longer ships leaves the type unless an object holds
-        // a value for it. A kept one stays the pack's: a later version shipping it
-        // again replaces it instead of colliding.
-        let scope = format!("type:{}", e.type_key);
-        let gone: Vec<PropertyDef> = target
-            .properties
-            .iter()
-            .filter(|p| p.pack.as_deref() == Some(pack.key.as_str()))
-            .filter(|p| !e.properties.iter().any(|q| q.key == p.key))
-            .cloned()
-            .collect();
-        let before: Shipped =
-            [(scope.clone(), gone.iter().map(|p| p.key.clone()).collect())].into();
-        props.extend(gone);
-        let shipped: Vec<&str> = e.properties.iter().map(|p| p.key.as_str()).collect();
-        retire(db, org_id, &before, &scope, &shipped, &mut props, retired).await?;
-        apply_display(&display, &scope, &mut props);
         types::update(
             db,
             org_id,
@@ -1230,11 +1432,12 @@ async fn install_extensions(
             )),
             &ObjectTypeInput {
                 def: ObjectTypeDef {
-                    properties: props,
+                    properties,
                     actions: extended_actions(&target.actions, &e.actions),
                     ..target.clone()
                 },
                 expected_version: Some(*version),
+                conversions,
             },
         )
         .await?;
@@ -1689,43 +1892,35 @@ async fn install_link(
     db: &DatabaseConnection,
     org_id: i64,
     s: &super::OrgSchema,
-    pack_key: &str,
+    pack: &Pack,
     l: &LinkTypeDef,
     before: &Shipped,
     retired: &mut Vec<String>,
 ) -> Result<()> {
+    let pack_key = pack.key.as_str();
     match s.links.iter().find(|(d, _, _)| d.key == l.key) {
         None => {
             link_types::create(db, org_id, l, Some(pack_key)).await?;
         }
         Some((local, v, Some(pk))) if pk == pack_key || hands_over(pk, pack_key) => {
-            let mut def = keep_org_link_additions(l, local);
-            let shipped: Vec<&str> = l.attributes.iter().map(|p| p.key.as_str()).collect();
-            let scope = format!("link:{}", l.key);
-            retire(
-                db,
-                org_id,
-                before,
-                &scope,
-                &shipped,
-                &mut def.attributes,
-                retired,
-            )
-            .await?;
             let display = display_layer(db, org_id, pack_key).await?;
-            apply_display(&display, &scope, &mut def.attributes);
-            apply_meaning(
-                display.get(&scope),
-                &mut def.description,
-                &mut def.descriptions,
-            );
+            let def = upgraded_link(db, org_id, before, &display, pack, l, local, retired).await?;
+            let scope = format!("link:{}", l.key);
             link_types::update(
                 db,
                 org_id,
                 &l.key,
+                &format!("pack:{}@{}", pack.key, pack.version),
                 &LinkTypeInput {
                     def,
                     expected_version: Some(*v),
+                    conversions: conversions_of(
+                        pack,
+                        &scope,
+                        before,
+                        &local.attributes,
+                        &l.attributes,
+                    ),
                 },
             )
             .await?;
@@ -1823,6 +2018,7 @@ pub async fn export(db: &DatabaseConnection, org_id: i64) -> Result<String> {
         instructions: Vec::new(),
         settings: Vec::new(),
         causal_pairs: Vec::new(),
+        conversions: Default::default(),
     };
     serde_saphyr::to_string(&pack)
         .map_err(|e| OntologyError::Db(sea_orm::DbErr::Custom(e.to_string())))

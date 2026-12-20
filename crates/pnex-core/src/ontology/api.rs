@@ -42,6 +42,9 @@ pub struct ObjectTypeInput {
     pub def: ObjectTypeDef,
     #[serde(default)]
     pub expected_version: Option<i32>,
+    /// What becomes of the stored values the new definition refuses (D1437).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub conversions: Vec<super::conversion::Conversion>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -70,6 +73,9 @@ pub struct LinkTypeInput {
     pub def: LinkTypeDef,
     #[serde(default)]
     pub expected_version: Option<i32>,
+    /// What becomes of the stored values the new definition refuses (D1437).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub conversions: Vec<super::conversion::Conversion>,
 }
 
 /// Compact reference to an object (link ends, breadcrumbs, search).
@@ -633,6 +639,11 @@ pub struct Pack {
     /// (cases.md D906); each one is also two settings.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub causal_pairs: Vec<crate::rca::PackPair>,
+    /// What an upgrade does with the values this version no longer accepts, by
+    /// `type:<key>` or `link:<key>` (D1437). Each one leads to the definitions shipped here,
+    /// whatever the version installed.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub conversions: std::collections::BTreeMap<String, Vec<super::conversion::Conversion>>,
 }
 
 /// A point of a pack the org may set (ontology.md D368).
@@ -1159,6 +1170,10 @@ pub struct PackView {
     /// another pack's): installing it is refused until they go (D1159).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub blocked_by: Vec<String>,
+    /// Properties (`<type>.<key>`) whose stored values the pack's version would make wrong
+    /// without saying what becomes of them: upgrading is refused (D1437).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub breaking: Vec<super::conversion::Breaking>,
 }
 
 /// `POST /ontology/packs/{key}/take`: the pack's version of functions,

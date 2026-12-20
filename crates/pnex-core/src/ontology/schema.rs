@@ -892,7 +892,7 @@ pub fn check_defs(
     Ok(())
 }
 
-fn valid_date(s: &str) -> bool {
+pub(super) fn valid_date(s: &str) -> bool {
     let b = s.as_bytes();
     if b.len() != 10 || b[4] != b'-' || b[7] != b'-' {
         return false;
@@ -903,7 +903,7 @@ fn valid_date(s: &str) -> bool {
 
 /// RFC 3339 shape check (`YYYY-MM-DDTHH:MM:SS[.f](Z|±HH:MM)`); the backend
 /// parses it again with chrono.
-fn valid_date_time(s: &str) -> bool {
+pub(super) fn valid_date_time(s: &str) -> bool {
     let Some((date, time)) = s.split_once(['T', 't']) else {
         return false;
     };

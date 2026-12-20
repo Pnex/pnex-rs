@@ -485,6 +485,7 @@ fn LinkValuesForm(view: LinkTypeView, on_close: Callback<()>, on_saved: Callback
         let input = pnex_core::ontology::api::LinkTypeInput {
             def: def(),
             expected_version: Some(version),
+            conversions: Vec::new(),
         };
         busy.set(true);
         spawn(async move {

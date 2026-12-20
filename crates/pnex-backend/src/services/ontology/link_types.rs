@@ -4,7 +4,10 @@
 use pnex_core::ontology::api::{LinkTypeInput, LinkTypeView};
 use pnex_core::ontology::LinkTypeDef;
 use sea_orm::sea_query::Expr;
-use sea_orm::{ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, Set};
+use sea_orm::{
+    ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, Set,
+    TransactionTrait,
+};
 use uuid::Uuid;
 
 use super::{schema, OntologyError, Result};
@@ -76,10 +79,24 @@ async fn find_row(db: &DatabaseConnection, org_id: i64, key: &str) -> Result<lin
         .ok_or(OntologyError::NotFound)
 }
 
+/// Writes the definition on top of `expected_version` (409 otherwise). A change that makes
+/// an open link wrong is refused (D1437): its attributes take conversions, its ends and its
+/// cardinality do not.
 pub async fn update(
     db: &DatabaseConnection,
     org_id: i64,
     key: &str,
+    source_ref: &str,
+    input: &LinkTypeInput,
+) -> Result<LinkTypeView> {
+    super::changes::deferred(update_held(db, org_id, key, source_ref, input)).await
+}
+
+async fn update_held(
+    db: &DatabaseConnection,
+    org_id: i64,
+    key: &str,
+    source_ref: &str,
     input: &LinkTypeInput,
 ) -> Result<LinkTypeView> {
     if input.def.key != key {
@@ -98,6 +115,7 @@ pub async fn update(
         ));
     };
     let row = find_row(db, org_id, key).await?;
+    let txn = db.begin().await?;
     let bumped = link_types::Entity::update_many()
         .col_expr(link_types::Column::Version, Expr::value(expected + 1))
         .col_expr(
@@ -112,13 +130,23 @@ pub async fn update(
         )
         .filter(link_types::Column::Id.eq(row.id))
         .filter(link_types::Column::Version.eq(expected))
-        .exec(db)
+        .exec(&txn)
         .await?;
     if bumped.rows_affected != 1 {
         return Err(OntologyError::VersionConflict {
             current: row.version,
         });
     }
+    if let Some(old) = s.link_type(key) {
+        let (def, conversions) = (&input.def, &input.conversions);
+        let write = Some(source_ref);
+        let breaking = super::convert::links_of(&txn, org_id, old, def, conversions, write).await?;
+        if !breaking.is_empty() {
+            return Err(OntologyError::TypeBreaking { breaking });
+        }
+    }
+    txn.commit().await?;
+    super::changes::flush();
     let scope = format!("link:{key}");
     super::packs::record_display(
         db,

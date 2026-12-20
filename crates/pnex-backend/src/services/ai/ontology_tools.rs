@@ -82,6 +82,14 @@ fn onto_error(e: OntologyError) -> ToolError {
             "the path search stopped before finding a path: restrict the link types".into(),
             None,
         ),
+        OntologyError::TypeBreaking { breaking } => {
+            let properties = pnex_core::ontology::conversion::summary(&breaking);
+            coded(
+                c::ONTOLOGY_TYPE_BREAKING,
+                format!("stored values would become wrong: {properties} — tell the user to make this change in the type editor, which asks what becomes of them"),
+                Some(json!({ "properties": properties })),
+            )
+        }
         OntologyError::TypeInUse => coded(c::ONTOLOGY_TYPE_IN_USE, "the type is still in use".into(), None),
         OntologyError::WriteForbidden => coded(c::ONTOLOGY_WRITE_FORBIDDEN, "the user's role cannot write objects of this type".into(), None),
         OntologyError::SystemReadOnly => coded(
@@ -573,6 +581,8 @@ pub async fn save_object_type(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolO
                 &ObjectTypeInput {
                     def,
                     expected_version: Some(v),
+                    // Only a person says what becomes of stored values (D1437).
+                    conversions: Vec::new(),
                 },
             )
             .await

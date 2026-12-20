@@ -656,6 +656,9 @@ pub const ONTOLOGY_PACK_KEY_TAKEN: &str = "ontology-pack-key-taken";
 pub const ONTOLOGY_VERSION_CONFLICT: &str = "ontology-version-conflict";
 /// The type still has live objects, references or links.
 pub const ONTOLOGY_TYPE_IN_USE: &str = "ontology-type-in-use";
+/// Stored values would become wrong and no conversion says what becomes of them (D1437);
+/// `args.properties`, `args.breaking`.
+pub const ONTOLOGY_TYPE_BREAKING: &str = "ontology-type-breaking";
 /// The caller's role cannot write objects of this type (D188) or is a viewer.
 pub const ONTOLOGY_WRITE_FORBIDDEN: &str = "ontology-write-forbidden";
 /// System types and objects are edited from their own pages.
@@ -1508,6 +1511,7 @@ pub const ALL: &[&str] = &[
     ONTOLOGY_PACK_KEY_TAKEN,
     ONTOLOGY_VERSION_CONFLICT,
     ONTOLOGY_TYPE_IN_USE,
+    ONTOLOGY_TYPE_BREAKING,
     ONTOLOGY_WRITE_FORBIDDEN,
     ONTOLOGY_SYSTEM_READ_ONLY,
     ONTOLOGY_LINK_NOT_ALLOWED,

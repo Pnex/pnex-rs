@@ -52,6 +52,18 @@ pub fn PacksTab(tabs: Element) -> Element {
                             {t!("onto-pack-blocked", keys : pack.blocked_by.join(", "))}
                         }
                     }
+                    if !pack.breaking.is_empty() {
+                        p {
+                            class: "mt-1 text-xs text-amber-700",
+                            "data-testid": "onto-pack-breaking",
+                            {
+                                t!(
+                                    "onto-pack-breaking", properties :
+                                    pnex_core::ontology::conversion::summary(& pack.breaking)
+                                )
+                            }
+                        }
+                    }
                     if !pack.kept.is_empty() {
                         div {
                             class: "mt-1 flex flex-wrap items-center gap-2 text-xs text-amber-700",
@@ -104,7 +116,7 @@ pub fn PacksTab(tabs: Element) -> Element {
             let up_to_date = pack.installed_version.as_deref() == Some(pack.version.as_str());
             let key = pack.key.clone();
             // Keys the org holds as its own refuse the install anyway (D1159).
-            let busy = installing().is_some() || !pack.blocked_by.is_empty();
+            let busy = installing().is_some() || !pack.blocked_by.is_empty() || !pack.breaking.is_empty();
             let with_settings = (!pack.settings.is_empty()).then(|| pack.clone());
             rsx! {
                 if let Some(p) = with_settings.filter(|_| admin) {

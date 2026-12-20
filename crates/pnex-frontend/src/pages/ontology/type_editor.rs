@@ -7,9 +7,11 @@
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::ontology::api::{ObjectTypeInput, ObjectTypeView};
+use pnex_core::ontology::conversion::{BreakReason, Breaking, Conversion};
 use pnex_core::ontology::schema::DESCRIPTION_MAX;
 use pnex_core::ontology::{ObjectTypeDef, PropertyDef, PropertyKind, TypeSet, WriteRole};
 
+use super::conversions::{breaking_of, ConversionDialog};
 use crate::api;
 use crate::app::Route;
 use crate::components::confirm::ConfirmDialog;
@@ -171,10 +173,14 @@ fn Editor(
         }
     });
 
-    let save = move |_| {
+    // What the server refused, and the conversions chosen so far (D1437).
+    let mut breaking = use_signal(Vec::<Breaking>::new);
+    let mut conversions = use_signal(Vec::<Conversion>::new);
+    let mut save = move |_: ()| {
         let input = ObjectTypeInput {
             def: def.read().clone(),
             expected_version: (!is_new).then(&*version),
+            conversions: conversions(),
         };
         busy.set(true);
         error.set(None);
@@ -188,6 +194,8 @@ fn Editor(
             match res {
                 Ok(v) => {
                     version.set(v.version);
+                    breaking.set(Vec::new());
+                    conversions.set(Vec::new());
                     toasts::success(t!("onto-type-saved").to_string());
                     if is_new {
                         navigator.replace(Route::OntologyType {
@@ -199,7 +207,10 @@ fn Editor(
                     Some((f, tok)) => {
                         error.set(Some((f, tok.as_str().unwrap_or_default().to_string())))
                     }
-                    None => toasts::error(e),
+                    None => match breaking_of(&e) {
+                        Some(b) => breaking.set(b),
+                        None => toasts::error(e),
+                    },
                 },
             }
         });
@@ -236,7 +247,7 @@ fn Editor(
                         class: PRIMARY_BTN,
                         "data-testid": "onto-save-type",
                         disabled: busy(),
-                        onclick: save,
+                        onclick: move |_| save(()),
                         {t!("common-save")}
                     }
                 }
@@ -453,6 +464,32 @@ fn Editor(
                         },
                     }
                 }
+            }
+        }
+        if !breaking.read().is_empty() {
+            ConversionDialog {
+                breaking: breaking(),
+                properties: def.read().properties.clone(),
+                busy: busy(),
+                on_close: move |_| {
+                    breaking.set(Vec::new());
+                    conversions.set(Vec::new());
+                },
+                on_convert: move |more: Vec<Conversion>| {
+                    // A property that already holds a value refuses a move: choose again.
+                    let full: Vec<String> = breaking
+                        .read()
+                        .iter()
+                        .filter(|b| b.reason == BreakReason::Occupied)
+                        .map(|b| b.property.clone())
+                        .collect();
+                    conversions
+                        .with_mut(|c| {
+                            c.retain(|c| !c.to.as_ref().is_some_and(|to| full.contains(to)));
+                            c.extend(more);
+                        });
+                    save(());
+                },
             }
         }
         if deleting() {
