@@ -102,6 +102,7 @@ pub(super) fn proposal_title(p: &CaseProposal) -> String {
             };
             t!("cw-proposal-zone", who : title(false), zone : title(true)).to_string()
         }
+        DetectionKind::SeriesAnomaly => t!("cw-proposal-series-anomaly", who : who(0)).to_string(),
         DetectionKind::EarlyBet | DetectionKind::EntryTiming => p.kind.as_str().to_string(),
     }
 }

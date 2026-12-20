@@ -15,9 +15,9 @@ use pnex_core::ontology::api::{
     LinkInput, ObjectInput, OntologyQuery, PropertyFilter, QueryResult,
 };
 use pnex_core::ontology::flow::{
-    FlowLinkRequest, FlowMatchRequest, FlowNodeRef, FlowOutboxRequest, FlowQueryReply,
-    FlowQueryRequest, FlowQueryRow, FlowUpsertAck, FlowUpsertRequest, MatchReport,
-    LINKS_PER_ROW_MAX, WRITES_PER_MINUTE,
+    FlowDetectionAck, FlowDetectionRequest, FlowLinkRequest, FlowMatchRequest, FlowNodeRef,
+    FlowOutboxRequest, FlowQueryReply, FlowQueryRequest, FlowQueryRow, FlowUpsertAck,
+    FlowUpsertRequest, MatchReport, LINKS_PER_ROW_MAX, WRITES_PER_MINUTE,
 };
 use pnex_core::ontology::proposal::{ProposalInput, ProposalKind};
 use sea_orm::{
@@ -785,6 +785,19 @@ async fn new_links(
     Ok(out)
 }
 
+/// `case_detection` (live-monitoring.md D1399): an unusual series, proposed to the cases.
+pub async fn detection(
+    db: &DatabaseConnection,
+    req: &FlowDetectionRequest,
+) -> std::result::Result<FlowDetectionAck, NodeError> {
+    let FlowNodeKind::CaseDetection { config } = deployed(db, &req.node).await? else {
+        return Err(NodeError::NotDeployed);
+    };
+    spend(req.node.org_id)?;
+    let actor = actor(db, &req.node).await?;
+    Ok(super::cases::series::propose(db, req.node.org_id, &actor, &config, req).await?)
+}
+
 /// `identity_match` (ontology.md D1405): what one object shares with the others of its type.
 pub async fn identity_match(
     db: &DatabaseConnection,
@@ -1226,6 +1239,13 @@ pub async fn deploy_violations(
             FlowNodeKind::LinkUpsert { config } => (
                 config.check_deployable(),
                 Need::Link(config.link_type.clone()),
+            ),
+            FlowNodeKind::CaseDetection { config } => (
+                config.check_deployable(),
+                Need::Writable {
+                    object_type: config.object_type.clone(),
+                    key: config.key.clone(),
+                },
             ),
             FlowNodeKind::IdentityMatch { config } => (
                 config.check_deployable(),

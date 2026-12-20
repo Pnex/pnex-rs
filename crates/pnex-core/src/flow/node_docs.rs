@@ -641,6 +641,17 @@ pub const NODE_DOCS: &[NodeDoc] = &[
         notes: "msg.payload = {source_id, target_id, attributes?, valid_from?} (object ids), or source_external_id / target_external_id for an end keyed @external. Closing keeps the link in the history. Output: msg.link = the link (valid_to set when skip_closed answered a closed one). Cardinality rules of the link type apply (a second open link where only one is allowed is refused).",
     },
     NodeDoc {
+        kind: "case_detection",
+        summary: "Proposes the anomaly of a series as an event of a case, for a person to accept on the To validate page. Wire it after port 0 of an anomaly node. It finds the object that msg.topic names and proposes the event in each open case that holds this object; without one, it proposes a new case. One output port.",
+        config: &[
+            ("object_type", "object type the series is about (account, machine…), must exist at deploy"),
+            ("key", "unique property of the type that msg.topic holds, or @external:<system> when the topic is an id of that system"),
+            ("label", "what the proposal says before the topic, e.g. Failed logins (80 characters at most, default Anomaly)"),
+            ("routing", "object: who decides and by when, as link_upsert"),
+        ],
+        notes: "Reads msg.topic and what anomaly gives: payload.anomaly, payload.since, value, expected, lower, upper, score. A normal sample goes no further. One proposal per episode: an episode starts at the first unusual sample and ends at the next normal one; a rejection holds for that episode only. Nothing is written before a person accepts: no automatic mode. The message goes out once per episode with msg.detection = {object_id, proposals, new_case}; proposals is empty when the episode was proposed before. An unknown topic still gives a proposal, with no object. A new case has no legal basis, so a person is never attached to it.",
+    },
+    NodeDoc {
         kind: "identity_match",
         summary: "Looks for other objects of the same type that stand for the same real entity as msg.payload.object_id, from the clues the type declares (same document, same vehicle, close name, different birth date), and proposes a same_as link that a person accepts on the To validate page. Wire it after an ontology_trigger on the type. One output port.",
         config: &[
@@ -738,7 +749,7 @@ pub const NODE_DOCS: &[NodeDoc] = &[
             ("season_length", "forecast_band: samples per cycle, 0 = none"),
             ("hazard", "changepoint: expected samples between changes (default 250)"),
         ],
-        notes: "Port 0 = {value, anomaly, score, expected, lower, upper, warming_up, samples}; port 1 = boolean anomaly state (wire it to a pnex_notify trigger). A payload that is a list is a history: rows {topic, at (Unix seconds), value}, or one row per series with at and value as two lists (arrays, or the comma-separated text of string_agg). It fills the windows behind the live values, scores nothing and gives no output, so a new series starts warm. Typical wiring: inject (once) → named_request on a Table, output array, e.g. SELECT account AS topic, string_agg(CAST(date_part('epoch', minute) AS text), ',' ORDER BY minute) AS at, string_agg(CAST(failures AS text), ',' ORDER BY minute) AS value FROM login_failures WHERE minute > {{since}} GROUP BY account → this node. Past 500 series or 1 MiB, split the question (by a letter of the topic, for example). Series tracked: 10000 with the default window, fewer with a longer one (419 at 5000).",
+        notes: "Port 0 = {value, anomaly, score, expected, lower, upper, warming_up, samples}, plus since (start of the anomaly, Unix ms) while it lasts; wire it to case_detection to tell the cases. Port 1 = boolean anomaly state (wire it to a pnex_notify trigger). A payload that is a list is a history: rows {topic, at (Unix seconds), value}, or one row per series with at and value as two lists (arrays, or the comma-separated text of string_agg). It fills the windows behind the live values, scores nothing and gives no output, so a new series starts warm. Typical wiring: inject (once) → named_request on a Table, output array, e.g. SELECT account AS topic, string_agg(CAST(date_part('epoch', minute) AS text), ',' ORDER BY minute) AS at, string_agg(CAST(failures AS text), ',' ORDER BY minute) AS value FROM login_failures WHERE minute > {{since}} GROUP BY account → this node. Past 500 series or 1 MiB, split the question (by a letter of the topic, for example). Series tracked: 10000 with the default window, fewer with a longer one (419 at 5000).",
     },
     NodeDoc {
         kind: "forecast",

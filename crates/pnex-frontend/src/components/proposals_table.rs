@@ -467,6 +467,14 @@ pub fn shown_values(p: &ProposalView) -> serde_json::Map<String, serde_json::Val
             out.insert(k.into(), v);
         }
     }
+    // What a person weighs of an unusual series (D1399), and where it would go.
+    let payload = p.values.get("payload");
+    if let Some(m) = payload.and_then(|v| v["measures"].as_object()) {
+        out.extend(m.clone());
+    }
+    if p.values.get("new_case") == Some(&true.into()) {
+        out.insert("case".into(), t!("proposals-new-case").to_string().into());
+    }
     out
 }
 

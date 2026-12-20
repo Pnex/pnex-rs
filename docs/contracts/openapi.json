@@ -9534,7 +9534,8 @@
           "zone",
           "causal_chain",
           "early_bet",
-          "entry_timing"
+          "entry_timing",
+          "series_anomaly"
         ],
         "type": "string"
       },

@@ -3,7 +3,7 @@ id: flows
 title: Flows
 kind: feature
 pages: /flows
-nodes: inject, device_read, device_write, calc, metric, pnex_notify, debug, display, ontology_query, ontology_aggregate, ontology_outbox_read, ontology_outbox_ack, object_upsert, link_upsert, identity_match, check_record, document_text, sheet_write
+nodes: inject, device_read, device_write, calc, metric, pnex_notify, debug, display, ontology_query, ontology_aggregate, ontology_outbox_read, ontology_outbox_ack, object_upsert, link_upsert, identity_match, case_detection, check_record, document_text, sheet_write
 err_codes: access-denied, pin-already-assigned, flow-stale-version, flow-debug-disabled, flow-start-not-stopped, flow-no-deployed-version, flow-inject-not-deployed, flow-inject-node, flow-inject-unavailable, ai-flow-running, ontology-node-unknown, outbox-node-unset, outbox-consumer-not-found, document-text-no-text, document-text-unreadable
 tools: 
 tags: flow, flows, etl, automation, node-red, deploy, pipeline, nodes, debug, automatisation, déployer
@@ -26,6 +26,7 @@ The Flows page (Automation menu) lists the organization's flows: visual pipeline
 - **Ontology query** reads the objects of one type matching filters (values `$today`, `$now`, `$msg.payload.x` read when the message arrives); one message per object, or one message with the list.
 - **Object write** creates or updates an object from the message, found by a unique property of its type or by its id; *Create only* leaves an existing object as it is (a finding a human reviewed is never reset). Never on a system type (device, flow, media…).
 - **Link write** opens, updates or closes a link between two objects.
+- **Report to a case** goes after the first output of an *Anomaly detection* node. `msg.topic` names the object, by a unique property of its type or by its id in an outside system. The anomaly is proposed in each open case that holds the object, or as a new case, on the page *To validate*: one proposal per anomaly, from its first unusual value to the next normal one. Rejecting it says nothing of the next one. No proposal? The series may still be warming up (30 values by default), or this anomaly was already proposed.
 - **Find same entity** takes an object id, looks for other records of the same person or thing from the clues its type declares, and proposes the link on the page *To validate*. See the ontology card, *Two objects, one real thing*. **Read the records of one entity as one** on an *Ontology query* node reads linked records together.
 - The writes follow the same rules as the ontology pages (validations, roles: a type reserved to admins stays out of reach) and are marked as made by the flow in the object's *Provenance*; 600 writes a minute per organization at most. Deploying a node naming a type, key or link type that does not exist is refused (*ontology-node-unknown*).
 - **Check record** keeps the trace of a watch: each run of a check on a subject (a partner, a machine) is counted, and an event lands in the subject's watch case only when the result changes (OK, unknown, finding). The case is opened by the first run, under its parent case when the flow gives one; its *Checks* panel shows the last run and since when the result holds.

@@ -180,6 +180,7 @@ stateDiagram-v2
 | `stop@1` | diamètre 25 m, ≥ 15 min | événement au point médian |
 | `signal_loss@1` | trou > 300 s ou trace muette avant la fin | événement |
 | `zone@1` | zones des membres | entrée et sortie interpolées, zone en contexte |
+| `series_anomaly@1` | dans un flow, nœud `case_detection` (`live-monitoring.md` D1399) | événement au début de l'anomalie, mesures dans la note |
 | `causal_chain@1` | désactivé par défaut (§3.6) | événement « Chaîne : X → Y » |
 
 Le calcul tourne côté serveur, à l'ouverture pour qui peut écrire et sur *Recalculer*. Chaque proposition porte une empreinte (détecteur, membres triés, début à la minute). Recalculer n'insère que le nouveau. Retenir crée l'événement, ses attaches et une note qui cite le détecteur et ses seuils, avec `source_ref = detector:<clé>@<version>`. Retenir est idempotent sous verrou de ligne. Les propositions apparaissent aussi dans la boîte commune (`proposals.md`).

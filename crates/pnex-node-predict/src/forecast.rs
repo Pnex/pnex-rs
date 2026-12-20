@@ -162,6 +162,7 @@ impl ForecastNode {
         let sample = Sample {
             t: now_secs(),
             v: value,
+            ..Default::default()
         };
         let detail = self
             .store
@@ -218,6 +219,7 @@ mod tests {
             s.samples.push_back(Sample {
                 t: 1_000.0 + i as f64 * 60.0,
                 v: 60.0 + 0.01 * i as f64 + 0.2 * noise,
+                ..Default::default()
             });
         }
         s.received = n as u64;

@@ -27,8 +27,9 @@ use pnex_flow_macro::*;
 use pnex_core::ontology::api::PropertyFilter;
 use pnex_core::ontology::check::{CheckRecordAck, CheckRecordRequest, CheckRun};
 use pnex_core::ontology::flow::{
-    resolve_value, FlowLinkRequest, FlowMatchRequest, FlowNodeRef, FlowOutboxRequest,
-    FlowQueryReply, FlowQueryRequest, FlowUpsertAck, FlowUpsertRequest, QueryOutput,
+    resolve_value, DetectionMeasures, FlowDetectionAck, FlowDetectionRequest, FlowLinkRequest,
+    FlowMatchRequest, FlowNodeRef, FlowOutboxRequest, FlowQueryReply, FlowQueryRequest,
+    FlowUpsertAck, FlowUpsertRequest, QueryOutput,
 };
 use pnex_core::vision::{NodeStatus, NodeStatusLevel, NODE_STATUS_FORMAT};
 
@@ -758,6 +759,95 @@ payload_node!(
     }
 );
 
+// ──────────────────────────── case-detection ───────────────────────────
+
+#[flow_node("pnex-case-detection", red_name = "pnex-case-detection")]
+struct CaseDetectionNode {
+    base: BaseFlowNodeState,
+    backend: Backend,
+    /// Start of the episode already told, per topic, while it lasts.
+    told: Mutex<std::collections::HashMap<String, i64>>,
+}
+
+/// What the node asks for a message of `anomaly`: `Err` names the topic whose episode is
+/// over, `None` is no such message.
+fn detection_request(
+    node: FlowNodeRef,
+    topic: &Value,
+    payload: &Value,
+) -> Option<std::result::Result<FlowDetectionRequest, String>> {
+    let entity = text_of(topic).filter(|t| !t.trim().is_empty())?;
+    if !payload.get("anomaly")?.as_bool()? {
+        return Some(Err(entity));
+    }
+    Some(Ok(FlowDetectionRequest {
+        node,
+        entity,
+        since_ms: payload.get("since")?.as_f64()? as i64,
+        measures: DetectionMeasures::deserialize(payload).unwrap_or_default(),
+    }))
+}
+
+impl CaseDetectionNode {
+    fn build(
+        _flow: &Flow,
+        base_node: BaseFlowNodeState,
+        config: &RedFlowNodeConfig,
+        _options: Option<&config::Config>,
+    ) -> Result<Box<dyn FlowNodeBehavior>> {
+        let name = "pnex-case-detection";
+        let common = Common::deserialize(&config.rest)
+            .map_err(|e| PnexFlowError::BadFlowsJson(format!("{name} : invalid config : {e}")))?;
+        Ok(Box::new(CaseDetectionNode {
+            base: base_node,
+            backend: Backend::build(name, common, "detection")?,
+            told: Mutex::default(),
+        }))
+    }
+
+    async fn execute(&self, msg: MsgHandle, cancel: CancellationToken) -> Result<()> {
+        let (topic, payload) = {
+            let m = msg.read().await;
+            (to_json(m.get("topic")), to_json(m.get("payload")))
+        };
+        let req = match detection_request(self.backend.node.clone(), &topic, &payload) {
+            Some(Ok(req)) => req,
+            Some(Err(over)) => {
+                self.told.lock().expect("episodes told").remove(&over);
+                return Ok(());
+            }
+            None => {
+                log::warn!(
+                    "pnex-case-detection [{}] : message dropped — needs msg.topic and what port 0 of an anomaly node gives",
+                    self.name()
+                );
+                return Ok(());
+            }
+        };
+        if self.told.lock().expect("episodes told").get(&req.entity) == Some(&req.since_ms) {
+            return Ok(());
+        }
+        let who = format!("pnex-case-detection [{}]", self.name());
+        // Refused or unreachable: the next sample of the episode tries again.
+        let Some(ack) = self
+            .backend
+            .call::<FlowDetectionAck, _>(self, &who, &req)
+            .await
+        else {
+            return Ok(());
+        };
+        self.told
+            .lock()
+            .expect("episodes told")
+            .insert(req.entity, req.since_ms);
+        let ack = serde_json::to_value(ack).unwrap_or_default();
+        msg.write()
+            .await
+            .set("detection".into(), Variant::from(ack));
+        self.fan_out_one(Envelope { port: 0, msg }, cancel).await
+    }
+}
+
 // ───────────────────────────── link-upsert ─────────────────────────────
 
 #[flow_node("pnex-link-upsert", red_name = "pnex-link-upsert")]
@@ -880,6 +970,7 @@ run_each!(DocumentTextNode);
 run_each!(GeoGeocodeNode);
 run_each!(SheetWriteNode);
 run_each!(IdentityMatchNode);
+run_each!(CaseDetectionNode);
 
 #[cfg(test)]
 mod tests {
@@ -907,6 +998,32 @@ mod tests {
         assert_eq!(v[0].as_str().unwrap().len(), 10);
         assert_eq!(v[1], json!("123456789"));
         assert_eq!(v[2], json!(["open"]));
+    }
+
+    #[test]
+    fn a_detection_starts_and_ends_with_its_episode() {
+        let node = FlowNodeRef {
+            org_id: 1,
+            flow_id: 2,
+            version: 3,
+            node_id: "n".into(),
+        };
+        let ask = |topic: Value, payload: Value| detection_request(node.clone(), &topic, &payload);
+        let r = ask(
+            json!("acc-7"),
+            json!({"anomaly": true, "since": 1_700_000_000_000.0, "value": 9, "lower": null, "method": "robust_z"}),
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(
+            (r.entity.as_str(), r.since_ms),
+            ("acc-7", 1_700_000_000_000)
+        );
+        assert_eq!((r.measures.value, r.measures.lower), (Some(9.0), None));
+        let over = ask(json!("acc-7"), json!({"anomaly": false}));
+        assert_eq!(over.unwrap().unwrap_err(), "acc-7");
+        assert!(ask(json!(""), json!({"anomaly": false})).is_none());
+        assert!(ask(json!("a"), json!(true)).is_none());
     }
 
     #[test]

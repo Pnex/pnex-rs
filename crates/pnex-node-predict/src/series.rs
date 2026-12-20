@@ -21,11 +21,13 @@ const VALKEY_TIMEOUT: Duration = Duration::from_secs(1);
 /// Topic length kept in keys / maps.
 const TOPIC_MAX_LEN: usize = 128;
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Sample {
     /// Unix seconds.
     pub t: f64,
     pub v: f64,
+    /// Unix seconds: start of the anomaly this sample belongs to (D1399).
+    pub since: Option<f64>,
 }
 
 #[derive(Debug, Default)]
@@ -67,16 +69,20 @@ fn clamp_topic(topic: &str) -> String {
 }
 
 fn encode(s: &Sample) -> String {
-    format!("{}:{}", s.t, s.v)
+    match s.since {
+        Some(since) => format!("{}:{}:{since}", s.t, s.v),
+        None => format!("{}:{}", s.t, s.v),
+    }
 }
 
 fn decode(raw: &str) -> Option<Sample> {
-    let (t, v) = raw.split_once(':')?;
-    let s = Sample {
-        t: t.parse().ok()?,
-        v: v.parse().ok()?,
-    };
-    (s.t.is_finite() && s.v.is_finite()).then_some(s)
+    let mut parts = raw.split(':');
+    let mut number = || parts.next()?.parse::<f64>().ok().filter(|n| n.is_finite());
+    Some(Sample {
+        t: number()?,
+        v: number()?,
+        since: number(),
+    })
 }
 
 struct Persist {
@@ -170,7 +176,7 @@ impl SeriesStore {
         } else {
             Some(self.load(&topic).await)
         };
-        let result = {
+        let (result, sample) = {
             let mut map = self.series.lock().expect("series lock");
             if let Some(history) = loaded {
                 self.evict_if_full(&mut map);
@@ -189,7 +195,9 @@ impl SeriesStore {
             s.touched = self
                 .clock
                 .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-            f(s)
+            let result = f(s);
+            // `f` may have marked the sample.
+            (result, *s.samples.back().expect("sample pushed above"))
         };
         self.save(&topic, &[sample], false).await;
         result
@@ -328,6 +336,7 @@ mod tests {
         let s = Sample {
             t: 1_727_600_000.25,
             v: -3.5,
+            ..Default::default()
         };
         assert_eq!(decode(&encode(&s)), Some(s));
         assert_eq!(decode("garbage"), None);
@@ -344,29 +353,58 @@ mod tests {
                     Sample {
                         t: i as f64,
                         v: i as f64,
+                        ..Default::default()
                     },
                     |_| (),
                 )
                 .await;
         }
-        store.push("b", Sample { t: 0.0, v: 9.0 }, |_| ()).await;
+        store
+            .push(
+                "b",
+                Sample {
+                    t: 0.0,
+                    v: 9.0,
+                    ..Default::default()
+                },
+                |_| (),
+            )
+            .await;
         let (vals, offset, received) = store
-            .push("a", Sample { t: 5.0, v: 5.0 }, |s| {
-                (s.values(), s.offset, s.received)
-            })
+            .push(
+                "a",
+                Sample {
+                    t: 5.0,
+                    v: 5.0,
+                    ..Default::default()
+                },
+                |s| (s.values(), s.offset, s.received),
+            )
             .await;
         assert_eq!(vals, vec![3.0, 4.0, 5.0]);
         assert_eq!(offset, 3);
         assert_eq!(received, 6);
         let b = store
-            .push("b", Sample { t: 1.0, v: 8.0 }, |s| s.values())
+            .push(
+                "b",
+                Sample {
+                    t: 1.0,
+                    v: 8.0,
+                    ..Default::default()
+                },
+                |s| s.values(),
+            )
             .await;
         assert_eq!(b, vec![9.0, 8.0]);
     }
 
     #[tokio::test]
     async fn a_history_goes_before_the_live_samples_once() {
-        let at = |t: f64| Sample { t, v: t };
+        let at = |t: f64| Sample {
+            t,
+            v: t,
+            ..Default::default()
+        };
         let store = SeriesStore::memory("test", 5);
         store.push("a", at(10.0), |_| ()).await;
         // Unsorted, longer than the room left, and overlapping the live sample.
@@ -386,10 +424,50 @@ mod tests {
     async fn least_recent_series_is_evicted() {
         let mut store = SeriesStore::memory("test", 4);
         store.max_series = 2;
-        store.push("a", Sample { t: 0.0, v: 1.0 }, |_| ()).await;
-        store.push("b", Sample { t: 0.0, v: 1.0 }, |_| ()).await;
-        store.push("a", Sample { t: 1.0, v: 1.0 }, |_| ()).await;
-        store.push("c", Sample { t: 0.0, v: 1.0 }, |_| ()).await;
+        store
+            .push(
+                "a",
+                Sample {
+                    t: 0.0,
+                    v: 1.0,
+                    ..Default::default()
+                },
+                |_| (),
+            )
+            .await;
+        store
+            .push(
+                "b",
+                Sample {
+                    t: 0.0,
+                    v: 1.0,
+                    ..Default::default()
+                },
+                |_| (),
+            )
+            .await;
+        store
+            .push(
+                "a",
+                Sample {
+                    t: 1.0,
+                    v: 1.0,
+                    ..Default::default()
+                },
+                |_| (),
+            )
+            .await;
+        store
+            .push(
+                "c",
+                Sample {
+                    t: 0.0,
+                    v: 1.0,
+                    ..Default::default()
+                },
+                |_| (),
+            )
+            .await;
         let map = store.series.lock().unwrap();
         assert!(map.contains_key("a") && map.contains_key("c") && !map.contains_key("b"));
     }

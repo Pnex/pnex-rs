@@ -1453,6 +1453,8 @@ pub enum DetectionKind {
     EarlyBet,
     /// A trading account entering ahead of moves or around releases (markets pack, D930).
     EntryTiming,
+    /// A series out of its usual range, from a flow (live-monitoring.md D1399).
+    SeriesAnomaly,
 }
 
 impl DetectionKind {
@@ -1466,6 +1468,7 @@ impl DetectionKind {
             Self::CausalChain => "causal_chain",
             Self::EarlyBet => "early_bet",
             Self::EntryTiming => "entry_timing",
+            Self::SeriesAnomaly => "series_anomaly",
         }
     }
 }

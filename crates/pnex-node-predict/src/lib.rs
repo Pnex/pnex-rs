@@ -103,10 +103,11 @@ fn history_of(
         if at.len() != value.len() {
             return Err(format!("history row {i} : at and value differ in length"));
         }
-        let samples = at
-            .into_iter()
-            .zip(value)
-            .map(|(t, v)| series::Sample { t, v });
+        let samples = at.into_iter().zip(value).map(|(t, v)| series::Sample {
+            t,
+            v,
+            ..Default::default()
+        });
         out.entry(topic.to_string()).or_default().extend(samples);
     }
     Ok(out)

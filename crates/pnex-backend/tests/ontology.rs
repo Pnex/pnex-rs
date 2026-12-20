@@ -755,8 +755,8 @@ async fn the_records_of_one_entity_are_read_as_one() {
     .await;
 }
 
-/// Deploys a flow of one `identity_match` node per configuration, `m0`, `m1`…
-async fn deploy_matching(db: &DatabaseConnection, org: i64, configs: &[Value]) -> i64 {
+/// Deploys a flow of one `kind` node per configuration, `m0`, `m1`…
+async fn deploy_nodes(db: &DatabaseConnection, org: i64, kind: &str, configs: &[Value]) -> i64 {
     use pnex_backend::models::_entities::{flow_versions, flows};
     use sea_orm::{ActiveModelTrait, Set};
     let flow = flows::ActiveModel {
@@ -771,7 +771,7 @@ async fn deploy_matching(db: &DatabaseConnection, org: i64, configs: &[Value]) -
     let nodes: Vec<Value> = configs
         .iter()
         .enumerate()
-        .map(|(i, c)| json!({"id": format!("m{i}"), "kind": "identity_match", "config": c}))
+        .map(|(i, c)| json!({"id": format!("m{i}"), "kind": kind, "config": c}))
         .collect();
     let version = flow_versions::ActiveModel {
         source_ref: Set("test".into()),
@@ -790,6 +790,104 @@ async fn deploy_matching(db: &DatabaseConnection, org: i64, configs: &[Value]) -
     id
 }
 
+/// D1399: an unusual series goes to the open cases that hold its object, or opens one; one
+/// proposal per episode, and a rejection holds for that episode only.
+#[tokio::test]
+#[serial]
+async fn an_unusual_series_is_proposed_to_the_cases_once_per_episode() {
+    with_app(|server, env| async move {
+        let (server, t) = (&server, env.alice.as_str());
+        let org = personal_org(server, t).await;
+        let (st, v) = call(server, "POST", "/api/v1/ontology/packs/investigation/install", t, org, None).await;
+        assert_eq!(st, 200, "{v}");
+        unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", "tok-detect") };
+        let config = |ty: &str| json!({"object_type": ty, "key": "@external:siem", "label": "Failed logins"});
+        let flow = deploy_nodes(&env.db, org, "case_detection", &[config("person"), config("vehicle")]).await;
+        let new = |ty: &'static str, title: &'static str, props: Value, external: Option<&'static str>| async move {
+            let id = object(server, t, org, ty, title, props).await["id"].as_str().unwrap().to_string();
+            if let Some(x) = external {
+                let (st, e) = call(server, "PUT", &format!("/api/v1/ontology/objects/{id}/external-ids/siem"), t, org, Some(json!({"external_id": x, "direction": "in"}))).await;
+                assert!(st < 300, "{e}");
+            }
+            id
+        };
+        let ask = |node: &str, entity: &str, since: i64| {
+            let body = json!({"node": {"org_id": org, "flow_id": flow, "version": 1, "node_id": node}, "entity": entity, "since_ms": since,
+                "measures": {"value": 41.0, "expected": 2.0}});
+            async move {
+                let res = server.post("/internal/flow/ontology/detection")
+                    .add_header("x-pnex-flow-token", "tok-detect").json(&body).await;
+                (res.status_code().as_u16(), serde_json::from_str::<Value>(&res.text()).unwrap_or_default())
+            }
+        };
+        let told = |a: &Value| a["proposals"].as_array().unwrap().len();
+        let decide = |id: Value, body: Value| async move {
+            let (st, e) = call(server, "POST", &format!("/api/v1/proposals/{}/decision", id.as_str().unwrap()), t, org, Some(body)).await;
+            assert_eq!(st, 200, "{e}");
+            e
+        };
+
+        let person = new("person", "Jean Dupont", json!({}), Some("acc-7")).await;
+        let mut cases = Vec::new();
+        for (title, status) in [("First", "open"), ("Second", "open"), ("Old", "archived")] {
+            let case = new("case", title, json!({"status": status, "legal_basis": "contract"}), None).await;
+            let (st, l) = link(server, t, org, json!({"link_type": "in_case", "source_id": person, "target_id": case, "attributes": {}})).await;
+            assert_eq!(st, 201, "{l}");
+            cases.push(case);
+        }
+
+        // One proposal in each open case, none in the archived one; nothing is written yet.
+        let (t1, t2) = (1_700_000_000_000, 1_700_000_600_000);
+        let (st, a) = ask("m0", "acc-7", t1).await;
+        assert_eq!((st, told(&a), &a["new_case"], &a["object_id"]), (200, 2, &json!(false), &json!(person)), "{a}");
+        let seen = |case: String| async move {
+            let (_, l) = call(server, "GET", &format!("/api/v1/cases/{case}/proposals"), t, org, None).await;
+            l["results"].as_array().unwrap().clone()
+        };
+        let first = seen(cases[0].clone()).await;
+        assert_eq!((first.len(), &first[0]["kind"]), (1, &json!("series_anomaly")), "{first:?}");
+        assert!(seen(cases[2].clone()).await.is_empty());
+
+        // The same episode again, even rejected, says nothing; the next one does.
+        decide(first[0]["id"].clone(), json!({"decision": "reject", "reason": "pentest"})).await;
+        assert_eq!(told(&ask("m0", "acc-7", t1).await.1), 0);
+        assert_eq!(told(&ask("m0", "acc-7", t2).await.1), 2);
+
+        // Accepted: the event is in its case, with the person and the measures.
+        let next = seen(cases[0].clone()).await.into_iter().find(|p| p["status"] == "proposed").unwrap();
+        decide(next["id"].clone(), json!({"decision": "accept"})).await;
+        let (_, w) = call(server, "GET", &format!("/api/v1/cases/{}/workspace", cases[0]), t, org, None).await;
+        assert_eq!(w["events"].as_array().unwrap().len(), 1, "{w}");
+        assert!(w["events"][0].to_string().contains("value 41"), "{w}");
+        assert!(w["events"][0].to_string().contains(&person), "{w}");
+
+        // No open case: accepting opens one. A known object enters it, a person does not (K38),
+        // and an unknown name is still told.
+        let car = new("vehicle", "Grey van", json!({}), Some("van-1")).await;
+        let loose = new("person", "Paul Martin", json!({}), Some("acc-8")).await;
+        for (node, entity, inside, outside) in [("m1", "van-1", Some(&car), None), ("m0", "acc-8", None, Some(&loose)), ("m0", "nobody", None, None)] {
+            let (st, a) = ask(node, entity, t1).await;
+            assert_eq!((st, told(&a), &a["new_case"]), (200, 1, &json!(true)), "{a}");
+            let p = decide(a["proposals"][0].clone(), json!({"decision": "accept"})).await;
+            assert_eq!(told(&ask(node, entity, t1).await.1), 0);
+            let case: String = env.db.query_one_raw(sea_orm::Statement::from_string(sea_orm::DatabaseBackend::Postgres, format!(
+                "SELECT target_object_id::text AS id FROM resource_edges WHERE relation = 'in_case' AND source_object_id = '{}'", p["applied"].as_str().unwrap()
+            ))).await.unwrap().unwrap().try_get("", "id").unwrap();
+            let (_, w) = call(server, "GET", &format!("/api/v1/cases/{case}/workspace"), t, org, None).await;
+            let text = w.to_string();
+            assert!(text.contains(&format!("Failed logins: {entity}")), "{w}");
+            assert!(inside.is_none_or(|id| text.contains(id)) && outside.is_none_or(|id| !text.contains(id)), "{w}");
+        }
+
+        // Out of reach: a node that is not deployed, an impossible date, an empty name.
+        for (node, entity, since) in [("nope", "acc-7", t1), ("m0", "acc-7", i64::MAX), ("m0", "  ", t1)] {
+            let (st, e) = ask(node, entity, since).await;
+            assert!((400..500).contains(&st), "{st} {e}");
+        }
+    })
+    .await;
+}
+
 /// D1405, D1406: the clues a pack declares propose `same_as`; what says the opposite takes the
 /// proposal back; a person decides, once, and a machine never joins two people.
 #[tokio::test]
@@ -801,7 +899,7 @@ async fn clues_propose_that_two_records_are_one_entity() {
         let (st, v) = call(server, "POST", "/api/v1/ontology/packs/investigation/install", t, org, None).await;
         assert_eq!(st, 200, "{v}");
         unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", "tok-match") };
-        let flow = deploy_matching(&env.db, org, &[
+        let flow = deploy_nodes(&env.db, org, "identity_match", &[
             json!({"object_type": "person"}),
             json!({"object_type": "organization", "automatic": true}),
             json!({"object_type": "person", "automatic": true}),

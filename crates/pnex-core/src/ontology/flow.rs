@@ -265,6 +265,86 @@ impl IdentityMatchConfig {
     }
 }
 
+/// `case_detection` (live-monitoring.md D1399): finds the object a series is about and
+/// proposes its anomaly to the open cases that hold it, or as a new case.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct CaseDetectionConfig {
+    #[serde(default)]
+    pub object_type: String,
+    /// Unique property that `msg.topic` holds, or `@external:<system>`.
+    #[serde(default)]
+    pub key: String,
+    /// What the proposal says before the entity; empty: `Anomaly`.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub label: String,
+    /// Who decides and by when (proposals.md D1063).
+    #[serde(default, skip_serializing_if = "Routing::is_empty")]
+    pub routing: Routing,
+}
+
+/// Longest label of a detection, in characters.
+pub const DETECTION_LABEL_MAX: usize = 80;
+
+impl CaseDetectionConfig {
+    pub fn check(&self) -> Option<(&'static str, String)> {
+        let key_ok = |k: &str| k.is_empty() || valid_key(k);
+        if !key_ok(&self.object_type)
+            || !(key_ok(&self.key) || super::external::external_system(&self.key).is_some())
+            || self.label.chars().count() > DETECTION_LABEL_MAX
+            || self.label.chars().any(char::is_control)
+        {
+            return bad("case_detection_invalid", "invalid type, key or label");
+        }
+        self.routing
+            .check()
+            .and_then(|f| bad("case_detection_invalid", &format!("invalid routing.{f}")))
+    }
+
+    pub fn check_deployable(&self) -> Option<(&'static str, String)> {
+        if self.object_type.is_empty() || self.key.is_empty() {
+            return bad("ontology_node_unset", "pick an object type and its key");
+        }
+        self.check()
+    }
+}
+
+/// `POST /internal/flow/ontology/detection`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FlowDetectionRequest {
+    pub node: FlowNodeRef,
+    /// What the series is about: the value of the node's key.
+    pub entity: String,
+    /// Start of the episode, which names it.
+    pub since_ms: i64,
+    #[serde(default)]
+    pub measures: DetectionMeasures,
+}
+
+/// What the `anomaly` node said of the sample.
+#[derive(Debug, Clone, Copy, PartialEq, Default, Serialize, Deserialize)]
+pub struct DetectionMeasures {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lower: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub upper: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub score: Option<f64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct FlowDetectionAck {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub object_id: Option<String>,
+    /// Empty when the episode was proposed before.
+    pub proposals: Vec<String>,
+    /// The proposal opens a case.
+    pub new_case: bool,
+}
+
 /// `POST /internal/flow/ontology/match`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct FlowMatchRequest {

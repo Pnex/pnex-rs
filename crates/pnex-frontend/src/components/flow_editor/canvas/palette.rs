@@ -1,7 +1,7 @@
 use super::*;
 
 /// Canonical list of the kinds offered for adding (mockup order).
-pub(crate) const PALETTE_KINDS: [PaletteKind; 62] = [
+pub(crate) const PALETTE_KINDS: [PaletteKind; 64] = [
     PaletteKind::Inject,
     PaletteKind::ControlSource,
     PaletteKind::ActionTrigger,
@@ -49,6 +49,7 @@ pub(crate) const PALETTE_KINDS: [PaletteKind; 62] = [
     PaletteKind::ObjectUpsert,
     PaletteKind::LinkUpsert,
     PaletteKind::IdentityMatch,
+    PaletteKind::CaseDetection,
     PaletteKind::CheckRecord,
     PaletteKind::WebSearch,
     PaletteKind::OrgResolve,
@@ -124,6 +125,7 @@ pub(crate) fn kind_key(kind: PaletteKind) -> &'static str {
         PaletteKind::ObjectUpsert => "object-upsert",
         PaletteKind::LinkUpsert => "link-upsert",
         PaletteKind::IdentityMatch => "identity-match",
+        PaletteKind::CaseDetection => "case-detection",
         PaletteKind::CheckRecord => "check-record",
         PaletteKind::WebSearch => "web-search",
         PaletteKind::OrgResolve => "org-resolve",
@@ -223,6 +225,7 @@ fn kind_glyph(kind: PaletteKind) -> PaletteIcon {
         PaletteKind::ObjectUpsert => PaletteIcon::Database,
         PaletteKind::LinkUpsert => PaletteIcon::Layers,
         PaletteKind::IdentityMatch => PaletteIcon::Search,
+        PaletteKind::CaseDetection => PaletteIcon::Search,
         PaletteKind::CheckRecord => PaletteIcon::CheckCircle,
         PaletteKind::WebSearch => PaletteIcon::Search,
         PaletteKind::OrgResolve => PaletteIcon::Building,
@@ -292,6 +295,7 @@ pub(crate) fn kind_of(kind: &FlowNodeKind) -> PaletteKind {
         FlowNodeKind::ObjectUpsert { .. } => PaletteKind::ObjectUpsert,
         FlowNodeKind::LinkUpsert { .. } => PaletteKind::LinkUpsert,
         FlowNodeKind::IdentityMatch { .. } => PaletteKind::IdentityMatch,
+        FlowNodeKind::CaseDetection { .. } => PaletteKind::CaseDetection,
         FlowNodeKind::CheckRecord { .. } => PaletteKind::CheckRecord,
         FlowNodeKind::WebSearch { .. } => PaletteKind::WebSearch,
         FlowNodeKind::OrgResolve { .. } => PaletteKind::OrgResolve,
@@ -381,6 +385,7 @@ pub(crate) fn kind_category(kind: PaletteKind) -> PaletteCategory {
         | PaletteKind::ObjectUpsert
         | PaletteKind::LinkUpsert
         | PaletteKind::IdentityMatch
+        | PaletteKind::CaseDetection
         | PaletteKind::CheckRecord => PaletteCategory::Ontology,
         PaletteKind::WebSearch
         | PaletteKind::OrgResolve
@@ -643,6 +648,10 @@ pub(crate) fn kind_labels(kind: PaletteKind) -> (String, String) {
         PaletteKind::LinkUpsert => (
             t!("flows-palette-link-upsert").to_string(),
             t!("flows-palette-link-upsert-help").to_string(),
+        ),
+        PaletteKind::CaseDetection => (
+            t!("flows-palette-case-detection").to_string(),
+            t!("flows-palette-case-detection-help").to_string(),
         ),
         PaletteKind::IdentityMatch => (
             t!("flows-palette-identity-match").to_string(),

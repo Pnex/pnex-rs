@@ -4,8 +4,9 @@ use super::*;
 use crate::components::ui::FIELD_LABEL;
 use pnex_core::ontology::external::EXTERNAL_KEY_PREFIX;
 use pnex_core::ontology::flow::{
-    IdentityMatchConfig, LinkUpsertConfig, ObjectUpsertConfig, OntologyAggregateConfig,
-    OntologyQueryConfig, OutboxNodeConfig, QueryOutput, LINKED_KEY_PREFIX,
+    CaseDetectionConfig, IdentityMatchConfig, LinkUpsertConfig, ObjectUpsertConfig,
+    OntologyAggregateConfig, OntologyQueryConfig, OutboxNodeConfig, QueryOutput,
+    DETECTION_LABEL_MAX, LINKED_KEY_PREFIX,
 };
 
 // ─────────────── ontology nodes (partners.md D312) ───────────────
@@ -586,6 +587,114 @@ pub(super) fn IdentityMatchForm(
                     },
                 }
                 {t!("flows-identity-match-automatic")}
+            }
+        }
+    }
+}
+
+#[component]
+pub(super) fn CaseDetectionForm(
+    mut cx: EditorCx,
+    initial: CaseDetectionConfig,
+    can_write: bool,
+) -> Element {
+    let types = use_resource(|| async { api::ontology::types().await.unwrap_or_default() });
+    let all = types.read().clone().unwrap_or_default();
+    let choices = type_choices(&all, true);
+    let keys: Vec<String> = all
+        .iter()
+        .find(|t| t.def.key == initial.object_type)
+        .map(|t| {
+            let unique = t.def.properties.iter().filter(|p| p.unique);
+            unique.map(|p| p.key.clone()).collect()
+        })
+        .unwrap_or_default();
+    let external = initial
+        .key
+        .strip_prefix(EXTERNAL_KEY_PREFIX)
+        .map(str::to_string);
+    let is_external = external.is_some();
+    let mut patch = move |f: Box<dyn FnOnce(&mut CaseDetectionConfig)>| {
+        patch_selected(&mut cx, move |node: &mut FlowNode| {
+            if let FlowNodeKind::CaseDetection { config } = &mut node.kind {
+                f(config);
+            }
+        });
+    };
+    rsx! {
+        div { class: "space-y-3",
+            p { class: "text-xs text-gray-500", {t!("flows-case-detection-help")} }
+            label { class: FIELD_LABEL, {t!("flows-ontology-type")} }
+            select {
+                class: SELECT,
+                "data-testid": "case-detection-type",
+                disabled: !can_write,
+                onchange: move |e| {
+                    let v = e.value();
+                    patch(
+                        Box::new(move |c| {
+                            c.object_type = v;
+                            c.key = String::new();
+                        }),
+                    );
+                },
+                option { value: "", selected: initial.object_type.is_empty(), "—" }
+                for (k, label) in choices {
+                    option {
+                        key: "{k}",
+                        value: "{k}",
+                        selected: k == initial.object_type,
+                        "{label}"
+                    }
+                }
+            }
+            label { class: FIELD_LABEL, {t!("flows-case-detection-key")} }
+            select {
+                class: SELECT,
+                "data-testid": "case-detection-key",
+                disabled: !can_write,
+                onchange: move |e| {
+                    let v = e.value();
+                    patch(Box::new(move |c| c.key = v));
+                },
+                option { value: "", selected: initial.key.is_empty(), "—" }
+                for k in keys {
+                    option {
+                        key: "{k}",
+                        value: "{k}",
+                        selected: k == initial.key,
+                        "{k}"
+                    }
+                }
+                option { value: EXTERNAL_KEY_PREFIX, selected: is_external,
+                    {t!("flows-object-upsert-key-external")}
+                }
+            }
+            if let Some(system) = external {
+                label { class: FIELD_LABEL, {t!("flows-object-upsert-system")} }
+                input {
+                    class: SELECT,
+                    "data-testid": "case-detection-system",
+                    disabled: !can_write,
+                    value: "{system}",
+                    onchange: move |e| {
+                        let v = format!("{EXTERNAL_KEY_PREFIX}{}", e.value().trim());
+                        patch(Box::new(move |c| c.key = v));
+                    },
+                }
+            }
+            label { class: FIELD_LABEL, {t!("flows-case-detection-label")} }
+            input {
+                class: SELECT,
+                "data-testid": "case-detection-label",
+                disabled: !can_write,
+                maxlength: "{DETECTION_LABEL_MAX}",
+                placeholder: t!("flows-case-detection-label-placeholder"),
+                value: "{initial.label}",
+                onchange: move |e| {
+                    let v = e.value().trim().to_string();
+                    patch(Box::new(move |c| c.label = v));
+                },
             }
         }
     }

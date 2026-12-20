@@ -95,6 +95,14 @@ pub(crate) fn evaluate(
         }
     };
     detail["anomaly"] = json!(score.anomaly);
+    // An episode runs from its first anomalous sample to the next normal one. Its start
+    // travels with the samples, so a restart does not begin another one (D1399).
+    let last = s.samples.len() - 1;
+    if score.anomaly {
+        let since = s.samples[last - 1].since.unwrap_or(s.samples[last].t);
+        s.samples[last].since = Some(since);
+        detail["since"] = json!((since * 1000.0).round());
+    }
     detail["score"] = json!(score.score);
     detail["expected"] = json!(score.expected);
     detail["lower"] = json!(score.lower);
@@ -143,6 +151,7 @@ impl AnomalyNode {
         let sample = Sample {
             t: now_secs(),
             v: value,
+            ..Default::default()
         };
         let detail = self
             .store
@@ -193,6 +202,7 @@ mod tests {
             s.samples.push_back(Sample {
                 t: i as f64 * 60.0,
                 v: *v,
+                ..Default::default()
             });
         }
         s
@@ -219,6 +229,30 @@ mod tests {
     }
 
     #[test]
+    fn an_episode_keeps_its_start_until_a_normal_sample() {
+        let c = AnomalyConfig::default();
+        let mut s = series_of(&(0..40).map(noise).collect::<Vec<_>>());
+        let mut since = Vec::new();
+        for (i, v) in [30.0, 30.0, 0.1, 30.0].into_iter().enumerate() {
+            s.samples.push_back(Sample {
+                t: 2_400.0 + i as f64 * 60.0,
+                v,
+                ..Default::default()
+            });
+            since.push(evaluate(&c, &mut s).unwrap()["since"].as_f64());
+        }
+        assert_eq!(
+            since,
+            [
+                Some(2_400_000.0),
+                Some(2_400_000.0),
+                None,
+                Some(2_580_000.0)
+            ]
+        );
+    }
+
+    #[test]
     fn changepoint_reported_once_and_not_on_priming() {
         let c = AnomalyConfig {
             method: AnomalyMethod::Changepoint,
@@ -240,6 +274,7 @@ mod tests {
             s.samples.push_back(Sample {
                 t: i as f64 * 60.0,
                 v: noise(i) + bump,
+                ..Default::default()
             });
             if evaluate(&c, &mut s).unwrap()["anomaly"] == true {
                 fired += 1;

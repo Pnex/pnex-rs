@@ -329,7 +329,7 @@ flowchart LR
 | Règle d'org, import, cible de pipeline | Oui | Oui | Non : aucun routage | Non | Non |
 | Manifeste appliqué par une machine (`api.md` D1355, défaut : une personne) | Oui, avec les rôles du compte | Oui | Oui | Oui, en première étape | Oui : accès, rôles insuffisants, validateur sans réponse |
 | Classement d'un média externe : dossier, étiquettes (`media.md` D1382, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
-| Détection sur une série (`live-monitoring.md` D1399, défaut : une personne) | Exclu (K30) | Non codé | Non codé | Non codé | Non codé |
+| Détection sur une série (`case_detection`, `live-monitoring.md` D1399, défaut : une personne) | Exclu (K30) | Oui | Oui | Non | Oui : toute détection attend une personne |
 | Écriture vers une source externe (`it-operations.md` D1327) | Non codé | Non codé | Non codé | Non codé | Non codé |
 | Action à écritures déclarées (`ontology.md` D1438, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
 | Fusion d'un scénario (`ontology.md` D1448, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |

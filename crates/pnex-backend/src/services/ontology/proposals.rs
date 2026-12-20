@@ -152,7 +152,10 @@ pub async fn propose_by<C: ConnectionTrait>(
             }
         }
         ProposalKind::CaseEvent => {
-            needs("target_id", &p.target_id)?;
+            // A detection about no open case opens one (live-monitoring.md D1399).
+            if p.values.get("new_case") != Some(&Value::Bool(true)) {
+                needs("target_id", &p.target_id)?;
+            }
             if p.values
                 .get("key")
                 .and_then(Value::as_str)
@@ -862,9 +865,6 @@ async fn apply<C: ConnectionTrait>(
         // Manifests are applied through `manifest_launches::accept` (api.md D1355).
         | ProposalKind::ManifestApply => return Err(invalid("kind", FIELD_INVALID)),
         ProposalKind::CaseEvent => {
-            let case_id = text("target_id")
-                .and_then(|t| Uuid::parse_str(&t).ok())
-                .ok_or_else(|| invalid("target_id", FIELD_INVALID))?;
             // The detection stays as proposed; only its title is chosen.
             let title = values
                 .get("title")
@@ -874,7 +874,14 @@ async fn apply<C: ConnectionTrait>(
                 .map(str::to_string)
                 .or_else(|| p.title.clone())
                 .unwrap_or_else(|| p.type_key.clone());
-            super::cases::detect::event_of(db, org_id, actor, case_id, &p.values, &title)
+            let (case_id, vals) = match text("target_id") {
+                Some(t) => (
+                    Uuid::parse_str(&t).map_err(|_| invalid("target_id", FIELD_INVALID))?,
+                    p.values.clone(),
+                ),
+                None => super::cases::series::new_case(db, org_id, actor, &p.values, &title).await?,
+            };
+            super::cases::detect::event_of(db, org_id, actor, case_id, &vals, &title)
                 .await?
                 .to_string()
         }

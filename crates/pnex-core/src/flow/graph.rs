@@ -265,6 +265,11 @@ pub enum FlowNodeKind {
         #[serde(default)]
         config: crate::ontology::flow::LinkUpsertConfig,
     },
+    /// Proposes the anomaly of a series to the cases (live-monitoring.md D1399).
+    CaseDetection {
+        #[serde(default)]
+        config: crate::ontology::flow::CaseDetectionConfig,
+    },
     /// Proposes that two objects are one real entity (ontology.md D1405).
     IdentityMatch {
         #[serde(default)]
@@ -523,6 +528,9 @@ impl<'de> Deserialize<'de> for FlowNodeKind {
                     config: opt_config(config)?,
                 }),
                 "link_upsert" => Ok(Self::LinkUpsert {
+                    config: opt_config(config)?,
+                }),
+                "case_detection" => Ok(Self::CaseDetection {
                     config: opt_config(config)?,
                 }),
                 "identity_match" => Ok(Self::IdentityMatch {

@@ -21,7 +21,8 @@ pub enum ProposalKind {
     LinkUpdate,
     LinkClose,
     /// An event of an investigation case, from a detector on the members'
-    /// tracks (P3): `target_id` is the case, `values.key` the detection.
+    /// tracks (P3): `target_id` is the case, `values.key` the detection. Without a
+    /// `target_id`, `values.new_case` is true and accepting opens the case first (D1399).
     CaseEvent,
     /// A voice recognized on a media (media.md D275), listed in the
     /// inbox but decided on the media review, where it can be heard and its

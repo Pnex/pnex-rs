@@ -61,6 +61,7 @@ pub enum PaletteKind {
     ObjectUpsert,
     LinkUpsert,
     IdentityMatch,
+    CaseDetection,
     CheckRecord,
     DocumentText,
     SheetWrite,
@@ -314,6 +315,9 @@ pub fn make_node(id: &str, kind: PaletteKind, pos: Position) -> FlowNode {
                 config: Default::default(),
             },
             PaletteKind::LinkUpsert => FlowNodeKind::LinkUpsert {
+                config: Default::default(),
+            },
+            PaletteKind::CaseDetection => FlowNodeKind::CaseDetection {
                 config: Default::default(),
             },
             PaletteKind::IdentityMatch => FlowNodeKind::IdentityMatch {

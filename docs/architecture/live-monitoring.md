@@ -149,7 +149,29 @@ sequenceDiagram
 - **Démarrage à chaud (SV3)** : `anomaly` et `forecast` acceptent une liste de lignes `{topic, at, value}` comme historique. Les lignes entrent avant les points live, sans score ni sortie. Un historique déjà reçu ne change rien. Au déploiement, un nœud `inject` déclenche un nœud `named_request`, qui lit la Table (D1240) et donne la liste. Une question rend 500 séries et 1 Mio au plus. Au-delà, le flow pose plusieurs questions.
 - **Plafond de séries (SV3)** : il dépend de la fenêtre. Un nœud suit 10 000 séries avec une fenêtre de 200 points, et 419 avec 5 000 points.
 - **Normale apprise (SV4)** : un carnet entraîne la normale par entité, sur une version de Table. L'entraînement exclut les incidents connus. L'algorithme est non supervisé. `linfa` 0.9 n'a pas de forêt d'isolation : il faut l'ajouter.
-- **Combinaison (SV5)** : le flow compare chaque point aux deux horizons. Le score combine la rupture récente et l'écart à la normale. Au-dessus du seuil, le flow dépose une proposition `case_event`. Sans enquête ouverte, il propose un nouveau dossier qui contient la détection. Le seuil par défaut est haut. L'org le règle, et le rejeu montre l'effet sur le passé. Les décisions humaines servent au réglage des seuils et au prochain entraînement.
+- **Détection (SV5)** : le nœud `case_detection` se branche après `anomaly`. Il porte le nom « Signaler dans un dossier ». Il dépose une proposition `case_event` (D1399).
+- **Score combiné (après SV4)** : le flow compare chaque point aux deux horizons. Le score combine la rupture récente et l'écart à la normale. Le seuil par défaut est haut. L'org le règle, et le rejeu montre l'effet sur le passé. Les décisions humaines servent au réglage des seuils et au prochain entraînement.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  A[anomaly] -->|valeur anormale, début| N[case_detection]
+  N --> O{Objet connu ?}
+  O -->|oui| E{Dossiers ouverts<br/>avec l'objet ?}
+  O -->|non| W[Proposer un<br/>nouveau dossier]
+  E -->|oui| P[Proposer dans<br/>chaque dossier]
+  E -->|non| W
+  P & W --> H[Une personne décide]
+```
+
+- **Épisode** : il commence à la première valeur anormale et finit à la valeur normale suivante. `anomaly` donne son début dans `since`. Ce début vit dans Valkey avec la série, donc un redémarrage ne crée pas un autre épisode.
+- **Une proposition par épisode** : le serveur reconnaît un épisode au nœud, au nom de l'entité et au début. Le rejet d'un épisode ne touche pas le suivant.
+- **Objet** : `msg.topic` porte une propriété unique du type, ou l'identifiant de l'objet dans un système externe. Un nom inconnu donne aussi une proposition, sans objet.
+- **Nouveau dossier** : accepter ouvre le dossier et y écrit l'événement, dans une seule transaction. Ce dossier n'a pas encore de base légale, donc une personne n'y entre pas (K38). Son nom d'entité reste dans la note de l'événement.
+- **Deux détecteurs** : deux nœuds `anomaly` qui suivent la même entité donnent deux débuts, donc deux propositions.
 
 ### 3.4 Ce que le code permet déjà
 
@@ -160,7 +182,7 @@ sequenceDiagram
 | Règles | Seuil sur une série ou filtre d'objets, absence (D1394), passage de 5 minutes, rejeu (D830) | — |
 | Échec de pipeline | Échec et blocage notifiés (`notified_at`, `pipeline_stalls`) | — |
 | Entraînement | Carnets (NB1), registre `ml_models` | `ml.train` (NB2, bloqué par Q-NB9 et Q-NB10) |
-| Enquête | Dossiers, détecteurs, propositions `case_event` | Proposition issue d'une série |
+| Enquête | Dossiers, détecteurs, propositions `case_event`, aussi depuis une série (D1399) | — |
 | Abonnement | Outpost sur Kafka ou JetStream, webhook (boîte ou agrégation) | Lecteur avec curseur (IT1) |
 | Durabilité | Livraison au moins une fois (D1294) | — |
 
@@ -173,12 +195,12 @@ sequenceDiagram
 5. Une série doit avoir une fenêtre remplie dès que le nœud a reçu son historique, même si un point live est arrivé avant (SV3).
 6. Un entraînement doit garder la version de la Table, les paramètres, les métriques et la liste des incidents exclus.
 7. Aucune détection ne doit entrer dans un dossier sans geste humain (K30).
-8. Une proposition rejetée ne doit jamais revenir (K30).
+8. Une proposition rejetée ne doit jamais revenir (K30). Un épisode doit donner une seule proposition par dossier.
 9. Une org doit lire seulement ses propres séries. Les propriétés masquées doivent rester masquées (`redact.rs`).
 
 ## 5. Décisions
 
-Toutes datent du 2026-12-19. D1394 et D1395 sont codées. Shan a fixé le contenu de D1392, D1393, D1395 et D1399. Les autres sont proposées.
+Toutes datent du 2026-12-19. D1391 à D1395 et D1399 sont codées. Shan a fixé le contenu de D1392, D1393, D1395 et D1399. Les autres sont proposées.
 
 - **D1391** — PNeX s'abonne, il ne collecte pas. La collecte et le stockage des logs restent chez le client.
 - **D1392** — L'outpost porte l'abonnement, agrège chez le client et valide la position après l'écriture (D1018). L'agrégation est un crate Rust, sans Arroyo. Le client Kafka est `rdkafka`, le client NATS est `async-nats`. Une personne choisit la Table de chaque abonnement. Un flow reçoit les lignes par `table_consumer` (D1241). Choix de Shan.
@@ -188,7 +210,7 @@ Toutes datent du 2026-12-19. D1394 et D1395 sont codées. Shan a fixé le conten
 - **D1396** — Deux horizons : le court terme dans le flow, la normale apprise dans un carnet.
 - **D1397** — La normale se calcule par entité et par heure de la semaine.
 - **D1398** — L'entraînement exclut les incidents connus.
-- **D1399** — Une détection donne une proposition `case_event`, jamais une action directe. Sans enquête ouverte, elle propose un nouveau dossier.
+- **D1399** — Une détection donne une proposition `case_event`, jamais une action directe. Elle va dans chaque dossier ouvert qui contient l'objet. Sans un tel dossier, elle propose un nouveau dossier. Un épisode donne une seule proposition, et un rejet vaut pour cet épisode seulement (choix de Shan, 2026-12-20).
 - **D1400** — PNeX garde les décisions humaines sur les propositions, pour le réglage et le réentraînement.
 - **D1401** — Les règles Sigma se compilent en SQL, sur le store du client ou DataFusion. Personne ne les réécrit à la main. D1401 propose une réponse à Q-IT6.
 
@@ -216,6 +238,7 @@ Abonnement d'un outpost : la section `subscriptions` de sa politique (`deploy/ou
 | `POST` et `PUT /api/v1/connectors`, `webhook.series` | Une personne décrit les séries d'un webhook. Droits `connectors:write` et `datasets:write` |
 | `POST /api/v1/hooks/{id}` | La source envoie ses événements |
 | Table | `at`, `series`, une colonne par nom, une colonne par mesure |
+| `POST /internal/flow/ontology/detection` | Le nœud `case_detection` donne un épisode |
 | Métriques | `<abonnement>_<mesure>`, avec `device_id` = `series` et `environment` |
 
 ## 7. Reste à faire
@@ -224,10 +247,10 @@ Abonnement d'un outpost : la section `subscriptions` de sa politique (`deploy/ou
 |---|---|---|
 | **SV2d** | Lecteur IT1 sur la même agrégation | IT1 |
 | **SV4** | Normale apprise : entraînement par entité, saisonnalité hebdomadaire | NB2 |
-| **SV5** | Score combiné, proposition `case_event`, retours humains | SV3, SV4 |
+| **SV5b** | Score combiné des deux horizons, seuils réglés par les décisions humaines | SV4 |
 | **SV6** | Règles Sigma compilées en SQL | Plus tard |
 
-Ordre conseillé : SV5.
+Ordre conseillé : SV4 dès que NB2 existe, puis SV5b.
 
 **Attention :** une règle passe toutes les 5 minutes. Elle ne tient donc pas la détection en 1 minute. Seul un flow (`anomaly`) la tient, nourri par `table_consumer` (`pipelines.md` D1241).
 
