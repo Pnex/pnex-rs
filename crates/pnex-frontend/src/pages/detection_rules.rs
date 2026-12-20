@@ -525,10 +525,14 @@ fn RuleEditor(id: String) -> Element {
         let id = save_id.clone();
         busy.set(true);
         wrong.set(Vec::new());
+        let shown = text.peek().clone();
         spawn(async move {
             match api::detection_rules::update(&id, version, document).await {
                 Ok(r) => {
-                    text.set(r.document.clone());
+                    // What was typed while it saved stays on screen, still to save.
+                    if *text.peek() == shown {
+                        text.set(r.document.clone());
+                    }
                     base.set(Some(r));
                     toasts::success("toast-detection-rule-saved");
                 }
