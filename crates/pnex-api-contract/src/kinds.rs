@@ -193,6 +193,7 @@ pub const WRITE_ONLY: &[(&str, &str)] = &[("Secret", "value")];
 pub const ORDERS: &[(&str, &str)] = &[
     // What becomes of the stored values of one change (D1437), by a person only.
     ("LinkType", "conversions"),
+    ("ObjectType", "conversions"),
     ("MediaStream", "clear_secret"),
     // A person confirms they read the text-mining conditions of the source.
     ("MediaStream", "tdm_checked"),
