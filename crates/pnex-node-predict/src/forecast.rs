@@ -21,7 +21,7 @@ use pnex_flow_macro::*;
 use pnex_core::predictive::{BreachDirection, ForecastConfig, ForecastModel, FORECAST_PORT_COUNT};
 
 use crate::algo;
-use crate::series::{now_secs, Sample, Series, SeriesStore};
+use crate::series::{now_secs, Series, SeriesStore};
 use crate::ArtifactMeta;
 
 const NODE: &str = "pnex-forecast";
@@ -158,12 +158,7 @@ impl ForecastNode {
         if crate::seeded(NODE, &msg, &self.store).await? {
             return Ok(());
         }
-        let (topic, value) = crate::read_input(NODE, &msg, &self.config.key).await?;
-        let sample = Sample {
-            t: now_secs(),
-            v: value,
-            ..Default::default()
-        };
+        let (topic, sample) = crate::read_input(NODE, &msg, &self.config.key).await?;
         let detail = self
             .store
             .push(&topic, sample, |s| evaluate(&self.config, s))
@@ -210,6 +205,7 @@ impl FlowNodeBehavior for ForecastNode {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::series::Sample;
 
     /// A bearing heating 0.01 °C per minute from 60 °C, sampled every minute.
     fn heating(n: usize) -> Series {

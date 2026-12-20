@@ -20,7 +20,7 @@ use pnex_flow_macro::*;
 use pnex_core::predictive::{AnomalyConfig, AnomalyMethod, ANOMALY_PORT_COUNT};
 
 use crate::algo;
-use crate::series::{now_secs, Sample, Series, SeriesStore};
+use crate::series::{Series, SeriesStore};
 use crate::ArtifactMeta;
 
 const NODE: &str = "pnex-anomaly";
@@ -147,12 +147,7 @@ impl AnomalyNode {
         if crate::seeded(NODE, &msg, &self.store).await? {
             return Ok(());
         }
-        let (topic, value) = crate::read_input(NODE, &msg, &self.config.key).await?;
-        let sample = Sample {
-            t: now_secs(),
-            v: value,
-            ..Default::default()
-        };
+        let (topic, sample) = crate::read_input(NODE, &msg, &self.config.key).await?;
         let detail = self
             .store
             .push(&topic, sample, |s| evaluate(&self.config, s))
@@ -195,6 +190,7 @@ impl FlowNodeBehavior for AnomalyNode {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::series::Sample;
 
     fn series_of(values: &[f64]) -> Series {
         let mut s = Series::default();

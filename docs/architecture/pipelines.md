@@ -2324,7 +2324,7 @@ Hors du chantier : le flux continu (D1059), la capture de changements d'une base
 - Une question déployée n'ajoute pas d'arête Table → flow au lignage.
 - `table_consumer` n'annonce ni suppression ni effacement. La transaction `delete` (D569) n'existe pas encore dans le code.
 - Après `table-page-stuck`, un nouveau déploiement reprend la même page. Pour la sauter, changez `from`, ou recréez le nœud.
-- Une page donne un message par lot de lignes. Un nœud `function` la découpe, ligne par ligne.
+- Une page donne un message par lot de lignes. Un nœud `json_split` sans clé la découpe, ligne par ligne.
 
 **Imports et tables :**
 

@@ -206,7 +206,7 @@ Toutes datent du 2026-12-19. D1391 à D1395 et D1399 sont codées. Shan a fixé 
 - **D1392** — L'outpost porte l'abonnement, agrège chez le client et valide la position après l'écriture (D1018). L'agrégation est un crate Rust, sans Arroyo. Le client Kafka est `rdkafka`, le client NATS est `async-nats`. Une personne choisit la Table de chaque abonnement. Un flow reçoit les lignes par `table_consumer` (D1241). Choix de Shan.
 - **D1393** — PNeX garde seulement les séries agrégées, en métriques et dans une Table. Un webhook d'événements agrège à la réception et jette le corps. Les métriques portent un identifiant, jamais un nom (choix de Shan).
 - **D1394** — La règle d'absence est un genre de règle (`RuleKind::Silence`), sur le passage existant.
-- **D1395** — `anomaly` et `forecast` démarrent à chaud depuis une Table, par un nœud `named_request`, sans lecteur propre. Un nœud suit 10 000 séries au plus.
+- **D1395** — `anomaly` et `forecast` démarrent à chaud depuis une Table, par un nœud `named_request`, sans lecteur propre. Un nœud suit 10 000 séries au plus. `msg.at`, en secondes Unix, date une valeur lue dans une Table. Sans `msg.at`, la valeur porte l'heure de réception.
 - **D1396** — Deux horizons : le court terme dans le flow, la normale apprise dans un carnet.
 - **D1397** — La normale se calcule par entité et par heure de la semaine.
 - **D1398** — L'entraînement exclut les incidents connus.
