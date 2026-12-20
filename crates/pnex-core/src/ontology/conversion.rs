@@ -294,10 +294,10 @@ impl<'a> Plan<'a> {
                         props.insert(c.property.clone(), v.clone());
                     }
                 }
-                (ConversionOp::Drop, Some(v)) => {
-                    if self.def(&c.property).is_none_or(|d| fits(d, &v).is_none()) {
-                        props.remove(&c.property);
-                    }
+                (ConversionOp::Drop, Some(v))
+                    if self.def(&c.property).is_none_or(|d| fits(d, &v).is_none()) =>
+                {
+                    props.remove(&c.property);
                 }
                 (ConversionOp::Map, Some(Value::String(s))) => {
                     let Some(d) = self.def(&c.property) else {

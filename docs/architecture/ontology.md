@@ -1498,6 +1498,7 @@ sequenceDiagram
 - L'historique garde les anciennes valeurs, même après `drop`. Le journal peut perdre une ligne (D184). Le serveur copie donc l'état d'avant dans `object_versions`, puis y garde chaque état suivant de l'objet.
 - Une valeur dont la propriété a quitté le type reste protégée. Un lecteur sans le droit de lire les données personnelles ou sensibles ne la voit pas dans l'historique. Un effacement la retire (SEC-131).
 - Seule une personne donne une conversion. Un client IA, un agent ou une clé d'accès reçoit le refus. L'import YAML d'un pack qui porte des conversions suit la même règle.
+- Les règles de décision d'une transition (D1412) suivent la conversion, dans la même transaction. Une règle à étapes suit la propriété déplacée et la valeur renommée. Une règle automatique d'une propriété convertie disparaît : une personne décide, jusqu'à un nouveau choix de l'org. Une règle dont la transition n'est plus déclarée disparaît aussi.
 - Un pack livre ses conversions avec sa version, dans `conversions:`, par `type:<clé>` ou `link:<clé>`. Elles mènent aux définitions livrées, quelle que soit la version installée. Un `move` ou un `drop` ne touche que les propriétés que le pack a livrées.
 - Sans ces conversions, la montée de version est refusée avant la première écriture. `GET /packs` le dit dans `breaking`.
 - La même règle vaut pour les attributs d'un lien. Sa cardinalité et ses types de bout n'ont pas de conversion : une personne ferme d'abord les liens en trop.
@@ -2074,7 +2075,6 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **D1220, rejeu** : le rejeu d'une compétence (D1138) ne connaît pas le flow d'origine. Il donne
   seulement les définitions des types que la donnée nomme.
 - **D1437** : l'unité d'une série de mesures (`series`) change sans conversion. Les points sont dans O2, pas dans l'objet.
-- **D1437 et D1412** : une règle de décision qui nomme une propriété ou une valeur convertie doit suivre la conversion. À faire quand D1412 est livré.
 - **D1438** : restent l'action sur une sélection de plusieurs objets, la condition sur la personne, et la proposition unique d'une machine (D563). Un lien inconnu dans `writes` n'est vu qu'au moment de l'action, car un pack écrit ses types avant ses liens.
 - **Ontologie complète** : lots ON3 à ON7 (§12.2) et choix de Shan (§12.6). Chaque nouveau terme
   visible entre au lexique (`design-system.md` §7) et dans sa garde avec son lot.

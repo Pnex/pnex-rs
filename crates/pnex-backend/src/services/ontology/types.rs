@@ -248,6 +248,7 @@ async fn convert_values<C: ConnectionTrait>(
             return Err(OntologyError::TypeBreaking { breaking });
         }
     }
+    super::transition_rules::convert(txn, org_id, def, conversions).await?;
     // Converted values may meet: every unique property is checked again.
     let held = old.filter(|_| conversions.is_empty());
     check_new_unique(txn, org_id, held, def).await

@@ -303,6 +303,41 @@ async fn a_renamed_value_and_a_new_unit_reach_every_object() {
     .await;
 }
 
+/// A decision rule (business-automation.md D1412) follows its value; an automatic one ends.
+#[tokio::test]
+#[serial]
+async fn decision_rules_follow_a_renamed_value() {
+    with_app(|server, alice, _| async move {
+        let org = personal_org(&server, &alice).await;
+        let props = |first: &str| {
+            json!([{ "key": "state", "kind": "enum", "values": [first, "sent", "done"],
+                "transitions": [
+                    { "to": first },
+                    { "from": first, "to": "sent", "by": "agent" },
+                    { "from": "sent", "to": "done", "by": "agent" }
+                ] }])
+        };
+        let docs = [json!({ "state": "open" })];
+        seed(&server, &alice, org, props("open"), &docs).await;
+        let path = format!("{TYPE}/transition-rules");
+        let rules = json!({ "rules": [
+            { "property": "state", "from": "open", "to": "sent", "routing": { "expires_in_s": 172800 } },
+            { "property": "state", "from": "sent", "to": "done", "automatic": true }
+        ] });
+        let (st, e) = call(&server, "PUT", &path, &alice, org, Some(rules)).await;
+        assert!(st < 300, "{e}");
+        let body = json!({ "def": pump(props("new")), "expected_version": 1, "conversions": [
+            { "property": "state", "op": "map", "values": { "open": "new" } }
+        ] });
+        let (st, e) = call(&server, "PUT", TYPE, &alice, org, Some(body)).await;
+        assert_eq!(st, 200, "{e}");
+        let (_, r) = call(&server, "GET", &path, &alice, org, None).await;
+        let rules = r["rules"].as_array().unwrap();
+        assert_eq!((rules.len(), &rules[0]["from"]), (1, &json!("new")), "{r}");
+    })
+    .await;
+}
+
 #[tokio::test]
 #[serial]
 async fn a_harmless_change_and_an_empty_type_need_no_conversion() {
