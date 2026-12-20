@@ -109,6 +109,20 @@ Une seule vue sert à concevoir le processus et à le piloter :
 
 L'éditeur écrit la déclaration des transitions du pack. Il ne crée pas de deuxième modèle.
 
+La vue est dans le menu Automatisation, entrée « Processus » (D1480). Elle liste les processus de l'org, puis elle ouvre celui que la personne choisit.
+
+**Tout processus s'écrit en YAML (D1481).** PNeX ne contient aucun processus propre à une tâche. Un processus relie des objets qui existent déjà dans le système. Chacun a son manifeste (`api.md` §3.5) :
+
+| Manifeste | Ce qu'il dit | État |
+|---|---|---|
+| `ObjectType` | États, transitions, exécutants, délai proposé | codé, sauf le délai |
+| `Process` | Réglages de l'org : qui décide, délai de chaque état | à coder |
+| `Flow`, `Agent`, `Instruction` | Ce que fait chaque machine | codé |
+
+Le manifeste `Process` n'ajoute pas de modèle : il écrit les réglages de D1412 et les délais (exemple : §6.4). L'interface et le YAML écrivent le même réglage. Seule une personne l'applique, ou une proposition qu'une personne accepte (D1355).
+
+**Retard (D1482).** Le pack propose un délai par état. L'org peut le changer, et sa valeur reste quand le pack change de version. Un état sans délai n'est jamais en retard.
+
 ### 3.4 Exposition d'un flow
 
 Le flow est le seul objet exposable. Une requête, un modèle et un agent spécialisé sont des nœuds dans ce flow. Il y a donc un seul runtime, une seule trace et un seul passage par D563. Si un besoin dépasse les nœuds actuels (modèle lourd, Iceberg), un nœud évolue ou s'ajoute. PNeX n'ajoute jamais un second mécanisme d'exposition.
@@ -246,6 +260,9 @@ Statut : proposées le 2026-12-19, aucune codée. Les réponses de Shan (§5.1) 
 | **D1434** | BA18 | Un connecteur compte seulement s'il est vérifié. |
 | **D1435** | BA19 | SSO SAML et SCIM ouvrent l'entrée des grands comptes. |
 | **D1436** | BA20 | « Décris ta tâche » produit une proposition, jamais un déploiement direct. |
+| **D1480** | — | La vue processus est une entrée du menu Automatisation (Shan, 2026-12-20). |
+| **D1481** | — | Un processus est générique et s'écrit en YAML, avec les objets du système (Shan, 2026-12-20). |
+| **D1482** | — | Le pack propose le délai d'un état, l'org peut le changer (Shan, 2026-12-20). |
 
 ### 5.1 Réponses de Shan (2026-12-19)
 
@@ -324,6 +341,26 @@ Ces commandes complètent celles de `hub.md` §6.
 | `pnex kit publish` | Publie sur un tap public ou privé |
 | `pnex kit install`, `pnex kit bind` | Installe le kit, puis lie ses slots chez le client |
 
+### 6.4 Réglages d'un processus
+
+```yaml
+apiVersion: pnex.io/v1
+kind: Process
+metadata:
+  name: purchase_request.status      # type et propriété de l'état
+spec:
+  decisions:
+    - { from: requested, to: qualified, automatic: true }
+    - from: approved
+      to: ordered
+      routing:
+        approval:
+          - { who: { kind: role, ref: admin } }
+          - { who: { kind: role, ref: owner } }
+  due:
+    qualified: 48h                   # remplace le délai du pack
+```
+
 ## 7. Reste à faire
 
 | Lot | Contenu | Dépend de |
@@ -334,11 +371,11 @@ Ces commandes complètent celles de `hub.md` §6.
 | BA-L3 | Premier pack à transitions : bon de travail de maintenance | BA-L1, BA-L2 |
 | BA-L4 | Nœuds `api_in` et `api_out` (modes, mapping d'appel, `waiting_human`, callback, flux SSE), raccourci « Exposer cette requête » | BA-L0 |
 | BA-L4b | Raccourcis modèle et agent, nœud agent à périmètre d'ontologie | BA-L4 |
-| BA-L5 | Vue processus | BA-L3 |
+| BA-L5 | Vue processus, manifeste `Process`, délai par état (D1480–D1482). Avancé par Shan : il vient juste après « À valider » lisible, avant BA-L2 | BA-L1 |
 | BA-L6 | Kits P1–P3 de `hub.md` et ontologie commune | BA-L3 |
 | BA-L7 | Exposition par MCP | BA-L4 |
 | BA-L8 | Connecteurs vérifiés prioritaires | — |
 | BA-L9 | SAML, SCIM, export d'audit | — |
 | BA-L10 | « Décris ta tâche » | BA-L6 |
 
-Une question reste ouverte : une personne peut-elle faire une transition `by: agent` ou `by: flow` ? Le code l'accepte.
+Une personne peut faire à la main une transition `by: agent` ou `by: flow` (choix de Shan, 2026-12-20). L'historique garde qui l'a faite.

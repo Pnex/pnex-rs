@@ -21,8 +21,9 @@ use crate::components::crud::pager::ListPager;
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::manifest::LaunchChanges;
+use crate::components::ontology::type_label_of;
 use crate::components::proposals_table::{
-    assignee_name, gate_note, given_on, label, shown_values, DecisionDialog,
+    assignee_name, gate_note, given_on, label, origin_label, value_rows, DecisionDialog,
 };
 use crate::components::side_drawer::SideDrawer;
 use crate::components::ui::{
@@ -289,8 +290,9 @@ pub fn Proposals(origin: String) -> Element {
         Column::new(
             t!("proposals-col-origin").to_string(),
             |p: &ProposalView| {
+                let origin = origin_label(p);
                 rsx! {
-                    span { class: "break-all font-mono text-xs text-slate", "{p.origin}" }
+                    span { class: "break-words text-sm text-slate", title: "{p.origin}", "{origin}" }
                 }
             },
         )
@@ -562,20 +564,9 @@ fn Detail(
 ) -> Element {
     let p = proposal;
     // An update shows the values it replaces, as the producer saw them (D1069).
-    let diff: Vec<(String, String, String)> = shown_values(&p)
-        .iter()
-        .map(|(k, v)| {
-            let was = p
-                .changes
-                .iter()
-                .find(|c| &c.key == k)
-                .map(|c| &c.before)
-                .filter(|b| !b.is_null())
-                .map(text)
-                .unwrap_or_else(|| "—".into());
-            (k.replace('_', " "), was, text(v))
-        })
-        .collect();
+    let types = use_resource(|| async { api::ontology::types().await.unwrap_or_default() });
+    let known = types.read().clone().unwrap_or_default();
+    let diff = value_rows(&p, &known);
     let has_before = p.kind == ProposalKind::ObjectUpdate;
     // Where it is, or will be, written in an external system (D1069).
     let writes_to = p.writes_to.join(", ");
@@ -595,6 +586,7 @@ fn Detail(
     let evidence = crate::components::proposals_table::evidence_lines(&p);
     let kind = label("proposals-kind", p.kind.as_str());
     let head = headline(&p);
+    let origin = origin_label(&p);
     let gate = gate_note(&p);
     let created = date_label(&p.created_at);
     let decided = p.decided_at.as_deref().map(date_label);
@@ -639,7 +631,7 @@ fn Detail(
         div { class: "contents", "data-testid": "proposal-detail",
             SideDrawer {
                 title: head,
-                subtitle: format!("{kind} · {}", p.type_key),
+                subtitle: format!("{kind} · {}", type_label_of(&known, &p.type_key)),
                 on_close,
                 footer: can_decide.then(|| rsx! {
                     if here {
@@ -866,7 +858,7 @@ fn Detail(
                     }
                     section { class: "space-y-1",
                         h3 { class: "text-sm font-semibold text-ink", {t!("proposals-col-origin")} }
-                        p { class: "break-all font-mono text-xs text-slate", "{p.origin}" }
+                        p { class: "break-words text-sm text-ink", title: "{p.origin}", "{origin}" }
                         p { class: "text-xs text-slate", {t!("proposals-created-at", at : created)} }
                     }
                     if let Some(at) = decided {

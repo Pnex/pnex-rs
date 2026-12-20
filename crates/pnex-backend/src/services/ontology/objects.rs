@@ -688,7 +688,13 @@ async fn propose_transition(
         values,
         base_version: input.expected_version,
         evidence: Value::Null,
-        origin: actor.source_ref.clone(),
+        // An AI client writes for a person: the inbox says so, and never takes it for one.
+        origin: match (actor.performer, actor.source_ref.strip_prefix("manual:")) {
+            (Some(pnex_core::ontology::schema::Performer::Agent), Some(user)) => {
+                format!("assistant:{user}")
+            }
+            _ => actor.source_ref.clone(),
+        },
         routing,
         ..Default::default()
     };

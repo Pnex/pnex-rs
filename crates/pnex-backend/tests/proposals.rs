@@ -1659,6 +1659,9 @@ async fn the_org_chooses_who_decides_a_transition_of_a_machine() {
         let (_, open) = call(&server, "GET", "/api/v1/proposals?status=proposed", &env.alice, org, None).await;
         let p = open["results"].as_array().unwrap().iter()
             .find(|p| p["refs"][0]["id"] == json!(asked)).unwrap_or_else(|| panic!("{open}"));
+        // The inbox names who asked, and does not take the AI for that person.
+        assert!(p["origin"].as_str().unwrap().starts_with("assistant:"), "{p}");
+        assert!(p["origin_name"].as_str().is_some_and(|n| !n.is_empty()), "{p}");
         let (st, r) = accept(p["id"].as_str().unwrap().parse().unwrap(), env.alice.clone()).await;
         assert_eq!((st, r["status"].as_str()), (200, Some("accepted")), "{r}");
         assert_eq!(status(asked).await, "triaged");
