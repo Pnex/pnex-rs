@@ -3,11 +3,11 @@
 
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
-use axum::routing::get;
+use axum::routing::{get, post};
 use axum::Json;
 use loco_rs::controller::format;
 use loco_rs::prelude::*;
-use pnex_core::ontology::object_set::{ObjectSetInput, ObjectSetView};
+use pnex_core::ontology::object_set::{CompareQuery, CompareResult, ObjectSetInput, ObjectSetView};
 use pnex_core::ontology::schema::Performer;
 use uuid::Uuid;
 
@@ -30,12 +30,13 @@ pub fn routes() -> Routes {
     Routes::new()
         .prefix(PATH)
         .add("", get(list).post(create))
+        .add("/compare/query", post(compare))
         .add("/{id}", get(one).put(update).delete(remove))
 }
 
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
-    #[openapi(paths(list, create, one, update, remove))]
+    #[openapi(paths(list, create, compare, one, update, remove))]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()
 }
@@ -211,6 +212,35 @@ async fn remove(
     let done = async { object_sets::delete(&ctx.db, &reader(&org), set_id(&id)?).await };
     match done.await {
         Ok(()) => Ok(StatusCode::NO_CONTENT.into_response()),
+        Err(e) => onto_error(e),
+    }
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/ontology/object-sets/compare/query",
+    tag = "ontology",
+    operation_id = "ontology_object_sets_compare_query",
+    summary = "Compare two queries",
+    description = "Read-only: how many objects two queries share and how many only one of them selects, with one page of the ids of `part`. Read the objects with `ids` in `POST /api/v1/ontology/query`. The caller counts only the objects they may see; 200,000 objects at most on each side. Permission: ontology:read.",
+    request_body = CompareQuery,
+    responses(
+        (status = 200, body = CompareResult),
+        (status = 400, description = "Invalid query, or more than 200,000 objects (`left` or `right` → `max_length`)", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn compare(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Json(q): Json<CompareQuery>,
+) -> Result<Response> {
+    let hide = redaction(&ctx, &org)
+        .await
+        .map_err(|_| Error::InternalServerError)?;
+    match object_sets::compare(&ctx.db, org.org.id, &q, hide).await {
+        Ok(v) => format::json(v),
         Err(e) => onto_error(e),
     }
 }

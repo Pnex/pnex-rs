@@ -337,6 +337,7 @@ pub const EXPOSED: &[&str] = &[
     "ontology_link_types_create",
     "ontology_link_types_list",
     "ontology_link_types_update",
+    "ontology_object_sets_compare_query",
     "ontology_object_sets_create",
     "ontology_object_sets_get",
     "ontology_object_sets_list",

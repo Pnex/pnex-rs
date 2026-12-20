@@ -1304,6 +1304,10 @@ pub const OPERATIONS: &[(&str, Access)] = &[
         Access::Org("ontology.schema:write"),
     ),
     (
+        "ontology_object_sets_compare_query",
+        Access::Org("ontology:read"),
+    ),
+    (
         "ontology_object_sets_create",
         Access::Org("ontology.filters:write"),
     ),

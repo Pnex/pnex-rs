@@ -332,7 +332,7 @@ fn ActionDone(title: String, run: ActionInvocation, on_close: Callback<()>) -> E
 }
 
 /// The messages a 409 `ontology-action-refused` carries.
-fn refusals_of(e: &api::error::ApiError) -> Option<Vec<ActionRefusal>> {
+pub(super) fn refusals_of(e: &api::error::ApiError) -> Option<Vec<ActionRefusal>> {
     if e.code.as_deref() != Some(pnex_core::err_codes::ONTOLOGY_ACTION_REFUSED) {
         return None;
     }
@@ -357,7 +357,7 @@ fn prefilled(
     (doc.get(key).and_then(Value::as_str) == Some(id.as_str())).then(|| title.clone())
 }
 
-fn field_error(errs: &Map<String, Value>, key: &str) -> Option<String> {
+pub(super) fn field_error(errs: &Map<String, Value>, key: &str) -> Option<String> {
     errs.get(&format!("params.{key}"))
         .or_else(|| errs.get(key))
         .and_then(|v| v.as_str())

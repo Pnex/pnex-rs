@@ -5,7 +5,7 @@ use pnex_core::ontology::api::{
     ObjectInput, ObjectPath, ObjectTypeInput, ObjectTypeVersionView, ObjectTypeView, ObjectView,
     OntologyQuery, PackView, ProcessInput, ProcessStatus, QueryResult, SeriesView,
 };
-use pnex_core::ontology::object_set::{ObjectSetInput, ObjectSetView};
+use pnex_core::ontology::object_set::{CompareQuery, CompareResult, ObjectSetInput, ObjectSetView};
 use pnex_core::ontology::LinkTypeDef;
 use reqwest::Method;
 
@@ -159,6 +159,11 @@ pub async fn save_object_set(
         None => (Method::POST, format!("{BASE}/object-sets")),
     };
     client::request(method, &path, body(input)).await
+}
+
+pub async fn compare(q: &CompareQuery) -> Result<CompareResult, ApiError> {
+    let path = format!("{BASE}/object-sets/compare/query");
+    client::request(Method::POST, &path, body(q)).await
 }
 
 pub async fn delete_object_set(id: &str) -> Result<Option<()>, ApiError> {

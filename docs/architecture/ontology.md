@@ -1577,10 +1577,8 @@ Dans l'onglet Objets, une personne doit pouvoir :
 
 Le moteur a déjà les filtres, les sauts, les agrégats (D579) et le tableau croisé (AN4). Le lot branche l'écran dessus.
 
-Sont faits : le filtre par propriété depuis une liste, le passage aux objets liés, le chemin, les filtres enregistrés et les ensembles. Restent à faire dans ON3 :
+Sont faits : le filtre par propriété, depuis une liste ou le compte par valeur, le passage aux objets liés, le chemin, les filtres enregistrés, les ensembles, la comparaison, l'export CSV et l'action sur les objets cochés d'une page. Restent à faire dans ON3 :
 
-- le filtre depuis un graphique et la comparaison de deux ensembles
-- l'action et l'export sur la sélection
 - l'emploi d'un ensemble par une règle, un flow, une page, un tableau de bord ou un agent
 - le manifeste YAML d'un ensemble
 
@@ -1721,6 +1719,7 @@ Ces exigences suivent la liste du §7.
 | `POST /objects/{id}/actions/{key}/check` | `write_role` du type | essai à blanc |
 | `POST /action-runs/{id}/undo` | auteur ou `admin` | annule (D1439) |
 | `/object-sets`, `/object-sets/{id}` | `ontology:read`, `ontology.filters:write` pour garder un filtre, `ontology:write` en plus pour un ensemble. L'auteur modifie, ou un `admin` pour un ensemble et un filtre sans auteur | filtres et ensembles |
+| `POST /object-sets/compare/query` | `ontology:read` | compte ce que deux requêtes partagent, 200 000 objets au plus de chaque côté |
 | `/scenarios`, `/scenarios/{id}/submit` | `ontology:write` | scénarios |
 | `/branches`, `/branches/{id}/merge` | `ontology.schema:write` | branches |
 

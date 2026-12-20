@@ -5,8 +5,11 @@
 //! types and link here through their object page.
 
 mod chart;
+mod compare;
 mod conversions;
+mod counts;
 mod explore;
+mod export;
 mod identity;
 pub mod object;
 mod observations;
@@ -21,6 +24,7 @@ pub mod type_editor;
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::ontology::api::{ObjectInput, ObjectTypeView, ObjectView, OntologyQuery, QueryRow};
+use pnex_core::ontology::ActionDef;
 use serde_json::{Map, Value};
 
 use crate::api;
@@ -117,6 +121,12 @@ fn ObjectsTab(initial_type: String, tabs: Element) -> Element {
     let search = use_signal(String::new);
     // D218: own label filter ("name" or "name:value").
     let filter_label = use_signal(String::new);
+    let mut ticked = use_signal(std::collections::HashSet::<String>::new);
+    // What is ticked must be in view: another query starts over.
+    use_effect(move || {
+        let _ = (base.read(), search.read(), filter_label.read(), page());
+        ticked.write().clear();
+    });
     let mut creating = use_signal(|| false);
     let can_write = crate::state::access::can("ontology:write");
     let navigator = use_navigator();
@@ -141,6 +151,7 @@ fn ObjectsTab(initial_type: String, tabs: Element) -> Element {
         .and_then(|r| r.as_ref().ok())
         .cloned()
         .unwrap_or_default();
+    let mut acting = use_signal(|| None::<(ActionDef, Vec<(String, String)>)>);
     let (state, is_empty, count, rows) = match &*list.read() {
         None => (None, false, 0, Vec::new()),
         Some(Ok(r)) => (Some(Ok(())), r.rows.is_empty(), r.count, r.rows.clone()),
@@ -156,6 +167,21 @@ fn ObjectsTab(initial_type: String, tabs: Element) -> Element {
         .collect();
     let selected_creatable = selected.clone().filter(|t| !t.def.native());
     let label_types = all_types.clone();
+    let chosen: Vec<&QueryRow> = rows
+        .iter()
+        .filter(|r| ticked.read().contains(&r.object.id))
+        .collect();
+    let first = chosen.first().map(|r| r.object.type_key.clone());
+    // An action belongs to one type: none to offer on a mix.
+    let actions: Vec<ActionDef> = first
+        .filter(|t| can_write && chosen.iter().all(|r| r.object.type_key == *t))
+        .and_then(|t| all_types.iter().find(|v| v.def.key == t))
+        .map(|v| v.def.actions.clone())
+        .unwrap_or_default();
+    let targets: Vec<(String, String)> = chosen
+        .iter()
+        .map(|r| (r.object.id.clone(), r.object.title.clone()))
+        .collect();
     let columns = vec![
         Column::new(t!("onto-col-title").to_string(), |r: &QueryRow| {
             rsx! {
@@ -229,8 +255,17 @@ fn ObjectsTab(initial_type: String, tabs: Element) -> Element {
             explore::ExploreBar {
                 base,
                 page,
+                run: explore::effective(&base.read(), &search.read(), &filter_label.read()),
                 types: all_types.clone(),
                 links: all_links,
+            }
+            ExportBar {
+                query: explore::effective(&base.read(), &search.read(), &filter_label.read()),
+                selected: ticked,
+                count,
+                types: all_types.clone(),
+                actions,
+                on_act: move |a: ActionDef| acting.set(Some((a, targets.clone()))),
             }
             ListStates {
                 state,
@@ -241,11 +276,25 @@ fn ObjectsTab(initial_type: String, tabs: Element) -> Element {
                         columns,
                         rows,
                         row_key: RowKey::new(|r: &QueryRow| r.object.id.clone()),
+                        selected: Some(ticked),
                         on_row_click: move |id: String| {
                             navigator.push(Route::OntologyObject { id });
                         },
                     }
                     ListPager { count, page }
+                }
+            }
+            if let Some((action, objects)) = acting() {
+                crate::components::ontology::batch_action::BatchActionDialog {
+                    action,
+                    objects,
+                    on_close: move |ran: bool| {
+                        acting.set(None);
+                        if ran {
+                            ticked.write().clear();
+                            reload.with_mut(|r| *r += 1);
+                        }
+                    },
                 }
             }
             if creating() {
@@ -266,6 +315,82 @@ fn ObjectsTab(initial_type: String, tabs: Element) -> Element {
                         on_pick: move |key: String| pick_type(key),
                     }
                 }
+            }
+        }
+    }
+}
+
+/// Runs an action on the ticked objects; exports them, or every object of the query.
+#[component]
+fn ExportBar(
+    query: OntologyQuery,
+    selected: Signal<std::collections::HashSet<String>>,
+    count: i64,
+    types: Vec<ObjectTypeView>,
+    actions: Vec<ActionDef>,
+    on_act: EventHandler<ActionDef>,
+) -> Element {
+    let mut busy = use_signal(|| false);
+    let n = selected.read().len();
+    let query = match n {
+        0 => query,
+        _ => OntologyQuery {
+            ids: selected.read().iter().cloned().collect(),
+            include_archived: query.include_archived,
+            ..Default::default()
+        },
+    };
+    rsx! {
+        div { class: "mb-3 flex flex-wrap items-center gap-3 text-sm text-slate",
+            button {
+                r#type: "button",
+                class: crate::components::ui::BTN_SECONDARY_SM,
+                "data-testid": "onto-export",
+                disabled: busy() || count == 0,
+                onclick: move |_| {
+                    let (query, types) = (query.clone(), types.clone());
+                    let head = [
+                        "id".to_string(),
+                        t!("onto-col-type").to_string(),
+                        t!("onto-col-title").to_string(),
+                    ];
+                    busy.set(true);
+                    spawn(async move {
+                        match export::csv(&query, &head, &types).await {
+                            Ok(csv) => {
+                                crate::util::save_blob("objects.csv", csv.as_bytes());
+                            }
+                            Err(e) => toasts::error(e),
+                        }
+                        busy.set(false);
+                    });
+                },
+                if n > 0 {
+                    {t!("onto-export-selected", n : n)}
+                } else {
+                    {t!("onto-export-all")}
+                }
+            }
+            for a in actions {
+                button {
+                    key: "{a.key}",
+                    r#type: "button",
+                    class: crate::components::ui::BTN_SECONDARY_SM,
+                    "data-testid": "onto-batch-{a.key}",
+                    onclick: {
+                        let a = a.clone();
+                        move |_| on_act.call(a.clone())
+                    },
+                    {
+                        t!(
+                            "onto-batch-run", action : crate ::components::ontology::tr(& a.name, & a
+                            .names), n : n
+                        )
+                    }
+                }
+            }
+            if n == 0 && count > export::EXPORT_MAX {
+                span { {t!("onto-export-limit", n : export::EXPORT_MAX)} }
             }
         }
     }
