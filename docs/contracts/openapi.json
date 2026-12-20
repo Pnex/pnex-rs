@@ -34083,7 +34083,8 @@
           "instruction_version",
           "outpost_read",
           "manifest_apply",
-          "detection_rule_update"
+          "detection_rule_update",
+          "detection_exception"
         ],
         "type": "string"
       },
@@ -34266,6 +34267,41 @@
           "origin",
           "created_at"
         ],
+        "type": "object"
+      },
+      "ProposeDetectionException": {
+        "additionalProperties": false,
+        "description": "An exception a machine proposes, with the rejected findings that ask for it.",
+        "properties": {
+          "exception": {
+            "description": "`reason`, `until` (`2027-03-20`) and `filter`, as in `spec.exceptions`.",
+            "type": "object"
+          },
+          "rejected": {
+            "description": "Ids of rejected proposals of findings of this rule: 3 at least, from 2 people.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "exception",
+          "rejected"
+        ],
+        "type": "object"
+      },
+      "ProposedDetectionException": {
+        "properties": {
+          "proposal_id": {
+            "description": "Absent when the same exception already waits for a person.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "Provenance": {
@@ -63414,6 +63450,125 @@
           }
         ],
         "summary": "Save a new version of a detection rule",
+        "tags": [
+          "detection-rules"
+        ]
+      }
+    },
+    "/api/v1/detection-rules/{rule}/exception-proposals": {
+      "post": {
+        "description": "Files a proposal in To validate that adds an exception to the rule. It cites the findings people rejected: 3 at least, of this rule, with a reason, from 2 people. The rule must hold a test case it must find, and every test case must pass with the exception. A person with `detections:write` accepts it. Requires `detections:write`.",
+        "operationId": "detection_rules_propose_exception",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Rule id (UUID)",
+            "in": "path",
+            "name": "rule",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposeDetectionException"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposedDetectionException"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rule-invalid` (`errors.violations`: a test case the exception hides, `spec.tests[n]`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `detections:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rule-not-found`"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-exception-unproven` (args `found`, `people`, `cases`)"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rules-busy`: the rules of the org take their processor"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Propose an exception from rejected findings",
         "tags": [
           "detection-rules"
         ]
@@ -112822,7 +112977,7 @@
             }
           },
           {
-            "description": "Only these kinds, comma-separated: `object_create`, `object_update`, `link_create`,\n`link_update`, `link_close`, `case_event`, `voice_span`, `object_erase`, `tool_call`,\n`dataset_mark`, `instruction_version`, `outpost_read`, `manifest_apply`,\n`detection_rule_update`.",
+            "description": "Only these kinds, comma-separated: `object_create`, `object_update`, `link_create`,\n`link_update`, `link_close`, `case_event`, `voice_span`, `object_erase`, `tool_call`,\n`dataset_mark`, `instruction_version`, `outpost_read`, `manifest_apply`,\n`detection_rule_update`, `detection_exception`.",
             "in": "query",
             "name": "kind",
             "required": false,

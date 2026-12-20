@@ -59,10 +59,15 @@ pub enum ProposalKind {
     /// `path`, `change` (`text` or `gone`), `from`, `to`, `modified` and `diff`. Accepted
     /// by a person with `detections:write`, never by an org rule.
     DetectionRuleUpdate,
+    /// A machine proposes an exception to a detection rule, from findings people rejected
+    /// (detection-rules.md D1466): `target_id` is the rule, `values` hold `rule_id`, `rule`,
+    /// `exception`, `rejected` and `diff`. The test cases of the rule proved it; a person
+    /// with `detections:write` accepts it.
+    DetectionException,
 }
 
 impl ProposalKind {
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 15] = [
         Self::ObjectCreate,
         Self::ObjectUpdate,
         Self::LinkCreate,
@@ -77,6 +82,7 @@ impl ProposalKind {
         Self::OutpostRead,
         Self::ManifestApply,
         Self::DetectionRuleUpdate,
+        Self::DetectionException,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -95,6 +101,7 @@ impl ProposalKind {
             Self::OutpostRead => "outpost_read",
             Self::ManifestApply => "manifest_apply",
             Self::DetectionRuleUpdate => "detection_rule_update",
+            Self::DetectionException => "detection_exception",
         }
     }
 
@@ -509,6 +516,13 @@ pub fn slot(p: &ProposalInput) -> Option<String> {
         // Each request stands alone: the caller's scope tells them apart.
         ProposalKind::OutpostRead => format!("{}|{}", kind.as_str(), id(&p.target_id)),
         ProposalKind::ManifestApply => format!("{}|{}", kind.as_str(), p.origin),
+        // The same exception is asked once; another one stands beside it.
+        ProposalKind::DetectionException => format!(
+            "{}|{}|{}",
+            kind.as_str(),
+            id(&p.target_id),
+            crate::agents::canonical(p.values.get("exception").unwrap_or(&Value::Null))
+        ),
         // One detection of one case: never in competition with another.
         ProposalKind::CaseEvent => format!(
             "{}|{}|{}",

@@ -39,6 +39,12 @@ pub enum DetectionError {
         expected: i64,
         current: i64,
     },
+    /// A machine's exception lacks rejected findings, people or a test case (D1466).
+    Unproven {
+        found: i64,
+        people: i64,
+        cases: usize,
+    },
     Db(DbErr),
 }
 
@@ -163,10 +169,15 @@ pub async fn get(
     Ok(row_rule(&row)?)
 }
 
-/// The document read whole, away from the threads that answer requests: a rule may hold
-/// thousands of patterns.
-async fn read(org_id: i64, text: String) -> Result<Rule, DetectionError> {
-    rule_turn::run(org_id, move || Rule::read(&text))
+/// The document read whole and its test cases played, away from the threads that answer
+/// requests: a rule may hold thousands of patterns.
+pub(crate) async fn read(org_id: i64, text: String) -> Result<Rule, DetectionError> {
+    let work = move || {
+        let rule = Rule::read(&text)?;
+        let wrong = rule.prove();
+        wrong.is_empty().then_some(rule).ok_or(wrong)
+    };
+    rule_turn::run(org_id, work)
         .await
         .ok_or(DetectionError::Busy)?
         .map_err(DetectionError::Invalid)

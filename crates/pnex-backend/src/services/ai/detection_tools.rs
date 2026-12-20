@@ -8,6 +8,7 @@ use uuid::Uuid;
 
 use super::provider::ToolSpec;
 use super::tools::{count, internal, shown, trace, ToolDef, ToolDeps, ToolError, ToolOutcome};
+use crate::services::detection_exceptions;
 use crate::services::detection_rules::{self, DetectionError, Filter};
 
 fn text_arg<'a>(args: &'a Value, name: &str) -> Result<&'a str, ToolError> {
@@ -67,6 +68,17 @@ fn rule_error(e: DetectionError) -> ToolError {
             err_codes::DETECTION_RULES_CHANGED,
             format!("{current} rules answer these filters, not {expected}"),
             None,
+        ),
+        DetectionError::Unproven {
+            found,
+            people,
+            cases,
+        } => coded(
+            err_codes::DETECTION_EXCEPTION_UNPROVEN,
+            format!(
+                "an exception cites 3 rejected findings of the rule at least, from 2 people, and the rule needs a test case it must find: here {found} findings, {people} people, {cases} test cases"
+            ),
+            Some(json!({ "found": found.to_string(), "people": people.to_string(), "cases": cases.to_string() })),
         ),
         DetectionError::Db(e) => internal("reading or saving the detection rule")(e),
     }
@@ -130,6 +142,31 @@ pub async fn update(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOutcome, To
         .await
         .map(saved)
         .map_err(rule_error)
+}
+
+pub async fn rejected(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOutcome, ToolError> {
+    let rule = text_arg(args, "rule_id")?;
+    let found = detection_exceptions::rejected(deps.db, deps.org_id, rule)
+        .await
+        .map_err(rule_error)?;
+    Ok(out(json!({ "rejected": found })))
+}
+
+/// A proposal a person decides on; the server checks the evidence and the test cases.
+pub async fn propose_exception(
+    deps: &ToolDeps<'_>,
+    args: &Value,
+) -> Result<ToolOutcome, ToolError> {
+    let rule = text_arg(args, "rule_id")?;
+    let ask = json!({ "exception": args["exception"], "rejected": args["rejected"] });
+    let ask = serde_json::from_value(ask).map_err(|e| {
+        ToolError::from(format!("arguments refused: {e}: exception holds reason, until and filter; rejected holds ids of list_rejected_findings"))
+    })?;
+    let origin = &deps.prov.source_ref;
+    let done = detection_exceptions::propose(deps.db, deps.org_id, origin, rule, ask)
+        .await
+        .map_err(rule_error)?;
+    Ok(out(json!(done)))
 }
 
 pub async fn test(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOutcome, ToolError> {
@@ -212,6 +249,40 @@ pub(super) fn tools() -> Vec<ToolDef> {
                     json!({"name": name}),
                     format!("detection rule \"{name}\" created"),
                 )
+            },
+        },
+        ToolDef {
+            spec: ToolSpec {
+                name: "list_rejected_findings",
+                description: "The findings of a detection rule that people rejected in To validate, the newest first: id, title, reason, who decided (a user id) and when. An exception proposed with propose_detection_exception cites them.",
+                input_schema: json!({
+                    "type": "object",
+                    "properties": {"rule_id": {"type": "string", "description": "id of list_detection_rules"}},
+                    "required": ["rule_id"]
+                }),
+            },
+            summary: |v| {
+                let n = count(&v["rejected"]);
+                trace("ai-trace-detection-rejected", json!({"count": n}), format!("{n} rejected finding(s)"))
+            },
+        },
+        ToolDef {
+            spec: ToolSpec {
+                name: "propose_detection_exception",
+                description: "Proposes an exception to a detection rule, which a person accepts in To validate. Cite in `rejected` the ids of list_rejected_findings: 3 at least, from 2 people, whose reasons the exception answers. The rule must hold a test case it must find, and every test case of the rule must pass with the exception: keep the filter as narrow as the reasons say. Read the card `detection-rules` first.",
+                input_schema: json!({
+                    "type": "object",
+                    "properties": {
+                        "rule_id": {"type": "string"},
+                        "exception": {"type": "object", "description": "reason, until (last day, 2027-03-20, optional) and filter: a Sigma filter section with a selection and `condition: not selection`"},
+                        "rejected": {"type": "array", "items": {"type": "string"}}
+                    },
+                    "required": ["rule_id", "exception", "rejected"]
+                }),
+            },
+            summary: |v| match v["proposal_id"].as_str() {
+                Some(_) => trace("ai-trace-detection-exception", json!({}), "exception proposed in To validate".into()),
+                None => trace("ai-trace-detection-exception-known", json!({}), "this exception already waits in To validate".into()),
             },
         },
         ToolDef {

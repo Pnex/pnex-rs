@@ -617,6 +617,10 @@ async fn dispatch(deps: &ToolDeps<'_>, name: &str, args: &Value) -> Result<ToolO
         "test_detection_rule" => super::detection_tools::test(deps, args).await,
         "create_detection_rule" => super::detection_tools::create(deps, args).await,
         "update_detection_rule" => super::detection_tools::update(deps, args).await,
+        "list_rejected_findings" => super::detection_tools::rejected(deps, args).await,
+        "propose_detection_exception" => {
+            super::detection_tools::propose_exception(deps, args).await
+        }
         "list_dashboards" => super::dashboard_tools::list_dashboards(deps).await,
         "get_dashboard" => super::dashboard_tools::get_dashboard(deps, args).await,
         "validate_dashboard_layout" => {
@@ -1261,6 +1265,8 @@ mod tests {
                 "get_detection_rule",
                 "test_detection_rule",
                 "create_detection_rule",
+                "list_rejected_findings",
+                "propose_detection_exception",
                 "update_detection_rule",
                 "get_notification_template",
                 "preview_notification_template",

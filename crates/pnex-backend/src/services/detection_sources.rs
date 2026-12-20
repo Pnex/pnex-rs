@@ -25,7 +25,7 @@ use crate::services::rule_turn;
 
 const ISSUES_MAX: usize = 50;
 /// A longer comparison is read on the page of the rule.
-const DIFF_MAX_BYTES: usize = 32 * 1024;
+pub(crate) const DIFF_MAX_BYTES: usize = 32 * 1024;
 
 /// One file of a repository, as a pipeline read it.
 struct File {
@@ -161,11 +161,13 @@ pub async fn write(
             };
             follow(&txn, k.id, by, &file, columns.as_ref().map(|_| &sha)).await?;
             let Some(columns) = columns else { continue };
-            if k.enabled || k.text_sha != k.sha {
+            let rule = get(&txn, org_id, &k.id.to_string()).await?;
+            // Its test cases must prove the new text: a person takes it (D1476).
+            let tested = parse(&rule.document).is_ok_and(|d| !d.spec.tests.is_empty());
+            if k.enabled || k.text_sha != k.sha || tested {
                 ask(&txn, org_id, by, k, Some((&file, &sha))).await?;
                 continue;
             }
-            let rule = get(&txn, org_id, &k.id.to_string()).await?;
             let text = with_rule(&rule.document, &file.text).ok_or(DetectionError::NotFound)?;
             save(&txn, k.id, k.version + 1, &text, columns, &source).await?;
             out.counts.updated += 1;

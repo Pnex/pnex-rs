@@ -9,8 +9,8 @@ use loco_rs::controller::format;
 use loco_rs::prelude::*;
 use pnex_core::detection::{
     CreateDetectionRule, DetectionCoverage, DetectionLevel, DetectionRule, DetectionRuleVersion,
-    DetectionTest, DetectionTestResult, SwitchDetectionRules, SwitchedDetectionRules,
-    UpdateDetectionRule,
+    DetectionTest, DetectionTestResult, ProposeDetectionException, ProposedDetectionException,
+    SwitchDetectionRules, SwitchedDetectionRules, UpdateDetectionRule,
 };
 use pnex_core::err_codes;
 use pnex_core::ontology::schema::Performer;
@@ -42,6 +42,7 @@ pub fn routes() -> Routes {
         .add("/test", post(test))
         .add("/enable", post(enable))
         .add("/coverage", get(coverage))
+        .add("/{rule}/exception-proposals", post(propose_exception))
         .add("/{rule}/versions", get(versions))
         .add("/{rule}/versions/{version_number}", get(version))
 }
@@ -49,7 +50,17 @@ pub fn routes() -> Routes {
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
     #[openapi(paths(
-        list, create, one, update, remove, test, enable, versions, version, coverage
+        list,
+        create,
+        one,
+        update,
+        remove,
+        test,
+        enable,
+        versions,
+        version,
+        coverage,
+        propose_exception
     ))]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()
@@ -101,6 +112,20 @@ pub(super) fn rule_error(e: DetectionError) -> Result<Response> {
             Some(serde_json::json!({
                 "expected": expected.to_string(),
                 "current": current.to_string(),
+            })),
+        ),
+        DetectionError::Unproven {
+            found,
+            people,
+            cases,
+        } => super::coded_error(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            err_codes::DETECTION_EXCEPTION_UNPROVEN,
+            "The exception cites too few findings people rejected, or the rule has no test case it must find.",
+            Some(serde_json::json!({
+                "found": found.to_string(),
+                "people": people.to_string(),
+                "cases": cases.to_string(),
             })),
         ),
         DetectionError::Busy => super::coded_error(
@@ -304,6 +329,43 @@ async fn update(
     let (expected, text) = (input.expected_version_number, &input.document);
     match detection_rules::update(&ctx.db, org.org.id, &by, id, expected, text, person).await {
         Ok(c) => format::json(c),
+        Err(e) => rule_error(e),
+    }
+}
+
+/// `POST /api/v1/detection-rules/{rule}/exception-proposals`
+#[utoipa::path(
+    post,
+    path = "/api/v1/detection-rules/{rule}/exception-proposals",
+    tag = "detection-rules",
+    operation_id = "detection_rules_propose_exception",
+    summary = "Propose an exception from rejected findings",
+    description = "Files a proposal in To validate that adds an exception to the rule. It cites the findings people rejected: 3 at least, of this rule, with a reason, from 2 people. The rule must hold a test case it must find, and every test case must pass with the exception. A person with `detections:write` accepts it. Requires `detections:write`.",
+    params(("rule" = String, Path, format = "uuid", description = "Rule id (UUID)")),
+    request_body = ProposeDetectionException,
+    responses(
+        (status = 201, body = ProposedDetectionException),
+        (status = 400, description = "`detection-rule-invalid` (`errors.violations`: a test case the exception hides, `spec.tests[n]`)", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`detection-rule-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 422, description = "`detection-exception-unproven` (args `found`, `people`, `cases`)", body = crate::openapi::ErrorDetail),
+        (status = 503, description = "`detection-rules-busy`: the rules of the org take their processor", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn propose_exception(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+    mcp: Option<Extension<FromMcp>>,
+    Json(input): Json<ProposeDetectionException>,
+) -> Result<Response> {
+    let id = rule_id(&id)?.to_string();
+    let by = if mcp.is_some() { "mcp" } else { "manual" };
+    let origin = format!("{by}:{}", org.auth.user.id);
+    use crate::services::detection_exceptions::propose;
+    match propose(&ctx.db, org.org.id, &origin, &id, input).await {
+        Ok(p) => Ok((StatusCode::CREATED, Json(p)).into_response()),
         Err(e) => rule_error(e),
     }
 }

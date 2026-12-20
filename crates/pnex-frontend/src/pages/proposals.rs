@@ -87,6 +87,7 @@ impl Group {
                 ProposalKind::InstructionVersion,
                 ProposalKind::ManifestApply,
                 ProposalKind::DetectionRuleUpdate,
+                ProposalKind::DetectionException,
             ],
             Self::Cases => &[
                 ProposalKind::CaseEvent,
@@ -606,6 +607,7 @@ fn Detail(
             | ProposalKind::OutpostRead
             | ProposalKind::ManifestApply
             | ProposalKind::DetectionRuleUpdate
+            | ProposalKind::DetectionException
     ) && p.approval.is_empty();
     let steps: Vec<(String, Vec<String>)> = p
         .approval
@@ -696,6 +698,8 @@ fn Detail(
                         SkillDraft { values: p.values.clone() }
                     } else if p.kind == ProposalKind::DetectionRuleUpdate {
                         RuleChange { values: p.values.clone() }
+                    } else if p.kind == ProposalKind::DetectionException {
+                        RuleException { values: p.values.clone() }
                     } else if p.kind == ProposalKind::ManifestApply {
                         LaunchChanges {
                             proposal: p.id.clone(),
@@ -1024,6 +1028,45 @@ fn RuleChange(values: serde_json::Map<String, serde_json::Value>) -> Element {
                 to: Route::DetectionRules {
                     id: word("rule_id"),
                 },
+                {t!("proposals-rule-open")}
+            }
+        }
+        if let Some(c) = change {
+            section { class: "space-y-2",
+                h3 { class: "text-sm font-semibold text-ink", {t!("proposals-skill-text")} }
+                crate::components::versions_drawer::DiffView { diff: c }
+            }
+        }
+    }
+}
+
+/// An exception a machine proposed from rejected findings (detection-rules.md D1466).
+#[component]
+fn RuleException(values: serde_json::Map<String, serde_json::Value>) -> Element {
+    let rule = text(values.get("rule_id").unwrap_or(&serde_json::Value::Null));
+    let count = values
+        .get("rejected")
+        .and_then(|r| r.as_array())
+        .map_or(0, Vec::len);
+    let reason = values
+        .get("exception")
+        .and_then(|e| e.get("reason"))
+        .map(text)
+        .unwrap_or_default();
+    let change: Option<pnex_core::text_diff::TextDiff> = values
+        .get("diff")
+        .and_then(|d| serde_json::from_value(d.clone()).ok());
+    rsx! {
+        section {
+            class: "space-y-2 text-sm",
+            "data-testid": "detection-rule-exception",
+            p { class: "text-ink", {t!("proposals-rule-exception", count : count)} }
+            if !reason.is_empty() {
+                p { class: "text-slate wrap-anywhere", "{reason}" }
+            }
+            Link {
+                class: "text-signal-700 hover:underline",
+                to: Route::DetectionRules { id: rule },
                 {t!("proposals-rule-open")}
             }
         }

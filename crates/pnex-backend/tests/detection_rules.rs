@@ -162,6 +162,23 @@ async fn detection_rules_are_versioned_documents() {
                 );
             }
 
+            // Its test cases refuse an exception too wide, which would hide an attack (D1476).
+            let proved = |filter: &str| {
+                let added = format!(
+                    "spec:\n  tests:\n    - {{ matches: true, event: {{ EventID: 1102, Host: web }} }}\n  \
+                     exceptions:\n    - {{ reason: lab, filter: {filter} }}\n"
+                );
+                on.replace("spec:\n", &added)
+            };
+            let wide = "{ selection: { EventID: 1102 }, condition: not selection }";
+            let (s, e) = api.call("PATCH", &path, change(&proved(wide), 3)).await;
+            assert_eq!(s, 400, "{e}");
+            let wrong = &e["errors"]["violations"][0];
+            assert_eq!((&wrong["path"], &wrong["code"]), (&json!("spec.tests[0]"), &json!("excepted")));
+            let narrow = "{ selection: { Host: lab }, condition: not selection }";
+            let (s, e) = api.call("PATCH", &path, change(&proved(narrow), 3)).await;
+            assert_eq!(s, 200, "{e}");
+
             // The list, and what it filters on.
             let mut more = SIGMA.replace("Security log cleared", "Odd login");
             more = more.replace("level: high", "level: low");
@@ -223,7 +240,7 @@ async fn detection_rules_are_versioned_documents() {
             )
             .await;
             assert!(said.contains("person_only"), "{said}");
-            let off_again = json!({ "rule": v2["id"], "body": change(&off, 3) });
+            let off_again = json!({ "rule": v2["id"], "body": change(&off, 4) });
             let said = mcp("detection_rules_update", off_again).await;
             assert!(said.contains("person_only"), "{said}");
             let draft = off.replace("security_log_cleared", "by_a_model");
@@ -249,7 +266,7 @@ async fn detection_rules_are_versioned_documents() {
                 model
                     .save(&on.replace("security_log_cleared", "again"))
                     .await,
-                model.call("PATCH", &path, change(&off, 3)).await,
+                model.call("PATCH", &path, change(&off, 4)).await,
             ] {
                 assert_eq!(s, 400, "{e}");
                 assert!(e.to_string().contains("person_only"), "{e}");
@@ -470,6 +487,127 @@ async fn a_repository_never_overwrites_the_org() {
             assert_eq!(other.call("GET", &path(1), Value::Null).await.0, 404);
             let (_, done) = api.call("POST", all, turn(false, 4)).await;
             assert_eq!(done["changed"], 4);
+        },
+    )
+    .await;
+}
+
+/// An exception a machine proposes: its evidence and the test cases are checked, then a person
+/// adds it (detection-rules.md D1466, D1476).
+#[tokio::test]
+#[serial]
+async fn an_exception_is_proposed_from_rejected_findings_and_proved() {
+    use pnex_core::ontology::proposal::{ProposalInput, ProposalKind};
+    use sea_orm::{ConnectionTrait, Statement};
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    unsafe { std::env::set_var("PNEX_FLOW_ENABLED", "false") };
+    let token = |n: &str, name: &str| {
+        common::valid_token(
+            &base,
+            &format!("00000000-0000-0000-0000-00000000000{n}"),
+            name,
+            &format!("{name}@example.com"),
+        )
+    };
+    let (alice, bob) = (token("a", "alice"), token("b", "bob"));
+    loco_rs::testing::request::request_with_config::<App, _, _>(
+        RequestConfigBuilder::new().build(),
+        move |server, ctx| async move {
+            common::seed_catalogue(&ctx.db).await;
+            let org = personal_org(&server, &alice).await;
+            personal_org(&server, &bob).await;
+            let api = Api {
+                server: &server,
+                token: &alice,
+                org,
+            };
+            let cases =
+                "spec:\n  tests:\n    - { matches: true, event: { EventID: 1102, Host: web } }\n";
+            let doc = pnex_core::detection::wrap(SIGMA)
+                .unwrap()
+                .replace("spec:\n", cases);
+            let (s, rule) = api.save(&doc).await;
+            assert_eq!(s, 201, "{rule}");
+            let id = rule["id"].as_str().unwrap().to_string();
+            let sql = |q: String| Statement::from_string(sea_orm::DatabaseBackend::Postgres, q);
+            let users = ctx
+                .db
+                .query_all_raw(sql("SELECT id FROM users ORDER BY id".into()))
+                .await
+                .unwrap();
+            let user = |i: usize| users[i].try_get::<i64>("", "id").unwrap();
+            // Findings of the rule that people rejected, with their reason.
+            let mut found = Vec::new();
+            for (n, by) in [(0, user(0)), (1, user(0)), (2, user(1)), (3, user(1))] {
+                let input = ProposalInput {
+                    kind: Some(ProposalKind::CaseEvent),
+                    type_key: "event".into(),
+                    title: Some(format!("Log cleared {n}")),
+                    values: json!({ "key": format!("k{n}"), "detector": "detection_rules@1",
+                        "new_case": true, "payload": { "rules": [{ "id": format!("{id}@1") }] } })
+                    .as_object()
+                    .cloned()
+                    .unwrap(),
+                    origin: "detector:test".into(),
+                    ..Default::default()
+                };
+                let p = pnex_backend::services::ontology::proposals::propose(&ctx.db, org, &input)
+                    .await
+                    .unwrap()
+                    .unwrap();
+                // The last one has no reason: it does not count.
+                let reason = if n == 3 {
+                    "NULL"
+                } else {
+                    "'nightly backup on lab'"
+                };
+                let q = format!(
+                    "UPDATE proposals SET status = 'rejected', decided_by = {by}, \
+                     reason = {reason}, decided_at = now() WHERE id = '{p}'"
+                );
+                ctx.db.execute_raw(sql(q)).await.unwrap();
+                found.push(p.to_string());
+            }
+            let path = format!("/detection-rules/{id}/exception-proposals");
+            let ask = |filter: &str, rejected: &[String]| {
+                json!({ "exception": { "reason": "nightly backup",
+                    "filter": serde_json::from_str::<Value>(filter).unwrap() },
+                    "rejected": rejected })
+            };
+            let narrow = r#"{ "selection": { "Host": "lab" }, "condition": "not selection" }"#;
+            let wide = r#"{ "selection": { "EventID": 1102 }, "condition": "not selection" }"#;
+            // Too few findings, one person, or a finding without reason.
+            for (rejected, f, p) in [(&found[..2], "2", "1"), (&found[1..], "2", "2")] {
+                let (s, e) = api.call("POST", &path, ask(narrow, rejected)).await;
+                assert_eq!(s, 422, "{e}");
+                assert_eq!(e["error"], "detection-exception-unproven");
+                let args = &e["errors"]["args"];
+                assert_eq!((&args["found"], &args["people"]), (&json!(f), &json!(p)));
+            }
+            let (s, e) = api.call("POST", &path, ask(wide, &found[..3])).await;
+            assert_eq!(s, 400, "{e}");
+            assert_eq!(e["errors"]["violations"][0]["code"], "excepted", "too wide");
+            let (s, p) = api.call("POST", &path, ask(narrow, &found[..3])).await;
+            assert_eq!(s, 201, "{p}");
+            let proposal = p["proposal_id"].as_str().unwrap().to_string();
+            let (_, again) = api.call("POST", &path, ask(narrow, &found[..3])).await;
+            assert_eq!(again["proposal_id"], Value::Null, "asked once");
+
+            // A person adds it to the rule.
+            let decide = format!("/proposals/{proposal}/decision");
+            let (s, d) = api
+                .call("POST", &decide, json!({ "decision": "accept" }))
+                .await;
+            assert_eq!((s, &d["status"]), (200, &json!("accepted")), "{d}");
+            let (_, r) = api
+                .call("GET", &format!("/detection-rules/{id}"), Value::Null)
+                .await;
+            assert_eq!(r["current_version_number"], 2);
+            assert!(
+                r["document"].as_str().unwrap().contains("nightly backup"),
+                "{r}"
+            );
         },
     )
     .await;

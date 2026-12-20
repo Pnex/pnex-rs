@@ -5,7 +5,7 @@ kind: feature
 pages: /detection-rules, /detection-rules/coverage
 nodes:
 err_codes: outpost-detections-closed, hook-rules-slow, detection-rules-busy, detection-rules-changed, detection-rule-invalid, detection-rule-not-found, detection-rule-key-taken, detection-rule-version-conflict, detection-rule-limit
-tools: list_detection_rules, get_detection_rule, test_detection_rule, create_detection_rule, update_detection_rule
+tools: list_detection_rules, get_detection_rule, test_detection_rule, create_detection_rule, update_detection_rule, list_rejected_findings, propose_detection_exception
 tags: detection, règle de détection, sigma, sigmahq, siem, soc, security, sécurité, attack, mitre, log, journal, threat, menace, yaml
 ---
 A detection rule describes a suspicious event, in the public Sigma format. Open **Automation › Detection rules**. Everyone reads them; a member creates, edits, turns on and deletes.
@@ -36,6 +36,10 @@ A finding is one row per rule, entity and step: the title, level and author of t
 
 **Exceptions.** An exception leaves out events that you expect, and the Sigma rule stays as its author wrote it. **Add an exception** in the editor puts one to fill in: `reason`, `until` (its last day, UTC) and `filter`, with a `selection` and `condition: not selection`. Without `until`, `reason` is asked. **Try** says when an exception leaves the event out. An exception is about its rule only, and a new text from the source keeps it.
 
+**Test cases.** A test case is an event the rule must find, or must leave out: `spec.tests`, with `matches` and `event`, 20 at most. After **Try**, **Keep: the rule must find it** or **Keep: the rule must leave it** adds the event to the text. Each save plays every test case, whoever writes: an exception that leaves out a case the rule must find is refused, and so is a rule that no longer finds it. A rule with test cases never takes a new text from its source by itself: **To validate** asks, and the cases prove the new text.
+
+**An exception from rejected findings.** When people reject the questions of a rule in **To validate** with a reason, an agent may propose an exception: `list_rejected_findings` gives them, `propose_detection_exception` files the proposal. It cites 3 rejected findings of the rule at least, with a reason, from 2 people, and the rule holds a test case it must find. Every test case must pass with the exception: a filter too wide is refused. A person accepts it in **To validate**, and the rule gets a new version with the exception.
+
 **The document.** `apiVersion: pnex.io/v1`, `kind: DetectionRule`, `metadata.name` (the key, fixed after creation) and `spec`:
 - `enabled`;
 - `exceptions`: see above, 50 at most;
@@ -60,6 +64,8 @@ The licence of the public Sigma rules asks to keep their author: PneX shows it b
 - **The rule never matches.** Try it on a real event and read the missing fields.
 - ***outpost-detections-closed*.** The policy of the outpost does not let rules run on this subscription: add `detections: true` to it, then start the outpost again.
 - ***hook-rules-slow*.** The rules take more than five seconds on one call of a webhook: send smaller calls, say the product and category of the events so that fewer rules run, or turn rules off. The sender keeps its events and sends them again.
+- **A save is refused on `spec.tests[n]`.** The message says what the case shows: an exception leaves it out, or the rule no longer finds it, or finds a case it must leave. Narrow the exception, or change the case if the attack it shows is no longer one.
+- ***detection-exception-unproven*.** The exception cites too few findings people rejected with a reason, or they come from one person, or the rule has no test case it must find. Reject more questions with a reason, or add a test case of the attack first.
 - **A chain never finds anything.** Its rules must be on, and their names in `rules` must be their `metadata.name`. The editor names the rules that are off or absent. The fields of `group-by` must be in the events of the stream, under the names the rules read.
 - ***detection-rules-busy*.** The rules of the organization are already at work, on its streams or on a try. Try again in a moment.
 - **A rule that is on finds nothing live.** Check that its source fits the stream, then read **Fields never seen in these events** and give the other names.

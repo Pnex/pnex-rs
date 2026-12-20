@@ -4,9 +4,9 @@
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::detection::{
-    manifest, parse, with_enabled, with_exception, with_rule, DetectionException, DetectionLevel,
-    DetectionRule, DetectionTestResult, DetectionUpstream, DetectionViolation,
-    SwitchedDetectionRules,
+    manifest, parse, with_enabled, with_exception, with_rule, with_test, DetectionException,
+    DetectionLevel, DetectionRule, DetectionTestCase, DetectionTestResult, DetectionUpstream,
+    DetectionViolation, SwitchedDetectionRules,
 };
 
 use crate::api;
@@ -82,6 +82,9 @@ fn violation_text(v: &DetectionViolation) -> String {
         "chain_exceptions" => t!("detect-wrong-chain-exceptions"),
         "chain_window" => t!("detect-wrong-chain-window"),
         "chain_rules" => t!("detect-wrong-chain-rules", names : value.to_string()),
+        "excepted" => t!("detect-wrong-test-excepted"),
+        "missed" => t!("detect-wrong-test-missed"),
+        "found" => t!("detect-wrong-test-found"),
         _ => t!("detect-wrong-value"),
     };
     let mut out = format!("{} : {rule}", v.path);
@@ -793,7 +796,7 @@ fn Exceptions(document: Signal<String>, can_write: bool) -> Element {
 
 /// The text on screen, saved or not, on one event.
 #[component]
-fn Try(document: Signal<String>) -> Element {
+fn Try(mut document: Signal<String>) -> Element {
     let mut event = use_signal(|| STARTER_EVENT.to_string());
     let mut busy = use_signal(|| false);
     let mut found = use_signal(|| None::<Result<DetectionTestResult, Vec<String>>>);
@@ -801,6 +804,22 @@ fn Try(document: Signal<String>) -> Element {
         .ok()
         .filter(|v| v.is_object());
     let valid = read.is_some();
+    // The event becomes a test case of the text, which each save plays (D1476).
+    let mut keep = move |matches: bool| {
+        let Ok(event) = serde_json::from_str(&event.peek()) else {
+            return;
+        };
+        let case = DetectionTestCase {
+            name: String::new(),
+            matches,
+            event,
+        };
+        let next = with_test(&document.peek(), &case);
+        match next {
+            Some(text) => document.set(text),
+            None => toasts::error(t!("detect-test-by-hand").to_string()),
+        }
+    };
     let run = move |_| {
         let Some(event) = read.clone() else { return };
         let document = document.peek().clone();
@@ -866,6 +885,20 @@ fn Try(document: Signal<String>) -> Element {
                         }
                         if !r.missing.is_empty() {
                             p { class: "text-slate break-words", {t!("detect-missing", fields : r.missing.join(", "))} }
+                        }
+                        div { class: "flex flex-wrap gap-2",
+                            button {
+                                class: BTN_SECONDARY_SM,
+                                r#type: "button",
+                                onclick: move |_| keep(true),
+                                {t!("detect-keep-found")}
+                            }
+                            button {
+                                class: BTN_SECONDARY_SM,
+                                r#type: "button",
+                                onclick: move |_| keep(false),
+                                {t!("detect-keep-quiet")}
+                            }
                         }
                     },
                 }

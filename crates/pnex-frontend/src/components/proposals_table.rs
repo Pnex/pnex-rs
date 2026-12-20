@@ -172,6 +172,7 @@ pub fn ProposalsTable(
                             | ProposalKind::OutpostRead
                             | ProposalKind::ManifestApply
                             | ProposalKind::DetectionRuleUpdate
+                            | ProposalKind::DetectionException
                     );
                     // A voice is decided where it can be heard.
                     if p.kind == ProposalKind::VoiceSpan {
@@ -416,6 +417,12 @@ pub fn shown_values(p: &ProposalView) -> serde_json::Map<String, serde_json::Val
         if let Some(serde_json::Value::Object(params)) = out.remove("params") {
             out.extend(params.into_iter().map(|(k, v)| (format!("{{{{{k}}}}}"), v)));
         }
+        return out;
+    }
+    if p.kind == ProposalKind::DetectionException {
+        // The exception and the change are read on the proposal.
+        let mut out = p.values.clone();
+        out.retain(|k, _| k == "rule");
         return out;
     }
     if p.kind == ProposalKind::DetectionRuleUpdate {

@@ -509,6 +509,8 @@ pub const EXPOSED: &[&str] = &[
     "detection_rules_create",
     "detection_rules_get",
     "detection_rules_list",
+    // A proposal a person decides on: the evidence and the test cases are checked first.
+    "detection_rules_propose_exception",
     "detection_rules_test",
     "detection_rules_update",
     "detection_rules_version_get",

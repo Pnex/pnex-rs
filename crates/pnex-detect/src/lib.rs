@@ -169,6 +169,9 @@ impl Rule {
                 "chain_exceptions",
             )]);
         }
+        if !doc.spec.tests.is_empty() {
+            return Err(vec![DetectionViolation::new("spec.tests", "chain")]);
+        }
         if needs_window_end(&chain) {
             return Err(vec![DetectionViolation::new("spec.rule", "chain_window")]);
         }
@@ -219,6 +222,26 @@ impl Rule {
         let parts = [&s.product, &s.category, &s.service];
         let parts: Vec<&str> = parts.into_iter().flatten().map(String::as_str).collect();
         parts.join(" / ")
+    }
+
+    /// Each test case of the text played (D1476): an exception that hides a case the rule must
+    /// find, or a rule that no longer finds it, is refused with the case.
+    pub fn prove(&self) -> Vec<DetectionViolation> {
+        let mut out = Vec::new();
+        for (i, case) in self.doc.spec.tests.iter().enumerate() {
+            let code = match self.test(&case.event) {
+                Err(mut wrong) => {
+                    out.append(&mut wrong);
+                    continue;
+                }
+                Ok(r) if r.matched == case.matches => continue,
+                Ok(r) if r.excepted => "excepted",
+                Ok(_) if case.matches => "missed",
+                Ok(_) => "found",
+            };
+            out.push(DetectionViolation::new(format!("spec.tests[{i}]"), code));
+        }
+        out
     }
 
     /// The rule on one event. A template that still waits for its values is not tried: it
@@ -497,6 +520,30 @@ mod tests {
         );
         let heavy = with("{ selection: { User|re: '(a{1000}){1000}' }, condition: not selection }");
         assert!(Rule::read(&heavy).is_err(), "its expressions count too");
+
+        // The test cases prove it: an exception too wide hides an attack the rule must find.
+        let proved = |filter: &str, tests: &str| {
+            let text =
+                with(filter).replace("  exceptions:", &format!("  tests:\n{tests}  exceptions:"));
+            let codes: Vec<_> = Rule::read(&text)
+                .unwrap()
+                .prove()
+                .into_iter()
+                .map(|v| v.code)
+                .collect();
+            codes
+        };
+        let attack = "    - { matches: true, event: { EventID: 1102, User: eve } }\n";
+        let backup = "    - { matches: false, event: { EventID: 1102, User: svc } }\n";
+        let tests = format!("{attack}{backup}");
+        let narrow = "{ selection: { User: svc }, condition: not selection }";
+        assert!(proved(narrow, &tests).is_empty());
+        let wide = "{ selection: { EventID: 1102 }, condition: not selection }";
+        assert_eq!(proved(wide, &tests), ["excepted"]);
+        let none = "{ selection: { User: nobody }, condition: not selection }";
+        assert_eq!(proved(none, &tests), ["found"]);
+        let other = "    - { matches: true, event: { EventID: 4624 } }\n";
+        assert_eq!(proved(narrow, other), ["missed"]);
     }
 
     #[test]

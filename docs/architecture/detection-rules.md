@@ -1,8 +1,8 @@
-# Règles de détection sur les événements (D1453–D1475)
+# Règles de détection sur les événements (D1453–D1476)
 
 | | |
 |---|---|
-| **Statut** | DR1 à DR6 sont codés le 2026-12-20 : moteur, objet, versions, flux d'un outpost et d'un webhook, règles d'un dépôt git, propositions, exceptions, couverture ATT&CK et enchaînements. Shan a fixé D1453 à D1459 et D1471 le même jour, et le périmètre de D1463 à D1466. Les autres décisions sont proposées. |
+| **Statut** | DR1 à DR7 sont codés le 2026-12-20 : moteur, objet, versions, flux d'un outpost et d'un webhook, règles d'un dépôt git, propositions, exceptions, couverture ATT&CK, enchaînements et réglage prouvé. Shan a fixé D1453 à D1459 et D1471 le même jour, et le périmètre de D1463 à D1466. Les autres décisions sont proposées. |
 | **Numérotation** | D1453–D1473, lots DR1–DR8, questions Q-DR1–Q-DR4. |
 | **Repose sur** | `live-monitoring.md` (D1391–D1399), `pipelines.md` (connecteur `git`, D1360), `api.md` (manifestes, D1351–D1356), `proposals.md` (D563), `cases.md` (K30), `it-operations.md` (D1001, D1018, D1027) |
 | **Étude** | `../journal/sigma-study-2026-12-20.md` : mesures, licence, projets lus |
@@ -230,11 +230,12 @@ sequenceDiagram
   H->>S: accepte, corrige ou rejette
 ```
 
+- **Cas de test** (D1476) : `spec.tests` porte 20 cas de test au plus. Un cas donne un événement et `matches`, qui dit si la règle doit le trouver. Chaque enregistrement rejoue les cas, quel que soit l'auteur. Une exception qui écarte un cas à trouver est refusée (`excepted`). Une règle qui ne trouve plus un cas est refusée (`missed`), de même qu'une règle qui trouve un cas à écarter (`found`). Une règle qui porte des cas de test ne prend jamais seule le nouveau texte de sa source : une personne l'accepte, et les cas le prouvent.
 - **Preuves** : l'exception cite 3 rejets au moins, de 2 personnes au moins, comme une compétence apprise (D1135).
 - **Fin de vie** : une exception porte une date de fin (`until`, en UTC). Sans date, une personne écrit pourquoi (`reason`). Le lendemain de la date, la règle voit de nouveau ces événements.
 - **Essai** : l'essai d'un texte dit si la règle se déclenche et si une exception écarte l'événement.
 - **Limite** : une règle porte 50 exceptions au plus. Une exception vaut pour sa règle seule.
-- **Limite** : PNeX n'a pas l'événement rejeté (§3.4). L'agent lit seulement les champs du constat. Un cas de test plus précis vient du client, qui colle l'événement.
+- **Limite** : PNeX n'a pas l'événement rejeté (§3.4). L'agent lit seulement les champs du constat. Un cas de test plus précis vient du client : il colle l'événement dans l'essai, puis le garde comme cas de test.
 
 ### 3.7 Enchaînements
 
@@ -336,6 +337,7 @@ Proposées :
 - **D1473** — Le catalogue est l'ensemble des règles désactivées de l'org, pas une Table à part. Une seule liste, un seul droit et un seul historique suffisent.
 - **D1474** — Une entité d'un flux porte une seule question ouverte. Les règles suivantes la rejoignent, et une règle décidée reste muette un jour.
 - **D1475** — Une exception vit dans le manifeste de sa règle, pas dans un objet à part. Elle hérite des versions, des droits, de l'historique et de la proposition de mise à jour. Une exception commune à plusieurs règles se répète dans chacune. Un objet commun se justifie si une org en répète beaucoup.
+- **D1476** — Les cas de test d'une règle vivent dans son manifeste (`spec.tests`), comme ses exceptions. Chaque enregistrement les rejoue, et toutes les exceptions comptent, même celles dont la date est passée.
 - **D1469** — Une règle retirée par SigmaHQ reste active chez l'org. Une proposition demande de la désactiver.
 - **D1470** — Le pack `detection` porte les techniques ATT&CK comme objets, reliés aux règles et aux dossiers.
 
@@ -363,6 +365,7 @@ Réglage selon D563 :
 | `detections: true` dans `subscriptions` | Accord du client, dans la politique de l'outpost |
 | `detections` dans `PATCH /api/v1/outposts/{id}` | Source, correspondance, Table des constats et suite (`cases`) d'un abonnement. Droits `outposts:manage`, `detections:write` et `datasets:write` |
 | `webhook.series.detection` dans un connecteur | Le même réglage pour un webhook |
+| `POST /api/v1/detection-rules/{rule}/exception-proposals` | Une machine propose une exception (`exception`, `rejected`). Réponse 201, ou 422 `detection-exception-unproven` (args `found`, `people`, `cases`) |
 | `POST /api/v1/outpost/rules` | L'outpost lit les règles d'un abonnement. Réponse 204 si elles n'ont pas changé. Avec `before`, la réponse porte aussi l'état des enchaînements (`chains`) à ce moment |
 | `GET /api/v1/detection-rules/coverage` | Chaque technique, ses tactiques, son état et ses règles activées ou désactivées. Droit `detections:read` |
 | Table des constats | `at`, `series`, `entity` (JSON), `rule`, `title`, `level`, `author`, `rule_version`, `count`, `stream`, `environment` |
@@ -378,10 +381,10 @@ Réglage selon D563 :
 | **DR4** ✅ | Gravité vers proposition, exceptions | Une attaque jouée donne un seul dossier |
 | **DR5** ✅ | Couverture ATT&CK : pack, page, `GET /api/v1/detection-rules/coverage` | Une source coupée passe à « aveugle » |
 | **DR6** ✅ | Enchaînements dans l'outpost et le webhook, état gardé avec la position | Dix échecs puis un succès, avec un arrêt au milieu. Un arrêt après deux pas gardés : le 25ᵉ événement donne un seul constat, jamais un 26ᵉ |
-| **DR7** | Réglage assisté et prouvé | Une exception trop large est refusée |
+| **DR7** ✅ | Cas de test dans le manifeste, rejoués à chaque enregistrement. Exception proposée par une machine à partir des rejets, vérifiée par le serveur, acceptée par une personne | Une exception trop large est refusée. Deux rejets, ou une seule personne, ne suffisent pas |
 | **DR8** | Règles pour les agents IA | Une injection connue met l'action en attente |
 
-Ordre : DR7, puis DR8. Une preuve rejouée sur une technique (§3.8) attend DR7. Un seuil bas qui attend la fin de sa fenêtre (§3.7) reste à faire.
+Ordre : DR8. Les cas de test de SigmaHQ (`regression_data`) n'arrivent pas encore dans `spec.tests` : le pipeline doit relier chaque fichier d'événements à sa règle. Une preuve rejouée sur une technique (§3.8) attend DR7. Un seuil bas qui attend la fin de sa fenêtre (§3.7) reste à faire.
 
 Questions :
 

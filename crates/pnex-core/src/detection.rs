@@ -25,6 +25,20 @@ pub type DetectionDoc = Manifest<DetectionSpec>;
 /// Exceptions of one rule: the engine takes 64 filters.
 pub const EXCEPTIONS_MAX: usize = 50;
 const REASON_MAX_CHARS: usize = 1024;
+/// Test cases one rule may hold.
+pub const TESTS_MAX: usize = 20;
+const TEST_NAME_MAX_CHARS: usize = 200;
+
+/// An event the rule must find, or must not: each save plays it (D1476).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DetectionTestCase {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub name: String,
+    /// Whether the rule finds it, its exceptions included.
+    pub matches: bool,
+    pub event: Value,
+}
 
 /// Events the org expects: the rule leaves them out (D1475).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -75,6 +89,9 @@ pub struct DetectionSpec {
     /// They stay when the source of the rule changes its text.
     #[serde(default)]
     pub exceptions: Vec<DetectionException>,
+    /// Events that prove the rule and its exceptions; they stay with the exceptions.
+    #[serde(default)]
+    pub tests: Vec<DetectionTestCase>,
     /// The Sigma rule as its author wrote it.
     pub rule: String,
 }
@@ -227,6 +244,33 @@ pub struct DetectionTest {
     /// One event, as the source writes it. It is not kept.
     #[cfg_attr(feature = "openapi", schema(value_type = Object))]
     pub event: Value,
+}
+
+/// Rejected findings an exception must cite, and the people who rejected them (D1466).
+pub const REJECTIONS_MIN: usize = 3;
+pub const REJECTERS_MIN: usize = 2;
+/// Findings one proposal may cite.
+pub const REJECTIONS_MAX: usize = 100;
+
+/// An exception a machine proposes, with the rejected findings that ask for it.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct ProposeDetectionException {
+    /// `reason`, `until` (`2027-03-20`) and `filter`, as in `spec.exceptions`.
+    #[cfg_attr(feature = "openapi", schema(value_type = Object))]
+    pub exception: DetectionException,
+    /// Ids of rejected proposals of findings of this rule: 3 at least, from 2 people.
+    #[cfg_attr(feature = "openapi", schema(value_type = Vec<String>))]
+    pub rejected: Vec<uuid::Uuid>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ProposedDetectionException {
+    /// Absent when the same exception already waits for a person.
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub proposal_id: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -514,6 +558,24 @@ pub fn parse(yaml: &str) -> Result<DetectionDoc, Vec<DetectionViolation>> {
         let code = format!("max_items:{EXCEPTIONS_MAX}");
         out.push(DetectionViolation::new("spec.exceptions", code));
     }
+    if doc.spec.tests.len() > TESTS_MAX {
+        let code = format!("max_items:{TESTS_MAX}");
+        out.push(DetectionViolation::new("spec.tests", code));
+    }
+    for (i, t) in doc.spec.tests.iter().enumerate() {
+        if !t.event.is_object() || t.event.to_string().len() > EVENT_MAX_BYTES {
+            out.push(DetectionViolation::new(
+                format!("spec.tests[{i}].event"),
+                "invalid",
+            ));
+        }
+        if t.name.chars().count() > TEST_NAME_MAX_CHARS {
+            out.push(DetectionViolation::new(
+                format!("spec.tests[{i}].name"),
+                "invalid",
+            ));
+        }
+    }
     for (i, e) in doc.spec.exceptions.iter().enumerate() {
         if let Some((field, code)) = e.violation() {
             let path = format!("spec.exceptions[{i}].{field}");
@@ -566,6 +628,10 @@ pub fn manifest(key: &str, spec: &DetectionSpec) -> String {
         out.push_str("  exceptions:\n");
         out.extend(spec.exceptions.iter().map(item));
     }
+    if !spec.tests.is_empty() {
+        out.push_str("  tests:\n");
+        out.extend(spec.tests.iter().map(test_item));
+    }
     // `|2`: the block starts two columns further, whatever its first line is.
     out.push_str("  rule: |2\n");
     for line in spec.rule.trim_end().lines() {
@@ -589,6 +655,38 @@ fn item(e: &DetectionException) -> String {
         out.push_str(&format!("        {}: {value}\n", serde_json::json!(name)));
     }
     out
+}
+
+/// A test case as an entry of `spec.tests`; JSON is YAML, whatever the event holds.
+fn test_item(t: &DetectionTestCase) -> String {
+    let mut out = format!("    - matches: {}\n", t.matches);
+    if !t.name.is_empty() {
+        out.push_str(&format!("      name: {}\n", serde_json::json!(t.name)));
+    }
+    out.push_str(&format!("      event: {}\n", t.event));
+    out
+}
+
+/// The same text with one more test case, the first of them; `None` when `spec` is not
+/// written line by line.
+pub fn with_test(text: &str, t: &DetectionTestCase) -> Option<String> {
+    let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
+    let spec = lines.iter().position(|l| l.trim_end() == "spec:")?;
+    let at = |start: &str| lines[spec + 1..].iter().position(|l| l.starts_with(start));
+    match (at("  tests:"), at("  rule:")) {
+        (Some(n), _) => lines.insert(spec + n + 2, test_item(t).trim_end().to_string()),
+        (None, Some(n)) => {
+            let added = format!("  tests:\n{}", test_item(t).trim_end());
+            lines.insert(spec + 1 + n, added);
+        }
+        (None, None) => return None,
+    }
+    let out = lines.join("\n") + "\n";
+    // Whatever the text looks like, only the test case may have come.
+    let (old, new) = (parse(text).ok()?, parse(&out).ok()?);
+    let mut wanted = old;
+    wanted.spec.tests.insert(0, t.clone());
+    (new == wanted).then_some(out)
 }
 
 /// The same text with one more exception, the first of them; `None` when `spec` is not
@@ -703,6 +801,31 @@ mod tests {
         assert_eq!(cases("server", "fqdn", "host").violation(&by), None);
         assert_eq!(cases("server", "", "").violation(&by), Some("object_type"));
         assert_eq!(cases("server", "fqdn", "user").violation(&by), Some("by"));
+    }
+
+    #[test]
+    fn a_test_case_is_added_and_outlives_a_new_text() {
+        let t = DetectionTestCase {
+            name: "cleared by \"wevtutil\"".into(),
+            matches: true,
+            event: serde_json::json!({ "EventID": 1102, "Data": "a: b\n- c" }),
+        };
+        let text = wrap(SIGMA).unwrap();
+        let one = with_test(&text, &t).unwrap();
+        let quiet = DetectionTestCase {
+            name: String::new(),
+            matches: false,
+            ..t.clone()
+        };
+        let two = with_test(&one, &quiet).unwrap();
+        let read = parse(&two).unwrap();
+        assert_eq!(read.spec.tests, [quiet, t]);
+        let newer = with_rule(&two, "title: x\n").unwrap();
+        assert_eq!(parse(&newer).unwrap().spec.tests, read.spec.tests);
+        let mut wrong = read.spec.clone();
+        wrong.tests[0].event = serde_json::json!([1]);
+        let wrong = parse(&manifest("k", &wrong)).unwrap_err();
+        assert_eq!(wrong[0].path, "spec.tests[0].event");
     }
 
     #[test]

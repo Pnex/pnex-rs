@@ -1493,6 +1493,10 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("detection_rules_enable", Access::Org("detections:write")),
     ("detection_rules_get", Access::Org("detections:read")),
     ("detection_rules_list", Access::Org("detections:read")),
+    (
+        "detection_rules_propose_exception",
+        Access::Org("detections:write"),
+    ),
     ("detection_rules_test", Access::Org("detections:write")),
     ("detection_rules_update", Access::Org("detections:write")),
     (
@@ -1634,6 +1638,8 @@ pub const TOOLS: &[(&str, Option<&str>)] = &[
     ("test_detection_rule", Some("detections:write")),
     ("create_detection_rule", Some("detections:write")),
     ("update_detection_rule", Some("detections:write")),
+    ("list_rejected_findings", Some("detections:read")),
+    ("propose_detection_exception", Some("detections:write")),
     ("create_dashboard", Some("dashboards:write")),
     ("create_flow", Some("flows:write")),
     ("create_function", Some("functions:write")),
