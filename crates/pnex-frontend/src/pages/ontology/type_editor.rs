@@ -144,6 +144,11 @@ fn Editor(
             .map(|t| t.def.clone())
             .unwrap_or_else(|| blank(""))
     });
+    // The stored definition: what the values follow until the next save.
+    let mut stored = use_signal({
+        let t = initial.as_ref().map(|t| t.def.properties.clone());
+        move || t.unwrap_or_default()
+    });
     let mut version = use_signal({
         let v = initial.as_ref().map(|t| t.version).unwrap_or(0);
         move || v
@@ -194,6 +199,7 @@ fn Editor(
             match res {
                 Ok(v) => {
                     version.set(v.version);
+                    stored.set(v.def.properties.clone());
                     breaking.set(Vec::new());
                     conversions.set(Vec::new());
                     toasts::success(t!("onto-type-saved").to_string());
@@ -469,6 +475,7 @@ fn Editor(
         if !breaking.read().is_empty() {
             ConversionDialog {
                 breaking: breaking(),
+                stored: stored(),
                 properties: def.read().properties.clone(),
                 busy: busy(),
                 on_close: move |_| {

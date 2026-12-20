@@ -1486,7 +1486,11 @@ sequenceDiagram
   end
 ```
 
-- Une conversion est `cast`, `move` (vers une autre propriété), `fill` (valeur pour les vides) ou `drop`.
+- Une conversion est `cast`, `move` (vers une autre propriété), `fill` (valeur pour les vides), `drop`, `map`, `scale` ou `keep`.
+- `map` renomme des valeurs (ancienne → nouvelle). Il ne touche que les valeurs que la nouvelle définition refuse.
+- Changer ou retirer l'unité d'un nombre est cassant (choix de Shan, 2026-12-20). Déclarer une première unité ne l'est pas.
+- `scale` calcule chaque nombre dans la nouvelle unité (`factor`, `offset`). `keep` garde les nombres quand l'ancienne unité était fausse. Les deux nomment l'unité de départ dans `from`. Ils ne font rien à une valeur dans une autre unité : un pack peut donc les garder d'une version à l'autre.
+- Un `move` emporte l'unité de la valeur. La propriété d'arrivée dans une autre unité demande alors son propre `scale`.
 - Les conversions s'appliquent dans l'ordre donné. Une seule valeur encore fausse annule tout.
 - `move` refuse si la propriété d'arrivée porte déjà une autre valeur. `drop` retire toutes les valeurs d'une propriété supprimée. Si la propriété reste, `drop` retire seulement les valeurs que la nouvelle définition refuse.
 - Le refus donne, par propriété, la raison, le nombre d'objets et 3 objets en exemple. Il ne donne jamais une valeur : le lecteur ouvre l'objet avec ses propres droits.
@@ -1543,7 +1547,7 @@ Choix de Shan. L'auteur de l'action peut l'annuler. Un administrateur aussi. PNe
 - L'annulation ne rappelle jamais un message déjà parti. L'écran le dit avant la confirmation.
 - Elle passe les mêmes droits que l'action d'origine, au moment de l'annulation. Une transition (D1062) que le type ne déclare pas dans l'autre sens est donc refusée.
 - La table `action_runs` garde des ids et des instants, jamais une valeur. Les anciennes valeurs viennent de `object_versions` : un effacement les retire, et l'annulation est alors refusée.
-- Une machine n'annule jamais une action. Aucune durée maximale n'est fixée (§12.6).
+- Une machine n'annule jamais une action. L'annulation n'a pas de durée maximale (choix de Shan, 2026-12-20).
 
 ### D1440 — Un filtre enregistré appartient à son auteur (E5)
 
@@ -1722,8 +1726,7 @@ Ces choix reviennent à Shan.
 
 1. **Auteur parti (D1440)** : que devient un filtre partagé quand son auteur quitte l'org ? Proposition : un administrateur le reprend ou l'efface.
 2. **Attributs (D1442)** : viennent-ils seulement de PNeX, ou aussi de l'annuaire de l'org ?
-3. **Annulation (D1439)** : faut-il une durée maximale ?
-4. **Propriété composée (D1445)** : écartée aujourd'hui. Rouvrir si un pack a un vrai cas.
+3. **Propriété composée (D1445)** : écartée aujourd'hui. Rouvrir si un pack a un vrai cas.
 
 ## Annexe A — Ontologie et stockage graphe
 
@@ -2070,7 +2073,7 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   cas du tableau.
 - **D1220, rejeu** : le rejeu d'une compétence (D1138) ne connaît pas le flow d'origine. Il donne
   seulement les définitions des types que la donnée nomme.
-- **D1437** : le changement d'unité d'un nombre n'est pas vu comme cassant, et aucune conversion ne multiplie une valeur. Renommer une valeur d'énumération demande d'ajouter la nouvelle, de corriger les objets, puis de retirer l'ancienne. Choix à faire par Shan : ajouter une conversion `map` (ancienne valeur → nouvelle) et une conversion d'unité.
+- **D1437** : l'unité d'une série de mesures (`series`) change sans conversion. Les points sont dans O2, pas dans l'objet.
 - **D1437 et D1412** : une règle de décision qui nomme une propriété ou une valeur convertie doit suivre la conversion. À faire quand D1412 est livré.
 - **D1438** : restent l'action sur une sélection de plusieurs objets, la condition sur la personne, et la proposition unique d'une machine (D563). Un lien inconnu dans `writes` n'est vu qu'au moment de l'action, car un pack écrit ses types avant ses liens.
 - **Ontologie complète** : lots ON3 à ON7 (§12.2) et choix de Shan (§12.6). Chaque nouveau terme

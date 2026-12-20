@@ -2,6 +2,8 @@
 //! that makes a stored value wrong, or removes a property that holds one, is refused
 //! without a conversion.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
@@ -27,6 +29,13 @@ pub enum ConversionOp {
     /// Removes the value: every one when the property leaves the type, else only those
     /// the new definition refuses.
     Drop,
+    /// Renames the values of `values` the new definition refuses (old → new).
+    Map,
+    /// The unit changes from `from` (none: no unit was declared): value × `factor` +
+    /// `offset`. Does nothing to a value in another unit, so a pack ships it for good.
+    Scale,
+    /// The unit `from` was a wrong label: the numbers stay.
+    Keep,
 }
 
 /// What to do with the stored values of one property. They apply in the order given.
@@ -43,6 +52,18 @@ pub struct Conversion {
     /// `fill` only: the value given.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub value: Option<Value>,
+    /// `map` only: old value → new value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub values: Option<BTreeMap<String, String>>,
+    /// `scale` and `keep` only: the unit the numbers are in.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
+    /// `scale` only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub factor: Option<f64>,
+    /// `scale` only: 0 when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub offset: Option<f64>,
 }
 
 /// Why stored values block a change of a type.
@@ -58,6 +79,8 @@ pub enum BreakReason {
     Missing,
     /// `move`: the receiving property already holds a value.
     Occupied,
+    /// The unit changes and these numbers are still in the previous one.
+    Unit,
     /// Link types: one end holds several open links.
     Cardinality,
     /// Link types: open links join types the new definition does not admit.
@@ -82,13 +105,15 @@ pub struct Breaking {
 /// The part of a definition that decides whether a stored value is right.
 fn same_rules(a: &PropertyDef, b: &PropertyDef) -> bool {
     let kind = match (&a.kind, &b.kind) {
-        // The unit does not change which numbers are accepted.
+        // A first unit names what the numbers were; another one makes them wrong.
         (
-            PropertyKind::Number { min, max, .. },
+            PropertyKind::Number { unit, min, max },
             PropertyKind::Number {
-                min: m2, max: x2, ..
+                unit: u2,
+                min: m2,
+                max: x2,
             },
-        ) => min == m2 && max == x2,
+        ) => min == m2 && max == x2 && (unit.is_none() || unit == u2),
         (PropertyKind::Enum { values: a }, PropertyKind::Enum { values: b }) => {
             a.iter().all(|v| b.contains(v))
         }
@@ -100,6 +125,13 @@ fn same_rules(a: &PropertyDef, b: &PropertyDef) -> bool {
         && a.normalize_by == b.normalize_by
 }
 
+fn unit_of(d: &PropertyDef) -> Option<&str> {
+    match &d.kind {
+        PropertyKind::Number { unit, .. } => unit.as_deref(),
+        _ => None,
+    }
+}
+
 /// A change of definitions and what to do with the values: built once, applied to each
 /// stored document.
 pub struct Plan<'a> {
@@ -107,6 +139,8 @@ pub struct Plan<'a> {
     conversions: &'a [Conversion],
     /// Keys whose stored values must be checked, removed ones included.
     touched: Vec<&'a str>,
+    /// The unit the stored numbers are in, by key.
+    units: Vec<(&'a str, &'a str)>,
 }
 
 impl<'a> Plan<'a> {
@@ -132,7 +166,36 @@ impl<'a> Plan<'a> {
             if c.value.is_some() != (c.op == ConversionOp::Fill) {
                 return Err(bad("value", FIELD_INVALID));
             }
+            if c.values.as_ref().is_some_and(|v| !v.is_empty()) != (c.op == ConversionOp::Map) {
+                return Err(bad("values", FIELD_INVALID));
+            }
+            let scaled = c.op == ConversionOp::Scale;
+            if c.factor.is_some_and(|f| f.is_finite() && f != 0.0) != scaled {
+                return Err(bad("factor", FIELD_INVALID));
+            }
+            if c.offset.is_some_and(|o| !scaled || !o.is_finite()) {
+                return Err(bad("offset", FIELD_INVALID));
+            }
+            if c.from.is_some() && !scaled && c.op != ConversionOp::Keep {
+                return Err(bad("from", FIELD_INVALID));
+            }
             match c.op {
+                ConversionOp::Map => {
+                    let Some(d) = def(&c.property) else {
+                        return Err(bad("property", FIELD_UNKNOWN));
+                    };
+                    let mut to = c.values.iter().flat_map(|v| v.values());
+                    if to.any(|v| fits(d, &Value::String(v.clone())).is_none()) {
+                        return Err(bad("values", FIELD_INVALID));
+                    }
+                }
+                ConversionOp::Scale | ConversionOp::Keep
+                    if !old.iter().chain(new).any(|d| {
+                        d.key == c.property && matches!(d.kind, PropertyKind::Number { .. })
+                    }) =>
+                {
+                    return Err(bad("property", FIELD_INVALID));
+                }
                 ConversionOp::Cast if def(&c.property).is_none() => {
                     return Err(bad("property", FIELD_UNKNOWN));
                 }
@@ -176,6 +239,10 @@ impl<'a> Plan<'a> {
             new,
             conversions,
             touched,
+            units: old
+                .iter()
+                .filter_map(|d| Some((d.key.as_str(), unit_of(d)?)))
+                .collect(),
         })
     }
 
@@ -196,6 +263,10 @@ impl<'a> Plan<'a> {
     /// Converts one stored document in place; returns what still blocks the change.
     pub fn apply(&self, props: &mut Map<String, Value>) -> Vec<(String, BreakReason)> {
         let mut blocked = Vec::new();
+        let mut units = self.units.clone();
+        let in_unit = |units: &[(&'a str, &'a str)], key: &str| {
+            units.iter().find(|(k, _)| *k == key).map(|(_, u)| *u)
+        };
         for c in self.conversions {
             let held = props.get(&c.property).filter(|v| !v.is_null()).cloned();
             match (c.op, held) {
@@ -211,6 +282,10 @@ impl<'a> Plan<'a> {
                         continue;
                     }
                     props.remove(&c.property);
+                    if let Some(u) = in_unit(&units, &c.property) {
+                        units.retain(|(k, _)| *k != to && *k != c.property);
+                        units.push((to, u));
+                    }
                     let v = self.def(to).and_then(|d| cast(d, &v)).unwrap_or(v);
                     props.insert(to.to_string(), v);
                 }
@@ -224,6 +299,29 @@ impl<'a> Plan<'a> {
                         props.remove(&c.property);
                     }
                 }
+                (ConversionOp::Map, Some(Value::String(s))) => {
+                    let Some(d) = self.def(&c.property) else {
+                        continue;
+                    };
+                    let new = c.values.as_ref().and_then(|v| v.get(&s)).cloned();
+                    if let Some(new) = new.filter(|_| fits(d, &Value::String(s)).is_none()) {
+                        props.insert(c.property.clone(), Value::String(new));
+                    }
+                }
+                (op @ (ConversionOp::Scale | ConversionOp::Keep), Some(Value::Number(n)))
+                    if in_unit(&units, &c.property) == c.from.as_deref() =>
+                {
+                    if op == ConversionOp::Scale {
+                        let Some(v) = scale(&n, c.factor, c.offset) else {
+                            continue;
+                        };
+                        props.insert(c.property.clone(), v);
+                    }
+                    units.retain(|(k, _)| *k != c.property);
+                    if let Some(u) = self.def(&c.property).and_then(unit_of) {
+                        units.push((&c.property, u));
+                    }
+                }
                 _ => {}
             }
         }
@@ -232,6 +330,13 @@ impl<'a> Plan<'a> {
             let reason = match (self.def(key), &held) {
                 (None, Some(_)) => BreakReason::Removed,
                 (Some(d), None) if d.required => BreakReason::Missing,
+                // Before the bounds: they are written in the new unit.
+                (Some(d), Some(Value::Number(_)))
+                    if matches!(d.kind, PropertyKind::Number { .. })
+                        && in_unit(&units, key).is_some_and(|u| unit_of(d) != Some(u)) =>
+                {
+                    BreakReason::Unit
+                }
                 (Some(d), Some(v)) if !self.accepts(d, v, props) => BreakReason::Invalid,
                 _ => continue,
             };
@@ -252,6 +357,17 @@ impl<'a> Plan<'a> {
         fits(d, v).is_some()
             && form.is_none_or(|n| v.as_str().is_some_and(|s| !n.apply(s).is_empty()))
     }
+}
+
+/// `n` × `factor` + `offset`, without the noise of binary fractions (`3.3000000000000003`).
+fn scale(n: &serde_json::Number, factor: Option<f64>, offset: Option<f64>) -> Option<Value> {
+    let x = n.as_f64()? * factor? + offset.unwrap_or_default();
+    let x: f64 = format!("{x:.12e}").parse().ok()?;
+    // A whole number stays one, up to what `f64` holds exactly.
+    if x.fract() == 0.0 && x.abs() < 1e15 {
+        return Some(Value::from(x as i64));
+    }
+    serde_json::Number::from_f64(x).map(Value::Number)
 }
 
 /// The stored form of `v` under `d` alone, `None` when `d` refuses it.
@@ -352,7 +468,7 @@ mod tests {
     #[test]
     fn a_wider_definition_reads_nothing() {
         let old = defs(json!([
-            { "key": "n", "kind": "number", "unit": "bar", "min": 1.0, "required": true },
+            { "key": "n", "kind": "number", "min": 1.0, "required": true },
             { "key": "s", "kind": "enum", "values": ["a"] }
         ]));
         let new = defs(json!([
@@ -432,6 +548,58 @@ mod tests {
     }
 
     #[test]
+    fn a_unit_change_says_what_becomes_of_the_numbers() {
+        let kpa = json!([{ "key": "p", "kind": "number", "unit": "kPa", "max": 500.0 }]);
+        let bar = json!([{ "key": "p", "kind": "number", "unit": "bar" }]);
+        let none = json!([{ "key": "p", "kind": "number" }]);
+        let doc = json!({ "p": 1.1 });
+        let unit = vec![("p".to_string(), BreakReason::Unit)];
+        let to_kpa = json!([{ "property": "p", "op": "scale", "from": "bar", "factor": 100.0 }]);
+        let go = |old: &Value, new: &Value, conv: Value| {
+            run(old.clone(), new.clone(), conv, doc.clone())
+        };
+        assert_eq!(go(&bar, &kpa, json!([])).1, unit);
+        // Taking the label away first is no way around.
+        assert_eq!(go(&bar, &none, json!([])).1, unit);
+        assert_eq!(go(&none, &bar, json!([])).1, vec![]);
+        assert_eq!(
+            go(&bar, &kpa, to_kpa.clone()),
+            (json!({ "p": 110 }), vec![])
+        );
+        // A pack ships it for good: a later upgrade scales nothing twice.
+        assert_eq!(go(&kpa, &kpa, to_kpa.clone()).0, doc);
+        // Another starting unit is not converted by this factor.
+        let psi = json!([{ "key": "p", "kind": "number", "unit": "psi" }]);
+        assert_eq!(go(&psi, &kpa, to_kpa), (doc.clone(), unit.clone()));
+        let keep = json!([{ "property": "p", "op": "keep", "from": "bar" }]);
+        assert_eq!(go(&bar, &kpa, keep), (doc.clone(), vec![]));
+        let celsius = json!([{ "property": "p", "op": "scale", "from": "bar", "factor": 1.8, "offset": 32.0 }]);
+        assert_eq!(go(&bar, &kpa, celsius).0, json!({ "p": 33.98 }));
+        // A move carries the unit along.
+        let q = json!([{ "key": "q", "kind": "number", "unit": "kPa" }]);
+        let mv = json!([{ "property": "p", "op": "move", "to": "q" }]);
+        assert_eq!(
+            go(&bar, &q, mv).1,
+            vec![("q".to_string(), BreakReason::Unit)]
+        );
+        let mv = json!([{ "property": "p", "op": "move", "to": "q" },
+            { "property": "q", "op": "scale", "from": "bar", "factor": 100.0 }]);
+        assert_eq!(go(&bar, &q, mv), (json!({ "q": 110 }), vec![]));
+    }
+
+    #[test]
+    fn map_renames_the_refused_values_only() {
+        let old = json!([{ "key": "s", "kind": "enum", "values": ["open", "done", "old"] }]);
+        let new = json!([{ "key": "s", "kind": "enum", "values": ["started", "done"] }]);
+        let conv = json!([{ "property": "s", "op": "map",
+            "values": { "open": "started", "done": "started" } }]);
+        let go = |v: &str| run(old.clone(), new.clone(), conv.clone(), json!({ "s": v }));
+        assert_eq!(go("open"), (json!({ "s": "started" }), vec![]));
+        assert_eq!(go("done"), (json!({ "s": "done" }), vec![]));
+        assert_eq!(go("old").1, vec![("s".to_string(), BreakReason::Invalid)]);
+    }
+
+    #[test]
     fn move_never_overwrites() {
         let old = json!([{ "key": "a", "kind": "text" }, { "key": "b", "kind": "text" }]);
         let conv = json!([{ "property": "a", "op": "move", "to": "b" }]);
@@ -463,6 +631,22 @@ mod tests {
         assert_eq!(
             refused(json!({ "property": "b", "op": "fill", "value": "x" })),
             "conversions.0.value"
+        );
+        assert_eq!(
+            refused(json!({ "property": "b", "op": "scale", "factor": 0.0 })),
+            "conversions.0.factor"
+        );
+        assert_eq!(
+            refused(json!({ "property": "b", "op": "map", "values": { "a": "x" } })),
+            "conversions.0.values"
+        );
+        assert_eq!(
+            refused(json!({ "property": "a", "op": "keep" })),
+            "conversions.0.property"
+        );
+        assert_eq!(
+            refused(json!({ "property": "a", "op": "drop", "from": "bar" })),
+            "conversions.0.from"
         );
     }
 }

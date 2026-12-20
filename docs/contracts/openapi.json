@@ -4508,6 +4508,7 @@
           "invalid",
           "missing",
           "occupied",
+          "unit",
           "cardinality",
           "ends"
         ],
@@ -7955,6 +7956,29 @@
         "additionalProperties": false,
         "description": "What to do with the stored values of one property. They apply in the order given.",
         "properties": {
+          "factor": {
+            "description": "`scale` only.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "from": {
+            "description": "`scale` and `keep` only: the unit the numbers are in.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "offset": {
+            "description": "`scale` only: 0 when absent.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "op": {
             "$ref": "#/components/schemas/ConversionOp"
           },
@@ -7970,6 +7994,19 @@
           },
           "value": {
             "description": "`fill` only: the value given."
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "`map` only: old value → new value.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": [
+              "object",
+              "null"
+            ]
           }
         },
         "required": [
@@ -7983,7 +8020,10 @@
           "cast",
           "move",
           "fill",
-          "drop"
+          "drop",
+          "map",
+          "scale",
+          "keep"
         ],
         "type": "string"
       },
@@ -103558,7 +103598,7 @@
         "x-pnex-as-of": "timeless"
       },
       "put": {
-        "description": "Replaces the definition of an org type with `def`, creating a new type version. A change that makes stored values wrong, or removes a property that holds some, is refused (`ontology-type-breaking`) unless `conversions` says what becomes of them: `cast`, `move`, `fill` or `drop`, applied in order to the live objects, all or none. Only a person gives conversions. The history keeps the previous values. `expected_version` (optimistic concurrency) must match the current version when set. System types are read-only. Org owner or admin only. Only a person changes the transitions of a property that names who makes one (`by`).",
+        "description": "Replaces the definition of an org type with `def`, creating a new type version. A change that makes stored values wrong, or removes a property that holds some, is refused (`ontology-type-breaking`) unless `conversions` says what becomes of them: `cast`, `move`, `fill`, `drop`, `map` (rename values), `scale` (compute numbers in a new unit) or `keep` (the previous unit was a mistake), applied in order to the live objects, all or none. Only a person gives conversions. The history keeps the previous values. `expected_version` (optimistic concurrency) must match the current version when set. System types are read-only. Org owner or admin only. Only a person changes the transitions of a property that names who makes one (`by`).",
         "operationId": "ontology_types_update",
         "parameters": [
           {

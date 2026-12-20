@@ -587,7 +587,7 @@ async fn create_type(
     tag = "ontology",
     operation_id = "ontology_types_update",
     summary = "Publish a new version of an object type",
-    description = "Replaces the definition of an org type with `def`, creating a new type version. A change that makes stored values wrong, or removes a property that holds some, is refused (`ontology-type-breaking`) unless `conversions` says what becomes of them: `cast`, `move`, `fill` or `drop`, applied in order to the live objects, all or none. Only a person gives conversions. The history keeps the previous values. `expected_version` (optimistic concurrency) must match the current version when set. System types are read-only. Org owner or admin only. Only a person changes the transitions of a property that names who makes one (`by`).",
+    description = "Replaces the definition of an org type with `def`, creating a new type version. A change that makes stored values wrong, or removes a property that holds some, is refused (`ontology-type-breaking`) unless `conversions` says what becomes of them: `cast`, `move`, `fill`, `drop`, `map` (rename values), `scale` (compute numbers in a new unit) or `keep` (the previous unit was a mistake), applied in order to the live objects, all or none. Only a person gives conversions. The history keeps the previous values. `expected_version` (optimistic concurrency) must match the current version when set. System types are read-only. Org owner or admin only. Only a person changes the transitions of a property that names who makes one (`by`).",
     params(("key" = String, Path, description = "Type key")),
     request_body = pnex_core::ontology::api::ObjectTypeInput,
     responses(

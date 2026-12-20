@@ -258,6 +258,53 @@ async fn a_breaking_change_needs_a_conversion_and_writes_all_or_nothing() {
 
 #[tokio::test]
 #[serial]
+async fn a_renamed_value_and_a_new_unit_reach_every_object() {
+    with_app(|server, alice, _| async move {
+        let org = personal_org(&server, &alice).await;
+        let props = |values: [&str; 2], unit: &str| {
+            json!([{ "key": "state", "kind": "enum", "values": values },
+                   { "key": "pressure", "kind": "number", "unit": unit }])
+        };
+        let docs = [
+            json!({ "state": "open", "pressure": 1.1 }),
+            json!({ "state": "done" }),
+        ];
+        let old = props(["open", "done"], "bar");
+        let ids = seed(&server, &alice, org, old, &docs).await;
+        let def = pump(props(["started", "done"], "kPa"));
+        let put = |conversions: Value| {
+            let body =
+                json!({ "def": def.clone(), "expected_version": 1, "conversions": conversions });
+            call(&server, "PUT", TYPE, &alice, org, Some(body))
+        };
+        let (st, e) = put(json!([])).await;
+        assert_eq!(st, 409, "{e}");
+        let found = &e["errors"]["args"]["breaking"];
+        assert_eq!(found[0]["reason"], "unit", "{e}");
+        assert_eq!(
+            (&found[0]["count"], &found[1]["reason"]),
+            (&json!(1), &json!("invalid"))
+        );
+        let (st, e) = put(json!([
+            { "property": "state", "op": "map", "values": { "open": "started" } },
+            { "property": "pressure", "op": "scale", "from": "bar", "factor": 100 }
+        ]))
+        .await;
+        assert_eq!(st, 200, "{e}");
+        for (id, want) in ids.iter().zip([
+            json!({ "state": "started", "pressure": 110 }),
+            json!({ "state": "done" }),
+        ]) {
+            let path = format!("/api/v1/ontology/objects/{id}");
+            let (_, o) = call(&server, "GET", &path, &alice, org, None).await;
+            assert_eq!(o["properties"], want);
+        }
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
 async fn a_harmless_change_and_an_empty_type_need_no_conversion() {
     with_app(|server, alice, _| async move {
         let org = personal_org(&server, &alice).await;
