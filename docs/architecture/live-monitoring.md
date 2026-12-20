@@ -212,7 +212,7 @@ Toutes datent du 2026-12-19. D1391 à D1395 et D1399 sont codées. Shan a fixé 
 - **D1398** — L'entraînement exclut les incidents connus.
 - **D1399** — Une détection donne une proposition `case_event`, jamais une action directe. Elle va dans chaque dossier ouvert qui contient l'objet. Sans un tel dossier, elle propose un nouveau dossier. Un épisode donne une seule proposition, et un rejet vaut pour cet épisode seulement (choix de Shan, 2026-12-20).
 - **D1400** — PNeX garde les décisions humaines sur les propositions, pour le réglage et le réentraînement.
-- **D1401** — Les règles Sigma se compilent en SQL, sur le store du client ou DataFusion. Personne ne les réécrit à la main. D1401 propose une réponse à Q-IT6.
+- **D1401** — Les règles Sigma se compilent en SQL. Remplacée par D1453 (`detection-rules.md`) : elles s'appliquent au passage des événements.
 
 **Hors périmètre** (D1012) : SIEM complet, stockage de logs bruts, nœuds socket dans les flows, remédiation autonome, scan réseau actif, sondes eBPF.
 
@@ -248,7 +248,7 @@ Abonnement d'un outpost : la section `subscriptions` de sa politique (`deploy/ou
 | **SV2d** | Lecteur IT1 sur la même agrégation | IT1 |
 | **SV4** | Normale apprise : entraînement par entité, saisonnalité hebdomadaire | NB2 |
 | **SV5b** | Score combiné des deux horizons, seuils réglés par les décisions humaines | SV4 |
-| **SV6** | Règles Sigma compilées en SQL | Plus tard |
+| **SV6** | Règles Sigma : lots DR1 à DR8 de `detection-rules.md` | SV2 |
 
 Ordre conseillé : SV4 dès que NB2 existe, puis SV5b.
 
