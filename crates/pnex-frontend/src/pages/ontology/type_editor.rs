@@ -439,7 +439,7 @@ fn Editor(
                             key: "{process}",
                             class: "block text-sm text-signal-700 hover:underline",
                             to: Route::Processes {
-                                key: process.clone(),
+                                id: process.clone(),
                             },
                             {t!("process-open", name : name)}
                         }

@@ -54,7 +54,7 @@ pub fn value_rows(p: &ProposalView, types: &[ObjectTypeView]) -> Vec<(String, St
     .then(|| types.iter().find(|t| t.def.key == p.type_key))
     .flatten();
     let shown = |prop: Option<&PropertyDef>, v: &serde_json::Value| match (prop, v.as_str()) {
-        (Some(d), Some(s)) if d.kind == PropertyKind::Enum => value_label(d, s),
+        (Some(d), Some(s)) if matches!(d.kind, PropertyKind::Enum { .. }) => value_label(d, s),
         _ => text(v),
     };
     shown_values(p)

@@ -692,7 +692,7 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                 if crate::state::access::can("ontology:read") {
                     NavItem {
                         to: Route::Processes {
-                            key: String::new(),
+                            id: String::new(),
                         },
                         label: t!("process-title"),
                         active: matches!(route, Route::Processes { .. }),

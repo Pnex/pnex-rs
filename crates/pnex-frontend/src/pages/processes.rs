@@ -13,7 +13,7 @@ use pnex_core::ontology::schema::{Performer, Transition, DUE_HOURS_MAX};
 use pnex_core::ontology::{ObjectTypeDef, PropertyDef, PropertyKind};
 
 use crate::api;
-use crate::api::ApiError;
+use crate::api::error::ApiError;
 use crate::app::Route;
 use crate::components::assignee_picker::use_assignee_choices;
 use crate::components::badges::date_label;
@@ -75,9 +75,9 @@ struct Row {
     status: Option<ProcessStatus>,
 }
 
-/// `key`: the process open, else the list.
+/// `id`: the key of the process open, else the list.
 #[component]
-pub fn Processes(key: String) -> Element {
+pub fn Processes(id: String) -> Element {
     let mut reload = use_signal(|| 0u32);
     let types = use_resource(move || async move {
         let _ = reload();
@@ -88,7 +88,7 @@ pub fn Processes(key: String) -> Element {
         Some(Ok(t)) => processes_of(t),
         _ => Vec::new(),
     };
-    let open = all.iter().find(|p| p.key == key).cloned();
+    let open = all.iter().find(|p| p.key == id).cloned();
     let on_refresh = move |_| reload.with_mut(|r| *r += 1);
     let Some(p) = open else {
         return rsx! {
@@ -114,7 +114,7 @@ pub fn Processes(key: String) -> Element {
             on_back: move |_| {
                 navigator()
                     .push(Route::Processes {
-                        key: String::new(),
+                        id: String::new(),
                     });
             },
             on_refresh,
@@ -178,7 +178,7 @@ fn Overview(processes: Vec<Process>, reload: u32) -> Element {
                 row_key: RowKey::new(|r: &Row| r.process.key.clone()),
                 manifest: "Process",
                 on_row_click: move |key: String| {
-                    navigator().push(Route::Processes { key });
+                    navigator().push(Route::Processes { id: key });
                 },
             }
         }
@@ -216,7 +216,7 @@ fn Detail(process: Process, reload: u32) -> Element {
         key: process.key.clone(),
         ..Default::default()
     });
-    let save = move |new: ProcessInput| {
+    let mut save = move |new: ProcessInput| {
         busy.set(true);
         spawn(async move {
             let nothing = new.decisions.is_empty() && new.due_hours.is_empty();

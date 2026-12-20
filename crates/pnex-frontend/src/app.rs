@@ -273,8 +273,8 @@ pub enum Route {
         Rules {},
 
         // Processes: the states of the objects and who decides (business-automation.md D1480).
-        #[route("/processes?:key")]
-        Processes { key: String },
+        #[route("/processes?:id")]
+        Processes { id: String },
 
         // Detection rules on events (detection-rules.md D1460); `?id=` opens one.
         #[route("/detection-rules?:id")]
