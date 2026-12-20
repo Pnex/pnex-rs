@@ -2,9 +2,12 @@ apiVersion: pnex.io/v1
 kind: DetectionRule
 metadata: { name: security_log_cleared }
 spec:
-  title: Security log cleared # shown in the list
-  logsource: { product: windows, service: security }
-  detection:
-    selection: { EventID: 1102 }
-    condition: selection
-  level: high
+  enabled: false
+  rule: |
+    title: Security log cleared
+    author: A. Writer
+    logsource: { product: windows, service: security }
+    detection:
+      selection: { EventID: 1102 }
+      condition: selection
+    level: high
