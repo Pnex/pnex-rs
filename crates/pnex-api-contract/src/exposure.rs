@@ -566,6 +566,13 @@ pub const EXPOSED: &[&str] = &[
     "qr_tags_link",
 ];
 
+/// An act of a person: the token of an AI client is refused on it, on REST too (SEC-130).
+pub fn signed_by_a_person(operation: &str) -> bool {
+    EXCLUDED
+        .iter()
+        .any(|(why, ops)| why.starts_with("sign-off:") && ops.contains(&operation))
+}
+
 /// Operations never served as tools, grouped by reason.
 pub const EXCLUDED: &[(&str, &[&str])] = &[
     (

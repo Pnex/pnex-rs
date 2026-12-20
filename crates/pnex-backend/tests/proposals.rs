@@ -1644,7 +1644,7 @@ async fn the_org_chooses_who_decides_a_transition_of_a_machine() {
         let p = filed(set(Performer::Agent, id, "triaged", 1).await);
         assert_eq!(status(id).await, "open", "nothing written");
         let (st, r) = accept(p, mcp.clone()).await;
-        assert_eq!((st, r["error"].as_str()), (403, Some("proposal-not-approver")), "{r}");
+        assert_eq!((st, r["error"].as_str()), (403, Some("access-denied")), "{r}");
         let (st, r) = accept(p, env.alice.clone()).await;
         assert_eq!((st, r["status"].as_str()), (200, Some("accepted")), "{r}");
         assert_eq!(status(id).await, "triaged");
@@ -1708,7 +1708,7 @@ async fn the_org_chooses_who_decides_a_transition_of_a_machine() {
         let id = new().await;
         let p = filed(set(Performer::Agent, id, "triaged", 1).await);
         let (st, r) = accept(p, mcp.clone()).await;
-        assert_eq!((st, r["error"].as_str()), (403, Some("proposal-not-approver")), "{r}");
+        assert_eq!((st, r["error"].as_str()), (403, Some("access-denied")), "{r}");
         let (st, r) = accept(p, env.alice.clone()).await;
         assert_eq!((st, r["status"].as_str()), (200, Some("proposed")), "one of two: {r}");
         assert!(r["due_at"].is_string(), "{r}");
