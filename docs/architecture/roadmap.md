@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Statut** | Vue de pilotage, revue le 2026-12-10. Les docs de domaine font foi pour le détail. |
-| **Numérotation** | Entrées **P0.1…P2.62** (§2), registre des décisions produit **#1…#33** (§4). Le code et les docs citent ces numéros. |
+| **Numérotation** | Entrées **P0.1…P2.63** (§2), registre des décisions produit **#1…#33** (§4). Le code et les docs citent ces numéros. |
 
 ## Résumé
 
@@ -107,7 +107,7 @@ OP10 dépend aussi d'OP9, livré.
 | Domaine | État | Doc | Prochains lots | P |
 |---|---|---|---|---|
 | Plateforme opérationnelle | OP1 en grande partie livré. OP2, OP3, OP5 (AN1–AN4), OP9 livrés. | `operational-platform.md` §11 | OP4, OP6, OP8, OP10–OP15 selon la demande client | P2.36 |
-| Ontologie | Noyau 0.2.0 livré (D176–D191), actions D183, D367, D368, D369. | `ontology.md` | Résolution d'identité (ER3 : D1405, D1406), éditeur d'actions, mesures 100 k objets, calendrier GMAO (compteurs, équipes, `.ics`), annexe C | P2.14, P2.20 |
+| Ontologie | Noyau 0.2.0 livré (D176–D191), actions D183, D367, D368, D369. | `ontology.md` | Ontologie complète (D1437–D1452, lots ON1 à ON7), résolution d'identité (ER3 : D1405, D1406), éditeur d'actions, mesures 100 k objets, calendrier GMAO (compteurs, équipes, `.ics`), annexe C | P2.14, P2.20, P2.63 |
 | Pipelines, Tables, connecteurs | Moteur codé (D934–D953), lots PE0–PE9 livrés, connecteurs OP2 livrés. | `pipelines.md` §7 | Écarts connus du moteur, compaction (D1116–D1118, à valider) | P2.53 |
 | Gouvernance | G1–G7 livrés (D798–D806), D801 et marquages livrés. | `governance.md` §7 | SAML à la demande | — |
 | IAM | I0, I1, I3 livrés, I2, I6 et I7 partiels. | `iam.md` §16 | I4, I5, `allowed` dans les DTO (I2), simulateur d'accès (I7) | P2.25 |
@@ -233,6 +233,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.60 | Média externe : documents du client lus sur place (S3, Nextcloud, SFTP, SharePoint, Google Drive), versions suivies, classement proposé (D1380–D1390) | Proposé le 2026-12-18, rien de codé. Questions tranchées le même jour. Ordre : ME1 → ME3, OCR, ME4, ME5. | `media.md` §3.15 |
 | P2.61 | Surveillance par abonnement : flux live d'un broker agrégé en séries, règle d'absence, normale apprise, détection en proposition (D1391–D1401) | SV1 (règle d'absence) et SV3 (démarrage à chaud) codés le 2026-12-19. 8 questions sur 9 tranchées. SV0 mesuré : 100 000 événements par seconde. SV2 (Kafka, JetStream, webhook, `table_consumer`) codé. Suite : SV5. | `live-monitoring.md` |
 | P2.62 | Automatisation d'entreprise : exécutant par transition, flow exposé par API et MCP, kits FDE, ontologie commune (D1411–D1436) | En cours : D1294 et D1411 codés. | `business-automation.md` |
+| P2.63 | Ontologie complète : conversion d'un type, action atomique, explorateur, droits par ligne, interfaces, scénario, branche (D1437–D1452) | PRD du 2026-12-20, rien n'est codé. Premier lot : ON1. | `ontology.md` §12 |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
 

@@ -110,6 +110,9 @@ soumise à D563. Les connecteurs CRM et ERP démarrent à OP2. Ils s'appuient su
 Une branche couvre données, schémas, applications et flows. Un flow sur branche **ne touche jamais
 le physique** (D564). Fusion = revue humaine.
 
+`ontology.md` D1449 précise ce point (choix de Shan, 2026-12-20). La branche porte les définitions. Le
+scénario (D1448) porte les valeurs des objets.
+
 ### D557 — Analyse : lecture seule, droits de l'appelant
 
 SQL, analyse tabulaire et règles lisent sous les droits de l'appelant, marquages et lignes compris.
@@ -328,6 +331,9 @@ flowchart LR
 | Classement d'un média externe : dossier, étiquettes (`media.md` D1382, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
 | Détection sur une série (`live-monitoring.md` D1399, défaut : une personne) | Exclu (K30) | Non codé | Non codé | Non codé | Non codé |
 | Écriture vers une source externe (`it-operations.md` D1327) | Non codé | Non codé | Non codé | Non codé | Non codé |
+| Action à écritures déclarées (`ontology.md` D1438, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
+| Fusion d'un scénario (`ontology.md` D1448, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
+| Valeur de source contre une correction humaine (`ontology.md` D1452, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
 | Transition faite par un agent (`business-automation.md` D1411, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
 | Kit généré par « Décris ta tâche » (`business-automation.md` D1436, défaut : une personne) | Exclu (D1436) | Non codé | Non codé | Non codé | Non codé |
 
