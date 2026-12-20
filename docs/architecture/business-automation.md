@@ -348,7 +348,7 @@ Ces commandes complètent celles de `hub.md` §6.
 | Route | Permission | MCP |
 |---|---|---|
 | `GET /api/v1/ontology/processes`, `/{key}` | `ontology.schema:read` | exclu |
-| `POST`, `PUT`, `DELETE` sur les mêmes | `ontology.schema:write`, une personne seulement | exclu |
+| `POST`, `PUT`, `DELETE` sur les mêmes | `ontology.schema:write`, `ontology.schema:delete` pour `DELETE`, une personne seulement | exclu |
 | `GET /api/v1/ontology/processes/{key}/status` | `ontology:read` | exposé |
 
 Le pack écrit `due_hours` à côté de `transitions`, sur la propriété.

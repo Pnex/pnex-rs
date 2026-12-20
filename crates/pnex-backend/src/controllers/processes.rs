@@ -154,7 +154,7 @@ async fn update(
     tag = "ontology",
     operation_id = "ontology_processes_delete",
     summary = "Forget the settings of a process",
-    description = "The process follows its pack again: one person decides what agents and flows do, with the delays of the pack. No object changes. Org owner or admin only, and a person: a machine is refused. Permission: ontology.schema:write.",
+    description = "The process follows its pack again: one person decides what agents and flows do, with the delays of the pack. No object changes. Org owner or admin only, and a person: a machine is refused. Permission: ontology.schema:delete.",
     params(("key" = String, Path, description = "`<type>.<property>`")),
     responses(
         (status = 204, description = "Forgotten"),

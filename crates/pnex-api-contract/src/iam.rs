@@ -1324,7 +1324,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ),
     (
         "ontology_processes_delete",
-        Access::Org("ontology.schema:write"),
+        Access::Org("ontology.schema:delete"),
     ),
     (
         "ontology_processes_get",
