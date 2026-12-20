@@ -114,6 +114,39 @@ test.describe('outposts', { tag: ['@outposts', '@i18n'] }, () => {
     await capture('outpost-read', { caption: 'One read with its rows' });
   });
 
+  test('the streams an outpost follows, and their Table', async ({ app, page, capture }) => {
+    const sub = (name: string, by: string[], measures: string[], rest: object) => ({
+      name, by, measures, step_secs: 60, max_entities: 1000,
+      dataset_id: ID, dataset_name: 'login_failures', kept_until: '2026-12-17T08:00:00Z', error: null, ...rest,
+    });
+    let subscriptions = [
+      sub('logins', ['account', 'site'], ['failures', 'attempts'], {}),
+      sub('firewall', ['address'], ['denied'], { dataset_id: null, dataset_name: null, kept_until: null }),
+    ];
+    await page.route(`**/api/v1/outposts/${ID}`, (r) =>
+      r.fulfill({ json: { ...outpost(1, 'datacentre'), subscriptions } }),
+    );
+    await page.route(`**/api/v1/outposts/${ID}/actions?*`, (r) => r.fulfill({ json: page_of([]) }));
+    await app.goto(`/outposts/${ID}`);
+    await expect(page.getByText(app.t('outposts-subs-waits'))).toBeVisible();
+    await expect(page.getByLabel(app.t('outposts-subs-table')).first()).toHaveValue(ID);
+    await capture('subscriptions', { caption: 'The streams an outpost follows, and their Table' });
+
+    subscriptions = [
+      sub(LONG, Array.from({ length: 8 }, (_, i) => `${LONG.slice(0, 50).replaceAll('-', '_')}_${i}`), ['n'], {
+        dataset_name: 'y'.repeat(120), error: 'dataset-not-found',
+      }),
+    ];
+    await page.setViewportSize({ width: 390, height: 844 });
+    await app.goto(`/outposts/${ID}`);
+    await expect(page.getByText(LONG, { exact: true })).toBeVisible();
+    await expect(page.getByRole('alert').first()).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+    ).toBeLessThanOrEqual(1);
+    await capture('subscriptions-worst');
+  });
+
   test('a read is asked from a case and sits on its timeline', async ({ app, page, api, prefix, capture }) => {
     await api.post('/ontology/packs/investigation/install', {}).catch(() => undefined);
     const c = await api.post('/ontology/objects', {

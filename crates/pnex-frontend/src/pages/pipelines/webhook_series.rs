@@ -309,7 +309,7 @@ fn SeriesForm(s: WebhookSeries, series: Signal<Option<WebhookSeries>>) -> Elemen
                 {t!("pipe-series-add-measure")}
             }
         }
-        div { class: "grid grid-cols-1 gap-3 sm:grid-cols-3",
+        div { class: "grid grid-cols-1 items-end gap-3 sm:grid-cols-3",
             Field {
                 id: "conn-series-step",
                 label: t!("pipe-series-step").to_string(),
@@ -367,7 +367,7 @@ fn MeasureFields(
     let values = filter.values.iter().cloned().collect::<Vec<_>>().join(", ");
     rsx! {
         div { class: "space-y-2 border-l-2 border-line pl-3",
-            div { class: "grid grid-cols-1 gap-2 sm:grid-cols-3",
+            div { class: "grid grid-cols-1 items-end gap-2 sm:grid-cols-2",
                 Field {
                     id: "conn-measure-name-{i}",
                     label: t!("pipe-series-column").to_string(),
@@ -416,7 +416,7 @@ fn MeasureFields(
                 }
             }
             div { class: "flex items-end gap-2",
-                div { class: "grid min-w-0 flex-1 grid-cols-2 gap-2",
+                div { class: "grid min-w-0 flex-1 grid-cols-2 items-end gap-2",
                     Field {
                         id: "conn-measure-only-{i}",
                         label: t!("pipe-series-only").to_string(),

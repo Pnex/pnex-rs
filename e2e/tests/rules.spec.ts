@@ -34,4 +34,27 @@ test.describe('rules', { tag: '@pipelines' }, () => {
     await confirmDialog(page, app.t('rules-delete-title')).getByRole('button', { name: app.t('common-delete') }).click();
     await expect(row).toHaveCount(0);
   });
+
+  test('a rule tells that a device went silent', async ({ app, page, api, capture }) => {
+    const tag = Date.now().toString(36);
+    const device_id = `gateway-with-a-rather-long-name-${tag}`;
+    const name = `No news ${tag} ${'x'.repeat(60)}`;
+    const main = page.getByRole('main');
+    await app.goto('/rules');
+    await main.getByRole('button', { name: app.t('rules-add') }).click();
+    const form = dialog(page, app.t('rules-add'));
+    await form.getByRole('radio', { name: new RegExp(app.t('rules-kind-silence')) }).check();
+    await form.locator('#rule-name').fill(name);
+    await form.locator('#rule-device').fill(device_id);
+    await form.locator('#rule-silent').fill('15');
+    await capture('silence-form');
+    await form.getByRole('button', { name: app.t('pipe-save'), exact: true }).click();
+    await expect(form).toBeHidden();
+    const row = main.locator('tr').filter({ hasText: name });
+    await expect(row).toContainText(/\D15\D/);
+    await capture('silence-row');
+    const saved = (await api.list<any>('/rules')).find((r) => r.name === name);
+    expect(saved.condition.silent_minutes).toBe(15);
+    await api.delete(`/rules/${saved.id}`);
+  });
 });
