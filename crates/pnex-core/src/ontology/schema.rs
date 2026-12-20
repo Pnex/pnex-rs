@@ -374,6 +374,15 @@ pub struct Transition {
     pub approval: Vec<super::proposal::ApprovalStep>,
 }
 
+impl Transition {
+    /// Whether the org chooses who decides it (D1412): an agent or a flow makes it, and the
+    /// pack asks for no approval of its own.
+    #[must_use]
+    pub fn gated(&self) -> bool {
+        matches!(self.by, Some(Performer::Agent | Performer::Flow)) && self.approval.is_empty()
+    }
+}
+
 /// What the declared transitions say of a change from `old` to `new`.
 #[derive(Debug, PartialEq)]
 pub enum TransitionCheck<'a> {

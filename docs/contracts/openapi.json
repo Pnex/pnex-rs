@@ -40860,6 +40860,55 @@
         ],
         "type": "object"
       },
+      "TransitionRule": {
+        "additionalProperties": false,
+        "description": "Who decides when an agent or a flow makes one declared transition (D563,\nbusiness-automation.md D1412). Without a rule, one person decides.",
+        "properties": {
+          "automatic": {
+            "description": "Written at once, with the rights of who makes it.",
+            "type": "boolean"
+          },
+          "from": {
+            "description": "The value left; absent: the initial value, at creation.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "property": {
+            "description": "Key of the enum property.",
+            "type": "string"
+          },
+          "routing": {
+            "$ref": "#/components/schemas/Routing",
+            "description": "Steps of people, who is told, reminder, takeover and expiry."
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "property",
+          "to"
+        ],
+        "type": "object"
+      },
+      "TransitionRules": {
+        "additionalProperties": false,
+        "description": "The rules of one object type, kept by the org outside the type and its pack.",
+        "properties": {
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/TransitionRule"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "rules"
+        ],
+        "type": "object"
+      },
       "TransitionsSource": {
         "additionalProperties": false,
         "description": "The history of a property (crm.md D722): how far objects go\nand how long they stay. Its groups hold `reached`, `rate` and `days`.",
@@ -103659,6 +103708,181 @@
           }
         ],
         "summary": "Publish a new version of an object type",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/types/{key}/transition-rules": {
+      "get": {
+        "description": "The rules of the organization for the transitions of the type declared `by` an agent or a flow. A transition without a rule waits for one person.",
+        "operationId": "ontology_types_transition_rules_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Type key",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransitionRules"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology.schema:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read who decides the transitions of agents and flows",
+        "tags": [
+          "ontology"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "put": {
+        "description": "Replaces the rules of the type, for the changes to come: the proposals that wait keep their steps. `automatic` writes at once with the rights of who makes the change; otherwise it becomes a proposal, with the approval steps of `routing`, or decided by one person without any. A rule names a transition declared `by` an agent or a flow that asks for no approval of its own. The setting is kept outside the type: a new version of its pack does not change it. Org owner or admin only, and a person: a machine is refused.",
+        "operationId": "ontology_types_transition_rules_set",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Type key",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransitionRules"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransitionRules"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`rules.<n>`: no such transition, or named twice; `routing.<field>`: unknown member, team or role, or an impossible delay"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied`, also for a machine · `access-denied` (`args.permission` = `ontology.schema:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Choose who decides the transitions of agents and flows",
         "tags": [
           "ontology"
         ]

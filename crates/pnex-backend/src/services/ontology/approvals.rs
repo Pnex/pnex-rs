@@ -176,6 +176,47 @@ async fn approver<C: ConnectionTrait>(
     Ok(false)
 }
 
+/// The step that waits and the member who may approve it now; `None` without steps, once
+/// every step is done, or decided: the decision rules as before.
+async fn due<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    s: &State,
+    user: Option<i64>,
+) -> Result<Option<(usize, i64)>> {
+    let Some(current) = s.current().filter(|_| s.open) else {
+        return Ok(None);
+    };
+    let Some(user) = user else {
+        return Err(OntologyError::ProposalNotApprover);
+    };
+    if s.author == Some(user) {
+        return Err(OntologyError::ProposalOwn);
+    }
+    let who = &s.steps[current].who;
+    if s.given.iter().any(|g| g.1 == Some(user)) || !approver(db, org_id, who, user).await? {
+        return Err(OntologyError::ProposalNotApprover);
+    }
+    Ok(Some((current, user)))
+}
+
+/// Before the write of an acceptance, in its transaction: every approval was given, and the
+/// one `user` gives by accepting is recorded. The steps may have changed since [`approve`].
+pub(super) async fn complete<C: ConnectionTrait>(
+    txn: &C,
+    org_id: i64,
+    user: Option<i64>,
+    id: Uuid,
+    reason: Option<String>,
+) -> Result<()> {
+    let s = state(txn, org_id, id).await?;
+    match due(txn, org_id, &s, user).await? {
+        Some((step, _)) if !s.last_one(step) => Err(OntologyError::ProposalNotApprover),
+        Some((step, user)) => insert(txn, id, step as u32, Some(user), None, reason).await,
+        None => Ok(()),
+    }
+}
+
 /// A member approves proposal `id` (`proposals:decide` already checked). Refused when the
 /// member filed it (`proposal-own`), approved it already, or is not an approver of the
 /// current step (`proposal-not-approver`).
@@ -188,21 +229,9 @@ pub async fn approve(
 ) -> Result<Approved> {
     let txn = db.begin().await?;
     let s = state(&txn, org_id, id).await?;
-    let current = match s.current() {
-        Some(c) if s.open => c,
-        // No steps, every step done, or decided: the decision rules as before.
-        _ => return Ok(Approved::Final { step: None }),
+    let Some((current, user)) = due(&txn, org_id, &s, user).await? else {
+        return Ok(Approved::Final { step: None });
     };
-    let Some(user) = user else {
-        return Err(OntologyError::ProposalNotApprover);
-    };
-    if s.author == Some(user) {
-        return Err(OntologyError::ProposalOwn);
-    }
-    let who = &s.steps[current].who;
-    if s.given.iter().any(|g| g.1 == Some(user)) || !approver(&txn, org_id, who, user).await? {
-        return Err(OntologyError::ProposalNotApprover);
-    }
     if s.last_one(current) {
         return Ok(Approved::Final {
             step: Some(current as u32),
@@ -239,7 +268,8 @@ pub async fn restart<C: ConnectionTrait>(txn: &C, org_id: i64, id: Uuid) -> Resu
     Ok(())
 }
 
-/// Records the approval that let the decision run (after [`approve`] said `Final`).
+/// Records the approval that let the decision run (after [`approve`] said `Final`), unless
+/// [`complete`] did: a member approves once.
 pub async fn record_final(
     db: &DatabaseConnection,
     id: Uuid,

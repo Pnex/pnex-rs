@@ -1495,6 +1495,11 @@ async fn a_transition_is_made_by_its_performer() {
         assert_eq!(st, 201, "{o}");
         let id = o["id"].as_str().unwrap().to_string();
         let uuid: uuid::Uuid = id.parse().unwrap();
+        let (st, r) = call(&server, "PUT", "/api/v1/ontology/types/claim/transition-rules", &env.alice, org,
+            Some(json!({"rules": [
+                {"property": "status", "from": "open", "to": "triaged", "automatic": true},
+                {"property": "status", "from": "signed", "to": "sent", "automatic": true}]}))).await;
+        assert_eq!(st, 200, "{r}");
         let as_one = |performer| Actor { performer, ..Actor::manual(1, OrgMemberRole::Owner) };
         let set = |performer, status: &str, version| {
             let (db, actor) = (env.db.clone(), as_one(performer));
@@ -1558,6 +1563,230 @@ async fn a_transition_is_made_by_its_performer() {
 
         refused(set(Some(Performer::Agent), "sent", 3).await, Performer::Flow);
         set(Some(Performer::Flow), "sent", 3).await.unwrap();
+    })
+    .await;
+}
+
+/// business-automation.md D1412: the org chooses who decides a step made by an agent or a
+/// flow. Without a rule one person does; the steps of a rule hold whatever way it came.
+#[tokio::test]
+#[serial]
+async fn the_org_chooses_who_decides_a_transition_of_a_machine() {
+    use pnex_backend::models::_entities::sea_orm_active_enums::OrgMemberRole;
+    use pnex_backend::services::ontology::{objects, proposals, Actor, OntologyError};
+    use pnex_core::ontology::api::ObjectInput;
+    use pnex_core::ontology::proposal::{ProposalInput, ProposalKind};
+    use pnex_core::ontology::schema::Performer;
+    with_app(|server, env| async move {
+        let (_, me) = call(&server, "GET", "/api/v1/user-info", &env.alice, 0, None).await;
+        let org = me["orgs"][0]["id"].as_i64().unwrap();
+        let def = json!({"key": "claim", "name": "Claim",
+            "properties": [{"key": "status", "name": "Status", "kind": "enum",
+                "values": ["open", "triaged", "signed", "sent", "paid", "refused"], "transitions": [
+                {"from": "open", "to": "refused", "role": "owner"},
+                {"to": "open"},
+                {"from": "open", "to": "triaged", "by": "agent"},
+                {"from": "triaged", "to": "signed", "by": "human"},
+                {"from": "triaged", "to": "sent", "by": "flow"},
+                {"from": "sent", "to": "paid", "by": "agent",
+                 "approval": [{"who": {"kind": "role", "ref": "owner"}}]}]},
+                {"key": "checked", "name": "Checked", "kind": "enum", "values": ["no", "yes"], "transitions": [
+                {"to": "no"},
+                {"from": "no", "to": "yes", "by": "agent", "approval": [{"who": {"kind": "role", "ref": "owner"}}]}]}]});
+        let (st, t) = call(&server, "POST", "/api/v1/ontology/types", &env.alice, org, Some(json!({"def": def}))).await;
+        assert_eq!(st, 201, "{t}");
+        let body = |status: &str, version: Option<i64>| json!({"type_key": "claim", "title": "C-1",
+            "properties": {"status": status}, "expected_version": version});
+        let new = || async {
+            let (st, o) = call(&server, "POST", "/api/v1/ontology/objects", &env.alice, org, Some(body("open", None))).await;
+            assert_eq!(st, 201, "{o}");
+            o["id"].as_str().unwrap().parse::<uuid::Uuid>().unwrap()
+        };
+        let set = |performer, id, status: &str, version| {
+            let actor = Actor { performer: Some(performer), user_id: None, source_ref: "agent:a".into(),
+                ..Actor::manual(1, OrgMemberRole::Owner) };
+            let (db, input) = (env.db.clone(), body(status, Some(version)));
+            let input: ObjectInput = serde_json::from_value(input).unwrap();
+            async move { objects::update(&db, org, &actor, id, &input).await }
+        };
+        let filed = |r: Result<pnex_core::ontology::api::ObjectView, OntologyError>| match r {
+            Err(OntologyError::TransitionProposed(p)) => p,
+            r => panic!("not a proposal: {r:?}"),
+        };
+        let status = |id: uuid::Uuid| {
+            let (server, env) = (&server, &env);
+            async move {
+                let path = format!("/api/v1/ontology/objects/{id}");
+                call(server, "GET", &path, &env.alice, org, None).await.1["properties"]["status"].clone()
+            }
+        };
+        let accept = |p: uuid::Uuid, token: String| {
+            let server = &server;
+            async move {
+                let path = format!("/api/v1/proposals/{p}/decision");
+                call(server, "POST", &path, &token, org, Some(json!({"decision": "accept"}))).await
+            }
+        };
+        let mcp = common::mint_token(&common::TokenSpec {
+            sub: "00000000-0000-0000-0000-00000000000a".into(),
+            issuer: format!("{}/auth/v1/", std::env::var("RAUTHY_URL").unwrap()),
+            audience: json!(["pnex", "https://pnex.example.com/api/v1/mcp"]),
+            ..Default::default()
+        });
+        let path = "/api/v1/ontology/types/claim/transition-rules";
+        let rules = |token: String, rules: Value| {
+            let server = &server;
+            async move { call(server, "PUT", path, &token, org, Some(json!({"rules": rules}))).await }
+        };
+
+        // No rule: one person decides, never an AI client with the token of that person.
+        let id = new().await;
+        let p = filed(set(Performer::Agent, id, "triaged", 1).await);
+        assert_eq!(status(id).await, "open", "nothing written");
+        let (st, r) = accept(p, mcp.clone()).await;
+        assert_eq!((st, r["error"].as_str()), (403, Some("proposal-not-approver")), "{r}");
+        let (st, r) = accept(p, env.alice.clone()).await;
+        assert_eq!((st, r["status"].as_str()), (200, Some("accepted")), "{r}");
+        assert_eq!(status(id).await, "triaged");
+        filed(set(Performer::Flow, id, "sent", 2).await);
+
+        // Whoever asked the assistant is that person: an org of one is not stuck.
+        let asked = new().await;
+        let msg = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+            "name": "ontology_objects_update", "arguments": {"id": asked, "body": body("triaged", Some(1))}}});
+        let (st, r) = call(&server, "POST", "/api/v1/mcp", &env.alice, org, Some(msg)).await;
+        assert_eq!(st, 200, "{r}");
+        let (_, open) = call(&server, "GET", "/api/v1/proposals?status=proposed", &env.alice, org, None).await;
+        let p = open["results"].as_array().unwrap().iter()
+            .find(|p| p["refs"][0]["id"] == json!(asked)).unwrap_or_else(|| panic!("{open}"));
+        let (st, r) = accept(p["id"].as_str().unwrap().parse().unwrap(), env.alice.clone()).await;
+        assert_eq!((st, r["status"].as_str()), (200, Some("accepted")), "{r}");
+        assert_eq!(status(asked).await, "triaged");
+
+        // What a rule may name, and who sets it.
+        let auto = json!({"property": "status", "from": "open", "to": "triaged", "automatic": true});
+        let (st, r) = rules(mcp.clone(), json!([auto])).await;
+        assert_eq!((st, r["error"].as_str()), (403, Some("access-denied")), "{r}");
+        let validator = json!([{"who": {"kind": "agent", "ref": uuid::Uuid::new_v4()}}]);
+        for wrong in [
+            json!([{"property": "status", "from": "triaged", "to": "signed", "automatic": true}]),
+            json!([{"property": "status", "from": "sent", "to": "paid", "automatic": true}]),
+            json!([{"property": "status", "from": "open", "to": "paid"}]),
+            json!([auto, auto]),
+            json!([{"property": "status", "from": "open", "to": "triaged", "routing": {"approval": validator}}]),
+        ] {
+            let (st, r) = rules(env.alice.clone(), wrong.clone()).await;
+            assert_eq!(st, 400, "{wrong}: {r}");
+        }
+
+        // Automatic: written at once. A person still makes the step by hand.
+        let (st, r) = rules(env.alice.clone(), json!([auto])).await;
+        assert_eq!(st, 200, "{r}");
+        let id = new().await;
+        set(Performer::Agent, id, "triaged", 1).await.unwrap();
+        assert_eq!(status(id).await, "triaged");
+
+        // Asked while one person decides, accepted once the org asks for a chain (below).
+        let (st, r) = rules(env.alice.clone(), json!([])).await;
+        assert_eq!(st, 200, "{r}");
+        let me_id = env.db.query_one_raw(Statement::from_string(DbBackend::Postgres,
+            "SELECT id FROM users WHERE email = 'alice@example.com'")).await.unwrap().unwrap()
+            .try_get::<i64>("", "id").unwrap();
+        let late = new().await;
+        let asker = Actor { performer: Some(Performer::Agent), ..Actor::manual(me_id, OrgMemberRole::Owner) };
+        let input: ObjectInput = serde_json::from_value(body("triaged", Some(1))).unwrap();
+        let late_p = filed(objects::update(&env.db, org, &asker, late, &input).await);
+
+        // A chain of two people. It holds for a proposal the machine files itself, too.
+        let steps = json!([{"who": {"kind": "role", "ref": "owner"}}, {"who": {"kind": "role", "ref": "owner"}}]);
+        let chain = json!([{"property": "status", "from": "open", "to": "triaged",
+            "routing": {"approval": steps, "due_in_s": 3600}}]);
+        let (st, r) = rules(env.alice.clone(), chain.clone()).await;
+        assert_eq!(st, 200, "{r}");
+        let (_, read) = call(&server, "GET", path, &env.alice, org, None).await;
+        assert_eq!(read["rules"][0]["routing"]["due_in_s"], 3600, "{read}");
+        let id = new().await;
+        let p = filed(set(Performer::Agent, id, "triaged", 1).await);
+        let (st, r) = accept(p, mcp.clone()).await;
+        assert_eq!((st, r["error"].as_str()), (403, Some("proposal-not-approver")), "{r}");
+        let (st, r) = accept(p, env.alice.clone()).await;
+        assert_eq!((st, r["status"].as_str()), (200, Some("proposed")), "one of two: {r}");
+        assert!(r["due_at"].is_string(), "{r}");
+        let id = new().await;
+        let own = proposals::propose(&env.db, org, &ProposalInput {
+            kind: Some(ProposalKind::ObjectUpdate),
+            type_key: "claim".into(),
+            target_id: Some(id.to_string()),
+            values: json!({"status": "triaged"}).as_object().unwrap().clone(),
+            base_version: Some(1),
+            origin: "agent:a".into(),
+            ..Default::default()
+        }).await.unwrap().unwrap();
+        let (st, r) = accept(own, env.alice.clone()).await;
+        assert_eq!((st, r["approval"].as_array().map(Vec::len)), (200, Some(2)), "{r}");
+        assert_eq!(status(id).await, "open", "its steps come first");
+        // Nor do the steps its producer names, lighter than those of the org.
+        let other = new().await;
+        let light = proposals::propose(&env.db, org, &ProposalInput {
+            kind: Some(ProposalKind::ObjectUpdate),
+            type_key: "claim".into(),
+            target_id: Some(other.to_string()),
+            values: json!({"status": "triaged"}).as_object().unwrap().clone(),
+            base_version: Some(1),
+            origin: "flow:1@1:n".into(),
+            routing: serde_json::from_value(
+                json!({"approval": [{"who": {"kind": "role", "ref": "member"}}]})).unwrap(),
+            ..Default::default()
+        }).await.unwrap().unwrap();
+        let (st, r) = accept(light, env.alice.clone()).await;
+        assert_eq!((st, r["status"].as_str(), r["approval"].as_array().map(Vec::len)),
+            (200, Some("proposed"), Some(2)), "{r}");
+        assert_eq!(r["approvals"].as_array().map_or(0, Vec::len), 0, "no approval carried over: {r}");
+        // Steps not given do not count as given, whoever calls the service.
+        let boss = Actor::manual(me_id, OrgMemberRole::Owner);
+        let d = serde_json::from_value(json!({"decision": "accept"})).unwrap();
+        let r = proposals::decide(&env.db, org, &boss, light, &d).await;
+        assert!(matches!(r, Err(OntologyError::ProposalNotApprover)), "{r:?}");
+        assert_eq!(status(other).await, "open");
+        // Whoever asked stays out of a chain that came after.
+        let (st, r) = accept(late_p, env.alice.clone()).await;
+        assert_eq!((st, r["approval"].as_array().map(Vec::len)), (200, Some(2)), "{r}");
+        let (st, r) = accept(late_p, env.alice.clone()).await;
+        assert_eq!((st, r["error"].as_str()), (403, Some("proposal-own")), "{r}");
+        assert_eq!(status(late).await, "open");
+        // Steps named by a producer, given by a member.
+        let given = |target: uuid::Uuid, values: Value, role: &str| {
+            let p = ProposalInput {
+                kind: Some(ProposalKind::ObjectUpdate),
+                type_key: "claim".into(),
+                target_id: Some(target.to_string()),
+                values: values.as_object().unwrap().clone(),
+                base_version: Some(1),
+                origin: "flow:1@1:n".into(),
+                routing: serde_json::from_value(json!({"approval": [{"who": {"kind": "role", "ref": role}}]})).unwrap(),
+                ..Default::default()
+            };
+            let db = env.db.clone();
+            async move { proposals::propose(&db, org, &p).await.unwrap().unwrap() }
+        };
+        // They never stand for the role a transition asks.
+        let target = new().await;
+        let p = given(target, json!({"status": "refused"}), "member").await;
+        let member = Actor::manual(me_id, OrgMemberRole::Member);
+        let r = proposals::decide(&env.db, org, &member, p, &d).await;
+        assert!(matches!(r, Err(OntologyError::TransitionForbidden { .. })), "{r:?}");
+        let r = proposals::decide(&env.db, org, &boss, p, &d).await.unwrap();
+        assert_eq!(r.approvals.len(), 1, "recorded with the write: {r:?}");
+        // Two steps in one change: all the approvals are asked at once, never in turn.
+        let (st, o) = call(&server, "POST", "/api/v1/ontology/objects", &env.alice, org, Some(json!({
+            "type_key": "claim", "title": "C-2", "properties": {"status": "open", "checked": "no"}}))).await;
+        assert_eq!(st, 201, "{o}");
+        let target = o["id"].as_str().unwrap().parse().unwrap();
+        let p = given(target, json!({"status": "triaged", "checked": "yes"}), "owner").await;
+        let (st, r) = accept(p, env.alice.clone()).await;
+        assert_eq!((st, r["approval"].as_array().map(Vec::len)), (200, Some(3)), "{r}");
+        let (st, o) = call(&server, "PUT", &format!("/api/v1/ontology/objects/{id}"), &env.alice, org, Some(body("triaged", Some(1)))).await;
+        assert_eq!(st, 200, "a person by hand: {o}");
     })
     .await;
 }

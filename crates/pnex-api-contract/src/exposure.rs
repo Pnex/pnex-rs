@@ -847,6 +847,8 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "manifests_apply",
             "manifests_approvals_get",
             "manifests_approvals_set",
+            "ontology_types_transition_rules_get",
+            "ontology_types_transition_rules_set",
             "proposals_decide",
             "proposals_routing_update",
         ],

@@ -21,6 +21,7 @@ use crate::controllers::pagination::{self, PageParams};
 use crate::services::mcp::AppRouter;
 use crate::services::ontology::approvals::{self, Approved};
 use crate::services::ontology::proposals::{self, ExtraLink, Filter};
+use crate::services::ontology::OntologyError;
 
 pub fn routes() -> Routes {
     Routes::new()
@@ -353,6 +354,13 @@ async fn decide(
         Ok(p) => (p.kind, !p.approval.is_empty()),
         Err(e) => return onto_error(e),
     };
+    // The inbox is for people: an AI client never decides, and no machine gives an approval
+    // asked of a person.
+    use pnex_core::ontology::schema::Performer;
+    let person = org.performer == Some(Performer::Human);
+    if !person && (steps || org.performer == Some(Performer::Agent)) {
+        return onto_error(OntologyError::ProposalNotApprover);
+    }
     // Approvers approve what was proposed: corrected values would be a new proposal (D1064).
     if steps && body.values.is_some() {
         return Ok(super::field_error(
@@ -377,7 +385,7 @@ async fn decide(
         }
     }
     // Approval steps (D1064): an approval short of the last one only counts.
-    let user = Some(org.auth.user.id);
+    let user = person.then_some(org.auth.user.id);
     let reason = body
         .reason
         .as_deref()
@@ -416,6 +424,12 @@ async fn decide(
     };
     if last.is_none() || !decided.status().is_success() {
         return Ok(decided);
+    }
+    match proposals::get(&ctx.db, org.org.id, id).await {
+        // Other steps were asked for meanwhile: this approval was not one of them.
+        Ok(v) if v.status == ProposalStatus::Proposed => return shown(&ctx, &org, v).await,
+        Ok(_) => {}
+        Err(e) => return onto_error(e),
     }
     // The view shows the approval that let the decision run.
     approvals::record_final(&ctx.db, id, last, user, reason).await;

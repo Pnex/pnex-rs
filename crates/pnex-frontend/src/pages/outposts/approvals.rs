@@ -253,7 +253,7 @@ fn RuleDialog(
             RoutingEditor {
                 initial: rule.routing.clone(),
                 choices: choices.clone(),
-                expires_hours: 24,
+                expires_hours: Some(24),
                 on_change: move |r| built.set(r),
             }
             if tried() {

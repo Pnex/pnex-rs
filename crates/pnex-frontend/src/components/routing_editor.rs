@@ -57,8 +57,8 @@ struct Draft {
 pub fn RoutingEditor(
     initial: Routing,
     choices: AssigneeChoices,
-    /// Expiry of a request when the field is empty.
-    expires_hours: i64,
+    /// Expiry of a request when the field is empty; none: it waits without limit.
+    expires_hours: Option<i64>,
     on_change: Callback<Result<Routing, String>>,
 ) -> Element {
     let mut assignee = use_signal(|| initial.assignee.clone());
@@ -123,6 +123,10 @@ pub fn RoutingEditor(
     });
     let step_list = steps();
     let full = step_list.len() >= APPROVAL_STEPS_MAX;
+    let delays_help = match expires_hours {
+        Some(hours) => t!("outposts-approval-delays-help", hours : hours).to_string(),
+        None => t!("outposts-approval-delays-help-open").to_string(),
+    };
     rsx! {
         fieldset { class: "space-y-3",
             legend { class: FIELD_LABEL, {t!("outposts-approval-steps")} }
@@ -224,10 +228,10 @@ pub fn RoutingEditor(
                     id: "approval-expires",
                     label: t!("outposts-approval-expires").to_string(),
                     value: expires,
-                    placeholder: "{expires_hours}",
+                    placeholder: expires_hours.map(|h| h.to_string()).unwrap_or_default(),
                 }
             }
-            p { class: FIELD_HELP, {t!("outposts-approval-delays-help", hours : expires_hours)} }
+            p { class: FIELD_HELP, "{delays_help}" }
         }
         if !due().trim().is_empty() {
             fieldset { class: "space-y-2",

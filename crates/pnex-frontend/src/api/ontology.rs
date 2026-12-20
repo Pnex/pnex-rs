@@ -3,7 +3,7 @@
 use pnex_core::ontology::api::{
     ChangeView, LinkClose, LinkInput, LinkTypeView, LinkView, Neighborhood, ObjectImpact,
     ObjectInput, ObjectPath, ObjectTypeInput, ObjectTypeVersionView, ObjectTypeView, ObjectView,
-    OntologyQuery, PackView, QueryResult, SeriesView,
+    OntologyQuery, PackView, QueryResult, SeriesView, TransitionRules,
 };
 use pnex_core::ontology::LinkTypeDef;
 use reqwest::Method;
@@ -47,6 +47,20 @@ pub async fn delete_type(key: &str) -> Result<Option<()>, ApiError> {
 
 pub async fn type_versions(key: &str) -> Result<Vec<ObjectTypeVersionView>, ApiError> {
     client::request_all(&format!("{BASE}/types/{}/versions", urlencode(key))).await
+}
+
+/// Who decides the transitions made by agents and flows (D1412).
+pub async fn transition_rules(key: &str) -> Result<TransitionRules, ApiError> {
+    let path = format!("{BASE}/types/{}/transition-rules", urlencode(key));
+    client::request(Method::GET, &path, None).await
+}
+
+pub async fn set_transition_rules(
+    key: &str,
+    new: &TransitionRules,
+) -> Result<TransitionRules, ApiError> {
+    let path = format!("{BASE}/types/{}/transition-rules", urlencode(key));
+    client::request(Method::PUT, &path, body(new)).await
 }
 
 pub async fn create_outbox_consumer(

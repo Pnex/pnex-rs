@@ -9439,6 +9439,7 @@ outposts-approval-remind = Rappel après
 outposts-approval-due = Échéance après
 outposts-approval-expires = Expire après
 outposts-approval-delays-help = Vide : pas de rappel ni d'échéance, et la demande expire après { $hours } h. Le rappel vient avant l'échéance, l'expiration après.
+outposts-approval-delays-help-open = Vide : pas de rappel ni d'échéance, et la demande attend sans limite. Le rappel vient avant l'échéance, l'expiration après.
 outposts-approval-escalate = Après l'échéance, la demande passe à
 outposts-approval-edit = Règle : { $read }
 outposts-approval-delete = Supprimer la règle
@@ -9562,3 +9563,18 @@ machine-approval-title = Qui décide pour { $name }
 machine-approval-help = Quand ce compte envoie des fichiers YAML (pnex apply). Sans réglage, une personne décide dans À valider.
 machine-approval-automatic = Appliquer tout de suite, sans décision
 machine-approval-automatic-help = Ce compte écrit alors tout ce que ses rôles permettent, secrets compris. Une personne décide toujours du reste, et des accès (rôles, équipes, comptes de service).
+
+# Who decides the transitions of agents and flows (business-automation.md D1412)
+onto-rules-title = Qui décide
+onto-rules-help = Ces changements de valeur sont faits par un agent ou un flow. Sans réglage, une personne les accepte dans À valider. Une nouvelle version du pack garde ces réglages.
+onto-rules-step = Changement
+onto-rules-created = À la création
+onto-rules-by = Fait par
+onto-rules-by-agent = Agent
+onto-rules-by-flow = Flow
+onto-rules-decides = Qui décide
+onto-rules-automatic = Automatique
+onto-rules-edit = Qui décide : { $step }
+onto-rules-edit-help = Quand un agent ou un flow fait ce changement. Sans étape, un membre qui a le droit décide seul.
+onto-rules-automatic-label = Écrire tout de suite, sans décision
+onto-rules-automatic-help = Le changement s'applique avec les droits de son auteur, et l'historique de l'objet le garde. Les étapes ci-dessous ne servent alors pas.

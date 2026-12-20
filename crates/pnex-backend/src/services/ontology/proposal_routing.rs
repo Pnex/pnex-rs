@@ -45,6 +45,24 @@ pub async fn check<C: ConnectionTrait>(
     Ok(())
 }
 
+/// Forgets who is told when they left the org since the rule was set: the request still
+/// waits in the inbox. An approval step never goes away alone: filing is refused until an
+/// admin names someone else.
+pub async fn forget_gone<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    routing: &mut Routing,
+) -> Result<()> {
+    for told in [&mut routing.assignee, &mut routing.escalate_to] {
+        let Some(who) = told.as_ref() else { continue };
+        match check_assignee(db, org_id, who, "routing").await {
+            Err(OntologyError::Invalid { .. }) => *told = None,
+            checked => checked?,
+        }
+    }
+    Ok(())
+}
+
 /// Refuses an assignee that is not a member, a team or a role of the org (`field`).
 pub async fn check_assignee<C: ConnectionTrait>(
     db: &C,
