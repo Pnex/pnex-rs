@@ -191,6 +191,9 @@ pub const WRITE_ONLY: &[(&str, &str)] = &[("Secret", "value")];
 /// Fields, as (kind, field), that order something once instead of describing a
 /// state: no manifest holds them.
 pub const ORDERS: &[(&str, &str)] = &[
+    // What becomes of the stored values of one change (D1437), by a person only.
+    ("LinkType", "conversions"),
+    ("ObjectType", "conversions"),
     ("MediaStream", "clear_secret"),
     // A person confirms they read the text-mining conditions of the source.
     ("MediaStream", "tdm_checked"),
@@ -220,8 +223,12 @@ pub const NOT_CONFIG: &[(&str, &[&str])] = &[
         &["asr_models_create", "media_upload", "ml_models_create"],
     ),
     (
-        "personal: conversations and voices belong to a person",
-        &["ai_conversations_create", "voice_id_profiles_create"],
+        "personal: conversations, saved filters and voices belong to a person",
+        &[
+            "ai_conversations_create",
+            "ontology_object_sets_create",
+            "voice_id_profiles_create",
+        ],
     ),
     (
         "identity: enrolled by the machine or the person it names",

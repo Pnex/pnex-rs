@@ -365,7 +365,8 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Programme construit sur les données d'une org : par un compte de service (D433), ou par ses écrans dans PNeX (D506) | Application | Application | ni « intégration », ni « connecteur » (= fournisseur) |
 | Vue d'une application, avec sa version publiée (D507) | Écran | Screen | ni « page d'application » |
 | Valeur passée entre les widgets d'une application, le temps de la session (D509) | Variable | Variable | — |
-| Requête D185 enregistrée sous un nom par une application (D434) | Ensemble d'objets | Object set | pas « requête nommée » (= requête d'un pack, D948) |
+| Requête D185 enregistrée sous un nom par une application (D434) ou par l'org (D1441) | Ensemble d'objets | Object set | pas « requête nommée » (= requête d'un pack, D948) |
+| Requête D185 qu'une personne garde pour elle ou partage (D1440) | Filtre (enregistré) | Filter (saved) | pas « vue », pas « recherche sauvegardée » |
 | Vue d'un dossier : chaque acteur est un fil dans le temps (storyline) | Histoire | Story | ni l'historique des versions, ni la frise |
 | Événement d'un dossier qui déplace de l'argent (montant + payeur + bénéficiaire) | Versement | Payment | ni « paiement », ni « transaction » |
 | Vue d'un dossier : diagramme de Sankey des versements | Argent | Money | pas « Flux » (= streams) |

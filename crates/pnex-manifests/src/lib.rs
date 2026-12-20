@@ -904,6 +904,7 @@ fn reader(schema: &str) -> Option<fn(&Value) -> Option<Value>> {
         "RestSettings" => via::<c::connectors::RestSettings>,
         "RuleCondition" => via::<c::rules::RuleCondition>,
         "RuleProposal" => via::<c::rules::RuleProposal>,
+        "StreamDetection" => via::<c::detection::StreamDetection>,
         "TourDoc" => via::<c::TourDoc>,
         "WebhookSettings" => via::<c::connectors::WebhookSettings>,
         "WidgetTemplate" => via::<c::WidgetTemplate>,

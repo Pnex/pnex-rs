@@ -152,8 +152,16 @@ pub(super) fn filter_sql(
             format!("(o.properties ->> '{k}') = ANY({p})")
         }
         FilterOp::Eq | FilterOp::Ne => {
-            let doc = sql.bind(serde_json::json!({ k: f.value }).to_string());
-            let p = format!("o.properties @> {doc}::jsonb");
+            let mut is = |v: &Value| {
+                let doc = sql.bind(serde_json::json!({ k: v }).to_string());
+                format!("o.properties @> {doc}::jsonb")
+            };
+            let mut p = is(&f.value);
+            // A value typed in a form is text: it also finds the number or the boolean it says.
+            let said = f.value.as_str().map(serde_json::from_str::<Value>);
+            if let Some(Ok(v @ (Value::Number(_) | Value::Bool(_)))) = said {
+                p = format!("({p} OR {})", is(&v));
+            }
             if f.op == FilterOp::Eq {
                 p
             } else {

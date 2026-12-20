@@ -243,6 +243,7 @@ mod m20261219_000248_webhook_series;
 mod m20261220_000249_transition_rules;
 mod m20261220_000250_converted_history;
 mod m20261220_000251_action_runs;
+mod m20261220_000252_object_sets;
 mod m20261220_000260_detection_rules;
 mod m20261220_000261_stream_detection;
 mod m20261220_000262_detection_sources;
@@ -485,6 +486,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261220_000249_transition_rules::Migration),
             Box::new(m20261220_000250_converted_history::Migration),
             Box::new(m20261220_000251_action_runs::Migration),
+            Box::new(m20261220_000252_object_sets::Migration),
             Box::new(m20261220_000260_detection_rules::Migration),
             Box::new(m20261220_000261_stream_detection::Migration),
             Box::new(m20261220_000262_detection_sources::Migration),

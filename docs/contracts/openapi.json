@@ -22182,6 +22182,114 @@
         ],
         "type": "object"
       },
+      "ObjectSetInput": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "expected_version": {
+            "description": "The version read, to change one.",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "key": {
+            "description": "Makes it an object set of the org, named by this key; it never changes afterwards.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "query": {
+            "$ref": "#/components/schemas/OntologyQuery",
+            "description": "`limit` and `offset` are not kept."
+          },
+          "shared": {
+            "description": "Who may use a filter; a set is open to the whole org.",
+            "items": {
+              "$ref": "#/components/schemas/SetShare"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "query"
+        ],
+        "type": "object"
+      },
+      "ObjectSetView": {
+        "description": "Read model.",
+        "properties": {
+          "author": {
+            "description": "Display name of its author; absent once they left the org.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "editable": {
+            "description": "The caller may change, share and delete it.",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "key": {
+            "description": "Absent: a filter.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mine": {
+            "description": "The caller is its author.",
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "query": {
+            "$ref": "#/components/schemas/OntologyQuery"
+          },
+          "shared": {
+            "description": "Only its author and an admin read who else uses a filter.",
+            "items": {
+              "$ref": "#/components/schemas/SetShare"
+            },
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "query",
+          "mine",
+          "editable",
+          "version",
+          "updated_at"
+        ],
+        "type": "object"
+      },
       "ObjectTypeDef": {
         "description": "An object type (D176). Containment rules live on the type (D180).",
         "properties": {
@@ -28825,6 +28933,42 @@
             "description": "Items of this page.",
             "items": {
               "$ref": "#/components/schemas/ObjectRef"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_ObjectSetView": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/ObjectSetView"
             },
             "type": "array"
           }
@@ -38085,6 +38229,30 @@
           "metrics"
         ],
         "type": "object"
+      },
+      "SetShare": {
+        "description": "Who may use a filter, beside its author. It never gives access to an object.",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/SetShareKind"
+          },
+          "ref": {
+            "description": "User id (as text) or team UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "SetShareKind": {
+        "enum": [
+          "user",
+          "team",
+          "org"
+        ],
+        "type": "string"
       },
       "SettingsPatch": {
         "description": "Partial settings update — every field optional.",
@@ -101011,6 +101179,437 @@
         ]
       }
     },
+    "/api/v1/ontology/object-sets": {
+      "get": {
+        "description": "The saved queries the caller may use, by name: their own filters, those shared with them, their team or the org, and the object sets of the org (`key` present). Reading one gives no access to an object: run its `query` with `POST /api/v1/ontology/query`. Permission: ontology:read.",
+        "operationId": "ontology_object_sets_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only the queries that start from this object type.",
+            "in": "query",
+            "name": "type_key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_ObjectSetView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `ontology:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the saved filters and object sets",
+        "tags": [
+          "ontology"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "post": {
+        "description": "Saves an ontology query for its author. `shared` lets people, teams or the whole org use it. With `key`, it becomes an object set of the org, which needs `ontology:write`. Only a person shares a filter or names a set. The query is checked by running it. Permission: ontology.filters:write.",
+        "operationId": "ontology_object_sets_create",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectSetInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectSetView"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid field or query (field → token)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `ontology.filters:write`): the caller's role does not grant it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-already-exists`: the key is taken"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save a filter or an object set",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/object-sets/{id}": {
+      "delete": {
+        "description": "Deletes it for everyone who used it. Same rights as a change. Permission: ontology.filters:delete.",
+        "operationId": "ontology_object_sets_delete",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Id of the filter or set",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-author` · `access-denied` (`args.permission` = `ontology.filters:delete`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a filter or an object set",
+        "tags": [
+          "ontology"
+        ]
+      },
+      "get": {
+        "description": "One saved query the caller may use. Permission: ontology:read.",
+        "operationId": "ontology_object_sets_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Id of the filter or set",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectSetView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`, also when it is not shared with the caller"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a saved filter or object set",
+        "tags": [
+          "ontology"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "put": {
+        "description": "Replaces it, on the version that was read (`expected_version`). Its author changes it; an org owner or admin also changes any object set, and a shared filter whose author left the org, which then becomes theirs. Giving a `key` to a filter makes it an object set (`ontology:write`); a key never changes. Permission: ontology.filters:write.",
+        "operationId": "ontology_object_sets_update",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Id of the filter or set",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectSetInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectSetView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid field or query (field → token)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-author` · `access-denied` · `access-denied` (`args.permission` = `ontology.filters:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-version-conflict` (args `current`) · `ontology-already-exists`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a filter or an object set",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
     "/api/v1/ontology/objects": {
       "post": {
         "description": "Creates an object of an org type with a title and properties validated against the type; the change is journaled. Needs a writer role and the type's write role. System objects are created from their own pages, not here. Search first (`GET /search`, `POST /ontology/query`, `GET /ontology/external-ids`): the same thing must not exist twice.",
@@ -106380,7 +106979,7 @@
     },
     "/api/v1/orgs/{id}/members/{user_id}": {
       "delete": {
-        "description": "Needs `orgs.members:delete` (owner or admin); removing an owner also needs `orgs.owners:write` (owner) and never the last owner. Also deletes the member assistant conversations in this org and stops their connection shares there, as if turned off (D999). `X-Org-Id` must be the path org; leaving is `POST /api/v1/orgs/{id}/leave`.",
+        "description": "Needs `orgs.members:delete` (owner or admin); removing an owner also needs `orgs.owners:write` (owner) and never the last owner. Also deletes the member assistant conversations and unshared filters in this org and stops their connection shares there, as if turned off (D999). `X-Org-Id` must be the path org; leaving is `POST /api/v1/orgs/{id}/leave`.",
         "operationId": "orgs_members_remove",
         "parameters": [
           {

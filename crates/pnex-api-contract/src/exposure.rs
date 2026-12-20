@@ -337,6 +337,10 @@ pub const EXPOSED: &[&str] = &[
     "ontology_link_types_create",
     "ontology_link_types_list",
     "ontology_link_types_update",
+    "ontology_object_sets_create",
+    "ontology_object_sets_get",
+    "ontology_object_sets_list",
+    "ontology_object_sets_update",
     "ontology_objects_bindings",
     "ontology_objects_changes",
     "ontology_objects_evidence",
@@ -570,6 +574,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "api_services_remove",
             "named_request_collections_delete",
             "named_requests_delete",
+            "ontology_object_sets_delete",
             "ontology_outbox_consumers_delete",
             // Acknowledging makes the consumer skip the changes: they are lost to it.
             "ontology_outbox_ack",
