@@ -1044,6 +1044,73 @@ async fn a_pipeline_reads_the_history_of_git_repositories() {
     .await;
 }
 
+/// What a project publishes: its last tag, not what its branch became since.
+#[tokio::test]
+#[serial]
+async fn a_pipeline_reads_the_files_of_the_last_tag() {
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path().join("rules.git");
+        std::fs::create_dir_all(&dir).unwrap();
+        git(&dir, &["init", "-q", "-b", "main"]);
+        // `v1.10` holds a message: its own object points to the commit.
+        for (text, tag) in [
+            ("nine", &["tag", "v1.9"][..]),
+            ("ten", &["tag", "-a", "v1.10", "-m", "Ten"]),
+            ("later", &["tag", "nightly"]),
+        ] {
+            std::fs::write(dir.join("a.yml"), format!("title: {text}\n")).unwrap();
+            git(&dir, &["add", "."]);
+            git(&dir, &["commit", "-qm", text]);
+            git(&dir, tag);
+        }
+        let (port, _) = spawn_git(root.path().to_path_buf()).await;
+        let connector = json!({ "name": "forge", "kind": "git", "host": "127.0.0.1",
+            "port": port, "tls": false, "password": { "value": "tok" } });
+        let (s, c) = api
+            .call("POST", "/api/v1/connectors", Some(connector))
+            .await;
+        assert_eq!(s, 201, "{c}");
+        let doc = |tag: &str| {
+            json!({ "key": "published", "steps": [
+                { "connector": { "as": "raw", "name": "forge", "git": {
+                    "repositories": ["rules.git"], "latest_tag": tag, "contents": true } } },
+                { "read": { "as": "files", "from": "raw", "format": "code",
+                    "records": "contents" } },
+                { "write": { "from": "files",
+                    "table": { "name": "published", "replace": true } } }
+            ] })
+            .to_string()
+        };
+        let p = api.save("published", &doc("v*")).await;
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
+        let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
+        let table = list["results"].as_array().unwrap().iter();
+        let table = table.clone().find(|d| d["name"] == "published").unwrap();
+        let sample = format!("/api/v1/datasets/{}/sample", table["id"].as_str().unwrap());
+        let (_, rows) = api.call("GET", &sample, None).await;
+        let shown = rows.to_string();
+        assert!(shown.contains("title: ten"), "{rows}");
+        assert!(shown.contains("\"v1.10\""), "{rows}");
+
+        api.update(&p, &doc("r*")).await;
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(
+            (&r["state"], &r["code"]),
+            (&json!("failed"), &json!("connector-git-tag")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
 fn signature(secret: &str, body: &[u8]) -> String {
     use hmac::{Hmac, KeyInit, Mac};
     let mut mac = Hmac::<sha2::Sha256>::new_from_slice(secret.as_bytes()).unwrap();
@@ -1209,9 +1276,15 @@ async fn a_webhook_keeps_signed_calls_for_a_pipeline() {
 /// These tests close the steps themselves: the sweep of the server would do it in the middle.
 async fn hold_webhook_closing(ctx: &loco_rs::app::AppContext) {
     use pnex_backend::services::flow_cluster::store::try_lease;
-    pnex_backend::services::singleton::release_all(&ctx.db).await;
-    let mine = try_lease(&ctx.db, "task:webhook-series", "test", 600_000).await;
-    assert!(mine.unwrap(), "the sweep took its turn back");
+    // The sweep may take its turn back between the two.
+    for _ in 0..20 {
+        pnex_backend::services::singleton::release_all(&ctx.db).await;
+        let mine = try_lease(&ctx.db, "task:webhook-series", "test", 600_000).await;
+        if mine.unwrap() {
+            return;
+        }
+    }
+    panic!("the sweep kept its turn");
 }
 
 #[tokio::test]

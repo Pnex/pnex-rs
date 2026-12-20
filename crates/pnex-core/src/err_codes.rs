@@ -1392,6 +1392,8 @@ pub const DETECTION_RULE_VERSION_CONFLICT: &str = "detection-rule-version-confli
 pub const DETECTION_RULE_LIMIT: &str = "detection-rule-limit";
 /// The detection rules of the org take their processor: try again.
 pub const DETECTION_RULES_BUSY: &str = "detection-rules-busy";
+/// Other rules answer the filters than when the list was read.
+pub const DETECTION_RULES_CHANGED: &str = "detection-rules-changed";
 /// Dashboard widget violations.
 pub const WIDGET_INVALID: &str = "widget-invalid";
 /// Tour document violations.
@@ -1531,6 +1533,7 @@ pub const ALL: &[&str] = &[
     DETECTION_RULE_VERSION_CONFLICT,
     DETECTION_RULE_LIMIT,
     DETECTION_RULES_BUSY,
+    DETECTION_RULES_CHANGED,
     WIDGET_INVALID,
     TOUR_INVALID,
     ANNOTATION_LAYER_INVALID,

@@ -9997,6 +9997,10 @@
           "updated_at": {
             "format": "date-time",
             "type": "string"
+          },
+          "upstream": {
+            "$ref": "#/components/schemas/DetectionUpstream",
+            "description": "Absent: the org wrote it."
           }
         },
         "required": [
@@ -10084,6 +10088,28 @@
         },
         "type": "object"
       },
+      "DetectionSwitchProblem": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "violations": {
+            "items": {
+              "$ref": "#/components/schemas/DetectionViolation"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "violations"
+        ],
+        "type": "object"
+      },
       "DetectionTest": {
         "properties": {
           "document": {
@@ -10124,6 +10150,66 @@
           "matched",
           "fields",
           "missing"
+        ],
+        "type": "object"
+      },
+      "DetectionUpstream": {
+        "description": "The repository a rule came from, and where the rule of the org stands beside it (D1471).",
+        "properties": {
+          "gone": {
+            "description": "The source no longer has the rule.",
+            "type": "boolean"
+          },
+          "modified": {
+            "description": "The org changed the text it took.",
+            "type": "boolean"
+          },
+          "newer": {
+            "description": "The Sigma rule as the source has it now, when the org has not taken it yet.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "repository": {
+            "type": "string"
+          },
+          "version": {
+            "description": "The tag or the branch last read.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repository",
+          "version",
+          "path",
+          "modified",
+          "gone"
+        ],
+        "type": "object"
+      },
+      "DetectionViolation": {
+        "description": "A problem of a document: where, a machine code, and the words of the Sigma reader.",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "code"
         ],
         "type": "object"
       },
@@ -33685,7 +33771,8 @@
           "dataset_mark",
           "instruction_version",
           "outpost_read",
-          "manifest_apply"
+          "manifest_apply",
+          "detection_rule_update"
         ],
         "type": "string"
       },
@@ -39292,6 +39379,51 @@
         },
         "required": [
           "audio_ms"
+        ],
+        "type": "object"
+      },
+      "SwitchDetectionRules": {
+        "description": "`POST /detection-rules/enable`.",
+        "properties": {
+          "enabled": {
+            "description": "Turn the rules on, or off.",
+            "type": "boolean"
+          },
+          "expected_count": {
+            "description": "How many rules the list shows with these filters: another number is refused.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "expected_count"
+        ],
+        "type": "object"
+      },
+      "SwitchedDetectionRules": {
+        "properties": {
+          "changed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "problems": {
+            "description": "The first of them, by title.",
+            "items": {
+              "$ref": "#/components/schemas/DetectionSwitchProblem"
+            },
+            "type": "array"
+          },
+          "refused": {
+            "description": "The rules left as they were, such as a template without its values.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "changed",
+          "refused",
+          "problems"
         ],
         "type": "object"
       },
@@ -62134,7 +62266,7 @@
     },
     "/api/v1/detection-rules": {
       "get": {
-        "description": "The detection rules of the org by title, each with its YAML document, its severity, its author and the events it reads (detection-rules.md D1460). Requires `detections:read`. Paginated (`limit`/`offset`), filtered by `search` (title, key or source), `level`, `enabled` and `label`.",
+        "description": "The detection rules of the org by title, each with its YAML document, its severity, its author and the events it reads (detection-rules.md D1460). Requires `detections:read`. Paginated (`limit`/`offset`), filtered by `search` (title, key or source), `level`, `enabled`, `tag` (an ATT&CK technique, `attack.t1070`) and `label`. `upstream` says which repository a rule follows, whether the org changed it, and the newer text of its source.",
         "operationId": "detection_rules_list",
         "parameters": [
           {
@@ -62199,6 +62331,15 @@
             "required": false,
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "description": "Only those with this tag: `attack.t1070` keeps `attack.t1070.001` too.",
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -62348,6 +62489,168 @@
           }
         ],
         "summary": "Create a detection rule",
+        "tags": [
+          "detection-rules"
+        ]
+      }
+    },
+    "/api/v1/detection-rules/enable": {
+      "post": {
+        "description": "Applies to the rules that `search`, `level`, `tag` and `label` keep and that are not in this state yet (`limit`, `offset` and `enabled` are ignored); each gets a new version. `expected_count` is the number the list shows with these filters: another number changes nothing. A rule that cannot be on, such as a template without its values, stays off and is told in `problems`. Requires `detections:write`, and a person.",
+        "operationId": "detection_rules_enable",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Label filter `name` / `name:value` (D218), several comma-separated terms all required.",
+            "in": "query",
+            "name": "label",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Part of the name (case-insensitive).",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only this severity.",
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/DetectionLevel"
+            }
+          },
+          {
+            "description": "Only the rules that are on, or off.",
+            "in": "query",
+            "name": "enabled",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Only those with this tag: `attack.t1070` keeps `attack.t1070.001` too.",
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchDetectionRules"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SwitchedDetectionRules"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid `label` filter"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `detections:write`): the caller's role does not grant it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rules-changed` (args `expected`, `current`) · `detection-rule-limit`"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rules-busy`: the rules of the org take their processor"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn on or off every rule the filters keep",
         "tags": [
           "detection-rules"
         ]
@@ -111680,7 +111983,7 @@
             }
           },
           {
-            "description": "Only these kinds, comma-separated: `object_create`, `object_update`, `link_create`,\n`link_update`, `link_close`, `case_event`, `voice_span`, `object_erase`, `tool_call`,\n`dataset_mark`.",
+            "description": "Only these kinds, comma-separated: `object_create`, `object_update`, `link_create`,\n`link_update`, `link_close`, `case_event`, `voice_span`, `object_erase`, `tool_call`,\n`dataset_mark`, `instruction_version`, `outpost_read`, `manifest_apply`,\n`detection_rule_update`.",
             "in": "query",
             "name": "kind",
             "required": false,

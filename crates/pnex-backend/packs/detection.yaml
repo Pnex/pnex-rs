@@ -1,0 +1,24 @@
+# Pack "Detection rules" (detection-rules.md D1455, D1456): the public Sigma rules, brought by
+# a pipeline from their git repository. PneX ships none of them; their licence, the Detection
+# Rule License, asks to name the author of a rule wherever it matches. A rule arrives off:
+# installing the pack detects nothing by itself.
+# Without access to the internet, point the connector `sigma_rules` at a copy of the
+# repository inside the network.
+key: detection
+name: Detection rules
+names: {fr: "Règles de détection"}
+version: "1.0.0"
+description: The public Sigma rules of SigmaHQ, kept up to date from their repository. Each arrives turned off.
+descriptions: {fr: "Les règles Sigma publiques de SigmaHQ, tenues à jour depuis leur dépôt. Chacune arrive désactivée."}
+connectors:
+  - { name: sigma_rules, kind: git, host: github.com, port: 443 }
+imports:
+  - name: Sigma rules (SigmaHQ)
+    source: file
+    recurrence: { start: "2026-01-01", every: 1, unit: week }
+    mapping:
+      key: detection_sigma
+      pipeline: detection/sigma
+      name: Sigma rules
+      names: {fr: "Règles Sigma"}
+      description: The rules of the last version SigmaHQ published. A run without a newer version changes nothing.

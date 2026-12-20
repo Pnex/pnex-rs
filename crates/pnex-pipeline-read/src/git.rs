@@ -317,7 +317,9 @@ pub(crate) fn each_file(
 }
 
 fn branch_of(head: &str) -> &str {
-    head.strip_prefix("refs/heads/").unwrap_or(head)
+    head.strip_prefix("refs/heads/")
+        .or_else(|| head.strip_prefix("refs/tags/"))
+        .unwrap_or(head)
 }
 
 /// An entry as a tree or as a file: a name may go from one to the other.

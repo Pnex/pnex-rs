@@ -4,13 +4,21 @@ title: Detection rules
 kind: feature
 pages: /detection-rules
 nodes:
-err_codes: outpost-detections-closed, hook-rules-slow, detection-rules-busy, detection-rule-invalid, detection-rule-not-found, detection-rule-key-taken, detection-rule-version-conflict, detection-rule-limit
+err_codes: outpost-detections-closed, hook-rules-slow, detection-rules-busy, detection-rules-changed, detection-rule-invalid, detection-rule-not-found, detection-rule-key-taken, detection-rule-version-conflict, detection-rule-limit
 tools: list_detection_rules, get_detection_rule, test_detection_rule, create_detection_rule, update_detection_rule
-tags: detection, règle de détection, sigma, siem, soc, security, sécurité, attack, mitre, log, journal, threat, menace, yaml
+tags: detection, règle de détection, sigma, sigmahq, siem, soc, security, sécurité, attack, mitre, log, journal, threat, menace, yaml
 ---
 A detection rule describes a suspicious event, in the public Sigma format. Open **Automation › Detection rules**. Everyone reads them; a member creates, edits, turns on and deletes.
 
 **Create.** **New detection rule** takes the text of a Sigma rule: paste one, or change the example. PneX keeps the text word for word, comments included, and the rule starts off.
+
+**Bring the public rules.** Install the pack **Detection rules** (**Ontology › Packs**). It adds the connector `sigma_rules` and the pipeline **Sigma rules (SigmaHQ)**, which reads the last version SigmaHQ published, once a week. Run it once from **Pipelines** to have the rules now. Each arrives **off**: installing the pack detects nothing by itself. Without access to the internet, change the host of the connector to a copy of the repository. A repository of your own works the same way: a pipeline reads its files (`format: code`, `records: contents`) and writes them with `write: {from: …, detections: {}}`.
+
+**When the source changes a rule.** A rule that is off and that nobody changed takes the new text by itself. A rule that is on, or that your organization changed, keeps its text: **To validate** gets a proposal with the difference. Accepting writes the new text and keeps `enabled` and `values`. A rule the source took away is marked, and if it is on, a proposal asks to turn it off. The editor shows the source, and **Put the source's text in the editor** takes it later.
+
+**Turn many on.** Filter the list (severity, label, text, ATT&CK technique such as `attack.t1070`), choose the state **Off**, then press **Turn on these … rules**. A template without its values stays off and is named. The state **On** gives the button that turns them off. Only a person does it.
+
+**Make it yours.** Change the rule itself, and PneX never overwrites your text. Or **Copy to a new rule**, which no longer follows the source.
 
 **Try it.** In the editor, paste one event as JSON and press **Try**. The answer says whether the rule matches, which values made it match, and which fields the rule reads that the event does not carry. A field with another name never matches and gives no error: read that list first. Neither the event nor the try is kept.
 
@@ -45,5 +53,8 @@ The licence of the public Sigma rules asks to keep their author: PneX shows it b
 - **A rule that is on finds nothing live.** Check that its source fits the stream, then read **Fields never seen in these events** and give the other names.
 - ***detection-rule-key-taken*.** A rule has this key already: change `metadata.name`, or the title of a pasted rule.
 - ***detection-rule-version-conflict*.** Someone saved the rule since it was opened: copy your text, reload the page, then put your changes back.
+- ***detection-rules-changed*.** The list no longer has the number of rules you confirmed: look at it again, then press the button.
+- **Files are left out of an import.** The steps of the run name each file: the same identifier twice, a file that is not one Sigma rule, or a value that looks like a secret. Such a value is hidden on reading, and the rule would then match everything: write that rule by hand.
+- **A deleted rule came back.** Its source still has it: leave it off instead.
 - ***detection-rule-not-found*.** The rule was deleted.
 - ***detection-rule-limit*.** The organization holds 10,000 detection rules: delete some first.

@@ -113,6 +113,7 @@ flowchart LR
   gov[Gouvernance : dataset_mark] --> T
   op[Lecture à accorder : outpost_read] --> T
   mf[Manifestes d'une machine : manifest_apply] --> T
+  dr[Source d'une règle de détection : detection_rule_update] --> T
   voix[speech_attributions origine voice] -.lecture.-> boite[Boîte « À valider »]
   T --> boite
 ```
@@ -126,6 +127,7 @@ Le pack ne déclare plus d'état `to_validate`. Il déclare qui propose.
 - **Voix** : la boîte lit `speech_attributions` d'origine `voice` (`kind = voice_span`) en lecture seule. La décision reste dans la relecture du média, et la décision commune répond 404. La voix est lue sur place, elle n'est pas copiée dans la table des propositions.
 - **Lecture d'une source privée** : `outpost_read`, demandée par une personne ou un agent depuis un dossier (`it-operations.md` D1336). Une règle d'org ne l'accepte jamais. Seul un agent validateur nommé dans la règle d'accord de l'outpost peut l'accepter seul (D1345).
 - **Manifestes d'une machine** : `manifest_apply`, déposée par un compte de service (`api.md` D1355). Accepter applique tous les fichiers avec les droits du décideur. Une règle d'org ne l'accepte jamais.
+- **Règle de détection** : `detection_rule_update`, déposée par le pipeline qui suit un dépôt (`detection-rules.md` D1471). Accepter demande `detections:write`. Une règle d'org ne l'accepte jamais.
 - **Autres kinds** : `tool_call` (écriture d'un agent interne, `agents.md` D785, porte D563), `object_erase` (effacement de données personnelles, `crm.md` D445), `dataset_mark` (marquage d'une Table, `governance.md` D804). Une règle d'org ne les accepte jamais.
 
 ### 3.4 Acceptation automatique (D377)
@@ -427,7 +429,7 @@ Choix de Shan, 2026-12-10. « Corriger et accepter » remplace les valeurs de pr
 - **Routage d'un producteur** : `routing` = `{assignee, due_in_s, remind_in_s, expires_in_s, escalate_to, approval}`, dans `ProposalInput` et dans la configuration des nœuds `object_upsert` et `link_upsert` (avec `propose`). Le service `proposal_routing` balaie la relance, l'échéance et l'expiration chaque minute. Chaque étape, l'envoi et une réassignation mettent un avis dans la cloche du destinataire (`notifications.md` D1067). Un avis à une équipe ou à un rôle part à chaque membre.
 
 - **Écriture retour (`ontology.md` D1069)** : une proposition `object_update` garde à sa création les valeurs qu'elle remplace (colonne `before`). `changes` donne, pour une création ou une modification d'objet, chaque clé avec sa valeur avant et après. `writes_to` nomme les systèmes externes où une proposition ouverte sera écrite. `write_backs` donne l'état de chaque écriture d'une proposition acceptée : `waiting`, `sending`, `written`, `conflict` ou `failed`, avec un code de motif.
-- **Kinds** : `object_create`, `object_update`, `link_create`, `link_update`, `link_close`, `case_event`, `voice_span` (lu, jamais stocké), `object_erase`, `tool_call`, `dataset_mark`, `instruction_version` (D1138, D1175).
+- **Kinds** : `object_create`, `object_update`, `link_create`, `link_update`, `link_close`, `case_event`, `voice_span` (lu, jamais stocké), `object_erase`, `tool_call`, `dataset_mark`, `instruction_version` (D1138, D1175), `outpost_read`, `manifest_apply`, `detection_rule_update`.
 - **Statuts** : `proposed`, `accepted`, `rejected`, `superseded`, `expired`.
 - **Origines** : `import:<id>@<run>`, `flow:<id>@<version>:<node>`, `detector:<clé>`, `llm:<modèle>`, `agent:<id>`, `assistant`, `manual:<membre>` et `assistant:<membre>` (une transition à approbation, D1062).
 - **Codes d'erreur** : `proposal-decided`, `proposal-own`, `proposal-not-approver`,

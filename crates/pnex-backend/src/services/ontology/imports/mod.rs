@@ -801,6 +801,7 @@ fn copy_of(
             proposals: None,
             media: None,
             ask: None,
+            detections: None,
         })
     };
     let mut doc = match &m.pipeline {
@@ -809,15 +810,16 @@ fn copy_of(
                 .iter()
                 .find(|s| s.id() == *id)?;
             let mut doc = sp.doc.clone();
-            let at = doc
-                .steps
-                .iter()
-                .position(|s| matches!(s, Step::Write(w) if w.table.is_some()))?;
-            let Step::Write(w) = &doc.steps[at] else {
-                return None;
-            };
-            let from = w.from.clone();
-            doc.steps.insert(at + 1, objects(from));
+            let table = doc.steps.iter().enumerate().find_map(|(i, s)| match s {
+                Step::Write(w) if w.table.is_some() => Some((i, w.from.clone())),
+                _ => None,
+            });
+            match table {
+                Some((at, from)) => doc.steps.insert(at + 1, objects(from)),
+                // Detection rules are no objects: the pipeline writes them itself.
+                None if doc.writes_detections() => {}
+                None => return None,
+            }
             // In an org's document a bare name is the org's function.
             for s in &mut doc.steps {
                 if let Step::Call(c) = s {
@@ -984,10 +986,13 @@ mod tests {
                 let yaml = serde_json::to_string_pretty(&doc).unwrap();
                 crate::services::pipelines::checked(&yaml)
                     .unwrap_or_else(|e| panic!("{}: {}: {e:?}", pack.key, p.name));
-                assert!(doc
-                    .steps
-                    .iter()
-                    .any(|s| matches!(s, Step::Write(w) if w.objects.is_some())));
+                let objects = |s: &Step| matches!(s, Step::Write(w) if w.objects.is_some());
+                assert!(
+                    doc.steps.iter().any(objects) || doc.writes_detections(),
+                    "{}: {}",
+                    pack.key,
+                    p.name
+                );
                 assert!(doc
                     .steps
                     .iter()

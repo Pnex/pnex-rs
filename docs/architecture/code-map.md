@@ -312,6 +312,7 @@ L'horaire n'est pas dans ce document : un pipeline d'org le reçoit par `PUT /pi
 | `links` | un usage relié à son symbole dans le dépôt, avec son niveau (§3.6) |
 | `names` | un nom partagé, fourni ou utilisé par un dépôt (§3.7) |
 | `passages` | un morceau de code, pour la recherche |
+| `contents` | un fichier texte entier, avec le nombre de secrets masqués (`masked`) |
 
 ### 6.3 Questions livrées
 

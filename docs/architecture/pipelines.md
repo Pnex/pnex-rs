@@ -472,7 +472,8 @@ Un connecteur `git` désigne un serveur git : un hôte, un port, TLS et un jeton
 - Sans `refs`, PneX lit la branche par défaut.
 - Le serveur télécharge l'historique, sans le contenu des fichiers si le serveur git le permet. Il ne décode rien.
 - Le worker décode le fichier sans réseau. `records` vaut `commits`, `changes` ou `files`.
-- Avec `contents: true`, l'étape prend les fichiers actuels de chaque branche, sans l'historique. Le format `code` les lit : `records` vaut `files`, `symbols`, `references`, `links`, `names` ou `passages`.
+- Avec `contents: true`, l'étape prend les fichiers actuels de chaque branche, sans l'historique. Le format `code` les lit : `records` vaut `files`, `symbols`, `references`, `links`, `names`, `passages` ou `contents` (chaque fichier texte entier).
+- Avec `latest_tag: "v*"` à la place de `refs`, l'étape lit l'étiquette la plus récente qui correspond au motif. Les nombres du nom se comparent comme des nombres : `v1.10` suit `v1.9`.
 - Si aucune branche n'a bougé, l'étape ne donne aucun fichier et les Tables restent telles quelles.
 - Si une branche a bougé, l'étape relit tous ses dépôts.
 
@@ -1385,7 +1386,7 @@ Une table de travail vit le temps du run, en mémoire ou dans un fichier tempora
 `call` dans le worker, sans réseau ni secret. Un `call` répété devient un lecteur.
 
 ### D941 — Cibles d'écriture
-`table`, `objects`, `time_ranges`, `proposals`, `media`, `ask`. Pas de cible `series` (choix de Shan, 2026-11-23) : une série s'écrit en `table` et se lit en `sql`. Les champs du mapping par source sont supprimés.
+`table`, `objects`, `time_ranges`, `proposals`, `media`, `ask`, `detections` (règles de détection, `detection-rules.md` D1471). Pas de cible `series` (choix de Shan, 2026-11-23) : une série s'écrit en `table` et se lit en `sql`. Les champs du mapping par source sont supprimés.
 
 ### D942 — Hôtes déclarés, secrets par connecteur
 `hosts` obligatoires, egress par adresse. Un pipeline de pack peut nommer une clé du coffre, envoyée à ses seuls hôtes.

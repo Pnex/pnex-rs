@@ -2,7 +2,7 @@
 
 use pnex_core::detection::{
     CreateDetectionRule, DetectionRule, DetectionRuleVersion, DetectionTest, DetectionTestResult,
-    UpdateDetectionRule,
+    SwitchDetectionRules, SwitchedDetectionRules, UpdateDetectionRule,
 };
 use pnex_core::Paginated;
 use reqwest::Method;
@@ -45,6 +45,21 @@ pub async fn update(id: &str, expected: i32, document: String) -> Result<Detecti
         document,
     };
     client::request(Method::PATCH, &format!("{BASE}/{id}"), body(&input)).await
+}
+
+/// Turns on, or off, every rule these filters keep; `expected`: how many the list shows.
+pub async fn switch(
+    filters: &[(&str, &str)],
+    enabled: bool,
+    expected_count: i64,
+) -> Result<SwitchedDetectionRules, ApiError> {
+    let all: Vec<(&str, Option<&str>)> = filters.iter().map(|(k, v)| (*k, Some(*v))).collect();
+    let query = client::filter_query(&all);
+    let input = SwitchDetectionRules {
+        enabled,
+        expected_count,
+    };
+    client::request(Method::POST, &format!("{BASE}/enable{query}"), body(&input)).await
 }
 
 pub async fn delete(id: &str) -> Result<(), ApiError> {

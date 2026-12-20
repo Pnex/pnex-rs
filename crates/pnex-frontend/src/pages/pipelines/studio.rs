@@ -1026,8 +1026,27 @@ fn RunSteps(steps: Vec<pnex_core::ingest::IngestStepView>) -> Element {
                     }
                     if let Some(c) = s.manifest.get("written").and_then(|w| w.get("counts")) {
                         WrittenCounts { counts: serde_json::from_value(c.clone()).unwrap_or_default() }
+                        LeftOut { written: s.manifest["written"].clone() }
                     }
                 }
+            }
+        }
+    }
+}
+
+/// The rows a write left out, with why.
+#[component]
+fn LeftOut(written: serde_json::Value) -> Element {
+    let issues: Vec<pnex_core::ontology::import::RowIssue> =
+        serde_json::from_value(written["warnings"].clone()).unwrap_or_default();
+    let total = written["counts"]["warnings"].as_u64().unwrap_or_default() as usize;
+    rsx! {
+        if !issues.is_empty() {
+            Issues {
+                title: t!("pipe-objects-warnings").to_string(),
+                issues,
+                total,
+                tone: "text-slate".to_string(),
             }
         }
     }

@@ -1472,6 +1472,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("notebooks_versions", Access::Org("notebooks:read")),
     ("detection_rules_create", Access::Org("detections:write")),
     ("detection_rules_delete", Access::Org("detections:delete")),
+    ("detection_rules_enable", Access::Org("detections:write")),
     ("detection_rules_get", Access::Org("detections:read")),
     ("detection_rules_list", Access::Org("detections:read")),
     ("detection_rules_test", Access::Org("detections:write")),

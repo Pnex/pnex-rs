@@ -38,6 +38,7 @@ pub mod datasets;
 pub mod db_lock;
 pub mod decide;
 pub mod detection_rules;
+pub mod detection_sources;
 pub mod device_bus;
 pub mod device_liveness;
 pub mod device_pki;

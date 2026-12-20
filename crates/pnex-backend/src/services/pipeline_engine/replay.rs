@@ -188,6 +188,10 @@ impl Sink for Memory {
         Ok(rows.len() as u64)
     }
 
+    async fn detections(&mut self, rows: Vec<Map<String, Value>>) -> Result<u64, Failure> {
+        Ok(rows.len() as u64)
+    }
+
     async fn media(
         &mut self,
         _: &pnex_core::pipeline::doc::MediaTarget,

@@ -245,6 +245,7 @@ mod m20261220_000250_converted_history;
 mod m20261220_000251_action_runs;
 mod m20261220_000260_detection_rules;
 mod m20261220_000261_stream_detection;
+mod m20261220_000262_detection_sources;
 
 pub struct Migrator;
 
@@ -486,6 +487,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261220_000251_action_runs::Migration),
             Box::new(m20261220_000260_detection_rules::Migration),
             Box::new(m20261220_000261_stream_detection::Migration),
+            Box::new(m20261220_000262_detection_sources::Migration),
         ]
     }
 }

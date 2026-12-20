@@ -254,3 +254,192 @@ async fn detection_rules_are_versioned_documents() {
     )
     .await;
 }
+
+/// The files of a repository become rules that are off; a newer text waits for a person once
+/// the rule runs or the org changed it.
+#[tokio::test]
+#[serial]
+async fn a_repository_never_overwrites_the_org() {
+    const OTHER: &str = "00000000-0000-0000-0000-00000000000b";
+    use pnex_backend::services::detection_sources::write;
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    unsafe { std::env::set_var("PNEX_FLOW_ENABLED", "false") };
+    let id = "00000000-0000-0000-0000-00000000000a";
+    let alice = common::valid_token(&base, id, "alice", "alice@example.com");
+    loco_rs::testing::request::request_with_config::<App, _, _>(
+        RequestConfigBuilder::new().build(),
+        move |server, ctx| async move {
+            common::seed_catalogue(&ctx.db).await;
+            let org = personal_org(&server, &alice).await;
+            let api = Api {
+                server: &server,
+                token: &alice,
+                org,
+            };
+            let sigma = |n: usize, event: &str| {
+                format!(
+                    "title: Rule {n}\nid: 00000000-0000-4000-8000-00000000000{n}\nlogsource:\n  \
+                     product: windows\ndetection:\n  s:\n    EventID: {event}\n  condition: s\n\
+                     tags:\n  - attack.t1070.001\n"
+                )
+            };
+            let row = |path: &str, tag: &str, text: String, masked: i64| {
+                let r = json!({ "repo": "acme/rules", "branch": tag, "path": path,
+                    "text": text, "masked": masked.to_string() });
+                r.as_object().unwrap().clone()
+            };
+            let read = |rows: Vec<serde_json::Map<String, Value>>| {
+                let db = ctx.db.clone();
+                async move {
+                    let w = write(&db, org, "sigma", &rows).await.ok().unwrap();
+                    let c = &w.counts;
+                    let why: Vec<String> = w.warnings.iter().map(|i| i.token.clone()).collect();
+                    ((c.created, c.updated, c.closed), why)
+                }
+            };
+            let first = vec![
+                row("a.yml", "r1", sigma(1, "1"), 0),
+                row("b.yml", "r1", sigma(2, "2"), 0),
+                row("c.yml", "r1", sigma(3, "3"), 0),
+                row("d.yml", "r1", sigma(4, "4"), 0),
+                row("twice.yml", "r1", sigma(4, "5"), 0),
+                // `***` would match anything.
+                row("secret.yml", "r1", sigma(6, "'***'"), 1),
+                row("other.yml", "r1", "title: no rule\n".into(), 0),
+            ];
+            let (n, why) = read(first.clone()).await;
+            assert_eq!(n, (4, 0, 0));
+            assert_eq!(why, ["duplicate", "masked", "not_sigma"]);
+            let (_, list) = api
+                .call("GET", "/detection-rules?tag=attack.t1070", Value::Null)
+                .await;
+            assert_eq!(list["count"], 4, "{list}");
+            let rules = list["results"].as_array().unwrap().clone();
+            assert!(rules.iter().all(|r| r["enabled"] == false), "{list}");
+            assert_eq!(
+                rules[0]["upstream"],
+                json!({ "repository": "acme/rules", "version": "r1", "path": "a.yml",
+                    "modified": false, "gone": false })
+            );
+            assert_eq!(read(first).await.0, (0, 0, 0));
+
+            // Rule 1 runs, the org wrote its own rule 2, rule 3 is as it came.
+            let path = |i: usize| format!("/detection-rules/{}", rules[i]["id"].as_str().unwrap());
+            for (i, from, to) in [
+                (0, "enabled: false", "enabled: true"),
+                (1, "EventID: 2", "EventID: 22"),
+            ] {
+                let text = rules[i]["document"].as_str().unwrap().replace(from, to);
+                let body = json!({ "expected_version_number": 1, "document": text });
+                let (s, r) = api.call("PATCH", &path(i), body).await;
+                assert_eq!(s, 200, "{r}");
+            }
+            let second = vec![
+                row("a.yml", "r2", sigma(1, "11"), 0),
+                row("b.yml", "r2", sigma(2, "12"), 0),
+                row("moved/c.yml", "r2", sigma(3, "13"), 0),
+            ];
+            assert_eq!(read(second.clone()).await.0, (0, 1, 1));
+            let mut now = Vec::new();
+            for i in 0..4 {
+                now.push(api.call("GET", &path(i), Value::Null).await.1);
+            }
+            let has = |r: &Value, t: &str| r["document"].as_str().unwrap().contains(t);
+            assert!(has(&now[0], "EventID: 1\n") && has(&now[1], "EventID: 22\n"));
+            assert!(has(&now[2], "EventID: 13\n"), "{}", now[2]);
+            assert_eq!(now[2]["upstream"]["path"], "moved/c.yml");
+            assert_eq!(now[2]["upstream"]["newer"], Value::Null);
+            assert_eq!(now[1]["upstream"]["modified"], true);
+            assert!(now[0]["upstream"]["newer"].as_str().unwrap().contains("11"));
+            assert_eq!(now[3]["upstream"]["gone"], true);
+
+            // One question for each, asked once.
+            let open = "/proposals?status=proposed&kind=detection_rule_update";
+            assert_eq!(read(second).await.0, (0, 0, 0));
+            let (_, asked) = api.call("GET", open, Value::Null).await;
+            assert_eq!(asked["count"], 2, "{asked}");
+            let of = |title: &str| {
+                let all = asked["results"].as_array().unwrap();
+                let p = all.iter().find(|p| p["title"] == title).unwrap();
+                assert!(p["values"]["diff"].is_object(), "{p}");
+                format!("/proposals/{}/decision", p["id"].as_str().unwrap())
+            };
+            let (s, p) = api
+                .call("POST", &of("Rule 1"), json!({ "decision": "accept" }))
+                .await;
+            assert_eq!((s, &p["status"]), (200, &json!("accepted")), "{p}");
+            let (_, r) = api.call("GET", &path(0), Value::Null).await;
+            assert!(has(&r, "EventID: 11\n"), "{r}");
+            assert_eq!(
+                (&r["enabled"], &r["upstream"]["newer"]),
+                (&json!(true), &Value::Null)
+            );
+            // The org wrote another text since the comparison.
+            let mine = now[1]["document"].as_str().unwrap().replace("22", "23");
+            let body = json!({ "expected_version_number": 2, "document": mine });
+            assert_eq!(api.call("PATCH", &path(1), body).await.0, 200);
+            let (s, e) = api
+                .call("POST", &of("Rule 2"), json!({ "decision": "accept" }))
+                .await;
+            assert_eq!(
+                (s, &e["error"]),
+                (409, &json!("ontology-version-conflict")),
+                "{e}"
+            );
+
+            // The source drops the rule that runs: a person turns it off.
+            let (n, _) = read(vec![row("b.yml", "r3", sigma(2, "12"), 0)]).await;
+            assert_eq!(n, (0, 0, 2));
+            let (_, asked) = api.call("GET", open, Value::Null).await;
+            let all = asked["results"].as_array().unwrap();
+            let gone = all.iter().find(|p| p["values"]["change"] == "gone");
+            let gone = gone.unwrap()["id"].as_str().unwrap();
+            let accept = json!({ "decision": "accept" });
+            let (s, p) = api
+                .call("POST", &format!("/proposals/{gone}/decision"), accept)
+                .await;
+            assert_eq!(s, 200, "{p}");
+            let (_, r) = api.call("GET", &path(0), Value::Null).await;
+            assert_eq!(r["enabled"], false);
+
+            // Every rule at once: a template without its values stays off.
+            let template = SIGMA.replace("EventID: 1102", "User|expand: '%admins%'");
+            let (s, t) = api.save(&template).await;
+            assert_eq!(s, 201, "{t}");
+            let all = "/detection-rules/enable?tag=attack.t1070";
+            let turn = |on: bool, n: i64| json!({ "enabled": on, "expected_count": n });
+            let (s, e) = api.call("POST", all, turn(true, 4)).await;
+            assert_eq!(
+                (s, &e["error"]),
+                (409, &json!("detection-rules-changed")),
+                "{e}"
+            );
+            let (s, done) = api.call("POST", all, turn(true, 5)).await;
+            assert_eq!(
+                (s, &done["changed"], &done["refused"]),
+                (200, &json!(4), &json!(1)),
+                "{done}"
+            );
+            assert_eq!(done["problems"][0]["name"], "Security log cleared");
+            // Another org sees none of it.
+            let eve = common::valid_token(&base, OTHER, "bob", "bob@example.com");
+            let org = personal_org(&server, &eve).await;
+            let other = Api {
+                server: &server,
+                token: &eve,
+                org,
+            };
+            let (s, e) = other.call("POST", all, turn(false, 4)).await;
+            assert_eq!(
+                (s, &e["errors"]["args"]["current"]),
+                (409, &json!("0")),
+                "{e}"
+            );
+            assert_eq!(other.call("GET", &path(1), Value::Null).await.0, 404);
+            let (_, done) = api.call("POST", all, turn(false, 4)).await;
+            assert_eq!(done["changed"], 4);
+        },
+    )
+    .await;
+}

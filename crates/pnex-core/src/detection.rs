@@ -97,6 +97,57 @@ pub struct DetectionRule {
     pub document: String,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub updated_at: String,
+    /// Absent: the org wrote it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub upstream: Option<DetectionUpstream>,
+}
+
+/// The repository a rule came from, and where the rule of the org stands beside it (D1471).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct DetectionUpstream {
+    pub repository: String,
+    /// The tag or the branch last read.
+    pub version: String,
+    pub path: String,
+    /// The org changed the text it took.
+    pub modified: bool,
+    /// The Sigma rule as the source has it now, when the org has not taken it yet.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub newer: Option<String>,
+    /// The source no longer has the rule.
+    pub gone: bool,
+}
+
+/// `POST /detection-rules/enable`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct SwitchDetectionRules {
+    /// Turn the rules on, or off.
+    pub enabled: bool,
+    /// How many rules the list shows with these filters: another number is refused.
+    #[cfg_attr(feature = "openapi", schema(format = Int64))]
+    pub expected_count: i64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct SwitchedDetectionRules {
+    #[cfg_attr(feature = "openapi", schema(format = Int64))]
+    pub changed: i64,
+    /// The rules left as they were, such as a template without its values.
+    #[cfg_attr(feature = "openapi", schema(format = Int64))]
+    pub refused: i64,
+    /// The first of them, by title.
+    pub problems: Vec<DetectionSwitchProblem>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct DetectionSwitchProblem {
+    pub key: String,
+    pub name: String,
+    pub violations: Vec<DetectionViolation>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -316,19 +367,45 @@ pub fn wrap(text: &str) -> Option<String> {
     }
     let head: Head = serde_saphyr::from_str(text).ok()?;
     let key = key_from(&head.title, "rule");
-    // `|2`: the block starts two columns further, whatever its first line is.
+    Some(manifest(&key, false, &BTreeMap::new(), text))
+}
+
+/// The manifest of a Sigma rule, its text word for word.
+pub fn manifest(
+    key: &str,
+    enabled: bool,
+    values: &BTreeMap<String, Vec<String>>,
+    rule: &str,
+) -> String {
     let mut out = format!(
         "apiVersion: {API_VERSION}\nkind: {KIND}\nmetadata: {{ name: {key} }}\n\
-         spec:\n  enabled: false\n  rule: |2\n"
+         spec:\n  enabled: {enabled}\n"
     );
-    for line in text.trim_end().lines() {
+    if !values.is_empty() {
+        // JSON is YAML, whatever the values hold.
+        out.push_str(&format!("  values: {}\n", serde_json::json!(values)));
+    }
+    // `|2`: the block starts two columns further, whatever its first line is.
+    out.push_str("  rule: |2\n");
+    for line in rule.trim_end().lines() {
         if !line.trim().is_empty() {
             out.push_str("    ");
             out.push_str(line.trim_end());
         }
         out.push('\n');
     }
-    Some(out)
+    out
+}
+
+/// The same document around another Sigma rule: its key, its switch and its values stay.
+pub fn with_rule(text: &str, rule: &str) -> Option<String> {
+    let doc = parse(text).ok()?;
+    Some(manifest(
+        &doc.metadata.name,
+        doc.spec.enabled,
+        &doc.spec.values,
+        rule,
+    ))
 }
 
 /// The same text with the rule on or off; `None` when `spec` is not written line by line.
@@ -376,6 +453,25 @@ mod tests {
         // A manifest, or anything else, is not a Sigma rule.
         assert_eq!(wrap(&wrap(SIGMA).unwrap()), None);
         assert_eq!(wrap("title: x"), None);
+    }
+
+    #[test]
+    fn another_rule_keeps_what_the_org_set() {
+        let mine = wrap(SIGMA).unwrap().replace(
+            "enabled: false",
+            "enabled: true\n  values: { admins: ['a: \"b\"', svc] }",
+        );
+        let newer = SIGMA.replace("1102", "517");
+        let (old, new) = (
+            parse(&mine).unwrap(),
+            parse(&with_rule(&mine, &newer).unwrap()).unwrap(),
+        );
+        assert_eq!(new.spec.rule, newer);
+        assert!(new.spec.enabled);
+        assert_eq!(
+            (new.spec.values, new.metadata),
+            (old.spec.values, old.metadata)
+        );
     }
 
     #[test]

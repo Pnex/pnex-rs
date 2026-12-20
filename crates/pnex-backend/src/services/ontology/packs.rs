@@ -64,6 +64,7 @@ const SHIPPED: &[&str] = &[
     include_str!("../../../packs/agent_ops.yaml"),
     include_str!("../../../packs/org_structure.yaml"),
     include_str!("../../../packs/data_catalog.yaml"),
+    include_str!("../../../packs/detection.yaml"),
 ];
 
 /// Parsed once per process: an install reads them for every type and link
@@ -2339,6 +2340,12 @@ mod tests {
                 assert!(v.is_empty(), "{}: flow {}: {v:?}", p.key, f.name);
             }
             for i in &p.imports {
+                // An import of detection rules writes no object: its pipeline is checked by
+                // `every_pack_import_makes_a_valid_org_pipeline`.
+                let copy = super::super::imports::pack_copy(&p, i);
+                if i.mapping.objects.is_empty() && copy.is_some_and(|d| d.writes_detections()) {
+                    continue;
+                }
                 pnex_core::ontology::import::check(
                     &i.mapping,
                     &pnex_core::ontology::import::Schema {

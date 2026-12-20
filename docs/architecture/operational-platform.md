@@ -332,6 +332,7 @@ flowchart LR
 | Détection sur une série (`case_detection`, `live-monitoring.md` D1399, défaut : une personne) | Exclu (K30) | Oui | Oui | Non | Oui : toute détection attend une personne |
 | Constat d'une règle activée sur un flux (`detection-rules.md` D1453, défaut : automatique) | Oui : une ligne de Table, rien d'autre | — | — | — | La règle attend une personne pour s'activer |
 | Règle de détection écrite par l'assistant ou un client MCP (`detection-rules.md` D1460, défaut : une personne) | Exclu | Oui : la machine écrit un brouillon, une personne l'active | Non | Non | Oui : le serveur refuse d'activer ou de retoucher une règle active |
+| Règle de détection suivie depuis un dépôt git (`detection-rules.md` D1471) : nouveau texte ou retrait, défaut : automatique si la règle est désactivée et non modifiée, sinon une personne | Oui, règle désactivée et non modifiée | Oui | Non | Non | Oui : une règle activée ou modifiée attend une personne |
 | Écriture vers une source externe (`it-operations.md` D1327) | Non codé | Non codé | Non codé | Non codé | Non codé |
 | Action à écritures déclarées (`ontology.md` D1438, défaut : une personne) | Non codé : une machine reçoit 403 | Oui, une personne la lance elle-même | Non codé | Non codé | Non codé |
 | Fusion d'un scénario (`ontology.md` D1448, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |

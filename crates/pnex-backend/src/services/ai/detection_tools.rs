@@ -62,6 +62,12 @@ fn rule_error(e: DetectionError) -> ToolError {
             format!("the rule is at version {current}, not {expected}: read it again with get_detection_rule and redo the change"),
             Some(json!({ "expected": expected.to_string(), "current": current.to_string() })),
         ),
+        // No tool changes several rules at once.
+        DetectionError::Changed { expected, current } => coded(
+            err_codes::DETECTION_RULES_CHANGED,
+            format!("{current} rules answer these filters, not {expected}"),
+            None,
+        ),
         DetectionError::Db(e) => internal("reading or saving the detection rule")(e),
     }
 }

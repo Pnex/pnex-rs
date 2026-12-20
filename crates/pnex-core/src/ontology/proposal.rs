@@ -54,10 +54,15 @@ pub enum ProposalKind {
     /// `objects` concerned and their `count`, the differences are on the launch.
     /// Accepting applies them all with the rights of who decides.
     ManifestApply,
+    /// The source of a detection rule changed it, or took it away (detection-rules.md
+    /// D1471): `target_id` is the rule, `values` hold `rule_id`, `rule`, `repository`, `version`,
+    /// `path`, `change` (`text` or `gone`), `from`, `to`, `modified` and `diff`. Accepted
+    /// by a person with `detections:write`, never by an org rule.
+    DetectionRuleUpdate,
 }
 
 impl ProposalKind {
-    pub const ALL: [Self; 13] = [
+    pub const ALL: [Self; 14] = [
         Self::ObjectCreate,
         Self::ObjectUpdate,
         Self::LinkCreate,
@@ -71,6 +76,7 @@ impl ProposalKind {
         Self::InstructionVersion,
         Self::OutpostRead,
         Self::ManifestApply,
+        Self::DetectionRuleUpdate,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -88,6 +94,7 @@ impl ProposalKind {
             Self::InstructionVersion => "instruction_version",
             Self::OutpostRead => "outpost_read",
             Self::ManifestApply => "manifest_apply",
+            Self::DetectionRuleUpdate => "detection_rule_update",
         }
     }
 
@@ -465,8 +472,10 @@ pub fn slot(p: &ProposalInput) -> Option<String> {
         | ProposalKind::LinkUpdate
         | ProposalKind::LinkClose
         | ProposalKind::ObjectErase
-        // A newer draft of a skill supersedes the open one (D1138).
-        | ProposalKind::InstructionVersion => format!("{}|{}", kind.as_str(), id(&p.target_id)),
+        // A newer draft of a skill supersedes the open one (D1138), a newer text of a
+        // detection rule too.
+        | ProposalKind::InstructionVersion
+        | ProposalKind::DetectionRuleUpdate => format!("{}|{}", kind.as_str(), id(&p.target_id)),
         ProposalKind::LinkCreate => format!(
             "{}|{}|{}|{}",
             kind.as_str(),

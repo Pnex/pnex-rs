@@ -2,8 +2,9 @@
 //! saved version after version, the Sigma rule inside kept as written.
 
 use pnex_core::detection::{
-    wrap, DetectionLevel, DetectionRule, DetectionRuleVersion, DetectionTestResult,
-    DetectionViolation, EVENT_MAX_BYTES,
+    with_enabled, wrap, DetectionLevel, DetectionRule, DetectionRuleVersion,
+    DetectionSwitchProblem, DetectionTestResult, DetectionUpstream, DetectionViolation,
+    SwitchedDetectionRules, EVENT_MAX_BYTES,
 };
 use pnex_core::provenance::Provenance;
 use pnex_detect::Rule;
@@ -17,7 +18,10 @@ use uuid::Uuid;
 use crate::services::{rule_turn, stream_detection};
 
 /// Rules of one org: every one published, and as many of its own.
-const RULES_MAX: i64 = 10_000;
+pub(super) const RULES_MAX: i64 = 10_000;
+/// Rules read in one turn: the streams of the org wait for it.
+pub(super) const TURN_RULES: usize = 100;
+const PROBLEMS_MAX: usize = 20;
 
 pub enum DetectionError {
     Invalid(Vec<DetectionViolation>),
@@ -29,6 +33,11 @@ pub enum DetectionError {
     VersionConflict {
         expected: i32,
         current: i32,
+    },
+    /// Other rules answer the filters than when the list was read.
+    Changed {
+        expected: i64,
+        current: i64,
     },
     Db(DbErr),
 }
@@ -47,18 +56,30 @@ impl From<DbErr> for DetectionError {
     }
 }
 
-fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
+pub(super) fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
     Statement::from_sql_and_values(DatabaseBackend::Postgres, sql, values)
 }
 
 const SELECT: &str = "SELECT r.id, r.key, r.name, r.enabled, r.level, r.author, r.source, r.tags, \
-    r.current_version_number, v.doc, \
+    r.current_version_number, v.doc, r.upstream_repo, r.upstream_ref, r.upstream_path, \
+    r.upstream_newer, r.upstream_gone, r.text_sha <> r.upstream_sha AS modified, \
     to_char(r.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') AS updated_at \
     FROM detection_rules r JOIN detection_rule_versions v \
       ON v.rule_id = r.id AND v.version_number = r.current_version_number";
 
 fn row_rule(r: &QueryResult) -> Result<DetectionRule, DbErr> {
     let level: String = r.try_get("", "level")?;
+    let upstream = match r.try_get("", "upstream_repo")? {
+        Some(repository) => Some(DetectionUpstream {
+            repository,
+            version: r.try_get("", "upstream_ref")?,
+            path: r.try_get("", "upstream_path")?,
+            modified: r.try_get("", "modified")?,
+            newer: r.try_get("", "upstream_newer")?,
+            gone: r.try_get("", "upstream_gone")?,
+        }),
+        None => None,
+    };
     Ok(DetectionRule {
         id: r.try_get::<Uuid>("", "id")?.to_string(),
         key: r.try_get("", "key")?,
@@ -71,6 +92,7 @@ fn row_rule(r: &QueryResult) -> Result<DetectionRule, DbErr> {
         current_version_number: r.try_get("", "current_version_number")?,
         document: r.try_get("", "doc")?,
         updated_at: r.try_get("", "updated_at")?,
+        upstream,
     })
 }
 
@@ -80,8 +102,31 @@ pub struct Filter {
     pub search: String,
     pub level: Option<DetectionLevel>,
     pub enabled: Option<bool>,
+    /// A tag, or what starts it up to a dot: `attack.t1070` keeps `attack.t1070.001`.
+    pub tag: String,
     /// Only these, when a label is asked.
     pub only: Option<Vec<Uuid>>,
+}
+
+const WHERE: &str = " WHERE r.org_id = $1 \
+    AND ($2 = '' OR position(lower($2) IN lower(r.name || ' ' || r.key || ' ' || r.source)) > 0) \
+    AND ($3::text IS NULL OR r.level = $3) AND ($4::boolean IS NULL OR r.enabled = $4) \
+    AND ($5::uuid[] IS NULL OR r.id = ANY($5)) \
+    AND ($6 = '' OR EXISTS (SELECT 1 FROM unnest(r.tags) t \
+         WHERE lower(t) = lower($6) OR starts_with(lower(t), lower($6) || '.')))";
+
+impl Filter {
+    /// The parameters of [`WHERE`].
+    fn values(&self, org_id: i64) -> Vec<sea_orm::Value> {
+        vec![
+            org_id.into(),
+            self.search.trim().into(),
+            self.level.map(|l| l.as_str().to_string()).into(),
+            self.enabled.into(),
+            self.only.clone().into(),
+            self.tag.trim().into(),
+        ]
+    }
 }
 
 /// One page of the rules, by title, and how many there are.
@@ -92,32 +137,21 @@ pub async fn list(
     limit: i64,
     offset: i64,
 ) -> Result<(i64, Vec<DetectionRule>), DetectionError> {
-    const WHERE: &str = " WHERE r.org_id = $1 \
-        AND ($2 = '' OR position(lower($2) IN lower(r.name || ' ' || r.key || ' ' || r.source)) > 0) \
-        AND ($3::text IS NULL OR r.level = $3) AND ($4::boolean IS NULL OR r.enabled = $4) \
-        AND ($5::uuid[] IS NULL OR r.id = ANY($5))";
-    let only = f.only.clone();
-    let mut values: Vec<sea_orm::Value> = vec![
-        org_id.into(),
-        f.search.trim().into(),
-        f.level.map(|l| l.as_str().to_string()).into(),
-        f.enabled.into(),
-        only.into(),
-    ];
+    let mut values = f.values(org_id);
     let count = format!("SELECT count(*) AS n FROM detection_rules r{WHERE}");
     let count: i64 = db
         .query_one_raw(stmt(&count, values.clone()))
         .await?
         .map_or(Ok(0), |r| r.try_get("", "n"))?;
     values.extend([limit.into(), offset.into()]);
-    let sql = format!("{SELECT}{WHERE} ORDER BY lower(r.name), r.id LIMIT $6 OFFSET $7");
+    let sql = format!("{SELECT}{WHERE} ORDER BY lower(r.name), r.id LIMIT $7 OFFSET $8");
     let rows = db.query_all_raw(stmt(&sql, values)).await?;
     Ok((count, rows.iter().map(row_rule).collect::<Result<_, _>>()?))
 }
 
 /// `id`: a UUID, or the key.
 pub async fn get(
-    db: &DatabaseConnection,
+    db: &impl ConnectionTrait,
     org_id: i64,
     id: &str,
 ) -> Result<DetectionRule, DetectionError> {
@@ -155,8 +189,15 @@ pub async fn test(
         .map_err(DetectionError::Invalid)
 }
 
+/// The digest of a Sigma rule, whatever ends its lines.
+pub(super) fn text_sha(rule: &str) -> String {
+    use sha2::Digest;
+    let lines: Vec<&str> = rule.trim_end().lines().map(str::trim_end).collect();
+    hex::encode(sha2::Sha256::digest(lines.join("\n")))
+}
+
 /// What a list shows, out of the rule itself.
-fn columns(rule: &Rule) -> Vec<sea_orm::Value> {
+pub(super) fn columns(rule: &Rule) -> Vec<sea_orm::Value> {
     let s = &rule.sigma;
     vec![
         s.title.trim().into(),
@@ -165,10 +206,11 @@ fn columns(rule: &Rule) -> Vec<sea_orm::Value> {
         s.author.as_deref().unwrap_or_default().into(),
         rule.source().into(),
         s.tags.clone().into(),
+        text_sha(&rule.doc.spec.rule).into(),
     ]
 }
 
-async fn add_version<C: ConnectionTrait>(
+pub(super) async fn add_version<C: ConnectionTrait>(
     db: &C,
     id: Uuid,
     number: i32,
@@ -186,6 +228,41 @@ async fn add_version<C: ConnectionTrait>(
     Ok(())
 }
 
+/// Rules of the org.
+pub(super) async fn count(db: &impl ConnectionTrait, org_id: i64) -> Result<i64, DbErr> {
+    db.query_one_raw(stmt(
+        "SELECT count(*) AS n FROM detection_rules WHERE org_id = $1",
+        vec![org_id.into()],
+    ))
+    .await?
+    .map_or(Ok(0), |r| r.try_get("", "n"))
+}
+
+/// Writes the next version. A text that is the newer one of the source is taken from it.
+pub(super) async fn save(
+    db: &impl ConnectionTrait,
+    id: Uuid,
+    number: i32,
+    text: &str,
+    columns: Vec<sea_orm::Value>,
+    prov: &Provenance,
+) -> Result<(), DbErr> {
+    add_version(db, id, number, text, prov).await?;
+    let mut values = vec![id.into(), number.into()];
+    values.extend(columns);
+    db.execute_raw(stmt(
+        "UPDATE detection_rules SET current_version_number = $2, name = $3, enabled = $4, \
+           level = $5, author = $6, source = $7, tags = $8, text_sha = $9, updated_at = now(), \
+           upstream_sha = CASE WHEN upstream_newer_sha = $9 THEN $9 ELSE upstream_sha END, \
+           upstream_newer = CASE WHEN upstream_newer_sha = $9 THEN NULL ELSE upstream_newer END, \
+           upstream_newer_sha = nullif(upstream_newer_sha, $9) \
+         WHERE id = $1",
+        values,
+    ))
+    .await?;
+    Ok(())
+}
+
 /// `text`: a manifest, or a Sigma rule alone, then wrapped and off.
 pub async fn create(
     db: &DatabaseConnection,
@@ -197,14 +274,7 @@ pub async fn create(
     let text = wrap(text).unwrap_or_else(|| text.to_string());
     let rule = read(org_id, text.clone()).await?;
     only_a_person(rule.doc.spec.enabled, may_enable)?;
-    let count = db
-        .query_one_raw(stmt(
-            "SELECT count(*) AS n FROM detection_rules WHERE org_id = $1",
-            vec![org_id.into()],
-        ))
-        .await?
-        .map_or(Ok(0), |r| r.try_get::<i64>("", "n"))?;
-    if count >= RULES_MAX {
+    if count(db, org_id).await? >= RULES_MAX {
         return Err(DetectionError::TooMany);
     }
     let id = Uuid::new_v4();
@@ -216,8 +286,8 @@ pub async fn create(
     values.extend(columns(&rule));
     let txn = db.begin().await?;
     txn.execute_raw(stmt(
-        "INSERT INTO detection_rules (id, org_id, key, name, enabled, level, author, source, tags) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+        "INSERT INTO detection_rules (id, org_id, key, name, enabled, level, author, source, \
+           tags, text_sha) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
         values,
     ))
     .await?;
@@ -267,18 +337,75 @@ pub async fn update(
         let v = DetectionViolation::new("metadata.name", "immutable");
         return Err(DetectionError::Invalid(vec![v]));
     }
-    add_version(&txn, id, current + 1, text, prov).await?;
-    let mut values = vec![id.into(), (current + 1).into()];
-    values.extend(columns(&rule));
-    txn.execute_raw(stmt(
-        "UPDATE detection_rules SET current_version_number = $2, name = $3, enabled = $4, \
-         level = $5, author = $6, source = $7, tags = $8, updated_at = now() WHERE id = $1",
-        values,
-    ))
-    .await?;
+    save(&txn, id, current + 1, text, columns(&rule), prov).await?;
     fits(&txn, org_id, &rule).await?;
     txn.commit().await?;
     get(db, org_id, &id.to_string()).await
+}
+
+/// Turns on, or off, every rule the filters keep: a new version of each. One that cannot be
+/// on, such as a template without its values, stays off and is told.
+pub async fn switch(
+    db: &DatabaseConnection,
+    org_id: i64,
+    prov: &Provenance,
+    filter: Filter,
+    on: bool,
+    expected: i64,
+) -> Result<SwitchedDetectionRules, DetectionError> {
+    let filter = Filter {
+        enabled: Some(!on),
+        ..filter
+    };
+    let txn = db.begin().await?;
+    let sql = format!("{SELECT}{WHERE} ORDER BY lower(r.name), r.id FOR UPDATE OF r");
+    let rows = txn.query_all_raw(stmt(&sql, filter.values(org_id))).await?;
+    let current = rows.len() as i64;
+    if current != expected {
+        return Err(DetectionError::Changed { expected, current });
+    }
+    let rules: Vec<_> = rows.iter().map(row_rule).collect::<Result<_, _>>()?;
+    let mut out = SwitchedDetectionRules::default();
+    for part in rules.chunks(TURN_RULES) {
+        let texts: Vec<_> = part.iter().map(|r| with_enabled(&r.document, on)).collect();
+        let work = move || {
+            let read = |text: Option<String>| {
+                let by_hand = || vec![DetectionViolation::new("spec.enabled", "by_hand")];
+                let text = text.ok_or_else(by_hand)?;
+                let columns = columns(&Rule::read(&text)?);
+                Ok((text, columns))
+            };
+            texts.into_iter().map(read).collect::<Vec<_>>()
+        };
+        let read: Vec<Result<_, Vec<DetectionViolation>>> = rule_turn::run(org_id, work)
+            .await
+            .ok_or(DetectionError::Busy)?;
+        for (rule, read) in part.iter().zip(read) {
+            match read {
+                Ok((text, columns)) => {
+                    let id = Uuid::parse_str(&rule.id).map_err(|_| DetectionError::NotFound)?;
+                    let next = rule.current_version_number + 1;
+                    save(&txn, id, next, &text, columns, prov).await?;
+                    out.changed += 1;
+                }
+                Err(violations) => {
+                    out.refused += 1;
+                    if out.problems.len() < PROBLEMS_MAX {
+                        out.problems.push(DetectionSwitchProblem {
+                            key: rule.key.clone(),
+                            name: rule.name.clone(),
+                            violations,
+                        });
+                    }
+                }
+            }
+        }
+    }
+    if on && stream_detection::too_large(&txn, org_id).await? {
+        return Err(DetectionError::TooMany);
+    }
+    txn.commit().await?;
+    Ok(out)
 }
 
 /// Every server and outpost loads the rules that are on together.

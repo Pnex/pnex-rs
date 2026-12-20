@@ -662,13 +662,14 @@ pub enum Format {
 pub const GIT_RECORDS: [&str; 3] = ["commits", "changes", "files"];
 
 /// What the `code` format reads.
-pub const CODE_RECORDS: [&str; 6] = [
+pub const CODE_RECORDS: [&str; 7] = [
     "files",
     "symbols",
     "references",
     "links",
     "names",
     "passages",
+    "contents",
 ];
 
 impl Format {
@@ -751,6 +752,7 @@ fn record_columns(format: Format, records: &str) -> Vec<Column> {
             ("symbol", Text),
             ("text", Text),
         ],
+        (Format::Code, "contents") => &[("text", Text), ("masked", Integer)],
         (Format::Git, "commits") => &[
             ("repo", Text),
             ("sha", Text),
@@ -1081,7 +1083,18 @@ pub struct Write {
     /// the columns of its `asked` axis.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ask: Option<AskTarget>,
+    /// Detection rules of the org, from Sigma files (detection-rules.md D1471), each off
+    /// when it is new. Columns of `records: contents`: `repo`, `branch`, `path`, `text`,
+    /// `masked`. The rows are every rule wanted of the repository: one that is missing is
+    /// gone from it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detections: Option<DetectionsTarget>,
 }
+
+/// The detection rules of the org as a write target; nothing to set yet.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct DetectionsTarget {}
 
 /// Rows asked again of the pipeline; nothing to set yet.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
@@ -1608,6 +1621,7 @@ impl Document {
                 (w.time_ranges.is_some(), "time-ranges:write"),
                 (w.proposals.is_some(), "proposals:file"),
                 (w.media.is_some(), "media:write"),
+                (w.detections.is_some(), "detections:write"),
             ] {
                 if set && !out.contains(&right) {
                     out.push(right);
@@ -1631,6 +1645,12 @@ impl Document {
         out.sort_unstable();
         out.dedup();
         out
+    }
+
+    /// It brings detection rules to the org (detection-rules.md D1471).
+    pub fn writes_detections(&self) -> bool {
+        let writes = |s: &Step| matches!(s, Step::Write(w) if w.detections.is_some());
+        self.steps.iter().any(writes)
     }
 
     /// Tables of the org its `write` steps write.
@@ -2106,6 +2126,7 @@ fn step_violations(
                 w.proposals.is_some(),
                 w.media.is_some(),
                 w.ask.is_some(),
+                w.detections.is_some(),
             ]
             .iter()
             .filter(|t| **t)
@@ -2114,7 +2135,7 @@ fn step_violations(
             {
                 bad(
                     at.to_string(),
-                    "one_of:table,objects,time_ranges,proposals,media,ask",
+                    "one_of:table,objects,time_ranges,proposals,media,ask,detections",
                 );
             }
             if let Some(m) = &w.media {
@@ -2297,7 +2318,7 @@ mod tests {
         assert!(t.contains(&"steps.0.fetch.url host_not_declared:other.example.io".into()));
         assert!(t.contains(&"steps.1.read.as duplicate".into()));
         assert!(t.contains(
-            &"steps.2.write one_of:table,objects,time_ranges,proposals,media,ask".into()
+            &"steps.2.write one_of:table,objects,time_ranges,proposals,media,ask,detections".into()
         ));
     }
 

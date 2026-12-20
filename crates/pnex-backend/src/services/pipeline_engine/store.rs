@@ -645,7 +645,7 @@ pub struct DatasetSink<'a> {
     pub asked: Vec<serde_json::Map<String, Value>>,
     /// Where each `connector` step's cursor moves once the run succeeds.
     pub cursors: Vec<(String, super::connector::Next)>,
-    /// What the last `write: objects` wrote, for the step's journal.
+    /// What the last `write: objects` or `detections` wrote, for the step's journal.
     pub counts: Option<Value>,
     /// The run's journal line: the items it reserves (D1086).
     pub run: Option<Uuid>,
@@ -967,6 +967,28 @@ impl Sink for DatasetSink<'_> {
             tracing::info!(org = self.org, rejected = out.rejected, errors = ?out.errors, "pipeline time ranges refused");
         }
         Ok(u64::from(out.created + out.updated))
+    }
+
+    async fn detections(
+        &mut self,
+        rows: Vec<serde_json::Map<String, Value>>,
+    ) -> Result<u64, Failure> {
+        use crate::services::{detection_rules::DetectionError, detection_sources};
+        use pnex_core::err_codes;
+        let w = detection_sources::write(self.db, self.org, self.pipeline, &rows)
+            .await
+            .map_err(|e| match e {
+                DetectionError::TooMany => fail(err_codes::DETECTION_RULE_LIMIT, Value::Null),
+                DetectionError::Busy => fail(err_codes::DETECTION_RULES_BUSY, Value::Null),
+                e => {
+                    if let DetectionError::Db(e) = e {
+                        tracing::warn!(org = self.org, error = %e, "detection rules not written");
+                    }
+                    fail("storage", json!({ "what": "detections" }))
+                }
+            })?;
+        self.counts = Some(json!({ "counts": w.counts, "warnings": w.warnings }));
+        Ok((w.counts.created + w.counts.updated + w.counts.closed) as u64)
     }
 
     async fn media(

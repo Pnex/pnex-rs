@@ -4,7 +4,8 @@
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::detection::{
-    with_enabled, DetectionLevel, DetectionRule, DetectionTestResult, DetectionViolation,
+    manifest, parse, with_enabled, with_rule, DetectionLevel, DetectionRule, DetectionTestResult,
+    DetectionUpstream, DetectionViolation, SwitchedDetectionRules,
 };
 
 use crate::api;
@@ -85,6 +86,7 @@ fn violation_text(v: &DetectionViolation) -> String {
         "max_bytes" => t!("detect-wrong-max-bytes"),
         "expected" => t!("detect-wrong-expected", value : value.to_string()),
         "immutable" => t!("detect-wrong-immutable"),
+        "by_hand" => t!("detect-switch-by-hand"),
         _ => t!("detect-wrong-value"),
     };
     let mut out = format!("{} : {rule}", v.path);
@@ -104,6 +106,47 @@ fn problems(e: &ApiError) -> Vec<String> {
     }
 }
 
+/// What became of the rules turned on or off together.
+#[component]
+fn Switched(done: SwitchedDetectionRules) -> Element {
+    rsx! {
+        section {
+            class: "space-y-2 mb-4 rounded-md border border-line bg-surface px-4 py-3 text-sm text-ink",
+            role: "status",
+            "data-testid": "detection-switched",
+            p { {t!("detect-all-changed", count : done.changed)} }
+            if done.refused > 0 {
+                p { {t!("detect-all-refused", count : done.refused)} }
+                ul { class: "max-h-64 space-y-2 overflow-y-auto",
+                    for p in done.problems {
+                        li { key: "{p.key}", class: "break-words",
+                            span { class: "font-medium", "{p.name}" }
+                            for (i, v) in p.violations.iter().enumerate() {
+                                p {
+                                    key: "{i}",
+                                    class: "whitespace-pre-wrap text-slate",
+                                    "{violation_text(v)}"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// What the source of a rule did since the org took it, if anything.
+fn source_note(u: &DetectionUpstream) -> Option<String> {
+    if u.gone {
+        Some(t!("detect-source-gone").to_string())
+    } else if u.newer.is_some() {
+        Some(t!("detect-source-newer").to_string())
+    } else {
+        None
+    }
+}
+
 #[component]
 pub fn DetectionRules(id: String) -> Element {
     if id.is_empty() {
@@ -112,7 +155,10 @@ pub fn DetectionRules(id: String) -> Element {
         }
     } else {
         rsx! {
-            RuleEditor { key: "{id}", id: id.clone() }
+            // A key counts in a list only: a copy opens on its own text.
+            for id in [id] {
+                RuleEditor { key: "{id}", id: id.clone() }
+            }
         }
     }
 }
@@ -127,9 +173,14 @@ fn RuleList() -> Element {
     let search = use_signal(String::new);
     let mut level = use_signal(String::new);
     let mut enabled = use_signal(String::new);
+    let tag = use_signal(String::new);
+    // The rules to turn on (or off) together, once confirmed, and what became of them.
+    let mut switching = use_signal(|| None::<(bool, i64)>);
+    let mut switched = use_signal(|| None::<SwitchedDetectionRules>);
+    let mut busy = use_signal(|| false);
     let list = use_resource(move || {
-        let (label, term, level, enabled, page) =
-            (filter_label(), search(), level(), enabled(), page());
+        let (label, term, level, enabled, tag, page) =
+            (filter_label(), search(), level(), enabled(), tag(), page());
         async move {
             let _ = reload();
             let filters = [
@@ -137,6 +188,7 @@ fn RuleList() -> Element {
                 ("search", &*term),
                 ("level", &*level),
                 ("enabled", &*enabled),
+                ("tag", &*tag),
             ];
             api::detection_rules::page(&filters, page, PAGE_SIZE).await
         }
@@ -176,7 +228,13 @@ fn RuleList() -> Element {
         })
         .secondary(),
         Column::new(t!("rules-col-state").to_string(), |r: &DetectionRule| {
-            rsx! { "{state_label(r.enabled)}" }
+            let note = r.upstream.as_ref().and_then(source_note);
+            rsx! {
+                "{state_label(r.enabled)}"
+                if let Some(n) = note {
+                    p { class: "text-sm text-amber-800", "{n}" }
+                }
+            }
         }),
         Column::new(String::new(), move |r: &DetectionRule| {
             let row = r.clone();
@@ -258,6 +316,12 @@ fn RuleList() -> Element {
                             }
                         }
                     }
+                    SearchInput {
+                        placeholder: t!("detect-technique").to_string(),
+                        value: tag,
+                        on_submit: move |_| {},
+                        page: Some(page),
+                    }
                     LabelFilterInput {
                         placeholder: t!("resources-label-filter-placeholder").to_string(),
                         value: filter_label,
@@ -268,11 +332,29 @@ fn RuleList() -> Element {
                     }
                 }
             },
+            // The rules just turned on leave a list that shows those that are off.
+            if let Some(done) = switched() {
+                Switched { done }
+            }
             ListStates {
                 state,
                 is_empty: rows.is_empty(),
                 empty_message: t!("detect-empty").to_string(),
                 div { class: "space-y-4",
+                    if can_write && !enabled.read().is_empty() {
+                        button {
+                            class: BTN_SECONDARY_SM,
+                            r#type: "button",
+                            disabled: busy(),
+                            "data-testid": "detection-switch-all",
+                            onclick: move |_| switching.set(Some((enabled() == "false", count))),
+                            if enabled() == "false" {
+                                {t!("detect-all-on", count : count)}
+                            } else {
+                                {t!("detect-all-off", count : count)}
+                            }
+                        }
+                    }
                     DataTable {
                         columns,
                         rows,
@@ -282,6 +364,54 @@ fn RuleList() -> Element {
                     }
                     ListPager { count, page }
                 }
+            }
+        }
+        if let Some((on, count)) = switching() {
+            ConfirmDialog {
+                title:
+                if on {
+                    t!("detect-all-on", count : count).to_string()
+                } else {
+                    t!("detect-all-off", count : count).to_string()
+                },
+                message:
+                if on {
+                    t!("detect-all-on-message").to_string()
+                } else {
+                    t!("detect-all-off-message").to_string()
+                },
+                confirm_label:
+                if on {
+                    t!("detect-turn-on").to_string()
+                } else {
+                    t!("detect-turn-off").to_string()
+                },
+                on_cancel: move |_| switching.set(None),
+                on_confirm: move |_| {
+                    switching.set(None);
+                    busy.set(true);
+                    let (label, term, level, tag) = (
+                        filter_label.peek().clone(),
+                        search.peek().clone(),
+                        level.peek().clone(),
+                        tag.peek().clone(),
+                    );
+                    spawn(async move {
+                        let filters = [
+                            ("label", &*label),
+                            ("search", &*term),
+                            ("level", &*level),
+                            ("tag", &*tag),
+                        ];
+                        match api::detection_rules::switch(&filters, on, count).await {
+                            Ok(done) => switched.set(Some(done)),
+                            Err(e) => toasts::error(localize(&e)),
+                        }
+                        busy.set(false);
+                        page.set(0);
+                        reload.with_mut(|r| *r += 1);
+                    });
+                },
             }
         }
         if adding() {
@@ -424,6 +554,27 @@ fn RuleEditor(id: String) -> Element {
             None => wrong.set(vec![t!("detect-switch-by-hand").to_string()]),
         }
     };
+    // A rule of its own, beside the one that follows its source.
+    let copy = move |_| {
+        let Ok(doc) = parse(&text.peek()) else {
+            return;
+        };
+        let key: String = doc.metadata.name.chars().take(59).collect();
+        let document = manifest(
+            &format!("{key}_copy"),
+            false,
+            &doc.spec.values,
+            &doc.spec.rule,
+        );
+        busy.set(true);
+        spawn(async move {
+            match api::detection_rules::create(document).await {
+                Ok(r) => open(r.id),
+                Err(e) => wrong.set(problems(&e)),
+            }
+            busy.set(false);
+        });
+    };
     rsx! {
         EditorShell {
             on_back: move |_| open(String::new()),
@@ -439,6 +590,7 @@ fn RuleEditor(id: String) -> Element {
                     {t!("functions-history")}
                 }
                 if can_write {
+                    button { class: BTN_SECONDARY_SM, disabled: dirty || busy(), onclick: copy, {t!("detect-copy")} }
                     button { class: BTN_SECONDARY_SM, disabled: dirty || busy(), onclick: switch,
                         if on {
                             {t!("detect-turn-off")}
@@ -478,6 +630,18 @@ fn RuleEditor(id: String) -> Element {
                         }
                     }
                     div { class: "min-h-0 min-w-0 space-y-6 overflow-y-auto bg-surface p-4",
+                        if let Some(u) = rule.upstream.clone() {
+                            Source {
+                                upstream: u,
+                                can_write,
+                                on_take: move |newer: String| {
+                                    let taken = with_rule(&text.peek(), &newer);
+                                    if let Some(t) = taken {
+                                        text.set(t);
+                                    }
+                                },
+                            }
+                        }
                         Facts { rule: rule.clone() }
                         if can_write {
                             Try { document: text }
@@ -496,6 +660,42 @@ fn RuleEditor(id: String) -> Element {
                     text.set(document);
                     versions.set(false);
                 },
+            }
+        }
+    }
+}
+
+/// The repository the rule follows, and the text it has now when the org has another.
+#[component]
+fn Source(upstream: DetectionUpstream, can_write: bool, on_take: EventHandler<String>) -> Element {
+    let u = upstream;
+    let note = source_note(&u);
+    rsx! {
+        section { class: "space-y-2 text-sm", "data-testid": "detection-source",
+            p { class: "break-words text-slate",
+                {
+                    t!(
+                        "detect-source", repository : u.repository.clone(), version : u.version
+                        .clone(), path : u.path.clone()
+                    )
+                }
+            }
+            if u.modified {
+                p { class: "text-slate", {t!("detect-source-modified")} }
+            }
+            if let Some(n) = note {
+                div { class: "space-y-2 rounded-md bg-amber-50 px-3 py-2 text-amber-900",
+                    p { "{n}" }
+                    if let Some(newer) = u.newer.filter(|_| can_write && !u.gone) {
+                        p { {t!("detect-source-take-help")} }
+                        button {
+                            class: BTN_SECONDARY_SM,
+                            r#type: "button",
+                            onclick: move |_| on_take.call(newer.clone()),
+                            {t!("detect-source-take")}
+                        }
+                    }
+                }
             }
         }
     }

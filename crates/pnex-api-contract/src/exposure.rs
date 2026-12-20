@@ -885,6 +885,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         "bulk: writes many objects at once from a reviewed preview, a human act (D301)",
         &[
             "data_builds_start",
+            "detection_rules_enable",
             "pipelines_create",
             "pipelines_runs_start",
             "pipelines_schedule_set",

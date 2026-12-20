@@ -1,9 +1,9 @@
-# Règles de détection sur les événements (D1453–D1472)
+# Règles de détection sur les événements (D1453–D1473)
 
 | | |
 |---|---|
-| **Statut** | DR1 est codé le 2026-12-20 : moteur, objet, versions, page, manifeste, outils de l'assistant. Une règle activée ne lit encore aucun flux (DR3). Shan a fixé D1453 à D1459 et D1471 le même jour, et le périmètre de D1463 à D1466. Les autres décisions sont proposées. |
-| **Numérotation** | D1453–D1472, lots DR1–DR8, questions Q-DR1–Q-DR4. |
+| **Statut** | DR1, DR2 et DR3 sont codés le 2026-12-20 : moteur, objet, versions, flux d'un outpost et d'un webhook, règles d'un dépôt git. Shan a fixé D1453 à D1459 et D1471 le même jour, et le périmètre de D1463 à D1466. Les autres décisions sont proposées. |
+| **Numérotation** | D1453–D1473, lots DR1–DR8, questions Q-DR1–Q-DR4. |
 | **Repose sur** | `live-monitoring.md` (D1391–D1399), `pipelines.md` (connecteur `git`, D1360), `api.md` (manifestes, D1351–D1356), `proposals.md` (D563), `cases.md` (K30), `it-operations.md` (D1001, D1018, D1027) |
 | **Étude** | `../journal/sigma-study-2026-12-20.md` : mesures, licence, projets lus |
 
@@ -19,7 +19,8 @@ PNeX reprend le format public Sigma et toutes les règles du projet SigmaHQ. Une
 |---|---|
 | **Événement** | Une ligne de journal du client, au format JSON. PNeX ne la garde pas (D1001). |
 | **Règle de détection** | Description d'un événement suspect, au format Sigma. À ne pas confondre avec une règle (`Rule`, D829), qui lit des objets ou une série. |
-| **Catalogue de règles** | Table de l'org qui contient les règles d'un dépôt git. Une règle du catalogue est inactive. |
+| **Catalogue de règles** | Les règles désactivées de l'org, venues d'un dépôt git ou écrites par elle. |
+| **Source d'une règle** | Le dépôt git dont elle vient. |
 | **Source d'événements** | Produit, catégorie et service d'un flux : `windows` et `process_creation`, par exemple. Une règle nomme la source qu'elle lit. |
 | **Correspondance de champs** | Liste qui relie les noms de champs d'un flux aux noms que les règles lisent. |
 | **Modèle** | Règle qui porte une valeur à fournir, écrite `%nom%`. Exemple : la liste des comptes d'administration. |
@@ -51,34 +52,37 @@ flowchart LR
 
 ### 3.1 Obtenir les règles
 
-Un pipeline lit le dépôt git des règles et remplit le catalogue. PNeX n'embarque aucune règle dans son programme.
+Un pipeline lit le dépôt git des règles et les écrit dans l'org, désactivées. PneX n'embarque aucune règle dans son programme.
 
 ```mermaid
 sequenceDiagram
   participant G as Dépôt git
   participant P as Pipeline
-  participant C as Catalogue
+  participant R as Règles de l'org
   participant O as Personne
   P->>G: la version a-t-elle changé ?
   G-->>P: non : rien à faire
   G-->>P: oui : fichiers de la version
-  P->>C: remplace les règles et les cas de test
-  P->>P: compare avec les règles actives
-  P->>O: proposition : règles actives changées ou retirées
-  O->>C: accepte, règle par règle ou en bloc
+  P->>R: règle nouvelle : créée désactivée
+  P->>R: règle désactivée et non modifiée : version suivante
+  P->>O: règle activée ou modifiée : proposition
+  O->>R: accepte, une par une ou en lot
 ```
 
-- **Un pack livre le pipeline.** Le pack `detection` pointe vers le dépôt public SigmaHQ. Une org sans accès à internet pointe vers sa copie.
-- **Le même pipeline lit un dépôt de l'org.** Ses règles privées suivent donc la même voie.
-- **Une seule étape manque.** Le connecteur `git` télécharge déjà les fichiers (`contents: true`) et ne fait rien si aucune branche n'a bougé. Aucun lecteur ne rend encore le texte entier d'un fichier. Il faut ajouter `records: contents` (`repo`, `ref`, `sha`, `path`, `text`). Cette lecture est générique.
-- **Suivre une version publiée.** SigmaHQ publie une version par trimestre environ, sous un tag `r2026-07-01`. Le pipeline lit la dernière version publiée, jamais la branche `master`. Le connecteur `git` suit des branches : DR2 lui ajoute les tags.
-- **Aucun effet silencieux.** Une règle nouvelle arrive inactive. Une règle active garde sa version jusqu'à une décision (D563).
+- **Un pack livre le pipeline.** Le pack `detection` crée le connecteur `sigma_rules`, qui pointe vers le dépôt public SigmaHQ, et un pipeline hebdomadaire. Une org sans accès à internet fait pointer ce connecteur vers sa copie.
+- **Un dépôt de l'org suit la même voie.** Son pipeline lit les fichiers avec `records: contents`, puis les écrit avec `write: { detections: {} }`.
+- **Suivre une version publiée.** SigmaHQ publie une version par trimestre environ, sous un tag `r2026-07-01`. Le pipeline lit la dernière version publiée (`latest_tag: "r*"`), jamais la branche `master`.
+- **Identité** : l'`id` Sigma de la règle la relie à sa source. Un fichier déplacé garde donc sa règle. Sans `id`, le chemin du fichier en tient lieu.
+- **Fichiers laissés de côté** : un identifiant en double, un fichier qui ne contient pas une seule règle, une règle illisible. L'historique du pipeline donne chaque fichier avec sa raison.
+- **Secret masqué** : la lecture d'un dépôt remplace un secret par `***` (`code-map.md`). Dans une règle, `***` déclenche sur tout événement. PneX refuse donc ce fichier. SigmaHQ en a 6 sur 4 561.
+
+**Attention :** les lignes écrites doivent être toutes les règles voulues du dépôt. Une règle absente des lignes est signalée comme retirée.
 
 ### 3.2 Versions et copies
 
-Chaque enregistrement crée une version, avec son auteur et sa date. Une personne relit une ancienne version et la reprend. C'est le mécanisme des autres objets de PNeX.
+Chaque enregistrement crée une version, avec son auteur et sa date. Une personne relit une ancienne version et la reprend. C'est le mécanisme des autres objets de PneX.
 
-Une règle du catalogue suit sa source. L'activer crée une copie dans l'org, qui garde le lien vers la source et le dernier texte reçu. C'est le mécanisme des pipelines livrés par un pack (`partners.md` §3.4, D1050).
+Une règle venue d'un dépôt garde le lien vers sa source : dépôt, version, chemin et empreinte du texte reçu. Elle est la copie de l'org. Il n'y a pas de second objet (D1473).
 
 ```mermaid
 ---
@@ -86,24 +90,29 @@ config:
   layout: elk
 ---
 flowchart TD
-  up[Nouvelle version de la source] --> q{Copie identique<br/>au dernier texte reçu ?}
-  q -->|oui| p[Proposer la nouvelle version]
-  q -->|non| d[Montrer les deux écarts :<br/>source et org]
-  d --> c{Une personne choisit}
-  c -->|garder| k[La copie reste]
-  c -->|reprendre| p
-  p -->|acceptée| v[Version suivante de la copie]
+  up[La source a un autre texte] --> q{Activée, ou modifiée<br/>par l'org ?}
+  q -->|non| v[Version suivante, seule]
+  q -->|oui| p[Proposition, avec l'écart]
+  p -->|acceptée| w[Version suivante]
+  p -->|rejetée| k[Le texte reste]
+  g[La source retire la règle] --> a{Activée ?}
+  a -->|non| m[Règle marquée retirée]
+  a -->|oui| o[Proposition de la désactiver]
 ```
 
 - **Rien n'est écrasé** : une règle que l'org a modifiée garde son texte. L'écran dit que la source a changé.
 - **Réglages de l'org** : `enabled` et `values` appartiennent à l'org. Une nouvelle version de la source change seulement `spec.rule`.
-- **Copier pour modifier** : une personne peut aussi détacher la copie. Elle devient une règle de l'org, et l'auteur d'origine reste cité.
+- **Même question une seule fois** : un rejet vaut pour ce texte. Un texte plus récent pose une nouvelle question.
+- **Reprendre plus tard** : la page de la règle met le texte de la source dans l'éditeur. La personne l'enregistre.
+- **Proposition dépassée** : si l'org a changé le texte depuis la comparaison, accepter est refusé. La page de la règle reste la voie.
+- **Copier pour modifier** : une personne copie la règle dans une règle nouvelle, sans lien avec la source. L'auteur d'origine reste cité.
+- **Supprimer** : une règle supprimée revient, désactivée, avec la prochaine version de sa source.
 
 ### 3.3 Activer, créer, importer
 
 | Voie | Geste |
 |---|---|
-| Écran | Filtrer le catalogue par source, gravité, état ou technique, puis activer un groupe entier |
+| Écran | Filtrer par source, gravité, état, étiquette ou technique ATT&CK, puis activer ou désactiver toutes les règles filtrées |
 | Écran | Coller une règle Sigma, ou écrire la sienne avec un événement d'exemple |
 | CLI et CI | `pnex apply -f regles/`, avec des documents `kind: DetectionRule` |
 | API | Les routes de l'objet, comme pour une règle |
@@ -280,17 +289,18 @@ Proposées :
 - **D1460** — Une règle de détection et une exception sont des objets à manifeste (`DetectionRule`, `DetectionException`). La correspondance est un réglage du flux (D1472).
 - **D1461** — Le document Sigma reste mot pour mot dans l'objet. PNeX n'invente pas de format.
 - **D1462** — Les noms de champs vivent dans la correspondance, jamais dans une règle modifiée.
-- **D1467** — Le lecteur `code` gagne `records: contents`, utile à tout fichier texte d'un dépôt.
+- **D1467** — Le lecteur `code` donne `records: contents`, utile à tout fichier texte d'un dépôt.
 - **D1468** — Un constat est une série avec une colonne `rule` (D1393). Aucune seconde mécanique d'envoi.
 - **D1472** — Le flux déclare sa source Sigma, sa correspondance de champs et sa Table des constats. Une règle qui demande une autre source ne tourne pas sur ce flux. Une règle qui demande une précision que le flux ne donne pas tourne quand même : PNeX préfère un constat de trop à un angle mort. D1472 remplace la liste de flux dans la règle et l'objet `FieldMapping`.
-- **D1469** — Une règle retirée par SigmaHQ reste active chez l'org, avec un avis et sa remplaçante si elle existe.
+- **D1473** — Le catalogue est l'ensemble des règles désactivées de l'org, pas une Table à part. Une seule liste, un seul droit et un seul historique suffisent.
+- **D1469** — Une règle retirée par SigmaHQ reste active chez l'org. Une proposition demande de la désactiver.
 - **D1470** — Le pack `detection` porte les techniques ATT&CK comme objets, reliés aux règles et aux dossiers.
 
 Réglage selon D563 :
 
 | Action d'une machine | Mode par défaut |
 |---|---|
-| Le pipeline remplit le catalogue | `autonomous` : rien ne s'active |
+| Le pipeline crée une règle, ou met à jour une règle désactivée et non modifiée | `autonomous` : rien ne s'active |
 | Changer ou retirer la version d'une règle active | `human` |
 | Constat élevé ou critique vers un dossier | `human` (K30) |
 | Exception écrite par un agent | `human` |
@@ -301,6 +311,9 @@ Réglage selon D563 :
 | Interface | Rôle |
 |---|---|
 | `/api/v1/detection-rules` | Liste, création, lecture, nouvelle version, suppression, versions. Droits `detections:read`, `write` et `delete` |
+| `POST /api/v1/detection-rules/enable` | Activer ou désactiver toutes les règles des filtres. `expected_count` évite d'agir sur une autre liste que celle lue |
+| `write: { detections: {} }` | Cible d'un pipeline : des fichiers Sigma deviennent des règles. Droit `detections:write` |
+| Proposition `detection_rule_update` | Nouveau texte ou retrait d'une règle activée ou modifiée |
 | `POST /api/v1/detection-rules/test` | Essai d'un texte sur un événement, sans rien garder |
 | Outils `list_`, `get_`, `test_`, `create_` et `update_detection_rule` | L'assistant écrit un brouillon |
 | `kind: DetectionRule`, `DetectionException` | Manifestes, donc `pnex apply`, `diff` et `get` |
@@ -316,7 +329,7 @@ Réglage selon D563 :
 | Lot | Contenu | Vérification |
 |---|---|---|
 | **DR1** ✅ | Moteur, objet, versions, manifeste, page avec un essai sur un événement, outils de l'assistant | 3 807 règles lues sur 3 807, 470 cas vus sur 474 |
-| **DR2** | Pack `detection`, lecteur `contents`, tags dans le connecteur `git`, catalogue, copies et propositions de mise à jour (D1471) | Une seconde lecture sans changement ne fait rien |
+| **DR2** ✅ | Pack `detection`, lecteur `contents`, tags dans le connecteur `git`, lien vers la source, propositions de mise à jour (D1471), activation en lot | Une seconde lecture sans changement ne fait rien |
 | **DR3** ✅ | Moteur dans l'outpost et le webhook, correspondances, champs manquants, constats | Une ligne coupée ne perd ni ne double un constat. Moteur seul, sur 16 cœurs : 118 000 événements par seconde avec 1 815 règles, 95 000 avec 3 048. Reste à mesurer : la chaîne Kafka entière, avec un mélange réel d'événements |
 | **DR4** | Gravité vers proposition, exceptions | Une attaque jouée donne un seul dossier |
 | **DR5** | Couverture ATT&CK | Une source coupée passe à « aveugle » |
@@ -324,7 +337,7 @@ Réglage selon D563 :
 | **DR7** | Réglage assisté et prouvé | Une exception trop large est refusée |
 | **DR8** | Règles pour les agents IA | Une injection connue met l'action en attente |
 
-Ordre conseillé : DR3, DR2, DR4, puis DR5 à DR8. DR3 passe avant DR2, car quelques règles collées à la main suffisent à éprouver le live.
+Ordre : DR4, puis DR5 à DR8.
 
 Questions :
 
