@@ -374,6 +374,7 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
         || at(Route::Controls {})
         || at(Route::Notifications {})
         || at(Route::Rules {})
+        || matches!(route, Route::DetectionRules { .. })
         || at(Route::Models {})
         || at(Route::FluidMixtures {});
     let settings = matches!(route, Route::Orgs {} | Route::OrgsCurrent {})
@@ -729,6 +730,16 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                         to: Route::Rules {},
                         label: t!("nav-rules"),
                         active: at(Route::Rules {}),
+                        on_navigate,
+                    }
+                }
+                if crate::state::access::can("detections:read") {
+                    NavItem {
+                        to: Route::DetectionRules {
+                            id: String::new(),
+                        },
+                        label: t!("detect-title"),
+                        active: matches!(route, Route::DetectionRules { .. }),
                         on_navigate,
                     }
                 }
@@ -1224,6 +1235,9 @@ fn open_hit(
                 }
                 k if k == r::KIND_RULE => {
                     navigator.push(Route::Rules {});
+                }
+                k if k == r::KIND_DETECTION_RULE => {
+                    navigator.push(Route::DetectionRules { id: hit.id.clone() });
                 }
                 k if k == r::KIND_MAILBOX => {
                     navigator.push(Route::Mailboxes {});

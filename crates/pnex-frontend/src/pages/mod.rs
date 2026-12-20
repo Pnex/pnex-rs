@@ -19,6 +19,7 @@ pub mod charts;
 pub mod controls;
 pub mod dashboard;
 pub mod dashboards;
+pub mod detection_rules;
 pub mod devices;
 // Pages (pages.md #21)
 /// Browser agents and their missions (browser-agents.md D254–D270).

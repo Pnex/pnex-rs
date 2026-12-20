@@ -22,6 +22,7 @@ pub mod config;
 pub mod controls;
 pub mod dashboard;
 pub mod dashboards;
+pub mod detection_rules;
 pub mod fluid_mixtures;
 /// Registry of PNeX server hosts (device wizard).
 pub mod hosts;

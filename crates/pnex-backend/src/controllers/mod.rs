@@ -21,6 +21,7 @@ pub mod dashboard;
 pub mod dashboards;
 /// Datasets (pipelines.md D569).
 pub mod datasets;
+pub mod detection_rules;
 pub mod device_link;
 pub mod devices;
 pub mod doc_comments;

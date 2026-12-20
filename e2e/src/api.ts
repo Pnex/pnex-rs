@@ -118,6 +118,7 @@ export const SWEPT_COLLECTIONS = [
   '/flows',
   '/dashboards',
   '/charts',
+  '/detection-rules',
   '/fluid-mixtures',
   '/notify/channels',
   '/notify/templates',

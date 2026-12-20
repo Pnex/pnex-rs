@@ -1375,6 +1375,15 @@ pub const CHART_INLINE_DATA: &str = "chart-inline-data";
 pub const CHART_EXTERNAL_URL: &str = "chart-external-url";
 /// Token of a violation: `rows` on a type that reads the dataset (D1185).
 pub const CHART_ROWS_TYPE: &str = "chart-rows-type";
+/// A detection rule breaks a rule (detection-rules.md D1460): `violations` of `path`,
+/// `token`, and `message` from the Sigma reader.
+pub const DETECTION_RULE_INVALID: &str = "detection-rule-invalid";
+pub const DETECTION_RULE_NOT_FOUND: &str = "detection-rule-not-found";
+pub const DETECTION_RULE_KEY_TAKEN: &str = "detection-rule-key-taken";
+/// The rule changed since it was read (args `expected`, `current`).
+pub const DETECTION_RULE_VERSION_CONFLICT: &str = "detection-rule-version-conflict";
+/// The org holds as many detection rules as it may.
+pub const DETECTION_RULE_LIMIT: &str = "detection-rule-limit";
 /// Dashboard widget violations.
 pub const WIDGET_INVALID: &str = "widget-invalid";
 /// Tour document violations.
@@ -1507,6 +1516,11 @@ pub const ALL: &[&str] = &[
     CHART_INLINE_DATA,
     CHART_EXTERNAL_URL,
     CHART_ROWS_TYPE,
+    DETECTION_RULE_INVALID,
+    DETECTION_RULE_NOT_FOUND,
+    DETECTION_RULE_KEY_TAKEN,
+    DETECTION_RULE_VERSION_CONFLICT,
+    DETECTION_RULE_LIMIT,
     WIDGET_INVALID,
     TOUR_INVALID,
     ANNOTATION_LAYER_INVALID,
