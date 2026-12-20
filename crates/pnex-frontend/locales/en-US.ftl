@@ -9615,14 +9615,9 @@ machine-approval-automatic = Apply at once, without a decision
 machine-approval-automatic-help = This account then writes all that its roles allow, secrets included. A person always decides on the rest, and on access (roles, teams, service accounts).
 
 # Who decides the transitions of agents and flows (business-automation.md D1412)
-onto-rules-title = Who decides
-onto-rules-help = An agent or a flow makes these changes of value. Without a setting, a person accepts them in To validate. A new version of the pack keeps these settings.
-onto-rules-step = Change
 onto-rules-created = At creation
-onto-rules-by = Made by
 onto-rules-by-agent = Agent
 onto-rules-by-flow = Flow
-onto-rules-decides = Who decides
 onto-rules-automatic = Automatic
 onto-rules-edit = Who decides: { $step }
 onto-rules-edit-help = When an agent or a flow makes this change. With no step, a member with the right decides alone.
@@ -9709,3 +9704,31 @@ ai-trace-detection-rule-created = detection rule “{ $name }” created, off
 ai-trace-detection-rule-saved = detection rule “{ $name }” saved (v{ $version })
 ai-trace-detection-match = the detection rule matches
 ai-trace-detection-no-match = the detection rule does not match
+
+# Processes (D1480)
+process-title = Processes
+process-subtitle = The states of your objects, who makes each step and who decides it.
+process-empty = No process yet. A process comes from an object type whose status changes are declared, by a pack or in YAML.
+process-col-name = Process
+process-col-objects = Objects
+process-col-late = Late
+process-count = { $n ->
+    [one] { $n } object
+   *[other] { $n } objects
+ }
+process-late-count = { $n } late
+process-due = Late after { $n } h in this state
+process-due-none = No delay
+process-due-edit = Change the delay
+process-due-title = Delay: { $state }
+process-due-hours = Hours before an object is late
+process-due-help = Empty: the delay of the pack, if it has one. 0: never late.
+process-by-person = A person
+process-decides-self = that person
+process-step-to = Goes to “{ $state }”
+process-step-who = Made by: { $by }. Decided by: { $who }.
+process-step-edit = Change who decides
+process-late-title = Late
+process-late-none = No object is late.
+process-late-since = { $state } since { $at }
+process-open = Open the process: { $name }

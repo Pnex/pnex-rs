@@ -2,15 +2,20 @@
 //! (business-automation.md D1412), with the modes and the proposals of D563.
 
 use pnex_core::err_codes::FIELD_INVALID;
-use pnex_core::ontology::api::{TransitionRule, TransitionRules};
+use pnex_core::ontology::api::{ProcessInput, TransitionRule, TransitionRules};
 use pnex_core::ontology::conversion::{Conversion, ConversionOp};
 use pnex_core::ontology::proposal::Routing;
-use pnex_core::ontology::schema::{Performer, Transition};
+use pnex_core::ontology::schema::{Performer, Transition, DUE_HOURS_MAX};
 use pnex_core::ontology::{ObjectTypeDef, PropertyKind};
-use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, Statement};
+use sea_orm::{
+    ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, QueryResult, Statement,
+    TransactionTrait,
+};
 use serde_json::{json, Value};
 
 use super::{invalid, proposal_routing, Actor, OntologyError, OrgSchema, Result};
+
+type Delays = std::collections::BTreeMap<String, std::collections::BTreeMap<String, u32>>;
 
 fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
     Statement::from_sql_and_values(DatabaseBackend::Postgres, sql, values)
@@ -22,19 +27,23 @@ pub async fn load<C: ConnectionTrait>(
     org_id: i64,
 ) -> std::result::Result<Vec<(String, TransitionRules)>, DbErr> {
     db.query_all_raw(stmt(
-        "SELECT t.key, r.rules FROM transition_rules r \
+        "SELECT t.key, r.rules, r.due_hours FROM transition_rules r \
          JOIN object_types t ON t.id = r.object_type_id AND t.org_id = r.org_id \
          WHERE r.org_id = $1",
         vec![org_id.into()],
     ))
     .await?
     .into_iter()
-    .map(|r| {
-        let rules: Value = r.try_get("", "rules")?;
-        let rules = serde_json::from_value(rules).map_err(|e| DbErr::Json(e.to_string()))?;
-        Ok((r.try_get("", "key")?, TransitionRules { rules }))
-    })
+    .map(|r| Ok((r.try_get("", "key")?, stored(&r)?)))
     .collect()
+}
+
+fn stored(r: &QueryResult) -> std::result::Result<TransitionRules, DbErr> {
+    let json = |e: serde_json::Error| DbErr::Json(e.to_string());
+    Ok(TransitionRules {
+        rules: serde_json::from_value(r.try_get("", "rules")?).map_err(json)?,
+        due_hours: serde_json::from_value(r.try_get("", "due_hours")?).map_err(json)?,
+    })
 }
 
 /// The decision `actor` needs before it makes `t` on `property`; `None`: it writes at once.
@@ -136,6 +145,37 @@ fn follow(
     out
 }
 
+/// The delays after the same conversions: each follows its property and its state, and goes
+/// when the process has that state no more.
+fn follow_delays(due: Delays, conversions: &[Conversion], def: &ObjectTypeDef) -> Delays {
+    let mut out = Delays::new();
+    for (property, states) in due {
+        for (mut state, hours) in states {
+            for c in conversions.iter().filter(|c| c.property == property) {
+                if let (ConversionOp::Map, Some(new)) =
+                    (c.op, c.values.as_ref().and_then(|v| v.get(&state)))
+                {
+                    state = new.clone();
+                }
+            }
+            let moved = conversions
+                .iter()
+                .find(|c| c.op == ConversionOp::Move && c.property == property)
+                .and_then(|c| c.to.clone());
+            let key = moved.unwrap_or_else(|| property.clone());
+            if has_state(def, &key, &state) {
+                out.entry(key).or_default().insert(state, hours);
+            }
+        }
+    }
+    out
+}
+
+fn has_state(def: &ObjectTypeDef, property: &str, state: &str) -> bool {
+    let d = def.properties.iter().find(|d| d.key == property);
+    d.is_some_and(|d| d.transitions.iter().any(|t| t.to == state))
+}
+
 /// In the transaction that writes `def` and converts its values: its rules follow.
 pub(super) async fn convert<C: ConnectionTrait>(
     db: &C,
@@ -145,7 +185,7 @@ pub(super) async fn convert<C: ConnectionTrait>(
 ) -> Result<()> {
     let row = db
         .query_one_raw(stmt(
-            "SELECT r.object_type_id, r.rules FROM transition_rules r \
+            "SELECT r.object_type_id, r.rules, r.due_hours FROM transition_rules r \
              JOIN object_types t ON t.id = r.object_type_id AND t.org_id = r.org_id \
              WHERE r.org_id = $1 AND t.key = $2 FOR UPDATE OF r",
             vec![org_id.into(), def.key.clone().into()],
@@ -153,68 +193,109 @@ pub(super) async fn convert<C: ConnectionTrait>(
         .await?;
     let Some(row) = row else { return Ok(()) };
     let id: uuid::Uuid = row.try_get("", "object_type_id")?;
-    let rules: Vec<TransitionRule> = serde_json::from_value(row.try_get("", "rules")?)
-        .map_err(|e| DbErr::Json(e.to_string()))?;
-    let new = follow(rules.clone(), conversions, def);
-    if new != rules {
-        db.execute_raw(stmt(
-            "UPDATE transition_rules SET rules = $2, updated_at = now() \
-             WHERE object_type_id = $1",
-            vec![id.into(), json!(new).into()],
-        ))
-        .await?;
+    let held = stored(&row)?;
+    let new = TransitionRules {
+        rules: follow(held.rules.clone(), conversions, def),
+        due_hours: follow_delays(held.due_hours.clone(), conversions, def),
+    };
+    if new != held {
+        write(db, id, &new, None).await?;
     }
     Ok(())
 }
 
-/// The rules of type `key`.
-pub async fn get(db: &DatabaseConnection, org_id: i64, key: &str) -> Result<TransitionRules> {
-    let s = super::schema(db, org_id).await?;
-    if !s.knows(key) {
-        return Err(OntologyError::NotFound);
-    }
-    let found = s.transition_rules.into_iter().find(|(k, _)| k == key);
-    Ok(found.map(|(_, r)| r).unwrap_or_default())
+async fn write<C: ConnectionTrait>(
+    db: &C,
+    type_id: uuid::Uuid,
+    new: &TransitionRules,
+    user_id: Option<i64>,
+) -> Result<()> {
+    db.execute_raw(stmt(
+        "UPDATE transition_rules SET rules = $2, due_hours = $3, \
+           updated_by = coalesce($4, updated_by), updated_at = now() WHERE object_type_id = $1",
+        vec![
+            type_id.into(),
+            json!(new.rules).into(),
+            json!(new.due_hours).into(),
+            user_id.into(),
+        ],
+    ))
+    .await?;
+    Ok(())
 }
 
-/// Replaces the rules of type `key`, for the changes to come: the proposals that wait keep
-/// their steps. Each rule names a declared transition of an agent or a flow, once.
-pub async fn set(
+/// Checks the settings of one process: each decision names a declared transition of an agent
+/// or a flow, once, and each delay a state.
+pub(super) async fn check(
+    db: &DatabaseConnection,
+    org_id: i64,
+    def: &ObjectTypeDef,
+    property: &str,
+    new: &ProcessInput,
+) -> Result<Vec<TransitionRule>> {
+    if new.decisions.is_empty() && new.due_hours.is_empty() {
+        return Err(invalid("decisions", "required"));
+    }
+    let mut rules: Vec<TransitionRule> = Vec::new();
+    for (i, d) in new.decisions.iter().enumerate() {
+        let r = TransitionRule {
+            property: property.into(),
+            from: d.from.clone(),
+            to: d.to.clone(),
+            automatic: d.automatic,
+            routing: d.routing.clone(),
+        };
+        let twice = rules.iter().any(|o| o.from == r.from && o.to == r.to);
+        if twice || !declared(def, &r).is_some_and(Transition::gated) {
+            return Err(invalid(format!("decisions.{i}"), FIELD_INVALID));
+        }
+        proposal_routing::check(db, org_id, &r.routing, false).await?;
+        rules.push(r);
+    }
+    for (state, hours) in &new.due_hours {
+        if !has_state(def, property, state) || *hours > DUE_HOURS_MAX {
+            return Err(invalid(format!("due_hours.{state}"), FIELD_INVALID));
+        }
+    }
+    Ok(rules)
+}
+
+/// Changes the settings of type `key` with `change`, one change at a time.
+pub(super) async fn change(
     db: &DatabaseConnection,
     org_id: i64,
     user_id: i64,
     key: &str,
-    new: &TransitionRules,
+    change: impl FnOnce(&mut TransitionRules) -> Result<()>,
 ) -> Result<()> {
-    let s = super::schema(db, org_id).await?;
-    let def = s.object_type(key).ok_or(OntologyError::NotFound)?;
-    for (i, r) in new.rules.iter().enumerate() {
-        let twice = new.rules[..i]
-            .iter()
-            .any(|o| o.property == r.property && o.from == r.from && o.to == r.to);
-        if twice || !declared(def, r).is_some_and(Transition::gated) {
-            return Err(invalid(format!("rules.{i}"), FIELD_INVALID));
-        }
-        proposal_routing::check(db, org_id, &r.routing, false).await?;
-    }
-    let done = db
-        .execute_raw(stmt(
-            "INSERT INTO transition_rules (object_type_id, org_id, rules, updated_by) \
-             SELECT id, org_id, $3, $4 FROM object_types WHERE org_id = $1 AND key = $2 \
-             ON CONFLICT (object_type_id) DO UPDATE \
-               SET rules = $3, updated_by = $4, updated_at = now()",
-            vec![
-                org_id.into(),
-                key.into(),
-                json!(new.rules).into(),
-                user_id.into(),
-            ],
+    let txn = db.begin().await?;
+    txn.execute_raw(stmt(
+        "INSERT INTO transition_rules (object_type_id, org_id, rules) \
+         SELECT id, org_id, '[]'::jsonb FROM object_types WHERE org_id = $1 AND key = $2 \
+         ON CONFLICT (object_type_id) DO NOTHING",
+        vec![org_id.into(), key.into()],
+    ))
+    .await?;
+    let row = txn
+        .query_one_raw(stmt(
+            "SELECT r.object_type_id, r.rules, r.due_hours FROM transition_rules r \
+             JOIN object_types t ON t.id = r.object_type_id AND t.org_id = r.org_id \
+             WHERE r.org_id = $1 AND t.key = $2 FOR UPDATE OF r",
+            vec![org_id.into(), key.into()],
         ))
-        .await?;
-    match done.rows_affected() {
-        0 => Err(OntologyError::NotFound),
-        _ => Ok(()),
-    }
+        .await?
+        .ok_or(OntologyError::NotFound)?;
+    let mut held = stored(&row)?;
+    change(&mut held)?;
+    write(
+        &txn,
+        row.try_get("", "object_type_id")?,
+        &held,
+        Some(user_id),
+    )
+    .await?;
+    txn.commit().await?;
+    Ok(())
 }
 
 #[cfg(test)]
@@ -256,6 +337,15 @@ mod tests {
         let mv = json!([{ "property": "state", "op": "move", "to": "phase" }]);
         let out = go(&def("phase", "open"), mv);
         assert_eq!((out.len(), out[0].property.as_str()), (1, "phase"));
+        // The delay of a state follows its new name, and goes with a state that leaves.
+        let due: Delays =
+            serde_json::from_value(json!({ "state": { "open": 4, "sent": 8 } })).unwrap();
+        let map: Vec<Conversion> = serde_json::from_value(
+            json!([{ "property": "state", "op": "map", "values": { "sent": "done" } }]),
+        )
+        .unwrap();
+        let kept = follow_delays(due, &map, &def("state", "open"));
+        assert_eq!(json!(kept), json!({ "state": { "done": 8 } }));
         // Values arriving from another property meet no automatic rule either.
         let into = json!([{ "property": "other", "op": "move", "to": "state" }]);
         assert_eq!(go(&def("state", "open"), into), rules[..1]);

@@ -33,6 +33,7 @@ pub mod objects;
 pub mod opposition;
 pub mod outbox;
 pub mod packs;
+pub mod processes;
 pub mod proposal_routing;
 pub mod proposals;
 pub mod query;

@@ -1,0 +1,28 @@
+---
+id: processes
+title: Processes
+kind: feature
+pages: /processes
+nodes:
+err_codes: ontology-transition-refused, ontology-transition-performer
+tools:
+tags: process, processus, business process, status, statut, state, état, step, étape, who decides, qui décide, late, retard, en retard, delay, délai, due, échéance, transition, approval, approbation, automatic, automatique, YAML
+---
+A process is a status of an object type whose changes are declared: a purchase request goes from asked to approved, then ordered. **Automation › Processes** lists every process of the organization, with its objects and how many are late. Click one to open it.
+
+## What the page shows
+- The states, from top to bottom, with the number of objects in each and how many are late. An object you may not read is not counted.
+- Under each state, the steps that leave it: who makes each one (a person, an agent or a flow) and who decides it.
+- **Late**: the 50 objects late for the longest. Click one to open it.
+
+## What an owner or admin can change
+- **Change who decides**, on a step made by an agent or a flow: at once without a decision, one person (the default), or several approvals in order. A change that waits is in **To validate** (/proposals).
+- **Change the delay** of a state: the hours an object may stay there before it is late. Empty keeps the delay of the pack, 0 means never late.
+- A new version of the pack keeps these settings.
+
+## Good to know
+- A person may make by hand a step meant for an agent or a flow: its history keeps who did it.
+- The delay counts from the moment the object entered the state. A late object is shown here; no reminder is sent.
+- The states and the steps themselves come from the object type: its pack, or its YAML (kind `ObjectType`, `transitions`). The settings of this page are the YAML kind `Process`, named `<type>.<property>`.
+- "No process yet": no object type declares the changes of a status. Install a pack that does, or apply the YAML of a type.
+- The assistant and MCP clients read where the objects are, never change who decides.

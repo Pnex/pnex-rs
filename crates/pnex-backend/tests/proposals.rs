@@ -1495,11 +1495,11 @@ async fn a_transition_is_made_by_its_performer() {
         assert_eq!(st, 201, "{o}");
         let id = o["id"].as_str().unwrap().to_string();
         let uuid: uuid::Uuid = id.parse().unwrap();
-        let (st, r) = call(&server, "PUT", "/api/v1/ontology/types/claim/transition-rules", &env.alice, org,
-            Some(json!({"rules": [
-                {"property": "status", "from": "open", "to": "triaged", "automatic": true},
-                {"property": "status", "from": "signed", "to": "sent", "automatic": true}]}))).await;
-        assert_eq!(st, 200, "{r}");
+        let (st, r) = call(&server, "POST", "/api/v1/ontology/processes", &env.alice, org,
+            Some(json!({"key": "claim.status", "decisions": [
+                {"from": "open", "to": "triaged", "automatic": true},
+                {"from": "signed", "to": "sent", "automatic": true}]}))).await;
+        assert_eq!(st, 201, "{r}");
         let as_one = |performer| Actor { performer, ..Actor::manual(1, OrgMemberRole::Owner) };
         let set = |performer, status: &str, version| {
             let (db, actor) = (env.db.clone(), as_one(performer));
@@ -1633,10 +1633,20 @@ async fn the_org_chooses_who_decides_a_transition_of_a_machine() {
             audience: json!(["pnex", "https://pnex.example.com/api/v1/mcp"]),
             ..Default::default()
         });
-        let path = "/api/v1/ontology/types/claim/transition-rules";
+        const PROCESSES: &str = "/api/v1/ontology/processes";
+        let process = "/api/v1/ontology/processes/claim.status";
+        // Whole settings each time; none at all forgets them.
         let rules = |token: String, rules: Value| {
-            let server = &server;
-            async move { call(server, "PUT", path, &token, org, Some(json!({"rules": rules}))).await }
+            let (server, alice) = (&server, env.alice.clone());
+            async move {
+                let (held, _) = call(server, "GET", process, &alice, org, None).await;
+                let body = json!({"key": "claim.status", "decisions": rules});
+                match (rules.as_array().unwrap().is_empty(), held) {
+                    (true, _) => call(server, "DELETE", process, &token, org, None).await,
+                    (_, 200) => call(server, "PUT", process, &token, org, Some(body)).await,
+                    _ => call(server, "POST", PROCESSES, &token, org, Some(body)).await,
+                }
+            }
         };
 
         // No rule: one person decides, never an AI client with the token of that person.
@@ -1667,16 +1677,16 @@ async fn the_org_chooses_who_decides_a_transition_of_a_machine() {
         assert_eq!(status(asked).await, "triaged");
 
         // What a rule may name, and who sets it.
-        let auto = json!({"property": "status", "from": "open", "to": "triaged", "automatic": true});
+        let auto = json!({"from": "open", "to": "triaged", "automatic": true});
         let (st, r) = rules(mcp.clone(), json!([auto])).await;
         assert_eq!((st, r["error"].as_str()), (403, Some("access-denied")), "{r}");
         let validator = json!([{"who": {"kind": "agent", "ref": uuid::Uuid::new_v4()}}]);
         for wrong in [
-            json!([{"property": "status", "from": "triaged", "to": "signed", "automatic": true}]),
-            json!([{"property": "status", "from": "sent", "to": "paid", "automatic": true}]),
-            json!([{"property": "status", "from": "open", "to": "paid"}]),
+            json!([{"from": "triaged", "to": "signed", "automatic": true}]),
+            json!([{"from": "sent", "to": "paid", "automatic": true}]),
+            json!([{"from": "open", "to": "paid"}]),
             json!([auto, auto]),
-            json!([{"property": "status", "from": "open", "to": "triaged", "routing": {"approval": validator}}]),
+            json!([{"from": "open", "to": "triaged", "routing": {"approval": validator}}]),
         ] {
             let (st, r) = rules(env.alice.clone(), wrong.clone()).await;
             assert_eq!(st, 400, "{wrong}: {r}");
@@ -1684,14 +1694,38 @@ async fn the_org_chooses_who_decides_a_transition_of_a_machine() {
 
         // Automatic: written at once. A person still makes the step by hand.
         let (st, r) = rules(env.alice.clone(), json!([auto])).await;
-        assert_eq!(st, 200, "{r}");
+        assert_eq!(st, 201, "{r}");
         let id = new().await;
         set(Performer::Agent, id, "triaged", 1).await.unwrap();
         assert_eq!(status(id).await, "triaged");
 
+        // Late: longer in its state than the delay, from when it entered it (D1482).
+        let delays = |due: Value| {
+            let body = json!({"key": "claim.status", "decisions": [auto], "due_hours": due});
+            call(&server, "PUT", process, &env.alice, org, Some(body))
+        };
+        for wrong in [json!({"lost": 4}), json!({"triaged": 1_000_000})] {
+            assert_eq!(delays(wrong).await.0, 400);
+        }
+        assert_eq!(delays(json!({"triaged": 2})).await.0, 200);
+        let path = format!("{process}/status");
+        let triaged = |r: &Value| r["states"].as_array().unwrap().iter()
+            .find(|s| s["state"] == "triaged").unwrap().clone();
+        let (st, r) = call(&server, "GET", &path, &env.alice, org, None).await;
+        assert_eq!(st, 200, "{r}");
+        assert_eq!((&triaged(&r)["late"], &triaged(&r)["due_hours"]), (&json!(0), &json!(2)), "{r}");
+        env.db.execute_unprepared(&format!("UPDATE object_transition_trace \
+            SET created_at = now() - interval '3 hours' WHERE object_id = '{id}'")).await.unwrap();
+        let (_, r) = call(&server, "GET", &path, &env.alice, org, None).await;
+        assert_eq!(triaged(&r)["late"], 1, "{r}");
+        assert_eq!((&r["late"][0]["object"]["id"], r["late"].as_array().unwrap().len()), (&json!(id), 1), "{r}");
+        assert!(triaged(&r)["count"].as_i64().unwrap() > 1, "{r}");
+        let (st, _) = call(&server, "GET", "/api/v1/ontology/processes/claim.nothing/status", &env.alice, org, None).await;
+        assert_eq!(st, 404);
+
         // Asked while one person decides, accepted once the org asks for a chain (below).
         let (st, r) = rules(env.alice.clone(), json!([])).await;
-        assert_eq!(st, 200, "{r}");
+        assert_eq!(st, 204, "{r}");
         let me_id = env.db.query_one_raw(Statement::from_string(DbBackend::Postgres,
             "SELECT id FROM users WHERE email = 'alice@example.com'")).await.unwrap().unwrap()
             .try_get::<i64>("", "id").unwrap();
@@ -1702,12 +1736,12 @@ async fn the_org_chooses_who_decides_a_transition_of_a_machine() {
 
         // A chain of two people. It holds for a proposal the machine files itself, too.
         let steps = json!([{"who": {"kind": "role", "ref": "owner"}}, {"who": {"kind": "role", "ref": "owner"}}]);
-        let chain = json!([{"property": "status", "from": "open", "to": "triaged",
+        let chain = json!([{"from": "open", "to": "triaged",
             "routing": {"approval": steps, "due_in_s": 3600}}]);
         let (st, r) = rules(env.alice.clone(), chain.clone()).await;
-        assert_eq!(st, 200, "{r}");
-        let (_, read) = call(&server, "GET", path, &env.alice, org, None).await;
-        assert_eq!(read["rules"][0]["routing"]["due_in_s"], 3600, "{read}");
+        assert_eq!(st, 201, "{r}");
+        let (_, read) = call(&server, "GET", process, &env.alice, org, None).await;
+        assert_eq!(read["decisions"][0]["routing"]["due_in_s"], 3600, "{read}");
         let id = new().await;
         let p = filed(set(Performer::Agent, id, "triaged", 1).await);
         let (st, r) = accept(p, mcp.clone()).await;

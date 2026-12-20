@@ -858,7 +858,11 @@ fn Detail(
                     }
                     section { class: "space-y-1",
                         h3 { class: "text-sm font-semibold text-ink", {t!("proposals-col-origin")} }
-                        p { class: "break-words text-sm text-ink", title: "{p.origin}", "{origin}" }
+                        p {
+                            class: "break-words text-sm text-ink",
+                            title: "{p.origin}",
+                            "{origin}"
+                        }
                         p { class: "text-xs text-slate", {t!("proposals-created-at", at : created)} }
                     }
                     if let Some(at) = decided {

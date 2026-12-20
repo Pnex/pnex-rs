@@ -127,6 +127,7 @@ pub const KINDS: &[Kind] = &[
     ),
     crud!("Outpost", "environment", "outposts"),
     crud!("Pipeline", "name", "pipelines"),
+    crud!("Process", "key", "ontology_processes"),
     crud!("Role", "key", "iam_roles"),
     crud!("Rule", "name", "rules"),
     // Its `value` is written, never read back: see `WRITE_ONLY`.

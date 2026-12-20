@@ -184,6 +184,10 @@ pub struct PropertyDef {
     /// (proposals.md D1062). Empty: any change is allowed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub transitions: Vec<Transition>,
+    /// With `transitions`: value → hours an object may stay there before it is late, as the
+    /// pack proposes it; the org changes it in the settings of the process (D1482).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub due_hours: std::collections::BTreeMap<String, u32>,
     /// Text only: the value is stored in this form, whatever is typed or
     /// imported (parts-docs.md D961), so an exact or prefix filter finds it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -320,6 +324,9 @@ pub struct PropertyHistory {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub funnel: Vec<String>,
 }
+
+/// Longest delay of a state: two years.
+pub const DUE_HOURS_MAX: u32 = 2 * 365 * 24;
 
 /// Most transitions one enum property declares.
 pub const TRANSITIONS_MAX: usize = 64;
@@ -579,6 +586,8 @@ impl<'de> Deserialize<'de> for PropertyDef {
             #[serde(default)]
             transitions: Vec<Transition>,
             #[serde(default)]
+            due_hours: std::collections::BTreeMap<String, u32>,
+            #[serde(default)]
             normalize: Option<Normalize>,
             #[serde(default)]
             unique_with: Vec<String>,
@@ -677,6 +686,7 @@ impl<'de> Deserialize<'de> for PropertyDef {
             contact_point: h.contact_point,
             history: h.history,
             transitions: h.transitions,
+            due_hours: h.due_hours,
             normalize: h.normalize,
             normalize_by: h.normalize_by,
             final_of: h.final_of,
@@ -852,6 +862,14 @@ pub fn check_defs(
             if bad {
                 return Err(err(at("transitions"), FIELD_INVALID));
             }
+        }
+        let timed = |v: &String| d.transitions.iter().any(|t| t.to == *v);
+        if !d
+            .due_hours
+            .iter()
+            .all(|(v, h)| timed(v) && (1..=DUE_HOURS_MAX).contains(h))
+        {
+            return Err(err(at("due_hours"), FIELD_INVALID));
         }
         // A pair: two other text properties of the same type (proposals.md D1136).
         let is_text = |key: &String| {
@@ -1276,6 +1294,7 @@ mod tests {
             contact_point: false,
             history: None,
             transitions: Vec::new(),
+            due_hours: Default::default(),
             normalize: None,
             unique_with: Vec::new(),
             normalize_by: None,

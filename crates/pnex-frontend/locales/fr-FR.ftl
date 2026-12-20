@@ -9613,14 +9613,9 @@ machine-approval-automatic = Appliquer tout de suite, sans décision
 machine-approval-automatic-help = Ce compte écrit alors tout ce que ses rôles permettent, secrets compris. Une personne décide toujours du reste, et des accès (rôles, équipes, comptes de service).
 
 # Who decides the transitions of agents and flows (business-automation.md D1412)
-onto-rules-title = Qui décide
-onto-rules-help = Ces changements de valeur sont faits par un agent ou un flow. Sans réglage, une personne les accepte dans À valider. Une nouvelle version du pack garde ces réglages.
-onto-rules-step = Changement
 onto-rules-created = À la création
-onto-rules-by = Fait par
 onto-rules-by-agent = Agent
 onto-rules-by-flow = Flow
-onto-rules-decides = Qui décide
 onto-rules-automatic = Automatique
 onto-rules-edit = Qui décide : { $step }
 onto-rules-edit-help = Quand un agent ou un flow fait ce changement. Sans étape, un membre qui a le droit décide seul.
@@ -9707,3 +9702,31 @@ ai-trace-detection-rule-created = règle de détection « { $name } » créée, 
 ai-trace-detection-rule-saved = règle de détection « { $name } » enregistrée (v{ $version })
 ai-trace-detection-match = la règle de détection se déclenche
 ai-trace-detection-no-match = la règle de détection ne se déclenche pas
+
+# Processes (D1480)
+process-title = Processus
+process-subtitle = Les états de vos objets, qui fait chaque étape et qui la décide.
+process-empty = Aucun processus. Un processus vient d'un type d'objet dont les changements de statut sont déclarés, par un pack ou en YAML.
+process-col-name = Processus
+process-col-objects = Objets
+process-col-late = En retard
+process-count = { $n ->
+    [one] { $n } objet
+   *[other] { $n } objets
+ }
+process-late-count = { $n } en retard
+process-due = En retard après { $n } h dans cet état
+process-due-none = Aucun délai
+process-due-edit = Changer le délai
+process-due-title = Délai : { $state }
+process-due-hours = Heures avant le retard
+process-due-help = Vide : le délai du pack, s'il en propose un. 0 : jamais en retard.
+process-by-person = Une personne
+process-decides-self = elle-même
+process-step-to = Passe à « { $state } »
+process-step-who = Fait par : { $by }. Décidé par : { $who }.
+process-step-edit = Changer qui décide
+process-late-title = En retard
+process-late-none = Aucun objet en retard.
+process-late-since = { $state } depuis le { $at }
+process-open = Voir le processus : { $name }

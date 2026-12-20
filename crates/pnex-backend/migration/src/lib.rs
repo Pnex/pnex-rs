@@ -244,6 +244,7 @@ mod m20261220_000249_transition_rules;
 mod m20261220_000250_converted_history;
 mod m20261220_000251_action_runs;
 mod m20261220_000252_object_sets;
+mod m20261220_000253_process_delays;
 mod m20261220_000260_detection_rules;
 mod m20261220_000261_stream_detection;
 
@@ -486,6 +487,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261220_000250_converted_history::Migration),
             Box::new(m20261220_000251_action_runs::Migration),
             Box::new(m20261220_000252_object_sets::Migration),
+            Box::new(m20261220_000253_process_delays::Migration),
             Box::new(m20261220_000260_detection_rules::Migration),
             Box::new(m20261220_000261_stream_detection::Migration),
         ]

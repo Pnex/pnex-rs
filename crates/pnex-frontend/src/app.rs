@@ -28,6 +28,7 @@ use crate::pages::notebooks::Notebooks;
 use crate::pages::outposts::{OutpostDetail, Outposts};
 use crate::pages::parts::Parts;
 use crate::pages::pipelines::{PackPipeline, PipelineStudio, PipelineTable, Pipelines};
+use crate::pages::processes::Processes;
 use crate::pages::proposals::Proposals;
 use crate::pages::qr::{QrScan, QrSheet, QrTags};
 use crate::pages::rules::Rules;
@@ -270,6 +271,10 @@ pub enum Route {
         // Rules: conditions that notify, and their replay (analysis.md D829–D830).
         #[route("/rules")]
         Rules {},
+
+        // Processes: the states of the objects and who decides (business-automation.md D1480).
+        #[route("/processes?:key")]
+        Processes { key: String },
 
         // Detection rules on events (detection-rules.md D1460); `?id=` opens one.
         #[route("/detection-rules?:id")]
