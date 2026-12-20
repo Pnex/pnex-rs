@@ -35,6 +35,34 @@ pub struct ObjectTypeView {
     pub object_count: i64,
 }
 
+/// Who decides when an agent or a flow makes one declared transition (D563,
+/// business-automation.md D1412). Without a rule, one person decides.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct TransitionRule {
+    /// Key of the enum property.
+    pub property: String,
+    /// The value left; absent: the initial value, at creation.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
+    pub to: String,
+    /// Written at once, with the rights of who makes it.
+    #[serde(default)]
+    pub automatic: bool,
+    /// Steps of people, who is told, reminder, takeover and expiry.
+    #[serde(default)]
+    pub routing: super::proposal::Routing,
+}
+
+/// The rules of one object type, kept by the org outside the type and its pack.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct TransitionRules {
+    pub rules: Vec<TransitionRule>,
+}
+
 /// Create (`expected_version` absent) or new version of an org type.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]

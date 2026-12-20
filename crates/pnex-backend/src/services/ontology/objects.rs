@@ -8,6 +8,7 @@ use std::collections::HashMap;
 
 use pnex_core::err_codes::{FIELD_INVALID, FIELD_MAX_LENGTH, FIELD_REQUIRED};
 use pnex_core::ontology::api::{GeoPosition, ObjectInput, ObjectView, TITLE_MAX};
+use pnex_core::ontology::proposal::{ApprovalStep, Routing};
 use pnex_core::ontology::schema::check_values;
 use pnex_core::ontology::{
     ObjectTypeDef, PropertyKind, CASE_CONCLUDED, CASE_CONCLUSION_PAGE, CASE_STATUS, KIND_CASE,
@@ -411,9 +412,10 @@ pub(super) fn stamp(
 
 /// Checks the declared transitions of a change (proposals.md D1062): refused when no
 /// transition goes there or it is made by someone else (D1411), forbidden without its
-/// permission or role, and
-/// `TransitionNeedsApproval` when one asks for approvals: then nothing is written.
+/// permission or role, and `TransitionNeedsApproval` when one asks for approvals, by its
+/// pack or by the rule of the org (D1412): then nothing is written.
 pub(super) fn check_transitions(
+    s: &OrgSchema,
     def: &ObjectTypeDef,
     actor: &Actor,
     before: Option<&Map<String, Value>>,
@@ -426,8 +428,12 @@ pub(super) fn check_transitions(
         return Ok(());
     }
     let rank = |r: &str| MANAGED_ROLES.iter().position(|m| *m == r);
+    let (given, rights) = match &actor.transitions {
+        R::Approved(given, rights) => (given.as_slice(), &**rights),
+        rights => (&[][..], rights),
+    };
     // The membership role: the grants' first role, else the actor's own.
-    let own = match &actor.transitions {
+    let own = match rights {
         R::Grants(g) => g.0.first().map(|r| r.key.clone()),
         _ => None,
     }
@@ -440,7 +446,8 @@ pub(super) fn check_transitions(
         }
         .to_string()
     });
-    let mut steps = Vec::new();
+    let mut decision = None::<Routing>;
+    let mut missing = false;
     for d in &def.properties {
         let old = before.and_then(|m| m.get(&d.key)).and_then(Value::as_str);
         let new = props.get(&d.key).and_then(Value::as_str);
@@ -470,29 +477,57 @@ pub(super) fn check_transitions(
                 by,
             });
         }
-        if matches!(actor.transitions, R::Approved) {
+        let needed = match t.approval.is_empty() {
+            true => super::transition_rules::needs(s, &def.key, actor, &d.key, t),
+            false => Some(Routing {
+                approval: t.approval.clone(),
+                ..Default::default()
+            }),
+        };
+        // The producer of a proposal may name its own steps: they never stand for those of
+        // the pack or of the org, nor for a role.
+        let approved = needed
+            .as_ref()
+            .is_some_and(|r| !r.approval.is_empty() && has_steps(given, &r.approval));
+        missing |= needed.is_some() && !approved;
+        add(&mut decision, needed);
+        if approved {
             continue;
         }
         let role_ok = t.role.as_deref().is_none_or(|r| rank(&own) >= rank(r));
-        let permission_ok = t
-            .permission
-            .as_deref()
-            .is_none_or(|p| match &actor.transitions {
-                R::Grants(g) => g.can(p),
-                _ => crate::services::iam::Grants::managed(&actor.role).can(p),
-            });
+        let permission_ok = t.permission.as_deref().is_none_or(|p| match rights {
+            R::Grants(g) => g.can(p),
+            _ => crate::services::iam::Grants::managed(&actor.role).can(p),
+        });
         if !(role_ok && permission_ok) {
             return Err(OntologyError::TransitionForbidden {
                 property: d.key.clone(),
                 to: new.unwrap_or_default().to_string(),
             });
         }
-        steps.extend(t.approval.iter().cloned());
     }
-    match steps.is_empty() {
-        true => Ok(()),
-        false => Err(OntologyError::TransitionNeedsApproval { steps }),
+    // One step missing asks for them all: the steps of a proposal are replaced as a whole.
+    match decision.filter(|_| missing) {
+        None => Ok(()),
+        Some(routing) => Err(OntologyError::TransitionNeedsApproval {
+            routing: Box::new(routing),
+        }),
     }
+}
+
+/// Two steps in one change: the delays of the first, the approvals of both.
+fn add(decision: &mut Option<Routing>, needed: Option<Routing>) {
+    match (decision, needed) {
+        (Some(all), Some(r)) => all.approval.extend(r.approval),
+        (all @ None, r) => *all = r,
+        _ => {}
+    }
+}
+
+/// Whether `given` holds every step of `asked`, in their order.
+fn has_steps(given: &[ApprovalStep], asked: &[ApprovalStep]) -> bool {
+    let mut given = given.iter();
+    asked.iter().all(|a| given.any(|g| g == a))
 }
 
 /// Writes the durable trace of each change of an enum property that declares
@@ -567,7 +602,7 @@ pub async fn create_with<C: ConnectionTrait>(
     let title = check_title(&input.title)?;
     let mut props = check_properties(db, org_id, def, &input.properties).await?;
     stamp(def, actor, None, &mut props);
-    check_transitions(def, actor, None, &props)?;
+    check_transitions(s, def, actor, None, &props)?;
     check_unique(db, org_id, def, &props, None).await?;
     check_claim(db, org_id, def, None, &props).await?;
     let id = Uuid::new_v4();
@@ -616,9 +651,9 @@ pub async fn update(
     input: &ObjectInput,
 ) -> Result<ObjectView> {
     match update_now(db, org_id, actor, id, input).await {
-        Err(OntologyError::TransitionNeedsApproval { steps }) => {
+        Err(OntologyError::TransitionNeedsApproval { routing }) => {
             Err(OntologyError::TransitionProposed(
-                propose_transition(db, org_id, actor, id, input, steps).await?,
+                propose_transition(db, org_id, actor, id, input, *routing).await?,
             ))
         }
         r => r,
@@ -634,9 +669,10 @@ async fn propose_transition(
     actor: &Actor,
     id: Uuid,
     input: &ObjectInput,
-    steps: Vec<pnex_core::ontology::proposal::ApprovalStep>,
+    mut routing: Routing,
 ) -> Result<Uuid> {
-    use pnex_core::ontology::proposal::{ProposalInput, ProposalKind, Routing};
+    use pnex_core::ontology::proposal::{ProposalInput, ProposalKind};
+    super::proposal_routing::forget_gone(db, org_id, &mut routing).await?;
     let row = find(db, org_id, id).await?;
     let values: Map<String, Value> = input
         .properties
@@ -653,16 +689,20 @@ async fn propose_transition(
         base_version: input.expected_version,
         evidence: Value::Null,
         origin: actor.source_ref.clone(),
-        routing: Routing {
-            approval: steps,
-            ..Default::default()
-        },
+        routing,
         ..Default::default()
     };
     let scope = format!("@{}", input.expected_version.unwrap_or(row.version));
     if let Some(p) =
         super::proposals::propose_by(db, org_id, &p, actor.user_id, &scope, &[]).await?
     {
+        // Whoever asked the machine is the person who decides, as long as no step is asked.
+        db.execute_raw(sea_orm::Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Postgres,
+            "UPDATE proposals SET author_may_accept = true WHERE id = $1 AND org_id = $2",
+            [p.into(), org_id.into()],
+        ))
+        .await?;
         return Ok(p);
     }
     let open = db
@@ -740,7 +780,7 @@ pub async fn update_in_with<C: ConnectionTrait>(
     };
     let mut props = check_properties(db, org_id, def, &input.properties).await?;
     stamp(def, actor, row.properties.as_object(), &mut props);
-    check_transitions(def, actor, row.properties.as_object(), &props)?;
+    check_transitions(s, def, actor, row.properties.as_object(), &props)?;
     check_unique(db, org_id, def, &props, Some(id)).await?;
     // Checked when the status changes, not on every later edit.
     let status_changed = row.properties.get("status") != props.get("status");
@@ -1030,7 +1070,7 @@ pub async fn create_many_with<C: ConnectionTrait>(
         let title = check_title(&input.title)?;
         let mut props = check_values(&def.properties, &input.properties)?;
         stamp(def, actor, None, &mut props);
-        check_transitions(def, actor, None, &props)?;
+        check_transitions(s, def, actor, None, &props)?;
         checked.push((i, def, title, props));
     }
     let docs: Vec<_> = checked.iter().map(|(_, d, _, p)| (*d, p)).collect();
@@ -1141,7 +1181,7 @@ pub async fn update_many_with<C: ConnectionTrait>(
         };
         let mut props = check_values(&def.properties, &input.properties)?;
         stamp(def, actor, row.properties.as_object(), &mut props);
-        check_transitions(def, actor, row.properties.as_object(), &props)?;
+        check_transitions(s, def, actor, row.properties.as_object(), &props)?;
         checked.push((row, def, expected, title, props));
     }
     let docs: Vec<_> = checked.iter().map(|(_, d, _, _, p)| (*d, p)).collect();

@@ -36,6 +36,7 @@ pub mod query;
 pub mod recurrence;
 pub mod redact;
 pub mod series;
+pub mod transition_rules;
 pub mod transitions;
 pub mod types;
 pub mod write_back;
@@ -134,7 +135,7 @@ pub enum OntologyError {
     /// The transition needs approvals: nothing is written yet (D1062, D1064).
     #[error("transition needs approval")]
     TransitionNeedsApproval {
-        steps: Vec<pnex_core::ontology::proposal::ApprovalStep>,
+        routing: Box<pnex_core::ontology::proposal::Routing>,
     },
     /// The change became proposal `0`, waiting for its approvals (D1062).
     #[error("transition proposed: {0}")]
@@ -198,6 +199,8 @@ impl From<(String, String)> for OntologyError {
 pub struct OrgSchema {
     pub types: Vec<(ObjectTypeDef, i32, Option<String>)>,
     pub links: Vec<(LinkTypeDef, i32, Option<String>)>,
+    /// Who decides the transitions of agents and flows, by type key (D1412).
+    pub transition_rules: Vec<(String, pnex_core::ontology::api::TransitionRules)>,
 }
 
 impl OrgSchema {
@@ -328,7 +331,11 @@ pub async fn schema<C: ConnectionTrait>(
             links.push((def, l.version, l.pack_key));
         }
     }
-    Ok(OrgSchema { types, links })
+    Ok(OrgSchema {
+        types,
+        links,
+        transition_rules: transition_rules::load(db, org_id).await?,
+    })
 }
 
 /// D188: may this role write objects of a type requiring `need`?
@@ -374,8 +381,12 @@ pub enum TransitionRights {
     Role,
     /// The author's grants, custom roles included.
     Grants(crate::services::iam::Grants),
-    /// Approvals were given: permission, role and approval are not asked again.
-    Approved,
+    /// These approvals were given. They stand for the permission and the role of a
+    /// transition that asks for them; any other one asks the rights of who decides.
+    Approved(
+        Vec<pnex_core::ontology::proposal::ApprovalStep>,
+        Box<TransitionRights>,
+    ),
     /// The source affirms the state (a pipeline, D998): transitions do not apply.
     Bypass,
 }

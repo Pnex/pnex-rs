@@ -479,6 +479,7 @@ mod tests {
         OrgSchema {
             types: vec![(person, 1, None), (org, 1, None)],
             links: vec![(employs, 1, None)],
+            transition_rules: Vec::new(),
         }
     }
 

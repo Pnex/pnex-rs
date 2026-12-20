@@ -21,7 +21,7 @@ use crate::state::toasts;
 
 const INPUT: &str = crate::components::ui::INPUT;
 const LABEL: &str = crate::components::ui::FIELD_LABEL;
-const SECTION: &str = "bg-white rounded-lg border border-gray-200 p-4 space-y-3";
+pub(super) const SECTION: &str = "bg-white rounded-lg border border-gray-200 p-4 space-y-3";
 const KINDS: &[&str] = &[
     "text",
     "number",
@@ -413,6 +413,13 @@ fn Editor(
                             def,
                             choices: choices.clone(),
                         }
+                    }
+                }
+                if !is_new {
+                    super::transition_rules::DecisionRules {
+                        type_key: def.read().key.clone(),
+                        def: def.read().clone(),
+                        admin,
                     }
                 }
             }

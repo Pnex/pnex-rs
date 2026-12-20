@@ -14,6 +14,7 @@ pub mod profile_capture;
 mod reaction;
 pub mod schema;
 mod session;
+mod transition_rules;
 pub mod type_editor;
 
 use dioxus::prelude::*;

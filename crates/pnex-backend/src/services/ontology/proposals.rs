@@ -980,7 +980,7 @@ pub async fn decide(
         let raw = txn
             .query_one_raw(stmt(
                 "SELECT target_id, source_id, link_target_id, link_type, base_version, status, \
-                   author_id, links \
+                   author_id, author_may_accept, links \
                  FROM proposals WHERE id = $1 AND org_id = $2 FOR UPDATE",
                 vec![id.into(), org_id.into()],
             ))
@@ -999,11 +999,22 @@ pub async fn decide(
             return Err(OntologyError::ProposalDecided);
         }
         let author = raw.try_get::<Option<i64>>("", "author_id").ok().flatten();
-        if d.decision == DecisionKind::Accept && author.is_some() && author == actor.user_id {
+        let may = p.approval.is_empty() && raw.try_get("", "author_may_accept").unwrap_or(false);
+        if d.decision == DecisionKind::Accept && author.is_some() && author == actor.user_id && !may
+        {
             return Err(OntologyError::ProposalOwn);
         }
         match d.decision {
             DecisionKind::Accept => {
+                // Approvers approve what was proposed (D1064).
+                if d.values.is_some() && !p.approval.is_empty() {
+                    return Err(invalid("values", FIELD_INVALID));
+                }
+                // Only a person gives an approval.
+                let person = actor
+                    .user_id
+                    .filter(|_| actor.performer == Some(Performer::Human));
+                super::approvals::complete(&txn, org_id, person, id, reason.clone()).await?;
                 let values = d.values.clone().unwrap_or_else(|| p.values.clone());
                 // The person who accepts a proposal reviews it (D1066).
                 // shortcut: no AI mark, the proposal does not keep whether an LLM wrote it.
@@ -1016,7 +1027,10 @@ pub async fn decide(
                     // Its approvers approved the transition it makes (D1062, D1064).
                     transitions: match p.approval.is_empty() {
                         true => actor.transitions.clone(),
-                        false => super::TransitionRights::Approved,
+                        false => super::TransitionRights::Approved(
+                            p.approval.iter().map(step_of).collect(),
+                            Box::new(actor.transitions.clone()),
+                        ),
                     },
                     // A person decides for anyone; a machine never does more than who asked,
                     // and answers for the values it corrected.
@@ -1029,9 +1043,9 @@ pub async fn decide(
                 };
                 let applied = match apply(&txn, org_id, &by, &p, &raw, &values).await {
                     // The change it makes asks for approvals: it waits for them.
-                    Err(OntologyError::TransitionNeedsApproval { steps }) => {
+                    Err(OntologyError::TransitionNeedsApproval { routing }) => {
                         drop(txn);
-                        return wait_for(db, org_id, id, &steps).await;
+                        return wait_for(db, org_id, id, &routing).await;
                     }
                     r => r?,
                 };
@@ -1078,25 +1092,43 @@ pub async fn decide(
     .await
 }
 
+fn step_of(
+    s: &pnex_core::ontology::proposal::ApprovalStepView,
+) -> pnex_core::ontology::proposal::ApprovalStep {
+    pnex_core::ontology::proposal::ApprovalStep {
+        who: pnex_core::ontology::proposal::Assignee {
+            kind: s.who.kind,
+            reference: s.who.reference.clone(),
+        },
+        count: s.count,
+    }
+}
+
 /// Gives an open proposal the approval steps of the transition it makes (D1062): it
-/// stays open, handed to the first step.
+/// stays open, handed to the first step. The delays its producer chose hold.
 async fn wait_for(
     db: &DatabaseConnection,
     org_id: i64,
     id: Uuid,
-    steps: &[pnex_core::ontology::proposal::ApprovalStep],
+    routing: &pnex_core::ontology::proposal::Routing,
 ) -> Result<ProposalView> {
+    // Approvals given on other steps do not count on these.
     db.execute_raw(stmt(
-        "UPDATE proposals SET approval = $3 WHERE id = $1 AND org_id = $2 AND status = 'proposed'",
+        "WITH open AS (UPDATE proposals SET approval = $3 \
+           WHERE id = $1 AND org_id = $2 AND status = 'proposed' RETURNING id) \
+         DELETE FROM proposal_approvals WHERE proposal_id IN (SELECT id FROM open)",
         vec![
             id.into(),
             org_id.into(),
-            serde_json::to_value(steps).unwrap_or_default().into(),
+            serde_json::to_value(&routing.approval)
+                .unwrap_or_default()
+                .into(),
         ],
     ))
     .await?;
-    if let Some(first) = steps.first() {
-        super::approvals::hand_to(db, org_id, id, &first.who).await?;
+    let first = routing.approval.first().map(|s| &s.who);
+    if let Some(who) = first.or(routing.assignee.as_ref()) {
+        super::approvals::hand_to(db, org_id, id, who).await?;
     }
     get(db, org_id, id).await
 }

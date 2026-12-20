@@ -55,7 +55,7 @@ Chaque transition déclarée (D1062) dit qui la fait. La porte D563 dit qui déc
 
 - `by: human` : seule une personne peut faire la transition. Elle s'applique directement. Le serveur refuse une machine.
 - `by: agent` : l'agent propose. Le mode D563 dit si la transition s'applique seule.
-- `by: flow` : le flow fait la transition avec les droits du membre qui l'a déployé. Un flow exposé suit `run_as` (§3.4).
+- `by: flow` : le flow demande la transition avec les droits du membre qui l'a déployé. Le mode D563 dit si elle s'applique seule. Un flow exposé suit `run_as` (§3.4).
 - Sans `by`, la transition reste ouverte à tout auteur qui a les droits.
 
 Le serveur refuse un mauvais exécutant avec `ontology-transition-performer` :
@@ -70,7 +70,27 @@ Le serveur refuse un mauvais exécutant avec `ontology-transition-performer` :
 
 Un accord se demande par `approval` (D1062, D1064), quel que soit l'exécutant. La transition crée alors une proposition. `role` garde son sens actuel : le rôle minimal de l'auteur.
 
-Le mode est un réglage de l'org. Il n'est écrit ni dans le pack, ni dans le flow (`proposals.md` §7). Sans réglage, une personne décide. Le doute d'une machine va toujours à une personne.
+Le mode est un réglage de l'org (D1412). Il n'est écrit ni dans le pack, ni dans le flow (`proposals.md` §7). Sans réglage, une personne décide. Le doute d'une machine va toujours à une personne.
+
+L'org règle le mode sur la page du type, section « Qui décide », pour chaque transition `by: agent` ou `by: flow` :
+
+- **Automatique** : la transition s'écrit tout de suite, avec les droits de son auteur.
+- **Une personne** : la transition devient une proposition. Ce mode est le défaut.
+- **Chaîne** : la proposition demande plusieurs approbations, dans l'ordre (D1064), avec ses délais (D1063).
+
+Règles du mode :
+
+- Une transition avec un `approval` du pack n'a pas de réglage : le pack dit déjà qui décide.
+- Les étapes d'une chaîne valent aussi pour une proposition que la machine dépose elle-même. Les étapes choisies par un flow ne les remplacent jamais.
+- En mode « une personne », le membre qui a demandé la transition à l'assistant peut l'accepter. Dans une chaîne, l'auteur n'approuve jamais, même si l'org a réglé la chaîne après sa demande.
+- Les étapes choisies par un flow ne remplacent pas non plus le rôle qu'une transition exige.
+- Si un changement fait deux transitions, la proposition reçoit toutes leurs étapes en une fois.
+- Si un approbateur a quitté l'org, la machine reçoit `field-invalid`. Une personne doit alors corriger le réglage.
+- Une personne qui fait la transition à la main ne passe pas par le mode.
+- Seule une personne change le réglage. Elle doit avoir `ontology.schema:write`.
+- Une nouvelle version du pack garde le réglage. La suppression du type le supprime.
+- Une création qui écrit une valeur initiale réservée à une machine demande le mode automatique. Sinon, la machine doit proposer la création.
+- Le mode d'un agent interne (`agents.md` §3.12) s'applique avant celui de la transition. Le plus strict des deux décide.
 
 ### 3.2 Déclencheur sur état
 
@@ -309,7 +329,7 @@ Ces commandes complètent celles de `hub.md` §6.
 | Lot | Contenu | Dépend de |
 |---|---|---|
 | BA-L0 | **Codé** (2026-12-19) : D1294 | — |
-| BA-L1 | **Codé** : `by` sur une transition (D1411). Reste : mode par transition en réglage de l'org (D1412), champs `agent`, `flow`, `due` et `escalate_to` | D1062 |
+| BA-L1 | **Codé** : `by` sur une transition (D1411), mode par transition en réglage de l'org (D1412) : automatique, une personne, chaîne. Reste : agent validateur en première étape, champs `agent`, `flow`, `due` et `escalate_to` | D1062 |
 | BA-L2 | Déclencheur sur état | BA-L0 |
 | BA-L3 | Premier pack à transitions : bon de travail de maintenance | BA-L1, BA-L2 |
 | BA-L4 | Nœuds `api_in` et `api_out` (modes, mapping d'appel, `waiting_human`, callback, flux SSE), raccourci « Exposer cette requête » | BA-L0 |

@@ -197,7 +197,7 @@ Un agent interne apprend chaque semaine. Un flow le lance par un `inject` pério
 5. L'org doit venir du principal ou du nœud déployé (R1).
 6. `decided_by` doit s'afficher par le nom, jamais par l'e-mail (R4).
 7. Une preuve citée doit s'afficher en texte, jamais en HTML (R11).
-8. L'assistant et le MCP ne doivent jamais décider. La lecture leur est ouverte.
+8. L'assistant et le MCP ne doivent jamais décider, même avec le jeton du MCP hors du MCP. La lecture leur est ouverte. Une clé d'accès ne doit pas donner une approbation d'une étape (D1064).
 9. Une acceptation automatique doit rester écrite comme proposition `accepted`, avec la règle citée.
 10. Une source déclarée fiable (registre officiel) doit écrire directement, sans proposition.
 11. Un destinataire doit être un membre, une équipe ou un rôle de l'org. Sinon, la proposition est refusée (`field-invalid`).

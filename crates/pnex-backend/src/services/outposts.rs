@@ -605,15 +605,7 @@ pub async fn propose(
         .unwrap_or_default();
     let default_expiry = routing.due_in_s.unwrap_or(0).max(PROPOSAL_TTL_S);
     routing.expires_in_s = routing.expires_in_s.or(Some(default_expiry));
-    // Who is told may have left since: the request still waits in the inbox. An approval
-    // step never goes away alone: filing is refused until an admin names someone else.
-    for told in [&mut routing.assignee, &mut routing.escalate_to] {
-        let Some(who) = told.as_ref() else { continue };
-        match proposal_routing::check_assignee(db, org_id, who, "routing").await {
-            Err(OntologyError::Invalid { .. }) => *told = None,
-            checked => checked?,
-        }
-    }
+    proposal_routing::forget_gone(db, org_id, &mut routing).await?;
     let input = ProposalInput {
         kind: Some(ProposalKind::OutpostRead),
         type_key: read.name.clone(),

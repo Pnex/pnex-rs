@@ -328,7 +328,7 @@ flowchart LR
 | Classement d'un média externe : dossier, étiquettes (`media.md` D1382, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
 | Détection sur une série (`live-monitoring.md` D1399, défaut : une personne) | Exclu (K30) | Non codé | Non codé | Non codé | Non codé |
 | Écriture vers une source externe (`it-operations.md` D1327) | Non codé | Non codé | Non codé | Non codé | Non codé |
-| Transition faite par un agent (`business-automation.md` D1411, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
+| Transition faite par un agent ou un flow (`business-automation.md` D1411 et D1412, défaut : une personne) | Oui | Oui | Oui | Non codé | En partie : la machine dépose une proposition au lieu d'écrire |
 | Kit généré par « Décris ta tâche » (`business-automation.md` D1436, défaut : une personne) | Exclu (D1436) | Non codé | Non codé | Non codé | Non codé |
 
 **Pas de second système** : la proposition (D367) a le kind `operation`. Ce kind porte un
