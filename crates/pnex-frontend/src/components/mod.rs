@@ -31,6 +31,7 @@ pub mod dashboard_live;
 /// Live view of mobile dashboards: pages, rooms, chips, detail (D139).
 pub mod dashboard_live_mobile;
 pub mod dashboard_widget;
+pub mod decision_dialog;
 pub mod device_wizard;
 pub mod dom_rect;
 /// Reusable lightweight loading overlay (veil + spinner, see the slimmed-down

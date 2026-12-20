@@ -145,7 +145,7 @@ OP10 dépend aussi d'OP9, livré.
 | Carte du code | CM1 et CM2 codés : l'historique git et le code dans des Tables. CM3 codé : questions des agents et des flows. CM4 codé : noms partagés entre dépôts (D1360–D1378). | `code-map.md` §7 | CM5 | P2.59 |
 | Exploitation IT et sécurité | PRD proposé (D1001–D1030). L'outpost est codé (P2.58), la topologie ne l'est pas. | `it-operations.md` | Tickets : TK0 → TK5, sans attendre IT0. Topologie : IT0 → IT2, puis deux pistes en parallèle : exploitation et sécurité. IT8 (applications LLM) après Q-IT8 | P2.23, P2.40, P2.42, P2.58 |
 | Surveillance par abonnement | SV1 (règle d'absence, D1394), SV1b (pipeline bloqué notifié), SV3 (démarrage à chaud, D1395), SV2a et SV2c (Kafka, JetStream et webhook, D1392, D1393) SV2b (`table_consumer`, D1241) et SV5 (détection dans un dossier, D1399) codés. Le reste est proposé (D1391–D1401). | `live-monitoring.md` §7 | SV4, qui attend NB2, puis SV5b | P2.61 |
-| Automatisation d'entreprise | BA-L0 et l'exécutant par transition (D1411) sont codés. | `business-automation.md` §7 | Mode par transition (D1412), puis BA-L2 → BA-L10 | P2.62 |
+| Automatisation d'entreprise | BA-L0, l'exécutant (D1411) et le mode (D1412) par transition sont codés. | `business-automation.md` §7 | Agent validateur d'une transition, puis BA-L2 → BA-L10 | P2.62 |
 | Catalogue de données | DC0 et LG0 codés, le reste est proposé (D1189–D1206, D1221–D1231). | `catalog.md` §7 | DC1 → DC8 | P2.49 |
 | Petits modèles de décision | PRD proposé (D1207–D1219), rien de codé. | `decision-models.md` §7 | DM0 : mesurer avant de coder | P2.50 |
 | Due diligence | PRD proposé (D468–D483), rien de codé. | `due-diligence.md` §7 | DD0 → DD2 | P2.32 |
