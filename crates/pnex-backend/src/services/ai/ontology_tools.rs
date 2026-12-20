@@ -202,6 +202,16 @@ fn onto_error(e: OntologyError) -> ToolError {
             None,
         ),
         // The assistant never invokes an action (D183); only kept exhaustive.
+        OntologyError::ActionRefused { refused } => coded(
+            c::ONTOLOGY_ACTION_REFUSED,
+            "conditions of this action do not hold".into(),
+            Some(json!({ "refused": refused })),
+        ),
+        OntologyError::ActionChangedSince => coded(
+            c::ONTOLOGY_ACTION_CHANGED_SINCE,
+            "what the action wrote changed since".into(),
+            None,
+        ),
         OntologyError::ActionNoFlow => coded(c::ONTOLOGY_ACTION_NO_FLOW, "no deployed flow handles this action".into(), None),
         OntologyError::ActionUnavailable => coded(c::ONTOLOGY_ACTION_UNAVAILABLE, "the action bus is unavailable".into(), None),
         OntologyError::UniqueDuplicates { property, values } => coded(
@@ -486,7 +496,8 @@ pub async fn propose_action(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOut
         "params": c.params,
         "flows": flows,
         "executed": false,
-        "next": if flows.is_empty() {
+        "writes": c.action.writes,
+        "next": if flows.is_empty() && c.action.writes.is_empty() {
             "no deployed flow handles this action: the user must deploy a flow with an action_trigger node for it before running it"
         } else {
             "the user reviews the parameters and runs the action from the button under your answer"

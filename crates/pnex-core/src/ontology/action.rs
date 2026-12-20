@@ -5,7 +5,8 @@
 //! [`ActionEvent`] on the org channel and journals it in the object
 //! provenance; the `action-trigger`
 //! nodes of the deployed flows listening to that type and action emit it.
-//! The server never acts itself (D123).
+//! Outside and physical effects are the flows' alone (D123); what the server writes by itself
+//! is in [`super::action_write`] (D1438).
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -86,6 +87,17 @@ pub struct ActionInvocation {
     pub invocation_id: Uuid,
     /// Deployed flows holding a matching trigger at invocation time.
     pub flows: Vec<ActionListener>,
+    /// The server applied the declared writes (D1438): `invocation_id` names the run to undo.
+    #[serde(default)]
+    pub written: bool,
+    /// Links the writes opened and closed.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links_opened: Vec<i64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links_closed: Vec<i64>,
+    /// The writes are done but the flows could not be reached: nothing was sent to them.
+    #[serde(default)]
+    pub flows_unreached: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

@@ -62,6 +62,8 @@ pub fn routes() -> Routes {
         .add("/objects/{id}/changes", get(object_changes))
         .add("/objects/{id}/evidence", get(object_evidence))
         .add("/objects/{id}/actions/{key}", post(invoke_action))
+        .add("/objects/{id}/actions/{key}/check", post(check_action))
+        .add("/action-runs/{id}/undo", post(undo_action))
         .add("/resolve/{kind}/{native_key}", get(resolve))
         .add("/path", get(path))
         .add("/links", post(create_link))
@@ -104,6 +106,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         object_mentions,
         object_page,
         invoke_action,
+        check_action,
+        undo_action,
         get_object,
         update_object,
         archive_object,
@@ -321,6 +325,20 @@ pub(crate) fn onto_error(e: OntologyError) -> Result<Response> {
             StatusCode::CONFLICT,
             err_codes::ONTOLOGY_ACTION_NO_FLOW,
             "No deployed flow handles this action.",
+        ),
+        OntologyError::ActionRefused { refused } => Err(coded_error(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_ACTION_REFUSED,
+            "Conditions of this action do not hold.",
+            Some(serde_json::json!({
+                "messages": refused.iter().map(|r| r.message.as_str()).collect::<Vec<_>>().join(" "),
+                "refused": refused,
+            })),
+        )),
+        OntologyError::ActionChangedSince => coded(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_ACTION_CHANGED_SINCE,
+            "What the action wrote changed since: it cannot be undone.",
         ),
         OntologyError::ActionUnavailable => coded(
             StatusCode::SERVICE_UNAVAILABLE,
@@ -822,7 +840,7 @@ struct InvokeBody {
     tag = "ontology",
     operation_id = "ontology_objects_invoke_action",
     summary = "Invoke an action on an object",
-    description = "Publishes an invocation of an action declared on the object's type to the deployed flows that hold a matching action trigger; the server itself executes nothing. Journaled in the object's history. Needs a writer role and the type's write role. Answers 202 with the flows it was dispatched to.",
+    description = "Runs an action declared on the object's type. Its declared writes are applied first in one transaction, all or nothing; then the invocation is published to the deployed flows that hold a matching action trigger. Journaled in the object's history. Needs the type's write role; only a person runs an action that has declared writes. Answers 202 with the flows it was dispatched to, the links opened and closed, and `flows_unreached` when the writes are done but the flows could not be reached.",
     params(
         ("id" = String, Path, format = "uuid", description = "Object id (UUID)"),
         ("key" = String, Path, description = "Action key declared on the type"),
@@ -834,7 +852,7 @@ struct InvokeBody {
         (status = 400, description = "Invalid parameter (field → token)", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`ontology-write-forbidden`, `app-out-of-scope`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found` (object or action)", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-action-no-flow`: no deployed flow handles the action", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`ontology-action-refused` (args.refused: message of each condition that does not hold), `ontology-action-no-flow`: no declared write and no deployed flow handles the action, or any refusal of an object or link write", body = crate::openapi::ErrorDetail),
         (status = 503, description = "`ontology-action-unavailable`: the action bus is down, nothing was sent", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -878,6 +896,66 @@ async fn invoke_action(
     .await
     {
         Ok(v) => Ok((StatusCode::ACCEPTED, format::json(v)).into_response()),
+        Err(e) => onto_error(e),
+    }
+}
+
+/// The dry run of an action: nothing is written nor sent.
+#[utoipa::path(
+    post,
+    path = "/api/v1/ontology/objects/{id}/actions/{key}/check",
+    tag = "ontology",
+    operation_id = "ontology_objects_check_action",
+    summary = "Check an action without running it",
+    description = "Dry run of an action: the conditions that do not hold, the properties it would set, the links it would open and close, the deployed flows that would run. Nothing is written nor sent. Needs the type's write role.",
+    params(
+        ("id" = String, Path, format = "uuid", description = "Object id (UUID)"),
+        ("key" = String, Path, description = "Action key declared on the type")
+    ),
+    request_body = InvokeBody,
+    responses(
+        (status = 200, body = pnex_core::ontology::action_write::ActionCheck),
+        (status = 400, description = "Invalid parameter (field → token)", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`ontology-write-forbidden`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`ontology-not-found` (object or action)", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn check_action(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path((id, key)): Path<(String, String)>,
+    Json(body): Json<InvokeBody>,
+) -> Result<Response> {
+    let (id, actor) = (parse_uuid(&id)?, actor(&org));
+    reply(onto::actions::dry_run(&ctx.db, org.org.id, &actor, id, &key, &body.params).await)
+}
+
+/// Takes back the declared writes of an action (D1439).
+#[utoipa::path(
+    post,
+    path = "/api/v1/ontology/action-runs/{id}/undo",
+    tag = "ontology",
+    operation_id = "ontology_action_runs_undo",
+    summary = "Undo an action",
+    description = "Takes back the declared writes of an action: the previous values in a new version, the links it opened closed, those it closed opened again. All or nothing. Only the person who ran the action, or an org owner or admin, with the rights the action needs now. Messages and effects of its flows are not taken back. 204 with no body.",
+    params(("id" = String, Path, format = "uuid", description = "`invocation_id` the action answered")),
+    responses(
+        (status = 204, description = "Undone"),
+        (status = 403, description = "`ontology-write-forbidden`: neither the author nor an admin, or a machine", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`ontology-not-found` (run or object)", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`ontology-action-changed-since`: the object or a link changed since, or the action was undone already", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn undo_action(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+) -> Result<Response> {
+    let id = parse_uuid(&id)?;
+    match onto::action_run::undo(&ctx.db, org.org.id, &actor(&org), id).await {
+        Ok(()) => Ok(StatusCode::NO_CONTENT.into_response()),
         Err(e) => onto_error(e),
     }
 }

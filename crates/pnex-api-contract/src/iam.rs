@@ -1243,6 +1243,11 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ),
     ("ontology_objects_erase", Access::Org("ontology:delete")),
     ("ontology_objects_create", Access::Org("ontology:write")),
+    (
+        "ontology_objects_check_action",
+        Access::Org("ontology:write"),
+    ),
+    ("ontology_action_runs_undo", Access::Org("ontology:write")),
     ("ontology_objects_get", Access::Org("ontology:read")),
     ("ontology_objects_graph", Access::Org("ontology:read")),
     ("ontology_objects_hierarchy", Access::Org("ontology:read")),

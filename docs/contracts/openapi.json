@@ -209,9 +209,99 @@
         ],
         "type": "object"
       },
-      "ActionDef": {
-        "description": "An action declared on a type (D183): invoked from the object page,\nexecuted by the deployed flows holding a matching `action_trigger` node,\njournaled. Never executed by the server itself (D123).",
+      "ActionCheck": {
+        "description": "A dry run: what the action would do now. Nothing is written nor sent.",
         "properties": {
+          "closes": {
+            "description": "Ids of the open links it would close.",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "flows": {
+            "description": "Deployed flows that would run after the writes.",
+            "items": {
+              "$ref": "#/components/schemas/ActionListener"
+            },
+            "type": "array"
+          },
+          "opens": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedLink"
+            },
+            "type": "array"
+          },
+          "refused": {
+            "description": "Conditions that do not hold: the action would be refused.",
+            "items": {
+              "$ref": "#/components/schemas/ActionRefusal"
+            },
+            "type": "array"
+          },
+          "set": {
+            "description": "Properties it would set.",
+            "type": "object"
+          }
+        },
+        "required": [
+          "refused",
+          "set",
+          "opens",
+          "closes",
+          "flows"
+        ],
+        "type": "object"
+      },
+      "ActionCondition": {
+        "additionalProperties": false,
+        "description": "Tells whether an action may run. Every group given must hold. A filter key names a\nproperty of the object, or `$param`; a filter value may be `$param` too.",
+        "properties": {
+          "all": {
+            "description": "Every filter holds.",
+            "items": {
+              "$ref": "#/components/schemas/PropertyFilter"
+            },
+            "type": "array"
+          },
+          "any": {
+            "description": "One filter at least holds.",
+            "items": {
+              "$ref": "#/components/schemas/PropertyFilter"
+            },
+            "type": "array"
+          },
+          "message": {
+            "description": "Shown when the condition does not hold, in English.",
+            "type": "string"
+          },
+          "messages": {
+            "$ref": "#/components/schemas/BTreeMap"
+          },
+          "none": {
+            "description": "No filter holds.",
+            "items": {
+              "$ref": "#/components/schemas/PropertyFilter"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
+      "ActionDef": {
+        "description": "An action declared on a type (D183): invoked from the object page, journaled. The server\napplies its declared writes in one transaction (D1438), then the deployed flows holding a\nmatching `action_trigger` node run. Any outside or physical effect is a flow's (D123).",
+        "properties": {
+          "conditions": {
+            "description": "What must hold for the action to run, each with its message (D1438).",
+            "items": {
+              "$ref": "#/components/schemas/ActionCondition"
+            },
+            "type": "array"
+          },
           "confirm": {
             "description": "The UI asks for an explicit confirmation before invoking.",
             "type": "boolean"
@@ -232,6 +322,13 @@
               "$ref": "#/components/schemas/PropertyDef"
             },
             "type": "array"
+          },
+          "writes": {
+            "description": "What the server writes by itself, all or nothing (D1438).",
+            "items": {
+              "$ref": "#/components/schemas/ActionWrite"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -250,8 +347,31 @@
             },
             "type": "array"
           },
+          "flows_unreached": {
+            "description": "The writes are done but the flows could not be reached: nothing was sent to them.",
+            "type": "boolean"
+          },
           "invocation_id": {
             "type": "string"
+          },
+          "links_closed": {
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "links_opened": {
+            "description": "Links the writes opened and closed.",
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "written": {
+            "description": "The server applied the declared writes (D1438): `invocation_id` names the run to undo.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -280,6 +400,75 @@
           "version"
         ],
         "type": "object"
+      },
+      "ActionRefusal": {
+        "description": "The message of a condition that does not hold.",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "messages": {
+            "$ref": "#/components/schemas/BTreeMap"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
+      "ActionWrite": {
+        "description": "One declared write on the object of the action. Text values starting with `$` name a\nparameter; `$$` writes a text that starts with one `$`.",
+        "oneOf": [
+          {
+            "description": "Properties to set; `null` empties one.",
+            "properties": {
+              "set": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "set"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "Opens a link of this type from the object to the target.",
+            "properties": {
+              "attributes": {
+                "type": "object"
+              },
+              "link": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "link",
+              "target"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "Closes the open links of this type from the object, to the target when given.",
+            "properties": {
+              "target": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "unlink": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "unlink"
+            ],
+            "type": "object"
+          }
+        ]
       },
       "AddImages": {
         "properties": {
@@ -31676,6 +31865,21 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "PlannedLink": {
+        "properties": {
+          "link_type": {
+            "type": "string"
+          },
+          "target_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "link_type",
+          "target_id"
+        ],
         "type": "object"
       },
       "Plot": {
@@ -97606,6 +97810,88 @@
         ]
       }
     },
+    "/api/v1/ontology/action-runs/{id}/undo": {
+      "post": {
+        "description": "Takes back the declared writes of an action: the previous values in a new version, the links it opened closed, those it closed opened again. All or nothing. Only the person who ran the action, or an org owner or admin, with the rights the action needs now. Messages and effects of its flows are not taken back. 204 with no body.",
+        "operationId": "ontology_action_runs_undo",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "`invocation_id` the action answered",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Undone"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-write-forbidden`: neither the author nor an admin, or a machine · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found` (run or object)"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-action-changed-since`: the object or a link changed since, or the action was undone already"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Undo an action",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
     "/api/v1/ontology/aggregate/query": {
       "post": {
         "description": "Read-only: count, distinct count, sum, average, minimum, maximum and ratios over the objects a query selects, optionally split by property, date or link (two hops). A money property answers one value per currency, never a total across them. An object linked to two targets counts in both groups. With `resolve_identity` in the query, it still counts records, not entities. Refused when it names a property or title the caller may not read. Permission: ontology:read.",
@@ -99504,7 +99790,7 @@
     },
     "/api/v1/ontology/objects/{id}/actions/{key}": {
       "post": {
-        "description": "Publishes an invocation of an action declared on the object's type to the deployed flows that hold a matching action trigger; the server itself executes nothing. Journaled in the object's history. Needs a writer role and the type's write role. Answers 202 with the flows it was dispatched to.",
+        "description": "Runs an action declared on the object's type. Its declared writes are applied first in one transaction, all or nothing; then the invocation is published to the deployed flows that hold a matching action trigger. Journaled in the object's history. Needs the type's write role; only a person runs an action that has declared writes. Answers 202 with the flows it was dispatched to, the links opened and closed, and `flows_unreached` when the writes are done but the flows could not be reached.",
         "operationId": "ontology_objects_invoke_action",
         "parameters": [
           {
@@ -99616,7 +99902,7 @@
                 }
               }
             },
-            "description": "`ontology-action-no-flow`: no deployed flow handles the action"
+            "description": "`ontology-action-refused` (args.refused: message of each condition that does not hold), `ontology-action-no-flow`: no declared write and no deployed flow handles the action, or any refusal of an object or link write"
           },
           "503": {
             "content": {
@@ -99635,6 +99921,114 @@
           }
         ],
         "summary": "Invoke an action on an object",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/objects/{id}/actions/{key}/check": {
+      "post": {
+        "description": "Dry run of an action: the conditions that do not hold, the properties it would set, the links it would open and close, the deployed flows that would run. Nothing is written nor sent. Needs the type's write role.",
+        "operationId": "ontology_objects_check_action",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Object id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Action key declared on the type",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvokeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionCheck"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid parameter (field → token)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-write-forbidden` · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found` (object or action)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Check an action without running it",
         "tags": [
           "ontology"
         ]

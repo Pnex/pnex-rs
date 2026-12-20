@@ -1,7 +1,9 @@
 //! Invocation dialog of an ontology action (D183), shared by the object
 //! page and the assistant's proposals: the parameters (pre-filled when the
 //! assistant proposed them), then an explicit human click. The server
-//! dispatches to the deployed flows; the dialog never acts by itself.
+//! applies the declared writes, then dispatches to the deployed flows
+//! (D1438); the dialog never acts by itself. Once written, it offers the undo
+//! (D1439).
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
@@ -9,9 +11,13 @@ use serde_json::{Map, Value};
 
 use crate::api;
 use crate::components::crud::form::FormDialog;
+use crate::components::modal::{Modal, MODAL_FOOTER};
 use crate::components::ontology::property_input::PropertyInput;
 use crate::components::ontology::ref_search::RefSearch;
+use crate::components::ui::{BTN_GHOST, BTN_SECONDARY};
 use crate::state::toasts;
+use pnex_core::ontology::action::ActionInvocation;
+use pnex_core::ontology::action_write::{ActionCheck, ActionRefusal};
 use pnex_core::ontology::api::LinkView;
 use pnex_core::ontology::{PropertyDef, PropertyKind};
 
@@ -65,6 +71,9 @@ pub fn ActionDialog(
     });
     let mut busy = use_signal(|| false);
     let mut errors = use_signal(Map::<String, Value>::new);
+    let mut refused = use_signal(Vec::<ActionRefusal>::new);
+    let mut preview = use_signal(|| None::<ActionCheck>);
+    let mut done = use_signal(|| None::<ActionInvocation>);
 
     let loaded_now = loaded.read().clone();
     let found = match loaded_now {
@@ -93,6 +102,23 @@ pub fn ActionDialog(
     let params = action.params.clone();
     let title = t!("onto-action-title", action : super::tr(&action.name, &action.names), object : object.title.clone());
 
+    if let Some(run) = done() {
+        return rsx! {
+            ActionDone {
+                title: title.to_string(),
+                run,
+                on_close: move |_| {
+                    if let Some(cb) = on_done {
+                        cb.call(());
+                    }
+                    on_close.call(());
+                },
+            }
+        };
+    }
+    let writes = !action.writes.is_empty();
+    let (check_id, check_key) = (object_id.clone(), action_key.clone());
+
     rsx! {
         FormDialog {
             title: title.to_string(),
@@ -114,12 +140,15 @@ pub fn ActionDialog(
                 let key = action_key.clone();
                 let body = doc.read().clone();
                 let app = app_id.clone();
+                refused.set(Vec::new());
+                preview.set(None);
                 busy.set(true);
                 spawn(async move {
                     let res = api::ontology::invoke_action(&id, &key, &body, app.as_deref())
                         .await;
                     busy.set(false);
                     match res {
+                        Ok(r) if r.written => done.set(Some(r)),
                         Ok(r) => {
                             toasts::success(
                                 t!("onto-action-sent", count : r.flows.len()).to_string(),
@@ -132,14 +161,21 @@ pub fn ActionDialog(
                         Err(e) => {
                             match crate::components::ontology::field_errors(&e) {
                                 Some(fields) => errors.set(fields),
-                                None => toasts::error(e),
+                                None => {
+                                    match refusals_of(&e) {
+                                        Some(r) => refused.set(r),
+                                        None => toasts::error(e),
+                                    }
+                                }
                             }
                         }
                     }
                 });
             },
             div { class: "space-y-3",
-                p { class: "text-sm text-gray-600", {t!("onto-action-hint")} }
+                p { class: "text-sm text-gray-600",
+                    {if writes { t!("onto-action-hint-writes") } else { t!("onto-action-hint") }}
+                }
                 if action.confirm {
                     p { class: "text-sm text-amber-700", {t!("onto-action-confirm-hint")} }
                 }
@@ -177,8 +213,136 @@ pub fn ActionDialog(
                         }
                     }
                 }
+                if writes {
+                    button {
+                        class: BTN_GHOST,
+                        r#type: "button",
+                        disabled: busy(),
+                        "data-testid": "onto-action-check",
+                        onclick: move |_| {
+                            let (id, key, body) = (check_id.clone(), check_key.clone(), doc.read().clone());
+                            refused.set(Vec::new());
+                            preview.set(None);
+                            errors.set(Map::new());
+                            busy.set(true);
+                            spawn(async move {
+                                let res = api::ontology::check_action(&id, &key, &body).await;
+                                busy.set(false);
+                                match res {
+                                    Ok(c) if c.refused.is_empty() => preview.set(Some(c)),
+                                    Ok(c) => refused.set(c.refused),
+                                    Err(e) => {
+                                        match crate::components::ontology::field_errors(&e) {
+                                            Some(fields) => errors.set(fields),
+                                            None => toasts::error(e),
+                                        }
+                                    }
+                                }
+                            });
+                        },
+                        {t!("onto-action-check")}
+                    }
+                }
+                div { role: "status", class: "space-y-2",
+                    for (i, r) in refused.read().iter().enumerate() {
+                        p {
+                            key: "{i}",
+                            class: "text-sm text-red-600",
+                            "data-testid": "onto-action-refused",
+                            {super::tr(&r.message, &r.messages)}
+                        }
+                    }
+                    if let Some(c) = preview() {
+                        ul {
+                            class: "list-disc pl-5 text-sm text-gray-700",
+                            "data-testid": "onto-action-preview",
+                            for (k, v) in c.set.iter() {
+                                li { key: "{k}",
+                                    if v.is_null() {
+                                        {t!("onto-action-preview-empty", property : k.clone())}
+                                    } else {
+                                        {t!("onto-action-preview-set", property : k.clone(), value : shown(v))}
+                                    }
+                                }
+                            }
+                            if !c.opens.is_empty() {
+                                li { {t!("onto-action-preview-opens", count : c.opens.len())} }
+                            }
+                            if !c.closes.is_empty() {
+                                li { {t!("onto-action-preview-closes", count : c.closes.len())} }
+                            }
+                            if !c.flows.is_empty() {
+                                li { {t!("onto-action-preview-flows", count : c.flows.len())} }
+                            }
+                        }
+                    }
+                }
             }
         }
+    }
+}
+
+/// What an action wrote is done: its undo, by its author, while nothing moved (D1439).
+#[component]
+fn ActionDone(title: String, run: ActionInvocation, on_close: Callback<()>) -> Element {
+    let mut busy = use_signal(|| false);
+    let id = run.invocation_id.to_string();
+    rsx! {
+        Modal { title, max_width: "max-w-md", on_close,
+            div { class: "space-y-4", "data-testid": "onto-action-done",
+                p { role: "status", class: "text-sm text-gray-700", {t!("onto-action-written")} }
+                if run.flows_unreached {
+                    p { class: "text-sm text-amber-700", {t!("onto-action-flows-unreached")} }
+                } else if !run.flows.is_empty() {
+                    p { class: "text-sm text-gray-600", {t!("onto-action-undo-flows")} }
+                }
+                div { class: MODAL_FOOTER,
+                    button {
+                        class: BTN_GHOST,
+                        r#type: "button",
+                        disabled: busy(),
+                        "data-testid": "onto-action-undo",
+                        onclick: move |_| {
+                            let id = id.clone();
+                            busy.set(true);
+                            spawn(async move {
+                                let res = api::ontology::undo_action(&id).await;
+                                busy.set(false);
+                                match res {
+                                    Ok(_) => {
+                                        toasts::success(t!("onto-action-undone").to_string());
+                                        on_close.call(());
+                                    }
+                                    Err(e) => toasts::error(e),
+                                }
+                            });
+                        },
+                        {t!("onto-action-undo")}
+                    }
+                    button {
+                        class: BTN_SECONDARY,
+                        r#type: "button",
+                        onclick: move |_| on_close.call(()),
+                        {t!("common-close")}
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The messages a 409 `ontology-action-refused` carries.
+fn refusals_of(e: &api::error::ApiError) -> Option<Vec<ActionRefusal>> {
+    if e.code.as_deref() != Some(pnex_core::err_codes::ONTOLOGY_ACTION_REFUSED) {
+        return None;
+    }
+    serde_json::from_value(e.args.as_ref()?.get("refused")?.clone()).ok()
+}
+
+fn shown(v: &Value) -> String {
+    match v {
+        Value::String(s) => s.clone(),
+        other => other.to_string(),
     }
 }
 

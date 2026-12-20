@@ -675,6 +675,11 @@ pub const ONTOLOGY_IDENTITY_PERSON: &str = "ontology-identity-person";
 pub const ONTOLOGY_CLAIM_UNSOURCED: &str = "ontology-claim-unsourced";
 /// No deployed flow holds an `action-trigger` for this action (D183).
 pub const ONTOLOGY_ACTION_NO_FLOW: &str = "ontology-action-no-flow";
+/// Conditions of the action do not hold (D1438). `args.refused`: their messages by language;
+/// `args.messages`: the English ones.
+pub const ONTOLOGY_ACTION_REFUSED: &str = "ontology-action-refused";
+/// The object or a link the action wrote changed since, or it was undone already (D1439).
+pub const ONTOLOGY_ACTION_CHANGED_SINCE: &str = "ontology-action-changed-since";
 /// The action bus (Valkey) is unavailable: the action was not sent.
 pub const ONTOLOGY_ACTION_UNAVAILABLE: &str = "ontology-action-unavailable";
 /// The change journal (OpenObserve) of an object cannot be read (503).
@@ -1520,6 +1525,8 @@ pub const ALL: &[&str] = &[
     ONTOLOGY_IDENTITY_PERSON,
     ONTOLOGY_CLAIM_UNSOURCED,
     ONTOLOGY_ACTION_NO_FLOW,
+    ONTOLOGY_ACTION_REFUSED,
+    ONTOLOGY_ACTION_CHANGED_SINCE,
     ONTOLOGY_ACTION_UNAVAILABLE,
     ONTOLOGY_CHANGES_UNAVAILABLE,
     CHANGES_CURSOR_EXPIRED,

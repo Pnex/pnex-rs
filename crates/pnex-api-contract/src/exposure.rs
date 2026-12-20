@@ -345,6 +345,7 @@ pub const EXPOSED: &[&str] = &[
     "ontology_links_external_ids_list",
     "ontology_links_external_ids_put",
     "ontology_external_ids_resolve",
+    "ontology_objects_check_action",
     "ontology_objects_create",
     "ontology_objects_get",
     "ontology_objects_graph",
@@ -833,8 +834,9 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         ],
     ),
     (
-        "sign-off: approving a document version, deciding a proposal or choosing who decides it is a human act",
+        "sign-off: approving a document version, deciding a proposal, choosing who decides it or undoing an action is a human act",
         &[
+            "ontology_action_runs_undo",
             "agents_validator_rearm",
             "cases_proposals_reject",
             "cases_proposals_retain",

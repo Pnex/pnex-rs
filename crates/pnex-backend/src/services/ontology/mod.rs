@@ -9,6 +9,7 @@
 //! Identity rows of system objects are written by database triggers
 //! (migration `m20261011_000002_ontology`); this module never inserts them.
 
+pub mod action_run;
 pub mod actions;
 pub mod aggregate;
 pub mod approvals;
@@ -154,6 +155,14 @@ pub enum OntologyError {
     /// No deployed flow holds a trigger for the invoked action (D183).
     #[error("action has no flow")]
     ActionNoFlow,
+    /// Conditions of the action do not hold (D1438).
+    #[error("action refused")]
+    ActionRefused {
+        refused: Vec<pnex_core::ontology::action_write::ActionRefusal>,
+    },
+    /// What the action wrote moved since: no undo (D1439).
+    #[error("action changed since")]
+    ActionChangedSince,
     /// A property made unique is already shared by live objects (D302).
     #[error("unique duplicates")]
     UniqueDuplicates {

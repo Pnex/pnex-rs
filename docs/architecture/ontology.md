@@ -239,7 +239,7 @@ l'objet (D188). Un viewer ou un member sans ce rôle reçoit 403 `ontology-write
 
 ### D183 — Actions déclarées sur les types, exécutées par des flows, tracées
 
-D1438 modifie cette décision : une action pourra écrire elle-même dans l'ontologie. Rien n'est codé.
+D1438 modifie cette décision : une action peut écrire elle-même dans l'ontologie. Un effet externe ou physique reste le travail d'un flow.
 
 ```mermaid
 sequenceDiagram
@@ -249,14 +249,16 @@ sequenceDiagram
   participant F as Flow déployé
   U->>S: POST objects/{id}/actions/{key}
   S->>S: vérifier write_role et paramètres
+  S->>S: vérifier les conditions (D1438)
   S->>S: chercher les flows déclencheurs
-  alt aucun flow déployé
+  alt ni écriture déclarée ni flow
     S-->>U: 409 ontology-action-no-flow
-  else flows trouvés
+  else
+    S->>S: écritures déclarées, une transaction
     S->>V: PUBLISH pnex:act:v1:{org}
     V->>F: nœud pnex-action-trigger
     S->>S: journal action.invoke
-    S-->>U: envoyé à ces flows
+    S-->>U: liens modifiés, flows joints
   end
 ```
 
@@ -1413,7 +1415,7 @@ une personne propose d'effacer ses pièces et ses noms portés.
 
 ## 12. Ontologie complète (D1437–D1452)
 
-**Statut** : PRD du 2026-12-20. Le lot ON1 (D1437) est codé, le reste ne l'est pas. L'étude `docs/journal/ontology-2026-12-20.md` liste 16 manques (E1 à E16). Shan veut les traiter tous. Un choix marqué « Shan » est pris. Le reste attend sa relecture.
+**Statut** : PRD du 2026-12-20. Le lot ON1 (D1437) est codé. Le lot ON2 (D1438, D1439) est codé en partie (voir « Reste à faire »). Les autres lots ne sont pas codés. L'étude `docs/journal/ontology-2026-12-20.md` liste 16 manques (E1 à E16). Shan veut les traiter tous. Un choix marqué « Shan » est pris. Le reste attend sa relecture.
 
 ### 12.1 Termes
 
@@ -1510,6 +1512,11 @@ Choix de Shan, qui modifie D183. Une action déclare des écritures et des condi
 - Les contrôles existants restent : `write_role`, transitions (D1062, D1411), masques D443, `expected_version`.
 - Le mode D563 porte sur l'action entière. Une machine dépose une seule proposition, pas une par objet.
 - Une seule entrée de journal relie l'auteur, l'action, sa version, ses paramètres et tous les objets touchés.
+- Une valeur qui commence par `$` nomme un paramètre. `$$` écrit un texte qui commence par `$`.
+- Une condition qui nomme un paramètre vide n'est pas remplie. Sans cette règle, un champ laissé vide lèverait la condition.
+- Le serveur relit les conditions sur l'objet verrouillé, dans la transaction. `{"unlink": "<lien>"}` ferme les liens ouverts de ce type.
+- Les liens se ferment avant que les nouveaux s'ouvrent : un lien à une seule cible peut donc changer de cible.
+- Seule une personne lance aujourd'hui une action qui écrit. Une machine reçoit 403.
 
 ```json
 {
@@ -1534,7 +1541,9 @@ Choix de Shan. L'auteur de l'action peut l'annuler. Un administrateur aussi. PNe
 
 - Si un objet touché a changé depuis, le serveur refuse (`ontology-action-changed-since`) et montre ce qui a changé.
 - L'annulation ne rappelle jamais un message déjà parti. L'écran le dit avant la confirmation.
-- Elle passe les mêmes droits que l'action d'origine, au moment de l'annulation.
+- Elle passe les mêmes droits que l'action d'origine, au moment de l'annulation. Une transition (D1062) que le type ne déclare pas dans l'autre sens est donc refusée.
+- La table `action_runs` garde des ids et des instants, jamais une valeur. Les anciennes valeurs viennent de `object_versions` : un effacement les retire, et l'annulation est alors refusée.
+- Une machine n'annule jamais une action. Aucune durée maximale n'est fixée (§12.6).
 
 ### D1440 — Un filtre enregistré appartient à son auteur (E5)
 
@@ -2063,10 +2072,11 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   seulement les définitions des types que la donnée nomme.
 - **D1437** : le changement d'unité d'un nombre n'est pas vu comme cassant, et aucune conversion ne multiplie une valeur. Renommer une valeur d'énumération demande d'ajouter la nouvelle, de corriger les objets, puis de retirer l'ancienne. Choix à faire par Shan : ajouter une conversion `map` (ancienne valeur → nouvelle) et une conversion d'unité.
 - **D1437 et D1412** : une règle de décision qui nomme une propriété ou une valeur convertie doit suivre la conversion. À faire quand D1412 est livré.
-- **Ontologie complète** : lots ON2 à ON7 (§12.2) et choix de Shan (§12.6). Chaque nouveau terme
+- **D1438** : restent l'action sur une sélection de plusieurs objets, la condition sur la personne, et la proposition unique d'une machine (D563). Un lien inconnu dans `writes` n'est vu qu'au moment de l'action, car un pack écrit ses types avant ses liens.
+- **Ontologie complète** : lots ON3 à ON7 (§12.2) et choix de Shan (§12.6). Chaque nouveau terme
   visible entre au lexique (`design-system.md` §7) et dans sa garde avec son lot.
 - **Actions D183** : éditeur d'actions dans l'éditeur de type, retour de résultat par
-  le flow, plafond de débit par objet. Conditions : D1438. Pas d'action système (archiver) en V1.
+  le flow, plafond de débit par objet. Pas d'action système (archiver) en V1.
 - **Étiquetage d'ingestion** `object=<kind>/<id>` sur les points de télémétrie (D181) : non fait. La
   liaison `measures` couvre le besoin.
 - **Performance** : mesures sur 100 k objets (§8). Les scripts de `k6/` donnent la charge.

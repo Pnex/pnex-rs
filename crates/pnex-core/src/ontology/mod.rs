@@ -7,6 +7,7 @@
 //! database and exported as YAML (D186, D190). serde-only, wasm32-safe.
 
 pub mod action;
+pub mod action_write;
 pub mod aggregate;
 pub mod api;
 pub mod check;
@@ -199,9 +200,9 @@ impl FactTimes {
 /// The property read as the knowledge time when a type declares none.
 pub const DEFAULT_KNOWN_AT: &str = "known_at";
 
-/// An action declared on a type (D183): invoked from the object page,
-/// executed by the deployed flows holding a matching `action_trigger` node,
-/// journaled. Never executed by the server itself (D123).
+/// An action declared on a type (D183): invoked from the object page, journaled. The server
+/// applies its declared writes in one transaction (D1438), then the deployed flows holding a
+/// matching `action_trigger` node run. Any outside or physical effect is a flow's (D123).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct ActionDef {
@@ -216,6 +217,12 @@ pub struct ActionDef {
     /// The UI asks for an explicit confirmation before invoking.
     #[serde(default)]
     pub confirm: bool,
+    /// What must hold for the action to run, each with its message (D1438).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub conditions: Vec<action_write::ActionCondition>,
+    /// What the server writes by itself, all or nothing (D1438).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub writes: Vec<action_write::ActionWrite>,
 }
 
 /// A link type (D179): directed, from a set of types to a set of types.
@@ -436,6 +443,8 @@ impl ObjectTypeDef {
                 return Err((format!("{field}.params"), FIELD_INVALID.into()));
             }
             schema::check_defs(&a.params, &format!("{field}.params"), known)?;
+            action_write::check(a, &self.properties)
+                .map_err(|(f, t)| (format!("{field}.{f}"), t))?;
         }
         Ok(())
     }

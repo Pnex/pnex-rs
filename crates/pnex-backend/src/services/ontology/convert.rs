@@ -138,20 +138,9 @@ pub(super) async fn objects_of<C: ConnectionTrait>(
     Ok(refused.into_vec())
 }
 
-#[allow(clippy::too_many_arguments)]
-async fn write_objects<C: ConnectionTrait>(
-    db: &C,
-    org_id: i64,
-    s: &OrgSchema,
-    def: &ObjectTypeDef,
-    version: i32,
-    prov: &Provenance,
-    changed: Vec<(objects::Model, Map<String, Value>)>,
-    recurs: bool,
-) -> Result<()> {
-    let ids: Vec<Uuid> = changed.iter().map(|(r, _)| r.id).collect();
-    // The journal may drop a change (D184): the values leaving the object are kept in its
-    // recorded states first, and from now on every state of it is (migration 000250).
+/// Keeps the current state of these objects in their recorded states, and from then on every
+/// state of them (migration 000250): the journal may drop a change (D184).
+async fn record_states<C: ConnectionTrait>(db: &C, ids: Vec<Uuid>) -> Result<()> {
     db.execute_raw(Statement::from_sql_and_values(
         DatabaseBackend::Postgres,
         "INSERT INTO object_versions (object_id, org_id, at, title, properties, source_ref, \
@@ -164,6 +153,39 @@ async fn write_objects<C: ConnectionTrait>(
         vec![ids.into()],
     ))
     .await?;
+    Ok(())
+}
+
+/// [`record_states`] for one object about to be written; the instant of its current state.
+pub(super) async fn keep_state<C: ConnectionTrait>(
+    db: &C,
+    id: Uuid,
+) -> Result<sea_orm::prelude::DateTimeWithTimeZone> {
+    record_states(db, vec![id]).await?;
+    let row = db
+        .query_one_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Postgres,
+            "SELECT max(at) AS at FROM object_versions WHERE object_id = $1",
+            vec![id.into()],
+        ))
+        .await?
+        .ok_or(super::OntologyError::NotFound)?;
+    Ok(row.try_get("", "at")?)
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn write_objects<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    s: &OrgSchema,
+    def: &ObjectTypeDef,
+    version: i32,
+    prov: &Provenance,
+    changed: Vec<(objects::Model, Map<String, Value>)>,
+    recurs: bool,
+) -> Result<()> {
+    let ids: Vec<Uuid> = changed.iter().map(|(r, _)| r.id).collect();
+    record_states(db, ids).await?;
     let recs: Vec<Value> = changed
         .iter()
         .map(|(r, props)| json!({ "id": r.id, "properties": props }))

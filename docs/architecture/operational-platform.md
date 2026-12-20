@@ -331,7 +331,7 @@ flowchart LR
 | Classement d'un média externe : dossier, étiquettes (`media.md` D1382, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
 | Détection sur une série (`case_detection`, `live-monitoring.md` D1399, défaut : une personne) | Exclu (K30) | Oui | Oui | Non | Oui : toute détection attend une personne |
 | Écriture vers une source externe (`it-operations.md` D1327) | Non codé | Non codé | Non codé | Non codé | Non codé |
-| Action à écritures déclarées (`ontology.md` D1438, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
+| Action à écritures déclarées (`ontology.md` D1438, défaut : une personne) | Non codé : une machine reçoit 403 | Oui, une personne la lance elle-même | Non codé | Non codé | Non codé |
 | Fusion d'un scénario (`ontology.md` D1448, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
 | Valeur de source contre une correction humaine (`ontology.md` D1452, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
 | Transition faite par un agent (`business-automation.md` D1411, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |

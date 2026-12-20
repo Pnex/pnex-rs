@@ -210,6 +210,30 @@ pub async fn invoke_action(
     .await
 }
 
+/// Dry run of an action (D1438): what it would write, nothing written.
+pub async fn check_action(
+    id: &str,
+    action: &str,
+    params: &serde_json::Map<String, serde_json::Value>,
+) -> Result<pnex_core::ontology::action_write::ActionCheck, ApiError> {
+    client::request(
+        Method::POST,
+        &format!("{BASE}/objects/{id}/actions/{}/check", urlencode(action)),
+        Some(serde_json::json!({ "params": params })),
+    )
+    .await
+}
+
+/// Takes back what an action wrote (D1439).
+pub async fn undo_action(run_id: &str) -> Result<Option<()>, ApiError> {
+    client::request_opt(
+        Method::POST,
+        &format!("{BASE}/action-runs/{run_id}/undo"),
+        None,
+    )
+    .await
+}
+
 pub async fn archive_object(id: &str) -> Result<Option<()>, ApiError> {
     client::request_opt(Method::DELETE, &format!("{BASE}/objects/{id}"), None).await
 }

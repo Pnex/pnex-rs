@@ -1,0 +1,337 @@
+//! An action that writes by itself (ontology.md D1438, D1439): its conditions, its writes
+//! all or nothing, its dry run, and its undo while nothing moved.
+//!
+//! Needs PostgreSQL (TEST_DATABASE_URL), database emptied between tests.
+
+mod common;
+
+use loco_rs::testing::request::{RequestConfig, RequestConfigBuilder};
+use pnex_backend::app::App;
+use pnex_backend::models::_entities::sea_orm_active_enums::OrgMemberRole;
+use pnex_backend::services::ontology::{action_run, Actor, OntologyError};
+use pnex_core::ontology::schema::Performer;
+use sea_orm::DatabaseConnection;
+use serde_json::{json, Value};
+use serial_test::serial;
+
+async fn with_app<F, Fut>(f: F)
+where
+    F: FnOnce(axum_test::TestServer, String, DatabaseConnection) -> Fut,
+    Fut: std::future::Future<Output = ()>,
+{
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    unsafe { std::env::set_var("PNEX_FLOW_ENABLED", "false") };
+    let config: RequestConfig = RequestConfigBuilder::new().build();
+    let alice = common::valid_token(
+        &base,
+        "00000000-0000-0000-0000-00000000000a",
+        "alice",
+        "alice@example.com",
+    );
+    loco_rs::testing::request::request_with_config::<App, _, _>(
+        config,
+        move |server, ctx| async move {
+            common::seed_catalogue(&ctx.db).await;
+            f(server, alice, ctx.db.clone()).await;
+        },
+    )
+    .await;
+}
+
+async fn call(
+    server: &axum_test::TestServer,
+    method: &str,
+    path: &str,
+    token: &str,
+    org: i64,
+    body: Option<Value>,
+) -> (u16, Value) {
+    let req = match method {
+        "GET" => server.get(path),
+        "POST" => server.post(path),
+        "PUT" => server.put(path),
+        "PATCH" => server.patch(path),
+        _ => unreachable!(),
+    }
+    .add_header("Authorization", format!("Bearer {token}"))
+    .add_header("X-Org-Id", org.to_string());
+    let res = match body {
+        Some(b) => req.json(&b).await,
+        None => req.await,
+    };
+    let status = res.status_code().as_u16();
+    let text = res.text();
+    (
+        status,
+        serde_json::from_str(&text).unwrap_or(Value::String(text)),
+    )
+}
+
+async fn personal_org(server: &axum_test::TestServer, token: &str) -> i64 {
+    server
+        .get("/api/v1/user-info")
+        .add_header("Authorization", format!("Bearer {token}"))
+        .await
+        .json::<Value>()["orgs"][0]["id"]
+        .as_i64()
+        .unwrap()
+}
+
+struct Org {
+    id: i64,
+    order: String,
+    ann: String,
+}
+
+async fn object(server: &axum_test::TestServer, token: &str, org: i64, ty: &str) -> String {
+    let properties = if ty == "test_order" {
+        json!({ "status": "open" })
+    } else {
+        json!({})
+    };
+    let body = json!({ "type_key": ty, "title": ty, "properties": properties });
+    let (st, o) = call(
+        server,
+        "POST",
+        "/api/v1/ontology/objects",
+        token,
+        org,
+        Some(body),
+    )
+    .await;
+    assert_eq!(st, 201, "{o}");
+    o["id"].as_str().unwrap().to_string()
+}
+
+/// An order an action assigns to a worker: status, note and link in one go.
+async fn seed(server: &axum_test::TestServer, token: &str) -> Org {
+    let org = personal_org(server, token).await;
+    let worker = json!({ "key": "test_worker", "name": "Worker", "properties": [] });
+    let order = json!({ "key": "test_order", "name": "Order",
+        "properties": [
+            { "key": "status", "kind": "enum", "values": ["open", "assigned"] },
+            { "key": "note", "kind": "text" }
+        ],
+        "actions": [{
+            "key": "assign", "name": "Assign",
+            "params": [{ "key": "who", "kind": "ref", "to_type": "test_worker", "required": true },
+                       { "key": "note", "kind": "text" }],
+            "conditions": [{ "all": [{ "key": "status", "op": "eq", "value": "open" }],
+                "message": "Only an open order can be assigned.",
+                "messages": { "fr": "Seul un ordre ouvert peut être affecté." } }],
+            "writes": [{ "set": { "status": "assigned", "note": "$note" } },
+                       { "link": "test_assigned_to", "target": "$who" }]
+        }, {
+            "key": "broken", "name": "Broken",
+            "params": [{ "key": "who", "kind": "ref", "to_type": "test_worker", "required": true }],
+            "writes": [{ "set": { "status": "assigned" } },
+                       { "link": "test_made_by", "target": "$who" }]
+        }, {
+            "key": "release", "name": "Release",
+            "writes": [{ "set": { "status": "open" } }, { "unlink": "test_assigned_to" }]
+        }] });
+    for def in [worker, order] {
+        let body = json!({ "def": def });
+        let (st, e) = call(
+            server,
+            "POST",
+            "/api/v1/ontology/types",
+            token,
+            org,
+            Some(body),
+        )
+        .await;
+        assert_eq!(st, 201, "{e}");
+    }
+    for (key, to) in [
+        ("test_assigned_to", "test_worker"),
+        ("test_made_by", "test_order"),
+    ] {
+        let body = json!({ "key": key, "name": key, "from_types": ["test_order"],
+            "to_types": [to], "one_target": true, "attributes": [] });
+        let (st, e) = call(
+            server,
+            "POST",
+            "/api/v1/ontology/link-types",
+            token,
+            org,
+            Some(body),
+        )
+        .await;
+        assert_eq!(st, 201, "{e}");
+    }
+    Org {
+        id: org,
+        order: object(server, token, org, "test_order").await,
+        ann: object(server, token, org, "test_worker").await,
+    }
+}
+
+async fn act(
+    server: &axum_test::TestServer,
+    token: &str,
+    o: &Org,
+    action: &str,
+    params: Value,
+) -> (u16, Value) {
+    let path = format!("/api/v1/ontology/objects/{}/actions/{action}", o.order);
+    call(
+        server,
+        "POST",
+        &path,
+        token,
+        o.id,
+        Some(json!({ "params": params })),
+    )
+    .await
+}
+
+/// Properties of the order and its open links.
+async fn state(server: &axum_test::TestServer, token: &str, o: &Org) -> (Value, usize) {
+    let path = format!("/api/v1/ontology/objects/{}", o.order);
+    let (_, v) = call(server, "GET", &path, token, o.id, None).await;
+    let (st, l) = call(server, "GET", &format!("{path}/links"), token, o.id, None).await;
+    assert_eq!(st, 200, "{l}");
+    let open = l["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|l| l["valid_to"].is_null())
+        .count();
+    (v["properties"].clone(), open)
+}
+
+async fn undo(server: &axum_test::TestServer, token: &str, o: &Org, run: &Value) -> (u16, Value) {
+    let path = format!(
+        "/api/v1/ontology/action-runs/{}/undo",
+        run["invocation_id"].as_str().unwrap()
+    );
+    call(server, "POST", &path, token, o.id, None).await
+}
+
+#[tokio::test]
+#[serial]
+async fn an_action_writes_all_then_comes_back() {
+    with_app(|server, alice, db| async move {
+        let o = seed(&server, &alice).await;
+        let open = (json!({ "status": "open" }), 0);
+        let who = json!({ "who": o.ann, "note": "urgent" });
+
+        let (st, c) = act(&server, &alice, &o, "assign/check", who.clone()).await;
+        assert_eq!(st, 200, "{c}");
+        assert_eq!(c["set"], json!({ "status": "assigned", "note": "urgent" }));
+        assert_eq!(c["opens"][0]["target_id"], json!(o.ann));
+        assert_eq!(c["refused"], json!([]));
+        assert_eq!(
+            state(&server, &alice, &o).await,
+            open,
+            "a dry run writes nothing"
+        );
+
+        // No flow is deployed: the writes are enough.
+        let (st, run) = act(&server, &alice, &o, "assign", who.clone()).await;
+        assert_eq!((st, &run["written"]), (202, &json!(true)), "{run}");
+        let done = (json!({ "status": "assigned", "note": "urgent" }), 1);
+        assert_eq!(state(&server, &alice, &o).await, done);
+
+        let (st, e) = act(&server, &alice, &o, "assign", who.clone()).await;
+        assert_eq!(
+            (st, e["error"].as_str()),
+            (409, Some("ontology-action-refused")),
+            "{e}"
+        );
+        let refused = &e["errors"]["args"]["refused"][0];
+        assert_eq!(
+            refused["messages"]["fr"],
+            "Seul un ordre ouvert peut être affecté."
+        );
+
+        // Another member is neither its author nor an admin.
+        let id: uuid::Uuid = run["invocation_id"].as_str().unwrap().parse().unwrap();
+        let other = Actor {
+            performer: Some(Performer::Human),
+            ..Actor::manual(-1, OrgMemberRole::Member)
+        };
+        let r = action_run::undo(&db, o.id, &other, id).await;
+        assert!(matches!(r, Err(OntologyError::WriteForbidden)), "{r:?}");
+        let r = action_run::undo(&db, o.id + 1, &other, id).await;
+        assert!(
+            matches!(r, Err(OntologyError::NotFound)),
+            "another org: {r:?}"
+        );
+
+        assert_eq!(undo(&server, &alice, &o, &run).await.0, 204);
+        assert_eq!(state(&server, &alice, &o).await, open);
+        let (st, e) = undo(&server, &alice, &o, &run).await;
+        assert_eq!(
+            (st, e["error"].as_str()),
+            (409, Some("ontology-action-changed-since")),
+            "{e}"
+        );
+
+        // A link the action closed opens again.
+        assert_eq!(act(&server, &alice, &o, "assign", who).await.0, 202);
+        let (st, run) = act(&server, &alice, &o, "release", json!({})).await;
+        assert_eq!(st, 202, "{run}");
+        assert_eq!(state(&server, &alice, &o).await.1, 0);
+        assert_eq!(undo(&server, &alice, &o, &run).await.0, 204);
+        assert_eq!(state(&server, &alice, &o).await, done);
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn a_failed_write_leaves_nothing_and_a_later_change_blocks_the_undo() {
+    with_app(|server, alice, _| async move {
+        let o = seed(&server, &alice).await;
+        let (st, e) = act(&server, &alice, &o, "broken", json!({ "who": o.ann })).await;
+        assert!(st >= 400, "{e}");
+        assert_eq!(
+            state(&server, &alice, &o).await,
+            (json!({ "status": "open" }), 0)
+        );
+
+        let (_, run) = act(&server, &alice, &o, "assign", json!({ "who": o.ann })).await;
+        let path = format!("/api/v1/ontology/objects/{}", o.order);
+        let (_, v) = call(&server, "GET", &path, &alice, o.id, None).await;
+        let body = json!({ "type_key": "test_order", "title": "Renamed",
+            "expected_version": v["version"], "properties": v["properties"] });
+        let (st, e) = call(&server, "PUT", &path, &alice, o.id, Some(body)).await;
+        assert_eq!(st, 200, "{e}");
+        let (st, e) = undo(&server, &alice, &o, &run).await;
+        assert_eq!(
+            (st, e["error"].as_str()),
+            (409, Some("ontology-action-changed-since")),
+            "{e}"
+        );
+        assert_eq!(state(&server, &alice, &o).await.1, 1);
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn a_machine_neither_runs_nor_undoes_an_action_that_writes() {
+    with_app(|server, alice, _| async move {
+        let o = seed(&server, &alice).await;
+        let own = common::mint_token(&common::TokenSpec {
+            sub: "00000000-0000-0000-0000-00000000000a".into(),
+            issuer: format!("{}/auth/v1/", std::env::var("RAUTHY_URL").unwrap()),
+            audience: json!(["pnex", "https://pnex.example.com/api/v1/mcp"]),
+            ..Default::default()
+        });
+        let who = json!({ "who": o.ann });
+        let (st, e) = act(&server, &own, &o, "assign", who.clone()).await;
+        assert_eq!(
+            (st, e["error"].as_str()),
+            (403, Some("ontology-write-forbidden")),
+            "{e}"
+        );
+        let (_, run) = act(&server, &alice, &o, "assign", who).await;
+        assert_eq!(undo(&server, &own, &o, &run).await.0, 403);
+        assert_eq!(state(&server, &alice, &o).await.1, 1);
+    })
+    .await;
+}
