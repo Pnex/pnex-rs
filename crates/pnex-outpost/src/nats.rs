@@ -105,7 +105,7 @@ pub fn follow(
     })?;
     let mut messages = messages.ready_chunks(READ_AT_ONCE);
     let mut sums = Aggregator::new(sub.spec.clone(), kept.unwrap_or(0))?;
-    let mut watch = Watch::start(sub, out)?;
+    let mut watch = Watch::start(sub, out, kept.unwrap_or(0))?;
     let (mut last_read, mut high) = (0, 0);
     while !stop.load(Ordering::Relaxed) {
         let read =
@@ -134,7 +134,7 @@ pub fn follow(
             }
         }
         let time = time - i64::from(sub.grace_secs);
-        for done in close(&sub.name, &mut sums, &watch, time) {
+        for done in close(&sub.name, &mut sums, &mut watch, time, step) {
             if !out.keep(done) {
                 return Ok(());
             }

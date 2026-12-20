@@ -48,16 +48,19 @@ A finding is one row per rule, entity and step: the title, level and author of t
 
 The licence of the public Sigma rules asks to keep their author: PneX shows it beside the rule.
 
+**Chains.** A chain is a detection rule that joins other rules in time, in the Sigma format: `correlation:` with `type` (`event_count`, `value_count`, `temporal`, `temporal_ordered` and the others of Sigma), `rules` (the `metadata.name` of the rules it reads), `group-by`, `timespan` and `condition`. Example: ten failed logins of one account in 10 minutes, then a success. A chain may read another chain. The time of the event counts, not the time it was read, and a stream that stops and starts again keeps its open chains. The rules a chain reads must be on. As in Sigma, a chain read by another one tells nothing by itself, unless the other says `generate: true`. **Try** does not take a chain: try the rules it reads.
+
 **ATT&CK coverage.** **Detection rules › ATT&CK coverage** shows the techniques of MITRE ATT&CK by tactic. Each has a state: *Covered* (a rule is on and its source sent what it reads in the last 24 hours), *Blind* (a rule is on, but its source is silent or lacks a field), *Available* (its rules are all off) or *No rule*. Click a technique to see its rules. The techniques come from the import **ATT&CK techniques** of the pack Detection rules.
 
 ## Troubleshooting
 - **The coverage page is empty.** Install the pack Detection rules, then run its import ATT&CK techniques.
 - **A technique stays blind.** Its rule is on, but no stream sent events in the last 24 hours, or the stream never sent a field the rule reads. Open the stream and read **Fields never seen in these events**.
-- ***detection-rule-invalid*.** The message names the place and gives the words of the Sigma reader. "One rule" means that the text holds several rules, or a correlation.
+- ***detection-rule-invalid*.** The message names the place and gives the words of the Sigma reader. "One rule" means that the text holds several rules or chains, or a filter.
 - **Values are missing.** The rule is a template: add `values` under `spec`, or leave it off.
 - **The rule never matches.** Try it on a real event and read the missing fields.
 - ***outpost-detections-closed*.** The policy of the outpost does not let rules run on this subscription: add `detections: true` to it, then start the outpost again.
 - ***hook-rules-slow*.** The rules take more than five seconds on one call of a webhook: send smaller calls, say the product and category of the events so that fewer rules run, or turn rules off. The sender keeps its events and sends them again.
+- **A chain never finds anything.** Its rules must be on, and their names in `rules` must be their `metadata.name`. The editor names the rules that are off or absent. The fields of `group-by` must be in the events of the stream, under the names the rules read.
 - ***detection-rules-busy*.** The rules of the organization are already at work, on its streams or on a try. Try again in a moment.
 - **A rule that is on finds nothing live.** Check that its source fits the stream, then read **Fields never seen in these events** and give the other names.
 - **The same question does not come back.** A rule already decided on stays quiet for a day on that entity; its findings are in the Table.

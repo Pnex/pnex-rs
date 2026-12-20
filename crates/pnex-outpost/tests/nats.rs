@@ -50,7 +50,7 @@ impl Outside for Server {
         *until = until.or(first);
         Ok(*until)
     }
-    fn rules(&self, _: Option<&str>) -> Result<Option<OutpostRules>, String> {
+    fn rules(&self, _: Option<&str>, _: Option<i64>) -> Result<Option<OutpostRules>, String> {
         unreachable!("the policy lets no rule run")
     }
     fn watching(&self, _: usize, _: Vec<String>) {}

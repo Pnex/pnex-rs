@@ -13,7 +13,7 @@ use pnex_core::detection::{
 use pnex_core::outposts::OutpostRules;
 use pnex_detect::stream::RuleSet;
 use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, Statement};
-use serde_json::json;
+use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
@@ -153,7 +153,62 @@ pub async fn rules(
         today: today(),
         source: d.source.clone(),
         rules: rules.collect::<Result<_, DbErr>>()?,
+        chains: None,
     }))
+}
+
+/// States of the chains kept for one stream: a stream that starts again takes the last one
+/// at or before its position.
+// shortcut: a stop in the middle of a catch-up longer than this many steps starts its chains
+// empty; keep more, or by time, if a client sees it.
+const CHAIN_STATES_KEPT: i64 = 100;
+
+/// Keeps the state of the chains of a stream at the end of a step (D1463). A webhook keeps
+/// one state, which each call `replace`s.
+pub async fn keep_chains(
+    db: &impl ConnectionTrait,
+    stream: Uuid,
+    before: i64,
+    state: &Value,
+    replace: bool,
+) -> Result<(), DbErr> {
+    let then = if replace {
+        "DO UPDATE SET state = excluded.state"
+    } else {
+        "DO NOTHING"
+    };
+    db.execute_raw(stmt(
+        &format!(
+            "INSERT INTO detection_chain_states (subscription_id, before, state) \
+             VALUES ($1, $2, $3) ON CONFLICT (subscription_id, before) {then}"
+        ),
+        vec![stream.into(), before.into(), state.clone().into()],
+    ))
+    .await?;
+    db.execute_raw(stmt(
+        "DELETE FROM detection_chain_states WHERE subscription_id = $1 AND before < \
+           (SELECT before FROM detection_chain_states WHERE subscription_id = $1 \
+            ORDER BY before DESC OFFSET $2 LIMIT 1)",
+        vec![stream.into(), (CHAIN_STATES_KEPT - 1).into()],
+    ))
+    .await
+    .map(drop)
+}
+
+/// The state of the chains of a stream at `before`: the last one kept at or before it.
+pub async fn chains_at(
+    db: &impl ConnectionTrait,
+    stream: Uuid,
+    before: i64,
+) -> Result<Option<Value>, DbErr> {
+    let row = db
+        .query_one_raw(stmt(
+            "SELECT state FROM detection_chain_states WHERE subscription_id = $1 \
+               AND before <= $2 ORDER BY before DESC LIMIT 1",
+            vec![stream.into(), before.into()],
+        ))
+        .await?;
+    row.map(|r| r.try_get("", "state")).transpose()
 }
 
 /// A rule set ready to run, and the digest of its rules.

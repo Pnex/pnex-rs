@@ -103,7 +103,15 @@ pub struct OutpostSeries {
     /// no rule ran.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unseen: Option<Vec<String>>,
+    /// What the open chains hold at the end of the step (D1463), given back to start again
+    /// from there. Absent: no chain runs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<Object>))]
+    pub chains: Option<serde_json::Value>,
 }
+
+/// The largest state of the chains of a stream, as JSON.
+pub const CHAINS_MAX_BYTES: usize = 8 * 1024 * 1024;
 
 /// Asks for the rules of a subscription.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -114,6 +122,10 @@ pub struct OutpostRulesAsk {
     /// The `digest` of those it runs: nothing comes back when they did not change.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub digest: Option<String>,
+    /// Start of the first step not kept, when the subscription starts: the state of its chains
+    /// at that time comes back with the rules.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub before: Option<i64>,
 }
 
 /// The rules that are on, for one subscription. None, when the org runs none there.
@@ -126,6 +138,10 @@ pub struct OutpostRules {
     /// Day of the server, as `2027-03-20`: the exceptions that ended before are not run.
     #[serde(default)]
     pub today: String,
+    /// What the open chains held at `before`, when it was asked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<Object>))]
+    pub chains: Option<serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

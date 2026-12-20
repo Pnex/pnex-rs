@@ -24207,6 +24207,13 @@
       "OutpostRules": {
         "description": "The rules that are on, for one subscription. None, when the org runs none there.",
         "properties": {
+          "chains": {
+            "description": "What the open chains held at `before`, when it was asked.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "digest": {
             "type": "string"
           },
@@ -24234,6 +24241,14 @@
       "OutpostRulesAsk": {
         "description": "Asks for the rules of a subscription.",
         "properties": {
+          "before": {
+            "description": "Start of the first step not kept, when the subscription starts: the state of its chains\nat that time comes back with the rules.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "digest": {
             "description": "The `digest` of those it runs: nothing comes back when they did not change.",
             "type": [
@@ -24258,6 +24273,13 @@
             "description": "Start of the step, Unix seconds, a multiple of `step_secs`. A step already kept is\nkept once: sending it again changes nothing.",
             "format": "int64",
             "type": "integer"
+          },
+          "chains": {
+            "description": "What the open chains hold at the end of the step (D1463), given back to start again\nfrom there. Absent: no chain runs.",
+            "type": [
+              "object",
+              "null"
+            ]
           },
           "findings": {
             "description": "What the rules found in the same events.",

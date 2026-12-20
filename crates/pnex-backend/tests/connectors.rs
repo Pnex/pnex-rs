@@ -1426,6 +1426,97 @@ async fn a_webhook_adds_its_events_up_and_keeps_none_of_them() {
     .await;
 }
 
+/// A chain of a webhook goes on from one call to the next, and a call sent again counts once
+/// (detection-rules.md D1463).
+#[tokio::test]
+#[serial]
+async fn a_webhook_chain_goes_on_from_one_call_to_the_next() {
+    with_app(|server, env, ctx| async move {
+        hold_webhook_closing(&ctx).await;
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        for name in ["logins", "found"] {
+            let table = Some(json!({ "name": name }));
+            assert_eq!(api.call("POST", "/api/v1/datasets", table).await.0, 201);
+        }
+        let hook = json!({ "name": "siem", "kind": "webhook", "webhook": { "series": {
+            "name": "auth", "environment": "prod", "table": "logins",
+            "spec": { "time": "at", "time_unit": "seconds", "step_secs": 10,
+                "max_entities": 5, "by": [{ "name": "account", "field": "user" }],
+                "measures": [{ "name": "events", "function": "count" }] },
+            "detection": { "table": "found", "source": { "product": "x" } }
+        } } });
+        let (s, c) = api.call("POST", "/api/v1/connectors", Some(hook)).await;
+        assert_eq!(s, 201, "{c}");
+        let id = c["id"].as_str().unwrap().to_string();
+        let path = format!("/api/v1/connectors/{id}/secret");
+        let (_, sec) = api.call("POST", &path, None).await;
+        let secret = sec["secret"].as_str().unwrap().to_string();
+        let send = async |body: String| {
+            let sig = signature(&secret, body.as_bytes());
+            call_hook(&server, &id, Some(sig), &body).await
+        };
+        let rule =
+            async |key: &str, sigma: &str| {
+                let doc =
+                    format!(
+                "apiVersion: pnex.io/v1\nkind: DetectionRule\nmetadata: {{ name: {key} }}\n\
+                 spec:\n  enabled: true\n  rule: |\n{}",
+                sigma.lines().map(|l| format!("    {l}\n")).collect::<String>()
+            );
+                api.call(
+                    "POST",
+                    "/api/v1/detection-rules",
+                    Some(json!({ "document": doc })),
+                )
+                .await
+            };
+        let chain = |rules: &str| {
+            format!(
+                "title: three failures\nlevel: high\ncorrelation:\n  type: event_count\n  \
+                 rules: [{rules}]\n  group-by: [user]\n  timespan: 1h\n  condition: {{ gte: 3 }}"
+            )
+        };
+        // A chain that is on reads rules that are on.
+        let (s, e) = rule("three", &chain("failed")).await;
+        assert_eq!(s, 400, "{e}");
+        assert!(e.to_string().contains("chain_rules:failed"), "{e}");
+        let failed = "title: failed\nlogsource: { product: x }\n\
+            detection: { s: { outcome: fail }, condition: s }";
+        assert_eq!(rule("failed", failed).await.0, 201);
+        let (s, three) = rule("three", &chain("failed")).await;
+        assert_eq!(s, 201, "{three}");
+        let three = three["id"].as_str().unwrap().to_string();
+
+        let step = chrono::Utc::now().timestamp().div_euclid(10) * 10 - 100;
+        let sql_ =
+            format!("UPDATE series_subscriptions SET closed_until = {step} RETURNING 1 AS x");
+        sql(&ctx.db, &sql_).await;
+        let fail = |s: i64| json!({ "at": step + s, "user": "ada", "outcome": "fail" }).to_string();
+        let chained = async || {
+            let q = format!(
+                "SELECT coalesce(sum(count), 0)::bigint AS n FROM webhook_findings \
+                 WHERE rule LIKE '{three}@%'"
+            );
+            sql(&ctx.db, &q).await[0].try_get::<i64>("", "n").unwrap()
+        };
+        let two = format!("{}\n{}", fail(1), fail(2));
+        for body in [&two, &two] {
+            assert_eq!(send(body.clone()).await.0, 202);
+        }
+        assert_eq!(chained().await, 0, "the call sent again counted once");
+        assert_eq!(send(fail(3)).await.0, 202);
+        assert_eq!(chained().await, 1);
+        let kept = sql(&ctx.db, "SELECT count(*) AS n FROM detection_chain_states").await;
+        assert_eq!(kept[0].try_get::<i64>("", "n").unwrap(), 1);
+    })
+    .await;
+}
+
 #[tokio::test]
 #[serial]
 async fn a_webhook_runs_the_rules_on_its_events_and_keeps_what_they_find() {

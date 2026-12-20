@@ -14,7 +14,7 @@ use pnex_core::detection::StreamDetection;
 use pnex_core::err_codes;
 use pnex_core::outposts::{
     OutpostRules, OutpostRulesAsk, OutpostSeries, OutpostSeriesStart, OutpostSubscription,
-    SERIES_COLUMNS, SERIES_MAX,
+    CHAINS_MAX_BYTES, SERIES_COLUMNS, SERIES_MAX,
 };
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, Statement, TransactionTrait,
@@ -247,7 +247,7 @@ fn violation(of: &OutpostSubscription, step: &OutpostSeries) -> Option<&'static 
             || r.entity.iter().any(|e| e.len() > ENTITY_MAX)
     };
     let full = step.rows.len() > of.max_entities as usize;
-    let none = step.rows.is_empty() && step.findings.is_empty();
+    let none = step.rows.is_empty() && step.findings.is_empty() && step.chains.is_none();
     if none || full || step.rows.iter().any(wrong) {
         return Some("rows");
     }
@@ -262,7 +262,13 @@ fn violation(of: &OutpostSubscription, step: &OutpostSeries) -> Option<&'static 
         return Some("findings");
     }
     let unseen = step.unseen.as_deref().unwrap_or_default();
-    (unseen.len() > UNSEEN_MAX).then_some("unseen")
+    if unseen.len() > UNSEEN_MAX {
+        return Some("unseen");
+    }
+    let chains = step.chains.as_ref().map(|c| c.to_string().len());
+    chains
+        .is_some_and(|n| n > CHAINS_MAX_BYTES)
+        .then_some("chains")
 }
 
 /// The step as the rows of a Table: when, the identifier, the names, the measures.
@@ -421,7 +427,11 @@ pub async fn rules(
     // They may be large: one answer of an org at a time.
     let turn = rule_turn::take(who.org_id).await;
     let _turn = turn.ok_or(SeriesError::Busy)?;
-    Ok(stream_detection::rules(db, who.org_id, on, ask.digest.as_deref()).await?)
+    let mut given = stream_detection::rules(db, who.org_id, on, ask.digest.as_deref()).await?;
+    if let (Some(given), Some(before)) = (given.as_mut(), ask.before) {
+        given.chains = stream_detection::chains_at(db, follow.id, before).await?;
+    }
+    Ok(given)
 }
 
 /// Keeps one step an outpost sends.
@@ -468,6 +478,10 @@ pub async fn write(
         return Ok(());
     }
     let id = follow.id;
+    if let Some(state) = &step.chains {
+        let before = step.at + i64::from(of.step_secs);
+        stream_detection::keep_chains(db, id, before, state, false).await?;
+    }
     let key = key_of(db, org_id).await?;
     let name_of = |entity: &Vec<String>| identifier(&key, &of.by, entity);
     // Before the series, with a position of their own: whichever write fails, the step comes

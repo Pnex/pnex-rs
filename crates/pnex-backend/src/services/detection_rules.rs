@@ -199,7 +199,7 @@ pub(super) fn text_sha(rule: &str) -> String {
 
 /// What a list shows, out of the rule itself.
 pub(super) fn columns(rule: &Rule) -> Vec<sea_orm::Value> {
-    let s = &rule.sigma;
+    let s = &rule.head;
     let ends = rule.doc.spec.exceptions.iter();
     let ends: Vec<String> = ends.filter_map(|e| e.until.clone()).collect();
     vec![
@@ -299,8 +299,44 @@ pub async fn create(
     .await?;
     add_version(&txn, id, 1, &text, prov).await?;
     fits(&txn, org_id, &rule).await?;
+    chained_on(&txn, org_id, &rule).await?;
     txn.commit().await?;
     get(db, org_id, &id.to_string()).await
+}
+
+/// A chain that is on reads rules that are on (D1463): else it would never find anything.
+async fn chained_on<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    rule: &Rule,
+) -> Result<(), DetectionError> {
+    let names = rule.chained();
+    if !rule.doc.spec.enabled || names.is_empty() {
+        return Ok(());
+    }
+    let rows = db
+        .query_all_raw(stmt(
+            "SELECT key FROM detection_rules WHERE org_id = $1 AND enabled AND key = ANY($2)",
+            vec![org_id.into(), names.to_vec().into()],
+        ))
+        .await?;
+    let on: Vec<String> = rows
+        .iter()
+        .filter_map(|r| r.try_get("", "key").ok())
+        .collect();
+    let absent: Vec<&str> = names
+        .iter()
+        .filter(|n| !on.contains(n))
+        .map(String::as_str)
+        .collect();
+    if absent.is_empty() {
+        return Ok(());
+    }
+    let code = format!("chain_rules:{}", absent.join(","));
+    Err(DetectionError::Invalid(vec![DetectionViolation::new(
+        "spec.rule",
+        code,
+    )]))
 }
 
 /// A machine writes a draft; a person turns the rule on (D563). It does not change a rule
@@ -345,6 +381,7 @@ pub async fn update(
     }
     save(&txn, id, current + 1, text, columns(&rule), prov).await?;
     fits(&txn, org_id, &rule).await?;
+    chained_on(&txn, org_id, &rule).await?;
     txn.commit().await?;
     get(db, org_id, &id.to_string()).await
 }

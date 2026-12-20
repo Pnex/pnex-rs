@@ -78,6 +78,10 @@ fn violation_text(v: &DetectionViolation) -> String {
         "expected" => t!("detect-wrong-expected", value : value.to_string()),
         "immutable" => t!("detect-wrong-immutable"),
         "by_hand" => t!("detect-switch-by-hand"),
+        "chain" => t!("detect-wrong-chain"),
+        "chain_exceptions" => t!("detect-wrong-chain-exceptions"),
+        "chain_window" => t!("detect-wrong-chain-window"),
+        "chain_rules" => t!("detect-wrong-chain-rules", names : value.to_string()),
         _ => t!("detect-wrong-value"),
     };
     let mut out = format!("{} : {rule}", v.path);

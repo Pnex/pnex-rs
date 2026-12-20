@@ -11,8 +11,8 @@ use pnex_core::detection::{
 use rsigma_eval::pipeline::{parse_pipeline, Pipeline};
 use rsigma_eval::{Engine, EvalError, Event, JsonEvent, ResultBody, RuleFieldSet};
 use rsigma_parser::{
-    parse_sigma_yaml, Detection, FilterRule, Level, Modifier, SigmaCollection, SigmaRule,
-    SigmaValue,
+    parse_sigma_yaml, ConditionOperator, CorrelationCondition, CorrelationRule, CorrelationType,
+    Detection, FilterRule, Level, LogSource, Modifier, SigmaCollection, SigmaRule, SigmaValue,
 };
 use serde_json::{json, Value};
 
@@ -27,11 +27,32 @@ const WILDCARD_BYTES: usize = 16 * 1024;
 /// A document that reads, and its rule ready to run.
 pub struct Rule {
     pub doc: DetectionDoc,
-    pub sigma: SigmaRule,
-    engine: Engine,
+    pub head: Head,
+    body: Body,
     fields: Vec<String>,
     /// Memory its regular expressions may take.
     regex_bytes: usize,
+}
+
+/// What a rule says of itself, whether it reads events or chains other rules.
+#[derive(Debug, Clone)]
+pub struct Head {
+    pub title: String,
+    pub id: Option<String>,
+    pub author: Option<String>,
+    pub tags: Vec<String>,
+    level: Option<Level>,
+    /// The events it reads. A chain has none: it reads what its rules find.
+    pub logsource: Option<LogSource>,
+}
+
+enum Body {
+    Events {
+        sigma: Box<SigmaRule>,
+        engine: Engine,
+    },
+    /// A Sigma correlation over other rules of the org, named by `metadata.name` (D1463).
+    Chain(Box<CorrelationRule>),
 }
 
 impl std::fmt::Debug for Rule {
@@ -81,8 +102,11 @@ impl Rule {
         if !wrong.is_empty() {
             return Err(wrong);
         }
-        if !(read.correlations.is_empty() && read.filters.is_empty()) || read.rules.len() != 1 {
+        if !read.filters.is_empty() || read.rules.len() + read.correlations.len() != 1 {
             return Err(vec![DetectionViolation::new("spec.rule", "one_rule")]);
+        }
+        if let Some(chain) = read.correlations.pop() {
+            return Self::chain(doc, chain);
         }
         for (i, e) in doc.spec.exceptions.iter().enumerate() {
             let filter = filter(e).map_err(|m| {
@@ -120,15 +144,65 @@ impl Rule {
             .expect("one rule, checked above");
         Ok(Self {
             doc,
-            sigma,
-            engine,
+            head: Head {
+                title: sigma.title.clone(),
+                id: sigma.id.clone(),
+                author: sigma.author.clone(),
+                tags: sigma.tags.clone(),
+                level: sigma.level,
+                logsource: Some(sigma.logsource.clone()),
+            },
+            body: Body::Events {
+                sigma: Box::new(sigma),
+                engine,
+            },
             fields,
             regex_bytes,
         })
     }
 
+    /// An exception holds on events, and a chain reads none.
+    fn chain(doc: DetectionDoc, chain: CorrelationRule) -> Result<Self, Vec<DetectionViolation>> {
+        if !doc.spec.exceptions.is_empty() {
+            return Err(vec![DetectionViolation::new(
+                "spec.exceptions",
+                "chain_exceptions",
+            )]);
+        }
+        if needs_window_end(&chain) {
+            return Err(vec![DetectionViolation::new("spec.rule", "chain_window")]);
+        }
+        let fields = chain_fields(&chain);
+        if fields.iter().any(|f| f.len() > FIELD_MAX_BYTES) {
+            let code = format!("max_field:{FIELD_MAX_BYTES}");
+            return Err(vec![DetectionViolation::new("spec.rule", code)]);
+        }
+        Ok(Self {
+            head: Head {
+                title: chain.title.clone(),
+                id: chain.id.clone(),
+                author: chain.author.clone(),
+                tags: chain.tags.clone(),
+                level: chain.level,
+                logsource: None,
+            },
+            body: Body::Chain(Box::new(chain)),
+            doc,
+            fields,
+            regex_bytes: 0,
+        })
+    }
+
+    /// The names of the rules it chains; none for a rule that reads events.
+    pub fn chained(&self) -> &[String] {
+        match &self.body {
+            Body::Chain(c) => &c.rules,
+            Body::Events { .. } => &[],
+        }
+    }
+
     pub fn level(&self) -> DetectionLevel {
-        match self.sigma.level {
+        match self.head.level {
             Some(Level::Critical) => DetectionLevel::Critical,
             Some(Level::High) => DetectionLevel::High,
             Some(Level::Medium) => DetectionLevel::Medium,
@@ -139,7 +213,9 @@ impl Rule {
 
     /// Product, category and service of the events it reads.
     pub fn source(&self) -> String {
-        let s = &self.sigma.logsource;
+        let Some(s) = &self.head.logsource else {
+            return String::new();
+        };
         let parts = [&s.product, &s.category, &s.service];
         let parts: Vec<&str> = parts.into_iter().flatten().map(String::as_str).collect();
         parts.join(" / ")
@@ -148,12 +224,15 @@ impl Rule {
     /// The rule on one event. A template that still waits for its values is not tried: it
     /// would read them from the event, which its sender writes.
     pub fn test(&self, event: &Value) -> Result<DetectionTestResult, Vec<DetectionViolation>> {
-        if let Some(waiting) = self.engine.rules_with_runtime_placeholders().first() {
+        let Body::Events { engine, .. } = &self.body else {
+            return Err(vec![DetectionViolation::new("spec.rule", "chain")]);
+        };
+        if let Some(waiting) = engine.rules_with_runtime_placeholders().first() {
             return Err(vec![missing(&waiting.placeholders)]);
         }
         let borrowed = event;
         let event = JsonEvent::borrow(event);
-        let found = self.engine.evaluate(&event);
+        let found = engine.evaluate(&event);
         let excepted = found.is_empty() && !self.doc.spec.exceptions.is_empty() && {
             let mut plain = self.doc.clone();
             plain.spec.exceptions.clear();
@@ -181,6 +260,44 @@ impl Rule {
                 .collect(),
         })
     }
+}
+
+/// A chain the engine would tell too early: it weighs its condition at each event, so "less
+/// than", "equal" or an average would fire before the window ends.
+// shortcut: refused rather than run; wait for the end of the window when an org needs them.
+fn needs_window_end(chain: &CorrelationRule) -> bool {
+    use CorrelationType::{ValueAvg, ValueMedian, ValuePercentile};
+    if matches!(
+        chain.correlation_type,
+        ValueAvg | ValueMedian | ValuePercentile
+    ) {
+        return true;
+    }
+    let CorrelationCondition::Threshold { predicates, .. } = &chain.condition else {
+        return false;
+    };
+    let rising =
+        |op: &ConditionOperator| matches!(op, ConditionOperator::Gt | ConditionOperator::Gte);
+    !predicates.iter().all(|(op, _)| rising(op))
+}
+
+/// The fields a chain groups by and adds up, each rule's own name of them included.
+fn chain_fields(chain: &CorrelationRule) -> Vec<String> {
+    let mut out: Vec<String> = chain.group_by.clone();
+    for a in &chain.aliases {
+        out.retain(|f| f != &a.alias);
+        out.extend(a.mapping.values().cloned());
+    }
+    if let CorrelationCondition::Threshold {
+        field: Some(fields),
+        ..
+    } = &chain.condition
+    {
+        out.extend(fields.iter().cloned());
+    }
+    out.sort();
+    out.dedup();
+    out
 }
 
 /// An exception as the Sigma filter of its rule.

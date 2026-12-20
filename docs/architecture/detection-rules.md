@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | DR1, DR2 et DR3 sont codés le 2026-12-20 : moteur, objet, versions, flux d'un outpost et d'un webhook, règles d'un dépôt git. Shan a fixé D1453 à D1459 et D1471 le même jour, et le périmètre de D1463 à D1466. Les autres décisions sont proposées. |
+| **Statut** | DR1 à DR6 sont codés le 2026-12-20 : moteur, objet, versions, flux d'un outpost et d'un webhook, règles d'un dépôt git, propositions, exceptions, couverture ATT&CK et enchaînements. Shan a fixé D1453 à D1459 et D1471 le même jour, et le périmètre de D1463 à D1466. Les autres décisions sont proposées. |
 | **Numérotation** | D1453–D1473, lots DR1–DR8, questions Q-DR1–Q-DR4. |
 | **Repose sur** | `live-monitoring.md` (D1391–D1399), `pipelines.md` (connecteur `git`, D1360), `api.md` (manifestes, D1351–D1356), `proposals.md` (D563), `cases.md` (K30), `it-operations.md` (D1001, D1018, D1027) |
 | **Étude** | `../journal/sigma-study-2026-12-20.md` : mesures, licence, projets lus |
@@ -238,11 +238,30 @@ sequenceDiagram
 
 ### 3.7 Enchaînements
 
-Sigma définit sept types d'enchaînement : compte, valeurs distinctes, proximité, proximité ordonnée, somme, moyenne et centile. Le dépôt SigmaHQ n'en contient aucun : l'org écrit les siens.
+Sigma définit sept types d'enchaînement : compte, valeurs distinctes, proximité, proximité ordonnée, somme, moyenne et centile. Le dépôt SigmaHQ n'en contient aucun : l'org écrit les siens. Un enchaînement est une règle de détection : son texte est une section `correlation` de Sigma. Sa liste `rules` donne le `metadata.name` des règles qu'il lit.
+
+```mermaid
+sequenceDiagram
+  participant F as Flux
+  participant R as Règles
+  participant E as Enchaînements
+  participant P as PNeX
+  F->>R: événement
+  R-->>E: détection et champs de groupe, gardés jusqu'à la fin du pas
+  Note over E: le pas se ferme
+  E->>E: lit les détections du pas, dans l'ordre de leur heure
+  E->>P: constats du pas et état des enchaînements
+  P->>P: garde l'état avec la position
+```
 
 - **Heure de l'événement** : les fenêtres suivent l'heure de l'événement, jamais celle de la lecture. Un rejeu donne donc les mêmes constats.
-- **État** : l'outpost garde les enchaînements ouverts avec la position du flux. Un arrêt brutal ne perd aucun enchaînement.
-- **Seuil bas** : une condition « moins de » ou « moyenne » attend la fin de la fenêtre. Une fenêtre incomplète donnerait une fausse alerte.
+- **Fin du pas** : un enchaînement lit les détections d'un pas seulement quand ce pas se ferme. Son état correspond donc toujours à la position du flux.
+- **État** : chaque pas envoyé porte l'état des enchaînements à sa fin, et PNeX le garde (`detection_chain_states`, les 100 derniers). Au démarrage, l'outpost demande les règles avec le début du premier pas non gardé. La réponse porte l'état de ce moment. Un arrêt brutal ne perd ni ne double aucun événement.
+- **Webhook** : chaque appel lit l'état et l'écrit dans sa transaction. Un appel envoyé deux fois compte une seule fois.
+- **Ce que l'enchaînement garde** : la détection et les champs de `group-by` et de la condition. L'événement reste chez le client. Un pas garde 1 000 000 de détections au plus, et l'état prend 8 Mo au plus.
+- **Règles lues** : un enchaînement activé lit des règles activées. L'enregistrement refuse les autres et les nomme (`chain_rules`). Comme dans Sigma, un enchaînement lu par un autre ne donne pas de constat seul, sauf si l'autre porte `generate: true`.
+- **Seuil bas** : `rsigma` vérifie la condition à chaque événement. Une condition « moins de » ou « égal », une moyenne, une médiane ou un centile donneraient donc un constat avant la fin de la fenêtre. PNeX les refuse (`chain_window`).
+- **Essai** : un essai lit un événement seul. Il refuse donc un enchaînement : l'auteur essaie les règles qu'il lit.
 
 ### 3.8 Couverture
 
@@ -344,7 +363,7 @@ Réglage selon D563 :
 | `detections: true` dans `subscriptions` | Accord du client, dans la politique de l'outpost |
 | `detections` dans `PATCH /api/v1/outposts/{id}` | Source, correspondance, Table des constats et suite (`cases`) d'un abonnement. Droits `outposts:manage`, `detections:write` et `datasets:write` |
 | `webhook.series.detection` dans un connecteur | Le même réglage pour un webhook |
-| `POST /api/v1/outpost/rules` | L'outpost lit les règles d'un abonnement. Réponse 204 si elles n'ont pas changé |
+| `POST /api/v1/outpost/rules` | L'outpost lit les règles d'un abonnement. Réponse 204 si elles n'ont pas changé. Avec `before`, la réponse porte aussi l'état des enchaînements (`chains`) à ce moment |
 | `GET /api/v1/detection-rules/coverage` | Chaque technique, ses tactiques, son état et ses règles activées ou désactivées. Droit `detections:read` |
 | Table des constats | `at`, `series`, `entity` (JSON), `rule`, `title`, `level`, `author`, `rule_version`, `count`, `stream`, `environment` |
 | Correspondances fournies par `rsigma` | `ecs_windows`, `ecs_linux`, `sysmon`, `fibratus_windows`. Le flux ajoute ses propres champs |
@@ -358,11 +377,11 @@ Réglage selon D563 :
 | **DR3** ✅ | Moteur dans l'outpost et le webhook, correspondances, champs manquants, constats | Une ligne coupée ne perd ni ne double un constat. Moteur seul, sur 16 cœurs : 118 000 événements par seconde avec 1 815 règles, 95 000 avec 3 048. Reste à mesurer : la chaîne Kafka entière, avec un mélange réel d'événements |
 | **DR4** ✅ | Gravité vers proposition, exceptions | Une attaque jouée donne un seul dossier |
 | **DR5** ✅ | Couverture ATT&CK : pack, page, `GET /api/v1/detection-rules/coverage` | Une source coupée passe à « aveugle » |
-| **DR6** | Enchaînements | Dix échecs puis un succès, avec un arrêt au milieu |
+| **DR6** ✅ | Enchaînements dans l'outpost et le webhook, état gardé avec la position | Dix échecs puis un succès, avec un arrêt au milieu. Un arrêt après deux pas gardés : le 25ᵉ événement donne un seul constat, jamais un 26ᵉ |
 | **DR7** | Réglage assisté et prouvé | Une exception trop large est refusée |
 | **DR8** | Règles pour les agents IA | Une injection connue met l'action en attente |
 
-Ordre : DR6 à DR8. Une preuve rejouée sur une technique (§3.8) attend DR7.
+Ordre : DR7, puis DR8. Une preuve rejouée sur une technique (§3.8) attend DR7. Un seuil bas qui attend la fin de sa fenêtre (§3.7) reste à faire.
 
 Questions :
 
