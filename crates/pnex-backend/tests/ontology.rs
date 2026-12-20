@@ -846,6 +846,8 @@ async fn an_unusual_series_is_proposed_to_the_cases_once_per_episode() {
         };
         let first = seen(cases[0].clone()).await;
         assert_eq!((first.len(), &first[0]["kind"]), (1, &json!("series_anomaly")), "{first:?}");
+        // The name that found the object stays out: its reference says who, as rights allow.
+        assert!(!json!(first).to_string().contains("acc-7"), "{first:?}");
         assert!(seen(cases[2].clone()).await.is_empty());
 
         // The same episode again, even rejected, says nothing; the next one does.
@@ -875,8 +877,12 @@ async fn an_unusual_series_is_proposed_to_the_cases_once_per_episode() {
             ))).await.unwrap().unwrap().try_get("", "id").unwrap();
             let (_, w) = call(server, "GET", &format!("/api/v1/cases/{case}/workspace"), t, org, None).await;
             let text = w.to_string();
-            assert!(text.contains(&format!("Failed logins: {entity}")), "{w}");
-            assert!(inside.is_none_or(|id| text.contains(id)) && outside.is_none_or(|id| !text.contains(id)), "{w}");
+            // Only a name that PneX does not know is written in clear.
+            assert_eq!(text.contains(entity), entity == "nobody", "{w}");
+            assert!(text.contains("Failed logins"), "{w}");
+            assert!(inside.is_none_or(|id| text.contains(id)), "{w}");
+            // The person is cited by the note, and is no piece of the case.
+            assert!(outside.is_none_or(|id| text.contains(&format!("on {id}:")) && !text.contains(&format!("\"{id}\""))), "{w}");
         }
 
         // Out of reach: a node that is not deployed, an impossible date, an empty name.

@@ -151,12 +151,19 @@ pub(crate) async fn propose(
         "" => "Anomaly",
         l => l,
     };
+    // A known object is named by its reference alone, which each reader sees as their rights
+    // allow: the entity may be a hidden property of it (SEC-133).
+    let (title, mut payload) = match &object {
+        Some(o) => (label.to_string(), json!({ "object_id": o.id.to_string() })),
+        None => (format!("{label}: {entity}"), json!({ "entity": entity })),
+    };
+    payload["measures"] = json!(req.measures);
     for case in targets {
         let input = ProposalInput {
             kind: Some(ProposalKind::CaseEvent),
             type_key: KIND_EVENT.into(),
             target_id: case.map(|c| c.to_string()),
-            title: Some(format!("{label}: {entity}")),
+            title: Some(title.clone()),
             values: json!({
                 "key": key,
                 "detector": SERIES_ANOMALY,
@@ -164,7 +171,7 @@ pub(crate) async fn propose(
                 "members": object.iter().map(|o| o.id.to_string()).collect::<Vec<_>>(),
                 "from_ms": req.since_ms,
                 "new_case": case.is_none(),
-                "payload": { "entity": entity, "measures": req.measures },
+                "payload": payload,
             })
             .as_object()
             .cloned()
@@ -194,7 +201,10 @@ pub(super) fn note(vals: &Map<String, Value>) -> String {
         .collect();
     format!(
         "{SERIES_ANOMALY} on {}: {}",
-        payload["entity"].as_str().unwrap_or_default(),
+        payload["entity"]
+            .as_str()
+            .or(payload["object_id"].as_str())
+            .unwrap_or_default(),
         measures.join(", ")
     )
 }

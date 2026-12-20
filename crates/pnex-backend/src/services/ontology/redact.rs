@@ -268,6 +268,13 @@ impl Redaction {
                         .collect()
                 })
                 .unwrap_or_default(),
+            // A detection names its members in its title.
+            ProposalKind::CaseEvent => {
+                if marked || p.refs.iter().any(|r| self.hides_title(s, &r.type_key)) {
+                    p.title = p.title.as_ref().map(|_| masked(&p.id));
+                }
+                Vec::new()
+            }
             _ => return,
         };
         if marked {
@@ -544,6 +551,15 @@ mod tests {
         assert!(p.values.is_empty() && p.changes.is_empty());
         assert_eq!(p.title.as_deref(), Some("•••• 9f000000"));
         assert_eq!(p.refs[0].title, "•••• 1a2b3c4d");
+        // So does a detection about it, whose title may name it (SEC-133).
+        for (r, values) in [(&r, 0), (&Redaction::ALL, 2)] {
+            let mut p = full.clone();
+            p.kind = ProposalKind::CaseEvent;
+            p.type_key = "event".into();
+            r.proposal(&s, &mut p);
+            assert_eq!(p.title.as_deref(), Some("•••• 9f000000"));
+            assert_eq!(p.values.len(), values);
+        }
     }
 
     #[test]

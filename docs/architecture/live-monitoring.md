@@ -169,8 +169,8 @@ flowchart LR
 
 - **Épisode** : il commence à la première valeur anormale et finit à la valeur normale suivante. `anomaly` donne son début dans `since`. Ce début vit dans Valkey avec la série, donc un redémarrage ne crée pas un autre épisode.
 - **Une proposition par épisode** : le serveur reconnaît un épisode au nœud, au nom de l'entité et au début. Le rejet d'un épisode ne touche pas le suivant.
-- **Objet** : `msg.topic` porte une propriété unique du type, ou l'identifiant de l'objet dans un système externe. Un nom inconnu donne aussi une proposition, sans objet.
-- **Nouveau dossier** : accepter ouvre le dossier et y écrit l'événement, dans une seule transaction. Ce dossier n'a pas encore de base légale, donc une personne n'y entre pas (K38). Son nom d'entité reste dans la note de l'événement.
+- **Objet** : `msg.topic` porte une propriété unique du type, ou l'identifiant de l'objet dans un système externe. La proposition montre l'objet par son lien, jamais par ce nom, qui peut être une propriété masquée. Un nom inconnu donne aussi une proposition, et son titre montre ce nom.
+- **Nouveau dossier** : accepter ouvre le dossier et y écrit l'événement, dans une seule transaction. Ce dossier n'a pas encore de base légale, donc une personne n'y entre pas (K38). La note de l'événement garde sa référence.
 - **Deux détecteurs** : deux nœuds `anomaly` qui suivent la même entité donnent deux débuts, donc deux propositions.
 
 ### 3.4 Ce que le code permet déjà

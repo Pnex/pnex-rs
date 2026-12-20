@@ -274,7 +274,7 @@ pub struct CaseDetectionConfig {
     /// Unique property that `msg.topic` holds, or `@external:<system>`.
     #[serde(default)]
     pub key: String,
-    /// What the proposal says before the entity; empty: `Anomaly`.
+    /// Title of the proposal; empty: `Anomaly`.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub label: String,
     /// Who decides and by when (proposals.md D1063).

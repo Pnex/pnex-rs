@@ -395,6 +395,7 @@ Détail et correctifs dans `docs/journal/audit-2026-11-06.md` (référence entre
 | SEC-127 | MEDIUM | **Une proposition garde les données d'une personne effacée** (revue de D1405, 2026-12-20) : l'effacement ne touche pas les valeurs des propositions déposées sur la personne | confidentialité | en partie 2026-12-20 : le motif des propositions `same_as` est retiré. Les autres genres de proposition restent à traiter |
 | SEC-128 | LOW | **Un lien réservé à un membre s'écrit par un client MCP** (revue de D1405, 2026-12-20) : l'appel porte le compte du membre, donc D742 voit une personne alors qu'un modèle écrit | intégrité | ouvert. `same_as` entre deux personnes est déjà refusé à un client MCP |
 | SEC-129 | MEDIUM | **Une machine contournait une étape réservée à une personne** (revue de D1411, 2026-12-20, avant livraison) : elle créait l'objet déjà dans l'état réservé, retirait `by` du type avec les droits d'un admin, ou se servait de son jeton MCP hors du MCP | intégrité | corrigé. Reste : un client sans ressource MCP dans son jeton, ou la session CLI d'une personne, passe pour cette personne |
+| SEC-133 | MEDIUM | **Une détection montrait le nom caché d'un objet marqué** (revue de D1399, 2026-12-20) : la proposition gardait en clair la propriété qui trouve l'objet, et la boîte « À valider » ne masquait pas le genre `case_event` | confidentialité | corrigé 2026-12-20 : un objet connu est désigné par sa référence seule. Une détection sur un objet masqué perd son titre, et ses valeurs si l'objet est marqué |
 
 ## 8. Profils de sécurité
 

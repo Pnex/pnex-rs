@@ -646,10 +646,10 @@ pub const NODE_DOCS: &[NodeDoc] = &[
         config: &[
             ("object_type", "object type the series is about (account, machine…), must exist at deploy"),
             ("key", "unique property of the type that msg.topic holds, or @external:<system> when the topic is an id of that system"),
-            ("label", "what the proposal says before the topic, e.g. Failed logins (80 characters at most, default Anomaly)"),
+            ("label", "title of the proposal, e.g. Failed logins (80 characters at most, default Anomaly)"),
             ("routing", "object: who decides and by when, as link_upsert"),
         ],
-        notes: "Reads msg.topic and what anomaly gives: payload.anomaly, payload.since, value, expected, lower, upper, score. A normal sample goes no further. One proposal per episode: an episode starts at the first unusual sample and ends at the next normal one; a rejection holds for that episode only. Nothing is written before a person accepts: no automatic mode. The message goes out once per episode with msg.detection = {object_id, proposals, new_case}; proposals is empty when the episode was proposed before. An unknown topic still gives a proposal, with no object. A new case has no legal basis, so a person is never attached to it.",
+        notes: "Reads msg.topic and what anomaly gives: payload.anomaly, payload.since, value, expected, lower, upper, score. A normal sample goes no further. One proposal per episode: an episode starts at the first unusual sample and ends at the next normal one; a rejection holds for that episode only. Nothing is written before a person accepts: no automatic mode. The message goes out once per episode with msg.detection = {object_id, proposals, new_case}; proposals is empty when the episode was proposed before. A found object is named by its reference, never by the topic; an unknown topic still gives a proposal, and its title shows the topic. A new case has no legal basis, so a person is never attached to it.",
     },
     NodeDoc {
         kind: "identity_match",
