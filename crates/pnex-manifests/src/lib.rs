@@ -901,6 +901,7 @@ fn reader(schema: &str) -> Option<fn(&Value) -> Option<Value>> {
         "ObjectSetDef" => via::<c::apps::ObjectSetDef>,
         "OntologyQuery" => via::<c::ontology::api::OntologyQuery>,
         "OutpostApproval" => via::<c::outposts::OutpostApproval>,
+        "ProcessDecision" => via::<c::ontology::api::ProcessDecision>,
         "PropertyDef" => via::<c::ontology::PropertyDef>,
         "QueryPaging" => via::<c::named_query::QueryPaging>,
         "RestSettings" => via::<c::connectors::RestSettings>,
