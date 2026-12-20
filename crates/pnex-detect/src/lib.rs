@@ -2,10 +2,12 @@
 //! read the same documents with this crate, so a rule that was accepted runs the same way
 //! in both. Nothing here opens a file or a connection.
 
+pub mod stream;
+
 use pnex_core::detection::{
     parse, DetectionDoc, DetectionLevel, DetectionMatch, DetectionTestResult, DetectionViolation,
 };
-use rsigma_eval::pipeline::parse_pipeline;
+use rsigma_eval::pipeline::{parse_pipeline, Pipeline};
 use rsigma_eval::{Engine, EvalError, Event, JsonEvent, ResultBody, RuleFieldSet};
 use rsigma_parser::{
     parse_sigma_yaml, Detection, Level, Modifier, SigmaCollection, SigmaRule, SigmaValue,
@@ -23,6 +25,8 @@ pub struct Rule {
     pub sigma: SigmaRule,
     engine: Engine,
     fields: Vec<String>,
+    /// Memory its regular expressions may take.
+    regex_bytes: usize,
 }
 
 impl std::fmt::Debug for Rule {
@@ -36,6 +40,11 @@ impl std::fmt::Debug for Rule {
 impl Rule {
     /// Everything a document may get wrong, in the words of its author's file.
     pub fn read(yaml: &str) -> Result<Self, Vec<DetectionViolation>> {
+        Self::read_for(yaml, &[])
+    }
+
+    /// The same on a stream that names its fields another way.
+    fn read_for(yaml: &str, naming: &[Pipeline]) -> Result<Self, Vec<DetectionViolation>> {
         let doc = parse(yaml)?;
         let one = |code: &str, message: String| vec![DetectionViolation::rule(code, message)];
         let read = parse_sigma_yaml(&doc.spec.rule).map_err(|e| one("sigma", e.to_string()))?;
@@ -49,8 +58,8 @@ impl Rule {
         if !(read.correlations.is_empty() && read.filters.is_empty()) || read.rules.len() != 1 {
             return Err(vec![DetectionViolation::new("spec.rule", "one_rule")]);
         }
-        check_regexes(&read.rules[0])?;
-        let fields = RuleFieldSet::collect(&read, &[], false);
+        let regex_bytes = check_regexes(&read.rules[0])?;
+        let fields = RuleFieldSet::collect(&read, naming, false);
         let fields = fields
             .iter()
             .filter(|(_, o)| {
@@ -59,7 +68,7 @@ impl Rule {
             })
             .map(|(name, _)| name.to_string())
             .collect();
-        let engine = engine(&doc, &read)?;
+        let engine = engine(&doc, &read, naming)?;
         let sigma = read
             .rules
             .into_iter()
@@ -70,6 +79,7 @@ impl Rule {
             sigma,
             engine,
             fields,
+            regex_bytes,
         })
     }
 
@@ -127,7 +137,11 @@ fn missing(names: &[String]) -> DetectionViolation {
 }
 
 /// The engine of one rule, its `%name%` replaced by the values of the document.
-fn engine(doc: &DetectionDoc, read: &SigmaCollection) -> Result<Engine, Vec<DetectionViolation>> {
+fn engine(
+    doc: &DetectionDoc,
+    read: &SigmaCollection,
+    naming: &[Pipeline],
+) -> Result<Engine, Vec<DetectionViolation>> {
     // JSON is YAML. Only these two keys: a pipeline may also name files and commands.
     let values = json!({
         "name": "values",
@@ -137,6 +151,9 @@ fn engine(doc: &DetectionDoc, read: &SigmaCollection) -> Result<Engine, Vec<Dete
     let values = parse_pipeline(&values.to_string())
         .map_err(|e| vec![DetectionViolation::new("spec.values", "invalid").with(e.to_string())])?;
     let mut engine = Engine::new_with_pipeline(values);
+    for p in naming {
+        engine.add_pipeline(p.clone());
+    }
     // A rule that is off may wait for its values; see `test`.
     engine.set_reject_runtime_placeholders(doc.spec.enabled);
     engine.add_collection(read).map_err(|e| {
@@ -148,7 +165,8 @@ fn engine(doc: &DetectionDoc, read: &SigmaCollection) -> Result<Engine, Vec<Dete
     Ok(engine)
 }
 
-fn check_regexes(rule: &SigmaRule) -> Result<(), Vec<DetectionViolation>> {
+/// The memory they may take together.
+fn check_regexes(rule: &SigmaRule) -> Result<usize, Vec<DetectionViolation>> {
     let mut found = Vec::new();
     for d in rule.detection.named.values() {
         regexes(d, &mut found);
@@ -157,13 +175,18 @@ fn check_regexes(rule: &SigmaRule) -> Result<(), Vec<DetectionViolation>> {
         let code = format!("max_regex:{REGEX_MAX}");
         return Err(vec![DetectionViolation::new("spec.rule", code)]);
     }
+    let mut bytes = 0;
     for text in found {
-        regex::RegexBuilder::new(text)
-            .size_limit(REGEX_BYTES)
-            .build()
-            .map_err(|e| vec![DetectionViolation::rule("sigma", e.to_string())])?;
+        let fits = |max: usize| regex::RegexBuilder::new(text).size_limit(max).build();
+        let small = [REGEX_BYTES / 64, REGEX_BYTES / 8];
+        bytes += match small.into_iter().find(|max| fits(*max).is_ok()) {
+            Some(max) => max,
+            None => fits(REGEX_BYTES)
+                .map(|_| REGEX_BYTES)
+                .map_err(|e| vec![DetectionViolation::rule("sigma", e.to_string())])?,
+        };
     }
-    Ok(())
+    Ok(bytes)
 }
 
 fn regexes<'a>(d: &'a Detection, out: &mut Vec<&'a str>) {

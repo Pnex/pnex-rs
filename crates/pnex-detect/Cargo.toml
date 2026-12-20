@@ -13,3 +13,7 @@ rsigma-eval = "=0.31.0"
 rsigma-parser = "=0.31.0"
 regex = "1"
 serde_json = { workspace = true }
+
+[dev-dependencies]
+# The allocator of the outpost, for the measure of `examples/corpus.rs`.
+tikv-jemallocator = "0.7"

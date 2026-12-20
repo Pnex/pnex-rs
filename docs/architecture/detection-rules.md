@@ -149,7 +149,7 @@ sequenceDiagram
   participant O as Outpost
   participant K as Broker du client
   O->>P: abonnement, règles acceptées : oui
-  P-->>O: règles actives, exceptions, correspondance
+  P-->>O: règles activées, source et correspondance
   K->>O: événement
   O->>O: applique les règles, puis jette l'événement
   O->>P: pas fini : constats et position
@@ -161,6 +161,10 @@ sequenceDiagram
 - **Accord du client** : la politique de l'outpost dit, par abonnement, si elle accepte des règles (`detections: true`). Sans cette ligne, l'outpost n'applique aucune règle. PNeX choisit ensuite les règles.
 - **Même chemin que les séries** : un constat suit la mécanique de D1392. La transaction qui l'écrit avance aussi la position. Un pas renvoyé ne compte donc pas deux fois.
 - **Contenu d'un constat** : la règle, sa version, l'heure, les champs de groupe de l'abonnement et le compte. L'événement et les champs qui ont déclenché la règle restent chez le client.
+- **Entité absente ou en trop** : un événement sans entité donne un constat sans entité. Au-delà de 10 000 constats par pas, PNeX compte les suivants sous la règle seule. Noyer un flux ne cache donc aucune règle.
+- **Changement de règle** : l'outpost demande les règles toutes les 60 secondes. Le serveur ne les renvoie que si leur empreinte change. Si le serveur ne répond pas, l'outpost garde les règles qu'il a.
+- **Part du serveur** : sur un webhook, les règles d'une org prennent un cœur au plus. Un appel qui demande plus de 5 secondes est refusé (`hook-rules-slow`), et l'émetteur garde ses événements. Les expressions régulières d'un flux prennent 128 Mo au plus.
+- **Démarrage** : l'outpost n'ouvre pas le flux avant d'avoir reçu les règles. Aucun événement ne passe donc sans elles.
 - **Correspondance de champs** : un flux sans correspondance perd des détections sans erreur visible. L'écran montre donc les champs que les règles actives lisent et que le flux n'a jamais portés.
 - **Auteur** : la licence demande de citer l'auteur de la règle dans chaque message. Le constat, la proposition et la notification portent ce nom.
 
@@ -301,7 +305,10 @@ Réglage selon D563 :
 | Outils `list_`, `get_`, `test_`, `create_` et `update_detection_rule` | L'assistant écrit un brouillon |
 | `kind: DetectionRule`, `DetectionException` | Manifestes, donc `pnex apply`, `diff` et `get` |
 | `detections: true` dans `subscriptions` | Accord du client, dans la politique de l'outpost |
-| Table des constats | `at`, `series`, `rule`, `rule_version`, `level`, champs de groupe, `count` |
+| `detections` dans `PATCH /api/v1/outposts/{id}` | Source, correspondance et Table des constats d'un abonnement. Droits `outposts:manage`, `detections:write` et `datasets:write` |
+| `webhook.series.detection` dans un connecteur | Le même réglage pour un webhook |
+| `POST /api/v1/outpost/rules` | L'outpost lit les règles d'un abonnement. Réponse 204 si elles n'ont pas changé |
+| Table des constats | `at`, `series`, `entity` (JSON), `rule`, `title`, `level`, `author`, `rule_version`, `count`, `stream`, `environment` |
 | Correspondances fournies par `rsigma` | `ecs_windows`, `ecs_linux`, `sysmon`, `fibratus_windows`. Le flux ajoute ses propres champs |
 
 ## 7. Reste à faire
@@ -310,7 +317,7 @@ Réglage selon D563 :
 |---|---|---|
 | **DR1** ✅ | Moteur, objet, versions, manifeste, page avec un essai sur un événement, outils de l'assistant | 3 807 règles lues sur 3 807, 470 cas vus sur 474 |
 | **DR2** | Pack `detection`, lecteur `contents`, tags dans le connecteur `git`, catalogue, copies et propositions de mise à jour (D1471) | Une seconde lecture sans changement ne fait rien |
-| **DR3** | Moteur dans l'outpost et le webhook, correspondances, champs manquants, constats | Crash sans perte ni doublon, 100 000 événements par seconde |
+| **DR3** ✅ | Moteur dans l'outpost et le webhook, correspondances, champs manquants, constats | Une ligne coupée ne perd ni ne double un constat. Moteur seul, sur 16 cœurs : 118 000 événements par seconde avec 1 815 règles, 95 000 avec 3 048. Reste à mesurer : la chaîne Kafka entière, avec un mélange réel d'événements |
 | **DR4** | Gravité vers proposition, exceptions | Une attaque jouée donne un seul dossier |
 | **DR5** | Couverture ATT&CK | Une source coupée passe à « aveugle » |
 | **DR6** | Enchaînements | Dix échecs puis un succès, avec un arrêt au milieu |

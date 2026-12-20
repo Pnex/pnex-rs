@@ -878,6 +878,7 @@ async fn a_step_enters_the_chosen_table_once() {
         let names: Vec<&str> = t["columns"].as_array().unwrap().iter().map(|c| c["name"].as_str().unwrap()).collect();
         assert_eq!(names, ["at", "series", "account", "failures", "bytes"]);
         let (_, seen) = e.user(&e.alice, "GET", &path, json!({})).await;
+        assert_eq!(seen["subscriptions"][0]["error"], Value::Null, "nothing stops it: {seen}");
         let until = seen["subscriptions"][0]["kept_until"].as_str().unwrap();
         let until = chrono::DateTime::parse_from_rfc3339(until).unwrap().timestamp();
         assert_eq!(until, at + 120);
@@ -900,6 +901,114 @@ async fn a_step_enters_the_chosen_table_once() {
         assert_eq!(e.machine(&second, "actions/claim", said).await.0, 204);
         let (s, err) = e.user(&e.alice, "PATCH", &path, choose("logins", &t["id"])).await;
         assert_eq!((s, err["error"].as_str()), (409, Some("outpost-series-limit")), "{err}");
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn rules_reach_the_stream_its_policy_opens_and_what_they_find_is_kept_once() {
+    with_app(|e| async move {
+        let body = json!({ "environment": "client-prod" });
+        let (_, made) = e.user(&e.alice, "POST", "/outposts", body).await;
+        let path = format!("/outposts/{}", made["outpost_id"].as_str().unwrap());
+        let (_, signed) = e.enrol("client-prod", made["code"].as_str().unwrap()).await;
+        let cert = cert(&signed);
+        let announce = |open: bool| {
+            json!({
+                "environment": "client-prod", "policy_digest": "", "outpost_version": "",
+                "subscriptions": [{ "name": "logins", "by": ["account"], "measures": ["n"],
+                    "step_secs": 60, "max_entities": 10, "detections": open }]
+            })
+        };
+        assert_eq!(e.machine(&cert, "actions/claim", announce(false)).await.0, 204);
+        let mut ids = Vec::new();
+        for name in ["series", "found"] {
+            let (s, t) = e.user(&e.alice, "POST", "/datasets", json!({ "name": name })).await;
+            assert!(s < 300, "{t}");
+            ids.push(t["id"].as_str().unwrap().to_string());
+        }
+        let ask = |digest: Value| json!({ "name": "logins", "digest": digest });
+
+        // The client decides first: its policy opens the stream, then a person of the org.
+        let on = |table: &str, naming: &str| {
+            json!({ "detections": { "logins": { "table": table,
+                "source": { "product": "windows", "naming": naming } } } })
+        };
+        let (s, err) = e.user(&e.alice, "PATCH", &path, on("found", "sysmon")).await;
+        assert_eq!((s, err["error"].as_str()), (409, Some("outpost-detections-closed")), "{err}");
+        assert_eq!(e.machine(&cert, "actions/claim", announce(true)).await.0, 204);
+        let (s, none) = e.machine(&cert, "rules", ask(Value::Null)).await;
+        assert_eq!((s, &none["rules"]), (200, &json!([])), "nobody put them on: {none}");
+        assert_eq!(e.machine(&cert, "rules", ask(none["digest"].clone())).await.0, 204);
+        assert_eq!(e.user(&e.alice, "PATCH", &path, on("found", "nope")).await.0, 400);
+        assert_eq!(e.user(&e.alice, "PATCH", &path, on("absent", "sysmon")).await.0, 404);
+        assert_eq!(e.user(&e.bob, "PATCH", &path, on("found", "sysmon")).await.0, 404);
+        let mut both = on("found", "sysmon");
+        both["tables"] = json!({ "logins": ids[0] });
+        let (s, seen) = e.user(&e.alice, "PATCH", &path, both).await;
+        assert_eq!(s, 200, "{seen}");
+        assert_eq!(seen["detections"], on("found", "sysmon")["detections"], "as it is written");
+
+        // Only the rules that are on, whole, and only when they changed.
+        let sigma = "title: Log cleared\nlevel: high\nauthor: A. Writer\nlogsource: { product: windows }\n\
+            detection:\n  s: { EventID: 1102 }\n  condition: s\n";
+        let save = json!({ "document": sigma });
+        let (s, rule) = e.user(&e.alice, "POST", "/detection-rules", save).await;
+        assert_eq!(s, 201, "{rule}");
+        let (_, off) = e.machine(&cert, "rules", ask(Value::Null)).await;
+        assert_eq!(off["rules"], json!([]), "a rule starts off");
+        let id = rule["id"].as_str().unwrap();
+        let doc = pnex_core::detection::with_enabled(rule["document"].as_str().unwrap(), true);
+        let change = json!({ "document": doc.unwrap(), "expected_version_number": rule["current_version_number"] });
+        let (s, rule) = e.user(&e.alice, "PATCH", &format!("/detection-rules/{id}"), change).await;
+        assert_eq!(s, 200, "{rule}");
+        let (s, given) = e.machine(&cert, "rules", ask(off["digest"].clone())).await;
+        assert_eq!((s, &given["rules"][0]["id"]), (200, &rule["id"]), "{given}");
+        assert_eq!(given["rules"][0]["version"], rule["current_version_number"]);
+        assert_eq!(given["source"]["naming"], "sysmon");
+        assert_eq!(e.machine(&cert, "rules", ask(given["digest"].clone())).await.0, 204);
+        assert_eq!(e.machine("", "rules", ask(Value::Null)).await.0, 401);
+
+        // What they find, with the series of the same step or alone; once each.
+        let at = chrono::Utc::now().timestamp() / 60 * 60 - 600;
+        let found = |rule: &str, who: &[&str]| json!([{ "rule": rule, "version": 2, "entity": who, "count": 4 }]);
+        let step = |at: i64, rows: Value, findings: Value| {
+            json!({ "name": "logins", "at": at, "rows": rows, "findings": findings, "unseen": ["Image"] })
+        };
+        let row = json!([{ "entity": ["ada"], "values": [3.0] }]);
+        for bad in [found("x", &["ada"]), found(id, &[]), found(id, &["a", "b"])] {
+            let (s, err) = e.machine(&cert, "series", step(at, row.clone(), bad)).await;
+            assert_eq!(s, 400, "{err}");
+        }
+        for _ in 0..2 {
+            for (at, rows, who) in [(at, row.clone(), "ada"), (at + 60, json!([]), "")] {
+                let (s, err) = e.machine(&cert, "series", step(at, rows, found(id, &[who]))).await;
+                assert_eq!(s, 204, "{err}");
+            }
+        }
+        let count = async |id: &str| {
+            let (_, t) = e.user(&e.alice, "GET", &format!("/datasets/{id}"), json!({})).await;
+            (t["rows"].as_i64().unwrap_or(-1), t["columns"].clone())
+        };
+        assert_eq!(count(&ids[0]).await.0, 1);
+        let (rows, columns) = count(&ids[1]).await;
+        assert_eq!(rows, 2);
+        let names: Vec<&str> = columns.as_array().unwrap().iter().map(|c| c["name"].as_str().unwrap()).collect();
+        assert_eq!(
+            names,
+            ["at", "series", "entity", "rule", "title", "level", "author", "rule_version",
+             "count", "stream", "environment"]
+        );
+        let (_, seen) = e.user(&e.alice, "GET", &path, json!({})).await;
+        assert_eq!(seen["subscriptions"][0]["unseen_fields"], json!(["Image"]));
+
+        // Cut by the client, or by the org: no rule leaves any more.
+        assert_eq!(e.machine(&cert, "actions/claim", announce(false)).await.0, 204);
+        let (_, none) = e.machine(&cert, "rules", ask(Value::Null)).await;
+        assert_eq!(none["rules"], json!([]));
+        let (s, seen) = e.user(&e.alice, "PATCH", &path, json!({ "detections": { "logins": { "table": "" } } })).await;
+        assert_eq!((s, &seen["detections"]), (200, &Value::Null), "{seen}");
     })
     .await;
 }

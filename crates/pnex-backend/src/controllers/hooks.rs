@@ -39,7 +39,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         (status = 202, description = "Kept"),
         (status = 400, description = "`hook-body-invalid`, or `hook-events-unreadable` when no event has the fields the series read", body = crate::openapi::ErrorDetail),
         (status = 401, description = "`hook-signature-invalid`: no such webhook, or a missing, wrong or stale signature", body = crate::openapi::ErrorDetail),
-        (status = 503, description = "`hook-inbox-full`", body = crate::openapi::ErrorDetail)
+        (status = 503, description = "`hook-inbox-full`, or the detection rules take too long on these events (`hook-rules-slow`)", body = crate::openapi::ErrorDetail)
     ),
     security(())
 )]
@@ -88,6 +88,11 @@ async fn receive(
             StatusCode::BAD_REQUEST,
             err_codes::HOOK_EVENTS_UNREADABLE,
             "No event has the fields the series of this webhook read.",
+        ),
+        Err(HookRefusal::Slow) => refused(
+            StatusCode::SERVICE_UNAVAILABLE,
+            err_codes::HOOK_RULES_SLOW,
+            "The detection rules take too long on these events: send smaller calls.",
         ),
         Err(HookRefusal::Full | HookRefusal::Unavailable) => refused(
             StatusCode::SERVICE_UNAVAILABLE,

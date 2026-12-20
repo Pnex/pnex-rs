@@ -5,11 +5,13 @@ use std::collections::BTreeMap;
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
+use pnex_core::detection::StreamDetection;
 use pnex_core::outposts::{OutpostSubscriptionView, OutpostUpdate, OutpostView};
 
 use crate::api;
 use crate::components::badges::date_label;
-use crate::components::ui::{FIELD_ERROR, FIELD_LABEL, INPUT, PANEL};
+use crate::components::detection_fields::DetectionFields;
+use crate::components::ui::{BTN_PRIMARY_SM, FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT, PANEL};
 use crate::state::access::can;
 use crate::state::toasts;
 
@@ -42,6 +44,7 @@ pub fn Subscriptions(outpost: OutpostView, on_saved: Callback<()>) -> Element {
                 Subscription {
                     key: "{s.subscription.name}",
                     outpost_id: outpost.id.clone(),
+                    detection: outpost.detections.get(&s.subscription.name).cloned(),
                     sub: s,
                     choices: choices.clone(),
                     manage,
@@ -55,6 +58,7 @@ pub fn Subscriptions(outpost: OutpostView, on_saved: Callback<()>) -> Element {
 #[component]
 fn Subscription(
     outpost_id: String,
+    detection: Option<StreamDetection>,
     sub: OutpostSubscriptionView,
     choices: Vec<(String, String)>,
     manage: bool,
@@ -86,6 +90,15 @@ fn Subscription(
             options.insert(0, (chosen.clone(), table));
         }
     }
+    let rules = rsx! {
+        Rules {
+            outpost_id: outpost_id.clone(),
+            sub: sub.clone(),
+            detection,
+            choices: options.iter().map(|(_, label)| label.clone()).collect::<Vec<_>>(),
+            on_saved,
+        }
+    };
     let mut save = move |id: String| {
         let (outpost_id, name) = (outpost_id.clone(), name.clone());
         busy.set(true);
@@ -136,6 +149,96 @@ fn Subscription(
                     p { class: "text-sm text-ink",
                         {table.unwrap_or_else(|| t!("outposts-subs-none").to_string())}
                     }
+                }
+            }
+            div { class: "min-w-0 border-t border-line pt-4 sm:col-span-2", {rules} }
+        }
+    }
+}
+
+/// The detection rules on one subscription: the client opens it, then someone puts them on.
+#[component]
+fn Rules(
+    outpost_id: String,
+    sub: OutpostSubscriptionView,
+    detection: Option<StreamDetection>,
+    choices: Vec<String>,
+    on_saved: Callback<()>,
+) -> Element {
+    let mut busy = use_signal(|| false);
+    let mut error = use_signal(|| None::<String>);
+    let kept = detection.clone();
+    let mut draft = use_signal(|| detection);
+    if !sub.subscription.detections {
+        return rsx! {
+            p { class: FIELD_HELP, {t!("detect-stream-closed")} }
+        };
+    }
+    if !(can("outposts:manage") && can("datasets:write") && can("detections:write")) {
+        return rsx! {
+            p { class: "text-sm text-ink",
+                {
+                    if kept.is_some() {
+                        t!("detect-stream-running")
+                    } else {
+                        t!("detect-stream-none")
+                    }
+                }
+            }
+        };
+    }
+    let name = sub.subscription.name.clone();
+    let list = format!("outpost-detect-tables-{name}");
+    let changed = draft() != kept;
+    let no_table = draft().is_some_and(|d| d.table.trim().is_empty());
+    let save = move |_| {
+        let (outpost_id, name) = (outpost_id.clone(), name.clone());
+        busy.set(true);
+        spawn(async move {
+            // Without a Table, the rules stop.
+            let none = StreamDetection {
+                source: Default::default(),
+                table: String::new(),
+            };
+            let change = OutpostUpdate {
+                detections: Some(BTreeMap::from([(name, draft().unwrap_or(none))])),
+                ..Default::default()
+            };
+            match api::outposts::update(&outpost_id, &change).await {
+                Ok(_) => {
+                    error.set(None);
+                    toasts::success("toast-saved");
+                    on_saved.call(());
+                }
+                Err(e) => error.set(Some(api::error_i18n::localize(&e))),
+            }
+            busy.set(false);
+        });
+    };
+    rsx! {
+        div { class: "space-y-3",
+            datalist { id: "{list}",
+                for c in choices {
+                    option { key: "{c}", value: "{c}" }
+                }
+            }
+            DetectionFields {
+                id: "outpost-detect-{sub.subscription.name}",
+                value: draft(),
+                unseen: sub.unseen_fields.clone(),
+                tables: "{list}",
+                on_set: move |d| draft.set(d),
+            }
+            if let Some(error) = error() {
+                p { class: FIELD_ERROR, role: "alert", "{error}" }
+            }
+            if changed {
+                button {
+                    r#type: "button",
+                    class: BTN_PRIMARY_SM,
+                    disabled: busy() || no_table,
+                    onclick: save,
+                    {t!("detect-stream-save")}
                 }
             }
         }

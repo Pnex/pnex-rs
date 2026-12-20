@@ -162,6 +162,9 @@ pub struct WebhookSeries {
     #[serde(default)]
     pub grace_secs: u32,
     pub spec: pnex_aggregate::Spec,
+    /// The rules on the same events (detection-rules.md D1453); absent, none runs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detection: Option<crate::detection::StreamDetection>,
 }
 
 /// Longest wait for late events.
@@ -176,6 +179,7 @@ impl WebhookSeries {
             measures: self.spec.measures.iter().map(|m| m.name.clone()).collect(),
             step_secs: self.spec.step_secs,
             max_entities: u32::try_from(self.spec.max_entities).unwrap_or(u32::MAX),
+            detections: self.detection.is_some(),
         }
     }
 
@@ -197,6 +201,14 @@ impl WebhookSeries {
         if self.spec.violation().is_some() || !self.subscription().is_valid() {
             return invalid("webhook.series.spec");
         }
+        if let Some(d) = &self.detection {
+            if d.table.trim().is_empty() {
+                return Some(("webhook.series.detection.table", "required".into()));
+            }
+            if d.source.violation().is_some() {
+                return invalid("webhook.series.detection.source");
+            }
+        }
         None
     }
 }
@@ -210,6 +222,9 @@ pub struct SeriesState {
     pub kept_until: Option<String>,
     /// Machine code of what stops them, until a step passes.
     pub error: Option<String>,
+    /// Fields the detection rules read that no event carried.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unseen_fields: Vec<String>,
 }
 
 impl Default for WebhookSettings {

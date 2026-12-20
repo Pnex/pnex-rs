@@ -147,6 +147,96 @@ pub struct DetectionMatch {
     pub value: String,
 }
 
+/// How a stream names its fields, when it follows a naming the engine knows.
+pub const NAMINGS: [&str; 4] = ["ecs_windows", "ecs_linux", "sysmon", "fibratus_windows"];
+const SOURCE_FIELDS_MAX: usize = 500;
+const SOURCE_TEXT_MAX: usize = 200;
+
+/// What a stream carries, in the words of Sigma (D1472): the rules that are on and ask for
+/// nothing else run on it.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct DetectionSource {
+    /// As `windows`. Left out, the rules of every product run.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub product: Option<String>,
+    /// As `process_creation`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
+    /// As `security`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub service: Option<String>,
+    /// `ecs_windows`, `ecs_linux`, `sysmon` or `fibratus_windows`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub naming: Option<String>,
+    /// Field of the rules to field of the events, for the names `naming` does not give.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub fields: BTreeMap<String, String>,
+}
+
+impl DetectionSource {
+    /// The first field that is wrong.
+    pub fn violation(&self) -> Option<&'static str> {
+        let wrong = |s: &str| s.trim().is_empty() || s.len() > SOURCE_TEXT_MAX || s.contains('\0');
+        let bad = |s: &Option<String>| s.as_deref().is_some_and(wrong);
+        if bad(&self.product) {
+            return Some("product");
+        }
+        if bad(&self.category) {
+            return Some("category");
+        }
+        if bad(&self.service) {
+            return Some("service");
+        }
+        if self
+            .naming
+            .as_deref()
+            .is_some_and(|n| !NAMINGS.contains(&n))
+        {
+            return Some("naming");
+        }
+        let fields = &self.fields;
+        (fields.len() > SOURCE_FIELDS_MAX || fields.iter().any(|(a, b)| wrong(a) || wrong(b)))
+            .then_some("fields")
+    }
+}
+
+/// The rules of the org on one stream, and the Table of what they find.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct StreamDetection {
+    #[serde(default)]
+    pub source: DetectionSource,
+    /// Name of the Table that receives the findings.
+    pub table: String,
+}
+
+/// What one rule found in one step for one entity.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct DetectionFinding {
+    /// Id of the rule.
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub rule: String,
+    pub version: i32,
+    /// In the order of `by`; a part the events did not carry is empty.
+    pub entity: Vec<String>,
+    /// Events that matched.
+    pub count: i64,
+}
+
+/// A rule to run: its version and its whole document.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct RunningRule {
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub id: String,
+    pub version: i32,
+    pub document: String,
+}
+
 /// A problem of a document: where, a machine code, and the words of the Sigma reader.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]

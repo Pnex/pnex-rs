@@ -148,6 +148,7 @@ pub mod software_supply;
 pub mod stitch;
 pub mod stop;
 pub mod storage_reconcile;
+pub mod stream_detection;
 pub mod surface_controls;
 pub mod system_mail;
 pub mod system_status;

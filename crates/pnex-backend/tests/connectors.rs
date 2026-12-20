@@ -1206,10 +1206,22 @@ async fn a_webhook_keeps_signed_calls_for_a_pipeline() {
     .await;
 }
 
+/// These tests close the steps themselves: the sweep of the server would do it in the middle.
+async fn hold_webhook_closing(ctx: &loco_rs::app::AppContext) {
+    use pnex_backend::services::flow_cluster::store::try_lease;
+    pnex_backend::services::singleton::release_all(&ctx.db).await;
+    let mine = try_lease(&ctx.db, "task:webhook-series", "test", 600_000).await;
+    assert!(
+        mine.unwrap(),
+        "the sweep took its turn back"
+    );
+}
+
 #[tokio::test]
 #[serial]
 async fn a_webhook_adds_its_events_up_and_keeps_none_of_them() {
     with_app(|server, env, ctx| async move {
+        hold_webhook_closing(&ctx).await;
         let org = personal_org(&server, &env.alice).await;
         let api = Api {
             server: &server,
@@ -1340,6 +1352,101 @@ async fn a_webhook_adds_its_events_up_and_keeps_none_of_them() {
             (503, Some("hook-inbox-full")),
             "{e}"
         );
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn a_webhook_runs_the_rules_on_its_events_and_keeps_what_they_find() {
+    with_app(|server, env, ctx| async move {
+        hold_webhook_closing(&ctx).await;
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        for name in ["logins", "found"] {
+            let table = Some(json!({ "name": name }));
+            assert_eq!(api.call("POST", "/api/v1/datasets", table).await.0, 201);
+        }
+        let hook = |table: &str, naming: &str| {
+            json!({ "name": "siem", "kind": "webhook", "webhook": { "series": {
+                "name": "auth", "environment": "prod", "table": "logins",
+                "spec": { "time": "at", "time_unit": "seconds", "step_secs": 10,
+                    "max_entities": 5, "by": [{ "name": "account", "field": "user.name" }],
+                    "measures": [{ "name": "events", "function": "count" }] },
+                "detection": { "table": table, "source": { "product": "windows",
+                    "naming": naming, "fields": { "EventID": "event.code" } } }
+            } } })
+        };
+        for (body, field) in [
+            (hook("absent", "sysmon"), "webhook.series.detection.table"),
+            (hook("found", "nope"), "webhook.series.detection.source"),
+        ] {
+            let (s, e) = api.call("POST", "/api/v1/connectors", Some(body)).await;
+            assert_eq!(s, 400, "{e}");
+            assert!(e["errors"]["fields"][field].is_string(), "{e}");
+        }
+        let body = Some(hook("found", "sysmon"));
+        let (s, c) = api.call("POST", "/api/v1/connectors", body).await;
+        assert_eq!(s, 201, "{c}");
+        let id = c["id"].as_str().unwrap().to_string();
+        let path = format!("/api/v1/connectors/{id}/secret");
+        let (_, sec) = api.call("POST", &path, None).await;
+        let secret = sec["secret"].as_str().unwrap().to_string();
+        let send = async |body: String| {
+            let sig = signature(&secret, body.as_bytes());
+            call_hook(&server, &id, Some(sig), &body).await
+        };
+        let step = chrono::Utc::now().timestamp().div_euclid(10) * 10 - 100;
+        let sql_ = format!("UPDATE series_subscriptions SET closed_until = {step} RETURNING 1 AS x");
+        sql(&ctx.db, &sql_).await;
+        let event = |s: i64, who: &str, code: i64| {
+            json!({ "at": step + s, "user": { "name": who }, "event": { "code": code } }).to_string()
+        };
+        assert_eq!(send(event(0, "ada", 1102)).await.0, 202, "no rule is on yet");
+        let sigma = "title: Log cleared\nlevel: high\nlogsource: { product: windows }\n\
+            detection:\n  s: { EventID: 1102 }\n  other: { Image: x }\n  condition: s and not other\n";
+        let doc = pnex_core::detection::with_enabled(
+            &pnex_core::detection::wrap(sigma).unwrap(),
+            true,
+        );
+        let body = Some(json!({ "document": doc.unwrap() }));
+        let (s, rule) = api.call("POST", "/api/v1/detection-rules", body).await;
+        assert_eq!(s, 201, "{rule}");
+        // Turned on: the next call runs it. A call sent again counts once; an event without
+        // an account is found all the same.
+        let two = format!("{}\n{}", event(1, "ada", 1102), event(2, "ada", 4));
+        let nobody = json!({ "at": step + 3, "event": { "code": 1102 } }).to_string();
+        for body in [&two, &two, &event(4, "ada", 1102), &nobody] {
+            let (s, e) = send(body.clone()).await;
+            assert_eq!(s, 202, "{e}");
+        }
+        let kept = sql(
+            &ctx.db,
+            "SELECT string_agg((entity->>0) || ' ' || count, ',' ORDER BY entity->>0) AS f, \
+               (SELECT unseen::text FROM series_subscriptions) AS u FROM webhook_findings",
+        )
+        .await;
+        assert_eq!(kept[0].try_get::<String>("", "f").unwrap(), " 1,ada 2");
+        assert_eq!(kept[0].try_get::<String>("", "u").unwrap(), r#"["Image"]"#);
+
+        use pnex_backend::services::webhook_series::close_due;
+        for _ in 0..2 {
+            close_due(&ctx, step + 15).await.unwrap();
+        }
+        let (_, tables) = api.call("GET", "/api/v1/datasets", None).await;
+        assert_eq!(table_rows(&tables, "logins"), 1, "{tables}");
+        assert_eq!(table_rows(&tables, "found"), 2, "{tables}");
+        let left = sql(&ctx.db, "SELECT count(*) AS n FROM webhook_findings").await;
+        assert_eq!(left[0].try_get::<i64>("", "n").unwrap(), 0);
+
+        // Without the Table of the findings, the sender keeps its events.
+        let gone = "UPDATE series_subscriptions SET findings_dataset_id = NULL RETURNING 1 AS x";
+        sql(&ctx.db, gone).await;
+        assert_eq!(send(event(30, "ada", 1)).await.0, 503);
     })
     .await;
 }

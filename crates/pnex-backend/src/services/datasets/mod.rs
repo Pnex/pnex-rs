@@ -961,6 +961,8 @@ pub struct Read<'a> {
     /// The subscription of an outpost, with the start and the end of the step (Unix
     /// seconds): its position moves with the rows, or neither does.
     pub step: Option<(Uuid, i64, i64)>,
+    /// The same, for what the detection rules found in the step.
+    pub found_step: Option<(Uuid, i64, i64)>,
 }
 
 /// Makes the transaction visible: the next version of the Iceberg table, then its
@@ -1067,11 +1069,20 @@ async fn commit(
         ))
         .await?;
     }
-    if let Some((subscription, start, end)) = read.step {
+    let positions = [
+        ("kept_until", read.step),
+        ("findings_until", read.found_step),
+    ];
+    for (column, step) in positions {
+        let Some((subscription, start, end)) = step else {
+            continue;
+        };
         let moved = tx
             .execute_raw(stmt(
-                "UPDATE series_subscriptions SET kept_until = to_timestamp($3), error = NULL \
-                 WHERE id = $1 AND (kept_until IS NULL OR kept_until <= to_timestamp($2))",
+                &format!(
+                    "UPDATE series_subscriptions SET {column} = to_timestamp($3), error = NULL \
+                     WHERE id = $1 AND ({column} IS NULL OR {column} <= to_timestamp($2))"
+                ),
                 vec![subscription.into(), start.into(), end.into()],
             ))
             .await?;

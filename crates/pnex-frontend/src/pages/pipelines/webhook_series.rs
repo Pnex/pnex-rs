@@ -9,6 +9,7 @@ use pnex_core::outposts::SERIES_COLUMNS;
 
 use crate::api;
 use crate::components::badges::date_label;
+use crate::components::detection_fields::DetectionFields;
 use crate::components::ui::{BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT};
 
 const UNITS: [TimeUnit; 4] = [
@@ -44,6 +45,7 @@ fn blank() -> WebhookSeries {
         name: String::new(),
         environment: "prod".into(),
         table: String::new(),
+        detection: None,
         grace_secs: 10,
         spec: Spec {
             time: String::new(),
@@ -161,7 +163,7 @@ pub(super) fn SeriesFields(
             }
         }
         if let Some(s) = current {
-            if let Some(state) = state {
+            if let Some(state) = state.clone() {
                 SeriesNow { state }
             }
             datalist { id: "conn-series-tables",
@@ -169,7 +171,21 @@ pub(super) fn SeriesFields(
                     option { key: "{d.id}", value: "{d.name}" }
                 }
             }
-            SeriesForm { s, series }
+            SeriesForm { s: s.clone(), series }
+            DetectionFields {
+                id: "conn-detect",
+                value: s.detection,
+                unseen: state.map(|s| s.unseen_fields).unwrap_or_default(),
+                tables: "conn-series-tables",
+                on_set: move |d| {
+                    series
+                        .with_mut(|s| {
+                            if let Some(s) = s {
+                                s.detection = d;
+                            }
+                        })
+                },
+            }
         }
     }
 }

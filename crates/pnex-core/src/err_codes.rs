@@ -468,6 +468,8 @@ pub const OUTPOST_UNAUTHORIZED: &str = "outpost-unauthorized";
 pub const OUTPOST_SERIES_NO_TABLE: &str = "outpost-series-no-table";
 /// The subscriptions with a Table add up to more series than an org follows.
 pub const OUTPOST_SERIES_LIMIT: &str = "outpost-series-limit";
+/// The policy of the outpost lets no detection rule run on this subscription.
+pub const OUTPOST_DETECTIONS_CLOSED: &str = "outpost-detections-closed";
 
 // ── Org controls (D125–D127, viz.md) ──────────────────────
 
@@ -889,6 +891,8 @@ pub const HOOK_SIGNATURE_INVALID: &str = "hook-signature-invalid";
 pub const HOOK_BODY_INVALID: &str = "hook-body-invalid";
 /// None of the events of a webhook call has the fields its series read.
 pub const HOOK_EVENTS_UNREADABLE: &str = "hook-events-unreadable";
+/// The detection rules take too long on the events of one call.
+pub const HOOK_RULES_SLOW: &str = "hook-rules-slow";
 /// The webhook's inbox holds too many unread calls.
 pub const HOOK_INBOX_FULL: &str = "hook-inbox-full";
 /// A webhook connector without a secret yet.
@@ -1503,6 +1507,7 @@ pub const ALL: &[&str] = &[
     OUTPOST_UNAUTHORIZED,
     OUTPOST_SERIES_NO_TABLE,
     OUTPOST_SERIES_LIMIT,
+    OUTPOST_DETECTIONS_CLOSED,
     FIELD_INVALID_BODY,
     REQUEST_INVALID,
     FLOW_INVALID,
@@ -1658,6 +1663,7 @@ pub const ALL: &[&str] = &[
     HOOK_SIGNATURE_INVALID,
     HOOK_BODY_INVALID,
     HOOK_EVENTS_UNREADABLE,
+    HOOK_RULES_SLOW,
     HOOK_INBOX_FULL,
     HOOK_SECRET_MISSING,
     MARKING_REQUIRED,

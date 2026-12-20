@@ -129,4 +129,66 @@ test.describe('live series', { tag: '@pipelines' }, () => {
     await capture('case', { caption: 'The case opened by the decision' });
     await api.post(`/flows/${flow.id}/stop`, {});
   });
+
+  test('a detection rule reads the events of a webhook', async ({ app, page, api, prefix, capture }) => {
+    test.setTimeout(180_000);
+    const slug = Date.now().toString(36);
+    for (const t of ['logins', 'findings']) await api.post('/datasets', { name: `${t}_${slug}` });
+    const rule = await api.post('/detection-rules', {
+      document:
+        `apiVersion: pnex.io/v1\nkind: DetectionRule\nmetadata: { name: log_cleared_${slug} }\nspec:\n  enabled: true\n` +
+        `  rule: |\n    title: ${prefix} log cleared\n    logsource: { product: windows }\n    detection:\n` +
+        `      s: { EventID: 1102 }\n      other: { Image: x }\n      condition: s and not other\n    level: high\n`,
+    });
+    const main = page.getByRole('main');
+    await app.goto('/pipelines');
+    await main.getByRole('button', { name: app.t('pipe-tab-connectors') }).click();
+    await main.getByRole('button', { name: app.t('pipe-connector-add') }).click();
+    const form = dialog(page, app.t('pipe-connector-add'));
+    await form.getByRole('radio', { name: new RegExp(app.t('pipe-connector-kind-webhook')) }).check();
+    await form.getByLabel(app.t('pipe-col-name'), { exact: true }).fill(`${prefix} windows`);
+    await form.getByRole('radio', { name: app.t('pipe-series-add-up') }).check();
+    await form.locator('#conn-series-name').fill('windows');
+    await form.locator('#conn-series-time').fill('at');
+    await form.locator('#conn-by-name-0').fill('account');
+    await form.locator('#conn-by-field-0').fill('user.name');
+    await form.locator('#conn-series-step').fill('2');
+    await form.locator('#conn-series-grace').fill('2');
+    await form.locator('#conn-series-table').fill(`logins_${slug}`);
+    await form.locator('#conn-detect-on').check();
+    await form.locator('#conn-detect-product').fill('windows');
+    await form.locator('#conn-detect-fields').fill('EventID = event.code');
+    await form.locator('#conn-detect-table').fill(`findings_${slug}`);
+    await capture('webhook-detection', { caption: 'Detection rules on a webhook', target: form });
+    await form.getByRole('button', { name: app.t('pipe-save'), exact: true }).click();
+    const shown = page.getByRole('dialog').filter({ has: page.getByLabel(app.t('pipe-connector-url')) });
+    const url = await shown.getByLabel(app.t('pipe-connector-url')).inputValue();
+    const secret = await shown.getByLabel(app.t('pipe-connector-secret'), { exact: true }).inputValue();
+    await shown.getByRole('button', { name: app.t('pipe-connector-done') }).click();
+
+    // The step under way is not followed: send until one is.
+    const found = async () => (await api.list<any>('/datasets')).find((d) => d.name === `findings_${slug}`);
+    await expect
+      .poll(
+        async () => {
+          const body = JSON.stringify({ at: new Date().toISOString(), user: { name: 'ada' }, event: { code: 1102 } });
+          const signature = `sha256=${createHmac('sha256', secret).update(body).digest('hex')}`;
+          const sent = await page.request.post(url, {
+            headers: { 'content-type': 'application/json', 'x-signature': signature },
+            data: body,
+          });
+          expect(sent.status()).toBe(202);
+          return (await found()).rows;
+        },
+        { timeout: 90_000, intervals: [2000] },
+      )
+      .toBeGreaterThan(0);
+
+    // The form tells the field no event carried.
+    await app.goto('/pipelines');
+    await main.getByRole('button', { name: app.t('pipe-tab-connectors') }).click();
+    await main.getByText(`${prefix} windows`).first().click();
+    await expect(page.getByText(app.tr('detect-stream-unseen'))).toBeVisible({ timeout: 30_000 });
+    await api.delete(`/detection-rules/${rule.id}`);
+  });
 });

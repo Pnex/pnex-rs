@@ -32,6 +32,7 @@ pub mod dashboard_live;
 pub mod dashboard_live_mobile;
 pub mod dashboard_widget;
 pub mod decision_dialog;
+pub mod detection_fields;
 pub mod device_wizard;
 pub mod dom_rect;
 /// Reusable lightweight loading overlay (veil + spinner, see the slimmed-down

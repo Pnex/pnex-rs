@@ -4,11 +4,14 @@
 //! The position is committed to Kafka once the server kept the steps it covers, with the
 //! steps closed next to it: a crash reads again and counts no event twice.
 
+use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use pnex_aggregate::{Aggregator, Positions, Row};
-use pnex_core::outposts::{OutpostSeries, OutpostSeriesRow};
+use pnex_aggregate::{Aggregator, Positions};
+use pnex_core::detection::DetectionFinding;
+use pnex_core::outposts::{OutpostRules, OutpostSeries, OutpostSeriesRow};
+use pnex_detect::stream::{named, RuleSet, Unseen};
 use rdkafka::consumer::{BaseConsumer, CommitMode, Consumer};
 use rdkafka::error::KafkaError;
 use rdkafka::{ClientConfig, Message, Offset, TopicPartitionList};
@@ -21,6 +24,10 @@ const COORDINATOR_TRIES: u32 = 10;
 const CLOSE_EVERY: Duration = Duration::from_millis(250);
 /// Partitions added to a topic are read from the next check.
 const PARTITIONS_EVERY: Duration = Duration::from_secs(300);
+/// Events the rules read together, on several processors.
+pub(crate) const READ_AT_ONCE: usize = 2048;
+/// A rule turned on runs after this long at most.
+const RULES_EVERY: Duration = Duration::from_secs(60);
 
 /// What a subscription tells and asks outside of Kafka.
 pub trait Outside {
@@ -31,7 +38,80 @@ pub trait Outside {
     /// Start of the first step the server has not kept. `first`: where a subscription
     /// followed for the first time begins; none, at the oldest event.
     fn started(&self, first: Option<i64>) -> Result<Option<i64>, String>;
+    /// The detection rules of the subscription; none when `digest` still names them.
+    fn rules(&self, digest: Option<&str>) -> Result<Option<OutpostRules>, String>;
+    /// How many rules run from now on, and the ids of those that cannot.
+    fn watching(&self, rules: usize, refused: Vec<String>);
 }
+
+/// The detection rules of one subscription, as they run on its events.
+pub(crate) struct Watch {
+    digest: Option<String>,
+    set: Option<(RuleSet, Unseen)>,
+    asked: Instant,
+}
+
+impl Watch {
+    /// No event passes before the rules are known, when the policy lets them run.
+    pub(crate) fn start(sub: &Subscription, out: &impl Outside) -> Result<Self, String> {
+        let mut watch = Self {
+            digest: None,
+            set: None,
+            asked: Instant::now(),
+        };
+        if sub.detections {
+            watch.ask(out)?;
+        }
+        Ok(watch)
+    }
+
+    fn ask(&mut self, out: &impl Outside) -> Result<(), String> {
+        self.asked = Instant::now();
+        let Some(given) = out.rules(self.digest.as_deref())? else {
+            return Ok(());
+        };
+        let (set, refused) = RuleSet::new(&given.source, &given.rules)
+            .map_err(|v| format!("rules: {} {}", v.path, v.code))?;
+        out.watching(set.len(), refused.into_iter().map(|(id, _)| id).collect());
+        let unseen = set.unseen();
+        self.set = (!set.is_empty()).then_some((set, unseen));
+        self.digest = Some(given.digest);
+        Ok(())
+    }
+
+    /// Takes the rules that changed. Those it has go on running when nobody answers.
+    pub(crate) fn refresh(&mut self, sub: &Subscription, out: &impl Outside) {
+        if sub.detections && self.asked.elapsed() > RULES_EVERY {
+            let _ = self.ask(out);
+        }
+    }
+
+    /// Adds events up, with what the rules find in them. Gives the time of each.
+    pub(crate) fn push(&mut self, events: &[&[u8]], sums: &mut Aggregator) -> Vec<Option<i64>> {
+        let found = match &mut self.set {
+            Some((set, unseen)) => set.find_all(events, unseen),
+            None => Vec::new(),
+        };
+        let mut found = found.into_iter();
+        let at = now();
+        let each = events.iter().map(|event| {
+            let time = sums.push(event, at);
+            for rule in found.next().unwrap_or_default() {
+                sums.found(rule);
+            }
+            time
+        });
+        each.collect()
+    }
+
+    fn unseen(&self) -> Option<Vec<String>> {
+        let (_, unseen) = self.set.as_ref()?;
+        Some(unseen.fields.iter().take(UNSEEN_MAX).cloned().collect())
+    }
+}
+
+/// Fields told as never seen: enough to see that a stream names them another way.
+const UNSEEN_MAX: usize = 200;
 
 pub(crate) fn now() -> i64 {
     chrono::Utc::now().timestamp()
@@ -174,25 +254,41 @@ fn start(
     Ok((from, closed_before))
 }
 
-/// The rows of `close`, oldest step first, as one message per step.
-pub(crate) fn steps(name: &str, rows: Vec<Row>) -> Vec<OutpostSeries> {
-    let mut out: Vec<OutpostSeries> = Vec::new();
-    for row in rows {
-        if out.last().is_none_or(|s| s.at != row.at) {
-            out.push(OutpostSeries {
-                name: name.into(),
-                at: row.at,
-                rows: Vec::new(),
-            });
-        }
-        if let Some(step) = out.last_mut() {
-            step.rows.push(OutpostSeriesRow {
-                entity: row.entity,
-                values: row.values,
-            });
-        }
+/// Ends the steps over at `time`: one message each, oldest first, with what the rules found.
+pub(crate) fn close(
+    name: &str,
+    sums: &mut Aggregator,
+    watch: &Watch,
+    time: i64,
+) -> Vec<OutpostSeries> {
+    let mut out = BTreeMap::new();
+    let empty = |at| OutpostSeries {
+        name: name.into(),
+        at,
+        rows: Vec::new(),
+        findings: Vec::new(),
+        unseen: watch.unseen(),
+    };
+    for row in sums.close(time) {
+        let step = out.entry(row.at).or_insert_with(|| empty(row.at));
+        step.rows.push(OutpostSeriesRow {
+            entity: row.entity,
+            values: row.values,
+        });
     }
-    out
+    for f in sums.close_found() {
+        let Some((id, version)) = named(&f.rule) else {
+            continue;
+        };
+        let step = out.entry(f.at).or_insert_with(|| empty(f.at));
+        step.findings.push(DetectionFinding {
+            rule: id.into(),
+            version,
+            entity: f.entity,
+            count: i64::try_from(f.count).unwrap_or(i64::MAX),
+        });
+    }
+    out.into_values().collect()
 }
 
 /// Follows the stream until `stop`, or until its partitions change. An error leaves the
@@ -210,27 +306,44 @@ pub fn follow(
     let ids = partitions(&c, &sub.topic)?;
     let (from, closed_before) = start(&c, sub, &ids, out)?;
     let mut sums = Aggregator::new(sub.spec.clone(), closed_before)?;
+    let mut watch = Watch::start(sub, out)?;
     let mut positions = Positions::new(sub.spec.step_secs, ids.iter().copied());
     c.assign(&from).map_err(failed)?;
     let (mut closed_at, mut checked_at) = (Instant::now(), Instant::now());
     while !stop.load(Ordering::Relaxed) {
-        match c.poll(Duration::from_millis(100)) {
-            Some(Ok(m)) => {
-                let at = sums.push(m.payload().unwrap_or_default(), now());
-                positions.read(m.partition(), m.offset(), at);
+        let mut read = Vec::new();
+        let mut wait = Duration::from_millis(100);
+        let other = loop {
+            match c.poll(wait) {
+                Some(Ok(m)) => read.push(m),
+                other => break other,
             }
+            if read.len() == READ_AT_ONCE {
+                break None;
+            }
+            wait = Duration::ZERO;
+        };
+        let events: Vec<&[u8]> = read
+            .iter()
+            .map(|m| m.payload().unwrap_or_default())
+            .collect();
+        for (m, at) in read.iter().zip(watch.push(&events, &mut sums)) {
+            positions.read(m.partition(), m.offset(), at);
+        }
+        match other {
             Some(Err(KafkaError::PartitionEOF(p))) => positions.caught_up(p),
             Some(Err(e)) => return Err(failed(e)),
-            None => {}
+            _ => {}
         }
         if closed_at.elapsed() < CLOSE_EVERY {
             continue;
         }
         closed_at = Instant::now();
         let before = sums.closed_before();
-        let rows = sums.close(positions.time(now()) - i64::from(sub.grace_secs));
+        let time = positions.time(now()) - i64::from(sub.grace_secs);
+        let over = close(&sub.name, &mut sums, &watch, time);
         if sums.closed_before() > before {
-            for step in steps(&sub.name, rows) {
+            for step in over {
                 if !out.keep(step) {
                     return Ok(());
                 }
@@ -238,6 +351,7 @@ pub fn follow(
             let closed = sums.closed_before();
             commit(&c, &sub.topic, &positions.commit(closed), closed)?;
         }
+        watch.refresh(sub, out);
         if checked_at.elapsed() > PARTITIONS_EVERY {
             checked_at = Instant::now();
             if partitions(&c, &sub.topic)? != ids {
@@ -250,7 +364,6 @@ pub fn follow(
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeMap;
     use std::sync::Mutex;
 
     use rdkafka::mocking::MockCluster;
@@ -264,6 +377,8 @@ mod tests {
     #[derive(Default)]
     struct Server {
         kept: Mutex<BTreeMap<(i64, String), f64>>,
+        /// Events the rule matched, by step and entity.
+        found: Mutex<BTreeMap<(i64, String), i64>>,
         /// Steps taken before the line is cut.
         room: Mutex<usize>,
     }
@@ -275,6 +390,16 @@ mod tests {
                 return false;
             }
             *room -= 1;
+            assert_eq!(
+                step.unseen.as_deref(),
+                Some(["never".to_string()].as_slice())
+            );
+            for f in step.findings {
+                assert_eq!((f.rule.as_str(), f.version), ("r1", 2));
+                let key = (step.at, f.entity[0].clone());
+                let again = self.found.lock().unwrap().insert(key, f.count);
+                assert!(again.is_none_or(|n| n == f.count));
+            }
             for r in step.rows {
                 let again = self
                     .kept
@@ -292,6 +417,26 @@ mod tests {
         fn started(&self, _: Option<i64>) -> Result<Option<i64>, String> {
             unreachable!("Kafka keeps its own position");
         }
+        fn rules(&self, digest: Option<&str>) -> Result<Option<OutpostRules>, String> {
+            assert_eq!(digest, None, "asked once in a test this short");
+            let document = "apiVersion: pnex.io/v1\nkind: DetectionRule\nmetadata: { name: r }\n\
+                spec:\n  enabled: true\n  rule: |\n    title: Ada\n    logsource: { product: x }\n    \
+                detection:\n      a: { User: ada }\n      n: { never: 1 }\n      condition: a and not n\n";
+            let mut given = OutpostRules {
+                digest: "d".into(),
+                rules: vec![pnex_core::detection::RunningRule {
+                    id: "r1".into(),
+                    version: 2,
+                    document: document.into(),
+                }],
+                ..Default::default()
+            };
+            given.source.fields.insert("User".into(), "user".into());
+            Ok(Some(given))
+        }
+        fn watching(&self, rules: usize, refused: Vec<String>) {
+            assert_eq!((rules, refused.len()), (1, 0));
+        }
     }
 
     fn sub(from: From) -> Subscription {
@@ -302,6 +447,7 @@ mod tests {
             subject: None,
             from,
             grace_secs: 0,
+            detections: true,
             spec: serde_json::from_value(json!({
                 "time": "at", "time_unit": "seconds", "step_secs": STEP, "max_entities": 10,
                 "by": [{ "name": "account", "field": "user" }],
@@ -377,6 +523,10 @@ mod tests {
         };
         assert_eq!(of("ada"), [5.0; 5]);
         assert_eq!(of("bob"), [1.0; 5]);
+        // What the rule found is told as often as the events: through the cut too.
+        let found = server.found.lock().unwrap().clone();
+        assert!(found.keys().all(|k| k.1 == "ada"), "{found:?}");
+        assert_eq!(found.into_values().collect::<Vec<_>>(), [5; 5]);
 
         // Another start takes the line where it is: nothing comes again.
         server.kept.lock().unwrap().clear();

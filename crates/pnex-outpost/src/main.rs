@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use pnex_core::outposts::{
     OutpostCertificate, OutpostClaim, OutpostEnrol, OutpostOutcome, OutpostRenew, OutpostResult,
-    OutpostSeries, OutpostSeriesStart,
+    OutpostRules, OutpostRulesAsk, OutpostSeries, OutpostSeriesStart,
 };
 use pnex_outpost::api::{Api, IDENTITY_REFUSED};
 use pnex_outpost::audit::Audit;
@@ -20,6 +20,9 @@ use pnex_outpost::subscribe::{self, Outside};
 use rcgen::KeyPair;
 use serde_json::json;
 use tokio::signal::unix::{signal, SignalKind};
+
+#[global_allocator]
+static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
 const TICK: Duration = Duration::from_secs(3);
 const FINISH_TRIES: u32 = 3;
@@ -120,7 +123,10 @@ struct Line {
 
 impl Outside for Line {
     fn keep(&self, step: OutpostSeries) -> bool {
-        let about = json!({ "subscription": self.name, "at": step.at, "rows": step.rows.len() });
+        let about = json!({
+            "subscription": self.name, "at": step.at, "rows": step.rows.len(),
+            "findings": step.findings.len(),
+        });
         if self.audit.write("series_leaving", about).is_err() {
             return false;
         }
@@ -156,6 +162,23 @@ impl Outside for Line {
             },
         );
         self.runtime.block_on(api.start(&ask))
+    }
+
+    fn rules(&self, digest: Option<&str>) -> Result<Option<OutpostRules>, String> {
+        let api = self.api.read().unwrap_or_else(PoisonError::into_inner);
+        let (api, ask) = (
+            api.clone(),
+            OutpostRulesAsk {
+                name: self.name.clone(),
+                digest: digest.map(Into::into),
+            },
+        );
+        self.runtime.block_on(api.rules(&ask))
+    }
+
+    fn watching(&self, rules: usize, refused: Vec<String>) {
+        let about = json!({ "subscription": self.name, "rules": rules, "refused": refused });
+        let _ = self.audit.write("rules_running", about);
     }
 
     fn lost(&self, events: Option<i64>) {

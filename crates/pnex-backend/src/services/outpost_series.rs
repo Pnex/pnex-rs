@@ -10,8 +10,11 @@ use arrow_array::{ArrayRef, Float64Array, RecordBatch, StringArray, TimestampMic
 use arrow_schema::{DataType, Field, Schema, TimeUnit};
 use chrono::{DateTime, Utc};
 use loco_rs::app::AppContext;
+use pnex_core::detection::StreamDetection;
+use pnex_core::err_codes;
 use pnex_core::outposts::{
-    OutpostSeries, OutpostSeriesStart, OutpostSubscription, SERIES_COLUMNS, SERIES_MAX,
+    OutpostRules, OutpostRulesAsk, OutpostSeries, OutpostSeriesStart, OutpostSubscription,
+    SERIES_COLUMNS, SERIES_MAX,
 };
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, Statement, TransactionTrait,
@@ -24,8 +27,12 @@ use crate::services::datasets::{self, DatasetError, Read};
 use crate::services::media_ingest::health::ingest_points;
 use crate::services::openobserve::promwrite::LabelledPoint;
 use crate::services::outposts::OutpostPrincipal;
+use crate::services::stream_detection;
 
 const ENTITY_MAX: usize = 256;
+/// Findings of one step, and fields told as never seen: more than an outpost sends.
+const FINDINGS_MAX: usize = 20_000;
+const UNSEEN_MAX: usize = 200;
 
 #[derive(Debug)]
 pub enum SeriesError {
@@ -77,6 +84,9 @@ pub enum BindError {
     Table(DatasetError),
     /// More series than an org may follow.
     TooMany,
+    /// The policy of the outpost does not let rules run on it.
+    Closed(String),
+    Invalid(String),
 }
 
 impl From<DbErr> for BindError {
@@ -134,6 +144,53 @@ pub async fn bind(
     Ok(())
 }
 
+/// Puts the detection rules on subscriptions, or takes them off with an empty Table: all of them or nothing.
+pub async fn detect(
+    db: &DatabaseConnection,
+    org_id: i64,
+    outpost: Uuid,
+    detections: &BTreeMap<String, StreamDetection>,
+) -> Result<(), BindError> {
+    let txn = db.begin().await?;
+    for (name, d) in detections {
+        let open = txn
+            .query_one_raw(stmt(
+                "SELECT coalesce((s.spec->>'detections')::boolean, false) AS open \
+                 FROM series_subscriptions s JOIN outposts o ON o.id = s.outpost_id \
+                 WHERE o.org_id = $1 AND o.revoked_at IS NULL AND o.id = $2 AND s.name = $3",
+                vec![org_id.into(), outpost.into(), name.as_str().into()],
+            ))
+            .await?
+            .ok_or(BindError::Unknown)?;
+        let d = Some(d).filter(|d| !d.table.is_empty());
+        let table = match d {
+            None => None,
+            Some(_) if !open.try_get::<bool>("", "open")? => {
+                return Err(BindError::Closed(name.clone()))
+            }
+            Some(d) => {
+                if let Some(field) = d.source.violation() {
+                    let at = format!("detections.{name}.source.{field}");
+                    return Err(BindError::Invalid(at));
+                }
+                let found = stream_detection::table_of(&txn, org_id, d).await?;
+                Some(found.ok_or(BindError::Table(DatasetError::NotFound))?)
+            }
+        };
+        stream_detection::set(
+            &txn,
+            "outpost_id = $1 AND name = $2",
+            outpost,
+            name,
+            d,
+            table,
+        )
+        .await?;
+    }
+    txn.commit().await?;
+    Ok(())
+}
+
 /// Series the subscriptions of an org with a Table add up to.
 pub async fn followed(db: &impl ConnectionTrait, org_id: i64) -> Result<i64, DbErr> {
     db.query_one_raw(stmt(
@@ -181,7 +238,22 @@ fn violation(of: &OutpostSubscription, step: &OutpostSeries) -> Option<&'static 
             || r.entity.iter().any(|e| e.len() > ENTITY_MAX)
     };
     let full = step.rows.len() > of.max_entities as usize;
-    (step.rows.is_empty() || full || step.rows.iter().any(wrong)).then_some("rows")
+    let none = step.rows.is_empty() && step.findings.is_empty();
+    if none || full || step.rows.iter().any(wrong) {
+        return Some("rows");
+    }
+    let wrong = |f: &pnex_core::detection::DetectionFinding| {
+        Uuid::parse_str(&f.rule).is_err()
+            || f.version < 1
+            || f.count < 1
+            || f.entity.len() != of.by.len()
+            || f.entity.iter().any(|e| e.len() > ENTITY_MAX)
+    };
+    if step.findings.len() > FINDINGS_MAX || step.findings.iter().any(wrong) {
+        return Some("findings");
+    }
+    let unseen = step.unseen.as_deref().unwrap_or_default();
+    (unseen.len() > UNSEEN_MAX || unseen.iter().any(|f| f.len() > ENTITY_MAX)).then_some("unseen")
 }
 
 /// The step as the rows of a Table: when, the identifier, the names, the measures.
@@ -251,16 +323,28 @@ pub struct Follow {
     of: OutpostSubscription,
     table: Option<Uuid>,
     kept: Option<DateTime<Utc>>,
+    detection: Option<StreamDetection>,
+    findings_table: Option<Uuid>,
+    found: Option<DateTime<Utc>>,
 }
 
-const FOLLOW: &str = "SELECT id, spec, dataset_id, kept_until FROM series_subscriptions";
+const FOLLOW: &str = "SELECT id, spec, dataset_id, kept_until, detection, \
+    findings_dataset_id, findings_until FROM series_subscriptions";
 
 impl Follow {
     fn read(row: &sea_orm::QueryResult) -> Result<Self, DbErr> {
         let spec: serde_json::Value = row.try_get("", "spec")?;
+        let detection: Option<serde_json::Value> = row.try_get("", "detection")?;
+        let wrong = |e: serde_json::Error| DbErr::Custom(format!("series_subscriptions: {e}"));
         Ok(Self {
             id: row.try_get("", "id")?,
-            of: serde_json::from_value(spec).map_err(|e| DbErr::Custom(format!("spec: {e}")))?,
+            of: serde_json::from_value(spec).map_err(wrong)?,
+            detection: detection
+                .map(serde_json::from_value)
+                .transpose()
+                .map_err(wrong)?,
+            findings_table: row.try_get("", "findings_dataset_id")?,
+            found: row.try_get("", "findings_until")?,
             table: row.try_get("", "dataset_id")?,
             kept: row.try_get("", "kept_until")?,
         })
@@ -309,6 +393,25 @@ pub async fn start(
     Ok(Some(kept.timestamp()))
 }
 
+/// The detection rules of a subscription: none when nobody put them on, or when the policy
+/// no longer lets them run.
+pub async fn rules(
+    db: &DatabaseConnection,
+    who: &OutpostPrincipal,
+    ask: &OutpostRulesAsk,
+) -> Result<Option<OutpostRules>, SeriesError> {
+    let row = db
+        .query_one_raw(stmt(
+            &format!("{FOLLOW} WHERE outpost_id = $1 AND name = $2 AND announced"),
+            vec![who.id.into(), ask.name.as_str().into()],
+        ))
+        .await?
+        .ok_or(SeriesError::Unknown)?;
+    let follow = Follow::read(&row)?;
+    let on = follow.detection.as_ref().filter(|_| follow.of.detections);
+    Ok(stream_detection::rules(db, who.org_id, on, ask.digest.as_deref()).await?)
+}
+
 /// Keeps one step an outpost sends.
 pub async fn keep(
     ctx: &AppContext,
@@ -354,11 +457,17 @@ pub async fn write(
     }
     let id = follow.id;
     let key = key_of(db, org_id).await?;
-    let ids: Vec<String> = step
-        .rows
-        .iter()
-        .map(|r| identifier(&key, &of.by, &r.entity))
-        .collect();
+    let name_of = |entity: &Vec<String>| identifier(&key, &of.by, entity);
+    // Before the series, with a position of their own: whichever write fails, the step comes
+    // back and each is kept once.
+    if let Err(e) = keep_findings(ctx, org_id, environment, follow, step, &name_of).await {
+        told(db, id, &e).await?;
+        return Err(e);
+    }
+    if step.rows.is_empty() {
+        return Ok(());
+    }
+    let ids: Vec<String> = step.rows.iter().map(|r| name_of(&r.entity)).collect();
     let written = async {
         let batch = batch(of, step, &ids).map_err(|e| DatasetError::Storage(e.to_string()))?;
         let store = datasets::store_of(&ctx.config)?;
@@ -370,18 +479,66 @@ pub async fn write(
     }
     .await;
     if let Err(e) = written {
-        db.execute_raw(stmt(
-            "UPDATE series_subscriptions SET error = $2 WHERE id = $1",
-            vec![id.into(), e.code().into()],
-        ))
-        .await?;
-        return Err(SeriesError::Table(e));
+        let e = SeriesError::Table(e);
+        told(db, id, &e).await?;
+        return Err(e);
     }
     // The Table is the reference: a point the metrics refuse is not sent again.
     let points = points(of, environment, step, &ids);
     let ctx = ctx.clone();
     tokio::spawn(async move { ingest_points(&ctx, org_id, &points).await });
     Ok(())
+}
+
+/// Says on the subscription why nothing comes in.
+async fn told(db: &DatabaseConnection, id: Uuid, e: &SeriesError) -> Result<(), DbErr> {
+    let code = match e {
+        // The same step, kept by another call at the same moment.
+        SeriesError::Table(DatasetError::TransactionAborted) => return Ok(()),
+        SeriesError::Table(e) => e.code(),
+        _ => err_codes::OUTPOST_SERIES_NO_TABLE,
+    };
+    db.execute_raw(stmt(
+        "UPDATE series_subscriptions SET error = $2 WHERE id = $1",
+        vec![id.into(), code.into()],
+    ))
+    .await
+    .map(drop)
+}
+
+async fn keep_findings(
+    ctx: &AppContext,
+    org_id: i64,
+    environment: &str,
+    follow: &Follow,
+    step: &OutpostSeries,
+    name_of: &impl Fn(&Vec<String>) -> String,
+) -> Result<(), SeriesError> {
+    // Taken off since: what the rules still found is nobody's.
+    if follow.detection.is_none() {
+        return Ok(());
+    }
+    let db = &ctx.db;
+    if let Some(fields) = &step.unseen {
+        stream_detection::unseen(db, follow.id, None, fields).await?;
+    }
+    if step.findings.is_empty() || follow.found.is_some_and(|f| step.at < f.timestamp()) {
+        return Ok(());
+    }
+    let table = follow.findings_table.ok_or(SeriesError::NoTable)?;
+    let series: Vec<String> = step.findings.iter().map(|f| name_of(&f.entity)).collect();
+    let of = stream_detection::Found {
+        stream: &follow.of.name,
+        environment,
+        by: &follow.of.by,
+        series: &series,
+        at: step.at,
+    };
+    let rows = stream_detection::batch(db, org_id, &of, &step.findings).await?;
+    let store = datasets::store_of(&ctx.config)?;
+    let end = step.at + i64::from(follow.of.step_secs);
+    let position = (follow.id, step.at, end);
+    Ok(stream_detection::write(db, &store, org_id, table, &rows, position).await?)
 }
 
 #[cfg(test)]

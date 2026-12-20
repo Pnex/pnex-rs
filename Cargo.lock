@@ -10376,6 +10376,7 @@ dependencies = [
  "rsigma-eval",
  "rsigma-parser",
  "serde_json",
+ "tikv-jemallocator",
 ]
 
 [[package]]
@@ -10952,6 +10953,7 @@ dependencies = [
  "pnex-aggregate",
  "pnex-confine",
  "pnex-core",
+ "pnex-detect",
  "rcgen",
  "rdkafka",
  "redis",
@@ -10964,6 +10966,7 @@ dependencies = [
  "serde_json",
  "sha2 0.11.3",
  "sqlx",
+ "tikv-jemallocator",
  "time",
  "tokio",
  "tokio-rustls",

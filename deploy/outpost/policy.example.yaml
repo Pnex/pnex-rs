@@ -105,6 +105,9 @@ subscriptions:
     step_secs: 60
     # Left to the events that arrive late.
     grace_secs: 5
+    # Lets PNeX run its detection rules here, on these events. Only what they find leaves:
+    # the rule, the fields of `by` and a count. Left out, no rule runs.
+    detections: true
     by:
       - { name: account, field: user.name }
     measures:

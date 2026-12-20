@@ -7,7 +7,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use async_nats::jetstream::{self, stream::Config};
-use pnex_core::outposts::OutpostSeries;
+use pnex_core::outposts::{OutpostRules, OutpostSeries};
 use pnex_outpost::nats::follow;
 use pnex_outpost::policy::{From, Nats, Subscription, Tls};
 use pnex_outpost::subscribe::Outside;
@@ -50,6 +50,10 @@ impl Outside for Server {
         *until = until.or(first);
         Ok(*until)
     }
+    fn rules(&self, _: Option<&str>) -> Result<Option<OutpostRules>, String> {
+        unreachable!("the policy lets no rule run")
+    }
+    fn watching(&self, _: usize, _: Vec<String>) {}
 }
 
 impl Server {
@@ -101,6 +105,7 @@ fn a_stream_cut_and_followed_again_loses_and_doubles_nothing() {
         subject: Some(format!("{name}.auth")),
         from: From::Beginning,
         grace_secs: 0,
+        detections: false,
         spec: serde_json::from_value(json!({
             "time": "t", "time_unit": "seconds", "step_secs": STEP,
             "by": [{ "name": "account", "field": "a" }],

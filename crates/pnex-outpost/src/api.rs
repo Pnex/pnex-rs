@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use pnex_core::outposts::{
     OutpostAction, OutpostCertificate, OutpostClaim, OutpostEnrol, OutpostRenew, OutpostResult,
-    OutpostSeries, OutpostSeriesKept, OutpostSeriesStart,
+    OutpostRules, OutpostRulesAsk, OutpostSeries, OutpostSeriesKept, OutpostSeriesStart,
 };
 use reqwest::{redirect, Certificate, Client, Identity, StatusCode};
 use serde::{de::DeserializeOwned, Serialize};
@@ -16,6 +16,8 @@ const TIMEOUT: Duration = Duration::from_secs(30);
 /// What [`Api::renew`] says of an identity the server does not know any more.
 pub const IDENTITY_REFUSED: &str = "renew: 401 Unauthorized";
 const ANSWER_BYTES_MAX: usize = 64 * 1024;
+/// Every rule an org may hold; the 3 800 published take 12 MB.
+const RULES_BYTES_MAX: usize = 128 * 1024 * 1024;
 
 pub struct Api {
     http: Client,
@@ -54,6 +56,15 @@ impl Api {
         path: &str,
         body: &B,
     ) -> Result<Option<T>, String> {
+        self.ask_for(path, body, ANSWER_BYTES_MAX).await
+    }
+
+    async fn ask_for<B: Serialize, T: DeserializeOwned>(
+        &self,
+        path: &str,
+        body: &B,
+        max: usize,
+    ) -> Result<Option<T>, String> {
         let mut res = self
             .http
             .post(format!("{}/api/v1/outpost/{path}", self.base))
@@ -68,7 +79,7 @@ impl Api {
         }
         let mut answer = Vec::new();
         while let Some(chunk) = res.chunk().await.map_err(failed)? {
-            if answer.len() + chunk.len() > ANSWER_BYTES_MAX {
+            if answer.len() + chunk.len() > max {
                 return Err(format!("{path}: answer too large"));
             }
             answer.extend_from_slice(&chunk);
@@ -102,6 +113,11 @@ impl Api {
     pub async fn start(&self, ask: &OutpostSeriesStart) -> Result<Option<i64>, String> {
         let said: Option<OutpostSeriesKept> = self.ask("series/start", ask).await?;
         Ok(said.and_then(|s| s.kept_until))
+    }
+
+    /// The rules of a subscription; none when they are those it runs.
+    pub async fn rules(&self, ask: &OutpostRulesAsk) -> Result<Option<OutpostRules>, String> {
+        self.ask_for("rules", ask, RULES_BYTES_MAX).await
     }
 
     pub async fn finish(&self, result: &OutpostResult) -> Result<(), String> {

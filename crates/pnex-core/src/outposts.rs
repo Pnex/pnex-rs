@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::detection::{DetectionFinding, DetectionSource, RunningRule, StreamDetection};
 use crate::named_query::{NamedParam, PARAMS_MAX};
 use crate::ontology::proposal::Routing;
 
@@ -39,6 +40,10 @@ pub struct OutpostSubscription {
     pub step_secs: u32,
     /// Entities of one step at most.
     pub max_entities: u32,
+    /// Its policy lets the rules of the org run on the events, at the client
+    /// (detection-rules.md D1459).
+    #[serde(default)]
+    pub detections: bool,
 }
 
 /// Series (entities × measures) an org follows at most (Q-SV4).
@@ -91,6 +96,33 @@ pub struct OutpostSeries {
     /// kept once: sending it again changes nothing.
     pub at: i64,
     pub rows: Vec<OutpostSeriesRow>,
+    /// What the rules found in the same events.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub findings: Vec<DetectionFinding>,
+    /// Fields the rules read that no event carried since the rules last changed. Absent:
+    /// no rule ran.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unseen: Option<Vec<String>>,
+}
+
+/// Asks for the rules of a subscription.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostRulesAsk {
+    /// The subscription.
+    pub name: String,
+    /// The `digest` of those it runs: nothing comes back when they did not change.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub digest: Option<String>,
+}
+
+/// The rules that are on, for one subscription. None, when the org runs none there.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostRules {
+    pub digest: String,
+    pub source: DetectionSource,
+    pub rules: Vec<RunningRule>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -134,6 +166,10 @@ pub struct OutpostSubscriptionView {
     pub dataset_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dataset_name: Option<String>,
+    /// Fields the rules read that no event of this stream carried: a rule that reads one
+    /// may never match.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unseen_fields: Vec<String>,
     /// End of the last step kept.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
@@ -304,6 +340,12 @@ pub struct OutpostUpdate {
     /// keep theirs. Also needs `datasets:write`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tables: Option<BTreeMap<String, String>>,
+    /// The rules on each subscription named here, an empty `table` for none; the others keep
+    /// theirs.
+    /// Its policy must say `detections: true`. Also needs `detections:write` and
+    /// `datasets:write`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detections: Option<BTreeMap<String, StreamDetection>>,
 }
 
 /// A log stream name: letters, digits and `_`, 64 at most.
@@ -365,6 +407,9 @@ pub struct OutpostView {
     /// The Table of each of these subscriptions, empty for none, as an update writes it.
     #[serde(default)]
     pub tables: BTreeMap<String, String>,
+    /// The rules on each of these subscriptions, as an update writes them.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub detections: BTreeMap<String, StreamDetection>,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub last_seen_at: Option<String>,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
