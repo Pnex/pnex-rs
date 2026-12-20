@@ -1,9 +1,9 @@
-# Noyau ontologique : objets, liens, temps, actions (D176–D191, D367–D370, D589)
+# Noyau ontologique : objets, liens, temps, actions (D176–D191, D367–D370, D589, D1437–D1452)
 
 | | |
 |---|---|
-| Statut | Noyau livré en 0.2.0 (lots L0–L5, 2026-10-10). Actions D183 livrées le 2026-10-13. D367, D368, D369 et D1057 livrés |
-| Numérotation | **D176…D191**, **D367…D370**, **D589**, **D1220**, **D1243…D1247**. Décision « étiquettes et ontologie » sans numéro (§4) |
+| Statut | Noyau livré en 0.2.0 (lots L0–L5, 2026-10-10). Actions D183 livrées le 2026-10-13. D367, D368, D369 et D1057 livrés. Ontologie complète (D1437–D1452, §12) : PRD, rien n'est codé |
+| Numérotation | **D176…D191**, **D367…D370**, **D589**, **D1220**, **D1243…D1247**, **D1437…D1452**. Décision « étiquettes et ontologie » sans numéro (§4) |
 | Repose sur | `docs/journal/inventory.md` D42 (couche Resource), D43 (placements), D69 (recherche), `media.md` (D159–D175), `viz.md`, `ai-assistant.md` (D123, D142–D145), `security.md` (R1–R23) |
 | Sécurité | Chaque changement passe `security.md` §6 |
 
@@ -238,6 +238,8 @@ graphique lit cette route (`viz.md` §3.7). Une écriture de plage sur un objet 
 l'objet (D188). Un viewer ou un member sans ce rôle reçoit 403 `ontology-write-forbidden`.
 
 ### D183 — Actions déclarées sur les types, exécutées par des flows, tracées
+
+D1438 modifie cette décision : une action pourra écrire elle-même dans l'ontologie. Rien n'est codé.
 
 ```mermaid
 sequenceDiagram
@@ -1409,6 +1411,305 @@ Codé (lot ER3, 2026-12-19), pack `investigation` 3.4.0.
 Le pack livre deux flows en brouillon, un pour les personnes et un pour les organisations. Effacer
 une personne propose d'effacer ses pièces et ses noms portés.
 
+## 12. Ontologie complète (D1437–D1452)
+
+**Statut** : PRD du 2026-12-20, rien n'est codé. L'étude `docs/journal/ontology-2026-12-20.md` liste 16 manques (E1 à E16). Shan veut les traiter tous. Un choix marqué « Shan » est pris. Le reste attend sa relecture.
+
+### 12.1 Termes
+
+- **Conversion** : règle qui dit quoi faire des valeurs stockées quand un type change.
+- **Condition d'envoi** : règle qui doit être vraie pour qu'une action parte.
+- **Écriture déclarée** : écriture d'objet ou de lien que l'action porte elle-même, sans flow.
+- **Ensemble d'objets** : objets nommés au niveau de l'org. Il est vivant (une requête D185) ou figé (une liste choisie à la main).
+- **Filtre enregistré** : filtres, tri et colonnes qu'une personne garde pour les réutiliser.
+- **Attribut de personne** : valeur qu'un administrateur pose sur un membre (région, équipe).
+- **Interface** : forme commune à plusieurs types (propriétés, liens, actions), sans objet propre.
+- **Propriété dérivée** : valeur calculée à la lecture depuis les objets liés, jamais stockée.
+- **Contrainte nommée** : format et valeurs permises que plusieurs propriétés partagent.
+- **Scénario** : suite d'actions jouées par-dessus la donnée réelle, puis fusionnée ou jetée.
+- **Branche** : copie de travail des définitions, jamais des valeurs.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  conv[Conversion] --> type[Type]
+  cont[Contrainte nommée] --> type
+  inter[Interface] --> type
+  br[Branche] --> type
+  type --> act[Action]
+  act -->|écrit| obj[Objet]
+  sc[Scénario] -->|rejoue| act
+  filtre[Filtre enregistré] --> ens[Ensemble d'objets]
+  ens --> obj
+  attr[Attribut de personne] -->|limite| obj
+  obj --> der[Propriété dérivée]
+```
+
+### 12.2 Lots
+
+Choix de Shan : la sûreté d'abord.
+
+| Lot | Contenu | Décisions | Dépend de |
+|---|---|---|---|
+| ON1 | Changement de schéma sûr | D1437 | — |
+| ON2 | Action atomique, annulation | D1438, D1439 | — |
+| ON3 | Explorateur, ensembles, filtres | D1440, D1441 | — |
+| ON4 | Droits par ligne et par propriété | D1442 | I4, I5 (`iam.md`) |
+| ON5 | Interfaces, dérivées, listes, contraintes, cycle de vie | D1443 à D1447 | ON1. Les dérivées attendent ON4 |
+| ON6 | Scénario, branche | D1448, D1449 | ON2, ON4, ON5 |
+| ON7 | Recherche par le sens, découverte de processus, lien composé, règle de conflit | D1450 à D1452, D1441 | ON3, `doc-search.md` P2 |
+
+### 12.3 Décisions
+
+### D1437 — Un changement cassant exige une conversion (E4)
+
+Choix de Shan. Le serveur compare le nouveau schéma aux valeurs stockées. Un changement est cassant quand une valeur devient fausse, ou quand une propriété remplie part. C'est le cas d'un autre genre, d'une borne plus stricte ou d'un champ devenu requis.
+
+```mermaid
+sequenceDiagram
+  participant P as Personne ou pack
+  participant S as Backend
+  participant B as PostgreSQL
+  P->>S: nouvelle définition du type
+  S->>B: compter les objets touchés
+  alt aucun objet touché
+    S->>B: enregistrer la version
+  else conversion absente
+    S-->>P: 409 ontology-type-breaking (propriétés, nombres)
+  else conversion donnée
+    S->>B: convertir et enregistrer
+  end
+```
+
+- Une conversion est `cast`, `move` (vers une autre propriété), `fill` (valeur pour les vides) ou `drop`.
+- `cast` refuse si une seule valeur ne se convertit pas. Le serveur rend le nombre de ces valeurs et des exemples lisibles par l'appelant.
+- L'historique garde les anciennes valeurs, même après `drop`.
+- Un pack livre ses conversions avec sa version. Sans elles, la montée de version est bloquée (`blocked_by`, D1159).
+- La même règle vaut pour les attributs d'un lien, sa cardinalité et ses types de bout.
+
+### D1438 — Une action écrit elle-même, en une transaction (E1)
+
+Choix de Shan, qui modifie D183. Une action déclare des écritures et des conditions. Le serveur les exécute en une transaction : tout réussit ou rien n'est écrit. Il rend la liste des objets et des liens modifiés.
+
+- Un effet externe ou physique passe toujours par un flow (D123, D564). Il part après la transaction. S'il échoue, la donnée reste et l'échec se voit.
+- Une action qui n'a que des écritures déclarées n'a pas besoin d'un flow déployé. Sans écriture ni flow, elle répond toujours `ontology-action-no-flow`.
+- Un paramètre peut désigner un objet ou plusieurs. L'objet courant ou la sélection donne sa valeur par défaut.
+- Une condition utilise la grammaire des filtres D185, étendue à « toutes », « une » et « aucune ». Elle lit l'objet, un paramètre ou la personne.
+- Chaque condition porte son message, en anglais et en français.
+- Une condition ne peut pas être « la personne n'est pas dans ce groupe ». Un groupe inconnu la rendrait vraie à tort.
+- Un essai à blanc montre les conditions et les écritures, sans rien écrire.
+- Les contrôles existants restent : `write_role`, transitions (D1062, D1411), masques D443, `expected_version`.
+- Le mode D563 porte sur l'action entière. Une machine dépose une seule proposition, pas une par objet.
+- Une seule entrée de journal relie l'auteur, l'action, sa version, ses paramètres et tous les objets touchés.
+
+```json
+{
+  "key": "assign",
+  "name": "Assign",
+  "params": [{ "key": "technician", "kind": "ref", "to": ["person"] }],
+  "conditions": [
+    { "all": [{ "key": "status", "op": "eq", "value": "open" }],
+      "message": "Only an open order can be assigned.",
+      "messages": { "fr": "Seul un ordre ouvert peut être affecté." } }
+  ],
+  "writes": [
+    { "set": { "status": "assigned" } },
+    { "link": "assigned_to", "target": "$technician" }
+  ]
+}
+```
+
+### D1439 — L'auteur annule son action si rien n'a bougé (E11)
+
+Choix de Shan. L'auteur de l'action peut l'annuler. Un administrateur aussi. PNeX remet les anciennes valeurs dans une nouvelle version. Tout revient, ou rien.
+
+- Si un objet touché a changé depuis, le serveur refuse (`ontology-action-changed-since`) et montre ce qui a changé.
+- L'annulation ne rappelle jamais un message déjà parti. L'écran le dit avant la confirmation.
+- Elle passe les mêmes droits que l'action d'origine, au moment de l'annulation.
+
+### D1440 — Un filtre enregistré appartient à son auteur (E5)
+
+Choix de Shan. Chaque personne garde ses filtres pour s'en servir à nouveau. Seul l'auteur d'un filtre peut le modifier, l'effacer ou le partager. Les autres s'en servent ou le copient.
+
+- Le partage va à une personne, à une équipe ou à l'org.
+- Partager un filtre ne donne jamais accès à un objet. Chacun voit ses seuls objets.
+- L'auteur fait d'un filtre un ensemble d'objets de l'org s'il a le droit de créer un ensemble.
+
+### D1441 — L'ensemble d'objets est une notion de l'org, l'explorateur la montre (E5, E13)
+
+Choix de Shan, qui étend D434. Un ensemble nommé sert aux applications, règles, flows, pages, tableaux de bord et agents. Il se calcule avec les droits du lecteur.
+
+Dans l'onglet Objets, une personne doit pouvoir :
+
+- filtrer par propriété, depuis une liste ou un graphique, pour garder ou exclure des valeurs
+- passer aux objets liés, avec le chemin suivi toujours visible
+- comparer deux ensembles
+- lancer une action sur la sélection (D1438), exporter la sélection
+- chercher par le sens **dans** un ensemble, jamais sur toute l'org d'abord (lot ON7)
+
+Le moteur a déjà les filtres, les sauts, les agrégats (D579) et le tableau croisé (AN4). Le lot branche l'écran dessus.
+
+### D1442 — Un droit par ligne compare un attribut de la personne à l'objet (E3)
+
+Choix de Shan. Il précise la granularité « Objet » de D296. Exemple : la région du membre est celle du site.
+
+- Un administrateur pose l'attribut. La personne ne peut jamais modifier ses propres attributs.
+- Une politique d'objet cache la ligne. Une politique de propriété cache la valeur. Les deux se combinent.
+- Sans attribut, la personne ne voit pas la ligne.
+- La propriété que la politique compare doit être une énumération, une référence ou une contrainte nommée, jamais un texte libre. Sinon, celui qui écrit le texte se donne l'accès.
+- Une personne ne peut pas modifier cette propriété pour faire sortir un objet de sa portée ou l'y faire entrer, sauf droit explicite.
+- Le nom d'une propriété cachée reste visible. Si son existence est sensible, il faut un type séparé.
+- Un écran « voir comme cette personne » montre le résultat (simulateur du lot I7).
+
+**Danger :** une politique d'objet ne protège pas la Table source. L'écran doit nommer ces Tables et proposer de les marquer (D798).
+
+### D1443 — Une interface dit ce que plusieurs types ont en commun (E6)
+
+Un pack ou une org déclare une interface. Un type en porte plusieurs, et une interface peut en étendre une autre. Le type dit quelle propriété remplit chaque champ de l'interface.
+
+- La requête D185, les actions, `ontology_trigger` et les bouts d'un lien acceptent une interface à la place d'un type.
+- `role` (D441) reste le mot du moteur pour un concept unique par org.
+- L'ontologie commune (D1431) peut déclarer ses types de base comme interfaces. Ce point se tranche avec le lot BA-L6.
+
+### D1444 — Une propriété dérivée se calcule avec les droits du lecteur (E7)
+
+Choix de Shan pour les droits. La définition donne un chemin de liens et un agrégat D579.
+
+- Le calcul porte sur les objets visibles. Si des objets sont cachés, l'écran, l'API et l'IA reçoivent la marque « partiel ».
+- La marque ne donne jamais le nombre d'objets cachés.
+- Le chemin a `MAX_HOPS` sauts au plus. Une dérivée ne lit pas une autre dérivée.
+- Une règle ou un flow la lit avec les droits de son auteur.
+- Elle suit `as_of`, comme le reste de la requête.
+
+### D1445 — Une propriété peut porter une liste simple (E8)
+
+Choix de Shan. Une propriété reçoit `many: true` : plusieurs valeurs du même genre (texte, nombre, date, énumération, url). L'ordre est gardé et les doublons sont refusés.
+
+- Un filtre porte sur « contient une de » ou « contient toutes ».
+- Dès qu'une valeur a sa date ou sa source, c'est un objet lié. Pas de propriété composée, pas de réducteur.
+- Premiers cas, avec leur conversion D1437 : `equipment_model.variants`, `observed_page.cited_codes`, `market_segment.activity_codes`, `opportunity.missing_criteria`. Les flows qui les écrivent changent dans le même lot (D1159).
+
+### D1446 — Une contrainte nommée sert à plusieurs propriétés (E9)
+
+Un pack déclare une contrainte : genre de base, motif, valeurs, bornes, forme normalisée, définition. Une propriété la cite. Corriger la contrainte corrige toutes ses propriétés, par la conversion D1437. Les `normalize` du moteur restent. Une contrainte peut les citer.
+
+### D1447 — Un type, une propriété ou un lien a un statut (E10)
+
+Choix de Shan pour l'effet du statut « déprécié ».
+
+```mermaid
+stateDiagram-v2
+  [*] --> Expérimental
+  Expérimental --> Actif : publier
+  Actif --> Déprécié : raison, date de fin, remplaçant
+  Déprécié --> Actif : annuler
+  Déprécié --> Bloqué : date de fin passée
+  Bloqué --> Déprécié : reporter la date
+  Bloqué --> [*] : supprimé par une personne
+```
+
+- Expérimental : la clé peut changer. Actif : la clé est fixe et la suppression est refusée.
+- Déprécié : tout marche, avec un avertissement dans l'UI, au déploiement d'un flow et dans la réponse de l'API.
+- Bloqué : créer un objet est refusé (`ontology-type-retired`). Lire et corriger restent possibles.
+- PNeX ne supprime jamais un type seul.
+- La page du type liste ce qui en dépend : flows, règles, tableaux de bord, pages, applications, agents, imports.
+
+### D1448 — Un scénario est un groupe de propositions (E2)
+
+Choix de Shan. Un scénario garde une suite d'actions D1438, lue par-dessus la donnée réelle. Il n'existe pas de second système d'accord : la fusion est l'accord sur le groupe, avec les étapes de D1064.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Ouvert : créer
+  Ouvert --> Ouvert : jouer une action
+  Ouvert --> Soumis : demander la fusion
+  Soumis --> Ouvert : corriger
+  Soumis --> Fusionné : accepter
+  Soumis --> Jeté : rejeter
+  Ouvert --> Jeté : expirer
+  Fusionné --> [*]
+  Jeté --> [*]
+```
+
+- La requête D185 accepte un scénario, comme elle accepte `as_of`. Deux scénarios se comparent.
+- La fusion rejoue les actions dans l'ordre, en une transaction. Les droits et les conditions se vérifient de nouveau.
+- Si un objet a changé entre-temps, l'écran montre l'écart avant la fusion.
+- Un effet externe part seulement à la fusion. Une action physique ne part jamais d'un scénario (D564).
+- Un changement de type rend le scénario périmé. Il faut alors le rejouer.
+- Un scénario expire après 31 jours par défaut. L'org règle cette durée.
+- Les propositions d'un scénario ouvert ne s'affichent pas dans « À valider ».
+
+### D1449 — Une branche porte les définitions, pas les valeurs (E12)
+
+Choix de Shan, qui précise D556. Une branche porte ensemble types, liens, actions, flows et applications. Le scénario porte les valeurs.
+
+- Chaque élément modifié reçoit son propre accord. La fusion attend tous les accords.
+- La fusion applique tout en une transaction, avec les conversions D1437.
+- Si l'élément a changé sur la version principale, une personne choisit la bonne version.
+- Un flow de la branche s'essaie dans un scénario. Il n'écrit jamais dans la donnée réelle, ni dehors, ni dans le physique.
+
+### D1450 — L'historique d'un état montre le processus réel (E14)
+
+La vue processus D1415 compare les transitions prévues (D1062) aux passages réels (`object_transitions`, D722). Elle donne le nombre et la durée de chaque passage. Elle distingue trois cas : prévu et vu, prévu jamais vu, vu jamais prévu. Un objet a un seul état par processus. Un filtre cache les passages rares.
+
+### D1451 — Un lien composé traverse un objet intermédiaire (E15)
+
+Un type de lien peut se déclarer par un chemin : `person → assignment → project`. Il se calcule à la lecture et ne s'écrit pas. Si l'objet intermédiaire est caché au lecteur, le lien n'existe pas pour lui (D297).
+
+### D1452 — Un mapping choisit qui gagne entre la source et la personne (E16)
+
+Aujourd'hui, la correction humaine reste tant que la source ne change pas la valeur (Q-P6, `pipelines.md`). Ce comportement reste le défaut. Un champ d'un mapping peut choisir « la personne gagne ». La nouvelle valeur de la source devient alors une proposition, jamais une perte silencieuse.
+
+### 12.4 Exigences
+
+Ces exigences suivent la liste du §7.
+
+23. Un changement cassant sans conversion doit être refusé, avec le nombre d'objets touchés (D1437).
+24. Une action dont une écriture échoue ne doit laisser aucune écriture (D1438).
+25. Une condition non remplie doit rendre son message, sans dévoiler une propriété masquée (D1438).
+26. Une annulation doit être refusée si un objet touché a changé depuis (D1439).
+27. Seul l'auteur d'un filtre doit pouvoir le modifier, l'effacer ou le partager (D1440). Le serveur répond 403 aux autres.
+28. Un filtre ou un ensemble partagé ne doit montrer à chacun que ses objets visibles (D1440, D1441).
+29. Une personne ne doit pas pouvoir modifier ses propres attributs (D1442).
+30. Une personne sans l'attribut demandé ne doit pas voir la ligne, ni son compte, ni son titre dans la recherche (D1442).
+31. Une valeur dérivée partielle doit le dire à l'UI, à l'API et à l'IA (D1444).
+32. Créer un objet d'un type bloqué doit être refusé. Le lire et le corriger doivent rester possibles (D1447).
+33. Un scénario ouvert ne doit produire aucun effet externe ni physique (D1448).
+34. Une fusion doit revérifier les droits et les conditions au moment où elle s'applique (D1448, D1449).
+
+### 12.5 Interfaces
+
+| Route (sous `/api/v1/ontology`) | Permission | Effet |
+|---|---|---|
+| `PUT /types/{key}` | `ontology.schema:write` | accepte `conversions`, répond 409 `ontology-type-breaking` |
+| `POST /objects/{id}/actions/{key}` | `write_role` du type | rend les objets et liens modifiés |
+| `POST /objects/{id}/actions/{key}/check` | `write_role` du type | essai à blanc |
+| `POST /action-runs/{id}/undo` | auteur ou `admin` | annule (D1439) |
+| `/filters`, `/filters/{id}`, `/filters/{id}/share` | auteur seul en écriture | filtres enregistrés |
+| `/object-sets`, `/object-sets/{id}` | `ontology:read`, `ontology:write` | ensembles de l'org |
+| `/scenarios`, `/scenarios/{id}/submit` | `ontology:write` | scénarios |
+| `/branches`, `/branches/{id}/merge` | `ontology.schema:write` | branches |
+
+Chaque route suit `api.md`. Ni MCP ni l'assistant ne peuvent annuler, fusionner ou supprimer.
+
+Le tableau de D563 reçoit trois lignes. Leur mode par défaut est `human` :
+
+- lancer une action à écritures déclarées
+- soumettre un scénario
+- écrire une valeur de source contre une correction humaine
+
+### 12.6 Reste à trancher
+
+Ces choix reviennent à Shan.
+
+1. **Auteur parti (D1440)** : que devient un filtre partagé quand son auteur quitte l'org ? Proposition : un administrateur le reprend ou l'efface.
+2. **Attributs (D1442)** : viennent-ils seulement de PNeX, ou aussi de l'annuaire de l'org ?
+3. **Annulation (D1439)** : faut-il une durée maximale ?
+4. **Propriété composée (D1445)** : écartée aujourd'hui. Rouvrir si un pack a un vrai cas.
+
 ## Annexe A — Ontologie et stockage graphe
 
 ### A1. Principes
@@ -1754,8 +2055,10 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   cas du tableau.
 - **D1220, rejeu** : le rejeu d'une compétence (D1138) ne connaît pas le flow d'origine. Il donne
   seulement les définitions des types que la donnée nomme.
-- **Actions D183** : éditeur d'actions dans l'éditeur de type, préconditions, retour de résultat par
-  le flow, plafond de débit par objet. Pas d'action système (archiver) en V1.
+- **Ontologie complète** : lots ON1 à ON7 (§12.2) et choix de Shan (§12.6). Chaque nouveau terme
+  visible entre au lexique (`design-system.md` §7) et dans sa garde avec son lot.
+- **Actions D183** : éditeur d'actions dans l'éditeur de type, retour de résultat par
+  le flow, plafond de débit par objet. Conditions : D1438. Pas d'action système (archiver) en V1.
 - **Étiquetage d'ingestion** `object=<kind>/<id>` sur les points de télémétrie (D181) : non fait. La
   liaison `measures` couvre le besoin.
 - **Performance** : mesures sur 100 k objets (§8). Les scripts de `k6/` donnent la charge.

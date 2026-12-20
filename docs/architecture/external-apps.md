@@ -201,7 +201,7 @@ Livrée. Le compte de service est optionnel : une application à écrans seuleme
 
 ### D434 — Un ensemble d'objets est une requête D185 nommée
 
-Livrée, avec paramètres en valeur seulement et contrôle du périmètre. Les agrégats d'ensemble existent pour les écrans de `app-builder.md`.
+Livrée, avec paramètres en valeur seulement et contrôle du périmètre. Les agrégats d'ensemble existent pour les écrans de `app-builder.md`. `ontology.md` D1441 étend l'ensemble à toute l'org (non codé).
 
 ### D435 — Un journal des changements en base, à curseur monotone
 

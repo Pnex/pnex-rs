@@ -249,6 +249,8 @@ modules. Une garde par grep, sur le modèle d'`i18n_guard`, doit interdire tout 
 | **Lien** | traverser `possède` mais pas `finance` | prédicat sur `relation` | lien vers un objet invisible : supprimé ou bout caviardé |
 | **Action D183** | proposer sans invoquer | `actions::invoke`, `propose_action` | — |
 
+La règle par propriété du niveau **Objet** compare un attribut de la personne à l'objet. `ontology.md` D1442 donne sa forme.
+
 ### 6.3 Graphe (D297)
 
 ```mermaid
