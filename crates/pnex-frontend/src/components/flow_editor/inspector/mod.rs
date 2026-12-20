@@ -260,6 +260,9 @@ fn kind_form(node: &FlowNode, cx: EditorCx, can_write: bool, flow_id: i64) -> El
         FlowNodeKind::LinkUpsert { config } => rsx! {
             LinkUpsertForm { cx, initial: config.clone(), can_write }
         },
+        FlowNodeKind::IdentityMatch { config } => rsx! {
+            IdentityMatchForm { cx, initial: config.clone(), can_write }
+        },
         FlowNodeKind::CheckRecord { .. } => rsx! {
             p { class: "text-xs text-gray-500", {t!("flows-check-record-help")} }
         },
@@ -403,7 +406,8 @@ use memory::{MemoryReadForm, MemoryWriteForm};
 use named_request::NamedRequestForm;
 use notify::NotifyForm;
 use ontology::{
-    LinkUpsertForm, ObjectUpsertForm, OntologyAggregateForm, OntologyQueryForm, OutboxForm,
+    IdentityMatchForm, LinkUpsertForm, ObjectUpsertForm, OntologyAggregateForm, OntologyQueryForm,
+    OutboxForm,
 };
 use ontology_trigger::OntologyTriggerForm;
 use org_resolve::OrgResolveForm;

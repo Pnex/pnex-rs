@@ -306,8 +306,9 @@ pub struct OntologyQuery {
     pub include_archived: bool,
     /// Reads the objects joined by `same_as` links as one real entity (D1404):
     /// the start set and every hop also take the other records of each object,
-    /// at no hop. Each filter still tests one record. A row is always one
-    /// record, `identity` says which ones go together.
+    /// at no hop. `text` and each filter may be met by different records of
+    /// one entity. A row is always one record, `identity` says which ones go
+    /// together.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub resolve_identity: bool,
     /// Each row carries its external ids (D369), system → id.
@@ -368,6 +369,10 @@ pub struct QueryRow {
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct QueryResult {
     pub count: i64,
+    /// With `resolve_identity`: how many real entities the `count` records stand for; absent
+    /// past 10 000 records.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub entities: Option<i64>,
     pub rows: Vec<QueryRow>,
 }
 

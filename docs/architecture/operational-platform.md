@@ -319,12 +319,12 @@ flowchart LR
 |---|---|---|---|---|---|
 | Écriture d'un agent interne (`agents.md` §3.12) | Oui | Oui | Non : validateur puis une personne | Oui | En partie : validateur, disjoncteur, contenu extérieur. L'agent ne peut pas déclarer un doute |
 | Lien écrit par un flow (`link_upsert`) | Oui | Oui | Oui | Non | Oui : le seuil est dans le flow (D377) |
+| Rapprochement de deux fiches par un flow (`identity_match`, `ontology.md` D1405, défaut : une personne) | Oui avec un indice fort, jamais entre deux personnes ni deux groupes | Oui | Oui | Non | Oui : deux indices faibles, ou un indice contraire qui retire |
 | Objet écrit par un flow (`object_upsert`) | Oui | Oui | Oui | Non | En partie : le flow choisit entre deux nœuds, sans règle tracée |
 | Transition déclarée dans un pack (D1062) | Oui | Oui | Oui | Non | Non |
 | Lecture d'outpost (`it-operations.md` D1345) | Oui | Oui | Oui | Oui, en première étape | Oui : le demandeur déclare le doute |
 | Règle d'org, import, cible de pipeline | Oui | Oui | Non : aucun routage | Non | Non |
 | Manifeste appliqué par une machine (`api.md` D1355, défaut : une personne) | Oui, avec les rôles du compte | Oui | Oui | Oui, en première étape | Oui : accès, rôles insuffisants, validateur sans réponse |
-| Détection sur une série (`live-monitoring.md` D1399, défaut : une personne) | Exclu (K30) | Non codé | Non codé | Non codé | Non codé |
 | Classement d'un média externe : dossier, étiquettes (`media.md` D1382, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
 | Détection sur une série (`live-monitoring.md` D1399, défaut : une personne) | Exclu (K30) | Non codé | Non codé | Non codé | Non codé |
 | Écriture vers une source externe (`it-operations.md` D1327) | Non codé | Non codé | Non codé | Non codé | Non codé |

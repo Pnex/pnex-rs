@@ -21,6 +21,12 @@ use crate::models::_entities::objects;
 const DEFAULT_LIMIT: u64 = 50;
 /// Link types joined to the rows of one query (as the flow node).
 const WITH_LINKS_MAX: usize = 8;
+/// Conditions of a query that reads whole entities: each one walks the links again.
+const WHOLE_MAX: usize = 8;
+/// Longest statement of a read of whole entities.
+const TIMEOUT_MS: u32 = 5_000;
+/// Records read to count entities past the page: more, and the count is left out.
+const ENTITIES_MAX: i64 = 10_000;
 
 #[derive(Clone)]
 pub(super) struct Sql {
@@ -332,6 +338,11 @@ pub async fn run(
         format!("WITH {with} SELECT count(*)::bigint AS n FROM {last}"),
         sql.params.clone(),
     );
+    let every_id = Statement::from_sql_and_values(
+        backend,
+        format!("WITH {with} SELECT id FROM {last}"),
+        sql.params.clone(),
+    );
     let dir = if q.descending { "DESC" } else { "ASC" };
     // A hidden value sorts as absent (D443).
     let mut unless = |col: String, hidden: Vec<String>| {
@@ -372,9 +383,11 @@ pub async fn run(
     } else {
         format!("WITH {with} SELECT * FROM {last} ORDER BY {order} LIMIT {lim} OFFSET {off}")
     };
-    let found = db
-        .query_all_raw(Statement::from_sql_and_values(backend, page, sql.params))
-        .await?;
+    let page = Statement::from_sql_and_values(backend, page, sql.params);
+    let found = match q.resolve_identity {
+        true => rows_timed(db, page).await?,
+        false => db.query_all_raw(page).await?,
+    };
     let count = match found.first() {
         Some(r) if traversed => r.try_get("", "total")?,
         None if traversed && offset == 0 => 0,
@@ -413,12 +426,28 @@ pub async fn run(
     }
     let as_of = parse_instant("as_of", q.as_of.as_deref())?;
     let valid_at = parse_instant("valid_at", q.valid_at.as_deref())?;
+    let mut entities = None;
     if q.resolve_identity {
-        let ids: Vec<uuid::Uuid> = rows.iter().map(|o| o.id).collect();
+        let page: Vec<uuid::Uuid> = rows.iter().map(|o| o.id).collect();
+        // The whole selection, to count its entities, when the page does not hold it all.
+        let ids = match count as usize == page.len() || count > ENTITIES_MAX {
+            true => page,
+            false => rows_timed(db, every_id)
+                .await?
+                .iter()
+                .map(|r| r.try_get("", "id"))
+                .collect::<std::result::Result<_, _>>()?,
+        };
         let hidden = |id: &str| hide.hides_object(id);
-        let mut keys = super::identity::keys(db, org_id, &ids, as_of, valid_at, hidden).await?;
-        for (row, id) in out.iter_mut().zip(&ids) {
-            row.identity = keys.remove(id);
+        let keys = super::identity::keys(db, org_id, &ids, as_of, valid_at, hidden).await?;
+        entities = (count <= ENTITIES_MAX).then(|| {
+            let alone = ids.iter().filter(|id| !keys.contains_key(id)).count();
+            let groups: std::collections::HashSet<_> =
+                ids.iter().filter_map(|id| keys.get(id)).collect();
+            (alone + groups.len()) as i64
+        });
+        for (row, o) in out.iter_mut().zip(&rows) {
+            row.identity = keys.get(&o.id).cloned();
         }
     }
     if !q.with_links.is_empty() {
@@ -438,7 +467,32 @@ pub async fn run(
             row.object.properties_as_of = flags.get(&o.id).map(|f| f.to_string());
         }
     }
-    Ok(QueryResult { count, rows: out })
+    Ok(QueryResult {
+        count,
+        entities,
+        rows: out,
+    })
+}
+
+/// Rows of a statement whose cost the caller chooses: it cannot hold a connection for long.
+pub(super) async fn rows_timed(
+    db: &DatabaseConnection,
+    statement: Statement,
+) -> Result<Vec<sea_orm::QueryResult>> {
+    use sea_orm::TransactionTrait;
+    let txn = db.begin().await?;
+    txn.execute_unprepared(&format!(
+        "SET TRANSACTION READ ONLY; SET LOCAL statement_timeout = {TIMEOUT_MS}"
+    ))
+    .await?;
+    let rows = txn.query_all_raw(statement).await.map_err(|e| {
+        match e.to_string().contains("statement timeout") {
+            true => super::OntologyError::AggregateTimeout,
+            false => super::OntologyError::Db(e),
+        }
+    })?;
+    txn.commit().await?;
+    Ok(rows)
 }
 
 /// The selection of a query as CTEs, shared by its rows and its aggregates:
@@ -535,6 +589,8 @@ pub(super) async fn plan(
         let p = sql.bind(ids);
         start.push(format!("o.id = ANY({p})"));
     }
+    // What the object must say, apart from what it is: the other records may say it too.
+    let mut wanted = Vec::new();
     if let Some(text) = q.text.as_deref().map(str::trim).filter(|t| !t.is_empty()) {
         // « elodie » finds « Élodie » (crm.md D447).
         let pat = pnex_core::fold::fold(text)
@@ -543,7 +599,7 @@ pub(super) async fn plan(
             .replace('_', "\\_");
         let p = sql.bind(format!("%{pat}%"));
         let cond = format!("{} LIKE {p}", pnex_core::fold::sql("o.title"));
-        start.push(visible(&mut sql, cond, title_hidden.clone()));
+        wanted.push(visible(&mut sql, cond, title_hidden.clone()));
     }
     // On one type, filter values take the stored form of their property.
     let mut filters = q.filters.clone();
@@ -572,7 +628,7 @@ pub(super) async fn plan(
             false => filter_sql(&mut sql, f, i)?,
         };
         let hidden = hide.property_hidden_types(&s, &f.key);
-        start.push(visible(&mut sql, cond, hidden));
+        wanted.push(visible(&mut sql, cond, hidden));
     }
     if let Some(raw) = q.label.as_deref().filter(|l| !l.trim().is_empty()) {
         let (filter, _) = pnex_core::resources::parse_label_filter(raw);
@@ -630,6 +686,33 @@ pub(super) async fn plan(
         true => known_link("e", &at, &valid),
         false => validity("e", &valid, false),
     };
+    // With several filters, each may be met by another record of the entity (D1404): the
+    // entities that meet every one of them are in all these sets.
+    let whole = q.resolve_identity && wanted.len() > 1;
+    if whole && wanted.len() > WHOLE_MAX {
+        return Err(invalid(
+            "filters",
+            format!("{}:{WHOLE_MAX}", pnex_core::err_codes::FIELD_MAX_LENGTH),
+        ));
+    }
+    let mut ctes = Vec::new();
+    if whole {
+        let sets: Vec<String> = wanted
+            .drain(..)
+            .enumerate()
+            .map(|(i, cond)| {
+                let (m, g) = (format!("w{i}"), format!("v{i}"));
+                let base = start.join(" AND ");
+                ctes.push(format!(
+                    "{m} AS (SELECT o.id FROM {source} o WHERE {base} AND {cond})"
+                ));
+                ctes.push(super::identity::closure(&g, &m, &org, &ev));
+                format!("SELECT id FROM {g}")
+            })
+            .collect();
+        start.push(format!("o.id = ANY(ARRAY({}))", sets.join(" INTERSECT ")));
+    }
+    start.append(&mut wanted);
     // Step `n`: the objects matching `cond`, with the other records of each when asked (D1404).
     // `ANY(ARRAY(..))`, not `IN`: the planner guesses a recursive CTE far too large and would
     // read the whole table for a handful of records (630 ms against 3 ms on 100k objects).
@@ -649,7 +732,7 @@ pub(super) async fn plan(
             ),
         ],
     };
-    let mut ctes = step(0, start.join(" AND "));
+    ctes.extend(step(0, start.join(" AND ")));
     // Conditions on the objects the last hop reaches, same masking as `filters`.
     let mut reached = String::new();
     for (i, f) in q.reached.clone().iter_mut().enumerate() {

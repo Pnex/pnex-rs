@@ -65,6 +65,7 @@ pub fn routes() -> Routes {
         )
         .add("/internal/flow/ontology/upsert", post(flow_ontology_upsert))
         .add("/internal/flow/ontology/link", post(flow_ontology_link))
+        .add("/internal/flow/ontology/match", post(flow_ontology_match))
         // Watch check runs of check_record nodes (partners.md D426).
         .add("/internal/flow/ontology/check", post(flow_ontology_check))
         .add(
@@ -1224,6 +1225,21 @@ async fn flow_ontology_link(
         return Ok(r);
     }
     let r = crate::services::ontology::flow_nodes::link(&ctx.db, &req).await;
+    ontology_reply(req.node.org_id, r)
+}
+
+async fn flow_ontology_match(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    axum::Json(req): axum::Json<pnex_core::ontology::flow::FlowMatchRequest>,
+) -> Result<Response> {
+    if !flow_token_ok(&ctx, &headers) {
+        return Ok(StatusCode::UNAUTHORIZED.into_response());
+    }
+    if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
+        return Ok(r);
+    }
+    let r = crate::services::ontology::flow_nodes::identity_match(&ctx.db, &req).await;
     ontology_reply(req.node.org_id, r)
 }
 

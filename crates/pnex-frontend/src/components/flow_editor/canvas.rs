@@ -688,6 +688,7 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
         pnex_core::FlowNodeKind::OntologyOutboxAck { .. } => kind_labels(PaletteKind::OutboxAck),
         pnex_core::FlowNodeKind::ObjectUpsert { .. } => kind_labels(PaletteKind::ObjectUpsert),
         pnex_core::FlowNodeKind::LinkUpsert { .. } => kind_labels(PaletteKind::LinkUpsert),
+        pnex_core::FlowNodeKind::IdentityMatch { .. } => kind_labels(PaletteKind::IdentityMatch),
         pnex_core::FlowNodeKind::CheckRecord { .. } => kind_labels(PaletteKind::CheckRecord),
         pnex_core::FlowNodeKind::DocumentText { .. } => kind_labels(PaletteKind::DocumentText),
         pnex_core::FlowNodeKind::GeoGeocode { .. } => kind_labels(PaletteKind::GeoGeocode),
@@ -1717,6 +1718,10 @@ fn node_subtitle(node: &FlowNode) -> String {
         pnex_core::FlowNodeKind::ObjectUpsert { config } => match config.object_type.as_str() {
             "" => "—".into(),
             t => format!("{t} · {}", config.key),
+        },
+        pnex_core::FlowNodeKind::IdentityMatch { config } => match config.object_type.as_str() {
+            "" => "—".into(),
+            t => t.to_string(),
         },
         pnex_core::FlowNodeKind::LinkUpsert { config } => match config.link_type.as_str() {
             "" => "—".into(),

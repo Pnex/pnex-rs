@@ -260,6 +260,11 @@ pub enum FlowNodeKind {
         #[serde(default)]
         config: crate::ontology::flow::LinkUpsertConfig,
     },
+    /// Proposes that two objects are one real entity (ontology.md D1405).
+    IdentityMatch {
+        #[serde(default)]
+        config: crate::ontology::flow::IdentityMatchConfig,
+    },
     /// Records one run of a watch check; an event only when the result
     /// changes (partners.md D426).
     CheckRecord {
@@ -510,6 +515,9 @@ impl<'de> Deserialize<'de> for FlowNodeKind {
                     config: opt_config(config)?,
                 }),
                 "link_upsert" => Ok(Self::LinkUpsert {
+                    config: opt_config(config)?,
+                }),
+                "identity_match" => Ok(Self::IdentityMatch {
                     config: opt_config(config)?,
                 }),
                 "check_record" => Ok(Self::CheckRecord {

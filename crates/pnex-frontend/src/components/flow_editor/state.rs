@@ -59,6 +59,7 @@ pub enum PaletteKind {
     OutboxAck,
     ObjectUpsert,
     LinkUpsert,
+    IdentityMatch,
     CheckRecord,
     DocumentText,
     SheetWrite,
@@ -309,6 +310,9 @@ pub fn make_node(id: &str, kind: PaletteKind, pos: Position) -> FlowNode {
                 config: Default::default(),
             },
             PaletteKind::LinkUpsert => FlowNodeKind::LinkUpsert {
+                config: Default::default(),
+            },
+            PaletteKind::IdentityMatch => FlowNodeKind::IdentityMatch {
                 config: Default::default(),
             },
             PaletteKind::CheckRecord => FlowNodeKind::CheckRecord {

@@ -502,6 +502,14 @@ pub async fn create_with<C: ConnectionTrait>(
     if open && is_identity_link(&lt.key) {
         check_identity(db, org_id, &lt.key, src.id, tgt.id).await?;
     }
+    // A closed link too: a read at a past date would join them.
+    if lt.key == REL_SAME_AS
+        && !by_person(db, actor).await?
+        && (s.type_role(&src.type_key) == Some(pnex_core::ontology::roles::PERSON)
+            || (has_records(db, org_id, src.id).await? && has_records(db, org_id, tgt.id).await?))
+    {
+        return Err(OntologyError::IdentityPerson);
+    }
     let new = resource_edges::ActiveModel {
         org_id: Set(org_id),
         relation: Set(lt.key.clone()),
@@ -961,7 +969,7 @@ pub async fn update_many_with<C: ConnectionTrait>(
 /// D1403: no group of `same_as` links holds two objects said to be different. The group is
 /// followed whole: A same as B, B same as C and A different from C is refused.
 /// The lock holds until the transaction of the caller ends.
-async fn check_identity<C: ConnectionTrait>(
+pub(super) async fn check_identity<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
     key: &str,
@@ -1003,6 +1011,19 @@ async fn check_identity<C: ConnectionTrait>(
         Some(_) => Err(OntologyError::IdentityConflict),
         None => Ok(()),
     }
+}
+
+/// Does the object already stand with another record of the same entity?
+async fn has_records<C: ConnectionTrait>(db: &C, org_id: i64, id: Uuid) -> Result<bool> {
+    Ok(open_exists(
+        db,
+        org_id,
+        REL_SAME_AS,
+        Condition::any()
+            .add(resource_edges::Column::SourceObjectId.eq(id))
+            .add(resource_edges::Column::TargetObjectId.eq(id)),
+    )
+    .await?)
 }
 
 /// D933: either end's type refuses the other's, in both directions.
@@ -1047,4 +1068,24 @@ async fn check_member_only<C: ConnectionTrait>(
 /// assistant (their `source_ref` is `import:`, `flow:`, `assistant:`…).
 fn by_member(actor: &Actor) -> bool {
     actor.user_id.is_some() && actor.source_ref.starts_with("manual:")
+}
+
+/// A person's own decision: written by hand, or a proposal that person accepted. Neither the
+/// assistant acting for them, nor an automatic rule (it names no user), nor an agent whose
+/// service account accepts its own call (D1405).
+async fn by_person<C: ConnectionTrait>(db: &C, actor: &Actor) -> Result<bool> {
+    let Some(user) = actor.user_id else {
+        return Ok(false);
+    };
+    if !by_member(actor) && !actor.source_ref.starts_with("proposal:") {
+        return Ok(false);
+    }
+    Ok(db
+        .query_one_raw(sea_orm::Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Postgres,
+            "SELECT 1 AS x FROM users WHERE id = $1 AND NOT is_service",
+            vec![user.into()],
+        ))
+        .await?
+        .is_some())
 }

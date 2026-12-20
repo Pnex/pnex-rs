@@ -120,6 +120,11 @@ fn onto_error(e: OntologyError) -> ToolError {
             "these objects would be both the same entity and different ones: show the user both links, never close one yourself".into(),
             None,
         ),
+        OntologyError::IdentityPerson => coded(
+            c::ONTOLOGY_IDENTITY_PERSON,
+            "only the user may say that two people, or two groups of records, are one entity: tell them what both share and let them write the link from the object page".into(),
+            None,
+        ),
         OntologyError::ClaimUnsourced => coded(
             c::ONTOLOGY_CLAIM_UNSOURCED,
             "a claim becomes corroborated only with two pieces of distinct origins linked by sourced_by; never change a claim's status yourself, the user does".into(),

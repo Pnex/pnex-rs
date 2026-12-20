@@ -666,6 +666,8 @@ pub const ONTOLOGY_LINK_NOT_ALLOWED: &str = "ontology-link-not-allowed";
 pub const ONTOLOGY_LINK_CARDINALITY: &str = "ontology-link-cardinality";
 /// Two objects would be both the same entity and different ones (ontology.md D1403).
 pub const ONTOLOGY_IDENTITY_CONFLICT: &str = "ontology-identity-conflict";
+/// Only a person may say that these objects are one entity (D1405).
+pub const ONTOLOGY_IDENTITY_PERSON: &str = "ontology-identity-person";
 /// A claim is corroborated only with two pieces of distinct origins (cases.md K7).
 pub const ONTOLOGY_CLAIM_UNSOURCED: &str = "ontology-claim-unsourced";
 /// No deployed flow holds an `action-trigger` for this action (D183).
@@ -1500,6 +1502,7 @@ pub const ALL: &[&str] = &[
     ONTOLOGY_LINK_NOT_ALLOWED,
     ONTOLOGY_LINK_CARDINALITY,
     ONTOLOGY_IDENTITY_CONFLICT,
+    ONTOLOGY_IDENTITY_PERSON,
     ONTOLOGY_CLAIM_UNSOURCED,
     ONTOLOGY_ACTION_NO_FLOW,
     ONTOLOGY_ACTION_UNAVAILABLE,

@@ -132,6 +132,8 @@ yrs = "0.28"
 pulldown-cmark = { version = "0.13", default-features = false }
 # sha256 fingerprint of firmware artifacts (integrity, firmware_artifacts table)
 sha2 = "0.11"
+# Close names of two records of one entity (ontology.md D1405).
+strsim = "0.11"
 hex = "0.4"
 # HMAC-SHA256 of incoming webhook calls (pipelines.md D795)
 hmac = "0.13"

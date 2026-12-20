@@ -23,12 +23,14 @@ pub(super) const BOTTOM: f64 = 170.0;
 pub(super) const TOP_ACTORS: usize = 12;
 /// Context objects, not actors: they never get a thread. Roles of types (D441),
 /// then native kinds.
-const NOT_ACTOR_ROLES: [&str; 5] = [
+const NOT_ACTOR_ROLES: [&str; 7] = [
     pnex_core::ontology::roles::PLACE,
     pnex_core::ontology::roles::PIECE,
     pnex_core::ontology::roles::CLAIM,
     pnex_core::ontology::roles::HYPOTHESIS,
     pnex_core::ontology::roles::IDENTIFIER,
+    pnex_core::ontology::roles::IDENTITY_DOCUMENT,
+    pnex_core::ontology::roles::BORNE_NAME,
 ];
 const NOT_ACTORS: [&str; 3] = ["map_pin", "doc", "demand"];
 

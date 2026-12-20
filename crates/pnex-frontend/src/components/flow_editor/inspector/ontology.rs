@@ -4,8 +4,8 @@ use super::*;
 use crate::components::ui::FIELD_LABEL;
 use pnex_core::ontology::external::EXTERNAL_KEY_PREFIX;
 use pnex_core::ontology::flow::{
-    LinkUpsertConfig, ObjectUpsertConfig, OntologyAggregateConfig, OntologyQueryConfig,
-    OutboxNodeConfig, QueryOutput, LINKED_KEY_PREFIX,
+    IdentityMatchConfig, LinkUpsertConfig, ObjectUpsertConfig, OntologyAggregateConfig,
+    OntologyQueryConfig, OutboxNodeConfig, QueryOutput, LINKED_KEY_PREFIX,
 };
 
 // ─────────────── ontology nodes (partners.md D312) ───────────────
@@ -70,6 +70,7 @@ pub(super) fn OntologyQueryForm(
     let mut p3 = patch.clone();
     let mut p4 = patch.clone();
     let mut p5 = patch.clone();
+    let mut p6 = patch.clone();
     rsx! {
         div { class: "space-y-3",
             p { class: "text-xs text-gray-500", {t!("flows-ontology-query-help")} }
@@ -183,6 +184,19 @@ pub(super) fn OntologyQueryForm(
                     },
                 }
                 {t!("flows-ontology-descending")}
+            }
+            label { class: "flex items-center gap-2 text-sm text-gray-700",
+                input {
+                    r#type: "checkbox",
+                    "data-testid": "ontology-query-identity",
+                    disabled: !can_write,
+                    checked: initial.resolve_identity,
+                    onchange: move |e| {
+                        let v = e.checked();
+                        p6(Box::new(move |c| c.resolve_identity = v));
+                    },
+                }
+                {t!("flows-ontology-identity")}
             }
         }
     }
@@ -508,6 +522,70 @@ pub(super) fn ObjectUpsertForm(
                     },
                 }
                 {t!("flows-object-upsert-propose")}
+            }
+        }
+    }
+}
+
+#[component]
+pub(super) fn IdentityMatchForm(
+    mut cx: EditorCx,
+    initial: IdentityMatchConfig,
+    can_write: bool,
+) -> Element {
+    let types = use_resource(|| async { api::ontology::types().await.unwrap_or_default() });
+    let mut all = types.read().clone().unwrap_or_default();
+    // Only a type that declares clues gives anything to compare.
+    all.retain(|t| !t.def.clues.is_empty());
+    let choices = type_choices(&all, false);
+    let base = initial.clone();
+    let mut patch = move |next: IdentityMatchConfig| {
+        patch_selected(&mut cx, move |node: &mut FlowNode| {
+            if let FlowNodeKind::IdentityMatch { config } = &mut node.kind {
+                *config = next;
+            }
+        });
+    };
+    let mut p1 = patch;
+    let b1 = base.clone();
+    rsx! {
+        div { class: "space-y-3",
+            p { class: "text-xs text-gray-500", {t!("flows-identity-match-help")} }
+            label { class: FIELD_LABEL, {t!("flows-ontology-type")} }
+            select {
+                class: SELECT,
+                "data-testid": "identity-match-type",
+                disabled: !can_write,
+                onchange: move |e| {
+                    p1(IdentityMatchConfig {
+                        object_type: e.value(),
+                        ..b1.clone()
+                    });
+                },
+                option { value: "", selected: initial.object_type.is_empty(), "—" }
+                for (k, label) in choices {
+                    option {
+                        key: "{k}",
+                        value: "{k}",
+                        selected: k == initial.object_type,
+                        "{label}"
+                    }
+                }
+            }
+            label { class: "flex items-center gap-2 text-sm text-gray-700",
+                input {
+                    r#type: "checkbox",
+                    "data-testid": "identity-match-automatic",
+                    disabled: !can_write,
+                    checked: initial.automatic,
+                    onchange: move |e| {
+                        patch(IdentityMatchConfig {
+                            automatic: e.checked(),
+                            ..base.clone()
+                        });
+                    },
+                }
+                {t!("flows-identity-match-automatic")}
             }
         }
     }

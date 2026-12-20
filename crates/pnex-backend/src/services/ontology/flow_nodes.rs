@@ -15,8 +15,9 @@ use pnex_core::ontology::api::{
     LinkInput, ObjectInput, OntologyQuery, PropertyFilter, QueryResult,
 };
 use pnex_core::ontology::flow::{
-    FlowLinkRequest, FlowNodeRef, FlowOutboxRequest, FlowQueryReply, FlowQueryRequest,
-    FlowQueryRow, FlowUpsertAck, FlowUpsertRequest, LINKS_PER_ROW_MAX, WRITES_PER_MINUTE,
+    FlowLinkRequest, FlowMatchRequest, FlowNodeRef, FlowOutboxRequest, FlowQueryReply,
+    FlowQueryRequest, FlowQueryRow, FlowUpsertAck, FlowUpsertRequest, MatchReport,
+    LINKS_PER_ROW_MAX, WRITES_PER_MINUTE,
 };
 use pnex_core::ontology::proposal::{ProposalInput, ProposalKind};
 use sea_orm::{
@@ -261,6 +262,7 @@ pub async fn query(
         limit: Some(config.limit.unwrap_or(100)),
         traverse: config.traverse.clone(),
         with_external_ids: config.with_external_ids,
+        resolve_identity: config.resolve_identity,
         // A shell refuses every write: a rule reading one would retry forever.
         skip_erased: true,
         ..Default::default()
@@ -278,6 +280,7 @@ pub async fn query(
                 links: links.remove(&r.object.id).unwrap_or_default(),
                 object: r.object,
                 external_ids: r.external_ids,
+                identity: r.identity,
             })
             .collect(),
     })
@@ -781,6 +784,21 @@ async fn new_links(
     Ok(out)
 }
 
+/// `identity_match` (ontology.md D1405): what one object shares with the others of its type.
+pub async fn identity_match(
+    db: &DatabaseConnection,
+    req: &FlowMatchRequest,
+) -> std::result::Result<MatchReport, NodeError> {
+    let FlowNodeKind::IdentityMatch { config } = deployed(db, &req.node).await? else {
+        return Err(NodeError::NotDeployed);
+    };
+    spend(req.node.org_id)?;
+    let id = Uuid::parse_str(req.object_id.trim())
+        .map_err(|_| invalid("object_id", pnex_core::err_codes::FIELD_INVALID_UUID))?;
+    let actor = actor(db, &req.node).await?;
+    Ok(super::matching::run(db, req.node.org_id, &actor, &config, id).await?)
+}
+
 /// `check_record`: one run of a watch check (partners.md D426).
 pub async fn check(
     db: &DatabaseConnection,
@@ -1137,6 +1155,8 @@ enum Need {
         key: String,
     },
     Link(String),
+    /// A type that declares clues, all on link types of the organization.
+    Clues(String),
     Aggregate(Box<pnex_core::ontology::aggregate::AggregateQuery>),
 }
 
@@ -1161,6 +1181,13 @@ impl Need {
                     }
             }),
             Self::Link(l) => s.link_type(l).is_some(),
+            Self::Clues(t) => s.object_type(t).is_some_and(|t| {
+                !t.clues.is_empty()
+                    && t.clues
+                        .iter()
+                        .filter_map(|c| c.link_type())
+                        .all(|l| s.link_type(l).is_some())
+            }),
             Self::Aggregate(q) => super::aggregate::validate(s, q, Redaction::NONE).is_ok(),
         }
     }
@@ -1198,6 +1225,10 @@ pub async fn deploy_violations(
             FlowNodeKind::LinkUpsert { config } => (
                 config.check_deployable(),
                 Need::Link(config.link_type.clone()),
+            ),
+            FlowNodeKind::IdentityMatch { config } => (
+                config.check_deployable(),
+                Need::Clues(config.object_type.clone()),
             ),
             _ => continue,
         };

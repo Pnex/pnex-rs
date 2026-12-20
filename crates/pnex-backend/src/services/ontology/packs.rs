@@ -920,6 +920,7 @@ async fn install_locked(
                 properties: Vec::new(),
                 actions: Vec::new(),
                 times: Default::default(),
+                clues: Vec::new(),
                 ..t.clone()
             };
             types::create(
@@ -961,6 +962,14 @@ async fn install_locked(
             &mut retired,
         )
         .await?;
+        // A clue the pack no longer ships goes, and one on a property that is gone.
+        let old = before.get(&format!("clues:{}", t.key));
+        def.clues.retain(|c| {
+            let dropped = old.is_some_and(|o| o.contains(&serde_json::json!(c).to_string()));
+            (t.clues.contains(c) || !dropped)
+                && (c.on != pnex_core::ontology::clue::ClueOn::Property
+                    || def.properties.iter().any(|p| p.key == c.key))
+        });
         apply_display(&display, &scope, &mut def.properties);
         apply_meaning(
             display.get(&scope),
@@ -1048,7 +1057,8 @@ async fn install_locked(
     })
 }
 
-/// Property keys a pack ships, by `type:<key>` and `link:<key>` (D368).
+/// Property keys a pack ships, by `type:<key>` and `link:<key>` (D368), and its clues, by
+/// `clues:<type>`.
 type Shipped = std::collections::BTreeMap<String, Vec<String>>;
 
 fn shipped_properties(pack: &Pack) -> Value {
@@ -1062,8 +1072,20 @@ fn shipped_properties(pack: &Pack) -> Value {
                 .iter()
                 .map(|l| (format!("link:{}", l.key), keys(&l.attributes))),
         )
+        .chain(
+            pack.types
+                .iter()
+                .map(|t| (format!("clues:{}", t.key), clue_keys(&t.clues))),
+        )
         .collect();
     serde_json::to_value(map).unwrap_or_default()
+}
+
+fn clue_keys(clues: &[pnex_core::ontology::clue::Clue]) -> Vec<String> {
+    clues
+        .iter()
+        .map(|c| serde_json::json!(c).to_string())
+        .collect()
 }
 
 /// A property the last install shipped and this one does not leaves `props`
@@ -1734,6 +1756,13 @@ fn keep_org_additions(pack: &ObjectTypeDef, local: &ObjectTypeDef) -> ObjectType
             .filter(|a| !pack.actions.iter().any(|b| b.key == a.key))
             .cloned(),
     );
+    def.clues.extend(
+        local
+            .clues
+            .iter()
+            .filter(|c| !pack.clues.contains(c))
+            .cloned(),
+    );
     def
 }
 
@@ -1911,6 +1940,23 @@ mod tests {
                     p.key,
                     t.key
                 );
+            }
+        }
+        // A clue reads a link type of the pack, of one it requires, or of the system (D1405).
+        for p in &all {
+            for c in p.types.iter().flat_map(|t| &t.clues) {
+                let Some(l) = c.link_type() else { continue };
+                let known = all
+                    .iter()
+                    .filter(|o| o.key == p.key || p.requires.contains(&o.key))
+                    .flat_map(|o| &o.link_types)
+                    .any(|d| {
+                        d.key == l
+                            && c.only
+                                .keys()
+                                .all(|k| d.attributes.iter().any(|a| &a.key == k))
+                    });
+                assert!(known, "{}: clue on {l}", p.key);
             }
         }
         // A key belongs to one pack: two packs defining it cannot both install.

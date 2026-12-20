@@ -38,6 +38,7 @@ dans des packs. Ce document fixe le modèle, ses règles de lecture et d'écritu
 - **Définition** : phrase qui dit ce que représente un type, une propriété ou un type de lien (D1220).
 - **Identité** : jugement qui dit que deux objets sont, ou ne sont pas, la même entité réelle (D1402).
 - **Groupe d'identité** : objets reliés de proche en proche par des liens `same_as` ouverts (D1403).
+- **Indice** : ce que deux objets d'un type partagent, ou ce qui les oppose, avec son poids (D1405).
 - **Étiquette** : classement libre `clé:valeur` d'un objet, sans schéma (D42, D218).
 
 ```mermaid
@@ -477,6 +478,7 @@ du capteur. Le remplacement de C47 par C88 ne casse donc ni le flow, ni le dashb
 19. Une définition doit dire un fait vérifié dans le code ou le pack. Un point inconnu doit être dit inconnu.
 20. Un lien `same_as` ou `different_from` doit relier deux objets du même type et porter son motif (D1402).
 21. Un groupe d'identité ne doit jamais contenir deux objets reliés par un lien `different_from` ouvert (D1403).
+22. Seule une personne doit pouvoir relier par `same_as` deux personnes ou deux groupes de plusieurs fiches (D1405).
 
 ## 8. Risques
 
@@ -1318,11 +1320,15 @@ Codé (lot ER2, 2026-12-19).
 - Le groupe se calcule à la lecture, à l'instant `as_of`. PNeX ne stocke aucune fiche maîtresse.
 - Une ligne de résultat reste une fiche. Les fiches d'une même entité portent la même valeur
   `identity`. Un agrégat compte donc des fiches, pas des entités.
-- Un filtre teste une seule fiche. Un objet dont le nom est sur une fiche et le passeport sur une autre
-  ne répond pas à un filtre sur les deux.
+- `count` compte les fiches, `entities` compte les entités. Au-delà de 10 000 fiches, la réponse ne
+  donne pas `entities`.
+- Plusieurs filtres peuvent tenir sur des fiches différentes de la même entité. Le nom peut être sur
+  une fiche et la date de naissance sur une autre. Une telle requête prend 8 conditions au plus et
+  s'arrête après 5 secondes, avec 503 `ontology-aggregate-timeout`.
+- Le nœud de flow `ontology_query` a la même option et sort `identity` avec chaque objet.
 - L'onglet « Même entité » d'un objet montre ses fiches, les motifs, les propriétés et les liens. Deux
   valeurs différentes s'affichent côte à côte, chacune avec sa fiche. « Séparer » ferme un lien.
-- L'onglet lit 100 fiches au plus et donne le total. La requête n'a pas de borne propre, comme un saut.
+- L'onglet lit 100 fiches au plus et donne le total.
 - Mesure sur 150 k objets et 1,3 M liens (2026-12-19) : 3 ms pour une personne et deux sauts, 0,4 s pour
   les 100 k personnes, 5 s pour les 100 k personnes et un saut.
 - Le chemin d'un dossier suit toujours le groupe. Le graphe du dossier dessine les liens `same_as`.
@@ -1330,13 +1336,23 @@ Codé (lot ER2, 2026-12-19).
 
 ### D1405 — Les règles de rapprochement sont dans les packs
 
-Proposé, pas codé (lot ER3). Un type de pack déclare ses indices. Le moteur ne connaît aucun métier.
+Codé (lot ER3, 2026-12-19). Un type déclare ses indices dans `clues`. Le moteur ne connaît aucun métier.
 
-| Indice | Exemple | Effet |
+| Poids | Exemple | Effet |
 |---|---|---|
-| Fort | même numéro de passeport et même pays | une proposition |
-| Faible | nom proche, même véhicule, même adresse | s'ajoute à d'autres indices |
-| Contraire | deux lieux éloignés à la même heure, dates de naissance différentes | retire la proposition et le dit |
+| `strong` | même pièce d'identité | une proposition |
+| `weak` | nom proche, même véhicule, même adresse | deux indices faibles font une proposition |
+| `against` | deux lieux éloignés à la même heure, dates de naissance différentes | retire la proposition et le dit |
+
+| `on` | Ce que l'indice compare |
+|---|---|
+| `property` | la valeur d'une propriété `key` |
+| `link` | un objet relié aux deux fiches par un lien ouvert de type `key` |
+| `name` | les titres, et les noms reliés par le type `key`, à quelques lettres près et dans tout ordre |
+| `place` | deux lieux à plus de 50 km, par des liens `key` dont les deux dates se recouvrent |
+
+`only` limite un indice aux liens qui portent ces attributs. Exemple : `{kind: lives}`. Un type accepte
+16 indices au plus.
 
 ```mermaid
 ---
@@ -1351,25 +1367,47 @@ flowchart LR
   G -->|rejeté| R[Jamais reproposé]
 ```
 
-- Le rapprochement est un lien déduit. Il tourne donc dans un flow, pas dans un pipeline (D998).
-- Sans réglage de l'org, une personne décide (D563).
+- Le rapprochement est un lien déduit. Il tourne donc dans un flow, pas dans un pipeline (D998). Le
+  nœud `identity_match` lit `msg.payload.object_id` et compare cet objet aux autres de son type.
+- Sans réglage de l'org, une personne décide (D563). L'option `automatic` du nœud relie tout de suite
+  une paire qui a un indice fort et aucun indice contraire. Une fiche qui fait déjà partie d'un groupe
+  passe toujours par une personne.
 - Entre deux personnes, PNeX peut proposer `same_as` (choix de Shan, 2026-12-19, qui lève
-  l'interdiction K11 pour ce cas). Les deux fiches doivent être dans un dossier dont la base de
-  traitement est déclarée (K38). Une personne décide toujours, quel que soit le réglage de l'org.
-- Une proposition qui réunit deux groupes de plusieurs fiches va toujours à une personne. Un seul lien
-  faux y relie beaucoup d'objets.
-- Un indice partagé par beaucoup d'objets, comme le téléphone d'un standard, perd son poids.
+  l'interdiction K11 pour ce cas). Les deux fiches doivent être dans le même dossier ouvert, et ce
+  dossier doit déclarer sa base de traitement (K38).
+- Une personne décide toujours entre deux personnes, quel que soit le réglage de l'org. Il en va de
+  même entre deux groupes de plusieurs fiches, où un seul lien faux relie beaucoup d'objets. Le serveur
+  refuse toute autre écriture avec 409 `ontology-identity-person` : flow, import, règle, agent,
+  assistant et client MCP, même pour un lien déjà fermé.
+- Un indice partagé par plus de 10 entités, comme le téléphone d'un standard, perd son poids.
 - Un rejet dit « pas assez de preuves ». Il n'écrit pas `different_from`, qui est un autre jugement.
+  La paire ne revient pas. Un lien `same_as` fermé a le même effet.
+- Quand les indices changent, le flow retire sa proposition ou la dépose avec le nouveau motif.
+- Le motif cite ce que les fiches partagent. Il est classé personnel. `evidence` ne donne que le nom
+  des indices. Le titre d'un objet marqué n'apparaît jamais.
+- Le nœud lit les indices contraires de la fiche reçue, pas ceux des autres fiches de son groupe. La
+  personne qui décide les voit dans l'onglet « Même entité ».
+- Une passe compare 200 fiches au plus, les mieux placées d'abord. Elle lit par fiche les 20 noms portés
+  et les 200 présences datées les plus récents.
+- Effacer une personne retire le motif des propositions qui la citent.
+- Déclarer la base de traitement d'un dossier ne relance pas le flow. Le changement suivant d'une
+  fiche ou d'un de ses liens le relance.
 
 ### D1406 — Les pièces d'identité et les véhicules deviennent des données typées
 
-Proposé, pas codé (lot ER3). Le pack `investigation` reçoit trois ajouts.
+Codé (lot ER3, 2026-12-19), pack `investigation` 3.4.0.
 
-- **Pièce d'identité** : nature, pays émetteur, numéro, dates de validité. Le numéro seul ne suffit
-  pas comme clé, car deux pays peuvent donner le même.
-- **Véhicule** : un objet relié à sa plaque par un lien daté. Une plaque change, le véhicule reste.
-- **Nom porté** : un objet relié à la personne par un lien daté et sourcé. Il remplace le texte libre
-  `aliases`, que le moteur ne peut ni dater ni comparer.
+- **Pièce d'identité** (`identity_document`, lien `holds_document`) : nature, pays émetteur, numéro,
+  dates de validité. Les trois premiers forment la clé, car deux pays peuvent donner le même numéro.
+- **Véhicule** (`vehicle`, liens `drives` et `has_plate`) : il est relié à sa plaque par un lien daté.
+  Une plaque change, le véhicule reste.
+- **Nom porté** (`borne_name`, lien `bears_name`) : il est relié à la personne par un lien daté et
+  sourcé. Il remplace le texte libre `aliases`, que le moteur ne pouvait ni dater ni comparer. Une org
+  qui a rempli `aliases` garde cette propriété.
+- **Date de naissance** (`birth_date`) sur la personne.
+
+Le pack livre deux flows en brouillon, un pour les personnes et un pour les organisations. Effacer
+une personne propose d'effacer ses pièces et ses noms portés.
 
 ## Annexe A — Ontologie et stockage graphe
 
@@ -1716,10 +1754,6 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   cas du tableau.
 - **D1220, rejeu** : le rejeu d'une compétence (D1138) ne connaît pas le flow d'origine. Il donne
   seulement les définitions des types que la donnée nomme.
-- **Résolution d'identité** : les liens et leur contrôle sont codés (D1402, D1403), ainsi que
-  la lecture du groupe (D1404). Restent les règles et les données typées (ER3, D1405, D1406).
-- **D1404, suite** : l'option dans le nœud de flow `ontology_query`, un filtre qui teste le groupe
-  entier, un compte d'entités.
 - **Actions D183** : éditeur d'actions dans l'éditeur de type, préconditions, retour de résultat par
   le flow, plafond de débit par objet. Pas d'action système (archiver) en V1.
 - **Étiquetage d'ingestion** `object=<kind>/<id>` sur les points de télémétrie (D181) : non fait. La

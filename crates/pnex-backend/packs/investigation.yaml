@@ -36,10 +36,14 @@
 # Since 3.2.0 `member_of`, `employs`, `published_by`, `appears_in`, `located_at` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
 # Since 3.3.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
+# Since 3.4.0 an identity document, a vehicle and a name borne are objects (ontology.md D1406):
+# dated, sourced and shared between records. They replace the free text `aliases` of a person.
+# `clues` says what makes two records one entity (D1405); the flows "same person" and "same
+# organization" read them and propose, a person decides.
 key: investigation
 name: Investigation
 names: {fr: "Enquête"}
-version: "3.3.0"
+version: "3.4.0"
 description: People, organizations, events with approximate dates, sourced claims and hypotheses — for cases, newsrooms and root-cause analyses.
 descriptions: {fr: "Personnes, organisations, événements datés au plus juste, affirmations sourcées et hypothèses — pour les enquêtes, les rédactions et les analyses de cause racine."}
 types:
@@ -53,11 +57,20 @@ types:
     may_be_contained_in: [folder]
     title_classification: personal
     properties:
-      - { key: aliases, name: Aliases, names: {fr: "Alias"}, kind: text, max_len: 1000, classification: personal }
+      - { key: birth_date, name: Birth date, names: {fr: "Date de naissance"}, kind: date, classification: personal }
       - { key: role_label, name: Role, names: {fr: "Rôle"}, description: "Role in words, as the organization describes the person. It never states a legal qualification or a guilt.", descriptions: {fr: "Rôle en toutes lettres, tel que l'organisation décrit la personne. Il n'affirme jamais une qualification juridique ni une culpabilité."}, kind: text, max_len: 255, classification: personal }
       - { key: wikidata, name: Wikidata, names: {fr: "Wikidata"}, kind: text, max_len: 32 }
       - { key: location, name: Location, names: {fr: "Position"}, kind: geo_point, classification: personal }
       - { key: notes, name: Notes, names: {fr: "Notes"}, kind: text, max_len: 2000, classification: personal }
+    clues:
+      - { on: link, key: holds_document, weight: strong }
+      - { on: link, key: uses_identifier, weight: weak }
+      - { on: link, key: drives, weight: weak }
+      - { on: link, key: located_at, only: { kind: lives }, weight: weak }
+      - { on: property, key: birth_date, weight: weak }
+      - { on: name, key: bears_name, weight: weak }
+      - { on: property, key: birth_date, weight: against }
+      - { on: place, key: located_at, only: { kind: seen }, weight: against }
   - key: organization
     role: organization
     name: Organization
@@ -76,6 +89,10 @@ types:
       # One company per item: the key an import finds a foreign company by.
       - { key: wikidata, name: Wikidata, names: {fr: "Wikidata"}, kind: text, max_len: 32, unique: true }
       - { key: notes, name: Notes, names: {fr: "Notes"}, kind: text, max_len: 2000 }
+    clues:
+      - { on: link, key: uses_identifier, weight: weak }
+      - { on: link, key: located_at, only: { kind: registered }, weight: weak }
+      - { on: name, weight: weak }
   - key: place
     role: place
     name: Place
@@ -207,7 +224,99 @@ types:
         normalize_by: { key: kind, values: { email: email, phone: phone, account: profile_url } }
         classification: personal
         contact_point: true
+  - key: identity_document
+    role: identity_document
+    name: Identity document
+    names: {fr: "Pièce d'identité"}
+    description: "A passport, an identity card or a permit. Two records holding the same one are probably one person, unless it was stolen or forged."
+    descriptions: {fr: "Un passeport, une carte d'identité ou un titre. Deux fiches qui ont la même pièce sont sans doute une seule personne, sauf vol ou faux."}
+    icon: file-text
+    may_be_contained_in: [folder]
+    title_classification: personal
+    properties:
+      - key: kind
+        name: Kind
+        names: {fr: "Nature"}
+        kind: enum
+        values: [passport, identity_card, residence_permit, driving_licence, other]
+        labels: {passport: {fr: "Passeport", en: "Passport"}, identity_card: {fr: "Carte d'identité", en: "Identity card"}, residence_permit: {fr: "Titre de séjour", en: "Residence permit"}, driving_licence: {fr: "Permis de conduire", en: "Driving licence"}, other: {fr: "Autre", en: "Other"}}
+        required: true
+      - { key: country, name: Issuing country, names: {fr: "Pays émetteur"}, description: "Two-letter country code (ISO 3166), in capitals.", descriptions: {fr: "Code du pays en deux lettres (ISO 3166), en majuscules."}, kind: text, max_len: 2, required: true, normalize: reference }
+      # Two countries may give the same number: the three together name one document.
+      - { key: number, name: Number, names: {fr: "Numéro"}, kind: text, max_len: 64, required: true, unique: true, unique_with: [kind, country], normalize: reference, classification: personal }
+      - { key: issued_on, name: Issued on, names: {fr: "Délivrée le"}, kind: date }
+      - { key: expires_on, name: Expires on, names: {fr: "Expire le"}, kind: date }
+  - key: vehicle
+    role: vehicle
+    name: Vehicle
+    names: {fr: "Véhicule"}
+    description: "The vehicle itself. Its plate is an identifier linked to it for a time: a plate changes, the vehicle stays."
+    descriptions: {fr: "Le véhicule lui-même. Sa plaque est un identifiant relié pour un temps : une plaque change, le véhicule reste."}
+    icon: tag
+    may_be_contained_in: [folder]
+    properties:
+      - { key: make, name: Make, names: {fr: "Marque"}, kind: text, max_len: 120 }
+      - { key: model, name: Model, names: {fr: "Modèle"}, kind: text, max_len: 120 }
+      - { key: color, name: Color, names: {fr: "Couleur"}, kind: text, max_len: 60 }
+      - { key: vin, name: Chassis number (VIN), names: {fr: "Numéro de série (VIN)"}, kind: text, max_len: 64, unique: true, normalize: reference, classification: personal }
+      - { key: notes, name: Notes, names: {fr: "Notes"}, kind: text, max_len: 2000 }
+  - key: borne_name
+    role: borne_name
+    name: Borne name
+    names: {fr: "Nom porté"}
+    description: "A name that somebody bears or bore. Several people may bear the same one: sharing it does not make them the same person."
+    descriptions: {fr: "Un nom que quelqu'un porte ou a porté. Plusieurs personnes peuvent porter le même : le partager n'en fait pas la même personne."}
+    icon: user
+    may_be_contained_in: [folder]
+    title_classification: personal
+    properties:
+      - { key: name, name: Name, names: {fr: "Nom"}, kind: text, max_len: 255, required: true, unique: true, classification: personal }
 link_types:
+  - key: holds_document
+    name: holds
+    names: {fr: "détient"}
+    description: "The document names this person, or was found with them. The dates of the link say when."
+    descriptions: {fr: "La pièce est au nom de cette personne, ou elle l'avait sur elle. Les dates du lien disent quand."}
+    inverse_name: is held by
+    inverse_names: {fr: "est détenue par"}
+    from_types: [person]
+    to_types: [identity_document]
+    propose_erase_targets: true
+    attributes:
+      - { key: source, name: Source, names: {fr: "Source"}, kind: text, max_len: 1000 }
+      - { key: note, name: Note, names: {fr: "Note"}, kind: text, max_len: 2000, classification: personal }
+  - key: bears_name
+    name: bears the name
+    names: {fr: "porte le nom"}
+    inverse_name: is the name of
+    inverse_names: {fr: "est le nom de"}
+    from_types: [person]
+    to_types: [borne_name]
+    propose_erase_targets: true
+    attributes:
+      - { key: kind, name: Kind, names: {fr: "Nature"}, kind: enum, values: [birth, marriage, alias, pseudonym, transliteration, other], labels: {birth: {fr: "Naissance", en: "Birth"}, marriage: {fr: "Mariage", en: "Marriage"}, alias: {fr: "Alias", en: "Alias"}, pseudonym: {fr: "Pseudonyme", en: "Pseudonym"}, transliteration: {fr: "Autre écriture", en: "Other spelling"}, other: {fr: "Autre", en: "Other"}} }
+      - { key: source, name: Source, names: {fr: "Source"}, kind: text, max_len: 1000 }
+  - key: drives
+    name: drives
+    names: {fr: "conduit"}
+    description: "The person was at the wheel or has the use of the vehicle, during the dates of the link. Ownership is another link."
+    descriptions: {fr: "La personne était au volant ou a l'usage du véhicule, pendant les dates du lien. La propriété est un autre lien."}
+    inverse_name: is driven by
+    inverse_names: {fr: "est conduit par"}
+    from_types: [person]
+    to_types: [vehicle]
+    attributes:
+      - { key: source, name: Source, names: {fr: "Source"}, kind: text, max_len: 1000 }
+  - key: has_plate
+    name: has the plate
+    names: {fr: "a pour plaque"}
+    inverse_name: is the plate of
+    inverse_names: {fr: "est la plaque de"}
+    from_types: [vehicle]
+    to_types: [identifier]
+    one_target: true
+    attributes:
+      - { key: source, name: Source, names: {fr: "Source"}, kind: text, max_len: 1000 }
   - key: occurred_at
     name: occurred at
     names: {fr: "s'est produit à"}
@@ -393,6 +502,19 @@ link_types:
     inverse_names: {fr: "est contredit par"}
     from_types: [claim]
     to_types: [hypothesis, claim]
+flows:
+  - name: "Investigation · same person"
+    note: "When a person or one of their links changes, compares them with the other people of the same case and proposes that two records are one person: same identity document, or two weaker clues such as a close name and a vehicle. A different birth date, or two distant places at the same time, withdraws the proposal. Only in a case whose processing basis is declared. A person always decides, on the page To validate."
+    graph:
+      nodes:
+        - { id: changed, kind: ontology_trigger, config: { object_type: person, on: [object, link], link_types: [holds_document, uses_identifier, drives, located_at, bears_name, in_case, involves], skip_own: true }, outputs: [{ port: 0, targets: [match] }] }
+        - { id: match, kind: identity_match, config: { object_type: person } }
+  - name: "Investigation · same organization"
+    note: "When an organization or one of its links changes, looks for other records of it: a close name with a shared identifier or registered address. Proposes the link, a person decides on the page To validate. Tick Automatic in the node to link at once the pairs a strong clue holds."
+    graph:
+      nodes:
+        - { id: changed, kind: ontology_trigger, config: { object_type: organization, on: [object, link], link_types: [uses_identifier, located_at], skip_own: true }, outputs: [{ port: 0, targets: [match] }] }
+        - { id: match, kind: identity_match, config: { object_type: organization } }
 page_templates:
   - key: five_whys
     name: 5 whys

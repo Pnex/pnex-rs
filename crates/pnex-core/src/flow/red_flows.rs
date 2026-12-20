@@ -457,6 +457,13 @@ pub fn to_red_flows_json_with(
                 "pnex_version": meta.version_number,
                 "pnex_org_id": meta.org_id,
             }),
+            FlowNodeKind::IdentityMatch { .. } => serde_json::json!({
+                "type": "pnex-identity-match",
+                "pnex_node_id": n.id,
+                "pnex_flow_id": meta.flow_id,
+                "pnex_version": meta.version_number,
+                "pnex_org_id": meta.org_id,
+            }),
             FlowNodeKind::DocumentText { .. } => serde_json::json!({
                 "type": "pnex-document-text",
                 "pnex_node_id": n.id,

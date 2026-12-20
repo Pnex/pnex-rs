@@ -13,6 +13,9 @@ pub const ORGANIZATION: &str = "organization";
 pub const ORG_UNIT: &str = "org_unit";
 pub const PLACE: &str = "place";
 pub const IDENTIFIER: &str = "identifier";
+pub const IDENTITY_DOCUMENT: &str = "identity_document";
+pub const BORNE_NAME: &str = "borne_name";
+pub const VEHICLE: &str = "vehicle";
 pub const STATEMENT: &str = "statement";
 pub const HYPOTHESIS: &str = "hypothesis";
 pub const CLAIM: &str = "claim";
@@ -41,6 +44,9 @@ pub const OBJECT: &[&str] = &[
     ORG_UNIT,
     PLACE,
     IDENTIFIER,
+    IDENTITY_DOCUMENT,
+    BORNE_NAME,
+    VEHICLE,
     STATEMENT,
     HYPOTHESIS,
     CLAIM,

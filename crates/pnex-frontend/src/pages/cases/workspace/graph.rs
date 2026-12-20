@@ -75,7 +75,15 @@ pub(super) fn family(type_key: &str) -> &'static str {
         r::PIECE
     } else if is(r::CLAIM) || is(r::HYPOTHESIS) || is(r::STATEMENT) {
         r::CLAIM
-    } else if is(r::IDENTIFIER) {
+    } else if [
+        r::IDENTIFIER,
+        r::IDENTITY_DOCUMENT,
+        r::BORNE_NAME,
+        r::VEHICLE,
+    ]
+    .into_iter()
+    .any(is)
+    {
         r::IDENTIFIER
     } else {
         "other"

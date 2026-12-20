@@ -67,6 +67,9 @@ pub struct OntologyQueryConfig {
     /// Each row carries its external ids, system → id (D369).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub with_external_ids: bool,
+    /// The records of one real entity are read as one (ontology.md D1404).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub resolve_identity: bool,
 }
 
 /// `ontology_aggregate`: numbers over the objects of one type matching the
@@ -227,6 +230,83 @@ pub struct LinkUpsertConfig {
     /// identity (Shan, 2026-12-03). Empty: the link is the pair's.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub link_key: String,
+}
+
+/// `identity_match` (ontology.md D1405): weighs the clues the type declares between
+/// `msg.payload.object_id` and the other objects of the type, and proposes `same_as`.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct IdentityMatchConfig {
+    #[serde(default)]
+    pub object_type: String,
+    /// A pair with a strong clue and none against is linked at once. Never between two
+    /// people, nor when both already stand for several records: a person decides.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub automatic: bool,
+    /// Who decides and by when (proposals.md D1063).
+    #[serde(default, skip_serializing_if = "Routing::is_empty")]
+    pub routing: Routing,
+}
+
+impl IdentityMatchConfig {
+    pub fn check(&self) -> Option<(&'static str, String)> {
+        if !self.object_type.is_empty() && !valid_key(&self.object_type) {
+            return bad("identity_match_invalid", "invalid object type key");
+        }
+        self.routing
+            .check()
+            .and_then(|f| bad("identity_match_invalid", &format!("invalid routing.{f}")))
+    }
+
+    pub fn check_deployable(&self) -> Option<(&'static str, String)> {
+        if self.object_type.is_empty() {
+            return bad("ontology_node_unset", "pick an object type");
+        }
+        self.check()
+    }
+}
+
+/// `POST /internal/flow/ontology/match`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FlowMatchRequest {
+    pub node: FlowNodeRef,
+    pub object_id: String,
+}
+
+/// What became of one other record (ontology.md D1405).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MatchOutcome {
+    /// Waits for a decision, or was accepted by `automatic`.
+    Proposed,
+    /// A clue against: the open proposal, if any, is withdrawn.
+    Contradicted,
+    /// The clues that held its open proposal are gone: it is withdrawn.
+    Withdrawn,
+    /// Judged before: rejected, parted by a person, or said to be different.
+    Judged,
+    /// Another pair of records of the same two entities already waits for a decision.
+    Waiting,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MatchPair {
+    pub object_id: String,
+    pub outcome: MatchOutcome,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proposal_id: Option<String>,
+    /// Property or link type of each clue, `name` for close names.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub strong: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub weak: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub against: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct MatchReport {
+    pub object_id: String,
+    pub pairs: Vec<MatchPair>,
 }
 
 /// A routing only goes with `propose` and keeps its delays in range (D1063).
@@ -449,6 +529,9 @@ pub struct FlowQueryRow {
     /// System → external id, for the node's `with_external_ids` (D369).
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub external_ids: std::collections::BTreeMap<String, String>,
+    /// The key shared by the records of one entity, for the node's `resolve_identity`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub identity: Option<String>,
 }
 
 /// `POST /internal/flow/ontology/upsert`.

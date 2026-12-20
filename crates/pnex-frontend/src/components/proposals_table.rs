@@ -28,6 +28,32 @@ pub fn label(prefix: &str, value: &str) -> String {
         .unwrap_or_else(|_| value.to_string())
 }
 
+/// The evidence of a proposal, one line each. It is untrusted text (a site, a model): shown
+/// as text only.
+pub fn evidence_lines(p: &ProposalView) -> Vec<String> {
+    let clues = |v: &serde_json::Value| -> String {
+        let one = |c: &serde_json::Value| {
+            let names = serde_json::from_value(c["names"].clone()).unwrap_or_default();
+            let name = c["name"].as_str().filter(|n| !n.is_empty());
+            crate::components::ontology::tr(name.or(c["key"].as_str())?, &names).into()
+        };
+        let list: Vec<String> = v.as_array().into_iter().flatten().filter_map(one).collect();
+        list.join(", ")
+    };
+    match &p.evidence {
+        serde_json::Value::Object(m) => m
+            .iter()
+            .map(|(k, v)| match k.as_str() {
+                "strong_clues" if v.is_array() => t!("proposals-clues-strong", clues : clues(v)),
+                "weak_clues" if v.is_array() => t!("proposals-clues-weak", clues : clues(v)),
+                _ => format!("{}: {}", k.replace('_', " "), text(v)),
+            })
+            .collect(),
+        serde_json::Value::Null => Vec::new(),
+        v => vec![text(v)],
+    }
+}
+
 /// `object_id`: only the proposals about it; `origin`: only those of this origin prefix
 /// (an agent's, D785); `hide_empty`: render nothing when there is none (object pages).
 #[component]
@@ -110,16 +136,7 @@ pub fn ProposalsTable(
                     .iter()
                     .map(|(k, v)| format!("{}: {}", k.replace('_', " "), text(v)))
                     .collect();
-                // Evidence is untrusted text (a site, a model): shown as text only.
-                let evidence: Vec<String> = p
-                    .evidence
-                    .as_object()
-                    .map(|m| {
-                        m.iter()
-                            .map(|(k, v)| format!("{}: {}", k.replace('_', " "), text(v)))
-                            .collect()
-                    })
-                    .unwrap_or_default();
+                let evidence = evidence_lines(p);
                 rsx! {
                     span { class: "text-xs text-slate", "{pairs.join(\" · \")}" }
                     for (i, e) in evidence.into_iter().enumerate() {

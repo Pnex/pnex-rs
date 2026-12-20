@@ -328,6 +328,7 @@ async fn erase_in<C: ConnectionTrait>(
         ))
         .await?;
     }
+    super::matching::forget(db, org_id, row.id).await?;
     // A pipeline's kept base holds the values it wrote: its next run compares
     // to the ontology instead (pipelines.md D1050).
     db.execute_raw(Statement::from_sql_and_values(

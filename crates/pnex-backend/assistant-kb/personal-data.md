@@ -8,7 +8,7 @@ err_codes: prospecting-opposed, access-denied
 tools:
 tags: personal data, données personnelles, GDPR, RGPD, objection, opposition, erasure, effacement, right to be forgotten, droit à l'effacement, retention, conservation, durée de conservation, legal basis, base légale, masked, masqué, hidden, caviardé, sensitive, sensible, role, rôle
 ---
-Some properties are classified **personal** or **sensitive** by the pack that ships them: a person's name, aliases, role and notes, the value of an identifier (e-mail, phone, account), the position held at a company, the persona or the role in an opportunity.
+Some properties are classified **personal** or **sensitive** by the pack that ships them: a person's name, birth date, role and notes, an identity document, a name borne, the value of an identifier (e-mail, phone, account), the position held at a company, the persona or the role in an opportunity.
 
 ## Masked fields
 A role without the permission **Personal data · View** sees a person's name replaced by `••••` and the first characters of its id, and the personal properties and link attributes left out; the page shows *Masked* in their place and saving it leaves them as they are. **Sensitive data · View** is given to administrators only. Give or take these permissions on the **Access** page with a custom role (for instance a deny on personal data for a partner). The graph and the hierarchy still show names for now.

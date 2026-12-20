@@ -10,6 +10,7 @@ pub mod action;
 pub mod aggregate;
 pub mod api;
 pub mod check;
+pub mod clue;
 pub mod external;
 pub mod flow;
 pub mod graph;
@@ -168,6 +169,10 @@ pub struct ObjectTypeDef {
     /// be installed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub never_linked_to: Vec<String>,
+    /// What says that two objects of this type are one real entity, or are not
+    /// (ontology.md D1405): read by the flow node `identity_match`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub clues: Vec<clue::Clue>,
 }
 
 /// Properties holding the dates of a fact (D915). A read at an instant
@@ -398,6 +403,7 @@ impl ObjectTypeDef {
             return Err(("role".into(), FIELD_INVALID.into()));
         }
         schema::check_defs(&self.properties, "properties", known)?;
+        clue::check(&self.clues, &self.properties)?;
         let kind_of = |key: &Option<String>| {
             key.as_ref().map(|k| {
                 self.properties
@@ -512,6 +518,7 @@ pub fn system_object_types() -> Vec<ObjectTypeDef> {
         times: Default::default(),
         role: None,
         never_linked_to: Vec::new(),
+        clues: Vec::new(),
     };
     vec![
         leaf(KIND_DEVICE),

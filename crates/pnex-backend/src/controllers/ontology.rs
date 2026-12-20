@@ -193,6 +193,11 @@ pub(crate) fn onto_error(e: OntologyError) -> Result<Response> {
             err_codes::ONTOLOGY_IDENTITY_CONFLICT,
             "These objects would be both the same entity and different ones; close the link that is wrong first.",
         ),
+        OntologyError::IdentityPerson => coded(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_IDENTITY_PERSON,
+            "Only a person may say that these objects are one entity: propose the link instead.",
+        ),
         OntologyError::Erased => coded(
             StatusCode::CONFLICT,
             err_codes::ONTOLOGY_ERASED,
@@ -1691,18 +1696,24 @@ fn changes_unavailable() -> Error {
         (status = 400, description = "Invalid field (field → token), or `ontology-link-not-allowed`", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`ontology-write-forbidden`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found` (link type or object)", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-link-cardinality` (an open link already takes this place), `ontology-identity-conflict` (`same_as` and `different_from` would contradict each other), `ontology-already-exists`, `ontology-erased` (an end was erased), `prospecting-opposed`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`ontology-link-cardinality` (an open link already takes this place), `ontology-identity-conflict` (`same_as` and `different_from` would contradict each other), `ontology-identity-person` (only a person may write this `same_as`), `ontology-already-exists`, `ontology-erased` (an end was erased), `prospecting-opposed`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
 async fn create_link(
     State(ctx): State<AppContext>,
     org: OrgContext,
+    mcp: Option<axum::Extension<crate::services::mcp::FromMcp>>,
     Json(input): Json<LinkInput>,
 ) -> Result<Response> {
+    let mut actor = actor(&org);
+    // A model wrote it, not the person whose key it holds (D1405).
+    if mcp.is_some() && input.link_type == pnex_core::ontology::REL_SAME_AS {
+        actor.source_ref = format!("mcp:{}", org.auth.user.id);
+    }
     let r: onto::Result<_> = changes::deferred(async {
         let txn = ctx.db.begin().await?;
-        let v = links::create(&txn, org.org.id, &actor(&org), &input).await?;
+        let v = links::create(&txn, org.org.id, &actor, &input).await?;
         txn.commit().await?;
         changes::flush();
         Ok(v)

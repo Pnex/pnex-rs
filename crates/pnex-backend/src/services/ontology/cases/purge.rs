@@ -1,5 +1,5 @@
-//! Retention of an archived case (cases.md K16): the persons and
-//! identifiers it gathered that no other case and no other open link
+//! Retention of an archived case (cases.md K16): the persons and what
+//! names them (identifiers, papers, names, vehicles) it gathered that no other case and no other open link
 //! hold are proposed for purge. Purging deletes them for real (the one
 //! exception to "archive, never delete", D179): the object row, every
 //! link to or from it, its ranges, labels and containment, and the frozen
@@ -20,7 +20,13 @@ use super::case_of;
 use pnex_core::ontology::roles;
 
 /// Roles of the types holding personal data that a case retention purges.
-const PERSONAL: [&str; 2] = [roles::PERSON, roles::IDENTIFIER];
+const PERSONAL: [&str; 5] = [
+    roles::PERSON,
+    roles::IDENTIFIER,
+    roles::IDENTITY_DOCUMENT,
+    roles::BORNE_NAME,
+    roles::VEHICLE,
+];
 
 /// Personal objects held by this case only. The case holds an object that
 /// is (or was) one of its undated pieces or attached to one of its events.
@@ -34,7 +40,10 @@ pub async fn candidates(
 ) -> Result<Vec<ObjectRef>> {
     case_of(db, org_id, case_id).await?;
     let s = schema(db, org_id).await?;
-    let personal = PERSONAL.map(|r| s.type_key(r).unwrap_or_default().to_string());
+    let personal: Vec<String> = PERSONAL
+        .iter()
+        .filter_map(|r| s.type_key(r).map(str::to_string))
+        .collect();
     let rows = db
         .query_all_raw(Statement::from_sql_and_values(
             DatabaseBackend::Postgres,
@@ -45,7 +54,7 @@ pub async fn candidates(
                            UNION SELECT e.target_object_id FROM resource_edges e JOIN ev ON e.source_object_id = ev.id \
                            WHERE e.org_id = $1 AND e.relation = 'involves') \
              SELECT o.id, o.type_key, o.title, o.native_id FROM objects o \
-             WHERE o.org_id = $1 AND o.type_key IN ($3, $4) AND o.id IN (SELECT id FROM held) \
+             WHERE o.org_id = $1 AND o.type_key = ANY($3) AND o.id IN (SELECT id FROM held) \
                AND NOT EXISTS (SELECT 1 FROM resource_edges m WHERE m.org_id = $1 AND m.relation = 'in_case' \
                                AND m.source_object_id = o.id AND m.target_object_id <> $2) \
                AND NOT EXISTS (SELECT 1 FROM resource_edges i JOIN resource_edges c \
@@ -59,12 +68,7 @@ pub async fn candidates(
                                  AND (CASE WHEN e.source_object_id = o.id THEN e.target_object_id \
                                       ELSE e.source_object_id END) NOT IN (SELECT id FROM held)) \
              ORDER BY o.title",
-            [
-                org_id.into(),
-                case_id.into(),
-                personal[0].clone().into(),
-                personal[1].clone().into(),
-            ],
+            [org_id.into(), case_id.into(), personal.into()],
         ))
         .await?;
     Ok(rows
@@ -125,6 +129,7 @@ pub async fn purge(
                 .await?;
             }
             super::snapshots::forget(&txn, org_id, id).await?;
+            super::super::matching::forget(&txn, org_id, id).await?;
             // The journal records the purge, never the purged data again.
             changes::write(
                 &txn,

@@ -25,6 +25,7 @@ mod identity;
 pub mod imports;
 pub mod link_types;
 pub mod links;
+mod matching;
 pub mod objects;
 pub mod opposition;
 pub mod outbox;
@@ -87,6 +88,10 @@ pub enum OntologyError {
     /// Two objects would be both one entity and different ones (D1403).
     #[error("identity conflict")]
     IdentityConflict,
+    /// `same_as` between two people, or between two groups of several records, written by
+    /// something else than a person (D1405).
+    #[error("identity needs a person")]
+    IdentityPerson,
     /// `corroborated` needs two pieces of distinct origins (cases.md K7).
     #[error("claim unsourced")]
     ClaimUnsourced,

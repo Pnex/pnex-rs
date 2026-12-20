@@ -570,6 +570,7 @@ pub const NODE_DOCS: &[NodeDoc] = &[
             ("output", "each (default: one message per object) | array (one message, payload = list)"),
             ("traverse", "[{link_type, direction: out|in}] up to 4 steps: the rows are the objects reached (certification code in [...] then accredited_for in = its partners)"),
             ("with_links", "up to 8 link types joined to each row, both directions, open links only (200 per type)"),
+            ("resolve_identity", "bool: objects joined by same_as links are read as one entity: the other records of a match join the result, at each traversal step, and each filter may be met by a different record of the entity; msg.object.identity (output array: identity on each object) = the key its records share, absent when it has no other record"),
             ("with_external_ids", "bool: each row carries its ids in outside systems, msg.object.external_ids = {system: id} (output array: external_ids on each object)"),
         ],
         notes: "Each output message: payload = the object's properties, msg.object = {id, type, title, version}, msg.links = {link_type: [{direction: out|in, attributes, valid_from, other: {id, type, title, properties}}]} for with_links, msg.today (YYYY-MM-DD) and msg.now (RFC 3339) of the run; with output array, payload = [{id, title, version, properties, links}]. Other fields of the incoming message are kept: an array query then an each query joins two sets in a function. Dates compare as text (ISO dates sort right). Feed object_upsert with msg.object_id = msg.object.id to update what was read.",
@@ -618,7 +619,7 @@ pub const NODE_DOCS: &[NodeDoc] = &[
         kind: "link_upsert",
         summary: "Opens a typed ontology link between two objects (or updates its attributes when it is already open), or closes it. One output port.",
         config: &[
-            ("link_type", "link type key, must exist at deploy"),
+            ("link_type", "link type key, must exist at deploy. same_as between two people, or between two groups of several records, is never written by a flow: use propose, or the identity_match node"),
             ("close", "bool: close the open link instead of opening it; the message's attributes are merged first (a reason, who decided)"),
             ("skip_closed", "bool: when this pair has a closed link and none open, answer that closed link (valid_to set) instead of opening a new one — a candidate a human rejected is never proposed again"),
             ("propose", "bool: a new link becomes a proposal on the To validate page instead of a live link (msg.payload.confidence 0..=100 and msg.payload.evidence, an object shown to the human, kept with it); an open link still gets its attributes. Output msg.link = {proposed: true, proposal_id} (null when the same values were already proposed or rejected; the same values sent again with evidence while still to validate refresh its evidence and confidence). With msg.payload.accept = a rule text (e.g. \"<pack>.<setting> >= 80 (score 92)\"), the proposal is accepted at once by that rule, shown as Automatic with the rule; a value rejected before stays rejected, and a refused write leaves it to validate"),
@@ -629,6 +630,16 @@ pub const NODE_DOCS: &[NodeDoc] = &[
             ("link_key", "empty or \"@external:<system>\": the link itself is named by msg.payload.link_external_id, its id in that outside system; found between other ends it is closed and the new pair takes the identity; refuses propose"),
         ],
         notes: "msg.payload = {source_id, target_id, attributes?, valid_from?} (object ids), or source_external_id / target_external_id for an end keyed @external. Closing keeps the link in the history. Output: msg.link = the link (valid_to set when skip_closed answered a closed one). Cardinality rules of the link type apply (a second open link where only one is allowed is refused).",
+    },
+    NodeDoc {
+        kind: "identity_match",
+        summary: "Looks for other objects of the same type that stand for the same real entity as msg.payload.object_id, from the clues the type declares (same document, same vehicle, close name, different birth date), and proposes a same_as link that a person accepts on the To validate page. Wire it after an ontology_trigger on the type. One output port.",
+        config: &[
+            ("object_type", "object type key, must exist at deploy and declare clues (a pack does)"),
+            ("automatic", "bool, default false: a pair with a strong clue and none against is linked at once, shown as Automatic. Never between two people, nor when both already stand for several records: those always wait for a person"),
+            ("routing", "object: who decides and by when, as link_upsert"),
+        ],
+        notes: "msg.payload = {object_id} (what ontology_trigger emits). One strong clue, or two weak ones, makes a proposal, whose reason names what both share. One clue against withdraws the open proposal. A clue that more than 10 entities share (the phone of a switchboard) counts for nothing. A close name never finds a pair alone: it weighs one found by another clue. Two people are compared only when both are in one case whose processing basis is declared. A pair rejected, parted or said to be different by a person is never proposed again. Output: msg.payload = {object_id, pairs: [{object_id, outcome: proposed|contradicted|withdrawn|judged|waiting, proposal_id?, strong: [...], weak: [...], against: [...]}]}. Shares the 600 writes a minute budget of object_upsert.",
     },
     NodeDoc {
         kind: "check_record",

@@ -289,7 +289,7 @@ Un gel enregistre l'export `pnex.case/1`, les propositions examinées et les tra
 
 `GET /cases/{id}/export` rend le dossier en `pnex.case/1`. L'UI rend le Markdown dans la langue du lecteur. `POST /cases/import` recrée un dossier dans la même org : les objets absents sont listés, jamais recréés (R1).
 
-La purge vise un dossier archivé. Les candidats sont les `person` et `identifier` qu'aucun autre dossier ni lien extérieur ne tient. La purge supprime l'objet, ses liens, ses plages, ses étiquettes, son profil vocal et les gels qui le citent. C'est la seule exception à la fermeture des liens (D179). Les copies déjà dans le journal O2 restent jusqu'à sa rétention.
+La purge vise un dossier archivé. Les candidats sont les personnes et ce qui les nomme (identifiants, pièces d'identité, noms portés, véhicules) qu'aucun autre dossier ni lien extérieur ne tient. La purge supprime l'objet, ses liens, ses plages, ses étiquettes, son profil vocal et les gels qui le citent. C'est la seule exception à la fermeture des liens (D179). Les copies déjà dans le journal O2 restent jusqu'à sa rétention.
 
 ### 3.11 Enquête média
 

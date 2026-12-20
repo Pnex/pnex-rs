@@ -27,8 +27,8 @@ use pnex_flow_macro::*;
 use pnex_core::ontology::api::PropertyFilter;
 use pnex_core::ontology::check::{CheckRecordAck, CheckRecordRequest, CheckRun};
 use pnex_core::ontology::flow::{
-    resolve_value, FlowLinkRequest, FlowNodeRef, FlowOutboxRequest, FlowQueryReply,
-    FlowQueryRequest, FlowUpsertAck, FlowUpsertRequest, QueryOutput,
+    resolve_value, FlowLinkRequest, FlowMatchRequest, FlowNodeRef, FlowOutboxRequest,
+    FlowQueryReply, FlowQueryRequest, FlowUpsertAck, FlowUpsertRequest, QueryOutput,
 };
 use pnex_core::vision::{NodeStatus, NodeStatusLevel, NODE_STATUS_FORMAT};
 
@@ -293,7 +293,7 @@ impl OntologyQueryNode {
                 serde_json::json!({
                     "id": r.object.id, "type": r.object.type_key, "title": r.object.title,
                     "version": r.object.version, "properties": r.object.properties,
-                    "links": r.links, "external_ids": r.external_ids,
+                    "links": r.links, "external_ids": r.external_ids, "identity": r.identity,
                 })
             })
             .collect();
@@ -321,7 +321,7 @@ impl OntologyQueryNode {
                             "object".into(),
                             Variant::from(serde_json::json!({
                                 "id": o["id"], "type": o["type"], "title": o["title"], "version": o["version"],
-                                "external_ids": o["external_ids"],
+                                "external_ids": o["external_ids"], "identity": o["identity"],
                             })),
                         );
                     }
@@ -744,6 +744,20 @@ payload_node!(
     }
 );
 
+payload_node!(
+    IdentityMatchNode,
+    "pnex-identity-match",
+    "/ontology/match",
+    |node, p: Value| {
+        p.get("object_id")
+            .and_then(Value::as_str)
+            .map(|id| FlowMatchRequest {
+                node,
+                object_id: id.to_string(),
+            })
+    }
+);
+
 // ───────────────────────────── link-upsert ─────────────────────────────
 
 #[flow_node("pnex-link-upsert", red_name = "pnex-link-upsert")]
@@ -865,6 +879,7 @@ run_each!(CheckRecordNode);
 run_each!(DocumentTextNode);
 run_each!(GeoGeocodeNode);
 run_each!(SheetWriteNode);
+run_each!(IdentityMatchNode);
 
 #[cfg(test)]
 mod tests {

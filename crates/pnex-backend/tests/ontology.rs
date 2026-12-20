@@ -700,6 +700,22 @@ async fn the_records_of_one_entity_are_read_as_one() {
         let (titles, keys) = ask(a.clone(), true).await;
         assert_eq!(titles, "A B C");
         assert!(keys[0].is_string() && keys.iter().all(|k| *k == keys[0]), "{keys:?}");
+        // Each filter may be met by another record of the entity; the count says how many there are.
+        for (id, title, props) in [(&ids[0], "A", json!({"role_label": "driver"})), (&ids[2], "C", json!({"notes": "tall"}))] {
+            let (st, e) = call(server, "PUT", &format!("/api/v1/ontology/objects/{id}"), t, org, Some(json!({"title": title, "properties": props, "expected_version": 1}))).await;
+            assert_eq!(st, 200, "{e}");
+        }
+        let split = json!({"type_key": "person", "filters": [{"key": "role_label", "op": "eq", "value": "driver"}, {"key": "notes", "op": "eq", "value": "tall"}]});
+        assert_eq!(ask(split.clone(), false).await.0, "");
+        assert_eq!(ask(split, true).await.0, "A B C");
+        let many = json!({"resolve_identity": true, "filters": vec![json!({"key": "notes", "op": "exists"}); 9]});
+        let (st, r) = call(server, "POST", "/api/v1/ontology/query", t, org, Some(many)).await;
+        assert_eq!(st, 400, "{r}");
+        for (limit, entities) in [(100, 6), (2, 6)] {
+            let q = json!({"type_key": "person", "resolve_identity": true, "limit": limit});
+            let (_, r) = call(server, "POST", "/api/v1/ontology/query", t, org, Some(q)).await;
+            assert_eq!((&r["count"], &r["entities"]), (&json!(8), &json!(entities)), "{r}");
+        }
         let used = json!({"ids": [ids[0]], "traverse": [{"link_type": "uses_identifier"}]});
         assert_eq!(ask(used.clone(), false).await.0, "");
         assert_eq!(ask(used, true).await.0, "phone");
@@ -735,6 +751,250 @@ async fn the_records_of_one_entity_are_read_as_one() {
         let (st, e) = call(server, "POST", &format!("/api/v1/ontology/links/{ab}/close"), t, org, Some(json!({}))).await;
         assert_eq!(st, 200, "{e}");
         assert_eq!(ask(a, true).await.0, "A");
+    })
+    .await;
+}
+
+/// Deploys a flow of one `identity_match` node per configuration, `m0`, `m1`…
+async fn deploy_matching(db: &DatabaseConnection, org: i64, configs: &[Value]) -> i64 {
+    use pnex_backend::models::_entities::{flow_versions, flows};
+    use sea_orm::{ActiveModelTrait, Set};
+    let flow = flows::ActiveModel {
+        name: Set("matching".into()),
+        status: Set(pnex_core::FLOW_STATUS_DEPLOYED.into()),
+        org_id: Set(org),
+        ..Default::default()
+    }
+    .insert(db)
+    .await
+    .unwrap();
+    let nodes: Vec<Value> = configs
+        .iter()
+        .enumerate()
+        .map(|(i, c)| json!({"id": format!("m{i}"), "kind": "identity_match", "config": c}))
+        .collect();
+    let version = flow_versions::ActiveModel {
+        source_ref: Set("test".into()),
+        flow_id: Set(flow.id),
+        version_number: Set(1),
+        graph: Set(json!({ "nodes": nodes })),
+        ..Default::default()
+    }
+    .insert(db)
+    .await
+    .unwrap();
+    let id = flow.id;
+    let mut am: flows::ActiveModel = flow.into();
+    am.deployed_version_id = Set(Some(version.id));
+    am.update(db).await.unwrap();
+    id
+}
+
+/// D1405, D1406: the clues a pack declares propose `same_as`; what says the opposite takes the
+/// proposal back; a person decides, once, and a machine never joins two people.
+#[tokio::test]
+#[serial]
+async fn clues_propose_that_two_records_are_one_entity() {
+    with_app(|server, env| async move {
+        let (server, t) = (&server, env.alice.as_str());
+        let org = personal_org(server, t).await;
+        let (st, v) = call(server, "POST", "/api/v1/ontology/packs/investigation/install", t, org, None).await;
+        assert_eq!(st, 200, "{v}");
+        unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", "tok-match") };
+        let flow = deploy_matching(&env.db, org, &[
+            json!({"object_type": "person"}),
+            json!({"object_type": "organization", "automatic": true}),
+            json!({"object_type": "person", "automatic": true}),
+        ]).await;
+        let new = |ty: &'static str, title: &'static str, props: Value| async move {
+            object(server, t, org, ty, title, props).await["id"].as_str().unwrap().to_string()
+        };
+        let join = |ty: &'static str, from: &str, to: &str, attributes: Value| {
+            let body = json!({"link_type": ty, "source_id": from, "target_id": to, "attributes": attributes});
+            async move {
+                let (st, l) = link(server, t, org, body).await;
+                assert_eq!(st, 201, "{l}");
+                l["id"].as_i64().unwrap()
+            }
+        };
+        // `(status, pairs)` of one run of node `m<node>` about an object.
+        let run = |node: usize, id: &str| {
+            let body = json!({"node": {"org_id": org, "flow_id": flow, "version": 1, "node_id": format!("m{node}")}, "object_id": id});
+            async move {
+                let res = server.post("/internal/flow/ontology/match")
+                    .add_header("x-pnex-flow-token", "tok-match").json(&body).await;
+                assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+                res.json::<Value>()["pairs"].as_array().unwrap().clone()
+            }
+        };
+        let inbox = || async move {
+            let (_, l) = call(server, "GET", "/api/v1/proposals?status=proposed", t, org, None).await;
+            l["results"].as_array().unwrap().clone()
+        };
+
+        let case = new("case", "Ring", json!({"status": "open", "legal_basis": "contract"})).await;
+        let a = new("person", "Jean Dupont", json!({})).await;
+        let b = new("person", "Paul Martin", json!({})).await;
+        let passport = new("identity_document", "FR passport", json!({"kind": "passport", "country": "fr", "number": "12 ab-345"})).await;
+        join("holds_document", &a, &passport, json!({})).await;
+        join("holds_document", &b, &passport, json!({})).await;
+        // The same number from another country is another document.
+        new("identity_document", "BE passport", json!({"kind": "passport", "country": "be", "number": "12 ab-345"})).await;
+
+        // Outside a case whose basis is declared, two people are never compared (K38).
+        assert!(run(0, &a).await.is_empty());
+        join("in_case", &a, &case, json!({})).await;
+        assert!(run(0, &a).await.is_empty());
+        let bare = new("case", "No basis", json!({"status": "open"})).await;
+        assert!(!bare.is_empty());
+        join("in_case", &b, &case, json!({})).await;
+
+        // One strong clue is a proposal, the same from either end.
+        let pairs = run(0, &a).await;
+        assert_eq!(pairs.len(), 1, "{pairs:?}");
+        assert_eq!((&pairs[0]["outcome"], &pairs[0]["strong"]), (&json!("proposed"), &json!(["holds_document"])), "{pairs:?}");
+        run(0, &b).await;
+        let open = inbox().await;
+        assert_eq!(open.len(), 1, "{open:?}");
+        assert_eq!(open[0]["type_key"], "same_as");
+        assert!(open[0]["values"]["reason"].as_str().unwrap().contains("FR passport"), "{open:?}");
+        assert_eq!(open[0]["evidence"]["strong_clues"][0]["key"], "holds_document", "{open:?}");
+        assert!(!open[0]["evidence"].to_string().contains("FR passport"), "no value in the evidence: {open:?}");
+
+        // Two birth dates say the opposite: it goes; without them, it comes back.
+        let set = |id: String, title: &'static str, props: Value| async move {
+            let (_, o) = call(server, "GET", &format!("/api/v1/ontology/objects/{id}"), t, org, None).await;
+            let version = o.get("version").or_else(|| o["object"].get("version")).unwrap().clone();
+            let (st, e) = call(server, "PUT", &format!("/api/v1/ontology/objects/{id}"), t, org,
+                Some(json!({"title": title, "properties": props, "expected_version": version}))).await;
+            assert_eq!(st, 200, "{e}");
+        };
+        set(a.clone(), "Jean Dupont", json!({"birth_date": "1980-01-02"})).await;
+        set(b.clone(), "Paul Martin", json!({"birth_date": "1991-01-02"})).await;
+        let pairs = run(0, &a).await;
+        assert_eq!((&pairs[0]["outcome"], &pairs[0]["against"]), (&json!("contradicted"), &json!(["birth_date"])), "{pairs:?}");
+        assert!(inbox().await.is_empty());
+        set(b.clone(), "Paul Martin", json!({"birth_date": "1980-01-02"})).await;
+        assert_eq!(run(0, &a).await[0]["outcome"], "proposed");
+
+        // A refusal is for good.
+        let open = inbox().await;
+        let (st, e) = call(server, "POST", &format!("/api/v1/proposals/{}/decision", open[0]["id"].as_str().unwrap()), t, org, Some(json!({"decision": "reject", "reason": "stolen"}))).await;
+        assert_eq!(st, 200, "{e}");
+        assert_eq!(run(0, &b).await[0]["outcome"], "judged");
+        assert!(inbox().await.is_empty());
+
+        // One weak clue is not enough, two are: a car, then a name borne.
+        let c = new("person", "Ivan Petrov", json!({})).await;
+        let d = new("person", "Marc Durand", json!({})).await;
+        let car = new("vehicle", "Grey van", json!({})).await;
+        for p in [&c, &d] {
+            join("in_case", p, &case, json!({})).await;
+            join("drives", p, &car, json!({})).await;
+        }
+        assert!(run(0, &c).await.is_empty());
+        let name = new("borne_name", "PETROV Ivan", json!({"name": "PETROV Ivan"})).await;
+        join("bears_name", &d, &name, json!({"kind": "alias"})).await;
+        let pairs = run(0, &c).await;
+        assert_eq!((&pairs[0]["outcome"], &pairs[0]["weak"]), (&json!("proposed"), &json!(["drives", "bears_name"])), "{pairs:?}");
+
+        // Even set to automatic, two people wait for a person, who may accept.
+        assert_eq!(run(2, &c).await[0]["outcome"], "proposed");
+        let open = inbox().await;
+        assert_eq!(open.len(), 1, "{open:?}");
+        let (st, e) = call(server, "POST", &format!("/api/v1/proposals/{}/decision", open[0]["id"].as_str().unwrap()), t, org, Some(json!({"decision": "accept"}))).await;
+        assert_eq!(st, 200, "{e}");
+        assert!(run(0, &c).await.is_empty(), "already one entity");
+
+        // Two distant places at the same time say the opposite of a shared document.
+        let (e, f) = (new("person", "E", json!({})).await, new("person", "F", json!({})).await);
+        let card = new("identity_document", "Card", json!({"kind": "identity_card", "country": "FR", "number": "777"})).await;
+        for (p, city, lat, lon) in [(&e, "Lille", 50.63, 3.06), (&f, "Nice", 43.7, 7.26)] {
+            join("in_case", p, &case, json!({})).await;
+            join("holds_document", p, &card, json!({})).await;
+            let place = new("place", city, json!({"location": {"lat": lat, "lon": lon}})).await;
+            let (st, l) = link(server, t, org, json!({"link_type": "located_at", "source_id": p, "target_id": place, "attributes": {"kind": "seen"},
+                "valid_from": "2026-03-01T10:00:00Z", "valid_to": "2026-03-01T11:00:00Z"})).await;
+            assert_eq!(st, 201, "{l}");
+        }
+        let pairs = run(0, &e).await;
+        assert_eq!((&pairs[0]["outcome"], &pairs[0]["against"]), (&json!("contradicted"), &json!(["located_at"])), "{pairs:?}");
+
+        // Organizations need no case. A number that a crowd shares says nothing.
+        let (g, h) = (new("organization", "Acme Trading", json!({})).await, new("organization", "ACME Tradin", json!({})).await);
+        let phone = new("identifier", "phone", json!({"kind": "phone", "value": "+33600000001"})).await;
+        join("uses_identifier", &g, &phone, json!({})).await;
+        join("uses_identifier", &h, &phone, json!({})).await;
+        let pairs = run(1, &g).await;
+        assert_eq!((&pairs[0]["outcome"], &pairs[0]["weak"]), (&json!("proposed"), &json!(["uses_identifier", "name"])), "{pairs:?}");
+        for i in 0..11 {
+            let o = object(server, t, org, "organization", &format!("Tenant {i}"), json!({})).await;
+            join("uses_identifier", o["id"].as_str().unwrap(), &phone, json!({})).await;
+        }
+        assert_eq!(run(1, &g).await[0]["outcome"], "withdrawn");
+        assert!(inbox().await.is_empty());
+
+        // A judgement written by hand takes the open proposal of the pair back.
+        join("uses_identifier", &e, &phone, json!({})).await;
+        let car = new("vehicle", "Red car", json!({})).await;
+        let x = new("person", "Anna Nowak", json!({})).await;
+        let y = new("person", "Nowak Anna", json!({})).await;
+        for p in [&x, &y] {
+            join("in_case", p, &case, json!({})).await;
+            join("drives", p, &car, json!({})).await;
+        }
+        assert_eq!(run(0, &x).await[0]["outcome"], "proposed");
+        join("different_from", &x, &y, json!({"reason": "twins"})).await;
+        assert_eq!(run(0, &x).await[0]["outcome"], "judged");
+        assert!(inbox().await.is_empty());
+
+        // Nobody but a person joins two people, not even for a period that is over: neither a
+        // model through MCP, nor an agent whose service account accepts its own call.
+        let body = json!({"link_type": "same_as", "source_id": a, "target_id": c, "attributes": {"reason": "guess"}});
+        let mcp = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "ontology_links_create", "arguments": {"body": body}}});
+        let res = server.post("/api/v1/mcp").add_header("Authorization", format!("Bearer {t}"))
+            .add_header("X-Org-Id", org.to_string()).json(&mcp).await;
+        assert!(res.text().contains("ontology-identity-person"), "{}", res.text());
+        let me = env.db.query_one_raw(sea_orm::Statement::from_string(sea_orm::DatabaseBackend::Postgres,
+            format!("SELECT user_id FROM organization_members WHERE org_id = {org} LIMIT 1"))).await.unwrap().unwrap()
+            .try_get::<i64>("", "user_id").unwrap();
+        use pnex_backend::services::ontology::{links, Actor, OntologyError};
+        let mut actor = Actor::manual(me, pnex_backend::models::_entities::sea_orm_active_enums::OrgMemberRole::Owner);
+        actor.source_ref = "proposal:1".into();
+        let mut input: pnex_core::ontology::api::LinkInput = serde_json::from_value(body).unwrap();
+        env.db.execute_unprepared(&format!("UPDATE users SET is_service = true WHERE id = {me}")).await.unwrap();
+        for over in [false, true] {
+            if over {
+                input.valid_from = Some("2026-01-01T00:00:00Z".into());
+                input.valid_to = Some("2026-01-02T00:00:00Z".into());
+            }
+            let r = links::create(&env.db, org, &actor, &input).await;
+            assert!(matches!(r, Err(OntologyError::IdentityPerson)), "{r:?}");
+        }
+        env.db.execute_unprepared(&format!("UPDATE users SET is_service = false WHERE id = {me}")).await.unwrap();
+        links::create(&env.db, org, &actor, &input).await.unwrap();
+
+        // Erasing a person leaves nothing of them in the proposals.
+        let (st, e2) = call(server, "POST", &format!("/api/v1/ontology/objects/{x}/erase"), t, org, None).await;
+        assert_eq!(st, 200, "{e2}");
+        let (_, l) = call(server, "GET", "/api/v1/proposals?status=superseded&limit=100", t, org, None).await;
+        assert!(!l.to_string().contains("Nowak Anna ") && !l["results"].as_array().unwrap().iter()
+            .any(|p| p["values"]["reason"].as_str().is_some_and(|r| r.contains("Nowak"))), "{l}");
+
+        // A case that is closed compares nobody any more.
+        let (_, o) = call(server, "GET", &format!("/api/v1/ontology/objects/{case}"), t, org, None).await;
+        let version = o.get("version").or_else(|| o["object"].get("version")).unwrap().clone();
+        let (st, o) = call(server, "PUT", &format!("/api/v1/ontology/objects/{case}"), t, org, Some(json!({"title": "Ring",
+            "properties": {"status": "archived", "legal_basis": "contract"}, "expected_version": version}))).await;
+        assert_eq!(st, 200, "{o}");
+        assert!(run(0, &e).await.is_empty());
+
+        // An object of another type, or a node that is not deployed, is refused.
+        for (node, id) in [("m1", &a), ("nope", &g)] {
+            let res = server.post("/internal/flow/ontology/match").add_header("x-pnex-flow-token", "tok-match")
+                .json(&json!({"node": {"org_id": org, "flow_id": flow, "version": 1, "node_id": node}, "object_id": id})).await;
+            assert!(res.status_code().is_client_error(), "{}", res.text());
+        }
     })
     .await;
 }
@@ -2195,7 +2455,7 @@ async fn pack_upgrade_keeps_org_additions() {
             .filter_map(|p| p["key"].as_str())
             .collect();
         assert!(
-            props.contains(&"aliases") && props.contains(&"local_id"),
+            props.contains(&"birth_date") && props.contains(&"local_id"),
             "{t}"
         );
         let (_, l) = call(
@@ -2270,7 +2530,8 @@ async fn pack_upgrade_retires_a_dropped_property_unless_it_holds_values() {
             .lines()
             .filter(|l| {
                 !(l.contains("{ key: role_label,")
-                    || (l.contains("{ key: wikidata,") && !l.contains("unique: true")))
+                    || (l.contains("{ key: wikidata,") && !l.contains("unique: true"))
+                    || l.contains("on: link, key: drives, weight: weak"))
             })
             .map(|l| {
                 if l.starts_with("version: ") {
@@ -2308,8 +2569,14 @@ async fn pack_upgrade_retires_a_dropped_property_unless_it_holds_values() {
         assert!(
             props.contains(&"role_label")
                 && !props.contains(&"wikidata")
-                && props.contains(&"aliases"),
+                && props.contains(&"birth_date"),
             "{t}"
+        );
+        // A clue it no longer ships goes too: it would still weigh.
+        let clues = t["def"]["clues"].to_string();
+        assert!(
+            clues.contains("holds_document") && !clues.contains("drives"),
+            "{clues}"
         );
     })
     .await;
@@ -3187,13 +3454,15 @@ async fn archived_case_purges_its_own_persons_only() {
             "title": "Transfer", "occurred": instant("2025-05-02T09:00:00Z"), "attach": [{"object_id": ann["id"]}]
         }))).await;
         assert_eq!(st, 201, "{w}");
-        for o in [&phone, &bob, &dan] {
+        let paper = object(&server, &env.alice, org, "identity_document", "Ann paper", json!({"kind": "passport", "country": "FR", "number": "1"})).await;
+        for o in [&phone, &paper, &bob, &dan] {
             let (st, w) = call(&server, "POST", &format!("/api/v1/cases/{cid}/attach"), &env.alice, org, Some(json!({"object_id": o["id"]}))).await;
             assert_eq!(st, 200, "{w}");
         }
         // Links among held objects do not hold; a link outside or another case does.
         for body in [
             json!({"link_type": "uses_identifier", "source_id": ann["id"], "target_id": phone["id"]}),
+            json!({"link_type": "holds_document", "source_id": ann["id"], "target_id": paper["id"]}),
             json!({"link_type": "knows", "source_id": bob["id"], "target_id": carl["id"]}),
         ] {
             let (st, l) = link(&server, &env.alice, org, body).await;
@@ -3206,7 +3475,7 @@ async fn archived_case_purges_its_own_persons_only() {
         assert_eq!(st, 200, "{cands}");
         let mut titles: Vec<&str> = cands["results"].as_array().unwrap().iter().map(|c| c["title"].as_str().unwrap()).collect();
         titles.sort();
-        assert_eq!(titles, ["Ann", "Ann phone"], "{cands}");
+        assert_eq!(titles, ["Ann", "Ann paper", "Ann phone"], "{cands}");
         let ids: Vec<Value> = cands["results"].as_array().unwrap().iter().map(|c| c["id"].clone()).chain([bob["id"].clone()]).collect();
 
         // Frozen states: the one that names Ann goes with her, the other stays.
@@ -3224,7 +3493,7 @@ async fn archived_case_purges_its_own_persons_only() {
         assert_eq!(st, 200, "{v}");
         // Bob is not a candidate: asking for him purges nothing of his.
         let (st, r) = call(&server, "POST", &url, &env.alice, org, Some(json!({"ids": ids}))).await;
-        assert_eq!((st, r["purged"].as_u64()), (200, Some(2)), "{r}");
+        assert_eq!((st, r["purged"].as_u64()), (200, Some(3)), "{r}");
         let (st, _) = call(&server, "GET", &format!("/api/v1/ontology/objects/{}", ann["id"].as_str().unwrap()), &env.alice, org, None).await;
         assert_eq!(st, 404);
         let (st, _) = call(&server, "GET", &format!("/api/v1/ontology/objects/{}", bob["id"].as_str().unwrap()), &env.alice, org, None).await;

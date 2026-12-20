@@ -216,6 +216,21 @@ test.describe('same entity', { tag: ['@ontology', '@i18n'] }, () => {
   });
 });
 
+test.describe('matching', { tag: ['@ontology', '@flows', '@i18n'] }, () => {
+  test('the flow a pack ships compares the type that declares clues', async ({ app, page, api }) => {
+    const install = () => api.post('/ontology/packs/investigation/install', {});
+    await install().catch(install);
+    const flows = await api.get<any>('/flows?limit=100&search=same%20person');
+    const flow = flows.results.find((f: any) => f.name === 'Investigation · same person');
+    await app.goto(`/flows?id=${flow.id}`);
+    // The canvas cuts a long name; the whole one is in the <title> of the node.
+    const name = page.locator('title').getByText(app.t('flows-palette-identity-match'), { exact: true });
+    await page.locator('g').filter({ has: name }).last().click({ force: true });
+    await expect(page.getByTestId('identity-match-type')).toHaveValue('person');
+    await expect(page.getByTestId('identity-match-automatic')).not.toBeChecked();
+  });
+});
+
 test.describe('type dashboards', { tag: ['@ontology', '@dashboards'] }, () => {
   test('a pump dashboard is drawn for the pump picked by the viewer', async ({ app, page, api, prefix }) => {
     await api.post('/ontology/packs/maintenance/install', {}).catch(() =>

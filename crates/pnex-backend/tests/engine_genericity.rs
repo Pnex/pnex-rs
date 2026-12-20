@@ -77,6 +77,9 @@ const COUPLED: &[(&str, &[&str], &str)] = &[
             "org_unit",
             "place",
             "identifier",
+            "identity_document",
+            "borne_name",
+            "vehicle",
             "statement",
             "hypothesis",
             "claim",
@@ -144,6 +147,7 @@ const COUPLED: &[(&str, &[&str], &str)] = &[
         "the fabric projects its ended runs into its own pack (agents.md D708, D761, D1055); its newest link marks the version to upgrade to",
     ),
     ("pnex-core/src/vision.rs", &["person"], "COCO class name"),
+    ("pnex-runner/src/firecracker.rs", &["drives"], "key of the microVM configuration"),
     (
         "pnex-frontend/src/lexicon_guard.rs",
         &["deal"],

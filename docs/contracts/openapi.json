@@ -6759,6 +6759,47 @@
         ],
         "type": "string"
       },
+      "Clue": {
+        "properties": {
+          "key": {
+            "description": "Property or link type; empty for `name` on the titles alone.",
+            "type": "string"
+          },
+          "on": {
+            "$ref": "#/components/schemas/ClueOn"
+          },
+          "only": {
+            "description": "Only the links that carry these attributes (`{kind: lives}`)."
+          },
+          "weight": {
+            "$ref": "#/components/schemas/ClueWeight"
+          }
+        },
+        "required": [
+          "on",
+          "weight"
+        ],
+        "type": "object"
+      },
+      "ClueOn": {
+        "description": "What a clue compares.",
+        "enum": [
+          "property",
+          "link",
+          "name",
+          "place"
+        ],
+        "type": "string"
+      },
+      "ClueWeight": {
+        "description": "What a clue is worth.",
+        "enum": [
+          "strong",
+          "weak",
+          "against"
+        ],
+        "type": "string"
+      },
       "ClusterItemDto": {
         "description": "Cluster answer item: single POI (`count == 1`, `id` set) or numbered\ncluster (centroid + sample label).",
         "properties": {
@@ -21498,6 +21539,13 @@
             },
             "type": "array"
           },
+          "clues": {
+            "description": "What says that two objects of this type are one real entity, or are not\n(ontology.md D1405): read by the flow node `identity_match`.",
+            "items": {
+              "$ref": "#/components/schemas/Clue"
+            },
+            "type": "array"
+          },
           "description": {
             "description": "What an object of this type stands for (ontology.md D1220), in English: shown under its\nname and given to every AI that reads the object.",
             "type": "string"
@@ -21946,7 +21994,7 @@
             "type": "array"
           },
           "resolve_identity": {
-            "description": "Reads the objects joined by `same_as` links as one real entity (D1404):\nthe start set and every hop also take the other records of each object,\nat no hop. Each filter still tests one record. A row is always one\nrecord, `identity` says which ones go together.",
+            "description": "Reads the objects joined by `same_as` links as one real entity (D1404):\nthe start set and every hop also take the other records of each object,\nat no hop. `text` and each filter may be met by different records of\none entity. A row is always one record, `identity` says which ones go\ntogether.",
             "type": "boolean"
           },
           "text": {
@@ -33342,6 +33390,14 @@
           "count": {
             "format": "int64",
             "type": "integer"
+          },
+          "entities": {
+            "description": "With `resolve_identity`: how many real entities the `count` records stand for; absent\npast 10 000 records.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "rows": {
             "items": {
@@ -98202,7 +98258,7 @@
                 }
               }
             },
-            "description": "`ontology-link-cardinality` (an open link already takes this place), `ontology-identity-conflict` (`same_as` and `different_from` would contradict each other), `ontology-already-exists`, `ontology-erased` (an end was erased), `prospecting-opposed`"
+            "description": "`ontology-link-cardinality` (an open link already takes this place), `ontology-identity-conflict` (`same_as` and `different_from` would contradict each other), `ontology-identity-person` (only a person may write this `same_as`), `ontology-already-exists`, `ontology-erased` (an end was erased), `prospecting-opposed`"
           }
         },
         "security": [

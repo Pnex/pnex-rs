@@ -58,6 +58,7 @@ fn blank(key: &str) -> ObjectTypeDef {
         title_classification: Default::default(),
         times: Default::default(),
         never_linked_to: Vec::new(),
+        clues: Vec::new(),
     }
 }
 

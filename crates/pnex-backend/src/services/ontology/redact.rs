@@ -273,6 +273,7 @@ impl Redaction {
         if marked {
             p.values.clear();
             p.changes.clear();
+            p.evidence = Value::Null;
             return;
         }
         p.values.retain(|k, _| !hidden.contains(k));
@@ -604,6 +605,7 @@ mod tests {
         let s = schema();
         let mut r = QueryResult {
             count: 1,
+            entities: None,
             rows: vec![QueryRow {
                 object: ann(),
                 latest: Default::default(),

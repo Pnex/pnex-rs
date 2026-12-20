@@ -10132,6 +10132,7 @@ dependencies = [
  "sha2 0.11.3",
  "snap",
  "sqlx",
+ "strsim 0.11.1",
  "subtle",
  "tar",
  "tempfile",

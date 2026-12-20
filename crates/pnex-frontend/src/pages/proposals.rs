@@ -592,15 +592,7 @@ fn Detail(
             )
         })
         .collect();
-    // Evidence is untrusted text (a site, a model): shown as text only.
-    let evidence: Vec<String> = match &p.evidence {
-        serde_json::Value::Object(m) => m
-            .iter()
-            .map(|(k, v)| format!("{}: {}", k.replace('_', " "), text(v)))
-            .collect(),
-        serde_json::Value::Null => Vec::new(),
-        v => vec![text(v)],
-    };
+    let evidence = crate::components::proposals_table::evidence_lines(&p);
     let kind = label("proposals-kind", p.kind.as_str());
     let head = headline(&p);
     let gate = gate_note(&p);
