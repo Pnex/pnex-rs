@@ -15,6 +15,10 @@ pub const KIND: &str = "DetectionRule";
 pub const DOCUMENT_MAX_BYTES: usize = 512 * 1024;
 pub const VALUES_MAX: usize = 1000;
 pub const VALUE_MAX_CHARS: usize = 1024;
+/// An event the server tries rules on: theirs take a few KB.
+pub const EVENT_MAX_BYTES: usize = 256 * 1024;
+/// The name of a field a rule reads.
+pub const FIELD_MAX_BYTES: usize = 256;
 
 pub type DetectionDoc = Manifest<DetectionSpec>;
 

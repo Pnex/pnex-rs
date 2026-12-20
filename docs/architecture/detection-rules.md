@@ -163,7 +163,7 @@ sequenceDiagram
 - **Contenu d'un constat** : la règle, sa version, l'heure, les champs de groupe de l'abonnement et le compte. L'événement et les champs qui ont déclenché la règle restent chez le client.
 - **Entité absente ou en trop** : un événement sans entité donne un constat sans entité. Au-delà de 10 000 constats par pas, PNeX compte les suivants sous la règle seule. Noyer un flux ne cache donc aucune règle.
 - **Changement de règle** : l'outpost demande les règles toutes les 60 secondes. Le serveur ne les renvoie que si leur empreinte change. Si le serveur ne répond pas, l'outpost garde les règles qu'il a.
-- **Part du serveur** : sur un webhook, les règles d'une org prennent un cœur au plus. Un appel qui demande plus de 5 secondes est refusé (`hook-rules-slow`), et l'émetteur garde ses événements. Les expressions régulières d'un flux prennent 128 Mo au plus.
+- **Part du serveur** : sur un webhook comme dans un essai, les règles d'une org prennent un cœur au plus. Les règles activées d'une org prennent 32 Mo de texte au plus, et un événement 256 Ko. Un appel qui demande plus de 5 secondes est refusé (`hook-rules-slow`), et l'émetteur garde ses événements. Les expressions régulières d'un flux prennent 128 Mo au plus.
 - **Démarrage** : l'outpost n'ouvre pas le flux avant d'avoir reçu les règles. Aucun événement ne passe donc sans elles.
 - **Correspondance de champs** : un flux sans correspondance perd des détections sans erreur visible. L'écran montre donc les champs que les règles actives lisent et que le flux n'a jamais portés.
 - **Auteur** : la licence demande de citer l'auteur de la règle dans chaque message. Le constat, la proposition et la notification portent ce nom.
@@ -252,7 +252,7 @@ Les agents de PNeX lisent des textes venus de tiers. Les mêmes règles peuvent 
 10. Un outpost doit tenir 100 000 événements par seconde avec les règles actives d'un client (Q-SV1). La mesure doit utiliser un mélange réel d'événements.
 11. Une exception ne doit pas passer si un cas de test de la règle échoue.
 12. Aucune réponse automatique ne doit partir d'un constat (D1012).
-13. L'assistant et un client MCP ne doivent ni activer une règle, ni modifier une règle activée.
+13. L'assistant et un client IA, par le MCP ou par son jeton, ne doivent ni activer une règle, ni modifier une règle activée.
 14. Chaque règle reprise doit garder son auteur, son lien d'origine et sa licence.
 
 ## 5. Décisions

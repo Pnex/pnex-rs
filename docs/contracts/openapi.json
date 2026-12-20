@@ -57621,7 +57621,7 @@
         "x-pnex-as-of": "current_only"
       },
       "post": {
-        "description": "Saves the access to an outside PostgreSQL database. The password goes to the vault, either a typed value, which needs `secrets:write`, or a secret picked from it. Requires `connectors:write`, and `datasets:write` with `webhook.series`.",
+        "description": "Saves the access to an outside PostgreSQL database. The password goes to the vault, either a typed value, which needs `secrets:write`, or a secret picked from it. Requires `connectors:write`, and `datasets:write` with `webhook.series`, and `detections:write` to change its `detection`.",
         "operationId": "connectors_create",
         "parameters": [
           {
@@ -57858,7 +57858,7 @@
         "x-pnex-as-of": "current_only"
       },
       "put": {
-        "description": "Replaces the connector, on the version that was read (`expected_version`). An absent `password` keeps the current one, unless the host or port changes: the password must then be given again, so that it never goes to a host its author did not mean it for. Changing how `webhook.series` adds events up starts again at the next step. Requires `connectors:write`, and `datasets:write` with `webhook.series`.",
+        "description": "Replaces the connector, on the version that was read (`expected_version`). An absent `password` keeps the current one, unless the host or port changes: the password must then be given again, so that it never goes to a host its author did not mean it for. Changing how `webhook.series` adds events up starts again at the next step. Requires `connectors:write`, and `datasets:write` with `webhook.series`, and `detections:write` to change its `detection`.",
         "operationId": "connectors_update",
         "parameters": [
           {
@@ -62256,7 +62256,7 @@
         "x-pnex-as-of": "current_only"
       },
       "post": {
-        "description": "Saves version 1 of a rule from its YAML manifest (`apiVersion: pnex.io/v1`, `kind: DetectionRule`, `metadata.name`, `spec` with `enabled`, `values` and `rule`), or from a Sigma rule alone, then kept word for word and not enabled. `spec.values` gives each `%name%` of a template its values; a rule cannot be enabled without them. Requires `detections:write`. A document sent through MCP stays a draft: only a person turns a rule on.",
+        "description": "Saves version 1 of a rule from its YAML manifest (`apiVersion: pnex.io/v1`, `kind: DetectionRule`, `metadata.name`, `spec` with `enabled`, `values` and `rule`), or from a Sigma rule alone, then kept word for word and not enabled. `spec.values` gives each `%name%` of a template its values; a rule cannot be enabled without them. Requires `detections:write`. A document sent by an AI client stays a draft: only a person turns a rule on.",
         "operationId": "detection_rules_create",
         "parameters": [
           {
@@ -62330,6 +62330,16 @@
               }
             },
             "description": "`detection-rule-key-taken` · `detection-rule-limit`"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rules-busy`: the rules of the org take their processor"
           }
         },
         "security": [
@@ -62409,6 +62419,16 @@
               }
             },
             "description": "`access-denied` · `access-denied` (`args.permission` = `detections:write`): the caller's role does not grant it"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rules-busy`: the rules of the org take their processor"
           }
         },
         "security": [
@@ -62571,7 +62591,7 @@
         "x-pnex-as-of": "current_only"
       },
       "patch": {
-        "description": "Adds a version, on the one that was read (`expected_version_number`). `metadata.name`, the `key` of the rule, cannot change. Requires `detections:write`. A document sent through MCP stays a draft: only a person turns a rule on. Nor does it change a rule that is on.",
+        "description": "Adds a version, on the one that was read (`expected_version_number`). `metadata.name`, the `key` of the rule, cannot change. Requires `detections:write`. A document sent by an AI client stays a draft: only a person turns a rule on. Nor does it change a rule that is on.",
         "operationId": "detection_rules_update",
         "parameters": [
           {
@@ -62664,7 +62684,17 @@
                 }
               }
             },
-            "description": "`detection-rule-version-conflict` (args `expected`, `current`)"
+            "description": "`detection-rule-version-conflict` (args `expected`, `current`) · `detection-rule-limit`"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`detection-rules-busy`: the rules of the org take their processor"
           }
         },
         "security": [
@@ -106753,6 +106783,16 @@
               }
             },
             "description": "A subscription this outpost does not announce (`outpost-not-found`)"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The rules of the org are busy (`detection-rules-busy`)"
           }
         },
         "security": [

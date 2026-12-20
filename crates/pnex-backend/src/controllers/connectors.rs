@@ -9,6 +9,7 @@ use axum::Json;
 use loco_rs::controller::{format, ErrorDetail};
 use loco_rs::prelude::*;
 use pnex_core::connectors::ConnectorInput;
+use pnex_core::detection::StreamDetection;
 use pnex_core::err_codes;
 use uuid::Uuid;
 
@@ -32,8 +33,18 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
     <Doc as utoipa::OpenApi>::openapi()
 }
 
-/// The series of a webhook write a Table.
-fn series_need_tables(org: &OrgContext, input: &ConnectorInput) -> Result<()> {
+/// The series of a webhook write a Table, and rules are put on it or taken off as on an
+/// outpost. `had`: the rules it has now.
+fn series_need(
+    org: &OrgContext,
+    input: &ConnectorInput,
+    had: Option<&StreamDetection>,
+) -> Result<()> {
+    let given = input.webhook.as_ref().and_then(|w| w.series.as_ref());
+    let given = given.and_then(|s| s.detection.as_ref());
+    if given != had && !org.can("detections:write") {
+        return Err(crate::auth::access_denied("detections:write"));
+    }
     let series = input.webhook.as_ref().is_some_and(|w| w.series.is_some());
     if series && !org.can("datasets:write") {
         return Err(crate::auth::access_denied("datasets:write"));
@@ -125,7 +136,7 @@ async fn list(
     tag = "connectors",
     operation_id = "connectors_create",
     summary = "Create a connector",
-    description = "Saves the access to an outside PostgreSQL database. The password goes to the vault, either a typed value, which needs `secrets:write`, or a secret picked from it. Requires `connectors:write`, and `datasets:write` with `webhook.series`.",
+    description = "Saves the access to an outside PostgreSQL database. The password goes to the vault, either a typed value, which needs `secrets:write`, or a secret picked from it. Requires `connectors:write`, and `datasets:write` with `webhook.series`, and `detections:write` to change its `detection`.",
     request_body = pnex_core::connectors::ConnectorInput,
     responses(
         (status = 201, body = pnex_core::connectors::Connector),
@@ -144,7 +155,7 @@ async fn create(
         Ok(ring) => ring,
         Err(e) => return crate::controllers::secrets::store_error(e),
     };
-    series_need_tables(&org, &input)?;
+    series_need(&org, &input, None)?;
     match connectors::create(&ctx.db, &ring, org.org.id, author(&org), &input).await {
         Ok(c) => Ok((StatusCode::CREATED, Json(c)).into_response()),
         Err(e) => connector_error(e),
@@ -185,7 +196,7 @@ async fn one(
     tag = "connectors",
     operation_id = "connectors_update",
     summary = "Replace a connector",
-    description = "Replaces the connector, on the version that was read (`expected_version`). An absent `password` keeps the current one, unless the host or port changes: the password must then be given again, so that it never goes to a host its author did not mean it for. Changing how `webhook.series` adds events up starts again at the next step. Requires `connectors:write`, and `datasets:write` with `webhook.series`.",
+    description = "Replaces the connector, on the version that was read (`expected_version`). An absent `password` keeps the current one, unless the host or port changes: the password must then be given again, so that it never goes to a host its author did not mean it for. Changing how `webhook.series` adds events up starts again at the next step. Requires `connectors:write`, and `datasets:write` with `webhook.series`, and `detections:write` to change its `detection`.",
     params(("id" = String, Path, format = "uuid", description = "Connector id (UUID)")),
     request_body = pnex_core::connectors::ConnectorInput,
     responses(
@@ -207,7 +218,12 @@ async fn update(
         Ok(ring) => ring,
         Err(e) => return crate::controllers::secrets::store_error(e),
     };
-    series_need_tables(&org, &input)?;
+    let now = match connectors::get(&ctx.db, org.org.id, id).await {
+        Ok(c) => c,
+        Err(e) => return connector_error(e),
+    };
+    let had = now.webhook.as_ref().and_then(|w| w.series.as_ref());
+    series_need(&org, &input, had.and_then(|s| s.detection.as_ref()))?;
     match connectors::update(&ctx.db, &ring, org.org.id, author(&org), id, &input).await {
         Ok(c) => format::json(c),
         Err(e) => connector_error(e),

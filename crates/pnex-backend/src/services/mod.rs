@@ -131,6 +131,7 @@ pub mod regulator;
 pub mod resources;
 pub mod retention;
 pub mod revisions;
+pub mod rule_turn;
 pub mod rules;
 pub mod runners;
 /// Shared Valkey connection for small cross-pod auth/security state.

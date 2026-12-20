@@ -27,7 +27,7 @@ use crate::services::datasets::{self, DatasetError, Read};
 use crate::services::media_ingest::health::ingest_points;
 use crate::services::openobserve::promwrite::LabelledPoint;
 use crate::services::outposts::OutpostPrincipal;
-use crate::services::stream_detection;
+use crate::services::{rule_turn, stream_detection};
 
 const ENTITY_MAX: usize = 256;
 /// Findings of one step, and fields told as never seen: more than an outpost sends.
@@ -41,6 +41,8 @@ pub enum SeriesError {
     Invalid(&'static str),
     /// Nobody chose its Table yet.
     NoTable,
+    /// The rules of the org take their processor.
+    Busy,
     Table(DatasetError),
 }
 
@@ -253,7 +255,7 @@ fn violation(of: &OutpostSubscription, step: &OutpostSeries) -> Option<&'static 
         return Some("findings");
     }
     let unseen = step.unseen.as_deref().unwrap_or_default();
-    (unseen.len() > UNSEEN_MAX || unseen.iter().any(|f| f.len() > ENTITY_MAX)).then_some("unseen")
+    (unseen.len() > UNSEEN_MAX).then_some("unseen")
 }
 
 /// The step as the rows of a Table: when, the identifier, the names, the measures.
@@ -409,6 +411,9 @@ pub async fn rules(
         .ok_or(SeriesError::Unknown)?;
     let follow = Follow::read(&row)?;
     let on = follow.detection.as_ref().filter(|_| follow.of.detections);
+    // They may be large: one answer of an org at a time.
+    let turn = rule_turn::take(who.org_id).await;
+    let _turn = turn.ok_or(SeriesError::Busy)?;
     Ok(stream_detection::rules(db, who.org_id, on, ask.digest.as_deref()).await?)
 }
 

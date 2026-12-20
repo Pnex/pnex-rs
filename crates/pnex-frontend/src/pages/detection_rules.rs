@@ -80,6 +80,8 @@ fn violation_text(v: &DetectionViolation) -> String {
         "one_rule" => t!("detect-wrong-one-rule"),
         "missing" => t!("detect-wrong-missing", names : value.to_string()),
         "max_regex" => t!("detect-wrong-max-regex", max : value.to_string()),
+        "max_wildcard" => t!("detect-wrong-max-wildcard", max : value.to_string()),
+        "max_field" => t!("detect-wrong-max-field", max : value.to_string()),
         "max_bytes" => t!("detect-wrong-max-bytes"),
         "expected" => t!("detect-wrong-expected", value : value.to_string()),
         "immutable" => t!("detect-wrong-immutable"),

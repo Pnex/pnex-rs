@@ -614,7 +614,7 @@ async fn dispatch(deps: &ToolDeps<'_>, name: &str, args: &Value) -> Result<ToolO
         "update_chart" => super::chart_tools::update_chart(deps, args).await,
         "list_detection_rules" => super::detection_tools::list(deps, args).await,
         "get_detection_rule" => super::detection_tools::get(deps, args).await,
-        "test_detection_rule" => super::detection_tools::test(args).await,
+        "test_detection_rule" => super::detection_tools::test(deps, args).await,
         "create_detection_rule" => super::detection_tools::create(deps, args).await,
         "update_detection_rule" => super::detection_tools::update(deps, args).await,
         "list_dashboards" => super::dashboard_tools::list_dashboards(deps).await,

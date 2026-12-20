@@ -2,14 +2,13 @@
 //! call adds its sums to the open steps, then its body is dropped. A step that is over
 //! leaves as the series of an outpost do: once to a Table, then to the metrics.
 
-use std::collections::HashMap;
-use std::sync::{Arc, LazyLock, Mutex, PoisonError};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use loco_rs::app::AppContext;
 use pnex_aggregate::{Aggregator, Found, Partial};
 use pnex_core::connectors::WebhookSeries;
-use pnex_core::detection::DetectionFinding;
+use pnex_core::detection::{DetectionFinding, EVENT_MAX_BYTES};
 use pnex_core::err_codes;
 use pnex_core::outposts::{OutpostSeries, OutpostSeriesRow, SERIES_MAX};
 use pnex_detect::stream::{named, RuleSet, Unseen};
@@ -24,13 +23,13 @@ use uuid::Uuid;
 
 use crate::services::hooks::HookRefusal;
 use crate::services::outpost_series::{self, Follow, SeriesError};
-use crate::services::stream_detection;
+use crate::services::{rule_turn, stream_detection};
 
 const TICK_EVERY: Duration = Duration::from_secs(5);
 /// How long a step may wait for a Table that refuses it before calls are refused, so that
 /// the sender keeps its events.
 const STUCK_SECS: i64 = 3600;
-/// What the rules may take on the events of one call, and to wait for their turn.
+/// What the rules may take on the events of one call.
 const RULES_MAX: Duration = Duration::from_secs(5);
 /// Findings of an open step that keep their entity; past them, the rule still tells.
 const FOUND_MAX: i64 = 10_000;
@@ -140,33 +139,21 @@ async fn tried(
     set: Arc<RuleSet>,
     body: Vec<u8>,
 ) -> Result<(Vec<Vec<String>>, Unseen), HookRefusal> {
-    // One processor per org: the rules of one never slow the others down.
-    static ORGS: LazyLock<Mutex<HashMap<i64, Arc<tokio::sync::Mutex<()>>>>> =
-        LazyLock::new(Default::default);
-    let turn = {
-        let mut orgs = ORGS.lock().unwrap_or_else(PoisonError::into_inner);
-        orgs.entry(org_id).or_default().clone()
-    };
-    let turn = tokio::time::timeout(RULES_MAX, turn.lock_owned()).await;
-    let turn = turn.map_err(|_| HookRefusal::Slow)?;
-    let done = tokio::task::spawn_blocking(move || {
-        // Held here: a caller that hangs up does not stop this work.
-        let _turn = turn;
+    let done = rule_turn::run(org_id, move || {
         let start = Instant::now();
         let mut unseen = set.unseen();
         let mut found = Vec::new();
         for e in events(&body).unwrap_or_default() {
-            if start.elapsed() > RULES_MAX {
+            let event = e.get().as_bytes();
+            if event.len() > EVENT_MAX_BYTES || start.elapsed() > RULES_MAX {
                 return None;
             }
-            let names = set.find(e.get().as_bytes(), &mut unseen);
+            let names = set.find(event, &mut unseen);
             found.push(names.into_iter().map(str::to_string).collect());
         }
         Some((found, unseen))
     });
-    done.await
-        .map_err(|_| HookRefusal::Unavailable)?
-        .ok_or(HookRefusal::Slow)
+    done.await.flatten().ok_or(HookRefusal::Slow)
 }
 
 /// Says on the subscription why the events of a call do not count.
@@ -198,9 +185,14 @@ pub async fn receive(
     let ready = match &of.detection {
         Some(d) => {
             let ready = stream_detection::ready(db, org_id, connector, d).await;
-            let (digest, set) = ready.map_err(failed)?;
-            match tried(org_id, set, body.to_vec()).await {
-                Ok((found, unseen)) => Some((digest, found, unseen)),
+            let tried = match ready.map_err(failed)? {
+                Some((digest, set)) => tried(org_id, set, body.to_vec())
+                    .await
+                    .map(|(found, unseen)| (digest, found, unseen)),
+                None => Err(HookRefusal::Slow),
+            };
+            match tried {
+                Ok(done) => Some(done),
                 Err(e) => {
                     if matches!(e, HookRefusal::Slow) {
                         let code = err_codes::HOOK_RULES_SLOW;
@@ -291,8 +283,8 @@ async fn add_found(txn: &DatabaseTransaction, id: Uuid, findings: &[Found]) -> R
         "INSERT INTO webhook_findings AS t (subscription_id, at, rule, key, entity, count) \
          SELECT $1, at, rule, encode(sha256(convert_to(entity::text, 'UTF8')), 'hex'), entity, sum(count) \
          FROM (SELECT r.at, r.rule, r.count, CASE \
-                 WHEN (SELECT count(*) FROM webhook_findings w \
-                       WHERE w.subscription_id = $1 AND w.at = r.at) < $3 THEN r.entity \
+                 WHEN row_number() OVER (PARTITION BY r.at) + (SELECT count(*) FROM webhook_findings w \
+                       WHERE w.subscription_id = $1 AND w.at = r.at) <= $3 THEN r.entity \
                  ELSE (SELECT jsonb_agg(''::text) FROM jsonb_array_elements(r.entity)) END AS entity \
                FROM jsonb_to_recordset($2) \
                  AS r(at bigint, rule text, entity jsonb, count bigint)) q \

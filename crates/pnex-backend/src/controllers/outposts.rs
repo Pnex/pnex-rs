@@ -806,6 +806,12 @@ fn series_error(e: SeriesError) -> Result<Response> {
             "Nobody chose a Table for this subscription yet",
             None,
         )),
+        SeriesError::Busy => Err(super::coded_error(
+            StatusCode::SERVICE_UNAVAILABLE,
+            err_codes::DETECTION_RULES_BUSY,
+            "The detection rules of the org are busy; try again in a moment.",
+            None,
+        )),
         SeriesError::Table(e) => super::datasets::dataset_error(e),
     }
 }
@@ -850,7 +856,8 @@ async fn series_start(
         (status = 200, body = OutpostRules),
         (status = 204, description = "The same as `digest`"),
         (status = 401, description = "Unknown, revoked or expired certificate (`outpost-unauthorized`)", body = ErrorDetail),
-        (status = 404, description = "A subscription this outpost does not announce (`outpost-not-found`)", body = ErrorDetail)
+        (status = 404, description = "A subscription this outpost does not announce (`outpost-not-found`)", body = ErrorDetail),
+        (status = 503, description = "The rules of the org are busy (`detection-rules-busy`)", body = ErrorDetail)
     ),
     security(())
 )]

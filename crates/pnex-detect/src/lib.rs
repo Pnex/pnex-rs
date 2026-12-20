@@ -6,6 +6,7 @@ pub mod stream;
 
 use pnex_core::detection::{
     parse, DetectionDoc, DetectionLevel, DetectionMatch, DetectionTestResult, DetectionViolation,
+    FIELD_MAX_BYTES,
 };
 use rsigma_eval::pipeline::{parse_pipeline, Pipeline};
 use rsigma_eval::{Engine, EvalError, Event, JsonEvent, ResultBody, RuleFieldSet};
@@ -18,6 +19,9 @@ use serde_json::{json, Value};
 /// may ask for gigabytes.
 const REGEX_MAX: usize = 50;
 const REGEX_BYTES: usize = 4 * 1024 * 1024;
+/// Values of one rule with a wildcard inside (`a*b`), each a small expression once compiled.
+const WILDCARD_MAX: usize = 500;
+const WILDCARD_BYTES: usize = 16 * 1024;
 
 /// A document that reads, and its rule ready to run.
 pub struct Rule {
@@ -67,7 +71,14 @@ impl Rule {
                     .contains(&rsigma_eval::fields::FieldSource::Detection)
             })
             .map(|(name, _)| name.to_string())
-            .collect();
+            .collect::<Vec<_>>();
+        if fields
+            .iter()
+            .any(|f| f.len() > FIELD_MAX_BYTES || f.contains('\0'))
+        {
+            let code = format!("max_field:{FIELD_MAX_BYTES}");
+            return Err(vec![DetectionViolation::new("spec.rule", code)]);
+        }
         let engine = engine(&doc, &read, naming)?;
         let sigma = read
             .rules
@@ -167,15 +178,19 @@ fn engine(
 
 /// The memory they may take together.
 fn check_regexes(rule: &SigmaRule) -> Result<usize, Vec<DetectionViolation>> {
-    let mut found = Vec::new();
+    let (mut found, mut wildcards) = (Vec::new(), 0);
     for d in rule.detection.named.values() {
-        regexes(d, &mut found);
+        regexes(d, &mut found, &mut wildcards);
     }
     if found.len() > REGEX_MAX {
         let code = format!("max_regex:{REGEX_MAX}");
         return Err(vec![DetectionViolation::new("spec.rule", code)]);
     }
-    let mut bytes = 0;
+    if wildcards > WILDCARD_MAX {
+        let code = format!("max_wildcard:{WILDCARD_MAX}");
+        return Err(vec![DetectionViolation::new("spec.rule", code)]);
+    }
+    let mut bytes = wildcards * WILDCARD_BYTES;
     for text in found {
         let fits = |max: usize| regex::RegexBuilder::new(text).size_limit(max).build();
         let small = [REGEX_BYTES / 64, REGEX_BYTES / 8];
@@ -189,16 +204,35 @@ fn check_regexes(rule: &SigmaRule) -> Result<usize, Vec<DetectionViolation>> {
     Ok(bytes)
 }
 
-fn regexes<'a>(d: &'a Detection, out: &mut Vec<&'a str>) {
+fn regexes<'a>(d: &'a Detection, out: &mut Vec<&'a str>, wildcards: &mut usize) {
+    let inner = |values: &[SigmaValue]| {
+        let cut = |v: &&SigmaValue| match v {
+            // At an end, a wildcard asks for no expression.
+            SigmaValue::String(s) => {
+                let text = s.original.trim_matches('*');
+                text.contains(['*', '?'])
+            }
+            _ => false,
+        };
+        values.iter().filter(cut).count()
+    };
     let mut items: &[_] = &[];
     match d {
         Detection::AllOf(all) => items = all,
-        Detection::AnyOf(all) | Detection::And(all) => all.iter().for_each(|d| regexes(d, out)),
-        Detection::ArrayMatch { body, .. } => regexes(body, out),
-        Detection::Conditional { named, .. } => named.values().for_each(|d| regexes(d, out)),
-        Detection::Keywords(_) => {}
+        Detection::AnyOf(all) | Detection::And(all) => {
+            all.iter().for_each(|d| regexes(d, out, wildcards))
+        }
+        Detection::ArrayMatch { body, .. } => regexes(body, out, wildcards),
+        Detection::Conditional { named, .. } => {
+            named.values().for_each(|d| regexes(d, out, wildcards))
+        }
+        Detection::Keywords(values) => *wildcards += inner(values),
     }
-    for item in items.iter().filter(|i| i.field.has_modifier(Modifier::Re)) {
+    for item in items {
+        if !item.field.has_modifier(Modifier::Re) {
+            *wildcards += inner(&item.values);
+            continue;
+        }
         out.extend(item.values.iter().filter_map(|v| match v {
             SigmaValue::String(s) => Some(s.original.as_str()),
             _ => None,
@@ -304,6 +338,18 @@ mod tests {
         assert_eq!(
             code(&doc(&format!("  s:\n    A|re:\n{many}  condition: s\n"))),
             "max_regex:50"
+        );
+        let many: String = (0..=WILDCARD_MAX)
+            .map(|i| format!("      - 'a{i}*b'\n"))
+            .collect();
+        assert_eq!(
+            code(&doc(&format!("  s:\n    A:\n{many}  condition: s\n"))),
+            "max_wildcard:500"
+        );
+        let long = "F".repeat(FIELD_MAX_BYTES + 1);
+        assert_eq!(
+            code(&doc(&format!("  s:\n    {long}: 1\n  condition: s\n"))),
+            "max_field:256"
         );
     }
 }

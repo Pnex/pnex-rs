@@ -52,6 +52,11 @@ fn rule_error(e: DetectionError) -> ToolError {
             "the organization has as many detection rules as it may".into(),
             None,
         ),
+        DetectionError::Busy => coded(
+            err_codes::DETECTION_RULES_BUSY,
+            "the detection rules of the organization are busy: try again in a moment".into(),
+            None,
+        ),
         DetectionError::VersionConflict { expected, current } => coded(
             err_codes::DETECTION_RULE_VERSION_CONFLICT,
             format!("the rule is at version {current}, not {expected}: read it again with get_detection_rule and redo the change"),
@@ -121,14 +126,18 @@ pub async fn update(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOutcome, To
         .map_err(rule_error)
 }
 
-pub async fn test(args: &Value) -> Result<ToolOutcome, ToolError> {
+pub async fn test(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOutcome, ToolError> {
     let event = args
         .get("event")
         .filter(|e| e.is_object())
         .ok_or_else(|| ToolError::from("argument 'event' missing: one event, a JSON object"))?;
-    let found = detection_rules::test(text_arg(args, "document")?.to_string(), event.clone())
-        .await
-        .map_err(rule_error)?;
+    let found = detection_rules::test(
+        deps.org_id,
+        text_arg(args, "document")?.to_string(),
+        event.clone(),
+    )
+    .await
+    .map_err(rule_error)?;
     Ok(out(json!(found)))
 }
 

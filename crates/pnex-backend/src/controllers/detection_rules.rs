@@ -12,6 +12,7 @@ use pnex_core::detection::{
     DetectionTestResult, UpdateDetectionRule,
 };
 use pnex_core::err_codes;
+use pnex_core::ontology::schema::Performer;
 use pnex_core::provenance::Provenance;
 use uuid::Uuid;
 
@@ -83,7 +84,13 @@ fn rule_error(e: DetectionError) -> Result<Response> {
         DetectionError::TooMany => super::coded_error(
             StatusCode::CONFLICT,
             err_codes::DETECTION_RULE_LIMIT,
-            "The org has as many detection rules as it may; delete some first.",
+            "The org has as many detection rules as it may; delete some or turn some off first.",
+            None,
+        ),
+        DetectionError::Busy => super::coded_error(
+            StatusCode::SERVICE_UNAVAILABLE,
+            err_codes::DETECTION_RULES_BUSY,
+            "The detection rules of the org are busy; try again in a moment.",
             None,
         ),
         DetectionError::Db(e) => {
@@ -149,6 +156,11 @@ async fn list(
     }
 }
 
+/// An AI client is none, through the MCP or with its token on these routes.
+fn is_person(org: &OrgContext, mcp: bool) -> bool {
+    !mcp && org.performer != Some(Performer::Agent)
+}
+
 /// `POST /api/v1/detection-rules`
 #[utoipa::path(
     post,
@@ -156,13 +168,14 @@ async fn list(
     tag = "detection-rules",
     operation_id = "detection_rules_create",
     summary = "Create a detection rule",
-    description = "Saves version 1 of a rule from its YAML manifest (`apiVersion: pnex.io/v1`, `kind: DetectionRule`, `metadata.name`, `spec` with `enabled`, `values` and `rule`), or from a Sigma rule alone, then kept word for word and not enabled. `spec.values` gives each `%name%` of a template its values; a rule cannot be enabled without them. Requires `detections:write`. A document sent through MCP stays a draft: only a person turns a rule on.",
+    description = "Saves version 1 of a rule from its YAML manifest (`apiVersion: pnex.io/v1`, `kind: DetectionRule`, `metadata.name`, `spec` with `enabled`, `values` and `rule`), or from a Sigma rule alone, then kept word for word and not enabled. `spec.values` gives each `%name%` of a template its values; a rule cannot be enabled without them. Requires `detections:write`. A document sent by an AI client stays a draft: only a person turns a rule on.",
     request_body = CreateDetectionRule,
     responses(
         (status = 201, body = DetectionRule),
         (status = 400, description = "`detection-rule-invalid` (`errors.violations`: `path`, `token`, `message`)", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`detection-rule-key-taken` · `detection-rule-limit`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`detection-rule-key-taken` · `detection-rule-limit`", body = crate::openapi::ErrorDetail),
+        (status = 503, description = "`detection-rules-busy`: the rules of the org take their processor", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -173,7 +186,7 @@ async fn create(
     Json(input): Json<CreateDetectionRule>,
 ) -> Result<Response> {
     let by = Provenance::manual(org.auth.user.id);
-    let person = mcp.is_none();
+    let person = is_person(&org, mcp.is_some());
     match detection_rules::create(&ctx.db, org.org.id, &by, &input.document, person).await {
         Ok(c) => Ok((StatusCode::CREATED, Json(c)).into_response()),
         Err(e) => rule_error(e),
@@ -214,7 +227,7 @@ async fn one(
     tag = "detection-rules",
     operation_id = "detection_rules_update",
     summary = "Save a new version of a detection rule",
-    description = "Adds a version, on the one that was read (`expected_version_number`). `metadata.name`, the `key` of the rule, cannot change. Requires `detections:write`. A document sent through MCP stays a draft: only a person turns a rule on. Nor does it change a rule that is on.",
+    description = "Adds a version, on the one that was read (`expected_version_number`). `metadata.name`, the `key` of the rule, cannot change. Requires `detections:write`. A document sent by an AI client stays a draft: only a person turns a rule on. Nor does it change a rule that is on.",
     params(("rule" = String, Path, format = "uuid", description = "Rule id (UUID)")),
     request_body = UpdateDetectionRule,
     responses(
@@ -222,7 +235,8 @@ async fn one(
         (status = 400, description = "`detection-rule-invalid` (`errors.violations`: `path`, `token`, `message`)", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`detection-rule-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`detection-rule-version-conflict` (args `expected`, `current`)", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`detection-rule-version-conflict` (args `expected`, `current`) · `detection-rule-limit`", body = crate::openapi::ErrorDetail),
+        (status = 503, description = "`detection-rules-busy`: the rules of the org take their processor", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -235,7 +249,7 @@ async fn update(
 ) -> Result<Response> {
     let id = rule_id(&id)?;
     let by = Provenance::manual(org.auth.user.id);
-    let person = mcp.is_none();
+    let person = is_person(&org, mcp.is_some());
     let (expected, text) = (input.expected_version_number, &input.document);
     match detection_rules::update(&ctx.db, org.org.id, &by, id, expected, text, person).await {
         Ok(c) => format::json(c),
@@ -348,12 +362,13 @@ async fn version(
     responses(
         (status = 200, body = DetectionTestResult),
         (status = 400, description = "`detection-rule-invalid` (`errors.violations`: `path`, `token`, `message`)", body = crate::openapi::ErrorDetail),
-        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 503, description = "`detection-rules-busy`: the rules of the org take their processor", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
-async fn test(_org: OrgContext, Json(input): Json<DetectionTest>) -> Result<Response> {
-    match detection_rules::test(input.document, input.event).await {
+async fn test(org: OrgContext, Json(input): Json<DetectionTest>) -> Result<Response> {
+    match detection_rules::test(org.org.id, input.document, input.event).await {
         Ok(found) => format::json(found),
         Err(e) => rule_error(e),
     }

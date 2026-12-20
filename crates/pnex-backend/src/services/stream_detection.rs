@@ -7,7 +7,7 @@ use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use arrow_array::{ArrayRef, Int64Array, RecordBatch, StringArray, TimestampMicrosecondArray};
 use arrow_schema::{DataType, Field, Schema, TimeUnit};
-use pnex_core::detection::{DetectionFinding, RunningRule, StreamDetection};
+use pnex_core::detection::{DetectionFinding, RunningRule, StreamDetection, FIELD_MAX_BYTES};
 use pnex_core::outposts::OutpostRules;
 use pnex_detect::stream::RuleSet;
 use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, Statement};
@@ -16,6 +16,7 @@ use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 use crate::services::datasets::{self, DatasetError};
+use crate::services::rule_turn;
 
 /// Rule sets a replica keeps ready for its webhooks: all the public Windows rules take
 /// 130 MB.
@@ -65,6 +66,22 @@ pub async fn set(
     .map(drop)
 }
 
+/// Bytes of the documents of the rules that are on: every one published takes 12 MB.
+const ON_MAX_BYTES: i64 = 32 * 1024 * 1024;
+
+/// Whether the rules that are on are too large together.
+pub async fn too_large(db: &impl ConnectionTrait, org_id: i64) -> Result<bool, DbErr> {
+    db.query_one_raw(stmt(
+        "SELECT coalesce(sum(octet_length(v.doc)), 0) > $2 AS v FROM detection_rules r \
+         JOIN detection_rule_versions v \
+           ON v.rule_id = r.id AND v.version_number = r.current_version_number \
+         WHERE r.org_id = $1 AND r.enabled",
+        vec![org_id.into(), ON_MAX_BYTES.into()],
+    ))
+    .await?
+    .map_or(Ok(false), |r| r.try_get("", "v"))
+}
+
 /// What names the rules that are on and the stream they run on: any change gives another.
 async fn digest(
     db: &DatabaseConnection,
@@ -99,6 +116,10 @@ pub async fn rules(
     if known == Some(digest.as_str()) {
         return Ok(None);
     }
+    // Two rules saved at the same moment may pass the limit together.
+    if too_large(db, org_id).await? {
+        return Err(DbErr::Custom("too many bytes of detection rules".into()));
+    }
     let rows = db
         .query_all_raw(stmt(
             "SELECT r.id, r.current_version_number, v.doc FROM detection_rules r \
@@ -126,42 +147,52 @@ pub async fn rules(
 pub type Ready = (String, Arc<RuleSet>);
 
 /// The rules of a webhook, ready: read again only when one changed. Many calls at once
-/// prepare them once, and hold no other webhook.
+/// prepare them once, and hold no other webhook. `None`: the rules of the org are busy.
 pub async fn ready(
     db: &DatabaseConnection,
     org_id: i64,
     stream: Uuid,
     d: &StreamDetection,
-) -> Result<Ready, DbErr> {
+) -> Result<Option<Ready>, DbErr> {
     type One = Arc<tokio::sync::Mutex<Option<Ready>>>;
-    static ALL: LazyLock<Mutex<HashMap<Uuid, One>>> = LazyLock::new(Default::default);
+    static ALL: LazyLock<Mutex<HashMap<(i64, Uuid), One>>> = LazyLock::new(Default::default);
+    let key = (org_id, stream);
     let one = {
         let mut all = ALL.lock().unwrap_or_else(PoisonError::into_inner);
-        if all.len() >= READY_MAX && !all.contains_key(&stream) {
-            let other = all.keys().next().copied();
+        if all.len() >= READY_MAX && !all.contains_key(&key) {
+            // An org with many webhooks takes the place of its own first.
+            let mut held = all.keys().copied();
+            let other = held.clone().find(|k| k.0 == org_id).or_else(|| held.next());
             other.map(|k| all.remove(&k));
         }
-        all.entry(stream).or_default().clone()
+        all.entry(key).or_default().clone()
     };
-    let mut one = one.lock().await;
+    let mut one = one.lock_owned().await;
     let known = one.as_ref().map(|(digest, _)| digest.as_str());
     let given = match (rules(db, org_id, Some(d), known).await?, &*one) {
-        (None, Some(ready)) => return Ok(ready.clone()),
+        (None, Some(ready)) => return Ok(Some(ready.clone())),
         (given, _) => given.unwrap_or_default(),
     };
-    let digest = given.digest.clone();
-    let (set, refused) =
-        tokio::task::spawn_blocking(move || RuleSet::new(&given.source, &given.rules))
-            .await
-            .map_err(|e| DbErr::Custom(format!("the reader of rules stopped: {e}")))?
-            .map_err(|v| DbErr::Custom(format!("rules: {} {}", v.path, v.code)))?;
-    if !refused.is_empty() {
-        let ids: Vec<&str> = refused.iter().map(|(id, _)| id.as_str()).collect();
-        tracing::warn!(org_id, rules = ?ids, "detection rules that cannot run on a webhook");
-    }
-    let ready = (digest, Arc::new(set));
-    *one = Some(ready.clone());
-    Ok(ready)
+    // Goes on when the caller hangs up: the next call finds them ready.
+    let prepared = tokio::spawn(async move {
+        let digest = given.digest.clone();
+        let read = move || RuleSet::new(&given.source, &given.rules);
+        let Some(read) = rule_turn::run(org_id, read).await else {
+            return Ok(None);
+        };
+        let (set, refused) =
+            read.map_err(|v| DbErr::Custom(format!("rules: {} {}", v.path, v.code)))?;
+        if !refused.is_empty() {
+            let ids: Vec<&str> = refused.iter().map(|(id, _)| id.as_str()).collect();
+            tracing::warn!(org_id, rules = ?ids, "detection rules that cannot run on a webhook");
+        }
+        let ready = (digest, Arc::new(set));
+        *one = Some(ready.clone());
+        Ok(Some(ready))
+    });
+    prepared
+        .await
+        .map_err(|e| DbErr::Custom(format!("the reader of rules stopped: {e}")))?
 }
 
 /// Keeps the fields no event carried. With the digest of the rules, only those told before
@@ -172,6 +203,9 @@ pub async fn unseen(
     digest: Option<&str>,
     fields: &[String],
 ) -> Result<(), DbErr> {
+    // A hint only: a name the database would refuse is left out.
+    let fit = |f: &&String| f.len() <= FIELD_MAX_BYTES && !f.contains('\0');
+    let fields: Vec<&String> = fields.iter().filter(fit).collect();
     db.execute_raw(stmt(
         "UPDATE series_subscriptions SET unseen_for = $2, unseen = CASE \
            WHEN $2::text IS NULL OR unseen_for IS DISTINCT FROM $2 \

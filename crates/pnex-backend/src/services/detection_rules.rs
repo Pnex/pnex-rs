@@ -3,7 +3,7 @@
 
 use pnex_core::detection::{
     wrap, DetectionLevel, DetectionRule, DetectionRuleVersion, DetectionTestResult,
-    DetectionViolation,
+    DetectionViolation, EVENT_MAX_BYTES,
 };
 use pnex_core::provenance::Provenance;
 use pnex_detect::Rule;
@@ -14,6 +14,8 @@ use sea_orm::{
 use serde_json::Value;
 use uuid::Uuid;
 
+use crate::services::{rule_turn, stream_detection};
+
 /// Rules of one org: every one published, and as many of its own.
 const RULES_MAX: i64 = 10_000;
 
@@ -22,7 +24,12 @@ pub enum DetectionError {
     NotFound,
     KeyTaken,
     TooMany,
-    VersionConflict { expected: i32, current: i32 },
+    /// The rules of the org take their processor: try again.
+    Busy,
+    VersionConflict {
+        expected: i32,
+        current: i32,
+    },
     Db(DbErr),
 }
 
@@ -124,19 +131,27 @@ pub async fn get(
 
 /// The document read whole, away from the threads that answer requests: a rule may hold
 /// thousands of patterns.
-async fn read(text: String) -> Result<Rule, DetectionError> {
-    tokio::task::spawn_blocking(move || Rule::read(&text))
+async fn read(org_id: i64, text: String) -> Result<Rule, DetectionError> {
+    rule_turn::run(org_id, move || Rule::read(&text))
         .await
-        .map_err(|e| DbErr::Custom(format!("the reader of rules stopped: {e}")))?
+        .ok_or(DetectionError::Busy)?
         .map_err(DetectionError::Invalid)
 }
 
 /// A rule on one event. Neither is kept.
-pub async fn test(text: String, event: Value) -> Result<DetectionTestResult, DetectionError> {
-    let text = wrap(&text).unwrap_or(text);
-    read(text)
-        .await?
-        .test(&event)
+pub async fn test(
+    org_id: i64,
+    text: String,
+    event: Value,
+) -> Result<DetectionTestResult, DetectionError> {
+    if event.to_string().len() > EVENT_MAX_BYTES {
+        let v = DetectionViolation::new("event", format!("max_bytes:{EVENT_MAX_BYTES}"));
+        return Err(DetectionError::Invalid(vec![v]));
+    }
+    let work = move || Rule::read(&wrap(&text).unwrap_or(text))?.test(&event);
+    rule_turn::run(org_id, work)
+        .await
+        .ok_or(DetectionError::Busy)?
         .map_err(DetectionError::Invalid)
 }
 
@@ -180,7 +195,7 @@ pub async fn create(
     may_enable: bool,
 ) -> Result<DetectionRule, DetectionError> {
     let text = wrap(text).unwrap_or_else(|| text.to_string());
-    let rule = read(text.clone()).await?;
+    let rule = read(org_id, text.clone()).await?;
     only_a_person(rule.doc.spec.enabled, may_enable)?;
     let count = db
         .query_one_raw(stmt(
@@ -207,6 +222,7 @@ pub async fn create(
     ))
     .await?;
     add_version(&txn, id, 1, &text, prov).await?;
+    fits(&txn, org_id, &rule).await?;
     txn.commit().await?;
     get(db, org_id, &id.to_string()).await
 }
@@ -231,7 +247,7 @@ pub async fn update(
     text: &str,
     may_enable: bool,
 ) -> Result<DetectionRule, DetectionError> {
-    let rule = read(text.to_string()).await?;
+    let rule = read(org_id, text.to_string()).await?;
     let txn = db.begin().await?;
     let row = txn
         .query_one_raw(stmt(
@@ -260,8 +276,17 @@ pub async fn update(
         values,
     ))
     .await?;
+    fits(&txn, org_id, &rule).await?;
     txn.commit().await?;
     get(db, org_id, &id.to_string()).await
+}
+
+/// Every server and outpost loads the rules that are on together.
+async fn fits(db: &impl ConnectionTrait, org_id: i64, rule: &Rule) -> Result<(), DetectionError> {
+    if rule.doc.spec.enabled && stream_detection::too_large(db, org_id).await? {
+        return Err(DetectionError::TooMany);
+    }
+    Ok(())
 }
 
 pub async fn delete(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<(), DetectionError> {

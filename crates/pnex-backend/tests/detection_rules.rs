@@ -206,6 +206,48 @@ async fn detection_rules_are_versioned_documents() {
                 "{said}"
             );
 
+            // Its own token on the route itself changes nothing to that.
+            let own = common::mint_token(&common::TokenSpec {
+                sub: "00000000-0000-0000-0000-00000000000a".into(),
+                issuer: format!("{base}/auth/v1/"),
+                audience: json!(["pnex", "https://pnex.example.com/api/v1/mcp"]),
+                ..Default::default()
+            });
+            let model = Api { token: &own, ..api };
+            for (s, e) in [
+                model
+                    .save(&on.replace("security_log_cleared", "again"))
+                    .await,
+                model.call("PATCH", &path, change(&off, 2)).await,
+            ] {
+                assert_eq!(s, 400, "{e}");
+                assert!(e.to_string().contains("person_only"), "{e}");
+            }
+
+            // Who may only read neither writes, tries nor deletes (R2).
+            common::join_org(&server, &alice, &bob, api.org, "bob@example.com", "viewer").await;
+            let reader = Api { token: &bob, ..api };
+            assert_eq!(reader.call("GET", &path, Value::Null).await.0, 200);
+            let tried = json!({ "document": SIGMA, "event": {} });
+            for (method, path, body) in [
+                ("POST", "/detection-rules", json!({ "document": SIGMA })),
+                ("POST", "/detection-rules/test", tried),
+                ("PATCH", path.as_str(), change(&on, 2)),
+                ("DELETE", path.as_str(), Value::Null),
+            ] {
+                let (s, e) = reader.call(method, path, body).await;
+                assert_eq!(
+                    (s, &e["error"]),
+                    (403, &json!("access-denied")),
+                    "{method} {path}"
+                );
+            }
+            let event = json!({ "EventID": 1102, "pad": "x".repeat(300 * 1024) });
+            let body = json!({ "document": SIGMA, "event": event });
+            let (s, e) = api.call("POST", "/detection-rules/test", body).await;
+            assert_eq!(s, 400, "{e}");
+            assert_eq!(e["errors"]["violations"][0]["path"], "event");
+
             assert_eq!(api.call("DELETE", &path, Value::Null).await.0, 204);
             assert_eq!(api.call("GET", &path, Value::Null).await.0, 404);
         },

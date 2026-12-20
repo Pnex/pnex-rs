@@ -1211,10 +1211,7 @@ async fn hold_webhook_closing(ctx: &loco_rs::app::AppContext) {
     use pnex_backend::services::flow_cluster::store::try_lease;
     pnex_backend::services::singleton::release_all(&ctx.db).await;
     let mine = try_lease(&ctx.db, "task:webhook-series", "test", 600_000).await;
-    assert!(
-        mine.unwrap(),
-        "the sweep took its turn back"
-    );
+    assert!(mine.unwrap(), "the sweep took its turn back");
 }
 
 #[tokio::test]
@@ -1442,6 +1439,48 @@ async fn a_webhook_runs_the_rules_on_its_events_and_keeps_what_they_find() {
         assert_eq!(table_rows(&tables, "found"), 2, "{tables}");
         let left = sql(&ctx.db, "SELECT count(*) AS n FROM webhook_findings").await;
         assert_eq!(left[0].try_get::<i64>("", "n").unwrap(), 0);
+
+        // A flood of names leaves the step small enough to be kept: past its room, a match
+        // counts without its entity.
+        let many = "INSERT INTO webhook_findings (subscription_id, at, rule, key, entity, count) \
+             SELECT s.id, s.closed_until, 'r@1', n::text, to_jsonb(ARRAY[n::text]), 1 \
+             FROM series_subscriptions s, generate_series(1, 9999) n RETURNING 1 AS x";
+        sql(&ctx.db, many).await;
+        let flood: Vec<String> = ["a", "b", "c"].iter().map(|w| event(11, w, 1102)).collect();
+        let (s, e) = send(flood.join("\n")).await;
+        assert_eq!(s, 202, "{e}");
+        let kept = sql(
+            &ctx.db,
+            "SELECT count(*) AS n, sum(count)::bigint AS c FROM webhook_findings \
+             WHERE at = (SELECT closed_until FROM series_subscriptions)",
+        )
+        .await;
+        let of = |c: &str| kept[0].try_get::<i64>("", c).unwrap();
+        assert_eq!((of("n"), of("c")), (10_001, 10_002));
+
+        // Taking the rules off a webhook asks for the right on them, as putting them on.
+        let bob = Api { server: &server, token: &env.bob, org };
+        let (_, me) = bob.call("GET", "/api/v1/user-info", None).await;
+        common::join_org(&server, &env.alice, &env.bob, org, "bob@example.com", "viewer").await;
+        let role = json!({ "key": "hooks", "name": "Hooks", "statements": [{ "effect": "allow",
+            "permissions": ["connectors:read", "connectors:write", "datasets:write"] }] });
+        let (s, role) = api.call("POST", "/api/v1/iam/roles", Some(role)).await;
+        assert_eq!(s, 201, "{role}");
+        let grant = json!({ "user_id": me["id"], "role_id": role["id"] });
+        let (s, g) = api.call("POST", "/api/v1/iam/assignments", Some(grant)).await;
+        assert_eq!(s, 201, "{g}");
+        let path = format!("/api/v1/connectors/{id}");
+        let (_, now) = api.call("GET", &path, None).await;
+        for (off, expected) in [(false, 200), (true, 403)] {
+            let mut body = hook("found", "sysmon");
+            body["expected_version"] = now["version"].clone();
+            if off {
+                let series = &mut body["webhook"]["series"];
+                series.as_object_mut().unwrap().remove("detection");
+            }
+            let (s, e) = bob.call("PUT", &path, Some(body)).await;
+            assert_eq!(s, expected, "{e}");
+        }
 
         // Without the Table of the findings, the sender keeps its events.
         let gone = "UPDATE series_subscriptions SET findings_dataset_id = NULL RETURNING 1 AS x";

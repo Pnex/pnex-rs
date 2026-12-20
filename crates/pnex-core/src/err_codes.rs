@@ -874,6 +874,8 @@ pub const CONNECTOR_REST_STATUS: &str = "connector-rest-status";
 pub const CONNECTOR_GIT_REPOSITORY: &str = "connector-git-repository";
 /// A branch the repository does not have.
 pub const CONNECTOR_GIT_BRANCH: &str = "connector-git-branch";
+/// No tag of the repository matches the one asked.
+pub const CONNECTOR_GIT_TAG: &str = "connector-git-tag";
 /// The API answered something other than JSON.
 pub const CONNECTOR_REST_NOT_JSON: &str = "connector-rest-not-json";
 /// No array of records where the request says they are.
@@ -1388,6 +1390,8 @@ pub const DETECTION_RULE_KEY_TAKEN: &str = "detection-rule-key-taken";
 pub const DETECTION_RULE_VERSION_CONFLICT: &str = "detection-rule-version-conflict";
 /// The org holds as many detection rules as it may.
 pub const DETECTION_RULE_LIMIT: &str = "detection-rule-limit";
+/// The detection rules of the org take their processor: try again.
+pub const DETECTION_RULES_BUSY: &str = "detection-rules-busy";
 /// Dashboard widget violations.
 pub const WIDGET_INVALID: &str = "widget-invalid";
 /// Tour document violations.
@@ -1526,6 +1530,7 @@ pub const ALL: &[&str] = &[
     DETECTION_RULE_KEY_TAKEN,
     DETECTION_RULE_VERSION_CONFLICT,
     DETECTION_RULE_LIMIT,
+    DETECTION_RULES_BUSY,
     WIDGET_INVALID,
     TOUR_INVALID,
     ANNOTATION_LAYER_INVALID,
@@ -1655,6 +1660,7 @@ pub const ALL: &[&str] = &[
     CONNECTOR_REST_STATUS,
     CONNECTOR_GIT_REPOSITORY,
     CONNECTOR_GIT_BRANCH,
+    CONNECTOR_GIT_TAG,
     CONNECTOR_REST_NOT_JSON,
     CONNECTOR_REST_NO_RECORDS,
     CONNECTOR_REST_HOST_CHANGED,
