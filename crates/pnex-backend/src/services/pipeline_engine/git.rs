@@ -4,7 +4,7 @@
 //! the pack. The text of the other server stays in the logs (R4).
 
 use bytes::{Buf, Bytes, BytesMut};
-use pnex_core::connectors::git::{repo_name, GitQuery, FILE_MAX};
+use pnex_core::connectors::git::{latest, repo_name, GitQuery, FILE_MAX};
 use pnex_core::err_codes;
 use reqwest::Method;
 use serde_json::{json, Value};
@@ -164,12 +164,13 @@ fn abilities(advert: &[u8]) -> Result<Can, &'static str> {
     v2.then_some(can).ok_or("protocol version")
 }
 
-/// The branches asked, or the default one; none for an empty repository.
+/// The branches asked, the last tag, or the default branch; none for an empty repository.
 async fn look<'a>(
     t: &mut RestTarget,
     path: &'a str,
-    refs: &[String],
+    q: &GitQuery,
 ) -> Result<Repository<'a>, Failure> {
+    let refs = &q.refs;
     let url = t.url(&format!("/{path}/info/refs"));
     let res = t
         .get(url, &[("service".into(), "git-upload-pack".into())])
@@ -183,9 +184,15 @@ async fn look<'a>(
 
     let mut body = line("command=ls-refs") + &line("object-format=sha1") + "0001";
     body += &line("symrefs");
-    match refs {
-        [] => body += &line("ref-prefix HEAD"),
-        refs => {
+    match (&q.latest_tag, &refs[..]) {
+        (Some(glob), _) => {
+            // The commit of a tag that holds a message.
+            body += &line("peel");
+            let start = glob.split(['*', '?']).next().unwrap_or_default();
+            body += &line(&format!("ref-prefix refs/tags/{start}"));
+        }
+        (None, []) => body += &line("ref-prefix HEAD"),
+        (None, refs) => {
             for r in refs {
                 body += &line(&format!("ref-prefix refs/heads/{r}"));
             }
@@ -209,15 +216,36 @@ async fn look<'a>(
         let (Some(id), Some(name)) = (words.next(), words.next()) else {
             return Err(unreadable(path, "reference"));
         };
+        let (mut id, mut target) = (id, None);
+        for w in words {
+            if let Some(commit) = w.strip_prefix("peeled:") {
+                id = commit;
+            } else if let Some(t) = w.strip_prefix("symref-target:") {
+                target = Some(t.to_string());
+            }
+        }
         if id.len() != 40 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
             return Err(unreadable(path, "reference"));
         }
-        let target = words
-            .find_map(|w| w.strip_prefix("symref-target:"))
-            .map(str::to_string);
         found.push((id.to_string(), name.to_string(), target));
     }
-    let heads = if refs.is_empty() {
+    let heads = if let Some(glob) = &q.latest_tag {
+        let tags = found
+            .iter()
+            .filter_map(|(_, name, _)| name.strip_prefix("refs/tags/"))
+            .filter(|t| pnex_core::pipeline::glob_match(glob, t));
+        let full = latest(tags).map(|t| format!("refs/tags/{t}"));
+        found
+            .iter()
+            .find(|(_, name, _)| Some(name) == full.as_ref())
+            .map(|(id, name, _)| vec![(name.clone(), id.clone())])
+            .ok_or_else(|| {
+                fail(
+                    err_codes::CONNECTOR_GIT_TAG,
+                    json!({ "repository": repo_name(path), "tag": glob }),
+                )
+            })?
+    } else if refs.is_empty() {
         found
             .into_iter()
             .filter(|(_, name, _)| name == "HEAD")
@@ -318,7 +346,7 @@ pub(super) async fn read(
     // A newer reader may find more in the same commit.
     print.update(crate::app::app_version());
     for path in &q.repositories {
-        let repo = look(t, path, &q.refs).await?;
+        let repo = look(t, path, q).await?;
         print.update(format!("\n{path}"));
         for (name, id) in &repo.heads {
             print.update(format!(" {name} {id}"));

@@ -1,0 +1,26 @@
+# The rules of the last version SigmaHQ published, about one each quarter. Not its `master`:
+# a rule moves there every day. Left out: `deprecated` and `unsupported`.
+key: sigma
+name: Sigma rules (SigmaHQ)
+steps:
+  - connector:
+      as: raw
+      name: sigma_rules
+      git: { repositories: [SigmaHQ/sigma.git], latest_tag: "r*", contents: true }
+  - read: { as: files, from: raw, format: code, records: contents }
+  - sql:
+      as: rules
+      sql: |
+        SELECT repo, branch, path, text, masked FROM files
+        WHERE path LIKE 'rules%/%.yml'
+  - write: { from: rules, detections: {} }
+tests:
+  - name: the rules of the tag, not the files beside them
+    given: { "connector:raw": sigma_rules.bundle }
+    expect:
+      files: { rows: 5 }
+      rules:
+        rows: 2
+        contains:
+          - { path: rules/windows/clear_log.yml, branch: r2026-07-01, masked: 0 }
+          - { path: rules-emerging-threats/odd_tool.yml }

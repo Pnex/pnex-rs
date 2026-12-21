@@ -164,13 +164,18 @@ impl Outside for Line {
         self.runtime.block_on(api.start(&ask))
     }
 
-    fn rules(&self, digest: Option<&str>) -> Result<Option<OutpostRules>, String> {
+    fn rules(
+        &self,
+        digest: Option<&str>,
+        before: Option<i64>,
+    ) -> Result<Option<OutpostRules>, String> {
         let api = self.api.read().unwrap_or_else(PoisonError::into_inner);
         let (api, ask) = (
             api.clone(),
             OutpostRulesAsk {
                 name: self.name.clone(),
                 digest: digest.map(Into::into),
+                before,
             },
         );
         self.runtime.block_on(api.rules(&ask))

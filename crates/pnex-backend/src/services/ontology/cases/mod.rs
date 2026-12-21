@@ -16,6 +16,7 @@ mod layout;
 pub mod pages;
 mod purge;
 mod reads;
+pub(crate) mod rules;
 pub(crate) mod series;
 mod signals;
 mod snapshots;

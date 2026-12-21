@@ -10,8 +10,8 @@ use pnex_aggregate::{Aggregator, Found, Partial};
 use pnex_core::connectors::WebhookSeries;
 use pnex_core::detection::{DetectionFinding, EVENT_MAX_BYTES};
 use pnex_core::err_codes;
-use pnex_core::outposts::{OutpostSeries, OutpostSeriesRow, SERIES_MAX};
-use pnex_detect::stream::{named, RuleSet, Unseen};
+use pnex_core::outposts::{OutpostSeries, OutpostSeriesRow, CHAINS_MAX_BYTES, SERIES_MAX};
+use pnex_detect::stream::{named, Kept, RuleSet, Unseen};
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DatabaseTransaction, DbErr, Statement,
     TransactionTrait,
@@ -132,13 +132,16 @@ fn events(body: &[u8]) -> Option<Vec<&RawValue>> {
     Some(out)
 }
 
-/// Tries the rules on the events of a body: the names found in each, and the fields still
+/// The names a rule found in one event, and what its chains keep of it.
+type Tried = (Vec<String>, Option<Kept>);
+
+/// Tries the rules on the events of a body: what was found in each, and the fields still
 /// unseen. Before any connection to the database is taken, as it may last.
 async fn tried(
     org_id: i64,
     set: Arc<RuleSet>,
     body: Vec<u8>,
-) -> Result<(Vec<Vec<String>>, Unseen), HookRefusal> {
+) -> Result<(Vec<Tried>, Unseen), HookRefusal> {
     let done = rule_turn::run(org_id, move || {
         let start = Instant::now();
         let mut unseen = set.unseen();
@@ -148,8 +151,8 @@ async fn tried(
             if event.len() > EVENT_MAX_BYTES || start.elapsed() > RULES_MAX {
                 return None;
             }
-            let names = set.find(event, &mut unseen);
-            found.push(names.into_iter().map(str::to_string).collect());
+            let (names, kept) = set.find_kept(event, &mut unseen);
+            found.push((names.into_iter().map(str::to_string).collect(), kept));
         }
         Some((found, unseen))
     });
@@ -182,13 +185,13 @@ pub async fn receive(
         tracing::warn!(error = %e, "webhook events not added up");
         HookRefusal::Unavailable
     };
-    let ready = match &of.detection {
+    let mut ready = match &of.detection {
         Some(d) => {
             let ready = stream_detection::ready(db, org_id, connector, d).await;
             let tried = match ready.map_err(failed)? {
-                Some((digest, set)) => tried(org_id, set, body.to_vec())
+                Some((digest, set)) => tried(org_id, set.clone(), body.to_vec())
                     .await
-                    .map(|(found, unseen)| (digest, found, unseen)),
+                    .map(|(found, unseen)| (digest, found, unseen, set)),
                 None => Err(HookRefusal::Slow),
             };
             match tried {
@@ -226,11 +229,35 @@ pub async fn receive(
     let closed: i64 = row.try_get("", "closed_until").map_err(failed)?;
     let mut sums =
         Aggregator::new(of.spec.clone(), closed).map_err(|_| HookRefusal::Unavailable)?;
+    // The chains go on from the state the last call left, under the lock of the subscription.
+    let mut chains = ready.as_ref().and_then(|(_, _, _, set)| set.fresh_chains());
+    if let Some(c) = chains.as_mut() {
+        let held = stream_detection::chains_at(&txn, id, i64::MAX).await;
+        if let Some(state) = held.map_err(failed)? {
+            c.restore(state);
+        }
+    }
     let at = now();
-    for (i, e) in events.iter().enumerate() {
-        sums.push(e.get().as_bytes(), at);
-        for rule in ready.iter().flat_map(|(_, found, _)| &found[i]) {
+    let mut pending = Vec::new();
+    let mut found = ready.as_mut().map(|(_, found, _, _)| found.iter_mut());
+    for e in &events {
+        let time = sums.push(e.get().as_bytes(), at);
+        let Some((rules, kept)) = found.as_mut().and_then(Iterator::next) else {
+            continue;
+        };
+        for rule in rules.iter() {
             sums.found(rule);
+        }
+        if let (Some(time), Some(kept), Some(event)) = (time, kept.take(), sums.last_event()) {
+            pending.push((time, kept, event));
+        }
+    }
+    pending.sort_by_key(|p| p.0);
+    if let Some(c) = chains.as_mut() {
+        for (time, kept, event) in pending {
+            for chain in c.feed(time, kept) {
+                sums.found_in(&chain, &event);
+            }
         }
     }
     let found = sums.take();
@@ -265,10 +292,18 @@ pub async fn receive(
             .await
             .map_err(failed)?;
         add_found(&txn, id, &findings).await.map_err(failed)?;
-        if let Some((digest, _, unseen)) = &ready {
+        if let Some((digest, _, unseen, _)) = &ready {
             stream_detection::unseen(&txn, id, Some(digest), &unseen.fields)
                 .await
                 .map_err(failed)?;
+        }
+        if let Some(c) = &chains {
+            let state = c.state();
+            if state.to_string().len() <= CHAINS_MAX_BYTES {
+                stream_detection::keep_chains(&txn, id, 0, &state, true)
+                    .await
+                    .map_err(failed)?;
+            }
         }
     }
     txn.commit().await.map_err(failed)
@@ -402,6 +437,7 @@ async fn close(
             rows: rows(db, id, at, of).await?,
             findings: findings(db, id, at).await?,
             unseen: None,
+            chains: None,
         };
         let follow = Follow::of(db, id).await?.ok_or(SeriesError::Unknown)?;
         outpost_series::write(ctx, org_id, &of.environment, &follow, &step).await?;

@@ -54,10 +54,20 @@ pub enum ProposalKind {
     /// `objects` concerned and their `count`, the differences are on the launch.
     /// Accepting applies them all with the rights of who decides.
     ManifestApply,
+    /// The source of a detection rule changed it, or took it away (detection-rules.md
+    /// D1471): `target_id` is the rule, `values` hold `rule_id`, `rule`, `repository`, `version`,
+    /// `path`, `change` (`text` or `gone`), `from`, `to`, `modified` and `diff`. Accepted
+    /// by a person with `detections:write`, never by an org rule.
+    DetectionRuleUpdate,
+    /// A machine proposes an exception to a detection rule, from findings people rejected
+    /// (detection-rules.md D1466): `target_id` is the rule, `values` hold `rule_id`, `rule`,
+    /// `exception`, `rejected` and `diff`. The test cases of the rule proved it; a person
+    /// with `detections:write` accepts it.
+    DetectionException,
 }
 
 impl ProposalKind {
-    pub const ALL: [Self; 13] = [
+    pub const ALL: [Self; 15] = [
         Self::ObjectCreate,
         Self::ObjectUpdate,
         Self::LinkCreate,
@@ -71,6 +81,8 @@ impl ProposalKind {
         Self::InstructionVersion,
         Self::OutpostRead,
         Self::ManifestApply,
+        Self::DetectionRuleUpdate,
+        Self::DetectionException,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -88,6 +100,8 @@ impl ProposalKind {
             Self::InstructionVersion => "instruction_version",
             Self::OutpostRead => "outpost_read",
             Self::ManifestApply => "manifest_apply",
+            Self::DetectionRuleUpdate => "detection_rule_update",
+            Self::DetectionException => "detection_exception",
         }
     }
 
@@ -468,8 +482,10 @@ pub fn slot(p: &ProposalInput) -> Option<String> {
         | ProposalKind::LinkUpdate
         | ProposalKind::LinkClose
         | ProposalKind::ObjectErase
-        // A newer draft of a skill supersedes the open one (D1138).
-        | ProposalKind::InstructionVersion => format!("{}|{}", kind.as_str(), id(&p.target_id)),
+        // A newer draft of a skill supersedes the open one (D1138), a newer text of a
+        // detection rule too.
+        | ProposalKind::InstructionVersion
+        | ProposalKind::DetectionRuleUpdate => format!("{}|{}", kind.as_str(), id(&p.target_id)),
         ProposalKind::LinkCreate => format!(
             "{}|{}|{}|{}",
             kind.as_str(),
@@ -503,6 +519,13 @@ pub fn slot(p: &ProposalInput) -> Option<String> {
         // Each request stands alone: the caller's scope tells them apart.
         ProposalKind::OutpostRead => format!("{}|{}", kind.as_str(), id(&p.target_id)),
         ProposalKind::ManifestApply => format!("{}|{}", kind.as_str(), p.origin),
+        // The same exception is asked once; another one stands beside it.
+        ProposalKind::DetectionException => format!(
+            "{}|{}|{}",
+            kind.as_str(),
+            id(&p.target_id),
+            crate::agents::canonical(p.values.get("exception").unwrap_or(&Value::Null))
+        ),
         // One detection of one case: never in competition with another.
         ProposalKind::CaseEvent => format!(
             "{}|{}|{}",

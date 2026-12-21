@@ -187,6 +187,7 @@ test.describe('outposts', { tag: ['@outposts', '@i18n'] }, () => {
     expect(sent.detections.logins).toEqual({
       source: { product: 'windows', service: 'security', fields: { EventID: 'event.code' } },
       table: 'findings',
+      cases: { from: 'high' },
     });
     // Without a Table, the server takes them off.
     await page.locator(`${id}-on`).uncheck();

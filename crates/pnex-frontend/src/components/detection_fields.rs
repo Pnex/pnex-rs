@@ -5,9 +5,10 @@ use std::collections::BTreeMap;
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
-use pnex_core::detection::{StreamDetection, NAMINGS};
+use pnex_core::detection::{DetectionLevel, StreamDetection, NAMINGS};
 
 use crate::app::Route;
+use crate::components::ontology::object_key::ObjectKeyFields;
 use crate::components::ui::{FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT};
 
 /// One pair per line. A line without `=` keeps an empty field, which the server refuses.
@@ -33,6 +34,17 @@ fn naming_label(n: &str) -> String {
     }
 }
 
+pub fn level_label(l: DetectionLevel) -> String {
+    match l {
+        DetectionLevel::Critical => t!("detect-level-critical"),
+        DetectionLevel::High => t!("detect-level-high"),
+        DetectionLevel::Medium => t!("detect-level-medium"),
+        DetectionLevel::Low => t!("detect-level-low"),
+        DetectionLevel::Informational => t!("detect-level-informational"),
+    }
+    .to_string()
+}
+
 #[component]
 pub fn DetectionFields(
     /// Prefix of the ids of the form.
@@ -43,6 +55,8 @@ pub fn DetectionFields(
     unseen: Vec<String>,
     /// Id of the `datalist` of the Tables.
     tables: String,
+    /// Names of the parts of an entity.
+    by: Vec<String>,
     on_set: EventHandler<Option<StreamDetection>>,
 ) -> Element {
     // What was typed comes back when the box is ticked again.
@@ -53,7 +67,11 @@ pub fn DetectionFields(
     let d = value.clone().unwrap_or(StreamDetection {
         source: Default::default(),
         table: String::new(),
+        cases: Default::default(),
     });
+    let levels = DetectionLevel::ALL;
+    let parts_of = if by.len() > 1 { by } else { Vec::new() };
+    let (of_level, of_object, of_by) = (d.clone(), d.clone(), d.clone());
     let naming = d.source.naming.clone().unwrap_or_default();
     let wrong = pairs(&text())
         .iter()
@@ -213,6 +231,68 @@ pub fn DetectionFields(
                         },
                     }
                     p { class: FIELD_HELP, {t!("detect-stream-table-help")} }
+                }
+                div { class: "min-w-0",
+                    label { class: FIELD_LABEL, r#for: "{id}-from", {t!("detect-stream-from")} }
+                    select {
+                        id: "{id}-from",
+                        class: INPUT,
+                        onchange: move |e| {
+                            let mut d = of_level.clone();
+                            d.cases.from = DetectionLevel::parse(&e.value());
+                            on_set.call(Some(d));
+                        },
+                        for level in levels {
+                            option {
+                                key: "{level.as_str()}",
+                                value: level.as_str(),
+                                selected: d.cases.from == Some(level),
+                                {level_label(level)}
+                            }
+                        }
+                        option { value: "never", selected: d.cases.from.is_none(),
+                            {t!("detect-stream-from-never")}
+                        }
+                    }
+                    p { class: FIELD_HELP, {t!("detect-stream-from-help")} }
+                }
+                if d.cases.from.is_some() {
+                    ObjectKeyFields {
+                        id: "{id}-object",
+                        object_type: d.cases.object_type.clone(),
+                        object_key: d.cases.key.clone(),
+                        key_label: t!("detect-stream-key").to_string(),
+                        disabled: false,
+                        on_set: move |(object_type, key)| {
+                            let mut d = of_object.clone();
+                            d.cases.object_type = object_type;
+                            d.cases.key = key;
+                            on_set.call(Some(d));
+                        },
+                    }
+                    if !parts_of.is_empty() && !d.cases.object_type.is_empty() {
+                        div { class: "min-w-0",
+                            label { class: FIELD_LABEL, r#for: "{id}-by", {t!("detect-stream-by")} }
+                            select {
+                                id: "{id}-by",
+                                class: INPUT,
+                                onchange: move |e| {
+                                    let mut d = of_by.clone();
+                                    d.cases.by = e.value();
+                                    on_set.call(Some(d));
+                                },
+                                for (n, part) in parts_of.into_iter().enumerate() {
+                                    option {
+                                        key: "{part}",
+                                        value: "{part}",
+                                        selected: part == d.cases.by || (n == 0 && d.cases.by.is_empty()),
+                                        "{part}"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    p { class: FIELD_HELP, {t!("detect-stream-object-help")} }
                 }
             }
         }

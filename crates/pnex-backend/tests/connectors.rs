@@ -1044,6 +1044,73 @@ async fn a_pipeline_reads_the_history_of_git_repositories() {
     .await;
 }
 
+/// What a project publishes: its last tag, not what its branch became since.
+#[tokio::test]
+#[serial]
+async fn a_pipeline_reads_the_files_of_the_last_tag() {
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path().join("rules.git");
+        std::fs::create_dir_all(&dir).unwrap();
+        git(&dir, &["init", "-q", "-b", "main"]);
+        // `v1.10` holds a message: its own object points to the commit.
+        for (text, tag) in [
+            ("nine", &["tag", "v1.9"][..]),
+            ("ten", &["tag", "-a", "v1.10", "-m", "Ten"]),
+            ("later", &["tag", "nightly"]),
+        ] {
+            std::fs::write(dir.join("a.yml"), format!("title: {text}\n")).unwrap();
+            git(&dir, &["add", "."]);
+            git(&dir, &["commit", "-qm", text]);
+            git(&dir, tag);
+        }
+        let (port, _) = spawn_git(root.path().to_path_buf()).await;
+        let connector = json!({ "name": "forge", "kind": "git", "host": "127.0.0.1",
+            "port": port, "tls": false, "password": { "value": "tok" } });
+        let (s, c) = api
+            .call("POST", "/api/v1/connectors", Some(connector))
+            .await;
+        assert_eq!(s, 201, "{c}");
+        let doc = |tag: &str| {
+            json!({ "key": "published", "steps": [
+                { "connector": { "as": "raw", "name": "forge", "git": {
+                    "repositories": ["rules.git"], "latest_tag": tag, "contents": true } } },
+                { "read": { "as": "files", "from": "raw", "format": "code",
+                    "records": "contents" } },
+                { "write": { "from": "files",
+                    "table": { "name": "published", "replace": true } } }
+            ] })
+            .to_string()
+        };
+        let p = api.save("published", &doc("v*")).await;
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
+        let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
+        let table = list["results"].as_array().unwrap().iter();
+        let table = table.clone().find(|d| d["name"] == "published").unwrap();
+        let sample = format!("/api/v1/datasets/{}/sample", table["id"].as_str().unwrap());
+        let (_, rows) = api.call("GET", &sample, None).await;
+        let shown = rows.to_string();
+        assert!(shown.contains("title: ten"), "{rows}");
+        assert!(shown.contains("\"v1.10\""), "{rows}");
+
+        api.update(&p, &doc("r*")).await;
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(
+            (&r["state"], &r["code"]),
+            (&json!("failed"), &json!("connector-git-tag")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
 fn signature(secret: &str, body: &[u8]) -> String {
     use hmac::{Hmac, KeyInit, Mac};
     let mut mac = Hmac::<sha2::Sha256>::new_from_slice(secret.as_bytes()).unwrap();
@@ -1209,9 +1276,15 @@ async fn a_webhook_keeps_signed_calls_for_a_pipeline() {
 /// These tests close the steps themselves: the sweep of the server would do it in the middle.
 async fn hold_webhook_closing(ctx: &loco_rs::app::AppContext) {
     use pnex_backend::services::flow_cluster::store::try_lease;
-    pnex_backend::services::singleton::release_all(&ctx.db).await;
-    let mine = try_lease(&ctx.db, "task:webhook-series", "test", 600_000).await;
-    assert!(mine.unwrap(), "the sweep took its turn back");
+    // The sweep may take its turn back between the two.
+    for _ in 0..20 {
+        pnex_backend::services::singleton::release_all(&ctx.db).await;
+        let mine = try_lease(&ctx.db, "task:webhook-series", "test", 600_000).await;
+        if mine.unwrap() {
+            return;
+        }
+    }
+    panic!("the sweep kept its turn");
 }
 
 #[tokio::test]
@@ -1353,6 +1426,97 @@ async fn a_webhook_adds_its_events_up_and_keeps_none_of_them() {
     .await;
 }
 
+/// A chain of a webhook goes on from one call to the next, and a call sent again counts once
+/// (detection-rules.md D1463).
+#[tokio::test]
+#[serial]
+async fn a_webhook_chain_goes_on_from_one_call_to_the_next() {
+    with_app(|server, env, ctx| async move {
+        hold_webhook_closing(&ctx).await;
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        for name in ["logins", "found"] {
+            let table = Some(json!({ "name": name }));
+            assert_eq!(api.call("POST", "/api/v1/datasets", table).await.0, 201);
+        }
+        let hook = json!({ "name": "siem", "kind": "webhook", "webhook": { "series": {
+            "name": "auth", "environment": "prod", "table": "logins",
+            "spec": { "time": "at", "time_unit": "seconds", "step_secs": 10,
+                "max_entities": 5, "by": [{ "name": "account", "field": "user" }],
+                "measures": [{ "name": "events", "function": "count" }] },
+            "detection": { "table": "found", "source": { "product": "x" } }
+        } } });
+        let (s, c) = api.call("POST", "/api/v1/connectors", Some(hook)).await;
+        assert_eq!(s, 201, "{c}");
+        let id = c["id"].as_str().unwrap().to_string();
+        let path = format!("/api/v1/connectors/{id}/secret");
+        let (_, sec) = api.call("POST", &path, None).await;
+        let secret = sec["secret"].as_str().unwrap().to_string();
+        let send = async |body: String| {
+            let sig = signature(&secret, body.as_bytes());
+            call_hook(&server, &id, Some(sig), &body).await
+        };
+        let rule =
+            async |key: &str, sigma: &str| {
+                let doc =
+                    format!(
+                "apiVersion: pnex.io/v1\nkind: DetectionRule\nmetadata: {{ name: {key} }}\n\
+                 spec:\n  enabled: true\n  rule: |\n{}",
+                sigma.lines().map(|l| format!("    {l}\n")).collect::<String>()
+            );
+                api.call(
+                    "POST",
+                    "/api/v1/detection-rules",
+                    Some(json!({ "document": doc })),
+                )
+                .await
+            };
+        let chain = |rules: &str| {
+            format!(
+                "title: three failures\nlevel: high\ncorrelation:\n  type: event_count\n  \
+                 rules: [{rules}]\n  group-by: [user]\n  timespan: 1h\n  condition: {{ gte: 3 }}"
+            )
+        };
+        // A chain that is on reads rules that are on.
+        let (s, e) = rule("three", &chain("failed")).await;
+        assert_eq!(s, 400, "{e}");
+        assert!(e.to_string().contains("chain_rules:failed"), "{e}");
+        let failed = "title: failed\nlogsource: { product: x }\n\
+            detection: { s: { outcome: fail }, condition: s }";
+        assert_eq!(rule("failed", failed).await.0, 201);
+        let (s, three) = rule("three", &chain("failed")).await;
+        assert_eq!(s, 201, "{three}");
+        let three = three["id"].as_str().unwrap().to_string();
+
+        let step = chrono::Utc::now().timestamp().div_euclid(10) * 10 - 100;
+        let sql_ =
+            format!("UPDATE series_subscriptions SET closed_until = {step} RETURNING 1 AS x");
+        sql(&ctx.db, &sql_).await;
+        let fail = |s: i64| json!({ "at": step + s, "user": "ada", "outcome": "fail" }).to_string();
+        let chained = async || {
+            let q = format!(
+                "SELECT coalesce(sum(count), 0)::bigint AS n FROM webhook_findings \
+                 WHERE rule LIKE '{three}@%'"
+            );
+            sql(&ctx.db, &q).await[0].try_get::<i64>("", "n").unwrap()
+        };
+        let two = format!("{}\n{}", fail(1), fail(2));
+        for body in [&two, &two] {
+            assert_eq!(send(body.clone()).await.0, 202);
+        }
+        assert_eq!(chained().await, 0, "the call sent again counted once");
+        assert_eq!(send(fail(3)).await.0, 202);
+        assert_eq!(chained().await, 1);
+        let kept = sql(&ctx.db, "SELECT count(*) AS n FROM detection_chain_states").await;
+        assert_eq!(kept[0].try_get::<i64>("", "n").unwrap(), 1);
+    })
+    .await;
+}
+
 #[tokio::test]
 #[serial]
 async fn a_webhook_runs_the_rules_on_its_events_and_keeps_what_they_find() {
@@ -1378,9 +1542,12 @@ async fn a_webhook_runs_the_rules_on_its_events_and_keeps_what_they_find() {
                     "naming": naming, "fields": { "EventID": "event.code" } } }
             } } })
         };
+        let mut no_part = hook("found", "sysmon");
+        no_part["webhook"]["series"]["detection"]["cases"] = json!({ "by": "host" });
         for (body, field) in [
             (hook("absent", "sysmon"), "webhook.series.detection.table"),
             (hook("found", "nope"), "webhook.series.detection.source"),
+            (no_part, "webhook.series.detection.cases"),
         ] {
             let (s, e) = api.call("POST", "/api/v1/connectors", Some(body)).await;
             assert_eq!(s, 400, "{e}");
@@ -1440,13 +1607,70 @@ async fn a_webhook_runs_the_rules_on_its_events_and_keeps_what_they_find() {
         let left = sql(&ctx.db, "SELECT count(*) AS n FROM webhook_findings").await;
         assert_eq!(left[0].try_get::<i64>("", "n").unwrap(), 0);
 
+        // A high rule asks a person: one question per entity, and one for the events without.
+        let asked = async || {
+            let (s, p) = api.call("GET", "/api/v1/proposals?limit=100", None).await;
+            assert_eq!(s, 200, "{p}");
+            let mut all = p["results"].as_array().unwrap().clone();
+            all.retain(|p| p["kind"] == "case_event");
+            all.sort_by_key(|p| p["title"].to_string());
+            all
+        };
+        let first = asked().await;
+        let titles: Vec<_> = first.iter().map(|p| p["title"].as_str().unwrap()).collect();
+        assert_eq!(titles, ["Log cleared", "Log cleared: account ada"], "{first:?}");
+        assert_eq!(first[1]["values"]["payload"]["rules"][0]["count"], 2);
+        assert_eq!(first[1]["values"]["new_case"], true);
+        // Another rule on the same entity joins the open question. A low one asks nothing.
+        for (title, level, code) in [("Account added", "critical", 4720), ("Logon", "low", 4624)] {
+            let sigma = sigma.replace("Log cleared", title).replace("high", level);
+            let sigma = sigma.replace("1102", &code.to_string());
+            let doc = pnex_core::detection::wrap(&sigma).unwrap();
+            let doc = pnex_core::detection::with_enabled(&doc, true).unwrap();
+            let body = Some(json!({ "document": doc }));
+            let (s, e) = api.call("POST", "/api/v1/detection-rules", body).await;
+            assert_eq!(s, 201, "{e}");
+        }
+        let later = [event(11, "ada", 4720), event(12, "ada", 4624), event(13, "ada", 1102)];
+        assert_eq!(send(later.join("\n")).await.0, 202);
+        close_due(&ctx, step + 25).await.unwrap();
+        let now = asked().await;
+        assert_eq!(now.len(), 2, "{now:?}");
+        let rules = now[1]["values"]["payload"]["rules"].as_array().unwrap();
+        let rules: Vec<_> = rules.iter().map(|r| r["title"].as_str().unwrap()).collect();
+        assert_eq!(rules, ["Log cleared", "Account added"]);
+        // Accepted, it opens a case. A rule it did not name asks again, in that same case.
+        let path = format!("/api/v1/proposals/{}/decision", now[1]["id"].as_str().unwrap());
+        let body = Some(json!({ "decision": "accept" }));
+        let (s, e) = api.call("POST", &path, body).await;
+        assert_eq!(s, 200, "{e}");
+        let sigma = sigma.replace("Log cleared", "Log stopped").replace("1102", "1100");
+        let doc = pnex_core::detection::wrap(&sigma).unwrap();
+        let doc = pnex_core::detection::with_enabled(&doc, true).unwrap();
+        let body = Some(json!({ "document": doc }));
+        assert_eq!(api.call("POST", "/api/v1/detection-rules", body).await.0, 201);
+        let last = [event(21, "ada", 1100), event(22, "ada", 1102)];
+        assert_eq!(send(last.join("\n")).await.0, 202);
+        close_due(&ctx, step + 35).await.unwrap();
+        let after = asked().await;
+        let new: Vec<_> = after
+            .iter()
+            .filter(|p| p["title"] == "Log stopped: account ada")
+            .collect();
+        assert_eq!(new.len(), 1, "{after:?}");
+        assert_eq!(new[0]["values"]["new_case"], false);
+        let cases = sql(&ctx.db, "SELECT o.id::text AS id FROM objects o WHERE type_key = 'case'").await;
+        assert_eq!(cases.len(), 1);
+        let case: String = cases[0].try_get("", "id").unwrap();
+        assert_eq!(new[0]["refs"][0]["id"], json!(case));
+
         // A flood of names leaves the step small enough to be kept: past its room, a match
         // counts without its entity.
         let many = "INSERT INTO webhook_findings (subscription_id, at, rule, key, entity, count) \
              SELECT s.id, s.closed_until, 'r@1', n::text, to_jsonb(ARRAY[n::text]), 1 \
              FROM series_subscriptions s, generate_series(1, 9999) n RETURNING 1 AS x";
         sql(&ctx.db, many).await;
-        let flood: Vec<String> = ["a", "b", "c"].iter().map(|w| event(11, w, 1102)).collect();
+        let flood: Vec<String> = ["a", "b", "c"].iter().map(|w| event(31, w, 1102)).collect();
         let (s, e) = send(flood.join("\n")).await;
         assert_eq!(s, 202, "{e}");
         let kept = sql(
@@ -1485,7 +1709,7 @@ async fn a_webhook_runs_the_rules_on_its_events_and_keeps_what_they_find() {
         // Without the Table of the findings, the sender keeps its events.
         let gone = "UPDATE series_subscriptions SET findings_dataset_id = NULL RETURNING 1 AS x";
         sql(&ctx.db, gone).await;
-        assert_eq!(send(event(30, "ada", 1)).await.0, 503);
+        assert_eq!(send(event(32, "ada", 1)).await.0, 503);
     })
     .await;
 }

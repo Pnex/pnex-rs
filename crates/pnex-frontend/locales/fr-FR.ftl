@@ -7104,6 +7104,11 @@ proposals-skill-replay-base = Version active v{ $number } : { $gap } d'écart
 proposals-skill-replay-hint = Chaque version a réécrit { $cases } textes cités à partir de leur entrée gardée. Plus l'écart est bas, plus le texte est proche de ce que les personnes ont envoyé.
 proposals-skill-replay-none = Pas de rejeu : aucune retouche citée n'a gardé son entrée, ou le rejeu tourne encore.
 proposals-skill-text = Changement du texte
+proposals-rule-text = La source a changé cette règle. Accepter écrit son nouveau texte. Les réglages « enabled » et « values » de votre organisation restent.
+proposals-rule-gone = La source a retiré cette règle. Accepter la désactive. Rejeter la laisse activée.
+proposals-rule-modified = Votre organisation a modifié cette règle. Accepter remplace son texte. Le texte actuel reste dans l'historique.
+proposals-rule-open = Ouvrir la règle
+proposals-rule-exception = Ajoute une exception à la règle, prouvée par ses cas de test. Elle répond à { $count } constats rejetés par des personnes.
 proposals-reassign-save = Enregistrer
 proposals-reassigned = Proposition réassignée
 proposals-assignee-kind = Type de destinataire
@@ -7144,6 +7149,10 @@ proposals-evidence = Preuves
 proposals-clues-strong = Indices forts : { $clues }
 proposals-clues-weak = Indices : { $clues }
 proposals-new-case = ouvert si vous acceptez
+proposals-rule-found = { $count ->
+    [one] { $level }, 1 événement
+   *[other] { $level }, { $count } événements
+}
 proposals-created-at = Proposée le { $at }
 proposals-decided-by = { $who }, le { $at }
 proposals-batch = Décision en lot
@@ -8201,7 +8210,7 @@ pipe-step-read-quoted-help = CSV : `false` quand les guillemets sont des caract�
 pipe-step-read-record-size = Taille d'un enregistrement
 pipe-step-read-record-size-help = Binaire : nombre d'octets d'un enregistrement.
 pipe-step-read-records = Chemin des enregistrements
-pipe-step-read-records-help = Pointeur JSON ou chemin XML des enregistrements. En JSON, un segment `*` parcourt chaque valeur d'un objet ou d'un tableau (`/facts/*/*/units/*/*`). Pour `git` : `commits`, `changes` ou `files`. Pour `code` : `files`, `symbols`, `references`, `links`, `names` ou `passages`.
+pipe-step-read-records-help = Pointeur JSON ou chemin XML des enregistrements. En JSON, un segment `*` parcourt chaque valeur d'un objet ou d'un tableau (`/facts/*/*/units/*/*`). Pour `git` : `commits`, `changes` ou `files`. Pour `code` : `files`, `symbols`, `references`, `links`, `names`, `passages` ou `contents` (chaque fichier texte entier).
 pipe-step-read-sheet = Feuille
 pipe-step-read-sheet-help = Classeur : le nom de la feuille, ou sa position à partir de 1. La première feuille si vide.
 pipe-step-read-skip-invalid = Ignorer les lignes invalides
@@ -8236,6 +8245,8 @@ pipe-step-model-text = Colonne du texte
 pipe-step-model-text-help = Colonne qui contient le texte. `text` par défaut.
 pipe-step-write-ask = Redemander
 pipe-step-write-ask-help = Lignes redemandées à ce même pipeline à la fin de l'exécution (la requête suivante d'une recherche, la page suivante d'une liste) : les colonnes de son axe `asked`.
+pipe-step-write-detections = Règles de détection
+pipe-step-write-detections-help = Écrit des fichiers Sigma comme règles de détection de l'organisation, désactivées à leur arrivée. Colonnes : `repo`, `branch`, `path`, `text` et `masked`, comme les donne `read` avec `records: contents`. Une règle absente des lignes est signalée comme retirée de sa source.
 pipe-step-write-from = Entrée
 pipe-step-write-from-help = Table de travail que lit cette étape, sous le nom donné par une étape précédente.
 pipe-step-write-media = Documents
@@ -8850,6 +8861,8 @@ proposals-kind-dataset_mark = Données personnelles dans une table
 proposals-kind-instruction_version = Brouillon de compétence
 proposals-kind-outpost_read = Lecture d'une source privée
 proposals-kind-manifest_apply = Fichiers YAML d'une machine
+proposals-kind-detection_rule_update = Règle de détection changée à la source
+proposals-kind-detection_exception = Exception à une règle de détection
 proposals-origin-filter = Seulement les propositions de { $origin }.
 agents-field-level = Niveau
 agents-level-hosted = Hébergé
@@ -9663,10 +9676,51 @@ detect-level-high = Élevée
 detect-level-medium = Moyenne
 detect-level-low = Faible
 detect-level-informational = Information
+detect-coverage = Couverture ATT&CK
+detect-coverage-subtitle = Ce que vos règles de détection surveillent, technique par technique de MITRE ATT&CK. Une technique compte ses sous-techniques.
+detect-coverage-covered = Couverte
+detect-coverage-blind = Aveugle
+detect-coverage-available = Disponible
+detect-coverage-none = Sans règle
+detect-coverage-covered-help = Une règle est activée, et sa source a envoyé ce qu'elle lit depuis 24 heures.
+detect-coverage-blind-help = Une règle est activée, mais sa source se tait depuis 24 heures ou n'a jamais envoyé un champ qu'elle lit.
+detect-coverage-available-help = Le catalogue a des règles pour elle, toutes désactivées.
+detect-coverage-none-help = Aucune règle ne nomme cette technique.
+detect-coverage-empty = Les techniques ATT&CK manquent. Installez le pack Règles de détection, puis lancez son import Techniques ATT&CK.
+detect-coverage-unknown = Identifiants que vos règles nomment et qu'ATT&CK ne connaît pas : { $ids }
+detect-coverage-rules-of = Règles de { $id }
+detect-coverage-rules-failed = Les règles n'ont pas pu être lues. Réessayez.
 detect-on = Activée
 detect-off = Désactivée
 detect-turn-on = Activer
 detect-turn-off = Désactiver
+detect-technique = Technique ATT&CK (attack.t1070)
+detect-copy = Copier dans une nouvelle règle
+detect-all-on = { $count ->
+    [one] Activer cette règle
+   *[other] Activer ces { $count } règles
+}
+detect-all-off = { $count ->
+    [one] Désactiver cette règle
+   *[other] Désactiver ces { $count } règles
+}
+detect-all-on-message = Toutes les règles que les filtres gardent liront les flux prévus pour elles. Une règle à qui il manque une valeur reste désactivée.
+detect-all-off-message = Toutes les règles que les filtres gardent s'arrêteront sur tous les flux.
+detect-all-changed = { $count ->
+    [0] Aucune règle n'a changé.
+    [one] Une règle a changé.
+   *[other] { $count } règles ont changé.
+}
+detect-all-refused = { $count ->
+    [one] Une règle reste comme avant. Raison :
+   *[other] { $count } règles restent comme avant. Les premières, avec la raison :
+}
+detect-source = Source : { $repository }, version { $version }, { $path }
+detect-source-modified = Votre organisation a modifié le texte de la source.
+detect-source-newer = La source a un texte plus récent.
+detect-source-gone = La source n'a plus cette règle.
+detect-source-take = Mettre le texte de la source dans l'éditeur
+detect-source-take-help = Vos réglages « enabled » et « values » restent. Rien n'est enregistré avant l'appui sur Enregistrer.
 detect-switch-by-hand = Ce bouton ne sait pas modifier ce document : changez « enabled » sous « spec » dans le texte.
 detect-delete-title = Supprimer la règle de détection
 detect-delete-message = « { $name } » et toutes ses versions seront supprimées.
@@ -9681,10 +9735,29 @@ detect-event-json = Ce texte n'est pas un objet JSON.
 detect-try = Essayer
 detect-matched = La règle se déclenche sur cet événement.
 detect-not-matched = La règle ne se déclenche pas sur cet événement.
+detect-excepted = La règle se déclenche sur cet événement, et une exception l'écarte.
+detect-exceptions = Exceptions
+detect-exceptions-none = Aucune. Une exception écarte des événements attendus, sans changer la règle.
+detect-exception-add = Ajouter une exception
+detect-exception-reason = Dites pourquoi ces événements sont attendus
+detect-exception-until = jusqu'au { $day }
+detect-exception-ended = terminée le { $day }
+detect-exception-no-end = sans fin
+detect-exception-by-hand = Ce bouton ne sait pas modifier ce document : écrivez « exceptions » sous « spec » dans le texte.
 detect-missing = Champs que la règle lit et que cet événement ne porte pas : { $fields }
 detect-wrong-yaml = ce texte n'est pas le YAML d'une règle de détection.
 detect-wrong-sigma = la règle Sigma est illisible.
-detect-wrong-one-rule = le texte doit contenir une seule règle, sans enchaînement.
+detect-wrong-one-rule = le texte doit contenir une seule règle ou un seul enchaînement, sans filtre.
+detect-wrong-chain = un enchaînement lit ce que d'autres règles trouvent : essayez ces règles sur l'événement.
+detect-wrong-chain-exceptions = un enchaînement ne prend pas d'exception : donnez-la aux règles qu'il lit.
+detect-wrong-chain-window = cet enchaînement attendrait la fin de sa fenêtre : « moins de », « égal », une moyenne et un centile ne tournent pas encore.
+detect-wrong-test-excepted = une exception écarte ce cas de test, que la règle doit trouver.
+detect-wrong-test-missed = la règle ne trouve plus ce cas de test.
+detect-wrong-test-found = la règle trouve ce cas de test, qu'elle doit écarter.
+detect-keep-found = Garder : la règle doit le trouver
+detect-keep-quiet = Garder : la règle doit l'écarter
+detect-test-by-hand = Ce bouton ne sait pas modifier ce document : écrivez « tests » sous « spec » dans le texte.
+detect-wrong-chain-rules = ces règles sont désactivées ou absentes : { $names }.
 detect-wrong-missing = donnez une valeur à { $names } avant d'activer la règle.
 detect-wrong-max-regex = { $max } expressions régulières au plus.
 detect-wrong-max-wildcard = { $max } valeurs avec un `*` ou un `?` à l'intérieur au plus.
@@ -9711,6 +9784,12 @@ detect-stream-unseen = Champs jamais vus dans ces événements : { $count }
 detect-stream-unseen-help = Une règle qui lit l'un d'eux risque de ne jamais rien trouver. S'il porte un autre nom dans vos événements, indiquez-le ci-dessus.
 detect-stream-table = Table des constats
 detect-stream-table-help = Une ligne par règle, entité et pas, avec un compte. Plusieurs flux peuvent partager cette Table.
+detect-stream-from = Proposer dans un dossier à partir de
+detect-stream-from-never = Jamais, la Table suffit
+detect-stream-from-help = Une règle de cette gravité ou plus pose une question sur la page À valider. Une question par entité : une règle qui se déclenche ensuite la rejoint.
+detect-stream-key = Propriété qui contient l'entité
+detect-stream-by = Partie de l'entité qui nomme l'objet
+detect-stream-object-help = La question va aux dossiers ouverts qui contiennent cet objet. Sans objet, accepter ouvre un nouveau dossier.
 detect-stream-closed = Aucune règle de détection ne tourne ici : la politique de cet outpost ne le permet pas. Pour ouvrir cet abonnement, ajoutez-lui `detections: true` dans le fichier de politique.
 detect-stream-running = Les règles de détection s'appliquent à ces événements
 detect-stream-none = Aucune règle de détection ne s'applique à ces événements
@@ -9722,10 +9801,18 @@ err-detection-rule-key-taken = Une règle de détection de cette organisation a 
 err-detection-rule-version-conflict = Cette règle de détection a été modifiée par ailleurs (attendu { $expected }, actuel { $current }). Rechargez la dernière version.
 err-detection-rule-limit = Cette organisation a atteint son maximum de règles de détection, en nombre ou en taille. Supprimez-en ou désactivez-en.
 err-detection-rules-busy = Les règles de détection de cette organisation travaillent déjà. Réessayez dans un instant.
+err-detection-exception-unproven = Une exception proposée par une machine cite au moins 3 constats rejetés de la règle, par 2 personnes, et la règle porte un cas de test à trouver. Ici : { $found } constats, { $people } personnes, { $cases } cas de test.
+err-detection-rules-changed = La liste a changé depuis votre lecture : { $current } règles au lieu de { $expected }. Vérifiez-la, puis recommencez.
+err-masked = une valeur ressemble à un secret et a été masquée : la règle déclencherait sur tout événement.
+err-not-sigma = ce fichier n'est pas une seule règle Sigma.
+err-sigma = le lecteur Sigma ne lit pas cette règle.
 ai-trace-detection-rules = { $count } règle(s) de détection
 ai-trace-detection-rule = règle de détection « { $name } » v{ $version }
 ai-trace-detection-rule-created = règle de détection « { $name } » créée, désactivée
 ai-trace-detection-rule-saved = règle de détection « { $name } » enregistrée (v{ $version })
+ai-trace-detection-rejected = { $count } constat(s) rejeté(s)
+ai-trace-detection-exception = exception proposée dans À valider
+ai-trace-detection-exception-known = cette exception attend déjà dans À valider
 ai-trace-detection-match = la règle de détection se déclenche
 ai-trace-detection-no-match = la règle de détection ne se déclenche pas
 

@@ -590,9 +590,10 @@ pub(crate) async fn event_of<C: ConnectionTrait>(
     }
     let params = vals.get("params").cloned().unwrap_or_default();
     let mut props = Map::new();
-    let note = match detector == super::series::SERIES_ANOMALY {
-        true => super::series::note(vals),
-        false => format!("{detector} {params}"),
+    let note = match detector {
+        super::series::SERIES_ANOMALY => super::series::note(vals),
+        super::rules::DETECTION_RULES => super::rules::note(vals),
+        _ => format!("{detector} {params}"),
     };
     props.insert(EVENT_NOTE.into(), note.into());
     if let Some([lon, lat]) = vals.get("payload").and_then(|p| p.get("at")).and_then(|a| {

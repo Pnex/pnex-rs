@@ -208,6 +208,9 @@ impl WebhookSeries {
             if d.source.violation().is_some() {
                 return invalid("webhook.series.detection.source");
             }
+            if d.cases.violation(&self.subscription().by).is_some() {
+                return invalid("webhook.series.detection.cases");
+            }
         }
         None
     }

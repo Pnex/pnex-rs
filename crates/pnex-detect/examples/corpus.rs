@@ -57,14 +57,14 @@ fn measure(rules: &[RunningRule], events: &[Vec<u8>], product: &str, category: O
         ..Default::default()
     };
     let (before, start) = (memory(), Instant::now());
-    let (set, refused) = RuleSet::new(&source, rules).unwrap_or_else(|v| panic!("{v:?}"));
+    let (set, refused) = RuleSet::new(&source, rules, "").unwrap_or_else(|v| panic!("{v:?}"));
     let (built, memory) = (start.elapsed(), memory().saturating_sub(before));
     let (mut unseen, mut found, mut n) = (set.unseen(), 0, 0);
     let many: Vec<&[u8]> = events.iter().cycle().take(2048).map(|e| &e[..]).collect();
     let start = Instant::now();
     while start.elapsed().as_secs() < 3 {
         let all = set.find_all(&many, &mut unseen);
-        found += all.iter().map(Vec::len).sum::<usize>();
+        found += all.iter().map(|(f, _)| f.len()).sum::<usize>();
         n += many.len();
     }
     println!(
@@ -98,7 +98,7 @@ fn main() {
                         version: 1,
                         document: document.unwrap_or_default(),
                     });
-                    rules.insert(r.sigma.id.clone().unwrap_or_default(), r);
+                    rules.insert(r.head.id.clone().unwrap_or_default(), r);
                 }
                 wrong => {
                     refused += 1;
@@ -146,7 +146,7 @@ fn main() {
             seen += 1;
         } else {
             missed += 1;
-            println!("missed {id} {}", rule.sigma.title);
+            println!("missed {id} {}", rule.head.title);
         }
     }
     println!("{seen} cases seen, {missed} missed");

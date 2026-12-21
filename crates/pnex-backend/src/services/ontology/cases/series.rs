@@ -21,19 +21,25 @@ use pnex_core::err_codes::FIELD_INVALID;
 pub(super) const SERIES_ANOMALY: &str = "series_anomaly@1";
 const ENTITY_MAX: usize = 256;
 
-fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
+pub(super) fn one_line(text: &str) -> String {
+    let plain = |c: char| if c.is_control() { ' ' } else { c };
+    text.trim().chars().map(plain).take(ENTITY_MAX).collect()
+}
+
+pub(super) fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
     Statement::from_sql_and_values(DatabaseBackend::Postgres, sql, values)
 }
 
-/// The live object the entity names, through the node's key; `None` when the org has none.
-async fn object_of(
+/// The live object of this type the entity names, through `key`; `None` when the org has none.
+pub(super) async fn object_of(
     db: &DatabaseConnection,
     org_id: i64,
     s: &OrgSchema,
-    config: &CaseDetectionConfig,
+    object_type: &str,
+    key: &str,
     entity: &str,
 ) -> Result<Option<object_rows::Model>> {
-    if let Some(system) = pnex_core::ontology::external::external_system(&config.key) {
+    if let Some(system) = pnex_core::ontology::external::external_system(key) {
         let Some(eid) = pnex_core::ontology::external::external_id_of(entity) else {
             return Ok(None);
         };
@@ -44,15 +50,15 @@ async fn object_of(
         };
         let Some(id) = id else { return Ok(None) };
         let o = objects::find(db, org_id, id).await?;
-        return Ok((o.type_key == config.object_type && o.valid_to.is_none()).then_some(o));
+        return Ok((o.type_key == object_type && o.valid_to.is_none()).then_some(o));
     }
     let def = s
-        .object_type(&config.object_type)
+        .object_type(object_type)
         .ok_or_else(|| invalid("object_type", FIELD_INVALID))?;
     let p = def
         .properties
         .iter()
-        .find(|p| p.key == config.key)
+        .find(|p| p.key == key)
         .ok_or_else(|| invalid("key", FIELD_INVALID))?;
     let mut props = Map::new();
     props.insert(p.key.clone(), entity.into());
@@ -64,7 +70,11 @@ async fn object_of(
 }
 
 /// The open cases that hold an object, as a piece or through an event.
-async fn open_cases_of<C: ConnectionTrait>(db: &C, org_id: i64, object: Uuid) -> Result<Vec<Uuid>> {
+pub(super) async fn open_cases_of<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    object: Uuid,
+) -> Result<Vec<Uuid>> {
     let rows = db
         .query_all_raw(stmt(
             "SELECT DISTINCT c.target_object_id AS id FROM resource_edges c \
@@ -96,13 +106,7 @@ pub(crate) async fn propose(
     req: &FlowDetectionRequest,
 ) -> Result<FlowDetectionAck> {
     // PostgreSQL refuses a NUL, and a title is one line.
-    let entity: String = req
-        .entity
-        .trim()
-        .chars()
-        .map(|c| if c.is_control() { ' ' } else { c })
-        .take(ENTITY_MAX)
-        .collect();
+    let entity = one_line(&req.entity);
     if entity.is_empty() {
         return Err(invalid("entity", FIELD_INVALID));
     }
@@ -121,7 +125,7 @@ pub(crate) async fn propose(
         .to_string(),
     ));
     let s = schema(db, org_id).await?;
-    let object = object_of(db, org_id, &s, config, &entity).await?;
+    let object = object_of(db, org_id, &s, &config.object_type, &config.key, &entity).await?;
     let mut ack = FlowDetectionAck {
         object_id: object.as_ref().map(|o| o.id.to_string()),
         ..Default::default()

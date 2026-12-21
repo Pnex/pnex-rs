@@ -1,9 +1,9 @@
-# Règles de détection sur les événements (D1453–D1472)
+# Règles de détection sur les événements (D1453–D1476)
 
 | | |
 |---|---|
-| **Statut** | DR1 est codé le 2026-12-20 : moteur, objet, versions, page, manifeste, outils de l'assistant. Une règle activée ne lit encore aucun flux (DR3). Shan a fixé D1453 à D1459 et D1471 le même jour, et le périmètre de D1463 à D1466. Les autres décisions sont proposées. |
-| **Numérotation** | D1453–D1472, lots DR1–DR8, questions Q-DR1–Q-DR4. |
+| **Statut** | DR1 à DR7 sont codés le 2026-12-20 : moteur, objet, versions, flux d'un outpost et d'un webhook, règles d'un dépôt git, propositions, exceptions, couverture ATT&CK, enchaînements et réglage prouvé. Shan a fixé D1453 à D1459 et D1471 le même jour, et le périmètre de D1463 à D1466. Les autres décisions sont proposées. |
+| **Numérotation** | D1453–D1473, lots DR1–DR8, questions Q-DR1–Q-DR4. |
 | **Repose sur** | `live-monitoring.md` (D1391–D1399), `pipelines.md` (connecteur `git`, D1360), `api.md` (manifestes, D1351–D1356), `proposals.md` (D563), `cases.md` (K30), `it-operations.md` (D1001, D1018, D1027) |
 | **Étude** | `../journal/sigma-study-2026-12-20.md` : mesures, licence, projets lus |
 
@@ -19,11 +19,12 @@ PNeX reprend le format public Sigma et toutes les règles du projet SigmaHQ. Une
 |---|---|
 | **Événement** | Une ligne de journal du client, au format JSON. PNeX ne la garde pas (D1001). |
 | **Règle de détection** | Description d'un événement suspect, au format Sigma. À ne pas confondre avec une règle (`Rule`, D829), qui lit des objets ou une série. |
-| **Catalogue de règles** | Table de l'org qui contient les règles d'un dépôt git. Une règle du catalogue est inactive. |
+| **Catalogue de règles** | Les règles désactivées de l'org, venues d'un dépôt git ou écrites par elle. |
+| **Source d'une règle** | Le dépôt git dont elle vient. |
 | **Source d'événements** | Produit, catégorie et service d'un flux : `windows` et `process_creation`, par exemple. Une règle nomme la source qu'elle lit. |
 | **Correspondance de champs** | Liste qui relie les noms de champs d'un flux aux noms que les règles lisent. |
 | **Modèle** | Règle qui porte une valeur à fournir, écrite `%nom%`. Exemple : la liste des comptes d'administration. |
-| **Exception** | Objet séparé qui écarte des événements connus pour une ou plusieurs règles. La règle ne change pas. |
+| **Exception** | Entrée de `spec.exceptions` qui écarte des événements attendus. Le texte Sigma de la règle ne change pas. |
 | **Cas de test** | Événement réel, avec la règle qu'il doit déclencher ou non. |
 | **Constat** | Résultat d'une règle pour un objet et un pas : la règle, sa version, les champs de groupe et le compte. |
 | **Enchaînement** | Règle qui relie plusieurs règles dans le temps. Exemple : dix échecs, puis un succès. |
@@ -51,34 +52,37 @@ flowchart LR
 
 ### 3.1 Obtenir les règles
 
-Un pipeline lit le dépôt git des règles et remplit le catalogue. PNeX n'embarque aucune règle dans son programme.
+Un pipeline lit le dépôt git des règles et les écrit dans l'org, désactivées. PneX n'embarque aucune règle dans son programme.
 
 ```mermaid
 sequenceDiagram
   participant G as Dépôt git
   participant P as Pipeline
-  participant C as Catalogue
+  participant R as Règles de l'org
   participant O as Personne
   P->>G: la version a-t-elle changé ?
   G-->>P: non : rien à faire
   G-->>P: oui : fichiers de la version
-  P->>C: remplace les règles et les cas de test
-  P->>P: compare avec les règles actives
-  P->>O: proposition : règles actives changées ou retirées
-  O->>C: accepte, règle par règle ou en bloc
+  P->>R: règle nouvelle : créée désactivée
+  P->>R: règle désactivée et non modifiée : version suivante
+  P->>O: règle activée ou modifiée : proposition
+  O->>R: accepte, une par une ou en lot
 ```
 
-- **Un pack livre le pipeline.** Le pack `detection` pointe vers le dépôt public SigmaHQ. Une org sans accès à internet pointe vers sa copie.
-- **Le même pipeline lit un dépôt de l'org.** Ses règles privées suivent donc la même voie.
-- **Une seule étape manque.** Le connecteur `git` télécharge déjà les fichiers (`contents: true`) et ne fait rien si aucune branche n'a bougé. Aucun lecteur ne rend encore le texte entier d'un fichier. Il faut ajouter `records: contents` (`repo`, `ref`, `sha`, `path`, `text`). Cette lecture est générique.
-- **Suivre une version publiée.** SigmaHQ publie une version par trimestre environ, sous un tag `r2026-07-01`. Le pipeline lit la dernière version publiée, jamais la branche `master`. Le connecteur `git` suit des branches : DR2 lui ajoute les tags.
-- **Aucun effet silencieux.** Une règle nouvelle arrive inactive. Une règle active garde sa version jusqu'à une décision (D563).
+- **Un pack livre le pipeline.** Le pack `detection` crée le connecteur `sigma_rules`, qui pointe vers le dépôt public SigmaHQ, et un pipeline hebdomadaire. Une org sans accès à internet fait pointer ce connecteur vers sa copie.
+- **Un dépôt de l'org suit la même voie.** Son pipeline lit les fichiers avec `records: contents`, puis les écrit avec `write: { detections: {} }`.
+- **Suivre une version publiée.** SigmaHQ publie une version par trimestre environ, sous un tag `r2026-07-01`. Le pipeline lit la dernière version publiée (`latest_tag: "r*"`), jamais la branche `master`.
+- **Identité** : l'`id` Sigma de la règle la relie à sa source. Un fichier déplacé garde donc sa règle. Sans `id`, le chemin du fichier en tient lieu.
+- **Fichiers laissés de côté** : un identifiant en double, un fichier qui ne contient pas une seule règle, une règle illisible. L'historique du pipeline donne chaque fichier avec sa raison.
+- **Secret masqué** : la lecture d'un dépôt remplace un secret par `***` (`code-map.md`). Dans une règle, `***` déclenche sur tout événement. PneX refuse donc ce fichier. SigmaHQ en a 6 sur 4 561.
+
+**Attention :** les lignes écrites doivent être toutes les règles voulues du dépôt. Une règle absente des lignes est signalée comme retirée.
 
 ### 3.2 Versions et copies
 
-Chaque enregistrement crée une version, avec son auteur et sa date. Une personne relit une ancienne version et la reprend. C'est le mécanisme des autres objets de PNeX.
+Chaque enregistrement crée une version, avec son auteur et sa date. Une personne relit une ancienne version et la reprend. C'est le mécanisme des autres objets de PneX.
 
-Une règle du catalogue suit sa source. L'activer crée une copie dans l'org, qui garde le lien vers la source et le dernier texte reçu. C'est le mécanisme des pipelines livrés par un pack (`partners.md` §3.4, D1050).
+Une règle venue d'un dépôt garde le lien vers sa source : dépôt, version, chemin et empreinte du texte reçu. Elle est la copie de l'org. Il n'y a pas de second objet (D1473).
 
 ```mermaid
 ---
@@ -86,24 +90,29 @@ config:
   layout: elk
 ---
 flowchart TD
-  up[Nouvelle version de la source] --> q{Copie identique<br/>au dernier texte reçu ?}
-  q -->|oui| p[Proposer la nouvelle version]
-  q -->|non| d[Montrer les deux écarts :<br/>source et org]
-  d --> c{Une personne choisit}
-  c -->|garder| k[La copie reste]
-  c -->|reprendre| p
-  p -->|acceptée| v[Version suivante de la copie]
+  up[La source a un autre texte] --> q{Activée, ou modifiée<br/>par l'org ?}
+  q -->|non| v[Version suivante, seule]
+  q -->|oui| p[Proposition, avec l'écart]
+  p -->|acceptée| w[Version suivante]
+  p -->|rejetée| k[Le texte reste]
+  g[La source retire la règle] --> a{Activée ?}
+  a -->|non| m[Règle marquée retirée]
+  a -->|oui| o[Proposition de la désactiver]
 ```
 
 - **Rien n'est écrasé** : une règle que l'org a modifiée garde son texte. L'écran dit que la source a changé.
 - **Réglages de l'org** : `enabled` et `values` appartiennent à l'org. Une nouvelle version de la source change seulement `spec.rule`.
-- **Copier pour modifier** : une personne peut aussi détacher la copie. Elle devient une règle de l'org, et l'auteur d'origine reste cité.
+- **Même question une seule fois** : un rejet vaut pour ce texte. Un texte plus récent pose une nouvelle question.
+- **Reprendre plus tard** : la page de la règle met le texte de la source dans l'éditeur. La personne l'enregistre.
+- **Proposition dépassée** : si l'org a changé le texte depuis la comparaison, accepter est refusé. La page de la règle reste la voie.
+- **Copier pour modifier** : une personne copie la règle dans une règle nouvelle, sans lien avec la source. L'auteur d'origine reste cité.
+- **Supprimer** : une règle supprimée revient, désactivée, avec la prochaine version de sa source.
 
 ### 3.3 Activer, créer, importer
 
 | Voie | Geste |
 |---|---|
-| Écran | Filtrer le catalogue par source, gravité, état ou technique, puis activer un groupe entier |
+| Écran | Filtrer par source, gravité, état, étiquette ou technique ATT&CK, puis activer ou désactiver toutes les règles filtrées |
 | Écran | Coller une règle Sigma, ou écrire la sienne avec un événement d'exemple |
 | CLI et CI | `pnex apply -f regles/`, avec des documents `kind: DetectionRule` |
 | API | Les routes de l'objet, comme pour une règle |
@@ -186,11 +195,27 @@ flowchart TD
   E -->|non| N
 ```
 
-La suite reprend D1399 : une proposition par épisode, une personne décide. L'org change le seuil de gravité. Elle peut aussi demander un flow pour toutes les gravités.
+La suite reprend D1399 : une personne décide. L'org change le seuil de gravité sur chaque flux (`cases.from`), jusqu'à « jamais ». Elle peut aussi demander un flow pour toutes les gravités.
+
+- **Objet connu** : le flux dit le type d'objet, la propriété unique et la partie de l'entité qui le nomment (`cases.object_type`, `cases.key`, `cases.by`). Sans ce réglage, la proposition porte l'entité en texte.
+- **Une question par entité** (D1474) : une règle qui se déclenche ensuite rejoint la proposition ouverte. Après une décision, les règles déjà nommées restent muettes un jour pour cette entité. Une règle nouvelle pose une nouvelle question, dans le dossier de la première si elle est acceptée.
+- **Afflux** : un pas pose 20 questions au plus, les plus graves d'abord. Les autres entités partagent une seule question, qui nomme chaque règle et son compte. La Table garde toutes les lignes.
+- **Échec** : si l'objet ou sa clé n'existe plus, la proposition part avec l'entité en texte.
 
 ### 3.6 Exceptions et réglage prouvé
 
-Une exception est un objet à part (`kind: DetectionException`), au format des filtres Sigma. Une nouvelle version de la règle ne l'efface donc pas.
+Une exception est une entrée de `spec.exceptions`, dans le manifeste de la règle (D1475). Son contenu est la section `filter` d'un filtre Sigma, sans `rules`. Une nouvelle version de la source change seulement `spec.rule`, donc elle n'efface pas l'exception.
+
+```yaml
+spec:
+  enabled: true
+  exceptions:
+    - reason: Sauvegarde de nuit
+      until: 2027-03-20
+      filter:
+        selection: { SubjectUserName: svc-backup }
+        condition: not selection
+```
 
 ```mermaid
 sequenceDiagram
@@ -205,17 +230,39 @@ sequenceDiagram
   H->>S: accepte, corrige ou rejette
 ```
 
+- **Cas de test** (D1476) : `spec.tests` porte 20 cas de test au plus. Un cas donne un événement et `matches`, qui dit si la règle doit le trouver. Chaque enregistrement rejoue les cas, quel que soit l'auteur. Une exception qui écarte un cas à trouver est refusée (`excepted`). Une règle qui ne trouve plus un cas est refusée (`missed`), de même qu'une règle qui trouve un cas à écarter (`found`). Une règle qui porte des cas de test ne prend jamais seule le nouveau texte de sa source : une personne l'accepte, et les cas le prouvent.
 - **Preuves** : l'exception cite 3 rejets au moins, de 2 personnes au moins, comme une compétence apprise (D1135).
-- **Fin de vie** : une exception porte une date de fin. Sans date, une personne écrit pourquoi.
-- **Limite** : PNeX n'a pas l'événement rejeté (§3.4). L'agent lit seulement les champs du constat. Un cas de test plus précis vient du client, qui colle l'événement.
+- **Fin de vie** : une exception porte une date de fin (`until`, en UTC). Sans date, une personne écrit pourquoi (`reason`). Le lendemain de la date, la règle voit de nouveau ces événements.
+- **Essai** : l'essai d'un texte dit si la règle se déclenche et si une exception écarte l'événement.
+- **Limite** : une règle porte 50 exceptions au plus. Une exception vaut pour sa règle seule.
+- **Limite** : PNeX n'a pas l'événement rejeté (§3.4). L'agent lit seulement les champs du constat. Un cas de test plus précis vient du client : il colle l'événement dans l'essai, puis le garde comme cas de test.
 
 ### 3.7 Enchaînements
 
-Sigma définit sept types d'enchaînement : compte, valeurs distinctes, proximité, proximité ordonnée, somme, moyenne et centile. Le dépôt SigmaHQ n'en contient aucun : l'org écrit les siens.
+Sigma définit sept types d'enchaînement : compte, valeurs distinctes, proximité, proximité ordonnée, somme, moyenne et centile. Le dépôt SigmaHQ n'en contient aucun : l'org écrit les siens. Un enchaînement est une règle de détection : son texte est une section `correlation` de Sigma. Sa liste `rules` donne le `metadata.name` des règles qu'il lit.
+
+```mermaid
+sequenceDiagram
+  participant F as Flux
+  participant R as Règles
+  participant E as Enchaînements
+  participant P as PNeX
+  F->>R: événement
+  R-->>E: détection et champs de groupe, gardés jusqu'à la fin du pas
+  Note over E: le pas se ferme
+  E->>E: lit les détections du pas, dans l'ordre de leur heure
+  E->>P: constats du pas et état des enchaînements
+  P->>P: garde l'état avec la position
+```
 
 - **Heure de l'événement** : les fenêtres suivent l'heure de l'événement, jamais celle de la lecture. Un rejeu donne donc les mêmes constats.
-- **État** : l'outpost garde les enchaînements ouverts avec la position du flux. Un arrêt brutal ne perd aucun enchaînement.
-- **Seuil bas** : une condition « moins de » ou « moyenne » attend la fin de la fenêtre. Une fenêtre incomplète donnerait une fausse alerte.
+- **Fin du pas** : un enchaînement lit les détections d'un pas seulement quand ce pas se ferme. Son état correspond donc toujours à la position du flux.
+- **État** : chaque pas envoyé porte l'état des enchaînements à sa fin, et PNeX le garde (`detection_chain_states`, les 100 derniers). Au démarrage, l'outpost demande les règles avec le début du premier pas non gardé. La réponse porte l'état de ce moment. Un arrêt brutal ne perd ni ne double aucun événement.
+- **Webhook** : chaque appel lit l'état et l'écrit dans sa transaction. Un appel envoyé deux fois compte une seule fois.
+- **Ce que l'enchaînement garde** : la détection et les champs de `group-by` et de la condition. L'événement reste chez le client. Un pas garde 1 000 000 de détections au plus, et l'état prend 8 Mo au plus.
+- **Règles lues** : un enchaînement activé lit des règles activées. L'enregistrement refuse les autres et les nomme (`chain_rules`). Comme dans Sigma, un enchaînement lu par un autre ne donne pas de constat seul, sauf si l'autre porte `generate: true`.
+- **Seuil bas** : `rsigma` vérifie la condition à chaque événement. Une condition « moins de » ou « égal », une moyenne, une médiane ou un centile donneraient donc un constat avant la fin de la fenêtre. PNeX les refuse (`chain_window`).
+- **Essai** : un essai lit un événement seul. Il refuse donc un enchaînement : l'auteur essaie les règles qu'il lit.
 
 ### 3.8 Couverture
 
@@ -228,7 +275,11 @@ La page montre les techniques ATT&CK par tactique. Chaque technique a un état :
 | Disponible | Une règle du catalogue, inactive |
 | Sans règle | Aucune règle connue |
 
-L'état « aveugle » réutilise la règle d'absence (D1394). Un cas de test rejoué avec succès s'affiche comme preuve.
+Les techniques et les tactiques viennent du fichier STIX public de MITRE ATT&CK, par l'import « Techniques ATT&CK » du pack `detection`. Cet import tourne chaque semaine. Une technique est un objet `attack_technique`, reliée à ses tactiques par le lien `in_tactic`.
+
+Une règle nomme une technique par un tag : `attack.t1059.001`. ATT&CK retire parfois un identifiant au profit d'un autre. La propriété `replaces` garde l'ancien identifiant : une règle qui le porte compte pour la nouvelle technique.
+
+Une source est « vivante » si son flux a écrit un pas depuis 24 heures. Un champ manque si le flux le signale dans ses champs jamais vus. La page compte une technique avec ses sous-techniques.
 
 ### 3.9 Règles pour les agents IA
 
@@ -277,20 +328,24 @@ Dans le périmètre choisi par Shan, forme proposée :
 
 Proposées :
 
-- **D1460** — Une règle de détection et une exception sont des objets à manifeste (`DetectionRule`, `DetectionException`). La correspondance est un réglage du flux (D1472).
+- **D1460** — Une règle de détection est un objet à manifeste (`DetectionRule`). La correspondance est un réglage du flux (D1472).
 - **D1461** — Le document Sigma reste mot pour mot dans l'objet. PNeX n'invente pas de format.
 - **D1462** — Les noms de champs vivent dans la correspondance, jamais dans une règle modifiée.
-- **D1467** — Le lecteur `code` gagne `records: contents`, utile à tout fichier texte d'un dépôt.
+- **D1467** — Le lecteur `code` donne `records: contents`, utile à tout fichier texte d'un dépôt.
 - **D1468** — Un constat est une série avec une colonne `rule` (D1393). Aucune seconde mécanique d'envoi.
 - **D1472** — Le flux déclare sa source Sigma, sa correspondance de champs et sa Table des constats. Une règle qui demande une autre source ne tourne pas sur ce flux. Une règle qui demande une précision que le flux ne donne pas tourne quand même : PNeX préfère un constat de trop à un angle mort. D1472 remplace la liste de flux dans la règle et l'objet `FieldMapping`.
-- **D1469** — Une règle retirée par SigmaHQ reste active chez l'org, avec un avis et sa remplaçante si elle existe.
+- **D1473** — Le catalogue est l'ensemble des règles désactivées de l'org, pas une Table à part. Une seule liste, un seul droit et un seul historique suffisent.
+- **D1474** — Une entité d'un flux porte une seule question ouverte. Les règles suivantes la rejoignent, et une règle décidée reste muette un jour.
+- **D1475** — Une exception vit dans le manifeste de sa règle, pas dans un objet à part. Elle hérite des versions, des droits, de l'historique et de la proposition de mise à jour. Une exception commune à plusieurs règles se répète dans chacune. Un objet commun se justifie si une org en répète beaucoup.
+- **D1476** — Les cas de test d'une règle vivent dans son manifeste (`spec.tests`), comme ses exceptions. Chaque enregistrement les rejoue, et toutes les exceptions comptent, même celles dont la date est passée.
+- **D1469** — Une règle retirée par SigmaHQ reste active chez l'org. Une proposition demande de la désactiver.
 - **D1470** — Le pack `detection` porte les techniques ATT&CK comme objets, reliés aux règles et aux dossiers.
 
 Réglage selon D563 :
 
 | Action d'une machine | Mode par défaut |
 |---|---|
-| Le pipeline remplit le catalogue | `autonomous` : rien ne s'active |
+| Le pipeline crée une règle, ou met à jour une règle désactivée et non modifiée | `autonomous` : rien ne s'active |
 | Changer ou retirer la version d'une règle active | `human` |
 | Constat élevé ou critique vers un dossier | `human` (K30) |
 | Exception écrite par un agent | `human` |
@@ -301,13 +356,18 @@ Réglage selon D563 :
 | Interface | Rôle |
 |---|---|
 | `/api/v1/detection-rules` | Liste, création, lecture, nouvelle version, suppression, versions. Droits `detections:read`, `write` et `delete` |
+| `POST /api/v1/detection-rules/enable` | Activer ou désactiver toutes les règles des filtres. `expected_count` évite d'agir sur une autre liste que celle lue |
+| `write: { detections: {} }` | Cible d'un pipeline : des fichiers Sigma deviennent des règles. Droit `detections:write` |
+| Proposition `detection_rule_update` | Nouveau texte ou retrait d'une règle activée ou modifiée |
 | `POST /api/v1/detection-rules/test` | Essai d'un texte sur un événement, sans rien garder |
 | Outils `list_`, `get_`, `test_`, `create_` et `update_detection_rule` | L'assistant écrit un brouillon |
-| `kind: DetectionRule`, `DetectionException` | Manifestes, donc `pnex apply`, `diff` et `get` |
+| `kind: DetectionRule` | Manifeste, donc `pnex apply`, `diff` et `get` |
 | `detections: true` dans `subscriptions` | Accord du client, dans la politique de l'outpost |
-| `detections` dans `PATCH /api/v1/outposts/{id}` | Source, correspondance et Table des constats d'un abonnement. Droits `outposts:manage`, `detections:write` et `datasets:write` |
+| `detections` dans `PATCH /api/v1/outposts/{id}` | Source, correspondance, Table des constats et suite (`cases`) d'un abonnement. Droits `outposts:manage`, `detections:write` et `datasets:write` |
 | `webhook.series.detection` dans un connecteur | Le même réglage pour un webhook |
-| `POST /api/v1/outpost/rules` | L'outpost lit les règles d'un abonnement. Réponse 204 si elles n'ont pas changé |
+| `POST /api/v1/detection-rules/{rule}/exception-proposals` | Une machine propose une exception (`exception`, `rejected`). Réponse 201, ou 422 `detection-exception-unproven` (args `found`, `people`, `cases`) |
+| `POST /api/v1/outpost/rules` | L'outpost lit les règles d'un abonnement. Réponse 204 si elles n'ont pas changé. Avec `before`, la réponse porte aussi l'état des enchaînements (`chains`) à ce moment |
+| `GET /api/v1/detection-rules/coverage` | Chaque technique, ses tactiques, son état et ses règles activées ou désactivées. Droit `detections:read` |
 | Table des constats | `at`, `series`, `entity` (JSON), `rule`, `title`, `level`, `author`, `rule_version`, `count`, `stream`, `environment` |
 | Correspondances fournies par `rsigma` | `ecs_windows`, `ecs_linux`, `sysmon`, `fibratus_windows`. Le flux ajoute ses propres champs |
 
@@ -316,15 +376,15 @@ Réglage selon D563 :
 | Lot | Contenu | Vérification |
 |---|---|---|
 | **DR1** ✅ | Moteur, objet, versions, manifeste, page avec un essai sur un événement, outils de l'assistant | 3 807 règles lues sur 3 807, 470 cas vus sur 474 |
-| **DR2** | Pack `detection`, lecteur `contents`, tags dans le connecteur `git`, catalogue, copies et propositions de mise à jour (D1471) | Une seconde lecture sans changement ne fait rien |
+| **DR2** ✅ | Pack `detection`, lecteur `contents`, tags dans le connecteur `git`, lien vers la source, propositions de mise à jour (D1471), activation en lot | Une seconde lecture sans changement ne fait rien |
 | **DR3** ✅ | Moteur dans l'outpost et le webhook, correspondances, champs manquants, constats | Une ligne coupée ne perd ni ne double un constat. Moteur seul, sur 16 cœurs : 118 000 événements par seconde avec 1 815 règles, 95 000 avec 3 048. Reste à mesurer : la chaîne Kafka entière, avec un mélange réel d'événements |
-| **DR4** | Gravité vers proposition, exceptions | Une attaque jouée donne un seul dossier |
-| **DR5** | Couverture ATT&CK | Une source coupée passe à « aveugle » |
-| **DR6** | Enchaînements | Dix échecs puis un succès, avec un arrêt au milieu |
-| **DR7** | Réglage assisté et prouvé | Une exception trop large est refusée |
+| **DR4** ✅ | Gravité vers proposition, exceptions | Une attaque jouée donne un seul dossier |
+| **DR5** ✅ | Couverture ATT&CK : pack, page, `GET /api/v1/detection-rules/coverage` | Une source coupée passe à « aveugle » |
+| **DR6** ✅ | Enchaînements dans l'outpost et le webhook, état gardé avec la position | Dix échecs puis un succès, avec un arrêt au milieu. Un arrêt après deux pas gardés : le 25ᵉ événement donne un seul constat, jamais un 26ᵉ |
+| **DR7** ✅ | Cas de test dans le manifeste, rejoués à chaque enregistrement. Exception proposée par une machine à partir des rejets, vérifiée par le serveur, acceptée par une personne | Une exception trop large est refusée. Deux rejets, ou une seule personne, ne suffisent pas |
 | **DR8** | Règles pour les agents IA | Une injection connue met l'action en attente |
 
-Ordre conseillé : DR3, DR2, DR4, puis DR5 à DR8. DR3 passe avant DR2, car quelques règles collées à la main suffisent à éprouver le live.
+Ordre : DR8. Les cas de test de SigmaHQ (`regression_data`) n'arrivent pas encore dans `spec.tests` : le pipeline doit relier chaque fichier d'événements à sa règle. Une preuve rejouée sur une technique (§3.8) attend DR7. Un seuil bas qui attend la fin de sa fenêtre (§3.7) reste à faire.
 
 Questions :
 

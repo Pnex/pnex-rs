@@ -507,9 +507,12 @@ pub const EXPOSED: &[&str] = &[
     "notebooks_version_get",
     "notebooks_versions",
     // Its own query on a connector is refused through MCP (viz.md D1182).
+    "detection_rules_coverage",
     "detection_rules_create",
     "detection_rules_get",
     "detection_rules_list",
+    // A proposal a person decides on: the evidence and the test cases are checked first.
+    "detection_rules_propose_exception",
     "detection_rules_test",
     "detection_rules_update",
     "detection_rules_version_get",
@@ -902,6 +905,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         "bulk: writes many objects at once from a reviewed preview, a human act (D301)",
         &[
             "data_builds_start",
+            "detection_rules_enable",
             "pipelines_create",
             "pipelines_runs_start",
             "pipelines_schedule_set",

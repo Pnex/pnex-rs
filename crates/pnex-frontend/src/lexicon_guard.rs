@@ -33,6 +33,13 @@ struct Rule {
 const INFRA_PAGES: &[&str] = &["system-", "admin-", "err-o2-", "toast-system-"];
 
 const RULES: &[Rule] = &[
+    // detection-rules.md D1463: a detection rule over other rules is an « enchaînement ».
+    Rule {
+        scope: Scope::Fr,
+        term: "corrélation",
+        use_instead: "enchaînement", // english-guard: allow (lexicon word)
+        allowed_keys: &[],
+    },
     // ontology.md D1402: two objects that are one real thing are linked, never merged.
     Rule {
         scope: Scope::Fr,

@@ -148,6 +148,8 @@ pub async fn propose_by<C: ConnectionTrait>(
         | ProposalKind::ObjectErase
         | ProposalKind::DatasetMark
         | ProposalKind::InstructionVersion
+        | ProposalKind::DetectionRuleUpdate
+        | ProposalKind::DetectionException
         | ProposalKind::OutpostRead => needs("target_id", &p.target_id)?,
         ProposalKind::VoiceSpan => return Err(invalid("kind", FIELD_INVALID)),
         // Filed by `manifest_launches::file`, with the documents beside.
@@ -873,6 +875,10 @@ async fn apply<C: ConnectionTrait>(
         | ProposalKind::InstructionVersion
         // A read is queued through `outposts::accept` (it-operations.md D1336).
         | ProposalKind::OutpostRead
+        // A text of a detection rule is taken through `detection_sources::accept` (D1471).
+        | ProposalKind::DetectionRuleUpdate
+        // An exception of a machine is added through `detection_exceptions::accept` (D1466).
+        | ProposalKind::DetectionException
         // Manifests are applied through `manifest_launches::accept` (api.md D1355).
         | ProposalKind::ManifestApply => return Err(invalid("kind", FIELD_INVALID)),
         ProposalKind::CaseEvent => {

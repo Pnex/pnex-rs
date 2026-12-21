@@ -20,7 +20,7 @@ use crate::components::gerbe::Gerbe;
 use crate::components::icons;
 use crate::components::ui::INPUT;
 use crate::components::ui::{BTN_DANGER, BTN_PRIMARY, BTN_SECONDARY};
-use crate::state::{org, toasts};
+use crate::state::{org, session, toasts};
 
 /// Text value of a form field (`FormValue::Text`).
 pub fn field(event: &dioxus::events::FormEvent, name: &str) -> String {
@@ -63,6 +63,17 @@ fn OrgsPage(initial: Option<i64>) -> Element {
     let list = use_resource(move || async move {
         let _ = reload();
         api::orgs::list().await
+    });
+
+    // The org switcher and the rights read the memberships of the session, not this list.
+    let refresh = Callback::new(move |_: ()| {
+        reload.with_mut(|r| *r += 1);
+        spawn(async move {
+            match api::user::get_user_info().await {
+                Ok(fresh) => session::login(fresh),
+                Err(err) => toasts::error(err),
+            }
+        });
     });
 
     // Synchronous read of the resource (CRUD base doctrine).
@@ -139,7 +150,7 @@ fn OrgsPage(initial: Option<i64>) -> Element {
         ListLayout {
             title: t!("orgs-title").to_string(),
             subtitle: Some(t!("orgs-subtitle").to_string()),
-            on_refresh: move |_| reload.with_mut(|r| *r += 1),
+            on_refresh: move |_| refresh(()),
             can_write: true,
             // Creation belongs to the list, not to an org's detail.
             add_label: selected().is_none().then(|| t!("orgs-new").to_string()),
@@ -151,11 +162,11 @@ fn OrgsPage(initial: Option<i64>) -> Element {
                         key: "{org_id}",
                         org_id,
                         on_back: move |_| selected.set(None),
-                        on_changed: move |_| reload.with_mut(|r| *r += 1),
+                        on_changed: refresh,
                     }
                 },
                 None => rsx! {
-                    MyInvitations { on_changed: move |_| reload.with_mut(|r| *r += 1) }
+                    MyInvitations { on_changed: refresh }
                     ListStates {
                         state: list_state,
                         is_empty,
@@ -193,7 +204,7 @@ fn OrgsPage(initial: Option<i64>) -> Element {
                             Err(err) => toasts::error(err),
                         }
                         busy.set(false);
-                        reload.with_mut(|r| *r += 1);
+                        refresh(());
                     });
                 },
                 input {

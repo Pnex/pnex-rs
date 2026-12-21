@@ -226,6 +226,8 @@ pub fn ProposalsTable(
                         ProposalKind::ToolCall
                             | ProposalKind::OutpostRead
                             | ProposalKind::ManifestApply
+                            | ProposalKind::DetectionRuleUpdate
+                            | ProposalKind::DetectionException
                     );
                     // A voice is decided where it can be heard.
                     if p.kind == ProposalKind::VoiceSpan {
@@ -472,6 +474,18 @@ pub fn shown_values(p: &ProposalView) -> serde_json::Map<String, serde_json::Val
         }
         return out;
     }
+    if p.kind == ProposalKind::DetectionException {
+        // The exception and the change are read on the proposal.
+        let mut out = p.values.clone();
+        out.retain(|k, _| k == "rule");
+        return out;
+    }
+    if p.kind == ProposalKind::DetectionRuleUpdate {
+        // The comparison is read on the proposal.
+        let mut out = p.values.clone();
+        out.retain(|k, _| matches!(k.as_str(), "repository" | "version" | "path"));
+        return out;
+    }
     if p.kind == ProposalKind::ManifestApply {
         // Each object and what changes in it is read on the launch.
         let objects = p.values.get("objects").and_then(|o| o.as_array());
@@ -526,6 +540,26 @@ pub fn shown_values(p: &ProposalView) -> serde_json::Map<String, serde_json::Val
     let payload = p.values.get("payload");
     if let Some(m) = payload.and_then(|v| v["measures"].as_object()) {
         out.extend(m.clone());
+    }
+    // What the rules of detection found (D1458), each with its author.
+    let rules = payload.and_then(|v| v["rules"].as_array());
+    for r in rules.into_iter().flatten() {
+        let text = |k: &str| r[k].as_str().unwrap_or_default();
+        let level = pnex_core::detection::DetectionLevel::parse(text("level")).unwrap_or_default();
+        let found = t!(
+            "proposals-rule-found", level : super::detection_fields::level_label(level), count : r["count"]
+            .as_i64().unwrap_or_default()
+        );
+        let author = match text("author") {
+            "" => String::new(),
+            a => format!(" ({a})"),
+        };
+        out.insert(text("title").into(), format!("{found}{author}").into());
+    }
+    for k in ["stream", "environment"] {
+        if let Some(v) = payload.and_then(|v| v.get(k)) {
+            out.insert(k.into(), v.clone());
+        }
     }
     if p.values.get("new_case") == Some(&true.into()) {
         out.insert("case".into(), t!("proposals-new-case").to_string().into());

@@ -488,7 +488,7 @@ fn is_source(s: &str) -> bool {
 
 /// `records`: `files` (each file and how it was read), `symbols`,
 /// `references`, `links` (the references whose symbol is known), `names` (those
-/// other repositories may share) or `passages`.
+/// other repositories may share), `passages` or `contents` (each text file whole).
 pub(crate) fn read_code<'a, S: Source>(
     r: &Read,
     row: &Cols,
@@ -544,7 +544,7 @@ pub(crate) fn read_code<'a, S: Source>(
             .filter(|s| !s.contains('\0'));
         let state = match src {
             None => Some("binary"),
-            Some(s) if !is_source(s) => Some("generated"),
+            Some(s) if what != "contents" && !is_source(s) => Some("generated"),
             Some(_) => None,
         };
         let (Some(src), None) = (src, state) else {
@@ -557,6 +557,9 @@ pub(crate) fn read_code<'a, S: Source>(
         };
         // Hidden first, so that no name is cut from a secret. Line breaks stay.
         let (clean, hidden) = secrets::masked(src, grammar.is_some());
+        if what == "contents" {
+            return push(json!({ "language": language, "text": clean, "masked": hidden }));
+        }
         let parsed = grammar.map(|g| parse(g, &clean));
         let state = match &parsed {
             None => "text",

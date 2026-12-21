@@ -352,9 +352,20 @@ impl Aggregator {
     /// counted: hiding behind many entities hides nothing. An event of a closed step is
     /// dropped, as in the sums.
     pub fn found(&mut self, rule: &str) {
-        let Some(at) = self.last else { return };
-        let step = self.found.entry(at).or_default();
-        let mut key = (rule.to_string(), self.key.clone());
+        if let Some(event) = self.last_event() {
+            self.found_in(rule, &event);
+        }
+    }
+
+    /// The step and the entity of the last event pushed, for [`Self::found_in`].
+    pub fn last_event(&self) -> Option<(i64, String)> {
+        Some((self.last?, self.key.clone()))
+    }
+
+    /// [`Self::found`] for an event pushed before, until [`Self::close_found`] takes its step.
+    pub fn found_in(&mut self, rule: &str, (at, entity): &(i64, String)) {
+        let step = self.found.entry(*at).or_default();
+        let mut key = (rule.to_string(), entity.clone());
         if step.len() >= FOUND_MAX && !step.contains_key(&key) {
             key.1 = "0:".repeat(self.spec.by.len());
         }

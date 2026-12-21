@@ -1,0 +1,80 @@
+# Pack "Detection rules" (detection-rules.md D1455, D1456): the public Sigma rules, brought by
+# a pipeline from their git repository. PneX ships none of them; their licence, the Detection
+# Rule License, asks to name the author of a rule wherever it matches. A rule arrives off:
+# installing the pack detects nothing by itself.
+# Without access to the internet, point the connector `sigma_rules` at a copy of the
+# repository inside the network.
+# Since 1.1.0 the techniques and tactics of MITRE ATT&CK are objects (D1470): the coverage page
+# reads the rules of each technique from their tags.
+key: detection
+name: Detection rules
+names: {fr: "Règles de détection"}
+version: "1.1.0"
+description: The public Sigma rules of SigmaHQ, kept up to date from their repository. Each arrives turned off.
+descriptions: {fr: "Les règles Sigma publiques de SigmaHQ, tenues à jour depuis leur dépôt. Chacune arrive désactivée."}
+types:
+  - key: attack_tactic
+    name: ATT&CK tactic
+    names: {fr: "Tactique ATT&CK"}
+    description: "Why an attacker acts, in MITRE ATT&CK: to get in, to stay, to hide."
+    descriptions: {fr: "Pourquoi un attaquant agit, dans MITRE ATT&CK : entrer, rester, se cacher."}
+    icon: flag
+    may_be_contained_in: [folder]
+    properties:
+      - { key: attack_id, name: ATT&CK id, names: {fr: "Identifiant ATT&CK"}, kind: text, max_len: 16, required: true, unique: true }
+      - { key: shortname, name: Short name, names: {fr: "Nom court"}, kind: text, max_len: 64 }
+      - { key: url, name: Page, names: {fr: "Page"}, kind: url }
+  - key: attack_technique
+    name: ATT&CK technique
+    names: {fr: "Technique ATT&CK"}
+    description: "How an attacker acts, in MITRE ATT&CK. A detection rule names it in its tags."
+    descriptions: {fr: "Comment un attaquant agit, dans MITRE ATT&CK. Une règle de détection la nomme dans ses tags."}
+    icon: shield-alert
+    may_be_contained_in: [folder]
+    properties:
+      - { key: attack_id, name: ATT&CK id, names: {fr: "Identifiant ATT&CK"}, kind: text, max_len: 16, required: true, unique: true }
+      - { key: url, name: Page, names: {fr: "Page"}, kind: url }
+      - { key: subtechnique, name: Sub-technique, names: {fr: "Sous-technique"}, kind: bool }
+      - { key: replaces, name: Former ids, names: {fr: "Anciens identifiants"}, description: "Ids ATT&CK withdrew for this technique, comma-separated. A rule tagged with one of them counts for it.", descriptions: {fr: "Identifiants qu'ATT&CK a retirés au profit de cette technique, séparés par des virgules. Une règle qui porte l'un d'eux compte pour elle."}, kind: text, max_len: 255 }
+link_types:
+  - key: in_tactic
+    name: serves the tactic
+    names: {fr: "sert la tactique"}
+    inverse_name: is served by
+    inverse_names: {fr: "est servie par"}
+    from_types: [attack_technique]
+    to_types: [attack_tactic]
+connectors:
+  - { name: sigma_rules, kind: git, host: github.com, port: 443 }
+imports:
+  - name: Sigma rules (SigmaHQ)
+    source: file
+    recurrence: { start: "2026-01-01", every: 1, unit: week }
+    mapping:
+      key: detection_sigma
+      pipeline: detection/sigma
+      name: Sigma rules
+      names: {fr: "Règles Sigma"}
+      description: The rules of the last version SigmaHQ published. A run without a newer version changes nothing.
+  - name: MITRE ATT&CK techniques
+    source: file
+    recurrence: { start: "2026-01-01", every: 1, unit: week }
+    mapping:
+      key: detection_attack
+      pipeline: detection/attack
+      name: ATT&CK techniques
+      names: {fr: "Techniques ATT&CK"}
+      description: The techniques and tactics of MITRE ATT&CK Enterprise, each technique linked to its tactics. A technique ATT&CK withdrew is kept as a former id of the one that replaced it.
+      objects:
+        - as: technique
+          type: attack_technique
+          key: attack_id
+          title: name
+          properties: { attack_id: attack_id, url: url, subtechnique: subtechnique, replaces: replaces }
+        - as: tactic
+          type: attack_tactic
+          key: attack_id
+          title: tactic_name
+          properties: { attack_id: tactic_id, shortname: tactic_shortname, url: tactic_url }
+      links:
+        - { type: in_tactic, from: technique, to: tactic }

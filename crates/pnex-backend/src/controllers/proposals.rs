@@ -44,7 +44,8 @@ struct ListQuery {
     object_id: Option<String>,
     /// Only these kinds, comma-separated: `object_create`, `object_update`, `link_create`,
     /// `link_update`, `link_close`, `case_event`, `voice_span`, `object_erase`, `tool_call`,
-    /// `dataset_mark`.
+    /// `dataset_mark`, `instruction_version`, `outpost_read`, `manifest_apply`,
+    /// `detection_rule_update`, `detection_exception`.
     kind: Option<String>,
     /// `me`: only those addressed to the caller; `my_teams`: also to the caller's teams
     /// and roles (D1063).
@@ -522,6 +523,45 @@ async fn decide_now(
         return match accepted {
             Ok(v) => shown(ctx, org, v).await,
             Err(e) => onto_error(e),
+        };
+    }
+    // The source of a detection rule changed it (detection-rules.md D1471).
+    if kind == ProposalKind::DetectionRuleUpdate && body.decision == DecisionKind::Accept {
+        use crate::services::detection_sources::{accept, AcceptError};
+        if !org.can("detections:write") {
+            return Err(crate::auth::access_denied("detections:write"));
+        }
+        // Another text is written on the page of the rule.
+        if body.values.is_some() {
+            return Ok(super::field_error(
+                "values",
+                pnex_core::err_codes::FIELD_INVALID,
+            ));
+        }
+        return match accept(&ctx.db, org.org.id, &actor(org), id, body).await {
+            Ok(v) => shown(ctx, org, v).await,
+            Err(AcceptError::Rule(e)) => super::detection_rules::rule_error(e),
+            Err(AcceptError::Proposal(e)) => onto_error(e),
+        };
+    }
+    // An exception a machine proposed from rejected findings (detection-rules.md D1466).
+    if kind == ProposalKind::DetectionException && body.decision == DecisionKind::Accept {
+        use crate::services::detection_exceptions::accept;
+        use crate::services::detection_sources::AcceptError;
+        if !org.can("detections:write") {
+            return Err(crate::auth::access_denied("detections:write"));
+        }
+        // Another exception is written on the page of the rule.
+        if body.values.is_some() {
+            return Ok(super::field_error(
+                "values",
+                pnex_core::err_codes::FIELD_INVALID,
+            ));
+        }
+        return match accept(&ctx.db, org.org.id, &actor(org), id, body).await {
+            Ok(v) => shown(ctx, org, v).await,
+            Err(AcceptError::Rule(e)) => super::detection_rules::rule_error(e),
+            Err(AcceptError::Proposal(e)) => onto_error(e),
         };
     }
     // A read of a private source: the decider could have asked for it (it-operations.md D1336).

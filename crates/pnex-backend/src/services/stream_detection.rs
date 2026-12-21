@@ -7,15 +7,19 @@ use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use arrow_array::{ArrayRef, Int64Array, RecordBatch, StringArray, TimestampMicrosecondArray};
 use arrow_schema::{DataType, Field, Schema, TimeUnit};
-use pnex_core::detection::{DetectionFinding, RunningRule, StreamDetection, FIELD_MAX_BYTES};
+use pnex_core::detection::{
+    DetectionFinding, DetectionLevel, RunningRule, StreamDetection, FIELD_MAX_BYTES,
+};
 use pnex_core::outposts::OutpostRules;
 use pnex_detect::stream::RuleSet;
 use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, Statement};
-use serde_json::json;
+use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 use crate::services::datasets::{self, DatasetError};
+use crate::services::ontology::cases::rules::{propose_rules, FiredOn, FiredRule, FiredStream};
+use crate::services::ontology::OntologyError;
 use crate::services::rule_turn;
 
 /// Rule sets a replica keeps ready for its webhooks: all the public Windows rules take
@@ -82,7 +86,13 @@ pub async fn too_large(db: &impl ConnectionTrait, org_id: i64) -> Result<bool, D
     .map_or(Ok(false), |r| r.try_get("", "v"))
 }
 
-/// What names the rules that are on and the stream they run on: any change gives another.
+/// The day exceptions are compared with, in UTC.
+pub fn today() -> String {
+    chrono::Utc::now().format("%Y-%m-%d").to_string()
+}
+
+/// What names the rules that are on and the stream they run on: any change gives another,
+/// and so does the end of an exception.
 async fn digest(
     db: &DatabaseConnection,
     org_id: i64,
@@ -90,7 +100,9 @@ async fn digest(
 ) -> Result<String, DbErr> {
     let on: String = db
         .query_one_raw(stmt(
-            "SELECT coalesce(string_agg(id || '@' || current_version_number, ',' ORDER BY id), '') AS v \
+            "SELECT coalesce(string_agg(id || '@' || current_version_number || ':' || \
+               (SELECT count(*) FROM unnest(exception_ends) e \
+                WHERE e < (now() AT TIME ZONE 'UTC')::date), ',' ORDER BY id), '') AS v \
              FROM detection_rules WHERE org_id = $1 AND enabled",
             vec![org_id.into()],
         ))
@@ -138,9 +150,65 @@ pub async fn rules(
     });
     Ok(Some(OutpostRules {
         digest,
+        today: today(),
         source: d.source.clone(),
         rules: rules.collect::<Result<_, DbErr>>()?,
+        chains: None,
     }))
+}
+
+/// States of the chains kept for one stream: a stream that starts again takes the last one
+/// at or before its position.
+// shortcut: a stop in the middle of a catch-up longer than this many steps starts its chains
+// empty; keep more, or by time, if a client sees it.
+const CHAIN_STATES_KEPT: i64 = 100;
+
+/// Keeps the state of the chains of a stream at the end of a step (D1463). A webhook keeps
+/// one state, which each call `replace`s.
+pub async fn keep_chains(
+    db: &impl ConnectionTrait,
+    stream: Uuid,
+    before: i64,
+    state: &Value,
+    replace: bool,
+) -> Result<(), DbErr> {
+    let then = if replace {
+        "DO UPDATE SET state = excluded.state"
+    } else {
+        "DO NOTHING"
+    };
+    db.execute_raw(stmt(
+        &format!(
+            "INSERT INTO detection_chain_states (subscription_id, before, state) \
+             VALUES ($1, $2, $3) ON CONFLICT (subscription_id, before) {then}"
+        ),
+        vec![stream.into(), before.into(), state.clone().into()],
+    ))
+    .await?;
+    db.execute_raw(stmt(
+        "DELETE FROM detection_chain_states WHERE subscription_id = $1 AND before < \
+           (SELECT before FROM detection_chain_states WHERE subscription_id = $1 \
+            ORDER BY before DESC OFFSET $2 LIMIT 1)",
+        vec![stream.into(), (CHAIN_STATES_KEPT - 1).into()],
+    ))
+    .await
+    .map(drop)
+}
+
+/// The state of the chains of a stream at `before`: the last one kept at or before it.
+pub async fn chains_at(
+    db: &impl ConnectionTrait,
+    stream: Uuid,
+    before: i64,
+) -> Result<Option<Value>, DbErr> {
+    let row = db
+        .query_one_raw(stmt(
+            "SELECT state FROM detection_chain_states WHERE subscription_id = $1 \
+               AND before <= $2 ORDER BY before DESC LIMIT 1",
+            vec![stream.into(), before.into()],
+        ))
+        .await?;
+    row.map(|r| r.try_get("", "state")).transpose()
 }
 
 /// A rule set ready to run, and the digest of its rules.
@@ -176,7 +244,7 @@ pub async fn ready(
     // Goes on when the caller hangs up: the next call finds them ready.
     let prepared = tokio::spawn(async move {
         let digest = given.digest.clone();
-        let read = move || RuleSet::new(&given.source, &given.rules);
+        let read = move || RuleSet::new(&given.source, &given.rules, &given.today);
         let Some(read) = rule_turn::run(org_id, read).await else {
             return Ok(None);
         };
@@ -234,13 +302,20 @@ pub struct Found<'a> {
     pub at: i64,
 }
 
-/// The findings of a step as the rows of a Table: every stream of an org may share one.
-pub async fn batch(
+/// What is told of a rule beside what it found.
+pub struct FoundRule {
+    pub key: String,
+    pub name: String,
+    pub level: String,
+    pub author: String,
+}
+
+/// The rules of the findings, by id. One deleted since is absent.
+pub async fn found_rules(
     db: &DatabaseConnection,
     org_id: i64,
-    of: &Found<'_>,
     findings: &[DetectionFinding],
-) -> Result<RecordBatch, DatasetError> {
+) -> Result<HashMap<String, FoundRule>, DbErr> {
     let ids: Vec<Uuid> = findings
         .iter()
         .filter_map(|f| Uuid::parse_str(&f.rule).ok())
@@ -252,29 +327,89 @@ pub async fn batch(
             vec![org_id.into(), ids.into()],
         ))
         .await?;
-    let mut known: HashMap<String, [String; 4]> = HashMap::new();
-    for r in rows {
-        let about = [
-            r.try_get("", "key")?,
-            r.try_get("", "name")?,
-            r.try_get("", "level")?,
-            r.try_get("", "author")?,
-        ];
-        known.insert(r.try_get::<Uuid>("", "id")?.to_string(), about);
+    let read = rows.iter().map(|r| {
+        let rule = FoundRule {
+            key: r.try_get("", "key")?,
+            name: r.try_get("", "name")?,
+            level: r.try_get("", "level")?,
+            author: r.try_get("", "author")?,
+        };
+        Ok((r.try_get::<Uuid>("", "id")?.to_string(), rule))
+    });
+    read.collect()
+}
+
+/// Asks a person about the findings the stream wants in a case (D1458), one entity at a time.
+pub async fn propose(
+    db: &DatabaseConnection,
+    org_id: i64,
+    stream: Uuid,
+    of: &Found<'_>,
+    d: &StreamDetection,
+    findings: &[DetectionFinding],
+    rules: &HashMap<String, FoundRule>,
+) -> Result<(), DbErr> {
+    let Some(from) = d.cases.from else {
+        return Ok(());
+    };
+    let mut by_entity: HashMap<&[String], Vec<FiredRule>> = HashMap::new();
+    for f in findings {
+        let Some(rule) = rules.get(&f.rule) else {
+            continue;
+        };
+        let level = DetectionLevel::parse(&rule.level).unwrap_or_default();
+        if level < from {
+            continue;
+        }
+        by_entity.entry(&f.entity).or_default().push(FiredRule {
+            id: f.rule.clone(),
+            title: rule.name.clone(),
+            level,
+            author: rule.author.clone(),
+            count: f.count,
+        });
     }
+    let fired = by_entity
+        .into_iter()
+        .map(|(entity, rules)| FiredOn {
+            entity: entity.to_vec(),
+            rules,
+        })
+        .collect();
+    let stream = FiredStream {
+        id: stream,
+        name: of.stream,
+        environment: of.environment,
+        by: of.by,
+        at: of.at,
+        cases: &d.cases,
+    };
+    match propose_rules(db, org_id, &stream, fired).await {
+        Ok(()) => Ok(()),
+        Err(OntologyError::Db(e)) => Err(e),
+        // The Table still gets its rows: a refusal would come back with each try.
+        Err(e) => {
+            tracing::warn!(org_id, stream = %stream.id, error = ?e, "findings not proposed");
+            Ok(())
+        }
+    }
+}
+
+/// The findings of a step as the rows of a Table: every stream of an org may share one.
+pub fn batch(
+    of: &Found<'_>,
+    findings: &[DetectionFinding],
+    known: &HashMap<String, FoundRule>,
+) -> Result<RecordBatch, DatasetError> {
     let n = findings.len();
     // A rule deleted since keeps its id: what it found is told all the same.
-    let about = |i: usize| -> ArrayRef {
-        Arc::new(
-            findings
-                .iter()
-                .map(|f| match known.get(&f.rule) {
-                    Some(a) => Some(a[i].clone()),
-                    None => (i == 0).then(|| f.rule.clone()),
-                })
-                .collect::<StringArray>(),
-        )
+    let about = |of: fn(&FoundRule) -> &String| -> ArrayRef {
+        let of = |f: &DetectionFinding| known.get(&f.rule).map(of);
+        Arc::new(findings.iter().map(of).collect::<StringArray>())
     };
+    let keys = findings
+        .iter()
+        .map(|f| Some(known.get(&f.rule).map_or(&f.rule, |r| &r.key)));
     let text = |v: &str| -> ArrayRef { Arc::new(StringArray::from(vec![v.to_string(); n])) };
     let entity = findings.iter().map(|f| {
         let parts: serde_json::Map<_, _> = of
@@ -291,10 +426,10 @@ pub async fn batch(
         ("at", Arc::new(at)),
         ("series", Arc::new(StringArray::from(of.series.to_vec()))),
         ("entity", Arc::new(entity.collect::<StringArray>())),
-        ("rule", about(0)),
-        ("title", about(1)),
-        ("level", about(2)),
-        ("author", about(3)),
+        ("rule", Arc::new(keys.collect::<StringArray>())),
+        ("title", about(|r| &r.name)),
+        ("level", about(|r| &r.level)),
+        ("author", about(|r| &r.author)),
         (
             "rule_version",
             number(findings.iter().map(|f| f.version.into()).collect()),

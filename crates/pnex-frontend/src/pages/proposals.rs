@@ -87,6 +87,8 @@ impl Group {
                 ProposalKind::ToolCall,
                 ProposalKind::InstructionVersion,
                 ProposalKind::ManifestApply,
+                ProposalKind::DetectionRuleUpdate,
+                ProposalKind::DetectionException,
             ],
             Self::Cases => &[
                 ProposalKind::CaseEvent,
@@ -593,7 +595,11 @@ fn Detail(
     // A correction is a new write: never with approval steps (D1064).
     let correctable = !matches!(
         p.kind,
-        ProposalKind::ToolCall | ProposalKind::OutpostRead | ProposalKind::ManifestApply
+        ProposalKind::ToolCall
+            | ProposalKind::OutpostRead
+            | ProposalKind::ManifestApply
+            | ProposalKind::DetectionRuleUpdate
+            | ProposalKind::DetectionException
     ) && p.approval.is_empty();
     let steps: Vec<(String, Vec<String>)> = p
         .approval
@@ -682,6 +688,10 @@ fn Detail(
                     }
                     if p.kind == ProposalKind::InstructionVersion {
                         SkillDraft { values: p.values.clone() }
+                    } else if p.kind == ProposalKind::DetectionRuleUpdate {
+                        RuleChange { values: p.values.clone() }
+                    } else if p.kind == ProposalKind::DetectionException {
+                        RuleException { values: p.values.clone() }
                     } else if p.kind == ProposalKind::ManifestApply {
                         LaunchChanges {
                             proposal: p.id.clone(),
@@ -964,6 +974,96 @@ fn SkillDraft(values: serde_json::Map<String, serde_json::Value>) -> Element {
                 p { class: "text-xs text-slate", {t!("proposals-skill-replay-hint", cases : cases)} }
             } else {
                 p { class: "text-sm text-slate", {t!("proposals-skill-replay-none")} }
+            }
+        }
+        if let Some(c) = change {
+            section { class: "space-y-2",
+                h3 { class: "text-sm font-semibold text-ink", {t!("proposals-skill-text")} }
+                crate::components::versions_drawer::DiffView { diff: c }
+            }
+        }
+    }
+}
+
+/// What the source of a detection rule did to it (detection-rules.md D1471), and the way to
+/// the rule.
+#[component]
+fn RuleChange(values: serde_json::Map<String, serde_json::Value>) -> Element {
+    let word = |k: &str| text(values.get(k).unwrap_or(&serde_json::Value::Null));
+    let gone = word("change") == "gone";
+    let modified = values.get("modified") == Some(&true.into());
+    let change: Option<pnex_core::text_diff::TextDiff> = values
+        .get("diff")
+        .and_then(|d| serde_json::from_value(d.clone()).ok());
+    rsx! {
+        section {
+            class: "space-y-2 text-sm",
+            "data-testid": "detection-rule-change",
+            p { class: "text-ink",
+                if gone {
+                    {t!("proposals-rule-gone")}
+                } else {
+                    {t!("proposals-rule-text")}
+                }
+            }
+            if modified {
+                p { class: "rounded-md bg-amber-50 px-2.5 py-1.5 text-amber-900",
+                    {t!("proposals-rule-modified")}
+                }
+            }
+            p { class: "text-slate wrap-anywhere",
+                {
+                    t!(
+                        "detect-source", repository : word("repository"), version : word("version"),
+                        path : word("path")
+                    )
+                }
+            }
+            Link {
+                class: "text-signal-700 hover:underline",
+                to: Route::DetectionRules {
+                    id: word("rule_id"),
+                },
+                {t!("proposals-rule-open")}
+            }
+        }
+        if let Some(c) = change {
+            section { class: "space-y-2",
+                h3 { class: "text-sm font-semibold text-ink", {t!("proposals-skill-text")} }
+                crate::components::versions_drawer::DiffView { diff: c }
+            }
+        }
+    }
+}
+
+/// An exception a machine proposed from rejected findings (detection-rules.md D1466).
+#[component]
+fn RuleException(values: serde_json::Map<String, serde_json::Value>) -> Element {
+    let rule = text(values.get("rule_id").unwrap_or(&serde_json::Value::Null));
+    let count = values
+        .get("rejected")
+        .and_then(|r| r.as_array())
+        .map_or(0, Vec::len);
+    let reason = values
+        .get("exception")
+        .and_then(|e| e.get("reason"))
+        .map(text)
+        .unwrap_or_default();
+    let change: Option<pnex_core::text_diff::TextDiff> = values
+        .get("diff")
+        .and_then(|d| serde_json::from_value(d.clone()).ok());
+    rsx! {
+        section {
+            class: "space-y-2 text-sm",
+            "data-testid": "detection-rule-exception",
+            p { class: "text-ink", {t!("proposals-rule-exception", count : count)} }
+            if !reason.is_empty() {
+                p { class: "text-slate wrap-anywhere", "{reason}" }
+            }
+            Link {
+                class: "text-signal-700 hover:underline",
+                to: Route::DetectionRules { id: rule },
+                {t!("proposals-rule-open")}
             }
         }
         if let Some(c) = change {

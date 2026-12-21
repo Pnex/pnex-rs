@@ -7108,6 +7108,11 @@ proposals-skill-replay-base = Active version v{ $number }: { $gap } apart
 proposals-skill-replay-hint = Each version wrote { $cases } cited texts again from their kept input. Lower is closer to what people sent.
 proposals-skill-replay-none = Not replayed: no cited revision kept its input, or the replay is still running.
 proposals-skill-text = Change of the text
+proposals-rule-text = The source changed this rule. Accepting writes its new text. “enabled” and “values” stay as your organization set them.
+proposals-rule-gone = The source took this rule away. Accepting turns it off. Rejecting leaves it on.
+proposals-rule-modified = Your organization changed this rule. Accepting replaces its text. The earlier one stays in the history.
+proposals-rule-open = Open the rule
+proposals-rule-exception = Adds an exception to the rule, proved by its test cases. It answers { $count } findings people rejected.
 proposals-reassign-save = Save
 proposals-reassigned = Proposal reassigned
 proposals-assignee-kind = Assignee type
@@ -7148,6 +7153,10 @@ proposals-evidence = Evidence
 proposals-clues-strong = Strong clues: { $clues }
 proposals-clues-weak = Clues: { $clues }
 proposals-new-case = opened when you accept
+proposals-rule-found = { $count ->
+    [one] { $level }, 1 event
+   *[other] { $level }, { $count } events
+}
 proposals-created-at = Proposed on { $at }
 proposals-decided-by = { $who }, on { $at }
 proposals-batch = Batch decision
@@ -8205,7 +8214,7 @@ pipe-step-read-quoted-help = CSV: `false` when quotes are plain characters. Each
 pipe-step-read-record-size = Record size
 pipe-step-read-record-size-help = Binary: bytes of one record.
 pipe-step-read-records = Records path
-pipe-step-read-records-help = JSON pointer or XML path of the records. In JSON, a `*` segment walks every value of an object or array (`/facts/*/*/units/*/*`). For `git`: `commits`, `changes` or `files`. For `code`: `files`, `symbols`, `references`, `links`, `names` or `passages`.
+pipe-step-read-records-help = JSON pointer or XML path of the records. In JSON, a `*` segment walks every value of an object or array (`/facts/*/*/units/*/*`). For `git`: `commits`, `changes` or `files`. For `code`: `files`, `symbols`, `references`, `links`, `names`, `passages` or `contents` (each text file whole).
 pipe-step-read-sheet = Sheet
 pipe-step-read-sheet-help = Spreadsheet: the sheet's name, or its position from 1. The first sheet when empty.
 pipe-step-read-skip-invalid = Skip invalid rows
@@ -8240,6 +8249,8 @@ pipe-step-model-text = Text column
 pipe-step-model-text-help = Column that holds the text. `text` by default.
 pipe-step-write-ask = Ask again
 pipe-step-write-ask-help = Rows asked again of this same pipeline once the run ends (the next query of a search, the next page of a list): the columns of its `asked` axis.
+pipe-step-write-detections = Detection rules
+pipe-step-write-detections-help = Writes Sigma files as detection rules of the organization, each off when it is new. Columns: `repo`, `branch`, `path`, `text` and `masked`, as `read` gives them with `records: contents`. A rule that is missing from the rows is reported as gone from its source.
 pipe-step-write-from = Input
 pipe-step-write-from-help = Working table this step reads, by the name an earlier step gave it.
 pipe-step-write-media = Documents
@@ -8854,6 +8865,8 @@ proposals-kind-dataset_mark = Personal data in a table
 proposals-kind-instruction_version = Skill draft
 proposals-kind-outpost_read = Read of a private source
 proposals-kind-manifest_apply = YAML files from a machine
+proposals-kind-detection_rule_update = Detection rule changed at its source
+proposals-kind-detection_exception = Exception to a detection rule
 proposals-origin-filter = Only the proposals of { $origin }.
 agents-field-level = Level
 agents-level-hosted = Hosted
@@ -9665,10 +9678,51 @@ detect-level-high = High
 detect-level-medium = Medium
 detect-level-low = Low
 detect-level-informational = Informational
+detect-coverage = ATT&CK coverage
+detect-coverage-subtitle = What your detection rules watch, technique by technique of MITRE ATT&CK. A technique counts its sub-techniques.
+detect-coverage-covered = Covered
+detect-coverage-blind = Blind
+detect-coverage-available = Available
+detect-coverage-none = No rule
+detect-coverage-covered-help = A rule is on, and its source sent what it reads in the last 24 hours.
+detect-coverage-blind-help = A rule is on, but its source has been silent for 24 hours or never sent a field it reads.
+detect-coverage-available-help = The catalogue has rules for it, all turned off.
+detect-coverage-none-help = No rule names this technique.
+detect-coverage-empty = The ATT&CK techniques are missing. Install the pack Detection rules, then run its import ATT&CK techniques.
+detect-coverage-unknown = Ids that your rules name and ATT&CK does not know: { $ids }
+detect-coverage-rules-of = Rules of { $id }
+detect-coverage-rules-failed = The rules could not be read. Try again.
 detect-on = On
 detect-off = Off
 detect-turn-on = Turn on
 detect-turn-off = Turn off
+detect-technique = ATT&CK technique (attack.t1070)
+detect-copy = Copy to a new rule
+detect-all-on = { $count ->
+    [one] Turn on this rule
+   *[other] Turn on these { $count } rules
+}
+detect-all-off = { $count ->
+    [one] Turn off this rule
+   *[other] Turn off these { $count } rules
+}
+detect-all-on-message = Every rule the filters keep will run on the streams it is made for. A rule that lacks a value stays off.
+detect-all-off-message = Every rule the filters keep will stop on every stream.
+detect-all-changed = { $count ->
+    [0] No rule changed.
+    [one] One rule changed.
+   *[other] { $count } rules changed.
+}
+detect-all-refused = { $count ->
+    [one] One rule stays as it was. Why:
+   *[other] { $count } rules stay as they were. The first ones, and why:
+}
+detect-source = Source: { $repository }, version { $version }, { $path }
+detect-source-modified = Your organization changed the text of the source.
+detect-source-newer = The source has a newer text.
+detect-source-gone = The source no longer has this rule.
+detect-source-take = Put the source's text in the editor
+detect-source-take-help = Your “enabled” and “values” stay. Nothing is saved before you press Save.
 detect-switch-by-hand = The document is written in a way that this button cannot change: edit “enabled” under “spec”.
 detect-delete-title = Delete the detection rule
 detect-delete-message = “{ $name }” and all its versions will be deleted.
@@ -9683,10 +9737,29 @@ detect-event-json = This text is not a JSON object.
 detect-try = Try
 detect-matched = The rule matches this event.
 detect-not-matched = The rule does not match this event.
+detect-excepted = The rule matches this event, and an exception leaves it out.
+detect-exceptions = Exceptions
+detect-exceptions-none = None. An exception leaves out events that you expect, without changing the rule.
+detect-exception-add = Add an exception
+detect-exception-reason = Say why these events are expected
+detect-exception-until = until { $day }
+detect-exception-ended = ended on { $day }
+detect-exception-no-end = without an end
+detect-exception-by-hand = The document is written in a way that this button cannot change: write “exceptions” under “spec”.
 detect-missing = Fields the rule reads that this event does not carry: { $fields }
 detect-wrong-yaml = this text is not the YAML of a detection rule.
 detect-wrong-sigma = the Sigma rule cannot be read.
-detect-wrong-one-rule = the text must hold one rule, and no correlation.
+detect-wrong-one-rule = the text must hold one rule or one chain, and no filter.
+detect-wrong-chain = a chain reads what other rules find: try those rules on the event.
+detect-wrong-chain-exceptions = a chain takes no exception: give it to the rules it reads.
+detect-wrong-chain-window = this chain would need the end of its window: “less than”, “equal”, an average and a percentile are not run yet.
+detect-wrong-test-excepted = an exception leaves out this test case, which the rule must find.
+detect-wrong-test-missed = the rule no longer finds this test case.
+detect-wrong-test-found = the rule finds this test case, which it must leave.
+detect-keep-found = Keep: the rule must find it
+detect-keep-quiet = Keep: the rule must leave it
+detect-test-by-hand = The document is written in a way that this button cannot change: write “tests” under “spec”.
+detect-wrong-chain-rules = these rules are off or absent: { $names }.
 detect-wrong-missing = give a value to { $names } before turning the rule on.
 detect-wrong-max-regex = { $max } regular expressions at most.
 detect-wrong-max-wildcard = { $max } values with a `*` or a `?` inside at most.
@@ -9713,6 +9786,12 @@ detect-stream-unseen = Fields never seen in these events: { $count }
 detect-stream-unseen-help = A rule that reads one of them may never find anything. Give its name in your events above, if it has another one.
 detect-stream-table = Table of the findings
 detect-stream-table-help = One row per rule, entity and step, with a count. Several streams can share this Table.
+detect-stream-from = Propose in a case from
+detect-stream-from-never = Never, the Table is enough
+detect-stream-from-help = A rule of this level or above asks a person on the To validate page. One question per entity: a rule that matches later joins it.
+detect-stream-key = Property that holds the entity
+detect-stream-by = Part of the entity that names the object
+detect-stream-object-help = The question goes to the open cases that hold this object. Without an object, accepting opens a new case.
 detect-stream-closed = No detection rule runs here: the policy of this outpost does not allow it. To open this subscription, add `detections: true` to it in the policy file.
 detect-stream-running = The detection rules run on these events
 detect-stream-none = No detection rule runs on these events
@@ -9724,10 +9803,18 @@ err-detection-rule-key-taken = A detection rule of this organization already has
 err-detection-rule-version-conflict = This detection rule was modified elsewhere (expected { $expected }, current { $current }). Reload the latest version.
 err-detection-rule-limit = This organization holds as many detection rules as it may, by number or by size. Delete some, or turn some off.
 err-detection-rules-busy = The detection rules of this organization are busy. Try again in a moment.
+err-detection-exception-unproven = An exception proposed by a machine cites 3 rejected findings of the rule at least, from 2 people, and the rule holds a test case it must find. Here: { $found } findings, { $people } people, { $cases } test cases.
+err-detection-rules-changed = The list changed since you read it: { $current } rules instead of { $expected }. Check it, then try again.
+err-masked = a value looks like a secret and was hidden: the rule would match any event.
+err-not-sigma = this file is not a single Sigma rule.
+err-sigma = the Sigma reader does not read this rule.
 ai-trace-detection-rules = { $count } detection rule(s)
 ai-trace-detection-rule = detection rule “{ $name }” v{ $version }
 ai-trace-detection-rule-created = detection rule “{ $name }” created, off
 ai-trace-detection-rule-saved = detection rule “{ $name }” saved (v{ $version })
+ai-trace-detection-rejected = { $count } rejected finding(s)
+ai-trace-detection-exception = exception proposed in To validate
+ai-trace-detection-exception-known = this exception already waits in To validate
 ai-trace-detection-match = the detection rule matches
 ai-trace-detection-no-match = the detection rule does not match
 

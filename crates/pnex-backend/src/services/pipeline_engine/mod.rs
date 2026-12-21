@@ -197,7 +197,11 @@ pub trait Sink {
         rows: Vec<Map<String, Value>>,
     ) -> Result<u64, Failure>;
 
-    /// What the last `objects` wrote, by kind, and its first warnings, for
+    /// Brings the detection rules of the org to the files of a repository (detection-rules.md
+    /// D1471); the rules written.
+    async fn detections(&mut self, rows: Vec<Map<String, Value>>) -> Result<u64, Failure>;
+
+    /// What the last `objects` or `detections` wrote, by kind, and its first warnings, for
     /// the step's journal (D1050); taken once.
     fn take_counts(&mut self) -> Option<Value> {
         None
@@ -1437,6 +1441,9 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                 } else if let Some(p) = &w.proposals {
                     let rows = blocking(move || records_of(&batches)).await?;
                     *written += self.sink.proposals(p, rows).await?;
+                } else if w.detections.is_some() {
+                    let rows = blocking(move || records_of(&batches)).await?;
+                    *written += self.sink.detections(rows).await?;
                 } else if w.ask.is_some() {
                     let rows = blocking(move || records_of(&batches)).await?;
                     *written += self.sink.ask(rows).await?;

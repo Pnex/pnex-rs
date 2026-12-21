@@ -10,8 +10,8 @@ use std::time::{Duration, Instant};
 
 use pnex_aggregate::{Aggregator, Positions};
 use pnex_core::detection::DetectionFinding;
-use pnex_core::outposts::{OutpostRules, OutpostSeries, OutpostSeriesRow};
-use pnex_detect::stream::{named, RuleSet, Unseen};
+use pnex_core::outposts::{OutpostRules, OutpostSeries, OutpostSeriesRow, CHAINS_MAX_BYTES};
+use pnex_detect::stream::{named, Kept, RuleSet, Unseen};
 use rdkafka::consumer::{BaseConsumer, CommitMode, Consumer};
 use rdkafka::error::KafkaError;
 use rdkafka::{ClientConfig, Message, Offset, TopicPartitionList};
@@ -38,8 +38,13 @@ pub trait Outside {
     /// Start of the first step the server has not kept. `first`: where a subscription
     /// followed for the first time begins; none, at the oldest event.
     fn started(&self, first: Option<i64>) -> Result<Option<i64>, String>;
-    /// The detection rules of the subscription; none when `digest` still names them.
-    fn rules(&self, digest: Option<&str>) -> Result<Option<OutpostRules>, String>;
+    /// The detection rules of the subscription; none when `digest` still names them. With
+    /// `before`, the state of its chains at that time comes too.
+    fn rules(
+        &self,
+        digest: Option<&str>,
+        before: Option<i64>,
+    ) -> Result<Option<OutpostRules>, String>;
     /// How many rules run from now on, and the ids of those that cannot.
     fn watching(&self, rules: usize, refused: Vec<String>);
 }
@@ -49,40 +54,63 @@ pub(crate) struct Watch {
     digest: Option<String>,
     set: Option<(RuleSet, Unseen)>,
     asked: Instant,
+    /// What the chains read of the events of the open steps: their time, and their step and
+    /// entity in the sums.
+    pending: Vec<(i64, Kept, (i64, String))>,
 }
 
+/// Events of the open steps a chain reads, at most: past them, the chains miss events.
+// shortcut: a burst of more matched events in one step is cut; keep them on disk if a
+// client's chains read rules that match that often.
+const PENDING_MAX: usize = 1_000_000;
+
 impl Watch {
-    /// No event passes before the rules are known, when the policy lets them run.
-    pub(crate) fn start(sub: &Subscription, out: &impl Outside) -> Result<Self, String> {
+    /// No event passes before the rules are known, when the policy lets them run. `before`:
+    /// start of the first step not kept, where the chains start again.
+    pub(crate) fn start(
+        sub: &Subscription,
+        out: &impl Outside,
+        before: i64,
+    ) -> Result<Self, String> {
         let mut watch = Self {
             digest: None,
             set: None,
             asked: Instant::now(),
+            pending: Vec::new(),
         };
         if sub.detections {
-            watch.ask(out)?;
+            watch.ask(out, Some(before))?;
         }
         Ok(watch)
     }
 
-    fn ask(&mut self, out: &impl Outside) -> Result<(), String> {
+    fn ask(&mut self, out: &impl Outside, before: Option<i64>) -> Result<(), String> {
         self.asked = Instant::now();
-        let Some(given) = out.rules(self.digest.as_deref())? else {
+        let Some(given) = out.rules(self.digest.as_deref(), before)? else {
             return Ok(());
         };
-        let (set, refused) = RuleSet::new(&given.source, &given.rules)
+        let (mut set, refused) = RuleSet::new(&given.source, &given.rules, &given.today)
             .map_err(|v| format!("rules: {} {}", v.path, v.code))?;
         out.watching(set.len(), refused.into_iter().map(|(id, _)| id).collect());
+        // The open chains go on under the new rules, or start from where the server kept them.
+        let held = self.chains().map(|c| c.state()).or(given.chains);
+        if let (Some(chains), Some(state)) = (set.chains(), held) {
+            chains.restore(state);
+        }
         let unseen = set.unseen();
         self.set = (!set.is_empty()).then_some((set, unseen));
         self.digest = Some(given.digest);
         Ok(())
     }
 
+    fn chains(&mut self) -> Option<&mut pnex_detect::stream::Chains> {
+        self.set.as_mut()?.0.chains()
+    }
+
     /// Takes the rules that changed. Those it has go on running when nobody answers.
     pub(crate) fn refresh(&mut self, sub: &Subscription, out: &impl Outside) {
         if sub.detections && self.asked.elapsed() > RULES_EVERY {
-            let _ = self.ask(out);
+            let _ = self.ask(out, None);
         }
     }
 
@@ -96,12 +124,49 @@ impl Watch {
         let at = now();
         let each = events.iter().map(|event| {
             let time = sums.push(event, at);
-            for rule in found.next().unwrap_or_default() {
+            let (rules, kept) = found.next().unwrap_or_default();
+            for rule in rules {
                 sums.found(rule);
+            }
+            let event = time.zip(kept).zip(sums.last_event());
+            if let Some(((time, kept), event)) = event {
+                if self.pending.len() < PENDING_MAX {
+                    self.pending.push((time, kept, event));
+                }
             }
             time
         });
         each.collect()
+    }
+
+    /// Gives the chains the events of the steps closed before `before`, in their time. Tells
+    /// their state at the end of each of these steps.
+    fn chain(&mut self, sums: &mut Aggregator, step: i64) -> BTreeMap<i64, serde_json::Value> {
+        let before = sums.closed_before();
+        let split = {
+            self.pending.sort_by_key(|p| p.0);
+            self.pending.partition_point(|p| p.0 < before)
+        };
+        let ready: Vec<_> = self.pending.drain(..split).collect();
+        let mut states = BTreeMap::new();
+        let Some(chains) = self.chains() else {
+            return states;
+        };
+        let mut steps: Vec<i64> = ready.iter().map(|p| p.2 .0).collect();
+        steps.dedup();
+        let mut ready = ready.into_iter().peekable();
+        for at in steps {
+            while let Some((time, kept, event)) = ready.next_if(|p| p.0 < at + step) {
+                for chain in chains.feed(time, kept) {
+                    sums.found_in(&chain, &event);
+                }
+            }
+            let state = chains.state();
+            if state.to_string().len() <= CHAINS_MAX_BYTES {
+                states.insert(at, state);
+            }
+        }
+        states
     }
 
     fn unseen(&self) -> Option<Vec<String>> {
@@ -258,16 +323,19 @@ fn start(
 pub(crate) fn close(
     name: &str,
     sums: &mut Aggregator,
-    watch: &Watch,
+    watch: &mut Watch,
     time: i64,
+    step: i64,
 ) -> Vec<OutpostSeries> {
     let mut out = BTreeMap::new();
+    let unseen = watch.unseen();
     let empty = |at| OutpostSeries {
         name: name.into(),
         at,
         rows: Vec::new(),
         findings: Vec::new(),
-        unseen: watch.unseen(),
+        unseen: unseen.clone(),
+        chains: None,
     };
     for row in sums.close(time) {
         let step = out.entry(row.at).or_insert_with(|| empty(row.at));
@@ -275,6 +343,9 @@ pub(crate) fn close(
             entity: row.entity,
             values: row.values,
         });
+    }
+    for (at, state) in watch.chain(sums, step) {
+        out.entry(at).or_insert_with(|| empty(at)).chains = Some(state);
     }
     for f in sums.close_found() {
         let Some((id, version)) = named(&f.rule) else {
@@ -306,7 +377,7 @@ pub fn follow(
     let ids = partitions(&c, &sub.topic)?;
     let (from, closed_before) = start(&c, sub, &ids, out)?;
     let mut sums = Aggregator::new(sub.spec.clone(), closed_before)?;
-    let mut watch = Watch::start(sub, out)?;
+    let mut watch = Watch::start(sub, out, closed_before)?;
     let mut positions = Positions::new(sub.spec.step_secs, ids.iter().copied());
     c.assign(&from).map_err(failed)?;
     let (mut closed_at, mut checked_at) = (Instant::now(), Instant::now());
@@ -341,7 +412,8 @@ pub fn follow(
         closed_at = Instant::now();
         let before = sums.closed_before();
         let time = positions.time(now()) - i64::from(sub.grace_secs);
-        let over = close(&sub.name, &mut sums, &watch, time);
+        let step = i64::from(sub.spec.step_secs);
+        let over = close(&sub.name, &mut sums, &mut watch, time, step);
         if sums.closed_before() > before {
             for step in over {
                 if !out.keep(step) {
@@ -381,6 +453,9 @@ mod tests {
         found: Mutex<BTreeMap<(i64, String), i64>>,
         /// Steps taken before the line is cut.
         room: Mutex<usize>,
+        /// State of the chains at the end of each step, and what they found.
+        chains: Mutex<BTreeMap<i64, serde_json::Value>>,
+        chained: Mutex<Vec<(String, i64)>>,
     }
 
     impl Outside for Server {
@@ -394,7 +469,14 @@ mod tests {
                 step.unseen.as_deref(),
                 Some(["never".to_string()].as_slice())
             );
+            if let Some(state) = step.chains {
+                self.chains.lock().unwrap().insert(step.at + STEP, state);
+            }
             for f in step.findings {
+                if f.rule != "r1" {
+                    self.chained.lock().unwrap().push((f.rule, f.count));
+                    continue;
+                }
                 assert_eq!((f.rule.as_str(), f.version), ("r1", 2));
                 let key = (step.at, f.entity[0].clone());
                 let again = self.found.lock().unwrap().insert(key, f.count);
@@ -417,25 +499,46 @@ mod tests {
         fn started(&self, _: Option<i64>) -> Result<Option<i64>, String> {
             unreachable!("Kafka keeps its own position");
         }
-        fn rules(&self, digest: Option<&str>) -> Result<Option<OutpostRules>, String> {
+        fn rules(
+            &self,
+            digest: Option<&str>,
+            before: Option<i64>,
+        ) -> Result<Option<OutpostRules>, String> {
             assert_eq!(digest, None, "asked once in a test this short");
             let document = "apiVersion: pnex.io/v1\nkind: DetectionRule\nmetadata: { name: r }\n\
                 spec:\n  enabled: true\n  rule: |\n    title: Ada\n    logsource: { product: x }\n    \
                 detection:\n      a: { User: ada }\n      n: { never: 1 }\n      condition: a and not n\n";
+            // Counted once each, through the cut: the 25th event of Ada, never a 26th.
+            let chain = |key: &str, n: u32| pnex_core::detection::RunningRule {
+                id: key.into(),
+                version: 1,
+                document: format!(
+                    "apiVersion: pnex.io/v1\nkind: DetectionRule\nmetadata: {{ name: {key} }}\n\
+                     spec:\n  enabled: true\n  rule: |\n    title: {key}\n    correlation:\n      \
+                     type: event_count\n      rules: [r]\n      group-by: [User]\n      \
+                     timespan: 1h\n      condition: {{ gte: {n} }}\n"
+                ),
+            };
+            let held = self.chains.lock().unwrap();
             let mut given = OutpostRules {
                 digest: "d".into(),
-                rules: vec![pnex_core::detection::RunningRule {
-                    id: "r1".into(),
-                    version: 2,
-                    document: document.into(),
-                }],
+                rules: vec![
+                    pnex_core::detection::RunningRule {
+                        id: "r1".into(),
+                        version: 2,
+                        document: document.into(),
+                    },
+                    chain("all_of_them", 25),
+                    chain("one_too_many", 26),
+                ],
+                chains: before.and_then(|b| held.range(..=b).next_back().map(|(_, s)| s.clone())),
                 ..Default::default()
             };
             given.source.fields.insert("User".into(), "user".into());
             Ok(Some(given))
         }
         fn watching(&self, rules: usize, refused: Vec<String>) {
-            assert_eq!((rules, refused.len()), (1, 0));
+            assert_eq!((rules, refused.len()), (3, 0), "{refused:?}");
         }
     }
 
@@ -471,6 +574,39 @@ mod tests {
             follow(&sub(from), kafka, "g", server, &stop).expect("followed");
             stop.store(true, Ordering::Relaxed);
         });
+    }
+
+    /// A stop after two steps were kept: the next process takes their chains, then reads
+    /// again the events of the step that was open (D1463).
+    #[test]
+    fn chains_start_again_where_the_steps_were_kept() {
+        let server = Server::default();
+        *server.room.lock().unwrap() = 100;
+        let s = sub(From::Beginning);
+        let base = now().div_euclid(STEP) * STEP - 10 * STEP;
+        let events: Vec<String> = (0..25)
+            .map(|i| json!({ "at": base + i / 5 * STEP + i % 5, "user": "ada" }).to_string())
+            .collect();
+        let read = |from: usize, to: usize| -> Vec<&[u8]> {
+            events[from..to].iter().map(|e| e.as_bytes()).collect()
+        };
+        let mut sums = Aggregator::new(s.spec.clone(), 0).unwrap();
+        let mut watch = Watch::start(&s, &server, 0).unwrap();
+        watch.push(&read(0, 13), &mut sums);
+        for step in close(&s.name, &mut sums, &mut watch, base + 2 * STEP, STEP) {
+            assert!(server.keep(step));
+        }
+        let kept = sums.closed_before();
+        assert_eq!(kept, base + 2 * STEP);
+
+        let mut sums = Aggregator::new(s.spec.clone(), kept).unwrap();
+        let mut watch = Watch::start(&s, &server, kept).unwrap();
+        watch.push(&read(10, 25), &mut sums);
+        for step in close(&s.name, &mut sums, &mut watch, base + 6 * STEP, STEP) {
+            assert!(server.keep(step));
+        }
+        let chained = server.chained.lock().unwrap().clone();
+        assert_eq!(chained, [("all_of_them".to_string(), 1)]);
     }
 
     #[test]
@@ -527,6 +663,8 @@ mod tests {
         let found = server.found.lock().unwrap().clone();
         assert!(found.keys().all(|k| k.1 == "ada"), "{found:?}");
         assert_eq!(found.into_values().collect::<Vec<_>>(), [5; 5]);
+        let chained = server.chained.lock().unwrap().clone();
+        assert_eq!(chained, [("all_of_them".to_string(), 1)]);
 
         // Another start takes the line where it is: nothing comes again.
         server.kept.lock().unwrap().clear();

@@ -375,6 +375,7 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
         || at(Route::Notifications {})
         || at(Route::Rules {})
         || matches!(route, Route::DetectionRules { .. })
+        || at(Route::DetectionCoveragePage {})
         || at(Route::Models {})
         || at(Route::FluidMixtures {});
     let settings = matches!(route, Route::Orgs {} | Route::OrgsCurrent {})
@@ -749,7 +750,7 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                             id: String::new(),
                         },
                         label: t!("detect-title"),
-                        active: matches!(route, Route::DetectionRules { .. }),
+                        active: matches!(route, Route::DetectionRules { .. } | Route::DetectionCoveragePage {}),
                         on_navigate,
                     }
                 }
