@@ -224,8 +224,12 @@ async fn scan(
         ..Default::default()
     };
     for row in &rows {
-        let payload: Value = row.try_get("", "payload")?;
+        let mut payload: Value = row.try_get("", "payload")?;
         let matches = (wanted.matches)(&payload);
+        // A flow reads the values of an object back: its event names it only.
+        if let Some(p) = payload.as_object_mut() {
+            p.remove("entered");
+        }
         if matches && reply.events.len() == limit {
             reply.more = true;
             break;

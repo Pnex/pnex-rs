@@ -32,10 +32,12 @@
 # Since 1.11.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
 # Since 1.12.0 the stock levels with a reorder point are read first: past 500 levels, one that was
 # not read lost its 'Below reorder point' flag.
+# Since 1.13.0 the state of a work order is a process (business-automation.md, BA-L3): who makes
+# each step, what closing asks for, and when an order is late.
 key: maintenance
 name: Augmented maintenance
 names: {fr: "Maintenance augmentée"}
-version: "1.12.0"
+version: "1.13.0"
 description: Sites, lines, machines and pumps; sensors bound to equipment series survive sensor replacements.
 descriptions: {fr: "Sites, lignes, machines et pompes ; les capteurs liés aux séries des équipements survivent à leur remplacement."}
 types:
@@ -187,6 +189,23 @@ types:
         labels: {requested: {fr: "Demandé", en: "Requested"}, planned: {fr: "Planifié", en: "Planned"}, in_progress: {fr: "En cours", en: "In progress"}, on_hold: {fr: "En attente", en: "On hold"}, done: {fr: "Terminé", en: "Done"}, cancelled: {fr: "Annulé", en: "Cancelled"}}
         colors: {on_hold: amber, cancelled: gray}
         required: true
+        # Work done on the spot is recorded once it is over: an order may be created done.
+        transitions:
+          - { to: requested }
+          - { to: planned }
+          - { to: in_progress }
+          - { to: done, requires: [report, done_on] }
+          - { from: requested, to: planned, by: agent, requires: [due_on] }
+          - { from: requested, to: in_progress, by: human }
+          - { from: planned, to: in_progress, by: human }
+          - { from: in_progress, to: on_hold, by: human }
+          - { from: on_hold, to: in_progress, by: human }
+          - { from: in_progress, to: done, by: human, requires: [report, done_on] }
+          - { from: done, to: in_progress, by: human, role: admin }
+          - { from: requested, to: cancelled, by: human }
+          - { from: planned, to: cancelled, by: human }
+          - { from: on_hold, to: cancelled, by: human }
+        due_hours: { requested: 48, on_hold: 168 }
       - key: priority
         name: Priority
         names: {fr: "Priorité"}

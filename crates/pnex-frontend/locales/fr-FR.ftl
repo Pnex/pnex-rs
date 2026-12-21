@@ -3904,6 +3904,9 @@ flows-ontology-trigger-on-object = Objet créé ou modifié
 flows-ontology-trigger-on-link = Lien ouvert ou fermé
 flows-ontology-trigger-on-proposal = Proposition décidée
 flows-ontology-trigger-properties = Propriétés surveillées (séparées par des virgules, vide = toutes)
+flows-ontology-trigger-states = États atteints (séparés par des virgules, vide = tout changement)
+flows-ontology-trigger-states-help = Le flow démarre quand la propriété surveillée prend une de ces valeurs. Indiquez cette seule propriété au-dessus.
+flows-ontology-trigger-pipelines = Aussi quand un pipeline écrit l'état
 flows-ontology-trigger-links = Types de lien (séparés par des virgules, vide = tous)
 flows-ontology-trigger-origin = Origine des propositions (vide = toutes)
 flows-ontology-trigger-skip-own = Ignorer les changements faits par ce flow
@@ -5276,7 +5279,7 @@ err-crawl-robots-disallowed = Le robots.txt du site interdit son parcours : rien
 err-crawl-unreachable = Le site est injoignable (réseau, adresse refusée ou erreur du serveur) : le parcours réessaiera au prochain passage.
 err-notify-dynamic-recipients-off = Ce nœud lit son destinataire dans le message : chaque canal doit être un canal e-mail qui autorise les destinataires fournis par les flows (réglages du canal, propriétaire ou administrateur).
 err-notify-dynamic-recipients-admin = Seuls les propriétaires et les administrateurs autorisent un canal à envoyer aux destinataires lus dans les messages des flows.
-err-ontology-node-unknown = Ce nœud nomme un type, une clé ou un type de lien absent de l'ontologie de l'organisation : choisissez-en un autre dans le nœud.
+err-ontology-node-unknown = Ce nœud nomme un type, une clé, un état ou un type de lien absent de l'ontologie de l'organisation : choisissez-en un autre dans le nœud.
 err-import-run-stale = Cet aperçu n'est plus à jour (déjà appliqué, ou l'import ou les données ont changé) : refaites l'aperçu.
 err-import-org-busy = Un autre import de l'organisation a écrit pendant plus de 10 minutes : cette exécution n'a rien écrit, elle repasse à sa prochaine échéance.
 err-import-preview-required = Depuis la dernière exécution, la correspondance a changé ou une version a été purgée : ouvrez l'aperçu et appliquez-le.

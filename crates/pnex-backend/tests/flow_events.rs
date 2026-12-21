@@ -9,7 +9,7 @@ use loco_rs::testing::request::{RequestConfig, RequestConfigBuilder};
 use pnex_backend::app::App;
 use pnex_backend::models::_entities::sea_orm_active_enums::OrgMemberRole;
 use pnex_backend::services::flow_events;
-use pnex_backend::services::ontology::{links, Actor, OntologyError};
+use pnex_backend::services::ontology::{changes, flow_nodes, links, Actor, OntologyError};
 use pnex_core::ontology::api::LinkInput;
 use sea_orm::{ConnectionTrait, DatabaseConnection, TransactionTrait};
 use serde_json::{json, Value};
@@ -365,6 +365,127 @@ async fn an_ontology_change_is_kept_with_the_write_that_made_it() {
             .unwrap();
         // Two links opened, the refused one left no event.
         assert_eq!(kept.len(), 5);
+    })
+    .await;
+}
+
+/// A flow starts when an object enters a state (business-automation.md D1413): at its
+/// creation, by a person, by a pipeline only when asked, and never told the value.
+#[tokio::test]
+#[serial]
+async fn a_flow_hears_an_object_enter_a_state() {
+    with_app(|server, org, db, alice| async move {
+        let call = |method: &'static str, path: String, body: Value| {
+            let (server, alice) = (&server, &alice);
+            async move {
+                let req = match method {
+                    "PUT" => server.put(&path),
+                    _ => server.post(&path),
+                };
+                let res = req
+                    .add_header("Authorization", format!("Bearer {alice}"))
+                    .add_header("X-Org-Id", org.to_string())
+                    .json(&body)
+                    .await;
+                assert!(res.status_code().is_success(), "{path}: {}", res.text());
+                res.json::<Value>()
+            }
+        };
+        let values = json!(["asked", "planned", "done"]);
+        let spec = json!({ "key": "visit", "name": "Visit", "properties": [
+            { "key": "status", "name": "Status", "kind": "enum", "values": values },
+            { "key": "health", "name": "Health", "kind": "enum", "values": values,
+              "classification": "sensitive" },
+            { "key": "note", "name": "Note", "kind": "text" },
+        ] });
+        call(
+            "POST",
+            "/api/v1/ontology/types".into(),
+            json!({ "def": spec }),
+        )
+        .await;
+
+        let config = |property: &str, state: &str, pipelines: bool| {
+            json!({ "object_type": "visit", "properties": [property], "states": [state],
+                    "include_pipelines": pipelines })
+        };
+        // The deploy names a state the type does not have, and refuses a personal one.
+        for (property, state, ok) in [
+            ("status", "planned", true),
+            ("status", "plannned", false),
+            ("note", "planned", false),
+            ("health", "planned", false),
+        ] {
+            let graph = serde_json::from_value(json!({ "nodes": [
+                { "id": "t", "kind": "ontology_trigger", "config": config(property, state, false) }
+            ] }))
+            .unwrap();
+            let v = flow_nodes::deploy_violations(&db, org, &graph)
+                .await
+                .unwrap();
+            assert_eq!(v.is_empty(), ok, "{property} {state}: {v:?}");
+        }
+
+        let mut flows = Vec::new();
+        for pipelines in [false, true] {
+            let config = config("status", "planned", pipelines);
+            flows.push(deploy_trigger(&db, org, "ontology_trigger", config).await);
+        }
+        let node = |i: usize| Node {
+            server: &server,
+            node: json!({"org_id": org, "flow_id": flows[i], "version": 1, "node_id": "t"}),
+        };
+        for i in [0, 1] {
+            node(i).read(None, 100).await;
+        }
+        let create = |title: &'static str, status: &'static str| {
+            let body = json!({ "type_key": "visit", "title": title,
+                               "properties": { "status": status, "health": "done" } });
+            call("POST", "/api/v1/ontology/objects".into(), body)
+        };
+        let born = create("Born planned", "planned").await;
+        let moved = create("Moved", "asked").await;
+        let path = format!("/api/v1/ontology/objects/{}", moved["id"].as_str().unwrap());
+        // It enters once, then changes without leaving its state, then leaves it.
+        for (version, status, note) in [(1, "planned", "a"), (2, "planned", "b"), (3, "done", "b")]
+        {
+            let body = json!({ "type_key": "visit", "title": "Moved", "expected_version": version,
+                               "properties": { "status": status, "note": note, "health": "done" } });
+            call("PUT", path.clone(), body).await;
+        }
+        let copied = uuid::Uuid::new_v4().to_string();
+        let change = changes::Change {
+            org_id: org,
+            action: "object.update".into(),
+            object_id: copied.clone(),
+            type_key: "visit".into(),
+            source_ref: "pipeline:7".into(),
+            before: json!({ "properties": { "status": "asked" } }).into(),
+            after: json!({ "properties": { "status": "planned" } }).into(),
+        };
+        changes::write(&db, vec![change]).await.unwrap();
+        flow_events::publish(&db, None, org).await.unwrap();
+
+        let (born, moved) = (born["id"].as_str().unwrap(), moved["id"].as_str().unwrap());
+        for (i, expected) in [(0, vec![born, moved]), (1, vec![born, moved, &copied])] {
+            let (_, r) = node(i).read(None, 100).await;
+            let events = r["events"].as_array().unwrap();
+            let ids: Vec<&str> = events
+                .iter()
+                .map(|e| e["payload"]["object_id"].as_str().unwrap())
+                .collect();
+            assert_eq!(ids, expected, "{r}");
+            assert!(events.iter().all(|e| e["payload"].get("entered").is_none()));
+        }
+        // The value of a sensitive property is never kept in an event.
+        let kept = db
+            .query_all_raw(sea_orm::Statement::from_string(
+                sea_orm::DatabaseBackend::Postgres,
+                "SELECT 1 FROM flow_events WHERE payload->'entered' ? 'health'",
+            ))
+            .await
+            .unwrap();
+        assert!(kept.is_empty());
     })
     .await;
 }
