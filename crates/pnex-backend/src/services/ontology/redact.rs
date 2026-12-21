@@ -112,6 +112,21 @@ impl Redaction {
         self.rows.as_ref().map_or(&[], |r| r.as_slice())
     }
 
+    /// ` AND …`: SQL true for the objects `alias` the caller reads, within their rows and
+    /// without a marking they lack. For a list or a count outside the ontology queries.
+    pub fn readable(&self, alias: &str, mut bind: impl FnMut(sea_orm::Value) -> String) -> String {
+        let mut sql = String::new();
+        if !self.rules().is_empty() {
+            let within = super::row_policies::within(self.rules(), alias, &mut bind);
+            sql.push_str(&format!(" AND {within}"));
+        }
+        if let Some(marked) = &self.objects {
+            let ids: Vec<uuid::Uuid> = marked.iter().filter_map(|id| id.parse().ok()).collect();
+            sql.push_str(&format!(" AND NOT {alias}.id = ANY({})", bind(ids.into())));
+        }
+        sql
+    }
+
     /// The object is out of the caller's rows.
     pub fn is_gone(&self, id: &str) -> bool {
         self.gone.as_ref().is_some_and(|g| g.contains(id))

@@ -405,22 +405,29 @@ pub async fn list(
     Ok((count, out))
 }
 
-/// The `<platform>:<account id>` keys of hidden accounts (governance.md D801).
+/// The `<platform>:<account id>` keys of the accounts `hide` hides (governance.md D801,
+/// ontology.md D1442).
 pub async fn refs_of(
     db: &DatabaseConnection,
     org: i64,
-    hidden: Option<&std::sync::Arc<std::collections::HashSet<String>>>,
+    hide: &crate::services::ontology::redact::Redaction,
 ) -> Result<Vec<String>, DbErr> {
-    let Some(h) = hidden.filter(|h| !h.is_empty()) else {
+    let mut values: Vec<sea_orm::Value> = vec![org.into(), T_ACCOUNT.into()];
+    let readable = hide.readable("objects", |v| {
+        values.push(v);
+        format!("${}", values.len())
+    });
+    if readable.is_empty() {
         return Ok(Vec::new());
-    };
-    let ids: Vec<Uuid> = h.iter().filter_map(|i| Uuid::parse_str(i).ok()).collect();
+    }
     let rows = db
         .query_all_raw(stmt(
-            "SELECT (properties ->> 'platform') || ':' || (properties ->> 'account_id') AS r \
-             FROM objects \
-             WHERE org_id = $1 AND type_key = $2 AND id = ANY($3)",
-            vec![org.into(), T_ACCOUNT.into(), ids.into()],
+            &format!(
+                "SELECT (properties ->> 'platform') || ':' || (properties ->> 'account_id') AS r \
+                 FROM objects \
+                 WHERE org_id = $1 AND type_key = $2 AND (TRUE {readable}) IS NOT TRUE"
+            ),
+            values,
         ))
         .await?;
     Ok(rows

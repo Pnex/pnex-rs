@@ -16,6 +16,8 @@ use sea_orm::{ConnectionTrait, DatabaseBackend, DbErr, Statement};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+use crate::services::ontology::redact::Redaction;
+
 use crate::services::compute_limits::{Pool, Saturated};
 
 const BENCHMARK_SETTING: &str = "markets.benchmark_ticker";
@@ -225,27 +227,37 @@ async fn filings_of<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
     rule: &Rule,
+    hide: &Redaction,
 ) -> Result<HashMap<Uuid, Vec<NaiveDate>>, DbErr> {
+    let mut values: Vec<sea_orm::Value> = vec![
+        org_id.into(),
+        rule.form.clone().into(),
+        rule.item.clone().into(),
+        rule.from.into(),
+        rule.to.into(),
+    ];
+    let mut bind = |v| {
+        values.push(v);
+        format!("${}", values.len())
+    };
+    let filing = hide.readable("f", &mut bind);
+    let instrument = hide.readable("i_o", &mut bind);
     let rows = db
         .query_all_raw(stmt(
-            "SELECT DISTINCT i.target_object_id AS instrument, f.properties ->> 'filed_on' AS d \
+            &format!("SELECT DISTINCT i.target_object_id AS instrument, f.properties ->> 'filed_on' AS d \
              FROM objects f \
              JOIN resource_edges e ON e.org_id = $1 AND e.relation = 'filed_by' \
                AND e.source_object_id = f.id AND e.valid_to IS NULL \
              JOIN resource_edges i ON i.org_id = $1 AND i.relation = 'issues' \
                AND i.source_object_id = e.target_object_id AND i.valid_to IS NULL \
+             JOIN objects i_o ON i_o.id = i.target_object_id \
              WHERE f.org_id = $1 AND f.type_key = 'filing' AND f.valid_to IS NULL \
                AND f.properties ->> 'form' = $2 \
                AND ($3 = '' OR ($3 = ANY(string_to_array(f.properties ->> 'items', ',')))) \
                AND ($4::date IS NULL OR (f.properties ->> 'filed_on')::date >= $4) \
-               AND ($5::date IS NULL OR (f.properties ->> 'filed_on')::date <= $5)",
-            vec![
-                org_id.into(),
-                rule.form.clone().into(),
-                rule.item.clone().into(),
-                rule.from.into(),
-                rule.to.into(),
-            ],
+               AND ($5::date IS NULL OR (f.properties ->> 'filed_on')::date <= $5) \
+               {filing}{instrument}"),
+            values,
         ))
         .await?;
     let mut out: HashMap<Uuid, Vec<NaiveDate>> = HashMap::new();
@@ -275,10 +287,13 @@ pub async fn rule<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
     rule: &Rule,
+    hide: &Redaction,
 ) -> Result<RuleResult, RuleError> {
     let _slot = rule_pool().acquire().await.map_err(RuleError::Busy)?;
-    let mut events: Vec<(Uuid, Vec<NaiveDate>)> =
-        filings_of(db, org_id, rule).await?.into_iter().collect();
+    let mut events: Vec<(Uuid, Vec<NaiveDate>)> = filings_of(db, org_id, rule, hide)
+        .await?
+        .into_iter()
+        .collect();
     // The same instruments on every call, whatever the map's order.
     events.sort_by_key(|(id, _)| *id);
     events.truncate(RULE_INSTRUMENTS_MAX);
@@ -369,6 +384,7 @@ async fn event_dates<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
     rule: &DatedRule,
+    hide: &Redaction,
 ) -> Result<Vec<(NaiveDate, bool)>, DbErr> {
     let (type_key, filters) = match rule.source {
         DateSource::Filings => return Ok(Vec::new()),
@@ -396,6 +412,19 @@ async fn event_dates<C: ConnectionTrait>(
     // One row per day it became known: a day counts as unconfirmed when none
     // of its events is. A GDELT lead confirmed later is not "confirmed" here:
     // its confirmation came after its own known_at (D531).
+    let mut values: Vec<sea_orm::Value> = vec![
+        org_id.into(),
+        type_key.into(),
+        rule.from.into(),
+        a.into(),
+        b.into(),
+        rule.include_unconfirmed.into(),
+        rule.to.into(),
+    ];
+    let readable = hide.readable("objects", |v| {
+        values.push(v);
+        format!("${}", values.len())
+    });
     let sql = format!(
         "SELECT left(properties ->> 'known_at', 10) AS k, \
            bool_and(coalesce(properties ->> 'status', '') <> 'confirmed' \
@@ -403,23 +432,10 @@ async fn event_dates<C: ConnectionTrait>(
          FROM objects WHERE org_id = $1 AND type_key = $2 AND valid_to IS NULL \
            AND properties ->> 'known_at' IS NOT NULL {filters} \
            AND ($3::date IS NULL OR (properties ->> 'event_at') >= $3::text) \
-           AND ($7::date IS NULL OR (properties ->> 'event_at') <= $7::text) \
+           AND ($7::date IS NULL OR (properties ->> 'event_at') <= $7::text) {readable} \
          GROUP BY 1 ORDER BY 1"
     );
-    let rows = db
-        .query_all_raw(stmt(
-            &sql,
-            vec![
-                org_id.into(),
-                type_key.into(),
-                rule.from.into(),
-                a.into(),
-                b.into(),
-                rule.include_unconfirmed.into(),
-                rule.to.into(),
-            ],
-        ))
-        .await?;
+    let rows = db.query_all_raw(stmt(&sql, values)).await?;
     // Measured from the first session after the day it became known: a
     // move known at the end of its own session must not measure itself.
     Ok(rows
@@ -438,15 +454,23 @@ async fn series_object<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
     code: &str,
+    hide: &Redaction,
 ) -> Result<Option<(Uuid, bool)>, DbErr> {
+    let mut values: Vec<sea_orm::Value> = vec![org_id.into(), code.trim().to_uppercase().into()];
+    let readable = hide.readable("objects", |v| {
+        values.push(v);
+        format!("${}", values.len())
+    });
     let row = db
         .query_one_raw(stmt(
-            "SELECT id, type_key = 'instrument' AS inst FROM objects \
+            &format!(
+                "SELECT id, type_key = 'instrument' AS inst FROM objects \
              WHERE org_id = $1 AND valid_to IS NULL AND ( \
                (type_key = 'instrument' AND upper(properties ->> 'ticker') = $2) \
-               OR (type_key = 'macro_series' AND upper(properties ->> 'code') = $2)) \
-             ORDER BY type_key LIMIT 1",
-            vec![org_id.into(), code.trim().to_uppercase().into()],
+               OR (type_key = 'macro_series' AND upper(properties ->> 'code') = $2)) {readable} \
+             ORDER BY type_key LIMIT 1"
+            ),
+            values,
         ))
         .await?;
     row.map(|r| Ok((r.try_get("", "id")?, r.try_get("", "inst")?)))
@@ -461,13 +485,14 @@ pub async fn rule_on_dates<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
     rule: &DatedRule,
+    hide: &Redaction,
 ) -> Result<Option<RuleResult>, RuleError> {
     use pnex_core::markets::moves as mv;
     let _slot = rule_pool().acquire().await.map_err(RuleError::Busy)?;
-    let Some((series, is_instrument)) = series_object(db, org_id, &rule.series).await? else {
+    let Some((series, is_instrument)) = series_object(db, org_id, &rule.series, hide).await? else {
         return Ok(None);
     };
-    let dated = event_dates(db, org_id, rule).await?;
+    let dated = event_dates(db, org_id, rule, hide).await?;
     let all: Vec<NaiveDate> = dated.iter().map(|(d, _)| *d).collect();
     let (kept, merged) = mv::cluster(&all);
     let unconfirmed_share =

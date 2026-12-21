@@ -494,6 +494,14 @@ pub(crate) async fn redaction(ctx: &AppContext, org: &OrgContext) -> onto::Resul
         .await?)
 }
 
+/// [`redaction`] for a route outside the ontology.
+pub(crate) async fn rights(ctx: &AppContext, org: &OrgContext) -> Result<Redaction> {
+    redaction(ctx, org).await.map_err(|e| {
+        tracing::error!(error = %e, "ontology rights read failed");
+        Error::InternalServerError
+    })
+}
+
 /// [`masking`] for a route outside the ontology that shows titles.
 pub(crate) async fn title_masking<T: serde::Serialize + ?Sized>(
     ctx: &AppContext,
