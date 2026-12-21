@@ -5668,16 +5668,31 @@ onto-pack-blocked = Installation impossible : votre organisation a déjà ses pr
 onto-pack-breaking = Mise à niveau impossible : la nouvelle version rendrait fausses des valeurs enregistrées ({ $properties }). Corrigez ces valeurs, puis réessayez.
 onto-convert-title = Valeurs enregistrées à convertir
 onto-convert-intro = La nouvelle définition refuse des valeurs que des objets portent déjà. Dites ce qu'elles deviennent. Rien n'est écrit tant que tous les objets ne sont pas convertis.
-onto-convert-removed = { $count } objets portent une valeur de cette propriété supprimée
-onto-convert-invalid = { $count } objets portent une valeur que la nouvelle définition refuse
-onto-convert-missing = { $count } objets n'ont pas de valeur pour cette propriété requise
-onto-convert-occupied = { $count } objets portent déjà une valeur ici : choisissez une autre propriété
+onto-convert-removed = { $count ->
+    [one] { $count } objet porte une valeur de cette propriété supprimée
+   *[other] { $count } objets portent une valeur de cette propriété supprimée
+}
+onto-convert-invalid = { $count ->
+    [one] { $count } objet porte une valeur que la nouvelle définition refuse
+   *[other] { $count } objets portent une valeur que la nouvelle définition refuse
+}
+onto-convert-missing = { $count ->
+    [one] { $count } objet n'a pas de valeur pour cette propriété requise
+   *[other] { $count } objets n'ont pas de valeur pour cette propriété requise
+}
+onto-convert-occupied = { $count ->
+    [one] { $count } objet porte déjà une valeur ici : choisissez une autre propriété
+   *[other] { $count } objets portent déjà une valeur ici : choisissez une autre propriété
+}
 onto-convert-example = Exemple { $number }
 onto-convert-choice = Ce que deviennent les valeurs
 onto-convert-pick = Choisir…
 onto-convert-cast = Convertir dans le nouveau genre
 onto-convert-move = Déplacer vers { $property }
-onto-convert-unit = { $count } objets portent un nombre dans l'ancienne unité, { $unit }
+onto-convert-unit = { $count ->
+    [one] { $count } objet porte un nombre dans l'ancienne unité, { $unit }
+   *[other] { $count } objets portent un nombre dans l'ancienne unité, { $unit }
+}
 onto-convert-scale = Calculer les nombres dans la nouvelle unité
 onto-convert-factor = Multiplier par
 onto-convert-offset = Puis ajouter (facultatif)

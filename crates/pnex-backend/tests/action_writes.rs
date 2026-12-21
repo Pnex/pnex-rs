@@ -531,3 +531,31 @@ async fn a_service_account_asks_for_an_action_and_never_runs_one() {
     })
     .await;
 }
+
+#[tokio::test]
+#[serial]
+async fn a_type_with_the_longest_key_can_be_linked() {
+    with_app(|server, alice, _| async move {
+        let o = seed(&server, &alice).await;
+        let post = async |path: &str, body: Value| {
+            let path = format!("/api/v1/ontology/{path}");
+            call(&server, "POST", &path, &alice, o.id, Some(body)).await
+        };
+        let key = "k".repeat(64);
+        let def = json!({ "key": key, "name": "Long", "icon": "cube", "properties": [] });
+        let (st, e) = post("types", json!({ "def": def })).await;
+        assert_eq!(st, 201, "{e}");
+        let link = json!({ "key": "test_long", "name": "Long", "from_types": [key],
+            "to_types": [key], "attributes": [] });
+        let (st, e) = post("link-types", link).await;
+        assert_eq!(st, 201, "{e}");
+        let (a, b) = (
+            object(&server, &alice, o.id, &key).await,
+            object(&server, &alice, o.id, &key).await,
+        );
+        let ends = json!({ "link_type": "test_long", "source_id": a, "target_id": b });
+        let (st, e) = post("links", ends).await;
+        assert_eq!(st, 201, "{e}");
+    })
+    .await;
+}
