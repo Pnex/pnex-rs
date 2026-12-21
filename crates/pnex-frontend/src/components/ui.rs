@@ -57,6 +57,12 @@ pub const TAB: &str = "-mb-px inline-flex items-center gap-1.5 border-b-2 border
 /// Open tab (`role: "tab"`, `aria_selected: true`).
 pub const TAB_ACTIVE: &str = "-mb-px inline-flex items-center gap-1.5 border-b-2 border-signal px-3 py-2 text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:outline-signal";
 
+/// View of an editor's document in its top bar (`aria_pressed: false`).
+pub const MODE: &str = "rounded-md px-2.5 py-1.5 text-sm text-slate hover:text-ink";
+
+/// View shown (`aria_pressed: true`).
+pub const MODE_ACTIVE: &str = "rounded-md bg-gray-100 px-2.5 py-1.5 text-sm font-medium text-ink";
+
 pub const PANEL: &str = "rounded-lg border border-line bg-surface";
 
 /// A D42 label as an asset tag: name on the left, value on the right; a
