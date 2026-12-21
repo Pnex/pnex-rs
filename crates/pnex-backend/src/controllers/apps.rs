@@ -227,7 +227,7 @@ async fn run_set(
     .await
     {
         Ok(mut r) => {
-            match super::ontology::masking(ctx, org).await {
+            match super::ontology::masking_for(ctx, org, &r).await {
                 Ok(Some(super::ontology::Masking(m, s))) => m.query(&s, &mut r),
                 Ok(None) => {}
                 Err(e) => return super::ontology::onto_error(e),

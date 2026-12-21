@@ -426,6 +426,25 @@ pub(crate) async fn masking(ctx: &AppContext, org: &OrgContext) -> onto::Result<
     Ok(Some(Masking(r, onto::schema(&ctx.db, org.org.id).await?)))
 }
 
+/// [`masking`] for the response `v`: it knows which of the objects `v` names are out of the
+/// caller's rows (ontology.md D1442).
+pub(crate) async fn masking_for<T: serde::Serialize + ?Sized>(
+    ctx: &AppContext,
+    org: &OrgContext,
+    v: &T,
+) -> onto::Result<Option<Masking>> {
+    let Some(Masking(m, s)) = masking(ctx, org).await? else {
+        return Ok(None);
+    };
+    if m.rules().is_empty() {
+        return Ok(Some(Masking(m, s)));
+    }
+    let named = serde_json::to_value(v)
+        .map_err(|e| onto::OntologyError::Db(sea_orm::DbErr::Json(e.to_string())))?;
+    let m = m.for_response(&ctx.db, org.org.id, &named).await?;
+    Ok(Some(Masking(m, s)))
+}
+
 pub(crate) struct Masking(pub Redaction, pub onto::OrgSchema);
 
 /// A write on an object the caller may not read would overwrite what it never saw
@@ -476,8 +495,12 @@ pub(crate) async fn redaction(ctx: &AppContext, org: &OrgContext) -> onto::Resul
 }
 
 /// [`masking`] for a route outside the ontology that shows titles.
-pub(crate) async fn title_masking(ctx: &AppContext, org: &OrgContext) -> Result<Option<Masking>> {
-    masking(ctx, org).await.map_err(|e| {
+pub(crate) async fn title_masking<T: serde::Serialize + ?Sized>(
+    ctx: &AppContext,
+    org: &OrgContext,
+    v: &T,
+) -> Result<Option<Masking>> {
+    masking_for(ctx, org, v).await.map_err(|e| {
         tracing::error!(error = %e, "ontology masking failed");
         Error::InternalServerError
     })
@@ -491,14 +514,8 @@ async fn masked<T: serde::Serialize>(
     apply: impl Fn(&Masking, &mut T),
 ) -> onto::Result<T> {
     let mut v = r?;
-    if let Some(Masking(m, s)) = masking(ctx, org).await? {
-        // Only the row policies look at what the response names.
-        let named = match m.rows {
-            Some(_) => serde_json::to_value(&v).unwrap_or_default(),
-            None => serde_json::Value::Null,
-        };
-        let m = m.for_response(&ctx.db, org.org.id, &named).await?;
-        apply(&Masking(m, s), &mut v);
+    if let Some(m) = masking_for(ctx, org, &v).await? {
+        apply(&m, &mut v);
     }
     Ok(v)
 }
@@ -1955,6 +1972,23 @@ fn changes_unavailable() -> Error {
 
 // ─────────────────────────── links ───────────────────────────
 
+/// Refuses a link with an end out of the caller's rows as one that does not exist: link ids
+/// follow one another, so anybody can guess one (D1442).
+pub(crate) async fn link_in_rows(ctx: &AppContext, org: &OrgContext, id: i64) -> onto::Result<()> {
+    let edge = resource_edges::Entity::find_by_id(id)
+        .filter(resource_edges::Column::OrgId.eq(org.org.id))
+        .one(&ctx.db)
+        .await?
+        .ok_or(onto::OntologyError::NotFound)?;
+    for end in [edge.source_object_id, edge.target_object_id]
+        .into_iter()
+        .flatten()
+    {
+        in_rows(ctx, org, end).await?;
+    }
+    Ok(())
+}
+
 #[utoipa::path(
     post,
     path = "/api/v1/ontology/links",
@@ -1978,6 +2012,13 @@ async fn create_link(
     mcp: Option<axum::Extension<crate::services::mcp::FromMcp>>,
     Json(input): Json<LinkInput>,
 ) -> Result<Response> {
+    for end in [&input.source_id, &input.target_id] {
+        if let Ok(id) = Uuid::parse_str(end) {
+            if let Err(e) = in_rows(&ctx, &org, id).await {
+                return onto_error(e);
+            }
+        }
+    }
     let mut actor = actor(&org);
     // A model wrote it, not the person whose key it holds (D1405).
     if mcp.is_some() && input.link_type == pnex_core::ontology::REL_SAME_AS {
@@ -1991,7 +2032,7 @@ async fn create_link(
         Ok(v)
     })
     .await;
-    created(r)
+    created(masked(&ctx, &org, r, |Masking(m, s), v| m.link(s, v)).await)
 }
 
 #[utoipa::path(
@@ -2017,6 +2058,9 @@ async fn update_link(
     Path(id): Path<i64>,
     Json(mut input): Json<LinkUpdate>,
 ) -> Result<Response> {
+    if let Err(e) = link_in_rows(&ctx, &org, id).await {
+        return onto_error(e);
+    }
     let r: onto::Result<_> = changes::deferred(async {
         let txn = ctx.db.begin().await?;
         if let Some(Masking(m, s)) = masking(&ctx, &org).await? {
@@ -2060,6 +2104,9 @@ async fn close_link(
     Path(id): Path<i64>,
     raw: axum::body::Bytes,
 ) -> Result<Response> {
+    if let Err(e) = link_in_rows(&ctx, &org, id).await {
+        return onto_error(e);
+    }
     // Optional body: read raw (an empty body may still carry a JSON type).
     let body: LinkClose = if raw.is_empty() {
         LinkClose::default()
@@ -2078,7 +2125,7 @@ async fn close_link(
         Ok(v)
     })
     .await;
-    reply(r)
+    reply(masked(&ctx, &org, r, |Masking(m, s), v| m.link(s, v)).await)
 }
 
 // ─────────────────────────── query ───────────────────────────

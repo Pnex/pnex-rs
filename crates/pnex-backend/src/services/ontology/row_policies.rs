@@ -3,6 +3,7 @@
 
 use pnex_core::err_codes::FIELD_INVALID;
 use pnex_core::ontology::api::{RowPolicyInput, RowPolicyView};
+use pnex_core::ontology::schema::Performer;
 use pnex_core::ontology::PropertyKind;
 use pnex_core::pipeline::doc::{Document, Step};
 use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, Statement};
@@ -41,6 +42,28 @@ pub async fn rules_of(
     .collect()
 }
 
+/// A person, or an agent that acts for them, leaves an object within their rows: they neither create one they would not
+/// see nor send one out of their sight.
+pub async fn check_write(
+    db: &impl ConnectionTrait,
+    org_id: i64,
+    actor: &super::Actor,
+    type_key: &str,
+    properties: &serde_json::Map<String, serde_json::Value>,
+) -> Result<()> {
+    let (Some(user), Some(Performer::Human | Performer::Agent)) = (actor.user_id, actor.performer)
+    else {
+        return Ok(());
+    };
+    for r in rules_of(db, org_id, user).await? {
+        let value = properties.get(&r.property).and_then(|v| v.as_str());
+        if r.type_key == type_key && !value.is_some_and(|v| r.values.iter().any(|x| x == v)) {
+            return Err(invalid(format!("properties.{}", r.property), FIELD_INVALID));
+        }
+    }
+    Ok(())
+}
+
 /// SQL true for the objects `alias` within `rules`; `bind` gives the placeholder of a value.
 /// An object without a value is out: `NULL = ANY(..)` is not true.
 pub fn within(
@@ -72,12 +95,28 @@ pub fn both_ends(rules: &[RowRule], bind: impl FnMut(sea_orm::Value) -> String) 
 
 /// [`both_ends`] for a query built in code.
 pub fn both_ends_cond(rules: &[RowRule]) -> sea_orm::Condition {
+    cond(rules, |bind| both_ends(rules, bind))
+}
+
+/// [`within`] for a query of `objects` built in code.
+pub fn within_cond(rules: &[RowRule]) -> sea_orm::Condition {
+    cond(rules, |bind| within(rules, "objects", bind))
+}
+
+fn cond(
+    rules: &[RowRule],
+    sql: impl FnOnce(&mut dyn FnMut(sea_orm::Value) -> String) -> String,
+) -> sea_orm::Condition {
+    let all = sea_orm::Condition::all();
+    if rules.is_empty() {
+        return all;
+    }
     let mut values = Vec::new();
-    let sql = both_ends(rules, |v| {
+    let sql = sql(&mut |v| {
         values.push(v);
         format!("${}", values.len())
     });
-    sea_orm::Condition::all().add(sea_orm::sea_query::Expr::cust_with_values(sql, values))
+    all.add(sea_orm::sea_query::Expr::cust_with_values(sql, values))
 }
 
 /// Among `ids`, the objects of the org out of `rules`.

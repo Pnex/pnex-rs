@@ -355,6 +355,11 @@ pub async fn undo(db: &DatabaseConnection, org_id: i64, actor: &Actor, run_id: U
             return Err(OntologyError::WriteForbidden);
         }
         let object_id: Uuid = run.try_get("", "object_id")?;
+        let rules = super::row_policies::rules_of(&txn, org_id, actor.user_id.unwrap_or(0)).await?;
+        let gone = super::row_policies::out_of_rows(&txn, org_id, &rules, [object_id].into());
+        if !gone.await?.is_empty() {
+            return Err(OntologyError::NotFound);
+        }
         let row = locked(&txn, org_id, object_id).await?;
         let opened: Vec<i64> = run.try_get("", "links_opened")?;
         let closed: Vec<i64> = run.try_get("", "links_closed")?;

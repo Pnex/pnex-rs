@@ -10,7 +10,9 @@ use axum::Json;
 use loco_rs::controller::{format, ErrorDetail};
 use loco_rs::prelude::*;
 use pnex_core::err_codes;
-use pnex_core::voice_id::{VoiceProfileInput, VoiceProfilePatch, CLIP_MAX_SECS};
+use pnex_core::voice_id::{
+    VoiceCandidate, VoiceProfileInput, VoiceProfilePatch, VoiceProfileView, CLIP_MAX_SECS,
+};
 use serde::Deserialize;
 use uuid::Uuid;
 
@@ -131,6 +133,39 @@ fn fail(e: VoiceIdError) -> Result<Response> {
     })
 }
 
+/// Drops from `items` the people out of the caller's rows and hides the names they may not
+/// read (crm.md D443, governance.md D801, ontology.md D1442). `of` gives the object id and
+/// the name of an item.
+async fn seen<T: serde::Serialize>(
+    ctx: &AppContext,
+    org: &OrgContext,
+    items: &mut Vec<T>,
+    of: impl Fn(&mut T) -> (&str, &mut String),
+) -> Result<()> {
+    use crate::controllers::ontology::{title_masking, Masking};
+    let Some(Masking(m, s)) = title_masking(ctx, org, &*items).await? else {
+        return Ok(());
+    };
+    let person = s
+        .type_key(pnex_core::ontology::roles::PERSON)
+        .unwrap_or_default()
+        .to_string();
+    items.retain_mut(|i| {
+        let (id, name) = of(i);
+        m.title(&s, id, &person, name);
+        !m.is_gone(id)
+    });
+    Ok(())
+}
+
+fn profile_person(v: &mut VoiceProfileView) -> (&str, &mut String) {
+    (&v.object_id, &mut v.person)
+}
+
+fn candidate_person(c: &mut VoiceCandidate) -> (&str, &mut String) {
+    (&c.object_id, &mut c.person)
+}
+
 async fn respond(
     ctx: &AppContext,
     org: &OrgContext,
@@ -138,7 +173,14 @@ async fn respond(
     row: crate::models::_entities::voice_profiles::Model,
 ) -> Result<Response> {
     match profiles::view(&ctx.db, org.org.id, row).await {
-        Ok(v) => Ok((status, format::json(v)).into_response()),
+        Ok(v) => {
+            let mut v = vec![v];
+            seen(ctx, org, &mut v, profile_person).await?;
+            match v.pop() {
+                Some(v) => Ok((status, format::json(v)).into_response()),
+                None => fail(VoiceIdError::ProfileNotFound),
+            }
+        }
         Err(e) => fail(e),
     }
 }
@@ -166,7 +208,10 @@ async fn list(
     // shortcut: views are built for the whole org then sliced (a handful of
     // consented profiles per org); push LIMIT into the service if it grows.
     match profiles::list(&ctx.db, org.org.id).await {
-        Ok(v) => pagination::paged("/api/v1/voice-id/profiles", &[], page, v),
+        Ok(mut v) => {
+            seen(&ctx, &org, &mut v, profile_person).await?;
+            pagination::paged("/api/v1/voice-id/profiles", &[], page, v)
+        }
         Err(e) => fail(e),
     }
 }
@@ -226,6 +271,13 @@ async fn by_object(
     Path(object_id): Path<Uuid>,
 ) -> Result<Response> {
     match profiles::find_by_object(&ctx.db, org.org.id, object_id).await {
+        Ok(Some(_))
+            if super::ontology::in_rows(&ctx, &org, object_id)
+                .await
+                .is_err() =>
+        {
+            format::json(serde_json::Value::Null)
+        }
         Ok(Some(row)) => respond(&ctx, &org, StatusCode::OK, row).await,
         Ok(None) => format::json(serde_json::Value::Null),
         Err(e) => fail(e),
@@ -516,6 +568,11 @@ async fn test(
     Query(q): Query<TestQuery>,
     body: axum::body::Bytes,
 ) -> Result<Response> {
+    if let Some(id) = q.object_id {
+        if super::ontology::in_rows(&ctx, &org, id).await.is_err() {
+            return fail(VoiceIdError::ProfileNotFound);
+        }
+    }
     let target = match q.object_id {
         Some(id) => testing::Target::Person(id),
         None => testing::Target::Model(q.model_id),
@@ -531,7 +588,13 @@ async fn test(
     )
     .await
     {
-        Ok(r) => format::json(r),
+        Ok(mut r) => {
+            seen(&ctx, &org, &mut r.candidates, candidate_person).await?;
+            let mut best: Vec<_> = r.best.take().into_iter().collect();
+            seen(&ctx, &org, &mut best, candidate_person).await?;
+            r.best = best.pop();
+            format::json(r)
+        }
         Err(e) => fail(e),
     }
 }

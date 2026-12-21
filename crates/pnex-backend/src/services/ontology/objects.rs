@@ -635,6 +635,7 @@ pub async fn create_with<C: ConnectionTrait>(
     let mut props = check_properties(db, org_id, def, &input.properties).await?;
     stamp(def, actor, None, &mut props);
     check_transitions(s, def, actor, None, &props)?;
+    super::row_policies::check_write(db, org_id, actor, &def.key, &props).await?;
     check_unique(db, org_id, def, &props, None).await?;
     check_claim(db, org_id, def, None, &props).await?;
     let id = Uuid::new_v4();
@@ -819,6 +820,7 @@ pub async fn update_in_with<C: ConnectionTrait>(
     let mut props = check_properties(db, org_id, def, &input.properties).await?;
     stamp(def, actor, row.properties.as_object(), &mut props);
     check_transitions(s, def, actor, row.properties.as_object(), &props)?;
+    super::row_policies::check_write(db, org_id, actor, &def.key, &props).await?;
     check_unique(db, org_id, def, &props, Some(id)).await?;
     // Checked when the status changes, not on every later edit.
     let status_changed = row.properties.get("status") != props.get("status");

@@ -2107,6 +2107,7 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   seulement les définitions des types que la donnée nomme.
 - **D1437** : l'unité d'une série de mesures (`series`) change sans conversion. Les points sont dans O2, pas dans l'objet.
 - **D1438** : restent la condition qui compare la personne à l'objet (après D1442), la saisie des attributs d'un lien dans l'éditeur d'actions, et les modes `autonomous`, `validator` et `chain` pour une machine (D563). Un lien inconnu dans `writes` n'est vu qu'au moment de l'action, car un pack écrit ses types avant ses liens.
+- **D1442** : restent les lectures des marchés, l'écran de la politique et « voir comme cette personne ». Le rappel des objets en retard (`processes::remind_late`, en cours sur une autre branche) doit appliquer la politique à chaque destinataire, dans le compte comme dans le titre.
 - **Ontologie complète** : lots ON3 à ON7 (§12.2) et choix de Shan (§12.6). Chaque nouveau terme
   visible entre au lexique (`design-system.md` §7) et dans sa garde avec son lot.
 - **Actions D183** : éditeur d'actions dans l'éditeur de type, retour de résultat par

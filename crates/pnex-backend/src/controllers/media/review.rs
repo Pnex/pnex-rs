@@ -58,7 +58,7 @@ async fn mask_people(
     all: &mut [SpeechAttribution],
 ) -> Result<()> {
     use crate::controllers::ontology::{title_masking, Masking};
-    let Some(Masking(m, s)) = title_masking(ctx, org).await? else {
+    let Some(Masking(m, s)) = title_masking(ctx, org, &*all).await? else {
         return Ok(());
     };
     let ids = all.iter().map(|a| a.object_id);

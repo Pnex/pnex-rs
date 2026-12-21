@@ -148,12 +148,30 @@ pub async fn status(
         .collect();
     // Only the states with a delay read the trace. An object older than the trace counts
     // from its creation.
-    let sql = "WITH here AS ( \
+    let mut bound: Vec<sea_orm::Value> = vec![
+        org_id.into(),
+        def.key.clone().into(),
+        d.key.clone().into(),
+        serde_json::json!(due).into(),
+        hidden.into(),
+    ];
+    let rows = match hide.rules() {
+        [] => String::new(),
+        rules => {
+            let sql = super::row_policies::within(rules, "o", |v| {
+                bound.push(v);
+                format!("${}", bound.len())
+            });
+            format!(" AND {sql}")
+        }
+    };
+    let sql = format!(
+        "WITH here AS ( \
            SELECT o.id, o.properties ->> $3 AS state, o.created_at, \
                   ($4::jsonb ->> (o.properties ->> $3))::int AS hours \
            FROM objects o \
            WHERE o.org_id = $1 AND o.type_key = $2 AND o.valid_to IS NULL \
-             AND NOT o.id = ANY($5)), \
+             AND NOT o.id = ANY($5){rows}), \
          timed AS ( \
            SELECT h.*, CASE WHEN h.hours IS NOT NULL THEN coalesce( \
              (SELECT max(t.created_at) FROM object_transition_trace t \
@@ -164,7 +182,8 @@ pub async fn status(
            count(*) OVER (PARTITION BY state) AS n, \
            count(*) FILTER (WHERE late) OVER (PARTITION BY state) AS n_late, late \
          FROM (SELECT *, coalesce(since < now() - make_interval(hours => hours), false) AS late \
-               FROM timed) x";
+               FROM timed) x"
+    );
     let sql = format!(
         "SELECT * FROM (SELECT y.*, row_number() OVER (PARTITION BY state) AS i, \
            row_number() OVER (PARTITION BY late ORDER BY since) AS r FROM ({sql}) y) z \
@@ -179,13 +198,7 @@ pub async fn status(
         .query_all_raw(Statement::from_sql_and_values(
             DatabaseBackend::Postgres,
             sql,
-            [
-                org_id.into(),
-                def.key.clone().into(),
-                d.key.clone().into(),
-                serde_json::json!(due).into(),
-                hidden.into(),
-            ],
+            bound,
         ))
         .await
         .map_err(|e| match e.to_string().contains("statement timeout") {
