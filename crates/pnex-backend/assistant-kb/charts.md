@@ -12,7 +12,7 @@ A chart is a YAML document that says which rows to read and how Apache ECharts d
 
 **Create.** **New chart** asks a name and what the chart reads: *a query on the Tables* (it starts with sample rows), *a series of a device* (the device, then the series), or *objects, counted by a property* (the type, then the property). The chart then opens in its editor.
 
-**Edit.** The text is on one side, the preview on the other: the preview follows the text while it is written. **Save** makes a version, **History** opens an earlier one. Every dashboard that shows the chart follows its latest version. The rows of a changed query are read once it is saved.
+**Edit.** The editor opens on the chart; the buttons **Chart** and **YAML** at the top switch between the drawing and the text. The chart draws the text being written, before it is saved. **Save** makes a version, **History** opens an earlier one. Every dashboard that shows the chart follows its latest version. The rows of a changed query are read once it is saved.
 
 **The document.** `apiVersion: pnex.io/v1`, `kind: Chart`, `metadata.name` (the key, fixed after creation) and `spec`:
 - `name`, and `names` by language;
@@ -40,4 +40,4 @@ A series gives the columns `time` and `value`. Objects give one column named as 
 - ***chart-key-taken*.** Another chart has this key: choose another name.
 - ***chart-version-conflict*.** Someone saved the chart since it was opened: copy your text, reload the page, then put your changes back.
 - ***chart-not-found*.** The chart was deleted, or its pack is not installed.
-- **The preview says that there are no rows.** The query or the calculation found nothing, or the device sent nothing in the window.
+- **The chart says that there are no rows.** The query or the calculation found nothing, or the device sent nothing in the window.

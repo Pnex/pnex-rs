@@ -571,7 +571,7 @@ pub fn TemplateEditor(
                 }
                 textarea {
                     id,
-                    class: "absolute inset-0 w-full h-full {field_metrics} bg-transparent text-transparent caret-gray-900 resize-none outline-none",
+                    class: "absolute inset-0 w-full h-full {field_metrics} bg-transparent text-transparent selection:bg-signal/25 selection:text-transparent caret-gray-900 resize-none outline-none",
                     value: "{value}",
                     placeholder: "{placeholder}",
                     spellcheck: false,
@@ -596,7 +596,7 @@ pub fn TemplateEditor(
                 }
                 input {
                     id,
-                    class: "relative w-full {field_metrics} bg-transparent text-transparent caret-gray-900 outline-none",
+                    class: "relative w-full {field_metrics} bg-transparent text-transparent selection:bg-signal/25 selection:text-transparent caret-gray-900 outline-none",
                     value: "{value}",
                     placeholder: "{placeholder}",
                     spellcheck: false,
@@ -726,7 +726,7 @@ pub fn JsonEditor(
                 "\n"
             }
             textarea {
-                class: "absolute inset-0 w-full h-full {field_metrics} bg-transparent text-transparent caret-gray-900 resize-none outline-none disabled:bg-gray-50/60",
+                class: "absolute inset-0 w-full h-full {field_metrics} bg-transparent text-transparent selection:bg-signal/25 selection:text-transparent caret-gray-900 resize-none outline-none disabled:bg-gray-50/60",
                 value: "{value}",
                 placeholder: "{placeholder}",
                 spellcheck: false,
@@ -918,9 +918,8 @@ mod tests {
 /// (Tab/Shift+Tab/Enter via `code_editing`), on-demand insertion
 /// (snippets, quick-fix). Same overlay technique as `CodeEditor` (coloured
 /// pre under a transparent textarea, identical metrics) — the code stack
-/// is shifted right of the gutter, both layers moving
-/// identically. Documented limit: soft-wrap (lines wider than
-/// the editor) shifts the gutter — tolerated for functions.
+/// is shifted right of the gutter. The frame scrolls, never the textarea: a scrollbar
+/// inside it would narrow its lines, which would then wrap before the coloured ones.
 #[component]
 pub fn FunctionCodeEditor(
     value: String,
@@ -952,7 +951,6 @@ pub fn FunctionCodeEditor(
     // each render of the parent.
     let own_area = use_signal(|| None);
     let mut area = area.unwrap_or(own_area);
-    let mut scroll_y = use_signal(|| 0f64);
     // Caret to restore after the controlled rerender (dioxus re-assigning
     // the `value` attribute moves the caret to the end — restore post-DOM).
     let mut pending_caret: Signal<Option<(u32, Option<u32>)>> = use_signal(|| None);
@@ -980,15 +978,10 @@ pub fn FunctionCodeEditor(
     let lines = highlight_lines(&value, language);
     let marked: std::collections::HashMap<u32, MarkSeverity> =
         marks.iter().map(|m| (m.line, m.severity)).collect();
-    let shift = format!("transform: translateY(-{}px);", scroll_y());
-    let (frame, stack, layer) = if grow {
-        ("relative bg-white", "relative ml-10 min-h-14", "relative")
+    let frame = if grow {
+        "bg-white"
     } else {
-        (
-            "relative h-full min-h-0 overflow-hidden bg-white",
-            "absolute inset-y-0 left-10 right-0",
-            "absolute inset-x-0 top-0",
-        )
+        "h-full min-h-0 overflow-x-hidden overflow-y-auto bg-white"
     };
 
     // Clones for the effect closures (`value` stays available for the rsx).
@@ -1103,86 +1096,82 @@ pub fn FunctionCodeEditor(
         }
     };
     rsx! {
-        // Clips the translated layer, numbers included.
         div { class: frame,
-            div { class: "absolute inset-y-0 left-0 w-10 border-r border-gray-100 bg-gray-50" }
-            // Code stack (colored pre + transparent textarea), shifted right
-            // of the gutter — both layers move identically on scroll.
-            div { class: stack,
-                pre {
-                    class: "{layer} px-3 py-2 text-sm font-mono leading-5 whitespace-pre-wrap break-words pointer-events-none m-0",
-                    "aria-hidden": "true",
-                    style: "{shift}",
-                    // The number hangs on its line: a wrapped line keeps the next ones aligned.
-                    for (idx, line_toks) in lines.iter().enumerate() {
-                        div {
-                            key: "{idx}",
-                            class: match marked.get(&((idx + 1) as u32)) {
-                                Some(MarkSeverity::Error) => "relative min-h-5 bg-red-50",
-                                Some(MarkSeverity::Warning) => "relative min-h-5 bg-amber-50",
-                                None => "relative min-h-5",
-                            },
-                            span {
+            div { class: "relative flex min-h-full flex-col",
+                div { class: "absolute inset-y-0 left-0 w-10 border-r border-gray-100 bg-gray-50" }
+                // Code stack (colored pre + transparent textarea), shifted right
+                // of the gutter.
+                div { class: "relative ml-10 min-h-14 flex-1",
+                    pre {
+                        class: "relative px-3 py-2 text-sm font-mono leading-5 whitespace-pre-wrap break-words pointer-events-none m-0",
+                        "aria-hidden": "true",
+                        // The number hangs on its line: a wrapped line keeps the next ones aligned.
+                        for (idx, line_toks) in lines.iter().enumerate() {
+                            div {
+                                key: "{idx}",
                                 class: match marked.get(&((idx + 1) as u32)) {
-                                    Some(MarkSeverity::Error) => {
-                                        "absolute -left-[3.25rem] w-9 text-right text-red-600 font-semibold"
-                                    }
-                                    Some(MarkSeverity::Warning) => {
-                                        "absolute -left-[3.25rem] w-9 text-right text-amber-600 font-semibold"
-                                    }
-                                    None => "absolute -left-[3.25rem] w-9 text-right text-gray-500",
+                                    Some(MarkSeverity::Error) => "relative min-h-5 bg-red-50",
+                                    Some(MarkSeverity::Warning) => "relative min-h-5 bg-amber-50",
+                                    None => "relative min-h-5",
                                 },
-                                "{idx + 1}"
-                            }
-                            for tok in line_toks {
-                                {tok_text(tok.clone())}
+                                span {
+                                    class: match marked.get(&((idx + 1) as u32)) {
+                                        Some(MarkSeverity::Error) => {
+                                            "absolute -left-[3.25rem] w-9 text-right text-red-600 font-semibold"
+                                        }
+                                        Some(MarkSeverity::Warning) => {
+                                            "absolute -left-[3.25rem] w-9 text-right text-amber-600 font-semibold"
+                                        }
+                                        None => "absolute -left-[3.25rem] w-9 text-right text-gray-500",
+                                    },
+                                    "{idx + 1}"
+                                }
+                                for tok in line_toks {
+                                    {tok_text(tok.clone())}
+                                }
                             }
                         }
                     }
-                }
-                textarea {
-                    class: "absolute inset-0 w-full h-full px-3 py-2 text-sm font-mono leading-5 bg-transparent text-transparent caret-gray-900 resize-none outline-none disabled:bg-gray-50/60",
-                    aria_label: label,
-                    value: "{value}",
-                    spellcheck: false,
-                    disabled: readonly,
-                    wrap: "soft",
-                    aria_autocomplete: if words.is_empty() { "none" } else { "list" },
-                    aria_controls: controls,
-                    aria_activedescendant: active,
-                    oninput: {
-                        let completes = !words.is_empty();
-                        move |event: Event<FormData>| {
-                            let text = event.value();
-                            if completes {
-                                let caret = area.peek().as_ref().map(|a| dom::selection(a).0);
-                                let caret = caret
-                                    .map(|c| code_editing::utf16_to_byte(&text, c) as usize);
-                                typing.set(caret.map(|c| (c, 0)));
+                    textarea {
+                        class: "absolute inset-0 w-full h-full px-3 py-2 text-sm font-mono leading-5 bg-transparent text-transparent selection:bg-signal/25 selection:text-transparent caret-gray-900 resize-none overflow-hidden outline-none disabled:bg-gray-50/60",
+                        aria_label: label,
+                        value: "{value}",
+                        spellcheck: false,
+                        disabled: readonly,
+                        wrap: "soft",
+                        aria_autocomplete: if words.is_empty() { "none" } else { "list" },
+                        aria_controls: controls,
+                        aria_activedescendant: active,
+                        oninput: {
+                            let completes = !words.is_empty();
+                            move |event: Event<FormData>| {
+                                let text = event.value();
+                                if completes {
+                                    let caret = area.peek().as_ref().map(|a| dom::selection(a).0);
+                                    let caret = caret
+                                        .map(|c| code_editing::utf16_to_byte(&text, c) as usize);
+                                    typing.set(caret.map(|c| (c, 0)));
+                                }
+                                oninput.call(text);
                             }
-                            oninput.call(text);
+                        },
+                        onclick: move |_| typing.set(None),
+                        onblur: move |_| typing.set(None),
+                        onmounted: move |evt| async move {
+                            if let Some(a) = dom::capture(evt) {
+                                area.set(Some(a));
+                            }
+                        },
+                        onkeydown: on_key,
+                    }
+                    if !choices.is_empty() {
+                        ChoiceList {
+                            id: list_id.clone(),
+                            before: before.clone(),
+                            choices: choices.clone(),
+                            chosen,
+                            on_pick: take,
                         }
-                    },
-                    onclick: move |_| typing.set(None),
-                    onblur: move |_| typing.set(None),
-                    onscroll: move |event| {
-                        scroll_y.set(event.data().scroll_top());
-                    },
-                    onmounted: move |evt| async move {
-                        if let Some(a) = dom::capture(evt) {
-                            area.set(Some(a));
-                        }
-                    },
-                    onkeydown: on_key,
-                }
-                if !choices.is_empty() {
-                    ChoiceList {
-                        id: list_id.clone(),
-                        before: before.clone(),
-                        shift: shift.clone(),
-                        choices: choices.clone(),
-                        chosen,
-                        on_pick: take,
                     }
                 }
             }
@@ -1196,15 +1185,12 @@ pub fn FunctionCodeEditor(
 fn ChoiceList(
     id: String,
     before: String,
-    shift: String,
     choices: Vec<code_editing::Word>,
     chosen: usize,
     on_pick: EventHandler<code_editing::Word>,
 ) -> Element {
     rsx! {
-        div {
-            class: "invisible absolute inset-x-0 top-0 z-20 px-3 py-2 text-sm font-mono leading-5 whitespace-pre-wrap break-words",
-            style: "{shift}",
+        div { class: "invisible absolute inset-x-0 top-0 z-20 px-3 py-2 text-sm font-mono leading-5 whitespace-pre-wrap break-words",
             "{before}"
             span { class: "relative",
                 ul {
