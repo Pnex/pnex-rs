@@ -434,6 +434,10 @@ pub(crate) fn read_git<'a, S: Source>(
         }
         return typed.finish();
     }
+    let mut branches = match what {
+        "commits" => branches_of(&mut repo, &heads)?,
+        _ => HashMap::new(),
+    };
     let mut left: Vec<ObjectId> = heads.iter().map(|(_, id)| *id).collect();
     let mut seen: HashSet<ObjectId> = left.iter().copied().collect();
     left.dedup();
@@ -443,7 +447,14 @@ pub(crate) fn read_git<'a, S: Source>(
         let c = CommitRef::from_bytes(&bytes, gix_hash::Kind::Sha1).map_err(bad)?;
         let parents: Vec<ObjectId> = c.parents().collect();
         if what == "commits" {
-            push(commit_row(&id, &c)?)?;
+            let mut rec = commit_row(&id, &c)?;
+            let of = branches.remove(&id).unwrap_or(1);
+            let names = heads.iter().enumerate();
+            rec["branches"] = names
+                .filter(|(i, _)| of & (1 << i) != 0)
+                .map(|(_, (head, _))| branch_of(head))
+                .collect();
+            push(rec)?;
         } else if parents.len() < 2 {
             let before = match parents.first() {
                 None => None,
@@ -461,6 +472,41 @@ pub(crate) fn read_git<'a, S: Source>(
         left.extend(parents.into_iter().filter(|p| seen.insert(*p)));
     }
     typed.finish()
+}
+
+/// The branches that hold each commit: bit `n` for the `n`-th head. Empty for a
+/// single head, which holds them all.
+fn branches_of(
+    repo: &mut Repo,
+    heads: &[(String, ObjectId)],
+) -> Result<HashMap<ObjectId, u64>, Failure> {
+    let mut out: HashMap<ObjectId, u64> = HashMap::new();
+    if heads.len() < 2 {
+        return Ok(out);
+    }
+    // A connector gives fewer; a bundle from elsewhere may hold any number.
+    if heads.len() > u64::BITS as usize {
+        return Err(fail("too_large", json!({ "max_branches": u64::BITS })));
+    }
+    let mut left: Vec<(ObjectId, u64)> = Vec::new();
+    for (i, (_, id)) in heads.iter().enumerate() {
+        left.push((*id, 1 << i));
+        // One branch at a time: a commit is opened once per branch at most.
+        while let Some((id, bit)) = left.pop() {
+            let of = out.entry(id).or_default();
+            if *of & bit != 0 {
+                continue;
+            }
+            *of |= bit;
+            if out.len() as u64 > ROWS_MAX {
+                return Err(fail("too_large", json!({ "max_rows": ROWS_MAX })));
+            }
+            let bytes = repo.object(&id, Kind::Commit)?;
+            let c = CommitRef::from_bytes(&bytes, gix_hash::Kind::Sha1).map_err(bad)?;
+            left.extend(c.parents().map(|p| (p, bit)));
+        }
+    }
+    Ok(out)
 }
 
 fn changes(
@@ -618,6 +664,15 @@ mod tests {
         assert_eq!(c["subject"], "feat: start (#12)");
         assert_eq!(c["tickets"], r##"["#12","SHOP-7"]"##);
         assert_eq!(c["co_authors"], r#"["Helper Bot"]"#);
+        // Each branch that holds the commit; `side` never got what came after it.
+        let on = |subject: &str| {
+            let c = commits.iter().find(|c| c["subject"] == subject).unwrap();
+            c["branches"].as_str().unwrap().to_string()
+        };
+        assert_eq!(c["branches"], r#"["main","side"]"#);
+        assert_eq!(on("move"), r#"["main","side"]"#);
+        assert_eq!(on("folder"), r#"["main"]"#);
+        assert_eq!(on("merge"), r#"["main"]"#);
         assert!(!c["message"].as_str().unwrap().contains('@'), "{c}");
         assert!(c["authored_at"].as_str().unwrap().starts_with("20"), "{c}");
 

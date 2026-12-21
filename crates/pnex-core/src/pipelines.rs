@@ -163,7 +163,8 @@ pub struct Pipeline {
     pub version: i32,
     /// The document, in YAML.
     pub document: String,
-    /// When it runs on its own, with what it depends on (D575).
+    /// When it runs on its own, with what it depends on (D575): as
+    /// [`PipelineSchedule`] takes it.
     pub recurrence: Option<serde_json::Value>,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub next_run_at: Option<String>,
@@ -181,7 +182,24 @@ pub struct Pipeline {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct PipelineSchedule {
+    /// A duration from `5m` to `24h` (one run each), or whole days:
+    /// `{"start": "2026-01-01", "every": 1, "unit": "week"}`.
     pub recurrence: Option<serde_json::Value>,
+}
+
+/// Bounds of a schedule given as a duration; past a day, `Recurrence` says it.
+const SCHEDULE_MS: std::ops::RangeInclusive<u64> = 5 * 60_000..=24 * 3_600_000;
+
+/// The milliseconds between two runs of a schedule given as a duration (`15m`).
+pub fn schedule_ms(recurrence: &serde_json::Value) -> Option<u64> {
+    crate::pipeline::doc::duration_ms(recurrence.as_str()?).filter(|ms| SCHEDULE_MS.contains(ms))
+}
+
+/// An absent field is `None`, `null` is `Some(None)`.
+fn some_null<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> Result<Option<Option<serde_json::Value>>, D::Error> {
+    Option::deserialize(d).map(Some)
 }
 
 /// A document to check without saving it.
@@ -198,6 +216,9 @@ pub struct PipelineInput {
     pub name: String,
     /// The document, in YAML.
     pub document: String,
+    /// When it runs on its own, as `PUT …/schedule` takes it; absent = never.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recurrence: Option<serde_json::Value>,
 }
 
 /// A new version, written over the version that was read.
@@ -206,6 +227,15 @@ pub struct PipelineInput {
 pub struct PipelineUpdate {
     pub document: String,
     pub expected_version: i32,
+    /// When it runs on its own, as `PUT …/schedule` takes it: `null` stops
+    /// it, absent = unchanged.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "some_null"
+    )]
+    #[cfg_attr(feature = "openapi", schema(value_type = Option<serde_json::Value>))]
+    pub recurrence: Option<Option<serde_json::Value>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -755,6 +785,20 @@ pub struct PipelineTriggerConfig {
     pub on: String,
 }
 
+/// Whether `p` names a pipeline in a flow: `<pack>/<key>`, or the UUID of one of
+/// the org.
+pub fn is_pipeline_ref(p: &str) -> bool {
+    let word = |s: &str| {
+        !s.is_empty()
+            && s.len() <= 64
+            && s.chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+    };
+    uuid::Uuid::parse_str(p).is_ok()
+        || p.split_once('/')
+            .is_some_and(|(pack, key)| word(pack) && word(key))
+}
+
 impl PipelineTriggerConfig {
     pub fn matches(&self, ev: &PipelineEvent) -> bool {
         ev.pipeline == self.pipeline
@@ -772,19 +816,7 @@ impl PipelineTriggerConfig {
             self.on.as_str(),
             "" | "run_finished" | "partition_completed" | "caught_up"
         );
-        let p = &self.pipeline;
-        let ref_ok = p.is_empty()
-            || uuid::Uuid::parse_str(p).is_ok()
-            || self.pack_key().is_some_and(|(pack, key)| {
-                let word = |s: &str| {
-                    !s.is_empty()
-                        && s.len() <= 64
-                        && s.chars()
-                            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
-                };
-                word(pack) && word(key)
-            });
-        if !on_ok || !ref_ok {
+        if !on_ok || !(self.pipeline.is_empty() || is_pipeline_ref(&self.pipeline)) {
             return Some((
                 "pipeline_trigger_invalid",
                 "invalid pipeline or event".to_string(),

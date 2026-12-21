@@ -1086,6 +1086,14 @@ async fn board(
     format::json(body)
 }
 
+/// What it will run unattended, the caller must be able to run now (R2).
+fn may_schedule(org: &OrgContext) -> Result<()> {
+    match data_builds::PIPELINE_RIGHTS.iter().find(|p| !org.can(p)) {
+        Some(p) => Err(crate::auth::access_denied(p)),
+        None => Ok(()),
+    }
+}
+
 /// `POST /api/v1/pipelines`
 #[utoipa::path(
     post,
@@ -1093,11 +1101,11 @@ async fn board(
     tag = "pipelines",
     operation_id = "pipelines_create",
     summary = "Create a pipeline",
-    description = "Creates a pipeline from a YAML engine document (steps such as `fetch`, `read`, `sql`, `write`), after its `tests:` pass on the answers they hold. A navigation (`browse`) plays in the starter's browser agent. It may not share into another org, read pack settings, nor set its own schedule. A site rule (`key: site_rule`) is a pipeline too: its `rule` is answered. Requires `pipelines:write`.",
+    description = "Creates a pipeline from a YAML engine document (steps such as `fetch`, `read`, `sql`, `write`), after its `tests:` pass on the answers they hold. A navigation (`browse`) plays in the starter's browser agent. It may not share into another org, read pack settings, nor hold its schedule: that one goes in `recurrence`. A site rule (`key: site_rule`) is a pipeline too: its `rule` is answered. Requires `pipelines:write`, plus the rights of `PUT …/schedule` with a `recurrence`.",
     request_body = pnex_core::pipelines::PipelineInput,
     responses(
         (status = 201, body = pnex_core::pipelines::Pipeline),
-        (status = 400, description = "`pipeline-document-invalid` (`errors.violations`: `path`, `token`; a failed test is under `tests.<n>`) or `field-invalid` on `name`", body = crate::openapi::ErrorDetail),
+        (status = 400, description = "`pipeline-document-invalid` (`errors.violations`: `path`, `token`; a failed test is under `tests.<n>`) or `field-invalid` on `name` or `recurrence`", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
         (status = 409, description = "`pipeline-name-taken`", body = crate::openapi::ErrorDetail)
     ),
@@ -1108,8 +1116,20 @@ async fn create(
     org: OrgContext,
     Json(input): Json<PipelineInput>,
 ) -> Result<Response> {
-    let author = org.auth.user.id;
-    match pipelines::create(&ctx, org.org.id, &input.name, &input.document, author).await {
+    if input.recurrence.is_some() {
+        may_schedule(&org)?;
+    }
+    let (author, recurrence) = (org.auth.user.id, input.recurrence.as_ref());
+    match pipelines::create(
+        &ctx,
+        org.org.id,
+        &input.name,
+        &input.document,
+        recurrence,
+        author,
+    )
+    .await
+    {
         Ok(p) => Ok((StatusCode::CREATED, Json(p)).into_response()),
         Err(e) => pipeline_error(e),
     }
@@ -1237,7 +1257,7 @@ async fn one(
     tag = "pipelines",
     operation_id = "pipelines_update",
     summary = "Save a new version of a pipeline",
-    description = "Replaces the document and adds a version, on the version that was read (`expected_version`). A run keeps the version it started with. Requires `pipelines:write`.",
+    description = "Replaces the document and adds a version, on the version that was read (`expected_version`). A run keeps the version it started with. `recurrence` sets its schedule, `null` stops it, absent leaves it. Requires `pipelines:write`, plus the rights of `PUT …/schedule` to change it.",
     params(("id" = String, Path, format = "uuid", description = "Pipeline id (UUID)")),
     request_body = pnex_core::pipelines::PipelineUpdate,
     responses(
@@ -1255,12 +1275,28 @@ async fn update(
     Path(id): Path<Uuid>,
     Json(input): Json<PipelineUpdate>,
 ) -> Result<Response> {
+    // A file applied again gives the same schedule back: neither a right nor a new date.
+    let recurrence = match &input.recurrence {
+        None => None,
+        Some(wanted) => match pipelines::get(&ctx.db, org.org.id, id).await {
+            Ok(p) => (*wanted != p.recurrence).then_some(wanted.as_ref()),
+            Err(e) => return pipeline_error(e),
+        },
+    };
+    match recurrence {
+        Some(Some(_)) => may_schedule(&org)?,
+        Some(None) if !org.can("pipelines:run") => {
+            return Err(crate::auth::access_denied("pipelines:run"))
+        }
+        _ => {}
+    }
     let saved = pipelines::update(
         &ctx,
         org.org.id,
         id,
         &input.document,
         input.expected_version,
+        recurrence,
         org.auth.user.id,
     )
     .await;
@@ -1652,7 +1688,7 @@ async fn run(
     tag = "pipelines",
     operation_id = "pipelines_schedule_set",
     summary = "Schedule a pipeline",
-    description = "Sets when the pipeline and what it depends on run on their own, in order; `null` stops it. The caller answers for these runs: each one checks they may still run it. Requires `pipelines:run`, plus to set one `datasets:read` and `datasets:write`, and `ontology:write` when a step is an import.",
+    description = "Sets when the pipeline and what it depends on run on their own, in order: a duration from `5m` to `24h`, or whole days (`start`, `every`, `unit`); `null` stops it. The caller answers for these runs: each one checks they may still run it. Requires `pipelines:run`, plus to set one `datasets:read` and `datasets:write`, and `ontology:write` when a step is an import.",
     params(("id" = String, Path, format = "uuid", description = "Pipeline id (UUID)")),
     request_body = pnex_core::pipelines::PipelineSchedule,
     responses(

@@ -125,8 +125,8 @@ flowchart LR
 pseudonyme est stable dans l'org, donc les jointures marchent. La table dérivée peut perdre son
 marquage par déclassification justifiée. PNeX ne réidentifie jamais.
 
-**Attention :** sans `PNEX_PSEUDONYM_KEY` (32 octets au moins) chez le worker, la fonction n'existe
-pas et la transformation échoue. Changer la clé change tous les pseudonymes.
+**Attention :** sans `PNEX_PSEUDONYM_KEY` (32 octets au moins) chez le worker, la
+transformation échoue, et son erreur nomme cette variable. Changer la clé change tous les pseudonymes.
 
 ## 3. Exigences
 

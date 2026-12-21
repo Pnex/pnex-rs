@@ -20,6 +20,8 @@ use sea_orm::{
 use serde_json::Value;
 use uuid::Uuid;
 
+use crate::services::ontology::imports::next_run;
+
 #[derive(Debug)]
 pub enum PipelineError {
     Invalid {
@@ -319,6 +321,21 @@ async fn no_cycle(
     }
 }
 
+fn valid_schedule(recurrence: Option<&Value>) -> Result<(), PipelineError> {
+    use pnex_core::ontology::recurrence::Recurrence;
+    match recurrence {
+        Some(r)
+            if pnex_core::pipelines::schedule_ms(r).is_none() && Recurrence::parse(r).is_none() =>
+        {
+            Err(PipelineError::Invalid {
+                field: "recurrence".into(),
+                token: "invalid".into(),
+            })
+        }
+        _ => Ok(()),
+    }
+}
+
 /// Sets when the pipeline runs on its own, or stops it. `user` answers for each
 /// unattended build: revalidated at every start (R2).
 pub async fn schedule(
@@ -329,14 +346,18 @@ pub async fn schedule(
     user: i64,
 ) -> Result<Pipeline, PipelineError> {
     get(db, org_id, id).await?;
-    use crate::services::ontology::imports::next_run;
-    use pnex_core::ontology::recurrence::Recurrence;
-    if recurrence.is_some_and(|r| Recurrence::parse(r).is_none()) {
-        return Err(PipelineError::Invalid {
-            field: "recurrence".into(),
-            token: "invalid".into(),
-        });
-    }
+    valid_schedule(recurrence)?;
+    set_schedule(db, org_id, id, recurrence, user).await?;
+    get(db, org_id, id).await
+}
+
+async fn set_schedule<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    id: Uuid,
+    recurrence: Option<&Value>,
+    user: i64,
+) -> Result<(), DbErr> {
     db.execute_raw(stmt(
         "UPDATE pipelines SET recurrence = $3, next_run_at = $4, scheduled_by = $5 \
          WHERE org_id = $1 AND id = $2",
@@ -349,7 +370,7 @@ pub async fn schedule(
         ],
     ))
     .await?;
-    get(db, org_id, id).await
+    Ok(())
 }
 
 fn pipeline_select() -> String {
@@ -414,8 +435,10 @@ pub async fn create(
     org_id: i64,
     name: &str,
     document: &str,
+    recurrence: Option<&Value>,
     author: i64,
 ) -> Result<Pipeline, PipelineError> {
+    valid_schedule(recurrence)?;
     let name = name.trim();
     let invalid = |token: String| PipelineError::Invalid {
         field: "name".into(),
@@ -434,9 +457,17 @@ pub async fn create(
     let tx = db.begin().await?;
     let row = tx
         .query_one_raw(stmt(
-            "INSERT INTO pipelines (org_id, name, document) VALUES ($1, $2, $3) \
+            "INSERT INTO pipelines (org_id, name, document, recurrence, next_run_at, scheduled_by) \
+             VALUES ($1, $2, $3, $4, $5, $6) \
              ON CONFLICT (org_id, name) DO NOTHING RETURNING id",
-            vec![org_id.into(), name.into(), document.into()],
+            vec![
+                org_id.into(),
+                name.into(),
+                document.into(),
+                recurrence.cloned().into(),
+                next_run(recurrence).into(),
+                recurrence.is_some().then_some(author).into(),
+            ],
         ))
         .await?
         .ok_or(PipelineError::NameTaken)?;
@@ -580,17 +611,20 @@ pub async fn all(
     .collect()
 }
 
-/// Saves a new version over the one that was read.
+/// Saves a new version over the one that was read, and its schedule when
+/// `recurrence` holds one (`Some(None)` stops it).
 pub async fn update(
     ctx: &AppContext,
     org_id: i64,
     id: Uuid,
     document: &str,
     expected_version: i32,
+    recurrence: Option<Option<&Value>>,
     author: i64,
 ) -> Result<Pipeline, PipelineError> {
     let db = &ctx.db;
     let current = get(db, org_id, id).await?;
+    valid_schedule(recurrence.flatten())?;
     let doc = checked(document)?;
     no_cycle(db, org_id, id, &current.name, &doc).await?;
     tested(ctx, org_id, &doc).await?;
@@ -614,6 +648,9 @@ pub async fn update(
         return Err(PipelineError::VersionConflict {
             current: current.version,
         });
+    }
+    if let Some(r) = recurrence {
+        set_schedule(&tx, org_id, id, r, author).await?;
     }
     crate::services::lineage::index(&tx, id).await?;
     tx.execute_raw(stmt(
@@ -1302,8 +1339,11 @@ pub async fn progress(
         .map(|t| t.with_timezone(&chrono::Utc));
     let schedule = observe::Schedule {
         next_run_at,
-        // shortcut: a recurrence has no fixed step, so a cursor's next full read is not placed in time; derive it from the recurrence if asked.
-        every_ms: None,
+        // shortcut: a schedule in days has no fixed step, so a cursor's next full read is not placed in time; derive it from the recurrence if asked.
+        every_ms: p
+            .recurrence
+            .as_ref()
+            .and_then(pnex_core::pipelines::schedule_ms),
         upstream: None,
     };
     Ok(observe::read(db, org_id, &p.id, doc, schedule, full, now).await?)

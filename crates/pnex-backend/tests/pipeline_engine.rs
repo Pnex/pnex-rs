@@ -1532,6 +1532,8 @@ async fn a_worker_reads_a_file_in_slices_and_unpacks_an_archive() {
             user: None,
             asked: Vec::new(),
             cursors: Vec::new(),
+            unmoved: Vec::new(),
+            turn: None,
             counts: None,
             run: None,
             pack_version: None,

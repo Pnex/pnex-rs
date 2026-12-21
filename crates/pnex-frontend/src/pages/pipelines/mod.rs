@@ -59,13 +59,12 @@ pub(super) fn tone(good: bool, bad: bool) -> &'static str {
     }
 }
 
-/// Schedules offered, as a `recurrence` from today.
-pub(super) const SCHEDULES: [&str; 4] = ["", "day", "week", "month"];
+/// Schedules offered: durations as they are, the units as a `recurrence` from today.
+pub(super) const SCHEDULES: [&str; 7] = ["", "15m", "1h", "6h", "day", "week", "month"];
 
 pub(super) fn schedule_of(v: &Option<serde_json::Value>) -> String {
     v.as_ref()
-        .and_then(|r| r.get("unit"))
-        .and_then(|u| u.as_str())
+        .and_then(|r| r.as_str().or_else(|| r.get("unit")?.as_str()))
         .unwrap_or_default()
         .to_string()
 }
@@ -75,7 +74,8 @@ pub(super) fn schedule_label(unit: &str) -> String {
         "day" => t!("onto-imp-schedule-day").to_string(),
         "week" => t!("onto-imp-schedule-week").to_string(),
         "month" => t!("onto-imp-schedule-month").to_string(),
-        _ => t!("onto-imp-schedule-none").to_string(),
+        "" => t!("onto-imp-schedule-none").to_string(),
+        every => t!("pipe-schedule-every", every: every).to_string(),
     }
 }
 

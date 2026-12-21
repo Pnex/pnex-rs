@@ -715,6 +715,8 @@ pub(crate) struct RestTarget {
     text: bool,
     /// Time one answer may take, its body included.
     timeout: Duration,
+    /// Cadence shared with the other pipelines: its key, and the ms between two calls.
+    pace: Option<(String, u64)>,
 }
 
 impl RestTarget {
@@ -776,6 +778,7 @@ impl RestTarget {
             token: None,
             text: true,
             timeout: REST_TIMEOUT,
+            pace: None,
         })
     }
 
@@ -825,6 +828,7 @@ impl RestTarget {
             token: None,
             text: false,
             timeout: REST_TIMEOUT,
+            pace: None,
         })
     }
 
@@ -947,6 +951,17 @@ impl RestTarget {
         }
     }
 
+    /// One call per duration from now on, tries again included (pipelines.md D1379).
+    pub(crate) fn pace(&mut self, pace: Option<(String, u64)>) {
+        self.pace = pace;
+    }
+
+    async fn wait_turn(&self) {
+        if let Some((key, ms)) = &self.pace {
+            crate::services::pipeline_engine::pace::wait_turn(key, *ms).await;
+        }
+    }
+
     /// Adds the fixed headers of a query; they win over the connector's.
     pub(crate) fn with_headers(&mut self, headers: &std::collections::BTreeMap<String, String>) {
         for (k, v) in headers {
@@ -990,6 +1005,7 @@ impl RestTarget {
         let bearer = self.bearer().await?;
         let mut wait = Duration::from_secs(1);
         for attempt in 1..=REST_TRIES {
+            self.wait_turn().await;
             let mut req = self.client.request(method.clone(), url.clone());
             if !params.is_empty() {
                 req = req.query(params);
@@ -1044,6 +1060,7 @@ impl RestTarget {
         let bearer = self.bearer().await?;
         let mut wait = Duration::from_secs(1);
         for attempt in 1..=REST_TRIES {
+            self.wait_turn().await;
             let req = self.authed(self.client.get(url.clone()).query(params), &bearer);
             let last = attempt == REST_TRIES;
             match req.send().await {

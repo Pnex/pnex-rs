@@ -1,9 +1,9 @@
-# Carte du code : le GPS des dépôts d'une org (D1360–D1378)
+# Carte du code : le GPS des dépôts d'une org (D1360–D1379)
 
 | | |
 |---|---|
 | **Statut** | **CM1 à CM4 codés (§7), le reste est proposé.** D1360 à D1365 et D1376 à D1378 sont des choix de Shan du 2026-12-18, D1373 du 2026-12-19. Les autres décisions sont proposées. |
-| **Numérotation** | D1360–D1379 réservées (D1360–D1378 utilisées), lots CM1–CM5. Entrée roadmap P2.59. |
+| **Numérotation** | D1360–D1379 réservées (toutes utilisées), lots CM1–CM5. Entrée roadmap P2.59. |
 | **Remplace** | La spec `pnex-ctx` du 2026-12-04, jamais codée (§5.3). |
 | **Repose sur** | `pipelines.md` (pipelines, Tables Iceberg, requêtes nommées), `operational-platform.md` (D998), `agents.md` (D729), `doc-search.md` (P2), `governance.md`, `security.md` |
 | **Étude** | `docs/journal/bench/code-map.md` |
@@ -112,11 +112,13 @@ Une question compte comme un appel au modèle, dans le budget du run et dans le 
 
 1. Le connecteur `git` demande au serveur git où en est chaque branche. Le jeton reste au coffre.
 2. Si aucune branche n'a bougé, le run s'arrête là. Il ne télécharge rien et n'écrit rien. Après une mise à jour de PneX, le premier run relit tout, car le nouveau lecteur peut trouver plus.
-3. Sinon, le serveur télécharge l'historique de tous les dépôts de l'étape, sans le contenu des fichiers. Il garde chaque dépôt comme un fichier au format « git bundle ».
+3. Sinon, le serveur télécharge l'historique de tous les dépôts de l'étape, ou des seuls dépôts qui ont bougé avec `by: repo` (D1379), sans le contenu des fichiers. Il garde chaque dépôt comme un fichier au format « git bundle ».
 4. Le worker décode ce fichier sans réseau (étapes `read`). Il n'exécute jamais le code du dépôt.
 5. Le serveur remplace les Tables. Une Table contient donc toujours tous les dépôts de la carte.
 
 Une lecture complète à chaque changement donne toujours le bon résultat, même après une réécriture de l'historique. Elle coûte plus cher sur un très gros dépôt.
+
+Les demandes de fusion et les revues ne sont pas dans git. Elles viennent de l'API de la forge, par un second pipeline (`pipelines.md`, « Remplir une Table par deux voies », D1379).
 
 Avec `contents: true`, l'étape prend le code au lieu de l'historique (CM2). Elle télécharge les fichiers actuels de chaque branche, sans les anciens commits. Le format `code` lit ensuite les fichiers, les symboles, les références, les liens et les passages. Une carte complète a donc deux étapes `connector` : une pour l'historique, une pour le code.
 
@@ -221,7 +223,7 @@ PNeX écrit le nom de la même façon des deux côtés. Une route perd son hôte
 | **D1363** | Une carte se déclare en YAML et tourne comme un pipeline. |
 | **D1364** | Une carte sert partout : agents, flows, assistant, recherche, débogage. |
 | **D1365** | Un seul PRD. `pnex-ctx` est annulé et sa spec est supprimée. |
-| **D1376** | Le nom d'un auteur est visible. Son e-mail devient un pseudonyme stable, qui regroupe ses commits. |
+| **D1376** | Le nom et l'e-mail d'un auteur sont visibles (choix de Shan, 2026-12-21, qui remplace le pseudonyme par défaut). Une organisation doit savoir qui a changé un code critique. `pseudonym()` reste une option du pipeline. |
 | **D1377** | La carte n'a aucun droit à elle : l'IAM de PNeX suffit (§6.4). |
 | **D1378** | Les quatre usages du §3.1 sont tous dans la première livraison, soit les lots CM1 à CM3. |
 
@@ -239,6 +241,7 @@ PNeX écrit le nom de la même façon des deux côtés. Une route perd son hôte
 | **D1373** | Un agent hébergé pose ses questions par la passerelle, et un agent interne par l'outil `query_code` (choix de Shan, 2026-12-19). Remplace la copie de la carte en entrée du run | Une réponse prend moins de trois secondes sur pnex-rust. Les droits valent à chaque question, et aucune copie ne reste dans le bac |
 | **D1374** | Une requête nommée reçoit un nouveau type de paramètre, `table` : une Table que l'appelant peut lire | Les mêmes questions pour toutes les cartes. Le moteur vérifie le nom, qui ne devient jamais du SQL libre |
 | **D1375** | Aucun LLM n'est nécessaire pour construire une carte | Pas de coût, et un résultat stable |
+| **D1379** | Deux voies remplissent les Tables d'un dépôt : git pour l'historique et le code, l'API de la forge pour le reste et pour les nouveautés (`pipelines.md`, « Remplir une Table par deux voies ») | Une forge limite les appels à son API |
 
 ### 5.3 Ce qui est annulé de `pnex-ctx`
 
@@ -265,19 +268,20 @@ steps:
   - read: { as: all_commits, from: raw, format: git, records: commits }
   - read: { as: changes, from: raw, format: git, records: changes }
   - read: { as: files, from: raw, format: git, records: files }
-  # the e-mail never reaches the Table (D1376)
   - sql:
       as: commits
       sql: >
-        SELECT repo, sha, parents, author, pseudonym(author_email) AS author_id,
-          authored_at, committed_at, subject, message, co_authors, tickets
+        SELECT repo, sha, parents, author, author_email,
+          authored_at, committed_at, subject, message, co_authors, tickets, branches
         FROM all_commits
-  - write: { from: commits, table: { name: shop_commits, replace: true } }
-  - write: { from: changes, table: { name: shop_changes, replace: true } }
-  - write: { from: files, table: { name: shop_files, replace: true } }
+  - write: { from: commits, table: { name: shop_commits, replace: true, by: repo } }
+  - write: { from: changes, table: { name: shop_changes, replace: true, by: repo } }
+  - write: { from: files, table: { name: shop_files, replace: true, by: repo } }
 ```
 
-**Attention :** la colonne `author_email` est en clair à la lecture. Sans `pseudonym()`, l'adresse arrive dans la Table. PNeX retire aussi les adresses qu'il reconnaît dans un message ou dans un nom.
+**Attention :** `author_email` est une donnée personnelle en clair. Posez un marquage sur la Table si tous les membres ne doivent pas la lire. Pour masquer l'adresse, écrivez `pseudonym(author_email) AS author_id` dans le SQL. PneX retire les adresses qu'il reconnaît dans un message ou dans un nom.
+
+La colonne `branches` donne les branches lues qui contiennent le commit, en liste JSON. Elle ne connaît que les branches de `refs`.
 
 Voici le document du lot CM2, pour le code du même serveur git :
 
@@ -290,11 +294,11 @@ steps:
   - read: { as: links, from: raw, format: code, records: links }
   - read: { as: names, from: raw, format: code, records: names }
   - read: { as: passages, from: raw, format: code, records: passages }
-  - write: { from: files, table: { name: shop_sources, replace: true } }
-  - write: { from: symbols, table: { name: shop_symbols, replace: true } }
-  - write: { from: links, table: { name: shop_links, replace: true } }
-  - write: { from: names, table: { name: shop_names, replace: true } }
-  - write: { from: passages, table: { name: shop_passages, replace: true } }
+  - write: { from: files, table: { name: shop_sources, replace: true, by: repo } }
+  - write: { from: symbols, table: { name: shop_symbols, replace: true, by: repo } }
+  - write: { from: links, table: { name: shop_links, replace: true, by: repo } }
+  - write: { from: names, table: { name: shop_names, replace: true, by: repo } }
+  - write: { from: passages, table: { name: shop_passages, replace: true, by: repo } }
 ```
 
 La Table `shop_sources` dit l'état de chaque fichier lu.

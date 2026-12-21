@@ -301,40 +301,57 @@ async fn history(
     }
 }
 
+fn print(text: &str) -> String {
+    hex::encode(&Sha256::digest(text)[..16])
+}
+
 /// The repositories of `q`, each with its bundle. None when no branch moved
 /// since `kept`, `seed` and the version of PneX being the same: the Tables already
-/// hold the answer. One that moved takes them all, so that a Table replaced is whole.
+/// hold the answer. One that moved takes them all, so that a Table replaced is whole,
+/// or comes alone when the Tables keep the rows of the others (`by`, D1379).
 pub(super) async fn read(
     q: &GitQuery,
     t: &mut RestTarget,
     seed: &str,
     kept: &Kept,
+    by: bool,
     cap: u64,
     zone: &Zone,
 ) -> Result<(Vec<(String, Blob)>, Next), Failure> {
     let mut repos = Vec::new();
-    let mut print = Sha256::new();
-    print.update(seed);
     // A newer reader may find more in the same commit.
-    print.update(crate::app::app_version());
+    let mut prints = vec![print(&format!("{seed}{}", crate::app::app_version()))];
     for path in &q.repositories {
         let repo = look(t, path, &q.refs).await?;
-        print.update(format!("\n{path}"));
-        for (name, id) in &repo.heads {
-            print.update(format!(" {name} {id}"));
-        }
+        let heads: Vec<String> = repo
+            .heads
+            .iter()
+            .map(|(n, id)| format!("{n} {id}"))
+            .collect();
+        prints.push(print(&heads.join("\n")));
         repos.push(repo);
     }
-    let print = hex::encode(print.finalize());
+    // The document, then each repository in its order.
+    let value = prints.join(" ");
     let mut out = Vec::new();
-    if kept.value.as_deref() != Some(print.as_str()) {
-        for repo in &repos {
+    if kept.value.as_deref() != Some(value.as_str()) {
+        let old: Vec<&str> = kept
+            .value
+            .as_deref()
+            .unwrap_or_default()
+            .split(' ')
+            .collect();
+        let same = |i: usize| by && old[0] == prints[0] && old.get(i) == Some(&prints[i].as_str());
+        for (i, repo) in repos.iter().enumerate() {
+            if same(i + 1) {
+                continue;
+            }
             let file = history(t, repo, q.contents, cap, zone).await?;
             out.push((repo_name(repo.path).to_string(), file));
         }
     }
     let next = Next {
-        value: print,
+        value,
         full: true,
         capped: false,
     };

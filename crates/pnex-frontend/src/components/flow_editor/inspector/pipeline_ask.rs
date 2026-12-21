@@ -1,6 +1,7 @@
 use super::helpers::*;
 use super::*;
 
+use super::pipeline_trigger::PipelineSelect;
 use crate::components::ui::FIELD_LABEL;
 use pnex_core::pipeline::ask::{PipelineAskConfig, PER_DAY_DEFAULT, PER_DAY_MAX};
 
@@ -8,7 +9,7 @@ use pnex_core::pipeline::ask::{PipelineAskConfig, PER_DAY_DEFAULT, PER_DAY_MAX};
 
 const INPUT: &str = "w-full px-2 py-1 border border-gray-300 rounded-lg text-sm";
 
-/// Pipeline ask inspector: the pipeline as `<pack>/<key>` and the rows per day.
+/// Pipeline ask inspector: the pipeline, by name, and the rows per day.
 #[component]
 pub(super) fn PipelineAskForm(
     mut cx: EditorCx,
@@ -35,15 +36,15 @@ pub(super) fn PipelineAskForm(
             label { class: FIELD_LABEL, r#for: "pipeline-ask-pipeline",
                 {t!("flows-pipeline-ask-pipeline")}
             }
-            input {
+            PipelineSelect {
                 id: "pipeline-ask-pipeline",
-                class: INPUT,
-                "data-testid": "pipeline-ask-pipeline",
-                placeholder: "pack/pipeline",
-                disabled: !can_write,
-                value: "{pipeline}",
-                oninput: move |e| pipeline.set(e.value()),
-                onchange: move |_| save(),
+                current: pipeline(),
+                asked: true,
+                can_write,
+                on_pick: move |v| {
+                    pipeline.set(v);
+                    save();
+                },
             }
             label { class: FIELD_LABEL, r#for: "pipeline-ask-per-day",
                 {t!("flows-pipeline-ask-per-day", max : PER_DAY_MAX)}

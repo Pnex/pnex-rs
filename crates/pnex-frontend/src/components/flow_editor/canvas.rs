@@ -1693,6 +1693,8 @@ fn node_subtitle(node: &FlowNode) -> String {
         // The agent's name lives in the org: the subtitle shows the mapped inputs.
         pnex_core::FlowNodeKind::PipelineAsk { config } => match config.pipeline.as_str() {
             "" => "—".into(),
+            // The id of one of the org says nothing.
+            p if !p.contains('/') => t!("flows-pipeline-ask-own").to_string(),
             p => p.to_string(),
         },
         // A rule's name lives in the org: the subtitle shows its parameters.
