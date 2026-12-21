@@ -428,6 +428,26 @@ async fn consented_profile_generation_test_and_revocation() {
             .await;
             assert_eq!((st, &r["verdict"]), (200, &json!("match")), "{r}");
             assert_eq!(r["candidates"].as_array().unwrap().len(), 1);
+
+            // A marked person keeps their name hidden, whoever compares a voice (SEC-140).
+            let hr = Some(json!({ "key": "hr", "name": "HR" }));
+            let (st, m) = call(&alice, org, "POST", "/api/v1/governance/markings", hr).await;
+            assert_eq!(st, 201, "{m}");
+            let marked = format!("/api/v1/ontology/objects/{ada_id}/markings");
+            let hr = Some(json!({ "markings": ["hr"] }));
+            let (st, m) = call(&alice, org, "POST", &marked, hr).await;
+            assert!(st < 300, "{st} {m}");
+            let test = "/api/v1/voice-id/test?name=t.wav".to_string();
+            let (st, r) = upload(&alice, org, test, tone_wav()).await;
+            assert!(st == 200 && !r.to_string().contains("Ada"), "{st} {r}");
+            for path in [
+                "/api/v1/voice-id/profiles".to_string(),
+                format!("/api/v1/voice-id/profiles/{pid}"),
+                format!("/api/v1/voice-id/by-object/{ada_id}"),
+            ] {
+                let (st, r) = call(&alice, org, "GET", &path, None).await;
+                assert!(st == 200 && !r.to_string().contains("Ada"), "{path}: {st} {r}");
+            }
             let silent = capture::segmenter::wav_bytes(&vec![0i16; 12 * 16_000]);
             let (st, e) = upload(
                 &alice,

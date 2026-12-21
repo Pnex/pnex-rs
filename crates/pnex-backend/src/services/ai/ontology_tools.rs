@@ -242,7 +242,8 @@ fn onto_error(e: OntologyError) -> ToolError {
 /// The org schema: types (properties, containment, write role, object
 /// count) and link types — the assistant's knowledge of the ontology.
 pub async fn describe_ontology(deps: &ToolDeps<'_>) -> Result<ToolOutcome, ToolError> {
-    let t = types::list(deps.db, deps.org_id)
+    let hide = redaction(deps).await?;
+    let t = types::list_for(deps.db, deps.org_id, hide.rules())
         .await
         .map_err(onto_error)?;
     let l = onto::link_types::list(deps.db, deps.org_id)
@@ -299,6 +300,10 @@ async fn masked_as<T: serde::Serialize + serde::de::DeserializeOwned>(
         return Ok(v);
     };
     let mut j = serde_json::to_value(&v).map_err(|e| ToolError::from(e.to_string()))?;
+    let m = m
+        .for_response(deps.db, deps.org_id, &j)
+        .await
+        .map_err(|e| ToolError::from(e.to_string()))?;
     m.json(&s, &mut j);
     serde_json::from_value(j).map_err(|e| ToolError::from(e.to_string()))
 }

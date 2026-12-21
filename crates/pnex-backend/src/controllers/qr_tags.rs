@@ -58,7 +58,7 @@ fn qr_error(e: QrError) -> Result<Response> {
 
 /// The tags without the titles the caller may not read (governance.md D801, crm.md D443).
 async fn masked(ctx: &AppContext, org: &OrgContext, tags: &mut [QrTag]) -> Result<()> {
-    let Some(Masking(m, s)) = title_masking(ctx, org).await? else {
+    let Some(Masking(m, s)) = title_masking(ctx, org, &*tags).await? else {
         return Ok(());
     };
     for t in tags {

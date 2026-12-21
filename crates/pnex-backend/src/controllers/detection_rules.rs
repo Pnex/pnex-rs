@@ -263,7 +263,8 @@ async fn create(
     security(("bearer" = [], "org" = []))
 )]
 async fn coverage(State(ctx): State<AppContext>, org: OrgContext) -> Result<Response> {
-    match crate::services::detection_coverage::coverage(&ctx.db, org.org.id).await {
+    let hide = super::ontology::rights(&ctx, &org).await?;
+    match crate::services::detection_coverage::coverage(&ctx.db, org.org.id, &hide).await {
         Ok(c) => format::json(c),
         Err(e) => rule_error(e),
     }

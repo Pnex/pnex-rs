@@ -19880,6 +19880,20 @@
         ],
         "description": "One version of a media asset."
       },
+      "MemberAttributes": {
+        "additionalProperties": false,
+        "description": "What the org says of a member, compared by the row rights of the ontology.",
+        "properties": {
+          "attributes": {
+            "$ref": "#/components/schemas/BTreeMap",
+            "description": "Attribute key (lowercase letters, digits, `_`) to its values, e.g.\n`{\"region\": [\"north\", \"south\"]}`."
+          }
+        },
+        "required": [
+          "attributes"
+        ],
+        "type": "object"
+      },
       "MemberRoleUpdated": {
         "description": "Answer of `PATCH /api/v1/orgs/{id}/members/{user_id}`.",
         "properties": {
@@ -30309,6 +30323,42 @@
         ],
         "type": "object"
       },
+      "Paginated_RowPolicyView": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/RowPolicyView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
       "Paginated_Rule": {
         "description": "Envelope of a paginated list.",
         "properties": {
@@ -36131,6 +36181,58 @@
           "row",
           "column",
           "token"
+        ],
+        "type": "object"
+      },
+      "RowPolicyInput": {
+        "additionalProperties": false,
+        "description": "Who reads the objects of a type (D1442): a member whose `attribute` holds the value of\n`property`.",
+        "properties": {
+          "attribute": {
+            "description": "Key of an attribute of the members, e.g. `region`.",
+            "type": "string"
+          },
+          "property": {
+            "description": "An enum or a reference of the type, never a free text.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "property",
+          "attribute"
+        ],
+        "type": "object"
+      },
+      "RowPolicyView": {
+        "properties": {
+          "attribute": {
+            "type": "string"
+          },
+          "property": {
+            "type": "string"
+          },
+          "tables": {
+            "description": "Tables of the pipelines that write these objects. The policy does not protect them:\nmark them (governance.md D798).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type_key": {
+            "type": "string"
+          },
+          "without_value": {
+            "description": "Objects without a value: only owners and admins read them.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type_key",
+          "property",
+          "attribute",
+          "without_value",
+          "tables"
         ],
         "type": "object"
       },
@@ -79728,6 +79830,183 @@
         "x-pnex-as-of": "current_only"
       }
     },
+    "/api/v1/iam/members/{user_id}/attributes": {
+      "get": {
+        "description": "What owners and admins say of a member, for the row rights of the ontology. Owner or admin.",
+        "operationId": "iam_member_attributes_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "User id of the member",
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberAttributes"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `iam:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`iam-member-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the attributes of a member",
+        "tags": [
+          "iam"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "put": {
+        "description": "Replaces every attribute of a member (20 at most, 100 values each); an attribute left out is removed. Never one's own. Owner or admin.",
+        "operationId": "iam_member_attributes_set",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "User id of the member",
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberAttributes"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberAttributes"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`: `attributes.<key>` (`invalid`, `required`, `max_length:N`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`iam-own-attributes`: the caller's own attributes · `access-denied` (`args.permission` = `iam:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`iam-member-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the attributes of a member",
+        "tags": [
+          "iam"
+        ]
+      }
+    },
     "/api/v1/iam/permissions": {
       "get": {
         "description": "Paginated catalogue of the permissions of the action registry (`service:verb`, sorted), each with the lowest managed role that holds it. Owner or admin.",
@@ -80241,6 +80520,251 @@
           }
         ],
         "summary": "Update a custom role",
+        "tags": [
+          "iam"
+        ]
+      }
+    },
+    "/api/v1/iam/row-policies": {
+      "get": {
+        "description": "The policies of the organization, by object type. Each one gives the number of objects without a value, which only owners and admins read, and the Tables that hold the same rows: a policy does not protect a Table. Owner or admin.",
+        "operationId": "iam_row_policies_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_RowPolicyView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `iam:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the row policies",
+        "tags": [
+          "iam"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/iam/row-policies/{type_key}": {
+      "delete": {
+        "description": "Every member who reads the ontology reads the objects of this type again. A person only: a machine is refused. Owner or admin.",
+        "operationId": "iam_row_policies_delete",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Key of the object type",
+            "in": "path",
+            "name": "type_key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied`, also for a machine · `access-denied` (`args.permission` = `iam:delete`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`: this type has no policy"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove the row policy of an object type",
+        "tags": [
+          "iam"
+        ]
+      },
+      "put": {
+        "description": "A member reads an object of this type when `property` holds one of the values of their `attribute`; without the attribute, none. Owners and admins read every object. Replaces the policy the type had. A person only: a machine is refused. Owner or admin.",
+        "operationId": "iam_row_policies_set",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Key of the object type",
+            "in": "path",
+            "name": "type_key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RowPolicyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RowPolicyView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`property`: not an enum nor a reference of the type; `attribute`: not a key"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied`, also for a machine · `access-denied` (`args.permission` = `iam:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`: no such type, or a system type"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the row policy of an object type",
         "tags": [
           "iam"
         ]

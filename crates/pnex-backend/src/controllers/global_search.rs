@@ -30,7 +30,8 @@ use crate::models::_entities::{
     annotation_layers, dashboards, device_registries, flows, functions, map_pins, media_assets,
     objects, pnex_hosts, tours, wifi_credentials,
 };
-use crate::services::ontology::redact::Redaction;
+use crate::services::ontology::redact::{Redaction, RowRule};
+use crate::services::ontology::row_policies;
 use crate::services::ontology::OntologyError;
 use crate::services::pois::PIN_MODE_GEO;
 
@@ -193,6 +194,8 @@ struct Mask {
     types: Vec<String>,
     /// Marked objects the caller is not cleared for.
     objects: Vec<uuid::Uuid>,
+    /// The rows the caller reads of a type under a policy (ontology.md D1442).
+    rows: Vec<RowRule>,
 }
 
 impl Mask {
@@ -207,6 +210,7 @@ impl Mask {
                 .iter()
                 .filter_map(|id| id.parse().ok())
                 .collect(),
+            rows: row_policies::rules_of(db, org_id, org.auth.user.id).await?,
         })
     }
 
@@ -214,6 +218,7 @@ impl Mask {
         Condition::all()
             .add(objects::Column::TypeKey.is_not_in(self.types.clone()))
             .add(objects::Column::Id.is_not_in(self.objects.clone()))
+            .add(row_policies::within_cond(&self.rows))
     }
 }
 
@@ -682,6 +687,11 @@ async fn fetch_labels(
     let mut out = Vec::new();
     let mut hidden: std::collections::HashMap<String, std::collections::HashSet<String>> =
         std::collections::HashMap::new();
+    let mut ids_of: std::collections::HashMap<String, Vec<String>> =
+        std::collections::HashMap::new();
+    for (kind, id, _) in &hits {
+        ids_of.entry(kind.clone()).or_default().push(id.clone());
+    }
     for (kind, id, set) in hits {
         // A kind the caller cannot read stays hidden, name and labels (R2).
         if labels::label_only_read_permission(&kind).is_some_and(|p| !org.can(p)) {
@@ -694,9 +704,10 @@ async fn fetch_labels(
         {
             continue;
         }
-        // So does a row under a marking the caller is not cleared for (D801).
+        // So does a row the caller may not read (D801, D1442).
         if !hidden.contains_key(&kind) {
-            let ids = labels::hidden_ids(db, org_id, org.auth.user.id, &kind).await?;
+            let ids =
+                labels::hidden_ids(db, org_id, org.auth.user.id, &kind, &ids_of[&kind]).await?;
             hidden.insert(kind.clone(), ids);
         }
         if hidden.get(&kind).is_some_and(|h| h.contains(&id)) {

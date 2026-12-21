@@ -14,6 +14,7 @@ mod machine_approval;
 mod roles;
 mod service_accounts;
 mod teams;
+mod visible_objects;
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
@@ -30,6 +31,7 @@ enum Tab {
     Assignments,
     ServiceAccounts,
     Apps,
+    VisibleObjects,
     Governance,
 }
 
@@ -43,6 +45,7 @@ pub fn Access(tab: String) -> Element {
     let first = match tab.as_str() {
         "apps" => Tab::Apps,
         "governance" => Tab::Governance,
+        "visible-objects" => Tab::VisibleObjects,
         _ => Tab::Roles,
     };
     let mut tab = use_signal(|| first);
@@ -63,6 +66,7 @@ pub fn Access(tab: String) -> Element {
         Tab::Assignments => t!("access-new-assignment"),
         Tab::ServiceAccounts => t!("access-new-service-account"),
         Tab::Apps => t!("access-new-app"),
+        Tab::VisibleObjects => t!("access-vis-new"),
         Tab::Governance => t!("gov-new-marking"),
     };
     let tabs = [
@@ -71,6 +75,7 @@ pub fn Access(tab: String) -> Element {
         (Tab::Assignments, "access-tab-assignments"),
         (Tab::ServiceAccounts, "access-tab-service-accounts"),
         (Tab::Apps, "access-tab-apps"),
+        (Tab::VisibleObjects, "access-tab-visible-objects"),
         (Tab::Governance, "access-tab-governance"),
     ];
 
@@ -133,6 +138,9 @@ pub fn Access(tab: String) -> Element {
                     Tab::Apps => rsx! {
                         apps::AppsTab { reload, add, can_write: can_write_apps }
                     },
+                    Tab::VisibleObjects => rsx! {
+                        visible_objects::VisibleObjectsTab { reload, add, can_write }
+                    },
                     Tab::Governance => rsx! {},
                 }
             }
@@ -158,6 +166,9 @@ fn TabIcon(tab: Tab) -> Element {
         },
         Tab::Apps => rsx! {
             icons::Layers { class }
+        },
+        Tab::VisibleObjects => rsx! {
+            icons::Eye { class }
         },
         Tab::Governance => rsx! {
             icons::Check { class }

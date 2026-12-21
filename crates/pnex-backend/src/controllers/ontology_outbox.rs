@@ -255,7 +255,7 @@ async fn read(
         next: page.next,
         more: page.more,
     };
-    match super::ontology::masking(&ctx, &org).await {
+    match super::ontology::masking_for(&ctx, &org, &feed).await {
         Ok(Some(super::ontology::Masking(m, s))) => m.feed(&s, &mut feed),
         Ok(None) => {}
         Err(e) => return super::ontology::onto_error(e),

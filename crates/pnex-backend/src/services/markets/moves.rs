@@ -11,6 +11,8 @@ use sea_orm::{ConnectionTrait, DatabaseBackend, DbErr, Statement};
 use serde_json::Value;
 use uuid::Uuid;
 
+use crate::services::ontology::redact::Redaction;
+
 /// FRED series and tickers watched (D737): the same entries, two sources.
 pub const MOVE_SETTINGS: [&str; 2] = ["markets.move_series", "markets.move_tickers"];
 pub const EVENT_TYPE: &str = "market_event";
@@ -48,24 +50,32 @@ pub async fn session<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
     date: NaiveDate,
+    hide: &Redaction,
 ) -> Result<MarketSession, DbErr> {
     let (from, to) = mv::session_window(date);
+    let mut values: Vec<sea_orm::Value> = vec![
+        org_id.into(),
+        EVENT_TYPE.into(),
+        GEO_TYPE.into(),
+        from.to_string().into(),
+        to.to_string().into(),
+        KIND_MOVE.into(),
+    ];
+    let readable = hide.readable("objects", |v| {
+        values.push(v);
+        format!("${}", values.len())
+    });
     let rows = db
         .query_all_raw(stmt(
-            "SELECT id, title, type_key, properties FROM objects \
+            &format!(
+                "SELECT id, title, type_key, properties FROM objects \
              WHERE org_id = $1 AND valid_to IS NULL AND type_key IN ($2, $3) \
                AND properties ->> 'event_at' BETWEEN $4 AND $5 \
                AND (type_key = $3 OR properties ->> 'kind' = $6) \
-               AND coalesce(properties ->> 'status', '') <> 'dismissed' \
-             LIMIT 500",
-            vec![
-                org_id.into(),
-                EVENT_TYPE.into(),
-                GEO_TYPE.into(),
-                from.to_string().into(),
-                to.to_string().into(),
-                KIND_MOVE.into(),
-            ],
+               AND coalesce(properties ->> 'status', '') <> 'dismissed' {readable} \
+             LIMIT 500"
+            ),
+            values,
         ))
         .await?;
     let (mut moves, mut world) = (Vec::new(), Vec::new());
@@ -129,43 +139,51 @@ pub async fn world_events_in<C: ConnectionTrait>(
     bbox: (f64, f64, f64, f64),
     days: i64,
     limit: i64,
+    hide: &Redaction,
 ) -> Result<(i64, Vec<mv::WorldEventPoint>), DbErr> {
     let since = (chrono::Utc::now().date_naive() - chrono::Duration::days(days)).to_string();
     let (west, south, east, north) = bbox;
-    let filter = "FROM objects WHERE org_id = $1 AND type_key = $2 AND valid_to IS NULL \
+    let mut values: Vec<sea_orm::Value> = vec![
+        org_id.into(),
+        GEO_TYPE.into(),
+        since.into(),
+        west.into(),
+        south.into(),
+        east.into(),
+        north.into(),
+    ];
+    let readable = hide.readable("objects", |v| {
+        values.push(v);
+        format!("${}", values.len())
+    });
+    let filter = format!(
+        "FROM objects WHERE org_id = $1 AND type_key = $2 AND valid_to IS NULL \
            AND properties ->> 'event_at' >= $3 \
            AND coalesce(properties ->> 'status', '') <> 'dismissed' \
            AND jsonb_typeof(properties -> 'location' -> 'lon') = 'number' \
            AND (properties -> 'location' ->> 'lon')::float8 BETWEEN $4 AND $6 \
-           AND (properties -> 'location' ->> 'lat')::float8 BETWEEN $5 AND $7";
-    let values = || -> Vec<sea_orm::Value> {
-        vec![
-            org_id.into(),
-            GEO_TYPE.into(),
-            since.clone().into(),
-            west.into(),
-            south.into(),
-            east.into(),
-            north.into(),
-        ]
-    };
+           AND (properties -> 'location' ->> 'lat')::float8 BETWEEN $5 AND $7 {readable}"
+    );
     let count: i64 = db
-        .query_one_raw(stmt(&format!("SELECT count(*) AS n {filter}"), values()))
+        .query_one_raw(stmt(
+            &format!("SELECT count(*) AS n {filter}"),
+            values.clone(),
+        ))
         .await?
         .map(|r| r.try_get("", "n"))
         .transpose()?
         .unwrap_or(0);
-    let mut v = values();
-    v.push(limit.into());
+    values.push(limit.into());
+    let last = values.len();
     let rows = db
         .query_all_raw(stmt(
             &format!(
                 "SELECT id, title, properties {filter} \
                  ORDER BY coalesce((properties ->> 'deaths')::float8, 0) DESC, \
                    coalesce((properties ->> 'source_count')::float8, 0) DESC, \
-                   properties ->> 'event_at' DESC, id LIMIT $8"
+                   properties ->> 'event_at' DESC, id LIMIT ${last}"
             ),
-            v,
+            values,
         ))
         .await?;
     let mut out = Vec::with_capacity(rows.len());

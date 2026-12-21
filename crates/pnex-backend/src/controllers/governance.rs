@@ -412,6 +412,9 @@ async fn object_markings(
     org: OrgContext,
     Path(id): Path<Uuid>,
 ) -> Result<Response> {
+    if let Err(e) = super::ontology::in_rows(&ctx, &org, id).await {
+        return super::ontology::onto_error(e);
+    }
     markings_answer(governance::object_markings_in_org(&ctx.db, org.org.id, id).await)
 }
 
@@ -438,6 +441,9 @@ async fn mark_object(
     Path(id): Path<Uuid>,
     Json(input): Json<MarkingsAdd>,
 ) -> Result<Response> {
+    if let Err(e) = super::ontology::in_rows(&ctx, &org, id).await {
+        return super::ontology::onto_error(e);
+    }
     markings_answer(
         governance::add_object_markings(&ctx.db, org.org.id, org.auth.user.id, id, &input.markings)
             .await,
@@ -468,6 +474,9 @@ async fn declassify_object(
     Path(id): Path<Uuid>,
     Json(input): Json<Declassify>,
 ) -> Result<Response> {
+    if let Err(e) = super::ontology::in_rows(&ctx, &org, id).await {
+        return super::ontology::onto_error(e);
+    }
     markings_answer(
         governance::declassify_object(&ctx.db, org.org.id, org.auth.user.id, id, &input).await,
     )
@@ -575,7 +584,11 @@ async fn export_object(
     Path(id): Path<Uuid>,
 ) -> Result<Response> {
     use crate::services::ontology::{changes, links, objects};
-    let object = match objects::get(&ctx.db, org.org.id, id).await {
+    let object = match super::ontology::in_rows(&ctx, &org, id).await {
+        Ok(_) => objects::get(&ctx.db, org.org.id, id).await,
+        Err(e) => Err(e),
+    };
+    let object = match object {
         Ok(o) => o,
         Err(e) => return super::ontology::onto_error(e),
     };
@@ -595,7 +608,7 @@ async fn export_object(
         "history_complete": history.is_some(),
         "history": history.unwrap_or_default(),
     });
-    match super::ontology::masking(&ctx, &org).await {
+    match super::ontology::masking_for(&ctx, &org, &doc).await {
         Ok(Some(super::ontology::Masking(m, s))) => m.json(&s, &mut doc),
         Ok(None) => {}
         Err(e) => return super::ontology::onto_error(e),

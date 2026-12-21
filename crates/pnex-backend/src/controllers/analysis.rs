@@ -413,6 +413,9 @@ async fn event_study(
         .map(|b| super::ontology::parse_uuid(&b))
         .transpose()?;
     for id in std::iter::once(object).chain(benchmark) {
+        if let Some(refused) = super::ontology::hidden_object(&ctx, &org, id).await {
+            return refused;
+        }
         if let Err(e) = crate::services::ontology::objects::find(&ctx.db, org.org.id, id).await {
             return super::ontology::onto_error(e);
         }
@@ -536,23 +539,35 @@ async fn chains(
     };
     // A chain touching an object the caller is not cleared for (marking,
     // governance.md D801) is left out whole: its ids would reveal it.
-    let hidden = match super::ontology::redaction(&ctx, &org).await {
-        Ok(r) => r.objects,
-        Err(e) => {
-            tracing::error!(error = %e, "markings read failed");
-            return Err(Error::InternalServerError);
-        }
-    };
-    let visible = |s: &Signal| {
-        hidden.as_ref().is_none_or(|h| {
-            !h.contains(&s.on)
-                && s.source_ref
-                    .strip_prefix("object:")
-                    .is_none_or(|id| !h.contains(id))
-        })
-    };
+    // So is one that touches an object out of their rows (ontology.md D1442).
+    let hide = super::ontology::rights(&ctx, &org).await?;
     match ch::chains(&ctx.db, &store, org.org.id, &query).await {
         Ok(mut rows) => {
+            let ids = |s: &Signal| {
+                let source = s.source_ref.strip_prefix("object:").map(str::to_string);
+                [Some(s.on.clone()), source]
+            };
+            let named = rows
+                .iter()
+                .flat_map(|c| &c.hops)
+                .flat_map(|h| [ids(&h.cause), ids(&h.effect)])
+                .flatten()
+                .flatten()
+                .filter_map(|id| id.parse().ok())
+                .collect();
+            let gone = crate::services::ontology::row_policies::out_of_rows(
+                &ctx.db,
+                org.org.id,
+                hide.rules(),
+                named,
+            )
+            .await?;
+            let visible = |s: &Signal| {
+                ids(s)
+                    .iter()
+                    .flatten()
+                    .all(|id| !hide.hides_object(id) && !gone.contains(id))
+            };
             rows.retain(|c| {
                 c.hops
                     .iter()

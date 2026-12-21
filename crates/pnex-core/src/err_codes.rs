@@ -84,6 +84,10 @@ pub const IAM_ACCESS_KEY_LIMIT: &str = "iam-access-key-limit";
 pub const IAM_ROLE_NOT_FOUND: &str = "iam-role-not-found";
 /// Team not found in the org (404).
 pub const IAM_TEAM_NOT_FOUND: &str = "iam-team-not-found";
+/// Not a member of the org (404).
+pub const IAM_MEMBER_NOT_FOUND: &str = "iam-member-not-found";
+/// Nobody sets their own attributes (403).
+pub const IAM_OWN_ATTRIBUTES: &str = "iam-own-attributes";
 /// Assignment not found in the org (404).
 pub const IAM_ASSIGNMENT_NOT_FOUND: &str = "iam-assignment-not-found";
 /// A custom role of the org already has this key (409).
@@ -1936,6 +1940,8 @@ pub const ALL: &[&str] = &[
     IAM_ACCESS_KEY_LIMIT,
     IAM_ROLE_NOT_FOUND,
     IAM_TEAM_NOT_FOUND,
+    IAM_MEMBER_NOT_FOUND,
+    IAM_OWN_ATTRIBUTES,
     IAM_ASSIGNMENT_NOT_FOUND,
     IAM_ROLE_KEY_TAKEN,
     IAM_TEAM_NAME_TAKEN,

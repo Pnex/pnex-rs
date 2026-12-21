@@ -167,7 +167,7 @@ async fn session_data(
     hide: crate::services::ontology::redact::Redaction,
 ) -> Result<Option<String>, sea_orm::DbErr> {
     use pnex_core::ontology::api::{OntologyQuery, QUERY_LIMIT_MAX};
-    let mut s = super::moves::session(db, org, day).await?;
+    let mut s = super::moves::session(db, org, day, &hide).await?;
     if s.moves.is_empty() {
         return Ok(None);
     }
@@ -179,7 +179,7 @@ async fn session_data(
         ..Default::default()
     };
     let kept: std::collections::BTreeSet<String> =
-        match crate::services::ontology::query::run(db, None, org, &q, hide).await {
+        match crate::services::ontology::query::run(db, None, org, &q, hide.clone()).await {
             Ok(page) => page.rows.into_iter().map(|r| r.object.id).collect(),
             Err(e) => {
                 tracing::warn!(org, rule = %rule.id, "market summary: rule query failed: {e}");
@@ -206,13 +206,20 @@ async fn session_data(
             w.title, w.country, w.kind, w.status
         ));
     }
+    let mut values: Vec<sea_orm::Value> = vec![org.into(), day.to_string().into()];
+    let readable = hide.readable("objects", |v| {
+        values.push(v);
+        format!("${}", values.len())
+    });
     let filings = db
         .query_all_raw(Statement::from_sql_and_values(
             DatabaseBackend::Postgres,
-            "SELECT title, coalesce(properties ->> 'items', '') AS items FROM objects \
+            format!(
+                "SELECT title, coalesce(properties ->> 'items', '') AS items FROM objects \
              WHERE org_id = $1 AND type_key = 'filing' AND valid_to IS NULL \
-               AND properties ->> 'filed_on' = $2 ORDER BY title LIMIT 20",
-            vec![org.into(), day.to_string().into()],
+               AND properties ->> 'filed_on' = $2 {readable} ORDER BY title LIMIT 20"
+            ),
+            values,
         ))
         .await?;
     for f in filings {

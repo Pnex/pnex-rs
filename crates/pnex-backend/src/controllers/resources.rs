@@ -150,7 +150,14 @@ async fn require_own_access(
             return Err(crate::auth::access_denied("mail:write"));
         }
     }
-    let hidden = svc::labels::hidden_ids(&ctx.db, org.org.id, org.auth.user.id, kind)
+    if kind.starts_with(pnex_core::ontology::OBJECT_LABEL_PREFIX) {
+        if let Ok(object) = uuid::Uuid::parse_str(id) {
+            super::ontology::in_rows(ctx, org, object)
+                .await
+                .map_err(|_| Error::NotFound)?;
+        }
+    }
+    let hidden = svc::labels::hidden_ids(&ctx.db, org.org.id, org.auth.user.id, kind, &[])
         .await
         .map_err(|_| Error::InternalServerError)?;
     if hidden.contains(id) {
@@ -328,9 +335,10 @@ async fn labels_query(
     let mut labels = svc::labels::labels_for_many(&ctx.db, org.org.id, &body.kind, &body.ids)
         .await
         .map_err(|_| Error::InternalServerError)?;
-    let hidden = svc::labels::hidden_ids(&ctx.db, org.org.id, org.auth.user.id, &body.kind)
-        .await
-        .map_err(|_| Error::InternalServerError)?;
+    let hidden =
+        svc::labels::hidden_ids(&ctx.db, org.org.id, org.auth.user.id, &body.kind, &body.ids)
+            .await
+            .map_err(|_| Error::InternalServerError)?;
     labels.retain(|id, _| !hidden.contains(id));
     format::json(LabelsBatch { labels })
 }
@@ -720,6 +728,22 @@ struct EdgeListQuery {
     target_id: Option<String>,
 }
 
+/// The ends of `edges` that are out of the caller's rows.
+async fn out_of_rows(
+    ctx: &AppContext,
+    org: &OrgContext,
+    edges: &[crate::models::_entities::resource_edges::Model],
+) -> std::result::Result<std::collections::HashSet<String>, sea_orm::DbErr> {
+    use crate::services::ontology::row_policies;
+    let rules = row_policies::rules_of(&ctx.db, org.org.id, org.auth.user.id).await?;
+    let ends = edges
+        .iter()
+        .flat_map(|e| [e.source_object_id, e.target_object_id])
+        .flatten()
+        .collect();
+    row_policies::out_of_rows(&ctx.db, org.org.id, &rules, ends).await
+}
+
 /// `GET /api/v1/resources/edges`: filtered edges.
 #[utoipa::path(
     get,
@@ -739,7 +763,7 @@ async fn list_edges(
     org: OrgContext,
     Query(q): Query<EdgeListQuery>,
 ) -> Result<Response> {
-    let rows = svc::edges::list_edges(
+    let mut rows = svc::edges::list_edges(
         &ctx.db,
         org.org.id,
         q.relation.as_deref(),
@@ -754,6 +778,16 @@ async fn list_edges(
     )
     .await
     .map_err(|_| Error::InternalServerError)?;
+    // A link to an object out of the caller's rows would tell of it (ontology.md D1442).
+    let gone = out_of_rows(&ctx, &org, &rows)
+        .await
+        .map_err(|_| Error::InternalServerError)?;
+    rows.retain(|e| {
+        ![e.source_object_id, e.target_object_id]
+            .iter()
+            .flatten()
+            .any(|id| gone.contains(&id.to_string()))
+    });
     let filters: Vec<(String, String)> = [
         ("relation", &q.relation),
         ("source_kind", &q.source_kind),
@@ -857,6 +891,9 @@ async fn patch_edge(
     Path(id): Path<i64>,
     Json(p): Json<EdgePlacementPatch>,
 ) -> Result<Response> {
+    super::ontology::link_in_rows(&ctx, &org, id)
+        .await
+        .map_err(|_| Error::NotFound)?;
     match svc::edges::update_placement(&ctx.db, org.org.id, id, &p.placement).await {
         Ok(Some(edge)) => format::json(edge_dto(&edge)),
         Ok(None) => Err(Error::NotFound),
@@ -884,6 +921,9 @@ async fn delete_edge(
     org: OrgContext,
     Path(id): Path<i64>,
 ) -> Result<Response> {
+    super::ontology::link_in_rows(&ctx, &org, id)
+        .await
+        .map_err(|_| Error::NotFound)?;
     let deleted = svc::edges::delete_edge(&ctx.db, org.org.id, id)
         .await
         .map_err(|_| Error::InternalServerError)?;
@@ -1165,7 +1205,13 @@ async fn search(
     let mut hidden = std::collections::HashMap::<String, std::collections::HashSet<String>>::new();
     for r in &results {
         if !hidden.contains_key(&r.kind) {
-            let ids = svc::labels::hidden_ids(&ctx.db, org.org.id, org.auth.user.id, &r.kind)
+            let of_kind: Vec<String> = results
+                .iter()
+                .filter(|x| x.kind == r.kind)
+                .map(|x| x.id.clone())
+                .collect();
+            let user = org.auth.user.id;
+            let ids = svc::labels::hidden_ids(&ctx.db, org.org.id, user, &r.kind, &of_kind)
                 .await
                 .map_err(|_| Error::InternalServerError)?;
             hidden.insert(r.kind.clone(), ids);

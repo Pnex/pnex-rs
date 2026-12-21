@@ -315,6 +315,7 @@ async fn list(
             org.org.id,
             org.auth.user.id,
             kind,
+            &[],
         )
         .await
         .map_err(|_| Error::InternalServerError)?;

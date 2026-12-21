@@ -18,7 +18,7 @@ use pnex_core::ontology::api::{
 
 use crate::auth::OrgContext;
 use crate::controllers::ontology::{
-    actor, masking, o2, onto_error, paged, parse_uuid, Masking, PageQuery,
+    actor, masking_for, o2, onto_error, paged, parse_uuid, Masking, PageQuery,
 };
 use crate::services::ontology::cases;
 use axum::extract::Query;
@@ -104,7 +104,7 @@ async fn masked<T: serde::Serialize>(
     v: T,
 ) -> crate::services::ontology::Result<serde_json::Value> {
     let mut v = serde_json::to_value(v).unwrap_or(serde_json::Value::Null);
-    if let Some(Masking(m, s)) = masking(ctx, org).await? {
+    if let Some(Masking(m, s)) = masking_for(ctx, org, &v).await? {
         m.json(&s, &mut v);
         // A frozen snapshot carries its content as JSON text.
         if let Some(serde_json::Value::String(c)) = v.get_mut("content") {

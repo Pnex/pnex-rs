@@ -32,6 +32,19 @@ pub struct Redaction {
     /// Objects carrying a marking the caller is not cleared for (governance.md
     /// D801): masked whole, title and every property.
     pub objects: Option<Arc<HashSet<String>>>,
+    /// Types whose rows the caller reads in part (ontology.md D1442).
+    pub rows: Option<Arc<Vec<RowRule>>>,
+    /// Among the objects of a response, those out of the caller's rows
+    /// ([`Self::for_response`]): they leave it, with their links.
+    pub gone: Option<Arc<HashSet<String>>>,
+}
+
+/// The caller reads the objects of `type_key` whose `property` holds one of `values`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RowRule {
+    pub type_key: String,
+    pub property: String,
+    pub values: Vec<String>,
 }
 
 impl Redaction {
@@ -40,12 +53,16 @@ impl Redaction {
         personal: false,
         sensitive: false,
         objects: None,
+        rows: None,
+        gone: None,
     };
     /// Everything classified hidden: the history of an erased object (D446).
     pub const ALL: Self = Self {
         personal: true,
         sensitive: true,
         objects: None,
+        rows: None,
+        gone: None,
     };
 
     /// From the caller's permissions.
@@ -54,10 +71,13 @@ impl Redaction {
             personal: !can(PERSONAL_READ),
             sensitive: !can(SENSITIVE_READ),
             objects: None,
+            rows: None,
+            gone: None,
         }
     }
 
-    /// Adds the marked objects `user` is not cleared for.
+    /// Adds the marked objects `user` is not cleared for and the row policies they are
+    /// subject to.
     pub async fn with_markings(
         mut self,
         db: &impl sea_orm::ConnectionTrait,
@@ -66,16 +86,70 @@ impl Redaction {
     ) -> Result<Self, sea_orm::DbErr> {
         let hidden = crate::services::governance::hidden_objects(db, org_id, user).await?;
         self.objects = (!hidden.is_empty()).then(|| Arc::new(hidden));
+        let rules = super::row_policies::rules_of(db, org_id, user).await?;
+        self.rows = (!rules.is_empty()).then(|| Arc::new(rules));
         Ok(self)
     }
 
-    pub fn is_none(&self) -> bool {
-        !self.personal && !self.sensitive && self.objects.is_none()
+    /// The objects `doc` names that are out of the caller's rows, looked up in one query.
+    pub async fn for_response(
+        mut self,
+        db: &impl sea_orm::ConnectionTrait,
+        org_id: i64,
+        doc: &Value,
+    ) -> Result<Self, sea_orm::DbErr> {
+        if let Some(rules) = &self.rows {
+            let mut ids = HashSet::new();
+            named_objects(doc, &mut ids);
+            let gone = super::row_policies::out_of_rows(db, org_id, rules, ids).await?;
+            self.gone = (!gone.is_empty()).then(|| Arc::new(gone));
+        }
+        Ok(self)
     }
 
-    /// The object carries a marking the caller lacks.
+    /// The row policies the caller is subject to.
+    pub fn rules(&self) -> &[RowRule] {
+        self.rows.as_ref().map_or(&[], |r| r.as_slice())
+    }
+
+    /// ` AND …`: SQL true for the objects `alias` the caller reads, within their rows and
+    /// without a marking they lack. For a list or a count outside the ontology queries.
+    pub fn readable(&self, alias: &str, mut bind: impl FnMut(sea_orm::Value) -> String) -> String {
+        let mut sql = String::new();
+        if !self.rules().is_empty() {
+            let within = super::row_policies::within(self.rules(), alias, &mut bind);
+            sql.push_str(&format!(" AND {within}"));
+        }
+        if let Some(marked) = &self.objects {
+            let ids: Vec<uuid::Uuid> = marked.iter().filter_map(|id| id.parse().ok()).collect();
+            sql.push_str(&format!(" AND NOT {alias}.id = ANY({})", bind(ids.into())));
+        }
+        sql
+    }
+
+    /// The object is out of the caller's rows.
+    pub fn is_gone(&self, id: &str) -> bool {
+        self.gone.as_ref().is_some_and(|g| g.contains(id))
+    }
+
+    pub fn is_none(&self) -> bool {
+        !self.personal && !self.sensitive && self.objects.is_none() && self.rows.is_none()
+    }
+
+    /// The object carries a marking the caller lacks, or is out of their rows: masked
+    /// whole wherever it cannot leave the response.
     pub fn hides_object(&self, id: &str) -> bool {
-        self.objects.as_ref().is_some_and(|o| o.contains(id))
+        self.objects.as_ref().is_some_and(|o| o.contains(id)) || self.is_gone(id)
+    }
+
+    fn link_is_gone(&self, l: &LinkView) -> bool {
+        self.is_gone(&l.source.id) || self.is_gone(&l.target.id)
+    }
+
+    /// The links that name an object out of the caller's rows leave.
+    pub fn links(&self, s: &OrgSchema, links: &mut Vec<LinkView>) {
+        links.retain(|l| !self.link_is_gone(l));
+        links.iter_mut().for_each(|l| self.link(s, l));
     }
 
     pub fn hides(&self, c: Classification) -> bool {
@@ -246,7 +320,8 @@ impl Redaction {
         self.object_ref(s, &mut l.target);
     }
 
-    pub fn refs(&self, s: &OrgSchema, refs: &mut [ObjectRef]) {
+    pub fn refs(&self, s: &OrgSchema, refs: &mut Vec<ObjectRef>) {
+        refs.retain(|r| !self.is_gone(&r.id));
         for r in refs {
             self.object_ref(s, r);
         }
@@ -331,9 +406,8 @@ impl Redaction {
 
     pub fn neighborhood(&self, s: &OrgSchema, n: &mut Neighborhood) {
         self.refs(s, &mut n.nodes);
-        for l in &mut n.links {
-            self.link(s, l);
-        }
+        self.links(s, &mut n.links);
+        n.colors.retain(|id, _| !self.is_gone(id));
     }
 
     /// Node titles; the other parents named in `also_under` are masked
@@ -364,6 +438,10 @@ impl Redaction {
     }
 
     pub fn feed(&self, s: &OrgSchema, f: &mut ChangeFeed) {
+        f.changes.retain(|e| {
+            !e.object.as_ref().is_some_and(|o| self.is_gone(&o.id))
+                && !e.link.as_ref().is_some_and(|l| self.link_is_gone(l))
+        });
         for e in &mut f.changes {
             if let Some(o) = &mut e.object {
                 self.object(s, o);
@@ -380,9 +458,7 @@ impl Redaction {
         r.rows.retain(|row| !self.hides_object(&row.object.id));
         for row in &mut r.rows {
             self.object(s, &mut row.object);
-            for l in &mut row.links {
-                self.link(s, l);
-            }
+            self.links(s, &mut row.links);
         }
     }
 
@@ -405,6 +481,7 @@ impl Redaction {
         }
         match v {
             Value::Array(items) => {
+                items.retain(|x| !self.names_gone(x));
                 for x in items {
                     self.json(s, x);
                 }
@@ -436,6 +513,16 @@ impl Redaction {
             }
             _ => {}
         }
+    }
+
+    /// `v` is an object out of the caller's rows, or a link to one.
+    fn names_gone(&self, v: &Value) -> bool {
+        let id_of = |v: &Value| v.get("id").and_then(Value::as_str).map(String::from);
+        let gone = |v: &Value| id_of(v).is_some_and(|id| self.is_gone(&id));
+        gone(v)
+            || ["source", "target", "object"]
+                .iter()
+                .any(|k| v.get(k).is_some_and(gone))
     }
 
     fn doc(&self, s: &OrgSchema, doc: &mut Value) {
@@ -473,6 +560,17 @@ impl Redaction {
         if title_hidden && o.contains_key(TITLE) {
             o.insert(TITLE.into(), Value::String(masked(&id)));
         }
+    }
+}
+
+/// Every uuid of `doc`: an object is named under many keys (`id`, `source_id`, a reference
+/// of a property), and an id that is no object of a governed type matches nothing.
+fn named_objects(doc: &Value, ids: &mut HashSet<uuid::Uuid>) {
+    match doc {
+        Value::String(s) if s.len() == 36 => ids.extend(s.parse::<uuid::Uuid>().ok()),
+        Value::Array(items) => items.iter().for_each(|v| named_objects(v, ids)),
+        Value::Object(o) => o.values().for_each(|v| named_objects(v, ids)),
+        _ => {}
     }
 }
 

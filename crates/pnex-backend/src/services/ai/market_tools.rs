@@ -38,6 +38,18 @@ pub async fn market_figures(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOut
     crate::services::ontology::objects::find(deps.db, deps.org_id, id)
         .await
         .map_err(|_| ToolError::from("no such object in this organization"))?;
+    let hide = super::ontology_tools::redaction(deps).await?;
+    let gone = crate::services::ontology::row_policies::out_of_rows(
+        deps.db,
+        deps.org_id,
+        hide.rules(),
+        [id].into(),
+    )
+    .await
+    .map_err(internal("reading the row policies"))?;
+    if hide.hides_object(&id.to_string()) || !gone.is_empty() {
+        return Err(ToolError::from("no such object in this organization"));
+    }
     let rows = markets::read(deps.db, deps.org_id, id, text(args, "metric"), as_of, None)
         .await
         .map_err(internal("reading market figures"))?;
@@ -68,10 +80,15 @@ pub async fn market_rule_test(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolO
             from: None,
             to: None,
         };
-        let result = study::rule_on_dates(deps.db, deps.org_id, &rule)
-            .await
-            .map_err(|e| ToolError::from(format!("rule test not run: {e}")))?
-            .ok_or_else(|| ToolError::from("no instrument or macro series has this code"))?;
+        let result = study::rule_on_dates(
+            deps.db,
+            deps.org_id,
+            &rule,
+            &super::ontology_tools::redaction(deps).await?,
+        )
+        .await
+        .map_err(|e| ToolError::from(format!("rule test not run: {e}")))?
+        .ok_or_else(|| ToolError::from("no instrument or macro series has this code"))?;
         return outcome(json!({ "result": result, "note": CAUSE_NOTE }));
     }
     let form = text(args, "form").ok_or_else(|| ToolError::from("form is required"))?;
@@ -85,9 +102,14 @@ pub async fn market_rule_test(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolO
         from: None,
         to: None,
     };
-    let result = study::rule(deps.db, deps.org_id, &rule)
-        .await
-        .map_err(|e| ToolError::from(format!("rule test not run: {e}")))?;
+    let result = study::rule(
+        deps.db,
+        deps.org_id,
+        &rule,
+        &super::ontology_tools::redaction(deps).await?,
+    )
+    .await
+    .map_err(|e| ToolError::from(format!("rule test not run: {e}")))?;
     outcome(json!({ "result": result, "note": NOTE }))
 }
 
@@ -98,9 +120,14 @@ pub async fn market_session(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOut
     let date = text(args, "date")
         .and_then(|s| chrono::NaiveDate::parse_from_str(s, "%Y-%m-%d").ok())
         .ok_or_else(|| ToolError::from("date must be YYYY-MM-DD"))?;
-    let session = markets::moves::session(deps.db, deps.org_id, date)
-        .await
-        .map_err(internal("reading a market session"))?;
+    let session = markets::moves::session(
+        deps.db,
+        deps.org_id,
+        date,
+        &super::ontology_tools::redaction(deps).await?,
+    )
+    .await
+    .map_err(internal("reading a market session"))?;
     outcome(json!({ "session": session, "note": CAUSE_NOTE }))
 }
 

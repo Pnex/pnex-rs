@@ -71,6 +71,7 @@ pub async fn tree(
         Some(t) => links::known_at(t, valid_at.unwrap_or(t)),
         None => links::valid_at(valid_at.unwrap_or_else(|| chrono::Utc::now().into())),
     };
+    let at_cond = at_cond.add(super::row_policies::both_ends_cond(hide.rules()));
     let above = climb(db, org_id, root, &h.up, &at_cond).await?;
     let under: HashSet<Uuid> = above.values().flatten().map(|(c, _)| *c).collect();
     let mut tops: Vec<Uuid> = above

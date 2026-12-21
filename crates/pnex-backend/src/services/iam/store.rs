@@ -34,6 +34,9 @@ pub enum IamError {
     },
     RoleNotFound,
     TeamNotFound,
+    MemberNotFound,
+    /// Nobody sets their own attributes (ontology.md D1442).
+    OwnAttributes,
     AssignmentNotFound,
     RoleKeyTaken,
     TeamNameTaken,
@@ -695,6 +698,90 @@ pub async fn remove_team_member(
     ))
     .await?;
     get_team(db, org_id, team_id).await
+}
+
+/// What an admin says of a member: `{"region": ["north"]}` (ontology.md D1442). They go
+/// with the membership.
+pub type Attributes = std::collections::BTreeMap<String, Vec<String>>;
+
+const ATTRIBUTES_MAX: usize = 20;
+const ATTRIBUTE_VALUES_MAX: usize = 100;
+const ATTRIBUTE_VALUE_LEN: usize = 200;
+
+pub async fn member_attributes(
+    db: &impl ConnectionTrait,
+    org_id: i64,
+    user_id: i64,
+) -> Result<Attributes> {
+    let row = db
+        .query_one_raw(sql(
+            "SELECT attributes FROM organization_members WHERE org_id = $1 AND user_id = $2",
+            vec![org_id.into(), user_id.into()],
+        ))
+        .await?
+        .ok_or(IamError::MemberNotFound)?;
+    let stored: Value = row.try_get("", "attributes")?;
+    serde_json::from_value(stored).map_err(|e| IamError::Db(DbErr::Json(e.to_string())))
+}
+
+/// Replaces the attributes of a member; `by` is the admin who writes.
+pub async fn set_member_attributes(
+    db: &DatabaseConnection,
+    org_id: i64,
+    by: i64,
+    user_id: i64,
+    mut input: Attributes,
+) -> Result<Attributes> {
+    if by == user_id {
+        return Err(IamError::OwnAttributes);
+    }
+    if input.len() > ATTRIBUTES_MAX {
+        return Err(invalid(
+            "attributes",
+            format!("max_length:{ATTRIBUTES_MAX}"),
+        ));
+    }
+    for (key, values) in &mut input {
+        let field = format!("attributes.{key}");
+        if !pnex_core::governance::key_ok(key) {
+            return Err(invalid(&field, "invalid"));
+        }
+        for v in values.iter_mut() {
+            *v = v.trim().to_string();
+        }
+        values.sort();
+        values.dedup();
+        if values.is_empty() || values.iter().any(String::is_empty) {
+            return Err(invalid(&field, "required"));
+        }
+        if values.len() > ATTRIBUTE_VALUES_MAX {
+            return Err(invalid(
+                &field,
+                format!("max_length:{ATTRIBUTE_VALUES_MAX}"),
+            ));
+        }
+        if values
+            .iter()
+            .any(|v| v.chars().count() > ATTRIBUTE_VALUE_LEN)
+        {
+            return Err(invalid(&field, format!("max_length:{ATTRIBUTE_VALUE_LEN}")));
+        }
+    }
+    let written = db
+        .execute_raw(sql(
+            "UPDATE organization_members SET attributes = $3, updated_at = now() \
+             WHERE org_id = $1 AND user_id = $2",
+            vec![
+                org_id.into(),
+                user_id.into(),
+                serde_json::json!(input).into(),
+            ],
+        ))
+        .await?;
+    if written.rows_affected() == 0 {
+        return Err(IamError::MemberNotFound);
+    }
+    Ok(input)
 }
 
 /// A member left (or was removed from) the org: their teams and direct

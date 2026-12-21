@@ -110,9 +110,16 @@ async fn issuer_chart(
         Err(e) => return super::ontology::onto_error(e),
     };
     let since = chrono::Utc::now().date_naive() - chrono::Duration::days(days);
-    let mut chart =
-        crate::services::markets::chart::issuer(&ctx.db, org.org.id, id, &object.type_key, since)
-            .await?;
+    let hide = super::ontology::rights(&ctx, &org).await?;
+    let mut chart = crate::services::markets::chart::issuer(
+        &ctx.db,
+        org.org.id,
+        id,
+        &object.type_key,
+        since,
+        &hide,
+    )
+    .await?;
     if let Some(ticker) = chart.ticker.clone() {
         decisions_on_chart(&ctx, &org, &mut chart, &ticker, since).await?;
     }
@@ -243,6 +250,7 @@ async fn rule_test(
         (Ok(a), Ok(b)) => (a, b),
         (Err(r), _) | (_, Err(r)) => return Ok(r),
     };
+    let hide = super::ontology::rights(&ctx, &org).await?;
     let source = q.dates.unwrap_or_default();
     if source != DateSource::Filings {
         let text = |v: &Option<String>| v.as_deref().unwrap_or("").trim().to_string();
@@ -283,7 +291,7 @@ async fn rule_test(
             from,
             to,
         };
-        return match study::rule_on_dates(&ctx.db, org.org.id, &rule).await? {
+        return match study::rule_on_dates(&ctx.db, org.org.id, &rule, &hide).await? {
             Some(r) => format::json(r),
             None => Ok(field_error("series", err_codes::FIELD_INVALID)),
         };
@@ -298,7 +306,7 @@ async fn rule_test(
         from,
         to,
     };
-    format::json(study::rule(&ctx.db, org.org.id, &rule).await?)
+    format::json(study::rule(&ctx.db, org.org.id, &rule, &hide).await?)
 }
 
 #[utoipa::path(
@@ -359,7 +367,8 @@ async fn session(
         Ok(None) => return Ok(field_error("date", err_codes::FIELD_REQUIRED)),
         Err(r) => return Ok(r),
     };
-    format::json(crate::services::markets::moves::session(&ctx.db, org.org.id, date).await?)
+    let hide = super::ontology::rights(&ctx, &org).await?;
+    format::json(crate::services::markets::moves::session(&ctx.db, org.org.id, date, &hide).await?)
 }
 
 #[derive(Debug, Deserialize, utoipa::IntoParams)]
@@ -415,9 +424,11 @@ async fn world_events(
         return Ok(field_error("limit", err_codes::FIELD_INVALID));
     }
     let bbox = (q.west, q.south, q.east, q.north);
-    let (count, results) =
-        crate::services::markets::moves::world_events_in(&ctx.db, org.org.id, bbox, days, limit)
-            .await?;
+    let hide = super::ontology::rights(&ctx, &org).await?;
+    let (count, results) = crate::services::markets::moves::world_events_in(
+        &ctx.db, org.org.id, bbox, days, limit, &hide,
+    )
+    .await?;
     format::json(pnex_core::Paginated {
         count,
         next: None,

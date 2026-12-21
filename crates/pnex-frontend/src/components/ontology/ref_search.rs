@@ -72,6 +72,15 @@ fn use_title(id: String) -> Option<String> {
     found.filter(|(i, _)| *i == id).map(|(_, title)| title)
 }
 
+/// The title of an object known by its id only; the id until it is read, or when it cannot be.
+#[component]
+pub fn ObjectTitle(id: String) -> Element {
+    let title = use_title(id.clone());
+    rsx! {
+        span { class: "min-w-0 break-words", {title.unwrap_or(id)} }
+    }
+}
+
 /// The search box and its matches. `floating` lays the matches over the page.
 #[component]
 pub fn ObjectSearch(

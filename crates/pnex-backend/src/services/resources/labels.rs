@@ -212,19 +212,26 @@ pub async fn name_ids(
     ))
 }
 
-/// Ids of `kind` whose labels `user` may not see (D801): a Table or an
-/// object under a marking `user` is not cleared for. Other kinds hide none.
+/// Ids of `kind` whose labels `user` may not see: a Table or an object under a marking
+/// `user` is not cleared for (D801), and among `ids` the objects out of their rows
+/// (ontology.md D1442). Other kinds hide none.
 pub async fn hidden_ids(
     db: &DatabaseConnection,
     org_id: i64,
     user: i64,
     kind: &str,
+    ids: &[String],
 ) -> Result<HashSet<String>, DbErr> {
     use crate::services::governance;
+    use crate::services::ontology::row_policies;
     if kind == pnex_core::resources::KIND_DATASET {
         governance::hidden_datasets(db, org_id, user).await
     } else if kind.starts_with(pnex_core::ontology::OBJECT_LABEL_PREFIX) {
-        governance::hidden_objects(db, org_id, user).await
+        let rules = row_policies::rules_of(db, org_id, user).await?;
+        let ids = ids.iter().filter_map(|id| id.parse().ok()).collect();
+        let mut hidden = governance::hidden_objects(db, org_id, user).await?;
+        hidden.extend(row_policies::out_of_rows(db, org_id, &rules, ids).await?);
+        Ok(hidden)
     } else {
         Ok(HashSet::new())
     }

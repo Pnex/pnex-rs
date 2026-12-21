@@ -2286,6 +2286,8 @@ err-in-past = The date must be in the future.
 err-max-days = At most { $value } days.
 err-iam-role-not-found = Role not found in this organization.
 err-iam-team-not-found = Team not found in this organization.
+err-iam-member-not-found = This person is not a member of this organization.
+err-iam-own-attributes = You cannot set your own attributes. Ask another owner or admin.
 err-iam-assignment-not-found = Assignment not found in this organization.
 err-iam-role-key-taken = A role of the organization already has this key.
 err-iam-team-name-taken = A team of the organization already has this name.
@@ -6941,6 +6943,40 @@ access-tab-assignments = Assignments
 access-tab-service-accounts = Service accounts
 access-tab-apps = Applications
 access-tab-governance = Markings and clearances
+access-tab-visible-objects = Visible objects
+access-vis-rules = Visibility rules
+access-vis-rules-help = A rule compares a property of the object with an attribute of the member. The member sees only the objects where the two are equal. Owners and admins see every object.
+access-vis-new = New visibility rule
+access-vis-edit = Edit the visibility rule
+access-vis-empty = No rule: every member sees every object.
+access-vis-col-type = Object type
+access-vis-col-warnings = Good to know
+access-vis-compares = { $property } is in the { $attribute } attribute of the member
+access-vis-without-value = { $count ->
+    [one] { $count } object has no value. Only owners and admins see it.
+   *[other] { $count } objects have no value. Only owners and admins see them.
+}
+access-vis-tables = The rule does not protect the Tables that hold this data: { $tables }. Mark them.
+access-vis-property = Property to compare
+access-vis-property-help = A list of values or a reference. A free text does not fit: whoever writes it would give themselves the access.
+access-vis-attribute = Attribute of the member
+access-vis-attribute-help = Lowercase letters, digits and _: region, team_code.
+access-vis-effect = The rule applies as soon as you save it. A member without this attribute no longer sees any object of this type.
+access-vis-delete-title = Delete this visibility rule?
+access-vis-delete-message = Every member sees every object of type { $name } again.
+access-vis-members = Attributes of the members
+access-vis-members-help = Give each member the values the rules compare. Nobody changes their own attributes.
+access-vis-members-empty = This organization only has owners and admins. They see every object.
+access-vis-attributes = Attributes
+access-vis-no-attribute = No attribute
+access-vis-values = { $count ->
+    [one] { $count } value
+   *[other] { $count } values
+}
+access-vis-member-title = Attributes of { $member }
+access-vis-no-rule = Create a visibility rule first: it names the attribute to fill in.
+access-vis-add-object = Add an object
+access-vis-remove = Remove
 gov-markings = Markings
 gov-markings-help = Data that carries a marking is read only by people cleared for each of its markings, administrators included.
 gov-new-marking = New marking

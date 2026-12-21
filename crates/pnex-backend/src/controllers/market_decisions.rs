@@ -542,7 +542,8 @@ async fn prediction_features(
         Ok(a) => a.unwrap_or_else(Utc::now),
         Err(r) => return Ok(r),
     };
-    let ids = pm::instruments(&ctx.db, org.org.id, &q.instrument).await?;
+    let hide = super::ontology::rights(&ctx, &org).await?;
+    let ids = pm::instruments(&ctx.db, org.org.id, &q.instrument, &hide).await?;
     if ids.is_empty() {
         return Ok(field_error("instrument", "unknown"));
     }
@@ -552,14 +553,15 @@ async fn prediction_features(
     };
     let mut rows = pm::features(&ctx.db, &store, org.org.id, &ids, as_of).await?;
     // A market the caller is not cleared for is left out (governance.md D801).
-    let hidden = match super::ontology::redaction(&ctx, &org).await {
-        Ok(r) => r.objects,
-        Err(e) => {
-            tracing::error!(error = %e, "markings read failed");
-            return Err(Error::InternalServerError);
-        }
-    };
-    rows.retain(|f| hidden.as_ref().is_none_or(|h| !h.contains(&f.market_id)));
+    let named = rows.iter().filter_map(|f| f.market_id.parse().ok());
+    let gone = crate::services::ontology::row_policies::out_of_rows(
+        &ctx.db,
+        org.org.id,
+        hide.rules(),
+        named.collect(),
+    )
+    .await?;
+    rows.retain(|f| !hide.hides_object(&f.market_id) && !gone.contains(&f.market_id));
     format::json(Paginated {
         count: rows.len() as i64,
         next: None,
@@ -627,14 +629,8 @@ async fn account_trades(
         Some(Err(_)) => return Ok(field_error("offset", err_codes::FIELD_INVALID)),
     };
     // An account the caller is not cleared for is left out (governance.md D801).
-    let hidden = match super::ontology::redaction(&ctx, &org).await {
-        Ok(r) => r.objects,
-        Err(e) => {
-            tracing::error!(error = %e, "markings read failed");
-            return Err(Error::InternalServerError);
-        }
-    };
-    let hidden_refs = acc::refs_of(&ctx.db, org.org.id, hidden.as_ref()).await?;
+    let hide = super::ontology::rights(&ctx, &org).await?;
+    let hidden_refs = acc::refs_of(&ctx.db, org.org.id, &hide).await?;
     let (count, rows) = acc::list(
         &ctx.db,
         org.org.id,

@@ -8,6 +8,7 @@ use sea_orm::{ConnectionTrait, DatabaseConnection, DbErr, Statement};
 use uuid::Uuid;
 
 use crate::services::ontology::redact::Redaction;
+use crate::services::ontology::row_policies;
 
 /// Filters of `GET /revisions`.
 #[derive(Debug, Default, Clone)]
@@ -90,6 +91,12 @@ async fn rows_sql(
             ));
         }
     }
+    if !hide.rules().is_empty() {
+        let within = row_policies::within(hide.rules(), "o", |v| p.bind(v));
+        parts
+            .iter_mut()
+            .for_each(|q| q.push_str(&format!(" AND {within}")));
+    }
     let texts = p.bind(texts);
     parts.push(format!(
         "SELECT 'proposal:' || x.id || ':' || k AS id, COALESCE(x.target_id, x.applied, '') AS object_id,
@@ -109,6 +116,14 @@ async fn rows_sql(
            AND x.vals->>k <> x.correction->>k
            AND (x.type_key || '.' || k) = ANY({texts})"
     ));
+    if let (false, Some(q)) = (hide.rules().is_empty(), parts.last_mut()) {
+        let within = row_policies::within(hide.rules(), "o", |v| p.bind(v));
+        q.push_str(&format!(
+            " AND NOT EXISTS (SELECT 1 FROM objects o WHERE NOT ({within}) AND o.id =
+               CASE WHEN COALESCE(x.target_id, x.applied) ~ '^[0-9a-f-]{{36}}$'
+                 THEN COALESCE(x.target_id, x.applied)::uuid END)"
+        ));
+    }
     let mut wh = Vec::new();
     if let Some(id) = f.instruction_id {
         // A mark lists each version of the call, comma-separated (D1175).

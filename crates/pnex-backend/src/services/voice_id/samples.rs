@@ -69,13 +69,13 @@ async fn add_checked(
     let clip =
         audio::decode_span(bytes.to_vec(), filename, Some(content_type), start, secs).await?;
     let usable = core::usable(&clip.windows());
-    let person = profiles::person_title(&ctx.db, org_id, profile.object_id).await?;
+    // Without the person's name: who reads media may not read it (SEC-140).
     let asset = media_assets::ActiveModel {
         id: Set(Uuid::new_v4()),
         org_id: Set(org_id),
         kind: Set(AUDIO_KIND.into()),
         name: Set(format!(
-            "{person} — {filename} ({}–{})",
+            "{filename} ({}–{})",
             clock(start),
             clock(start.saturating_add(clip.duration_ms() / 1000))
         )),

@@ -38,13 +38,27 @@ struct Named {
 pub async fn coverage(
     db: &DatabaseConnection,
     org_id: i64,
+    hide: &crate::services::ontology::redact::Redaction,
 ) -> Result<DetectionCoverage, DetectionError> {
+    let mut tactic_values: Vec<sea_orm::Value> = vec![org_id.into()];
+    let of_tactic = hide.readable("o", |v| {
+        tactic_values.push(v);
+        format!("${}", tactic_values.len())
+    });
+    let mut values: Vec<sea_orm::Value> = vec![org_id.into()];
+    let mut bind = |v| {
+        values.push(v);
+        format!("${}", values.len())
+    };
+    let (of_o, of_t) = (hide.readable("o", &mut bind), hide.readable("t", &mut bind));
     let tactics = db
         .query_all_raw(stmt(
-            "SELECT properties ->> 'attack_id' AS id, title FROM objects \
-             WHERE org_id = $1 AND type_key = 'attack_tactic' AND valid_to IS NULL \
-               AND properties ? 'attack_id' ORDER BY id",
-            vec![org_id.into()],
+            &format!(
+                "SELECT o.properties ->> 'attack_id' AS id, o.title FROM objects o \
+                 WHERE o.org_id = $1 AND o.type_key = 'attack_tactic' AND o.valid_to IS NULL \
+                   AND o.properties ? 'attack_id' {of_tactic} ORDER BY id"
+            ),
+            tactic_values,
         ))
         .await?
         .iter()
@@ -60,17 +74,19 @@ pub async fn coverage(
     let mut index: HashMap<String, usize> = HashMap::new();
     let rows = db
         .query_all_raw(stmt(
-            "SELECT o.id, o.title, o.properties ->> 'attack_id' AS attack_id, \
+            &format!(
+                "SELECT o.id, o.title, o.properties ->> 'attack_id' AS attack_id, \
                coalesce(o.properties ->> 'replaces', '') AS replaces, \
                coalesce((SELECT array_agg(DISTINCT t.properties ->> 'attack_id') \
                  FROM resource_edges e JOIN objects t ON t.id = e.target_object_id \
-                   AND t.valid_to IS NULL AND t.properties ? 'attack_id' \
+                   AND t.valid_to IS NULL AND t.properties ? 'attack_id' {of_t} \
                  WHERE e.org_id = $1 AND e.relation = 'in_tactic' AND e.valid_to IS NULL \
-                   AND e.source_object_id = o.id), '{}') AS tactics \
+                   AND e.source_object_id = o.id), '{{}}') AS tactics \
              FROM objects o WHERE o.org_id = $1 AND o.type_key = 'attack_technique' \
-               AND o.valid_to IS NULL AND o.properties ? 'attack_id' \
-             ORDER BY attack_id",
-            vec![org_id.into()],
+               AND o.valid_to IS NULL AND o.properties ? 'attack_id' {of_o} \
+             ORDER BY attack_id"
+            ),
+            values.clone(),
         ))
         .await?;
     for r in rows {

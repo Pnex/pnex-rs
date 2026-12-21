@@ -13,6 +13,7 @@ use sea_orm::{
 };
 use uuid::Uuid;
 
+use super::redact::RowRule;
 use super::{links, OntologyError, Result};
 use crate::models::_entities::resource_edges;
 
@@ -41,6 +42,8 @@ struct Loaded {
     /// The `same_as` links that cost no hop (D1404).
     free: HashSet<i64>,
     truncated: bool,
+    /// The row policies of the reader: no link to an object they do not see (D1442).
+    rules: Vec<RowRule>,
 }
 
 impl Loaded {
@@ -56,7 +59,9 @@ impl Loaded {
         cap: usize,
     ) -> Result<Vec<Uuid>> {
         let left = cap.saturating_sub(self.edges.len());
-        let Some(mut rows) = level(db, org_id, frontier, way, relations, left + 1).await? else {
+        let Some(mut rows) =
+            level(db, org_id, frontier, way, relations, left + 1, &self.rules).await?
+        else {
             self.truncated = true;
             return Ok(Vec::new());
         };
@@ -111,12 +116,29 @@ async fn level(
     way: Way,
     relations: &[String],
     limit: usize,
+    rules: &[RowRule],
 ) -> Result<Option<Vec<(i64, Uuid, Uuid)>>> {
+    let mut values: Vec<sea_orm::Value> = vec![
+        org_id.into(),
+        frontier.to_vec().into(),
+        relations.to_vec().into(),
+        (limit as i64).into(),
+    ];
+    let seen = match rules.is_empty() {
+        true => String::new(),
+        false => {
+            let sql = super::row_policies::both_ends(rules, |v| {
+                values.push(v);
+                format!("${}", values.len())
+            });
+            format!(" AND {sql}")
+        }
+    };
     let branch = |column: &str, other: &str| {
         format!(
             "SELECT id, source_object_id, target_object_id FROM resource_edges \
              WHERE {column} = ANY($2::uuid[]) AND {other} IS NOT NULL AND org_id = $1 \
-               AND valid_to IS NULL AND (relation = ANY($3) OR (cardinality($3::text[]) = 0 AND relation <> '{REL_DIFFERENT_FROM}'))"
+               AND valid_to IS NULL AND (relation = ANY($3) OR (cardinality($3::text[]) = 0 AND relation <> '{REL_DIFFERENT_FROM}')){seen}"
         )
     };
     let (down, up) = (
@@ -139,12 +161,7 @@ async fn level(
         .query_all_raw(Statement::from_sql_and_values(
             sea_orm::DatabaseBackend::Postgres,
             sql,
-            [
-                org_id.into(),
-                frontier.to_vec().into(),
-                relations.to_vec().into(),
-                (limit as i64).into(),
-            ],
+            values,
         ))
         .await;
     let rows = match found {
@@ -173,8 +190,12 @@ async fn walk(
     start: Uuid,
     depth: u32,
     way: Way,
+    rules: &[RowRule],
 ) -> Result<Loaded> {
-    let mut loaded = Loaded::default();
+    let mut loaded = Loaded {
+        rules: rules.to_vec(),
+        ..Default::default()
+    };
     let mut seen = HashSet::from([start]);
     let mut frontier = vec![start];
     for _ in 0..depth {
@@ -196,10 +217,11 @@ pub async fn neighborhood(
     org_id: i64,
     start: Uuid,
     depth: u32,
+    rules: &[RowRule],
 ) -> Result<Neighborhood> {
     use sea_orm::ColumnTrait;
     super::objects::find(db, org_id, start).await?;
-    let loaded = walk(db, org_id, start, depth.clamp(1, 2), Way::Both).await?;
+    let loaded = walk(db, org_id, start, depth.clamp(1, 2), Way::Both, rules).await?;
     let edges = if loaded.edges.is_empty() {
         Vec::new()
     } else {
@@ -247,8 +269,12 @@ async fn between(
     relations: &[String],
     identity: bool,
     starts_cut: bool,
+    rules: &[RowRule],
 ) -> Result<ObjectPath> {
-    let mut loaded = Loaded::default();
+    let mut loaded = Loaded {
+        rules: rules.to_vec(),
+        ..Default::default()
+    };
     let mut seen_from: HashSet<Uuid> = starts.iter().copied().collect();
     let mut seen_to = HashSet::from([to]);
     let (mut from_side, mut to_side) = (starts.clone(), vec![to]);
@@ -325,6 +351,7 @@ async fn between(
 /// Shortest path between two objects (links in either direction), within
 /// `depth` hops, along `relations` only when given: the objects along it.
 /// `identity` reads the records of one entity as one ([`between`]).
+#[allow(clippy::too_many_arguments)]
 pub async fn path(
     db: &DatabaseConnection,
     org_id: i64,
@@ -333,6 +360,7 @@ pub async fn path(
     depth: u32,
     relations: &[String],
     identity: bool,
+    rules: &[RowRule],
 ) -> Result<ObjectPath> {
     super::objects::find(db, org_id, to).await?;
     let origin = super::objects::find(db, org_id, from).await?;
@@ -351,6 +379,7 @@ pub async fn path(
         relations,
         identity,
         false,
+        rules,
     )
     .await
 }
@@ -358,6 +387,7 @@ pub async fn path(
 /// Shortest path to `to` from the nearest object at the source of an open
 /// link of `start_links` (the team following accounts, D338), within
 /// `depth` hops, along `relations` when given.
+#[allow(clippy::too_many_arguments)]
 pub async fn path_from_any(
     db: &DatabaseConnection,
     org_id: i64,
@@ -366,6 +396,7 @@ pub async fn path_from_any(
     depth: u32,
     relations: &[String],
     identity: bool,
+    rules: &[RowRule],
 ) -> Result<ObjectPath> {
     let mut starts: Vec<Uuid> = db
         .query_all_raw(Statement::from_sql_and_values(
@@ -390,7 +421,10 @@ pub async fn path_from_any(
     if starts.is_empty() {
         return Err(OntologyError::NotFound);
     }
-    between(db, org_id, starts, to, depth, relations, identity, cut).await
+    between(
+        db, org_id, starts, to, depth, relations, identity, cut, rules,
+    )
+    .await
 }
 
 /// Cascading impact: objects downstream (or upstream) of `start`.
@@ -400,6 +434,7 @@ pub async fn impact(
     start: Uuid,
     upstream: bool,
     depth: u32,
+    rules: &[RowRule],
 ) -> Result<ObjectImpact> {
     super::objects::find(db, org_id, start).await?;
     let way = if upstream {
@@ -407,7 +442,7 @@ pub async fn impact(
     } else {
         Way::Downstream
     };
-    let loaded = walk(db, org_id, start, depth, way).await?;
+    let loaded = walk(db, org_id, start, depth, way, rules).await?;
     let ids: BTreeSet<Uuid> = loaded
         .edges
         .iter()

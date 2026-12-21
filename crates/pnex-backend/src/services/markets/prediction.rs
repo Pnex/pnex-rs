@@ -274,12 +274,20 @@ pub async fn instruments(
     db: &DatabaseConnection,
     org: i64,
     ticker: &str,
+    hide: &crate::services::ontology::redact::Redaction,
 ) -> Result<Vec<Uuid>, DbErr> {
+    let mut values: Vec<sea_orm::Value> = vec![org.into(), ticker.into()];
+    let readable = hide.readable("objects", |v| {
+        values.push(v);
+        format!("${}", values.len())
+    });
     let rows = db
         .query_all_raw(stmt(
-            "SELECT id FROM objects WHERE org_id = $1 AND type_key = 'instrument' \
-               AND valid_to IS NULL AND properties ->> 'ticker' = $2",
-            vec![org.into(), ticker.into()],
+            &format!(
+                "SELECT id FROM objects WHERE org_id = $1 AND type_key = 'instrument' \
+               AND valid_to IS NULL AND properties ->> 'ticker' = $2 {readable}"
+            ),
+            values,
         ))
         .await?;
     Ok(rows

@@ -152,7 +152,7 @@ async fn list(
     .await
     {
         Ok((count, mut rows)) => {
-            match super::ontology::masking(&ctx, &org).await {
+            match super::ontology::masking_for(&ctx, &org, &rows).await {
                 Ok(Some(super::ontology::Masking(m, s))) => {
                     rows.iter_mut().for_each(|p| m.proposal(&s, p))
                 }
@@ -656,7 +656,7 @@ async fn routing(
 /// A proposal as the caller may read it: what the object or link read would hide is
 /// masked (D443, D801), its values and the values it replaces too (ontology.md D1069).
 async fn shown(ctx: &AppContext, org: &OrgContext, mut v: ProposalView) -> Result<Response> {
-    match super::ontology::masking(ctx, org).await {
+    match super::ontology::masking_for(ctx, org, &v).await {
         Ok(Some(super::ontology::Masking(m, s))) => m.proposal(&s, &mut v),
         Ok(None) => {}
         Err(e) => return super::ontology::onto_error(e),
