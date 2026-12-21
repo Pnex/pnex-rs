@@ -100889,7 +100889,7 @@
                 }
               }
             },
-            "description": "`ontology-transition-performer`: a machine would change a step kept to a performer · `access-denied` (`args.permission` = `ontology.schema:write`): the caller's role does not grant it"
+            "description": "`ontology-transition-performer`: a machine would change a step kept to a performer; `access-denied`: the pack brings named queries and the caller lacks `named-requests:write` · `access-denied` (`args.permission` = `ontology.schema:write`): the caller's role does not grant it"
           },
           "409": {
             "content": {

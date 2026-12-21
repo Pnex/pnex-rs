@@ -3355,6 +3355,64 @@ queries:
         .await;
         assert_eq!(t["def"]["description"], "A visit, on site or not.");
 
+        // Writing a query takes its own right, not the schema's alone.
+        let (st, role) = call(
+            &server,
+            "POST",
+            "/api/v1/iam/roles",
+            &env.alice,
+            org,
+            Some(json!({
+                "key": "schema-editor", "name": "Schema editor",
+                "statements": [{ "effect": "allow", "permissions": ["ontology.schema:write"] }]
+            })),
+        )
+        .await;
+        assert_eq!(st, 201, "{role}");
+        common::join_org(
+            &server,
+            &env.alice,
+            &env.bob,
+            org,
+            "bob@example.com",
+            "member",
+        )
+        .await;
+        let (_, me) = call(&server, "GET", "/api/v1/user-info", &env.bob, org, None).await;
+        let (st, a) = call(
+            &server,
+            "POST",
+            "/api/v1/iam/assignments",
+            &env.alice,
+            org,
+            Some(json!({
+                "user_id": me["id"], "role_id": role["id"]
+            })),
+        )
+        .await;
+        assert_eq!(st, 201, "{a} {me}");
+        let as_bob = |yaml: String| {
+            server
+                .post("/api/v1/ontology/import")
+                .add_header("Authorization", format!("Bearer {}", env.bob))
+                .add_header("X-Org-Id", org.to_string())
+                .bytes(yaml.into_bytes().into())
+        };
+        let whole = yaml("1.3.0", "x");
+        let res = as_bob(whole.clone()).await;
+        assert_eq!(res.status_code().as_u16(), 403, "{}", res.text());
+        assert_eq!(res.json::<Value>()["error"], "access-denied");
+        let res = as_bob(
+            whole[..whole.find("queries:").unwrap()]
+                .replace("field_notes", "bob_notes")
+                .replace("visits", "bob_visits")
+                .replace("follows_visit", "follows_bob")
+                .replace("key: visit\n", "key: bob_visit\n")
+                .replace("[visit]", "[bob_visit]"),
+        )
+        .await;
+        assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+
         // What was left out in silence is now read, so it is checked.
         let good = yaml("2.0.0", "x");
         for (from, to, field) in [

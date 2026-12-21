@@ -2241,7 +2241,7 @@ async fn export(State(ctx): State<AppContext>, org: OrgContext) -> Result<Respon
     responses(
         (status = 200, body = pnex_core::ontology::api::PackView),
         (status = 400, description = "Not UTF-8, unreadable YAML or invalid content (field → token)", body = crate::openapi::ErrorDetail),
-        (status = 403, description = "`ontology-transition-performer`: a machine would change a step kept to a performer", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`ontology-transition-performer`: a machine would change a step kept to a performer; `access-denied`: the pack brings named queries and the caller lacks `named-requests:write`", body = crate::openapi::ErrorDetail),
         (status = 409, description = "`ontology-already-exists`, `ontology-system-read-only`, or `ontology-type-breaking` (args.breaking): the new version would make stored values wrong, nothing is written", body = crate::openapi::ErrorDetail),
         (status = 413, description = "Body over the limit")
     ),
@@ -2259,6 +2259,10 @@ async fn import(
         Ok(p) => p,
         Err(e) => return onto_error(e),
     };
+    // The right `POST /named-requests` asks for: a request acts with the account of its connector.
+    if !pack.queries.is_empty() && !org.can("named-requests:write") {
+        return Err(crate::auth::access_denied("named-requests:write"));
+    }
     if let Err(e) = person_converts(&org, !pack.conversions.is_empty()) {
         return onto_error(e);
     }
