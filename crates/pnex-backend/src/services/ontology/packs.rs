@@ -99,22 +99,28 @@ fn with_causal_settings(mut pack: Pack) -> Pack {
                 max: Some(max),
                 max_len: None,
             };
-        pack.settings.push(setting(
+        let prior = setting(
             format!("{stem}_prior"),
             format!("Causal chain {label}: prior"),
             format!("Chaîne causale {label} : a priori"), // english-guard: allow (French name of a pack setting)
             pair.prior,
             0.0,
             1.0,
-        ));
-        pack.settings.push(setting(
+        );
+        let max_gap = setting(
             format!("{stem}_max_gap_min"),
             format!("Causal chain {label}: maximal gap (minutes)"),
             format!("Chaîne causale {label} : écart maximal (minutes)"), // english-guard: allow (French name of a pack setting)
             f64::from(pair.max_gap_min),
             1.0,
             10_080.0,
-        ));
+        );
+        // A serialized pack already has them.
+        for s in [prior, max_gap] {
+            if !pack.settings.iter().any(|o| o.key == s.key) {
+                pack.settings.push(s);
+            }
+        }
     }
     pack
 }
@@ -126,12 +132,8 @@ pub async fn causal_pairs(
     org_id: i64,
 ) -> Result<Vec<pnex_core::rca::CausalPair>> {
     let settings = org_settings(db, org_id).await?;
-    let installed = layers(db, org_id).await?;
     let mut out = Vec::new();
-    for p in shipped()
-        .into_iter()
-        .filter(|p| installed.contains_key(&p.key))
-    {
+    for p in installed(db, org_id).await? {
         let value = |k: &str| {
             settings
                 .get(&format!("{}.{k}", p.key))
@@ -144,6 +146,54 @@ pub async fn causal_pairs(
 
 pub fn shipped() -> Vec<Pack> {
     SHIPPED_PACKS.clone()
+}
+
+/// A pack as stored by an import; `None` for a pack the server ships.
+fn imported(definition: Option<Value>) -> std::result::Result<Option<Pack>, sea_orm::DbErr> {
+    definition
+        .map(serde_json::from_value)
+        .transpose()
+        .map_err(|e| sea_orm::DbErr::Json(e.to_string()))
+}
+
+/// The packs the org installed, as they are in force for it: the shipped ones
+/// first, then those it imported.
+pub async fn installed(
+    db: &DatabaseConnection,
+    org_id: i64,
+) -> std::result::Result<Vec<Pack>, sea_orm::DbErr> {
+    let rows = packs::Entity::find()
+        .filter(packs::Column::OrgId.eq(org_id))
+        .order_by_asc(packs::Column::Key)
+        .all(db)
+        .await?;
+    let mut out: Vec<Pack> = shipped()
+        .into_iter()
+        .filter(|p| {
+            rows.iter()
+                .any(|r| r.key == p.key && r.definition.is_none())
+        })
+        .collect();
+    for r in rows {
+        out.extend(imported(r.definition)?);
+    }
+    Ok(out)
+}
+
+/// The pack `key` as in force for the org: the one it imported, else the one
+/// the server ships, installed or not.
+pub async fn in_force(
+    db: &DatabaseConnection,
+    org_id: i64,
+    key: &str,
+) -> std::result::Result<Option<Pack>, sea_orm::DbErr> {
+    let row = packs::Entity::find()
+        .filter(packs::Column::OrgId.eq(org_id))
+        .filter(packs::Column::Key.eq(key))
+        .one(db)
+        .await?;
+    let own = imported(row.and_then(|r| r.definition))?;
+    Ok(own.or_else(|| shipped().into_iter().find(|p| p.key == key)))
 }
 
 pub fn parse(yaml: &str) -> Result<Pack> {
@@ -164,7 +214,7 @@ pub fn parse(yaml: &str) -> Result<Pack> {
     {
         return Err(invalid("key", pnex_core::err_codes::FIELD_INVALID));
     }
-    Ok(pack)
+    Ok(with_causal_settings(pack))
 }
 
 /// How the causal pairs of `pack` fared in the org's cases (D911).
@@ -219,7 +269,12 @@ pub async fn list(db: &DatabaseConnection, org_id: i64) -> Result<Vec<PackView>>
     let s = schema(db, org_id).await?;
     let owners = crate::services::ai_instructions::owners(db, org_id).await?;
     let mut out = Vec::new();
-    for p in shipped() {
+    let mut all = shipped();
+    for own in installed.iter().filter_map(|i| i.definition.clone()) {
+        let own = imported(Some(own))?;
+        all.extend(own.filter(|o| !SHIPPED_PACKS.iter().any(|p| p.key == o.key)));
+    }
+    for p in all {
         let installed_version = installed
             .iter()
             .find(|i| i.key == p.key)
@@ -234,11 +289,14 @@ pub async fn list(db: &DatabaseConnection, org_id: i64) -> Result<Vec<PackView>>
             Some(i) => breaking(db, org_id, &s, &last_shipped(i), &p).await?,
             None => Vec::new(),
         };
+        // An import under a shipped key is in force until the shipped pack is installed again.
+        let own = imported(row.and_then(|i| i.definition.clone()))?;
+        let used = own.as_ref().unwrap_or(&p);
         let (settings, (kept, differs), causal_stats) = match installed_version {
             Some(_) => (
-                settings_view(&p, layers.get(&p.key).unwrap_or(&Value::Null)),
-                edited(db, org_id, &p).await?,
-                causal_stats(db, org_id, &p).await?,
+                settings_view(used, layers.get(&p.key).unwrap_or(&Value::Null)),
+                edited(db, org_id, used).await?,
+                causal_stats(db, org_id, used).await?,
             ),
             None => (Vec::new(), Default::default(), Vec::new()),
         };
@@ -362,9 +420,8 @@ pub async fn take(
     key: &str,
     input: &pnex_core::ontology::api::PackTakeInput,
 ) -> Result<PackView> {
-    let pack = shipped()
-        .into_iter()
-        .find(|p| p.key == key)
+    let pack = in_force(db, org_id, key)
+        .await?
         .ok_or(OntologyError::NotFound)?;
     let installed = packs::Entity::find()
         .filter(packs::Column::OrgId.eq(org_id))
@@ -425,7 +482,7 @@ pub fn settings_view(pack: &Pack, layer: &Value) -> Vec<PackSettingView> {
 pub async fn org_settings(db: &DatabaseConnection, org_id: i64) -> Result<Map<String, Value>> {
     let layers = layers(db, org_id).await?;
     let mut out = Map::new();
-    for p in shipped() {
+    for p in installed(db, org_id).await? {
         let Some(layer) = layers.get(&p.key) else {
             continue;
         };
@@ -446,17 +503,18 @@ pub async fn setting_value<C: ConnectionTrait>(
     let Some((pack_key, setting)) = key.split_once('.') else {
         return Ok(None);
     };
-    let Some(pack) = shipped().into_iter().find(|p| p.key == pack_key) else {
-        return Ok(None);
-    };
     let Some(row) = db
         .query_one_raw(sea_orm::Statement::from_sql_and_values(
             sea_orm::DatabaseBackend::Postgres,
-            "SELECT settings FROM packs WHERE org_id = $1 AND key = $2",
+            "SELECT settings, definition FROM packs WHERE org_id = $1 AND key = $2",
             vec![org_id.into(), pack_key.into()],
         ))
         .await?
     else {
+        return Ok(None);
+    };
+    let own = imported(row.try_get("", "definition")?)?;
+    let Some(pack) = own.or_else(|| shipped().into_iter().find(|p| p.key == pack_key)) else {
         return Ok(None);
     };
     let layer: Value = row.try_get("", "settings").unwrap_or(Value::Null);
@@ -591,7 +649,7 @@ pub async fn record_display(
         }
     }
     for (key, props) in by_pack {
-        let Some(pack) = shipped().into_iter().find(|p| p.key == key) else {
+        let Some(pack) = in_force(db, org_id, &key).await? else {
             continue;
         };
         let row = db
@@ -701,9 +759,8 @@ pub async fn set_settings(
     key: &str,
     input: &PackSettingsInput,
 ) -> Result<PackView> {
-    let pack = shipped()
-        .into_iter()
-        .find(|p| p.key == key)
+    let pack = in_force(db, org_id, key)
+        .await?
         .ok_or(OntologyError::NotFound)?;
     let mut layer = match layers(db, org_id).await?.remove(key) {
         Some(Value::Object(m)) => m,
@@ -737,39 +794,68 @@ pub async fn set_settings(
         .ok_or(OntologyError::NotFound)
 }
 
-/// Page templates of the shipped packs the org installed.
+/// Page templates of the packs the org installed.
 pub async fn page_templates(db: &DatabaseConnection, org_id: i64) -> Result<Vec<PageTemplate>> {
-    let installed: Vec<String> = packs::Entity::find()
-        .filter(packs::Column::OrgId.eq(org_id))
-        .all(db)
-        .await?
-        .into_iter()
-        .map(|p| p.key)
-        .collect();
-    Ok(shipped()
-        .into_iter()
-        .filter(|p| installed.contains(&p.key))
-        .flat_map(|p| p.page_templates)
-        .collect())
+    let packs = installed(db, org_id).await?;
+    Ok(packs.into_iter().flat_map(|p| p.page_templates).collect())
 }
 
-/// Hierarchies (D305) of the shipped packs the org installed.
+/// Hierarchies (D305) of the packs the org installed.
 pub async fn hierarchies(
     db: &DatabaseConnection,
     org_id: i64,
 ) -> Result<Vec<pnex_core::ontology::api::Hierarchy>> {
-    let installed: Vec<String> = packs::Entity::find()
-        .filter(packs::Column::OrgId.eq(org_id))
-        .all(db)
-        .await?
-        .into_iter()
-        .map(|p| p.key)
-        .collect();
-    Ok(shipped()
-        .into_iter()
-        .filter(|p| installed.contains(&p.key))
-        .flat_map(|p| p.hierarchies)
-        .collect())
+    let packs = installed(db, org_id).await?;
+    Ok(packs.into_iter().flat_map(|p| p.hierarchies).collect())
+}
+
+/// Checks what an imported pack brings beside its schema: the tests of the
+/// server do it for a shipped one. A template and a hierarchy are read by key
+/// alone, so a key another installed pack holds is refused.
+fn check_imported(s: &super::OrgSchema, others: &[Pack], pack: &Pack) -> Result<()> {
+    let key = |at: String, key: &str, mut taken: Box<dyn Iterator<Item = &String> + '_>| {
+        if !pnex_core::ontology::schema::valid_key(key) {
+            return Err(invalid(at, FIELD_INVALID));
+        }
+        match taken.any(|k| k == key) {
+            true => Err(invalid(at, "duplicate")),
+            false => Ok(()),
+        }
+    };
+    for (i, t) in pack.page_templates.iter().enumerate() {
+        let other = others.iter().flat_map(|p| &p.page_templates);
+        let taken = other.chain(&pack.page_templates[..i]).map(|o| &o.key);
+        key(format!("page_templates.{i}.key"), &t.key, Box::new(taken))?;
+        if t.name.trim().is_empty() {
+            let at = format!("page_templates.{i}.name");
+            return Err(invalid(at, pnex_core::err_codes::FIELD_REQUIRED));
+        }
+    }
+    let known = |l: &str| s.link_type(l).is_some() || pack.link_types.iter().any(|d| d.key == l);
+    for (i, h) in pack.hierarchies.iter().enumerate() {
+        let other = others.iter().flat_map(|p| &p.hierarchies);
+        let taken = other.chain(&pack.hierarchies[..i]).map(|o| &o.key);
+        key(format!("hierarchies.{i}.key"), &h.key, Box::new(taken))?;
+        if !h.steps.iter().chain(&h.up).all(|step| known(&step.link)) {
+            return Err(invalid(format!("hierarchies.{i}.steps"), FIELD_INVALID));
+        }
+    }
+    for (i, d) in pack.settings.iter().enumerate() {
+        let taken = pack.settings[..i].iter().map(|o| &o.key);
+        key(format!("settings.{i}.key"), &d.key, Box::new(taken))?;
+        if let Some(token) = d.check(&d.default) {
+            return Err(invalid(format!("settings.{i}.default"), token));
+        }
+    }
+    for (i, q) in pack.queries.iter().enumerate() {
+        let taken = pack.queries[..i].iter().map(|o| &o.key);
+        key(format!("queries.{i}.key"), &q.key, Box::new(taken))?;
+        if let Some(v) = q.violations().first() {
+            let (field, token) = v.split_once(' ').unwrap_or((v, FIELD_INVALID));
+            return Err(invalid(format!("queries.{i}.{field}"), token));
+        }
+    }
+    Ok(())
 }
 
 /// Checks the whole pack against the org schema plus its own types before
@@ -873,16 +959,18 @@ async fn install_locked(
     user_id: Option<i64>,
     pack: &Pack,
 ) -> Result<PackView> {
-    // Same version already installed: nothing to do (no duplicate versions).
+    let own = !SHIPPED_PACKS.contains(pack);
+    // Same version already installed: nothing to do (no duplicate versions). A pack
+    // imported before its definition was kept is installed again, once.
     let installed = packs::Entity::find()
         .filter(packs::Column::OrgId.eq(org_id))
         .filter(packs::Column::Key.eq(&pack.key))
         .one(db)
         .await?;
-    if installed
-        .as_ref()
-        .is_some_and(|p| p.version == pack.version)
-    {
+    if installed.as_ref().is_some_and(|p| {
+        p.version == pack.version
+            && (p.definition.is_some() || SHIPPED_PACKS.iter().any(|s| s.key == p.key))
+    }) {
         return Ok(PackView {
             descriptions: pack.descriptions.clone(),
             names: pack.names.clone(),
@@ -924,6 +1012,12 @@ async fn install_locked(
     }
     let s = schema(db, org_id).await?;
     check(&s, pack)?;
+    if own {
+        let mut others = self::installed(db, org_id).await?;
+        others.retain(|p| p.key != pack.key);
+        check_imported(&s, &others, pack)?;
+    }
+    let definition = own.then(|| serde_json::json!(pack));
     let owners = crate::services::ai_instructions::owners(db, org_id).await?;
     let keys = conflicts(&s, &owners, pack);
     if !keys.is_empty() {
@@ -933,6 +1027,12 @@ async fn install_locked(
     let breaking = breaking(db, org_id, &s, &before, pack).await?;
     if !breaking.is_empty() {
         return Err(OntologyError::TypeBreaking { breaking });
+    }
+    // Before the types: `record_display` compares what is written to the pack in force.
+    if let Some(row) = installed {
+        let mut am: packs::ActiveModel = row.into();
+        am.definition = Set(definition.clone());
+        am.update(db).await?;
     }
     let display = display_layer(db, org_id, &pack.key).await?;
     // Create the missing types first with an empty schema so that types of
@@ -1041,6 +1141,7 @@ async fn install_locked(
                 history: Set(pack.history),
                 installed_by: Set(user_id),
                 shipped_properties: Set(Some(shipped_properties(pack))),
+                definition: Set(definition),
                 ..Default::default()
             }
             .insert(db)

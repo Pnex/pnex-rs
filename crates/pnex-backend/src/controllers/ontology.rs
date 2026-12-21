@@ -2113,7 +2113,7 @@ async fn run_transitions(
     tag = "ontology",
     operation_id = "ontology_packs_list",
     summary = "List the ontology packs",
-    description = "The packs shipped with the server (ready-made types, link types and page templates) and the version the org installed, if any. Any org member.",
+    description = "The packs shipped with the server (ready-made types, link types and page templates) and the version the org installed, if any, then the packs the org imported as YAML. Any org member.",
     params(PageQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::ontology::api::PackView>)
@@ -2236,7 +2236,7 @@ async fn export(State(ctx): State<AppContext>, org: OrgContext) -> Result<Respon
     tag = "ontology",
     operation_id = "ontology_import",
     summary = "Import a pack from YAML",
-    description = "Installs a pack given as YAML text (schema as code): creates or versions its object types, link types and page templates in the org. Its `conversions` say what becomes of the stored values a new version refuses; only a person may import a pack that has some, or that changes a transition kept to a performer (403 `ontology-transition-performer`). Body up to 512 KiB. Org owner or admin only.",
+    description = "Installs a pack given as YAML text (schema as code): creates or versions its object types, link types and page templates in the org, and brings its hierarchies, settings, causal pairs and named queries. Its `conversions` say what becomes of the stored values a new version refuses; only a person may import a pack that has some, or that changes a transition kept to a performer (403 `ontology-transition-performer`). Body up to 512 KiB. Org owner or admin only.",
     request_body(content = String, content_type = "application/yaml", description = "Pack YAML"),
     responses(
         (status = 200, body = pnex_core::ontology::api::PackView),

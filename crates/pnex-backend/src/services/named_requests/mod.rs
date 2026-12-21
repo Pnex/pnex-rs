@@ -78,19 +78,9 @@ pub(super) async fn of_packs(
     db: &DatabaseConnection,
     org_id: i64,
 ) -> Result<Vec<NamedRequestView>, DbErr> {
-    let rows = db
-        .query_all_raw(stmt(
-            "SELECT key FROM packs WHERE org_id = $1",
-            vec![org_id.into()],
-        ))
-        .await?;
-    let installed: Vec<String> = rows
-        .iter()
-        .map(|r| r.try_get("", "key"))
-        .collect::<Result<_, _>>()?;
-    Ok(crate::services::ontology::packs::shipped()
+    Ok(crate::services::ontology::packs::installed(db, org_id)
+        .await?
         .into_iter()
-        .filter(|p| installed.contains(&p.key))
         .flat_map(|p| {
             let pack = p.key;
             p.queries.into_iter().map(move |query| NamedRequestView {

@@ -235,20 +235,9 @@ async fn installed(
     db: &sea_orm::DatabaseConnection,
     org: i64,
 ) -> Result<Vec<pnex_core::named_query::NamedQueryView>> {
-    use sea_orm::ConnectionTrait;
-    let keys: Vec<String> = db
-        .query_all_raw(sea_orm::Statement::from_sql_and_values(
-            sea_orm::DatabaseBackend::Postgres,
-            "SELECT key FROM packs WHERE org_id = $1",
-            vec![org.into()],
-        ))
+    Ok(crate::services::ontology::packs::installed(db, org)
         .await?
-        .iter()
-        .filter_map(|r| r.try_get::<String>("", "key").ok())
-        .collect();
-    Ok(crate::services::ontology::packs::shipped()
         .into_iter()
-        .filter(|p| keys.contains(&p.key))
         .flat_map(|p| {
             let pack = p.key.clone();
             p.queries
