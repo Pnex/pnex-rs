@@ -69,6 +69,9 @@ pub enum OntologyError {
     /// A type still has live objects (or a link type open links).
     #[error("type in use")]
     TypeInUse,
+    /// Rules, deployed flows, dashboards or applications name the object set (D1441).
+    #[error("object set in use: {}", names.join(", "))]
+    SetInUse { names: Vec<String> },
     /// Stored values would become wrong and no conversion says what becomes of them (D1437).
     #[error(
         "type breaking: {}",

@@ -292,9 +292,41 @@ pub async fn update(
     Ok(now)
 }
 
+/// What would stop working without the org's set `key`, ten names at most.
+// shortcut: a page is not searched, its content is a CRDT; it shows the error when it reads.
+async fn users_of(db: &DatabaseConnection, org_id: i64, key: &str) -> Result<Vec<String>> {
+    let rows = db
+        .query_all_raw(stmt(
+            "SELECT name FROM ( \
+               SELECT name FROM rules WHERE org_id = $1 AND condition ->> 'object_set' = $2 \
+               UNION ALL SELECT f.name FROM flows f \
+                 JOIN flow_versions v ON v.id = f.deployed_version_id \
+                 WHERE f.org_id = $1 AND jsonb_path_exists(v.graph, \
+                   '$.nodes[*].config.object_set ? (@ == $k)', jsonb_build_object('k', $2::text)) \
+               UNION ALL SELECT d.name FROM dashboards d JOIN dashboard_versions v \
+                   ON v.dashboard_id = d.id AND v.version_number = d.current_version_number \
+                 WHERE d.org_id = $1 AND jsonb_path_exists(v.layout, \
+                   '$.**.query.object_set ? (@ == $k)', jsonb_build_object('k', $2::text)) \
+               UNION ALL SELECT name FROM apps WHERE org_id = $1 AND jsonb_path_exists(object_sets, \
+                   '$.*.query.object_set ? (@ == $k)', jsonb_build_object('k', $2::text)) \
+             ) used ORDER BY name LIMIT 10",
+            vec![org_id.into(), key.into()],
+        ))
+        .await?;
+    let names = rows.iter().map(|r| r.try_get("", "name"));
+    Ok(names.collect::<std::result::Result<_, _>>()?)
+}
+
 pub async fn delete(db: &DatabaseConnection, who: &Reader, id: Uuid) -> Result<()> {
-    if !get(db, who, id).await?.editable {
+    let held = get(db, who, id).await?;
+    if !held.editable {
         return Err(OntologyError::NotAuthor);
+    }
+    if let Some(key) = &held.key {
+        let names = users_of(db, who.org_id, key).await?;
+        if !names.is_empty() {
+            return Err(OntologyError::SetInUse { names });
+        }
     }
     db.execute_raw(stmt(
         "DELETE FROM object_sets WHERE id = $1 AND org_id = $2",

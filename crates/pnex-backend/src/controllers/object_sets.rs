@@ -195,12 +195,13 @@ async fn update(
     tag = "ontology",
     operation_id = "ontology_object_sets_delete",
     summary = "Delete a filter or an object set",
-    description = "Deletes it for everyone who used it. Same rights as a change. Permission: ontology.filters:delete.",
+    description = "Deletes it for everyone who used it. An object set that a rule, a deployed flow, a dashboard or an application still names is refused; pages are not checked. Same rights as a change. Permission: ontology.filters:delete.",
     params(("id" = String, Path, format = "uuid", description = "Id of the filter or set")),
     responses(
         (status = 204, description = "Deleted"),
         (status = 403, description = "`ontology-not-author`", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`ontology-set-in-use` (`args.names`: what still names it, ten at most)", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]

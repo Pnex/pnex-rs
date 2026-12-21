@@ -91,6 +91,11 @@ fn onto_error(e: OntologyError) -> ToolError {
             )
         }
         OntologyError::TypeInUse => coded(c::ONTOLOGY_TYPE_IN_USE, "the type is still in use".into(), None),
+        OntologyError::SetInUse { names } => coded(
+            c::ONTOLOGY_SET_IN_USE,
+            format!("the object set is still used by {}", names.join(", ")),
+            Some(json!({ "names": names.join(", ") })),
+        ),
         OntologyError::WriteForbidden => coded(c::ONTOLOGY_WRITE_FORBIDDEN, "the user's role cannot write objects of this type".into(), None),
         OntologyError::SystemReadOnly => coded(
             c::ONTOLOGY_SYSTEM_READ_ONLY,

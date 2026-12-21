@@ -11,6 +11,7 @@ use pnex_backend::app::App;
 use pnex_backend::services::ontology::object_sets::{self, Reader};
 use pnex_backend::services::ontology::redact::Redaction;
 use pnex_backend::services::ontology::OntologyError;
+use sea_orm::ConnectionTrait;
 use serde_json::{json, Value};
 use serial_test::serial;
 
@@ -335,6 +336,62 @@ async fn a_filter_is_shared_and_a_set_belongs_to_the_org() {
             assert!(st == 200 || st == 201, "{st} {e}");
             let (st, e) = call(&server, "POST", "/api/v1/rules", &alice, org, Some(rule("no_such_set"))).await;
             assert_eq!(st, 400, "{e}");
+
+            // What names a set keeps it from being deleted; a set of an application that has
+            // the same name is another set.
+            let used = filter("Used", json!({ "key": "used" }));
+            let (st, used) = call(&server, "POST", SETS, &bob, org, used).await;
+            assert_eq!(st, 201, "{used}");
+            let used_path = format!("{SETS}/{}", used["id"].as_str().unwrap());
+            let (st, r) = call(&server, "POST", "/api/v1/rules", &alice, org, Some(rule("used"))).await;
+            assert!(st == 200 || st == 201, "{st} {r}");
+            let db = &ctx.db;
+            db.execute_unprepared(&format!(
+                r#"WITH f AS (INSERT INTO flows (name, status, org_id) VALUES ('A flow', 'deployed', {org}) RETURNING id),
+                     v AS (INSERT INTO flow_versions (source_ref, flow_id, version_number, graph)
+                       SELECT 'test', id, 1, '{{"nodes":[{{"id":"q","kind":"ontology_query","config":{{"object_set":"used"}}}}]}}' FROM f RETURNING id)
+                   SELECT 1"#
+            ))
+            .await
+            .unwrap();
+            db.execute_unprepared("UPDATE flows SET deployed_version_id = (SELECT id FROM flow_versions WHERE flow_id = flows.id) WHERE name = 'A flow'").await.unwrap();
+            for (name, objects) in [
+                ("A screen", json!({ "object_set": "used" })),
+                ("A dashboard", json!({ "query": { "object_set": "used" } })),
+            ] {
+                let objects: pnex_core::ontology::aggregate::ObjectsSource = serde_json::from_value(objects).unwrap();
+                let layout = json!({ "widgets": [{ "source": { "objects": objects } }] });
+                db.execute_unprepared(&format!(
+                    "WITH d AS (INSERT INTO dashboards (id, name, key, org_id, current_version_number) \
+                       VALUES (gen_random_uuid(), '{name}', '{name}', {org}, 1) RETURNING id) \
+                     INSERT INTO dashboard_versions (id, source_ref, dashboard_id, version_number, layout) \
+                       SELECT gen_random_uuid(), 'test', id, 1, '{layout}' FROM d"
+                ))
+                .await
+                .unwrap();
+            }
+            let app = pnex_core::apps::ObjectSetDef {
+                query: pnex_core::ontology::api::OntologyQuery { object_set: Some("used".into()), ..Default::default() },
+                ..Default::default()
+            };
+            let app = json!({ "mine": app });
+            db.execute_unprepared(&format!(
+                "INSERT INTO apps (id, org_id, key, name, object_sets) VALUES (gen_random_uuid(), {org}, 'app', 'An app', '{app}')"
+            ))
+            .await
+            .unwrap();
+            for (undo, names) in [
+                ("DELETE FROM apps", "A dashboard, A flow, An app, New in used"),
+                ("UPDATE dashboards SET name = 'gone', current_version_number = 0 WHERE name = 'A dashboard'", "A dashboard, A flow, New in used"),
+                ("UPDATE flows SET deployed_version_id = NULL", "A flow, New in used"),
+                ("DELETE FROM rules WHERE name = 'New in used'", "New in used"),
+            ] {
+                let (st, e) = call(&server, "DELETE", &used_path, &bob, org, None).await;
+                assert_eq!((st, &e["error"], &e["errors"]["args"]["names"]), (409, &json!("ontology-set-in-use"), &json!(names)), "{e}");
+                db.execute_unprepared(undo).await.unwrap();
+            }
+            let (st, e) = call(&server, "DELETE", &used_path, &bob, org, None).await;
+            assert_eq!(st, 204, "{e}");
 
             // Another org reads nothing of it.
             let (_, other) = (0, me(bob.clone()).await);
