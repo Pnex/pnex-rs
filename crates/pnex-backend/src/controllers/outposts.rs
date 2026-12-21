@@ -11,12 +11,12 @@ use loco_rs::prelude::*;
 use pnex_core::err_codes;
 use pnex_core::ontology::proposal::ProposalView;
 use pnex_core::outposts::{
-    name_is_valid, OutpostAction, OutpostActionCreate, OutpostActionState, OutpostActionView,
-    OutpostCertificate, OutpostClaim, OutpostCode, OutpostCreate, OutpostEnrol, OutpostOutcome,
-    OutpostProposalCreate, OutpostRead, OutpostRenew, OutpostResult, OutpostRules, OutpostRulesAsk,
-    OutpostSeries, OutpostSeriesKept, OutpostSeriesRow, OutpostSeriesStart, OutpostSubscription,
-    OutpostSubscriptionView, OutpostUpdate, OutpostView, KEEP_ROWS_HOURS_MAX, NAME_MAX, READS_MAX,
-    SERIES_MAX, SUBSCRIPTIONS_MAX,
+    name_is_valid, things_are_valid, OutpostAction, OutpostActionCreate, OutpostActionState,
+    OutpostActionView, OutpostCertificate, OutpostClaim, OutpostCode, OutpostCreate, OutpostEnrol,
+    OutpostOutcome, OutpostProposalCreate, OutpostRead, OutpostRenew, OutpostResult, OutpostRules,
+    OutpostRulesAsk, OutpostSeries, OutpostSeriesKept, OutpostSeriesRow, OutpostSeriesStart,
+    OutpostSubscription, OutpostSubscriptionView, OutpostThing, OutpostUpdate, OutpostView,
+    KEEP_ROWS_HOURS_MAX, NAME_MAX, READS_MAX, SERIES_MAX, SUBSCRIPTIONS_MAX,
 };
 use serde::Deserialize;
 use serde_json::Value;
@@ -722,7 +722,7 @@ async fn claim(
     request_body = OutpostResult,
     responses(
         (status = 204, description = "Kept"),
-        (status = 400, description = "Invalid `code` or `rows`", body = ErrorDetail),
+        (status = 400, description = "Invalid `code`, `rows` or `things`", body = ErrorDetail),
         (status = 401, description = "Unknown, revoked or expired certificate (`outpost-unauthorized`)", body = ErrorDetail),
         (status = 404, description = "Not taken by this outpost (`outpost-not-found`)", body = ErrorDetail)
     ),
@@ -740,6 +740,9 @@ async fn finish(
     }
     if body.rows.len() > ROWS_MAX || body.rows.iter().any(|r| !r.is_object() || holds_nul(r)) {
         return Ok(super::field_error("rows", err_codes::FIELD_INVALID));
+    }
+    if !things_are_valid(&body.things) {
+        return Ok(super::field_error("things", err_codes::FIELD_INVALID));
     }
     outposts::finish(&ctx.db, &who, id, &body)
         .await
@@ -912,6 +915,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             OutpostRead,
             OutpostAction,
             OutpostResult,
+            OutpostThing,
             OutpostOutcome,
             OutpostSubscription,
             OutpostSubscriptionView,

@@ -290,6 +290,17 @@ async fn a_read_is_journaled_played_once_and_forgotten() {
             json!({ "name": "licence-by-site", "version": 1, "params": params, "case_id": case })
         };
 
+        // A fact kept from a read says where it comes from (`note`), within its limit.
+        let events = format!("/cases/{case}/events");
+        let kept = |note: String| json!({
+            "title": "Restart", "note": note,
+            "occurred": { "from": "2026-01-15T00:01:00Z", "to": "2026-01-15T00:01:00Z", "precision": "instant" },
+        });
+        let (s, seen) = e.user(&e.alice, "POST", &events, kept("client-prod · pods v1".into())).await;
+        assert_eq!(s, 201, "{seen}");
+        assert_eq!(seen["events"][0]["event"]["properties"]["note"], "client-prod · pods v1");
+        assert_eq!(e.user(&e.alice, "POST", &events, kept("x".repeat(4001))).await.0, 400);
+
         // The case must be one of the org; a value is a scalar; no SQL has a place.
         for bad in [
             read(&foreign, json!({})),
@@ -330,6 +341,22 @@ async fn a_read_is_journaled_played_once_and_forgotten() {
         for bad in [json!([1]), json!([{ "a": "\u{0}" }]), json!(vec![json!({}); 501])] {
             assert_eq!(e.machine(&mine, "actions/finish", result(bad)).await.0, 400);
         }
+        // What it looked at: each thing in one already told, so never a loop.
+        let thing = |id: &str, inside: Value| json!({ "id": id, "kind": "k", "name": id, "inside": inside });
+        let told = |things: Value| {
+            let mut r = good.clone();
+            r["things"] = things;
+            r
+        };
+        for bad in [
+            json!([thing("a", json!("b")), thing("b", json!("a"))]),
+            json!([thing("a", Value::Null), thing("a", Value::Null)]),
+            json!([thing("a\u{0}", Value::Null)]),
+            json!([thing(&"a".repeat(513), Value::Null)]),
+        ] {
+            assert_eq!(e.machine(&mine, "actions/finish", told(bad)).await.0, 400);
+        }
+        let good = told(json!([thing("db", Value::Null), thing("db/x", json!("db"))]));
         assert_eq!(e.machine(&mine, "actions/finish", good).await.0, 204);
         assert_eq!(e.machine(&mine, "actions/finish", result(json!([]))).await.0, 204);
         let one = format!("/outpost-actions/{action}");
@@ -342,7 +369,9 @@ async fn a_read_is_journaled_played_once_and_forgotten() {
 
         // The case lists them too, and only for its org.
         let of_case = format!("/outpost-actions?case_id={case}");
-        assert_eq!(e.user(&e.alice, "GET", &of_case, json!({})).await.1["results"][0]["id"], action);
+        let (_, listed) = e.user(&e.alice, "GET", &of_case, json!({})).await;
+        assert_eq!(listed["results"][0]["id"], action);
+        assert_eq!(listed["results"][0]["things"][1]["inside"], "db");
         assert_eq!(e.user(&e.bob, "GET", &of_case, json!({})).await.1["count"], 0);
         assert_eq!(e.user(&e.alice, "GET", "/outpost-actions?case_id=x", json!({})).await.0, 400);
 

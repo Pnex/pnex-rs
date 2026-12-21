@@ -126,6 +126,7 @@ pub async fn import(
                     .get(EVENT_ORIGIN)
                     .and_then(Value::as_str)
                     .map(str::to_string),
+                note: None,
                 attach,
             };
             let mut extra = p.clone();

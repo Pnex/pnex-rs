@@ -6,6 +6,7 @@ use std::time::Duration;
 use futures_util::TryStreamExt;
 use pnex_core::named_query::external::BoundSql;
 use pnex_core::named_query::ParamKind;
+use pnex_core::outposts::OutpostThing;
 use serde_json::Value;
 use sqlx::postgres::{PgArguments, PgConnectOptions, PgSslMode};
 use sqlx::{Arguments, ConnectOptions, PgConnection};
@@ -20,6 +21,8 @@ pub struct Rows {
     pub rows: Vec<Value>,
     pub truncated: bool,
     pub bytes: usize,
+    /// What was looked at inside the target, when the source has parts to name.
+    pub things: Vec<OutpostThing>,
 }
 
 impl Rows {

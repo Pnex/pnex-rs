@@ -757,6 +757,7 @@ fn action_view(r: &QueryResult, rows: Option<Vec<Value>>) -> Result<OutpostActio
         row_count: r.try_get("", "row_count")?,
         truncated: r.try_get("", "truncated")?,
         rows,
+        things: parsed("things", r.try_get("", "things")?)?,
         duration_ms: r.try_get("", "duration_ms")?,
         created_at: iso(r, "created_at")?.unwrap_or_default(),
         finished_at: iso(r, "finished_at")?,
@@ -765,7 +766,7 @@ fn action_view(r: &QueryResult, rows: Option<Vec<Value>>) -> Result<OutpostActio
 
 const ACTION_COLUMNS: &str = "a.id, a.outpost_id, o.environment, a.name, a.version, a.params, \
      a.requested_by, a.case_id, a.state, a.code, a.row_count, a.truncated, a.duration_ms, \
-     a.created_at, a.finished_at, a.proposal_id";
+     a.created_at, a.finished_at, a.proposal_id, a.things";
 
 pub async fn get_action(
     db: &DatabaseConnection,
@@ -910,7 +911,7 @@ pub async fn finish(
     let done = txn
         .execute_raw(stmt(
             "UPDATE outpost_actions SET state = $3, code = $4, rows = $5, row_count = $6, \
-               truncated = $7, duration_ms = $8, finished_at = now() \
+               truncated = $7, duration_ms = $8, things = $9, finished_at = now() \
              WHERE id = $1 AND outpost_id = $2 AND state = 'claimed'",
             vec![
                 id.into(),
@@ -921,6 +922,7 @@ pub async fn finish(
                 count.into(),
                 (good && result.truncated).into(),
                 duration.into(),
+                json!(result.things).into(),
             ],
         ))
         .await?;

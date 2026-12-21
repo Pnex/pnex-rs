@@ -8,6 +8,7 @@ use pnex_core::ontology::proposal::REASON_MAX;
 use pnex_core::outposts::{
     OutpostActionCreate, OutpostActionView, OutpostProposalCreate, OutpostRead, OutpostView,
 };
+use serde_json::Value;
 
 use super::{model, Ws};
 use crate::api;
@@ -29,6 +30,57 @@ fn widened(win: (i64, i64), reads: &[OutpostActionView]) -> (i64, i64) {
         return win;
     }
     (win.0, last + ((last - win.0) / 20).max(60_000))
+}
+
+/// Longest title and note an event is given from rows; the note takes 4000 in all.
+const TITLE_CHARS: usize = 120;
+const NOTE_CHARS: usize = 3900;
+
+fn cut(s: &str, max: usize) -> String {
+    if s.chars().count() <= max {
+        return s.to_string();
+    }
+    s.chars().take(max).chain(['…']).collect()
+}
+
+/// The event some rows of a read make: its title, its start and end, its note. Its dates are
+/// those of the first column that holds one in every row, else the date of the read. The
+/// note cites the read and keeps the rows, which the read itself loses after a while.
+fn retained(a: &OutpostActionView, rows: &[Value]) -> Option<(String, i64, i64, String)> {
+    let first = rows.first()?.as_object()?;
+    let dates = first.keys().find_map(|k| {
+        rows.iter()
+            .map(|r| model::ms(r.get(k)?.as_str()?))
+            .collect::<Option<Vec<i64>>>()
+    });
+    let (from, to) = match dates {
+        Some(d) => (*d.iter().min()?, *d.iter().max()?),
+        None => (at(a)?, at(a)?),
+    };
+    let words: Vec<&str> = first
+        .values()
+        .filter_map(Value::as_str)
+        .filter(|s| !s.trim().is_empty() && model::ms(s).is_none())
+        .collect();
+    let title = if words.is_empty() {
+        a.name.clone()
+    } else {
+        cut(&words.join(" · "), TITLE_CHARS)
+    };
+    let title = match rows.len() {
+        1 => title,
+        n => format!("{title} (+{})", n - 1),
+    };
+    let lines: Vec<String> = rows.iter().map(Value::to_string).collect();
+    let note = format!(
+        "{} · {} v{} · {}\n{}",
+        a.environment,
+        a.name,
+        a.version,
+        a.created_at,
+        lines.join("\n")
+    );
+    Some((title, from, to, cut(&note, NOTE_CHARS)))
 }
 
 /// Reads the list again; the window only moves when a read was just asked or found.
@@ -89,12 +141,24 @@ pub(super) fn Follow() -> Element {
             }
         }
     });
+    let on_retain = use_callback(move |(read, rows): (OutpostActionView, Vec<Value>)| {
+        let Some((title, from, to, note)) = retained(&read, &rows) else {
+            return;
+        };
+        let mut window = ws.window;
+        let (a, b) = *window.peek();
+        // The fact is often older than the window of the case: show it.
+        window.set((a.min(from - 60_000), b.max(to + 60_000)));
+        ws.create_noted_event(title, from, to, Vec::new(), Some(note));
+        open.set(None);
+    });
     rsx! {
         if let Some(id) = open() {
             ReadDrawer {
                 key: "{id}",
                 id: id.clone(),
                 on_close: move |_| open.set(None),
+                on_retain: ws.can_write.then_some(on_retain),
             }
         }
     }
@@ -278,6 +342,42 @@ fn AskDialog(on_close: Callback<()>, on_asked: Callback<String>) -> Element {
 mod tests {
     use super::*;
 
+    fn read() -> OutpostActionView {
+        serde_json::from_value(serde_json::json!({
+            "id": "a", "outpost_id": "o", "environment": "prod", "name": "events", "version": 1,
+            "params": {}, "requested_by": "user:1", "case_id": "c", "proposal_id": null,
+            "state": "succeeded", "code": null, "row_count": 2, "truncated": false, "rows": null,
+            "duration_ms": 1, "created_at": "1970-01-01T00:10:00Z",
+            "finished_at": "1970-01-01T00:10:00Z",
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn rows_make_an_event_at_their_own_dates_that_cites_the_read() {
+        let row = |at: &str| serde_json::json!({ "at": at, "count": 1, "reason": "Killing" });
+        let rows = [row("1970-01-01T00:02:00Z"), row("1970-01-01T00:01:00Z")];
+        let (title, from, to, note) = retained(&read(), &rows).unwrap();
+        assert_eq!(
+            (title.as_str(), from, to),
+            ("Killing (+1)", 60_000, 120_000)
+        );
+        assert!(note.starts_with("prod · events v1 · 1970-01-01T00:10:00Z\n{"));
+        assert_eq!(note.lines().count(), 3);
+    }
+
+    #[test]
+    fn rows_without_a_date_take_the_one_of_the_read_and_a_long_row_is_cut() {
+        let rows = [serde_json::json!({ "line": "é".repeat(5000), "at": null })];
+        let (title, from, to, note) = retained(&read(), &rows).unwrap();
+        assert_eq!((from, to), (600_000, 600_000));
+        assert_eq!(title.chars().count(), TITLE_CHARS + 1);
+        assert_eq!(note.chars().count(), NOTE_CHARS + 1);
+        let (title, ..) = retained(&read(), &[serde_json::json!({ "n": 1 })]).unwrap();
+        assert_eq!(title, "events");
+        assert!(retained(&read(), &[]).is_none());
+    }
+
     #[test]
     fn the_window_grows_to_show_a_read_and_never_shrinks() {
         let read = |finished: Option<&str>| OutpostActionView {
@@ -295,6 +395,7 @@ mod tests {
             row_count: None,
             truncated: false,
             rows: None,
+            things: Vec::new(),
             duration_ms: None,
             created_at: "1970-01-01T00:10:00Z".into(),
             finished_at: finished.map(Into::into),

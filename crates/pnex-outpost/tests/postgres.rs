@@ -128,6 +128,9 @@ async fn only_the_named_read_gives_rows() {
         ]
     );
     assert!(r.truncated);
+    // The name of the target in the policy, never where it is.
+    let things: Vec<_> = r.things.iter().map(|t| (&*t.kind, &*t.name)).collect();
+    assert_eq!(things, [("postgres", "db")]);
     let text = journal.text();
     assert!(text.contains("action_started") && text.contains(&r.id));
     assert!(!text.contains("\"label\""), "the journal holds no row");

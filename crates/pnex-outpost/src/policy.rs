@@ -86,6 +86,24 @@ pub enum Target {
     Nats(Nats),
 }
 
+impl Target {
+    /// The word of the policy.
+    pub fn kind(&self) -> &'static str {
+        match self {
+            Self::Postgres(_) => "postgres",
+            Self::S3(_) => "s3",
+            Self::Redis(_) => "redis",
+            Self::Kubernetes(_) => "kubernetes",
+            Self::Http(_) => "http",
+            Self::Net(_) => "net",
+            Self::Files(_) => "files",
+            Self::Tool(_) => "tool",
+            Self::Kafka(_) => "kafka",
+            Self::Nats(_) => "nats",
+        }
+    }
+}
+
 /// A Kafka the client runs. The account needs to read the topic, and the group
 /// `pnex-outpost-<environment>-<subscription>`, where the position is kept.
 #[derive(Debug, Clone, Deserialize)]
@@ -467,6 +485,22 @@ pub enum Resource {
     Jobs,
     CronJobs,
     PersistentVolumeClaims,
+}
+
+impl Resource {
+    /// One of them, as the cluster writes it.
+    pub fn kind(self) -> &'static str {
+        match self {
+            Self::Pods => "Pod",
+            Self::Events => "Event",
+            Self::Deployments => "Deployment",
+            Self::StatefulSets => "StatefulSet",
+            Self::DaemonSets => "DaemonSet",
+            Self::Jobs => "Job",
+            Self::CronJobs => "CronJob",
+            Self::PersistentVolumeClaims => "PersistentVolumeClaim",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]

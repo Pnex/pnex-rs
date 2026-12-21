@@ -46,8 +46,8 @@ use pnex_core::ontology::api::{
 };
 use pnex_core::ontology::roles;
 use pnex_core::ontology::{
-    CASE_LEGAL_BASIS, CASE_STATUS, EVENT_OCCURRED, EVENT_ORIGIN, INVOLVES_DETAIL, INVOLVES_ROLE,
-    KIND_CASE, KIND_EVENT, KIND_NOTE, REL_INVOLVES, REL_IN_CASE,
+    CASE_LEGAL_BASIS, CASE_STATUS, EVENT_NOTE, EVENT_OCCURRED, EVENT_ORIGIN, INVOLVES_DETAIL,
+    INVOLVES_ROLE, KIND_CASE, KIND_EVENT, KIND_NOTE, REL_INVOLVES, REL_IN_CASE,
 };
 use pnex_core::resources::{KIND_FLOW, KIND_MAP_PIN};
 use sea_orm::{
@@ -663,6 +663,9 @@ async fn create_event_in<C: ConnectionTrait>(
         EVENT_ORIGIN.into(),
         input.origin.as_deref().unwrap_or("manual").into(),
     );
+    if let Some(note) = &input.note {
+        props.insert(EVENT_NOTE.into(), note.as_str().into());
+    }
     let event = objects::create(
         db,
         org_id,
@@ -809,6 +812,7 @@ pub async fn open(
                 title: input.title.clone(),
                 occurred: instant(t),
                 origin: Some("signal".into()),
+                note: None,
                 attach,
             };
             create_event_in(&txn, org_id, actor, case_id, &event, Map::new()).await?;

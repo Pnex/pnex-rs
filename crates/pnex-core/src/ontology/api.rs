@@ -1424,6 +1424,9 @@ pub struct CaseEventInput {
     pub occurred: Value,
     #[serde(default)]
     pub origin: Option<String>,
+    /// What is established, and from where. 4000 characters at most.
+    #[serde(default)]
+    pub note: Option<String>,
     #[serde(default)]
     pub attach: Vec<CaseAttachInput>,
 }

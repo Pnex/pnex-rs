@@ -552,6 +552,7 @@ pub(crate) async fn event_of<C: ConnectionTrait>(
             title: title.to_string(),
             occurred: occurred(from_ms, vals.get("to_ms").and_then(Value::as_i64)),
             origin: Some("detection".into()),
+            note: None,
             attach: [(wallet, "context"), (market, "context")]
                 .iter()
                 .map(|(id, role)| CaseAttachInput {
@@ -577,6 +578,7 @@ pub(crate) async fn event_of<C: ConnectionTrait>(
             title: title.to_string(),
             occurred: occurred(from_ms, vals.get("to_ms").and_then(Value::as_i64)),
             origin: Some("detection".into()),
+            note: None,
             attach: [(account, "context"), (instrument, "context")]
                 .iter()
                 .map(|(id, role)| CaseAttachInput {
@@ -608,6 +610,7 @@ pub(crate) async fn event_of<C: ConnectionTrait>(
         title: title.to_string(),
         occurred: occurred(from_ms, vals.get("to_ms").and_then(Value::as_i64)),
         origin: Some("detection".into()),
+        note: None,
         attach: refs
             .iter()
             .map(|r| {
@@ -757,6 +760,7 @@ async fn causal_event<C: ConnectionTrait>(
         title: title.to_string(),
         occurred: occurred(from_ms, to_ms),
         origin: Some("detection".into()),
+        note: None,
         attach,
     };
     create_event_in(db, org_id, actor, case_id, &event, props).await
