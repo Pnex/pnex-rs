@@ -141,7 +141,7 @@ OP10 dépend aussi d'OP9, livré.
 | Marchés | Packs `markets` et suivants codés (D523–D546 et suivantes). | `markets-research.md` §7 | MK0 (OpenFIGI, FIRDS), MK3c, ingestion de contenus L2–L8 | P2.35 |
 | Marché du travail | LM0 et pack `labor_market_fr` (BMO, tension). Aucune source d'offres. | `labor-market.md` §7 | LM1, LM3 → LM5. LM2 bloqué. | — |
 | Pièces et documentation | PD0, PD1a–PD1d codés (D960–D971). | `parts-docs.md` §7 | PD2 → PD5 | P2.39 |
-| Chaîne de livraison | PRD proposé (D850–D866), rien de codé. | `software-delivery.md` §7 | Q-SD1 à Q-SD8 d'abord, puis SD0 → SD1 → SD3 → SD4 | P2.23, P2.24, P2.38 |
+| Chaîne de livraison | PRD proposé (D850–D871), rien de codé. | `software-delivery.md` §7 | Q-SD1 à Q-SD8 et Q-SD10 d'abord, puis SD0 → SD1 → SD3 → SD4 | P2.23, P2.24, P2.38 |
 | Carte du code | CM1 et CM2 codés : l'historique git et le code dans des Tables. CM3 codé : questions des agents et des flows. CM4 codé : noms partagés entre dépôts (D1360–D1378). | `code-map.md` §7 | CM5 | P2.59 |
 | Exploitation IT et sécurité | PRD proposé (D1001–D1030). L'outpost est codé (P2.58), la topologie ne l'est pas. | `it-operations.md` | Tickets : TK0 → TK5, sans attendre IT0. Topologie : IT0 → IT2, puis deux pistes en parallèle : exploitation et sécurité. IT8 (applications LLM) après Q-IT8 | P2.23, P2.40, P2.42, P2.58 |
 | Surveillance par abonnement | SV1 (règle d'absence, D1394), SV1b (pipeline bloqué notifié), SV3 (démarrage à chaud, D1395), SV2a et SV2c (Kafka, JetStream et webhook, D1392, D1393) SV2b (`table_consumer`, D1241) et SV5 (détection dans un dossier, D1399) codés. Le reste est proposé (D1391–D1401). | `live-monitoring.md` §7 | SV4, qui attend NB2, puis SV5b | P2.61 |
