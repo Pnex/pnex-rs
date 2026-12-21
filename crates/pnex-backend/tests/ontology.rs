@@ -3084,6 +3084,365 @@ async fn case_board_and_export() {
 
 #[tokio::test]
 #[serial]
+async fn an_imported_pack_keeps_its_page_templates() {
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let other = personal_org(&server, &env.bob).await;
+        let import = |yaml: String| {
+            server
+                .post("/api/v1/ontology/import")
+                .add_header("Authorization", format!("Bearer {}", env.alice))
+                .add_header("X-Org-Id", org.to_string())
+                .bytes(yaml.into_bytes().into())
+        };
+        let pack = |key: &str, version: &str, template: &str, body: &str| {
+            format!(
+                "key: {key}\nname: Field notes\nversion: \"{version}\"\npage_templates:\n  - key: {template}\n    name: Visit\n    body: \"{body}\"\n"
+            )
+        };
+        let (st, p) = call(&server, "POST", "/api/v1/ontology/packs/investigation/install", &env.alice, org, None).await;
+        assert!(st < 300, "{p}");
+        let list = |token: String, org: i64| {
+            let server = &server;
+            async move {
+                let (_, t) = call(server, "GET", "/api/v1/cases/templates?limit=100", &token, org, None).await;
+                t["results"].as_array().unwrap().clone()
+            }
+        };
+        let shipped = list(env.alice.clone(), org).await;
+        assert_eq!(shipped.len(), 5);
+
+        let res = import(pack("field_notes", "1.0.0", "visit_note", "# First")).await;
+        assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+        let rows = list(env.alice.clone(), org).await;
+        assert_eq!(rows[..5], shipped[..]);
+        assert_eq!(rows.len(), 6, "{rows:?}");
+        assert_eq!((&rows[5]["key"], &rows[5]["body"]), (&json!("visit_note"), &json!("# First")));
+
+        // Both ways to start a page take it.
+        let page = Some(json!({"title": "Visit", "template": "visit_note"}));
+        let case = object(&server, &env.alice, org, "case", "Pump trip", json!({"status": "open"})).await;
+        let url = format!("/api/v1/cases/{}/pages", case["id"].as_str().unwrap());
+        for url in [url.as_str(), "/api/v1/docs"] {
+            let (st, d) = call(&server, "POST", url, &env.alice, org, page.clone()).await;
+            assert_eq!(st, 201, "{url}: {d}");
+            let text = format!("/api/v1/docs/{}/text", d["id"].as_str().unwrap());
+            let (st, d) = call(&server, "GET", &text, &env.alice, org, None).await;
+            assert_eq!(st, 200, "{d}");
+            assert!(d.to_string().contains("First"), "{url}: {d}");
+        }
+
+        // Another org neither lists it nor uses it.
+        assert!(list(env.bob.clone(), other).await.is_empty());
+        let (st, d) = call(&server, "POST", "/api/v1/docs", &env.bob, other, page).await;
+        assert_eq!(st, 400, "{d}");
+
+        // A newer version replaces the templates of the older one.
+        let res = import(pack("field_notes", "1.1.0", "visit_report", "# Second")).await;
+        assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+        let rows = list(env.alice.clone(), org).await;
+        assert_eq!(rows.len(), 6, "{rows:?}");
+        assert_eq!((&rows[5]["key"], &rows[5]["body"]), (&json!("visit_report"), &json!("# Second")));
+
+        // A key another pack holds would never be reached; a key is a key.
+        for (key, token) in [("five_whys", "duplicate"), ("Not a key", "invalid")] {
+            let res = import(pack("other_notes", "1.0.0", key, "# X")).await;
+            assert_eq!(res.status_code().as_u16(), 400, "{}", res.text());
+            assert_eq!(res.json::<Value>()["errors"]["fields"]["page_templates.0.key"], token, "{}", res.text());
+        }
+
+        // A pack imported before its definition was kept: the same version brings it back.
+        env.db.execute_unprepared(&format!("UPDATE packs SET definition = NULL WHERE org_id = {org} AND key = 'field_notes'")).await.unwrap();
+        assert_eq!(list(env.alice.clone(), org).await.len(), 5);
+        let res = import(pack("field_notes", "1.1.0", "visit_report", "# Second")).await;
+        assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+        assert_eq!(list(env.alice.clone(), org).await.len(), 6);
+
+        // An import under a shipped key brings its own templates, the shipped pack its own back.
+        let res = import(pack("investigation", "0.0.1", "five_whys", "# Mine")).await;
+        assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+        let rows = list(env.alice.clone(), org).await;
+        assert_eq!(rows.len(), 2, "{rows:?}");
+        assert!(rows.iter().any(|t| t["body"] == "# Mine"), "{rows:?}");
+        let (st, p) = call(&server, "POST", "/api/v1/ontology/packs/investigation/install", &env.alice, org, None).await;
+        assert!(st < 300, "{p}");
+        assert_eq!(list(env.alice.clone(), org).await[..5], shipped[..]);
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn an_imported_pack_is_in_force_whole() {
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let other = personal_org(&server, &env.bob).await;
+        let import = |yaml: String| {
+            server
+                .post("/api/v1/ontology/import")
+                .add_header("Authorization", format!("Bearer {}", env.alice))
+                .add_header("X-Org-Id", org.to_string())
+                .bytes(yaml.into_bytes().into())
+        };
+        let yaml = |version: &str, text: &str| {
+            format!(
+                r#"
+key: field_notes
+name: Field notes
+version: "{version}"
+types:
+  - key: visit
+    name: Visit
+    description: {text}
+    properties: []
+link_types:
+  - {{ key: follows_visit, name: Follows, from_types: [visit], to_types: [visit] }}
+hierarchies:
+  - {{ key: visits, name: Visits, steps: [{{ link: follows_visit }}] }}
+settings:
+  - {{ key: threshold, name: Threshold, kind: number, default: 3, min: 0, max: 10 }}
+causal_pairs:
+  - {{ cause: change.config, effect: alert, max_gap_min: 30, prior: 0.4 }}
+queries:
+  - {{ key: all_visits, name: All visits, sql: "SELECT 1" }}
+"#
+            )
+        };
+        let res = import(yaml("1.0.0", "One visit.")).await;
+        assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+
+        let packs = |token: String, org: i64| {
+            let server = &server;
+            async move {
+                let (_, p) = call(
+                    server,
+                    "GET",
+                    "/api/v1/ontology/packs?limit=100",
+                    &token,
+                    org,
+                    None,
+                )
+                .await;
+                p["results"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|p| p["key"] == "field_notes")
+                    .cloned()
+            }
+        };
+        let row = packs(env.alice.clone(), org).await.expect("listed");
+        assert_eq!(
+            (&row["installed_version"], &row["version"]),
+            (&json!("1.0.0"), &json!("1.0.0"))
+        );
+        let keys: Vec<&str> = row["settings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|s| s["key"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            keys,
+            [
+                "threshold",
+                "causal_change_config_alert_prior",
+                "causal_change_config_alert_max_gap_min"
+            ]
+        );
+        assert!(packs(env.bob.clone(), other).await.is_none());
+
+        // Its settings are the org's to set, and the pack's functions read them.
+        let url = "/api/v1/ontology/packs/field_notes/settings";
+        let values = |v: Value| Some(json!({ "values": v }));
+        let (st, p) = call(
+            &server,
+            "PATCH",
+            url,
+            &env.alice,
+            org,
+            values(json!({"threshold": 7, "causal_change_config_alert_prior": 0.9})),
+        )
+        .await;
+        assert_eq!(st, 200, "{p}");
+        let (st, _) = call(
+            &server,
+            "PATCH",
+            url,
+            &env.alice,
+            org,
+            values(json!({"threshold": 11})),
+        )
+        .await;
+        assert_eq!(st, 400);
+        let (st, _) = call(
+            &server,
+            "PATCH",
+            url,
+            &env.bob,
+            other,
+            values(json!({"threshold": 1})),
+        )
+        .await;
+        assert_eq!(st, 404);
+        use pnex_backend::services::ontology::packs as service;
+        assert_eq!(
+            service::org_settings(&env.db, org).await.unwrap()["field_notes.threshold"],
+            7
+        );
+        assert_eq!(
+            service::setting_value(&env.db, org, "field_notes.threshold")
+                .await
+                .unwrap(),
+            Some(json!(7))
+        );
+        assert_eq!(
+            service::setting_value(&env.db, other, "field_notes.threshold")
+                .await
+                .unwrap(),
+            None
+        );
+        let pairs = service::causal_pairs(&env.db, org).await.unwrap();
+        assert_eq!(
+            (pairs.len(), pairs[0].prior, pairs[0].max_gap),
+            (1, 0.9, 1800)
+        );
+
+        let visit = object(&server, &env.alice, org, "visit", "Monday", json!({})).await;
+        let url = format!(
+            "/api/v1/ontology/objects/{}/hierarchy",
+            visit["id"].as_str().unwrap()
+        );
+        let (st, h) = call(&server, "GET", &url, &env.alice, org, None).await;
+        assert_eq!((st, h["key"].as_str()), (200, Some("visits")), "{h}");
+
+        for (url, id) in [
+            ("/api/v1/analysis/named", "key"),
+            ("/api/v1/named-requests?limit=100", "key"),
+        ] {
+            let (st, q) = call(&server, "GET", url, &env.alice, org, None).await;
+            assert_eq!(st, 200, "{url}: {q}");
+            assert!(
+                q["results"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|q| q[id] == "all_visits"),
+                "{url}: {q}"
+            );
+            let (_, q) = call(&server, "GET", url, &env.bob, other, None).await;
+            assert!(!q.to_string().contains("all_visits"), "{url}: {q}");
+        }
+
+        // An upgrade keeps the org's values and brings the pack's new text: it is no edit
+        // of the org.
+        let res = import(yaml("1.1.0", "A visit on site.")).await;
+        assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+        assert_eq!(
+            service::org_settings(&env.db, org).await.unwrap()["field_notes.threshold"],
+            7
+        );
+        let res = import(yaml("1.2.0", "A visit, on site or not.")).await;
+        assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+        let (_, t) = call(
+            &server,
+            "GET",
+            "/api/v1/ontology/types/visit",
+            &env.alice,
+            org,
+            None,
+        )
+        .await;
+        assert_eq!(t["def"]["description"], "A visit, on site or not.");
+
+        // Writing a query takes its own right, not the schema's alone.
+        let (st, role) = call(
+            &server,
+            "POST",
+            "/api/v1/iam/roles",
+            &env.alice,
+            org,
+            Some(json!({
+                "key": "schema-editor", "name": "Schema editor",
+                "statements": [{ "effect": "allow", "permissions": ["ontology.schema:write"] }]
+            })),
+        )
+        .await;
+        assert_eq!(st, 201, "{role}");
+        common::join_org(
+            &server,
+            &env.alice,
+            &env.bob,
+            org,
+            "bob@example.com",
+            "member",
+        )
+        .await;
+        let (_, me) = call(&server, "GET", "/api/v1/user-info", &env.bob, org, None).await;
+        let (st, a) = call(
+            &server,
+            "POST",
+            "/api/v1/iam/assignments",
+            &env.alice,
+            org,
+            Some(json!({
+                "user_id": me["id"], "role_id": role["id"]
+            })),
+        )
+        .await;
+        assert_eq!(st, 201, "{a} {me}");
+        let as_bob = |yaml: String| {
+            server
+                .post("/api/v1/ontology/import")
+                .add_header("Authorization", format!("Bearer {}", env.bob))
+                .add_header("X-Org-Id", org.to_string())
+                .bytes(yaml.into_bytes().into())
+        };
+        let whole = yaml("1.3.0", "x");
+        let res = as_bob(whole.clone()).await;
+        assert_eq!(res.status_code().as_u16(), 403, "{}", res.text());
+        assert_eq!(res.json::<Value>()["error"], "access-denied");
+        let res = as_bob(
+            whole[..whole.find("queries:").unwrap()]
+                .replace("field_notes", "bob_notes")
+                .replace("visits", "bob_visits")
+                .replace("follows_visit", "follows_bob")
+                .replace("key: visit\n", "key: bob_visit\n")
+                .replace("[visit]", "[bob_visit]"),
+        )
+        .await;
+        assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+
+        // What was left out in silence is now read, so it is checked.
+        let good = yaml("2.0.0", "x");
+        for (from, to, field) in [
+            ("default: 3", "default: 30", "settings.0.default"),
+            ("prior: 0.4", "prior: 4.0", "settings.1.default"),
+            ("SELECT 1", "DELETE FROM t", "queries.0.sql"),
+            (
+                "link: follows_visit",
+                "link: nowhere",
+                "hierarchies.0.steps",
+            ),
+        ] {
+            let res = import(good.replace(from, to)).await;
+            assert_eq!(res.status_code().as_u16(), 400, "{to}: {}", res.text());
+            assert!(
+                res.json::<Value>()["errors"]["fields"][field].is_string(),
+                "{to}: {}",
+                res.text()
+            );
+        }
+        assert_eq!(
+            packs(env.alice.clone(), org).await.unwrap()["version"],
+            "1.2.0"
+        );
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
 async fn case_pages_from_templates_and_conclusion() {
     with_app(|server, env| async move {
         let org = personal_org(&server, &env.alice).await;

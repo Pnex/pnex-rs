@@ -101349,7 +101349,7 @@
     },
     "/api/v1/ontology/import": {
       "post": {
-        "description": "Installs a pack given as YAML text (schema as code): creates or versions its object types, link types and page templates in the org. Its `conversions` say what becomes of the stored values a new version refuses; only a person may import a pack that has some, or that changes a transition kept to a performer (403 `ontology-transition-performer`). Body up to 512 KiB. Org owner or admin only.",
+        "description": "Installs a pack given as YAML text (schema as code): creates or versions its object types, link types and page templates in the org, and brings its hierarchies, settings, causal pairs and named queries. Its `conversions` say what becomes of the stored values a new version refuses; only a person may import a pack that has some, or that changes a transition kept to a performer (403 `ontology-transition-performer`). Body up to 512 KiB. Org owner or admin only.",
         "operationId": "ontology_import",
         "parameters": [
           {
@@ -101413,7 +101413,7 @@
                 }
               }
             },
-            "description": "`ontology-transition-performer`: a machine would change a step kept to a performer · `access-denied` (`args.permission` = `ontology.schema:write`): the caller's role does not grant it"
+            "description": "`ontology-transition-performer`: a machine would change a step kept to a performer; `access-denied`: the pack brings named queries and the caller lacks `named-requests:write` · `access-denied` (`args.permission` = `ontology.schema:write`): the caller's role does not grant it"
           },
           "409": {
             "content": {
@@ -106132,7 +106132,7 @@
     },
     "/api/v1/ontology/packs": {
       "get": {
-        "description": "The packs shipped with the server (ready-made types, link types and page templates) and the version the org installed, if any. Any org member.",
+        "description": "The packs shipped with the server (ready-made types, link types and page templates) and the version the org installed, if any, then the packs the org imported as YAML. Any org member.",
         "operationId": "ontology_packs_list",
         "parameters": [
           {

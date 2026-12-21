@@ -257,6 +257,7 @@ mod m20261221_000271_action_run_proposals;
 mod m20261221_000272_member_attributes;
 mod m20261221_000273_link_end_kind_length;
 mod m20261221_000274_row_policies;
+mod m20261221_000275_pack_definition;
 
 pub struct Migrator;
 
@@ -510,6 +511,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261221_000272_member_attributes::Migration),
             Box::new(m20261221_000273_link_end_kind_length::Migration),
             Box::new(m20261221_000274_row_policies::Migration),
+            Box::new(m20261221_000275_pack_definition::Migration),
         ]
     }
 }
