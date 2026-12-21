@@ -113,6 +113,7 @@ pub fn app_routes() -> AppRoutes {
         .add_route(controllers::detection_rules::routes())
         .add_route(controllers::object_sets::routes())
         .add_route(controllers::processes::routes())
+        .add_route(controllers::row_policies::routes())
         .add_route(controllers::notebooks::routes())
         .add_route(controllers::controls::routes())
         // Custom fluid mixtures (in-process CoolProp).

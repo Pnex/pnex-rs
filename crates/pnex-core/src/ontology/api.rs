@@ -57,6 +57,31 @@ pub struct TransitionRule {
     pub routing: super::proposal::Routing,
 }
 
+/// Who reads the objects of a type (D1442): a member whose `attribute` holds the value of
+/// `property`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct RowPolicyInput {
+    /// An enum or a reference of the type, never a free text.
+    pub property: String,
+    /// Key of an attribute of the members, e.g. `region`.
+    pub attribute: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct RowPolicyView {
+    pub type_key: String,
+    pub property: String,
+    pub attribute: String,
+    /// Objects without a value: only owners and admins read them.
+    pub without_value: i64,
+    /// Tables of the pipelines that write these objects. The policy does not protect them:
+    /// mark them (governance.md D798).
+    pub tables: Vec<String>,
+}
+
 /// What the org set on the processes of one object type, kept outside the type and its pack.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TransitionRules {

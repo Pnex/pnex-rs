@@ -563,6 +563,91 @@ async fn custom_roles_teams_and_assignments() {
                 "{e}"
             );
 
+            // The row policy of a type: an enum or a reference, set by an admin.
+            let ty = serde_json::json!({ "def": { "key": "test_site", "name": "Site",
+                "properties": [
+                    { "key": "region", "kind": "enum", "values": ["north", "south"] },
+                    { "key": "note", "kind": "text" }
+                ] } });
+            let (s, e) = call(
+                &server,
+                "POST",
+                "/api/v1/ontology/types",
+                &alice,
+                org,
+                Some(ty),
+            )
+            .await;
+            assert_eq!(s, 201, "{e}");
+            for properties in [
+                serde_json::json!({ "region": "north" }),
+                serde_json::json!({}),
+            ] {
+                let site = serde_json::json!({ "type_key": "test_site", "title": "Site",
+                    "properties": properties });
+                let path = "/api/v1/ontology/objects";
+                let (s, e) = call(&server, "POST", path, &alice, org, Some(site)).await;
+                assert_eq!(s, 201, "{e}");
+            }
+            let policies = "/api/v1/iam/row-policies";
+            let of_site = format!("{policies}/test_site");
+            let policy = |property: &str, attribute: &str| {
+                Some(serde_json::json!({ "property": property, "attribute": attribute }))
+            };
+            for (body, field) in [
+                (policy("note", "region"), "property"),
+                (policy("gone", "region"), "property"),
+                (policy("region", "Not a key"), "attribute"),
+            ] {
+                let (s, e) = call(&server, "PUT", &of_site, &alice, org, body).await;
+                assert_eq!(
+                    (s, e["errors"]["fields"][field].as_str()),
+                    (400, Some("invalid")),
+                    "{e}"
+                );
+            }
+            let (s, _) = call(
+                &server,
+                "PUT",
+                &of_site,
+                &bob,
+                org,
+                policy("region", "region"),
+            )
+            .await;
+            assert_eq!(s, 403);
+            let (s, _) = call(&server, "GET", policies, &bob, org, None).await;
+            assert_eq!(s, 403);
+            let (s, p) = call(
+                &server,
+                "PUT",
+                &of_site,
+                &carol,
+                org,
+                policy("region", "region"),
+            )
+            .await;
+            assert_eq!((s, p["without_value"].as_i64()), (200, Some(1)), "{p}");
+            let (s, l) = call(&server, "GET", policies, &alice, org, None).await;
+            assert_eq!((s, &l["results"][0]), (200, &p), "{l}");
+            let none = format!("{policies}/unknown");
+            let (s, _) = call(
+                &server,
+                "PUT",
+                &none,
+                &alice,
+                org,
+                policy("region", "region"),
+            )
+            .await;
+            assert_eq!(s, 404);
+            let (s, _) = call(&server, "DELETE", &of_site, &bob, org, None).await;
+            assert_eq!(s, 403);
+            for status in [204, 404] {
+                let (s, _) = call(&server, "DELETE", &of_site, &alice, org, None).await;
+                assert_eq!(s, status);
+            }
+
             // A custom role never holds access management.
             let (s, e) = call(
                 &server,

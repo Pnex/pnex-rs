@@ -39,6 +39,7 @@ pub mod proposals;
 pub mod query;
 pub mod recurrence;
 pub mod redact;
+pub mod row_policies;
 pub mod series;
 pub mod transition_rules;
 pub mod transitions;
