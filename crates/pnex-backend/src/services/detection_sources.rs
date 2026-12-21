@@ -11,6 +11,7 @@ use pnex_core::ontology::proposal::{
 };
 use pnex_core::provenance::Provenance;
 use pnex_core::text_diff;
+use pnex_detect::atr::{to_sigma, HIDDEN};
 use pnex_detect::Rule;
 use sea_orm::{ConnectionTrait, DatabaseConnection, DbErr, TransactionTrait};
 use serde_json::{json, Map, Value};
@@ -82,7 +83,8 @@ pub async fn write(
     let mut out = Written::default();
     let mut seen: HashSet<(String, String)> = HashSet::new();
     let mut files = Vec::new();
-    for (i, r) in rows.iter().enumerate() {
+    let rewritten = from_atr(org_id, rows).await?;
+    for ((i, r), atr) in rows.iter().enumerate().zip(rewritten) {
         let row = i + 1;
         let text = |k: &str| r.get(k).and_then(Value::as_str).unwrap_or_default();
         let (repo, path, rule) = (text("repo"), text("path"), text("text"));
@@ -90,6 +92,14 @@ pub async fn write(
             out.refuse(row, path, "required");
             continue;
         }
+        let rule = match &atr {
+            None => rule,
+            Some(Ok(sigma)) => sigma,
+            Some(Err(token)) => {
+                out.refuse(row, path, token);
+                continue;
+            }
+        };
         let id = sigma_id(rule).unwrap_or_else(|| path.to_string());
         if !seen.insert((repo.to_string(), id.clone())) {
             out.refuse(row, path, "duplicate");
@@ -100,7 +110,9 @@ pub async fn write(
         let hidden = r
             .get("masked")
             .map(|m| m.as_str().map_or(m.to_string(), str::to_string));
-        if hidden.as_deref() != Some("0") {
+        // An ATR file keeps its cases beside its patterns: only a pattern it hid matters.
+        let whole = atr.is_some() && !rule.contains(HIDDEN);
+        if hidden.as_deref() != Some("0") && !whole {
             out.refuse(row, path, "masked");
             continue;
         }
@@ -190,6 +202,26 @@ pub async fn write(
         }
     }
     txn.commit().await?;
+    Ok(out)
+}
+
+/// The rules of ATR in the words of Sigma (D1477), each with its cases played; `None` for a
+/// file that is not one of theirs.
+async fn from_atr(
+    org_id: i64,
+    rows: &[Map<String, Value>],
+) -> Result<Vec<Option<Result<String, &'static str>>>, DetectionError> {
+    let mut out = Vec::with_capacity(rows.len());
+    for part in rows.chunks(TURN_RULES) {
+        let texts: Vec<String> = part
+            .iter()
+            .map(|r| r.get("text").and_then(Value::as_str).unwrap_or_default())
+            .map(str::to_string)
+            .collect();
+        let work = move || texts.iter().map(|t| to_sigma(t)).collect::<Vec<_>>();
+        let read = rule_turn::run(org_id, work).await;
+        out.extend(read.ok_or(DetectionError::Busy)?);
+    }
     Ok(out)
 }
 

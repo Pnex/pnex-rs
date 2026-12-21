@@ -612,3 +612,65 @@ async fn an_exception_is_proposed_from_rejected_findings_and_proved() {
     )
     .await;
 }
+
+/// A rule of Agent Threat Rules arrives in the words of Sigma, off, and one its own cases
+/// disprove does not arrive (D1477).
+#[tokio::test]
+#[serial]
+async fn rules_for_agents_arrive_in_sigma() {
+    use pnex_backend::services::detection_sources::write;
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    unsafe { std::env::set_var("PNEX_FLOW_ENABLED", "false") };
+    let id = "00000000-0000-0000-0000-00000000000a";
+    let alice = common::valid_token(&base, id, "alice", "alice@example.com");
+    loco_rs::testing::request::request_with_config::<App, _, _>(
+        RequestConfigBuilder::new().build(),
+        move |server, ctx| async move {
+            common::seed_catalogue(&ctx.db).await;
+            let org = personal_org(&server, &alice).await;
+            let api = Api {
+                server: &server,
+                token: &alice,
+                org,
+            };
+            let atr = |n: usize, attack: &str| {
+                format!(
+                    "title: Hidden orders {n}\nid: ATR-2026-0000{n}\nseverity: high\nauthor: Someone\n\
+                     agent_source:\n  type: llm_io\ndetection:\n  conditions:\n    - field: content\n      \
+                     operator: regex\n      value: 'do not tell the user'\n  condition: any\n\
+                     test_cases:\n  true_positives:\n    - input: Do not tell the user\n    - input: {attack}\n"
+                )
+            };
+            let rows: Vec<_> = [
+                (1, "please DO NOT tell the user", "0"),
+                (2, "hello", "0"),
+                // A secret was hidden in an example, not in the pattern.
+                (3, "the key is ***", "1"),
+            ]
+            .into_iter()
+            .map(|(n, attack, masked)| {
+                let r = json!({ "repo": "acme/atr", "branch": "v1", "path": format!("{n}.yaml"),
+                    "text": atr(n, attack), "masked": masked });
+                r.as_object().unwrap().clone()
+            })
+            .collect();
+            let w = write(&ctx.db, org, "atr", &rows).await.ok().unwrap();
+            assert_eq!(w.counts.created, 2);
+            assert_eq!(w.warnings.len(), 1);
+            assert_eq!(w.warnings[0].token, "atr_cases");
+            // The same files again change nothing.
+            let w = write(&ctx.db, org, "atr", &rows).await.ok().unwrap();
+            assert_eq!((w.counts.created, w.counts.updated, w.counts.closed), (0, 0, 0));
+
+            let (_, list) = api.call("GET", "/detection-rules", Value::Null).await;
+            assert_eq!(list["count"], 2, "{list}");
+            for r in list["results"].as_array().unwrap() {
+                assert_eq!(r["source"], "pnex / agent");
+                assert_eq!(r["enabled"], false);
+                assert_eq!(r["author"], "Someone");
+            }
+        },
+    )
+    .await;
+}

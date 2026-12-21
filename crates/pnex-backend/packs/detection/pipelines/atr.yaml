@@ -1,0 +1,26 @@
+# The rules of the last version Agent Threat Rules published (MIT licence): prompt injection,
+# poisoned tools, leaked secrets. The write turns each into a Sigma rule and plays the cases
+# of its author; one that cannot be taken is told with its reason.
+key: atr
+name: AI agent rules (ATR)
+steps:
+  - connector:
+      as: raw
+      name: atr_rules
+      git: { repositories: [Agent-Threat-Rule/agent-threat-rules.git], latest_tag: "v*", contents: true }
+  - read: { as: files, from: raw, format: code, records: contents }
+  - sql:
+      as: rules
+      sql: |
+        SELECT repo, branch, path, text, masked FROM files
+        WHERE path LIKE 'rules/%.yaml' AND NOT text LIKE '%status: deprecated%'
+  - write: { from: rules, detections: {} }
+tests:
+  - name: the rules of the tag, not the files beside them nor the deprecated ones
+    given: { "connector:raw": atr_rules.bundle }
+    expect:
+      files: { rows: 3 }
+      rules:
+        rows: 1
+        contains:
+          - { path: rules/prompt-injection/hidden.yaml, branch: v1.0.0, masked: 0 }

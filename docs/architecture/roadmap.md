@@ -337,7 +337,7 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `operational-platform.md` §10 | 3 | Q-O2, Q-O4, Q-O5 | OP6, OP10, OP1 (Q-O3 reportée) |
 | `it-operations.md` | 2 | Q-IT8, Q-IT9 | IT8 (Q-IT8, Q-IT9) |
 | `live-monitoring.md` §7 | 1 | Q-SV2 | aucun |
-| `detection-rules.md` §7 | 3 | Q-DR2, Q-DR3, Q-DR4 | DR8 (Q-DR3) |
+| `detection-rules.md` §7 | 2 | Q-DR2, Q-DR4 | Agents `hosted` et clients MCP |
 | `mail.md` §7 | 4 | Q-M1, Q-M2, Q-M4, Q-M5 | M4 (Q-M4) ; trois défauts à confirmer |
 | `markets-research.md` §7 | 10 | Q-MK1 → Q-MK4, Q-IN1 → Q-IN4 | aucun ; deux licences (ACLED, HistData) |
 | `partners.md` §7 | 9 | Q-PW1, Q-PW2, Q-PW5, Q-N2, Q-N5, Q-N9 → Q-N12 | aucun ; défauts tenus |

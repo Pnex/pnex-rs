@@ -7,6 +7,7 @@ pub mod agent_gate;
 pub mod agent_gateway;
 pub mod agent_ops;
 pub mod agent_runs;
+pub mod agent_watch;
 pub mod agents;
 pub mod ai;
 pub mod ai_instructions;

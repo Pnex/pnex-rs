@@ -378,7 +378,7 @@ async fn decide(
         Ok(p) => p,
         Err(e) => return onto_error(e),
     };
-    if let Some(perm) = pack.and_then(|p| validate_permission(&p)) {
+    if let Some(perm) = pack.and_then(|p| proposals::validate_permission(&p)) {
         if !org.can(perm) {
             return Err(crate::auth::access_denied(perm));
         }
@@ -662,14 +662,6 @@ async fn shown(ctx: &AppContext, org: &OrgContext, mut v: ProposalView) -> Resul
         Err(e) => return super::ontology::onto_error(e),
     }
     format::json(v)
-}
-
-/// The `<pack>:validate` permission, when the registry declares one for the pack.
-fn validate_permission(pack: &str) -> Option<&'static str> {
-    pnex_api_contract::iam::PERMISSIONS
-        .iter()
-        .map(|(p, _)| *p)
-        .find(|p| p.strip_suffix(":validate") == Some(pack))
 }
 
 /// An internal agent's write (D785): its exact arguments, run with the decider's rights.

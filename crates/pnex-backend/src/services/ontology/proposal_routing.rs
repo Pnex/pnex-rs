@@ -17,8 +17,8 @@ fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
     Statement::from_sql_and_values(DatabaseBackend::Postgres, sql, values)
 }
 
-/// Refuses delays out of order and anyone who is not of the org. A validator agent reads a
-/// tool call only (`agents`, D563).
+/// Refuses delays out of order and anyone who is not of the org. A validator agent is named
+/// by a setting of the org only (`agents`, D563).
 pub async fn check<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
@@ -106,7 +106,8 @@ pub async fn check_assignee<C: ConnectionTrait>(
                 Ok(agent) => {
                     exists(
                         db,
-                        "SELECT 1 AS x FROM agents WHERE org_id = $1 AND id = $2",
+                        "SELECT 1 AS x FROM agents WHERE org_id = $1 AND id = $2 \
+                           AND spec->>'level' = 'internal'",
                         vec![org_id.into(), agent.into()],
                     )
                     .await?
@@ -482,13 +483,16 @@ pub async fn sweep<C: ConnectionTrait>(db: &C) -> Result<Swept> {
 
 /// The sweep, once a minute.
 pub fn spawn(ctx: &AppContext) {
-    let db = ctx.db.clone();
+    let ctx = ctx.clone();
     tokio::spawn(async move {
         let mut tick = tokio::time::interval(Duration::from_secs(60));
         loop {
             tick.tick().await;
-            if let Err(e) = sweep(&db).await {
+            if let Err(e) = sweep(&ctx.db).await {
                 tracing::warn!(error = %e, "proposal routing sweep stopped");
+            }
+            if let Err(e) = crate::services::agent_gate::hand_waiting(&ctx).await {
+                tracing::warn!(error = %e, "proposals not handed to their validators");
             }
         }
     });

@@ -74,6 +74,7 @@ impl Unseen {
 }
 
 pub struct RuleSet {
+    left_out: usize,
     engine: Engine,
     /// `<id>@<version>` of each rule.
     names: Vec<String>,
@@ -330,6 +331,7 @@ impl RuleSet {
         let mut engine = Engine::new();
         engine.extend_compiled_rules(compiled);
         let set = Self {
+            left_out: wrong.len(),
             engine,
             names,
             keys,
@@ -347,6 +349,11 @@ impl RuleSet {
 
     pub fn is_empty(&self) -> bool {
         self.names.is_empty()
+    }
+
+    /// Rules given that cannot run, such as those past the memory a set may take.
+    pub fn left_out(&self) -> usize {
+        self.left_out
     }
 
     pub fn chains(&mut self) -> Option<&mut Chains> {

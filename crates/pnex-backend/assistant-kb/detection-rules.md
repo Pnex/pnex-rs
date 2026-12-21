@@ -6,7 +6,7 @@ pages: /detection-rules, /detection-rules/coverage
 nodes:
 err_codes: outpost-detections-closed, hook-rules-slow, detection-rules-busy, detection-rules-changed, detection-rule-invalid, detection-rule-not-found, detection-rule-key-taken, detection-rule-version-conflict, detection-rule-limit
 tools: list_detection_rules, get_detection_rule, test_detection_rule, create_detection_rule, update_detection_rule, list_rejected_findings, propose_detection_exception
-tags: detection, règle de détection, sigma, sigmahq, siem, soc, security, sécurité, attack, mitre, log, journal, threat, menace, yaml
+tags: prompt injection, atr, ai agent, detection, règle de détection, sigma, sigmahq, siem, soc, security, sécurité, attack, mitre, log, journal, threat, menace, yaml
 ---
 A detection rule describes a suspicious event, in the public Sigma format. Open **Automation › Detection rules**. Everyone reads them; a member creates, edits, turns on and deletes.
 
@@ -56,7 +56,10 @@ The licence of the public Sigma rules asks to keep their author: PneX shows it b
 
 **ATT&CK coverage.** **Detection rules › ATT&CK coverage** shows the techniques of MITRE ATT&CK by tactic. Each has a state: *Covered* (a rule is on and its source sent what it reads in the last 24 hours), *Blind* (a rule is on, but its source is silent or lacks a field), *Available* (its rules are all off) or *No rule*. Click a technique to see its rules. The techniques come from the import **ATT&CK techniques** of the pack Detection rules.
 
+**Watch the AI agents.** A rule with `logsource: { product: pnex, service: agent }` reads the assistant and the internal agents of the organization: the task of an agent, each tool call (`tool_name`, `tool_args`) and each text a tool gives back (`tool_response`, `content`). No stream to set up: turned on, it watches. When it finds something, nothing is stopped, but each later write of that run waits for a person, whatever the agent may do alone, and the proposal names the rule and its author. The pack Detection rules brings the public rules of Agent Threat Rules with the import **AI agent rules (ATR)**, each off. PneX writes them in Sigma and plays the examples of their author first; the history of the pipeline names those it does not take. Turn on a few at first: these rules look for words, so a text that only speaks of an attack may match. An agent that runs in a sandbox (**Hosted**) and an MCP client are not watched.
+
 ## Troubleshooting
+- **Every write of an agent waits for a person.** The proposal says which detection rule found something, or that some rules could not run: the rules for agents share 128 MB, and all the public ones do not fit together, so turn on fewer. If what a rule found is expected, add an exception or turn it off.
 - **The coverage page is empty.** Install the pack Detection rules, then run its import ATT&CK techniques.
 - **A technique stays blind.** Its rule is on, but no stream sent events in the last 24 hours, or the stream never sent a field the rule reads. Open the stream and read **Fields never seen in these events**.
 - ***detection-rule-invalid*.** The message names the place and gives the words of the Sigma reader. "One rule" means that the text holds several rules or chains, or a filter.
