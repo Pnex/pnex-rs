@@ -94,8 +94,21 @@ fn cap(text: &str) -> (&str, bool) {
 pub fn diff(old: &str, new: &str) -> TextDiff {
     let (old, t1) = cap(old);
     let (new, t2) = cap(new);
-    let a = paragraphs(old);
-    let b = paragraphs(new);
+    between(paragraphs(old), paragraphs(new), t1 || t2)
+}
+
+/// Line by line, for a code or a YAML: how far a line starts carries its meaning.
+pub fn diff_lines(old: &str, new: &str) -> TextDiff {
+    let (old, t1) = cap(old);
+    let (new, t2) = cap(new);
+    let lines = |t: &str| {
+        let kept = t.lines().map(str::trim_end).filter(|l| !l.is_empty());
+        kept.map(str::to_string).collect()
+    };
+    between(lines(old), lines(new), t1 || t2)
+}
+
+fn between(a: Vec<String>, b: Vec<String>, cut: bool) -> TextDiff {
     let head = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
     let tail = a[head..]
         .iter()
@@ -103,7 +116,7 @@ pub fn diff(old: &str, new: &str) -> TextDiff {
         .zip(b[head..].iter().rev())
         .take_while(|(x, y)| x == y)
         .count();
-    let mut truncated = t1 || t2;
+    let mut truncated = cut;
     let mut am = &a[head..a.len() - tail];
     let mut bm = &b[head..b.len() - tail];
     if am.len() > PARAGRAPHS_MAX || bm.len() > PARAGRAPHS_MAX {
@@ -216,6 +229,15 @@ mod tests {
             (Some(3), vec!["Nouveau : en ligne".to_string()])
         );
         assert_eq!(d.summary(), "+1 -1 ~1");
+    }
+
+    #[test]
+    fn a_line_keeps_how_far_it_starts() {
+        let d = diff_lines("a:\n  b: 1\n\n", "a:\nb: 1  \n  c: 2\n");
+        assert_eq!(d.hunks[0].before, ["  b: 1"]);
+        assert_eq!(d.hunks[0].after, ["b: 1"]);
+        assert_eq!(d.hunks[1].after, ["  c: 2"]);
+        assert!(diff_lines("a:\n  b", "a:\n  b\n").hunks.is_empty());
     }
 
     #[test]
