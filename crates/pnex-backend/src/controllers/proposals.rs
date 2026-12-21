@@ -592,6 +592,16 @@ async fn decide_now(
                 pnex_core::err_codes::FIELD_INVALID,
             ));
         }
+        // The decider writes the object: a marking they are not cleared for stops them.
+        let asked = match crate::services::ontology::proposals::get(&ctx.db, org.org.id, id).await {
+            Ok(p) => p.refs.first().and_then(|r| r.id.parse().ok()),
+            Err(e) => return onto_error(e),
+        };
+        if let Some(object) = asked {
+            if let Some(refused) = super::ontology::hidden_object(ctx, org, object).await {
+                return refused;
+            }
+        }
         let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
         let (who, by) = (actor(org), super::ontology::display_name(org));
         let accepted = crate::services::ontology::actions::accept(

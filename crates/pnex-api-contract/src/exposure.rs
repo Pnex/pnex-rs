@@ -688,6 +688,8 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "devices_ota_deploy",
             "edge_lan_scan",
             "ml_models_test_live",
+            // Once accepted, it may start a deployed flow.
+            "ontology_objects_ask_action",
             "ontology_objects_invoke_action",
         ],
     ),

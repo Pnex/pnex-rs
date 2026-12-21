@@ -91,6 +91,7 @@ fn onto_error(e: OntologyError) -> ToolError {
             )
         }
         OntologyError::TypeInUse => coded(c::ONTOLOGY_TYPE_IN_USE, "the type is still in use".into(), None),
+        OntologyError::AsksFull { cap } => coded(c::ONTOLOGY_ASKS_FULL, format!("{cap} actions asked by this caller already wait for a person"), Some(json!({ "cap": cap }))),
         OntologyError::SetInUse { names } => coded(
             c::ONTOLOGY_SET_IN_USE,
             format!("the object set is still used by {}", names.join(", ")),

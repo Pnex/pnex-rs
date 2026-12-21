@@ -224,6 +224,28 @@ async fn accept<C: ConnectionTrait>(
     proposals::decided_changes(db, org_id, actor, &done, ProposalStatus::Accepted).await
 }
 
+/// Accepts the proposal of an action that writes nothing itself: its flows are the whole
+/// action, so `send` runs before the commit, and a failure leaves the proposal open.
+pub async fn accept_sent(
+    db: &DatabaseConnection,
+    org_id: i64,
+    actor: &Actor,
+    (id, d): (Uuid, &ProposalDecision),
+    object_id: Uuid,
+    send: impl std::future::Future<Output = Result<()>>,
+) -> Result<()> {
+    changes::deferred(async {
+        let txn = db.begin().await?;
+        let row = locked(&txn, org_id, object_id).await?;
+        accept(&txn, org_id, actor, id, row.version, d).await?;
+        send.await?;
+        txn.commit().await?;
+        changes::flush();
+        Ok(())
+    })
+    .await
+}
+
 /// Applies the declared writes of `action` in one transaction and keeps the run. The
 /// conditions are read again on the locked object: it may have changed since the dialog.
 /// With `accepts`, the run is the proposal `run_id`, accepted with the writes or not at all.

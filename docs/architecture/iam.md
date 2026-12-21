@@ -330,7 +330,10 @@ flowchart TD
 
 - `X-Org-Id` est facultatif. L'org est celle du compte.
 - Un compte de service lit (`*:read`, jamais `iam`). Il écrit seulement les permissions de
-  `SERVICE_WRITES` : `market-decisions:write` (`markets-research.md` D891) et `manifests:apply`.
+  `SERVICE_WRITES` : `market-decisions:write` (`markets-research.md` D891), `manifests:apply` et
+  `ontology.actions:ask`.
+- `ontology.actions:ask` dépose une proposition qu'une personne accepte (`ontology.md` D1438). Elle
+  n'écrit aucun objet et ne lance aucun flow.
 - `manifests:apply` dépose un lancement de manifestes (`api.md` D1355). Si le compte est réglé ainsi, le
   serveur rejoue lui-même les écritures au nom du compte, avec ses rôles, jamais sur `iam`. Le
   rejeu porte l'extension `ManifestWriter`, que rien de reçu du réseau ne peut poser. Il relit la
@@ -594,4 +597,4 @@ Reste à faire :
 Questions ouvertes (choix de Shan) :
 - **Compte de service qui écrit pour un SaaS tiers** (`partners.md` D300) : objets, liens et
   actions bornés aux types d'un pack, sans IAM, suppression, deploy ni action physique. Aujourd'hui,
-  `SERVICE_WRITES` n'ouvre que `market-decisions:write`.
+  un compte de service demande une action (`ontology.actions:ask`), mais n'écrit aucun objet.

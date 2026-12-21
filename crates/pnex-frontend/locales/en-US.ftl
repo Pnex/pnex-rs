@@ -5235,6 +5235,7 @@ err-ontology-already-exists = This already exists (same type key, or the same li
 err-ontology-pack-key-taken = The organization already has its own { $keys }: the pack cannot replace them.
 err-ontology-version-conflict = Someone changed it in the meantime (version { $current }): reload, then redo your change.
 err-ontology-type-in-use = This type is still in use (live objects, references or links): archive them or remove the references first.
+err-ontology-asks-full = { $cap } actions asked by this account already wait for a person. Decide on them in To validate, then ask again.
 err-ontology-set-in-use = This object set is still used by { $names }. Choose another set there, or remove the choice, then delete it.
 err-ontology-type-breaking = This change would make stored values wrong: { $properties }. Say what becomes of them, then save again.
 err-ontology-write-forbidden = Your role cannot change objects of this type.

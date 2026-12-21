@@ -72,6 +72,9 @@ pub enum OntologyError {
     /// Rules, deployed flows, dashboards or applications name the object set (D1441).
     #[error("object set in use: {}", names.join(", "))]
     SetInUse { names: Vec<String> },
+    /// Too many actions of this caller wait for a person (D1438).
+    #[error("too many asked actions wait")]
+    AsksFull { cap: i64 },
     /// Stored values would become wrong and no conversion says what becomes of them (D1437).
     #[error(
         "type breaking: {}",

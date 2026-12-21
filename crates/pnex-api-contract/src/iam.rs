@@ -37,8 +37,13 @@ pub enum Access {
 
 /// The only writes a service account may make (markets-research.md D891):
 /// adds, never a change, a deletion or a physical act.
-/// and filing manifests, which the org decides on (api.md D1355).
-pub const SERVICE_WRITES: &[&str] = &["market-decisions:write", "manifests:apply"];
+/// and filing manifests, which the org decides on (api.md D1355), and asking for an action,
+/// which a person decides on (ontology.md D1438).
+pub const SERVICE_WRITES: &[&str] = &[
+    "market-decisions:write",
+    "manifests:apply",
+    "ontology.actions:ask",
+];
 
 /// Every permission, with the lowest managed role that holds it.
 pub const PERMISSIONS: &[(&str, Level)] = &[
@@ -219,6 +224,7 @@ pub const PERMISSIONS: &[(&str, Level)] = &[
     ("notify:write", Level::Member),
     // Their own saved filters (D1440); a set of the org also takes `ontology:write`.
     ("ontology.filters:delete", Level::Viewer),
+    ("ontology.actions:ask", Level::Member),
     ("ontology.filters:write", Level::Viewer),
     ("ontology.personal:read", Level::Viewer),
     ("ontology.schema:delete", Level::Admin),
@@ -1256,6 +1262,10 @@ pub const OPERATIONS: &[(&str, Access)] = &[
         Access::Org("ontology:write"),
     ),
     ("ontology_action_runs_undo", Access::Org("ontology:write")),
+    (
+        "ontology_objects_ask_action",
+        Access::Org("ontology.actions:ask"),
+    ),
     ("ontology_objects_get", Access::Org("ontology:read")),
     ("ontology_objects_graph", Access::Org("ontology:read")),
     ("ontology_objects_hierarchy", Access::Org("ontology:read")),

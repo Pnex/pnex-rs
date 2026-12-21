@@ -660,6 +660,8 @@ pub const ONTOLOGY_VERSION_CONFLICT: &str = "ontology-version-conflict";
 pub const ONTOLOGY_TYPE_IN_USE: &str = "ontology-type-in-use";
 /// Rules, deployed flows, dashboards or applications name the object set (D1441); `args.names`.
 pub const ONTOLOGY_SET_IN_USE: &str = "ontology-set-in-use";
+/// Too many actions asked by one machine wait for a person; `args.cap`.
+pub const ONTOLOGY_ASKS_FULL: &str = "ontology-asks-full";
 /// Stored values would become wrong and no conversion says what becomes of them (D1437);
 /// `args.properties`, `args.breaking`.
 pub const ONTOLOGY_TYPE_BREAKING: &str = "ontology-type-breaking";
@@ -1552,6 +1554,7 @@ pub const ALL: &[&str] = &[
     ONTOLOGY_VERSION_CONFLICT,
     ONTOLOGY_TYPE_IN_USE,
     ONTOLOGY_SET_IN_USE,
+    ONTOLOGY_ASKS_FULL,
     ONTOLOGY_TYPE_BREAKING,
     ONTOLOGY_WRITE_FORBIDDEN,
     ONTOLOGY_SYSTEM_READ_ONLY,

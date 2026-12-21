@@ -1524,8 +1524,11 @@ Choix de Shan, qui modifie D183. Une action déclare des écritures et des condi
 - Le serveur relit les conditions sur l'objet verrouillé, dans la transaction. `{"unlink": "<lien>"}` ferme les liens ouverts de ce type.
 - Les liens se ferment avant que les nouveaux s'ouvrent : un lien à une seule cible peut donc changer de cible.
 - La section « Actions » de la page d'un type règle les paramètres, les conditions et les écritures. Un type système n'a pas cette section (D176).
-- Une machine qui lance une action à écritures dépose une seule proposition, de `kind: action_run`. La réponse porte `proposed: true`, et `invocation_id` nomme la proposition. Rien n'est écrit.
-- La machine doit remplir les conditions elle aussi. Le serveur les vérifie avant de déposer la proposition, puis pour la personne qui décide.
+- Un compte de service demande une action par `POST …/actions/{key}/ask` (permission `ontology.actions:ask`, choix de Shan du 2026-12-21). Il n'écrit et ne lance jamais rien. Une action sans écriture suit la même voie : ses flows partent à l'acceptation.
+- Un client IA qui lance une action à écritures dépose la même proposition, de `kind: action_run`. La réponse porte `proposed: true`, et `invocation_id` nomme la proposition. Rien n'est écrit.
+- Le serveur vérifie les conditions avant de déposer la proposition, puis pour la personne qui décide. Une condition qui lit le rôle ou les équipes d'un compte de service attend cette personne.
+- Un compte a 500 demandes ouvertes au plus. Au-delà, la réponse est 409 `ontology-asks-full`.
+- Un objet marqué refuse l'action, sa vérification et sa demande à qui n'a pas l'habilitation (`marking-required`).
 - Seule une personne accepte. L'action entière s'exécute avec ses droits, en une transaction avec l'acceptation.
 - Si l'objet ou la définition de l'action a changé depuis la demande, l'acceptation reçoit 409 `ontology-version-conflict`.
 - La proposition expire après 7 jours. La même demande rend la proposition ouverte, ou celle qu'une personne a refusée, tant qu'elle n'a pas expiré.

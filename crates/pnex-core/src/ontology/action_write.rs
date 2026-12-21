@@ -141,6 +141,12 @@ pub fn resolve(value: &Value, params: &Map<String, Value>) -> Value {
 }
 
 impl ActionCondition {
+    /// One of its filters names who runs the action.
+    pub fn reads_caller(&self) -> bool {
+        let mut all = self.all.iter().chain(&self.any).chain(&self.none);
+        all.any(|f| [ME_ROLE, ME_TEAMS].contains(&f.key.as_str()))
+    }
+
     /// A filter that names an empty parameter has no answer: the condition fails, or an
     /// empty field would lift it (`ne`, or a filter of `none`).
     pub fn holds(

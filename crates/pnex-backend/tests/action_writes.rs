@@ -461,3 +461,73 @@ async fn a_condition_names_the_team_that_may_act() {
     )
     .await;
 }
+
+#[tokio::test]
+#[serial]
+async fn a_service_account_asks_for_an_action_and_never_runs_one() {
+    with_app(|server, alice, _| async move {
+        let o = seed(&server, &alice).await;
+        let post = async |path: &str, token: &str, body: Value| {
+            let path = format!("/api/v1{path}");
+            call(&server, "POST", &path, token, o.id, Some(body)).await
+        };
+        let (_, sa) = post("/iam/service-accounts", &alice, json!({ "name": "script" })).await;
+        let id = sa["id"].as_str().unwrap();
+        let expires = (chrono::Utc::now() + chrono::Duration::days(1)).to_rfc3339();
+        let keys = format!("/iam/service-accounts/{id}/keys");
+        let (_, key) = post(&keys, &alice, json!({ "expires_at": expires })).await;
+        let key = key["secret"].as_str().unwrap();
+        let run = format!("/ontology/objects/{}/actions/assign", o.order);
+        let ask = format!("{run}/ask");
+        let body = json!({ "params": { "who": o.ann } });
+        assert_eq!(post(&ask, key, body.clone()).await.0, 403, "no role yet");
+        let role = json!({ "service_account_id": id, "managed_role": "member" });
+        assert_eq!(post("/iam/assignments", &alice, role).await.0, 201);
+
+        let open = state(&server, &alice, &o).await;
+        assert_eq!(post(&run, key, body.clone()).await.0, 403);
+        let (st, asked) = post(&ask, key, body.clone()).await;
+        assert_eq!((st, &asked["proposed"]), (202, &json!(true)), "{asked}");
+        assert_eq!(state(&server, &alice, &o).await, open);
+        let path = format!(
+            "/api/v1/proposals/{}",
+            asked["invocation_id"].as_str().unwrap()
+        );
+        let (_, p) = call(&server, "GET", &path, &alice, o.id, None).await;
+        assert_eq!(p["origin_name"], "script", "{p}");
+        let decision = format!(
+            "/proposals/{}/decision",
+            asked["invocation_id"].as_str().unwrap()
+        );
+        let accept = json!({ "decision": "accept" });
+        assert_eq!(post(&decision, key, accept.clone()).await.0, 403);
+        assert_eq!(post(&decision, &alice, accept).await.0, 200);
+        assert_eq!(state(&server, &alice, &o).await.1, 1);
+
+        // The object no longer meets the condition: refused at once, with its message.
+        let (st, e) = post(&ask, key, body.clone()).await;
+        assert_eq!(
+            (st, e["error"].as_str()),
+            (409, Some("ontology-action-refused")),
+            "{e}"
+        );
+
+        // A marking the caller is not cleared for closes the object to its actions.
+        let marking = json!({ "key": "hr", "name": "HR" });
+        assert_eq!(post("/governance/markings", &alice, marking).await.0, 201);
+        let marks = format!("/ontology/objects/{}/markings", o.order);
+        let (st, e) = post(&marks, &alice, json!({ "markings": ["hr"] })).await;
+        assert!(st < 300, "{st} {e}");
+        for path in [ask.clone(), format!("{run}/check"), run.clone()] {
+            for token in [key, alice.as_str()] {
+                let (st, e) = post(&path, token, body.clone()).await;
+                let known = [Some("marking-required"), Some("access-denied")];
+                assert!(
+                    st == 403 && known.contains(&e["error"].as_str()),
+                    "{path} {e}"
+                );
+            }
+        }
+    })
+    .await;
+}

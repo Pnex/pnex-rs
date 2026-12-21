@@ -5234,6 +5234,7 @@ err-ontology-already-exists = Cet élément existe déjà (même clé de type, o
 err-ontology-pack-key-taken = L'organisation a déjà ses propres { $keys } : le pack ne peut pas les remplacer.
 err-ontology-version-conflict = Quelqu'un l'a modifié entre-temps (version { $current }) : rechargez puis refaites votre modification.
 err-ontology-type-in-use = Ce type est encore utilisé (objets actifs, références ou liens) : archivez-les ou retirez les références d'abord.
+err-ontology-asks-full = { $cap } actions demandées par ce compte attendent déjà une personne. Décidez-les dans À valider, puis demandez à nouveau.
 err-ontology-set-in-use = Cet ensemble d'objets est encore utilisé par { $names }. Choisissez-y un autre ensemble, ou retirez ce choix, puis supprimez-le.
 err-ontology-type-breaking = Ce changement rendrait fausses des valeurs enregistrées : { $properties }. Dites ce qu'elles deviennent, puis enregistrez de nouveau.
 err-ontology-write-forbidden = Votre rôle ne permet pas de modifier les objets de ce type.

@@ -62,6 +62,7 @@ pub fn routes() -> Routes {
         .add("/objects/{id}/changes", get(object_changes))
         .add("/objects/{id}/evidence", get(object_evidence))
         .add("/objects/{id}/actions/{key}", post(invoke_action))
+        .add("/objects/{id}/actions/{key}/ask", post(ask_action))
         .add("/objects/{id}/actions/{key}/check", post(check_action))
         .add("/action-runs/{id}/undo", post(undo_action))
         .add("/resolve/{kind}/{native_key}", get(resolve))
@@ -106,6 +107,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         object_mentions,
         object_page,
         invoke_action,
+        ask_action,
         check_action,
         undo_action,
         get_object,
@@ -184,6 +186,12 @@ pub(crate) fn onto_error(e: OntologyError) -> Result<Response> {
             err_codes::ONTOLOGY_TYPE_IN_USE,
             "The type is still in use.",
         ),
+        OntologyError::AsksFull { cap } => Err(coded_error(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_ASKS_FULL,
+            "Too many actions asked by this caller wait for a person.",
+            Some(serde_json::json!({ "cap": cap })),
+        )),
         OntologyError::SetInUse { names } => Err(coded_error(
             StatusCode::CONFLICT,
             err_codes::ONTOLOGY_SET_IN_USE,
@@ -858,7 +866,7 @@ struct InvokeBody {
     tag = "ontology",
     operation_id = "ontology_objects_invoke_action",
     summary = "Invoke an action on an object",
-    description = "Runs an action declared on the object's type. Its declared writes are applied first in one transaction, all or nothing; then the invocation is published to the deployed flows that hold a matching action trigger. Journaled in the object's history. Needs the type's write role; only a person runs an action that has declared writes: asked by a service account or an AI client, nothing runs and `proposed` is true, the whole action waits in `To validate` as the proposal `invocation_id`, for 7 days. Answers 202 with the flows it was dispatched to, the links opened and closed, and `flows_unreached` when the writes are done but the flows could not be reached.",
+    description = "Runs an action declared on the object's type. Its declared writes are applied first in one transaction, all or nothing; then the invocation is published to the deployed flows that hold a matching action trigger. Journaled in the object's history. Needs the type's write role; only a person runs an action that has declared writes: called by an AI client, nothing runs and `proposed` is true, the whole action waits in `To validate` as the proposal `invocation_id`, for 7 days. Answers 202 with the flows it was dispatched to, the links opened and closed, and `flows_unreached` when the writes are done but the flows could not be reached.",
     params(
         ("id" = String, Path, format = "uuid", description = "Object id (UUID)"),
         ("key" = String, Path, description = "Action key declared on the type"),
@@ -868,7 +876,7 @@ struct InvokeBody {
     responses(
         (status = 202, body = pnex_core::ontology::action::ActionInvocation),
         (status = 400, description = "Invalid parameter (field → token)", body = crate::openapi::ErrorDetail),
-        (status = 403, description = "`ontology-write-forbidden`, `app-out-of-scope`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`ontology-write-forbidden`, `app-out-of-scope`, `marking-required`: the object carries a marking the caller is not cleared for", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found` (object or action)", body = crate::openapi::ErrorDetail),
         (status = 409, description = "`ontology-action-refused` (args.refused: message of each condition that does not hold), `ontology-action-no-flow`: no declared write and no deployed flow handles the action, or any refusal of an object or link write", body = crate::openapi::ErrorDetail),
         (status = 503, description = "`ontology-action-unavailable`: the action bus is down, nothing was sent", body = crate::openapi::ErrorDetail)
@@ -894,6 +902,10 @@ async fn invoke_action(
             return super::apps::app_error(e);
         }
     }
+    let id = parse_uuid(&id)?;
+    if let Some(refused) = hidden_object(&ctx, &org, id).await {
+        return refused;
+    }
     let by = display_name(&org);
     let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
     match onto::actions::invoke(
@@ -902,13 +914,51 @@ async fn invoke_action(
         org.org.id,
         &actor(&org),
         &by,
-        parse_uuid(&id)?,
+        id,
         &key,
         &body.params,
         None,
     )
     .await
     {
+        Ok(v) => Ok((StatusCode::ACCEPTED, format::json(v)).into_response()),
+        Err(e) => onto_error(e),
+    }
+}
+
+/// Asks for an action: nothing runs until a person accepts it.
+#[utoipa::path(
+    post,
+    path = "/api/v1/ontology/objects/{id}/actions/{key}/ask",
+    tag = "ontology",
+    operation_id = "ontology_objects_ask_action",
+    summary = "Ask for an action on an object",
+    description = "Files one proposal for a whole action and runs nothing, whoever asks: this is how a service account starts an action. `invocation_id` is the id of the proposal, which waits 7 days in `To validate`; a person accepts it with their own rights, while the object and the action are as asked. The same request answers the proposal still open, or the one a person refused until it expires. The conditions on the object and the parameters are checked now, those on the person when they accept. Needs `ontology.actions:ask`.",
+    params(
+        ("id" = String, Path, format = "uuid", description = "Object id (UUID)"),
+        ("key" = String, Path, description = "Action key declared on the type")
+    ),
+    request_body = InvokeBody,
+    responses(
+        (status = 202, body = pnex_core::ontology::action::ActionInvocation),
+        (status = 400, description = "Invalid parameter (field → token)", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`, `marking-required`: the object carries a marking the caller is not cleared for", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`ontology-not-found` (object or action)", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`ontology-action-refused` (args.refused: message of each condition that does not hold), `ontology-action-no-flow`: no declared write and no deployed flow handles the action, `ontology-asks-full` (args.cap): too many actions of this caller wait for a person", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn ask_action(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path((id, key)): Path<(String, String)>,
+    Json(body): Json<InvokeBody>,
+) -> Result<Response> {
+    let id = parse_uuid(&id)?;
+    if let Some(refused) = hidden_object(&ctx, &org, id).await {
+        return refused;
+    }
+    match onto::actions::ask(&ctx.db, org.org.id, &actor(&org), id, &key, &body.params).await {
         Ok(v) => Ok((StatusCode::ACCEPTED, format::json(v)).into_response()),
         Err(e) => onto_error(e),
     }
@@ -930,7 +980,7 @@ async fn invoke_action(
     responses(
         (status = 200, body = pnex_core::ontology::action_write::ActionCheck),
         (status = 400, description = "Invalid parameter (field → token)", body = crate::openapi::ErrorDetail),
-        (status = 403, description = "`ontology-write-forbidden`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`ontology-write-forbidden`, `marking-required`: the object carries a marking the caller is not cleared for", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found` (object or action)", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -942,6 +992,9 @@ async fn check_action(
     Json(body): Json<InvokeBody>,
 ) -> Result<Response> {
     let (id, actor) = (parse_uuid(&id)?, actor(&org));
+    if let Some(refused) = hidden_object(&ctx, &org, id).await {
+        return refused;
+    }
     reply(onto::actions::dry_run(&ctx.db, org.org.id, &actor, id, &key, &body.params).await)
 }
 
