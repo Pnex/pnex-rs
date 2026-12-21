@@ -234,7 +234,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.61 | Surveillance par abonnement : flux live d'un broker agrégé en séries, règle d'absence, normale apprise, détection en proposition (D1391–D1401) | SV1 (règle d'absence) et SV3 (démarrage à chaud) codés le 2026-12-19. 8 questions sur 9 tranchées. SV0 mesuré : 100 000 événements par seconde. SV2 (Kafka, JetStream, webhook, `table_consumer`) codé. SV5 (détection dans un dossier) codé le 2026-12-20. Suite : SV4. | `live-monitoring.md` |
 | P2.62 | Automatisation d'entreprise : exécutant par transition, flow exposé par API et MCP, kits FDE, ontologie commune (D1411–D1436) | En cours : D1294 et D1411 codés. | `business-automation.md` |
 | P2.63 | Ontologie complète : conversion d'un type, action atomique, explorateur, droits par ligne, interfaces, scénario, branche (D1437–D1452) | PRD du 2026-12-20. ON1 (D1437) est codé, ON2 (D1438, D1439) l'est en partie. | `ontology.md` §12 |
-| P2.64 | Règles de détection sur les événements : format Sigma, catalogue par pipeline git, exécution dans l'outpost et au webhook, exceptions, enchaînements, couverture ATT&CK, agents IA surveillés (D1453–D1473) | DR1, DR2 et DR3 codés le 2026-12-20 (moteur, règles versionnées, page, essai, lecture en direct dans l'outpost et au webhook). Suite : DR2. | `detection-rules.md` |
+| P2.64 | Règles de détection sur les événements : format Sigma, catalogue par pipeline git, exécution dans l'outpost et au webhook, exceptions, enchaînements, couverture ATT&CK, agents IA surveillés (D1453–D1477) | DR1 à DR8 codés. Suite : les validations V1 à V8 de `docs/journal/detection-rules-validation-2026-12-21.md`. | `detection-rules.md` |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
 

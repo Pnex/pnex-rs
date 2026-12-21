@@ -28,6 +28,8 @@ pub(super) fn OntologyTriggerForm(
     let mut object_type = use_signal(|| initial.object_type.clone());
     let mut on = use_signal(|| initial.on.clone());
     let mut properties = use_signal(|| initial.properties.join(", "));
+    let mut states = use_signal(|| initial.states.join(", "));
+    let mut include_pipelines = use_signal(|| initial.include_pipelines);
     let mut link_types = use_signal(|| initial.link_types.join(", "));
     let mut origin = use_signal(|| initial.origin.clone());
     let mut skip_own = use_signal(|| initial.skip_own);
@@ -36,6 +38,8 @@ pub(super) fn OntologyTriggerForm(
             object_type: object_type().trim().to_string(),
             on: on(),
             properties: keys_of(&properties()),
+            states: keys_of(&states()),
+            include_pipelines: include_pipelines(),
             link_types: keys_of(&link_types()),
             origin: origin().trim().to_string(),
             skip_own: skip_own(),
@@ -118,6 +122,34 @@ pub(super) fn OntologyTriggerForm(
                 value: "{properties}",
                 oninput: move |e| properties.set(e.value()),
                 onchange: move |_| save(),
+            }
+            label { class: FIELD_LABEL, r#for: "ontology-trigger-states",
+                {t!("flows-ontology-trigger-states")}
+            }
+            input {
+                id: "ontology-trigger-states",
+                class: INPUT,
+                "data-testid": "ontology-trigger-states",
+                disabled: !can_write,
+                value: "{states}",
+                oninput: move |e| states.set(e.value()),
+                onchange: move |_| save(),
+            }
+            p { class: "text-xs text-gray-500", {t!("flows-ontology-trigger-states-help")} }
+            if !states().trim().is_empty() {
+                label { class: "flex items-center gap-2 text-sm",
+                    input {
+                        r#type: "checkbox",
+                        "data-testid": "ontology-trigger-pipelines",
+                        disabled: !can_write,
+                        checked: include_pipelines(),
+                        onchange: move |e| {
+                            include_pipelines.set(e.checked());
+                            save();
+                        },
+                    }
+                    {t!("flows-ontology-trigger-pipelines")}
+                }
             }
             label { class: FIELD_LABEL, r#for: "ontology-trigger-links",
                 {t!("flows-ontology-trigger-links")}

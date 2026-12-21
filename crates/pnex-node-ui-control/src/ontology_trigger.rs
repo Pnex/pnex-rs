@@ -34,6 +34,10 @@ struct NodeConfig {
     #[serde(default)]
     properties: Vec<String>,
     #[serde(default)]
+    states: Vec<String>,
+    #[serde(default)]
+    include_pipelines: bool,
+    #[serde(default)]
     link_types: Vec<String>,
     #[serde(default)]
     origin: String,
@@ -47,6 +51,8 @@ impl NodeConfig {
             object_type: self.object_type.clone(),
             on: self.on.clone(),
             properties: self.properties.clone(),
+            states: self.states.clone(),
+            include_pipelines: self.include_pipelines,
             link_types: self.link_types.clone(),
             origin: self.origin.clone(),
             skip_own: self.skip_own,
@@ -117,6 +123,7 @@ mod tests {
             object_id: "o1".into(),
             object_type: "person".into(),
             changed: vec!["city".into()],
+            entered: Default::default(),
             link_type: String::new(),
             other_id: String::new(),
             origin: String::new(),

@@ -291,3 +291,138 @@ async fn an_old_reference_finds_the_current_part_among_100000() {
     })
     .await;
 }
+
+/// The state of a work order is a process (business-automation.md §3.11): what each step
+/// asks for, who may reopen, and that an agent plans with the agreement of a person.
+#[tokio::test]
+#[serial]
+async fn a_work_order_follows_its_process() {
+    use pnex_backend::models::_entities::sea_orm_active_enums::OrgMemberRole;
+    use pnex_backend::services::ontology::{objects, Actor, OntologyError};
+    use pnex_core::ontology::api::ObjectInput;
+    use pnex_core::ontology::schema::Performer;
+
+    with_app(|server, alice, ctx| async move {
+        let org = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", format!("Bearer {alice}"))
+            .await
+            .json::<Value>()["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let api = Api {
+            server: &server,
+            ctx: &ctx,
+            token: alice,
+            org,
+        };
+        let install = "/api/v1/ontology/packs/maintenance/install";
+        let (st, r) = api.call("POST", install, None).await;
+        assert_eq!(st, 200, "{r}");
+
+        let input = |props: Value, version: Option<i64>| -> ObjectInput {
+            let mut properties = json!({ "kind": "corrective" });
+            for (k, v) in props.as_object().unwrap() {
+                properties[k] = v.clone();
+            }
+            serde_json::from_value(json!({ "type_key": "work_order", "title": "Pump P-12",
+                "properties": properties, "expected_version": version }))
+            .unwrap()
+        };
+        let person = |role| Actor::manual(1, role);
+        let machine = |performer| Actor {
+            performer: Some(performer),
+            ..Actor::manual(1, OrgMemberRole::Owner)
+        };
+        let refused = |e: &OntologyError| matches!(e, OntologyError::TransitionRefused { .. });
+        let done = json!({ "state": "done", "report": "Seal replaced", "done_on": "2026-12-21" });
+
+        // At creation: never cancelled; done only with what closing asks for.
+        let member = person(OrgMemberRole::Member);
+        let e = objects::create(
+            &ctx.db,
+            org,
+            &member,
+            &input(json!({"state": "cancelled"}), None),
+        )
+        .await
+        .unwrap_err();
+        assert!(refused(&e), "{e:?}");
+        let bare = input(json!({"state": "done", "done_on": "2026-12-21"}), None);
+        let e = objects::create(&ctx.db, org, &member, &bare)
+            .await
+            .unwrap_err();
+        assert!(matches!(e, OntologyError::Invalid { .. }), "{e:?}");
+        objects::create(&ctx.db, org, &member, &input(done.clone(), None))
+            .await
+            .unwrap();
+
+        let order = objects::create(
+            &ctx.db,
+            org,
+            &member,
+            &input(json!({"state": "requested"}), None),
+        )
+        .await
+        .unwrap();
+        let id = uuid::Uuid::parse_str(&order.id).unwrap();
+        let step = async |actor: &Actor, props: Value, version: i64| {
+            objects::update(&ctx.db, org, actor, id, &input(props, Some(version))).await
+        };
+
+        // An agent plans, with a due date, and a person decides; a flow does not plan.
+        let planned = json!({ "state": "planned", "due_on": "2026-12-24" });
+        let agent = machine(Performer::Agent);
+        let e = step(&agent, json!({"state": "planned"}), 1)
+            .await
+            .unwrap_err();
+        assert!(matches!(e, OntologyError::Invalid { .. }), "{e:?}");
+        let e = step(&agent, planned.clone(), 1).await.unwrap_err();
+        assert!(matches!(e, OntologyError::TransitionProposed(_)), "{e:?}");
+        let e = step(&machine(Performer::Flow), planned.clone(), 1)
+            .await
+            .unwrap_err();
+        assert!(
+            matches!(e, OntologyError::TransitionPerformer { .. }),
+            "{e:?}"
+        );
+        step(&member, planned, 1).await.unwrap();
+
+        // A person does the rest, in order.
+        let e = step(&member, done.clone(), 2).await.unwrap_err();
+        assert!(refused(&e), "{e:?}");
+        let e = step(&agent, json!({"state": "in_progress"}), 2)
+            .await
+            .unwrap_err();
+        assert!(
+            matches!(e, OntologyError::TransitionPerformer { .. }),
+            "{e:?}"
+        );
+        for (version, state) in [(2, "in_progress"), (3, "on_hold"), (4, "in_progress")] {
+            step(&member, json!({ "state": state }), version)
+                .await
+                .unwrap();
+        }
+        step(&member, done, 5).await.unwrap();
+
+        // Only an admin reopens.
+        let again = json!({ "state": "in_progress" });
+        assert!(step(&member, again.clone(), 6).await.is_err());
+        step(&person(OrgMemberRole::Admin), again, 6).await.unwrap();
+
+        // The process is listed with the delays of the pack.
+        let (st, p) = api
+            .call(
+                "GET",
+                "/api/v1/ontology/processes/work_order.state/status",
+                None,
+            )
+            .await;
+        assert_eq!(st, 200, "{p}");
+        assert!(
+            p.to_string().contains("48") && p.to_string().contains("168"),
+            "{p}"
+        );
+    })
+    .await;
+}

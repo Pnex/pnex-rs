@@ -113,9 +113,7 @@ pub async fn propose(
     values.insert("rule".into(), rule.name.clone().into());
     values.insert("exception".into(), json!(ask.exception));
     values.insert("rejected".into(), json!(ids));
-    // The comparison is made by paragraph: a document changes line by line.
-    let lines = |t: &str| t.replace('\n', "\n\n");
-    let diff = json!(text_diff::diff(&lines(&rule.document), &lines(&text)));
+    let diff = json!(text_diff::diff_lines(&rule.document, &text));
     if diff.to_string().len() <= DIFF_MAX_BYTES {
         values.insert("diff".into(), diff);
     }

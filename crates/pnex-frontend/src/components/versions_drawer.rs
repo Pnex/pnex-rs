@@ -23,12 +23,6 @@ pub struct VersionRow {
     pub note: Option<String>,
 }
 
-/// Line diff of two YAML texts (each line a paragraph of `text_diff`).
-fn yaml_diff(old: &str, new: &str) -> pnex_core::text_diff::TextDiff {
-    let lines = |s: &str| s.lines().collect::<Vec<_>>().join("\n\n");
-    pnex_core::text_diff::diff(&lines(old), &lines(new))
-}
-
 #[component]
 pub fn VersionsDrawer(
     /// `None` while loading.
@@ -192,7 +186,7 @@ pub fn VersionsDrawer(
                             }
                         }
                         if comparing() == Some(v.version) {
-                            DiffView { diff: yaml_diff(&v.yaml, &active_yaml) }
+                            DiffView { diff: pnex_core::text_diff::diff_lines(&v.yaml, &active_yaml) }
                         }
                     }
                 }

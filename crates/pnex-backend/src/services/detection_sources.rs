@@ -400,9 +400,7 @@ async fn ask(
             values.insert("to".into(), sha.clone().into());
             values.insert("modified".into(), (k.text_sha != k.sha).into());
             let doc = parse(&rule.document).map_err(DetectionError::Invalid)?;
-            // The comparison is made by paragraph: a rule changes line by line.
-            let lines = |t: &str| t.replace('\n', "\n\n");
-            let diff = json!(text_diff::diff(&lines(&doc.spec.rule), &lines(&f.text)));
+            let diff = json!(text_diff::diff_lines(&doc.spec.rule, &f.text));
             if diff.to_string().len() <= DIFF_MAX_BYTES {
                 values.insert("diff".into(), diff);
             }

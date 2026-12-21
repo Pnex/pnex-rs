@@ -611,7 +611,7 @@ fn RuleEditor(id: String) -> Element {
             },
             canvas: rsx! {
                 div { class: "grid h-full grid-rows-2 lg:grid-cols-2 lg:grid-rows-1",
-                    div { class: "flex min-h-0 flex-col border-b border-line lg:border-b-0 lg:border-r",
+                    div { class: "flex min-h-0 min-w-0 flex-col border-b border-line lg:border-b-0 lg:border-r",
                         div { class: "min-h-0 flex-1",
                             FunctionCodeEditor {
                                 value: text(),

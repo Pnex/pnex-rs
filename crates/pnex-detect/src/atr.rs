@@ -97,10 +97,7 @@ fn sigma(atr: &Atr) -> Result<String, &'static str> {
         "title: {}\nid: {}\nstatus: {}\ndescription: {}\nreferences:\n  - {}\n",
         q(&atr.title),
         Uuid::new_v5(&Uuid::NAMESPACE_URL, atr.id.as_bytes()),
-        match atr.status.as_str() {
-            s @ ("stable" | "deprecated") => s,
-            _ => "experimental",
-        },
+        status(atr),
         q(&atr.description),
         q(&atr.id),
     );
@@ -187,6 +184,14 @@ fn ascii(pattern: &str) -> String {
     out
 }
 
+/// The status in the words of Sigma.
+fn status(atr: &Atr) -> &str {
+    match atr.status.as_str() {
+        s @ ("stable" | "deprecated") => s,
+        _ => "experimental",
+    }
+}
+
 fn tags(atr: &Atr) -> Vec<String> {
     let texts = |k: &str| {
         let all = atr.references.get(k).and_then(Value::as_array);
@@ -207,6 +212,8 @@ fn tags(atr: &Atr) -> Vec<String> {
                 .and_then(Value::as_str)
                 .map(|c| format!("atr.{}", id(c))),
         )
+        // The list filters on tags: the stable rules are the ones to turn on first.
+        .chain([format!("atr.{}", status(atr))])
         .filter(safe)
         .collect();
     out.sort_unstable();
@@ -261,10 +268,13 @@ mod tests {
             rule.head.tags,
             [
                 "atlas.aml.t0051.001",
+                "atr.experimental",
                 "atr.prompt-injection",
                 "attack.t1078"
             ]
         );
+        let stable = to_sigma(&ATR.replace("status: draft", "status: stable")).unwrap();
+        assert!(stable.unwrap().contains("  - atr.stable\n"));
         assert!(text.contains(r"user|admin)(?-u:\\b)"), "{text}");
         assert_eq!(
             ascii(r"[\w.-]+\\w\d\]\b"),

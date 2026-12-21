@@ -506,6 +506,14 @@ pub enum Classification {
     Sensitive,
 }
 
+impl PropertyDef {
+    /// Whether a flow may start when this property takes a value (business-automation.md
+    /// D1413): an enum. A personal value is left out, as the event keeps it for days.
+    pub fn is_state(&self) -> bool {
+        matches!(self.kind, PropertyKind::Enum { .. }) && self.classification.is_internal()
+    }
+}
+
 impl Classification {
     pub fn is_internal(&self) -> bool {
         *self == Self::Internal

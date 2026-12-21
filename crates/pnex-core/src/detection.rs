@@ -598,8 +598,9 @@ pub fn wrap(text: &str) -> Option<String> {
     #[derive(Deserialize)]
     struct Head {
         title: String,
-        #[serde(rename = "logsource")]
-        _logsource: BTreeMap<String, Value>,
+        // A rule says what it reads, a chain which rules it links.
+        #[serde(rename = "logsource", alias = "correlation")]
+        _reads: BTreeMap<String, Value>,
     }
     if text.len() > DOCUMENT_MAX_BYTES {
         return None;
@@ -749,6 +750,15 @@ mod tests {
     use super::*;
 
     const SIGMA: &str = "# header\ntitle: Security log cleared\nlogsource:\n    product: windows\n\ndetection:\n    s:\n        EventID: 1102\n    condition: s\n";
+
+    #[test]
+    fn a_chain_alone_is_wrapped_too() {
+        let chain = "title: Failures then success\ncorrelation:\n    type: temporal_ordered\n    \
+                     rules: [login_failed, login]\n    group-by: [user]\n    timespan: 10m\n";
+        let doc = parse(&wrap(chain).unwrap()).unwrap();
+        assert_eq!(doc.metadata.name, "failures_then_success");
+        assert_eq!(doc.spec.rule, chain);
+    }
 
     #[test]
     fn a_sigma_rule_alone_is_wrapped_word_for_word() {

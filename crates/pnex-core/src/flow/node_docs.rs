@@ -506,6 +506,8 @@ pub const NODE_DOCS: &[NodeDoc] = &[
             ("object_type", "key of the object type"),
             ("on", "list of \"object\", \"link\", \"proposal\"; empty = [\"object\"]"),
             ("properties", "object events only when one of these properties changed; empty = any change"),
+            ("states", "object events only when the property named in properties (exactly one, an enum) takes one of these values, at creation too; empty = any change. This is how a flow starts when an object enters a state of a process. Checked at deploy"),
+            ("include_pipelines", "bool, with states: also when a pipeline wrote the value; default false, since a pipeline copies the state of a source"),
             ("link_types", "link events and link proposals only for these link types; empty = any"),
             ("origin", "proposal events only for this origin (a flow's proposals carry flow:<id>@<version>:<node>; flow:<id>@<version> or flow:<id> also matches its nodes); empty = any"),
             ("skip_own", "bool: skip the events the flow's own writes caused (avoids loops)"),

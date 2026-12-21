@@ -96,9 +96,19 @@ Règles du mode :
 
 ### 3.2 Déclencheur sur état
 
-Le nœud `ontology_trigger` reçoit une option : l'objet entre dans un état donné (`object.entered_state`). Il n'y a pas de nœud nouveau. Tous les événements de ce nœud passent par `flow_events` (D1294) : ils ne se perdent plus.
+Le nœud `ontology_trigger` a une option : l'objet entre dans un état. Il n'y a pas de nœud nouveau.
 
-Un pipeline recopie l'état d'une source (D998). Par défaut, cette copie ne déclenche rien. Le déclencheur peut la demander avec `include_pipelines: true`.
+| Champ | Sens |
+|---|---|
+| `properties` | La propriété suivie. Avec `states`, il y en a exactement une. |
+| `states` | Les états attendus, 16 au plus. Vide : tout changement déclenche. |
+| `include_pipelines` | `true` : une écriture de pipeline déclenche aussi. `false` par défaut. |
+
+- La propriété est une énumération, avec ou sans transitions déclarées.
+- Un objet créé dans un état y entre. Un changement qui garde l'état ne déclenche rien.
+- Un pipeline recopie l'état d'une source (D998). Cette copie ne déclenche donc rien par défaut. Un déclencheur sans `states` garde son comportement : il entend aussi les pipelines.
+- L'événement passe par `flow_events` (D1294) : il ne se perd pas. Le serveur y garde l'état pour le comparer, puis le retire avant la remise au flow. Le flow relit l'objet.
+- Le déploiement refuse un état absent du type (`ontology-node-unknown`). Il refuse aussi une propriété `personal` ou `sensitive`, car l'événement garderait sa valeur 7 jours.
 
 ### 3.3 Vue processus
 
@@ -216,6 +226,37 @@ Le format, les slots, les besoins et les paramètres sont ceux de `hub.md`. Les 
 
 L'accès du FDE est tracé et limité dans le temps. Il développe sur des données pseudonymisées (D805). Chaque client a son tap privé. Le code d'un client ne passe chez un autre que par une publication explicite.
 
+### 3.11 Processus de l'ordre de travail
+
+Le pack Maintenance livre le premier processus complet (choix de Shan, 2026-12-21).
+
+```mermaid
+stateDiagram-v2
+  [*] --> requested
+  [*] --> planned
+  [*] --> in_progress
+  [*] --> done : saisie après coup
+  requested --> planned : agent
+  requested --> in_progress
+  planned --> in_progress
+  in_progress --> on_hold
+  on_hold --> in_progress
+  in_progress --> done
+  done --> in_progress : admin
+  requested --> cancelled
+  planned --> cancelled
+  on_hold --> cancelled
+```
+
+- Un agent planifie, ou une personne à sa place. L'org règle qui décide (D1412). Sans réglage, une personne accepte. L'échéance (`due_on`) est obligatoire.
+- Une personne fait toutes les autres transitions. Une machine reçoit `ontology-transition-performer`.
+- Un ordre terminé porte un compte rendu (`report`) et une date de fin (`done_on`). Cela vaut aussi à la création.
+- Une création accepte tout auteur : un flow, une règle ou un import crée un ordre demandé, planifié, en cours ou terminé.
+- Un ordre est en retard après 48 h dans `requested` et après 7 jours dans `on_hold`. L'org peut changer ces délais.
+- Toute autre transition répond `ontology-transition-refused`. Un ordre déjà enregistré garde son état.
+
+Limite : un ordre rouvert garde sa date de sortie des pièces. Le flow des pièces sorties ne traite donc pas une pièce ajoutée après la réouverture. Une personne ajoute alors le mouvement de stock.
+
 ## 4. Exigences
 
 1. Un run accepté (`202`) et un événement de déclencheur ne doivent jamais se perdre (D1294).
@@ -240,8 +281,8 @@ Statut : proposées le 2026-12-19, aucune codée. Les réponses de Shan (§5.1) 
 |---|---|---|
 | **D1411** | BA1 | L'exécutant (`by`) se déclare sur la transition, dans le pack. |
 | **D1412** | BA2 | Le mode D563 d'une transition est un réglage de l'org. |
-| **D1413** | BA3 | Le déclencheur `object.entered_state` est une option de `ontology_trigger`. Il passe par `flow_events`. |
-| **D1414** | BA4 | Un pipeline ne déclenche rien par défaut (D998). |
+| **D1413** | BA3 | L'entrée dans un état est une option de `ontology_trigger` (`states`). Elle passe par `flow_events`. |
+| **D1414** | BA4 | L'état écrit par un pipeline ne déclenche rien par défaut (D998). |
 | **D1415** | BA5 | Une seule vue processus sert à la conception et au pilotage. |
 | **D1416** | BA6 | Le flow est le seul objet exposable. Requête, modèle et agent sont des nœuds. |
 | **D1417** | BA6b | L'exposition se déclare sur `api_in`, versionnée avec le flow. `api_out` donne la réponse. |
@@ -378,8 +419,8 @@ spec:
 |---|---|---|
 | BA-L0 | **Codé** (2026-12-19) : D1294 | — |
 | BA-L1 | **Codé** : `by` sur une transition (D1411), mode par transition en réglage de l'org (D1412) : automatique, une personne, agent validateur en première étape, chaîne. Reste : champs `agent`, `flow`, `due` et `escalate_to` | D1062 |
-| BA-L2 | Déclencheur sur état | BA-L0 |
-| BA-L3 | Premier pack à transitions : bon de travail de maintenance | BA-L1, BA-L2 |
+| BA-L2 | **Codé** (2026-12-21) : `states` et `include_pipelines` sur `ontology_trigger` (D1413, D1414) | BA-L0 |
+| BA-L3 | **Codé** (2026-12-21) : processus de l'ordre de travail dans le pack Maintenance 1.13.0 (§3.11) | BA-L1, BA-L2 |
 | BA-L4 | Nœuds `api_in` et `api_out` (modes, mapping d'appel, `waiting_human`, callback, flux SSE), raccourci « Exposer cette requête » | BA-L0 |
 | BA-L4b | Raccourcis modèle et agent, nœud agent à périmètre d'ontologie | BA-L4 |
 | BA-L5 | **Codé** (2026-12-20), avant BA-L2 au choix de Shan : vue processus, manifeste `Process`, délai par état (D1480–D1482). Reste : délais dans les packs, objets d'un état en un clic, rappel d'un retard | BA-L1 |
