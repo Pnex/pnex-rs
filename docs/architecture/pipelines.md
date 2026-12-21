@@ -1,4 +1,4 @@
-# Pipelines : ingestion, tables versionnées, connecteurs (D317–D358, D569–D578, D791–D797, D934–D1000, D1076–D1090, D1116–D1118, D1160–D1170, D1232–D1242, D1290–D1293, D1297–D1310, D1333, D1335)
+# Pipelines : ingestion, tables versionnées, connecteurs (D317–D358, D569–D578, D791–D797, D934–D1000, D1076–D1090, D1116–D1118, D1160–D1170, D1232–D1242, D1290–D1293, D1297–D1310, D1333, D1335, D1379)
 
 ## 1. Résumé
 
@@ -199,6 +199,8 @@ stateDiagram-v2
 ```
 
 `fetch` et `browse` portent `every` (un appel par durée) et `pause` (D938). La cadence se compte par hôte, pour tous les orgs. Un `429`, un `503` ou une coupure sur une ligne suivie arrête la passe. La ligne n'est pas marquée et les suivantes attendent la passe d'après. Pendant la pause, une requête vers cet hôte est refusée sans partir (`throttled`). Les `5xx` sont relancés avec attente, `Retry-After` respecté.
+
+`connector` porte aussi `every`, de `1ms` à `60s`, pour un connecteur `rest` ou `git` (D1379). Cette cadence se compte par connecteur et non par hôte. En effet, une forge compte les appels d'un compte, et une org ne doit pas ralentir une autre org. Chaque page et chaque nouvel essai attendent leur tour, pour tous les pipelines qui déclarent `every` sur ce connecteur.
 
 ### 3.5 Navigation et lignes redemandées
 
@@ -411,6 +413,8 @@ flowchart LR
 
 On planifie une cible (D575). L'exécution enchaînée remonte les dépendances : une table écrite d'un côté, lue de l'autre, ou un `after:` déclaré dans le document. Elle exécute tout amont exécutable, dans l'ordre. Un cycle est refusé. Une entrée en échec bloque l'aval. Une étape à la fois par exécution enchaînée, 12 h au plus (`build-timeout`). L'état vit dans PostgreSQL : un autre pod la reprend. Un run d'import perdu avec son pod repart une fois.
 
+L'horaire est une durée de `5m` à `24h` (`15m`, `6h`), ou une récurrence en jours, semaines, mois ou années (D1379). La durée se compte depuis le dernier déclenchement. Si une exécution dure plus longtemps, une seule autre la suit. Une récurrence en jours part à 3 h UTC. L'horaire se pose par la route, à la création ou avec une nouvelle version. Un manifeste `kind: Pipeline` le porte donc dans `spec.recurrence`, à côté du document. Poser un horaire demande les droits d'une exécution.
+
 Les droits sont revérifiés à chaque déclenchement, sur le rôle géré de la personne qui a posé l'horaire. Sinon l'horaire échoue (`build-author-forbidden`).
 
 Les pipelines des packs ne passent pas par ces exécutions enchaînées. Un balayage par minute lance chaque pipeline d'un pack installé quand son `schedule` est échu (`pipeline_engine::store::sweep`). Un pipeline attend ses pipelines amont du même pack : ceux que nomme son `after`, et ceux qui écrivent une table qu'il lit. Il attend tant qu'un amont planifié est échu ou a échoué à son dernier run. Un run demandé par un membre (sans `schedule`) qui échoue ne bloque rien. Le parallélisme de chaque pipeline borne ses runs simultanés, sous le plafond de son org (D1086).
@@ -478,6 +482,97 @@ Un connecteur `git` désigne un serveur git : un hôte, un port, TLS et un jeton
 - Si une branche a bougé, l'étape relit tous ses dépôts.
 
 Le document complet et les colonnes sont dans `code-map.md` §6.
+
+#### Remplir une Table par deux voies (D1379)
+
+Une forge limite les appels à son API. Deux voies remplissent donc les Tables d'un dépôt. Chaque voie est un pipeline, avec son connecteur :
+
+- La **voie git** lit l'historique et le code en un téléchargement, par un connecteur `git`. Elle n'appelle pas l'API.
+- La **voie API** lit ce que git ne contient pas, par un connecteur `rest` à curseur : demandes de fusion, revues, tickets. Elle demande seulement ce qui a changé.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  G[Serveur git] -->|si une branche a bougé| PG[Pipeline git]
+  A[API de la forge] -->|changé depuis le curseur| PA[Pipeline REST]
+  PG --> T[(Tables)]
+  PA --> T
+  T -->|question sans appel sortant| F[Flow, agent, assistant]
+  A -->|un appel par passage| F
+```
+
+Un flow lit d'abord la Table. Il appelle l'API pour les seules nouveautés, une fois par passage et non une fois par objet. Un flow n'écrit pas dans une Table : la collecte reste au pipeline (D998).
+
+| Donnée | Voie | Écriture |
+|---|---|---|
+| Code actuel, historique complet | git | `replace: true` et `by: repo`, un seul pipeline par Table |
+| Fait qui ne change pas (commit) | git ou API | `key: [repo, sha]` |
+| Objet qui change (demande de fusion) | API | `key: [project_id, iid, updated_at]`, une ligne par état |
+
+Deux pipelines peuvent ajouter des lignes à la même Table. Le moteur les fait écrire chacun leur tour. Quatre règles gardent la Table juste :
+
+1. Une Table qui a deux pipelines ne reçoit jamais `replace: true`. Sinon, chaque écriture efface les lignes de l'autre voie.
+2. Les deux pipelines donnent les mêmes colonnes. Une étape `sql` les aligne avant `write`. Une Table garde ses colonnes, même avec `replace: true` : une colonne de plus demande une nouvelle Table.
+3. `key` garde la première ligne écrite et écarte les suivantes. La clé d'un objet qui change contient donc sa date de changement. Sinon, une demande de fusion reste ouverte pour toujours dans la Table.
+4. Une lecture qui recouvre une autre est sans danger : `key` écarte les lignes déjà présentes. Une reprise d'historique et une lecture récente peuvent donc se croiser.
+
+Voici la voie API pour les demandes de fusion :
+
+```yaml
+key: shop_changes_requested
+steps:
+  - connector:
+      as: raw
+      name: forge-api
+      rest:
+        path: /merge_requests
+        params: { scope: all, state: all, order_by: updated_at, sort: asc }
+        paging: page
+        page_param: page
+        size_param: per_page
+        page_size: 100
+        columns:
+          - { name: project_id, pointer: /project_id }
+          - { name: iid, pointer: /iid }
+          - { name: title, pointer: /title }
+          - { name: state, pointer: /state }
+          - { name: updated_at, pointer: /updated_at }
+      cursor: { column: /updated_at, param: updated_after }
+  - read: { as: rows, from: raw, format: csv }
+  - write: { from: rows, table: { name: shop_merge_requests, key: [project_id, iid, updated_at] } }
+```
+
+L'état actuel d'un objet est sa dernière ligne :
+
+```sql
+SELECT project_id, iid, title, state, updated_at
+FROM (
+  SELECT *, row_number() OVER (PARTITION BY project_id, iid ORDER BY updated_at DESC) AS n
+  FROM shop_merge_requests
+) AS r
+WHERE n = 1
+```
+
+- **Historique manquant** : le premier run n'a pas de curseur, donc il lit tout. Au plafond, il s'arrête par tranche et le run suivant continue (D1090). L'API doit rendre les lignes dans l'ordre du curseur (`sort: asc`).
+- **Donnée absente de la Table** : la Table peut être en retard sur la forge. Une réponse vide veut dire « pas dans la Table à cette date », jamais « n'existe pas ». Le flow donne la date de la Table, ou vérifie par un appel.
+- **Suppression** : un ajout ne voit pas un objet supprimé dans la forge, même avec `full_every`.
+- **Historique réécrit** : avec `key`, un commit retiré d'une branche reste dans la Table. Avec `replace: true`, il disparaît.
+- **Forge saturée** : sur un `429` ou une erreur `5xx`, un connecteur `rest` fait cinq essais au plus. Il suit `Retry-After`, 60 s au plus par attente. `every` sur l'étape évite d'en arriver là.
+- **Dépôt qui bouge** : sans `by`, une branche qui bouge fait télécharger tous les dépôts de l'étape. Avec `replace: true` et `by: repo`, le run télécharge les seuls dépôts qui ont bougé. Il garde dans la Table les lignes des autres. `by` nomme la colonne qui porte le dépôt. Le résultat est égal à une lecture complète, même après un historique réécrit. Si le document, la liste des dépôts ou la version de PneX change, le run relit tout. `by` demande une seule source, un connecteur `git`, et `by` ou `key` sur chaque écriture. Une ligne ne doit pas dépendre de deux dépôts : un total par auteur se calcule par dépôt.
+- **Table en retard** : un horaire court (`recurrence: 15m`) réduit le retard. Un appel par passage du flow comble le reste.
+- **Objet absent** : un flow demande l'objet à un pipeline d'org avec le nœud `pipeline_ask`. Ce pipeline commence par un axe `asked`, puis lit l'objet par `fetch`, car une étape `connector` ne prend pas de ligne en entrée. Un run déjà en file ou en cours refuse la demande (`pipeline-run-active`), sans compter ses lignes dans le plafond du jour.
+- **Branche de version** : la colonne `branches` de `commits` nomme les branches lues qui contiennent le commit. Un correctif recopié (`cherry-pick`) a un autre `sha`, donc `branches` ne le voit pas. Cherchez alors son ticket ou la ligne `cherry picked from commit` de son message. Avec `key`, la colonne garde les branches de la première lecture : utilisez `replace: true`.
+
+Reste à coder, chaque point est proposé :
+
+| Manque | Effet aujourd'hui |
+|---|---|
+| Lecture git des seuls nouveaux commits | Un dépôt qui bouge est encore téléchargé en entier. Demander les seuls nouveaux commits oblige à garder l'historique brut entre deux runs |
+| Masquer les e-mails en option | L'identité des auteurs est en clair (D1376). `pseudonym()` dans le SQL du pipeline est le seul masquage. Un réglage de l'org, avec purge, reste à écrire |
+| Tags git dans l'historique | `records: commits` donne les branches qui contiennent un commit, pas les tags. Une version marquée par un tag n'est pas dans la Table |
 
 #### Requêtes nommées sur un connecteur (D1160–D1170, D1232–D1239, D1290–D1293)
 
@@ -1365,7 +1460,7 @@ Levée par `catalog.md` D1199 (choix de Shan, 2026-12-12) : un connecteur lit et
 Écriture retour : forme dans `ontology.md` D1069. Levée pour le reste par `catalog.md` (choix de Shan, 2026-12-12) : tables virtuelles (D1196), réplication logique (D1200), Elasticsearch, SFTP et OAuth2 avec consentement (D1199). Rien n'est codé.
 
 ### D934 — Un seul document : le pipeline
-Toute ingestion est un pipeline YAML. Bornée par D998 : pas de lien déduit dans un pipeline sans ligne d'écart. Choix de Shan (2026-11-21) : une seule sorte. `/api/v1/pipelines` sert le pipeline d'org : versionné, `tests:` facultatifs mais joués avant l'enregistrement, réponses écrites dans le document. Il lit tout hôte public derrière la garde R8, la cadence D938 et le quota de l'org. `share` et `schedule` lui sont refusés. Son `after` nomme des pipelines de l'org. Son horaire reste la route D575. Choix de Shan (2026-11-22, Q-PE2) : il peut naviguer (`browse`) aux conditions de D782, avec le droit `browse:use`. Son `call` nomme une fonction Starlark de l'org (`<nom>`, version courante, `def handle(rows)`) ou d'un pack (`<pack>/<nom>`).
+Toute ingestion est un pipeline YAML. Bornée par D998 : pas de lien déduit dans un pipeline sans ligne d'écart. Choix de Shan (2026-11-21) : une seule sorte. `/api/v1/pipelines` sert le pipeline d'org : versionné, `tests:` facultatifs mais joués avant l'enregistrement, réponses écrites dans le document. Il lit tout hôte public derrière la garde R8, la cadence D938 et le quota de l'org. `share` et `schedule` lui sont refusés. Son `after` nomme des pipelines de l'org. Son horaire reste hors du document (D575). Choix de Shan (2026-11-22, Q-PE2) : il peut naviguer (`browse`) aux conditions de D782, avec le droit `browse:use`. Son `call` nomme une fonction Starlark de l'org (`<nom>`, version courante, `def handle(rows)`) ou d'un pack (`<pack>/<nom>`).
 
 ### D935 — Tout intermédiaire est une table de travail
 Une table de travail vit le temps du run, en mémoire ou dans un fichier temporaire. Amendée par D1300 (Parquet sur S3, pas codé).
@@ -1377,7 +1472,7 @@ Une table de travail vit le temps du run, en mémoire ou dans un fichier tempora
 `track: true`, `pipeline_items`, états `done`, `empty`, `failed`, `waiting`, `retry_after`.
 
 ### D938 — Cadence par hôte
-`every` et `pause` par hôte. Un refus arrête la passe et met l'hôte en pause. Amendée par D975 (`object_hosts`).
+`every` et `pause` par hôte. Sur `connector`, `every` compte par connecteur (D1379). Un refus arrête la passe et met l'hôte en pause. Amendée par D975 (`object_hosts`).
 
 ### D939 — Des lecteurs de format, jamais de fournisseur
 `csv`, `json`, `xml`, `html`, `ical`, `lines`, `binary`, `xlsx`, `parquet`, `git`, `code`. Fuseau IANA, conversions dans le pipeline seulement.
@@ -1446,7 +1541,7 @@ Captures, liste d'employés, recherche et relations deviennent des pipelines. Am
 Lignes redemandées après le run, dans l'agent du même membre. Selon D998, un flow décide de la suite.
 
 ### D999 — Collecte en pipeline, tout le reste en flows
-Nœuds `ontology_trigger` et `pipeline_ask`. Le pipeline collecte, trois flows du pack scorent, rattachent ou relancent.
+Nœuds `ontology_trigger` et `pipeline_ask`. `pipeline_ask` demande à un pipeline de pack, ou à un pipeline de l'org (D1379) avec les droits de la personne qui a déployé le flow. Le pipeline collecte, trois flows du pack scorent, rattachent ou relancent.
 
 ### D1000 — Lire une fois, ou relire tous les N jours
 `again_days: N` sur une énumération suivie, 1 au moins.
@@ -1512,7 +1607,7 @@ Choix de Shan (2026-12-04) : l'observation est générique. La position suit la 
 
 **`items`.** Un run énumère déjà toutes les clés pour choisir ses éléments (§3.4). À la fin, il enregistre donc les comptes par partition et par état dans `pipeline_progress`. Il enregistre aussi le total et, avec un axe de progression (D1087), la dernière période `done` et `complete_through` de chaque partition. `pipeline_items` reçoit deux colonnes, `partition` et `period`, écrites avec l'état de l'élément. Une partition se lit en deux formes : un objet des valeurs de ses axes et une chaîne d'affichage. L'élément en cours a la même forme, plus sa période.
 
-**`cursor`.** Le run enregistre la dernière valeur du curseur, sa date d'avance, et s'il s'est arrêté à son plafond (`capped`, D1090). `full_every` donne la prochaine lecture complète (D794). Sans horaire à pas fixe, comme la récurrence D575 d'un pipeline d'org, `next_full_read_at` vaut `null`.
+**`cursor`.** Le run enregistre la dernière valeur du curseur, sa date d'avance, et s'il s'est arrêté à son plafond (`capped`, D1090). `full_every` donne la prochaine lecture complète (D794). Sans horaire à pas fixe, comme une récurrence D575 en jours, `next_full_read_at` vaut `null`.
 
 **`inbox`.** La lecture compte les appels non lus de la boîte et l'âge du plus ancien. Elle lit `connector_inbox`, jamais le système externe.
 

@@ -162,6 +162,19 @@ pub trait Sink {
         Ok(None)
     }
 
+    /// The repositories the run's git step left out: nothing moved in them (D1379).
+    fn unmoved(&self) -> &[String] {
+        &[]
+    }
+
+    /// Takes the table's turn before a write that reads it, until its `append` or
+    /// `end_turn`: two pipelines would both find a key missing. Whether it has rows.
+    async fn take_turn(&mut self, table: &str) -> Result<bool, Failure> {
+        self.has_table(table).await
+    }
+
+    async fn end_turn(&mut self) {}
+
     /// Whether the org holds this table already.
     async fn has_table(&mut self, table: &str) -> Result<bool, Failure>;
 
@@ -812,6 +825,42 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
         hosts
     }
 
+    /// The rows of the repositories that moved, and those the table holds of the others:
+    /// the same table as a read of them all (D1379).
+    async fn with_unmoved(
+        &mut self,
+        t: &pnex_core::pipeline::doc::TableTarget,
+        by: &str,
+        files: Vec<Arc<blob::Batches>>,
+    ) -> Result<Vec<Arc<blob::Batches>>, Failure> {
+        let fresh = files.iter().find(|f| f.rows > 0);
+        if fresh.is_some_and(|f| f.schema.field_with_name(by).is_err()) {
+            return Err(fail("unknown_column", json!({ "column": by })));
+        }
+        if self.sink.unmoved().is_empty() {
+            return Ok(files);
+        }
+        let names = self.sink.unmoved().iter();
+        let names: Vec<String> = names
+            .map(|n| format!("'{}'", n.replace('\'', "''")))
+            .collect();
+        let kept = format!("FROM pnex_kept WHERE \"{by}\" IN ({})", names.join(", "));
+        let tables = [("pnex_kept".to_string(), t.name.clone())].into();
+        let (sql, inputs) = match fresh {
+            Some(f) => {
+                let fields = f.schema.fields().iter();
+                let cols: Vec<String> = fields.map(|f| format!("\"{}\"", f.name())).collect();
+                let cols = cols.join(", ");
+                (
+                    format!("SELECT {cols} FROM pnex_fresh UNION ALL SELECT {cols} {kept}"),
+                    vec![("pnex_fresh".to_string(), files)],
+                )
+            }
+            None => (format!("SELECT * {kept}"), Vec::new()),
+        };
+        self.sql.run(&sql, inputs, &tables).await
+    }
+
     /// The rows of a keyed write the table does not hold yet, each key once.
     async fn unseen(
         &mut self,
@@ -840,7 +889,7 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
             keys.join(", ")
         );
         let mut tables = std::collections::BTreeMap::new();
-        if self.sink.has_table(&t.name).await? {
+        if self.sink.take_turn(&t.name).await? {
             let same: Vec<String> = keys.iter().map(|k| format!("k.{k} = f.{k}")).collect();
             sql.push_str(&format!(
                 " AND NOT EXISTS (SELECT 1 FROM pnex_kept AS k WHERE {})",
@@ -1413,9 +1462,10 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                     None => return Err(fail("not_rows", json!({ "table": w.from }))),
                 };
                 if let Some(t) = &w.table {
-                    let batches = match t.key.is_empty() {
-                        true => batches,
-                        false => self.unseen(t, batches).await?,
+                    let batches = match &t.by {
+                        Some(by) => self.with_unmoved(t, by, batches).await?,
+                        None if t.key.is_empty() => batches,
+                        None => self.unseen(t, batches).await?,
                     };
                     self.check(t, &batches).await?;
                     if batches.iter().any(|b| b.rows > 0) {
@@ -1432,6 +1482,7 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                             None => *written += self.sink.append(t, batches, &read).await?,
                         }
                     }
+                    self.sink.end_turn().await;
                 } else if w.time_ranges.is_some() {
                     let rows = blocking(move || records_of(&batches)).await?;
                     *written += self.sink.ranges(rows).await?;

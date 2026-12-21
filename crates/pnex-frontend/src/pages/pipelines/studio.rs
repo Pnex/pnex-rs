@@ -1168,8 +1168,13 @@ fn ScheduleForm(
                     let unit = e.value();
                     let id = pipeline_id.clone();
                     let today = chrono::Utc::now().format("%Y-%m-%d").to_string();
-                    let recurrence = (!unit.is_empty())
-                        .then(|| serde_json::json!({ "start" : today, "every" : 1, "unit" : unit }));
+                    let recurrence = match unit.as_str() {
+                        "" => None,
+                        "day" | "week" | "month" => {
+                            Some(serde_json::json!({ "start" : today, "every" : 1, "unit" : unit }))
+                        }
+                        every => Some(every.into()),
+                    };
                     spawn(async move {
                         match api::pipelines::schedule(&id, recurrence).await {
                             Ok(_) => {
@@ -1180,6 +1185,10 @@ fn ScheduleForm(
                         }
                     });
                 },
+                // One set by a file or the API may not be offered.
+                if !SCHEDULES.contains(&current.as_str()) {
+                    option { value: "{current}", selected: true, "{schedule_label(&current)}" }
+                }
                 for s in SCHEDULES {
                     option { key: "{s}", value: "{s}", selected: current == s, "{schedule_label(s)}" }
                 }

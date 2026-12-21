@@ -32037,7 +32037,7 @@
             ]
           },
           "recurrence": {
-            "description": "When it runs on its own, with what it depends on (D575)."
+            "description": "When it runs on its own, with what it depends on (D575): as\n[`PipelineSchedule`] takes it."
           },
           "rule": {
             "$ref": "#/components/schemas/Recipe",
@@ -32316,6 +32316,9 @@
           },
           "name": {
             "type": "string"
+          },
+          "recurrence": {
+            "description": "When it runs on its own, as `PUT …/schedule` takes it; absent = never."
           }
         },
         "required": [
@@ -32827,7 +32830,9 @@
       "PipelineSchedule": {
         "description": "When a pipeline runs on its own. `null` stops it.",
         "properties": {
-          "recurrence": {}
+          "recurrence": {
+            "description": "A duration from `5m` to `24h` (one run each), or whole days:\n`{\"start\": \"2026-01-01\", \"every\": 1, \"unit\": \"week\"}`."
+          }
         },
         "type": "object"
       },
@@ -32853,6 +32858,9 @@
           "expected_version": {
             "format": "int32",
             "type": "integer"
+          },
+          "recurrence": {
+            "description": "When it runs on its own, as `PUT …/schedule` takes it: `null` stops\nit, absent = unchanged."
           }
         },
         "required": [
@@ -109836,7 +109844,7 @@
         "x-pnex-as-of": "current_only"
       },
       "post": {
-        "description": "Creates a pipeline from a YAML engine document (steps such as `fetch`, `read`, `sql`, `write`), after its `tests:` pass on the answers they hold. A navigation (`browse`) plays in the starter's browser agent. It may not share into another org, read pack settings, nor set its own schedule. A site rule (`key: site_rule`) is a pipeline too: its `rule` is answered. Requires `pipelines:write`.",
+        "description": "Creates a pipeline from a YAML engine document (steps such as `fetch`, `read`, `sql`, `write`), after its `tests:` pass on the answers they hold. A navigation (`browse`) plays in the starter's browser agent. It may not share into another org, read pack settings, nor hold its schedule: that one goes in `recurrence`. A site rule (`key: site_rule`) is a pipeline too: its `rule` is answered. Requires `pipelines:write`, plus the rights of `PUT …/schedule` with a `recurrence`.",
         "operationId": "pipelines_create",
         "parameters": [
           {
@@ -109879,7 +109887,7 @@
                 }
               }
             },
-            "description": "`pipeline-document-invalid` (`errors.violations`: `path`, `token`; a failed test is under `tests.<n>`) or `field-invalid` on `name`"
+            "description": "`pipeline-document-invalid` (`errors.violations`: `path`, `token`; a failed test is under `tests.<n>`) or `field-invalid` on `name` or `recurrence`"
           },
           "401": {
             "content": {
@@ -111402,7 +111410,7 @@
         "x-pnex-as-of": "current_only"
       },
       "put": {
-        "description": "Replaces the document and adds a version, on the version that was read (`expected_version`). A run keeps the version it started with. Requires `pipelines:write`.",
+        "description": "Replaces the document and adds a version, on the version that was read (`expected_version`). A run keeps the version it started with. `recurrence` sets its schedule, `null` stops it, absent leaves it. Requires `pipelines:write`, plus the rights of `PUT …/schedule` to change it.",
         "operationId": "pipelines_update",
         "parameters": [
           {
@@ -112388,7 +112396,7 @@
     },
     "/api/v1/pipelines/{id}/schedule": {
       "put": {
-        "description": "Sets when the pipeline and what it depends on run on their own, in order; `null` stops it. The caller answers for these runs: each one checks they may still run it. Requires `pipelines:run`, plus to set one `datasets:read` and `datasets:write`, and `ontology:write` when a step is an import.",
+        "description": "Sets when the pipeline and what it depends on run on their own, in order: a duration from `5m` to `24h`, or whole days (`start`, `every`, `unit`); `null` stops it. The caller answers for these runs: each one checks they may still run it. Requires `pipelines:run`, plus to set one `datasets:read` and `datasets:write`, and `ontology:write` when a step is an import.",
         "operationId": "pipelines_schedule_set",
         "parameters": [
           {

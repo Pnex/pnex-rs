@@ -113,6 +113,22 @@ pub fn register_pseudonym(ctx: &SessionContext, key: [u8; 32]) {
     ));
 }
 
+/// Without its key, `pseudonym(text)` says what is missing instead of giving a value.
+pub fn refuse_pseudonym(ctx: &SessionContext) {
+    ctx.register_udf(create_udf(
+        "pseudonym",
+        vec![DataType::Utf8],
+        DataType::Utf8,
+        Volatility::Immutable,
+        Arc::new(|_: &[ColumnarValue]| {
+            Err(DataFusionError::Plan(
+                "pseudonym() has no key: set PNEX_PSEUDONYM_KEY (32 characters or more) on the pipeline worker"
+                    .into(),
+            ))
+        }),
+    ));
+}
+
 /// How a session joins.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Joins {
@@ -537,8 +553,17 @@ mod tests {
         assert_eq!(n, None, "NULL stays NULL");
         let (other, ..) = one(2).await;
         assert_ne!(a, other, "another org, another stand-in");
-        // Without the key the function does not exist: the transform fails.
+        // Without the key the transform fails, and says which setting is missing.
         let ctx = with_table().await;
-        assert!(ctx.sql("SELECT pseudonym('x')").await.is_err());
+        refuse_pseudonym(&ctx);
+        let e = match ctx.sql("SELECT pseudonym('x')").await {
+            Ok(rows) => rows.collect().await.unwrap_err(),
+            Err(e) => e,
+        };
+        let root = e.find_root();
+        assert!(
+            matches!(root, DataFusionError::Plan(m) if m.contains("PNEX_PSEUDONYM_KEY")),
+            "{e}"
+        );
     }
 }

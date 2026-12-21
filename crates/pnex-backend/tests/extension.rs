@@ -2041,6 +2041,58 @@ async fn a_flow_asks_the_person_search_and_only_profiles_naming_the_person_are_k
             .unwrap();
         assert_eq!(stamped.len(), 1);
 
+        // A pipeline of the org is asked the same way (D1379): queued with its rows, under
+        // the deployer's name. A second one waits for its turn and spends nothing.
+        let document = "key: one_item\nhosts: [api.example.io]\nsteps:\n  \
+            - enumerate: { as: wanted, track: true, cross: [{ as: iid, asked: [] }] }\n  \
+            - fetch: { as: page, for_each: wanted, url: \"https://api.example.io/items/{{iid}}\" }\n  \
+            - read: { as: rows, from: page, format: json }\n  \
+            - write: { from: rows, table: { name: items } }\n";
+        let (s, p) = call(&server, "POST", "/api/v1/pipelines", &env.alice, org, Some(json!({ "name": "one item", "document": document }))).await;
+        assert_eq!(s, 201, "{p}");
+        let own = p["id"].as_str().unwrap().to_string();
+        let flow_own = deploy_nodes(&env.db, org, alice_id, json!([
+            {"id": "s", "kind": "pipeline_ask", "config": {"pipeline": own, "per_day": 1}}
+        ])).await;
+        let _: () = redis::AsyncCommands::del(&mut conn, format!("pnex:pask:v1:{org}:{flow_own}:s:{day}")).await.unwrap();
+        let own_node = json!({"org_id": org, "flow_id": flow_own, "version": 1, "node_id": "s"});
+        let ask_own = |rows: Value| {
+            let (server, node) = (&server, own_node.clone());
+            async move {
+                let res = server
+                    .post("/internal/flow/pipeline-ask")
+                    .add_header("x-pnex-flow-token", "tok-ext-1")
+                    .json(&json!({"node": node, "rows": rows}))
+                    .await;
+                serde_json::from_str::<Value>(&res.text()).unwrap_or(Value::Null)
+            }
+        };
+        let r = ask_own(json!({"title": "no key"})).await;
+        assert!(r["port"].is_null(), "rows are a list: {r}");
+        let r = ask_own(json!([{"title": "no key"}])).await;
+        assert_eq!(r["code"], "pipeline-ask-row-invalid", "{r}");
+        let r = ask_own(json!([{"iid": 12}])).await;
+        assert_eq!((r["port"].as_i64(), r["asked"].as_i64()), (Some(0), Some(1)), "{r}");
+        let jobs = env
+            .db
+            .query_all_raw(sea_orm::Statement::from_string(
+                sea_orm::DatabaseBackend::Postgres,
+                format!("SELECT asked, started_by FROM pipeline_jobs WHERE pipeline_id = '{own}'"),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(jobs.len(), 1);
+        assert_eq!(jobs[0].try_get::<Value>("", "asked").unwrap(), json!([{"iid": "12"}]));
+        assert_eq!(jobs[0].try_get::<i64>("", "started_by").unwrap(), alice_id);
+        let r = ask_own(json!([{"iid": 13}])).await;
+        assert_eq!(r["code"], "pipeline-ask-daily-cap", "{r}");
+        let _: () = redis::AsyncCommands::del(&mut conn, format!("pnex:pask:v1:{org}:{flow_own}:s:{day}")).await.unwrap();
+        for _ in 0..2 {
+            // Refused twice for the same reason: the first refusal gave its row back.
+            let r = ask_own(json!([{"iid": 13}])).await;
+            assert_eq!((r["port"].as_i64(), r["code"].as_str()), (Some(1), Some("pipeline-run-active")), "{r}");
+        }
+
         // The ceiling of the day (2): the second row is refused.
         let (_, r) = ask(json!([row(&elodie), row(&elodie)])).await;
         assert_eq!((r["port"].as_i64(), r["code"].as_str()), (Some(1), Some("pipeline-ask-daily-cap")), "{r}");

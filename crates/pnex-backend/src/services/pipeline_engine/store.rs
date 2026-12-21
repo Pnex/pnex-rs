@@ -645,6 +645,10 @@ pub struct DatasetSink<'a> {
     pub asked: Vec<serde_json::Map<String, Value>>,
     /// Where each `connector` step's cursor moves once the run succeeds.
     pub cursors: Vec<(String, super::connector::Next)>,
+    /// The repositories the git step left out: nothing moved in them (D1379).
+    pub unmoved: Vec<String>,
+    /// The Table whose turn this run holds, between its read and its write.
+    pub turn: Option<(String, crate::services::db_lock::TenantLock)>,
     /// What the last `write: objects` or `detections` wrote, for the step's journal.
     pub counts: Option<Value>,
     /// The run's journal line: the items it reserves (D1086).
@@ -698,6 +702,21 @@ async fn table_of(db: &DatabaseConnection, org: i64, name: &str) -> Result<Uuid,
 
 /// Seconds a write waits for its Table's turn.
 const TABLE_TURN_SECS: u64 = 600;
+
+/// One open transaction per Table: concurrent runs and items take turns (D1086).
+async fn table_turn(
+    db: &DatabaseConnection,
+    id: Uuid,
+) -> Result<crate::services::db_lock::TenantLock, sea_orm::DbErr> {
+    let key = i64::from_be_bytes(id.as_bytes()[..8].try_into().unwrap_or_default());
+    crate::services::db_lock::TenantLock::acquire(
+        db,
+        crate::services::db_lock::ns::TABLE_WRITE,
+        key,
+        Duration::from_secs(TABLE_TURN_SECS),
+    )
+    .await
+}
 
 impl DatasetSink<'_> {
     /// Writes the batches to the Table `id`, its turn taken.
@@ -852,6 +871,8 @@ impl Sink for DatasetSink<'_> {
         Some(DatasetSink {
             asked: Vec::new(),
             cursors: Vec::new(),
+            unmoved: Vec::new(),
+            turn: None,
             counts: None,
             budget: self.budget.clone(),
             ..*self
@@ -861,6 +882,32 @@ impl Sink for DatasetSink<'_> {
     fn join(&mut self, fork: Self) {
         self.asked.extend(fork.asked);
         self.cursors.extend(fork.cursors);
+    }
+
+    fn unmoved(&self) -> &[String] {
+        &self.unmoved
+    }
+
+    async fn take_turn(&mut self, table: &str) -> Result<bool, Failure> {
+        // One a failed write left.
+        self.turn = None;
+        let turn = async {
+            let id = table_of(self.db, self.org, table).await?;
+            Ok::<_, DatasetError>(table_turn(self.db, id).await?)
+        };
+        match turn.await {
+            Ok(turn) => {
+                self.turn = Some((table.to_string(), turn));
+                Ok(self.shape(table).await?.is_some())
+            }
+            Err(e) => self.table_written(table, Err(e)).map(|_| false),
+        }
+    }
+
+    async fn end_turn(&mut self) {
+        if let Some((_, turn)) = self.turn.take() {
+            turn.release().await;
+        }
     }
 
     async fn has_table(&mut self, table: &str) -> Result<bool, Failure> {
@@ -912,15 +959,10 @@ impl Sink for DatasetSink<'_> {
         let read: Vec<String> = read.iter().cloned().collect();
         let out = async {
             let id = table_of(self.db, self.org, table).await?;
-            // One open transaction per Table: concurrent runs and items take turns (D1086).
-            let key = i64::from_be_bytes(id.as_bytes()[..8].try_into().unwrap_or_default());
-            let turn = crate::services::db_lock::TenantLock::acquire(
-                self.db,
-                crate::services::db_lock::ns::TABLE_WRITE,
-                key,
-                Duration::from_secs(TABLE_TURN_SECS),
-            )
-            .await?;
+            let turn = match self.turn.take() {
+                Some((t, turn)) if t == table => turn,
+                _ => table_turn(self.db, id).await?,
+            };
             let written = self.write_table(id, target, files, &read).await;
             turn.release().await;
             written
@@ -1396,7 +1438,21 @@ impl Sink for DatasetSink<'_> {
         doc: &pnex_core::pipeline::doc::Document,
     ) -> Result<Vec<super::Row>, Failure> {
         use super::connector;
-        let kept = connector::kept(self.db, self.org, self.pipeline, &c.as_).await;
+        let mut kept = connector::kept(self.db, self.org, self.pipeline, &c.as_).await;
+        let by = doc.by_repository();
+        if by {
+            // A Table gone since then has no row to keep: all is read again.
+            for step in &doc.steps {
+                let pnex_core::pipeline::doc::Step::Write(w) = step else {
+                    continue;
+                };
+                if let Some(t) = &w.table {
+                    if self.shape(&t.name).await?.is_none() {
+                        kept = Default::default();
+                    }
+                }
+            }
+        }
         let seed = serde_json::to_string(&doc.steps).unwrap_or_default();
         let (files, next) = connector::read(
             &zone(
@@ -1410,9 +1466,17 @@ impl Sink for DatasetSink<'_> {
             c,
             kept,
             !doc.replaces(),
+            by,
             &seed,
         )
         .await?;
+        if let Some(q) = c.git.as_ref().filter(|_| by && !files.is_empty()) {
+            let names = q.repositories.iter();
+            self.unmoved = names
+                .map(|p| pnex_core::connectors::git::repo_name(p).to_string())
+                .filter(|n| !files.iter().any(|(repo, _)| repo.as_ref() == Some(n)))
+                .collect();
+        }
         if let Some(next) = next {
             self.cursors.push((c.as_.clone(), next));
         }
@@ -1976,6 +2040,8 @@ async fn run_core(
         user,
         asked: Vec::new(),
         cursors: Vec::new(),
+        unmoved: Vec::new(),
+        turn: None,
         counts: None,
         run: Some(line.id),
         pack_version: Some(&version),
@@ -2071,6 +2137,8 @@ pub async fn run_own(
         user,
         asked: Vec::new(),
         cursors: Vec::new(),
+        unmoved: Vec::new(),
+        turn: None,
         counts: None,
         run: Some(line.id),
         pack_version: None,
@@ -2150,6 +2218,8 @@ pub async fn probe_own(
         user,
         asked: Vec::new(),
         cursors: Vec::new(),
+        unmoved: Vec::new(),
+        turn: None,
         counts: None,
         run: None,
         pack_version: None,
@@ -2330,6 +2400,8 @@ async fn resume_locked(
         user,
         asked: Vec::new(),
         cursors: Vec::new(),
+        unmoved: Vec::new(),
+        turn: None,
         counts: None,
         run: None,
         pack_version: version.as_deref(),

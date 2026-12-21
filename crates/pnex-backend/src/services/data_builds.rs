@@ -311,13 +311,15 @@ pub async fn fire(
     }
 }
 
+/// The rights a build of a pipeline needs.
+pub const PIPELINE_RIGHTS: [&str; 3] = ["pipelines:run", "datasets:read", "datasets:write"];
+
 /// The rights a build needs, whatever starts it (R2): those of each kind of step.
 pub fn rights_of(steps: &[BuildStep]) -> Vec<&'static str> {
-    let mut needed = vec!["pipelines:run"];
-    if steps.iter().any(|s| s.kind == BuildTargetKind::Pipeline) {
-        needed.extend(["datasets:read", "datasets:write"]);
+    match steps.iter().any(|s| s.kind == BuildTargetKind::Pipeline) {
+        true => PIPELINE_RIGHTS.to_vec(),
+        false => vec!["pipelines:run"],
     }
-    needed
 }
 
 /// R2: whoever set a schedule must still hold what its steps need. Only the managed

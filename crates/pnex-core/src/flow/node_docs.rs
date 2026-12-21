@@ -55,7 +55,7 @@ pub const FLOW_AUTHORING_RULES: &[(&str, &str)] = &[
     ),
     (
         "ingest_vs_organize",
-        "Three layers (D998): pipelines ingest volume on a schedule (public data, heavy files, long web collection) and store the raw result; a flow handles small data and one-off pages, and organizes the ontology: matching, attaching, proposing links no source states, asking a collection again. Organizing reacts to data changes (ontology_trigger, dataset_trigger) and reads the current state back (ontology_query), so it can run again when new hints arrive. A flow asks a pack pipeline for rows with pipeline_ask and follows its results with ontology_trigger; it never puts a decision into the collection. An inferred link goes through link_upsert with propose unless a safe score allows it.",
+        "Three layers (D998): pipelines ingest volume on a schedule (public data, heavy files, long web collection) and store the raw result; a flow handles small data and one-off pages, and organizes the ontology: matching, attaching, proposing links no source states, asking a collection again. Organizing reacts to data changes (ontology_trigger, dataset_trigger) and reads the current state back (ontology_query), so it can run again when new hints arrive. A flow asks a pipeline for rows with pipeline_ask and follows its results with ontology_trigger; it never puts a decision into the collection. An inferred link goes through link_upsert with propose unless a safe score allows it.",
     ),
     (
         "physical_boundary",
@@ -479,7 +479,7 @@ pub const NODE_DOCS: &[NodeDoc] = &[
             ("dataset", "name of the table — must exist at deploy"),
             ("on", "\"committed\" (default): each new version; \"synced\": each run of an org pipeline whose write objects step read this table"),
         ],
-        notes: "Message: payload = {dataset_id, dataset, reference, counts, changed, ts_ms}, topic = dataset.committed or dataset.synced. reference is the version (committed) or <pipeline id>@<run id> (synced). counts holds rows and bytes (committed) or created, updated and closed (synced). changed holds up to 10,000 ids of objects the run changed; empty on committed. A run that failed sends no synced. A message never carries rows, and a flow never writes a table; it may ask a pack pipeline for rows with pipeline_ask. An event stays until the flow finished it, 7 days at most: what comes while the flow is stopped is sent at its restart, and after an abrupt stop of the runtime an event can arrive twice. It can arrive up to a few tens of seconds after the commit.",
+        notes: "Message: payload = {dataset_id, dataset, reference, counts, changed, ts_ms}, topic = dataset.committed or dataset.synced. reference is the version (committed) or <pipeline id>@<run id> (synced). counts holds rows and bytes (committed) or created, updated and closed (synced). changed holds up to 10,000 ids of objects the run changed; empty on committed. A run that failed sends no synced. A message never carries rows, and a flow never writes a table; it may ask a pipeline for rows with pipeline_ask. An event stays until the flow finished it, 7 days at most: what comes while the flow is stopped is sent at its restart, and after an abrupt stop of the runtime an event can arrive twice. It can arrive up to a few tens of seconds after the commit.",
     },
     NodeDoc {
         kind: "table_consumer",
@@ -514,12 +514,12 @@ pub const NODE_DOCS: &[NodeDoc] = &[
     },
     NodeDoc {
         kind: "pipeline_ask",
-        summary: "Asks a pipeline of an installed pack for the rows of msg.payload (one object, or an array of objects), as a page of the application would: the pipeline collects them (a page to read, a search to run) in the browser agent of the person who deployed the flow. Answers at once, never waits for the collection. Two output ports: 0 asked, 1 refused.",
+        summary: "Asks a pipeline (of an installed pack, or of the organization) for the rows of msg.payload (one object, or an array of objects), as a page of the application would: the pipeline collects them (an API to call, a page to read, a search to run) with the rights of the person who deployed the flow, and in their browser agent when it navigates. Answers at once, never waits for the collection. Two output ports: 0 asked, 1 refused.",
         config: &[
-            ("pipeline", "<pack>/<key> of a pipeline of an installed pack that declares an `asked` axis, e.g. prospecting_b2b/profile_capture_linkedin"),
+            ("pipeline", "a pipeline that declares an `asked` axis: <pack>/<key> for one of an installed pack, e.g. prospecting_b2b/profile_capture_linkedin, or the id (uuid) of one of the organization"),
             ("per_day", "rows this node may ask per day (default 20, at most 200)"),
         ],
-        notes: "Each row holds the columns of the pipeline's asked axis (see its document in Pipelines). Port 0: msg.asked = number of rows asked. Port 1: msg.error = {code, args}: pipeline-ask-daily-cap (args.max), access-denied (the deployer lost the permission pipelines:run or has no browser agent), pipeline-ask-opposed (a row names a person who objected), pipeline-ask-not-found (pipeline absent, its pack not installed, or no asked axis), pipeline-ask-row-invalid (args.columns: a row without the asked columns). The results arrive later, written by the pipeline (documents, objects, stamps): follow them with ontology_trigger. Collecting belongs to pipelines; deciding what the results mean belongs to the flow (D998).",
+        notes: "Each row holds the columns of the pipeline's asked axis (see its document in Pipelines). Port 0: msg.asked = number of rows asked. Port 1: msg.error = {code, args}: pipeline-ask-daily-cap (args.max), access-denied (the deployer lost the permission pipelines:run or has no browser agent), pipeline-ask-opposed (a row names a person who objected), pipeline-ask-not-found (pipeline absent, its pack not installed, or no asked axis), pipeline-ask-row-invalid (args.columns: a row without the asked columns, with an empty key or a value over 500 characters), pipeline-run-active (a run of this pipeline of the organization is queued or running: ask again later, the rows do not count for the day), marking-required (the deployer lacks a clearance for a table it reads). The results arrive later, written by the pipeline (documents, objects, stamps): follow them with ontology_trigger. Collecting belongs to pipelines; deciding what the results mean belongs to the flow (D998).",
     },
     NodeDoc {
         kind: "agent_run",

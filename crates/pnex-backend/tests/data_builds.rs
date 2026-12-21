@@ -766,6 +766,76 @@ async fn a_schedule_answers_to_who_set_it() {
     .await;
 }
 
+/// D1379: a schedule shorter than a day, and one saved with the document as a manifest
+/// does.
+#[tokio::test]
+#[serial]
+async fn a_schedule_may_be_a_duration_saved_with_the_document() {
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let db = &ctx.db;
+        api.table("raw", b"a\n1\n").await;
+        let doc = common::sql_pipeline("clean", &[("r", "raw")], "SELECT * FROM r");
+        let new = |name: &str, recurrence: Value| {
+            json!({ "name": name, "document": doc, "recurrence": recurrence })
+        };
+        let list = "/api/v1/pipelines";
+        for bad in ["4m", "25h", "often", "99999999999999999h"] {
+            let (s, e) = api.call("POST", list, Some(new("bad", json!(bad)))).await;
+            assert_eq!((s, &e["errors"]["fields"]["recurrence"]), (400, &json!("invalid")), "{bad} {e}");
+        }
+        let minutes = |p: &Value| {
+            let at = p["next_run_at"].as_str().unwrap();
+            let at = chrono::DateTime::parse_from_rfc3339(at).unwrap();
+            (at.with_timezone(&chrono::Utc) - chrono::Utc::now()).num_seconds() as f64 / 60.0
+        };
+        let (s, p) = api.call("POST", list, Some(new("often", json!("15m")))).await;
+        assert_eq!(s, 201, "{p}");
+        assert!((14.0..=15.0).contains(&minutes(&p)), "{p}");
+        let id = p["id"].as_str().unwrap().to_string();
+        let one = format!("{list}/{id}");
+
+        // Due: it runs, and the next one is a duration later.
+        let due = format!(
+            "UPDATE pipelines SET next_run_at = now() - interval '1 minute' WHERE id = '{id}'"
+        );
+        sql(db, &due).await;
+        data_builds::tick(db).await.unwrap();
+        let (_, builds) = api.call("GET", "/api/v1/data-builds", None).await;
+        assert_eq!(builds["results"][0]["trigger"], "schedule", "{builds}");
+        let (_, p) = api.call("GET", &one, None).await;
+        assert!((14.0..=15.0).contains(&minutes(&p)), "{p}");
+
+        // The same schedule again moves no date; absent leaves it; `null` stops it.
+        let save = |version: i64, recurrence: Option<Value>| {
+            let mut b = json!({ "document": doc, "expected_version": version });
+            if let Some(r) = recurrence {
+                b["recurrence"] = r;
+            }
+            b
+        };
+        let (s, same) = api.call("PUT", &one, Some(save(1, Some(json!("15m"))))).await;
+        assert_eq!((s, &same["next_run_at"]), (200, &p["next_run_at"]), "{same}");
+        let (s, kept) = api.call("PUT", &one, Some(save(2, None))).await;
+        assert_eq!((s, &kept["recurrence"]), (200, &json!("15m")), "{kept}");
+        let (s, off) = api.call("PUT", &one, Some(save(3, Some(Value::Null)))).await;
+        assert_eq!(s, 200, "{off}");
+        assert!(off["recurrence"].is_null() && off["next_run_at"].is_null(), "{off}");
+
+        // Who cannot run it cannot schedule it, whichever route.
+        common::join_org(&server, api.token, &env.bob, org, "bob@example.com", "viewer").await;
+        let bob = Api { server: &server, token: &env.bob, org };
+        let (s, e) = bob.call("POST", list, Some(new("his", json!("1h")))).await;
+        assert_eq!((s, e["error"].as_str()), (403, Some("access-denied")), "{e}");
+    })
+    .await;
+}
+
 #[tokio::test]
 #[serial]
 async fn a_table_without_a_new_version_warns_once() {
