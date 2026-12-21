@@ -38,6 +38,8 @@ test.describe('settings', { tag: '@settings' }, () => {
     await dialog.getByRole('button', { name: app.t('orgs-create'), exact: true }).click();
     const row = page.locator('main tr').filter({ hasText: name });
     await expect(row).toBeVisible();
+    // The org switcher follows without a page reload.
+    await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
 
     await row.getByRole('button', { name: app.t('orgs-manage') }).click();
     await expect(page.getByRole('main').getByRole('heading', { name, level: 2 })).toBeVisible();
