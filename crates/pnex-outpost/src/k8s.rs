@@ -5,6 +5,7 @@ use std::cmp::Reverse;
 use std::time::Duration;
 
 use futures_util::StreamExt;
+use pnex_core::outposts::{OutpostThing, THINGS_MAX};
 use reqwest::{Response, StatusCode, Url};
 use rustls::pki_types::pem::PemObject;
 use rustls::pki_types::CertificateDer;
@@ -214,6 +215,9 @@ type Socket =
 const KEYS: &[&str] = &[
     "items",
     "metadata",
+    "ownerReferences",
+    "labels",
+    "pod-template-hash",
     "continue",
     "name",
     "creationTimestamp",
@@ -356,6 +360,58 @@ fn container(status: &Value, spec: Option<&Value>) -> Value {
     })
 }
 
+/// `Kind/name` of what made an object. The ReplicaSet between a Deployment and its pods says
+/// nothing: its name is the Deployment's, then the hash.
+fn owner(meta: &Value) -> Value {
+    let by = &meta["ownerReferences"][0];
+    let (Some(kind), Some(name)) = (by["kind"].as_str(), by["name"].as_str()) else {
+        return Value::Null;
+    };
+    let hash = meta["labels"]["pod-template-hash"].as_str();
+    match hash.and_then(|h| name.strip_suffix(h)?.strip_suffix('-')) {
+        Some(deployment) if kind == "ReplicaSet" => json!(format!("Deployment/{deployment}")),
+        _ => json!(format!("{kind}/{name}")),
+    }
+}
+
+/// The namespace, then the objects of the rows, each in what made it.
+fn things(namespace: &str, resource: Resource, rows: &[Value]) -> Vec<OutpostThing> {
+    let mut out = vec![OutpostThing {
+        id: namespace.into(),
+        kind: "Namespace".into(),
+        name: namespace.into(),
+        inside: None,
+    }];
+    let mut add = |object: &str, holder: String| -> Option<String> {
+        let (kind, name) = object.split_once('/')?;
+        let id = format!("{namespace}/{object}");
+        if out.iter().any(|t| t.id == id) {
+            return Some(id);
+        }
+        // An event names what it wants, at any length: PneX would refuse the whole read.
+        if kind.is_empty() || name.is_empty() || id.len() > 400 || out.len() + 1 >= THINGS_MAX {
+            return None;
+        }
+        out.push(OutpostThing {
+            id: id.clone(),
+            kind: kind.into(),
+            name: name.into(),
+            inside: Some(holder),
+        });
+        Some(id)
+    };
+    for row in rows {
+        let object = match row["object"].as_str() {
+            Some(object) => object.to_string(),
+            None => format!("{}/{}", resource.kind(), name_of(row)),
+        };
+        let maker = row["owner"].as_str();
+        let holder = maker.and_then(|o| add(o, namespace.into()));
+        add(&object, holder.unwrap_or_else(|| namespace.into()));
+    }
+    out
+}
+
 /// What an investigation needs, and no more: an object holds environment variables.
 fn row(resource: Resource, o: &Value) -> Value {
     let (meta, spec, status) = (&o["metadata"], &o["spec"], &o["status"]);
@@ -377,7 +433,8 @@ fn row(resource: Resource, o: &Value) -> Value {
                 .map(of)
                 .collect();
             json!({
-                "name": meta["name"], "created_at": meta["creationTimestamp"],
+                "name": meta["name"], "owner": owner(meta),
+                "created_at": meta["creationTimestamp"],
                 "phase": status["phase"], "reason": status["reason"],
                 "node": spec["nodeName"], "containers": containers,
             })
@@ -402,7 +459,7 @@ fn row(resource: Resource, o: &Value) -> Value {
             "images": images(&spec["template"]["spec"]), "generation": meta["generation"],
         }),
         Resource::Jobs => json!({
-            "name": meta["name"], "started_at": status["startTime"],
+            "name": meta["name"], "owner": owner(meta), "started_at": status["startTime"],
             "completed_at": status["completionTime"], "succeeded": status["succeeded"],
             "failed": status["failed"], "conditions": conditions(status),
         }),
@@ -472,6 +529,7 @@ async fn list(
             break;
         }
     }
+    out.things = things(namespace, resource, &out.rows);
     Ok(out)
 }
 
@@ -503,6 +561,7 @@ async fn logs(
     // Each pod has its share: the first must not hide the others.
     let shown = pods.len().min(action.max_rows).max(1);
     out.truncated = pods.len() > shown;
+    out.things = things(namespace, Resource::Pods, &pods[..pods.len().min(shown)]);
     let share = action.max_rows / shown;
     let tail = share.to_string();
     for pod in pods.iter().take(shown) {
@@ -640,6 +699,7 @@ async fn command(
         action.max_rows,
     );
     out.truncated |= truncated;
+    out.things = things(namespace, Resource::Pods, std::slice::from_ref(pod));
     Ok(out)
 }
 
@@ -699,10 +759,62 @@ mod tests {
         assert!(!row.to_string().contains("private"));
     }
 
+    #[test]
+    fn a_pod_is_in_its_deployment_and_an_object_is_told_once() {
+        let made_by = |kind: &str, name: &str, hash: Value| {
+            owner(
+                &json!({ "ownerReferences": [{ "kind": kind, "name": name }],
+                "labels": { "pod-template-hash": hash } }),
+            )
+        };
+        assert_eq!(
+            made_by("ReplicaSet", "shop-api-7d9f", json!("7d9f")),
+            "Deployment/shop-api"
+        );
+        // Made by hand: no Deployment to name.
+        assert_eq!(made_by("ReplicaSet", "api", Value::Null), "ReplicaSet/api");
+        assert_eq!(made_by("StatefulSet", "db", Value::Null), "StatefulSet/db");
+        assert_eq!(owner(&json!({})), Value::Null);
+
+        let pods = [
+            json!({ "name": "api-1", "owner": "Deployment/api" }),
+            json!({ "name": "api-2", "owner": "Deployment/api" }),
+            json!({ "name": "alone", "owner": null }),
+        ];
+        let seen = things("shop", Resource::Pods, &pods);
+        let lines: Vec<_> = seen
+            .iter()
+            .map(|t| (t.id.as_str(), t.inside.as_deref()))
+            .collect();
+        let api = Some("shop/Deployment/api");
+        assert_eq!(
+            lines,
+            [
+                ("shop", None),
+                ("shop/Deployment/api", Some("shop")),
+                ("shop/Pod/api-1", api),
+                ("shop/Pod/api-2", api),
+                ("shop/Pod/alone", Some("shop")),
+            ]
+        );
+        assert!(pnex_core::outposts::things_are_valid(&seen));
+        // An event names its object; one without a name is no thing.
+        let events = [json!({ "object": "Pod/api-1" }), json!({ "object": "/" })];
+        assert_eq!(things("shop", Resource::Events, &events).len(), 2);
+        // Past the limit, no object is left in a holder that is not told.
+        let many: Vec<_> = (0..THINGS_MAX)
+            .map(|i| json!({ "name": format!("p{i}"), "owner": format!("Job/j{i}") }))
+            .collect();
+        let seen = things("shop", Resource::Pods, &many);
+        assert!(seen.len() < THINGS_MAX && pnex_core::outposts::things_are_valid(&seen));
+    }
+
     /// A key that `row` reads and `KEYS` forgets would give an empty column, silently.
     #[test]
     fn no_column_is_lost_when_an_answer_is_pruned() {
-        let meta = json!({ "name": "x", "creationTimestamp": "t", "generation": 2 });
+        let meta = json!({ "name": "x", "creationTimestamp": "t", "generation": 2,
+            "labels": { "pod-template-hash": "7d9f" },
+            "ownerReferences": [{ "kind": "ReplicaSet", "name": "api-7d9f" }] });
         let conditions =
             json!([{ "type": "a", "status": "b", "reason": "c", "lastTransitionTime": "t" }]);
         let template = json!({ "spec": { "containers": [{ "name": "c", "image": "i" }] } });

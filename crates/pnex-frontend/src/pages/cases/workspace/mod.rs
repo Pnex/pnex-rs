@@ -282,6 +282,18 @@ impl Ws {
 
     /// New event at `[from, to]`, selected once created.
     pub fn create_event(self, title: String, from: i64, to: i64, attach: Vec<CaseAttachInput>) {
+        self.create_noted_event(title, from, to, attach, None);
+    }
+
+    /// As [`Self::create_event`], with the note that says where it comes from.
+    pub fn create_noted_event(
+        self,
+        title: String,
+        from: i64,
+        to: i64,
+        attach: Vec<CaseAttachInput>,
+        note: Option<String>,
+    ) {
         let id = self.id();
         let mut data = self.data;
         let mut sel = self.sel;
@@ -295,6 +307,7 @@ impl Ws {
             title,
             occurred: model::occurred(from, to),
             origin: None,
+            note,
             attach,
         };
         self.spawn(async move {
@@ -779,7 +792,9 @@ fn CaseWorkspaceOf(id: String) -> Element {
                                 money::Money { workspace: w.clone() }
                             },
                         }
-                        if w.events.is_empty() && w.undated.is_empty() {
+                        if w.events.is_empty() && w.undated.is_empty()
+                            && ws.reads.read().iter().all(|r| r.things.is_empty())
+                        {
                             EmptyCase {}
                         }
                         if inspector_open {

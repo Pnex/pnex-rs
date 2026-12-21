@@ -301,6 +301,33 @@ pub enum OutpostOutcome {
     Failed,
 }
 
+/// Something a read looked at, and what holds it: a target, a namespace, a pod. The kind is
+/// a word of the source. Never an address, an account nor a value of the source (D1490).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct OutpostThing {
+    /// The same for the same thing in every read of the environment.
+    pub id: String,
+    pub kind: String,
+    pub name: String,
+    /// Id of what holds it, given earlier in the list; absent, the environment itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub inside: Option<String>,
+}
+
+pub const THINGS_MAX: usize = 1000;
+
+/// Bounded texts, and each thing held by an earlier one: no loop.
+pub fn things_are_valid(things: &[OutpostThing]) -> bool {
+    let text = |s: &str| !s.is_empty() && s.len() <= 512 && !s.contains('\0');
+    let mut known = std::collections::HashSet::new();
+    things.len() <= THINGS_MAX
+        && things.iter().all(|t| {
+            let held = t.inside.as_deref().is_none_or(|i| known.contains(i));
+            held && text(&t.id) && text(&t.kind) && text(&t.name) && known.insert(t.id.as_str())
+        })
+}
+
 /// How an action ended.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -316,6 +343,9 @@ pub struct OutpostResult {
     /// Rows are left at the source.
     #[serde(default)]
     pub truncated: bool,
+    /// What the read looked at.
+    #[serde(default)]
+    pub things: Vec<OutpostThing>,
     pub duration_ms: u64,
 }
 
@@ -518,6 +548,9 @@ pub struct OutpostActionView {
     pub truncated: bool,
     /// The rows, only when one action is read; `null` before the end and once erased.
     pub rows: Option<Vec<Value>>,
+    /// What it looked at, kept once the rows are gone.
+    #[serde(default)]
+    pub things: Vec<OutpostThing>,
     pub duration_ms: Option<i64>,
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub created_at: String,

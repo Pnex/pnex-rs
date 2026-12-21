@@ -6,6 +6,7 @@ use dioxus_i18n::t;
 use pnex_core::outposts::{
     OutpostActionState, OutpostActionView, OutpostCode, OutpostUpdate, OutpostView,
 };
+use serde_json::Value;
 
 use crate::api;
 use crate::app::Route;
@@ -396,9 +397,13 @@ fn Reads(id: String, reload: Signal<u32>) -> Element {
 }
 
 /// One read: who, for which case, with which values, and its rows while they are kept.
-/// Read again until it ends.
+/// Read again until it ends. With `on_retain`, some rows can be chosen and handed over.
 #[component]
-pub(in crate::pages) fn ReadDrawer(id: String, on_close: Callback<()>) -> Element {
+pub(in crate::pages) fn ReadDrawer(
+    id: String,
+    on_close: Callback<()>,
+    #[props(default)] on_retain: Option<Callback<(OutpostActionView, Vec<Value>)>>,
+) -> Element {
     let mut read = use_signal(|| None);
     use_future(move || {
         let id = id.clone();
@@ -419,6 +424,11 @@ pub(in crate::pages) fn ReadDrawer(id: String, on_close: Callback<()>) -> Elemen
         Some(Ok(a)) => (Some(Ok(())), Some(a.clone())),
         Some(Err(e)) => (Some(Err(e.clone())), None),
     };
+    let retain = use_callback(move |rows: Vec<Value>| {
+        if let (Some(f), Some(Ok(a))) = (on_retain, &*read.peek()) {
+            f.call((a.clone(), rows));
+        }
+    });
     let title = found
         .as_ref()
         .map_or_else(|| t!("outposts-read").to_string(), |a| a.name.clone());
@@ -454,10 +464,10 @@ pub(in crate::pages) fn ReadDrawer(id: String, on_close: Callback<()>) -> Elemen
                                 text: pretty(&a.params),
                             }
                         }
-                        if let Some(rows) = &a.rows {
-                            Json {
-                                label: t!("outposts-read-rows").to_string(),
-                                text: pretty(rows),
+                        if let Some(rows) = a.rows.clone() {
+                            RowsTable {
+                                rows,
+                                on_retain: on_retain.map(|_| retain),
                             }
                         } else if a.state == OutpostActionState::Succeeded {
                             p { class: "text-sm text-slate", {t!("outposts-read-rows-gone")} }
@@ -467,6 +477,109 @@ pub(in crate::pages) fn ReadDrawer(id: String, on_close: Callback<()>) -> Elemen
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/// Every column the rows hold, in the order they come.
+fn columns(rows: &[Value]) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for key in rows
+        .iter()
+        .filter_map(Value::as_object)
+        .flat_map(|r| r.keys())
+    {
+        if !out.contains(key) {
+            out.push(key.clone());
+        }
+    }
+    out
+}
+
+fn cell(v: Option<&Value>) -> String {
+    match v {
+        None | Some(Value::Null) => "—".into(),
+        Some(Value::String(s)) => s.clone(),
+        Some(other) => other.to_string(),
+    }
+}
+
+/// The rows as they came, a line each; a long text wraps, nothing is hidden.
+#[component]
+fn RowsTable(rows: Vec<Value>, on_retain: Option<Callback<Vec<Value>>>) -> Element {
+    let mut chosen = use_signal(std::collections::BTreeSet::<usize>::new);
+    let columns = columns(&rows);
+    let picked = rows.clone();
+    rsx! {
+        div { class: "space-y-2",
+            p { class: "text-xs text-slate",
+                {t!("outposts-read-rows")}
+                " · {rows.len()}"
+            }
+            if !rows.is_empty() {
+                div { class: "max-h-[60vh] overflow-auto rounded-lg border border-line",
+                    table {
+                        class: "min-w-full text-xs",
+                        "data-testid": "read-rows",
+                        thead {
+                            tr {
+                                if on_retain.is_some() {
+                                    th { class: "sticky top-0 border-b border-line bg-surface px-2 py-1.5" }
+                                }
+                                for c in columns.iter() {
+                                    th {
+                                        key: "{c}",
+                                        class: "sticky top-0 border-b border-line bg-surface px-2 py-1.5 text-left font-medium text-ink",
+                                        "{c}"
+                                    }
+                                }
+                            }
+                        }
+                        tbody {
+                            for (i, row) in rows.iter().enumerate() {
+                                tr { key: "{i}", class: "align-top",
+                                    if on_retain.is_some() {
+                                        td { class: "border-b border-line px-2 py-1",
+                                            input {
+                                                r#type: "checkbox",
+                                                aria_label: t!("outposts-read-pick", row : i + 1),
+                                                checked: chosen.read().contains(&i),
+                                                onchange: move |_| {
+                                                    let mut set = chosen.write();
+                                                    if !set.remove(&i) {
+                                                        set.insert(i);
+                                                    }
+                                                },
+                                            }
+                                        }
+                                    }
+                                    for c in columns.iter() {
+                                        td {
+                                            key: "{c}",
+                                            class: "max-w-md whitespace-pre-wrap border-b border-line px-2 py-1 text-ink [overflow-wrap:anywhere]",
+                                            {cell(row.get(c))}
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if let Some(retain) = on_retain.filter(|_| !rows.is_empty()) {
+                button {
+                    class: BTN_SECONDARY_SM,
+                    r#type: "button",
+                    disabled: chosen.read().is_empty(),
+                    "data-testid": "read-retain",
+                    onclick: move |_| {
+                        let set = chosen.peek();
+                        retain.call(set.iter().filter_map(|i| picked.get(*i).cloned()).collect());
+                    },
+                    {t!("cw-retain")}
+                }
+                p { class: FIELD_HELP, {t!("outposts-read-retain-help")} }
             }
         }
     }

@@ -8,7 +8,7 @@ use std::time::Instant;
 
 use chrono::{DateTime, Duration, Utc};
 use pnex_core::named_query::external::BoundSql;
-use pnex_core::outposts::{OutpostAction, OutpostOutcome, OutpostResult};
+use pnex_core::outposts::{OutpostAction, OutpostOutcome, OutpostResult, OutpostThing};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
@@ -187,6 +187,7 @@ impl<W: Write> Engine<W> {
             code,
             rows: rows.rows,
             truncated: rows.truncated,
+            things: rows.things,
             duration_ms: started.elapsed().as_millis() as u64,
         }
     }
@@ -264,8 +265,29 @@ impl<W: Write> Engine<W> {
         self.audit
             .write("action_finished", line)
             .map_err(|e| (Failed, no_journal(e)))?;
-        done.map_err(|code| (Failed, code))
+        done.map(|mut rows| {
+            rows.things = placed(&action.target, target.kind(), rows.things);
+            rows
+        })
+        .map_err(|code| (Failed, code))
     }
+}
+
+/// The target under its name in the policy, never its address (D1490), then what it holds.
+fn placed(target: &str, kind: &str, things: Vec<OutpostThing>) -> Vec<OutpostThing> {
+    let within = |id: &str| format!("{target}/{id}");
+    let root = OutpostThing {
+        id: target.into(),
+        kind: kind.into(),
+        name: target.into(),
+        inside: None,
+    };
+    let held = things.into_iter().map(|t| OutpostThing {
+        id: within(&t.id),
+        inside: Some(t.inside.as_deref().map_or(target.into(), within)),
+        ..t
+    });
+    std::iter::once(root).chain(held).collect()
 }
 
 fn masked(action: &Action, params: &Map<String, Value>) -> Map<String, Value> {

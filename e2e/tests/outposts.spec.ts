@@ -110,6 +110,11 @@ test.describe('outposts', { tag: ['@outposts', '@i18n'] }, () => {
     await capture('outpost', { caption: 'One outpost and the reads it played' });
     await page.getByText('read-2').first().click();
     await expect(page.getByRole('dialog').getByText(app.t('outposts-read-truncated'))).toBeVisible();
+    // A line per row, whole; nothing to retain outside a case.
+    const rows = page.getByTestId('read-rows');
+    await expect(rows.getByRole('columnheader')).toHaveText(['label']);
+    await expect(rows.getByRole('cell', { name: 'x'.repeat(400) })).toBeVisible();
+    await expect(page.getByTestId('read-retain')).toHaveCount(0);
     await fits();
     await capture('outpost-read', { caption: 'One read with its rows' });
   });
@@ -231,7 +236,13 @@ test.describe('outposts', { tag: ['@outposts', '@i18n'] }, () => {
     const now = new Date().toISOString();
     const made = () => {
       const done = polls > 1;
-      return { ...read(0), case_id: c.id, created_at: now, state: done ? 'succeeded' : 'queued', finished_at: done ? now : null };
+      const thing = (id: string, kind: string, inside?: string) => ({ id, kind, name: id.split('/').pop(), inside });
+      const things = [
+        thing('cluster', 'kubernetes'), thing('cluster/shop', 'Namespace', 'cluster'),
+        thing('cluster/shop/Deployment/api', 'Deployment', 'cluster/shop'),
+        thing('cluster/shop/Pod/api-1', 'Pod', 'cluster/shop/Deployment/api'),
+      ];
+      return { ...read(0), things: done ? things : [], case_id: c.id, created_at: now, state: done ? 'succeeded' : 'queued', finished_at: done ? now : null };
     };
     await page.route('**/api/v1/outposts/*/actions', (r) => {
       asked = r.request().postDataJSON();
@@ -279,5 +290,19 @@ test.describe('outposts', { tag: ['@outposts', '@i18n'] }, () => {
     await expect(page.getByRole('dialog').getByText(/licence/)).toBeVisible();
     await page.keyboard.press('Escape');
     await capture('case-reads', { caption: 'The reads of a case on its timeline' });
+
+    // What the read looked at is in the graph; a click opens the read.
+    const env = read(0).environment;
+    const spot = (id: string) =>
+      page.evaluate((i) => JSON.parse((window as any).pnexGraph?.screenPos('cw-graph-sigma', i) ?? 'null'), `seen:${env}${id}`);
+    for (const id of ['', '/cluster', '/cluster/shop', '/cluster/shop/Deployment/api', '/cluster/shop/Pod/api-1'])
+      await expect.poll(() => spot(id), { message: id }).not.toBeNull();
+    await expect(page.getByText(app.t('cw-empty-title'))).toHaveCount(0);
+    await capture('case-graph-reads', { caption: 'What the reads looked at, in the graph of the case' });
+    await expect(async () => {
+      const p = await spot('/cluster/shop/Pod/api-1');
+      await page.mouse.click(p.x, p.y);
+      await expect(page.getByRole('dialog').getByText(/licence/)).toBeVisible({ timeout: 1000 });
+    }).toPass();
   });
 });

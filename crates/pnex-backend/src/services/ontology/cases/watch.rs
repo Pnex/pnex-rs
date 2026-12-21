@@ -604,6 +604,7 @@ async fn new_event<C: ConnectionTrait>(
             title,
             occurred: json!({"from": at, "to": at, "precision": "range"}),
             origin: Some(origin.into()),
+            note: None,
             attach,
         },
         props,

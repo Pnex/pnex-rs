@@ -5611,6 +5611,13 @@
             },
             "type": "array"
           },
+          "note": {
+            "description": "What is established, and from where. 4000 characters at most.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "occurred": {
             "description": "`fuzzy_time` value (`from`, `to`, `precision`)."
           },
@@ -24039,6 +24046,13 @@
           "state": {
             "$ref": "#/components/schemas/OutpostActionState"
           },
+          "things": {
+            "description": "What it looked at, kept once the rows are gone.",
+            "items": {
+              "$ref": "#/components/schemas/OutpostThing"
+            },
+            "type": "array"
+          },
           "truncated": {
             "type": "boolean"
           },
@@ -24296,6 +24310,13 @@
           },
           "rows": {
             "items": {},
+            "type": "array"
+          },
+          "things": {
+            "description": "What the read looked at.",
+            "items": {
+              "$ref": "#/components/schemas/OutpostThing"
+            },
             "type": "array"
           },
           "truncated": {
@@ -24576,6 +24597,34 @@
           }
         ],
         "description": "A subscription as the org sees it, with the Table that receives it."
+      },
+      "OutpostThing": {
+        "description": "Something a read looked at, and what holds it: a target, a namespace, a pod. The kind is\na word of the source. Never an address, an account nor a value of the source (D1490).",
+        "properties": {
+          "id": {
+            "description": "The same for the same thing in every read of the environment.",
+            "type": "string"
+          },
+          "inside": {
+            "description": "Id of what holds it, given earlier in the list; absent, the environment itself.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name"
+        ],
+        "type": "object"
       },
       "OutpostUpdate": {
         "properties": {
@@ -108533,7 +108582,7 @@
                 }
               }
             },
-            "description": "Invalid `code` or `rows`"
+            "description": "Invalid `code`, `rows` or `things`"
           },
           "401": {
             "content": {

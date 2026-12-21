@@ -21,6 +21,7 @@ use pnex_core::ontology::api::{
 };
 use pnex_core::ontology::layout::{force_layout, LayoutNode};
 use pnex_core::ontology::REL_IN_CASE;
+use pnex_core::outposts::OutpostActionView;
 
 use serde_json::{json, Value};
 
@@ -225,6 +226,85 @@ pub(super) fn build(
         });
     }
     (nodes, edges, hidden)
+}
+
+/// Marks the nodes that stand for what a read looked at: no object of the ontology.
+const SEEN: &str = "seen:";
+
+fn seen_id(read: &OutpostActionView, thing: Option<&str>) -> String {
+    match thing {
+        Some(id) => format!("{SEEN}{}/{id}", read.environment),
+        None => format!("{SEEN}{}", read.environment),
+    }
+}
+
+/// Adds what the reads of the case looked at (it-operations.md D1490): a tree per
+/// environment, whatever the source. Drawn from the reads, nothing is written to the
+/// ontology. Left out while one object is followed.
+pub(super) fn with_reads(
+    (mut nodes, mut edges, hidden): (Vec<GNode>, Vec<GEdge>, usize),
+    reads: &[OutpostActionView],
+    follow: Option<&str>,
+) -> (Vec<GNode>, Vec<GEdge>, usize) {
+    if follow.is_some() {
+        return (nodes, edges, hidden);
+    }
+    let mut index: HashMap<String, usize> = HashMap::new();
+    let mut add = |id: String, title: &str, kind: &str| {
+        *index.entry(id).or_insert_with_key(|id| {
+            nodes.push(GNode {
+                id: id.clone(),
+                title: title.into(),
+                event_from: None,
+                extra: false,
+                family: "other",
+                type_key: kind.into(),
+                evidence: 0,
+            });
+            nodes.len() - 1
+        })
+    };
+    // What holds each node: one read may know less than another (an event names its pod,
+    // not the deployment).
+    let mut holders: std::collections::BTreeMap<usize, std::collections::BTreeSet<usize>> =
+        Default::default();
+    for r in reads.iter().filter(|r| !r.things.is_empty()) {
+        add(seen_id(r, None), &r.environment, "environment");
+        for t in &r.things {
+            let node = add(seen_id(r, Some(&t.id)), &t.name, &t.kind);
+            // Already there: a thing is told after what holds it, the server checks it.
+            let holder = add(seen_id(r, t.inside.as_deref()), "", "");
+            holders.entry(node).or_default().insert(holder);
+        }
+    }
+    for (node, all) in &holders {
+        let nearer = |far: &usize| {
+            let holds = |h: &usize| holders.get(h).is_some_and(|up| up.contains(far));
+            all.iter().any(|h| h != far && holds(h))
+        };
+        for holder in all.iter().filter(|h| !nearer(h)) {
+            edges.push(GEdge {
+                a: *holder,
+                b: *node,
+                kind: EdgeKind::Relation {
+                    link_type: String::new(),
+                    from: None,
+                    to: None,
+                },
+            });
+        }
+    }
+    (nodes, edges, hidden)
+}
+
+/// The latest read that looked at a node; `reads` come the latest first.
+pub(super) fn read_of(reads: &[OutpostActionView], node: &str) -> Option<String> {
+    let looked = |r: &&OutpostActionView| {
+        !r.things.is_empty()
+            && (seen_id(r, None) == node
+                || r.things.iter().any(|t| seen_id(r, Some(&t.id)) == node))
+    };
+    reads.iter().find(looked).map(|r| r.id.clone())
 }
 
 /// Families the graph can hide; `piece` and `claim` go together as the
@@ -635,7 +715,11 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
         let rel = relations.read().clone().unwrap_or_default();
         let (nodes, edges, _) = cut(
             without(
-                build(&w, (ws.follow)().as_deref(), &rel, &extra(), usize::MAX),
+                with_reads(
+                    build(&w, (ws.follow)().as_deref(), &rel, &extra(), usize::MAX),
+                    &ws.reads.read(),
+                    (ws.follow)().as_deref(),
+                ),
                 &families.read(),
             ),
             cap(),
@@ -676,10 +760,16 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
     });
     // Saves the arrangement (none = back to the automatic layout).
     let save = move |p: HashMap<String, (f64, f64)>| {
-        ws.save_layout(|l| l.positions = p.into_iter().collect());
+        // What a read looked at has no object id to keep a place under.
+        let kept = p.into_iter().filter(|(id, _)| !id.starts_with(SEEN));
+        ws.save_layout(|l| l.positions = kept.collect());
     };
     // Neighbours of `node` not shown yet, offered for an expansion.
-    let open_offer = move |node: String, title: String, shown: Vec<String>| {
+    let open_offer = move |node: String, title: String, mut shown: Vec<String>| {
+        if node.starts_with(SEEN) {
+            return;
+        }
+        shown.retain(|id| !id.starts_with(SEEN));
         let id = ws.case_id.peek().clone();
         let input = ExpandInput {
             object_id: node.clone(),
@@ -709,7 +799,11 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
         let rel = relations.read().clone().unwrap_or_default();
         let (nodes, edges, _) = cut(
             without(
-                build(&w, (ws.follow)().as_deref(), &rel, &extra(), usize::MAX),
+                with_reads(
+                    build(&w, (ws.follow)().as_deref(), &rel, &extra(), usize::MAX),
+                    &ws.reads.read(),
+                    (ws.follow)().as_deref(),
+                ),
                 &families.read(),
             ),
             cap(),
@@ -784,6 +878,11 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
             }
             match (ev.kind.as_str(), ev.id) {
                 ("click", Some(id)) if is_event(&id) => ws.pick_event(id),
+                ("click", Some(id)) if id.starts_with(SEEN) => {
+                    let read = read_of(&ws.reads.peek(), &id);
+                    let mut open = ws.read_open;
+                    open.set(read);
+                }
                 ("click", Some(id)) => sel.set(Sel::Object(id)),
                 ("stage", _) => sel.set(Sel::None),
                 ("dblclick", Some(id)) if w.children.iter().any(|c| c.case.id == id) => {
@@ -794,7 +893,11 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
                     let follow = ws.follow.peek().clone();
                     let (nodes, _, _) = cut(
                         without(
-                            build(&w, follow.as_deref(), &rel, &extra.peek(), usize::MAX),
+                            with_reads(
+                                build(&w, follow.as_deref(), &rel, &extra.peek(), usize::MAX),
+                                &ws.reads.peek(),
+                                follow.as_deref(),
+                            ),
                             &families.peek(),
                         ),
                         cap(),
@@ -821,7 +924,11 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
 
     let follow = (ws.follow)();
     let rel = relations.read().clone().unwrap_or_default();
-    let all = build(&workspace, follow.as_deref(), &rel, &extra(), usize::MAX);
+    let all = with_reads(
+        build(&workspace, follow.as_deref(), &rel, &extra(), usize::MAX),
+        &ws.reads.read(),
+        follow.as_deref(),
+    );
     // Nodes per family before filtering, for the legend.
     let mut per_family: HashMap<&'static str, usize> = HashMap::new();
     for n in &all.0 {
@@ -891,6 +998,9 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
     let select = move |id: String, event: bool| {
         if event {
             ws.pick_event(id);
+        } else if id.starts_with(SEEN) {
+            let mut open = ws.read_open;
+            open.set(read_of(&ws.reads.peek(), &id));
         } else {
             let mut sel = ws.sel;
             sel.set(Sel::Object(id));
@@ -949,7 +1059,11 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
         }
         drag.set(None);
     };
-    let shown: Vec<String> = nodes.iter().map(|n| n.id.clone()).collect();
+    let shown: Vec<String> = nodes
+        .iter()
+        .filter(|n| !n.id.starts_with(SEEN))
+        .map(|n| n.id.clone())
+        .collect();
     let svg_mode = sigma() == Some(false);
     let on_sigma = sigma() == Some(true);
     let cam = move |method: &'static str| {
@@ -1449,6 +1563,65 @@ mod tests {
         assert_eq!((edges[0].a, edges[0].b), (2, 1));
         // Following one actor narrows to its events: no sub-case then.
         assert!(build(&w, Some("a"), &[], &[], CAP).0.is_empty());
+    }
+
+    #[test]
+    fn what_the_reads_looked_at_is_one_tree_per_environment() {
+        let read = |id: &str, env: &str, things: Value| -> OutpostActionView {
+            serde_json::from_value(json!({
+                "id": id, "outpost_id": "o", "environment": env, "name": "r", "version": 1,
+                "params": {}, "requested_by": "user:1", "case_id": "c", "state": "succeeded",
+                "truncated": false, "created_at": "2026-01-01T00:00:00Z", "things": things,
+            }))
+            .unwrap()
+        };
+        let t = |id: &str, name: &str, inside: Value| json!({ "id": id, "kind": "k", "name": name, "inside": inside });
+        let reads = [
+            // An event only knows the namespace of its pod.
+            read(
+                "2",
+                "prod",
+                json!([
+                    t("c", "c", Value::Null),
+                    t("c/app", "app", json!("c")),
+                    t("c/app/pod", "pod", json!("c/app"))
+                ]),
+            ),
+            read(
+                "1",
+                "prod",
+                json!([
+                    t("c", "c", Value::Null),
+                    t("c/app", "app", json!("c")),
+                    t("c/app/api", "api", json!("c/app")),
+                    t("c/app/pod", "pod", json!("c/app/api"))
+                ]),
+            ),
+            read("0", "test", json!([t("db", "db", Value::Null)])),
+            read("x", "old", json!([])),
+        ];
+        let (nodes, edges, _) = with_reads(Default::default(), &reads, None);
+        let title = |i: usize| nodes[i].title.as_str();
+        let mut lines: Vec<_> = edges.iter().map(|e| (title(e.a), title(e.b))).collect();
+        lines.sort();
+        assert_eq!(
+            lines,
+            [
+                ("api", "pod"),
+                ("app", "api"),
+                ("c", "app"),
+                ("prod", "c"),
+                ("test", "db")
+            ]
+        );
+        assert_eq!(nodes.len(), 7);
+        // A click opens the latest read that saw it.
+        assert_eq!(read_of(&reads, "seen:prod/c/app/pod").as_deref(), Some("2"));
+        assert_eq!(read_of(&reads, "seen:prod/c/app/api").as_deref(), Some("1"));
+        assert_eq!(read_of(&reads, "seen:old"), None);
+        assert!(with_reads(Default::default(), &reads, Some("ann"))
+            .0
+            .is_empty());
     }
 
     #[test]
