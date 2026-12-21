@@ -19880,6 +19880,20 @@
         ],
         "description": "One version of a media asset."
       },
+      "MemberAttributes": {
+        "additionalProperties": false,
+        "description": "What the org says of a member, compared by the row rights of the ontology.",
+        "properties": {
+          "attributes": {
+            "$ref": "#/components/schemas/BTreeMap",
+            "description": "Attribute key (lowercase letters, digits, `_`) to its values, e.g.\n`{\"region\": [\"north\", \"south\"]}`."
+          }
+        },
+        "required": [
+          "attributes"
+        ],
+        "type": "object"
+      },
       "MemberRoleUpdated": {
         "description": "Answer of `PATCH /api/v1/orgs/{id}/members/{user_id}`.",
         "properties": {
@@ -79726,6 +79740,183 @@
           "iam"
         ],
         "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/iam/members/{user_id}/attributes": {
+      "get": {
+        "description": "What owners and admins say of a member, for the row rights of the ontology. Owner or admin.",
+        "operationId": "iam_member_attributes_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "User id of the member",
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberAttributes"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `iam:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`iam-member-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the attributes of a member",
+        "tags": [
+          "iam"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "put": {
+        "description": "Replaces every attribute of a member (20 at most, 100 values each); an attribute left out is removed. Never one's own. Owner or admin.",
+        "operationId": "iam_member_attributes_set",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "User id of the member",
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberAttributes"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberAttributes"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`: `attributes.<key>` (`invalid`, `required`, `max_length:N`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`iam-own-attributes`: the caller's own attributes · `access-denied` (`args.permission` = `iam:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`iam-member-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the attributes of a member",
+        "tags": [
+          "iam"
+        ]
       }
     },
     "/api/v1/iam/permissions": {
