@@ -3903,6 +3903,9 @@ flows-ontology-trigger-on-object = Object created or updated
 flows-ontology-trigger-on-link = Link opened or closed
 flows-ontology-trigger-on-proposal = Proposal decided
 flows-ontology-trigger-properties = Watched properties (comma-separated, empty = all)
+flows-ontology-trigger-states = States entered (comma-separated, empty = any change)
+flows-ontology-trigger-states-help = The flow starts when the watched property takes one of these values. Name that one property above.
+flows-ontology-trigger-pipelines = Also when a pipeline writes the state
 flows-ontology-trigger-links = Link types (comma-separated, empty = all)
 flows-ontology-trigger-origin = Proposal origin (empty = all)
 flows-ontology-trigger-skip-own = Skip the changes made by this flow
@@ -5278,7 +5281,7 @@ err-crawl-robots-disallowed = The site's robots.txt forbids crawling it: nothing
 err-crawl-unreachable = The site cannot be reached (network, refused address or server error): the crawl will try again at the next round.
 err-notify-dynamic-recipients-off = This node reads its recipient from the message: every channel must be an e-mail channel that allows recipients from flows (channel settings, owner or admin).
 err-notify-dynamic-recipients-admin = Only owners and admins let a channel send to recipients read from flow messages.
-err-ontology-node-unknown = This node names a type, a key or a link type that does not exist in the organization's ontology: pick another one in the node.
+err-ontology-node-unknown = This node names a type, a key, a state or a link type that does not exist in the organization's ontology: pick another one in the node.
 err-import-run-stale = This preview is out of date (already applied, or the import or the data changed): preview again.
 err-import-org-busy = Another import of the organization kept writing for more than 10 minutes: this run wrote nothing, it goes again at its next time.
 err-import-preview-required = The mapping changed or a version was purged since the last run: open the preview and apply it.

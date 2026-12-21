@@ -18,6 +18,9 @@ pub struct Model {
     /// Property keys the pack wrote at its last install, `type:<key>` or
     /// `link:<key>` → keys (D368); `None` before the first such install.
     pub shipped_properties: Option<Json>,
+    /// The pack as imported from YAML; `None` for a pack the server ships,
+    /// read from the binary.
+    pub definition: Option<Json>,
     pub installed_by: Option<i64>,
     pub created_at: DateTimeWithTimeZone,
     pub updated_at: DateTimeWithTimeZone,

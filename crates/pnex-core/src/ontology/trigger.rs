@@ -8,6 +8,8 @@
 //! current state back with `ontology_query`, so a late event never acts on
 //! stale values.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use super::schema::valid_key;
@@ -32,6 +34,10 @@ pub struct OntologyEvent {
     /// Properties whose value changed (object events).
     #[serde(default)]
     pub changed: Vec<String>,
+    /// Enum properties that took a new value: property → value. Only the server reads it,
+    /// to match `states`: it leaves the event before a flow receives it.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub entered: BTreeMap<String, String>,
     /// Link type (link events, link proposals).
     #[serde(default)]
     pub link_type: String,
@@ -59,6 +65,13 @@ pub struct OntologyTriggerConfig {
     /// Object events: only when one of these properties changed (empty = any).
     #[serde(default)]
     pub properties: Vec<String>,
+    /// Object events: only when the one property of `properties` takes one of these values
+    /// (business-automation.md D1413; empty = any change).
+    #[serde(default)]
+    pub states: Vec<String>,
+    /// With `states`: also when a pipeline wrote the value (D1414).
+    #[serde(default)]
+    pub include_pipelines: bool,
     /// Link events and link proposals: only these link types (empty = any).
     #[serde(default)]
     pub link_types: Vec<String>,
@@ -89,6 +102,14 @@ impl OntologyTriggerConfig {
             return false;
         }
         match ev.event.as_str() {
+            ON_OBJECT if !self.states.is_empty() => {
+                (self.include_pipelines || !ev.source_ref.starts_with("pipeline"))
+                    && self
+                        .properties
+                        .iter()
+                        .filter_map(|p| ev.entered.get(p))
+                        .any(|v| self.states.contains(v))
+            }
             ON_OBJECT => {
                 self.properties.is_empty() || ev.changed.iter().any(|c| self.properties.contains(c))
             }
@@ -119,6 +140,18 @@ impl OntologyTriggerConfig {
             && self.origin.chars().all(|c| {
                 c.is_ascii_alphanumeric() || matches!(c, '_' | '.' | '-' | '/' | ':' | '@')
             });
+        // A state is a value of one named property, and only an object enters it.
+        let states_ok = self.states.is_empty()
+            || (self.states.len() <= KEYS_MAX
+                && self.states.iter().all(|v| !v.is_empty() && v.len() <= 128)
+                && self.properties.len() == 1
+                && self.wants(ON_OBJECT));
+        if !states_ok {
+            return Some((
+                "ontology_trigger_invalid",
+                "states need the object event and exactly one watched property".into(),
+            ));
+        }
         if bad(&self.object_type) || !on_ok || !lists_ok || !origin_ok || self.on.len() > 3 {
             return Some((
                 "ontology_trigger_invalid",
@@ -148,6 +181,7 @@ mod tests {
             object_id: "o1".into(),
             object_type: "person".into(),
             changed: vec!["city".into()],
+            entered: Default::default(),
             link_type: "employs".into(),
             other_id: String::new(),
             origin: "pack.match".into(),
@@ -171,6 +205,41 @@ mod tests {
         assert!(cfg.matches(&ev(ON_OBJECT), ""));
         cfg.object_type = "organization".into();
         assert!(!cfg.matches(&ev(ON_OBJECT), ""));
+    }
+
+    #[test]
+    fn a_state_is_entered_and_a_pipeline_copy_is_left_out() {
+        let mut cfg = OntologyTriggerConfig {
+            object_type: "person".into(),
+            properties: vec!["status".into()],
+            states: vec!["approved".into(), "ordered".into()],
+            ..Default::default()
+        };
+        assert!(cfg.check().is_none());
+        let mut e = ev(ON_OBJECT);
+        e.changed = vec!["status".into()];
+        assert!(!cfg.matches(&e, ""), "no value known");
+        e.entered = [("status".to_string(), "asked".to_string())].into();
+        assert!(!cfg.matches(&e, ""));
+        e.entered = [("other".to_string(), "approved".to_string())].into();
+        assert!(!cfg.matches(&e, ""));
+        e.entered = [("status".to_string(), "approved".to_string())].into();
+        assert!(cfg.matches(&e, ""));
+        for source in ["pipeline:7", "pipeline"] {
+            e.source_ref = source.into();
+            cfg.include_pipelines = false;
+            assert!(!cfg.matches(&e, ""));
+            cfg.include_pipelines = true;
+            assert!(cfg.matches(&e, ""));
+        }
+
+        cfg.properties.push("city".into());
+        assert_eq!(cfg.check().unwrap().0, "ontology_trigger_invalid");
+        cfg.properties.clear();
+        assert_eq!(cfg.check().unwrap().0, "ontology_trigger_invalid");
+        cfg.properties = vec!["status".into()];
+        cfg.on = vec![ON_LINK.into()];
+        assert_eq!(cfg.check().unwrap().0, "ontology_trigger_invalid");
     }
 
     #[test]

@@ -353,6 +353,12 @@ noyau ne connaît aucun métier. Une fonction utile à un seul pack va dans le p
 (D441, `external-apps.md` D432). Un concept partagé passe par un rôle que le pack déclare sur son type
 (`role: person`) : le moteur cherche le rôle, jamais la clé (D441).
 
+Une org importe aussi son propre pack par `POST /ontology/import`. Le serveur garde ce pack entier
+dans `packs.definition`. Une version différente le remplace. Les modèles de pages, les hiérarchies, les
+réglages, les paires causales et les requêtes nommées viennent alors de ce pack. `packs::installed` est
+le seul lecteur des packs d'une org. L'import refuse un contenu invalide. Il refuse aussi une clé de
+modèle ou de hiérarchie qu'un autre pack installé porte déjà (`duplicate`).
+
 Un pack est aussi le kit officiel du hub : un seul manifeste, une seule installation (décision #23, `hub.md`).
 
 ```mermaid
@@ -2043,8 +2049,8 @@ classDiagram
 
 - `work_order` : référence unique, nature (`preventive`, `corrective`, `inspection`, `improvement`),
   état, priorité, dates, compte rendu, heures, emplacement d'où sortent les pièces. Les états sont
-  `requested`, `planned`, `in_progress`, `on_hold`, `done`, `cancelled`. Le pack n'impose aucune
-  transition.
+  `requested`, `planned`, `in_progress`, `on_hold`, `done`, `cancelled`. Depuis la version 1.13.0,
+  l'état est un processus : le pack déclare ses transitions (`business-automation.md` §3.11).
 - `stock_movement` : le stock est un journal. Un mouvement porte une pièce, un emplacement, une
   quantité signée, un motif, une date et un OT. Personne ne corrige un mouvement : on en ajoute un.
 - `stock_level` : une ligne par pièce et emplacement, `on_hand` calculé, seuil `min_quantity`,

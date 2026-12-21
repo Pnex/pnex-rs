@@ -300,6 +300,8 @@ pub fn to_red_flows_json_with(
                 "object_type": config.object_type,
                 "on": config.on,
                 "properties": config.properties,
+                "states": config.states,
+                "include_pipelines": config.include_pipelines,
                 "link_types": config.link_types,
                 "origin": config.origin,
                 "skip_own": config.skip_own,

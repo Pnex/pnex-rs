@@ -134,18 +134,10 @@ pub async fn list(
             }))
         })
         .collect::<Result<Vec<_>, DbErr>>()?;
-    let installed = db
-        .query_all_raw(stmt(
-            "SELECT key FROM packs WHERE org_id = $1",
-            vec![org_id.into()],
-        ))
+    let mut packs: Vec<_> = crate::services::ontology::packs::installed(db, org_id)
         .await?
-        .iter()
-        .map(|r| r.try_get("", "key"))
-        .collect::<Result<Vec<String>, DbErr>>()?;
-    let mut packs: Vec<_> = crate::services::ontology::packs::shipped()
         .into_iter()
-        .filter(|p| !p.queries.is_empty() && installed.contains(&p.key))
+        .filter(|p| !p.queries.is_empty())
         .map(|p| {
             fill(NamedRequestCollection {
                 id: p.key.clone(),
@@ -308,9 +300,8 @@ pub async fn named_like_pack(
 ) -> Result<String, RequestError> {
     let name = match super::catalogue::name_of(pack) {
         Some(name) => name.to_string(),
-        None => crate::services::ontology::packs::shipped()
-            .into_iter()
-            .find(|p| p.key == pack)
+        None => crate::services::ontology::packs::in_force(db, org_id, pack)
+            .await?
             .map_or_else(|| pack.to_string(), |p| p.name),
     };
     named(db, org_id, user_id, &name).await
