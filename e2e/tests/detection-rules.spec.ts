@@ -15,7 +15,8 @@ test('a Sigma rule is pasted, tried, turned on and versioned @detection', async 
   await create.click();
   await expect(page.getByRole('alert').first()).toContainText('spec.rule', { timeout: 30_000 });
   await sigma.fill(
-    `title: ${title}\nauthor: Ada Example\nlogsource: { product: windows, service: security }\n` +
+    `title: ${title}\nauthor: Ada Example\nreferences: [https://example.com/${'long-'.repeat(12)}page]\n` +
+      `logsource: { product: windows, service: security }\n` +
       `detection:\n    selection: { EventID: 1102 } # kept\n    condition: selection\nlevel: high\n`,
   );
   await create.click();
@@ -30,6 +31,11 @@ test('a Sigma rule is pasted, tried, turned on and versioned @detection', async 
   await tryIt.click();
   await expect(page.getByText(app.t('detect-matched'))).toBeVisible();
   await capture('detection-rule', { caption: 'A detection rule and its try on one event' });
+  // On a phone, a long word wraps: the page never scrolls sideways.
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+  await page.setViewportSize(size);
   await event.fill('{ "event_id": 1102 }');
   await tryIt.click();
   await expect(page.getByText(app.t('detect-not-matched'))).toBeVisible();

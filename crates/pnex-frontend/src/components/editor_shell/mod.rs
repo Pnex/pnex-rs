@@ -283,7 +283,7 @@ pub fn EditorShell(
                         },
                         Some(_) => rsx! {
                             button {
-                                class: "group -ml-1 flex min-w-0 items-center gap-1 rounded-lg px-1.5 py-0.5 hover:bg-gray-100 sm:shrink-0",
+                                class: "group -ml-1 flex min-w-0 items-center gap-1 rounded-lg px-1.5 py-0.5 hover:bg-gray-100 sm:min-w-24",
                                 title: "{rename_title}",
                                 onclick: move |_| {
                                     draft.set(title.clone());
@@ -296,8 +296,10 @@ pub fn EditorShell(
                             }
                         },
                         None => rsx! {
-                            h2 { class: "min-w-0 max-w-[16rem] truncate text-base font-semibold text-gray-900 sm:shrink-0",
-                                {title}
+                            h2 {
+                                class: "min-w-0 max-w-[16rem] truncate text-base font-semibold text-gray-900 sm:min-w-24",
+                                title: "{title}",
+                                "{title}"
                             }
                         },
                     }

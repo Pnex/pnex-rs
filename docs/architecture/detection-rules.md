@@ -313,7 +313,7 @@ sequenceDiagram
 | `atr_unproved` | Aucun cas à trouver n'est lisible |
 | `atr_condition`, `atr` | Une forme inconnue |
 
-**Attention :** ces règles cherchent des mots. Un texte qui parle d'une attaque peut déclencher une règle. Activer d'abord les règles `stable`, puis lire les propositions.
+**Attention :** ces règles cherchent des mots. Un texte qui parle d'une attaque peut déclencher une règle. Activer d'abord les règles `stable`, avec le filtre `atr.stable`, puis lire les propositions.
 
 **Attention :** les expressions des règles activées pour les agents partagent 128 Mo. Les 47 règles `stable` tiennent ensemble, mais 149 règles sur 749 seulement si toutes sont activées. Si une règle activée ne peut pas tourner, chaque écriture d'un agent attend une personne, et la proposition le dit.
 
@@ -415,6 +415,8 @@ Réglage selon D563 :
 | **DR6** ✅ | Enchaînements dans l'outpost et le webhook, état gardé avec la position | Dix échecs puis un succès, avec un arrêt au milieu. Un arrêt après deux pas gardés : le 25ᵉ événement donne un seul constat, jamais un 26ᵉ |
 | **DR7** ✅ | Cas de test dans le manifeste, rejoués à chaque enregistrement. Exception proposée par une machine à partir des rejets, vérifiée par le serveur, acceptée par une personne | Une exception trop large est refusée. Deux rejets, ou une seule personne, ne suffisent pas |
 | **DR8** ✅ | Règles ATR réécrites en Sigma, surveillance de l'assistant et des agents internes | Une injection connue met l'écriture en attente, même en mode automatique. 749 règles ATR reprises sur 849. Sur 103 pages d'aide sans attaque, 7 déclenchent une règle si toutes tournent, 1 avec les seules règles `stable` |
+
+Les validations encore ouvertes (mesure en charge, essais sur une vraie org) ont leur méthode et leur suivi dans `docs/journal/detection-rules-validation-2026-12-21.md`.
 
 Reste : les agents `hosted` et les clients MCP (§3.9). Les cas de test de SigmaHQ (`regression_data`) n'arrivent pas encore dans `spec.tests` : le pipeline doit relier chaque fichier d'événements à sa règle. Une preuve rejouée sur une technique (§3.8) reste à faire. Un seuil bas qui attend la fin de sa fenêtre (§3.7) reste à faire.
 

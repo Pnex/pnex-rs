@@ -9764,7 +9764,7 @@ detect-on = Activée
 detect-off = Désactivée
 detect-turn-on = Activer
 detect-turn-off = Désactiver
-detect-technique = Technique ATT&CK (attack.t1070)
+detect-technique = Étiquette Sigma ou technique ATT&CK (attack.t1070)
 detect-copy = Copier dans une nouvelle règle
 detect-all-on = { $count ->
     [one] Activer cette règle

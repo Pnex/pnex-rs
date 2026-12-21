@@ -9766,7 +9766,7 @@ detect-on = On
 detect-off = Off
 detect-turn-on = Turn on
 detect-turn-off = Turn off
-detect-technique = ATT&CK technique (attack.t1070)
+detect-technique = Tag or ATT&CK technique (attack.t1070)
 detect-copy = Copy to a new rule
 detect-all-on = { $count ->
     [one] Turn on this rule
