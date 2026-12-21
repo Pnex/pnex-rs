@@ -8,9 +8,11 @@ use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 use arrow_array::{ArrayRef, Int64Array, RecordBatch, StringArray, TimestampMicrosecondArray};
 use arrow_schema::{DataType, Field, Schema, TimeUnit};
 use pnex_core::detection::{
-    DetectionFinding, DetectionLevel, RunningRule, StreamDetection, FIELD_MAX_BYTES,
+    DetectionFinding, DetectionLevel, DetectionSource, RunningRule, StreamDetection,
+    FIELD_MAX_BYTES,
 };
 use pnex_core::outposts::OutpostRules;
+use pnex_detect::atr::{PRODUCT, SERVICE};
 use pnex_detect::stream::RuleSet;
 use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, Statement};
 use serde_json::{json, Value};
@@ -91,6 +93,25 @@ pub fn today() -> String {
     chrono::Utc::now().format("%Y-%m-%d").to_string()
 }
 
+/// The agents of the server read the rules written for them alone (D1477): an org may have
+/// thousands on for its machines. Any other stream reads what it may carry.
+fn only(source: &DetectionSource) -> Option<String> {
+    (source.product.as_deref() == Some(PRODUCT) && source.service.as_deref() == Some(SERVICE))
+        .then(|| format!("{PRODUCT} / {SERVICE}"))
+}
+
+/// Whether the org watches its agents: most do not, and take no place among the sets ready.
+pub async fn watches_agents(db: &DatabaseConnection, org_id: i64) -> Result<bool, DbErr> {
+    let on = db
+        .query_one_raw(stmt(
+            "SELECT 1 AS one FROM detection_rules \
+             WHERE org_id = $1 AND enabled AND lower(source) = $2 LIMIT 1",
+            vec![org_id.into(), format!("{PRODUCT} / {SERVICE}").into()],
+        ))
+        .await?;
+    Ok(on.is_some())
+}
+
 /// What names the rules that are on and the stream they run on: any change gives another,
 /// and so does the end of an exception.
 async fn digest(
@@ -103,8 +124,9 @@ async fn digest(
             "SELECT coalesce(string_agg(id || '@' || current_version_number || ':' || \
                (SELECT count(*) FROM unnest(exception_ends) e \
                 WHERE e < (now() AT TIME ZONE 'UTC')::date), ',' ORDER BY id), '') AS v \
-             FROM detection_rules WHERE org_id = $1 AND enabled",
-            vec![org_id.into()],
+             FROM detection_rules WHERE org_id = $1 AND enabled \
+               AND ($2::text IS NULL OR lower(source) = $2)",
+            vec![org_id.into(), only(&d.source).into()],
         ))
         .await?
         .map_or(Ok(String::new()), |r| r.try_get("", "v"))?;
@@ -137,8 +159,9 @@ pub async fn rules(
             "SELECT r.id, r.current_version_number, v.doc FROM detection_rules r \
              JOIN detection_rule_versions v \
                ON v.rule_id = r.id AND v.version_number = r.current_version_number \
-             WHERE r.org_id = $1 AND r.enabled ORDER BY r.id",
-            vec![org_id.into()],
+             WHERE r.org_id = $1 AND r.enabled \
+               AND ($2::text IS NULL OR lower(r.source) = $2) ORDER BY r.id",
+            vec![org_id.into(), only(&d.source).into()],
         ))
         .await?;
     let rules = rows.iter().map(|r| {

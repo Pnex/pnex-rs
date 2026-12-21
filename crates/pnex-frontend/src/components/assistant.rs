@@ -767,12 +767,24 @@ fn HeldAction(index: u32, entry: AiToolTrace, on_confirm: EventHandler<(u32, Str
     let mut cancelled = use_signal(|| false);
     let arguments = serde_json::to_string_pretty(&entry.arguments).unwrap_or_default();
     let tool = entry.name.clone();
+    let found = entry
+        .args
+        .as_ref()
+        .filter(|a| a["rules"].is_array())
+        .map(|a| crate::components::proposals_table::found_by(&a["rules"]));
     rsx! {
         div {
             class: "rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm space-y-2",
             "data-testid": "ai-held-action",
             p { class: "font-medium text-amber-900", {t!("ai-confirm-title", tool : tool.clone())} }
             p { class: "text-xs text-amber-800", {t!("ai-confirm-hint")} }
+            if let Some(rules) = found {
+                p {
+                    class: "text-xs font-medium text-amber-900 wrap-anywhere",
+                    "data-testid": "ai-held-rules",
+                    {t!("proposals-found-by", rules : rules)}
+                }
+            }
             pre { class: "text-xs bg-white border border-amber-200 rounded-md p-2 overflow-x-auto max-h-48",
                 {arguments}
             }

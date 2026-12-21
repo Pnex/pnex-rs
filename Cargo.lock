@@ -10375,8 +10375,11 @@ dependencies = [
  "regex",
  "rsigma-eval",
  "rsigma-parser",
+ "serde",
+ "serde-saphyr",
  "serde_json",
  "tikv-jemallocator",
+ "uuid",
 ]
 
 [[package]]

@@ -13,6 +13,7 @@ use super::config::ResolvedAiConfig;
 use super::error::AiError;
 use super::provider::{AiChatRequest, Msg, Provider, ToolSpec, Usage};
 use super::tools::{self, ToolDeps, ToolError, ToolOutcome, ToolTrace};
+use crate::services::agent_watch::{Doubt, Watch};
 
 /// LLM calls per user turn, unless the provider sets its own bound (D1295).
 pub const MAX_ITERATIONS: usize = 6;
@@ -84,14 +85,16 @@ pub(crate) trait LoopPolicy {
     /// Every write becomes a proposal (agents); else a write is held only once the loop
     /// read untrusted content (chat, SEC-71).
     fn proposes_writes(&self) -> bool;
-    /// A write turned into a proposal: its trace entry and what the model reads. `tainted`:
-    /// the loop read untrusted content before it (D840).
+    /// A write turned into a proposal: its trace entry and what the model reads. `doubt`:
+    /// the loop read untrusted content before it (D840), or a rule found something (D1477).
     async fn propose(
         &mut self,
         name: &str,
         arguments: &serde_json::Value,
-        tainted: bool,
+        doubt: &Doubt,
     ) -> (ToolTrace, String);
+    /// A detection rule found something, or the rules could not be read (D1477).
+    fn doubted(&mut self, _doubt: &Doubt) {}
     /// After each tool call, with its trace entry.
     async fn after_tool(&mut self, entry: &ToolTrace);
 }
@@ -157,9 +160,9 @@ impl LoopPolicy for Chat<'_> {
         &mut self,
         name: &str,
         arguments: &serde_json::Value,
-        _tainted: bool,
+        doubt: &Doubt,
     ) -> (ToolTrace, String) {
-        (held(name, arguments), HELD_NOTE.to_string())
+        (held(name, arguments, doubt), HELD_NOTE.to_string())
     }
     async fn after_tool(&mut self, entry: &ToolTrace) {
         let (db, id) = self.progress;
@@ -233,8 +236,18 @@ pub(crate) async fn run_loop<P: LoopPolicy>(
     let mut messages = history;
     let mut trace: Vec<ToolTrace> = Vec::new();
     let mut usage_total = Usage::default();
-    // Set once the turn read untrusted outside content (SEC-71).
-    let mut tainted = false;
+    // Told once the turn read untrusted outside content (SEC-71), or a rule found something.
+    let mut doubt = Doubt::default();
+    let watch = Watch::new(deps.db, deps.org_id, &mut doubt).await;
+    if policy.proposes_writes() {
+        // The task of an agent may quote a third party; in the chat, a person writes.
+        for m in &messages {
+            if let Msg::User { text } = m {
+                watch.task(text, &mut doubt).await;
+            }
+        }
+    }
+    let mut told = 0;
 
     // Tool-enabled calls; the forced final answer below is the last of the
     // `max_calls` calls (O48).
@@ -305,7 +318,10 @@ pub(crate) async fn run_loop<P: LoopPolicy>(
                 });
                 continue;
             }
-            if is_write_tool(&call.name) && (tainted || policy.proposes_writes()) {
+            watch.call(&call.name, &call.arguments, &mut doubt).await;
+            tell(policy, &doubt, &mut told);
+            let waits = doubt.tainted || doubt.found();
+            if is_write_tool(&call.name) && (waits || policy.proposes_writes()) {
                 // Held or proposed, not run: a human decides (SEC-71, D785).
                 // A refused permission is still reported as a refusal.
                 if let Err(err) = tools::authorize_tool(deps, &call.name) {
@@ -321,7 +337,7 @@ pub(crate) async fn run_loop<P: LoopPolicy>(
                     continue;
                 }
                 tracing::info!(tool = %call.name, "assistant write held for a human decision");
-                let (entry, content) = policy.propose(&call.name, &call.arguments, tainted).await;
+                let (entry, content) = policy.propose(&call.name, &call.arguments, &doubt).await;
                 policy.after_tool(&entry).await;
                 trace.push(entry);
                 messages.push(Msg::ToolResult {
@@ -334,10 +350,12 @@ pub(crate) async fn run_loop<P: LoopPolicy>(
             }
             // Tainted as soon as it is called: even its error may carry
             // outside content.
-            tainted |= UNTRUSTED_TOOLS.contains(&call.name.as_str());
+            doubt.tainted |= UNTRUSTED_TOOLS.contains(&call.name.as_str());
             let outcome = tools::execute(deps, &call.name, &call.arguments).await;
             let is_error = outcome.is_err();
             let (entry, content) = traced(&call.name, &call.arguments, outcome);
+            watch.answer(&call.name, &content, &mut doubt).await;
+            tell(policy, &doubt, &mut told);
             policy.after_tool(&entry).await;
             trace.push(entry);
             messages.push(Msg::ToolResult {
@@ -377,6 +395,15 @@ const EMPTY_ANSWER: &str = "(your last answer was empty — answer the user now 
 
 const MALFORMED_CALL: &str = "(your last tool call was not valid JSON and did not run — call the tool again with valid JSON arguments, or answer the user)";
 
+/// Tells the policy what is new in `doubt`; `told`: what it knows already.
+fn tell<P: LoopPolicy>(policy: &mut P, doubt: &Doubt, told: &mut usize) {
+    let now = doubt.rules.len() + usize::from(doubt.unread);
+    if now > *told {
+        policy.doubted(doubt);
+        *told = now;
+    }
+}
+
 /// The answer shown to the user: without any tool call the model wrote as text.
 fn answer_of(text: Option<String>) -> String {
     let mut text = text.unwrap_or_default();
@@ -413,7 +440,7 @@ pub const UNTRUSTED_TOOLS: &[&str] = &[
 ];
 
 /// What the model reads instead of the result of a held write.
-const HELD_NOTE: &str = "NOT RUN: this turn read untrusted outside content, so this write waits for the user's confirmation. It is shown to the user with a Confirm button; tell the user what you prepared and ask them to check and confirm it. Do not retry it.";
+const HELD_NOTE: &str = "NOT RUN: this turn read untrusted outside content, or a detection rule found something in it, so this write waits for the user's confirmation. It is shown to the user with a Confirm button; tell the user what you prepared and ask them to check and confirm it. Do not retry it.";
 
 /// A write tool: its registry permission writes. Proposals are not: they
 /// run nothing, the human acts from their button.
@@ -425,7 +452,9 @@ pub fn is_write_tool(name: &str) -> bool {
 
 /// Trace entry of a held write: the full arguments are what the human
 /// confirms (`conversations::pending_action`).
-fn held(name: &str, arguments: &serde_json::Value) -> ToolTrace {
+fn held(name: &str, arguments: &serde_json::Value, doubt: &Doubt) -> ToolTrace {
+    let mut args = doubt.evidence();
+    args["tool"] = name.into();
     ToolTrace {
         name: name.to_string(),
         arguments: arguments.clone(),
@@ -434,7 +463,7 @@ fn held(name: &str, arguments: &serde_json::Value) -> ToolTrace {
         summary_key: None,
         flow_id: None,
         code: Some(pnex_core::err_codes::AI_CONFIRM_REQUIRED),
-        args: Some(serde_json::json!({ "tool": name })),
+        args: Some(args),
     }
 }
 

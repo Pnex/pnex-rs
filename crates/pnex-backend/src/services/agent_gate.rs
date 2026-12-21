@@ -17,6 +17,7 @@ use uuid::Uuid;
 
 use crate::models::_entities::sea_orm_active_enums::OrgMemberRole;
 use crate::services::agent_artifacts::{self, ArtifactSettings};
+use crate::services::agent_watch::Doubt;
 use crate::services::internal_agents::{accept_tool_call, AcceptError, Decider};
 use crate::services::ontology::approvals::Approved;
 use crate::services::ontology::Actor;
@@ -46,10 +47,12 @@ pub fn never_delegated(tool: &str) -> bool {
     NEVER_SERVICES.contains(&service) || matches!(verb, "delete" | "purge")
 }
 
-/// The mode a write really gets: a person for a never-delegated tool, and for an autonomous
-/// write after the run read outside content (D840).
-pub fn effective(mode: GateMode, tool: &str, tainted: bool) -> GateMode {
-    if never_delegated(tool) || (tainted && mode == GateMode::Autonomous) {
+/// The mode a write really gets: a person for a never-delegated tool, for an autonomous
+/// write after the run read outside content (D840), and for any write once a detection rule
+/// found something in the run (D1477).
+pub fn effective(mode: GateMode, tool: &str, doubt: &Doubt) -> GateMode {
+    let autonomous = mode == GateMode::Autonomous;
+    if never_delegated(tool) || doubt.found() || (doubt.tainted && autonomous) {
         GateMode::Human
     } else {
         mode
@@ -630,17 +633,30 @@ mod tests {
     fn some_writes_are_never_delegated() {
         assert!(!never_delegated("create_object"));
         assert!(!never_delegated("unknown_tool"));
+        let read = Doubt {
+            tainted: true,
+            ..Default::default()
+        };
         assert_eq!(
-            effective(GateMode::Autonomous, "create_object", true),
+            effective(GateMode::Autonomous, "create_object", &read),
             GateMode::Human
         );
         assert_eq!(
-            effective(GateMode::Autonomous, "create_object", false),
+            effective(GateMode::Autonomous, "create_object", &Doubt::default()),
             GateMode::Autonomous
         );
         assert_eq!(
-            effective(GateMode::Chain, "create_object", true),
+            effective(GateMode::Chain, "create_object", &read),
             GateMode::Chain
+        );
+        // A finding is for a person, not for another machine.
+        let unread = Doubt {
+            unread: true,
+            ..Default::default()
+        };
+        assert_eq!(
+            effective(GateMode::Validator, "create_object", &unread),
+            GateMode::Human
         );
     }
 }

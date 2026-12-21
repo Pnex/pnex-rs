@@ -12,7 +12,10 @@ pnex-core = { path = "../pnex-core" }
 rsigma-eval = "=0.31.0"
 rsigma-parser = "=0.31.0"
 regex = "1"
+serde = { workspace = true }
+serde-saphyr = "2"
 serde_json = { workspace = true }
+uuid = { workspace = true, features = ["v5"] }
 
 [dev-dependencies]
 # The allocator of the outpost, for the measure of `examples/corpus.rs`.
