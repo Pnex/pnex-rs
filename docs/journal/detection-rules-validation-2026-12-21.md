@@ -12,7 +12,7 @@ Les huit lots des règles de détection (DR1 à DR8, D1453 à D1477) sont codés
 | Moteur seul | 118 000 événements par seconde avec 1 815 règles, 95 000 avec 3 048, sur 16 cœurs |
 | Règles ATR | 749 reprises sur 849. Chacune trouve les attaques données par son auteur |
 | Fausses alertes ATR | Sur 103 pages d'aide sans attaque : 1 page avec les 47 règles `stable`, 7 avec les 749 |
-| Écrans DR6 à DR8 | Parcourus en français et en anglais, sur ordinateur et téléphone. Le parcours a trouvé quatre défauts, corrigés le même jour |
+| Écrans DR6 à DR8 | Parcourus en français et en anglais, sur ordinateur et téléphone. Le parcours a trouvé sept défauts, corrigés le même jour |
 | Import des règles ATR | La version publiée donne 734 règles, dont 46 `stable`. Le reste de ce journal compte la branche principale du projet : 749 et 47 |
 
 ## À valider par une mesure
