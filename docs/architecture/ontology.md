@@ -1523,6 +1523,7 @@ Choix de Shan, qui modifie D183. Une action déclare des écritures et des condi
 - Comparer la personne à l'objet (« seul le responsable clôture ») attend D1442 : un administrateur doit d'abord relier le compte à sa fiche (choix de Shan, 2026-12-21).
 - Le serveur relit les conditions sur l'objet verrouillé, dans la transaction. `{"unlink": "<lien>"}` ferme les liens ouverts de ce type.
 - Les liens se ferment avant que les nouveaux s'ouvrent : un lien à une seule cible peut donc changer de cible.
+- La section « Actions » de la page d'un type règle les paramètres, les conditions et les écritures. Un type système n'a pas cette section (D176).
 - Une machine qui lance une action à écritures dépose une seule proposition, de `kind: action_run`. La réponse porte `proposed: true`, et `invocation_id` nomme la proposition. Rien n'est écrit.
 - La machine doit remplir les conditions elle aussi. Le serveur les vérifie avant de déposer la proposition, puis pour la personne qui décide.
 - Seule une personne accepte. L'action entière s'exécute avec ses droits, en une transaction avec l'acceptation.
@@ -2095,7 +2096,7 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **D1220, rejeu** : le rejeu d'une compétence (D1138) ne connaît pas le flow d'origine. Il donne
   seulement les définitions des types que la donnée nomme.
 - **D1437** : l'unité d'une série de mesures (`series`) change sans conversion. Les points sont dans O2, pas dans l'objet.
-- **D1438** : restent la condition qui compare la personne à l'objet (après D1442), l'éditeur des conditions et des écritures, et les modes `autonomous`, `validator` et `chain` pour une machine (D563). Un lien inconnu dans `writes` n'est vu qu'au moment de l'action, car un pack écrit ses types avant ses liens.
+- **D1438** : restent la condition qui compare la personne à l'objet (après D1442), la saisie des attributs d'un lien dans l'éditeur d'actions, et les modes `autonomous`, `validator` et `chain` pour une machine (D563). Un lien inconnu dans `writes` n'est vu qu'au moment de l'action, car un pack écrit ses types avant ses liens.
 - **Ontologie complète** : lots ON3 à ON7 (§12.2) et choix de Shan (§12.6). Chaque nouveau terme
   visible entre au lexique (`design-system.md` §7) et dans sa garde avec son lot.
 - **Actions D183** : éditeur d'actions dans l'éditeur de type, retour de résultat par

@@ -4,6 +4,7 @@
 //! specialised pages (devices, media…) stay; they are views of system
 //! types and link here through their object page.
 
+mod actions_editor;
 mod chart;
 mod compare;
 mod conversions;

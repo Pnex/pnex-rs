@@ -11,6 +11,7 @@ use pnex_core::ontology::conversion::{BreakReason, Breaking, Conversion};
 use pnex_core::ontology::schema::DESCRIPTION_MAX;
 use pnex_core::ontology::{ObjectTypeDef, PropertyDef, PropertyKind, TypeSet, WriteRole};
 
+use super::actions_editor::ActionsEditor;
 use super::conversions::{breaking_of, ConversionDialog};
 use crate::api;
 use crate::app::Route;
@@ -24,7 +25,7 @@ use crate::state::toasts;
 const INPUT: &str = crate::components::ui::INPUT;
 const LABEL: &str = crate::components::ui::FIELD_LABEL;
 pub(super) const SECTION: &str = "bg-white rounded-lg border border-gray-200 p-4 space-y-3";
-const KINDS: &[&str] = &[
+pub(super) const KINDS: &[&str] = &[
     "text",
     "number",
     "bool",
@@ -64,7 +65,34 @@ fn blank(key: &str) -> ObjectTypeDef {
     }
 }
 
-fn kind_default(kind: &str) -> PropertyKind {
+pub(super) fn blank_property() -> PropertyDef {
+    PropertyDef {
+        names: Default::default(),
+        description: String::new(),
+        descriptions: Default::default(),
+        key: String::new(),
+        name: String::new(),
+        kind: PropertyKind::Text { max_len: None },
+        required: false,
+        unique: false,
+        pack: None,
+        colors: Default::default(),
+        labels: Default::default(),
+        classification: Default::default(),
+        contact_point: false,
+        history: None,
+        transitions: Vec::new(),
+        due_hours: Default::default(),
+        normalize: None,
+        unique_with: Vec::new(),
+        normalize_by: None,
+        final_of: None,
+        final_by: None,
+        input_of: None,
+    }
+}
+
+pub(super) fn kind_default(kind: &str) -> PropertyKind {
     match kind {
         "number" => PropertyKind::Number {
             unit: None,
@@ -388,35 +416,7 @@ fn Editor(
                             class: "ml-auto px-3 py-1 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50",
                             "data-testid": "onto-add-property",
                             onclick: move |_| {
-                                def.with_mut(|d| {
-                                    d.properties
-                                        .push(PropertyDef {
-                                            names: Default::default(),
-                                            description: String::new(),
-                                            descriptions: Default::default(),
-                                            key: String::new(),
-                                            name: String::new(),
-                                            kind: PropertyKind::Text {
-                                                max_len: None,
-                                            },
-                                            required: false,
-                                            unique: false,
-                                            pack: None,
-                                            colors: Default::default(),
-                                            labels: Default::default(),
-                                            classification: Default::default(),
-                                            contact_point: false,
-                                            history: None,
-                                            transitions: Vec::new(),
-                                            due_hours: Default::default(),
-                                            normalize: None,
-                                            unique_with: Vec::new(),
-                                            normalize_by: None,
-                                            final_of: None,
-                                            final_by: None,
-                                            input_of: None,
-                                        })
-                                });
+                                def.with_mut(|d| { d.properties.push(blank_property()) });
                             },
                             {t!("onto-add-property")}
                         }
@@ -432,6 +432,10 @@ fn Editor(
                             choices: choices.clone(),
                         }
                     }
+                }
+                // The extension of a system type holds properties only (D176).
+                if !system {
+                    ActionsEditor { def, choices: choices.clone() }
                 }
                 if !is_new {
                     for (process, name) in crate::pages::processes::keys_of(&def.read()) {
@@ -799,7 +803,11 @@ fn PropertyRow(
                     );
                 },
             }
-            KindConfig { index, def, choices }
+            KindConfig {
+                prop: p.clone(),
+                choices,
+                on_change: move |new| edit(Box::new(move |p| *p = new)),
+            }
             if let Some(prop) = def.read().properties.get(index).cloned() {
                 EnumDisplay {
                     prop,
@@ -929,7 +937,7 @@ fn set_color(p: &mut PropertyDef, value: &str, color: &str) {
     }
 }
 
-fn kind_label(kind: &str) -> String {
+pub(super) fn kind_label(kind: &str) -> String {
     dioxus_i18n::prelude::i18n()
         .try_translate(&format!("onto-kind-{}", kind.replace('_', "-")))
         .unwrap_or_else(|_| kind.to_string())
@@ -937,19 +945,20 @@ fn kind_label(kind: &str) -> String {
 
 /// Kind-specific settings: unit, bounds, enum values, ref target, stream.
 #[component]
-fn KindConfig(index: usize, def: Signal<ObjectTypeDef>, choices: Vec<(String, String)>) -> Element {
-    let Some(p) = def.read().properties.get(index).cloned() else {
-        return rsx! {};
+pub(super) fn KindConfig(
+    prop: PropertyDef,
+    choices: Vec<(String, String)>,
+    on_change: Callback<PropertyDef>,
+) -> Element {
+    let kind = prop.kind.clone();
+    let prop = use_memo(use_reactive!(|(prop,)| prop));
+    let set_kind = move |k: PropertyKind| {
+        let mut p = prop();
+        p.kind = k;
+        keep_known_values(&mut p);
+        on_change.call(p);
     };
-    let mut set_kind = move |k: PropertyKind| {
-        def.with_mut(|d| {
-            if let Some(p) = d.properties.get_mut(index) {
-                p.kind = k;
-                keep_known_values(p);
-            }
-        });
-    };
-    match p.kind {
+    match kind {
         PropertyKind::Number { unit, min, max } => {
             let unit_s = unit.clone().unwrap_or_default();
             let min_s = min.map(|v| v.to_string()).unwrap_or_default();
