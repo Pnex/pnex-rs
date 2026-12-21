@@ -455,6 +455,14 @@ pub(crate) async fn redaction(ctx: &AppContext, org: &OrgContext) -> onto::Resul
         .await?)
 }
 
+/// [`masking`] for a route outside the ontology that shows titles.
+pub(crate) async fn title_masking(ctx: &AppContext, org: &OrgContext) -> Result<Option<Masking>> {
+    masking(ctx, org).await.map_err(|e| {
+        tracing::error!(error = %e, "ontology masking failed");
+        Error::InternalServerError
+    })
+}
+
 /// `r` with the caller's masking applied.
 async fn masked<T>(
     ctx: &AppContext,

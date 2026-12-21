@@ -223,8 +223,13 @@ impl Redaction {
     }
 
     pub fn object_ref(&self, s: &OrgSchema, r: &mut ObjectRef) {
-        if !self.is_none() && (self.hides_object(&r.id) || self.hides_title(s, &r.type_key)) {
-            r.title = masked(&r.id);
+        self.title(s, &r.id, &r.type_key, &mut r.title);
+    }
+
+    /// The title of an object read outside the ontology routes.
+    pub fn title(&self, s: &OrgSchema, id: &str, type_key: &str, title: &mut String) {
+        if self.hides_object(id) || self.hides_title(s, type_key) {
+            *title = masked(id);
         }
     }
 

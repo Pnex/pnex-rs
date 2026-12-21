@@ -88306,7 +88306,7 @@
                 }
               }
             },
-            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:read`): the caller's role does not grant it"
+            "description": "`marking-required`: the object carries a marking the caller is not cleared for · `access-denied` (`args.permission` = `ontology:read`): the caller's role does not grant it"
           },
           "404": {
             "content": {
@@ -88386,7 +88386,7 @@
                 }
               }
             },
-            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:read`): the caller's role does not grant it"
+            "description": "`marking-required`: the object carries a marking the caller is not cleared for · `access-denied` (`args.permission` = `ontology:read`): the caller's role does not grant it"
           },
           "404": {
             "content": {
@@ -114669,7 +114669,7 @@
                 }
               }
             },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `qr-tags:write`): the caller's role does not grant it"
+            "description": "`access-denied`, `marking-required`: the object carries a marking the caller is not cleared for · `access-denied` (`args.permission` = `qr-tags:write`): the caller's role does not grant it"
           },
           "404": {
             "content": {
@@ -114925,7 +114925,7 @@
                 }
               }
             },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `qr-tags:write`): the caller's role does not grant it"
+            "description": "`access-denied`, `marking-required`: the object carries a marking the caller is not cleared for · `access-denied` (`args.permission` = `qr-tags:write`): the caller's role does not grant it"
           },
           "404": {
             "content": {
