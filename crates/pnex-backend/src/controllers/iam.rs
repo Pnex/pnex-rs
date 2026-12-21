@@ -226,6 +226,13 @@ fn iam_error(e: IamError) -> Result<Response> {
         IamError::Invalid { field, token } => Ok(super::field_error(&field, &token)),
         IamError::RoleNotFound => not_found(err_codes::IAM_ROLE_NOT_FOUND, "role"),
         IamError::TeamNotFound => not_found(err_codes::IAM_TEAM_NOT_FOUND, "team"),
+        IamError::MemberNotFound => not_found(err_codes::IAM_MEMBER_NOT_FOUND, "member"),
+        IamError::OwnAttributes => Err(crate::controllers::coded_error(
+            StatusCode::FORBIDDEN,
+            err_codes::IAM_OWN_ATTRIBUTES,
+            "nobody sets their own attributes; ask another owner or admin",
+            None,
+        )),
         IamError::AssignmentNotFound => {
             not_found(err_codes::IAM_ASSIGNMENT_NOT_FOUND, "assignment")
         }
@@ -729,6 +736,72 @@ async fn teams_members_remove(
     }
 }
 
+// ── Attributes of a member ──────────────────────────────────────────
+
+/// What the org says of a member, compared by the row rights of the ontology.
+#[derive(Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(deny_unknown_fields)]
+struct MemberAttributes {
+    /// Attribute key (lowercase letters, digits, `_`) to its values, e.g.
+    /// `{"region": ["north", "south"]}`.
+    attributes: store::Attributes,
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/iam/members/{user_id}/attributes",
+    tag = "iam",
+    operation_id = "iam_member_attributes_get",
+    summary = "Read the attributes of a member",
+    description = "What owners and admins say of a member, for the row rights of the ontology. Owner or admin.",
+    params(("user_id" = i64, Path, description = "User id of the member")),
+    responses(
+        (status = 200, body = MemberAttributes),
+        (status = 404, description = "`iam-member-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn member_attributes_get(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(user_id): Path<i64>,
+) -> Result<Response> {
+    match store::member_attributes(&ctx.db, org.org.id, user_id).await {
+        Ok(attributes) => format::json(MemberAttributes { attributes }),
+        Err(e) => iam_error(e),
+    }
+}
+
+#[utoipa::path(
+    put,
+    path = "/api/v1/iam/members/{user_id}/attributes",
+    tag = "iam",
+    operation_id = "iam_member_attributes_set",
+    summary = "Set the attributes of a member",
+    description = "Replaces every attribute of a member (20 at most, 100 values each); an attribute left out is removed. Never one's own. Owner or admin.",
+    params(("user_id" = i64, Path, description = "User id of the member")),
+    request_body = MemberAttributes,
+    responses(
+        (status = 200, body = MemberAttributes),
+        (status = 400, description = "`field-invalid`: `attributes.<key>` (`invalid`, `required`, `max_length:N`)", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`iam-own-attributes`: the caller's own attributes", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`iam-member-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn member_attributes_set(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(user_id): Path<i64>,
+    Json(input): Json<MemberAttributes>,
+) -> Result<Response> {
+    let by = org.auth.user.id;
+    match store::set_member_attributes(&ctx.db, org.org.id, by, user_id, input.attributes).await {
+        Ok(attributes) => format::json(MemberAttributes { attributes }),
+        Err(e) => iam_error(e),
+    }
+}
+
 // ── Assignments ─────────────────────────────────────────────────────
 
 #[utoipa::path(
@@ -1158,6 +1231,10 @@ pub fn routes() -> Routes {
             delete(teams_members_remove),
         )
         .add(
+            "/members/{user_id}/attributes",
+            get(member_attributes_get).put(member_attributes_set),
+        )
+        .add(
             "/assignments",
             get(assignments_list).post(assignments_create),
         )
@@ -1201,6 +1278,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             teams_delete,
             teams_members_add,
             teams_members_remove,
+            member_attributes_get,
+            member_attributes_set,
             assignments_list,
             assignments_create,
             assignments_delete,

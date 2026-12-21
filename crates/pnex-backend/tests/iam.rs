@@ -514,6 +514,55 @@ async fn custom_roles_teams_and_assignments() {
             let (s, _) = call(&server, "GET", "/api/v1/iam/roles", &bob, org, None).await;
             assert_eq!(s, 403);
 
+            // Attributes of a member (ontology.md D1442): set by an admin, never by oneself.
+            let of = |who: &str| format!("/api/v1/iam/members/{}/attributes", ids[who]);
+            let north =
+                || Some(serde_json::json!({ "attributes": { "region": [" north ", "north"] } }));
+            let (s, a) = call(&server, "PUT", &of("bob"), &carol, org, north()).await;
+            let kept = serde_json::json!({ "attributes": { "region": ["north"] } });
+            assert_eq!((s, &a), (200, &kept));
+            let (s, a) = call(&server, "GET", &of("bob"), &alice, org, None).await;
+            assert_eq!((s, &a), (200, &kept));
+            for (who, by, code) in [
+                ("bob", &bob, "access-denied"),
+                ("carol", &carol, "iam-own-attributes"),
+            ] {
+                let (s, e) = call(&server, "PUT", &of(who), by, org, north()).await;
+                assert_eq!((s, e["error"].as_str()), (403, Some(code)), "{e}");
+            }
+            for (attributes, field, token) in [
+                (
+                    serde_json::json!({ "Region": ["north"] }),
+                    "attributes.Region",
+                    "invalid",
+                ),
+                (
+                    serde_json::json!({ "region": [] }),
+                    "attributes.region",
+                    "required",
+                ),
+                (
+                    serde_json::json!({ "region": [" "] }),
+                    "attributes.region",
+                    "required",
+                ),
+            ] {
+                let body = Some(serde_json::json!({ "attributes": attributes }));
+                let (s, e) = call(&server, "PUT", &of("bob"), &carol, org, body).await;
+                assert_eq!(
+                    (s, e["errors"]["fields"][field].as_str()),
+                    (400, Some(token)),
+                    "{e}"
+                );
+            }
+            let stranger = "/api/v1/iam/members/999999/attributes";
+            let (s, e) = call(&server, "PUT", stranger, &alice, org, north()).await;
+            assert_eq!(
+                (s, e["error"].as_str()),
+                (404, Some("iam-member-not-found")),
+                "{e}"
+            );
+
             // A custom role never holds access management.
             let (s, e) = call(
                 &server,

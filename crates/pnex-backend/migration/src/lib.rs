@@ -253,6 +253,7 @@ mod m20261220_000264_detection_chains;
 mod m20261220_000265_detection_exception_proposals;
 mod m20261221_000270_outpost_things;
 mod m20261221_000271_action_run_proposals;
+mod m20261221_000272_member_attributes;
 
 pub struct Migrator;
 
@@ -502,6 +503,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261220_000265_detection_exception_proposals::Migration),
             Box::new(m20261221_000270_outpost_things::Migration),
             Box::new(m20261221_000271_action_run_proposals::Migration),
+            Box::new(m20261221_000272_member_attributes::Migration),
         ]
     }
 }

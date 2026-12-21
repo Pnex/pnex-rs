@@ -1046,6 +1046,8 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("iam_assignments_delete", Access::Org("iam:delete")),
     ("iam_assignments_list", Access::Org("iam:read")),
     ("iam_me_permissions", Access::Org("account:read")),
+    ("iam_member_attributes_get", Access::Org("iam:read")),
+    ("iam_member_attributes_set", Access::Org("iam:write")),
     ("iam_permissions_list", Access::Org("iam:read")),
     ("iam_roles_create", Access::Org("iam:write")),
     ("iam_roles_delete", Access::Org("iam:delete")),

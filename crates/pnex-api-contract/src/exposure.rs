@@ -793,6 +793,8 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "iam_assignments_delete",
             "iam_assignments_list",
             "iam_me_permissions",
+            "iam_member_attributes_get",
+            "iam_member_attributes_set",
             "iam_permissions_list",
             "iam_roles_create",
             "iam_roles_delete",
