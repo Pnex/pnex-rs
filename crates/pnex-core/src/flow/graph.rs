@@ -61,6 +61,12 @@ pub enum FlowNodeKind {
         #[serde(default)]
         config: crate::named_query::node::NamedRequestConfig,
     },
+    /// Asks an outpost for one announced read, in the case of a key (it-operations.md
+    /// D1500).
+    OutpostRead {
+        #[serde(default)]
+        config: crate::outpost_read::OutpostReadConfig,
+    },
     /// Output capture (builtin `debug` node).
     Debug {
         #[serde(default)]
@@ -411,6 +417,9 @@ impl<'de> Deserialize<'de> for FlowNodeKind {
                     config: req_config(config)?,
                 }),
                 "named_request" => Ok(Self::NamedRequest {
+                    config: opt_config(config)?,
+                }),
+                "outpost_read" => Ok(Self::OutpostRead {
                     config: opt_config(config)?,
                 }),
                 "debug" => Ok(Self::Debug {

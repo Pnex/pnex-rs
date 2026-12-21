@@ -47,6 +47,7 @@ mod named_request;
 mod ontology;
 mod ontology_trigger;
 mod org_resolve;
+mod outpost_read;
 mod pipeline_ask;
 mod pipeline_trigger;
 mod proxy;

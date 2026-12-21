@@ -31,6 +31,8 @@ pub mod markets;
 /// MetaTrader 5 terminals as registered data sources (markets-research.md D847–D849).
 pub mod mt5;
 pub mod named_query;
+/// The flow node that asks an outpost for a read (it-operations.md D1500).
+pub mod outpost_read;
 /// Actions an outpost takes and gives back (it-operations.md D1018).
 pub mod outposts;
 /// QR tags of objects (parts-docs.md D962–D963).

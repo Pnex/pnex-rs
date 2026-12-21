@@ -160,6 +160,25 @@ async fn watch_case<C: ConnectionTrait>(
     Ok((id, false, true))
 }
 
+/// The case of `key`, opened with `title` when absent: two callers get the same one.
+pub async fn case_of_key(
+    db: &DatabaseConnection,
+    org_id: i64,
+    actor: &Actor,
+    key: &str,
+    title: &str,
+) -> Result<Uuid> {
+    crate::services::ontology::changes::deferred(async {
+        let txn = db.begin().await?;
+        lock(&txn, &format!("watch-case:{org_id}:{key}")).await?;
+        let (id, _, _) = watch_case(&txn, org_id, actor, key, title).await?;
+        txn.commit().await?;
+        crate::services::ontology::changes::flush();
+        Ok(id)
+    })
+    .await
+}
+
 /// The watch case of `subject`, from any of its checks.
 async fn subject_case<C: ConnectionTrait>(
     db: &C,

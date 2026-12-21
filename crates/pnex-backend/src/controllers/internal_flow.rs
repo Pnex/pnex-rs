@@ -59,6 +59,7 @@ pub fn routes() -> Routes {
         // Ontology nodes (partners.md D312).
         .add("/internal/flow/ontology/query", post(flow_ontology_query))
         .add("/internal/flow/named-request", post(flow_named_request))
+        .add("/internal/flow/outpost-read", post(flow_outpost_read))
         .add(
             "/internal/flow/ontology/aggregate",
             post(flow_ontology_aggregate),
@@ -798,6 +799,31 @@ async fn flow_named_request(
             pnex_core::err_codes::NAMED_REQUEST_NOT_FOUND,
             none,
         ),
+    }
+}
+
+/// An `outpost_read` node (it-operations.md D1500). A refusal carries what is known of the
+/// read, its case first.
+async fn flow_outpost_read(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    axum::Json(req): axum::Json<pnex_core::outpost_read::FlowOutpostRead>,
+) -> Result<Response> {
+    use crate::services::outpost_flow;
+    use pnex_core::outpost_read::FlowReadState;
+    if !flow_token_ok(&ctx, &headers) {
+        return Ok(StatusCode::UNAUTHORIZED.into_response());
+    }
+    if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
+        return Ok(r);
+    }
+    match outpost_flow::read(&ctx, &req).await {
+        Ok(r) if r.state != FlowReadState::NotRead => Ok(axum::Json(r).into_response()),
+        Ok(r) => {
+            let body = serde_json::json!({ "code": r.code, "read": r });
+            Ok((StatusCode::UNPROCESSABLE_ENTITY, axum::Json(body)).into_response())
+        }
+        Err(e) => ontology_reply::<()>(req.node.org_id, Err(e)),
     }
 }
 

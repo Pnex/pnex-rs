@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Statut** | **L'outpost est codé et sur `main` : lectures, outil isolé, accord et règles d'accord avec agent validateur, demande par l'IA, comparaison des deux journaux, écran de gestion (§ Interfaces). Le reste est proposé.** D1001–D1030 sont proposées, sauf D1019, choisie par Shan. D1325–D1345 (sauf celles d'autres documents) suivent les demandes et les choix de Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
-| **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325–D1331, D1334, D1336, D1337, D1344, D1345 et D1490, lots IT0–IT8, TK0–TK5 et OT1–OT6, questions Q-IT1–Q-IT22. |
+| **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325–D1331, D1334, D1336, D1337, D1344, D1345, D1490 et D1500, lots IT0–IT8, TK0–TK5 et OT1–OT6, questions Q-IT1–Q-IT22. |
 | **Renvois** | `software-delivery.md` (D850–D866 : code → artefact → déploiement → CVE), `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1, OP2 connecteurs D791–D797), `cases.md` §3.6 (chaînes causales D904–D911), `analysis.md` (OP5), `agents.md` (D780–D786, porte D833–D840), `operational-platform.md` (D998), benchmark `docs/journal/bench/agents-ops-correlation.md` et ses fiches (Coroot, Keep, HolmesGPT, Cartography, NetBox) |
 
 ## Résumé
@@ -857,6 +857,50 @@ flowchart LR
 - Les lignes ouvertes sont bornées à 16 000 caractères par lecture. Elles sont un contenu non fiable : après elles, une écriture de l'assistant attend la personne, et un agent interne perd son autonomie (D840).
 
 **Danger :** avec `llm_rows`, les données lues partent chez le fournisseur LLM de l'org. Ce que la réponse de l'IA en cite reste dans la conversation ou dans le rapport après l'effacement des lignes. Ouvrir ce réglage seulement si la politique masque les données personnelles et les secrets.
+
+### D1500 — Un flow demande une lecture (choix de Shan, 2026-12-21)
+
+Le nœud `outpost_read` demande une lecture annoncée, attend sa fin et donne la réponse au message suivant. La lecture se range dans le dossier d'une clé (D1326).
+
+```mermaid
+sequenceDiagram
+  participant F as Flow
+  participant P as PNeX
+  participant V as À valider
+  participant O as Outpost
+  F->>P: valeurs, clé et titre du dossier
+  P->>P: retrouve le dossier de la clé, ou l'ouvre
+  alt lecture libre
+    P->>O: lecture
+    O->>P: réponse
+    P->>F: état, nombre de lignes, dossier
+  else accord exigé
+    P->>V: demande
+    P->>F: waiting_for_approval, sans attendre
+  end
+```
+
+- L'outpost, la lecture et sa version sont écrits dans le nœud. Un message donne seulement les valeurs, la clé et le titre.
+- La même clé retrouve toujours le même dossier, même archivé. Le nœud emploie la clé des dossiers de surveillance (`watch_key`, D429).
+- `requested_by` nomme le flow : `flow:<id>@<version>:<nœud>`. La politique, les plafonds et les deux journaux s'appliquent comme pour une personne.
+- La personne qui déploie doit avoir `outposts:run`. PNeX contrôle ce droit au déploiement, puis à chaque lecture.
+- Le déploiement est refusé si aucun outpost de cet environnement n'annonce cette lecture à cette version.
+- **Lignes** (choix de Shan) : avec `llm_rows` désactivé, le flow reçoit l'état, le nombre de lignes et le dossier, jamais les lignes. Il ne reçoit jamais la liste des choses regardées (D1490).
+- **Accord** : une demande en attente n'est jamais déposée deux fois. Pendant 24 heures après la décision, la même lecture du même dossier rend cette décision. Le flow reçoit donc la réponse acceptée à son passage suivant. Si la lecture acceptée échoue, le passage suivant dépose une nouvelle demande.
+- **Échec** : `msg.read.state` vaut `not_read`, et `msg.error.code` donne la raison. Une réponse vide vaut `succeeded` avec `row_count` à 0. Avec `on_error: reject`, le message s'arrête.
+- PNeX attend 90 secondes au plus. Un outpost hors ligne donne une réponse immédiate, sans lecture en file.
+
+| Code | Raison |
+|---|---|
+| `outpost-offline` | L'outpost n'a pas parlé depuis deux minutes |
+| `outpost-read-timeout`, `outpost-read-expired`, `outpost-read-lost` | Aucune réponse à temps |
+| `outpost-read-refused`, `outpost-read-failed` | L'outpost a refusé ou a échoué. Son propre code remplace celui-ci s'il existe |
+| `outpost-read-rejected` | Une personne ou un agent validateur a rejeté la demande |
+| `outpost-read-unknown`, `outpost-not-found` | La politique a changé, ou l'outpost est révoqué |
+| `outpost-read-params`, `outpost-read-case-key` | Une valeur ou la clé du message n'est pas valide |
+| `access-denied` | La personne qui a déployé n'a plus le droit |
+
+**Danger :** avec `llm_rows`, les lignes entrent dans les messages du flow. Les nœuds suivants peuvent les écrire ailleurs, et l'effacement de la lecture ne les y efface pas.
 
 ### D1344 — L'outil isolé, une seule façon d'exécuter un programme tiers (idée de Shan du 2026-12-17, OT1 et OT2 codés)
 

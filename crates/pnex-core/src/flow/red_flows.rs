@@ -674,6 +674,18 @@ pub fn to_red_flows_json_with(
                 "pnex_version": meta.version_number,
                 "pnex_org_id": meta.org_id,
             }),
+            // The backend reads the outpost and the read in the deployed graph.
+            FlowNodeKind::OutpostRead { config } => serde_json::json!({
+                "type": "pnex-outpost-read",
+                "params": config.params,
+                "case_key": config.case_key,
+                "case_title": config.case_title,
+                "on_error": config.on_error,
+                "pnex_node_id": n.id,
+                "pnex_flow_id": meta.flow_id,
+                "pnex_version": meta.version_number,
+                "pnex_org_id": meta.org_id,
+            }),
             FlowNodeKind::PnexFunction { config } => {
                 let snap = fns.get(&(config.function_id, config.version_number));
                 let out_count = snap

@@ -593,6 +593,9 @@ pub fn reason_is_valid(reason: &str) -> bool {
     !reason.is_empty() && reason.chars().count() <= REASON_MAX && !reason.contains('\0')
 }
 
+/// `scope` tells two requests apart: a fresh one for each time a person or an agent asks.
+/// A scope already used files nothing (`NotFound`).
+#[allow(clippy::too_many_arguments)]
 pub async fn propose(
     db: &DatabaseConnection,
     org_id: i64,
@@ -601,6 +604,7 @@ pub async fn propose(
     origin: &str,
     read: &OutpostActionCreate,
     reason: &str,
+    scope: &str,
 ) -> ontology::Result<ProposalView> {
     let values = json!({
         "environment": outpost.environment, "outpost_id": outpost.id,
@@ -623,9 +627,7 @@ pub async fn propose(
         routing,
         ..Default::default()
     };
-    // The same read may be asked again tomorrow, even after a refusal.
-    let scope = format!("|{}", Uuid::new_v4());
-    let id = proposals::propose_by(db, org_id, &input, Some(author), &scope, &[])
+    let id = proposals::propose_by(db, org_id, &input, Some(author), scope, &[])
         .await?
         .ok_or(OntologyError::NotFound)?;
     proposals::get(db, org_id, id).await
@@ -716,7 +718,12 @@ pub async fn accept(
             .unwrap_or_default(),
         case_id: case_id.to_string(),
     };
-    let who = format!("user:{author}");
+    // A flow keeps its name in the journals; anyone else is named by their account.
+    let who = if p.origin.starts_with("flow:") {
+        p.origin.clone()
+    } else {
+        format!("user:{author}")
+    };
     let outpost = uuid(text("outpost_id"))?;
     let action = queue(&txn, org_id, outpost, &who, case_id, Some(id), &read)
         .await

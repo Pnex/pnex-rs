@@ -27,6 +27,7 @@ pub enum PaletteKind {
     PnexNotify,
     MailSend,
     NamedRequest,
+    OutpostRead,
     Function,
     JsonSplit,
     JsonMerge,
@@ -176,6 +177,9 @@ pub fn make_node(id: &str, kind: PaletteKind, pos: Position) -> FlowNode {
             // `named_request_unset` violation guides the input
             // (device/calc/notify pattern).
             PaletteKind::NamedRequest => FlowNodeKind::NamedRequest {
+                config: Default::default(),
+            },
+            PaletteKind::OutpostRead => FlowNodeKind::OutpostRead {
                 config: Default::default(),
             },
             // Typed but deliberately incomplete config: the banner's

@@ -1,7 +1,7 @@
 use super::*;
 
 /// Canonical list of the kinds offered for adding (mockup order).
-pub(crate) const PALETTE_KINDS: [PaletteKind; 64] = [
+pub(crate) const PALETTE_KINDS: [PaletteKind; 65] = [
     PaletteKind::Inject,
     PaletteKind::ControlSource,
     PaletteKind::ActionTrigger,
@@ -27,6 +27,7 @@ pub(crate) const PALETTE_KINDS: [PaletteKind; 64] = [
     PaletteKind::AgentRun,
     PaletteKind::PipelineAsk,
     PaletteKind::NamedRequest,
+    PaletteKind::OutpostRead,
     PaletteKind::Function,
     PaletteKind::JsonSplit,
     PaletteKind::JsonMerge,
@@ -86,6 +87,7 @@ pub(crate) fn kind_key(kind: PaletteKind) -> &'static str {
         PaletteKind::PnexNotify => "notify",
         PaletteKind::MailSend => "mail-send",
         PaletteKind::NamedRequest => "named-request",
+        PaletteKind::OutpostRead => "outpost-read",
         PaletteKind::Function => "function",
         PaletteKind::JsonSplit => "json-split",
         PaletteKind::JsonMerge => "json-merge",
@@ -185,7 +187,7 @@ fn kind_glyph(kind: PaletteKind) -> PaletteIcon {
         PaletteKind::RegPid => PaletteIcon::Gauge,
         PaletteKind::PnexNotify => PaletteIcon::Bell,
         PaletteKind::MailSend => PaletteIcon::Mail,
-        PaletteKind::NamedRequest => PaletteIcon::Globe,
+        PaletteKind::NamedRequest | PaletteKind::OutpostRead => PaletteIcon::Globe,
         PaletteKind::Function => PaletteIcon::Braces,
         PaletteKind::JsonSplit => PaletteIcon::Layers,
         PaletteKind::JsonMerge => PaletteIcon::Layers,
@@ -256,6 +258,7 @@ pub(crate) fn kind_of(kind: &FlowNodeKind) -> PaletteKind {
         FlowNodeKind::PnexNotify { .. } => PaletteKind::PnexNotify,
         FlowNodeKind::MailSend { .. } => PaletteKind::MailSend,
         FlowNodeKind::NamedRequest { .. } => PaletteKind::NamedRequest,
+        FlowNodeKind::OutpostRead { .. } => PaletteKind::OutpostRead,
         FlowNodeKind::PnexFunction { .. } => PaletteKind::Function,
         FlowNodeKind::JsonSplit { .. } => PaletteKind::JsonSplit,
         FlowNodeKind::JsonMerge { .. } => PaletteKind::JsonMerge,
@@ -405,7 +408,8 @@ pub(crate) fn kind_category(kind: PaletteKind) -> PaletteCategory {
         | PaletteKind::MailSend
         | PaletteKind::AgentRun
         | PaletteKind::PipelineAsk
-        | PaletteKind::NamedRequest => PaletteCategory::Integrations,
+        | PaletteKind::NamedRequest
+        | PaletteKind::OutpostRead => PaletteCategory::Integrations,
         // Display is an inline probe, not a device node (O49).
         PaletteKind::Debug | PaletteKind::Display => PaletteCategory::Debug,
     }
@@ -512,6 +516,10 @@ pub(crate) fn kind_labels(kind: PaletteKind) -> (String, String) {
         PaletteKind::NamedRequest => (
             t!("flows-palette-named-request").to_string(),
             t!("flows-palette-named-request-help").to_string(),
+        ),
+        PaletteKind::OutpostRead => (
+            t!("flows-palette-outpost-read").to_string(),
+            t!("flows-palette-outpost-read-help").to_string(),
         ),
         PaletteKind::Function => (
             t!("flows-palette-function").to_string(),

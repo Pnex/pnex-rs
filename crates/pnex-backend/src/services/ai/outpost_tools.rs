@@ -108,6 +108,7 @@ pub async fn ask_outpost_read(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolO
             &actor.source_ref,
             &body,
             reason,
+            &format!("|{}", Uuid::new_v4()),
         )
         .await
         .map_err(internal("filing the request"))?;

@@ -645,6 +645,7 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
         pnex_core::FlowNodeKind::RegPid { .. } => kind_labels(PaletteKind::RegPid),
         pnex_core::FlowNodeKind::PnexNotify { .. } => kind_labels(PaletteKind::PnexNotify),
         pnex_core::FlowNodeKind::NamedRequest { .. } => kind_labels(PaletteKind::NamedRequest),
+        pnex_core::FlowNodeKind::OutpostRead { .. } => kind_labels(PaletteKind::OutpostRead),
         pnex_core::FlowNodeKind::PnexFunction { .. } => kind_labels(PaletteKind::Function),
         pnex_core::FlowNodeKind::JsonSplit { .. } => kind_labels(PaletteKind::JsonSplit),
         pnex_core::FlowNodeKind::JsonMerge { .. } => kind_labels(PaletteKind::JsonMerge),
@@ -1491,6 +1492,10 @@ fn node_subtitle(node: &FlowNode) -> String {
                     format!("{n} channel{plural}")
                 }
             }
+        }
+        pnex_core::FlowNodeKind::OutpostRead { config } if config.read.is_empty() => "—".into(),
+        pnex_core::FlowNodeKind::OutpostRead { config } => {
+            format!("{} · {}", config.read, config.outpost)
         }
         pnex_core::FlowNodeKind::NamedRequest { config } => match &config.inline {
             Some(i) => {

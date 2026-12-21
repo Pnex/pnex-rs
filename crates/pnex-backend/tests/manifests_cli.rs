@@ -56,7 +56,15 @@ spec:
         kind: inject
         config: { repeat_secs: 60.0, payload: { k: 1 } }
         outputs: [{ port: 0, targets: [n2] }]
-      - { id: n2, kind: debug, config: {} }
+      - id: n2
+        kind: outpost_read
+        config:
+          outpost: client-a
+          read: pods
+          version: 1
+          params: { namespace: $msg.payload.ns, limit: 5 }
+          case_key: $msg.payload.id
+          on_error: passthrough
 ",
     ),
     (

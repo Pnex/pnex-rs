@@ -3,7 +3,7 @@ id: outposts
 title: Outposts (reading a private source, by named reads only)
 kind: feature
 pages: /outposts, /outposts/:id
-nodes:
+nodes: outpost_read
 err_codes: outpost-not-found, outpost-approval-required, outpost-environment-taken, outpost-environment-mismatch, outpost-code-invalid, outpost-csr-invalid, outpost-unauthorized, outpost-series-no-table, outpost-series-limit
 tools: list_outpost_reads, ask_outpost_read, case_outpost_reads
 tags: outpost, private source, enrolment code, policy, PostgreSQL, S3, Redis, Kubernetes, Docker, VM, named read, audit, revoke
@@ -40,6 +40,14 @@ They are listed in the **Outposts** page (menu Sources), one per environment, wi
 - The assistant lists the announced reads (list_outpost_reads), asks for one in a case (ask_outpost_read) and lists the reads of a case (case_outpost_reads), with the rights of the person: asking needs `outposts:run`. An internal agent needs the same permission on its own account.
 - The read is the same as one asked by a person: same policy, same journal, same place on the timeline. A read that wants an approval still waits for another person. When the assistant or an agent is not sure of a read or of its values, it files the read with its doubt as the reason, and a person decides.
 - The assistant sees the rows only when an Admin checked **Let the AI read the rows** on that outpost. Otherwise it sees the state and the number of rows, and the person opens the answer in the case.
+
+## Asking from a flow
+- The **Outpost read** node asks for one announced read for each message. Choose the outpost and the read, fill in the values, then give the key of the case, for example `$msg.payload.id` for a ticket. The same key always finds the same case; a new key opens one with the given title.
+- The answer is in the message: `msg.payload` holds the rows, `msg.read` the state, the number of rows and the case (`case_id`). `succeeded` with 0 rows means the outpost found nothing. `not_read` means nothing is known, and `msg.error` says why.
+- The flow gets the rows only when an Admin checked **Let the AI read the rows** on that outpost. Otherwise it gets the state, the number of rows and the case.
+- A read that wants an approval is filed once in **To validate** and the flow goes on (`waiting_for_approval`). The next message with the same key and values, within 24 hours of the decision, gets the accepted answer or the refusal.
+- **Deploy refused, no outpost announces the read**: the policy changed or the outpost was not restarted since. Restart it, then choose the read again in the node.
+- Whoever deploys the flow needs `outposts:run`. The node stops reading when that person loses it: someone who holds it deploys the flow again.
 
 ## Its reads
 - The page of an outpost lists every read: who asked, when, for which case, and how it ended. A click shows the values and the rows, while they are kept.

@@ -211,6 +211,9 @@ fn kind_form(node: &FlowNode, cx: EditorCx, can_write: bool, flow_id: i64) -> El
         FlowNodeKind::MailReceived { config } => rsx! {
             MailReceivedForm { cx, initial: config.clone(), can_write }
         },
+        FlowNodeKind::OutpostRead { config } => rsx! {
+            OutpostReadForm { cx, initial: config.clone(), can_write }
+        },
         FlowNodeKind::PipelineAsk { config } => rsx! {
             PipelineAskForm { cx, initial: config.clone(), can_write }
         },
@@ -372,6 +375,7 @@ mod notify;
 mod ontology;
 mod ontology_trigger;
 mod org_resolve;
+mod outpost_read;
 mod page;
 mod pipeline_ask;
 mod pipeline_trigger;
@@ -418,6 +422,7 @@ use ontology::{
 };
 use ontology_trigger::OntologyTriggerForm;
 use org_resolve::OrgResolveForm;
+use outpost_read::OutpostReadForm;
 use page::{PagePdfForm, PageWriteForm};
 use pipeline_ask::PipelineAskForm;
 use pipeline_trigger::PipelineTriggerForm;

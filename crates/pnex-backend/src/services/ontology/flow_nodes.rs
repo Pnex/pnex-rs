@@ -109,7 +109,10 @@ async fn deployed_now(
 
 /// A flow node writes as the flow; declared transitions take the rights of the member
 /// who deployed it (proposals.md D1062), a viewer's when nobody did.
-async fn actor(db: &DatabaseConnection, r: &FlowNodeRef) -> std::result::Result<Actor, NodeError> {
+pub(crate) async fn actor(
+    db: &DatabaseConnection,
+    r: &FlowNodeRef,
+) -> std::result::Result<Actor, NodeError> {
     let source_ref = pnex_core::flow::flow_source_ref(r.flow_id, r.version, &r.node_id);
     let grants = match crate::services::provenance::launcher(db, &source_ref)
         .await

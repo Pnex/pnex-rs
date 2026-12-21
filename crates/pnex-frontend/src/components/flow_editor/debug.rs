@@ -208,6 +208,8 @@ pub(crate) fn status_text(code: &str) -> String {
         "device-write-rejected" => t!("flow-status-device-write-rejected").to_string(),
         "named-request-ok" => t!("flow-status-named-request-ok").to_string(),
         "named-request-refused" => t!("flow-status-named-request-refused").to_string(),
+        "outpost-read-ok" => t!("flow-status-outpost-read-ok").to_string(),
+        "outpost-read-refused" => t!("flow-status-outpost-read-refused").to_string(),
         "ontology-ok" => t!("flow-status-ontology-ok").to_string(),
         "ontology-refused" => t!("flow-status-ontology-refused").to_string(),
         "table-reading" => t!("flow-status-table-reading").to_string(),

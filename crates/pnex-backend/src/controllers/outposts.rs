@@ -473,8 +473,9 @@ async fn propose(
     }
     let author = org.auth.user.id;
     let origin = format!("manual:{author}");
+    let scope = format!("|{}", Uuid::new_v4());
     match outposts::propose(
-        &ctx.db, org.org.id, &outpost, author, &origin, &body.read, reason,
+        &ctx.db, org.org.id, &outpost, author, &origin, &body.read, reason, &scope,
     )
     .await
     {

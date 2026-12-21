@@ -115,6 +115,7 @@ pub mod openobserve;
 pub mod org_resolve;
 pub mod ota;
 pub mod ota_signing;
+pub mod outpost_flow;
 pub mod outpost_series;
 pub mod outposts;
 pub mod pages;

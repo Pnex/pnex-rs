@@ -813,6 +813,168 @@ async fn an_agent_reads_by_name_and_sees_rows_only_once_opened() {
     .await;
 }
 
+const FLOW_TOKEN: &str = "outposts-runtime-token";
+
+/// D1500: a flow asks for a read in the case of a key, with the right of who deployed it.
+#[tokio::test]
+#[serial]
+async fn a_flow_asks_for_a_read_in_the_case_of_a_key() {
+    unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", FLOW_TOKEN) };
+    with_app(|e| async move {
+        let org = e.alice.1;
+        let (_, made) = e
+            .user(&e.alice, "POST", "/outposts", json!({ "environment": "client-a" }))
+            .await;
+        let id = made["outpost_id"].as_str().unwrap().to_string();
+        let (_, signed) = e.enrol("client-a", made["code"].as_str().unwrap()).await;
+        let link = cert(&signed);
+        let claim = json!({
+            "environment": "client-a", "policy_digest": "d".repeat(64), "outpost_version": "0.1",
+            "reads": [
+                { "name": "pods", "version": 1, "params": [] },
+                { "name": "guarded", "version": 1, "params": [], "approval": true },
+            ],
+        });
+        e.machine(&link, "actions/claim", claim).await;
+        let node = |id: &str, read: &str| json!({
+            "id": id, "kind": "outpost_read",
+            "config": { "outpost": "client-a", "read": read, "version": 1, "case_key": "$msg.key" },
+        });
+        let flow = common::deploy_nodes(
+            &e.db,
+            org,
+            json!([node("pods", "pods"), node("guarded", "guarded"), node("gone", "gone")]),
+        )
+        .await;
+        let play = |node: &'static str, key: &'static str| {
+            let e = &e;
+            async move {
+                let res = e
+                    .server
+                    .post("/internal/flow/outpost-read")
+                    .add_header(pnex_core::flow::FLOW_TOKEN_HEADER, FLOW_TOKEN)
+                    .json(&json!({
+                        "node": { "org_id": org, "flow_id": flow, "version": 1, "node_id": node },
+                        "params": { "namespace": "a" }, "case_key": key, "case_title": "Ticket 12",
+                    }))
+                    .await;
+                (res.status_code().as_u16(), res.json::<Value>())
+            }
+        };
+        let answer = |rows: Value| {
+            let (e, link) = (&e, &link);
+            async move {
+                loop {
+                    let (_, action) = e.claim(link, "client-a").await;
+                    if let Some(read) = action["id"].as_str() {
+                        let done = json!({ "id": read, "outcome": "succeeded", "rows": rows, "duration_ms": 3 });
+                        assert_eq!(e.machine(link, "actions/finish", done).await.0, 204);
+                        break action;
+                    }
+                }
+            }
+        };
+        let cases = "SELECT count(*)::text AS v FROM objects WHERE type_key = 'case'";
+
+        // Nobody deployed it, then someone without the right: nothing is opened.
+        let (s, v) = play("pods", "T-12").await;
+        assert_eq!((s, &v["code"]), (422, &json!("access-denied")), "{v}");
+        let role = |role: &str| format!(
+            "UPDATE organization_members SET role = '{role}' WHERE org_id = {org}");
+        e.sql(&format!(
+            "UPDATE flows SET deployed_by = (SELECT user_id FROM organization_members \
+             WHERE org_id = {org}) WHERE id = {flow}"
+        ))
+        .await;
+        e.sql(&role("member")).await;
+        assert_eq!(play("pods", "T-12").await.1["code"], "access-denied");
+        // The same gate stands at the deploy, with a read nobody announces.
+        let deploy = |nodes: Value| {
+            let e = &e;
+            async move {
+                let body = json!({ "name": "by hand", "graph": { "nodes": nodes } });
+                let (s, f) = e.user(&e.alice, "POST", "/flows", body).await;
+                assert_eq!(s, 201, "{f}");
+                let path = format!("/flows/{}/deploy", f["id"]);
+                e.user(&e.alice, "POST", &path, json!({})).await.1.to_string()
+            }
+        };
+        assert!(deploy(json!([node("pods", "pods")])).await.contains("access-denied"));
+        e.sql(&role("owner")).await;
+        let refused = deploy(json!([node("gone", "gone")])).await;
+        assert!(refused.contains("outpost_read_unresolved"), "{refused}");
+        let free = deploy(json!([node("pods", "pods")])).await;
+        assert!(!free.contains("outpost_read") && !free.contains("access-denied"), "{free}");
+        e.sql(&role("member")).await;
+        assert_eq!(e.text(cases).await.as_deref(), Some("0"));
+        e.sql(&role("owner")).await;
+        assert_eq!(play("pods", " ").await.1["code"], "outpost-read-case-key");
+
+        // Closed rows: the state, the count and the case; the flow is named in the journals.
+        let (got, sent) = tokio::join!(play("pods", "T-12"), answer(json!([{ "pod": "p-1" }])));
+        let (s, first) = got;
+        assert_eq!((s, &first["state"], &first["row_count"]), (200, &json!("succeeded"), &json!(1)), "{first}");
+        assert_eq!(first["rows_withheld"], true);
+        assert!(!first.to_string().contains("p-1"), "{first}");
+        let origin = format!("flow:{flow}@1:pods");
+        assert_eq!((&sent["requested_by"], &sent["params"]), (&json!(origin), &json!({ "namespace": "a" })));
+        let source = e.text("SELECT DISTINCT source AS v FROM external_calls").await;
+        assert_eq!(source, Some(origin));
+
+        // The same key joins the case, another one opens its own; opened rows reach the flow.
+        e.user(&e.alice, "PATCH", &format!("/outposts/{id}"), json!({ "llm_rows": true })).await;
+        let (again, _) = tokio::join!(play("pods", "T-12"), answer(json!([])));
+        assert_eq!((&again.1["case_id"], &again.1["rows"]), (&first["case_id"], &json!([])));
+        assert_eq!(again.1["code"], json!(null), "nothing found is an answer");
+        let (other, _) = tokio::join!(play("pods", "T-13"), answer(json!([{ "pod": "p-2" }])));
+        assert_eq!(other.1["rows"][0]["pod"], "p-2");
+        assert_ne!(other.1["case_id"], first["case_id"]);
+        assert_eq!(e.text(cases).await.as_deref(), Some("2"));
+
+        // A read the outpost does not announce, then an outpost that is away.
+        let (s, v) = play("gone", "T-12").await;
+        assert_eq!((s, &v["code"], &v["read"]["case_id"]), (422, &json!("outpost-read-unknown"), &first["case_id"]));
+        e.sql("UPDATE outposts SET last_seen_at = now() - interval '1 hour'").await;
+        let (s, v) = play("pods", "T-12").await;
+        assert_eq!((s, &v["code"], &v["read"]["state"]), (422, &json!("outpost-offline"), &json!("not_read")));
+
+        // A guarded read is filed once, and never runs by itself.
+        let (s, filed) = play("guarded", "T-12").await;
+        assert_eq!((s, &filed["state"]), (200, &json!("waiting_for_approval")), "{filed}");
+        assert_eq!(play("guarded", "T-12").await.1["proposal_id"], filed["proposal_id"]);
+        assert!(e.claim(&link, "client-a").await.1["id"].is_null());
+        let bob = (e.bob.0.clone(), org);
+        e.sql(&format!(
+            "INSERT INTO organization_members (org_id, user_id, role, created_at, updated_at) \
+             SELECT {org}, user_id, 'admin', now(), now() FROM organization_members WHERE org_id = {}",
+            e.bob.1
+        ))
+        .await;
+        let decision = format!("/proposals/{}/decision", filed["proposal_id"].as_str().unwrap());
+        let (s, v) = e.user(&bob, "POST", &decision, json!({ "decision": "accept" })).await;
+        assert_eq!((s, v["evidence"]["reason"].as_str()), (200, Some("office · Ticket 12")), "{v}");
+        // The next message gets the approved read; it does not ask a person again.
+        let (got, sent) = tokio::join!(play("guarded", "T-12"), answer(json!([{ "pod": "p-3" }])));
+        assert_eq!((&got.1["rows"][0]["pod"], &got.1["proposal_id"]), (&json!("p-3"), &filed["proposal_id"]));
+        assert_eq!(sent["requested_by"], json!(format!("flow:{flow}@1:guarded")));
+        assert_eq!(play("guarded", "T-12").await.1["read_id"], got.1["read_id"]);
+        // An agreement whose read brought nothing back is spent: the next message asks again.
+        e.sql("UPDATE outpost_actions SET state = 'lost' WHERE proposal_id IS NOT NULL").await;
+        let (s, again) = play("guarded", "T-12").await;
+        assert_eq!((s, &again["state"]), (200, &json!("waiting_for_approval")), "{again}");
+        assert_ne!(again["proposal_id"], filed["proposal_id"]);
+        // Two messages at once file one request. A refusal holds too.
+        let ((_, filed), (_, twin)) = tokio::join!(play("guarded", "T-13"), play("guarded", "T-13"));
+        assert!(filed["proposal_id"].is_string(), "{filed}");
+        assert_eq!(filed["proposal_id"], twin["proposal_id"]);
+        let decision = format!("/proposals/{}/decision", filed["proposal_id"].as_str().unwrap());
+        e.user(&bob, "POST", &decision, json!({ "decision": "reject", "reason": "No" })).await;
+        let (s, v) = play("guarded", "T-13").await;
+        assert_eq!((s, &v["code"]), (422, &json!("outpost-read-rejected")), "{v}");
+    })
+    .await;
+}
+
 #[tokio::test]
 #[serial]
 async fn a_step_enters_the_chosen_table_once() {

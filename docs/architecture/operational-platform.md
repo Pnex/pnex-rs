@@ -326,6 +326,7 @@ flowchart LR
 | Objet écrit par un flow (`object_upsert`) | Oui | Oui | Oui | Non | En partie : le flow choisit entre deux nœuds, sans règle tracée |
 | Transition déclarée dans un pack (D1062) | Oui | Oui | Oui | Non | Non |
 | Lecture d'outpost (`it-operations.md` D1345) | Oui | Oui | Oui | Oui, en première étape | Oui : le demandeur déclare le doute |
+| Lecture d'outpost demandée par un flow (`outpost_read`, `it-operations.md` D1500, défaut : la règle de la lecture) | Oui | Oui | Oui | Oui, en première étape | Non : le flow n'a pas de doute à déclarer |
 | Règle d'org, import, cible de pipeline | Oui | Oui | Non : aucun routage | Non | Non |
 | Manifeste appliqué par une machine (`api.md` D1355, défaut : une personne) | Oui, avec les rôles du compte | Oui | Oui | Oui, en première étape | Oui : accès, rôles insuffisants, validateur sans réponse |
 | Classement d'un média externe : dossier, étiquettes (`media.md` D1382, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
