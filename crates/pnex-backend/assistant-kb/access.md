@@ -4,7 +4,7 @@ title: Access (roles, teams, assignments, service accounts)
 kind: feature
 pages: /access
 nodes: 
-err_codes: app-not-found, app-version-conflict, access-denied, iam-escalation, iam-role-key-taken, iam-role-not-found, iam-team-name-taken, iam-team-not-found, iam-assignment-duplicate, iam-assignment-not-found, iam-version-conflict, iam-service-account-not-found, iam-service-account-name-taken, iam-access-key-not-found, iam-access-key-limit, access-key-not-allowed, as-of-required, as-of-unsupported
+err_codes: app-not-found, app-version-conflict, access-denied, iam-escalation, iam-role-key-taken, iam-role-not-found, iam-team-name-taken, iam-team-not-found, iam-assignment-duplicate, iam-assignment-not-found, iam-member-not-found, iam-own-attributes, iam-version-conflict, iam-service-account-not-found, iam-service-account-name-taken, iam-access-key-not-found, iam-access-key-limit, access-key-not-allowed, as-of-required, as-of-unsupported
 tools: 
 tags: access, application, app, scope, change feed, role, custom role, permission, team, assignment, service account, access key, api key, external application, accès, rôle, équipe, attribution, compte de service, clé d'accès, point-in-time, backtest, as_of
 ---
@@ -21,6 +21,7 @@ The Access page (Settings › Access) decides who can do what in the selected or
 - A team's **Shared channel of notices** (Slack, Teams, any channel of Notifications): a notice addressed to the team, such as a proposal to decide, also goes there, besides each member's personal notice.
 - An **assignment** gives a role to a member, a team or a service account, on top of the membership role, over the whole organization (**Give a role**). **Take back** removes it. Changes apply on the person's next action, no new sign-in needed.
 - A member who leaves the organization loses their teams and assignments there.
+- A member can carry **attributes** (a key and its values, such as a region). An Owner or an Admin sets them, never for themselves (*iam-own-attributes*: ask another Owner or Admin). *iam-member-not-found*: the person left the organization. No screen sets them yet, and they do not limit what the member sees yet.
 
 ## Service accounts and access keys
 - A **service account** lets an external application (a website server, a script on a server) read data of the organization. It holds nothing until it is given a role, and it only ever reads: it never writes, never manages access, never uses the assistant.
