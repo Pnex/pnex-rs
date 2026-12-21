@@ -110,9 +110,16 @@ async fn issuer_chart(
         Err(e) => return super::ontology::onto_error(e),
     };
     let since = chrono::Utc::now().date_naive() - chrono::Duration::days(days);
-    let mut chart =
-        crate::services::markets::chart::issuer(&ctx.db, org.org.id, id, &object.type_key, since)
-            .await?;
+    let hide = super::ontology::rights(&ctx, &org).await?;
+    let mut chart = crate::services::markets::chart::issuer(
+        &ctx.db,
+        org.org.id,
+        id,
+        &object.type_key,
+        since,
+        &hide,
+    )
+    .await?;
     if let Some(ticker) = chart.ticker.clone() {
         decisions_on_chart(&ctx, &org, &mut chart, &ticker, since).await?;
     }

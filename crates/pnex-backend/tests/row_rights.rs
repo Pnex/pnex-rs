@@ -334,6 +334,17 @@ async fn market_screens_keep_to_the_rows() {
             }
             let (_, r) = call(&server, "GET", &map, who, org, None).await;
             assert_eq!(r["count"], json!(titles.len()), "{r}");
+            // The count of the type is the reader's own, marked event included.
+            let (_, t) = call(
+                &server,
+                "GET",
+                "/api/v1/ontology/types/geo_event",
+                who,
+                org,
+                None,
+            )
+            .await;
+            assert_eq!(t["object_count"], json!(titles.len() + 1), "{t}");
         }
     })
     .await;

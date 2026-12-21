@@ -255,6 +255,7 @@ fn RuleForm(
         });
     };
     let (chosen_type, chosen_prop) = (type_key(), prop());
+    let nothing_to_compare = properties.is_empty();
     let valid = !chosen_type.is_empty()
         && !chosen_prop.is_empty()
         && pnex_core::governance::key_ok(attribute().trim());
@@ -298,7 +299,7 @@ fn RuleForm(
                     select {
                         id: "vis-property",
                         class: INPUT,
-                        disabled: properties.is_empty(),
+                        disabled: nothing_to_compare,
                         onchange: move |e| {
                             // The key of the property is the plain name of the attribute.
                             if attribute.peek().is_empty() {
@@ -467,7 +468,8 @@ fn MembersSection(
 /// What the rules let an attribute hold: listed values, or objects of these types.
 #[derive(Clone, Default, PartialEq)]
 struct Choices {
-    values: Vec<(String, String)>,
+    /// Each value with the property that lists it, for its label.
+    values: Vec<(String, PropertyDef)>,
     types: Vec<String>,
 }
 
@@ -480,7 +482,7 @@ fn choices(rules: &[RowPolicyView], types: &[ObjectTypeView]) -> BTreeMap<String
             Some((p, PropertyKind::Enum { values })) => {
                 for v in values {
                     if !c.values.iter().any(|(known, _)| known == v) {
-                        c.values.push((v.clone(), value_label(p, v)));
+                        c.values.push((v.clone(), p.clone()));
                     }
                 }
             }
@@ -556,7 +558,7 @@ fn AttributesForm(
                 for (key, choice) in offered {
                     fieldset { key: "{key}", class: "space-y-1",
                         legend { class: "{FIELD_LABEL} font-mono", "{key}" }
-                        for (value, label) in choice.values.clone() {
+                        for (value, def) in choice.values.clone() {
                             label {
                                 key: "{value}",
                                 class: "flex items-center gap-3 px-1 py-1 text-sm text-ink cursor-pointer",
@@ -568,7 +570,7 @@ fn AttributesForm(
                                         move |e: FormEvent| put(&key, value.clone(), e.checked())
                                     },
                                 }
-                                span { class: "min-w-0 break-words", "{label}" }
+                                span { class: "min-w-0 break-words", {value_label(&def, &value)} }
                             }
                         }
                         for value in held.read()

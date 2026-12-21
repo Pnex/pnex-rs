@@ -15,17 +15,28 @@ use uuid::Uuid;
 use super::{schema, OntologyError, OrgSchema, Result};
 use crate::models::_entities::{object_type_versions, object_types, objects};
 
-/// Live object count per type key, one grouped query.
+/// Live object count per type key within `rules` (D1442), one grouped query.
 async fn counts<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
+    rules: &[super::redact::RowRule],
 ) -> std::result::Result<std::collections::HashMap<String, i64>, sea_orm::DbErr> {
+    let mut values: Vec<sea_orm::Value> = vec![org_id.into()];
+    let within = match rules {
+        [] => "TRUE".to_string(),
+        _ => super::row_policies::within(rules, "objects", |v| {
+            values.push(v);
+            format!("${}", values.len())
+        }),
+    };
     let rows = db
         .query_all_raw(sea_orm::Statement::from_sql_and_values(
             sea_orm::DatabaseBackend::Postgres,
-            "SELECT type_key, count(*)::bigint AS n FROM objects \
-             WHERE org_id = $1 AND valid_to IS NULL GROUP BY type_key",
-            [org_id.into()],
+            format!(
+                "SELECT type_key, count(*)::bigint AS n FROM objects \
+                 WHERE org_id = $1 AND valid_to IS NULL AND {within} GROUP BY type_key"
+            ),
+            values,
         ))
         .await?;
     Ok(rows
@@ -40,8 +51,17 @@ async fn counts<C: ConnectionTrait>(
 }
 
 pub async fn list(db: &DatabaseConnection, org_id: i64) -> Result<Vec<ObjectTypeView>> {
+    list_for(db, org_id, &[]).await
+}
+
+/// [`list`], each type counting only the objects within `rules`.
+pub async fn list_for(
+    db: &DatabaseConnection,
+    org_id: i64,
+    rules: &[super::redact::RowRule],
+) -> Result<Vec<ObjectTypeView>> {
     let s = schema(db, org_id).await?;
-    let n = counts(db, org_id).await?;
+    let n = counts(db, org_id, rules).await?;
     Ok(s.types
         .into_iter()
         .map(|(def, version, pack_key)| ObjectTypeView {

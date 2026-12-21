@@ -19,7 +19,21 @@ pub async fn issuer<C: ConnectionTrait>(
     id: Uuid,
     type_key: &str,
     since: NaiveDate,
+    hide: &crate::services::ontology::redact::Redaction,
 ) -> Result<IssuerChart, DbErr> {
+    // `o` is out of the reader's sight (D801, D1442): the SQL that keeps the others.
+    let mut values: Vec<sea_orm::Value> = vec![org_id.into(), id.into(), String::new().into()];
+    let readable = hide.readable("o", |v| {
+        values.push(v);
+        format!("${}", values.len())
+    });
+    let visible = |other: Uuid| {
+        let mut v = values.clone();
+        v[1] = other.into();
+        let sql =
+            format!("SELECT 1 AS x FROM objects o WHERE o.org_id = $1 AND o.id = $2 {readable}");
+        async move { Ok::<_, DbErr>(db.query_one_raw(stmt(&sql, v)).await?.is_some()) }
+    };
     let linked = |sql: &'static str| async move {
         db.query_one_raw(stmt(sql, vec![org_id.into(), id.into()]))
             .await?
@@ -40,6 +54,14 @@ pub async fn issuer<C: ConnectionTrait>(
         )
         .await?;
         (Some(id), instrument)
+    };
+    let issuer = match issuer {
+        Some(i) if visible(i).await? => Some(i),
+        _ => None,
+    };
+    let instrument = match instrument {
+        Some(i) if visible(i).await? => Some(i),
+        _ => None,
     };
     let mut chart = IssuerChart {
         instrument_id: instrument.map(|i| i.to_string()),
@@ -72,11 +94,11 @@ pub async fn issuer<C: ConnectionTrait>(
         }
         for r in db
             .query_all_raw(stmt(
-                "SELECT o.id, o.title, o.properties FROM resource_edges e \
+                &format!("SELECT o.id, o.title, o.properties FROM resource_edges e \
                  JOIN objects o ON o.id = e.source_object_id AND o.valid_to IS NULL \
-                 WHERE e.org_id = $1 AND e.relation = 'event_about' AND e.target_object_id = $2 \
-                   AND e.valid_to IS NULL AND o.properties ->> 'event_at' >= $3 LIMIT 500",
-                vec![org_id.into(), inst.into(), from.clone().into()],
+                 WHERE e.org_id = $1 AND e.relation = 'event_about' AND e.target_object_id = $2 {readable} \
+                   AND e.valid_to IS NULL AND o.properties ->> 'event_at' >= $3 LIMIT 500"),
+                [vec![org_id.into(), inst.into(), from.clone().into()], values[3..].to_vec()].concat(),
             ))
             .await?
         {
@@ -101,11 +123,11 @@ pub async fn issuer<C: ConnectionTrait>(
     if let Some(issuer) = issuer {
         for r in db
             .query_all_raw(stmt(
-                "SELECT o.id, o.title, o.properties FROM resource_edges e \
+                &format!("SELECT o.id, o.title, o.properties FROM resource_edges e \
                  JOIN objects o ON o.id = e.source_object_id AND o.valid_to IS NULL \
-                 WHERE e.org_id = $1 AND e.relation = 'filed_by' AND e.target_object_id = $2 \
-                   AND e.valid_to IS NULL AND o.properties ->> 'filed_on' >= $3 LIMIT 500",
-                vec![org_id.into(), issuer.into(), from.into()],
+                 WHERE e.org_id = $1 AND e.relation = 'filed_by' AND e.target_object_id = $2 {readable} \
+                   AND e.valid_to IS NULL AND o.properties ->> 'filed_on' >= $3 LIMIT 500"),
+                [vec![org_id.into(), issuer.into(), from.into()], values[3..].to_vec()].concat(),
             ))
             .await?
         {

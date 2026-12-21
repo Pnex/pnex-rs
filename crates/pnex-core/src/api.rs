@@ -272,6 +272,7 @@ pub struct OrgDetail {
     feature = "openapi",
     schema(description = "Member of an organisation.")
 )]
+#[derive(PartialEq)]
 pub struct OrgMember {
     pub user_id: i64,
     #[serde(default)]

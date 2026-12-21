@@ -608,7 +608,8 @@ async fn list_types(
     org: OrgContext,
     Query(q): Query<PageQuery>,
 ) -> Result<Response> {
-    let rows = types::list(&ctx.db, org.org.id).await;
+    let rules = onto::row_policies::rules_of(&ctx.db, org.org.id, org.auth.user.id).await?;
+    let rows = types::list_for(&ctx.db, org.org.id, &rules).await;
     paged("/api/v1/ontology/types", &[], &q, rows)
 }
 
@@ -631,7 +632,12 @@ async fn get_type(
     org: OrgContext,
     Path(key): Path<String>,
 ) -> Result<Response> {
-    reply(types::get(&ctx.db, org.org.id, &key).await)
+    let rules = onto::row_policies::rules_of(&ctx.db, org.org.id, org.auth.user.id).await?;
+    let all = types::list_for(&ctx.db, org.org.id, &rules).await;
+    reply(all.and_then(|t| {
+        let found = t.into_iter().find(|t| t.def.key == key);
+        found.ok_or(onto::OntologyError::NotFound)
+    }))
 }
 
 #[utoipa::path(
