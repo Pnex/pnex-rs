@@ -19,7 +19,7 @@ use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::ui::{BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT};
 use crate::state::{access, org, toasts};
 
-const SECTION_TITLE: &str = "text-base font-semibold text-ink";
+pub(super) const SECTION_TITLE: &str = "text-base font-semibold text-ink";
 
 #[component]
 pub(crate) fn GovernanceTab(reload: Signal<u32>, add: Signal<AddRequest>) -> Element {

@@ -33,6 +33,19 @@ struct Rule {
 const INFRA_PAGES: &[&str] = &["system-", "admin-", "err-o2-", "toast-system-"];
 
 const RULES: &[Rule] = &[
+    // ontology.md D1442: what limits the objects a member sees is a « règle de visibilité ».
+    Rule {
+        scope: Scope::Fr,
+        term: "politique de ligne",
+        use_instead: "règle de visibilité", // english-guard: allow (lexicon word)
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "row policy",
+        use_instead: "visibility rule",
+        allowed_keys: &[],
+    },
     // detection-rules.md D1463: a detection rule over other rules is an « enchaînement ».
     Rule {
         scope: Scope::Fr,

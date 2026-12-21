@@ -1,5 +1,6 @@
 //! Access management API (iam.md §8): `/api/v1/iam`.
 
+use pnex_core::ontology::api::{RowPolicyInput, RowPolicyView};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -331,4 +332,52 @@ pub async fn revoke_access_key(account: &str, key: &str) -> Result<(), ApiError>
         "/api/v1/iam/service-accounts/{account}/keys/{key}"
     ))
     .await
+}
+
+/// Attribute key of a member → its values.
+type Attributes = std::collections::BTreeMap<String, Vec<String>>;
+
+#[derive(Serialize, Deserialize)]
+struct MemberAttributes {
+    attributes: Attributes,
+}
+
+/// What the org says of a member, compared by the visibility rules (ontology.md D1442).
+pub async fn member_attributes(user_id: i64) -> Result<Attributes, ApiError> {
+    let path = format!("/api/v1/iam/members/{user_id}/attributes");
+    client::request::<MemberAttributes>(reqwest::Method::GET, &path, None)
+        .await
+        .map(|m| m.attributes)
+}
+
+/// Replaces every attribute of the member.
+pub async fn set_member_attributes(
+    user_id: i64,
+    attributes: &Attributes,
+) -> Result<Attributes, ApiError> {
+    let path = format!("/api/v1/iam/members/{user_id}/attributes");
+    let body = json!({ "attributes": attributes });
+    client::request::<MemberAttributes>(reqwest::Method::PUT, &path, Some(body))
+        .await
+        .map(|m| m.attributes)
+}
+
+pub async fn row_policies() -> Result<Vec<RowPolicyView>, ApiError> {
+    client::request_all("/api/v1/iam/row-policies").await
+}
+
+pub async fn set_row_policy(
+    type_key: &str,
+    input: &RowPolicyInput,
+) -> Result<RowPolicyView, ApiError> {
+    let path = format!("/api/v1/iam/row-policies/{type_key}");
+    let body = serde_json::to_value(input).unwrap_or_default();
+    client::request(reqwest::Method::PUT, &path, Some(body)).await
+}
+
+pub async fn delete_row_policy(type_key: &str) -> Result<(), ApiError> {
+    let path = format!("/api/v1/iam/row-policies/{type_key}");
+    client::request_opt::<Value>(reqwest::Method::DELETE, &path, None)
+        .await
+        .map(|_| ())
 }

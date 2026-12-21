@@ -6933,6 +6933,40 @@ access-tab-assignments = Attributions
 access-tab-service-accounts = Comptes de service
 access-tab-apps = Applications
 access-tab-governance = Marquages et habilitations
+access-tab-visible-objects = Objets visibles
+access-vis-rules = Règles de visibilité
+access-vis-rules-help = Une règle compare une propriété de l'objet à un attribut du membre. Le membre voit seulement les objets où les deux sont égaux. Les propriétaires et les administrateurs voient tous les objets.
+access-vis-new = Nouvelle règle de visibilité
+access-vis-edit = Modifier la règle de visibilité
+access-vis-empty = Aucune règle : chaque membre voit tous les objets.
+access-vis-col-type = Type d'objet
+access-vis-col-warnings = À savoir
+access-vis-compares = { $property } est dans l'attribut { $attribute } du membre
+access-vis-without-value = { $count ->
+    [one] { $count } objet n'a pas de valeur. Seuls les propriétaires et les administrateurs le voient.
+   *[other] { $count } objets n'ont pas de valeur. Seuls les propriétaires et les administrateurs les voient.
+}
+access-vis-tables = La règle ne protège pas les Tables qui contiennent ces données : { $tables }. Marquez-les.
+access-vis-property = Propriété à comparer
+access-vis-property-help = Une liste de valeurs ou une référence. Un texte libre ne convient pas : la personne qui l'écrit se donnerait l'accès.
+access-vis-attribute = Attribut du membre
+access-vis-attribute-help = En anglais, minuscules, chiffres et _ : region, team_code.
+access-vis-effect = La règle s'applique dès l'enregistrement. Un membre sans cet attribut ne voit plus aucun objet de ce type.
+access-vis-delete-title = Supprimer cette règle de visibilité ?
+access-vis-delete-message = Tous les membres voient de nouveau tous les objets de type { $name }.
+access-vis-members = Attributs des membres
+access-vis-members-help = Vous donnez ici à chaque membre les valeurs que les règles comparent. Personne ne modifie ses propres attributs.
+access-vis-members-empty = L'organisation n'a que des propriétaires et des administrateurs. Ils voient tous les objets.
+access-vis-attributes = Attributs
+access-vis-no-attribute = Aucun attribut
+access-vis-values = { $count ->
+    [one] { $count } valeur
+   *[other] { $count } valeurs
+}
+access-vis-member-title = Attributs de { $member }
+access-vis-no-rule = Créez d'abord une règle de visibilité : elle nomme l'attribut à remplir.
+access-vis-add-object = Ajouter un objet
+access-vis-remove = Retirer
 gov-markings = Marquages
 gov-markings-help = Une donnée qui porte un marquage ne se lit qu'avec une habilitation pour chacun de ses marquages, administrateurs compris.
 gov-new-marking = Nouveau marquage
