@@ -126,7 +126,8 @@ pub async fn invoke(
     if writes && actor.performer != Some(pnex_core::ontology::schema::Performer::Human) {
         return Err(OntologyError::WriteForbidden);
     }
-    let refused = action_run::refusals(&action, &row, &params);
+    let caller = action_run::caller(db, org_id, actor).await?;
+    let refused = action_run::refusals(&action, &row, &params, &caller);
     if !refused.is_empty() {
         return Err(OntologyError::ActionRefused { refused });
     }
@@ -204,8 +205,9 @@ pub async fn dry_run(
     }
     let s = schema(db, org_id).await?;
     let planned = action_run::plan(db, org_id, &s, &c.action, object_id, &c.params).await?;
+    let caller = action_run::caller(db, org_id, actor).await?;
     Ok(ActionCheck {
-        refused: action_run::refusals(&c.action, &c.object, &c.params),
+        refused: action_run::refusals(&c.action, &c.object, &c.params, &caller),
         set: planned.set,
         opens: planned
             .opens

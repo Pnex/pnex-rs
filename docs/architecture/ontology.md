@@ -1519,6 +1519,8 @@ Choix de Shan, qui modifie D183. Une action déclare des écritures et des condi
 - Une seule entrée de journal relie l'auteur, l'action, sa version, ses paramètres et tous les objets touchés.
 - Une valeur qui commence par `$` nomme un paramètre. `$$` écrit un texte qui commence par `$`.
 - Une condition qui nomme un paramètre vide n'est pas remplie. Sans cette règle, un champ laissé vide lèverait la condition.
+- Une condition lit le rôle de la personne (`$me.role`) et ses équipes (`$me.teams`, par id). Elle accepte `eq` et `in`, dans `all` ou `any`, avec des valeurs écrites dans l'action. Un paramètre y est refusé, car la personne choisirait la réponse. Une équipe effacée ne remplit jamais la condition.
+- Comparer la personne à l'objet (« seul le responsable clôture ») attend D1442 : un administrateur doit d'abord relier le compte à sa fiche (choix de Shan, 2026-12-21).
 - Le serveur relit les conditions sur l'objet verrouillé, dans la transaction. `{"unlink": "<lien>"}` ferme les liens ouverts de ce type.
 - Les liens se ferment avant que les nouveaux s'ouvrent : un lien à une seule cible peut donc changer de cible.
 - Seule une personne lance aujourd'hui une action qui écrit. Une machine reçoit 403.
@@ -1592,7 +1594,7 @@ Une requête nomme un ensemble par sa clé, dans `object_set`. Les autres champs
 
 Choix de Shan. Il précise la granularité « Objet » de D296. Exemple : la région du membre est celle du site.
 
-- Un administrateur pose l'attribut. La personne ne peut jamais modifier ses propres attributs.
+- Un administrateur pose l'attribut dans PneX, sur la fiche du membre (choix de Shan, 2026-12-21). La personne ne peut jamais modifier ses propres attributs.
 - Une politique d'objet cache la ligne. Une politique de propriété cache la valeur. Les deux se combinent.
 - Sans attribut, la personne ne voit pas la ligne.
 - La propriété que la politique compare doit être une énumération, une référence ou une contrainte nommée, jamais un texte libre. Sinon, celui qui écrit le texte se donne l'accès.
@@ -1741,8 +1743,7 @@ Le tableau de D563 reçoit trois lignes. Leur mode par défaut est `human` :
 
 Ces choix reviennent à Shan.
 
-1. **Attributs (D1442)** : viennent-ils seulement de PNeX, ou aussi de l'annuaire de l'org ?
-2. **Propriété composée (D1445)** : écartée aujourd'hui. Rouvrir si un pack a un vrai cas.
+1. **Propriété composée (D1445)** : écartée aujourd'hui. Rouvrir si un pack a un vrai cas.
 
 ## Annexe A — Ontologie et stockage graphe
 
@@ -2090,7 +2091,7 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **D1220, rejeu** : le rejeu d'une compétence (D1138) ne connaît pas le flow d'origine. Il donne
   seulement les définitions des types que la donnée nomme.
 - **D1437** : l'unité d'une série de mesures (`series`) change sans conversion. Les points sont dans O2, pas dans l'objet.
-- **D1438** : restent l'action sur une sélection de plusieurs objets, la condition sur la personne, et la proposition unique d'une machine (D563). Un lien inconnu dans `writes` n'est vu qu'au moment de l'action, car un pack écrit ses types avant ses liens.
+- **D1438** : restent l'action sur une sélection de plusieurs objets, la condition qui compare la personne à l'objet (après D1442), et la proposition unique d'une machine (D563). Un lien inconnu dans `writes` n'est vu qu'au moment de l'action, car un pack écrit ses types avant ses liens.
 - **Ontologie complète** : lots ON3 à ON7 (§12.2) et choix de Shan (§12.6). Chaque nouveau terme
   visible entre au lexique (`design-system.md` §7) et dans sa garde avec son lot.
 - **Actions D183** : éditeur d'actions dans l'éditeur de type, retour de résultat par

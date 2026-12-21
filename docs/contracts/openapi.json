@@ -256,7 +256,7 @@
       },
       "ActionCondition": {
         "additionalProperties": false,
-        "description": "Tells whether an action may run. Every group given must hold. A filter key names a\nproperty of the object, or `$param`; a filter value may be `$param` too.",
+        "description": "Tells whether an action may run. Every group given must hold. A filter key names a\nproperty of the object, or `$param`; a filter value may be `$param` too. The keys\n`$me.role` and `$me.teams` name who runs the action.",
         "properties": {
           "all": {
             "description": "Every filter holds.",

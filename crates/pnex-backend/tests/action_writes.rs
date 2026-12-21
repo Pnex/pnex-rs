@@ -335,3 +335,76 @@ async fn a_machine_neither_runs_nor_undoes_an_action_that_writes() {
     })
     .await;
 }
+
+#[tokio::test]
+#[serial]
+async fn a_condition_names_the_team_that_may_act() {
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    unsafe { std::env::set_var("PNEX_FLOW_ENABLED", "false") };
+    let config: RequestConfig = RequestConfigBuilder::new().build();
+    let token = |n: u8, name: &str| {
+        let sub = format!("00000000-0000-0000-0000-0000000000{n:02x}");
+        common::valid_token(&base, &sub, name, &format!("{name}@example.com"))
+    };
+    let (alice, bob) = (token(10, "alice"), token(11, "bob"));
+    loco_rs::testing::request::request_with_config::<App, _, _>(
+        config,
+        move |server, ctx| async move {
+            common::seed_catalogue(&ctx.db).await;
+            let org = personal_org(&server, &alice).await;
+            common::join_org(&server, &alice, &bob, org, "bob@example.com", "member").await;
+            let post = async |path: &str, token: &str, body: Value| {
+                call(&server, "POST", path, token, org, Some(body)).await
+            };
+            let (st, team) = post(
+                "/api/v1/iam/teams",
+                &alice,
+                json!({ "name": "Maintenance" }),
+            )
+            .await;
+            assert_eq!(st, 201, "{team}");
+            let team = team["id"].as_str().unwrap();
+            let def = json!({ "key": "test_order", "name": "Order",
+                "properties": [{ "key": "status", "kind": "enum", "values": ["open", "done"] }],
+                "actions": [{ "key": "close", "name": "Close",
+                    "conditions": [{ "all": [{ "key": "$me.teams", "op": "eq", "value": team }],
+                                     "message": "Only Maintenance closes an order." }],
+                    "writes": [{ "set": { "status": "done" } }] }] });
+            let (st, e) = post("/api/v1/ontology/types", &alice, json!({ "def": def })).await;
+            assert_eq!(st, 201, "{e}");
+            let order = object(&server, &alice, org, "test_order").await;
+            let close = format!("/api/v1/ontology/objects/{order}/actions/close");
+            for t in [&alice, &bob] {
+                let (st, e) = post(&close, t, json!({ "params": {} })).await;
+                assert_eq!(
+                    (st, &e["error"]),
+                    (409, &json!("ontology-action-refused")),
+                    "{e}"
+                );
+            }
+            let (_, page) = call(
+                &server,
+                "GET",
+                &format!("/api/v1/orgs/{org}/members"),
+                &alice,
+                org,
+                None,
+            )
+            .await;
+            let id = page["results"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|m| m.to_string().contains("bob@example.com"))
+                .unwrap()["user_id"]
+                .clone();
+            let members = format!("/api/v1/iam/teams/{team}/members");
+            let (st, e) = post(&members, &alice, json!({ "user_id": id })).await;
+            assert_eq!(st, 200, "{e}");
+            let (st, e) = post(&close, &bob, json!({ "params": {} })).await;
+            assert_eq!(st, 202, "{e}");
+        },
+    )
+    .await;
+}

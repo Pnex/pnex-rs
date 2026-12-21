@@ -2,7 +2,7 @@
 //! transaction, all or nothing, and their undo by the author while nothing moved (D1439).
 
 use pnex_core::err_codes::FIELD_REQUIRED;
-use pnex_core::ontology::action_write::{param_of, resolve, ActionRefusal, ActionWrite};
+use pnex_core::ontology::action_write::{param_of, resolve, ActionRefusal, ActionWrite, Caller};
 use pnex_core::ontology::api::{LinkInput, ObjectInput};
 use pnex_core::ontology::schema::Performer;
 use pnex_core::ontology::{ActionDef, LinkTypeDef};
@@ -39,18 +39,36 @@ pub struct Written {
     pub links_closed: Vec<i64>,
 }
 
+/// Who runs the action, as its conditions read them (D1438).
+pub async fn caller<C: ConnectionTrait>(db: &C, org_id: i64, actor: &Actor) -> Result<Caller> {
+    let teams = db
+        .query_all_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Postgres,
+            "SELECT t.id::text AS id FROM iam_team_members tm JOIN iam_teams t ON t.id = tm.team_id \
+             WHERE t.org_id = $1 AND tm.user_id = $2",
+            vec![org_id.into(), actor.user_id.into()],
+        ))
+        .await?;
+    let teams = teams.iter().map(|r| r.try_get("", "id"));
+    Ok(Caller {
+        role: crate::services::iam::managed_role(&actor.role).key.clone(),
+        teams: teams.collect::<std::result::Result<_, _>>()?,
+    })
+}
+
 /// The messages of the conditions that do not hold.
 pub fn refusals(
     action: &ActionDef,
     object: &object_rows::Model,
     params: &Map<String, Value>,
+    caller: &Caller,
 ) -> Vec<ActionRefusal> {
     let empty = Map::new();
     let props = object.properties.as_object().unwrap_or(&empty);
     action
         .conditions
         .iter()
-        .filter(|c| !c.holds(props, params))
+        .filter(|c| !c.holds(props, params, caller))
         .map(|c| ActionRefusal {
             message: c.message.clone(),
             messages: c.messages.clone(),
@@ -193,7 +211,7 @@ pub async fn run(
         let s = schema(db, org_id).await?;
         let txn = db.begin().await?;
         let row = locked(&txn, org_id, object_id).await?;
-        let refused = refusals(action, &row, params);
+        let refused = refusals(action, &row, params, &caller(&txn, org_id, actor).await?);
         if !refused.is_empty() {
             return Err(OntologyError::ActionRefused { refused });
         }
