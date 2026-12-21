@@ -6,10 +6,11 @@
 # repository inside the network.
 # Since 1.1.0 the techniques and tactics of MITRE ATT&CK are objects (D1470): the coverage page
 # reads the rules of each technique from their tags.
+# Since 1.2.0 the rules of Agent Threat Rules (MIT) watch the AI agents of the org (D1477).
 key: detection
 name: Detection rules
 names: {fr: "Règles de détection"}
-version: "1.1.0"
+version: "1.2.0"
 description: The public Sigma rules of SigmaHQ, kept up to date from their repository. Each arrives turned off.
 descriptions: {fr: "Les règles Sigma publiques de SigmaHQ, tenues à jour depuis leur dépôt. Chacune arrive désactivée."}
 types:
@@ -46,6 +47,7 @@ link_types:
     to_types: [attack_tactic]
 connectors:
   - { name: sigma_rules, kind: git, host: github.com, port: 443 }
+  - { name: atr_rules, kind: git, host: github.com, port: 443 }
 imports:
   - name: Sigma rules (SigmaHQ)
     source: file
@@ -56,6 +58,15 @@ imports:
       name: Sigma rules
       names: {fr: "Règles Sigma"}
       description: The rules of the last version SigmaHQ published. A run without a newer version changes nothing.
+  - name: AI agent rules (ATR)
+    source: file
+    recurrence: { start: "2026-01-01", every: 1, unit: week }
+    mapping:
+      key: detection_atr
+      pipeline: detection/atr
+      name: AI agent rules
+      names: {fr: "Règles pour les agents IA"}
+      description: The rules of the last version of Agent Threat Rules, rewritten in Sigma. Each first finds the attacks its author gives as examples, or it is not taken.
   - name: MITRE ATT&CK techniques
     source: file
     recurrence: { start: "2026-01-01", every: 1, unit: week }

@@ -1,23 +1,23 @@
-# Règles de détection sur les événements (D1453–D1476)
+# Règles de détection sur les événements (D1453–D1477)
 
 | | |
 |---|---|
-| **Statut** | DR1 à DR7 sont codés le 2026-12-20 : moteur, objet, versions, flux d'un outpost et d'un webhook, règles d'un dépôt git, propositions, exceptions, couverture ATT&CK, enchaînements et réglage prouvé. Shan a fixé D1453 à D1459 et D1471 le même jour, et le périmètre de D1463 à D1466. Les autres décisions sont proposées. |
-| **Numérotation** | D1453–D1473, lots DR1–DR8, questions Q-DR1–Q-DR4. |
+| **Statut** | DR1 à DR8 sont codés le 2026-12-21 : moteur, objet, versions, flux d'un outpost et d'un webhook, règles d'un dépôt git, propositions, exceptions, couverture ATT&CK, enchaînements, réglage prouvé et règles pour les agents IA. Shan a fixé D1453 à D1459 et D1471 le même jour, et le périmètre de D1463 à D1466. Les autres décisions sont proposées. |
+| **Numérotation** | D1453–D1477, lots DR1–DR8, questions Q-DR1–Q-DR4. |
 | **Repose sur** | `live-monitoring.md` (D1391–D1399), `pipelines.md` (connecteur `git`, D1360), `api.md` (manifestes, D1351–D1356), `proposals.md` (D563), `cases.md` (K30), `it-operations.md` (D1001, D1018, D1027) |
 | **Étude** | `../journal/sigma-study-2026-12-20.md` : mesures, licence, projets lus |
 
 ## 1. Résumé
 
-Une règle de détection décrit un événement suspect, par exemple une commande qui efface des journaux. PNeX applique ces règles aux événements d'un client pendant leur passage, puis jette les événements. Seul un constat reste : la règle, l'objet, l'heure et le nombre de fois.
+Une règle de détection décrit un événement suspect, par exemple une commande qui efface des journaux. PneX applique ces règles aux événements d'un client pendant leur passage, puis jette les événements. Seul un constat reste : la règle, l'objet, l'heure et le nombre de fois.
 
-PNeX reprend le format public Sigma et toutes les règles du projet SigmaHQ. Une org en active, en crée, en importe et en corrige. Un constat grave devient une proposition dans un dossier d'enquête.
+PneX reprend le format public Sigma et toutes les règles du projet SigmaHQ. Une org en active, en crée, en importe et en corrige. Un constat grave devient une proposition dans un dossier d'enquête.
 
 ## 2. Concepts
 
 | Terme | Définition |
 |---|---|
-| **Événement** | Une ligne de journal du client, au format JSON. PNeX ne la garde pas (D1001). |
+| **Événement** | Une ligne de journal du client, au format JSON. PneX ne la garde pas (D1001). |
 | **Règle de détection** | Description d'un événement suspect, au format Sigma. À ne pas confondre avec une règle (`Rule`, D829), qui lit des objets ou une série. |
 | **Catalogue de règles** | Les règles désactivées de l'org, venues d'un dépôt git ou écrites par elle. |
 | **Source d'une règle** | Le dépôt git dont elle vient. |
@@ -120,7 +120,7 @@ flowchart TD
 | Pack | Des règles livrées avec un métier |
 | Assistant et MCP | L'assistant écrit un brouillon. Une personne l'active |
 
-Le manifeste a la forme de tous les objets de PNeX (D1351). `spec.rule` porte le document Sigma tel qu'il est écrit, commentaires compris, comme un `Chart` :
+Le manifeste a la forme de tous les objets de PneX (D1351). `spec.rule` porte le document Sigma tel qu'il est écrit, commentaires compris, comme un `Chart` :
 
 ```yaml
 apiVersion: pnex.io/v1
@@ -144,7 +144,7 @@ spec:
 - **Clé** : `metadata.name` ne change plus après la création. Le nom affiché est le titre de la règle Sigma.
 - **Flux** : une règle ne nomme aucun flux. Chaque flux déclare sa source (`product`, `category`, `service`), et les règles activées compatibles s'y appliquent (D1472).
 - **Modèle** : Sigma définit déjà les valeurs `%nom%` avec `expand`. Dans SigmaHQ, 27 règles en demandent. Une valeur vient du manifeste ou d'une requête sur les objets de l'org. Sans valeur, la règle ne s'active pas et l'écran dit laquelle manque.
-- **Fichier Sigma nu** : l'écran et la route de création acceptent une règle Sigma sans enveloppe. PNeX ajoute l'enveloppe, et la règle reste désactivée. `pnex apply` refuse ce fichier : un second `apply` désactiverait une règle activée entre-temps. Pour un dossier de fichiers nus, utiliser le pipeline git.
+- **Fichier Sigma nu** : l'écran et la route de création acceptent une règle Sigma sans enveloppe. PneX ajoute l'enveloppe, et la règle reste désactivée. `pnex apply` refuse ce fichier : un second `apply` désactiverait une règle activée entre-temps. Pour un dossier de fichiers nus, utiliser le pipeline git.
 - **Essai** : une personne essaie le texte à l'écran sur un événement. La réponse donne les valeurs qui ont déclenché la règle et les champs absents. L'événement n'est pas gardé.
 - **Refus lisible** : une règle que le moteur ne lit pas donne l'endroit et la raison. Les autres règles du lot passent.
 
@@ -154,7 +154,7 @@ Le moteur tourne là où l'événement passe : dans l'outpost pour un broker, su
 
 ```mermaid
 sequenceDiagram
-  participant P as PNeX
+  participant P as PneX
   participant O as Outpost
   participant K as Broker du client
   O->>P: abonnement, règles acceptées : oui
@@ -167,10 +167,10 @@ sequenceDiagram
   O->>K: valide la position
 ```
 
-- **Accord du client** : la politique de l'outpost dit, par abonnement, si elle accepte des règles (`detections: true`). Sans cette ligne, l'outpost n'applique aucune règle. PNeX choisit ensuite les règles.
+- **Accord du client** : la politique de l'outpost dit, par abonnement, si elle accepte des règles (`detections: true`). Sans cette ligne, l'outpost n'applique aucune règle. PneX choisit ensuite les règles.
 - **Même chemin que les séries** : un constat suit la mécanique de D1392. La transaction qui l'écrit avance aussi la position. Un pas renvoyé ne compte donc pas deux fois.
 - **Contenu d'un constat** : la règle, sa version, l'heure, les champs de groupe de l'abonnement et le compte. L'événement et les champs qui ont déclenché la règle restent chez le client.
-- **Entité absente ou en trop** : un événement sans entité donne un constat sans entité. Au-delà de 10 000 constats par pas, PNeX compte les suivants sous la règle seule. Noyer un flux ne cache donc aucune règle.
+- **Entité absente ou en trop** : un événement sans entité donne un constat sans entité. Au-delà de 10 000 constats par pas, PneX compte les suivants sous la règle seule. Noyer un flux ne cache donc aucune règle.
 - **Changement de règle** : l'outpost demande les règles toutes les 60 secondes. Le serveur ne les renvoie que si leur empreinte change. Si le serveur ne répond pas, l'outpost garde les règles qu'il a.
 - **Part du serveur** : sur un webhook comme dans un essai, les règles d'une org prennent un cœur au plus. Les règles activées d'une org prennent 32 Mo de texte au plus, et un événement 256 Ko. Un appel qui demande plus de 5 secondes est refusé (`hook-rules-slow`), et l'émetteur garde ses événements. Les expressions régulières d'un flux prennent 128 Mo au plus.
 - **Démarrage** : l'outpost n'ouvre pas le flux avant d'avoir reçu les règles. Aucun événement ne passe donc sans elles.
@@ -235,7 +235,7 @@ sequenceDiagram
 - **Fin de vie** : une exception porte une date de fin (`until`, en UTC). Sans date, une personne écrit pourquoi (`reason`). Le lendemain de la date, la règle voit de nouveau ces événements.
 - **Essai** : l'essai d'un texte dit si la règle se déclenche et si une exception écarte l'événement.
 - **Limite** : une règle porte 50 exceptions au plus. Une exception vaut pour sa règle seule.
-- **Limite** : PNeX n'a pas l'événement rejeté (§3.4). L'agent lit seulement les champs du constat. Un cas de test plus précis vient du client : il colle l'événement dans l'essai, puis le garde comme cas de test.
+- **Limite** : PneX n'a pas l'événement rejeté (§3.4). L'agent lit seulement les champs du constat. Un cas de test plus précis vient du client : il colle l'événement dans l'essai, puis le garde comme cas de test.
 
 ### 3.7 Enchaînements
 
@@ -246,7 +246,7 @@ sequenceDiagram
   participant F as Flux
   participant R as Règles
   participant E as Enchaînements
-  participant P as PNeX
+  participant P as PneX
   F->>R: événement
   R-->>E: détection et champs de groupe, gardés jusqu'à la fin du pas
   Note over E: le pas se ferme
@@ -257,11 +257,11 @@ sequenceDiagram
 
 - **Heure de l'événement** : les fenêtres suivent l'heure de l'événement, jamais celle de la lecture. Un rejeu donne donc les mêmes constats.
 - **Fin du pas** : un enchaînement lit les détections d'un pas seulement quand ce pas se ferme. Son état correspond donc toujours à la position du flux.
-- **État** : chaque pas envoyé porte l'état des enchaînements à sa fin, et PNeX le garde (`detection_chain_states`, les 100 derniers). Au démarrage, l'outpost demande les règles avec le début du premier pas non gardé. La réponse porte l'état de ce moment. Un arrêt brutal ne perd ni ne double aucun événement.
+- **État** : chaque pas envoyé porte l'état des enchaînements à sa fin, et PneX le garde (`detection_chain_states`, les 100 derniers). Au démarrage, l'outpost demande les règles avec le début du premier pas non gardé. La réponse porte l'état de ce moment. Un arrêt brutal ne perd ni ne double aucun événement.
 - **Webhook** : chaque appel lit l'état et l'écrit dans sa transaction. Un appel envoyé deux fois compte une seule fois.
 - **Ce que l'enchaînement garde** : la détection et les champs de `group-by` et de la condition. L'événement reste chez le client. Un pas garde 1 000 000 de détections au plus, et l'état prend 8 Mo au plus.
 - **Règles lues** : un enchaînement activé lit des règles activées. L'enregistrement refuse les autres et les nomme (`chain_rules`). Comme dans Sigma, un enchaînement lu par un autre ne donne pas de constat seul, sauf si l'autre porte `generate: true`.
-- **Seuil bas** : `rsigma` vérifie la condition à chaque événement. Une condition « moins de » ou « égal », une moyenne, une médiane ou un centile donneraient donc un constat avant la fin de la fenêtre. PNeX les refuse (`chain_window`).
+- **Seuil bas** : `rsigma` vérifie la condition à chaque événement. Une condition « moins de » ou « égal », une moyenne, une médiane ou un centile donneraient donc un constat avant la fin de la fenêtre. PneX les refuse (`chain_window`).
 - **Essai** : un essai lit un événement seul. Il refuse donc un enchaînement : l'auteur essaie les règles qu'il lit.
 
 ### 3.8 Couverture
@@ -283,11 +283,41 @@ Une source est « vivante » si son flux a écrit un pas depuis 24 heures. Un ch
 
 ### 3.9 Règles pour les agents IA
 
-Les agents de PNeX lisent des textes venus de tiers. Les mêmes règles peuvent surveiller leurs appels d'outil et leurs textes : injection d'instructions, outil piégé, fuite de secrets.
+Les agents de PneX lisent des textes venus de tiers. Les mêmes règles surveillent ce qu'ils lisent et ce qu'ils demandent : injection d'instructions, outil piégé, fuite de secrets.
 
-- **Source** : le journal des runs d'agents devient une source d'événements interne, `pnex` et `agent`.
-- **Règles** : le projet ATR (licence MIT) en publie plus de 600 selon son README. Son format n'est pas Sigma. Q-DR3 porte sur sa lecture.
-- **Effet** : un constat ne bloque aucun appel seul. Il met l'action en attente d'une personne : le doute va à une personne (D563).
+```mermaid
+sequenceDiagram
+  participant A as Agent ou assistant
+  participant W as Règles de l'org
+  participant O as Outil
+  participant H as Personne
+  A->>O: lecture
+  O-->>W: texte rendu
+  W-->>A: constat
+  A->>W: écriture demandée
+  W->>H: proposition, avec la règle et son auteur
+  H->>O: accepte : l'écriture s'exécute
+```
+
+- **Source** : une règle pour les agents porte `product: pnex` et `service: agent`. Elle ne se règle sur aucun flux : une règle activée surveille l'assistant et chaque agent interne de l'org.
+- **Événements** : la tâche d'un agent, chaque appel d'outil et chaque texte rendu par un outil. Les champs portent les noms d'ATR : `content`, `user_input`, `tool_name`, `tool_args`, `tool_input` et `tool_response`. PneX essaie aussi le texte sans ses caractères invisibles.
+- **Effet** : un constat ne bloque aucune lecture. Chaque écriture suivante du run attend une personne, quel que soit le mode de l'agent (D563). La réponse d'un validateur ne compte plus si une règle a trouvé quelque chose pendant son run.
+- **Panne** : si PneX ne peut pas lire ou faire tourner toutes les règles activées, les écritures attendent aussi une personne.
+- **Règles** : le projet ATR (licence MIT) publie ses règles dans son format. Le pipeline « Règles pour les agents IA » du pack `detection` suit sa dernière version. PneX réécrit chaque règle en Sigma, puis rejoue les cas de test de son auteur. Une règle qui rate un cas n'entre pas, et l'historique du pipeline donne la raison.
+
+| Raison | Sens |
+|---|---|
+| `sigma` | Une expression que le moteur refuse, souvent parce qu'elle regarde avant ou après le texte trouvé |
+| `atr_field` | La règle lit une mesure propre à ATR, pas un texte |
+| `atr_cases` | La règle réécrite rate un cas de son auteur |
+| `atr_unproved` | Aucun cas à trouver n'est lisible |
+| `atr_condition`, `atr` | Une forme inconnue |
+
+**Attention :** ces règles cherchent des mots. Un texte qui parle d'une attaque peut déclencher une règle. Activer d'abord les règles `stable`, puis lire les propositions.
+
+**Attention :** les expressions des règles activées pour les agents partagent 128 Mo. Les 47 règles `stable` tiennent ensemble, mais 149 règles sur 749 seulement si toutes sont activées. Si une règle activée ne peut pas tourner, chaque écriture d'un agent attend une personne, et la proposition le dit.
+
+Un enchaînement ne lit pas les agents. Un agent `hosted` et un client MCP ne passent pas par cette surveillance : leurs textes ne traversent pas la boucle d'agent du serveur.
 
 ## 4. Exigences
 
@@ -296,7 +326,7 @@ Les agents de PNeX lisent des textes venus de tiers. Les mêmes règles peuvent 
 3. Aucune règle ne doit s'activer sans un geste ou un réglage explicite de l'org.
 4. Une règle active doit garder sa version jusqu'à une décision.
 5. Un événement ne doit jamais quitter l'outpost. Le serveur doit jeter le corps d'un webhook après l'évaluation.
-6. Un outpost sans `detections: true` ne doit appliquer aucune règle, même si PNeX en envoie.
+6. Un outpost sans `detections: true` ne doit appliquer aucune règle, même si PneX en envoie.
 7. Un constat doit porter l'identifiant, la version et l'auteur de la règle.
 8. Un pas renvoyé ne doit pas compter un constat deux fois.
 9. L'évaluation de règles d'une org ne doit pas ralentir une autre org : nombre de règles, taille des expressions et temps de calcul ont une limite.
@@ -310,34 +340,35 @@ Les agents de PNeX lisent des textes venus de tiers. Les mêmes règles peuvent 
 
 Décidées par Shan le 2026-12-20 :
 
-- **D1453** — PNeX applique les règles au passage, dans l'outpost et à la réception d'un webhook. D1453 remplace D1401 : nos Tables n'ont aucun événement brut à interroger en SQL.
+- **D1453** — PneX applique les règles au passage, dans l'outpost et à la réception d'un webhook. D1453 remplace D1401 : nos Tables n'ont aucun événement brut à interroger en SQL.
 - **D1454** — Le moteur est `rsigma` (Rust, MIT), à une version figée.
-- **D1455** — PNeX reprend toutes les règles de SigmaHQ dans un catalogue. Aucune n'est active au départ. Une org active, remplit un modèle, crée et importe par toutes les voies de PNeX.
-- **D1456** — Les règles arrivent par un pipeline git, pas par le build de PNeX.
-- **D1457** — PNeX reçoit un constat, jamais l'événement.
+- **D1455** — PneX reprend toutes les règles de SigmaHQ dans un catalogue. Aucune n'est active au départ. Une org active, remplit un modèle, crée et importe par toutes les voies de PneX.
+- **D1456** — Les règles arrivent par un pipeline git, pas par le build de PneX.
+- **D1457** — PneX reçoit un constat, jamais l'événement.
 - **D1458** — La suite dépend de la gravité : proposition pour élevée et critique, Table seule pour le reste. L'org change ce réglage.
-- **D1471** — Une règle se versionne et se copie comme tout objet de PNeX. Une copie garde le lien vers sa source, et une nouvelle version de la source n'écrase jamais un texte de l'org.
-- **D1459** — PNeX choisit les règles d'un outpost, si la politique du client l'ouvre.
+- **D1471** — Une règle se versionne et se copie comme tout objet de PneX. Une copie garde le lien vers sa source, et une nouvelle version de la source n'écrase jamais un texte de l'org.
+- **D1459** — PneX choisit les règles d'un outpost, si la politique du client l'ouvre.
 
 Dans le périmètre choisi par Shan, forme proposée :
 
 - **D1463** — Les enchaînements suivent le format Sigma, avec l'heure de l'événement et un état repris après un arrêt.
 - **D1464** — La couverture distingue « aveugle » de « couverte ».
-- **D1465** — Les agents de PNeX sont une source d'événements surveillée.
+- **D1465** — Les agents de PneX sont une source d'événements surveillée.
 - **D1466** — Un agent propose une exception. Les cas de test prouvent qu'elle ne cache aucune attaque connue.
 
 Proposées :
 
 - **D1460** — Une règle de détection est un objet à manifeste (`DetectionRule`). La correspondance est un réglage du flux (D1472).
-- **D1461** — Le document Sigma reste mot pour mot dans l'objet. PNeX n'invente pas de format.
+- **D1461** — Le document Sigma reste mot pour mot dans l'objet. PneX n'invente pas de format.
 - **D1462** — Les noms de champs vivent dans la correspondance, jamais dans une règle modifiée.
 - **D1467** — Le lecteur `code` donne `records: contents`, utile à tout fichier texte d'un dépôt.
 - **D1468** — Un constat est une série avec une colonne `rule` (D1393). Aucune seconde mécanique d'envoi.
-- **D1472** — Le flux déclare sa source Sigma, sa correspondance de champs et sa Table des constats. Une règle qui demande une autre source ne tourne pas sur ce flux. Une règle qui demande une précision que le flux ne donne pas tourne quand même : PNeX préfère un constat de trop à un angle mort. D1472 remplace la liste de flux dans la règle et l'objet `FieldMapping`.
+- **D1472** — Le flux déclare sa source Sigma, sa correspondance de champs et sa Table des constats. Une règle qui demande une autre source ne tourne pas sur ce flux. Une règle qui demande une précision que le flux ne donne pas tourne quand même : PneX préfère un constat de trop à un angle mort. D1472 remplace la liste de flux dans la règle et l'objet `FieldMapping`.
 - **D1473** — Le catalogue est l'ensemble des règles désactivées de l'org, pas une Table à part. Une seule liste, un seul droit et un seul historique suffisent.
 - **D1474** — Une entité d'un flux porte une seule question ouverte. Les règles suivantes la rejoignent, et une règle décidée reste muette un jour.
 - **D1475** — Une exception vit dans le manifeste de sa règle, pas dans un objet à part. Elle hérite des versions, des droits, de l'historique et de la proposition de mise à jour. Une exception commune à plusieurs règles se répète dans chacune. Un objet commun se justifie si une org en répète beaucoup.
 - **D1476** — Les cas de test d'une règle vivent dans son manifeste (`spec.tests`), comme ses exceptions. Chaque enregistrement les rejoue, et toutes les exceptions comptent, même celles dont la date est passée.
+- **D1477** — Une règle ATR est réécrite en Sigma à l'import, et ses propres cas de test la prouvent (réponse de Shan à Q-DR3, 2026-12-21). Un seul moteur lit toutes les règles. Un constat dans un run d'agent envoie chaque écriture suivante à une personne.
 - **D1469** — Une règle retirée par SigmaHQ reste active chez l'org. Une proposition demande de la désactiver.
 - **D1470** — Le pack `detection` porte les techniques ATT&CK comme objets, reliés aux règles et aux dossiers.
 
@@ -349,6 +380,7 @@ Réglage selon D563 :
 | Changer ou retirer la version d'une règle active | `human` |
 | Constat élevé ou critique vers un dossier | `human` (K30) |
 | Exception écrite par un agent | `human` |
+| Écriture d'un agent après un constat dans son run | `human`, quel que soit le mode de l'agent |
 | Règle écrite par l'assistant ou un client MCP | `human` : le serveur refuse `enabled: true` et toute retouche d'une règle activée |
 
 ## 6. Interfaces
@@ -382,15 +414,14 @@ Réglage selon D563 :
 | **DR5** ✅ | Couverture ATT&CK : pack, page, `GET /api/v1/detection-rules/coverage` | Une source coupée passe à « aveugle » |
 | **DR6** ✅ | Enchaînements dans l'outpost et le webhook, état gardé avec la position | Dix échecs puis un succès, avec un arrêt au milieu. Un arrêt après deux pas gardés : le 25ᵉ événement donne un seul constat, jamais un 26ᵉ |
 | **DR7** ✅ | Cas de test dans le manifeste, rejoués à chaque enregistrement. Exception proposée par une machine à partir des rejets, vérifiée par le serveur, acceptée par une personne | Une exception trop large est refusée. Deux rejets, ou une seule personne, ne suffisent pas |
-| **DR8** | Règles pour les agents IA | Une injection connue met l'action en attente |
+| **DR8** ✅ | Règles ATR réécrites en Sigma, surveillance de l'assistant et des agents internes | Une injection connue met l'écriture en attente, même en mode automatique. 749 règles ATR reprises sur 849. Sur 103 pages d'aide sans attaque, 7 déclenchent une règle si toutes tournent, 1 avec les seules règles `stable` |
 
-Ordre : DR8. Les cas de test de SigmaHQ (`regression_data`) n'arrivent pas encore dans `spec.tests` : le pipeline doit relier chaque fichier d'événements à sa règle. Une preuve rejouée sur une technique (§3.8) attend DR7. Un seuil bas qui attend la fin de sa fenêtre (§3.7) reste à faire.
+Reste : les agents `hosted` et les clients MCP (§3.9). Les cas de test de SigmaHQ (`regression_data`) n'arrivent pas encore dans `spec.tests` : le pipeline doit relier chaque fichier d'événements à sa règle. Une preuve rejouée sur une technique (§3.8) reste à faire. Un seuil bas qui attend la fin de sa fenêtre (§3.7) reste à faire.
 
 Questions :
 
 - **Q-DR1** (retenue le 2026-12-20, Shan peut la changer) : le pipeline suit les versions publiées, pas la branche `master`.
-- **Q-DR2** : `rsigma` a 10 mois et un auteur principal. Si le projet s'arrête, PNeX reprend-il le code (MIT) ou écrit-il les 13 opérateurs utilisés ? Les cas de test servent de filet dans les deux cas.
-- **Q-DR3** : lire le format ATR tel quel, ou convertir ses règles en Sigma ? La liste de SigmaHQ annonce un export vers Sigma, mais la documentation d'ATR ne le décrit pas. À vérifier avant DR8.
+- **Q-DR2** : `rsigma` a 10 mois et un auteur principal. Si le projet s'arrête, PneX reprend-il le code (MIT) ou écrit-il les 13 opérateurs utilisés ? Les cas de test servent de filet dans les deux cas.
 - **Q-DR4** : fouiller le passé chez le client avec la même règle (Elasticsearch, OpenSearch) ? Cette voie attend le lecteur IT1 et un convertisseur. `rsigma-convert` existe, il n'est pas mesuré.
 
 **Attention :** un flux mal nommé ne donne aucune erreur, seulement moins de constats. Vérifier les champs manquants avant de croire une couverture.

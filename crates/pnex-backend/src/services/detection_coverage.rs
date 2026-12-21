@@ -8,6 +8,7 @@ use pnex_core::detection::{
     attack_technique, CoverageState, CoverageTactic, CoverageTechnique, DetectionCoverage,
     DetectionSource,
 };
+use pnex_detect::atr::{PRODUCT, SERVICE};
 use pnex_detect::Rule;
 use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, Statement};
 use uuid::Uuid;
@@ -190,6 +191,10 @@ fn watched(document: &str, streams: &[Stream]) -> bool {
     let Ok(rule) = Rule::read(document) else {
         return false;
     };
+    // The agents of the server need no stream (D1477).
+    if rule.source() == format!("{PRODUCT} / {SERVICE}") {
+        return true;
+    }
     streams.iter().any(|s| {
         s.live
             && pnex_detect::stream::may_carry(&s.source, &rule)
@@ -207,6 +212,8 @@ mod tests {
 
     #[test]
     fn a_rule_is_watched_by_a_live_stream_that_sends_what_it_reads() {
+        let agents = RULE.replace("product: windows", "product: pnex, service: agent");
+        assert!(watched(&agents, &[]) && !watched(RULE, &[]));
         let stream = |product: &str, unseen: &[&str], live: bool| Stream {
             source: DetectionSource {
                 product: Some(product.into()),

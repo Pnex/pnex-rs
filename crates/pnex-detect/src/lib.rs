@@ -2,6 +2,7 @@
 //! read the same documents with this crate, so a rule that was accepted runs the same way
 //! in both. Nothing here opens a file or a connection.
 
+pub mod atr;
 pub mod stream;
 
 use pnex_core::detection::{
@@ -389,8 +390,9 @@ fn check_regexes<'a>(
     let mut bytes = wildcards * WILDCARD_BYTES;
     for text in found {
         let fits = |max: usize| regex::RegexBuilder::new(text).size_limit(max).build();
-        let small = [REGEX_BYTES / 64, REGEX_BYTES / 8];
-        bytes += match small.into_iter().find(|max| fits(*max).is_ok()) {
+        // Counted to the next power of two: a step too coarse keeps out rules that fit.
+        let mut small = (1..=8).rev().map(|n| REGEX_BYTES >> n);
+        bytes += match small.find(|max| fits(*max).is_ok()) {
             Some(max) => max,
             None => fits(REGEX_BYTES)
                 .map(|_| REGEX_BYTES)

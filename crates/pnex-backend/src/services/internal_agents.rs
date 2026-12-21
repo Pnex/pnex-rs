@@ -25,6 +25,7 @@ use crate::models::_entities::sea_orm_active_enums::OrgMemberRole;
 use crate::services::agent_artifacts::{self, ArtifactSettings, TransferPrincipal};
 use crate::services::agent_gate as gate;
 use crate::services::agent_runs::{self, RunPrincipal};
+use crate::services::agent_watch::Doubt;
 use crate::services::ai::agent::{run_loop, LoopEnd, LoopPolicy};
 use crate::services::ai::provider::{Msg, ToolSpec, Usage};
 use crate::services::ai::tools::{self, ToolDeps, ToolTrace};
@@ -445,6 +446,7 @@ async fn play(ctx: &AppContext, c: Claimed, journal: &mut Journal) -> Result<End
         max_steps: plan.spec.max_steps.unwrap_or(MAX_STEPS_DEFAULT).max(1) as usize,
         guard: LoopGuard::default(),
         journal,
+        doubted: false,
     };
     policy.journal.push(format!(
         "start: {} tools, at most {} steps",
@@ -482,7 +484,9 @@ async fn play(ctx: &AppContext, c: Claimed, journal: &mut Journal) -> Result<End
     };
     if let Some(id) = validates {
         policy.journal.push(format!("validation of request {id}"));
-        if let Err(e) = gate::answered(ctx, c.org_id, id, &reply.answer).await {
+        // An answer given under doubt decides nothing: a person does.
+        let answer = if policy.doubted { "" } else { &reply.answer };
+        if let Err(e) = gate::answered(ctx, c.org_id, id, answer).await {
             tracing::warn!(proposal = %id, error = %e, "validator answer not applied");
         }
     }
@@ -523,6 +527,8 @@ struct AgentPolicy<'a> {
     max_steps: usize,
     guard: LoopGuard,
     journal: &'a mut Journal,
+    /// A detection rule found something (D1477).
+    doubted: bool,
 }
 
 impl AgentPolicy<'_> {
@@ -686,9 +692,11 @@ impl LoopPolicy for AgentPolicy<'_> {
         &mut self,
         name: &str,
         arguments: &Value,
-        tainted: bool,
+        doubt: &Doubt,
     ) -> (ToolTrace, String) {
-        let mode = gate::effective(self.gate_of(name), name, tainted);
+        let mode = gate::effective(self.gate_of(name), name, doubt);
+        let mut evidence = doubt.evidence();
+        evidence["run_id"] = self.run.to_string().into();
         let input = ProposalInput {
             kind: Some(ProposalKind::ToolCall),
             type_key: name.to_string(),
@@ -700,7 +708,7 @@ impl LoopPolicy for AgentPolicy<'_> {
             .as_object()
             .cloned()
             .unwrap_or_default(),
-            evidence: json!({ "run_id": self.run.to_string() }),
+            evidence,
             origin: format!("agent:{}", self.agent_id),
             routing: pnex_core::ontology::proposal::Routing {
                 approval: gate::steps(mode, self.validator),
@@ -734,6 +742,21 @@ impl LoopPolicy for AgentPolicy<'_> {
             args: None,
         };
         (entry, content)
+    }
+
+    fn doubted(&mut self, doubt: &Doubt) {
+        self.doubted = true;
+        let rules: Vec<&str> = doubt.rules.iter().map(|r| r.title.as_str()).collect();
+        if doubt.unread {
+            self.journal
+                .push("some detection rules could not run: each write waits for a person".into());
+        }
+        if !rules.is_empty() {
+            self.journal.push(format!(
+                "detection rules found something, each write now waits for a person: {}",
+                rules.join(", ")
+            ));
+        }
     }
 
     async fn after_tool(&mut self, entry: &ToolTrace) {

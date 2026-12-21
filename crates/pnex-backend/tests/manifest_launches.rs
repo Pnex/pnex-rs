@@ -443,7 +443,7 @@ async fn a_validator_decides_first_then_the_account_or_a_person_applies() {
             let e = &e;
             async move {
                 let id = l["proposal_id"].as_str().unwrap().to_string();
-                let sql = format!("SELECT r.job_id::text AS v FROM agent_runs r JOIN proposals p ON p.vals->'validator'->>'run_id' = r.id::text WHERE p.id = '{id}'");
+                let sql = format!("SELECT r.job_id::text AS v FROM agent_runs r JOIN proposals p ON p.validation->>'run_id' = r.id::text WHERE p.id = '{id}'");
                 let job = text(&e.app.db, &sql).await.expect("handed to the validator");
                 let job = uuid::Uuid::parse_str(&job).unwrap();
                 let claimed = pnex_backend::services::internal_agents::claim(&e.app.db, Some(job)).await.unwrap().unwrap();
@@ -462,13 +462,13 @@ async fn a_validator_decides_first_then_the_account_or_a_person_applies() {
         // Access never rests on a validator alone.
         let l = e.launch(&key, TEAM).await;
         let p = e.ok(&e.alice, "GET", &format!("/proposals/{}", l["proposal_id"].as_str().unwrap()), Value::Null).await;
-        assert!(p["values"]["validator"].is_null() && p["approval"].as_array().is_none_or(Vec::is_empty), "{p}");
+        assert!(p["approval"].as_array().is_none_or(Vec::is_empty), "{p}");
 
         // Nor does what the validator cannot read whole.
         let long = taxonomy("long").replace("Made by a machine", &"x ".repeat(40_000));
         let l = e.launch(&key, &long).await;
         let p = e.ok(&e.alice, "GET", &format!("/proposals/{}", l["proposal_id"].as_str().unwrap()), Value::Null).await;
-        assert!(p["status"] == "proposed" && p["values"]["validator"].is_null(), "{p}");
+        assert_eq!((&p["status"], &p["approval"][0]["who"]["kind"]), (&json!("proposed"), &json!("role")), "{p}");
         assert_eq!(e.decide(&e.alice, &l, "reject").await.0, 200);
 
         // A chain: the validator, then a person.

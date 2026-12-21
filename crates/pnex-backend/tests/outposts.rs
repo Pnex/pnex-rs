@@ -649,11 +649,10 @@ async fn a_validator_agent_decides_a_read_first() {
         let path = format!("/outposts/{id}/proposals");
         let asked = json!({ "read": { "name": "licence", "version": 1, "params": {}, "case_id": case }, "reason": "Ticket 12" });
         let decide = |p: &Value| {
-            let run = p["values"]["validator"]["run_id"].as_str().unwrap_or_else(|| panic!("handed to the validator: {p}"));
-            let (app, run) = (e.app.clone(), uuid::Uuid::parse_str(run).unwrap());
+            let (app, id) = (e.app.clone(), p["id"].as_str().unwrap().to_string());
             async move {
                 let job: uuid::Uuid = app.db.query_one_raw(Statement::from_string(DatabaseBackend::Postgres,
-                    format!("SELECT job_id FROM agent_runs WHERE id = '{run}'"))).await.unwrap().unwrap().try_get("", "job_id").unwrap();
+                    format!("SELECT r.job_id FROM agent_runs r JOIN proposals p ON p.validation->>'run_id' = r.id::text WHERE p.id = '{id}'"))).await.unwrap().unwrap().try_get("", "job_id").unwrap();
                 let claimed = pnex_backend::services::internal_agents::claim(&app.db, Some(job)).await.unwrap().expect("a validation job");
                 pnex_backend::services::internal_agents::run_job(&app, claimed).await;
             }
@@ -665,7 +664,7 @@ async fn a_validator_agent_decides_a_read_first() {
         assert_eq!(s, 200, "{p}");
         decide(&p).await;
         let (_, p) = e.user(&e.alice, "GET", &get(&p), json!({})).await;
-        assert_eq!((&p["status"], &p["values"]["validator"]["decision"]), (&json!("rejected"), &json!("reject")), "{p}");
+        assert_eq!((&p["status"], &p["reason"]), (&json!("rejected"), &json!("validator: No ticket.")), "{p}");
         assert_eq!(e.claim(&link, "client-v").await.0, 204);
 
         // Accepted alone: the read leaves once, in the name of who asked.

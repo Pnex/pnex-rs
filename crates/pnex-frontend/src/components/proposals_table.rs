@@ -74,6 +74,25 @@ pub fn value_rows(p: &ProposalView, types: &[ObjectTypeView]) -> Vec<(String, St
         .collect()
 }
 
+/// The detection rules that found something, each with its author, as its licence asks.
+pub fn found_by(rules: &serde_json::Value) -> String {
+    let one = |r: &serde_json::Value| {
+        let title = r["title"].as_str().filter(|t| !t.is_empty());
+        let title = title.or(r["id"].as_str())?.to_string();
+        Some(match r["author"].as_str().filter(|a| !a.is_empty()) {
+            Some(author) => format!("{title} ({author})"),
+            None => title,
+        })
+    };
+    let list: Vec<String> = rules
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(one)
+        .collect();
+    list.join(", ")
+}
+
 /// The evidence of a proposal, one line each. It is untrusted text (a site, a model): shown
 /// as text only.
 pub fn evidence_lines(p: &ProposalView) -> Vec<String> {
@@ -91,6 +110,8 @@ pub fn evidence_lines(p: &ProposalView) -> Vec<String> {
             .iter()
             .map(|(k, v)| match k.as_str() {
                 "strong_clues" if v.is_array() => t!("proposals-clues-strong", clues : clues(v)),
+                "rules" if v.is_array() => t!("proposals-found-by", rules : found_by(v)),
+                "rules_unread" => t!("proposals-rules-unread").to_string(),
                 "weak_clues" if v.is_array() => t!("proposals-clues-weak", clues : clues(v)),
                 _ => format!("{}: {}", k.replace('_', " "), text(v)),
             })
@@ -460,12 +481,6 @@ pub fn gate_note(p: &ProposalView) -> Option<String> {
 }
 
 pub fn shown_values(p: &ProposalView) -> serde_json::Map<String, serde_json::Value> {
-    if p.kind == ProposalKind::ToolCall {
-        // The gate's own bookkeeping is shown as a sentence, not as values.
-        let mut out = p.values.clone();
-        out.remove("validator");
-        return out;
-    }
     if p.kind == ProposalKind::OutpostRead {
         // What will be read, and where; the id of the outpost says nothing to a person.
         let mut out = p.values.clone();
