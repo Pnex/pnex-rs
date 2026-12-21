@@ -20,6 +20,7 @@ use pnex_core::ontology::flow::{
     FlowUpsertRequest, MatchReport, LINKS_PER_ROW_MAX, WRITES_PER_MINUTE,
 };
 use pnex_core::ontology::proposal::{ProposalInput, ProposalKind};
+use pnex_core::ontology::PropertyKind;
 use sea_orm::{
     ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, QueryOrder, TransactionTrait,
 };
@@ -1170,6 +1171,12 @@ enum Need {
         key: String,
     },
     Link(String),
+    /// States of an enum property.
+    States {
+        object_type: String,
+        property: String,
+        states: Vec<String>,
+    },
     /// A type that declares clues, all on link types of the organization.
     Clues(String),
     Aggregate(Box<pnex_core::ontology::aggregate::AggregateQuery>),
@@ -1196,6 +1203,18 @@ impl Need {
                     }
             }),
             Self::Link(l) => s.link_type(l).is_some(),
+            Self::States {
+                object_type,
+                property,
+                states,
+            } => s
+                .object_type(object_type)
+                .and_then(|t| t.properties.iter().find(|p| &p.key == property))
+                .filter(|p| p.is_state())
+                .is_some_and(|p| match &p.kind {
+                    PropertyKind::Enum { values } => states.iter().all(|v| values.contains(v)),
+                    _ => false,
+                }),
             Self::Clues(t) => s.object_type(t).is_some_and(|t| {
                 !t.clues.is_empty()
                     && t.clues
@@ -1240,6 +1259,14 @@ pub async fn deploy_violations(
             FlowNodeKind::LinkUpsert { config } => (
                 config.check_deployable(),
                 Need::Link(config.link_type.clone()),
+            ),
+            FlowNodeKind::OntologyTrigger { config } if !config.states.is_empty() => (
+                config.check_deployable(),
+                Need::States {
+                    object_type: config.object_type.clone(),
+                    property: config.properties.concat(),
+                    states: config.states.clone(),
+                },
             ),
             FlowNodeKind::CaseDetection { config } => (
                 config.check_deployable(),
@@ -1317,7 +1344,7 @@ pub async fn deploy_violations(
             out.push(pnex_core::FlowViolation::new(
                 Some(id.as_str()),
                 pnex_core::err_codes::ONTOLOGY_NODE_UNKNOWN,
-                "the node names a type, key or link type absent from the organization ontology",
+                "the node names a type, key, state or link type absent from the organization ontology",
             ));
         }
     }
