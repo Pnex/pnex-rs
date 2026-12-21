@@ -105,6 +105,7 @@ async fn masked<T: serde::Serialize>(
 ) -> crate::services::ontology::Result<serde_json::Value> {
     let mut v = serde_json::to_value(v).unwrap_or(serde_json::Value::Null);
     if let Some(Masking(m, s)) = masking(ctx, org).await? {
+        let m = m.for_response(&ctx.db, org.org.id, &v).await?;
         m.json(&s, &mut v);
         // A frozen snapshot carries its content as JSON text.
         if let Some(serde_json::Value::String(c)) = v.get_mut("content") {

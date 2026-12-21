@@ -299,6 +299,10 @@ async fn masked_as<T: serde::Serialize + serde::de::DeserializeOwned>(
         return Ok(v);
     };
     let mut j = serde_json::to_value(&v).map_err(|e| ToolError::from(e.to_string()))?;
+    let m = m
+        .for_response(deps.db, deps.org_id, &j)
+        .await
+        .map_err(|e| ToolError::from(e.to_string()))?;
     m.json(&s, &mut j);
     serde_json::from_value(j).map_err(|e| ToolError::from(e.to_string()))
 }

@@ -634,6 +634,16 @@ async fn plan_over(
         let p = sql.bind(hidden.iter().cloned().collect::<Vec<String>>());
         live.push_str(&format!(" AND NOT (o.id::text = ANY({p}))"));
     }
+    // The row policies (D1442) leave at every step too. A past read compares the value of
+    // today: who lost an object does not read it through its past.
+    if let Some(rules) = &hide.rows {
+        let row = if q.as_of.is_some() { "c" } else { "o" };
+        let within = super::row_policies::within(rules, row, |v| sql.bind(v));
+        live.push_str(&match q.as_of.is_some() {
+            true => format!(" AND EXISTS (SELECT 1 FROM objects c WHERE c.id = o.id AND {within})"),
+            false => format!(" AND {within}"),
+        });
+    }
     let mut start = vec![format!("o.org_id = {org}"), live.clone()];
     if q.skip_erased {
         start.push("o.erased_at IS NULL".into());

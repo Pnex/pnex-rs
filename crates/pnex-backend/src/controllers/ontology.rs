@@ -21,7 +21,7 @@ use uuid::Uuid;
 use super::coded_error;
 use crate::auth::OrgContext;
 use crate::models::_entities::resource_edges;
-use crate::services::ontology::redact::Redaction;
+use crate::services::ontology::redact::{Redaction, RowRule};
 use crate::services::ontology::{
     self as onto, changes, graph, link_types, links, objects, packs, query, series, types, Actor,
     OntologyError,
@@ -429,12 +429,16 @@ pub(crate) async fn masking(ctx: &AppContext, org: &OrgContext) -> onto::Result<
 pub(crate) struct Masking(pub Redaction, pub onto::OrgSchema);
 
 /// A write on an object the caller may not read would overwrite what it never saw
-/// (governance.md D801): `Some` is the refusal to send.
+/// (governance.md D801): `Some` is the refusal to send. One out of the caller's rows does
+/// not exist for them (ontology.md D1442).
 pub(crate) async fn hidden_object(
     ctx: &AppContext,
     org: &OrgContext,
     id: Uuid,
 ) -> Option<Result<Response>> {
+    if let Err(e) = in_rows(ctx, org, id).await {
+        return Some(onto_error(e));
+    }
     match redaction(ctx, org).await {
         Ok(r) if r.hides_object(&id.to_string()) => Some(Err(super::coded_error(
             StatusCode::FORBIDDEN,
@@ -444,6 +448,22 @@ pub(crate) async fn hidden_object(
         ))),
         Ok(_) => None,
         Err(e) => Some(onto_error(e)),
+    }
+}
+
+/// Refuses an object out of the caller's rows as one that does not exist (D1442); gives
+/// their rules, for what the object leads to.
+pub(crate) async fn in_rows(
+    ctx: &AppContext,
+    org: &OrgContext,
+    id: Uuid,
+) -> onto::Result<Vec<RowRule>> {
+    let db = &ctx.db;
+    let rules = onto::row_policies::rules_of(db, org.org.id, org.auth.user.id).await?;
+    let gone = onto::row_policies::out_of_rows(db, org.org.id, &rules, [id].into()).await?;
+    match gone.is_empty() {
+        true => Ok(rules),
+        false => Err(onto::OntologyError::NotFound),
     }
 }
 
@@ -464,15 +484,21 @@ pub(crate) async fn title_masking(ctx: &AppContext, org: &OrgContext) -> Result<
 }
 
 /// `r` with the caller's masking applied.
-async fn masked<T>(
+async fn masked<T: serde::Serialize>(
     ctx: &AppContext,
     org: &OrgContext,
     r: onto::Result<T>,
     apply: impl Fn(&Masking, &mut T),
 ) -> onto::Result<T> {
     let mut v = r?;
-    if let Some(m) = masking(ctx, org).await? {
-        apply(&m, &mut v);
+    if let Some(Masking(m, s)) = masking(ctx, org).await? {
+        // Only the row policies look at what the response names.
+        let named = match m.rows {
+            Some(_) => serde_json::to_value(&v).unwrap_or_default(),
+            None => serde_json::Value::Null,
+        };
+        let m = m.for_response(&ctx.db, org.org.id, &named).await?;
+        apply(&Masking(m, s), &mut v);
     }
     Ok(v)
 }
@@ -1057,6 +1083,9 @@ async fn get_object(
     Query(q): Query<ObjectAsOf>,
 ) -> Result<Response> {
     let id = parse_uuid(&id)?;
+    if let Err(e) = in_rows(&ctx, &org, id).await {
+        return onto_error(e);
+    }
     let r = match onto::parse_instant("as_of", q.as_of.as_deref()) {
         Ok(Some(at)) => objects::get_as_of(&ctx.db, org.org.id, id, at).await,
         Ok(None) => {
@@ -1192,9 +1221,12 @@ async fn resolve(
     let s = onto::schema(&ctx.db, org.org.id)
         .await
         .map_err(|_| Error::InternalServerError)?;
-    let r = objects::find_by_native(&ctx.db, org.org.id, &kind, &native_id)
-        .await
-        .map(|o| objects::view(&o, &s));
+    let r = match objects::find_by_native(&ctx.db, org.org.id, &kind, &native_id).await {
+        Ok(o) => in_rows(&ctx, &org, o.id)
+            .await
+            .map(|_| objects::view(&o, &s)),
+        Err(e) => Err(e),
+    };
     reply(masked(&ctx, &org, r, |Masking(m, s), v| m.object(s, v)).await)
 }
 
@@ -1268,6 +1300,9 @@ async fn object_links(
     Query(q): Query<LinksQuery>,
     Query(page): Query<PageQuery>,
 ) -> Result<Response> {
+    if let Err(e) = in_rows(&ctx, &org, parse_uuid(&id)?).await {
+        return onto_error(e);
+    }
     let as_of = match onto::parse_instant("as_of", q.as_of.as_deref()) {
         Ok(t) => t,
         Err(e) => return onto_error(e),
@@ -1286,10 +1321,7 @@ async fn object_links(
         history,
     )
     .await;
-    let rows = masked(&ctx, &org, rows, |Masking(m, s), rows| {
-        rows.iter_mut().for_each(|l| m.link(s, l))
-    })
-    .await;
+    let rows = masked(&ctx, &org, rows, |Masking(m, s), rows| m.links(s, rows)).await;
     let mut filters = vec![("history".to_string(), history.to_string())];
     if let Some(t) = q.as_of {
         filters.push(("as_of".to_string(), t));
@@ -1334,7 +1366,14 @@ async fn object_graph(
     Path(id): Path<String>,
     Query(q): Query<GraphQuery>,
 ) -> Result<Response> {
-    let r = graph::neighborhood(&ctx.db, org.org.id, parse_uuid(&id)?, q.depth.unwrap_or(1)).await;
+    let id = parse_uuid(&id)?;
+    let r = match in_rows(&ctx, &org, id).await {
+        Ok(rules) => {
+            let depth = q.depth.unwrap_or(1);
+            graph::neighborhood(&ctx.db, org.org.id, id, depth, &rules).await
+        }
+        Err(e) => Err(e),
+    };
     reply(masked(&ctx, &org, r, |Masking(m, s), n| m.neighborhood(s, n)).await)
 }
 
@@ -1373,6 +1412,9 @@ async fn object_hierarchy(
     Path(id): Path<String>,
     Query(q): Query<HierarchyQuery>,
 ) -> Result<Response> {
+    if let Err(e) = in_rows(&ctx, &org, parse_uuid(&id)?).await {
+        return onto_error(e);
+    }
     let at = match onto::parse_instant("at", q.at.as_deref()) {
         Ok(t) => t,
         Err(e) => return onto_error(e),
@@ -1421,14 +1463,14 @@ async fn object_impact(
         .depth
         .unwrap_or(4)
         .clamp(1, pnex_core::ontology::api::MAX_HOPS as u32);
-    let r = graph::impact(
-        &ctx.db,
-        org.org.id,
-        parse_uuid(&id)?,
-        q.upstream.unwrap_or(false),
-        depth,
-    )
-    .await;
+    let id = parse_uuid(&id)?;
+    let r = match in_rows(&ctx, &org, id).await {
+        Ok(rules) => {
+            let upstream = q.upstream.unwrap_or(false);
+            graph::impact(&ctx.db, org.org.id, id, upstream, depth, &rules).await
+        }
+        Err(e) => Err(e),
+    };
     reply(masked(&ctx, &org, r, |Masking(m, s), i| m.refs(s, &mut i.objects)).await)
 }
 
@@ -1454,6 +1496,9 @@ async fn object_mentions(
     Query(q): Query<PageQuery>,
 ) -> Result<Response> {
     let id = parse_uuid(&id)?;
+    if let Err(e) = in_rows(&ctx, &org, id).await {
+        return onto_error(e);
+    }
     let object = match objects::get(&ctx.db, org.org.id, id).await {
         Ok(o) => o,
         Err(e) => return onto_error(e),
@@ -1518,6 +1563,9 @@ async fn object_page(
     Json(input): Json<pnex_core::ontology::api::ObjectPageInput>,
 ) -> Result<Response> {
     let id = parse_uuid(&id)?;
+    if let Err(e) = in_rows(&ctx, &org, id).await {
+        return onto_error(e);
+    }
     let hide = redaction(&ctx, &org)
         .await
         .map_err(|_| Error::InternalServerError)?;
@@ -1588,8 +1636,15 @@ async fn path(
     };
     let to = parse_uuid(&to)?;
     let same = q.resolve_identity.unwrap_or(false);
+    let rules = match in_rows(&ctx, &org, to).await {
+        Ok(rules) => rules,
+        Err(e) => return onto_error(e),
+    };
     let r = match (q.from, from_links.is_empty()) {
         (Some(from), _) => {
+            if let Err(e) = in_rows(&ctx, &org, parse_uuid(&from)?).await {
+                return onto_error(e);
+            }
             graph::path(
                 &ctx.db,
                 org.org.id,
@@ -1598,11 +1653,22 @@ async fn path(
                 depth,
                 &links,
                 same,
+                &rules,
             )
             .await
         }
         (None, false) => {
-            graph::path_from_any(&ctx.db, org.org.id, &from_links, to, depth, &links, same).await
+            graph::path_from_any(
+                &ctx.db,
+                org.org.id,
+                &from_links,
+                to,
+                depth,
+                &links,
+                same,
+                &rules,
+            )
+            .await
         }
         (None, true) => return onto_error(onto::invalid("from", err_codes::FIELD_REQUIRED)),
     };
@@ -1648,6 +1714,9 @@ async fn object_observations(
     Query(q): Query<ObservationsQuery>,
     Query(page): Query<PageQuery>,
 ) -> Result<Response> {
+    if let Err(e) = in_rows(&ctx, &org, parse_uuid(&id)?).await {
+        return onto_error(e);
+    }
     let as_of = match onto::parse_instant("as_of", q.as_of.as_deref()) {
         Ok(t) => t,
         Err(e) => return onto_error(e),
@@ -1717,6 +1786,9 @@ async fn object_series(
     Query(q): Query<SeriesQuery>,
 ) -> Result<Response> {
     let id = parse_uuid(&id)?;
+    if let Err(e) = in_rows(&ctx, &org, id).await {
+        return onto_error(e);
+    }
     let s = match onto::schema(&ctx.db, org.org.id).await {
         Ok(s) => s,
         Err(e) => return onto_error(e.into()),
@@ -1763,6 +1835,9 @@ async fn object_bindings(
     Query(q): Query<PageQuery>,
 ) -> Result<Response> {
     let id = parse_uuid(&id)?;
+    if let Err(e) = in_rows(&ctx, &org, id).await {
+        return onto_error(e);
+    }
     if let Err(e) = objects::find(&ctx.db, org.org.id, id).await {
         return onto_error(e);
     }
@@ -1797,6 +1872,9 @@ async fn object_changes(
     Query(q): Query<PageQuery>,
 ) -> Result<Response> {
     let id = parse_uuid(&id)?;
+    if let Err(e) = in_rows(&ctx, &org, id).await {
+        return onto_error(e);
+    }
     let erased = match objects::find(&ctx.db, org.org.id, id).await {
         Ok(o) => o.erased_at.is_some(),
         Err(e) => return onto_error(e),
@@ -1855,6 +1933,9 @@ async fn object_evidence(
     Query(q): Query<PageQuery>,
 ) -> Result<Response> {
     let id = parse_uuid(&id)?;
+    if let Err(e) = in_rows(&ctx, &org, id).await {
+        return onto_error(e);
+    }
     paged(
         &format!("/api/v1/ontology/objects/{id}/evidence"),
         &[],

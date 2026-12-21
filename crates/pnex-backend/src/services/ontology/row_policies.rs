@@ -5,12 +5,105 @@ use pnex_core::err_codes::FIELD_INVALID;
 use pnex_core::ontology::api::{RowPolicyInput, RowPolicyView};
 use pnex_core::ontology::PropertyKind;
 use pnex_core::pipeline::doc::{Document, Step};
-use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, Statement};
+use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, Statement};
 
+use super::redact::RowRule;
 use super::{invalid, OntologyError, Result};
 
 fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
     Statement::from_sql_and_values(DatabaseBackend::Postgres, sql, values)
+}
+
+/// The rules `user` reads the org under. An owner or an admin has none; who is not a member,
+/// a service account included, has no attribute and so reads no row under a policy.
+pub async fn rules_of(
+    db: &impl ConnectionTrait,
+    org_id: i64,
+    user: i64,
+) -> std::result::Result<Vec<RowRule>, DbErr> {
+    db.query_all_raw(stmt(
+        "SELECT t.key, p.property, coalesce(m.attributes -> p.attribute, '[]') AS held \
+         FROM row_policies p JOIN object_types t ON t.id = p.object_type_id \
+           LEFT JOIN organization_members m ON m.org_id = p.org_id AND m.user_id = $2 \
+         WHERE p.org_id = $1 AND (m.role IS NULL OR m.role::text NOT IN ('owner', 'admin'))",
+        vec![org_id.into(), user.into()],
+    ))
+    .await?
+    .iter()
+    .map(|r| {
+        let held: serde_json::Value = r.try_get("", "held")?;
+        Ok(RowRule {
+            type_key: r.try_get("", "key")?,
+            property: r.try_get("", "property")?,
+            values: serde_json::from_value(held).map_err(|e| DbErr::Json(e.to_string()))?,
+        })
+    })
+    .collect()
+}
+
+/// SQL true for the objects `alias` within `rules`; `bind` gives the placeholder of a value.
+/// An object without a value is out: `NULL = ANY(..)` is not true.
+pub fn within(
+    rules: &[RowRule],
+    alias: &str,
+    mut bind: impl FnMut(sea_orm::Value) -> String,
+) -> String {
+    rules
+        .iter()
+        .map(|r| {
+            let t = bind(r.type_key.clone().into());
+            let p = bind(r.property.clone().into());
+            let v = bind(r.values.clone().into());
+            format!("({alias}.type_key <> {t} OR ({alias}.properties ->> {p} = ANY({v})) IS TRUE)")
+        })
+        .collect::<Vec<_>>()
+        .join(" AND ")
+}
+
+/// SQL true for the rows of `resource_edges` with no end out of `rules`: a walk never goes
+/// through an object its reader does not see.
+pub fn both_ends(rules: &[RowRule], bind: impl FnMut(sea_orm::Value) -> String) -> String {
+    let within = within(rules, "seen", bind);
+    format!(
+        "NOT EXISTS (SELECT 1 FROM objects seen WHERE seen.id IN \
+           (resource_edges.source_object_id, resource_edges.target_object_id) AND NOT ({within}))"
+    )
+}
+
+/// [`both_ends`] for a query built in code.
+pub fn both_ends_cond(rules: &[RowRule]) -> sea_orm::Condition {
+    let mut values = Vec::new();
+    let sql = both_ends(rules, |v| {
+        values.push(v);
+        format!("${}", values.len())
+    });
+    sea_orm::Condition::all().add(sea_orm::sea_query::Expr::cust_with_values(sql, values))
+}
+
+/// Among `ids`, the objects of the org out of `rules`.
+pub async fn out_of_rows(
+    db: &impl ConnectionTrait,
+    org_id: i64,
+    rules: &[RowRule],
+    ids: std::collections::HashSet<uuid::Uuid>,
+) -> std::result::Result<std::collections::HashSet<String>, DbErr> {
+    if ids.is_empty() || rules.is_empty() {
+        return Ok(Default::default());
+    }
+    let mut values: Vec<sea_orm::Value> =
+        vec![org_id.into(), ids.into_iter().collect::<Vec<_>>().into()];
+    let within = within(rules, "o", |v| {
+        values.push(v);
+        format!("${}", values.len())
+    });
+    let sql = format!(
+        "SELECT o.id FROM objects o WHERE o.org_id = $1 AND o.id = ANY($2) AND NOT ({within})"
+    );
+    db.query_all_raw(stmt(&sql, values))
+        .await?
+        .iter()
+        .map(|r| r.try_get::<uuid::Uuid>("", "id").map(|u| u.to_string()))
+        .collect()
 }
 
 /// The policies of the org by type key, with what each one leaves open.
