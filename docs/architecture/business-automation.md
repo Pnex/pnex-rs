@@ -226,6 +226,37 @@ Le format, les slots, les besoins et les paramètres sont ceux de `hub.md`. Les 
 
 L'accès du FDE est tracé et limité dans le temps. Il développe sur des données pseudonymisées (D805). Chaque client a son tap privé. Le code d'un client ne passe chez un autre que par une publication explicite.
 
+### 3.11 Processus de l'ordre de travail
+
+Le pack Maintenance livre le premier processus complet (choix de Shan, 2026-12-21).
+
+```mermaid
+stateDiagram-v2
+  [*] --> requested
+  [*] --> planned
+  [*] --> in_progress
+  [*] --> done : saisie après coup
+  requested --> planned : agent
+  requested --> in_progress
+  planned --> in_progress
+  in_progress --> on_hold
+  on_hold --> in_progress
+  in_progress --> done
+  done --> in_progress : admin
+  requested --> cancelled
+  planned --> cancelled
+  on_hold --> cancelled
+```
+
+- Un agent planifie, ou une personne à sa place. L'org règle qui décide (D1412). Sans réglage, une personne accepte. L'échéance (`due_on`) est obligatoire.
+- Une personne fait toutes les autres transitions. Une machine reçoit `ontology-transition-performer`.
+- Un ordre terminé porte un compte rendu (`report`) et une date de fin (`done_on`). Cela vaut aussi à la création.
+- Une création accepte tout auteur : un flow, une règle ou un import crée un ordre demandé, planifié, en cours ou terminé.
+- Un ordre est en retard après 48 h dans `requested` et après 7 jours dans `on_hold`. L'org peut changer ces délais.
+- Toute autre transition répond `ontology-transition-refused`. Un ordre déjà enregistré garde son état.
+
+Limite : un ordre rouvert garde sa date de sortie des pièces. Le flow des pièces sorties ne traite donc pas une pièce ajoutée après la réouverture. Une personne ajoute alors le mouvement de stock.
+
 ## 4. Exigences
 
 1. Un run accepté (`202`) et un événement de déclencheur ne doivent jamais se perdre (D1294).
@@ -389,7 +420,7 @@ spec:
 | BA-L0 | **Codé** (2026-12-19) : D1294 | — |
 | BA-L1 | **Codé** : `by` sur une transition (D1411), mode par transition en réglage de l'org (D1412) : automatique, une personne, agent validateur en première étape, chaîne. Reste : champs `agent`, `flow`, `due` et `escalate_to` | D1062 |
 | BA-L2 | **Codé** (2026-12-21) : `states` et `include_pipelines` sur `ontology_trigger` (D1413, D1414) | BA-L0 |
-| BA-L3 | Premier pack à transitions : bon de travail de maintenance | BA-L1, BA-L2 |
+| BA-L3 | **Codé** (2026-12-21) : processus de l'ordre de travail dans le pack Maintenance 1.13.0 (§3.11) | BA-L1, BA-L2 |
 | BA-L4 | Nœuds `api_in` et `api_out` (modes, mapping d'appel, `waiting_human`, callback, flux SSE), raccourci « Exposer cette requête » | BA-L0 |
 | BA-L4b | Raccourcis modèle et agent, nœud agent à périmètre d'ontologie | BA-L4 |
 | BA-L5 | **Codé** (2026-12-20), avant BA-L2 au choix de Shan : vue processus, manifeste `Process`, délai par état (D1480–D1482). Reste : délais dans les packs, objets d'un état en un clic, rappel d'un retard | BA-L1 |
