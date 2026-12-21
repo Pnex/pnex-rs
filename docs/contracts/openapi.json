@@ -369,6 +369,10 @@
             },
             "type": "array"
           },
+          "proposed": {
+            "description": "A machine asked for the writes: nothing ran. They wait for a person in the proposal\n`invocation_id`, which becomes the run once accepted.",
+            "type": "boolean"
+          },
           "written": {
             "description": "The server applied the declared writes (D1438): `invocation_id` names the run to undo.",
             "type": "boolean"
@@ -34353,7 +34357,8 @@
           "outpost_read",
           "manifest_apply",
           "detection_rule_update",
-          "detection_exception"
+          "detection_exception",
+          "action_run"
         ],
         "type": "string"
       },
@@ -102746,7 +102751,7 @@
     },
     "/api/v1/ontology/objects/{id}/actions/{key}": {
       "post": {
-        "description": "Runs an action declared on the object's type. Its declared writes are applied first in one transaction, all or nothing; then the invocation is published to the deployed flows that hold a matching action trigger. Journaled in the object's history. Needs the type's write role; only a person runs an action that has declared writes. Answers 202 with the flows it was dispatched to, the links opened and closed, and `flows_unreached` when the writes are done but the flows could not be reached.",
+        "description": "Runs an action declared on the object's type. Its declared writes are applied first in one transaction, all or nothing; then the invocation is published to the deployed flows that hold a matching action trigger. Journaled in the object's history. Needs the type's write role; only a person runs an action that has declared writes: asked by a service account or an AI client, nothing runs and `proposed` is true, the whole action waits in `To validate` as the proposal `invocation_id`, for 7 days. Answers 202 with the flows it was dispatched to, the links opened and closed, and `flows_unreached` when the writes are done but the flows could not be reached.",
         "operationId": "ontology_objects_invoke_action",
         "parameters": [
           {
@@ -113614,7 +113619,7 @@
             }
           },
           {
-            "description": "Only these kinds, comma-separated: `object_create`, `object_update`, `link_create`,\n`link_update`, `link_close`, `case_event`, `voice_span`, `object_erase`, `tool_call`,\n`dataset_mark`, `instruction_version`, `outpost_read`, `manifest_apply`,\n`detection_rule_update`, `detection_exception`.",
+            "description": "Only these kinds, comma-separated: `object_create`, `object_update`, `link_create`,\n`link_update`, `link_close`, `case_event`, `voice_span`, `object_erase`, `tool_call`,\n`dataset_mark`, `instruction_version`, `outpost_read`, `manifest_apply`,\n`detection_rule_update`, `detection_exception`, `action_run`.",
             "in": "query",
             "name": "kind",
             "required": false,
@@ -113873,7 +113878,7 @@
     },
     "/api/v1/proposals/{id}/decision": {
       "post": {
-        "description": "`accept` writes what the proposal says through the same checks as the ontology pages (optionally with corrected `values`), provenance `proposal:<id>`; `reject` keeps it with its reason so the same values are never proposed again. Accepting an erasure (`object_erase`, from the retention queue) erases the object's personal data (`POST /ontology/objects/{id}/erase`) and needs a person: never an org rule. Accepting a `tool_call` (a write of an internal agent, D785) runs its exact arguments with the decider's rights; a refusal of the tool keeps it open (409 with the tool's code, or `proposal-tool-failed`). Accepting a `dataset_mark` (personal data detected in a table) marks the table and needs `governance:write`. Accepting an `outpost_read` (a read of a private source whose policy wants an approval) queues it unchanged and needs `outposts:run`. Accepting a `instruction_version` (a skill draft of an agent) activates it, or with `values.body` activates a corrected version, and needs `instructions:write`; it fails with `instruction-version-stale` once another version became active. Rejecting it needs a `reason`. With approval steps (`approval`), an `accept` short of the last approval is recorded and the proposal stays open, handed to the next step's approvers. Repeating the same decision is harmless. Needs the right to decide proposals and to write the type concerned.",
+        "description": "`accept` writes what the proposal says through the same checks as the ontology pages (optionally with corrected `values`), provenance `proposal:<id>`; `reject` keeps it with its reason so the same values are never proposed again. Accepting an erasure (`object_erase`, from the retention queue) erases the object's personal data (`POST /ontology/objects/{id}/erase`) and needs a person: never an org rule. Accepting a `tool_call` (a write of an internal agent, D785) runs its exact arguments with the decider's rights; a refusal of the tool keeps it open (409 with the tool's code, or `proposal-tool-failed`). Accepting a `dataset_mark` (personal data detected in a table) marks the table and needs `governance:write`. Accepting an `outpost_read` (a read of a private source whose policy wants an approval) queues it unchanged and needs `outposts:run`. Accepting a `instruction_version` (a skill draft of an agent) activates it, or with `values.body` activates a corrected version, and needs `instructions:write`; it fails with `instruction-version-stale` once another version became active. Rejecting it needs a `reason`. Accepting an `action_run` (an action with declared writes a machine asked for) runs the whole action with the decider's rights, only by a person and only while the object and the action are as proposed. With approval steps (`approval`), an `accept` short of the last approval is recorded and the proposal stays open, handed to the next step's approvers. Repeating the same decision is harmless. Needs the right to decide proposals and to write the type concerned.",
         "operationId": "proposals_decide",
         "parameters": [
           {

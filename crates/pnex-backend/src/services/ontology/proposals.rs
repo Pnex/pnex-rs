@@ -39,6 +39,8 @@ const COLUMNS: &str = "p.id, p.kind, p.status, p.type_key, p.target_id, p.source
          AND a.id::text = split_part(p.origin, ':', 2)) \
        WHEN 'assistant' THEN (SELECT w.full_name FROM users w JOIN organization_members m ON m.user_id = w.id \
          AND m.org_id = p.org_id WHERE w.id::text = split_part(p.origin, ':', 2)) \
+       WHEN 'service' THEN (SELECT s.name FROM iam_service_accounts s WHERE s.org_id = p.org_id \
+         AND split_part(p.origin, ':', 2) IN (s.id::text, s.user_id::text)) \
        WHEN 'manual' THEN (SELECT w.full_name FROM users w JOIN organization_members m ON m.user_id = w.id \
          AND m.org_id = p.org_id WHERE w.id::text = split_part(p.origin, ':', 2)) \
      END AS origin_name, \
@@ -50,7 +52,10 @@ async fn refs_of<C: ConnectionTrait>(db: &C, org_id: i64, p: &ProposalInput) -> 
     let uuid = |o: &Option<String>| o.as_deref().and_then(|s| Uuid::parse_str(s.trim()).ok());
     Ok(match p.kind {
         Some(
-            ProposalKind::ObjectUpdate | ProposalKind::ObjectErase | ProposalKind::OutpostRead,
+            ProposalKind::ObjectUpdate
+            | ProposalKind::ObjectErase
+            | ProposalKind::OutpostRead
+            | ProposalKind::ActionRun,
         ) => uuid(&p.target_id).into_iter().collect(),
         // The case, then the members the detection is about.
         Some(ProposalKind::CaseEvent) => uuid(&p.target_id)
@@ -150,6 +155,7 @@ pub async fn propose_by<C: ConnectionTrait>(
         | ProposalKind::InstructionVersion
         | ProposalKind::DetectionRuleUpdate
         | ProposalKind::DetectionException
+        | ProposalKind::ActionRun
         | ProposalKind::OutpostRead => needs("target_id", &p.target_id)?,
         ProposalKind::VoiceSpan => return Err(invalid("kind", FIELD_INVALID)),
         // Filed by `manifest_launches::file`, with the documents beside.
@@ -879,6 +885,8 @@ async fn apply<C: ConnectionTrait>(
         | ProposalKind::DetectionRuleUpdate
         // An exception of a machine is added through `detection_exceptions::accept` (D1466).
         | ProposalKind::DetectionException
+        // An action runs through `actions::accept`, by a person (D1438).
+        | ProposalKind::ActionRun
         // Manifests are applied through `manifest_launches::accept` (api.md D1355).
         | ProposalKind::ManifestApply => return Err(invalid("kind", FIELD_INVALID)),
         ProposalKind::CaseEvent => {
@@ -1159,7 +1167,7 @@ async fn wait_for(
 
 /// Journals a decision on each object it concerns, which also tells the flows
 /// following them (operational-platform.md D998, `ontology_trigger`).
-async fn decided_changes<C: ConnectionTrait>(
+pub(super) async fn decided_changes<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
     actor: &Actor,

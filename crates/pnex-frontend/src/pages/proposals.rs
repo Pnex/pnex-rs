@@ -21,9 +21,11 @@ use crate::components::crud::pager::ListPager;
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::manifest::LaunchChanges;
+use crate::components::ontology::action_dialog::ActionPlan;
 use crate::components::ontology::type_label_of;
 use crate::components::proposals_table::{
-    assignee_name, gate_note, given_on, label, origin_label, value_rows, DecisionDialog,
+    assignee_name, gate_note, given_on, label, origin_label, shown_values, value_rows,
+    DecisionDialog,
 };
 use crate::components::side_drawer::SideDrawer;
 use crate::components::ui::{
@@ -77,7 +79,11 @@ impl Group {
     fn kinds(self) -> &'static [ProposalKind] {
         match self {
             Self::All => &[],
-            Self::Objects => &[ProposalKind::ObjectCreate, ProposalKind::ObjectUpdate],
+            Self::Objects => &[
+                ProposalKind::ObjectCreate,
+                ProposalKind::ObjectUpdate,
+                ProposalKind::ActionRun,
+            ],
             Self::Links => &[
                 ProposalKind::LinkCreate,
                 ProposalKind::LinkUpdate,
@@ -600,6 +606,7 @@ fn Detail(
             | ProposalKind::ManifestApply
             | ProposalKind::DetectionRuleUpdate
             | ProposalKind::DetectionException
+            | ProposalKind::ActionRun
     ) && p.approval.is_empty();
     let steps: Vec<(String, Vec<String>)> = p
         .approval
@@ -622,6 +629,13 @@ fn Detail(
         })
         .collect();
     let here = decidable_here(&p);
+    // What an action a machine asked for would write, while someone still decides.
+    let asked = p.kind == ProposalKind::ActionRun && p.status == ProposalStatus::Proposed;
+    let plan = p.refs.first().filter(|_| asked).map(|o| {
+        let action = p.values.get("action").and_then(serde_json::Value::as_str);
+        let action = action.unwrap_or_default().to_string();
+        (o.id.clone(), action, shown_values(&p))
+    });
     let media = p
         .values
         .get("media_asset_id")
@@ -752,6 +766,9 @@ fn Detail(
                                 }
                             }
                         }
+                    }
+                    if let Some((object, action, params)) = plan {
+                        ActionPlan { object, action, params }
                     }
                     if !writes_to.is_empty() || !write_backs.is_empty() {
                         section {

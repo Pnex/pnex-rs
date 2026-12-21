@@ -313,7 +313,7 @@ async fn a_failed_write_leaves_nothing_and_a_later_change_blocks_the_undo() {
 
 #[tokio::test]
 #[serial]
-async fn a_machine_neither_runs_nor_undoes_an_action_that_writes() {
+async fn a_machine_asks_for_an_action_and_a_person_runs_it() {
     with_app(|server, alice, _| async move {
         let o = seed(&server, &alice).await;
         let own = common::mint_token(&common::TokenSpec {
@@ -323,13 +323,66 @@ async fn a_machine_neither_runs_nor_undoes_an_action_that_writes() {
             ..Default::default()
         });
         let who = json!({ "who": o.ann });
-        let (st, e) = act(&server, &own, &o, "assign", who.clone()).await;
+        let open = state(&server, &alice, &o).await;
+        let decide = async |token: &str, id: &Value, decision: &str| {
+            let path = format!("/api/v1/proposals/{}/decision", id.as_str().unwrap());
+            let body = json!({ "decision": decision, "reason": "seen" });
+            call(&server, "POST", &path, token, o.id, Some(body)).await
+        };
+
+        // One proposal for the whole action; asked again, the same one.
+        let (st, asked) = act(&server, &own, &o, "assign", who.clone()).await;
+        assert_eq!(
+            (st, &asked["proposed"], &asked["written"]),
+            (202, &json!(true), &json!(false)),
+            "{asked}"
+        );
+        assert_eq!(state(&server, &alice, &o).await, open);
+        let id = asked["invocation_id"].clone();
+        let (_, again) = act(&server, &own, &o, "assign", who.clone()).await;
+        assert_eq!(again["invocation_id"], id);
+
+        // Refused: the same request does not come back to a person.
+        assert_eq!(decide(&alice, &id, "reject").await.0, 200);
+        let (_, again) = act(&server, &own, &o, "assign", who.clone()).await;
+        assert_eq!(again["invocation_id"], id);
+
+        // The object moved since: another request is needed.
+        let noted = json!({ "who": o.ann, "note": "soon" });
+        let (_, stale) = act(&server, &own, &o, "assign", noted.clone()).await;
+        let path = format!("/api/v1/ontology/objects/{}", o.order);
+        let (_, v) = call(&server, "GET", &path, &alice, o.id, None).await;
+        let body = json!({ "type_key": "test_order", "title": "Renamed",
+            "expected_version": v["version"], "properties": v["properties"] });
+        assert_eq!(
+            call(&server, "PUT", &path, &alice, o.id, Some(body))
+                .await
+                .0,
+            200
+        );
+        let (st, e) = decide(&alice, &stale["invocation_id"], "accept").await;
         assert_eq!(
             (st, e["error"].as_str()),
-            (403, Some("ontology-write-forbidden")),
+            (409, Some("ontology-version-conflict")),
             "{e}"
         );
-        let (_, run) = act(&server, &alice, &o, "assign", who).await;
+        assert_eq!(state(&server, &alice, &o).await, open);
+
+        // Accepted by a person, never by the machine: every write, once.
+        let (_, run) = act(&server, &own, &o, "assign", noted).await;
+        let id = run["invocation_id"].clone();
+        assert_eq!(decide(&own, &id, "accept").await.0, 403);
+        let (st, p) = decide(&alice, &id, "accept").await;
+        assert_eq!(
+            (st, &p["status"], &p["applied"]),
+            (200, &json!("accepted"), &id),
+            "{p}"
+        );
+        let done = (json!({ "status": "assigned", "note": "soon" }), 1);
+        assert_eq!(state(&server, &alice, &o).await, done);
+        assert_eq!(decide(&alice, &id, "accept").await.0, 200);
+        assert_eq!(state(&server, &alice, &o).await, done);
+
         assert_eq!(undo(&server, &own, &o, &run).await.0, 403);
         assert_eq!(state(&server, &alice, &o).await.1, 1);
     })

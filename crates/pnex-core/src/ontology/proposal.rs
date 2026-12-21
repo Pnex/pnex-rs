@@ -64,10 +64,15 @@ pub enum ProposalKind {
     /// `exception`, `rejected` and `diff`. The test cases of the rule proved it; a person
     /// with `detections:write` accepts it.
     DetectionException,
+    /// An action with declared writes a machine wants run (ontology.md D1438): `target_id`
+    /// is the object, `values` hold `action`, `params` and `definition` (digest of the
+    /// action read). Accepting runs the whole action with the rights of the person who
+    /// decides; never accepted by an org rule.
+    ActionRun,
 }
 
 impl ProposalKind {
-    pub const ALL: [Self; 15] = [
+    pub const ALL: [Self; 16] = [
         Self::ObjectCreate,
         Self::ObjectUpdate,
         Self::LinkCreate,
@@ -83,6 +88,7 @@ impl ProposalKind {
         Self::ManifestApply,
         Self::DetectionRuleUpdate,
         Self::DetectionException,
+        Self::ActionRun,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -102,6 +108,7 @@ impl ProposalKind {
             Self::ManifestApply => "manifest_apply",
             Self::DetectionRuleUpdate => "detection_rule_update",
             Self::DetectionException => "detection_exception",
+            Self::ActionRun => "action_run",
         }
     }
 
@@ -517,7 +524,9 @@ pub fn slot(p: &ProposalInput) -> Option<String> {
             crate::agents::canonical(p.values.get("arguments").unwrap_or(&Value::Null))
         ),
         // Each request stands alone: the caller's scope tells them apart.
-        ProposalKind::OutpostRead => format!("{}|{}", kind.as_str(), id(&p.target_id)),
+        ProposalKind::OutpostRead | ProposalKind::ActionRun => {
+            format!("{}|{}", kind.as_str(), id(&p.target_id))
+        }
         ProposalKind::ManifestApply => format!("{}|{}", kind.as_str(), p.origin),
         // The same exception is asked once; another one stands beside it.
         ProposalKind::DetectionException => format!(

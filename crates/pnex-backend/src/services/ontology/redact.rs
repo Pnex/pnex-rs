@@ -288,6 +288,19 @@ impl Redaction {
                 }
                 Vec::new()
             }
+            // A parameter may be written in any property: one that is hidden hides them all.
+            ProposalKind::ActionRun => {
+                if marked || self.hides_title(s, &p.type_key) {
+                    p.title = p.title.as_ref().map(|_| masked(&p.id));
+                }
+                let hides = s
+                    .object_type(&p.type_key)
+                    .is_none_or(|d| d.properties.iter().any(|a| self.hides(a.classification)));
+                match hides || self.hides_unnamed() {
+                    true => vec!["params".to_string()],
+                    false => Vec::new(),
+                }
+            }
             _ => return,
         };
         if marked {

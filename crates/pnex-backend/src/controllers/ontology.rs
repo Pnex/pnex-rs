@@ -499,6 +499,13 @@ pub(crate) fn actor(org: &OrgContext) -> Actor {
     }
 }
 
+/// Name of the caller, as a flow and a journal show it.
+pub(crate) fn display_name(org: &OrgContext) -> String {
+    let user = &org.auth.user;
+    let name = user.full_name.clone().filter(|n| !n.trim().is_empty());
+    name.unwrap_or_else(|| user.email.clone())
+}
+
 pub(crate) fn o2(ctx: &AppContext) -> Option<Client> {
     OpenobserveSettings::from_config(&ctx.config).map(|s| Client::new(&s))
 }
@@ -851,7 +858,7 @@ struct InvokeBody {
     tag = "ontology",
     operation_id = "ontology_objects_invoke_action",
     summary = "Invoke an action on an object",
-    description = "Runs an action declared on the object's type. Its declared writes are applied first in one transaction, all or nothing; then the invocation is published to the deployed flows that hold a matching action trigger. Journaled in the object's history. Needs the type's write role; only a person runs an action that has declared writes. Answers 202 with the flows it was dispatched to, the links opened and closed, and `flows_unreached` when the writes are done but the flows could not be reached.",
+    description = "Runs an action declared on the object's type. Its declared writes are applied first in one transaction, all or nothing; then the invocation is published to the deployed flows that hold a matching action trigger. Journaled in the object's history. Needs the type's write role; only a person runs an action that has declared writes: asked by a service account or an AI client, nothing runs and `proposed` is true, the whole action waits in `To validate` as the proposal `invocation_id`, for 7 days. Answers 202 with the flows it was dispatched to, the links opened and closed, and `flows_unreached` when the writes are done but the flows could not be reached.",
     params(
         ("id" = String, Path, format = "uuid", description = "Object id (UUID)"),
         ("key" = String, Path, description = "Action key declared on the type"),
@@ -887,12 +894,7 @@ async fn invoke_action(
             return super::apps::app_error(e);
         }
     }
-    let user = &org.auth.user;
-    let by = user
-        .full_name
-        .clone()
-        .filter(|n| !n.trim().is_empty())
-        .unwrap_or_else(|| user.email.clone());
+    let by = display_name(&org);
     let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
     match onto::actions::invoke(
         &ctx.db,
@@ -903,6 +905,7 @@ async fn invoke_action(
         parse_uuid(&id)?,
         &key,
         &body.params,
+        None,
     )
     .await
     {
