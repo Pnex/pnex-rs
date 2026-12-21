@@ -21923,7 +21923,7 @@
         "type": "object"
       },
       "NoticeTemplateInput": {
-        "description": "An org's text for one notice kind (minijinja: `title`, `due`, `link`, `org`).",
+        "description": "An org's text for one notice kind (minijinja: `title`, `due`, `link`, `org`; `count` and\n`state` for `process_late`).",
         "properties": {
           "body": {
             "type": "string"
@@ -33711,6 +33711,16 @@
           "key": {
             "description": "`<type>.<property>`, such as `purchase_request.status`.",
             "type": "string"
+          },
+          "remind": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Assignee"
+            },
+            "description": "State → the person, team or role told once of each object late there; a state not\nnamed here tells nobody.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
           }
         },
         "required": [
@@ -99904,7 +99914,7 @@
     },
     "/api/v1/notify/notice-templates": {
       "get": {
-        "description": "One text per notice kind: the org's own when it edited it, else the default in `lang`. Variables: `title`, `due`, `link`, `org`.",
+        "description": "One text per notice kind: the org's own when it edited it, else the default in `lang`. Variables: `title`, `due`, `link`, `org`; for `process_late` also `count` and `state`.",
         "operationId": "notify_notice_templates_list",
         "parameters": [
           {
@@ -100042,7 +100052,7 @@
         ]
       },
       "put": {
-        "description": "Saves the org's own text for a notice kind, used in every language instead of the default. Variables: `title`, `due`, `link`, `org`.",
+        "description": "Saves the org's own text for a notice kind, used in every language instead of the default. Variables: `title`, `due`, `link`, `org`; for `process_late` also `count` and `state`.",
         "operationId": "notify_notice_templates_set",
         "parameters": [
           {

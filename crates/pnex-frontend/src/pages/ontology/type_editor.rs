@@ -153,6 +153,7 @@ pub fn OntologyType(type_key: String) -> Element {
                     .push(Route::Ontology {
                         tab: "schema".into(),
                         type_key: String::new(),
+                        filter: String::new(),
                     });
             },
         }

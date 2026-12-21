@@ -38,5 +38,15 @@
       "subject": "[{{ org }}] Expirée sans décision : {{ title }}",
       "body": "Une proposition a expiré sans décision dans {{ org }} : {{ title }}. Rien n'a été écrit.\n\nOuvrir : {{ link }}"
     }
+  },
+  "process_late": {
+    "en": {
+      "subject": "[{{ org }}] Late: {% if count > 1 %}{{ count }} × {% endif %}{{ title }}",
+      "body": "{% if count > 1 %}{{ count }} objects ({{ title }}) are{% else %}{{ title }} is{% endif %} late in the state \"{{ state }}\" in {{ org }}.\n\nOpen: {{ link }}"
+    },
+    "fr": {
+      "subject": "[{{ org }}] En retard : {% if count > 1 %}{{ count }} × {% endif %}{{ title }}",
+      "body": "{% if count > 1 %}{{ count }} objets ({{ title }}) sont en retard{% else %}{{ title }} est en retard{% endif %} dans l'état « {{ state }} » dans {{ org }}.\n\nOuvrir : {{ link }}"
+    }
   }
 }

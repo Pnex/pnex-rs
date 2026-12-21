@@ -171,8 +171,9 @@ pub enum Route {
         CaseWorkspace { id: String },
 
         // Ontology explorer, object page and type editor (ontology.md D186).
-        #[route("/ontology?:tab&:type_key")]
-        Ontology { tab: String, type_key: String },
+        // `filter`: `<property>:<value>`, the filter the list opens with.
+        #[route("/ontology?:tab&:type_key&:filter")]
+        Ontology { tab: String, type_key: String, filter: String },
 
         #[route("/ontology/object/:id")]
         OntologyObject { id: String },

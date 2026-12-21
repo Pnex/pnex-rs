@@ -270,6 +270,7 @@ fn PersonPicker(on_close: Callback<()>, on_pick: Callback<ObjectView>) -> Elemen
                             .push(Route::Ontology {
                                 tab: String::new(),
                                 type_key: String::new(),
+                                filter: String::new(),
                             });
                     },
                     {t!("voice-pick-person-ontology")}

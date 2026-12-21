@@ -9,13 +9,14 @@ use dioxus_i18n::t;
 use pnex_core::ontology::api::{
     ObjectTypeView, ProcessDecision, ProcessInput, ProcessState, ProcessStatus,
 };
+use pnex_core::ontology::proposal::Assignee;
 use pnex_core::ontology::schema::{Performer, Transition, DUE_HOURS_MAX};
 use pnex_core::ontology::{ObjectTypeDef, PropertyDef, PropertyKind};
 
 use crate::api;
 use crate::api::error::ApiError;
 use crate::app::Route;
-use crate::components::assignee_picker::use_assignee_choices;
+use crate::components::assignee_picker::{use_assignee_choices, AssigneePicker};
 use crate::components::badges::date_label;
 use crate::components::crud::form::FormDialog;
 use crate::components::crud::layout::ListLayout;
@@ -204,6 +205,7 @@ fn Detail(process: Process, reload: u32) -> Element {
     let mut deciding = use_signal(|| None::<Transition>);
     let mut timing = use_signal(|| None::<String>);
     let mut hours = use_signal(String::new);
+    let mut told = use_signal(|| None::<Assignee>);
     let mut busy = use_signal(|| false);
 
     let (state, status, set) = match &*read.read() {
@@ -219,7 +221,8 @@ fn Detail(process: Process, reload: u32) -> Element {
     let mut save = move |new: ProcessInput| {
         busy.set(true);
         spawn(async move {
-            let nothing = new.decisions.is_empty() && new.due_hours.is_empty();
+            let nothing =
+                new.decisions.is_empty() && new.due_hours.is_empty() && new.remind.is_empty();
             let done = match (nothing, exists) {
                 (true, true) => api::ontology::delete_process(&new.key).await.map(|_| ()),
                 (true, false) => Ok(()),
@@ -268,6 +271,10 @@ fn Detail(process: Process, reload: u32) -> Element {
     let editing = deciding().map(|t| (step_label(&d, &t), decision(&t)));
     let (for_decision, for_delay) = (settings.clone(), settings.clone());
     let typed = hours().trim().parse::<u32>().ok();
+    let may_be_late = match typed {
+        Some(h) => h > 0,
+        None => timing().is_some_and(|v| d.due_hours.get(&v).is_some_and(|h| *h > 0)),
+    };
     let valid = hours().trim().is_empty() || typed.is_some_and(|h| h <= DUE_HOURS_MAX);
     rsx! {
         ListStates { state, is_empty: false, empty_message: String::new(),
@@ -288,12 +295,22 @@ fn Detail(process: Process, reload: u32) -> Element {
                             let reached = d.transitions.iter().any(|t| t.to == v);
                             let own = settings.due_hours.get(&v).copied();
                             let state_key = v.clone();
+                            let who = settings.remind.get(&v).cloned();
                             rsx! {
                                 li { key: "{v}", class: "p-4 space-y-3",
                                     div { class: "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1",
                                         h3 { class: "font-medium text-ink break-words", "{name}" }
                                         p { class: "text-sm text-slate tabular-nums",
-                                            {t!("process-count", n : s.count)}
+                                            Link {
+                                                class: "text-signal-700 hover:underline",
+                                                "data-testid": "process-objects-{v}",
+                                                to: Route::Ontology {
+                                                    tab: String::new(),
+                                                    type_key: process.of.key.clone(),
+                                                    filter: format!("{}:{v}", d.key),
+                                                },
+                                                {t!("process-count", n : s.count)}
+                                            }
                                             if s.late > 0 {
                                                 span { class: "ml-3 font-medium text-warn", {t!("process-late-count", n : s.late)} }
                                             }
@@ -306,12 +323,16 @@ fn Detail(process: Process, reload: u32) -> Element {
                                             } else {
                                                 {t!("process-due-none")}
                                             }
+                                            if let Some(w) = &who {
+                                                span { {t!("process-remind-who", who : names.name(w))} }
+                                            }
                                             if admin {
                                                 button {
                                                     class: BTN_SECONDARY_SM,
                                                     r#type: "button",
                                                     onclick: move |_| {
                                                         hours.set(own.map(|h| h.to_string()).unwrap_or_default());
+                                                        told.set(who.clone());
                                                         timing.set(Some(state_key.clone()));
                                                     },
                                                     {t!("process-due-edit")}
@@ -423,6 +444,11 @@ fn Detail(process: Process, reload: u32) -> Element {
                         Some(h) => new.due_hours.insert(v.clone(), h),
                         None => new.due_hours.remove(&v),
                     };
+                    // A state that is never late has nobody to tell.
+                    match told().filter(|_| may_be_late) {
+                        Some(w) => new.remind.insert(v.clone(), w),
+                        None => new.remind.remove(&v),
+                    };
                     save(new);
                 },
                 busy: busy(),
@@ -438,6 +464,16 @@ fn Detail(process: Process, reload: u32) -> Element {
                     oninput: move |e| hours.set(e.value()),
                 }
                 p { class: FIELD_HELP, {t!("process-due-help")} }
+                if may_be_late {
+                    AssigneePicker {
+                        id: "process-remind",
+                        label: t!("process-remind").to_string(),
+                        choices: names.clone(),
+                        value: told(),
+                        on_change: move |w| told.set(w),
+                    }
+                    p { class: FIELD_HELP, {t!("process-remind-help")} }
+                }
             }
         }
     }

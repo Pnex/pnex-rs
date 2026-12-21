@@ -6,7 +6,7 @@ use pnex_core::ontology::api::{ProcessInput, TransitionRule, TransitionRules};
 use pnex_core::ontology::conversion::{Conversion, ConversionOp};
 use pnex_core::ontology::proposal::{AssigneeKind, Routing};
 use pnex_core::ontology::schema::{Performer, Transition, DUE_HOURS_MAX};
-use pnex_core::ontology::{ObjectTypeDef, PropertyKind};
+use pnex_core::ontology::{ObjectTypeDef, PropertyDef, PropertyKind};
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, QueryResult, Statement,
     TransactionTrait,
@@ -15,7 +15,8 @@ use serde_json::json;
 
 use super::{invalid, proposal_routing, Actor, OntologyError, OrgSchema, Result};
 
-type Delays = std::collections::BTreeMap<String, std::collections::BTreeMap<String, u32>>;
+/// Property → state → a setting of that state.
+type ByState<T> = std::collections::BTreeMap<String, std::collections::BTreeMap<String, T>>;
 
 fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
     Statement::from_sql_and_values(DatabaseBackend::Postgres, sql, values)
@@ -27,7 +28,7 @@ pub async fn load<C: ConnectionTrait>(
     org_id: i64,
 ) -> std::result::Result<Vec<(String, TransitionRules)>, DbErr> {
     db.query_all_raw(stmt(
-        "SELECT t.key, r.rules, r.due_hours FROM transition_rules r \
+        "SELECT t.key, r.rules, r.due_hours, r.remind FROM transition_rules r \
          JOIN object_types t ON t.id = r.object_type_id AND t.org_id = r.org_id \
          WHERE r.org_id = $1",
         vec![org_id.into()],
@@ -43,6 +44,7 @@ fn stored(r: &QueryResult) -> std::result::Result<TransitionRules, DbErr> {
     Ok(TransitionRules {
         rules: serde_json::from_value(r.try_get("", "rules")?).map_err(json)?,
         due_hours: serde_json::from_value(r.try_get("", "due_hours")?).map_err(json)?,
+        remind: serde_json::from_value(r.try_get("", "remind")?).map_err(json)?,
     })
 }
 
@@ -149,12 +151,16 @@ fn follow(
     out
 }
 
-/// The delays after the same conversions: each follows its property and its state, and goes
-/// when the process has that state no more.
-fn follow_delays(due: Delays, conversions: &[Conversion], def: &ObjectTypeDef) -> Delays {
-    let mut out = Delays::new();
-    for (property, states) in due {
-        for (mut state, hours) in states {
+/// The settings of states after the same conversions: each follows its property and its state,
+/// and goes when the process has that state no more.
+fn follow_states<T>(
+    held: ByState<T>,
+    conversions: &[Conversion],
+    def: &ObjectTypeDef,
+) -> ByState<T> {
+    let mut out = ByState::<T>::new();
+    for (property, states) in held {
+        for (mut state, value) in states {
             for c in conversions.iter().filter(|c| c.property == property) {
                 if let (ConversionOp::Map, Some(new)) =
                     (c.op, c.values.as_ref().and_then(|v| v.get(&state)))
@@ -168,7 +174,7 @@ fn follow_delays(due: Delays, conversions: &[Conversion], def: &ObjectTypeDef) -
                 .and_then(|c| c.to.clone());
             let key = moved.unwrap_or_else(|| property.clone());
             if has_state(def, &key, &state) {
-                out.entry(key).or_default().insert(state, hours);
+                out.entry(key).or_default().insert(state, value);
             }
         }
     }
@@ -180,6 +186,17 @@ fn has_state(def: &ObjectTypeDef, property: &str, state: &str) -> bool {
     d.is_some_and(|d| d.transitions.iter().any(|t| t.to == state))
 }
 
+/// The delays in force: those of the pack, then those of the org over them.
+pub(super) fn delays(
+    d: &PropertyDef,
+    own: &std::collections::BTreeMap<String, u32>,
+) -> std::collections::BTreeMap<String, u32> {
+    let mut due = d.due_hours.clone();
+    due.extend(own.iter().map(|(k, v)| (k.clone(), *v)));
+    due.retain(|_, hours| *hours > 0);
+    due
+}
+
 /// In the transaction that writes `def` and converts its values: its rules follow.
 pub(super) async fn convert<C: ConnectionTrait>(
     db: &C,
@@ -189,7 +206,7 @@ pub(super) async fn convert<C: ConnectionTrait>(
 ) -> Result<()> {
     let row = db
         .query_one_raw(stmt(
-            "SELECT r.object_type_id, r.rules, r.due_hours FROM transition_rules r \
+            "SELECT r.object_type_id, r.rules, r.due_hours, r.remind FROM transition_rules r \
              JOIN object_types t ON t.id = r.object_type_id AND t.org_id = r.org_id \
              WHERE r.org_id = $1 AND t.key = $2 FOR UPDATE OF r",
             vec![org_id.into(), def.key.clone().into()],
@@ -200,7 +217,8 @@ pub(super) async fn convert<C: ConnectionTrait>(
     let held = stored(&row)?;
     let new = TransitionRules {
         rules: follow(held.rules.clone(), conversions, def),
-        due_hours: follow_delays(held.due_hours.clone(), conversions, def),
+        due_hours: follow_states(held.due_hours.clone(), conversions, def),
+        remind: follow_states(held.remind.clone(), conversions, def),
     };
     if new != held {
         write(db, id, &new, None).await?;
@@ -215,13 +233,14 @@ async fn write<C: ConnectionTrait>(
     user_id: Option<i64>,
 ) -> Result<()> {
     db.execute_raw(stmt(
-        "UPDATE transition_rules SET rules = $2, due_hours = $3, \
+        "UPDATE transition_rules SET rules = $2, due_hours = $3, remind = $5, \
            updated_by = coalesce($4, updated_by), updated_at = now() WHERE object_type_id = $1",
         vec![
             type_id.into(),
             json!(new.rules).into(),
             json!(new.due_hours).into(),
             user_id.into(),
+            json!(new.remind).into(),
         ],
     ))
     .await?;
@@ -229,7 +248,7 @@ async fn write<C: ConnectionTrait>(
 }
 
 /// Checks the settings of one process: each decision names a declared transition of an agent
-/// or a flow, once, and each delay a state.
+/// or a flow, once, each delay a state, and each reminder a state with a delay.
 pub(super) async fn check(
     db: &DatabaseConnection,
     org_id: i64,
@@ -237,7 +256,7 @@ pub(super) async fn check(
     property: &str,
     new: &ProcessInput,
 ) -> Result<Vec<TransitionRule>> {
-    if new.decisions.is_empty() && new.due_hours.is_empty() {
+    if new.decisions.is_empty() && new.due_hours.is_empty() && new.remind.is_empty() {
         return Err(invalid("decisions", "required"));
     }
     let mut rules: Vec<TransitionRule> = Vec::new();
@@ -261,6 +280,20 @@ pub(super) async fn check(
             return Err(invalid(format!("due_hours.{state}"), FIELD_INVALID));
         }
     }
+    let d = def.properties.iter().find(|d| d.key == property);
+    for (state, who) in &new.remind {
+        let field = format!("remind.{state}");
+        // The notice names the state: a personal one would leave the masking of PNeX.
+        let told = d.is_some_and(|d| {
+            d.is_state()
+                && has_state(def, property, state)
+                && delays(d, &new.due_hours).contains_key(state)
+        });
+        if !told || who.kind == AssigneeKind::Agent {
+            return Err(invalid(field, FIELD_INVALID));
+        }
+        proposal_routing::check_assignee(db, org_id, who, &field).await?;
+    }
     Ok(rules)
 }
 
@@ -282,7 +315,7 @@ pub(super) async fn change(
     .await?;
     let row = txn
         .query_one_raw(stmt(
-            "SELECT r.object_type_id, r.rules, r.due_hours FROM transition_rules r \
+            "SELECT r.object_type_id, r.rules, r.due_hours, r.remind FROM transition_rules r \
              JOIN object_types t ON t.id = r.object_type_id AND t.org_id = r.org_id \
              WHERE r.org_id = $1 AND t.key = $2 FOR UPDATE OF r",
             vec![org_id.into(), key.into()],
@@ -344,13 +377,13 @@ mod tests {
         let out = go(&def("phase", "open"), mv);
         assert_eq!((out.len(), out[0].property.as_str()), (1, "phase"));
         // The delay of a state follows its new name, and goes with a state that leaves.
-        let due: Delays =
+        let due: ByState<u32> =
             serde_json::from_value(json!({ "state": { "open": 4, "sent": 8 } })).unwrap();
         let map: Vec<Conversion> = serde_json::from_value(
             json!([{ "property": "state", "op": "map", "values": { "sent": "done" } }]),
         )
         .unwrap();
-        let kept = follow_delays(due, &map, &def("state", "open"));
+        let kept = follow_states(due, &map, &def("state", "open"));
         assert_eq!(json!(kept), json!({ "state": { "done": 8 } }));
         // Values arriving from another property meet no automatic rule either.
         let into = json!([{ "property": "other", "op": "move", "to": "state" }]);

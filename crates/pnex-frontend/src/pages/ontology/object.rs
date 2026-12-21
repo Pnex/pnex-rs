@@ -212,6 +212,7 @@ pub fn OntologyObject(id: String) -> Element {
                     .push(Route::Ontology {
                         tab: String::new(),
                         type_key: type_key.clone(),
+                        filter: String::new(),
                     });
             },
             on_refresh: move |_| reload.with_mut(|r| *r += 1),

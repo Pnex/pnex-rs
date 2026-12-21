@@ -884,6 +884,7 @@ fn reader(schema: &str) -> Option<fn(&Value) -> Option<Value>> {
         "ActionDef" => via::<c::ontology::ActionDef>,
         "AgentSpec" => via::<c::agents::AgentSpec>,
         "AppScope" => via::<c::apps::AppScope>,
+        "Assignee" => via::<c::ontology::proposal::Assignee>,
         "Clue" => via::<c::ontology::clue::Clue>,
         "ControlSpec" => via::<c::ui_control::ControlSpec>,
         "DashboardLayout" => via::<c::DashboardLayout>,

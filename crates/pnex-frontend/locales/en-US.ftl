@@ -1710,13 +1710,14 @@ notices-channel-admins = Only the organization's owner and admins change this ch
 notices-texts-title = Notice texts
 notices-texts-help = Each notice kind has a default text, in the member's language. Edit it to use your own.
 notices-body = Text
-notices-vars-help = Variables: {"{{"} title {"}}"}, {"{{"} due {"}}"} (due date), {"{{"} link {"}}"}, {"{{"} org {"}}"}.
+notices-vars-help = Variables: {"{{"} title {"}}"}, {"{{"} due {"}}"} (due date), {"{{"} link {"}}"}, {"{{"} org {"}}"}. For late objects also {"{{"} count {"}}"} and {"{{"} state {"}}"}.
 notices-own-all-languages = Your text replaces the default in every language.
 notice-kind-proposal-request = Decision request
 notice-kind-proposal-reminder = Reminder
 notice-kind-proposal-escalated = Escalation
 notice-kind-proposal-expired = Expiry
 notice-kind-outpost-journal-gap = Outpost journal
+notice-kind-process-late = Late objects
 notify-new-channel = New channel
 notify-new-template = New template
 notify-empty-channels = No channel yet — create an in-app channel, an email channel or a webhook to wire up notifications.
@@ -7293,6 +7294,10 @@ notice-proposal-reminder = Reminder, due { $due }: { $title }
 notice-proposal-escalated = Proposal escalated to you: { $title }
 notice-proposal-expired = Proposal expired: { $title }
 notice-outpost-journal-gap = Outpost { $title }: a read shows in one journal only
+notice-process-late = { $count ->
+    [one] Late in “{ $state }”: { $title }
+   *[other] { $count } late in “{ $state }”: { $title }
+ }
 notice-other = New notice
 proposals-confidence-none = n/a
 proposals-confidence-of = Producer's confidence: { $value } out of 100
@@ -10024,6 +10029,9 @@ process-due-edit = Change the delay
 process-due-title = Delay: { $state }
 process-due-hours = Hours before an object is late
 process-due-help = Empty: the delay of the pack, if it has one. 0: never late.
+process-remind = Who is told of a late object
+process-remind-help = Told once per object, in the bell and by e-mail. Nobody chosen: it only shows here.
+process-remind-who = Tells { $who }
 process-by-person = A person
 process-decides-self = that person
 process-step-to = Goes to “{ $state }”

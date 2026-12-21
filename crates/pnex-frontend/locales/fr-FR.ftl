@@ -1709,13 +1709,14 @@ notices-channel-admins = Seuls le propriétaire et les admins de l'organisation 
 notices-texts-title = Textes des avis
 notices-texts-help = Chaque type d'avis a un texte par défaut, dans la langue du membre. Modifiez-le pour employer le vôtre.
 notices-body = Texte
-notices-vars-help = Variables : {"{{"} title {"}}"}, {"{{"} due {"}}"} (échéance), {"{{"} link {"}}"}, {"{{"} org {"}}"}.
+notices-vars-help = Variables : {"{{"} title {"}}"}, {"{{"} due {"}}"} (échéance), {"{{"} link {"}}"}, {"{{"} org {"}}"}. Pour les objets en retard, aussi {"{{"} count {"}}"} et {"{{"} state {"}}"}.
 notices-own-all-languages = Votre texte remplace le défaut dans toutes les langues.
 notice-kind-proposal-request = Demande de décision
 notice-kind-proposal-reminder = Relance
 notice-kind-proposal-escalated = Escalade
 notice-kind-proposal-expired = Expiration
 notice-kind-outpost-journal-gap = Journal d'outpost
+notice-kind-process-late = Objets en retard
 notify-new-channel = Nouveau canal
 notify-new-template = Nouveau modèle
 notify-empty-channels = Aucun canal configuré — créez un canal dans l'application, un canal e-mail ou un webhook pour brancher vos notifications.
@@ -7289,6 +7290,10 @@ notice-proposal-reminder = Relance, échéance { $due } : { $title }
 notice-proposal-escalated = Proposition escaladée vers vous : { $title }
 notice-proposal-expired = Proposition expirée : { $title }
 notice-outpost-journal-gap = Outpost { $title } : une lecture n'apparaît que dans un seul journal
+notice-process-late = { $count ->
+    [one] En retard dans « { $state } » : { $title }
+   *[other] { $count } en retard dans « { $state } » : { $title }
+ }
 notice-other = Nouvel avis
 proposals-confidence-none = sans objet
 proposals-confidence-of = Confiance du producteur : { $value } sur 100
@@ -10022,6 +10027,9 @@ process-due-edit = Changer le délai
 process-due-title = Délai : { $state }
 process-due-hours = Heures avant le retard
 process-due-help = Vide : le délai du pack, s'il en propose un. 0 : jamais en retard.
+process-remind = Qui est prévenu d'un objet en retard
+process-remind-help = Prévenu une fois par objet, dans la cloche et par e-mail. Sans choix, le retard s'affiche seulement ici.
+process-remind-who = Prévient { $who }
 process-by-person = Une personne
 process-decides-self = elle-même
 process-step-to = Passe à « { $state } »

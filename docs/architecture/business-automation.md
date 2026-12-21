@@ -115,7 +115,7 @@ Le nœud `ontology_trigger` a une option : l'objet entre dans un état. Il n'y a
 Une seule vue sert à régler le processus et à le piloter :
 
 - Elle montre les états de haut en bas. Sous chaque état, elle montre les étapes qui en partent, leur exécutant et qui décide.
-- Chaque état montre ses objets, ceux en retard et le délai.
+- Chaque état montre le nombre de ses objets, ceux en retard et le délai. Un clic sur le nombre ouvre ces objets dans l'explorateur.
 - Une liste donne les 50 objets en retard depuis le plus longtemps. Un clic ouvre l'objet.
 - Un objet que le lecteur ne peut pas lire n'est pas compté.
 
@@ -135,7 +135,16 @@ Le manifeste `Process` n'ajoute pas de modèle : il écrit les réglages de D141
 
 **Retard (D1482).** Le pack propose un délai par état. L'org peut le changer, et sa valeur reste quand le pack change de version. Un état sans délai n'est jamais en retard. La valeur `0` de l'org enlève le délai du pack.
 
-Le retard se compte depuis l'entrée dans l'état (`object_transition_trace`, D1065). Un objet plus ancien que cette trace compte depuis sa création. Le retard s'affiche. Il n'envoie pas encore de rappel.
+Le retard se compte depuis l'entrée dans l'état (`object_transition_trace`, D1065). Un objet plus ancien que cette trace compte depuis sa création.
+
+**Rappel d'un retard (D1483).** L'org nomme qui est prévenu, pour chaque état avec un délai : une personne, une équipe ou un rôle. Sans choix, le retard s'affiche seulement. Un pack ne nomme personne.
+
+- Le serveur cherche les retards toutes les dix minutes. Il prévient une seule fois par entrée dans l'état (`process_reminders`).
+- Un passage envoie un seul avis par état. Un objet seul est nommé, et l'avis l'ouvre. Plusieurs objets donnent leur nombre, et l'avis ouvre le processus.
+- L'avis `process_late` suit la voie des avis de « À valider » : la cloche, l'e-mail du membre, le canal de l'équipe.
+- Un objet compte seulement pour une personne qui peut le lire : habilitée s'il est marqué (D801), dans ses lignes si son type a une règle de visibilité (D1442). Le canal d'une équipe compte seulement les objets que chacun de ses membres peut lire, et jamais un objet marqué. Le nom d'un objet n'apparaît pas si son type classe ce nom comme personnel.
+- Le serveur refuse un rappel sur un état sans délai, et sur une propriété personnelle ou sensible.
+- Si personne ne peut recevoir l'avis, les objets attendent. L'org choisit alors quelqu'un d'autre.
 
 ### 3.4 Exposition d'un flow
 
@@ -308,6 +317,7 @@ Statut : proposées le 2026-12-19, aucune codée. Les réponses de Shan (§5.1) 
 | **D1480** | — | La vue processus est une entrée du menu Automatisation (Shan, 2026-12-20). |
 | **D1481** | — | Un processus est générique et s'écrit en YAML, avec les objets du système (Shan, 2026-12-20). |
 | **D1482** | — | Le pack propose le délai d'un état, l'org peut le changer (Shan, 2026-12-20). |
+| **D1483** | — | L'org nomme par état qui est prévenu d'un retard : un avis par entrée dans l'état, groupé (Shan, 2026-12-21). |
 
 ### 5.1 Réponses de Shan (2026-12-19)
 
@@ -411,6 +421,8 @@ spec:
           - { who: { kind: role, ref: admin } }
           - { who: { kind: role, ref: owner } }
   due_hours: { qualified: 48 }       # remplace le délai du pack
+  remind:                            # prévenu une fois par objet en retard
+    qualified: { kind: role, ref: admin }
 ```
 
 ## 7. Reste à faire
@@ -423,7 +435,7 @@ spec:
 | BA-L3 | **Codé** (2026-12-21) : processus de l'ordre de travail dans le pack Maintenance 1.13.0 (§3.11) | BA-L1, BA-L2 |
 | BA-L4 | Nœuds `api_in` et `api_out` (modes, mapping d'appel, `waiting_human`, callback, flux SSE), raccourci « Exposer cette requête » | BA-L0 |
 | BA-L4b | Raccourcis modèle et agent, nœud agent à périmètre d'ontologie | BA-L4 |
-| BA-L5 | **Codé** (2026-12-20), avant BA-L2 au choix de Shan : vue processus, manifeste `Process`, délai par état (D1480–D1482). Reste : délais dans les packs, objets d'un état en un clic, rappel d'un retard | BA-L1 |
+| BA-L5 | **Codé** (2026-12-20), avant BA-L2 au choix de Shan : vue processus, manifeste `Process`, délai par état (D1480–D1482), puis rappel d'un retard et objets d'un état en un clic (D1483, 2026-12-21) | BA-L1 |
 | BA-L6 | Kits P1–P3 de `hub.md` et ontologie commune | BA-L3 |
 | BA-L7 | Exposition par MCP | BA-L4 |
 | BA-L8 | Connecteurs vérifiés prioritaires | — |

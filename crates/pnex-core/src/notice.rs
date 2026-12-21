@@ -48,7 +48,8 @@ pub struct NoticeTemplate {
     pub overridden: bool,
 }
 
-/// An org's text for one notice kind (minijinja: `title`, `due`, `link`, `org`).
+/// An org's text for one notice kind (minijinja: `title`, `due`, `link`, `org`; `count` and
+/// `state` for `process_late`).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct NoticeTemplateInput {

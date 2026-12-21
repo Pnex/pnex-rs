@@ -100,7 +100,7 @@ pub(super) struct LangQuery {
     tag = "notify",
     operation_id = "notify_notice_templates_list",
     summary = "List the texts of notices sent outside the app",
-    description = "One text per notice kind: the org's own when it edited it, else the default in `lang`. Variables: `title`, `due`, `link`, `org`.",
+    description = "One text per notice kind: the org's own when it edited it, else the default in `lang`. Variables: `title`, `due`, `link`, `org`; for `process_late` also `count` and `state`.",
     params(LangQuery),
     responses((status = 200, body = pnex_core::Paginated<NoticeTemplate>)),
     security(("bearer" = [], "org" = []))
@@ -167,7 +167,7 @@ fn known_purpose(purpose: &str) -> Option<Response> {
     tag = "notify",
     operation_id = "notify_notice_templates_set",
     summary = "Edit the text of a notice kind",
-    description = "Saves the org's own text for a notice kind, used in every language instead of the default. Variables: `title`, `due`, `link`, `org`.",
+    description = "Saves the org's own text for a notice kind, used in every language instead of the default. Variables: `title`, `due`, `link`, `org`; for `process_late` also `count` and `state`.",
     params(("purpose" = String, Path, description = "Notice kind, e.g. `proposal_request`")),
     request_body = NoticeTemplateInput,
     responses(
@@ -196,7 +196,8 @@ pub(super) async fn set_notice_template(
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty());
     let sample = serde_json::json!({
-        "title": "T", "due": "2026-01-01 00:00 UTC", "link": "/proposals", "org": "O"
+        "title": "T", "due": "2026-01-01 00:00 UTC", "link": "/proposals", "org": "O",
+        "count": 2, "state": "S"
     });
     if let Err(e) = pnex_notify::render(
         subject.as_deref(),
