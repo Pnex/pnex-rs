@@ -344,6 +344,44 @@ async fn spans_are_attributed_to_persons_without_voice() {
         assert_eq!(st, 204);
         let (st, _) = call(&server, "DELETE", &one, &env.alice, org, None).await;
         assert_eq!(st, 404);
+
+        // A marked person keeps their name from who is not cleared (SEC-139).
+        let hr = Some(json!({ "key": "hr", "name": "HR" }));
+        let (st, m) = call(
+            &server,
+            "POST",
+            "/api/v1/governance/markings",
+            &env.alice,
+            org,
+            hr,
+        )
+        .await;
+        assert_eq!(st, 201, "{m}");
+        for person in [&alice_p, &bob_p] {
+            let marked = format!("/api/v1/ontology/objects/{person}/markings");
+            let hr = Some(json!({ "markings": ["hr"] }));
+            let (st, m) = call(&server, "POST", &marked, &env.alice, org, hr).await;
+            assert!(st < 300, "{st} {m}");
+        }
+        let (st, one) = call(
+            &server,
+            "POST",
+            &path,
+            &env.alice,
+            org,
+            Some(json!({"object_id": alice_p, "spans": spans(&[(60_000, 61_000)])})),
+        )
+        .await;
+        assert!(st < 300, "{st} {one}");
+        for read in [path.clone(), format!("/api/v1/media/{media}/transcript")] {
+            let (st, all) = call(&server, "GET", &read, &env.alice, org, None).await;
+            let text = all.to_string();
+            assert!(st == 200 && text.contains(&alice_p), "{read} {all}");
+            assert!(
+                !text.contains("Alice Martin") && !text.contains("Bob Durand"),
+                "{read} {all}"
+            );
+        }
     })
     .await;
 }
