@@ -1605,6 +1605,9 @@ Choix de Shan. Il précise la granularité « Objet » de D296. Exemple : la ré
 - Un administrateur pose l'attribut dans PneX, sur la fiche du membre (choix de Shan, 2026-12-21). La personne ne peut jamais modifier ses propres attributs.
 - Une politique d'objet cache la ligne. Une politique de propriété cache la valeur. Les deux se combinent.
 - Sans attribut, la personne ne voit pas la ligne.
+- Un propriétaire ou un administrateur de l'org voit toutes les lignes (choix de Shan, 2026-12-21). Pour lui cacher un objet, l'org emploie un marquage (D798).
+- Un objet sans valeur à comparer reste caché aux autres membres (choix de Shan, 2026-12-21). L'écran de la politique donne le nombre de ces objets.
+- La politique est un prédicat SQL dans chaque lecture. La liste d'identifiants des objets marqués (`governance::hidden_objects`) ne suffit pas : une politique peut cacher presque tous les objets d'un type.
 - La propriété que la politique compare doit être une énumération, une référence ou une contrainte nommée, jamais un texte libre. Sinon, celui qui écrit le texte se donne l'accès.
 - Une personne ne peut pas modifier cette propriété pour faire sortir un objet de sa portée ou l'y faire entrer, sauf droit explicite.
 - Le nom d'une propriété cachée reste visible. Si son existence est sensible, il faut un type séparé.
