@@ -114,6 +114,19 @@ async fn checked(
             token,
         });
     }
+    // A rule on a set that does not exist would never fire, and say nothing.
+    if let Some(key) = &input.condition.object_set {
+        let set = crate::services::ontology::object_sets::query_of(db, org_id, key).await;
+        if set
+            .map_err(|e| RuleError::Db(DbErr::Custom(format!("{e:?}"))))?
+            .is_none()
+        {
+            return Err(RuleError::Invalid {
+                field: "condition.object_set".into(),
+                token: "invalid".into(),
+            });
+        }
+    }
     if let Some(p) = &input.propose {
         let unknown = crate::services::ontology::proposals::types_known(
             db,
@@ -313,6 +326,7 @@ pub async fn matching(
     while out.len() < OBJECTS_FOLLOWED {
         let q = OntologyQuery {
             type_key: Some(c.type_key.clone()),
+            object_set: c.object_set.clone(),
             filters: c.filters.clone(),
             limit: Some(QUERY_LIMIT_MAX),
             offset: Some(offset),
@@ -750,7 +764,8 @@ pub async fn replay(
             .await
             .ok()
             .flatten();
-            let complete = history.is_some();
+            // Who was in a set back then is not kept: its members now are replayed.
+            let complete = history.is_some() && c.object_set.is_none();
             let s = crate::services::ontology::schema(db, org_id)
                 .await
                 .map_err(|_| RuleError::NotFound)?;

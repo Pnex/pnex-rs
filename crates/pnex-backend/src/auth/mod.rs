@@ -308,11 +308,26 @@ impl FromRequestParts<AppContext> for OrgContext {
             (org, membership.role, grants)
         };
 
+        // The token of an AI client counts as one on every route, not only through the MCP.
+        // shortcut: a client that asks for no MCP resource looks like the person, until the
+        // access tokens name their client.
+        let ai_client = parts.extensions.get::<McpCall>().is_some()
+            || auth.claims.aud.as_ref().is_some_and(|a| a.is_mcp());
+
         // The engine decides first (iam.md D291): the permission the action
         // registry gives this operation.
         let matched = parts.extensions.get::<axum::extract::MatchedPath>();
         let mut refused = None;
         let decision = match crate::services::iam::operation_of(&parts.method, matched) {
+            // Signing off is an act of a person, whatever rights its AI client holds (SEC-130).
+            Some((op, Access::Org(permission)))
+                if ai_client && pnex_api_contract::exposure::signed_by_a_person(op) =>
+            {
+                refused = Some(permission);
+                Some(crate::services::iam::Decision::Deny(
+                    crate::services::iam::DenyReason::Implicit,
+                ))
+            }
             Some((_, Access::Org(permission))) => {
                 let d = grants.decide(permission);
                 // A service account reads, never the access service, and writes only
@@ -367,11 +382,6 @@ impl FromRequestParts<AppContext> for OrgContext {
             point_in_time_gate(op, parts.uri.query())?;
         }
 
-        // The token of an AI client counts as one on every route, not only through the MCP.
-        // shortcut: a client that asks for no MCP resource looks like the person, until the
-        // access tokens name their client.
-        let ai_client = parts.extensions.get::<McpCall>().is_some()
-            || auth.claims.aud.as_ref().is_some_and(|a| a.is_mcp());
         let performer = match (&auth.service, ai_client) {
             (Some(_), _) => None,
             (None, true) => Some(pnex_core::ontology::schema::Performer::Agent),

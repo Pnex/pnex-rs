@@ -18,7 +18,7 @@ use super::objects::view;
 use super::{invalid, parse_instant, schema, Result};
 use crate::models::_entities::objects;
 
-const DEFAULT_LIMIT: u64 = 50;
+pub(super) const DEFAULT_LIMIT: u64 = 50;
 /// Link types joined to the rows of one query (as the flow node).
 const WITH_LINKS_MAX: usize = 8;
 /// Conditions of a query that reads whole entities: each one walks the links again.
@@ -380,7 +380,7 @@ pub async fn run(
     // A traversal costs more than its page: walk it once for the page and the
     // count, on ids, then read the whole rows of the page only. A plain
     // selection counts and pages faster apart, each from an index.
-    let traversed = !q.traverse.is_empty() || q.resolve_identity;
+    let traversed = !q.traverse.is_empty() || q.resolve_identity || q.object_set.is_some();
     let page = if traversed {
         format!(
             "WITH {with}, page AS MATERIALIZED (\
@@ -392,7 +392,8 @@ pub async fn run(
         format!("WITH {with} SELECT * FROM {last} ORDER BY {order} LIMIT {lim} OFFSET {off}")
     };
     let page = Statement::from_sql_and_values(backend, page, sql.params);
-    let found = match q.resolve_identity {
+    // What a set costs is its author's choice, not the reader's.
+    let found = match q.resolve_identity || q.object_set.is_some() {
         true => rows_timed(db, page).await?,
         false => db.query_all_raw(page).await?,
     };
@@ -400,6 +401,10 @@ pub async fn run(
         Some(r) if traversed => r.try_get("", "total")?,
         None if traversed && offset == 0 => 0,
         // A page past the end has no row to carry the total.
+        _ if q.object_set.is_some() => match rows_timed(db, count_all).await?.first() {
+            Some(r) => r.try_get("", "n")?,
+            None => 0,
+        },
         _ => match db.query_one_raw(count_all).await? {
             Some(r) => r.try_get("", "n")?,
             None => 0,
@@ -482,6 +487,31 @@ pub async fn run(
     })
 }
 
+/// Ids of every object a query selects, sorted, at most `max` + 1; its page is ignored.
+pub(super) async fn every_id(
+    db: &DatabaseConnection,
+    org_id: i64,
+    q: &OntologyQuery,
+    hide: super::redact::Redaction,
+    max: usize,
+) -> Result<Vec<uuid::Uuid>> {
+    let Plan {
+        sql, with, last, ..
+    } = plan(db, org_id, q, hide).await?;
+    let text = format!(
+        "WITH {with} SELECT DISTINCT id FROM {last} ORDER BY id LIMIT {}",
+        max + 1
+    );
+    let postgres = sea_orm::DatabaseBackend::Postgres;
+    let rows = rows_timed(
+        db,
+        Statement::from_sql_and_values(postgres, text, sql.params),
+    )
+    .await?;
+    let ids = rows.iter().map(|r| r.try_get("", "id"));
+    Ok(ids.collect::<std::result::Result<_, _>>()?)
+}
+
 /// Rows of a statement whose cost the caller chooses: it cannot hold a connection for long.
 pub(super) async fn rows_timed(
     db: &DatabaseConnection,
@@ -524,6 +554,36 @@ pub(super) async fn plan(
     q: &OntologyQuery,
     hide: super::redact::Redaction,
 ) -> Result<Plan> {
+    let Some(key) = q.object_set.as_deref().filter(|k| !k.is_empty()) else {
+        return plan_over(db, org_id, q, hide, None).await;
+    };
+    let mut set = super::object_sets::query_of(db, org_id, key)
+        .await?
+        .ok_or_else(|| invalid("object_set", FIELD_INVALID))?;
+    // Refused at its save: a set that names another could name itself.
+    set.object_set = None;
+    // The reader's instant wins over the one kept in the set.
+    if q.as_of.is_some() {
+        (set.as_of, set.valid_at) = (q.as_of.clone(), q.valid_at.clone());
+    }
+    let picked = plan_over(db, org_id, &set, hide.clone(), None)
+        .await
+        .map_err(|e| match e {
+            // A type or a property it names is gone: its own fields mean nothing to the reader.
+            super::OntologyError::Invalid { .. } => invalid("object_set", FIELD_INVALID),
+            other => other,
+        })?;
+    plan_over(db, org_id, q, hide, Some(picked)).await
+}
+
+/// `within_set`: the plan of the set the objects must belong to.
+async fn plan_over(
+    db: &DatabaseConnection,
+    org_id: i64,
+    q: &OntologyQuery,
+    hide: super::redact::Redaction,
+    within_set: Option<Plan>,
+) -> Result<Plan> {
     let s = schema(db, org_id).await?;
     if q.traverse.len() > MAX_HOPS {
         return Err(invalid(
@@ -545,7 +605,18 @@ pub(super) async fn plan(
             return Err(invalid(format!("with_links.{i}"), FIELD_INVALID));
         }
     }
-    let mut sql = Sql { params: Vec::new() };
+    let mut ctes = Vec::new();
+    // The placeholders of the set come first, its own steps stay inside its CTE.
+    let mut sql = match within_set {
+        None => Sql { params: Vec::new() },
+        Some(p) => {
+            ctes.push(format!(
+                "picked AS MATERIALIZED (WITH {} SELECT DISTINCT id FROM {})",
+                p.with, p.last
+            ));
+            p.sql
+        }
+    };
     let org = sql.bind(org_id);
     let at_ts: DateTimeWithTimeZone =
         parse_instant("as_of", q.as_of.as_deref())?.unwrap_or_else(|| chrono::Utc::now().into());
@@ -566,6 +637,9 @@ pub(super) async fn plan(
     let mut start = vec![format!("o.org_id = {org}"), live.clone()];
     if q.skip_erased {
         start.push("o.erased_at IS NULL".into());
+    }
+    if !ctes.is_empty() {
+        start.push("o.id = ANY(ARRAY(SELECT id FROM picked))".into());
     }
     // `cond` on the types where the caller sees the value, false elsewhere.
     let visible = |sql: &mut Sql, cond: String, hidden: Vec<String>| {
@@ -703,7 +777,6 @@ pub(super) async fn plan(
             format!("{}:{WHOLE_MAX}", pnex_core::err_codes::FIELD_MAX_LENGTH),
         ));
     }
-    let mut ctes = Vec::new();
     if whole {
         let sets: Vec<String> = wanted
             .drain(..)

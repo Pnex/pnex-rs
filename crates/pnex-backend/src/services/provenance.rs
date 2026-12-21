@@ -64,7 +64,15 @@ struct Versioned {
     write: &'static str,
 }
 
-const VERSIONED: [Versioned; 18] = [
+const VERSIONED: [Versioned; 19] = [
+    Versioned {
+        kind: "detection_rule",
+        versions: "detection_rule_versions",
+        parent: "rule_id",
+        number: "version_number",
+        parents: "detection_rules",
+        write: "detections:write",
+    },
     Versioned {
         kind: "flow",
         versions: "flow_versions",

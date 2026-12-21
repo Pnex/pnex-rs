@@ -408,6 +408,7 @@ fn Editor(
                                             contact_point: false,
                                             history: None,
                                             transitions: Vec::new(),
+                                            due_hours: Default::default(),
                                             normalize: None,
                                             unique_with: Vec::new(),
                                             normalize_by: None,
@@ -433,10 +434,15 @@ fn Editor(
                     }
                 }
                 if !is_new {
-                    super::transition_rules::DecisionRules {
-                        type_key: def.read().key.clone(),
-                        def: def.read().clone(),
-                        admin,
+                    for (process, name) in crate::pages::processes::keys_of(&def.read()) {
+                        Link {
+                            key: "{process}",
+                            class: "block text-sm text-signal-700 hover:underline",
+                            to: Route::Processes {
+                                id: process.clone(),
+                            },
+                            {t!("process-open", name : name)}
+                        }
                     }
                 }
             }
@@ -1123,6 +1129,7 @@ mod display_tests {
             contact_point: false,
             history: None,
             transitions: Vec::new(),
+            due_hours: Default::default(),
             normalize: None,
             unique_with: Vec::new(),
             normalize_by: None,

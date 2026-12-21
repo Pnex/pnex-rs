@@ -370,7 +370,7 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
     );
     let automation = matches!(route, Route::Flows { .. } | Route::NamedRequests { .. })
         || at(Route::Events {})
-        || matches!(route, Route::Functions { .. })
+        || matches!(route, Route::Functions { .. } | Route::Processes { .. })
         || at(Route::Controls {})
         || at(Route::Notifications {})
         || at(Route::Rules {})
@@ -690,6 +690,16 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                 icon: rsx! {
                     crate::components::icons::Workflow { class: icon }
                 },
+                if crate::state::access::can("ontology:read") {
+                    NavItem {
+                        to: Route::Processes {
+                            id: String::new(),
+                        },
+                        label: t!("process-title"),
+                        active: matches!(route, Route::Processes { .. }),
+                        on_navigate,
+                    }
+                }
                 NavItem {
                     to: Route::Flows { id: String::new() },
                     label: t!("nav-flows"),

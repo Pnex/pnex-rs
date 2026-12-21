@@ -1304,6 +1304,10 @@ pub const OPERATIONS: &[(&str, Access)] = &[
         Access::Org("ontology.schema:write"),
     ),
     (
+        "ontology_object_sets_compare_query",
+        Access::Org("ontology:read"),
+    ),
+    (
         "ontology_object_sets_create",
         Access::Org("ontology.filters:write"),
     ),
@@ -1318,6 +1322,27 @@ pub const OPERATIONS: &[(&str, Access)] = &[
         Access::Org("ontology.filters:write"),
     ),
     ("ontology_packs_list", Access::Org("ontology.schema:read")),
+    (
+        "ontology_processes_create",
+        Access::Org("ontology.schema:write"),
+    ),
+    (
+        "ontology_processes_delete",
+        Access::Org("ontology.schema:delete"),
+    ),
+    (
+        "ontology_processes_get",
+        Access::Org("ontology.schema:read"),
+    ),
+    (
+        "ontology_processes_list",
+        Access::Org("ontology.schema:read"),
+    ),
+    ("ontology_processes_status", Access::Org("ontology:read")),
+    (
+        "ontology_processes_update",
+        Access::Org("ontology.schema:write"),
+    ),
     (
         "ontology_packs_settings_update",
         Access::Org("ontology.schema:write"),
@@ -1338,14 +1363,6 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ),
     ("ontology_types_get", Access::Org("ontology.schema:read")),
     ("ontology_types_list", Access::Org("ontology.schema:read")),
-    (
-        "ontology_types_transition_rules_get",
-        Access::Org("ontology.schema:read"),
-    ),
-    (
-        "ontology_types_transition_rules_set",
-        Access::Org("ontology.schema:write"),
-    ),
     (
         "ontology_types_update",
         Access::Org("ontology.schema:write"),

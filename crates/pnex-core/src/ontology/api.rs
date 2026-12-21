@@ -1,6 +1,8 @@
 //! Wire types of `/api/v1/ontology/*` (D176–D187), shared by the backend,
 //! the UI and the assistant.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
@@ -55,12 +57,79 @@ pub struct TransitionRule {
     pub routing: super::proposal::Routing,
 }
 
-/// The rules of one object type, kept by the org outside the type and its pack.
+/// What the org set on the processes of one object type, kept outside the type and its pack.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct TransitionRules {
+    pub rules: Vec<TransitionRule>,
+    /// Property → state → hours; 0 takes the delay of the pack away.
+    pub due_hours: BTreeMap<String, BTreeMap<String, u32>>,
+}
+
+/// Who decides one step of a process: a transition made by an agent or a flow (D563, D1412).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(deny_unknown_fields)]
-pub struct TransitionRules {
-    pub rules: Vec<TransitionRule>,
+pub struct ProcessDecision {
+    /// The state left; absent: the initial state, at creation.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
+    pub to: String,
+    /// Written at once, with the rights of who makes it.
+    #[serde(default)]
+    pub automatic: bool,
+    /// Steps of people, who is told, reminder, takeover and expiry.
+    #[serde(default, skip_serializing_if = "super::proposal::Routing::is_empty")]
+    pub routing: super::proposal::Routing,
+}
+
+/// The settings of the org for one process (business-automation.md D1481): the process
+/// itself, its states and its transitions, is the enum property of an object type.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct ProcessInput {
+    /// `<type>.<property>`, such as `purchase_request.status`.
+    pub key: String,
+    /// The transitions of agents and flows the org decides of. One not named here waits for
+    /// one person.
+    #[serde(default)]
+    pub decisions: Vec<ProcessDecision>,
+    /// State → hours before an object is late there, in place of the delay of the pack; 0:
+    /// never late.
+    #[serde(default)]
+    pub due_hours: BTreeMap<String, u32>,
+}
+
+/// Where the objects of a process are now.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ProcessStatus {
+    pub key: String,
+    /// Every state, in the order of the type.
+    pub states: Vec<ProcessState>,
+    /// The objects late for the longest, 50 at most.
+    pub late: Vec<LateObject>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ProcessState {
+    pub state: String,
+    pub count: i64,
+    pub late: i64,
+    /// The delay in force, of the org or else of the pack; absent: never late.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub due_hours: Option<u32>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct LateObject {
+    pub object: ObjectRef,
+    pub state: String,
+    /// When it entered the state.
+    #[cfg_attr(feature = "openapi", schema(format = DateTime))]
+    pub since: String,
 }
 
 /// Create (`expected_version` absent) or new version of an org type.
@@ -296,6 +365,10 @@ pub struct PropertyFilter {
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct OntologyQuery {
+    /// Key of an object set of the org (ontology.md D1441): only its objects,
+    /// read with the caller's rights. Everything else here narrows it further.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub object_set: Option<String>,
     /// Start set: objects of this type (all types when absent).
     #[serde(default)]
     pub type_key: Option<String>,

@@ -4,6 +4,7 @@
 
 pub mod action_dialog;
 pub mod add_to_case;
+pub mod batch_action;
 pub mod filter_row;
 pub mod gallery;
 pub mod graph_view;
@@ -14,6 +15,7 @@ pub mod open_case;
 pub mod page_from_template;
 pub mod property_input;
 pub mod ref_search;
+pub mod set_picker;
 
 use dioxus::prelude::*;
 use dioxus_i18n::prelude::i18n;

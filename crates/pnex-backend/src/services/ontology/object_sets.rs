@@ -2,9 +2,10 @@
 //! result: whoever runs it sees their own objects.
 
 use pnex_core::err_codes::{FIELD_INVALID, FIELD_MAX_LENGTH, FIELD_REQUIRED};
+use pnex_core::ontology::api::{OntologyQuery, QUERY_LIMIT_MAX};
 use pnex_core::ontology::object_set::{
-    ObjectSetInput, ObjectSetView, SetShare, SetShareKind, DESCRIPTION_MAX, NAME_MAX,
-    PER_AUTHOR_MAX, SHARES_MAX,
+    ComparePart, CompareQuery, CompareResult, ObjectSetInput, ObjectSetView, SetShare,
+    SetShareKind, COMPARE_MAX, DESCRIPTION_MAX, NAME_MAX, PER_AUTHOR_MAX, SHARES_MAX,
 };
 use pnex_core::ontology::proposal::{Assignee, AssigneeKind};
 use sea_orm::{
@@ -13,6 +14,7 @@ use sea_orm::{
 use serde_json::json;
 use uuid::Uuid;
 
+use super::query::DEFAULT_LIMIT;
 use super::{invalid, proposal_routing, OntologyError, Result};
 
 /// The caller: what they may read and change.
@@ -119,6 +121,25 @@ pub async fn get(db: &DatabaseConnection, who: &Reader, id: Uuid) -> Result<Obje
     Ok(who.view(&row)?)
 }
 
+/// The query of the org's set `key`: anyone in the org may use one.
+pub(crate) async fn query_of(
+    db: &DatabaseConnection,
+    org_id: i64,
+    key: &str,
+) -> Result<Option<OntologyQuery>> {
+    let row = db
+        .query_one_raw(stmt(
+            "SELECT query FROM object_sets WHERE org_id = $1 AND key = $2",
+            vec![org_id.into(), key.into()],
+        ))
+        .await?;
+    row.map(|r| {
+        serde_json::from_value(r.try_get("", "query")?)
+            .map_err(|e| DbErr::Json(e.to_string()).into())
+    })
+    .transpose()
+}
+
 /// What a save stores; running the query is its check.
 async fn checked(
     db: &DatabaseConnection,
@@ -160,6 +181,10 @@ async fn checked(
             .await?;
     }
     let mut query = input.query.clone();
+    // A set that names another could name itself.
+    if input.key.is_some() && query.object_set.is_some() {
+        return Err(invalid("query.object_set", FIELD_INVALID));
+    }
     (query.limit, query.offset) = (Some(1), None);
     super::query::run(db, None, who.org_id, &query, hide).await?;
     query.limit = None;
@@ -277,6 +302,49 @@ pub async fn delete(db: &DatabaseConnection, who: &Reader, id: Uuid) -> Result<(
     ))
     .await?;
     Ok(())
+}
+
+/// What two queries share and what only one of them selects.
+pub async fn compare(
+    db: &DatabaseConnection,
+    org_id: i64,
+    q: &CompareQuery,
+    hide: super::redact::Redaction,
+) -> Result<CompareResult> {
+    let side = async |name: &str, query| {
+        let ids = super::query::every_id(db, org_id, query, hide.clone(), COMPARE_MAX).await?;
+        if ids.len() > COMPARE_MAX {
+            return Err(invalid(name, format!("{FIELD_MAX_LENGTH}:{COMPARE_MAX}")));
+        }
+        Ok(ids)
+    };
+    let (left, right) = (side("left", &q.left).await?, side("right", &q.right).await?);
+    let only = |a: &[Uuid], b: &[Uuid]| -> Vec<Uuid> {
+        let missing = a.iter().filter(|id| b.binary_search(id).is_err());
+        missing.copied().collect()
+    };
+    let (only_left, only_right) = (only(&left, &right), only(&right, &left));
+    let both = left.len() - only_left.len();
+    let part = match q.part {
+        ComparePart::OnlyLeft => only_left.clone(),
+        ComparePart::OnlyRight => only_right.clone(),
+        ComparePart::Both => {
+            let shared = left.iter().filter(|id| right.binary_search(id).is_ok());
+            shared.copied().collect()
+        }
+    };
+    let limit = q.limit.unwrap_or(DEFAULT_LIMIT).clamp(1, QUERY_LIMIT_MAX);
+    Ok(CompareResult {
+        both: both as i64,
+        only_left: only_left.len() as i64,
+        only_right: only_right.len() as i64,
+        ids: part
+            .iter()
+            .skip(q.offset.unwrap_or(0) as usize)
+            .take(limit as usize)
+            .map(Uuid::to_string)
+            .collect(),
+    })
 }
 
 /// A member leaves the org: the filters they kept for themselves go, the others stay

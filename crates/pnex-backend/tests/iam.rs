@@ -382,6 +382,7 @@ async fn call(
     let req = match method {
         "GET" => server.get(path),
         "POST" => server.post(path),
+        "PUT" => server.put(path),
         "PATCH" => server.patch(path),
         "DELETE" => server.delete(path),
         other => panic!("{other}"),
@@ -397,6 +398,56 @@ async fn call(
         status,
         serde_json::from_str(&res.text()).unwrap_or(Value::Null),
     )
+}
+
+/// SEC-130: the token of an AI client signs nothing off, whatever the route and the rights of
+/// the person behind it, who passes the same door.
+#[tokio::test]
+#[serial]
+async fn an_ai_client_signs_nothing_off() {
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    let alice = common::valid_token(
+        &base,
+        "00000000-0000-0000-0000-00000000000a",
+        "alice",
+        "alice@example.com",
+    );
+    let client = common::mint_token(&common::TokenSpec {
+        sub: "00000000-0000-0000-0000-00000000000a".into(),
+        issuer: format!("{base}/auth/v1/"),
+        audience: serde_json::json!(["pnex", "https://pnex.example.com/api/v1/mcp"]),
+        ..Default::default()
+    });
+    let config: RequestConfig = RequestConfigBuilder::new().build();
+    loco_rs::testing::request::request_with_config::<App, _, _>(
+        config,
+        move |server, _ctx| async move {
+            let (_, me) = call(&server, "GET", "/api/v1/user-info", &alice, 0, None).await;
+            let org = me["orgs"][0]["id"].as_i64().unwrap();
+            let ids = regex::Regex::new(r"\{[^}]+\}").unwrap();
+            let mut seen = 0;
+            for (id, (method, path)) in operations() {
+                if !pnex_api_contract::exposure::signed_by_a_person(&id) {
+                    continue;
+                }
+                seen += 1;
+                let method = method.to_uppercase();
+                let path = ids.replace_all(&path, "00000000-0000-0000-0000-000000000001");
+                let body = (method != "GET").then(|| serde_json::json!({}));
+                let (st, r) = call(&server, &method, &path, &client, org, body.clone()).await;
+                assert_eq!(
+                    (st, r["error"].as_str()),
+                    (403, Some("access-denied")),
+                    "{id}: {r}"
+                );
+                let (st, r) = call(&server, &method, &path, &alice, org, body).await;
+                assert_ne!(st, 403, "{id}: {r}");
+            }
+            assert!(seen >= 15, "{seen} operations");
+        },
+    )
+    .await;
 }
 
 /// Lot I3: a custom role adds to the membership role, a deny through a

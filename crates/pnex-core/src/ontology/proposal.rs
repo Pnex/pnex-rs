@@ -355,6 +355,9 @@ pub struct ProposalView {
     #[cfg_attr(feature = "openapi", schema(value_type = Object))]
     pub evidence: Value,
     pub origin: String,
+    /// Name of the flow, the agent or the person `origin` points to, while it exists.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin_name: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub confidence: Option<f64>,
     /// Display name of who decided (never an identifier, R4).

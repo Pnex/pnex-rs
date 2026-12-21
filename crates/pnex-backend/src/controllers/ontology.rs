@@ -13,7 +13,6 @@ use loco_rs::prelude::*;
 use pnex_core::err_codes;
 use pnex_core::ontology::api::{
     LinkClose, LinkInput, LinkTypeInput, LinkUpdate, ObjectInput, ObjectTypeInput, OntologyQuery,
-    TransitionRules,
 };
 use pnex_core::ontology::LinkTypeDef;
 use serde::Deserialize;
@@ -38,10 +37,6 @@ pub fn routes() -> Routes {
             get(get_type).put(update_type).delete(delete_type),
         )
         .add("/types/{key}/versions", get(type_versions))
-        .add(
-            "/types/{key}/transition-rules",
-            get(transition_rules).put(set_transition_rules),
-        )
         .add("/link-types", get(list_link_types).post(create_link_type))
         .add(
             "/link-types/{key}",
@@ -103,8 +98,6 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         update_type,
         delete_type,
         type_versions,
-        transition_rules,
-        set_transition_rules,
         list_link_types,
         create_link_type,
         update_link_type,
@@ -632,59 +625,6 @@ async fn update_type(
         )
         .await,
     )
-}
-
-#[utoipa::path(
-    get,
-    path = "/api/v1/ontology/types/{key}/transition-rules",
-    tag = "ontology",
-    operation_id = "ontology_types_transition_rules_get",
-    summary = "Read who decides the transitions of agents and flows",
-    description = "The rules of the organization for the transitions of the type declared `by` an agent or a flow. A transition without a rule waits for one person.",
-    params(("key" = String, Path, description = "Type key")),
-    responses(
-        (status = 200, body = TransitionRules),
-        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail)
-    ),
-    security(("bearer" = [], "org" = []))
-)]
-async fn transition_rules(
-    State(ctx): State<AppContext>,
-    org: OrgContext,
-    Path(key): Path<String>,
-) -> Result<Response> {
-    reply(onto::transition_rules::get(&ctx.db, org.org.id, &key).await)
-}
-
-#[utoipa::path(
-    put,
-    path = "/api/v1/ontology/types/{key}/transition-rules",
-    tag = "ontology",
-    operation_id = "ontology_types_transition_rules_set",
-    summary = "Choose who decides the transitions of agents and flows",
-    description = "Replaces the rules of the type, for the changes to come: the proposals that wait keep their steps. `automatic` writes at once with the rights of who makes the change; otherwise it becomes a proposal, with the approval steps of `routing`, or decided by one person without any. A rule names a transition declared `by` an agent or a flow that asks for no approval of its own. The setting is kept outside the type: a new version of its pack does not change it. Org owner or admin only, and a person: a machine is refused.",
-    params(("key" = String, Path, description = "Type key")),
-    request_body = TransitionRules,
-    responses(
-        (status = 200, body = TransitionRules),
-        (status = 400, description = "`rules.<n>`: no such transition, or named twice; `routing.<field>`: unknown member, team or role, or an impossible delay", body = crate::openapi::ErrorDetail),
-        (status = 403, description = "`access-denied`, also for a machine", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail)
-    ),
-    security(("bearer" = [], "org" = []))
-)]
-async fn set_transition_rules(
-    State(ctx): State<AppContext>,
-    org: OrgContext,
-    Path(key): Path<String>,
-    Json(new): Json<TransitionRules>,
-) -> Result<Response> {
-    // A machine would give itself the right to decide.
-    if org.performer != Some(pnex_core::ontology::schema::Performer::Human) {
-        return Err(crate::auth::access_denied("ontology.schema:write"));
-    }
-    let done = onto::transition_rules::set(&ctx.db, org.org.id, org.auth.user.id, &key, &new).await;
-    reply(done.map(|()| new))
 }
 
 #[utoipa::path(
@@ -1998,7 +1938,7 @@ async fn close_link(
     tag = "ontology",
     operation_id = "ontology_query",
     summary = "Run an ontology query",
-    description = "Read-only declarative query: selects objects (by type, ids, title text, property filters, label, containment), traverses up to 4 link hops, optionally reads every record of one real entity together (`resolve_identity`), joins the last value of `series` properties and the links of each row (`with_links`), then pages (`limit` up to 500, `offset`). `count` is the total before paging. Any org member.",
+    description = "Read-only declarative query: selects objects (by type, object set of the org, ids, title text, property filters, label, containment), traverses up to 4 link hops, optionally reads every record of one real entity together (`resolve_identity`), joins the last value of `series` properties and the links of each row (`with_links`), then pages (`limit` up to 500, `offset`). `count` is the total before paging. Any org member.",
     request_body = pnex_core::ontology::api::OntologyQuery,
     responses(
         (status = 200, body = pnex_core::ontology::api::QueryResult),
@@ -2014,8 +1954,9 @@ async fn run_query(
     if org.point_in_time() && q.as_of.as_deref().is_none_or(str::is_empty) {
         return Err(crate::auth::as_of_required("as_of"));
     }
-    // Labels and containment are current state: not dated (D900).
-    let undated = q.label.as_deref().is_some_and(|l| !l.trim().is_empty())
+    // Labels, containment and what a set selects are current state: not dated (D900).
+    let undated = q.object_set.is_some()
+        || q.label.as_deref().is_some_and(|l| !l.trim().is_empty())
         || q.within.as_deref().is_some_and(|w| !w.is_empty());
     if org.point_in_time() && undated {
         return Err(crate::auth::as_of_unsupported());

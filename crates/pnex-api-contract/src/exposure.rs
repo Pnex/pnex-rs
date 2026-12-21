@@ -337,10 +337,12 @@ pub const EXPOSED: &[&str] = &[
     "ontology_link_types_create",
     "ontology_link_types_list",
     "ontology_link_types_update",
+    "ontology_object_sets_compare_query",
     "ontology_object_sets_create",
     "ontology_object_sets_get",
     "ontology_object_sets_list",
     "ontology_object_sets_update",
+    "ontology_processes_status",
     "ontology_objects_bindings",
     "ontology_objects_changes",
     "ontology_objects_evidence",
@@ -568,6 +570,13 @@ pub const EXPOSED: &[&str] = &[
     "qr_tags_for_object",
     "qr_tags_link",
 ];
+
+/// An act of a person: the token of an AI client is refused on it, on REST too (SEC-130).
+pub fn signed_by_a_person(operation: &str) -> bool {
+    EXCLUDED
+        .iter()
+        .any(|(why, ops)| why.starts_with("sign-off:") && ops.contains(&operation))
+}
 
 /// Operations never served as tools, grouped by reason.
 pub const EXCLUDED: &[(&str, &[&str])] = &[
@@ -863,8 +872,11 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "manifests_apply",
             "manifests_approvals_get",
             "manifests_approvals_set",
-            "ontology_types_transition_rules_get",
-            "ontology_types_transition_rules_set",
+            "ontology_processes_create",
+            "ontology_processes_delete",
+            "ontology_processes_get",
+            "ontology_processes_list",
+            "ontology_processes_update",
             "proposals_decide",
             "proposals_routing_update",
         ],

@@ -4,11 +4,13 @@
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
+use pnex_core::ontology::api::ObjectTypeView;
 use pnex_core::ontology::page_render::text;
 use pnex_core::ontology::proposal::{
     ApprovalView, AssigneeKind, AssigneeView, DecisionKind, ProposalKind, ProposalStatus,
     ProposalView,
 };
+use pnex_core::ontology::{PropertyDef, PropertyKind};
 
 use crate::api;
 use crate::app::Route;
@@ -16,6 +18,7 @@ use crate::components::crud::form::FormDialog;
 use crate::components::crud::pager::ListPager;
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
+use crate::components::ontology::{tr, type_label_of, value_label};
 use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_HELP, FIELD_LABEL, INPUT};
 use crate::state::access::can;
 use crate::state::toasts;
@@ -26,6 +29,49 @@ pub fn label(prefix: &str, value: &str) -> String {
     dioxus_i18n::prelude::i18n()
         .try_translate(&format!("{prefix}-{value}"))
         .unwrap_or_else(|_| value.to_string())
+}
+
+/// Who filed a proposal, in words; the raw origin when nothing it points to is left.
+pub fn origin_label(p: &ProposalView) -> String {
+    let Some(name) = p.origin_name.clone().filter(|n| !n.trim().is_empty()) else {
+        return p.origin.clone();
+    };
+    match p.origin.split(':').next() {
+        Some("flow") => t!("proposals-origin-flow", name : name).to_string(),
+        Some("agent") => t!("proposals-origin-agent", name : name).to_string(),
+        Some("assistant") => t!("proposals-origin-assistant", name : name).to_string(),
+        _ => name,
+    }
+}
+
+/// Each value shown of a proposal: its name, the value it replaces, the value proposed, in
+/// the words of the type when it is known.
+pub fn value_rows(p: &ProposalView, types: &[ObjectTypeView]) -> Vec<(String, String, String)> {
+    let def = matches!(
+        p.kind,
+        ProposalKind::ObjectCreate | ProposalKind::ObjectUpdate
+    )
+    .then(|| types.iter().find(|t| t.def.key == p.type_key))
+    .flatten();
+    let shown = |prop: Option<&PropertyDef>, v: &serde_json::Value| match (prop, v.as_str()) {
+        (Some(d), Some(s)) if matches!(d.kind, PropertyKind::Enum { .. }) => value_label(d, s),
+        _ => text(v),
+    };
+    shown_values(p)
+        .iter()
+        .map(|(k, v)| {
+            let prop = def.and_then(|t| t.def.properties.iter().find(|d| &d.key == k));
+            let was = p
+                .changes
+                .iter()
+                .find(|c| &c.key == k)
+                .map(|c| &c.before)
+                .filter(|b| !b.is_null())
+                .map_or_else(|| "—".into(), |b| shown(prop, b));
+            let name = prop.map_or_else(|| k.replace('_', " "), |d| tr(&d.name, &d.names));
+            (name, was, shown(prop, v))
+        })
+        .collect()
 }
 
 /// The evidence of a proposal, one line each. It is untrusted text (a site, a model): shown
@@ -78,6 +124,8 @@ pub fn ProposalsTable(
             api::proposals::page(status.as_str(), q, p).await
         }
     });
+    // Their names only: without them the keys are shown.
+    let types = use_resource(|| async { api::ontology::types().await.unwrap_or_default() });
     let can_decide = can("proposals:decide") && status == ProposalStatus::Proposed;
     let (state, list, count) = match &*rows.read() {
         None => (None, Vec::new(), 0),
@@ -97,18 +145,24 @@ pub fn ProposalsTable(
     };
     // Reject with a reason, or accept with corrected values.
     let mut dialog = use_signal(|| None::<(ProposalView, DecisionKind)>);
+    let for_what = types.read().clone().unwrap_or_default();
+    let for_values = for_what.clone();
     let mut columns = vec![
-        Column::new(t!("proposals-col-what").to_string(), |p: &ProposalView| {
-            let kind = label("proposals-kind", p.kind.as_str());
-            let gate = gate_note(p);
-            rsx! {
-                span { class: "font-medium text-ink", "{kind}" }
-                span { class: "ml-1 font-mono text-xs text-slate", "{p.type_key}" }
-                if let Some(g) = gate {
-                    span { class: "mt-1 block text-xs text-amber-800", "{g}" }
+        Column::new(
+            t!("proposals-col-what").to_string(),
+            move |p: &ProposalView| {
+                let kind = label("proposals-kind", p.kind.as_str());
+                let of = type_label_of(&for_what, &p.type_key);
+                let gate = gate_note(p);
+                rsx! {
+                    span { class: "font-medium text-ink", "{kind}" }
+                    span { class: "ml-1 text-xs text-slate", "{of}" }
+                    if let Some(g) = gate {
+                        span { class: "mt-1 block text-xs text-amber-800", "{g}" }
+                    }
                 }
-            }
-        }),
+            },
+        ),
         Column::new(
             t!("proposals-col-objects").to_string(),
             |p: &ProposalView| {
@@ -131,10 +185,10 @@ pub fn ProposalsTable(
         ),
         Column::new(
             t!("proposals-col-values").to_string(),
-            |p: &ProposalView| {
-                let pairs: Vec<String> = shown_values(p)
-                    .iter()
-                    .map(|(k, v)| format!("{}: {}", k.replace('_', " "), text(v)))
+            move |p: &ProposalView| {
+                let pairs: Vec<String> = value_rows(p, &for_values)
+                    .into_iter()
+                    .map(|(name, _, now)| format!("{name}: {now}"))
                     .collect();
                 let evidence = evidence_lines(p);
                 rsx! {
@@ -152,8 +206,9 @@ pub fn ProposalsTable(
                     .confidence
                     .map(|c| format!(" · {c:.0}"))
                     .unwrap_or_default();
+                let origin = origin_label(p);
                 rsx! {
-                    span { class: "font-mono text-xs text-slate", "{p.origin}{confidence}" }
+                    span { class: "text-xs text-slate", title: "{p.origin}", "{origin}{confidence}" }
                 }
             },
         ),

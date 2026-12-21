@@ -1,0 +1,7 @@
+apiVersion: pnex.io/v1
+kind: Process
+metadata: { name: pump_unit.upkeep }
+spec:
+  decisions:
+    - { from: asked, to: planned, automatic: true }
+  due_hours: { asked: 48 }

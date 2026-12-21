@@ -319,12 +319,21 @@ async fn decision_rules_follow_a_renamed_value() {
         };
         let docs = [json!({ "state": "open" })];
         seed(&server, &alice, org, props("open"), &docs).await;
-        let path = format!("{TYPE}/transition-rules");
-        let rules = json!({ "rules": [
-            { "property": "state", "from": "open", "to": "sent", "routing": { "expires_in_s": 172800 } },
-            { "property": "state", "from": "sent", "to": "done", "automatic": true }
+        let process = format!("{}.state", TYPE.rsplit('/').next().unwrap());
+        let path = format!("/api/v1/ontology/processes/{process}");
+        let rules = json!({ "key": process, "due_hours": { "open": 24, "sent": 48 }, "decisions": [
+            { "from": "open", "to": "sent", "routing": { "expires_in_s": 172800 } },
+            { "from": "sent", "to": "done", "automatic": true }
         ] });
-        let (st, e) = call(&server, "PUT", &path, &alice, org, Some(rules)).await;
+        let (st, e) = call(
+            &server,
+            "POST",
+            "/api/v1/ontology/processes",
+            &alice,
+            org,
+            Some(rules),
+        )
+        .await;
         assert!(st < 300, "{e}");
         let body = json!({ "def": pump(props("new")), "expected_version": 1, "conversions": [
             { "property": "state", "op": "map", "values": { "open": "new" } }
@@ -332,7 +341,8 @@ async fn decision_rules_follow_a_renamed_value() {
         let (st, e) = call(&server, "PUT", TYPE, &alice, org, Some(body)).await;
         assert_eq!(st, 200, "{e}");
         let (_, r) = call(&server, "GET", &path, &alice, org, None).await;
-        let rules = r["rules"].as_array().unwrap();
+        assert_eq!(r["due_hours"], json!({ "new": 24, "sent": 48 }), "{r}");
+        let rules = r["decisions"].as_array().unwrap();
         assert_eq!((rules.len(), &rules[0]["from"]), (1, &json!("new")), "{r}");
     })
     .await;

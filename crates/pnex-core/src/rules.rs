@@ -82,6 +82,9 @@ pub struct RuleCondition {
     pub type_key: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub filters: Vec<PropertyFilter>,
+    /// Key of an object set of the org: only its objects (ontology.md D1441).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub object_set: Option<String>,
     // ── series, silence ──
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub device_id: String,
@@ -184,6 +187,9 @@ impl RuleInput {
                 }
                 if c.filters.len() > FILTERS_MAX || c.filters.iter().any(|f| !key_ok(&f.key)) {
                     return Some(("condition.filters", "invalid".into()));
+                }
+                if c.object_set.as_deref().is_some_and(|k| !key_ok(k)) {
+                    return Some(("condition.object_set", "invalid".into()));
                 }
             }
             RuleKind::Series => {

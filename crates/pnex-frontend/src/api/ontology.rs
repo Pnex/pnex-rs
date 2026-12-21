@@ -3,9 +3,9 @@
 use pnex_core::ontology::api::{
     ChangeView, LinkClose, LinkInput, LinkTypeView, LinkView, Neighborhood, ObjectImpact,
     ObjectInput, ObjectPath, ObjectTypeInput, ObjectTypeVersionView, ObjectTypeView, ObjectView,
-    OntologyQuery, PackView, QueryResult, SeriesView, TransitionRules,
+    OntologyQuery, PackView, ProcessInput, ProcessStatus, QueryResult, SeriesView,
 };
-use pnex_core::ontology::object_set::{ObjectSetInput, ObjectSetView};
+use pnex_core::ontology::object_set::{CompareQuery, CompareResult, ObjectSetInput, ObjectSetView};
 use pnex_core::ontology::LinkTypeDef;
 use reqwest::Method;
 
@@ -50,18 +50,32 @@ pub async fn type_versions(key: &str) -> Result<Vec<ObjectTypeVersionView>, ApiE
     client::request_all(&format!("{BASE}/types/{}/versions", urlencode(key))).await
 }
 
-/// Who decides the transitions made by agents and flows (D1412).
-pub async fn transition_rules(key: &str) -> Result<TransitionRules, ApiError> {
-    let path = format!("{BASE}/types/{}/transition-rules", urlencode(key));
-    client::request(Method::GET, &path, None).await
+/// The processes the org set something on (D1481).
+pub async fn processes() -> Result<Vec<ProcessInput>, ApiError> {
+    client::request_all(&format!("{BASE}/processes")).await
 }
 
-pub async fn set_transition_rules(
-    key: &str,
-    new: &TransitionRules,
-) -> Result<TransitionRules, ApiError> {
-    let path = format!("{BASE}/types/{}/transition-rules", urlencode(key));
-    client::request(Method::PUT, &path, body(new)).await
+/// `exists`: the process already has settings.
+pub async fn save_process(new: &ProcessInput, exists: bool) -> Result<ProcessInput, ApiError> {
+    let (method, path) = match exists {
+        true => (
+            Method::PUT,
+            format!("{BASE}/processes/{}", urlencode(&new.key)),
+        ),
+        false => (Method::POST, format!("{BASE}/processes")),
+    };
+    client::request(method, &path, body(new)).await
+}
+
+pub async fn delete_process(key: &str) -> Result<Option<()>, ApiError> {
+    let path = format!("{BASE}/processes/{}", urlencode(key));
+    client::request_opt(Method::DELETE, &path, None).await
+}
+
+/// How many objects are in each state of a process, and which are late.
+pub async fn process_status(key: &str) -> Result<ProcessStatus, ApiError> {
+    let path = format!("{BASE}/processes/{}/status", urlencode(key));
+    client::request(Method::GET, &path, None).await
 }
 
 pub async fn create_outbox_consumer(
@@ -145,6 +159,11 @@ pub async fn save_object_set(
         None => (Method::POST, format!("{BASE}/object-sets")),
     };
     client::request(method, &path, body(input)).await
+}
+
+pub async fn compare(q: &CompareQuery) -> Result<CompareResult, ApiError> {
+    let path = format!("{BASE}/object-sets/compare/query");
+    client::request(Method::POST, &path, body(q)).await
 }
 
 pub async fn delete_object_set(id: &str) -> Result<Option<()>, ApiError> {

@@ -32,6 +32,16 @@ fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
 const COLUMNS: &str = "p.id, p.kind, p.status, p.type_key, p.target_id, p.source_id, \
      p.link_target_id, p.title, p.vals, p.base_version, p.evidence, p.refs, p.origin, \
      p.confidence, p.reason, p.applied, p.decided_at, p.created_at, u.full_name AS decider, \
+     CASE split_part(p.origin, ':', 1) \
+       WHEN 'flow' THEN (SELECT f.name FROM flows f WHERE f.org_id = p.org_id \
+         AND f.id::text = split_part(split_part(p.origin, ':', 2), '@', 1)) \
+       WHEN 'agent' THEN (SELECT a.name FROM agents a WHERE a.org_id = p.org_id \
+         AND a.id::text = split_part(p.origin, ':', 2)) \
+       WHEN 'assistant' THEN (SELECT w.full_name FROM users w JOIN organization_members m ON m.user_id = w.id \
+         AND m.org_id = p.org_id WHERE w.id::text = split_part(p.origin, ':', 2)) \
+       WHEN 'manual' THEN (SELECT w.full_name FROM users w JOIN organization_members m ON m.user_id = w.id \
+         AND m.org_id = p.org_id WHERE w.id::text = split_part(p.origin, ':', 2)) \
+     END AS origin_name, \
      p.assignee_kind, p.assignee_ref, p.due_at, p.expires_at, p.escalated_at, p.approval, \
      p.before";
 
@@ -546,6 +556,7 @@ async fn views<C: ConnectionTrait>(
                     .unwrap_or_default(),
                 evidence: r.try_get("", "evidence").unwrap_or(Value::Null),
                 origin: text(r, "origin")?,
+                origin_name: text(r, "origin_name"),
                 confidence: r.try_get::<Option<f64>>("", "confidence").ok().flatten(),
                 decided_by: text(r, "decider"),
                 decided_at: at("decided_at"),

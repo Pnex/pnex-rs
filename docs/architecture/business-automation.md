@@ -72,7 +72,7 @@ Un accord se demande par `approval` (D1062, D1064), quel que soit l'exécutant. 
 
 Le mode est un réglage de l'org (D1412). Il n'est écrit ni dans le pack, ni dans le flow (`proposals.md` §7). Sans réglage, une personne décide. Le doute d'une machine va toujours à une personne.
 
-L'org règle le mode sur la page du type, section « Qui décide », pour chaque transition `by: agent` ou `by: flow` :
+L'org règle le mode sur la page du processus (§3.3) ou en YAML, pour chaque transition `by: agent` ou `by: flow` :
 
 - **Automatique** : la transition s'écrit tout de suite, avec les droits de son auteur.
 - **Une personne** : la transition devient une proposition. Ce mode est le défaut.
@@ -100,14 +100,30 @@ Un pipeline recopie l'état d'une source (D998). Par défaut, cette copie ne dé
 
 ### 3.3 Vue processus
 
-Une seule vue sert à concevoir le processus et à le piloter :
+Une seule vue sert à régler le processus et à le piloter :
 
-- Le diagramme d'états montre une icône par exécutant et le mode sur chaque flèche.
-- Chaque état montre le nombre d'objets en cours, en retard (`due_at` passé) et en escalade.
-- Un clic sur un état ouvre la liste de ses objets.
-- Un clic sur un objet ouvre sa trace (`object_transition_trace`, D1065).
+- Elle montre les états de haut en bas. Sous chaque état, elle montre les étapes qui en partent, leur exécutant et qui décide.
+- Chaque état montre ses objets, ceux en retard et le délai.
+- Une liste donne les 50 objets en retard depuis le plus longtemps. Un clic ouvre l'objet.
+- Un objet que le lecteur ne peut pas lire n'est pas compté.
 
-L'éditeur écrit la déclaration des transitions du pack. Il ne crée pas de deuxième modèle.
+Un processus est une propriété à choix dont les transitions sont déclarées. La vue ne crée pas de deuxième modèle. Les états et les transitions se changent dans le pack ou dans le YAML du type.
+
+La vue est dans le menu Automatisation, entrée « Processus » (D1480). Elle liste les processus de l'org, puis elle ouvre celui que la personne choisit.
+
+**Tout processus s'écrit en YAML (D1481).** PNeX ne contient aucun processus propre à une tâche. Un processus relie des objets qui existent déjà dans le système. Chacun a son manifeste (`api.md` §3.5) :
+
+| Manifeste | Ce qu'il dit | État |
+|---|---|---|
+| `ObjectType` | États, transitions, exécutants, délai proposé | codé |
+| `Process` | Réglages de l'org : qui décide, délai de chaque état | codé |
+| `Flow`, `Agent`, `Instruction` | Ce que fait chaque machine | codé |
+
+Le manifeste `Process` n'ajoute pas de modèle : il écrit les réglages de D1412 et les délais (exemple : §6.4). L'interface et le YAML écrivent le même réglage. Seule une personne l'applique, ou une proposition qu'une personne accepte (D1355).
+
+**Retard (D1482).** Le pack propose un délai par état. L'org peut le changer, et sa valeur reste quand le pack change de version. Un état sans délai n'est jamais en retard. La valeur `0` de l'org enlève le délai du pack.
+
+Le retard se compte depuis l'entrée dans l'état (`object_transition_trace`, D1065). Un objet plus ancien que cette trace compte depuis sa création. Le retard s'affiche. Il n'envoie pas encore de rappel.
 
 ### 3.4 Exposition d'un flow
 
@@ -246,6 +262,9 @@ Statut : proposées le 2026-12-19, aucune codée. Les réponses de Shan (§5.1) 
 | **D1434** | BA18 | Un connecteur compte seulement s'il est vérifié. |
 | **D1435** | BA19 | SSO SAML et SCIM ouvrent l'entrée des grands comptes. |
 | **D1436** | BA20 | « Décris ta tâche » produit une proposition, jamais un déploiement direct. |
+| **D1480** | — | La vue processus est une entrée du menu Automatisation (Shan, 2026-12-20). |
+| **D1481** | — | Un processus est générique et s'écrit en YAML, avec les objets du système (Shan, 2026-12-20). |
+| **D1482** | — | Le pack propose le délai d'un état, l'org peut le changer (Shan, 2026-12-20). |
 
 ### 5.1 Réponses de Shan (2026-12-19)
 
@@ -324,6 +343,33 @@ Ces commandes complètent celles de `hub.md` §6.
 | `pnex kit publish` | Publie sur un tap public ou privé |
 | `pnex kit install`, `pnex kit bind` | Installe le kit, puis lie ses slots chez le client |
 
+### 6.4 Réglages d'un processus
+
+| Route | Permission | MCP |
+|---|---|---|
+| `GET /api/v1/ontology/processes`, `/{key}` | `ontology.schema:read` | exclu |
+| `POST`, `PUT`, `DELETE` sur les mêmes | `ontology.schema:write`, `ontology.schema:delete` pour `DELETE`, une personne seulement | exclu |
+| `GET /api/v1/ontology/processes/{key}/status` | `ontology:read` | exposé |
+
+Le pack écrit `due_hours` à côté de `transitions`, sur la propriété.
+
+```yaml
+apiVersion: pnex.io/v1
+kind: Process
+metadata:
+  name: purchase_request.status      # type et propriété de l'état
+spec:
+  decisions:
+    - { from: requested, to: qualified, automatic: true }
+    - from: approved
+      to: ordered
+      routing:
+        approval:
+          - { who: { kind: role, ref: admin } }
+          - { who: { kind: role, ref: owner } }
+  due_hours: { qualified: 48 }       # remplace le délai du pack
+```
+
 ## 7. Reste à faire
 
 | Lot | Contenu | Dépend de |
@@ -334,11 +380,11 @@ Ces commandes complètent celles de `hub.md` §6.
 | BA-L3 | Premier pack à transitions : bon de travail de maintenance | BA-L1, BA-L2 |
 | BA-L4 | Nœuds `api_in` et `api_out` (modes, mapping d'appel, `waiting_human`, callback, flux SSE), raccourci « Exposer cette requête » | BA-L0 |
 | BA-L4b | Raccourcis modèle et agent, nœud agent à périmètre d'ontologie | BA-L4 |
-| BA-L5 | Vue processus | BA-L3 |
+| BA-L5 | **Codé** (2026-12-20), avant BA-L2 au choix de Shan : vue processus, manifeste `Process`, délai par état (D1480–D1482). Reste : délais dans les packs, objets d'un état en un clic, rappel d'un retard | BA-L1 |
 | BA-L6 | Kits P1–P3 de `hub.md` et ontologie commune | BA-L3 |
 | BA-L7 | Exposition par MCP | BA-L4 |
 | BA-L8 | Connecteurs vérifiés prioritaires | — |
 | BA-L9 | SAML, SCIM, export d'audit | — |
 | BA-L10 | « Décris ta tâche » | BA-L6 |
 
-Une question reste ouverte : une personne peut-elle faire une transition `by: agent` ou `by: flow` ? Le code l'accepte.
+Une personne peut faire à la main une transition `by: agent` ou `by: flow` (choix de Shan, 2026-12-20). L'historique garde qui l'a faite.

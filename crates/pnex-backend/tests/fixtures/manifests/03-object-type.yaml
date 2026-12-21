@@ -5,3 +5,12 @@ spec:
   name: Pump
   properties:
     - { key: flow_rate, name: Flow rate, kind: number }
+    - key: upkeep
+      name: Upkeep
+      kind: enum
+      values: [asked, planned, done]
+      transitions:
+        - { to: asked }
+        - { from: asked, to: planned, by: agent }
+        - { from: planned, to: done }
+      due_hours: { asked: 24 }

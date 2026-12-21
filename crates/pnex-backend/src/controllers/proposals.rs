@@ -355,11 +355,9 @@ async fn decide(
         Ok(p) => (p.kind, !p.approval.is_empty()),
         Err(e) => return onto_error(e),
     };
-    // The inbox is for people: an AI client never decides, and no machine gives an approval
-    // asked of a person.
-    use pnex_core::ontology::schema::Performer;
-    let person = org.performer == Some(Performer::Human);
-    if !person && (steps || org.performer == Some(Performer::Agent)) {
+    // No access key gives an approval asked of a person; `OrgContext` refused AI clients.
+    let person = org.performer == Some(pnex_core::ontology::schema::Performer::Human);
+    if steps && !person {
         return onto_error(OntologyError::ProposalNotApprover);
     }
     // Approvers approve what was proposed: corrected values would be a new proposal (D1064).

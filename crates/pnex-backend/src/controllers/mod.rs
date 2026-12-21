@@ -85,6 +85,7 @@ pub mod pagination;
 pub mod pins;
 pub mod pipelines;
 pub mod pois;
+pub mod processes;
 pub mod proposals;
 pub mod public_tours;
 pub mod qr_tags;

@@ -290,6 +290,52 @@ async fn a_filter_is_shared_and_a_set_belongs_to_the_org() {
                 "an admin changes a set: {e}"
             );
 
+            // Two queries side by side.
+            let mut ids = Vec::new();
+            for title in ["North", "South", "Northeast"] {
+                let site = json!({ "type_key": "test_site", "title": title, "properties": {} });
+                let (st, o) = call(&server, "POST", "/api/v1/ontology/objects", &alice, org, Some(site)).await;
+                assert_eq!(st, 201, "{o}");
+                ids.push(o["id"].clone());
+            }
+            let text = |t: &str| json!({ "type_key": "test_site", "text": t });
+            for (part, shown) in [("both", &ids[2]), ("only_left", &ids[0]), ("only_right", &ids[1])] {
+                let body = json!({ "left": text("north"), "right": { "type_key": "test_site", "ids": [ids[1], ids[2]] }, "part": part });
+                let (st, r) = call(&server, "POST", &format!("{SETS}/compare/query"), &dave, org, Some(body)).await;
+                assert_eq!(st, 200, "{r}");
+                assert_eq!(r, json!({ "both": 1, "only_left": 1, "only_right": 1, "ids": [shown] }));
+            }
+
+            // A query starts from a set of the org, then narrows it.
+            let north = filter("North", json!({ "key": "north", "query": text("north") }));
+            let (st, e) = call(&server, "POST", SETS, &bob, org, north).await;
+            assert_eq!(st, 201, "{e}");
+            let query = "/api/v1/ontology/query";
+            for (body, want) in [
+                (json!({ "object_set": "north" }), vec![&ids[0], &ids[2]]),
+                (json!({ "object_set": "north", "text": "east" }), vec![&ids[2]]),
+                (json!({ "object_set": "north", "ids": [ids[1]] }), vec![]),
+            ] {
+                let (st, r) = call(&server, "POST", query, &dave, org, Some(body)).await;
+                assert_eq!((st, &r["count"]), (200, &json!(want.len())), "{r}");
+                let got: Vec<_> = r["rows"].as_array().unwrap().iter().map(|o| &o["object"]["id"]).collect();
+                assert_eq!(got, want);
+            }
+            let total = json!({ "query": { "object_set": "north" }, "metrics": [{ "key": "n", "op": "count" }] });
+            let (st, r) = call(&server, "POST", "/api/v1/ontology/aggregate/query", &dave, org, Some(total)).await;
+            assert_eq!((st, &r["groups"][0]["values"]["n"]["value"]), (200, &json!(2.0)), "{r}");
+            let lost = Some(json!({ "object_set": "no_such_set" }));
+            let (st, e) = call(&server, "POST", query, &dave, org, lost).await;
+            assert_eq!(st, 400, "{e}");
+            let chain = filter("Chain", json!({ "key": "chain", "query": { "object_set": "north" } }));
+            let (st, e) = call(&server, "POST", SETS, &bob, org, chain).await;
+            assert_eq!(st, 400, "a set names no other set: {e}");
+            let rule = |set: &str| json!({ "name": format!("New in {set}"), "condition": { "kind": "objects", "type_key": "test_site", "object_set": set } });
+            let (st, e) = call(&server, "POST", "/api/v1/rules", &alice, org, Some(rule("north"))).await;
+            assert!(st == 200 || st == 201, "{st} {e}");
+            let (st, e) = call(&server, "POST", "/api/v1/rules", &alice, org, Some(rule("no_such_set"))).await;
+            assert_eq!(st, 400, "{e}");
+
             // Another org reads nothing of it.
             let (_, other) = (0, me(bob.clone()).await);
             let home = other["orgs"]
@@ -308,7 +354,7 @@ async fn a_filter_is_shared_and_a_set_belongs_to_the_org() {
             let path = format!("/api/v1/orgs/{org}/members/{}", id_of("bob"));
             let (st, e) = call(&server, "DELETE", &path, &alice, org, None).await;
             assert_eq!(st, 204, "{e}");
-            assert_eq!(names(&server, &alice, org).await, ["renamed", "Sites"]);
+            assert_eq!(names(&server, &alice, org).await, ["North", "renamed", "Sites"]);
             let (st, _) = call(
                 &server,
                 "PUT",
@@ -323,7 +369,7 @@ async fn a_filter_is_shared_and_a_set_belongs_to_the_org() {
             assert_eq!((st, &taken["mine"]), (200, &json!(true)), "{taken}");
             let (st, _) = call(&server, "DELETE", &shared_path, &alice, org, None).await;
             assert_eq!(st, 204);
-            assert!(names(&server, &dave, org).await == ["Sites"]);
+            assert!(names(&server, &dave, org).await == ["North", "Sites"]);
         },
     )
     .await;

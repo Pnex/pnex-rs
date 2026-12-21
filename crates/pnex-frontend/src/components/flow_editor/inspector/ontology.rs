@@ -2,6 +2,7 @@ use super::helpers::*;
 use super::*;
 
 use crate::components::ontology::object_key::ObjectKeyFields;
+use crate::components::ontology::set_picker::SetPicker;
 use crate::components::ui::FIELD_LABEL;
 use pnex_core::ontology::external::EXTERNAL_KEY_PREFIX;
 use pnex_core::ontology::flow::{
@@ -73,6 +74,7 @@ pub(super) fn OntologyQueryForm(
     let mut p4 = patch.clone();
     let mut p5 = patch.clone();
     let mut p6 = patch.clone();
+    let mut p7 = patch.clone();
     rsx! {
         div { class: "space-y-3",
             p { class: "text-xs text-gray-500", {t!("flows-ontology-query-help")} }
@@ -83,7 +85,12 @@ pub(super) fn OntologyQueryForm(
                 disabled: !can_write,
                 onchange: move |e| {
                     let v = e.value();
-                    p1(Box::new(move |c| c.object_type = v));
+                    p1(
+                        Box::new(move |c| {
+                            c.object_type = v;
+                            c.object_set = None;
+                        }),
+                    );
                 },
                 option { value: "", selected: initial.object_type.is_empty(), "—" }
                 for (k, label) in choices {
@@ -93,6 +100,15 @@ pub(super) fn OntologyQueryForm(
                         selected: k == initial.object_type,
                         "{label}"
                     }
+                }
+            }
+            if !initial.object_type.is_empty() {
+                SetPicker {
+                    id: "ontology-query-set",
+                    type_key: initial.object_type.clone(),
+                    value: initial.object_set.clone(),
+                    disabled: !can_write,
+                    on_pick: move |k| p7(Box::new(move |c| c.object_set = k)),
                 }
             }
             label { class: FIELD_LABEL, {t!("flows-ontology-filters")} }
@@ -263,7 +279,12 @@ pub(super) fn OntologyAggregateForm(
                 disabled: !can_write,
                 onchange: move |e| {
                     let v = e.value();
-                    save(Box::new(move |c| c.object_type = v));
+                    save(
+                        Box::new(move |c| {
+                            c.object_type = v;
+                            c.object_set = None;
+                        }),
+                    );
                 },
                 option { value: "", selected: initial.object_type.is_empty(), "—" }
                 for (k, label) in choices {
@@ -273,6 +294,15 @@ pub(super) fn OntologyAggregateForm(
                         selected: k == initial.object_type,
                         "{label}"
                     }
+                }
+            }
+            if !initial.object_type.is_empty() {
+                SetPicker {
+                    id: "ontology-aggregate-set",
+                    type_key: initial.object_type.clone(),
+                    value: initial.object_set.clone(),
+                    disabled: !can_write,
+                    on_pick: move |k| save(Box::new(move |c| c.object_set = k)),
                 }
             }
             JsonList {

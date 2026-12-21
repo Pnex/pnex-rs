@@ -469,10 +469,11 @@ impl<'a> Org<'a> {
     }
 
     /// The org's own objects of a kind; those of a pack belong to the pack,
-    /// the managed roles to PNeX.
+    /// the managed roles to PNeX. One without a name cannot be in a file.
     pub fn list(&mut self, shape: &Shape) -> Result<Vec<Value>> {
         let mut rows = self.rows(shape)?;
         rows.retain(|r| r["pack"].is_null() && r["pack_key"].is_null() && r["managed"] != true);
+        rows.retain(|r| shape.name_of(r).is_some());
         Ok(rows)
     }
 
@@ -898,12 +899,15 @@ fn reader(schema: &str) -> Option<fn(&Value) -> Option<Value>> {
         "MissionSpec" => via::<c::browser_agent::MissionSpec>,
         "NamedParam" => via::<c::named_query::NamedParam>,
         "ObjectSetDef" => via::<c::apps::ObjectSetDef>,
+        "OntologyQuery" => via::<c::ontology::api::OntologyQuery>,
         "OutpostApproval" => via::<c::outposts::OutpostApproval>,
+        "ProcessDecision" => via::<c::ontology::api::ProcessDecision>,
         "PropertyDef" => via::<c::ontology::PropertyDef>,
         "QueryPaging" => via::<c::named_query::QueryPaging>,
         "RestSettings" => via::<c::connectors::RestSettings>,
         "RuleCondition" => via::<c::rules::RuleCondition>,
         "RuleProposal" => via::<c::rules::RuleProposal>,
+        "SetShare" => via::<c::ontology::object_set::SetShare>,
         "StreamDetection" => via::<c::detection::StreamDetection>,
         "TourDoc" => via::<c::TourDoc>,
         "WebhookSettings" => via::<c::connectors::WebhookSettings>,
