@@ -21,16 +21,13 @@ use crate::components::code_highlight::{FunctionCodeEditor, LineMark, MarkSeveri
 use crate::components::crud::states::ListStates;
 use crate::components::editor_shell::{EditorShell, EditorStatus, StatusTone};
 use crate::components::icons;
-use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM};
+use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM, MODE, MODE_ACTIVE};
 use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
 use crate::state::access::can;
 use crate::state::toasts;
 
 /// How often the page asks for a result.
 const POLL: std::time::Duration = std::time::Duration::from_millis(500);
-
-const MODE: &str = "rounded-md px-2.5 py-1.5 text-sm text-slate hover:text-ink";
-const MODE_ACTIVE: &str = "rounded-md bg-gray-100 px-2.5 py-1.5 text-sm font-medium text-ink";
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Mode {

@@ -1519,9 +1519,19 @@ Choix de Shan, qui modifie D183. Une action déclare des écritures et des condi
 - Une seule entrée de journal relie l'auteur, l'action, sa version, ses paramètres et tous les objets touchés.
 - Une valeur qui commence par `$` nomme un paramètre. `$$` écrit un texte qui commence par `$`.
 - Une condition qui nomme un paramètre vide n'est pas remplie. Sans cette règle, un champ laissé vide lèverait la condition.
+- Une condition lit le rôle de la personne (`$me.role`) et ses équipes (`$me.teams`, par id). Elle accepte `eq` et `in`, dans `all` ou `any`, avec des valeurs écrites dans l'action. Un paramètre y est refusé, car la personne choisirait la réponse. Une équipe effacée ne remplit jamais la condition.
+- Comparer la personne à l'objet (« seul le responsable clôture ») attend D1442 : un administrateur doit d'abord relier le compte à sa fiche (choix de Shan, 2026-12-21).
 - Le serveur relit les conditions sur l'objet verrouillé, dans la transaction. `{"unlink": "<lien>"}` ferme les liens ouverts de ce type.
 - Les liens se ferment avant que les nouveaux s'ouvrent : un lien à une seule cible peut donc changer de cible.
-- Seule une personne lance aujourd'hui une action qui écrit. Une machine reçoit 403.
+- La section « Actions » de la page d'un type règle les paramètres, les conditions et les écritures. Un type système n'a pas cette section (D176).
+- Un compte de service demande une action par `POST …/actions/{key}/ask` (permission `ontology.actions:ask`, choix de Shan du 2026-12-21). Il n'écrit et ne lance jamais rien. Une action sans écriture suit la même voie : ses flows partent à l'acceptation.
+- Un client IA qui lance une action à écritures dépose la même proposition, de `kind: action_run`. La réponse porte `proposed: true`, et `invocation_id` nomme la proposition. Rien n'est écrit.
+- Le serveur vérifie les conditions avant de déposer la proposition, puis pour la personne qui décide. Une condition qui lit le rôle ou les équipes d'un compte de service attend cette personne.
+- Un compte a 500 demandes ouvertes au plus. Au-delà, la réponse est 409 `ontology-asks-full`.
+- Un objet marqué refuse l'action, sa vérification et sa demande à qui n'a pas l'habilitation (`marking-required`).
+- Seule une personne accepte. L'action entière s'exécute avec ses droits, en une transaction avec l'acceptation.
+- Si l'objet ou la définition de l'action a changé depuis la demande, l'acceptation reçoit 409 `ontology-version-conflict`.
+- La proposition expire après 7 jours. La même demande rend la proposition ouverte, ou celle qu'une personne a refusée, tant qu'elle n'a pas expiré.
 
 ```json
 {
@@ -1592,9 +1602,12 @@ Une requête nomme un ensemble par sa clé, dans `object_set`. Les autres champs
 
 Choix de Shan. Il précise la granularité « Objet » de D296. Exemple : la région du membre est celle du site.
 
-- Un administrateur pose l'attribut. La personne ne peut jamais modifier ses propres attributs.
+- Un administrateur pose l'attribut dans PneX, sur la fiche du membre (choix de Shan, 2026-12-21). La personne ne peut jamais modifier ses propres attributs.
 - Une politique d'objet cache la ligne. Une politique de propriété cache la valeur. Les deux se combinent.
 - Sans attribut, la personne ne voit pas la ligne.
+- Un propriétaire ou un administrateur de l'org voit toutes les lignes (choix de Shan, 2026-12-21). Pour lui cacher un objet, l'org emploie un marquage (D798).
+- Un objet sans valeur à comparer reste caché aux autres membres (choix de Shan, 2026-12-21). L'écran de la politique donne le nombre de ces objets.
+- La politique est un prédicat SQL dans chaque lecture. La liste d'identifiants des objets marqués (`governance::hidden_objects`) ne suffit pas : une politique peut cacher presque tous les objets d'un type.
 - La propriété que la politique compare doit être une énumération, une référence ou une contrainte nommée, jamais un texte libre. Sinon, celui qui écrit le texte se donne l'accès.
 - Une personne ne peut pas modifier cette propriété pour faire sortir un objet de sa portée ou l'y faire entrer, sauf droit explicite.
 - Le nom d'une propriété cachée reste visible. Si son existence est sensible, il faut un type séparé.
@@ -1741,8 +1754,7 @@ Le tableau de D563 reçoit trois lignes. Leur mode par défaut est `human` :
 
 Ces choix reviennent à Shan.
 
-1. **Attributs (D1442)** : viennent-ils seulement de PNeX, ou aussi de l'annuaire de l'org ?
-2. **Propriété composée (D1445)** : écartée aujourd'hui. Rouvrir si un pack a un vrai cas.
+1. **Propriété composée (D1445)** : écartée aujourd'hui. Rouvrir si un pack a un vrai cas.
 
 ## Annexe A — Ontologie et stockage graphe
 
@@ -2090,7 +2102,7 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **D1220, rejeu** : le rejeu d'une compétence (D1138) ne connaît pas le flow d'origine. Il donne
   seulement les définitions des types que la donnée nomme.
 - **D1437** : l'unité d'une série de mesures (`series`) change sans conversion. Les points sont dans O2, pas dans l'objet.
-- **D1438** : restent l'action sur une sélection de plusieurs objets, la condition sur la personne, et la proposition unique d'une machine (D563). Un lien inconnu dans `writes` n'est vu qu'au moment de l'action, car un pack écrit ses types avant ses liens.
+- **D1438** : restent la condition qui compare la personne à l'objet (après D1442), la saisie des attributs d'un lien dans l'éditeur d'actions, et les modes `autonomous`, `validator` et `chain` pour une machine (D563). Un lien inconnu dans `writes` n'est vu qu'au moment de l'action, car un pack écrit ses types avant ses liens.
 - **Ontologie complète** : lots ON3 à ON7 (§12.2) et choix de Shan (§12.6). Chaque nouveau terme
   visible entre au lexique (`design-system.md` §7) et dans sa garde avec son lot.
 - **Actions D183** : éditeur d'actions dans l'éditeur de type, retour de résultat par

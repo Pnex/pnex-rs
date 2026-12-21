@@ -1,5 +1,5 @@
-//! `pipeline_ask` flow node (pipelines.md D999): a flow asks a pack
-//! pipeline for rows of its `asked` axis (D997), as a route does. serde-only,
+//! `pipeline_ask` flow node (pipelines.md D999, D1379): a flow asks a pipeline
+//! for rows of its `asked` axis (D997), as a route does. serde-only,
 //! wasm32-safe.
 //!
 //! The runtime is untrusted: the pipeline and the daily ceiling come from
@@ -22,7 +22,8 @@ pub const PER_DAY_DEFAULT: u32 = 20;
 /// Most rows of one message.
 pub const ROWS_MAX: usize = 50;
 
-/// Configuration: the pipeline (`<pack>/<key>`) and the rows per day.
+/// Configuration: the pipeline (`<pack>/<key>`, or the UUID of one of the org)
+/// and the rows per day.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PipelineAskConfig {
     #[serde(default)]
@@ -43,20 +44,11 @@ impl PipelineAskConfig {
 
     /// Save validation: an unset node is a valid draft.
     pub fn check(&self) -> Option<(&'static str, String)> {
-        let ok = self.pipeline.is_empty()
-            || self.pipeline.split_once('/').is_some_and(|(pack, key)| {
-                let k = |s: &str| {
-                    !s.is_empty()
-                        && s.len() <= 64
-                        && s.chars()
-                            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
-                };
-                k(pack) && k(key)
-            });
+        let ok = self.pipeline.is_empty() || crate::pipelines::is_pipeline_ref(&self.pipeline);
         if !ok || self.per_day > PER_DAY_MAX {
             return Some((
                 "pipeline_ask_invalid",
-                format!("pipeline is <pack>/<key>; at most {PER_DAY_MAX} rows a day"),
+                format!("pipeline is <pack>/<key> or the id of one of the org; at most {PER_DAY_MAX} rows a day"),
             ));
         }
         None
@@ -117,6 +109,11 @@ mod tests {
             per_day: 0,
         };
         assert!(ok.check_deployable().is_none());
+        let own = PipelineAskConfig {
+            pipeline: "00000000-0000-4000-8000-000000000001".into(),
+            per_day: 0,
+        };
+        assert!(own.check_deployable().is_none());
         assert_eq!(ok.per_day(), PER_DAY_DEFAULT);
         for bad in ["nopack", "a/B", "/x", "a/b/c"] {
             let c = PipelineAskConfig {

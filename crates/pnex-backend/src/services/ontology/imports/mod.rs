@@ -99,10 +99,14 @@ pub fn parse_mapping(yaml: &str) -> Result<Mapping> {
     serde_saphyr::from_str(yaml).map_err(|_| invalid("mapping", FIELD_INVALID))
 }
 
-/// Next scheduled start: the first occurrence day whose run hour is ahead.
+/// Next scheduled start: one duration from now, or the first occurrence day whose
+/// run hour is ahead.
 pub(crate) fn next_run(recurrence: Option<&Value>) -> Option<DateTimeWithTimeZone> {
-    let r = Recurrence::parse(recurrence?)?;
     let now = chrono::Utc::now();
+    if let Some(ms) = pnex_core::pipelines::schedule_ms(recurrence?) {
+        return Some((now + chrono::Duration::milliseconds(ms as i64)).into());
+    }
+    let r = Recurrence::parse(recurrence?)?;
     let today = now.date_naive();
     r.dates(today, today + chrono::Days::new(800), 3)
         .into_iter()

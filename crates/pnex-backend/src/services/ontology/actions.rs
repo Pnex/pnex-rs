@@ -11,16 +11,25 @@ use std::time::Duration;
 
 use pnex_core::ontology::action::{action_channel, ActionEvent, ActionInvocation, ActionListener};
 use pnex_core::ontology::action_write::{ActionCheck, PlannedLink};
+use pnex_core::ontology::proposal::{
+    ProposalDecision, ProposalInput, ProposalKind, ProposalStatus, ProposalView, Routing,
+};
+use pnex_core::ontology::schema::Performer;
 use pnex_core::ontology::ActionDef;
-use sea_orm::{DatabaseConnection, DbErr};
+use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, Statement};
 use serde_json::{Map, Value};
+use sha2::Digest;
 use uuid::Uuid;
 
 use super::changes::{self, Change};
-use super::{action_run, objects, role_allows, schema, Actor, OntologyError, Result};
+use super::{action_run, objects, proposals, role_allows, schema, Actor, OntologyError, Result};
 
 /// Hard bound of the Valkey publish.
 const VALKEY_TIMEOUT: Duration = Duration::from_secs(2);
+/// How long an action a machine asked for waits for a person.
+const PROPOSAL_TTL_S: i64 = 7 * 24 * 3_600;
+/// Open requests of one caller: past it, nobody reads them.
+const ASKS_MAX: i64 = 500;
 /// Provenance action of an invocation.
 pub const ACTION_INVOKE: &str = "action.invoke";
 
@@ -100,8 +109,162 @@ pub async fn check(
     })
 }
 
+/// What a person reads before deciding: another definition is another action.
+fn digest(action: &ActionDef) -> String {
+    let text = serde_json::to_vec(action).unwrap_or_default();
+    hex::encode(sha2::Sha256::digest(text))
+}
+
+/// Files the whole action as one proposal (D1438). The same request answers the proposal
+/// still open, or the one a person refused until it expires.
+async fn propose(
+    db: &DatabaseConnection,
+    org_id: i64,
+    actor: &Actor,
+    row: &crate::models::_entities::objects::Model,
+    action: &ActionDef,
+    params: &Map<String, Value>,
+) -> Result<ActionInvocation> {
+    let waits = |id: Uuid| ActionInvocation {
+        invocation_id: id,
+        flows: Vec::new(),
+        written: false,
+        proposed: true,
+        links_opened: Vec::new(),
+        links_closed: Vec::new(),
+        flows_unreached: false,
+    };
+    let values = serde_json::json!({
+        "action": action.key, "params": params, "definition": digest(action),
+    });
+    let same = db
+        .query_one_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Postgres,
+            "SELECT id FROM proposals WHERE org_id = $1 AND kind = 'action_run' \
+               AND target_id = $2 AND vals = $3 AND base_version = $4 \
+               AND status IN ('proposed', 'rejected') AND expires_at > now() \
+             ORDER BY created_at DESC LIMIT 1",
+            vec![
+                org_id.into(),
+                row.id.to_string().into(),
+                values.clone().into(),
+                row.version.into(),
+            ],
+        ))
+        .await?;
+    if let Some(r) = same {
+        return Ok(waits(r.try_get("", "id")?));
+    }
+    let by = match actor.performer {
+        Some(Performer::Human) => "manual",
+        Some(Performer::Agent) => "assistant",
+        _ => "service",
+    };
+    let origin = format!("{by}:{}", actor.user_id.unwrap_or_default());
+    let waiting = db
+        .query_one_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Postgres,
+            "SELECT count(*) AS n FROM proposals WHERE org_id = $1 AND kind = 'action_run' \
+               AND origin = $2 AND status = 'proposed' AND expires_at > now()",
+            vec![org_id.into(), origin.clone().into()],
+        ))
+        .await?;
+    if waiting.map_or(Ok(0), |r| r.try_get::<i64>("", "n"))? >= ASKS_MAX {
+        return Err(OntologyError::AsksFull { cap: ASKS_MAX });
+    }
+    let input = ProposalInput {
+        kind: Some(ProposalKind::ActionRun),
+        type_key: row.type_key.clone(),
+        target_id: Some(row.id.to_string()),
+        title: Some(format!("{} · {}", action.name, row.title)),
+        values: values.as_object().cloned().unwrap_or_default(),
+        base_version: Some(row.version),
+        origin,
+        routing: Routing {
+            expires_in_s: Some(PROPOSAL_TTL_S),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let scope = format!("|{}", Uuid::new_v4());
+    proposals::propose_by(db, org_id, &input, None, &scope, &[])
+        .await?
+        .map(waits)
+        .ok_or(OntologyError::NotFound)
+}
+
+/// Asks for an action without running it, whoever asks: one proposal, that a person
+/// accepts with their own rights. Conditions on the person are read then.
+pub async fn ask(
+    db: &DatabaseConnection,
+    org_id: i64,
+    actor: &Actor,
+    object_id: Uuid,
+    action_key: &str,
+    params: &Map<String, Value>,
+) -> Result<ActionInvocation> {
+    let c = check(db, org_id, object_id, action_key, params).await?;
+    let mut now = c.action.clone();
+    now.conditions.retain(|c| !c.reads_caller());
+    let refused = action_run::refusals(&now, &c.object, &c.params, &Default::default());
+    if !refused.is_empty() {
+        return Err(OntologyError::ActionRefused { refused });
+    }
+    if c.action.writes.is_empty()
+        && listeners(db, org_id, &c.object.type_key, action_key)
+            .await?
+            .is_empty()
+    {
+        return Err(OntologyError::ActionNoFlow);
+    }
+    propose(db, org_id, actor, &c.object, &c.action, &c.params).await
+}
+
+/// A person accepts the action a machine asked for: it runs whole, with their rights, on
+/// the object and the definition as they were proposed.
+pub async fn accept(
+    db: &DatabaseConnection,
+    valkey: Option<redis::aio::ConnectionManager>,
+    org_id: i64,
+    actor: &Actor,
+    by: &str,
+    id: Uuid,
+    d: &ProposalDecision,
+) -> Result<ProposalView> {
+    if actor.performer != Some(Performer::Human) {
+        return Err(OntologyError::WriteForbidden);
+    }
+    let p = proposals::get(db, org_id, id).await?;
+    match (p.kind, p.status) {
+        (ProposalKind::ActionRun, ProposalStatus::Accepted) => return Ok(p),
+        (ProposalKind::ActionRun, ProposalStatus::Proposed) => {}
+        (ProposalKind::ActionRun, _) => return Err(OntologyError::ProposalDecided),
+        _ => return Err(OntologyError::NotFound),
+    }
+    let text = |k: &str| p.values.get(k).and_then(Value::as_str).unwrap_or_default();
+    let object = p.refs.first().ok_or(OntologyError::NotFound)?;
+    let object = Uuid::parse_str(&object.id).map_err(|_| OntologyError::NotFound)?;
+    let params = p.values.get("params").and_then(Value::as_object);
+    let (key, params) = (text("action"), params.cloned().unwrap_or_default());
+    let now = check(db, org_id, object, key, &params).await?;
+    if digest(&now.action) != text("definition") {
+        let current = now.object.version;
+        return Err(OntologyError::VersionConflict { current });
+    }
+    let actor = Actor {
+        source_ref: format!("proposal:{id}"),
+        ..actor.clone()
+    };
+    let accepts = Some((id, d));
+    invoke(
+        db, valkey, org_id, &actor, by, object, key, &params, accepts,
+    )
+    .await?;
+    proposals::get(db, org_id, id).await
+}
+
 /// Checks then dispatches one invocation. `by` is the display name carried
-/// to the flow.
+/// to the flow. `accepts`: the proposal this run answers.
 pub async fn invoke(
     db: &DatabaseConnection,
     valkey: Option<redis::aio::ConnectionManager>,
@@ -111,6 +274,7 @@ pub async fn invoke(
     object_id: Uuid,
     action_key: &str,
     params: &Map<String, Value>,
+    accepts: Option<(Uuid, &ProposalDecision)>,
 ) -> Result<ActionInvocation> {
     let Checked {
         object: row,
@@ -122,20 +286,21 @@ pub async fn invoke(
         return Err(OntologyError::WriteForbidden);
     }
     let writes = !action.writes.is_empty();
-    // D563: nobody chose yet that a machine runs such an action, so a person does.
-    if writes && actor.performer != Some(pnex_core::ontology::schema::Performer::Human) {
-        return Err(OntologyError::WriteForbidden);
-    }
-    let refused = action_run::refusals(&action, &row, &params);
+    let caller = action_run::caller(db, org_id, actor).await?;
+    let refused = action_run::refusals(&action, &row, &params, &caller);
     if !refused.is_empty() {
         return Err(OntologyError::ActionRefused { refused });
+    }
+    // D563: nobody chose that a machine runs such an action alone, so a person decides.
+    if writes && actor.performer != Some(Performer::Human) {
+        return propose(db, org_id, actor, &row, &action, &params).await;
     }
     let flows = listeners(db, org_id, &row.type_key, action_key).await?;
     if flows.is_empty() && !writes {
         return Err(OntologyError::ActionNoFlow);
     }
     let event = ActionEvent {
-        invocation_id: Uuid::new_v4(),
+        invocation_id: accepts.map_or_else(Uuid::new_v4, |(id, _)| id),
         object_id,
         object_type: row.type_key.clone(),
         object_title: row.title.clone(),
@@ -147,14 +312,23 @@ pub async fn invoke(
     let run_id = event.invocation_id;
     let written = match writes {
         true => {
-            action_run::run(db, org_id, actor, run_id, object_id, &action, &event.params).await?
+            let accepts = accepts.map(|(_, d)| d);
+            let params = &event.params;
+            action_run::run(
+                db, org_id, actor, run_id, object_id, &action, params, accepts,
+            )
+            .await?
         }
         false => Default::default(),
     };
     // After the commit: a flow reads what the action wrote. What is written stays.
-    let sent = match flows.is_empty() {
-        true => Ok(()),
-        false => publish(valkey, org_id, &event).await,
+    let sent = match (flows.is_empty(), accepts) {
+        (true, _) => Ok(()),
+        (false, Some(p)) if !writes => {
+            let send = publish(valkey, org_id, &event);
+            action_run::accept_sent(db, org_id, actor, p, object_id, send).await
+        }
+        (false, _) => publish(valkey, org_id, &event).await,
     };
     let flows_unreached = sent.is_err();
     if !writes {
@@ -165,6 +339,7 @@ pub async fn invoke(
         flows_unreached,
         flows,
         written: writes,
+        proposed: false,
         links_opened: written.links_opened,
         links_closed: written.links_closed,
     };
@@ -204,8 +379,9 @@ pub async fn dry_run(
     }
     let s = schema(db, org_id).await?;
     let planned = action_run::plan(db, org_id, &s, &c.action, object_id, &c.params).await?;
+    let caller = action_run::caller(db, org_id, actor).await?;
     Ok(ActionCheck {
-        refused: action_run::refusals(&c.action, &c.object, &c.params),
+        refused: action_run::refusals(&c.action, &c.object, &c.params, &caller),
         set: planned.set,
         opens: planned
             .opens

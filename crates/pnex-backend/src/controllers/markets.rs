@@ -86,6 +86,7 @@ struct ChartQuery {
     responses(
         (status = 200, body = IssuerChart),
         (status = 400, description = "Invalid `days` (field → token)", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`marking-required`: the object carries a marking the caller is not cleared for", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -100,6 +101,9 @@ async fn issuer_chart(
     let days = q.days.unwrap_or(365);
     if !(1..=3650).contains(&days) {
         return Ok(field_error("days", err_codes::FIELD_INVALID));
+    }
+    if let Some(refused) = super::ontology::hidden_object(&ctx, &org, id).await {
+        return refused;
     }
     let object = match crate::services::ontology::objects::find(&ctx.db, org.org.id, id).await {
         Ok(o) => o,
@@ -307,6 +311,7 @@ async fn rule_test(
     params(("id" = String, Path, format = "uuid", description = "Position object id (UUID)")),
     responses(
         (status = 200, body = Option<PositionResult>),
+        (status = 403, description = "`marking-required`: the object carries a marking the caller is not cleared for", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -317,6 +322,9 @@ async fn position_result(
     Path(id): Path<String>,
 ) -> Result<Response> {
     let id = super::ontology::parse_uuid(&id)?;
+    if let Some(refused) = super::ontology::hidden_object(&ctx, &org, id).await {
+        return refused;
+    }
     let object = match crate::services::ontology::objects::find(&ctx.db, org.org.id, id).await {
         Ok(o) if o.type_key == "paper_position" => o,
         Ok(_) => {

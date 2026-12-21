@@ -313,7 +313,7 @@ async fn a_failed_write_leaves_nothing_and_a_later_change_blocks_the_undo() {
 
 #[tokio::test]
 #[serial]
-async fn a_machine_neither_runs_nor_undoes_an_action_that_writes() {
+async fn a_machine_asks_for_an_action_and_a_person_runs_it() {
     with_app(|server, alice, _| async move {
         let o = seed(&server, &alice).await;
         let own = common::mint_token(&common::TokenSpec {
@@ -323,15 +323,239 @@ async fn a_machine_neither_runs_nor_undoes_an_action_that_writes() {
             ..Default::default()
         });
         let who = json!({ "who": o.ann });
-        let (st, e) = act(&server, &own, &o, "assign", who.clone()).await;
+        let open = state(&server, &alice, &o).await;
+        let decide = async |token: &str, id: &Value, decision: &str| {
+            let path = format!("/api/v1/proposals/{}/decision", id.as_str().unwrap());
+            let body = json!({ "decision": decision, "reason": "seen" });
+            call(&server, "POST", &path, token, o.id, Some(body)).await
+        };
+
+        // One proposal for the whole action; asked again, the same one.
+        let (st, asked) = act(&server, &own, &o, "assign", who.clone()).await;
+        assert_eq!(
+            (st, &asked["proposed"], &asked["written"]),
+            (202, &json!(true), &json!(false)),
+            "{asked}"
+        );
+        assert_eq!(state(&server, &alice, &o).await, open);
+        let id = asked["invocation_id"].clone();
+        let (_, again) = act(&server, &own, &o, "assign", who.clone()).await;
+        assert_eq!(again["invocation_id"], id);
+
+        // Refused: the same request does not come back to a person.
+        assert_eq!(decide(&alice, &id, "reject").await.0, 200);
+        let (_, again) = act(&server, &own, &o, "assign", who.clone()).await;
+        assert_eq!(again["invocation_id"], id);
+
+        // The object moved since: another request is needed.
+        let noted = json!({ "who": o.ann, "note": "soon" });
+        let (_, stale) = act(&server, &own, &o, "assign", noted.clone()).await;
+        let path = format!("/api/v1/ontology/objects/{}", o.order);
+        let (_, v) = call(&server, "GET", &path, &alice, o.id, None).await;
+        let body = json!({ "type_key": "test_order", "title": "Renamed",
+            "expected_version": v["version"], "properties": v["properties"] });
+        assert_eq!(
+            call(&server, "PUT", &path, &alice, o.id, Some(body))
+                .await
+                .0,
+            200
+        );
+        let (st, e) = decide(&alice, &stale["invocation_id"], "accept").await;
         assert_eq!(
             (st, e["error"].as_str()),
-            (403, Some("ontology-write-forbidden")),
+            (409, Some("ontology-version-conflict")),
             "{e}"
         );
-        let (_, run) = act(&server, &alice, &o, "assign", who).await;
+        assert_eq!(state(&server, &alice, &o).await, open);
+
+        // Accepted by a person, never by the machine: every write, once.
+        let (_, run) = act(&server, &own, &o, "assign", noted).await;
+        let id = run["invocation_id"].clone();
+        assert_eq!(decide(&own, &id, "accept").await.0, 403);
+        let (st, p) = decide(&alice, &id, "accept").await;
+        assert_eq!(
+            (st, &p["status"], &p["applied"]),
+            (200, &json!("accepted"), &id),
+            "{p}"
+        );
+        let done = (json!({ "status": "assigned", "note": "soon" }), 1);
+        assert_eq!(state(&server, &alice, &o).await, done);
+        assert_eq!(decide(&alice, &id, "accept").await.0, 200);
+        assert_eq!(state(&server, &alice, &o).await, done);
+
         assert_eq!(undo(&server, &own, &o, &run).await.0, 403);
         assert_eq!(state(&server, &alice, &o).await.1, 1);
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn a_condition_names_the_team_that_may_act() {
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    unsafe { std::env::set_var("PNEX_FLOW_ENABLED", "false") };
+    let config: RequestConfig = RequestConfigBuilder::new().build();
+    let token = |n: u8, name: &str| {
+        let sub = format!("00000000-0000-0000-0000-0000000000{n:02x}");
+        common::valid_token(&base, &sub, name, &format!("{name}@example.com"))
+    };
+    let (alice, bob) = (token(10, "alice"), token(11, "bob"));
+    loco_rs::testing::request::request_with_config::<App, _, _>(
+        config,
+        move |server, ctx| async move {
+            common::seed_catalogue(&ctx.db).await;
+            let org = personal_org(&server, &alice).await;
+            common::join_org(&server, &alice, &bob, org, "bob@example.com", "member").await;
+            let post = async |path: &str, token: &str, body: Value| {
+                call(&server, "POST", path, token, org, Some(body)).await
+            };
+            let (st, team) = post(
+                "/api/v1/iam/teams",
+                &alice,
+                json!({ "name": "Maintenance" }),
+            )
+            .await;
+            assert_eq!(st, 201, "{team}");
+            let team = team["id"].as_str().unwrap();
+            let def = json!({ "key": "test_order", "name": "Order",
+                "properties": [{ "key": "status", "kind": "enum", "values": ["open", "done"] }],
+                "actions": [{ "key": "close", "name": "Close",
+                    "conditions": [{ "all": [{ "key": "$me.teams", "op": "eq", "value": team }],
+                                     "message": "Only Maintenance closes an order." }],
+                    "writes": [{ "set": { "status": "done" } }] }] });
+            let (st, e) = post("/api/v1/ontology/types", &alice, json!({ "def": def })).await;
+            assert_eq!(st, 201, "{e}");
+            let order = object(&server, &alice, org, "test_order").await;
+            let close = format!("/api/v1/ontology/objects/{order}/actions/close");
+            for t in [&alice, &bob] {
+                let (st, e) = post(&close, t, json!({ "params": {} })).await;
+                assert_eq!(
+                    (st, &e["error"]),
+                    (409, &json!("ontology-action-refused")),
+                    "{e}"
+                );
+            }
+            let (_, page) = call(
+                &server,
+                "GET",
+                &format!("/api/v1/orgs/{org}/members"),
+                &alice,
+                org,
+                None,
+            )
+            .await;
+            let id = page["results"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|m| m.to_string().contains("bob@example.com"))
+                .unwrap()["user_id"]
+                .clone();
+            let members = format!("/api/v1/iam/teams/{team}/members");
+            let (st, e) = post(&members, &alice, json!({ "user_id": id })).await;
+            assert_eq!(st, 200, "{e}");
+            let (st, e) = post(&close, &bob, json!({ "params": {} })).await;
+            assert_eq!(st, 202, "{e}");
+        },
+    )
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn a_service_account_asks_for_an_action_and_never_runs_one() {
+    with_app(|server, alice, _| async move {
+        let o = seed(&server, &alice).await;
+        let post = async |path: &str, token: &str, body: Value| {
+            let path = format!("/api/v1{path}");
+            call(&server, "POST", &path, token, o.id, Some(body)).await
+        };
+        let (_, sa) = post("/iam/service-accounts", &alice, json!({ "name": "script" })).await;
+        let id = sa["id"].as_str().unwrap();
+        let expires = (chrono::Utc::now() + chrono::Duration::days(1)).to_rfc3339();
+        let keys = format!("/iam/service-accounts/{id}/keys");
+        let (_, key) = post(&keys, &alice, json!({ "expires_at": expires })).await;
+        let key = key["secret"].as_str().unwrap();
+        let run = format!("/ontology/objects/{}/actions/assign", o.order);
+        let ask = format!("{run}/ask");
+        let body = json!({ "params": { "who": o.ann } });
+        assert_eq!(post(&ask, key, body.clone()).await.0, 403, "no role yet");
+        let role = json!({ "service_account_id": id, "managed_role": "member" });
+        assert_eq!(post("/iam/assignments", &alice, role).await.0, 201);
+
+        let open = state(&server, &alice, &o).await;
+        assert_eq!(post(&run, key, body.clone()).await.0, 403);
+        let (st, asked) = post(&ask, key, body.clone()).await;
+        assert_eq!((st, &asked["proposed"]), (202, &json!(true)), "{asked}");
+        assert_eq!(state(&server, &alice, &o).await, open);
+        let path = format!(
+            "/api/v1/proposals/{}",
+            asked["invocation_id"].as_str().unwrap()
+        );
+        let (_, p) = call(&server, "GET", &path, &alice, o.id, None).await;
+        assert_eq!(p["origin_name"], "script", "{p}");
+        let decision = format!(
+            "/proposals/{}/decision",
+            asked["invocation_id"].as_str().unwrap()
+        );
+        let accept = json!({ "decision": "accept" });
+        assert_eq!(post(&decision, key, accept.clone()).await.0, 403);
+        assert_eq!(post(&decision, &alice, accept).await.0, 200);
+        assert_eq!(state(&server, &alice, &o).await.1, 1);
+
+        // The object no longer meets the condition: refused at once, with its message.
+        let (st, e) = post(&ask, key, body.clone()).await;
+        assert_eq!(
+            (st, e["error"].as_str()),
+            (409, Some("ontology-action-refused")),
+            "{e}"
+        );
+
+        // A marking the caller is not cleared for closes the object to its actions.
+        let marking = json!({ "key": "hr", "name": "HR" });
+        assert_eq!(post("/governance/markings", &alice, marking).await.0, 201);
+        let marks = format!("/ontology/objects/{}/markings", o.order);
+        let (st, e) = post(&marks, &alice, json!({ "markings": ["hr"] })).await;
+        assert!(st < 300, "{st} {e}");
+        for path in [ask.clone(), format!("{run}/check"), run.clone()] {
+            for token in [key, alice.as_str()] {
+                let (st, e) = post(&path, token, body.clone()).await;
+                let known = [Some("marking-required"), Some("access-denied")];
+                assert!(
+                    st == 403 && known.contains(&e["error"].as_str()),
+                    "{path} {e}"
+                );
+            }
+        }
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn a_type_with_the_longest_key_can_be_linked() {
+    with_app(|server, alice, _| async move {
+        let o = seed(&server, &alice).await;
+        let post = async |path: &str, body: Value| {
+            let path = format!("/api/v1/ontology/{path}");
+            call(&server, "POST", &path, &alice, o.id, Some(body)).await
+        };
+        let key = "k".repeat(64);
+        let def = json!({ "key": key, "name": "Long", "icon": "cube", "properties": [] });
+        let (st, e) = post("types", json!({ "def": def })).await;
+        assert_eq!(st, 201, "{e}");
+        let link = json!({ "key": "test_long", "name": "Long", "from_types": [key],
+            "to_types": [key], "attributes": [] });
+        let (st, e) = post("link-types", link).await;
+        assert_eq!(st, 201, "{e}");
+        let (a, b) = (
+            object(&server, &alice, o.id, &key).await,
+            object(&server, &alice, o.id, &key).await,
+        );
+        let ends = json!({ "link_type": "test_long", "source_id": a, "target_id": b });
+        let (st, e) = post("links", ends).await;
+        assert_eq!(st, 201, "{e}");
     })
     .await;
 }

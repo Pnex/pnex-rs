@@ -39,6 +39,8 @@ const COLUMNS: &str = "p.id, p.kind, p.status, p.type_key, p.target_id, p.source
          AND a.id::text = split_part(p.origin, ':', 2)) \
        WHEN 'assistant' THEN (SELECT w.full_name FROM users w JOIN organization_members m ON m.user_id = w.id \
          AND m.org_id = p.org_id WHERE w.id::text = split_part(p.origin, ':', 2)) \
+       WHEN 'service' THEN (SELECT s.name FROM iam_service_accounts s WHERE s.org_id = p.org_id \
+         AND split_part(p.origin, ':', 2) IN (s.id::text, s.user_id::text)) \
        WHEN 'manual' THEN (SELECT w.full_name FROM users w JOIN organization_members m ON m.user_id = w.id \
          AND m.org_id = p.org_id WHERE w.id::text = split_part(p.origin, ':', 2)) \
      END AS origin_name, \
@@ -50,7 +52,10 @@ async fn refs_of<C: ConnectionTrait>(db: &C, org_id: i64, p: &ProposalInput) -> 
     let uuid = |o: &Option<String>| o.as_deref().and_then(|s| Uuid::parse_str(s.trim()).ok());
     Ok(match p.kind {
         Some(
-            ProposalKind::ObjectUpdate | ProposalKind::ObjectErase | ProposalKind::OutpostRead,
+            ProposalKind::ObjectUpdate
+            | ProposalKind::ObjectErase
+            | ProposalKind::OutpostRead
+            | ProposalKind::ActionRun,
         ) => uuid(&p.target_id).into_iter().collect(),
         // The case, then the members the detection is about.
         Some(ProposalKind::CaseEvent) => uuid(&p.target_id)
@@ -129,6 +134,24 @@ pub async fn propose_by<C: ConnectionTrait>(
     scope: &str,
     extra: &[ExtraLink],
 ) -> Result<Option<Uuid>> {
+    let agents = matches!(
+        p.kind,
+        Some(ProposalKind::ToolCall | ProposalKind::OutpostRead | ProposalKind::ManifestApply)
+    );
+    propose_with(db, org_id, p, author, scope, extra, agents).await
+}
+
+/// `agents`: the steps come from a setting of the org, which may name a validator agent. A
+/// producer never names its own.
+pub(super) async fn propose_with<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    p: &ProposalInput,
+    author: Option<i64>,
+    scope: &str,
+    extra: &[ExtraLink],
+    agents: bool,
+) -> Result<Option<Uuid>> {
     let Some(kind) = p.kind else {
         return Err(invalid("kind", FIELD_REQUIRED));
     };
@@ -150,6 +173,7 @@ pub async fn propose_by<C: ConnectionTrait>(
         | ProposalKind::InstructionVersion
         | ProposalKind::DetectionRuleUpdate
         | ProposalKind::DetectionException
+        | ProposalKind::ActionRun
         | ProposalKind::OutpostRead => needs("target_id", &p.target_id)?,
         ProposalKind::VoiceSpan => return Err(invalid("kind", FIELD_INVALID)),
         // Filed by `manifest_launches::file`, with the documents beside.
@@ -190,10 +214,6 @@ pub async fn propose_by<C: ConnectionTrait>(
     if p.confidence.is_some_and(|c| !(0.0..=100.0).contains(&c)) {
         return Err(invalid("confidence", FIELD_INVALID));
     }
-    let agents = matches!(
-        kind,
-        ProposalKind::ToolCall | ProposalKind::OutpostRead | ProposalKind::ManifestApply
-    );
     proposal_routing::check(db, org_id, &p.routing, agents).await?;
     if Value::Object(p.values.clone()).to_string().len() > VALUES_MAX_BYTES {
         return Err(invalid(
@@ -879,6 +899,8 @@ async fn apply<C: ConnectionTrait>(
         | ProposalKind::DetectionRuleUpdate
         // An exception of a machine is added through `detection_exceptions::accept` (D1466).
         | ProposalKind::DetectionException
+        // An action runs through `actions::accept`, by a person (D1438).
+        | ProposalKind::ActionRun
         // Manifests are applied through `manifest_launches::accept` (api.md D1355).
         | ProposalKind::ManifestApply => return Err(invalid("kind", FIELD_INVALID)),
         ProposalKind::CaseEvent => {
@@ -936,6 +958,14 @@ pub async fn types_known<'a>(
         }
     }
     Ok(None)
+}
+
+/// The `<pack>:validate` permission, when the registry declares one for the pack.
+pub fn validate_permission(pack: &str) -> Option<&'static str> {
+    pnex_api_contract::iam::PERMISSIONS
+        .iter()
+        .map(|(p, _)| *p)
+        .find(|p| p.strip_suffix(":validate") == Some(pack))
 }
 
 /// Pack of the object type or link type a proposal is about, if a pack installed it.
@@ -1045,7 +1075,9 @@ pub async fn decide(
                 let by = Actor {
                     source_ref: format!("proposal:{id}"),
                     ai: super::AiMark {
-                        approved_by: actor.user_id,
+                        approved_by: actor
+                            .user_id
+                            .filter(|_| actor.performer != Some(Performer::Agent)),
                         ..Default::default()
                     },
                     // Its approvers approved the transition it makes (D1062, D1064).
@@ -1136,9 +1168,9 @@ async fn wait_for(
     id: Uuid,
     routing: &pnex_core::ontology::proposal::Routing,
 ) -> Result<ProposalView> {
-    // Approvals given on other steps do not count on these.
+    // Approvals given on other steps do not count on these, nor a validation.
     db.execute_raw(stmt(
-        "WITH open AS (UPDATE proposals SET approval = $3 \
+        "WITH open AS (UPDATE proposals SET approval = $3, validation = NULL \
            WHERE id = $1 AND org_id = $2 AND status = 'proposed' RETURNING id) \
          DELETE FROM proposal_approvals WHERE proposal_id IN (SELECT id FROM open)",
         vec![
@@ -1159,7 +1191,7 @@ async fn wait_for(
 
 /// Journals a decision on each object it concerns, which also tells the flows
 /// following them (operational-platform.md D998, `ontology_trigger`).
-async fn decided_changes<C: ConnectionTrait>(
+pub(super) async fn decided_changes<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
     actor: &Actor,

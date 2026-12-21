@@ -24,6 +24,10 @@ They are listed in the **Outposts** page (menu Sources), one per environment, wi
 
 ## Asking for a read
 - In a case, the timeline bar has **Ask for a read** (for who holds `outposts:run`): choose the environment, then one of the reads its outpost announces, and fill in its values. The answer opens as soon as it comes, and stays on the *Reads* line of the timeline at its date; a click opens it again.
+- The *Links* view of the case shows what its reads looked at, under their environment: the target (a database, a bucket, a cluster…), and for a cluster its namespace, deployments and pods. Click a node to open the latest read that saw it. Several reads complete the same tree. An object that no longer exists stays there: the view does not say it is gone.
+- Symptom: a read succeeded and the *Links* view shows nothing of it. Cause: the outpost, or PneX, is older than this feature. Fix: update both, then ask for the read again.
+- The rows themselves never go to the *Links* view alone. In the opened read, tick the rows that matter and press **Retain**: they make one event at their own date, whose note cites the read and keeps the rows. Its title can then be corrected.
+- What is retained stays in the case after the rows of the read are erased, and the assistant can read it there, even when **Let the AI read the rows** is off.
 - An outpost announces the name, version and parameters of the reads its policy allows, never the text of the request, the addresses nor the accounts. After a change of its policy, restart it.
 - **No outpost announces a read**: none is installed yet, or its version is older than this function. 
 - **A read wants an approval**: give a reason and ask. The request waits in **To validate**, where *another* person with `outposts:run` accepts or rejects it within 24 hours; nobody accepts their own request. Once accepted, the read leaves unchanged and its answer sits on the timeline.

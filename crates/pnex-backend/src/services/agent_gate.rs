@@ -1,15 +1,16 @@
 //! Validation gate of internal agents (agents.md D833–D840): who decides each write
 //! an agent asks for. Every write stays a `tool_call` proposal. Its approval steps
 //! (proposals.md D1064) say who decides: `validator` = [agent], `chain` = [agent, role
-//! member], `human` = none. Its `values.validator` journals the validator's run (`agent_id`,
-//! `run_id`, then `decision`, `reason`, `at`), which the breaker counts.
+//! member], `human` = none. Its `validation` journals the validator's run (`agent_id`,
+//! `run_id`, then `decision`, `reason`, `at`), which the breaker counts. A step of a process
+//! (business-automation.md D1412) is read the same way.
 
 use loco_rs::app::AppContext;
 use pnex_core::agent_runs::{ArtifactForm, ArtifactInput};
 use pnex_core::agents::{AgentLevel, GateMode};
 use pnex_core::ontology::proposal::{
     ApprovalStep, Assignee, AssigneeKind, DecisionKind, ProposalDecision, ProposalKind,
-    ProposalView,
+    ProposalStatus, ProposalView,
 };
 use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, Statement};
 use serde_json::{json, Value};
@@ -103,15 +104,16 @@ pub async fn account(db: &DatabaseConnection, org_id: i64, agent: Uuid) -> Resul
     })
 }
 
-/// Merges `patch` into the proposal's values.
-async fn patch_values<C: ConnectionTrait>(
+/// Merges `patch` into the journal of the proposal's validation.
+async fn journal<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
     id: Uuid,
     patch: Value,
 ) -> Result<(), DbErr> {
     db.execute_raw(stmt(
-        "UPDATE proposals SET vals = vals || $3::jsonb WHERE org_id = $1 AND id = $2",
+        "UPDATE proposals SET validation = coalesce(validation, '{}'::jsonb) || $3::jsonb \
+         WHERE org_id = $1 AND id = $2",
         vec![org_id.into(), id.into(), patch.to_string().into()],
     ))
     .await?;
@@ -204,15 +206,14 @@ pub async fn tripped(db: &DatabaseConnection, org_id: i64, v: Uuid) -> Result<bo
     let rearmed: Option<chrono::DateTime<chrono::FixedOffset>> =
         a.try_get("", "validator_rearmed_at")?;
     let decisions = "FROM proposals WHERE org_id = $1 \
-         AND kind IN ('tool_call', 'outpost_read', 'manifest_apply') \
-         AND vals->'validator'->>'agent_id' = $2 AND vals->'validator' ? 'decision' \
-         AND ($3::timestamptz IS NULL OR (vals->'validator'->>'at')::timestamptz > $3)";
+         AND validation->>'agent_id' = $2 AND validation ? 'decision' \
+         AND ($3::timestamptz IS NULL OR (validation->>'at')::timestamptz > $3)";
     let args = || vec![org_id.into(), v.to_string().into(), rearmed.into()];
     let hour = db
         .query_one_raw(stmt(
             &format!(
                 "SELECT count(*) AS n {decisions} \
-                 AND (vals->'validator'->>'at')::timestamptz > now() - interval '1 hour'"
+                 AND (validation->>'at')::timestamptz > now() - interval '1 hour'"
             ),
             args(),
         ))
@@ -223,8 +224,8 @@ pub async fn tripped(db: &DatabaseConnection, org_id: i64, v: Uuid) -> Result<bo
     let last = db
         .query_all_raw(stmt(
             &format!(
-                "SELECT vals->'validator'->>'decision' AS d {decisions} \
-                 ORDER BY (vals->'validator'->>'at')::timestamptz DESC LIMIT {ALL_ACCEPTED}"
+                "SELECT validation->>'decision' AS d {decisions} \
+                 ORDER BY (validation->>'at')::timestamptz DESC LIMIT {ALL_ACCEPTED}"
             ),
             args(),
         ))
@@ -343,11 +344,11 @@ pub async fn hand_over(
     let started = start_validation(ctx, org_id, validator, text).await;
     match started {
         Ok(v_run) => {
-            patch_values(
+            journal(
                 db,
                 org_id,
                 id,
-                json!({ "validator": { "agent_id": validator.to_string(), "run_id": v_run.to_string() } }),
+                json!({ "agent_id": validator.to_string(), "run_id": v_run.to_string() }),
             )
             .await
         }
@@ -404,6 +405,85 @@ async fn start_validation(
     Uuid::parse_str(&r.id).map_err(|e| e.to_string())
 }
 
+/// Object changes whose first step is a validator agent and that wait for its run. Their
+/// writers (a flow, an agent, an AI client) only file them: this hands them over, on any
+/// server, and takes back those a stopped server left.
+pub async fn hand_waiting(ctx: &AppContext) -> Result<(), DbErr> {
+    let rows = ctx
+        .db
+        .query_all_raw(stmt(
+            "UPDATE proposals SET validation = jsonb_build_object('handed_at', now()) \
+             WHERE id IN (SELECT id FROM proposals \
+               WHERE status = 'proposed' AND approval->0->'who'->>'kind' = 'agent' \
+                 AND kind IN ('object_create', 'object_update') \
+                 AND (validation IS NULL OR (validation->>'run_id' IS NULL \
+                   AND (validation->>'handed_at')::timestamptz < now() - interval '10 minutes')) \
+               ORDER BY created_at LIMIT 50 FOR UPDATE SKIP LOCKED) \
+             RETURNING id, org_id, approval->0->'who'->>'ref' AS validator",
+            vec![],
+        ))
+        .await?;
+    for r in rows {
+        let (id, org_id): (Uuid, i64) = (r.try_get("", "id")?, r.try_get("", "org_id")?);
+        let validator: String = r.try_get("", "validator")?;
+        // One failure leaves the others: this one is taken back later.
+        if let Err(e) = hand_change(ctx, org_id, id, &validator).await {
+            tracing::warn!(proposal = %id, error = %e, "not handed to its validator");
+        }
+    }
+    Ok(())
+}
+
+async fn hand_change(
+    ctx: &AppContext,
+    org_id: i64,
+    id: Uuid,
+    validator: &str,
+) -> Result<(), DbErr> {
+    use crate::services::ontology::{self, proposals, redact::Redaction};
+    let db = &ctx.db;
+    let Ok(validator) = Uuid::parse_str(validator) else {
+        return to_human(db, org_id, id).await;
+    };
+    let p = proposals::get(db, org_id, id).await.map_err(onto)?;
+    let asker = p
+        .origin
+        .strip_prefix("agent:")
+        .and_then(|a| Uuid::parse_str(a).ok());
+    if let Some(asker) = asker {
+        if in_chain_of(db, org_id, asker, validator).await? {
+            return to_human(db, org_id, id).await;
+        }
+    }
+    let Ok(v) = account(db, org_id, validator).await else {
+        return to_human(db, org_id, id).await;
+    };
+    // A pack may reserve its decisions (`<pack>:validate`).
+    let pack = proposals::pack_of(db, org_id, id).await.map_err(onto)?;
+    let reserved = pack.and_then(|p| proposals::validate_permission(&p));
+    if reserved.is_some_and(|permission| !v.grants.can(permission)) {
+        return to_human(db, org_id, id).await;
+    }
+    // A validator never judges what it may not read.
+    let mask = Redaction::of(|permission| v.grants.can(permission))
+        .with_markings(db, org_id, v.user_id)
+        .await?;
+    let mut read = p.clone();
+    let schema = ontology::schema(db, org_id).await?;
+    mask.proposal(&schema, &mut read);
+    let text = serde_json::to_string_pretty(&json!({
+        "requested_by": p.origin_name.as_deref().unwrap_or(&p.origin),
+        "kind": p.kind.as_str(), "type": p.type_key, "title": p.title,
+        "objects": p.refs, "changes": p.changes, "evidence": p.evidence,
+    }))
+    .unwrap_or_default();
+    let too_long = text.len() as u64 > crate::services::internal_agents::INPUT_MAX_BYTES;
+    if read != p || too_long {
+        return to_human(db, org_id, id).await;
+    }
+    hand_over(ctx, org_id, id, validator, asker, text).await
+}
+
 /// The request run `run` validates, if it is a validation run still waiting.
 pub async fn validating(
     db: &DatabaseConnection,
@@ -411,8 +491,8 @@ pub async fn validating(
     run: Uuid,
 ) -> Result<Option<Uuid>, DbErr> {
     db.query_one_raw(stmt(
-        "SELECT id FROM proposals p WHERE org_id = $1 AND kind IN ('tool_call', 'outpost_read', 'manifest_apply') \
-           AND status = 'proposed' AND vals->'validator'->>'run_id' = $2 \
+        "SELECT id FROM proposals p WHERE org_id = $1 \
+           AND status = 'proposed' AND validation->>'run_id' = $2 \
            AND approval->0->'who'->>'kind' = 'agent' \
            AND NOT EXISTS (SELECT 1 FROM proposal_approvals a \
              WHERE a.proposal_id = p.id AND a.agent_id IS NOT NULL)",
@@ -463,6 +543,22 @@ pub fn verdict(answer: &str) -> (Option<bool>, String) {
     (decision, reason)
 }
 
+/// Who a validator decides as: its service account, marked as an agent.
+fn decider(v: Account, validator: Uuid) -> Actor {
+    Actor {
+        user_id: Some(v.user_id),
+        role: v.role,
+        source_ref: format!("agent:{validator}"),
+        ai: crate::services::ontology::AiMark {
+            generated: true,
+            ..Default::default()
+        },
+        transitions: crate::services::ontology::TransitionRights::Grants(v.grants),
+        source_dates: false,
+        performer: Some(pnex_core::ontology::schema::Performer::Agent),
+    }
+}
+
 /// Applies the validator's answer to request `id` (D836): a refusal rejects it; an
 /// acceptance is the approval of the first step (D1064). With no step after it, the call
 /// runs with the asking agent's service account (`validator`); else a person decides
@@ -474,20 +570,35 @@ pub async fn answered(ctx: &AppContext, org_id: i64, id: Uuid, answer: &str) -> 
         return to_human(db, org_id, id).await;
     };
     let at = chrono::Utc::now().to_rfc3339();
-    db.execute_raw(stmt(
-        "UPDATE proposals SET vals = jsonb_set(vals, '{validator}', \
-           coalesce(vals->'validator', '{}'::jsonb) || $3::jsonb) \
-         WHERE org_id = $1 AND id = $2",
-        vec![
-            org_id.into(),
-            id.into(),
-            json!({ "decision": if accept { "accept" } else { "reject" }, "reason": reason, "at": at })
-                .to_string()
-                .into(),
-        ],
-    ))
+    journal(
+        db,
+        org_id,
+        id,
+        json!({ "decision": if accept { "accept" } else { "reject" }, "reason": reason, "at": at }),
+    )
     .await?;
-    if !accept {
+    let p = crate::services::ontology::proposals::get(db, org_id, id)
+        .await
+        .map_err(onto)?;
+    let validator = db
+        .query_one_raw(stmt(
+            "SELECT validation->>'agent_id' AS v FROM proposals WHERE org_id = $1 AND id = $2",
+            vec![org_id.into(), id.into()],
+        ))
+        .await?
+        .and_then(|r| r.try_get::<String>("", "v").ok())
+        .and_then(|v| Uuid::parse_str(&v).ok());
+    let agent = p
+        .origin
+        .strip_prefix("agent:")
+        .and_then(|a| Uuid::parse_str(a).ok());
+    let read = p.kind == ProposalKind::OutpostRead;
+    let launch = p.kind == ProposalKind::ManifestApply;
+    let change = matches!(
+        p.kind,
+        ProposalKind::ObjectCreate | ProposalKind::ObjectUpdate
+    );
+    if !accept && !change {
         db.execute_raw(stmt(
             "UPDATE proposals SET status = 'rejected', decided_at = now(), reason = $3 \
              WHERE org_id = $1 AND id = $2 AND status = 'proposed'",
@@ -500,25 +611,29 @@ pub async fn answered(ctx: &AppContext, org_id: i64, id: Uuid, answer: &str) -> 
         .await?;
         return Ok(());
     }
-    let p = crate::services::ontology::proposals::get(db, org_id, id)
-        .await
-        .map_err(onto)?;
-    let validator = p
-        .values
-        .get("validator")
-        .and_then(|v| v.get("agent_id"))
-        .and_then(Value::as_str)
-        .and_then(|v| Uuid::parse_str(v).ok());
-    let agent = p
-        .origin
-        .strip_prefix("agent:")
-        .and_then(|a| Uuid::parse_str(a).ok());
-    let read = p.kind == ProposalKind::OutpostRead;
-    let launch = p.kind == ProposalKind::ManifestApply;
-    let Some(validator) = validator.filter(|_| read || launch || agent.is_some()) else {
+    let Some(validator) = validator.filter(|_| read || launch || change || agent.is_some()) else {
         return to_human(db, org_id, id).await;
     };
     let why = Some(format!("validator: {reason}"));
+    // The flows that follow the object hear of a refusal as of any decision.
+    if !accept {
+        let actor = decider(account(db, org_id, validator).await?, validator);
+        crate::services::ontology::proposals::decide(
+            db,
+            org_id,
+            &actor,
+            id,
+            &ProposalDecision {
+                seen: None,
+                decision: DecisionKind::Reject,
+                reason: why,
+                values: None,
+            },
+        )
+        .await
+        .map_err(onto)?;
+        return Ok(());
+    }
     let approved = crate::services::ontology::approvals::agent_approved(
         db,
         org_id,
@@ -529,29 +644,30 @@ pub async fn answered(ctx: &AppContext, org_id: i64, id: Uuid, answer: &str) -> 
     .await;
     match approved {
         Ok(Approved::Pending) => Ok(()),
-        Ok(Approved::Final { .. }) if read => {
-            let v = account(db, org_id, validator).await?;
-            let actor = Actor {
-                user_id: Some(v.user_id),
-                role: v.role,
-                source_ref: format!("agent:{validator}"),
-                ai: crate::services::ontology::AiMark {
-                    generated: true,
-                    ..Default::default()
-                },
-                transitions: crate::services::ontology::TransitionRights::Grants(v.grants),
-                source_dates: false,
-                performer: Some(pnex_core::ontology::schema::Performer::Agent),
-            };
+        Ok(Approved::Final { .. }) if read || change => {
+            let actor = decider(account(db, org_id, validator).await?, validator);
             let decision = ProposalDecision {
                 seen: None,
                 decision: DecisionKind::Accept,
                 reason: why,
                 values: None,
             };
-            match crate::services::outposts::accept(db, org_id, &actor, id, &decision).await {
+            // A change of an object is written with the rights of the validator.
+            let done = match read {
+                true => crate::services::outposts::accept(db, org_id, &actor, id, &decision).await,
+                false => {
+                    use crate::services::ontology::proposals;
+                    proposals::decide(db, org_id, &actor, id, &decision).await
+                }
+            };
+            match done {
+                // The rules of the org changed since: a person takes over.
+                Ok(p) if p.status == ProposalStatus::Proposed => to_human(db, org_id, id).await,
                 Ok(_) => Ok(()),
-                Err(_) => to_human(db, org_id, id).await,
+                Err(e) => {
+                    tracing::info!(proposal = %id, error = %e, "not written for the validator: a person decides");
+                    to_human(db, org_id, id).await
+                }
             }
         }
         Ok(Approved::Final { .. }) if launch => {

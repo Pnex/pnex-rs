@@ -1,4 +1,4 @@
-//! `pipeline_ask` flow nodes on the server side (pipelines.md D999).
+//! `pipeline_ask` flow nodes on the server side (pipelines.md D999, D1379).
 //!
 //! The flow runtime runs user code and is not trusted: the pipeline and the
 //! daily ceiling come from the *deployed* node, the request gives rows only.
@@ -51,8 +51,11 @@ fn asked_columns(doc: &pnex_core::pipeline::Document) -> Option<Vec<String>> {
     })
 }
 
+/// Characters of one value, as for a run a person starts.
+const VALUE_MAX: usize = 500;
+
 /// Rows keeping only the asked columns, every value as text; `None` when
-/// one misses a column.
+/// one misses a column, has no key or a value too long.
 fn shaped(rows: &[Map<String, Value>], columns: &[String]) -> Option<Vec<Map<String, Value>>> {
     rows.iter()
         .map(|r| {
@@ -64,7 +67,9 @@ fn shaped(rows: &[Map<String, Value>], columns: &[String]) -> Option<Vec<Map<Str
                         Value::Null => return None,
                         other => other.to_string(),
                     };
-                    Some((c.clone(), Value::String(v)))
+                    let blank = *c == columns[0] && v.trim().is_empty();
+                    (!blank && v.chars().count() <= VALUE_MAX)
+                        .then(|| (c.clone(), Value::String(v)))
                 })
                 .collect::<Option<Map<String, Value>>>()
         })
@@ -100,22 +105,26 @@ async fn named_objects(
         .collect())
 }
 
+/// Where the node's rows of the day are counted.
+fn day_key(req: &PipelineAskRequest) -> String {
+    let day = chrono::Utc::now().format("%Y%m%d");
+    format!(
+        "pnex:pask:v1:{}:{}:{}:{day}",
+        req.node.org_id, req.node.flow_id, req.node.node_id
+    )
+}
+
 /// Spends `n` of the node's rows of the day in Valkey; `false` when over
 /// `max` (nothing spent) or when Valkey is out of reach (closed).
-async fn spend_day(ctx: &AppContext, req: &PipelineAskRequest, n: usize, max: u32) -> bool {
+async fn spend_day(ctx: &AppContext, key: &str, n: usize, max: u32) -> bool {
     let Some(mut conn) = crate::services::shared_valkey::conn(&ctx.config).await else {
         return false;
     };
-    let day = chrono::Utc::now().format("%Y%m%d");
-    let key = format!(
-        "pnex:pask:v1:{}:{}:{}:{day}",
-        req.node.org_id, req.node.flow_id, req.node.node_id
-    );
     let op = async {
-        let total: i64 = redis::AsyncCommands::incr(&mut conn, &key, n as i64).await?;
-        let _: bool = redis::AsyncCommands::expire(&mut conn, &key, 2 * 24 * 3600).await?;
+        let total: i64 = redis::AsyncCommands::incr(&mut conn, key, n as i64).await?;
+        let _: bool = redis::AsyncCommands::expire(&mut conn, key, 2 * 24 * 3600).await?;
         if total > max as i64 {
-            let _: i64 = redis::AsyncCommands::decr(&mut conn, &key, n as i64).await?;
+            let _: i64 = redis::AsyncCommands::decr(&mut conn, key, n as i64).await?;
             return Ok::<bool, redis::RedisError>(false);
         }
         Ok(true)
@@ -124,6 +133,38 @@ async fn spend_day(ctx: &AppContext, req: &PipelineAskRequest, n: usize, max: u3
         tokio::time::timeout(Duration::from_secs(5), op).await,
         Ok(Ok(true))
     )
+}
+
+/// Gives back rows that no run took.
+async fn unspend_day(ctx: &AppContext, key: &str, n: usize) {
+    if let Some(mut conn) = crate::services::shared_valkey::conn(&ctx.config).await {
+        let _: redis::RedisResult<i64> = redis::AsyncCommands::decr(&mut conn, key, n as i64).await;
+    }
+}
+
+/// The pipeline a node names, with its id when it is one of the org: a pack's must be
+/// installed.
+async fn named(
+    db: &sea_orm::DatabaseConnection,
+    org_id: i64,
+    pipeline: &str,
+) -> Result<Option<(pnex_core::pipeline::Document, Option<Uuid>)>, sea_orm::DbErr> {
+    if let Ok(id) = Uuid::parse_str(pipeline) {
+        let row = db
+            .query_one_raw(stmt(
+                "SELECT document FROM pipelines WHERE org_id = $1 AND id = $2",
+                vec![org_id.into(), id.into()],
+            ))
+            .await?;
+        let text: Option<String> = row.map(|r| r.try_get("", "document")).transpose()?;
+        let doc = text.and_then(|t| crate::services::pipelines::checked(&t).ok());
+        return Ok(doc.map(|d| (d, Some(id))));
+    }
+    let Some((pack, key)) = pipeline.split_once('/') else {
+        return Ok(None);
+    };
+    let found = super::store::installed(db, org_id, pack, key).await?;
+    Ok(found.map(|sp| (sp.doc.clone(), None)))
 }
 
 /// One message of a deployed `pipeline_ask` node.
@@ -159,22 +200,23 @@ pub async fn ask_node(
         ));
     }
     let not_found = || refused(err_codes::PIPELINE_ASK_NOT_FOUND, json!({}));
-    let Some(sp) = super::store::shipped()
-        .iter()
-        .find(|s| s.id() == config.pipeline)
-    else {
+    let Some((doc, own)) = named(db, org_id, &config.pipeline).await? else {
         return Ok(not_found());
     };
-    let installed = db
-        .query_one_raw(stmt(
-            "SELECT 1 AS x FROM packs WHERE org_id = $1 AND key = $2",
-            vec![org_id.into(), sp.pack.clone().into()],
-        ))
-        .await?
-        .is_some();
-    let Some(columns) = asked_columns(&sp.doc).filter(|_| installed) else {
+    let Some(columns) = asked_columns(&doc) else {
         return Ok(not_found());
     };
+    // The document of the org may do more than a pack's: its rights, as for the route.
+    if let Some(p) = doc
+        .rights()
+        .into_iter()
+        .find(|p| own.is_some() && !grants.can(p))
+    {
+        return Ok(refused(
+            err_codes::ACCESS_DENIED,
+            json!({ "permission": p }),
+        ));
+    }
     if req.rows.is_empty() {
         return Ok(PipelineAskReply::default());
     }
@@ -193,13 +235,35 @@ pub async fn ask_node(
     }
     spend(org_id)?;
     let max = config.per_day();
-    if !spend_day(ctx, req, rows.len(), max).await {
+    let day = day_key(req);
+    if !spend_day(ctx, &day, rows.len(), max).await {
         return Ok(refused(
             err_codes::PIPELINE_ASK_DAILY_CAP,
             json!({ "max": max }),
         ));
     }
     let n = rows.len();
+    if let Some(id) = own {
+        use crate::services::pipelines::{start_run, PipelineError};
+        // Queued like a run a person starts: the pipeline's worker plays it.
+        let refusal = match start_run(db, org_id, id, user, rows).await {
+            Ok(_) => {
+                return Ok(PipelineAskReply {
+                    port: NODE_PORT_ASKED,
+                    asked: n,
+                    ..Default::default()
+                })
+            }
+            Err(PipelineError::RunActive) => refused(err_codes::PIPELINE_RUN_ACTIVE, json!({})),
+            Err(PipelineError::MarkingRequired(m)) => {
+                refused(err_codes::MARKING_REQUIRED, json!({ "markings": m }))
+            }
+            Err(PipelineError::Db(e)) => return Err(e.into()),
+            Err(_) => not_found(),
+        };
+        unspend_day(ctx, &day, n).await;
+        return Ok(refusal);
+    }
     let out = super::store::run_asked(ctx, org_id, Some(user), &config.pipeline, rows)
         .await
         .map_err(|e| NodeError::from(sea_orm::DbErr::Custom(format!("pipeline ask: {e:?}"))))?;
@@ -238,6 +302,10 @@ mod tests {
         assert!(!out[0].contains_key("extra"));
         let missing = vec![json!({"person_id": "p"}).as_object().unwrap().clone()];
         assert!(shaped(&missing, &cols).is_none());
+        for id in [" ".to_string(), "x".repeat(VALUE_MAX + 1)] {
+            let row = json!({"person_id": id, "step": 0});
+            assert!(shaped(&[row.as_object().unwrap().clone()], &cols).is_none());
+        }
     }
 
     #[test]

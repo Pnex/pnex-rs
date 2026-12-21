@@ -2,8 +2,9 @@
 //! transaction, all or nothing, and their undo by the author while nothing moved (D1439).
 
 use pnex_core::err_codes::FIELD_REQUIRED;
-use pnex_core::ontology::action_write::{param_of, resolve, ActionRefusal, ActionWrite};
+use pnex_core::ontology::action_write::{param_of, resolve, ActionRefusal, ActionWrite, Caller};
 use pnex_core::ontology::api::{LinkInput, ObjectInput};
+use pnex_core::ontology::proposal::{ProposalDecision, ProposalStatus, REASON_MAX};
 use pnex_core::ontology::schema::Performer;
 use pnex_core::ontology::{ActionDef, LinkTypeDef};
 use sea_orm::{
@@ -14,7 +15,7 @@ use serde_json::{Map, Value};
 use uuid::Uuid;
 
 use super::changes::{self, Change};
-use super::{links, objects, schema, Actor, OntologyError, OrgSchema, Result};
+use super::{links, objects, proposals, schema, Actor, OntologyError, OrgSchema, Result};
 use crate::models::_entities::sea_orm_active_enums::OrgMemberRole;
 use crate::models::_entities::{objects as object_rows, resource_edges};
 
@@ -39,18 +40,36 @@ pub struct Written {
     pub links_closed: Vec<i64>,
 }
 
+/// Who runs the action, as its conditions read them (D1438).
+pub async fn caller<C: ConnectionTrait>(db: &C, org_id: i64, actor: &Actor) -> Result<Caller> {
+    let teams = db
+        .query_all_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Postgres,
+            "SELECT t.id::text AS id FROM iam_team_members tm JOIN iam_teams t ON t.id = tm.team_id \
+             WHERE t.org_id = $1 AND tm.user_id = $2",
+            vec![org_id.into(), actor.user_id.into()],
+        ))
+        .await?;
+    let teams = teams.iter().map(|r| r.try_get("", "id"));
+    Ok(Caller {
+        role: crate::services::iam::managed_role(&actor.role).key.clone(),
+        teams: teams.collect::<std::result::Result<_, _>>()?,
+    })
+}
+
 /// The messages of the conditions that do not hold.
 pub fn refusals(
     action: &ActionDef,
     object: &object_rows::Model,
     params: &Map<String, Value>,
+    caller: &Caller,
 ) -> Vec<ActionRefusal> {
     let empty = Map::new();
     let props = object.properties.as_object().unwrap_or(&empty);
     action
         .conditions
         .iter()
-        .filter(|c| !c.holds(props, params))
+        .filter(|c| !c.holds(props, params, caller))
         .map(|c| ActionRefusal {
             message: c.message.clone(),
             messages: c.messages.clone(),
@@ -178,8 +197,58 @@ async fn write_object<C: ConnectionTrait>(
     Ok(page)
 }
 
+/// Marks the proposal of a machine accepted, while it is open and its object unchanged.
+async fn accept<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    actor: &Actor,
+    id: Uuid,
+    version: i32,
+    d: &ProposalDecision,
+) -> Result<()> {
+    let open = db
+        .query_one_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Postgres,
+            "SELECT base_version FROM proposals \
+             WHERE id = $1 AND org_id = $2 AND status = 'proposed' FOR UPDATE",
+            vec![id.into(), org_id.into()],
+        ))
+        .await?
+        .ok_or(OntologyError::ProposalDecided)?;
+    if open.try_get::<Option<i32>>("", "base_version")? != Some(version) {
+        return Err(OntologyError::VersionConflict { current: version });
+    }
+    let reason = d.reason.as_deref().map(str::trim).filter(|r| !r.is_empty());
+    let reason = reason.map(|r| r.chars().take(REASON_MAX).collect());
+    let done = proposals::mark_accepted(db, org_id, actor, id, &id.to_string(), reason).await?;
+    proposals::decided_changes(db, org_id, actor, &done, ProposalStatus::Accepted).await
+}
+
+/// Accepts the proposal of an action that writes nothing itself: its flows are the whole
+/// action, so `send` runs before the commit, and a failure leaves the proposal open.
+pub async fn accept_sent(
+    db: &DatabaseConnection,
+    org_id: i64,
+    actor: &Actor,
+    (id, d): (Uuid, &ProposalDecision),
+    object_id: Uuid,
+    send: impl std::future::Future<Output = Result<()>>,
+) -> Result<()> {
+    changes::deferred(async {
+        let txn = db.begin().await?;
+        let row = locked(&txn, org_id, object_id).await?;
+        accept(&txn, org_id, actor, id, row.version, d).await?;
+        send.await?;
+        txn.commit().await?;
+        changes::flush();
+        Ok(())
+    })
+    .await
+}
+
 /// Applies the declared writes of `action` in one transaction and keeps the run. The
 /// conditions are read again on the locked object: it may have changed since the dialog.
+/// With `accepts`, the run is the proposal `run_id`, accepted with the writes or not at all.
 pub async fn run(
     db: &DatabaseConnection,
     org_id: i64,
@@ -188,12 +257,16 @@ pub async fn run(
     object_id: Uuid,
     action: &ActionDef,
     params: &Map<String, Value>,
+    accepts: Option<&ProposalDecision>,
 ) -> Result<Written> {
     let (written, page) = changes::deferred(async {
         let s = schema(db, org_id).await?;
         let txn = db.begin().await?;
         let row = locked(&txn, org_id, object_id).await?;
-        let refused = refusals(action, &row, params);
+        if let Some(d) = accepts {
+            accept(&txn, org_id, actor, run_id, row.version, d).await?;
+        }
+        let refused = refusals(action, &row, params, &caller(&txn, org_id, actor).await?);
         if !refused.is_empty() {
             return Err(OntologyError::ActionRefused { refused });
         }

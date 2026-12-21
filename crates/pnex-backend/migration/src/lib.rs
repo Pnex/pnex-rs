@@ -251,6 +251,10 @@ mod m20261220_000262_detection_sources;
 mod m20261220_000263_detection_exceptions;
 mod m20261220_000264_detection_chains;
 mod m20261220_000265_detection_exception_proposals;
+mod m20261221_000254_proposal_validation;
+mod m20261221_000270_outpost_things;
+mod m20261221_000271_action_run_proposals;
+mod m20261221_000273_link_end_kind_length;
 
 pub struct Migrator;
 
@@ -498,6 +502,10 @@ impl MigratorTrait for Migrator {
             Box::new(m20261220_000263_detection_exceptions::Migration),
             Box::new(m20261220_000264_detection_chains::Migration),
             Box::new(m20261220_000265_detection_exception_proposals::Migration),
+            Box::new(m20261221_000254_proposal_validation::Migration),
+            Box::new(m20261221_000270_outpost_things::Migration),
+            Box::new(m20261221_000271_action_run_proposals::Migration),
+            Box::new(m20261221_000273_link_end_kind_length::Migration),
         ]
     }
 }

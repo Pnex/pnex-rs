@@ -9,10 +9,11 @@ use axum::Json;
 use loco_rs::controller::{format, ErrorDetail};
 use loco_rs::prelude::*;
 use pnex_core::err_codes;
-use pnex_core::qr::{QrLinkInput, QrSheetInput, QrState};
+use pnex_core::qr::{QrLinkInput, QrSheetInput, QrState, QrTag};
 use uuid::Uuid;
 
 use crate::auth::OrgContext;
+use crate::controllers::ontology::{hidden_object, title_masking, Masking};
 use crate::controllers::pagination::{self, PageParams};
 use crate::services::qr_tags::{self, QrError};
 
@@ -53,6 +54,28 @@ fn qr_error(e: QrError) -> Result<Response> {
             Error::InternalServerError
         }
     })
+}
+
+/// The tags without the titles the caller may not read (governance.md D801, crm.md D443).
+async fn masked(ctx: &AppContext, org: &OrgContext, tags: &mut [QrTag]) -> Result<()> {
+    let Some(Masking(m, s)) = title_masking(ctx, org).await? else {
+        return Ok(());
+    };
+    for t in tags {
+        if let (Some(id), Some(ty), Some(title)) =
+            (&t.object_id, &t.object_type, &mut t.object_title)
+        {
+            m.title(&s, id, ty, title);
+        }
+    }
+    Ok(())
+}
+
+async fn reply(ctx: &AppContext, org: &OrgContext, tag: QrTag) -> Result<Response> {
+    let mut tag = [tag];
+    masked(ctx, org, &mut tag).await?;
+    let [tag] = tag;
+    format::json(tag)
 }
 
 #[derive(serde::Deserialize, utoipa::IntoParams)]
@@ -123,13 +146,16 @@ async fn list(
     )
     .await
     {
-        Ok((count, rows)) => format::json(pagination::envelope(
-            "/api/v1/qr-tags",
-            &[],
-            page,
-            count,
-            rows,
-        )),
+        Ok((count, mut rows)) => {
+            masked(&ctx, &org, &mut rows).await?;
+            format::json(pagination::envelope(
+                "/api/v1/qr-tags",
+                &[],
+                page,
+                count,
+                rows,
+            ))
+        }
         Err(e) => qr_error(e),
     }
 }
@@ -183,7 +209,7 @@ async fn sheet(
     responses(
         (status = 200, body = pnex_core::qr::QrTag),
         (status = 201, body = pnex_core::qr::QrTag),
-        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`, `marking-required`: the object carries a marking the caller is not cleared for", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`qr-tag-not-found`: no such object in the org", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -193,6 +219,9 @@ async fn for_object(
     org: OrgContext,
     Path(id): Path<Uuid>,
 ) -> Result<Response> {
+    if let Some(refused) = hidden_object(&ctx, &org, id).await {
+        return refused;
+    }
     match qr_tags::for_object(&ctx.db, org.org.id, org.auth.user.id, id).await {
         Ok((tag, true)) => Ok((StatusCode::CREATED, Json(tag)).into_response()),
         Ok((tag, false)) => format::json(tag),
@@ -222,7 +251,7 @@ async fn one(
     Path(token): Path<String>,
 ) -> Result<Response> {
     match qr_tags::get(&ctx.db, org.org.id, &token).await {
-        Ok(t) => format::json(t),
+        Ok(t) => reply(&ctx, &org, t).await,
         Err(e) => qr_error(e),
     }
 }
@@ -240,7 +269,7 @@ async fn one(
     responses(
         (status = 200, body = pnex_core::qr::QrTag),
         (status = 400, description = "`field-invalid` (`errors.fields`: `object_id` unknown)", body = crate::openapi::ErrorDetail),
-        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`, `marking-required`: the object carries a marking the caller is not cleared for", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`qr-tag-not-found`", body = crate::openapi::ErrorDetail),
         (status = 409, description = "`qr-tag-not-blank`", body = crate::openapi::ErrorDetail)
     ),
@@ -258,8 +287,11 @@ async fn link(
             err_codes::FIELD_INVALID_UUID,
         ));
     };
+    if let Some(refused) = hidden_object(&ctx, &org, object).await {
+        return refused;
+    }
     match qr_tags::link(&ctx.db, org.org.id, org.auth.user.id, &token, object).await {
-        Ok(t) => format::json(t),
+        Ok(t) => reply(&ctx, &org, t).await,
         Err(e) => qr_error(e),
     }
 }
@@ -286,7 +318,7 @@ async fn revoke(
     Path(token): Path<String>,
 ) -> Result<Response> {
     match qr_tags::revoke(&ctx.db, org.org.id, &token).await {
-        Ok(t) => format::json(t),
+        Ok(t) => reply(&ctx, &org, t).await,
         Err(e) => qr_error(e),
     }
 }

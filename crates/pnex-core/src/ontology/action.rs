@@ -90,6 +90,10 @@ pub struct ActionInvocation {
     /// The server applied the declared writes (D1438): `invocation_id` names the run to undo.
     #[serde(default)]
     pub written: bool,
+    /// A machine asked for the writes: nothing ran. They wait for a person in the proposal
+    /// `invocation_id`, which becomes the run once accepted.
+    #[serde(default)]
+    pub proposed: bool,
     /// Links the writes opened and closed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub links_opened: Vec<i64>,

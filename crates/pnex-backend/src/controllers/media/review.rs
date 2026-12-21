@@ -38,13 +38,33 @@ pub(super) async fn transcript(
     Query(q): Query<TranscriptQuery>,
 ) -> Result<Response> {
     match media_runs::transcript(&ctx, org.org.id, id, q.run).await {
-        Ok(t) => format::json(t),
+        Ok(mut t) => {
+            mask_people(&ctx, &org, &mut t.attributions).await?;
+            format::json(t)
+        }
         Err(media_runs::RunError::NotFound) => Err(Error::NotFound),
         Err(e) => {
             tracing::error!(asset = %id, error = %e, "media transcript failed");
             Err(Error::InternalServerError)
         }
     }
+}
+
+/// The attributions without the names the caller may not read (governance.md D801, crm.md
+/// D443): only a `person` is attributed.
+async fn mask_people(
+    ctx: &AppContext,
+    org: &OrgContext,
+    all: &mut [SpeechAttribution],
+) -> Result<()> {
+    use crate::controllers::ontology::{title_masking, Masking};
+    let Some(Masking(m, s)) = title_masking(ctx, org).await? else {
+        return Ok(());
+    };
+    for a in all {
+        m.title(&s, &a.object_id.to_string(), "person", &mut a.person);
+    }
+    Ok(())
 }
 
 fn attribution_error(e: media_attributions::AttributionError) -> Result<Response> {
@@ -93,10 +113,11 @@ pub(super) async fn attributions(
     if find_asset(&ctx.db, &org, id).await?.is_none() {
         return Err(Error::NotFound);
     }
-    let all = match media_attributions::list(&ctx.db, org.org.id, id).await {
+    let mut all = match media_attributions::list(&ctx.db, org.org.id, id).await {
         Ok(all) => all,
         Err(e) => return attribution_error(media_attributions::AttributionError::Db(e)),
     };
+    mask_people(&ctx, &org, &mut all).await?;
     let page = pagination::PageParams::from(q.limit.as_deref(), q.offset.as_deref());
     pagination::paged(&format!("/api/v1/media/{id}/attributions"), &[], page, all)
 }
@@ -133,7 +154,8 @@ pub(super) async fn create_attribution(
     )
     .await
     {
-        Ok(all) => {
+        Ok(mut all) => {
+            mask_people(&ctx, &org, &mut all).await?;
             let count = all.len() as i64;
             let body = pagination::envelope(
                 &format!("/api/v1/media/{id}/attributions"),
@@ -185,7 +207,10 @@ pub(super) async fn update_attribution(
     )
     .await
     {
-        Ok(a) => format::json(a),
+        Ok(mut a) => {
+            mask_people(&ctx, &org, std::slice::from_mut(&mut a)).await?;
+            format::json(a)
+        }
         Err(e) => attribution_error(e),
     }
 }

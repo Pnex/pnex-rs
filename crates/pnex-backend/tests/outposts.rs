@@ -290,6 +290,17 @@ async fn a_read_is_journaled_played_once_and_forgotten() {
             json!({ "name": "licence-by-site", "version": 1, "params": params, "case_id": case })
         };
 
+        // A fact kept from a read says where it comes from (`note`), within its limit.
+        let events = format!("/cases/{case}/events");
+        let kept = |note: String| json!({
+            "title": "Restart", "note": note,
+            "occurred": { "from": "2026-01-15T00:01:00Z", "to": "2026-01-15T00:01:00Z", "precision": "instant" },
+        });
+        let (s, seen) = e.user(&e.alice, "POST", &events, kept("client-prod · pods v1".into())).await;
+        assert_eq!(s, 201, "{seen}");
+        assert_eq!(seen["events"][0]["event"]["properties"]["note"], "client-prod · pods v1");
+        assert_eq!(e.user(&e.alice, "POST", &events, kept("x".repeat(4001))).await.0, 400);
+
         // The case must be one of the org; a value is a scalar; no SQL has a place.
         for bad in [
             read(&foreign, json!({})),
@@ -330,6 +341,22 @@ async fn a_read_is_journaled_played_once_and_forgotten() {
         for bad in [json!([1]), json!([{ "a": "\u{0}" }]), json!(vec![json!({}); 501])] {
             assert_eq!(e.machine(&mine, "actions/finish", result(bad)).await.0, 400);
         }
+        // What it looked at: each thing in one already told, so never a loop.
+        let thing = |id: &str, inside: Value| json!({ "id": id, "kind": "k", "name": id, "inside": inside });
+        let told = |things: Value| {
+            let mut r = good.clone();
+            r["things"] = things;
+            r
+        };
+        for bad in [
+            json!([thing("a", json!("b")), thing("b", json!("a"))]),
+            json!([thing("a", Value::Null), thing("a", Value::Null)]),
+            json!([thing("a\u{0}", Value::Null)]),
+            json!([thing(&"a".repeat(513), Value::Null)]),
+        ] {
+            assert_eq!(e.machine(&mine, "actions/finish", told(bad)).await.0, 400);
+        }
+        let good = told(json!([thing("db", Value::Null), thing("db/x", json!("db"))]));
         assert_eq!(e.machine(&mine, "actions/finish", good).await.0, 204);
         assert_eq!(e.machine(&mine, "actions/finish", result(json!([]))).await.0, 204);
         let one = format!("/outpost-actions/{action}");
@@ -342,7 +369,9 @@ async fn a_read_is_journaled_played_once_and_forgotten() {
 
         // The case lists them too, and only for its org.
         let of_case = format!("/outpost-actions?case_id={case}");
-        assert_eq!(e.user(&e.alice, "GET", &of_case, json!({})).await.1["results"][0]["id"], action);
+        let (_, listed) = e.user(&e.alice, "GET", &of_case, json!({})).await;
+        assert_eq!(listed["results"][0]["id"], action);
+        assert_eq!(listed["results"][0]["things"][1]["inside"], "db");
         assert_eq!(e.user(&e.bob, "GET", &of_case, json!({})).await.1["count"], 0);
         assert_eq!(e.user(&e.alice, "GET", "/outpost-actions?case_id=x", json!({})).await.0, 400);
 
@@ -620,11 +649,10 @@ async fn a_validator_agent_decides_a_read_first() {
         let path = format!("/outposts/{id}/proposals");
         let asked = json!({ "read": { "name": "licence", "version": 1, "params": {}, "case_id": case }, "reason": "Ticket 12" });
         let decide = |p: &Value| {
-            let run = p["values"]["validator"]["run_id"].as_str().unwrap_or_else(|| panic!("handed to the validator: {p}"));
-            let (app, run) = (e.app.clone(), uuid::Uuid::parse_str(run).unwrap());
+            let (app, id) = (e.app.clone(), p["id"].as_str().unwrap().to_string());
             async move {
                 let job: uuid::Uuid = app.db.query_one_raw(Statement::from_string(DatabaseBackend::Postgres,
-                    format!("SELECT job_id FROM agent_runs WHERE id = '{run}'"))).await.unwrap().unwrap().try_get("", "job_id").unwrap();
+                    format!("SELECT r.job_id FROM agent_runs r JOIN proposals p ON p.validation->>'run_id' = r.id::text WHERE p.id = '{id}'"))).await.unwrap().unwrap().try_get("", "job_id").unwrap();
                 let claimed = pnex_backend::services::internal_agents::claim(&app.db, Some(job)).await.unwrap().expect("a validation job");
                 pnex_backend::services::internal_agents::run_job(&app, claimed).await;
             }
@@ -636,7 +664,7 @@ async fn a_validator_agent_decides_a_read_first() {
         assert_eq!(s, 200, "{p}");
         decide(&p).await;
         let (_, p) = e.user(&e.alice, "GET", &get(&p), json!({})).await;
-        assert_eq!((&p["status"], &p["values"]["validator"]["decision"]), (&json!("rejected"), &json!("reject")), "{p}");
+        assert_eq!((&p["status"], &p["reason"]), (&json!("rejected"), &json!("validator: No ticket.")), "{p}");
         assert_eq!(e.claim(&link, "client-v").await.0, 204);
 
         // Accepted alone: the read leaves once, in the name of who asked.

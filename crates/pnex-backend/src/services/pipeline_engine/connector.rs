@@ -10,7 +10,7 @@ use pnex_core::connectors::rest::{self, Paging, RestColumn};
 use pnex_core::connectors::{cursor_after, QUERY_MAX_BYTES};
 use pnex_core::err_codes;
 use pnex_core::named_query::{QueryKind, QueryMode};
-use pnex_core::pipeline::doc::Connector;
+use pnex_core::pipeline::doc::{duration_ms, Connector};
 use sea_orm::{ConnectionTrait, DatabaseConnection};
 use serde_json::{json, Value};
 use sqlx::{Connection, Executor, SqlSafeStr};
@@ -210,12 +210,13 @@ fn alone((file, next): (Blob, Option<Next>)) -> Given {
 }
 
 /// Reads the connector `c` names. `seed` names the document: a git read answers again,
-/// even if nothing moved, once it changed. `None` in the second place: no cursor.
+/// even if nothing moved, once it changed; `by`: only the repositories that moved. `None` in the second place: no cursor.
 pub async fn read(
     zone: &Zone,
     c: &Connector,
     kept: Kept,
     slices: bool,
+    by: bool,
     seed: &str,
 ) -> Result<Given, Failure> {
     let (db, org, pipeline) = (&zone.db, zone.org, zone.pipeline.as_str());
@@ -264,20 +265,28 @@ pub async fn read(
         tracing::error!(error = %e, "outside call refused: no line in the journal");
         refused(err_codes::CONNECTOR_UNREACHABLE)
     })?;
+    // By connector, not by host: a forge counts the calls of an account, and one org
+    // must not slow another.
+    let every = c.every.as_deref().and_then(duration_ms);
+    let pace = every.map(|ms| (format!("connector:{org}:{}", c.name), ms));
     let out = match target {
         Target::Pg(t) => pg(c, *t, read, zone).await.map(alone),
         Target::My(t) => mysql(c, *t, read, zone).await.map(alone),
         Target::Rest(mut t) => {
             t.with_headers(&sent.headers);
+            t.pace(pace);
             rest(c, &mut t, read, sent.body, zone).await.map(alone)
         }
         Target::Git(mut t) => match &c.git {
-            Some(q) => super::git::read(q, &mut t, seed, &kept, cap(zone), zone)
-                .await
-                .map(|(files, next)| {
-                    let files = files.into_iter().map(|(r, f)| (Some(r), f)).collect();
-                    (files, Some(next))
-                }),
+            Some(q) => {
+                t.pace(pace);
+                super::git::read(q, &mut t, seed, &kept, by, cap(zone), zone)
+                    .await
+                    .map(|(files, next)| {
+                        let files = files.into_iter().map(|(r, f)| (Some(r), f)).collect();
+                        (files, Some(next))
+                    })
+            }
             None => Err(refused(err_codes::CONNECTOR_QUERY_INVALID)),
         },
         Target::Webhook { .. } => Err(refused(err_codes::CONNECTOR_NOT_FOUND)),

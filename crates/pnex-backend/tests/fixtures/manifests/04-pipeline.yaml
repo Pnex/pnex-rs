@@ -2,6 +2,7 @@ apiVersion: pnex.io/v1
 kind: Pipeline
 metadata: { name: items }
 spec:
+  recurrence: 15m
   document: |
     # kept as written
     key: items

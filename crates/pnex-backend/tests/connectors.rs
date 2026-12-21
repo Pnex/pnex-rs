@@ -653,6 +653,19 @@ async fn a_pipeline_reads_a_paged_rest_api_into_a_table() {
             "{e}"
         );
 
+        // `every` spaces the calls of the connector: three pages, two waits (D1379).
+        let mut slow: Value = serde_json::from_str(&rest(
+            "/items",
+            json!({ "paging": "page", "page_param": "page" }),
+        ))
+        .unwrap();
+        slow["steps"][0]["connector"]["every"] = json!("400ms");
+        api.update(&p, &slow.to_string()).await;
+        let start = std::time::Instant::now();
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
+        assert!(start.elapsed().as_millis() >= 800, "{:?}", start.elapsed());
+
         // Each failure is a code: another host, not JSON, no records, a page limit.
         for (path, paging, code) in [
             (
@@ -704,6 +717,69 @@ fn table_rows(list: &Value, name: &str) -> i64 {
         .find(|d| d["name"] == name)
         .map(|d| d["rows"].as_i64().unwrap_or(0))
         .unwrap_or(-1)
+}
+
+/// D1379: two pipelines fill one Table at the same time. `key` leaves out what the
+/// other one, or an earlier run, already wrote.
+#[tokio::test]
+#[serial]
+async fn two_pipelines_fill_one_table_without_a_double() {
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let port = spawn_api().await;
+        let (s, c) = api
+            .call(
+                "POST",
+                "/api/v1/connectors",
+                Some(
+                    json!({ "name": "api", "kind": "rest", "host": "127.0.0.1", "port": port,
+                    "tls": false, "rest": { "base_path": "/api", "auth": "bearer" },
+                    "password": { "value": "tok" } }),
+                ),
+            )
+            .await;
+        assert_eq!(s, 201, "{c}");
+        let doc = |key: &str, own: &str| {
+            let sql = format!("SELECT code FROM raw_rows UNION ALL SELECT '{own}' AS code");
+            json!({ "key": key, "steps": [
+                { "connector": { "as": "raw", "name": "api",
+                    "rest": { "path": "/feed", "records": "/data" } } },
+                { "read": { "as": "raw_rows", "from": "raw", "format": "csv" } },
+                { "sql": { "as": "rows", "sql": sql } },
+                { "write": { "from": "rows", "table": { "name": "shared", "key": ["code"] } } }
+            ] })
+            .to_string()
+        };
+        let one = api.save("one", &doc("one", "D4")).await;
+        let two = api.save("two", &doc("two", "E5")).await;
+        for _ in 0..2 {
+            for id in [&one, &two] {
+                let runs = format!("/api/v1/pipelines/{id}/runs");
+                let (s, r) = api.call("POST", &runs, None).await;
+                assert_eq!(s, 202, "{r}");
+            }
+            let next = || pnex_backend::services::pipelines::run_next(&ctx);
+            let (a, b) = tokio::join!(next(), next());
+            // The org may play one run at once: the other waited in the queue.
+            let left = next().await.unwrap();
+            assert!(a.unwrap() as u8 + b.unwrap() as u8 + left as u8 >= 2);
+            for id in [&one, &two] {
+                let runs = format!("/api/v1/pipelines/{id}/runs");
+                let (_, r) = api.call("GET", &runs, None).await;
+                // "empty": it brought no row the Table did not hold.
+                let ended = r["results"][0]["reason"].as_str();
+                assert!(matches!(ended, Some("done" | "empty")), "{r}");
+            }
+            let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
+            assert_eq!(table_rows(&list, "shared"), 5, "{list}");
+        }
+    })
+    .await;
 }
 
 #[tokio::test]
@@ -931,8 +1007,8 @@ fn git_doc(repositories: &[&str], refs: &[&str]) -> String {
             "git": { "repositories": repositories, "refs": refs } } },
         { "read": { "as": "all_commits", "from": "raw", "format": "git", "records": "commits" } },
         { "sql": { "as": "commits", "sql": "SELECT repo, sha, author, \
-            pseudonym(author_email) AS author_id, authored_at, subject, co_authors, tickets \
-            FROM all_commits" } },
+            pseudonym(author_email) AS author_id, authored_at, subject, co_authors, tickets, \
+            branches FROM all_commits" } },
         { "read": { "as": "changes", "from": "raw", "format": "git", "records": "changes" } },
         { "read": { "as": "files", "from": "raw", "format": "git", "records": "files" } },
         { "write": { "from": "commits", "table": { "name": "shop_commits", "replace": true } } },
@@ -994,7 +1070,7 @@ async fn a_pipeline_reads_the_history_of_git_repositories() {
         let (_, rows) = api.call("GET", &sample, None).await;
         let shown = rows.to_string();
         assert!(
-            shown.contains("shop/api") && shown.contains("#12"),
+            shown.contains("shop/api") && shown.contains("#12") && shown.contains("main"),
             "{rows}"
         );
         assert!(!shown.contains("ada@example.org"), "{rows}");
@@ -1018,6 +1094,48 @@ async fn a_pipeline_reads_the_history_of_git_repositories() {
         let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
         assert_eq!(table_rows(&list, "shop_commits"), 3, "{list}");
         assert_eq!(table_rows(&list, "shop_files"), 2, "{list}");
+
+        // `by`: only the repository that moved is taken, and the Tables end as a whole
+        // read leaves them, after a history written again too (D1379).
+        let doc =
+            git_doc(&both, &[]).replace("\"replace\":true", "\"by\":\"repo\",\"replace\":true");
+        let doc = doc.replace("pseudonym(author_email) AS author_id", "author_email");
+        // A Table keeps its columns: these are new ones.
+        let doc = doc.replace("\"shop_", "\"by_");
+        api.update(&p, &doc).await;
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
+        let whole = taken.load(Ordering::SeqCst);
+        git(&dir, &["commit", "-q", "--amend", "-m", "refactor: basket"]);
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
+        assert_eq!(taken.load(Ordering::SeqCst), whole + 1);
+        let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
+        for (table, rows) in [("by_commits", 3), ("by_changes", 3), ("by_files", 2)] {
+            assert_eq!(table_rows(&list, table), rows, "{table}: {list}");
+        }
+        let (_, rows) = api
+            .call(
+                "GET",
+                &format!("/api/v1/datasets/{}/sample", id_of(&list, "by_commits")),
+                None,
+            )
+            .await;
+        let shown = rows.to_string();
+        assert!(
+            shown.contains("#12") && shown.contains("refactor: basket"),
+            "{rows}"
+        );
+        assert!(!shown.contains("refactor: cart"), "{rows}");
+        assert!(shown.contains("ada@example.org"), "{rows}");
+        // Nothing moved: no history. A repository taken off the list takes its rows along.
+        api.run(&ctx, &p).await;
+        assert_eq!(taken.load(Ordering::SeqCst), whole + 1);
+        api.update(&p, &doc.replace("\"shop/api.git\",", "")).await;
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
+        let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
+        assert_eq!(table_rows(&list, "by_commits"), 2, "{list}");
 
         // Each failure is a code that names the repository.
         for (repositories, refs, code) in [

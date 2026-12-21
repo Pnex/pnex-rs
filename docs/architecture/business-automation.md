@@ -72,6 +72,8 @@ Un accord se demande par `approval` (D1062, D1064), quel que soit l'exécutant. 
 
 Le mode est un réglage de l'org (D1412). Il n'est écrit ni dans le pack, ni dans le flow (`proposals.md` §7). Sans réglage, une personne décide. Le doute d'une machine va toujours à une personne.
 
+La première étape peut nommer un agent validateur, un agent interne de l'org. Il lit la demande dans la minute. Il refuse avec sa raison, ou il accepte. S'il est seul à décider, le changement s'écrit avec les droits de son compte de service. Un membre décide à sa place dans quatre cas : l'agent ne peut pas répondre, il n'a pas le droit d'écrire, il n'a pas le droit de lire toute la demande, ou il est dans la chaîne du demandeur.
+
 L'org règle le mode sur la page du processus (§3.3) ou en YAML, pour chaque transition `by: agent` ou `by: flow` :
 
 - **Automatique** : la transition s'écrit tout de suite, avec les droits de son auteur.
@@ -375,7 +377,7 @@ spec:
 | Lot | Contenu | Dépend de |
 |---|---|---|
 | BA-L0 | **Codé** (2026-12-19) : D1294 | — |
-| BA-L1 | **Codé** : `by` sur une transition (D1411), mode par transition en réglage de l'org (D1412) : automatique, une personne, chaîne. Reste : agent validateur en première étape, champs `agent`, `flow`, `due` et `escalate_to` | D1062 |
+| BA-L1 | **Codé** : `by` sur une transition (D1411), mode par transition en réglage de l'org (D1412) : automatique, une personne, agent validateur en première étape, chaîne. Reste : champs `agent`, `flow`, `due` et `escalate_to` | D1062 |
 | BA-L2 | Déclencheur sur état | BA-L0 |
 | BA-L3 | Premier pack à transitions : bon de travail de maintenance | BA-L1, BA-L2 |
 | BA-L4 | Nœuds `api_in` et `api_out` (modes, mapping d'appel, `waiting_human`, callback, flux SSE), raccourci « Exposer cette requête » | BA-L0 |

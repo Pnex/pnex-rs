@@ -121,6 +121,25 @@ async fn qr_tags_open_their_object_in_their_org_only() {
         let (st, _) = call(&server, &a, "GET", "/api/v1/qr-tags/not-a-token", None).await;
         assert_eq!(st, 404);
 
+        // A marked object keeps its name from who is not cleared, and takes no tag from them.
+        let (st, m) = call(&server, &a, "POST", "/api/v1/governance/markings", Some(json!({ "key": "hr", "name": "HR" }))).await;
+        assert_eq!(st, 201, "{m}");
+        let (st, m) = call(&server, &a, "POST", &format!("/api/v1/ontology/objects/{pump}/markings"), Some(json!({ "markings": ["hr"] }))).await;
+        assert!(st < 300, "{st} {m}");
+        for path in [format!("/api/v1/qr-tags/{token}"), format!("/api/v1/qr-tags?object_id={pump}")] {
+            let (st, t) = call(&server, &a, "GET", &path, None).await;
+            assert!(st == 200 && !t.to_string().contains("Pump P1"), "{path} {t}");
+        }
+        for (path, body) in [
+            (format!("/api/v1/qr-tags/objects/{pump}"), None),
+            (format!("/api/v1/qr-tags/{blank}/link"), Some(json!({ "object_id": pump }))),
+        ] {
+            let (st, e) = call(&server, &a, "POST", &path, body).await;
+            assert_eq!((st, e["error"].as_str()), (403, Some("marking-required")), "{e}");
+        }
+        let (st, e) = call(&server, &a, "GET", &format!("/api/v1/markets/issuers/{pump}/chart"), None).await;
+        assert_eq!((st, e["error"].as_str()), (403, Some("marking-required")), "{e}");
+
         // Revoked: it no longer opens the pump.
         let (st, t) = call(&server, &a, "POST", &format!("/api/v1/qr-tags/{token}/revoke"), None).await;
         assert_eq!((st, t["state"].as_str()), (200, Some("revoked")), "{t}");

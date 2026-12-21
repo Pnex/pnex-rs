@@ -361,8 +361,9 @@ impl Worker {
         joins: engine::Joins,
     ) -> Result<SessionContext, DataFusionError> {
         let ctx = engine::session(&self.config.limits, joins)?;
-        if let Some(master) = &self.config.pseudonym_key {
-            engine::register_pseudonym(&ctx, engine::org_key(master, org_id));
+        match &self.config.pseudonym_key {
+            Some(master) => engine::register_pseudonym(&ctx, engine::org_key(master, org_id)),
+            None => engine::refuse_pseudonym(&ctx),
         }
         let url = format!("s3://{}", self.config.s3_bucket)
             .parse::<url::Url>()

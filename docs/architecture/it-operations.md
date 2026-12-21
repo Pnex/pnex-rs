@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Statut** | **L'outpost est codé et sur `main` : lectures, outil isolé, accord et règles d'accord avec agent validateur, demande par l'IA, comparaison des deux journaux, écran de gestion (§ Interfaces). Le reste est proposé.** D1001–D1030 sont proposées, sauf D1019, choisie par Shan. D1325–D1345 (sauf celles d'autres documents) suivent les demandes et les choix de Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
-| **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325–D1331, D1334, D1336, D1337, D1344 et D1345, lots IT0–IT8, TK0–TK5 et OT1–OT6, questions Q-IT1–Q-IT22. |
+| **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325–D1331, D1334, D1336, D1337, D1344, D1345 et D1490, lots IT0–IT8, TK0–TK5 et OT1–OT6, questions Q-IT1–Q-IT22. |
 | **Renvois** | `software-delivery.md` (D850–D866 : code → artefact → déploiement → CVE), `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1, OP2 connecteurs D791–D797), `cases.md` §3.6 (chaînes causales D904–D911), `analysis.md` (OP5), `agents.md` (D780–D786, porte D833–D840), `operational-platform.md` (D998), benchmark `docs/journal/bench/agents-ops-correlation.md` et ses fiches (Coroot, Keep, HolmesGPT, Cartography, NetBox) |
 
 ## Résumé
@@ -739,7 +739,7 @@ L'outpost envoie à PNeX la liste des lectures que sa politique permet. Une pers
 | Annoncé | Jamais annoncé |
 |---|---|
 | Nom et version de la lecture | Texte de la requête, commande, chemin |
-| Paramètres : nom, type, valeurs d'un choix, description | Cible, adresse, compte |
+| Paramètres : nom, type, valeurs d'un choix, description | Cible (son nom part avec une réponse, D1490), adresse, compte |
 | Besoin d'un accord | Valeur par défaut : le paramètre devient seulement facultatif |
 
 - L'outpost envoie la liste à son démarrage, jusqu'à la première réponse du serveur. Une politique modifiée demande un redémarrage.
@@ -749,6 +749,41 @@ L'outpost envoie à PNeX la liste des lectures que sa politique permet. Une pers
 **Attention :** un nom de lecture, une valeur de choix et une description quittent le réseau privé. N'y écrivez ni client, ni serveur, ni donnée personnelle.
 
 Dans un dossier, « Demander une lecture » ouvre le choix de l'outpost, puis de la lecture. La réponse se pose sur la ligne « Lectures » de la frise, à la date de sa fin. Le droit `outposts:run` est nécessaire.
+
+Le graphe du dossier montre ce que les lectures ont regardé (D1490). Une ligne de la réponse n'y entre jamais seule. Une personne choisit des lignes de la réponse, puis « Retenir » en fait un événement. L'événement prend la date de ces lignes. Si elles n'ont pas de date, il prend celle de la lecture. Sa note cite la lecture et garde les lignes choisies, dans la limite de 4000 caractères.
+
+**Danger :** une ligne retenue reste dans le dossier après l'effacement de la lecture. L'assistant peut la lire dans la note, même si l'outpost ferme ses lignes à l'IA (D1337). L'écran le dit à côté du bouton.
+
+### D1490 — Le graphe montre ce que les lectures ont regardé (choix de Shan, 2026-12-21)
+
+Chaque réponse d'un outpost dit ce que la lecture a regardé. C'est une liste de choses. Une chose a un identifiant, un genre, un nom et la chose qui la contient. Le graphe du dossier la dessine sous l'environnement. PNeX ne connaît aucun genre : une nouvelle source n'y demande aucun code.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart TD
+  E[Environnement] --> C[Cible kubernetes]
+  E --> D[Cible postgres]
+  E --> S[Cible s3]
+  C --> N[Namespace]
+  N --> W[Deployment]
+  W --> P1[Pod]
+  W --> P2[Pod]
+```
+
+- C'est un affichage seulement. Aucun objet n'est écrit dans l'ontologie, et aucun pack n'est nécessaire. Le pack `it_topology` (D1003) reste la cible pour une topologie suivie dans le temps.
+- Une cible sans parties connues (`postgres`, `s3`, `redis`, `http`, `net`, `files`, `tool`) donne un seul nœud.
+- Plusieurs lectures complètent le même arbre. Quand deux lectures donnent un contenant différent, le plus proche reste.
+- Un clic sur un nœud ouvre la dernière lecture qui l'a vu.
+- PNeX garde les choses avec la lecture, 90 jours au plus. Un pod supprimé reste donc visible après l'effacement des lignes. Le graphe ne dit pas qu'il a disparu.
+- Le serveur refuse une liste de plus de 1000 choses, ou une chose dont le contenant n'est pas donné avant elle.
+- L'assistant ne reçoit pas cette liste.
+
+**Attention :** le nom de la cible dans la politique et le nom des objets du cluster quittent le réseau privé avec la réponse. L'adresse, le compte, la base et le bucket n'en font jamais partie. N'écrivez pas de donnée personnelle dans un nom de cible.
+
+**Attention :** un outpost d'avant cette version n'envoie pas la liste. Le graphe reste vide pour ses lectures. Mettez à jour PNeX, puis l'outpost, et demandez la lecture de nouveau.
 
 ### D1336 — L'accord avant une lecture (mode `pnex` de D1028, 2026-12-17)
 

@@ -1,5 +1,5 @@
 //! Page `/charts` (viz.md D1179): the charts of the org and of its packs, and the editor
-//! of one (`?id=`): its YAML beside what it draws.
+//! of one (`?id=`): what it draws, or its YAML.
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
@@ -25,7 +25,8 @@ use crate::components::icons;
 use crate::components::labels_editor::{use_row_labels, LabelChips, LabelsButton};
 use crate::components::ontology::{short_time, tr};
 use crate::components::ui::{
-    BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT,
+    BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT, MODE,
+    MODE_ACTIVE,
 };
 use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
 use crate::state::access::can;
@@ -428,6 +429,7 @@ fn ChartEditor(id: String) -> Element {
     let mut text = use_signal(String::new);
     let mut busy = use_signal(|| false);
     let mut versions = use_signal(|| false);
+    let mut as_yaml = use_signal(|| false);
     let load = id.clone();
     let loaded = use_resource(move || {
         let id = load.clone();
@@ -485,11 +487,15 @@ fn ChartEditor(id: String) -> Element {
             busy.set(false);
         });
     };
-    // The last text that reads: the preview stays while a line is being written.
+    // The last text that reads: the chart stays when the text no longer does.
     let mut drawn = use_signal(|| None::<String>);
     if valid && drawn.peek().as_ref() != Some(&*text.peek()) {
         drawn.set(Some(text.peek().clone()));
     }
+    let views = [
+        (false, t!("chart-label").to_string()),
+        (true, t!("charts-view-yaml").to_string()),
+    ];
     rsx! {
         EditorShell {
             on_back: move |_| open(String::new()),
@@ -497,6 +503,21 @@ fn ChartEditor(id: String) -> Element {
             status,
             version: version.map(i64::from),
             actions: rsx! {
+                div {
+                    class: "inline-flex rounded-md border border-line",
+                    role: "group",
+                    aria_label: t!("charts-view").to_string(),
+                    for (yaml, label) in views {
+                        button {
+                            key: "{yaml}",
+                            class: if yaml == as_yaml() { MODE_ACTIVE } else { MODE },
+                            r#type: "button",
+                            aria_pressed: yaml == as_yaml(),
+                            onclick: move |_| as_yaml.set(yaml),
+                            "{label}"
+                        }
+                    }
+                }
                 if chart.pack.is_none() {
                     button {
                         class: BTN_SECONDARY_SM,
@@ -517,8 +538,8 @@ fn ChartEditor(id: String) -> Element {
                 }
             },
             canvas: rsx! {
-                div { class: "grid h-full grid-rows-2 lg:grid-cols-2 lg:grid-rows-1",
-                    div { class: "flex min-h-0 flex-col border-b border-line lg:border-b-0 lg:border-r",
+                div { class: "flex h-full flex-col",
+                    if as_yaml() {
                         div { class: "min-h-0 flex-1",
                             FunctionCodeEditor {
                                 value: text(),
@@ -528,20 +549,21 @@ fn ChartEditor(id: String) -> Element {
                                 oninput: move |v| text.set(v),
                             }
                         }
-                        if !valid {
-                            ul {
-                                class: "max-h-40 shrink-0 space-y-1 overflow-y-auto border-t border-line px-3 py-2 text-sm text-red-700",
-                                role: "alert",
-                                for (i, v) in wrong.iter().enumerate() {
-                                    li { key: "{i}", {violation_text(v)} }
-                                }
-                            }
+                    } else {
+                        section {
+                            class: "flex min-h-0 min-w-0 flex-1 flex-col bg-surface p-4",
+                            aria_label: t!("charts-preview").to_string(),
+                            ChartBody { chart: key, draft: drawn().map(|d| (version, d)) }
                         }
                     }
-                    section {
-                        class: "flex min-h-0 min-w-0 flex-col bg-surface p-4",
-                        aria_label: t!("charts-preview").to_string(),
-                        ChartBody { chart: key, draft: drawn().map(|d| (version, d)) }
+                    if !valid {
+                        ul {
+                            class: "max-h-40 shrink-0 space-y-1 overflow-y-auto border-t border-line px-3 py-2 text-sm text-red-700",
+                            role: "alert",
+                            for (i, v) in wrong.iter().enumerate() {
+                                li { key: "{i}", {violation_text(v)} }
+                            }
+                        }
                     }
                 }
             },

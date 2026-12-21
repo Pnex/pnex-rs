@@ -253,30 +253,66 @@ pub fn ActionDialog(
                         }
                     }
                     if let Some(c) = preview() {
-                        ul {
-                            class: "list-disc pl-5 text-sm text-gray-700",
-                            "data-testid": "onto-action-preview",
-                            for (k, v) in c.set.iter() {
-                                li { key: "{k}",
-                                    if v.is_null() {
-                                        {t!("onto-action-preview-empty", property : k.clone())}
-                                    } else {
-                                        {t!("onto-action-preview-set", property : k.clone(), value : shown(v))}
-                                    }
-                                }
-                            }
-                            if !c.opens.is_empty() {
-                                li { {t!("onto-action-preview-opens", count : c.opens.len())} }
-                            }
-                            if !c.closes.is_empty() {
-                                li { {t!("onto-action-preview-closes", count : c.closes.len())} }
-                            }
-                            if !c.flows.is_empty() {
-                                li { {t!("onto-action-preview-flows", count : c.flows.len())} }
-                            }
-                        }
+                        Plan { check: c }
                     }
                 }
+            }
+        }
+    }
+}
+
+/// What an action would do, one line each.
+#[component]
+fn Plan(check: ActionCheck) -> Element {
+    let c = check;
+    rsx! {
+        ul {
+            class: "list-disc pl-5 text-sm text-gray-700",
+            "data-testid": "onto-action-preview",
+            for (k, v) in c.set.iter() {
+                li { key: "{k}",
+                    if v.is_null() {
+                        {t!("onto-action-preview-empty", property : k.clone())}
+                    } else {
+                        {t!("onto-action-preview-set", property : k.clone(), value : shown(v))}
+                    }
+                }
+            }
+            if !c.opens.is_empty() {
+                li { {t!("onto-action-preview-opens", count : c.opens.len())} }
+            }
+            if !c.closes.is_empty() {
+                li { {t!("onto-action-preview-closes", count : c.closes.len())} }
+            }
+            if !c.flows.is_empty() {
+                li { {t!("onto-action-preview-flows", count : c.flows.len())} }
+            }
+        }
+    }
+}
+
+/// The dry run of an action a machine asked for, as the reader would run it now.
+#[component]
+pub fn ActionPlan(object: String, action: String, params: Map<String, Value>) -> Element {
+    let read = use_resource(use_reactive!(|(object, action, params)| async move {
+        api::ontology::check_action(&object, &action, &params).await
+    }));
+    rsx! {
+        section { class: "space-y-2",
+            h3 { class: "text-sm font-semibold text-ink", {t!("proposals-action-plan")} }
+            match &*read.read() {
+                None => rsx! {
+                    p { class: "text-sm text-slate", {t!("common-loading")} }
+                },
+                Some(Err(e)) => rsx! {
+                    p { class: "text-sm text-alarm", role: "alert", {crate::api::error_i18n::localize(e)} }
+                },
+                Some(Ok(c)) => rsx! {
+                    for (i, r) in c.refused.iter().enumerate() {
+                        p { key: "{i}", class: "text-sm text-red-600", {super::tr(&r.message, &r.messages)} }
+                    }
+                    Plan { check: c.clone() }
+                },
             }
         }
     }

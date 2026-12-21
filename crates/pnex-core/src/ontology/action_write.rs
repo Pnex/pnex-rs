@@ -11,7 +11,8 @@ use super::{ActionDef, Names, PropertyDef};
 use crate::err_codes::{FIELD_INVALID, FIELD_REQUIRED};
 
 /// Tells whether an action may run. Every group given must hold. A filter key names a
-/// property of the object, or `$param`; a filter value may be `$param` too.
+/// property of the object, or `$param`; a filter value may be `$param` too. The keys
+/// `$me.role` and `$me.teams` name who runs the action.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -90,6 +91,39 @@ pub struct PlannedLink {
     pub target_id: String,
 }
 
+/// Who runs an action, as its conditions read them.
+#[derive(Debug, Clone, Default)]
+pub struct Caller {
+    /// Managed role: `owner`, `admin`, `member` or `viewer`.
+    pub role: String,
+    /// Ids of their teams.
+    pub teams: Vec<String>,
+}
+
+pub const ME_ROLE: &str = "$me.role";
+pub const ME_TEAMS: &str = "$me.teams";
+const ROLES: [&str; 4] = ["owner", "admin", "member", "viewer"];
+
+/// The texts a filter on the caller accepts: one, or a list.
+fn wanted(value: &Value) -> Option<Vec<&str>> {
+    match value {
+        Value::Array(list) => list.iter().map(Value::as_str).collect(),
+        one => one.as_str().map(|t| vec![t]),
+    }
+}
+
+impl Caller {
+    /// `None` when `key` does not name the caller.
+    fn matches(&self, f: &PropertyFilter) -> Option<bool> {
+        let wanted = wanted(&f.value).unwrap_or_default();
+        match f.key.as_str() {
+            ME_ROLE => Some(wanted.contains(&self.role.as_str())),
+            ME_TEAMS => Some(self.teams.iter().any(|t| wanted.contains(&t.as_str()))),
+            _ => None,
+        }
+    }
+}
+
 /// The parameter a `$name` text designates.
 pub fn param_of(text: &str) -> Option<&str> {
     text.strip_prefix('$').filter(|p| !p.starts_with('$'))
@@ -107,10 +141,24 @@ pub fn resolve(value: &Value, params: &Map<String, Value>) -> Value {
 }
 
 impl ActionCondition {
+    /// One of its filters names who runs the action.
+    pub fn reads_caller(&self) -> bool {
+        let mut all = self.all.iter().chain(&self.any).chain(&self.none);
+        all.any(|f| [ME_ROLE, ME_TEAMS].contains(&f.key.as_str()))
+    }
+
     /// A filter that names an empty parameter has no answer: the condition fails, or an
     /// empty field would lift it (`ne`, or a filter of `none`).
-    pub fn holds(&self, object: &Map<String, Value>, params: &Map<String, Value>) -> bool {
+    pub fn holds(
+        &self,
+        object: &Map<String, Value>,
+        params: &Map<String, Value>,
+        caller: &Caller,
+    ) -> bool {
         let matches = |f: &PropertyFilter| -> Option<bool> {
+            if let Some(found) = caller.matches(f) {
+                return Some(found);
+            }
             let value = resolve(&f.value, params);
             if value.is_null() && !f.value.is_null() {
                 return None;
@@ -148,6 +196,23 @@ pub(super) fn check(a: &ActionDef, properties: &[PropertyDef]) -> Result<(), Fie
         }
         for (group, filters) in groups {
             for (j, f) in filters.iter().enumerate() {
+                if [ME_ROLE, ME_TEAMS].contains(&f.key.as_str()) {
+                    // "Not in this team" would be true of a team nobody knows, and a
+                    // parameter would let the caller choose the answer.
+                    if group == "none" || !matches!(f.op, FilterOp::Eq | FilterOp::In) {
+                        return Err((at(&format!("{group}.{j}.op")), FIELD_INVALID.into()));
+                    }
+                    let known = |v: &&str| match f.key == ME_ROLE {
+                        true => ROLES.contains(v),
+                        false => uuid::Uuid::parse_str(v).is_ok(),
+                    };
+                    let list = wanted(&f.value).filter(|l| !l.is_empty());
+                    let shape = f.value.is_array() == (f.op == FilterOp::In);
+                    if !shape || !list.is_some_and(|l| l.iter().all(known)) {
+                        return Err((at(&format!("{group}.{j}.value")), FIELD_INVALID.into()));
+                    }
+                    continue;
+                }
                 let known = match param_of(&f.key) {
                     Some(p) => named(p),
                     None => properties.iter().any(|d| d.key == f.key),
@@ -282,11 +347,23 @@ mod tests {
             "message": "no"
         }));
         let params = map(json!({ "technician": "t1" }));
-        assert!(c.holds(&map(json!({ "status": "open", "hours": 12 })), &params));
-        assert!(!c.holds(&map(json!({ "status": "done", "hours": 12 })), &params));
-        assert!(!c.holds(&map(json!({ "status": "open", "hours": 2 })), &params));
+        assert!(c.holds(
+            &map(json!({ "status": "open", "hours": 12 })),
+            &params,
+            &Caller::default()
+        ));
+        assert!(!c.holds(
+            &map(json!({ "status": "done", "hours": 12 })),
+            &params,
+            &Caller::default()
+        ));
+        assert!(!c.holds(
+            &map(json!({ "status": "open", "hours": 2 })),
+            &params,
+            &Caller::default()
+        ));
         let own = json!({ "status": "open", "hours": 12, "owner": "t1" });
-        assert!(!c.holds(&map(own), &params));
+        assert!(!c.holds(&map(own), &params, &Caller::default()));
     }
 
     #[test]
@@ -297,13 +374,79 @@ mod tests {
             let c = condition(json!({
                 group: [{ "key": "owner", "op": op, "value": "$technician" }], "message": "no"
             }));
-            assert!(!c.holds(&object, &Map::new()), "{group}");
+            assert!(
+                !c.holds(&object, &Map::new(), &Caller::default()),
+                "{group}"
+            );
         }
         let c = condition(json!({
             "all": [{ "key": "$hours", "op": "gte", "value": 1 }], "message": "no"
         }));
-        assert!(!c.holds(&object, &Map::new()));
-        assert!(c.holds(&object, &map(json!({ "hours": 2 }))));
+        assert!(!c.holds(&object, &Map::new(), &Caller::default()));
+        assert!(c.holds(&object, &map(json!({ "hours": 2 })), &Caller::default()));
+    }
+
+    #[test]
+    fn a_condition_reads_who_runs_the_action() {
+        const TEAM: &str = "6f3c2d10-0000-4000-8000-000000000001";
+        let caller = |role: &str, teams: &[&str]| Caller {
+            role: role.into(),
+            teams: teams.iter().map(|t| t.to_string()).collect(),
+        };
+        let c = condition(json!({
+            "any": [{ "key": "$me.role", "op": "in", "value": ["owner", "admin"] },
+                    { "key": "$me.teams", "op": "eq", "value": TEAM }],
+            "message": "no"
+        }));
+        let holds = |who: Caller| c.holds(&Map::new(), &Map::new(), &who);
+        assert!(holds(caller("admin", &[])));
+        assert!(holds(caller("member", &[TEAM])));
+        assert!(!holds(caller("member", &["other"])));
+        assert!(!holds(Caller::default()));
+        for (group, filter, wrong) in [
+            (
+                "all",
+                json!({ "key": "$me.role", "op": "eq", "value": "owner" }),
+                None,
+            ),
+            (
+                "all",
+                json!({ "key": "$me.role", "op": "eq", "value": "boss" }),
+                Some("value"),
+            ),
+            (
+                "all",
+                json!({ "key": "$me.role", "op": "eq", "value": "$who" }),
+                Some("value"),
+            ),
+            (
+                "all",
+                json!({ "key": "$me.teams", "op": "in", "value": [] }),
+                Some("value"),
+            ),
+            (
+                "all",
+                json!({ "key": "$me.teams", "op": "ne", "value": TEAM }),
+                Some("op"),
+            ),
+            (
+                "none",
+                json!({ "key": "$me.teams", "op": "eq", "value": TEAM }),
+                Some("op"),
+            ),
+            (
+                "all",
+                json!({ "key": "$me.email", "op": "exists" }),
+                Some("key"),
+            ),
+        ] {
+            let def = json!({ "key": "order", "name": "Order", "properties": [],
+                "actions": [{ "key": "go", "name": "Go", "params": [{ "key": "who", "kind": "text" }],
+                              "conditions": [{ group: [filter], "message": "no" }] }] });
+            let def: super::super::ObjectTypeDef = serde_json::from_value(def).unwrap();
+            let want = wrong.map(|w| format!("actions.0.conditions.0.{group}.0.{w}"));
+            assert_eq!(def.check(&|_| true).map_err(|(f, _)| f).err(), want);
+        }
     }
 
     #[test]

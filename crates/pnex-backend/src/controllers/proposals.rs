@@ -45,7 +45,7 @@ struct ListQuery {
     /// Only these kinds, comma-separated: `object_create`, `object_update`, `link_create`,
     /// `link_update`, `link_close`, `case_event`, `voice_span`, `object_erase`, `tool_call`,
     /// `dataset_mark`, `instruction_version`, `outpost_read`, `manifest_apply`,
-    /// `detection_rule_update`, `detection_exception`.
+    /// `detection_rule_update`, `detection_exception`, `action_run`.
     kind: Option<String>,
     /// `me`: only those addressed to the caller; `my_teams`: also to the caller's teams
     /// and roles (D1063).
@@ -330,7 +330,7 @@ async fn detail(
     tag = "proposals",
     operation_id = "proposals_decide",
     summary = "Accept or reject a proposal",
-    description = "`accept` writes what the proposal says through the same checks as the ontology pages (optionally with corrected `values`), provenance `proposal:<id>`; `reject` keeps it with its reason so the same values are never proposed again. Accepting an erasure (`object_erase`, from the retention queue) erases the object's personal data (`POST /ontology/objects/{id}/erase`) and needs a person: never an org rule. Accepting a `tool_call` (a write of an internal agent, D785) runs its exact arguments with the decider's rights; a refusal of the tool keeps it open (409 with the tool's code, or `proposal-tool-failed`). Accepting a `dataset_mark` (personal data detected in a table) marks the table and needs `governance:write`. Accepting an `outpost_read` (a read of a private source whose policy wants an approval) queues it unchanged and needs `outposts:run`. Accepting a `instruction_version` (a skill draft of an agent) activates it, or with `values.body` activates a corrected version, and needs `instructions:write`; it fails with `instruction-version-stale` once another version became active. Rejecting it needs a `reason`. With approval steps (`approval`), an `accept` short of the last approval is recorded and the proposal stays open, handed to the next step's approvers. Repeating the same decision is harmless. Needs the right to decide proposals and to write the type concerned.",
+    description = "`accept` writes what the proposal says through the same checks as the ontology pages (optionally with corrected `values`), provenance `proposal:<id>`; `reject` keeps it with its reason so the same values are never proposed again. Accepting an erasure (`object_erase`, from the retention queue) erases the object's personal data (`POST /ontology/objects/{id}/erase`) and needs a person: never an org rule. Accepting a `tool_call` (a write of an internal agent, D785) runs its exact arguments with the decider's rights; a refusal of the tool keeps it open (409 with the tool's code, or `proposal-tool-failed`). Accepting a `dataset_mark` (personal data detected in a table) marks the table and needs `governance:write`. Accepting an `outpost_read` (a read of a private source whose policy wants an approval) queues it unchanged and needs `outposts:run`. Accepting a `instruction_version` (a skill draft of an agent) activates it, or with `values.body` activates a corrected version, and needs `instructions:write`; it fails with `instruction-version-stale` once another version became active. Rejecting it needs a `reason`. Accepting an `action_run` (an action with declared writes a machine asked for) runs the whole action with the decider's rights, only by a person and only while the object and the action are as proposed. With approval steps (`approval`), an `accept` short of the last approval is recorded and the proposal stays open, handed to the next step's approvers. Repeating the same decision is harmless. Needs the right to decide proposals and to write the type concerned.",
     params(("id" = String, Path, format = "uuid", description = "Proposal id")),
     request_body = ProposalDecision,
     responses(
@@ -378,7 +378,7 @@ async fn decide(
         Ok(p) => p,
         Err(e) => return onto_error(e),
     };
-    if let Some(perm) = pack.and_then(|p| validate_permission(&p)) {
+    if let Some(perm) = pack.and_then(|p| proposals::validate_permission(&p)) {
         if !org.can(perm) {
             return Err(crate::auth::access_denied(perm));
         }
@@ -583,6 +583,35 @@ async fn decide_now(
             Err(e) => onto_error(e),
         };
     }
+    // An action a machine asked for (ontology.md D1438).
+    if kind == ProposalKind::ActionRun && body.decision == DecisionKind::Accept {
+        // Another value is another request.
+        if body.values.is_some() {
+            return Ok(super::field_error(
+                "values",
+                pnex_core::err_codes::FIELD_INVALID,
+            ));
+        }
+        // The decider writes the object: a marking they are not cleared for stops them.
+        let asked = match crate::services::ontology::proposals::get(&ctx.db, org.org.id, id).await {
+            Ok(p) => p.refs.first().and_then(|r| r.id.parse().ok()),
+            Err(e) => return onto_error(e),
+        };
+        if let Some(object) = asked {
+            if let Some(refused) = super::ontology::hidden_object(ctx, org, object).await {
+                return refused;
+            }
+        }
+        let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
+        let (who, by) = (actor(org), super::ontology::display_name(org));
+        let accepted = crate::services::ontology::actions::accept(
+            &ctx.db, valkey, org.org.id, &who, &by, id, body,
+        );
+        return match accepted.await {
+            Ok(v) => shown(ctx, org, v).await,
+            Err(e) => onto_error(e),
+        };
+    }
     match crate::services::ontology::erase::decide(ctx, org.org.id, &actor(org), id, body).await {
         Ok(v) => shown(ctx, org, v).await,
         Err(e) => onto_error(e),
@@ -633,14 +662,6 @@ async fn shown(ctx: &AppContext, org: &OrgContext, mut v: ProposalView) -> Resul
         Err(e) => return super::ontology::onto_error(e),
     }
     format::json(v)
-}
-
-/// The `<pack>:validate` permission, when the registry declares one for the pack.
-fn validate_permission(pack: &str) -> Option<&'static str> {
-    pnex_api_contract::iam::PERMISSIONS
-        .iter()
-        .map(|(p, _)| *p)
-        .find(|p| p.strip_suffix(":validate") == Some(pack))
 }
 
 /// An internal agent's write (D785): its exact arguments, run with the decider's rights.

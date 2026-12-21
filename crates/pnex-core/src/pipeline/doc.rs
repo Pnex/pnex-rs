@@ -533,7 +533,14 @@ pub struct Connector {
     /// Read only what is past the last value a run kept (D794).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor: Option<crate::connectors::CursorSpec>,
+    /// REST and git connectors: one call per this duration (`500ms`, `2s`) on
+    /// the connector, for all the pipelines that say it (D938, D1379).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub every: Option<String>,
 }
+
+/// The longest wait between two calls of a connector.
+pub const CONNECTOR_EVERY_MAX_MS: u64 = 60_000;
 
 /// A saved request that reads, and the values this step gives it (D1170).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
@@ -766,6 +773,7 @@ fn record_columns(format: Format, records: &str) -> Vec<Column> {
             ("message", Text),
             ("co_authors", Json),
             ("tickets", Json),
+            ("branches", Json),
         ],
         (Format::Git, "changes") => &[
             ("repo", Text),
@@ -1140,6 +1148,11 @@ pub struct TableTarget {
     /// `append` by default.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub replace: bool,
+    /// Column holding the repository of a row, with `replace` and one `git` step: a run
+    /// takes only the repositories that moved and keeps the rows of the others. Every
+    /// write then needs `by` or `key`, and no row may depend on two repositories.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub by: Option<String>,
     /// Columns naming a row: a row whose key the table already holds, or
     /// repeated in the run, is left out (a feed read again from its newest
     /// rows). Append only.
@@ -1358,9 +1371,9 @@ pub fn duration_ms(s: &str) -> Option<u64> {
     let n: u64 = n.parse().ok()?;
     Some(match unit {
         "ms" => n,
-        "s" => n * 1000,
-        "m" => n * 60_000,
-        "h" => n * 3_600_000,
+        "s" => n.checked_mul(1000)?,
+        "m" => n.checked_mul(60_000)?,
+        "h" => n.checked_mul(3_600_000)?,
         _ => return None,
     })
 }
@@ -1373,6 +1386,30 @@ impl Document {
             Step::Write(w) => w.table.as_ref().is_some_and(|t| t.replace),
             _ => false,
         })
+    }
+
+    /// Whether its git step takes only the repositories that moved (D1379).
+    pub fn by_repository(&self) -> bool {
+        let by = |s: &Step| matches!(s, Step::Write(w) if w.table.as_ref().is_some_and(|t| t.by.is_some()));
+        self.steps.iter().any(by)
+    }
+
+    /// Whether the rows of the repositories that did not move can be left out of a run:
+    /// one source, a git one, and Tables that keep what they hold of the others.
+    fn split_by_repository(&self) -> bool {
+        let mut sources = 0;
+        self.steps.iter().all(|s| match s {
+            Step::Connector(c) => {
+                sources += 1;
+                c.git.is_some()
+            }
+            Step::Fetch(_) | Step::Browse(_) | Step::Enumerate(_) => false,
+            Step::Write(w) => w
+                .table
+                .as_ref()
+                .is_some_and(|t| t.by.is_some() || !t.key.is_empty()),
+            _ => true,
+        }) && sources == 1
     }
 
     /// Empty when the document can run.
@@ -1445,6 +1482,14 @@ impl Document {
         }
         if self.steps.len() > STEPS_MAX {
             bad("steps".into(), &format!("max_items:{STEPS_MAX}"));
+        }
+        if self.by_repository() && !self.split_by_repository() {
+            for (i, step) in self.steps.iter().enumerate() {
+                if matches!(step, Step::Write(w) if w.table.as_ref().is_some_and(|t| t.by.is_some()))
+                {
+                    bad(format!("steps.{i}.write.table.by"), "invalid");
+                }
+            }
         }
         // A navigation alone keeps its extracts in its journal (a site rule, PE5.5).
         if !self
@@ -2082,6 +2127,12 @@ fn step_violations(
             if written as usize + reads.iter().filter(|r| **r).count() > 1 {
                 bad(at.to_string(), "one_of:query,rest,request,git");
             }
+            if let Some(e) = &c.every {
+                let ms = duration_ms(e).filter(|ms| (1..=CONNECTOR_EVERY_MAX_MS).contains(ms));
+                if ms.is_none() || written {
+                    bad(format!("{at}.every"), "invalid");
+                }
+            }
             if let Some(field) = c.git.as_ref().and_then(|g| g.check()) {
                 bad(format!("{at}.git.{field}"), "invalid");
             }
@@ -2161,6 +2212,9 @@ fn step_violations(
                     || t.key.iter().any(|k| !valid_name(k))
                 {
                     bad(format!("{at}.table.key"), "invalid");
+                }
+                if t.by.as_ref().is_some_and(|b| !t.replace || !valid_name(b)) {
+                    bad(format!("{at}.table.by"), "invalid");
                 }
                 t.checks.violations(&format!("{at}.table.checks"), bad);
                 if !t.replace && t.checks.max_drop_pct.is_some() {
@@ -2518,6 +2572,43 @@ mod tests {
         );
     }
 
+    /// D1379: rows left out of a run are kept only where nothing else needs them.
+    #[test]
+    fn a_table_kept_by_repository_has_one_git_source() {
+        let refused =
+            |source: serde_json::Value, table: serde_json::Value, other: serde_json::Value| {
+                let mut c = json!({"as": "raw", "name": "forge"});
+                c.as_object_mut()
+                    .unwrap()
+                    .extend(source.as_object().unwrap().clone());
+                let doc: Document = serde_json::from_value(json!({"key": "a", "steps": [
+                    {"connector": c},
+                    {"read": {"as": "rows", "from": "raw", "format": "git", "records": "commits"}},
+                    {"write": {"from": "rows", "table": table}},
+                    {"write": {"from": "rows", "table": other}},
+                ]}))
+                .unwrap();
+                doc.violations()
+                    .iter()
+                    .any(|v| v.path == "steps.2.write.table.by")
+            };
+        let git = json!({"git": {"repositories": ["shop/api"]}});
+        let by = json!({"name": "a", "replace": true, "by": "repo"});
+        let keyed = json!({"name": "b", "key": ["repo", "sha"]});
+        assert!(!refused(git.clone(), by.clone(), keyed.clone()));
+        assert!(refused(
+            json!({"rest": {"path": "/x"}}),
+            by.clone(),
+            keyed.clone()
+        ));
+        assert!(refused(
+            git.clone(),
+            by,
+            json!({"name": "b", "replace": true})
+        ));
+        assert!(refused(git, json!({"name": "a", "by": "repo"}), keyed));
+    }
+
     #[test]
     fn a_git_connector_names_its_repositories_and_a_git_read_its_records() {
         let of = |git: serde_json::Value, records: &str| {
@@ -2540,6 +2631,22 @@ mod tests {
             of(one, "lines"),
             ["steps.1.read.records one_of:commits,changes,files"]
         );
+        for (every, want) in [
+            ("2s", vec![]),
+            ("0s", vec!["steps.0.connector.every invalid"]),
+            ("2m", vec!["steps.0.connector.every invalid"]),
+            (
+                "99999999999999999h",
+                vec!["steps.0.connector.every invalid"],
+            ),
+        ] {
+            let d = doc(json!([
+                {"connector": {"as": "raw", "name": "forge", "rest": {"path": "/x"}, "every": every}},
+                {"read": {"as": "rows", "from": "raw", "format": "csv"}},
+                {"write": {"from": "rows", "table": {"name": "Commits", "replace": true}}}
+            ]));
+            assert_eq!(tokens(&d), want, "{every}");
+        }
         assert_eq!(
             of(json!({"repositories": ["../x"]}), "files"),
             ["steps.0.connector.git.repositories invalid"]

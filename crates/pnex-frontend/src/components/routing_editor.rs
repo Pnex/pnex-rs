@@ -4,7 +4,7 @@
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::ontology::proposal::{
-    ApprovalStep, Assignee, Routing, APPROVAL_COUNT_MAX, APPROVAL_STEPS_MAX,
+    ApprovalStep, Assignee, AssigneeKind, Routing, APPROVAL_COUNT_MAX, APPROVAL_STEPS_MAX,
 };
 
 use crate::components::assignee_picker::{AssigneeChoices, AssigneePicker};
@@ -50,6 +50,13 @@ struct Draft {
     key: usize,
     who: Option<Assignee>,
     count: u32,
+}
+
+/// One agent answers once: it has no number of approvals.
+fn is_agent(d: &Draft) -> bool {
+    d.who
+        .as_ref()
+        .is_some_and(|w| w.kind == AssigneeKind::Agent)
 }
 
 /// `on_change` gets the routing as it stands, or what is wrong with it.
@@ -158,25 +165,40 @@ pub fn RoutingEditor(
                                 label: t!("outposts-approval-step-who").to_string(),
                                 choices: choices.clone(),
                                 value: d.who.clone(),
-                                on_change: move |who| steps.with_mut(|s| s[i].who = who),
+                                agents: i == 0,
+                                on_change: move |who: Option<Assignee>| {
+                                    steps
+                                        .with_mut(|s| {
+                                            if who.as_ref().is_some_and(|w| w.kind == AssigneeKind::Agent) {
+                                                s[i].count = 1;
+                                            }
+                                            s[i].who = who;
+                                        });
+                                },
                             }
-                            div {
-                                label {
-                                    class: FIELD_LABEL,
-                                    r#for: "approval-step-{i}-count",
-                                    {t!("outposts-approval-count")}
+                            if is_agent(&d) {
+                                p { class: "{FIELD_HELP} sm:col-span-2 sm:order-last",
+                                    {t!("outposts-approval-agent-help")}
                                 }
-                                input {
-                                    id: "approval-step-{i}-count",
-                                    class: INPUT,
-                                    r#type: "number",
-                                    min: "1",
-                                    max: "{APPROVAL_COUNT_MAX}",
-                                    value: "{d.count}",
-                                    oninput: move |e| {
-                                        let n = e.value().parse::<u32>().unwrap_or(1).clamp(1, APPROVAL_COUNT_MAX);
-                                        steps.with_mut(|s| s[i].count = n);
-                                    },
+                            } else {
+                                div {
+                                    label {
+                                        class: FIELD_LABEL,
+                                        r#for: "approval-step-{i}-count",
+                                        {t!("outposts-approval-count")}
+                                    }
+                                    input {
+                                        id: "approval-step-{i}-count",
+                                        class: INPUT,
+                                        r#type: "number",
+                                        min: "1",
+                                        max: "{APPROVAL_COUNT_MAX}",
+                                        value: "{d.count}",
+                                        oninput: move |e| {
+                                            let n = e.value().parse::<u32>().unwrap_or(1).clamp(1, APPROVAL_COUNT_MAX);
+                                            steps.with_mut(|s| s[i].count = n);
+                                        },
+                                    }
                                 }
                             }
                         }
