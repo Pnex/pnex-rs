@@ -101366,7 +101366,7 @@
     },
     "/api/v1/ontology/object-sets/{id}": {
       "delete": {
-        "description": "Deletes it for everyone who used it. Same rights as a change. Permission: ontology.filters:delete.",
+        "description": "Deletes it for everyone who used it. An object set that a rule, a deployed flow, a dashboard or an application still names is refused; pages are not checked. Same rights as a change. Permission: ontology.filters:delete.",
         "operationId": "ontology_object_sets_delete",
         "parameters": [
           {
@@ -101423,6 +101423,16 @@
               }
             },
             "description": "`ontology-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-set-in-use` (`args.names`: what still names it, ten at most)"
           }
         },
         "security": [

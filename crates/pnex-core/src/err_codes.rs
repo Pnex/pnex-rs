@@ -658,6 +658,8 @@ pub const ONTOLOGY_PACK_KEY_TAKEN: &str = "ontology-pack-key-taken";
 pub const ONTOLOGY_VERSION_CONFLICT: &str = "ontology-version-conflict";
 /// The type still has live objects, references or links.
 pub const ONTOLOGY_TYPE_IN_USE: &str = "ontology-type-in-use";
+/// Rules, deployed flows, dashboards or applications name the object set (D1441); `args.names`.
+pub const ONTOLOGY_SET_IN_USE: &str = "ontology-set-in-use";
 /// Stored values would become wrong and no conversion says what becomes of them (D1437);
 /// `args.properties`, `args.breaking`.
 pub const ONTOLOGY_TYPE_BREAKING: &str = "ontology-type-breaking";
@@ -1542,6 +1544,7 @@ pub const ALL: &[&str] = &[
     ONTOLOGY_PACK_KEY_TAKEN,
     ONTOLOGY_VERSION_CONFLICT,
     ONTOLOGY_TYPE_IN_USE,
+    ONTOLOGY_SET_IN_USE,
     ONTOLOGY_TYPE_BREAKING,
     ONTOLOGY_WRITE_FORBIDDEN,
     ONTOLOGY_SYSTEM_READ_ONLY,

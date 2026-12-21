@@ -184,6 +184,12 @@ pub(crate) fn onto_error(e: OntologyError) -> Result<Response> {
             err_codes::ONTOLOGY_TYPE_IN_USE,
             "The type is still in use.",
         ),
+        OntologyError::SetInUse { names } => Err(coded_error(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_SET_IN_USE,
+            format!("The object set is still used by {}.", names.join(", ")),
+            Some(serde_json::json!({ "names": names.join(", ") })),
+        )),
         OntologyError::TypeBreaking { breaking } => {
             let properties = pnex_core::ontology::conversion::summary(&breaking);
             Err(coded_error(

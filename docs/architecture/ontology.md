@@ -1583,6 +1583,7 @@ Une requête nomme un ensemble par sa clé, dans `object_set`. Les autres champs
 
 - Le serveur calcule l'ensemble à chaque lecture, avec les droits du lecteur. Une règle garde les droits de son auteur.
 - Un ensemble ne peut pas en nommer un autre, car il pourrait se nommer lui-même. Un filtre enregistré peut nommer un ensemble.
+- Le serveur refuse d'effacer un ensemble que nomme une règle, un flow déployé, un tableau de bord ou une application (`ontology-set-in-use`). `args.names` cite dix noms au plus. Le serveur ne cherche ni dans les pages, ni dans les filtres enregistrés.
 - Un ensemble effacé, ou qui nomme un type disparu, donne une erreur sur `object_set`. Une règle qui le nomme ne se déclenche plus.
 - Une clé d'API à date fixe ne peut pas nommer d'ensemble, car sa définition est celle d'aujourd'hui.
 - Modifier un ensemble change ce que lisent les flows et les règles qui le nomment, sans nouveau déploiement.
