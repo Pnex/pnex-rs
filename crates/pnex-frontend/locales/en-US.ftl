@@ -5667,16 +5667,31 @@ onto-pack-blocked = Cannot be installed: your organization already has its own {
 onto-pack-breaking = Cannot be upgraded: the new version would make stored values wrong ({ $properties }). Correct these values, then try again.
 onto-convert-title = Stored values to convert
 onto-convert-intro = The new definition refuses values that objects already hold. Say what becomes of them. Nothing is written until every object is converted.
-onto-convert-removed = { $count } objects hold a value of this removed property
-onto-convert-invalid = { $count } objects hold a value the new definition refuses
-onto-convert-missing = { $count } objects have no value for this required property
-onto-convert-occupied = { $count } objects already hold a value here: choose another property
+onto-convert-removed = { $count ->
+    [one] { $count } object holds a value of this removed property
+   *[other] { $count } objects hold a value of this removed property
+}
+onto-convert-invalid = { $count ->
+    [one] { $count } object holds a value the new definition refuses
+   *[other] { $count } objects hold a value the new definition refuses
+}
+onto-convert-missing = { $count ->
+    [one] { $count } object has no value for this required property
+   *[other] { $count } objects have no value for this required property
+}
+onto-convert-occupied = { $count ->
+    [one] { $count } object already holds a value here: choose another property
+   *[other] { $count } objects already hold a value here: choose another property
+}
 onto-convert-example = Example { $number }
 onto-convert-choice = What becomes of the values
 onto-convert-pick = Choose…
 onto-convert-cast = Convert to the new kind
 onto-convert-move = Move to { $property }
-onto-convert-unit = { $count } objects hold a number in the previous unit, { $unit }
+onto-convert-unit = { $count ->
+    [one] { $count } object holds a number in the previous unit, { $unit }
+   *[other] { $count } objects hold a number in the previous unit, { $unit }
+}
 onto-convert-scale = Compute the numbers in the new unit
 onto-convert-factor = Multiply by
 onto-convert-offset = Then add (optional)
