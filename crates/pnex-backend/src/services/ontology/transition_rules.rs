@@ -4,7 +4,7 @@
 use pnex_core::err_codes::FIELD_INVALID;
 use pnex_core::ontology::api::{ProcessInput, TransitionRule, TransitionRules};
 use pnex_core::ontology::conversion::{Conversion, ConversionOp};
-use pnex_core::ontology::proposal::Routing;
+use pnex_core::ontology::proposal::{AssigneeKind, Routing};
 use pnex_core::ontology::schema::{Performer, Transition, DUE_HOURS_MAX};
 use pnex_core::ontology::{ObjectTypeDef, PropertyKind};
 use sea_orm::{
@@ -68,9 +68,13 @@ pub(super) fn needs(
     let routing = rule.map(|r| r.routing.clone()).unwrap_or_default();
     match actor.performer {
         // A person makes the step in place of the machine. One who accepts what a machine
-        // proposed is one approver: the steps of the org still count.
+        // proposed is one approver: the steps of the org still count. A validator agent alone
+        // stands for a person, never over one.
         Some(Performer::Human) => (actor.source_ref.starts_with("proposal:")
-            && !routing.approval.is_empty())
+            && routing
+                .approval
+                .iter()
+                .any(|s| s.who.kind != AssigneeKind::Agent))
         .then_some(routing),
         _ => Some(routing),
     }
@@ -249,7 +253,7 @@ pub(super) async fn check(
         if twice || !declared(def, &r).is_some_and(Transition::gated) {
             return Err(invalid(format!("decisions.{i}"), FIELD_INVALID));
         }
-        proposal_routing::check(db, org_id, &r.routing, false).await?;
+        proposal_routing::check(db, org_id, &r.routing, true).await?;
         rules.push(r);
     }
     for (state, hours) in &new.due_hours {

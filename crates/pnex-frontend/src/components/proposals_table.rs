@@ -480,12 +480,6 @@ pub fn gate_note(p: &ProposalView) -> Option<String> {
 }
 
 pub fn shown_values(p: &ProposalView) -> serde_json::Map<String, serde_json::Value> {
-    if p.kind == ProposalKind::ToolCall {
-        // The gate's own bookkeeping is shown as a sentence, not as values.
-        let mut out = p.values.clone();
-        out.remove("validator");
-        return out;
-    }
     if p.kind == ProposalKind::OutpostRead {
         // What will be read, and where; the id of the outpost says nothing to a person.
         let mut out = p.values.clone();

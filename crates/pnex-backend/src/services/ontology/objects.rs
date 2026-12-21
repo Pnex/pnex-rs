@@ -8,7 +8,7 @@ use std::collections::HashMap;
 
 use pnex_core::err_codes::{FIELD_INVALID, FIELD_MAX_LENGTH, FIELD_REQUIRED};
 use pnex_core::ontology::api::{GeoPosition, ObjectInput, ObjectView, TITLE_MAX};
-use pnex_core::ontology::proposal::{ApprovalStep, Routing};
+use pnex_core::ontology::proposal::{ApprovalStep, Assignee, AssigneeKind, Routing};
 use pnex_core::ontology::schema::check_values;
 use pnex_core::ontology::{
     ObjectTypeDef, PropertyKind, CASE_CONCLUDED, CASE_CONCLUSION_PAGE, CASE_STATUS, KIND_CASE,
@@ -515,10 +515,39 @@ pub(super) fn check_transitions(
     }
 }
 
+fn member() -> ApprovalStep {
+    ApprovalStep {
+        who: Assignee {
+            kind: AssigneeKind::Role,
+            reference: "member".into(),
+        },
+        count: 1,
+    }
+}
+
 /// Two steps in one change: the delays of the first, the approvals of both.
 fn add(decision: &mut Option<Routing>, needed: Option<Routing>) {
     match (decision, needed) {
-        (Some(all), Some(r)) => all.approval.extend(r.approval),
+        (Some(all), Some(r)) => {
+            // No step at all asks for one person: a validator agent alone is not enough.
+            let person = all.approval.is_empty() || r.approval.is_empty();
+            all.approval.extend(r.approval);
+            // An agent reads first or not at all: a member stands for any other one.
+            let first = all.approval.first().cloned();
+            let mut i = 0;
+            all.approval.retain_mut(|s| {
+                i += 1;
+                if i == 1 || s.who.kind != AssigneeKind::Agent {
+                    return true;
+                }
+                let same = first.as_ref() == Some(&*s);
+                *s = member();
+                !same
+            });
+            if person && matches!(&all.approval[..], [s] if s.who.kind == AssigneeKind::Agent) {
+                all.approval.push(member());
+            }
+        }
         (all @ None, r) => *all = r,
         _ => {}
     }
@@ -527,7 +556,10 @@ fn add(decision: &mut Option<Routing>, needed: Option<Routing>) {
 /// Whether `given` holds every step of `asked`, in their order.
 fn has_steps(given: &[ApprovalStep], asked: &[ApprovalStep]) -> bool {
     let mut given = given.iter();
-    asked.iter().all(|a| given.any(|g| g == a))
+    // A member stands for a validator agent that could not decide (D1064).
+    let instead =
+        |g: &ApprovalStep, a: &ApprovalStep| a.who.kind == AssigneeKind::Agent && *g == member();
+    asked.iter().all(|a| given.any(|g| g == a || instead(g, a)))
 }
 
 /// Writes the durable trace of each change of an enum property that declares
@@ -700,7 +732,7 @@ async fn propose_transition(
     };
     let scope = format!("@{}", input.expected_version.unwrap_or(row.version));
     if let Some(p) =
-        super::proposals::propose_by(db, org_id, &p, actor.user_id, &scope, &[]).await?
+        super::proposals::propose_with(db, org_id, &p, actor.user_id, &scope, &[], true).await?
     {
         // Whoever asked the machine is the person who decides, as long as no step is asked.
         db.execute_raw(sea_orm::Statement::from_sql_and_values(

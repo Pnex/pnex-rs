@@ -336,7 +336,9 @@ Réponses de Shan (2026-12-04) :
 - `approval` est une liste d'étapes `{who, count}`, prises dans l'ordre. Une approbation sans ordre
   est une seule étape avec `count` = N.
 - `who` a la forme du destinataire de D1063 : un membre, une équipe ou un rôle de l'org. Le kind
-  `agent` désigne un agent validateur, toujours en première étape. Seule la porte D563 le met, sur une proposition `tool_call`, `outpost_read` ou `manifest_apply`.
+  `agent` désigne un agent validateur, toujours en première étape. Seul un réglage de l'org le met : la porte D563
+  (`tool_call`, `outpost_read`, `manifest_apply`) et la décision d'une transition (`object_update`,
+  `business-automation.md` D1412). Un producteur ne nomme jamais son validateur.
 - Un approbateur détient `proposals:decide`, appartient au `who` de l'étape courante et n'a pas
   encore approuvé la proposition. Le serveur refuse les autres (`proposal-not-approver`). Un rôle
   géré est un minimum : un admin approuve une étape `rôle member`. Un rôle de l'org, une équipe
@@ -345,6 +347,8 @@ Réponses de Shan (2026-12-04) :
 - Une étape finie passe la proposition au `who` de l'étape suivante, avec un avis.
 - Les modes `validator` et `chain` de D563 s'écrivent en étapes : `[agent]` et `[agent, rôle member]`.
   Un validateur hors service (disjoncteur, chaîne du demandeur) devient une étape `rôle member`.
+- La colonne `validation` garde le run du validateur et sa réponse. L'API ne l'expose pas : la
+  raison se lit dans `approvals` ou dans `reason`.
 
 #### D1065 — Trace durable des transitions
 

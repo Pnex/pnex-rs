@@ -6,7 +6,7 @@ pages: /processes
 nodes:
 err_codes: ontology-transition-refused, ontology-transition-performer
 tools:
-tags: process, processus, business process, status, statut, state, état, step, étape, who decides, qui décide, late, retard, en retard, delay, délai, due, échéance, transition, approval, approbation, automatic, automatique, YAML
+tags: validator agent, agent validateur, process, processus, business process, status, statut, state, état, step, étape, who decides, qui décide, late, retard, en retard, delay, délai, due, échéance, transition, approval, approbation, automatic, automatique, YAML
 ---
 A process is a status of an object type whose changes are declared: a purchase request goes from asked to approved, then ordered. **Automation › Processes** lists every process of the organization, with its objects and how many are late. Click one to open it.
 
@@ -16,7 +16,7 @@ A process is a status of an object type whose changes are declared: a purchase r
 - **Late**: the 50 objects late for the longest. Click one to open it.
 
 ## What an owner or admin can change
-- **Change who decides**, on a step made by an agent or a flow: at once without a decision, one person (the default), or several approvals in order. A change that waits is in **To validate** (/proposals).
+- **Change who decides**, on a step made by an agent or a flow: at once without a decision, one person (the default), a validator agent, or several approvals in order. For a validator agent, choose **Validator agent** as the first step, then an internal agent. It reads each change within a minute and accepts or refuses it with its reason. Alone, it needs the Member role to write the change. A change that waits is in **To validate** (/proposals).
 - **Change the delay** of a state: the hours an object may stay there before it is late. Empty keeps the delay of the pack, 0 means never late.
 - A new version of the pack keeps these settings.
 
@@ -25,4 +25,5 @@ A process is a status of an object type whose changes are declared: a purchase r
 - The delay counts from the moment the object entered the state. A late object is shown here; no reminder is sent.
 - The states and the steps themselves come from the object type: its pack, or its YAML (kind `ObjectType`, `transitions`). The settings of this page are the YAML kind `Process`, named `<type>.<property>`.
 - "No process yet": no object type declares the changes of a status. Install a pack that does, or apply the YAML of a type.
+- **A change set to a validator agent waits for a person**: the agent gave no clear answer, may not write the object or read one of its values, or stopped itself after too many decisions (its record shows **Rearm**).
 - The assistant and MCP clients read where the objects are, never change who decides.

@@ -129,6 +129,24 @@ pub async fn propose_by<C: ConnectionTrait>(
     scope: &str,
     extra: &[ExtraLink],
 ) -> Result<Option<Uuid>> {
+    let agents = matches!(
+        p.kind,
+        Some(ProposalKind::ToolCall | ProposalKind::OutpostRead | ProposalKind::ManifestApply)
+    );
+    propose_with(db, org_id, p, author, scope, extra, agents).await
+}
+
+/// `agents`: the steps come from a setting of the org, which may name a validator agent. A
+/// producer never names its own.
+pub(super) async fn propose_with<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    p: &ProposalInput,
+    author: Option<i64>,
+    scope: &str,
+    extra: &[ExtraLink],
+    agents: bool,
+) -> Result<Option<Uuid>> {
     let Some(kind) = p.kind else {
         return Err(invalid("kind", FIELD_REQUIRED));
     };
@@ -190,10 +208,6 @@ pub async fn propose_by<C: ConnectionTrait>(
     if p.confidence.is_some_and(|c| !(0.0..=100.0).contains(&c)) {
         return Err(invalid("confidence", FIELD_INVALID));
     }
-    let agents = matches!(
-        kind,
-        ProposalKind::ToolCall | ProposalKind::OutpostRead | ProposalKind::ManifestApply
-    );
     proposal_routing::check(db, org_id, &p.routing, agents).await?;
     if Value::Object(p.values.clone()).to_string().len() > VALUES_MAX_BYTES {
         return Err(invalid(
@@ -938,6 +952,14 @@ pub async fn types_known<'a>(
     Ok(None)
 }
 
+/// The `<pack>:validate` permission, when the registry declares one for the pack.
+pub fn validate_permission(pack: &str) -> Option<&'static str> {
+    pnex_api_contract::iam::PERMISSIONS
+        .iter()
+        .map(|(p, _)| *p)
+        .find(|p| p.strip_suffix(":validate") == Some(pack))
+}
+
 /// Pack of the object type or link type a proposal is about, if a pack installed it.
 pub async fn pack_of(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<Option<String>> {
     Ok(db
@@ -1045,7 +1067,9 @@ pub async fn decide(
                 let by = Actor {
                     source_ref: format!("proposal:{id}"),
                     ai: super::AiMark {
-                        approved_by: actor.user_id,
+                        approved_by: actor
+                            .user_id
+                            .filter(|_| actor.performer != Some(Performer::Agent)),
                         ..Default::default()
                     },
                     // Its approvers approved the transition it makes (D1062, D1064).
@@ -1136,9 +1160,9 @@ async fn wait_for(
     id: Uuid,
     routing: &pnex_core::ontology::proposal::Routing,
 ) -> Result<ProposalView> {
-    // Approvals given on other steps do not count on these.
+    // Approvals given on other steps do not count on these, nor a validation.
     db.execute_raw(stmt(
-        "WITH open AS (UPDATE proposals SET approval = $3 \
+        "WITH open AS (UPDATE proposals SET approval = $3, validation = NULL \
            WHERE id = $1 AND org_id = $2 AND status = 'proposed' RETURNING id) \
          DELETE FROM proposal_approvals WHERE proposal_id IN (SELECT id FROM open)",
         vec![

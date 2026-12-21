@@ -606,7 +606,16 @@ fn Detail(
         .iter()
         .enumerate()
         .map(|(i, s)| {
-            let by = given_on(&p, i).iter().map(|a| a.by.clone()).collect();
+            let by = given_on(&p, i)
+                .iter()
+                .map(|a| match a.reason.as_deref() {
+                    Some(why) => {
+                        t!("proposals-approval-by-why", who : a.by.clone(), why : why.trim_start_matches("validator: ").to_string())
+                    }
+                    None => t!("proposals-approval-by", who : a.by.clone()),
+                })
+                .map(|line| line.to_string())
+                .collect();
             (
                 t!(
                     "proposals-approval-step",
@@ -853,7 +862,7 @@ fn Detail(
                                             span {
                                                 key: "{j}",
                                                 class: "block text-xs text-slate",
-                                                {t!("proposals-approval-by", who : who)}
+                                                "{who}"
                                             }
                                         }
                                     }
