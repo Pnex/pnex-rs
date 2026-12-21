@@ -51,7 +51,7 @@ pub(super) async fn transcript(
 }
 
 /// The attributions without the names the caller may not read (governance.md D801, crm.md
-/// D443): only a `person` is attributed.
+/// D443).
 async fn mask_people(
     ctx: &AppContext,
     org: &OrgContext,
@@ -61,8 +61,19 @@ async fn mask_people(
     let Some(Masking(m, s)) = title_masking(ctx, org).await? else {
         return Ok(());
     };
+    let ids = all.iter().map(|a| a.object_id);
+    let people = crate::services::ontology::links::refs(&ctx.db, org.org.id, ids)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = %e, "attributed people failed");
+            Error::InternalServerError
+        })?;
     for a in all {
-        m.title(&s, &a.object_id.to_string(), "person", &mut a.person);
+        let id = a.object_id.to_string();
+        match people.get(&a.object_id) {
+            Some(o) => m.title(&s, &id, &o.type_key, &mut a.person),
+            None => a.person = crate::services::ontology::redact::masked(&id),
+        }
     }
     Ok(())
 }
