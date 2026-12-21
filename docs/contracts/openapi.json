@@ -102808,7 +102808,7 @@
     },
     "/api/v1/ontology/objects/{id}/actions/{key}": {
       "post": {
-        "description": "Runs an action declared on the object's type. Its declared writes are applied first in one transaction, all or nothing; then the invocation is published to the deployed flows that hold a matching action trigger. Journaled in the object's history. Needs the type's write role; only a person runs an action that has declared writes: asked by a service account or an AI client, nothing runs and `proposed` is true, the whole action waits in `To validate` as the proposal `invocation_id`, for 7 days. Answers 202 with the flows it was dispatched to, the links opened and closed, and `flows_unreached` when the writes are done but the flows could not be reached.",
+        "description": "Runs an action declared on the object's type. Its declared writes are applied first in one transaction, all or nothing; then the invocation is published to the deployed flows that hold a matching action trigger. Journaled in the object's history. Needs the type's write role; only a person runs an action that has declared writes: called by an AI client, nothing runs and `proposed` is true, the whole action waits in `To validate` as the proposal `invocation_id`, for 7 days. Answers 202 with the flows it was dispatched to, the links opened and closed, and `flows_unreached` when the writes are done but the flows could not be reached.",
         "operationId": "ontology_objects_invoke_action",
         "parameters": [
           {
@@ -102900,7 +102900,7 @@
                 }
               }
             },
-            "description": "`ontology-write-forbidden`, `app-out-of-scope` · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
+            "description": "`ontology-write-forbidden`, `app-out-of-scope`, `marking-required`: the object carries a marking the caller is not cleared for · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
           },
           "404": {
             "content": {
@@ -102939,6 +102939,124 @@
           }
         ],
         "summary": "Invoke an action on an object",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/objects/{id}/actions/{key}/ask": {
+      "post": {
+        "description": "Files one proposal for a whole action and runs nothing, whoever asks: this is how a service account starts an action. `invocation_id` is the id of the proposal, which waits 7 days in `To validate`; a person accepts it with their own rights, while the object and the action are as asked. The same request answers the proposal still open, or the one a person refused until it expires. The conditions on the object and the parameters are checked now, those on the person when they accept. Needs `ontology.actions:ask`.",
+        "operationId": "ontology_objects_ask_action",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Object id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Action key declared on the type",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvokeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionInvocation"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid parameter (field → token)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied`, `marking-required`: the object carries a marking the caller is not cleared for · `access-denied` (`args.permission` = `ontology.actions:ask`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found` (object or action)"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-action-refused` (args.refused: message of each condition that does not hold), `ontology-action-no-flow`: no declared write and no deployed flow handles the action, `ontology-asks-full` (args.cap): too many actions of this caller wait for a person"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask for an action on an object",
         "tags": [
           "ontology"
         ]
@@ -103028,7 +103146,7 @@
                 }
               }
             },
-            "description": "`ontology-write-forbidden` · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
+            "description": "`ontology-write-forbidden`, `marking-required`: the object carries a marking the caller is not cleared for · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
           },
           "404": {
             "content": {
