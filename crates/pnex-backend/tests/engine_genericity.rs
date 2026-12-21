@@ -17,6 +17,10 @@ const ENGINE_WORDS: &[(&str, &str)] = &[
     ("watch", "a site's reserved path (/watch) in the browser agent"),
     ("before", "the journal's before/after documents"),
     (
+        "detection",
+        "origin of a case event a machine found, and the object detection task of vision (D204), not the detection pack",
+    ),
+    (
         "product",
         "a field of the Sigma rule format, the log source of a rule (D1453)",
     ),
