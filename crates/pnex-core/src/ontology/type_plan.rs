@@ -498,7 +498,8 @@ mod tests {
     fn a_definition_only_people_read_changes_nothing() {
         let old = pump(json!([{ "key": "site", "kind": "text" }]));
         let mut new = pump(json!([
-            { "key": "site", "kind": "text", "name": "Site", "description": "Where" },
+            // The constraint it cites is copied in (D1446): the citation alone changes nothing.
+            { "key": "site", "kind": "text", "name": "Site", "description": "Where", "constraint": "place" },
             { "key": "note", "kind": "text" }
         ]));
         new.description = "A pump".into();
