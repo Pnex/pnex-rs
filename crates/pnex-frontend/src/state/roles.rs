@@ -20,6 +20,8 @@ struct Roles {
     links: BTreeMap<String, String>,
     /// Type key → icon name (D176).
     icons: BTreeMap<String, String>,
+    /// Type key → its colour in a case graph (cases.md D1511).
+    colors: BTreeMap<String, String>,
     /// Link type key → the end that gathers the other (cases.md D1130).
     bundles: BTreeMap<String, BundleEnd>,
 }
@@ -68,6 +70,11 @@ pub fn icon(type_key: &str) -> String {
         .unwrap_or_else(|| crate::components::ontology::system_icon(type_key).to_string())
 }
 
+/// The colour token a type declares for the case graph (D1511), if any.
+pub fn color(type_key: &str) -> Option<String> {
+    loaded().and_then(|r| r.colors.get(type_key).cloned())
+}
+
 /// The end of a link type that gathers the other in the Story view.
 pub fn bundle_end(link_key: &str) -> Option<BundleEnd> {
     loaded().and_then(|r| r.bundles.get(link_key).copied())
@@ -110,6 +117,10 @@ pub fn use_roles() {
                             crate::components::ontology::icon_of(&t.def),
                         )
                     })
+                    .collect(),
+                colors: types
+                    .iter()
+                    .filter_map(|t| Some((t.def.key.clone(), t.def.color.clone()?)))
                     .collect(),
                 bundles: links
                     .iter()

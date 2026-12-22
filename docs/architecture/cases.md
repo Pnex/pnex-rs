@@ -226,6 +226,12 @@ flowchart LR
 
 Le graphe est biparti : les événements sont des anneaux, les objets des disques colorés par famille (`person`, `organization`, `place`, `piece`, `claim`, `identifier`, `other`). Les attaches sont des traits droits, les relations d'ontologie des courbes. Pièces et affirmations sont repliées en pastilles sur l'objet qu'elles soutiennent. La légende filtre les familles.
 
+**Apparence par type** (D1511, choix de Shan du 2026-12-21). Un type d'objet peut déclarer une couleur, parmi les 8 jetons `cat-1` … `cat-8`. Le disque d'un objet prend alors cette couleur, à la place de celle de sa famille. Sans couleur, la famille donne la couleur, comme avant. L'icône du type (`icon`) se dessine au centre du disque, dans la couleur de la surface. La légende garde une pastille par famille connue du moteur. La famille « autre » se divise en une pastille par type, avec son icône et sa couleur. Chaque pastille filtre ses objets.
+
+- Un pack déclare la couleur dans son YAML (`color: cat-3`). Une org la change dans l'éditeur de type.
+- La couche d'org garde la couleur et l'icône choisies par l'org, comme une description (D1220). Une montée de version du pack ne les remplace pas.
+- Le mode sombre relit les jetons, comme les familles (GS10).
+
 - **Réseau** : ForceAtlas2 puis noverlap, positions de départ par FNV-1a de `(caseId, key)`, identique en Rust et en JS. Les nœuds isolés vont en colonne à droite.
 - **Amas** : un disque par type, en spirale de l'angle d'or.
 - **Hiérarchie** : propriétaire au-dessus du possédé, groupe au-dessus de ses membres.
@@ -379,6 +385,8 @@ Les choix d'affichage de la vue Histoire sont enregistrés avec le dossier, dans
 20. Un fil doit être dans un seul faisceau à une date donnée.
 21. Toute icône déclarée par un pack livré doit avoir un dessin dans l'UI (garde `every_pack_icon_is_drawn`).
 22. Les choix de la vue Histoire doivent survivre à *Réorganiser* le graphe.
+23. Le serveur doit refuser une couleur de type hors des jetons `cat-1` … `cat-8` (400 `field_invalid` sur `color`).
+24. Une montée de version d'un pack doit garder la couleur et l'icône qu'une org a choisies pour un de ses types.
 
 Hors périmètre (PNEX ne doit pas le faire) :
 
@@ -491,6 +499,7 @@ Graphe (GS1–GS17) :
 | GS15 | Orbite au clic | voisins en anneaux, pile et *Retour* |
 | GS16 | Sous-dossiers | affichage seulement ; `legal_basis` du parent copiée ; contenu non imposé |
 | GS17 | API d'abord | `parent_id` sur `POST /cases`, `parents` / `children` dans le workspace |
+| D1511 | Apparence par type (choix de Shan, 2026-12-21) | `color` du type (`cat-1` … `cat-8`) prime sur la famille ; icône du type dans le disque (`@sigma/node-image` 3.0.0) ; famille « autre » divisée par type dans la légende ; image principale d'un objet au lot suivant |
 
 Chaînes causales (D904–D911) :
 
@@ -558,6 +567,7 @@ Le reste (édition d'un événement, d'une note, d'un rôle) passe par `/api/v1/
   3. La même case arrive sur le dashboard, la carte et l'annotation.
 - **Chaînes causales** : jeu d'incidents étiquetés et mesure McNemar avant d'activer le détecteur par défaut.
 - **Sous-dossiers** : découper les dossiers de `pnex-france-overview` par l'API (GS-L7).
+- **Graphe, image principale (D1511, lot 2)** : une personne désigne une image de la galerie (D231) comme image principale d'un objet. L'API et un flow peuvent aussi la désigner. Le disque montre l'image. Une image que le lecteur ne peut pas voir laisse l'icône.
 - **Graphe** : licences npm à consigner dans `docs/journal/inventory.md` ; colonne des isolés coupée au bord quand il y a peu de nœuds reliés.
 - **Export** : vérification de divergence SHA-256 des pièces ; JSON canonique RFC 8785 exact (aujourd'hui clés triées seulement) ; réimport entre orgs.
 

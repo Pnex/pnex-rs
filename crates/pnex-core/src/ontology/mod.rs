@@ -135,6 +135,10 @@ pub struct ObjectTypeDef {
     /// Icon name of the UI icon set.
     #[serde(default)]
     pub icon: String,
+    /// Colour of its objects in a case graph (cases.md D1511), one of [`TYPE_COLORS`]; none
+    /// = the colour of its family.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
     /// System types are native tables exposed through an adapter (D177);
     /// they cannot be deleted.
     #[serde(default)]
@@ -200,6 +204,11 @@ impl FactTimes {
 
 /// The property read as the knowledge time when a type declares none.
 pub const DEFAULT_KNOWN_AT: &str = "known_at";
+
+/// The colours a type may take in a case graph: the category tokens of the design system.
+pub const TYPE_COLORS: &[&str] = &[
+    "cat-1", "cat-2", "cat-3", "cat-4", "cat-5", "cat-6", "cat-7", "cat-8",
+];
 
 /// An action declared on a type (D183): invoked from the object page, journaled. The server
 /// applies its declared writes in one transaction (D1438), then the deployed flows holding a
@@ -396,6 +405,13 @@ impl ObjectTypeDef {
         if self.icon.len() > schema::KEY_MAX {
             return Err(("icon".into(), FIELD_INVALID.into()));
         }
+        if self
+            .color
+            .as_deref()
+            .is_some_and(|c| !TYPE_COLORS.contains(&c))
+        {
+            return Err(("color".into(), FIELD_INVALID.into()));
+        }
         if self.system {
             return Err(("system".into(), FIELD_INVALID.into()));
         }
@@ -519,6 +535,7 @@ pub fn system_object_types() -> Vec<ObjectTypeDef> {
         key: key.into(),
         name: String::new(),
         icon: String::new(),
+        color: None,
         system: true,
         properties: Vec::new(),
         write_role: WriteRole::Member,
@@ -554,6 +571,7 @@ pub fn system_object_types() -> Vec<ObjectTypeDef> {
         // involve; sub-cases by containment.
         ObjectTypeDef {
             icon: "book".into(),
+            color: None,
             properties: case_properties(),
             may_contain: Some(TypeSet::only(&[KIND_CASE])),
             may_be_contained_in: Some(TypeSet::only(&[KIND_FOLDER, KIND_CASE])),
@@ -563,6 +581,7 @@ pub fn system_object_types() -> Vec<ObjectTypeDef> {
         // instant or a period, to which objects are attached by `involves`.
         ObjectTypeDef {
             icon: "layers".into(),
+            color: None,
             properties: event_properties(),
             ..leaf(KIND_EVENT)
         },
@@ -570,6 +589,7 @@ pub fn system_object_types() -> Vec<ObjectTypeDef> {
         // event without installing a pack.
         ObjectTypeDef {
             icon: "file-text".into(),
+            color: None,
             properties: vec![prop(
                 NOTE_BODY,
                 PropertyKind::Text {
@@ -1115,6 +1135,31 @@ mod symmetric_link_tests {
             assert_eq!(
                 bad.check(&|_| true),
                 Err(("symmetric".into(), FIELD_INVALID.into()))
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod type_color_tests {
+    use super::*;
+
+    #[test]
+    fn a_type_colour_is_one_of_the_category_tokens() {
+        let with = |color: Option<&str>| {
+            let mut t: ObjectTypeDef =
+                serde_json::from_value(serde_json::json!({ "key": "pump", "name": "Pump" }))
+                    .unwrap();
+            t.color = color.map(str::to_string);
+            t.check(&|_| true)
+        };
+        assert_eq!(with(None), Ok(()));
+        assert_eq!(with(Some("cat-8")), Ok(()));
+        for bad in ["cat-9", "red", "#ff0000", ""] {
+            assert_eq!(
+                with(Some(bad)),
+                Err(("color".into(), FIELD_INVALID.into())),
+                "{bad}"
             );
         }
     }

@@ -19,6 +19,8 @@ import Sigma from 'sigma';
 import { animateNodes } from 'sigma/utils';
 import EdgeCurveProgram from '@sigma/edge-curve';
 import { createNodeBorderProgram } from '@sigma/node-border';
+import { createNodeImageProgram } from '@sigma/node-image';
+import { createNodeCompoundProgram } from 'sigma/rendering';
 import { chronoLayout, clusterLayout, forceLayout, hierarchyLayout, orbitLayout } from './graph_layout.js';
 
 const hosts = {};
@@ -28,6 +30,9 @@ const FALLBACK = {
   ink: '#16212b', ground: '#eef1f4', surface: '#ffffff', slate: '#4c5966',
   'line-strong': '#c3cbd3', signal: '#0e7c9c', mark: '#e5482d', ok: '#2b7a4b',
   idle: '#8793a0', warn: '#c77700',
+  // Colours a type may declare (cases.md D1511).
+  'cat-1': '#0e7c9c', 'cat-2': '#c77700', 'cat-3': '#7b5a94', 'cat-4': '#3d7266',
+  'cat-5': '#a4573a', 'cat-6': '#4a6390', 'cat-7': '#b8487a', 'cat-8': '#6b7f1e',
 };
 const FAMILY_TOKEN = {
   person: 'signal', organization: 'ok', place: 'warn', piece: 'mark',
@@ -138,7 +143,7 @@ function drawHover(ctx, data, settings) {
   ctx.fillText(text, x + 6, y + size + 2);
 }
 
-const NodeProgram = createNodeBorderProgram({
+const DiscProgram = createNodeBorderProgram({
   borders: [
     { size: { attribute: 'b1', defaultValue: 0 }, color: { attribute: 'c1' } },
     { size: { attribute: 'b2', defaultValue: 0 }, color: { attribute: 'c2' } },
@@ -147,18 +152,34 @@ const NodeProgram = createNodeBorderProgram({
   drawLabel,
   drawHover,
 });
+// The type's icon over the disc, tinted by `picto` (D1511).
+const IconProgram = createNodeImageProgram({
+  drawingMode: 'color', colorAttribute: 'picto', keepWithinCircle: true, padding: 0.3,
+  drawLabel, drawHover,
+});
+const NodeProgram = createNodeCompoundProgram([DiscProgram, IconProgram], drawLabel, drawHover);
+
+// A type's icon (24 × 24 strokes, the UI's set) as an image; drawn on canvas only (R11).
+function iconImage(paths) {
+  if (!Array.isArray(paths) || !paths.length) return undefined;
+  const d = paths.map((p) => `<path d="${String(p).replace(/[^0-9a-zA-Z .,-]/g, '')}"/>`).join('');
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none"'
+    + ` stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`);
+}
 
 function nodeSize(n, deg) {
   return n.event ? 5 + 1.1 * Math.sqrt(deg) : Math.min(17, 5.5 + 2.4 * Math.sqrt(deg));
 }
 
-// Colours and rings of a node from its kind and family.
+// Colours and rings of a node from its kind, its type's colour or its family; the icon
+// takes the surface on a full disc, the ring's colour on a ringed one.
 function paint(n, colors) {
-  const fam = colors[FAMILY_TOKEN[n.family] || 'idle'];
-  if (n.event) return { color: colors.ground, b1: 0.32, c1: colors.ink, b2: 0, c2: colors.ground };
-  if (RINGED.has(n.family)) return { color: colors.ground, b1: 0.3, c1: fam, b2: 0, c2: fam };
-  if (n.extra) return { color: fam, b1: 0.2, c1: fam, b2: 0.15, c2: colors.ground };
-  return { color: fam, b1: 0.12, c1: colors.ground, b2: 0, c2: fam };
+  const fam = colors[n.tint] || colors[FAMILY_TOKEN[n.family] || 'idle'];
+  if (n.event) return { color: colors.ground, b1: 0.32, c1: colors.ink, b2: 0, c2: colors.ground, picto: colors.ink };
+  if (RINGED.has(n.family)) return { color: colors.ground, b1: 0.3, c1: fam, b2: 0, c2: fam, picto: fam };
+  if (n.extra) return { color: fam, b1: 0.2, c1: fam, b2: 0.15, c2: colors.ground, picto: colors.surface };
+  return { color: fam, b1: 0.12, c1: colors.ground, b2: 0, c2: fam, picto: colors.surface };
 }
 
 function mount(hostId, optsRaw) {
@@ -327,7 +348,7 @@ function nodeReducer(h, node, d) {
     out.c2 = c.signal;
   }
   if (fade > 0) {
-    for (const k of ['color', 'c1', 'c2']) out[k] = mix(out[k], c.ground, fade);
+    for (const k of ['color', 'c1', 'c2', 'picto']) out[k] = mix(out[k], c.ground, fade);
   }
   return out;
 }
@@ -466,7 +487,8 @@ function setData(hostId, raw) {
     if (work.hasNode(n.id)) continue;
     work.addNode(n.id, {
       label: short(n.title), full: n.title, family: n.family, event: !!n.event,
-      extra: !!n.extra, at: n.at, evidence: n.evidence || 0,
+      extra: !!n.extra, at: n.at, evidence: n.evidence || 0, tint: n.tint || undefined,
+      image: n.event ? undefined : iconImage(data.icons?.[n.type]),
     });
   }
   data.edges.forEach((e, k) => {

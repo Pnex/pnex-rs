@@ -15,6 +15,7 @@
   "dependencies": {
     "@sigma/edge-curve": "3.1.0",
     "@sigma/node-border": "3.0.0",
+    "@sigma/node-image": "3.0.0",
     "echarts": "6.1.0",
     "esptool-js": "0.6.1",
     "graphology": "0.26.0",

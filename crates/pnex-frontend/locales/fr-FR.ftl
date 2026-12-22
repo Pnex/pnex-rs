@@ -5623,6 +5623,10 @@ onto-description-help = Dites ce que représente un objet de ce type : ce qui co
 onto-link-description-help = Dites ce qu'un lien ouvert de ce type affirme. Les IA la lisent avec les données.
 onto-prop-description = Définition : unité, périmètre, qui écrit la valeur
 onto-icon = Icône
+onto-type-color = Couleur dans le graphe d'un dossier
+onto-type-color-none = Couleur de la famille
+onto-type-color-n = Couleur { $n }
+onto-type-color-help = Les objets de ce type prennent cette couleur dans le graphe d'un dossier. Sans couleur, ils prennent celle de leur famille.
 onto-write-role = Rôle minimal pour écrire
 onto-role-member = Membre
 onto-role-admin = Administrateur
@@ -6808,6 +6812,7 @@ cw-graph-family = { $family ->
     [event] Événements
    *[other] Autres
 } ({ $count })
+cw-graph-type = { $name } ({ $count })
 cw-path-to = Comment est-il relié à…
 cw-path-none = Aucun chemin en { $hops } liens au plus.
 cw-path-people = Chemin d'introduction : liens entre personnes seulement

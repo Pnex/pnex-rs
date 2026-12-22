@@ -22568,6 +22568,13 @@
             },
             "type": "array"
           },
+          "color": {
+            "description": "Colour of its objects in a case graph (cases.md D1511), one of [`TYPE_COLORS`]; none\n= the colour of its family.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "description": {
             "description": "What an object of this type stands for (ontology.md D1220), in English: shown under its\nname and given to every AI that reads the object.",
             "type": "string"

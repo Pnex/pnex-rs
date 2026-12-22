@@ -124,105 +124,61 @@ pub fn fuzzy_label(v: &serde_json::Value) -> String {
     }
 }
 
-/// Icon of a type from its `icon` name (a few names of the icon set).
+/// The drawing of a type's `icon` (a few names of the icon set), for the UI and the case
+/// graph; an unknown name draws the cube.
+pub fn icon_paths(icon: &str) -> &'static [&'static str] {
+    match icon {
+        "map-pin" => icons::MAP_PIN_PATHS,
+        "workflow" => icons::WORKFLOW_PATHS,
+        "database" => icons::DATABASE_PATHS,
+        "cog" | "wrench" => icons::WRENCH_PATHS,
+        "droplet" | "thermometer" => icons::THERMOMETER_PATHS,
+        "cpu" => icons::CPU_PATHS,
+        "building" => icons::BUILDING_PATHS,
+        "user" => icons::USER_PATHS,
+        "folder" => icons::FOLDER_PATHS,
+        "image" => icons::IMAGE_PATHS,
+        "layers" => icons::LAYERS_PATHS,
+        "book" => icons::BOOK_OPEN_PATHS,
+        "tag" => icons::TAG_PATHS,
+        "radio" => icons::RADIO_PATHS,
+        "camera" => icons::CAMERA_PATHS,
+        "server" => icons::SERVER_PATHS,
+        "globe" => icons::GLOBE_PATHS,
+        "flag" => icons::FLAG_PATHS,
+        "landmark" => icons::LANDMARK_PATHS,
+        "newspaper" => icons::NEWSPAPER_PATHS,
+        "file-text" => icons::FILE_TEXT_PATHS,
+        "file" => icons::FILE_PATHS,
+        "chart" => icons::CHART_LINE_PATHS,
+        "package" | "box" => icons::PACKAGE_PATHS,
+        "sparkles" => icons::SPARKLES_PATHS,
+        "shield-alert" => icons::SHIELD_ALERT_PATHS,
+        "play" => icons::PLAY_PATHS,
+        "list" => icons::LIST_PATHS,
+        "calendar" => icons::CALENDAR_PATHS,
+        "activity" => icons::ACTIVITY_PATHS,
+        _ => icons::CUBE_PATHS,
+    }
+}
+
+/// Icon of a type from its `icon` name.
 #[component]
 pub fn TypeIcon(icon: String, class: Option<String>) -> Element {
-    let class = class.unwrap_or_else(|| "h-4 w-4".into());
-    let c = Some(class);
-    match icon.as_str() {
-        "map-pin" => rsx! {
-            icons::MapPin { class: c }
-        },
-        "workflow" => rsx! {
-            icons::Workflow { class: c }
-        },
-        "database" => rsx! {
-            icons::Database { class: c }
-        },
-        "cog" | "wrench" => rsx! {
-            icons::Wrench { class: c }
-        },
-        "droplet" | "thermometer" => rsx! {
-            icons::Thermometer { class: c }
-        },
-        "cpu" => rsx! {
-            icons::Cpu { class: c }
-        },
-        "building" => rsx! {
-            icons::Building { class: c }
-        },
-        "user" => rsx! {
-            icons::User { class: c }
-        },
-        "folder" => rsx! {
-            icons::Folder { class: c }
-        },
-        "image" => rsx! {
-            icons::Image { class: c }
-        },
-        "layers" => rsx! {
-            icons::Layers { class: c }
-        },
-        "book" => rsx! {
-            icons::BookOpen { class: c }
-        },
-        "tag" => rsx! {
-            icons::Tag { class: c }
-        },
-        "radio" => rsx! {
-            icons::Radio { class: c }
-        },
-        "camera" => rsx! {
-            icons::Camera { class: c }
-        },
-        "server" => rsx! {
-            icons::Server { class: c }
-        },
-        "globe" => rsx! {
-            icons::Globe { class: c }
-        },
-        "flag" => rsx! {
-            icons::Flag { class: c }
-        },
-        "landmark" => rsx! {
-            icons::Landmark { class: c }
-        },
-        "newspaper" => rsx! {
-            icons::Newspaper { class: c }
-        },
-        "file-text" => rsx! {
-            icons::FileText { class: c }
-        },
-        "file" => rsx! {
-            icons::File { class: c }
-        },
-        "chart" => rsx! {
-            icons::ChartLine { class: c }
-        },
-        "package" | "box" => rsx! {
-            icons::Package { class: c }
-        },
-        "sparkles" => rsx! {
-            icons::Sparkles { class: c }
-        },
-        "shield-alert" => rsx! {
-            icons::ShieldAlert { class: c }
-        },
-        "play" => rsx! {
-            icons::Play { class: c }
-        },
-        "list" => rsx! {
-            icons::List { class: c }
-        },
-        "calendar" => rsx! {
-            icons::Calendar { class: c }
-        },
-        "activity" => rsx! {
-            icons::Activity { class: c }
-        },
-        _ => rsx! {
-            icons::Cube { class: c }
-        },
+    rsx! {
+        svg {
+            class: class.unwrap_or_else(|| "h-4 w-4".into()),
+            xmlns: "http://www.w3.org/2000/svg",
+            view_box: "0 0 24 24",
+            fill: "none",
+            stroke: "currentColor",
+            "stroke-width": "2",
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            for d in icon_paths(&icon) {
+                path { d: *d }
+            }
+        }
     }
 }
 

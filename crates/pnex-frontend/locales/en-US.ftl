@@ -5624,6 +5624,10 @@ onto-description-help = Say what one object of this type stands for: what counts
 onto-link-description-help = Say what an open link of this type asserts. The AIs read it with the data.
 onto-prop-description = Definition: unit, scope, who writes the value
 onto-icon = Icon
+onto-type-color = Colour in a case graph
+onto-type-color-none = Family colour
+onto-type-color-n = Colour { $n }
+onto-type-color-help = The objects of this type take this colour in the graph of a case. Without one, they take the colour of their family.
 onto-write-role = Minimal role to write
 onto-role-member = Member
 onto-role-admin = Admin
@@ -6812,6 +6816,7 @@ cw-graph-family = { $family ->
     [event] Events
    *[other] Other
 } ({ $count })
+cw-graph-type = { $name } ({ $count })
 cw-path-to = How is it linked to…
 cw-path-none = No chain of { $hops } links or fewer.
 cw-path-people = Introduction path: links between people only
