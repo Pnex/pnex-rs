@@ -277,6 +277,7 @@ mod tests {
                 erased_at: None,
                 properties_as_of: None,
                 position: None,
+                derived: Default::default(),
             },
             attachments: Vec::new(),
         }

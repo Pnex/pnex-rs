@@ -44,7 +44,7 @@ impl Sql {
 /// Objects: alive at `at` unless archived before it. Their `valid_from` is
 /// when they were recorded, not when the real thing started, so it does
 /// not filter (a link may start before its ends were recorded).
-fn object_validity(at: &str, archived: bool) -> String {
+pub(super) fn object_validity(at: &str, archived: bool) -> String {
     if archived {
         "TRUE".into()
     } else {
@@ -54,7 +54,7 @@ fn object_validity(at: &str, archived: bool) -> String {
 
 /// SQL of the property holding an object's knowledge time (D915): the one
 /// its type declares, `known_at` otherwise. Keys are checked identifiers.
-fn known_at_key(s: &super::OrgSchema) -> String {
+pub(super) fn known_at_key(s: &super::OrgSchema) -> String {
     let declared: Vec<String> = s
         .types
         .iter()
@@ -77,7 +77,7 @@ fn known_at_key(s: &super::OrgSchema) -> String {
 /// properties replayed from `object_versions`; an object whose own
 /// knowledge time (D915) is later is left out (reference objects, without
 /// one, stay whatever their creation date).
-fn objects_as_of(at: &str, known: &str) -> String {
+pub(super) fn objects_as_of(at: &str, known: &str) -> String {
     format!(
         "(SELECT o.id, o.org_id, o.type_key, o.type_version, \
            COALESCE(v.title, o.title) AS title, o.native_id, \
@@ -112,6 +112,35 @@ pub(super) fn validity(alias: &str, at: &str, archived: bool) -> String {
             "{alias}.valid_from <= {at} AND ({alias}.valid_to IS NULL OR {alias}.valid_to > {at})"
         )
     }
+}
+
+/// SQL true for an object `o` the caller reads at `at`.
+pub(super) fn seen(
+    sql: &mut Sql,
+    hide: &super::redact::Redaction,
+    at: &str,
+    archived: bool,
+    past: bool,
+) -> String {
+    // Marked objects the caller is not cleared for are no row and no count (governance.md
+    // D801). They leave at every step, not at the end: a filter matching one would else be
+    // answered by what it is linked to (SEC-126).
+    let mut live = object_validity(at, archived);
+    if let Some(hidden) = hide.objects.as_ref().filter(|h| !h.is_empty()) {
+        let p = sql.bind(hidden.iter().cloned().collect::<Vec<String>>());
+        live.push_str(&format!(" AND NOT (o.id::text = ANY({p}))"));
+    }
+    // The row policies (D1442) leave at every step too. A past read compares the value of
+    // today: who lost an object does not read it through its past.
+    if let Some(rules) = &hide.rows {
+        let row = if past { "c" } else { "o" };
+        let within = super::row_policies::within(rules, row, |v| sql.bind(v));
+        live.push_str(&match past {
+            true => format!(" AND EXISTS (SELECT 1 FROM objects c WHERE c.id = o.id AND {within})"),
+            false => format!(" AND {within}"),
+        });
+    }
+    live
 }
 
 pub(super) fn filter_sql(
@@ -494,6 +523,15 @@ pub async fn run(
             row.links.truncate(LINKS_PER_ROW_MAX);
         }
     }
+    // Derived values asked for the page, one statement each (D1444).
+    if let (false, Some(t)) = (q.derived.is_empty(), q.type_key.as_deref()) {
+        let ids: Vec<uuid::Uuid> = rows.iter().map(|o| o.id).collect();
+        let mut values =
+            super::derived::values(db, org_id, &s, t, &q.derived, &ids, as_of, &hide).await?;
+        for row in out.iter_mut() {
+            row.object.derived = values.remove(&row.object.id).unwrap_or_default();
+        }
+    }
     if let Some(at) = as_of {
         let ids: Vec<uuid::Uuid> = rows.iter().map(|o| o.id).collect();
         let flags = super::objects::properties_as_of(db, &ids, at).await?;
@@ -647,24 +685,7 @@ async fn plan_over(
         None => at.clone(),
     };
     let archived = q.include_archived && q.as_of.is_none();
-    // Marked objects the caller is not cleared for are no row and no count (governance.md
-    // D801). They leave at every step, not at the end: a filter matching one would else be
-    // answered by what it is linked to (SEC-126).
-    let mut live = object_validity(&at, archived);
-    if let Some(hidden) = hide.objects.as_ref().filter(|h| !h.is_empty()) {
-        let p = sql.bind(hidden.iter().cloned().collect::<Vec<String>>());
-        live.push_str(&format!(" AND NOT (o.id::text = ANY({p}))"));
-    }
-    // The row policies (D1442) leave at every step too. A past read compares the value of
-    // today: who lost an object does not read it through its past.
-    if let Some(rules) = &hide.rows {
-        let row = if q.as_of.is_some() { "c" } else { "o" };
-        let within = super::row_policies::within(rules, row, |v| sql.bind(v));
-        live.push_str(&match q.as_of.is_some() {
-            true => format!(" AND EXISTS (SELECT 1 FROM objects c WHERE c.id = o.id AND {within})"),
-            false => format!(" AND {within}"),
-        });
-    }
+    let live = seen(&mut sql, &hide, &at, archived, q.as_of.is_some());
     let mut start = vec![format!("o.org_id = {org}"), live.clone()];
     if q.skip_erased {
         start.push("o.erased_at IS NULL".into());

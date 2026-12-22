@@ -1677,11 +1677,15 @@ Un pack ou une org déclare une interface. Un type en porte plusieurs, et une in
 
 Choix de Shan pour les droits. La définition donne un chemin de liens et un agrégat D579.
 
+Choix de Shan (2026-12-22) : le serveur calcule une dérivée sur la fiche d'un objet, et dans une liste ou une requête seulement si la colonne est demandée. Il fait un calcul par dérivée pour toute la page, pas un par objet. Au début, une dérivée ne sert ni au tri ni au filtre.
+
 - Le calcul porte sur les objets visibles. Si des objets sont cachés, l'écran, l'API et l'IA reçoivent la marque « partiel ».
 - La marque ne donne jamais le nombre d'objets cachés.
 - Le chemin a `MAX_HOPS` sauts au plus. Une dérivée ne lit pas une autre dérivée.
 - Une règle ou un flow la lit avec les droits de son auteur.
 - Elle suit `as_of`, comme le reste de la requête.
+
+État : codé. Un type déclare `derived` : une clé, un nom, un chemin `path` de sauts, un agrégat `op` (D579), une propriété et un filtre `where` optionnels. Une requête nomme ses dérivées dans `derived`. Chaque saut garde les règles du lecteur (marques D801, règles de lignes D1442). Une seconde marche, sans ces règles, met seulement la marque `partial`. Une dérivée qui lit une propriété cachée au lecteur n'a pas de valeur. Premier cas : `machine.open_work_orders` (maintenance 1.15.0).
 
 ### D1445 — Une propriété peut porter une liste simple (E8)
 
@@ -2166,6 +2170,8 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 
 ## Reste à faire
 
+- **D1444, règles et flows** : une règle ou un flow ne lit pas encore une dérivée. Le calcul existe pour la fiche et la requête seulement.
+- **D1444, colonnes** : la liste des objets ne propose pas encore une dérivée comme colonne. La fiche les montre toutes.
 - **D1445, données réelles** : la coupe de `cited_codes` et `activity_codes` à la virgule n'est pas vérifiée sur les données des orgs. Aucun code du dépôt n'écrit ces deux propriétés.
 - **D1445, coupe dans l'UI** : le formulaire de conversion met une valeur dans une liste d'une valeur. Couper un texte à un séparateur demande l'API ou un pack.
 - **D1446, motif** : une propriété n'a pas encore de motif (expression régulière). Une contrainte n'en a donc pas non plus.

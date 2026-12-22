@@ -16,6 +16,7 @@ pub mod approvals;
 pub mod cases;
 pub mod changes;
 mod convert;
+pub mod derived;
 pub mod erase;
 pub mod evidence;
 pub mod external_ids;

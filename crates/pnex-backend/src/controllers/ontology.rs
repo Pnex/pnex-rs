@@ -789,7 +789,7 @@ pub(crate) fn plan_reader(org: &OrgContext) -> onto::type_plan::Reader<'_> {
         (status = 200, body = pnex_core::ontology::type_plan::TypePlan),
         (status = 400, description = "Invalid definition or conversion (field → token)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-version-conflict` (args.current = current version)", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`ontology-version-conflict` (args.current = current version), or `ontology-still-active` (args.kind, args.key: an active property removed, D1447)", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -799,7 +799,9 @@ async fn plan_type(
     Path(key): Path<String>,
     Json(input): Json<ObjectTypeInput>,
 ) -> Result<Response> {
-    reply(onto::type_plan::plan(&ctx.db, org.org.id, &plan_reader(&org), &key, &input).await)
+    reply(
+        onto::type_plan::plan_checked(&ctx.db, org.org.id, &plan_reader(&org), &key, &input).await,
+    )
 }
 
 #[utoipa::path(
@@ -1291,9 +1293,13 @@ async fn get_object(
     if let Err(e) = in_rows(&ctx, &org, id).await {
         return onto_error(e);
     }
-    let r = match onto::parse_instant("as_of", q.as_of.as_deref()) {
-        Ok(Some(at)) => objects::get_as_of(&ctx.db, org.org.id, id, at).await,
-        Ok(None) => {
+    let at = match onto::parse_instant("as_of", q.as_of.as_deref()) {
+        Ok(at) => at,
+        Err(e) => return onto_error(e),
+    };
+    let mut r = match at {
+        Some(at) => objects::get_as_of(&ctx.db, org.org.id, id, at).await,
+        None => {
             let mut r = objects::get(&ctx.db, org.org.id, id).await;
             if let Some(v) = r.as_mut().ok().filter(|_| org.can("pois:read")) {
                 if let Err(e) = objects::join_positions(&ctx.db, org.org.id, &mut [v]).await {
@@ -1302,9 +1308,44 @@ async fn get_object(
             }
             r
         }
-        Err(e) => return onto_error(e),
     };
+    if let Ok(v) = r.as_mut() {
+        if let Err(e) = with_derived(&ctx, &org, v, at).await {
+            return onto_error(e);
+        }
+    }
     reply(masked(&ctx, &org, r, |Masking(m, s), v| m.object(s, v)).await)
+}
+
+/// Every derived value of the object's type, with the rights of the reader (D1444).
+async fn with_derived(
+    ctx: &AppContext,
+    org: &OrgContext,
+    v: &mut pnex_core::ontology::api::ObjectView,
+    at: Option<sea_orm::prelude::DateTimeWithTimeZone>,
+) -> onto::Result<()> {
+    let s = onto::schema(&ctx.db, org.org.id).await?;
+    let Some(t) = s.object_type(&v.type_key).filter(|t| !t.derived.is_empty()) else {
+        return Ok(());
+    };
+    let keys: Vec<String> = t.derived.iter().map(|d| d.key.clone()).collect();
+    let Ok(id) = uuid::Uuid::parse_str(&v.id) else {
+        return Ok(());
+    };
+    let hide = redaction(ctx, org).await?;
+    let mut values = onto::derived::values(
+        &ctx.db,
+        org.org.id,
+        &s,
+        &v.type_key,
+        &keys,
+        &[id],
+        at,
+        &hide,
+    )
+    .await?;
+    v.derived = values.remove(&v.id).unwrap_or_default();
+    Ok(())
 }
 
 #[utoipa::path(

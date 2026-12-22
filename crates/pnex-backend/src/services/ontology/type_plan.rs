@@ -511,6 +511,43 @@ async fn visible_sets(
 
 /// A locked type keeps what depends on it and its stored values: a conversion rewrites
 /// them, even when the definition stays.
+/// The lifecycle refuses the change (D1447): a step back to a draft, or an active property
+/// removed. Read by the plan as by the apply, so a clean plan is never refused later.
+pub(super) async fn check_life<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    key: &str,
+    input: &ObjectTypeInput,
+) -> Result<()> {
+    use pnex_core::ontology::lifecycle::{check_change, Refusal};
+    let s = super::schema(db, org_id).await?;
+    let Some(old) = s.object_type(key) else {
+        return Ok(());
+    };
+    check_change(old, &input.def, chrono::Utc::now().date_naive()).map_err(|r| match r {
+        Refusal::Backwards(field) => {
+            invalid(&format!("def.{field}"), pnex_core::err_codes::FIELD_INVALID)
+        }
+        Refusal::StillActive(key) => OntologyError::StillActive {
+            kind: "property",
+            key,
+        },
+    })
+}
+
+/// The plan of a change the lifecycle allows: what the plan route and the assistant read.
+pub async fn plan_checked(
+    db: &DatabaseConnection,
+    org_id: i64,
+    who: &Reader<'_>,
+    key: &str,
+    input: &ObjectTypeInput,
+) -> Result<TypePlan> {
+    let p = plan(db, org_id, who, key, input).await?;
+    check_life(db, org_id, key, input).await?;
+    Ok(p)
+}
+
 pub(super) fn check_lock(plan: &TypePlan, input: &ObjectTypeInput) -> Result<()> {
     let touches = plan.effect == Effect::Broken || !input.conversions.is_empty();
     match plan.lock.as_ref().filter(|_| touches) {
@@ -539,6 +576,7 @@ pub async fn propose(
 ) -> Result<ProposalView> {
     let plan = plan(db, org_id, who, key, input).await?;
     check_lock(&plan, input)?;
+    check_life(db, org_id, key, input).await?;
     if input.plan.as_ref().is_some_and(|p| *p != plan.fingerprint) {
         return Err(OntologyError::TypePlanStale);
     }

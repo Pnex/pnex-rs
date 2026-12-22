@@ -798,6 +798,37 @@ fn VoiceLine(object_id: String, on_open: Callback<()>) -> Element {
     }
 }
 
+/// A derived value (D1444): computed with the reader's rights; "partial" when some of the
+/// objects it reads are hidden from them, never how many.
+#[component]
+fn DerivedField(
+    name: String,
+    meaning: String,
+    value: Option<pnex_core::ontology::derived::DerivedValue>,
+) -> Element {
+    let shown = value
+        .as_ref()
+        .and_then(|v| v.value)
+        .map(|n| format!("{}", (n * 100.0).round() / 100.0))
+        .unwrap_or_else(|| "—".to_string());
+    let partial = value.is_some_and(|v| v.partial);
+    rsx! {
+        div { class: "min-w-0",
+            dt { class: "text-xs font-medium text-gray-500", title: meaning, "{name}" }
+            dd { class: "text-sm text-gray-900 wrap-anywhere",
+                span { class: "font-mono", "{shown}" }
+                if partial {
+                    span {
+                        class: "ml-2 text-xs text-gray-500",
+                        title: t!("onto-derived-partial-help"),
+                        {t!("onto-derived-partial")}
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// One property: its name, then its value or the mark of a masked one.
 #[component]
 fn PropertyField(
@@ -883,6 +914,20 @@ fn PropertiesPanel(object: ObjectView, type_view: ObjectTypeView) -> Element {
                 dl { class: "grid grid-cols-1 gap-3 sm:grid-cols-2",
                     for p in group {
                         PropertyField { key: "{p.key}", object: object.clone(), def: p }
+                    }
+                }
+            }
+            if !type_view.def.derived.is_empty() {
+                dl {
+                    class: "grid grid-cols-1 gap-3 border-t border-gray-100 pt-3 sm:grid-cols-2",
+                    "data-testid": "onto-derived",
+                    for d in type_view.def.derived.clone() {
+                        DerivedField {
+                            key: "{d.key}",
+                            name: crate::components::ontology::tr(&d.name, &d.names),
+                            meaning: crate::components::ontology::tr(&d.description, &d.descriptions),
+                            value: object.derived.get(&d.key).cloned(),
+                        }
                     }
                 }
             }

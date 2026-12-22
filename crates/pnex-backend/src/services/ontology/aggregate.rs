@@ -154,7 +154,7 @@ fn split(sql: &mut Sql, s: &OrgSchema, org_id: i64, at: &str, i: usize, g: &Grou
     }
 }
 
-fn number_of(k: &str) -> String {
+pub(super) fn number_of(k: &str) -> String {
     format!(
         "(CASE WHEN jsonb_typeof(o.properties -> '{k}') = 'number' \
          THEN (o.properties ->> '{k}')::double precision END)"
@@ -169,7 +169,7 @@ fn weighted(operand: String, m: &Metric) -> String {
     }
 }
 
-fn op_sql(op: MetricOp, operand: &str) -> String {
+pub(super) fn op_sql(op: MetricOp, operand: &str) -> String {
     match op {
         MetricOp::Count => "count(*)".into(),
         MetricOp::CountDistinct => format!("count(DISTINCT {operand})"),

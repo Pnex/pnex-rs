@@ -373,3 +373,83 @@ async fn market_screens_keep_to_the_rows() {
     })
     .await;
 }
+
+/// A derived value counts what the reader sees, and says "partial" without the number hidden
+/// (ontology.md D1444).
+#[tokio::test]
+#[serial]
+async fn a_derived_value_counts_only_the_rows_of_its_reader() {
+    with_member(|server, alice, bob, org, bob_id| async move {
+        let made = async |path: &str, body: Value| {
+            let (s, v) = call(&server, "POST", path, &alice, org, Some(body)).await;
+            assert!(s == 200 || s == 201, "{path}: {s} {v}");
+            v
+        };
+        let def = json!({ "key": "test_site", "name": "Site",
+            "properties": [{ "key": "region", "kind": "enum", "values": ["north", "south"] }],
+            "derived": [{ "key": "near_count", "name": "Near sites",
+                "path": [{ "link_type": "test_near", "direction": "out" }], "op": "count" }] });
+        made("/api/v1/ontology/types", json!({ "def": def })).await;
+        let near = json!({ "key": "test_near", "name": "near",
+                "from_types": ["test_site"], "to_types": ["test_site"] });
+        made("/api/v1/ontology/link-types", near).await;
+        let site = async |title: &str, region: &str| {
+            let body = json!({ "type_key": "test_site", "title": title,
+                    "properties": { "region": region } });
+            made("/api/v1/ontology/objects", body).await["id"]
+                .as_str()
+                .unwrap()
+                .to_string()
+        };
+        let (open, south, north) = (
+            site("Open", "north").await,
+            site("South", "south").await,
+            site("North", "north").await,
+        );
+        for to in [&south, &north] {
+            let link = json!({ "link_type": "test_near", "source_id": open, "target_id": to });
+            made("/api/v1/ontology/links", link).await;
+        }
+        let attributes = format!("/api/v1/iam/members/{bob_id}/attributes");
+        let area = Some(json!({ "attributes": { "area": ["north"] } }));
+        assert_eq!(
+            call(&server, "PUT", &attributes, &alice, org, area).await.0,
+            200
+        );
+        let policy = Some(json!({ "property": "region", "attribute": "area" }));
+        let (s, e) = call(
+            &server,
+            "PUT",
+            "/api/v1/iam/row-policies/test_site",
+            &alice,
+            org,
+            policy,
+        )
+        .await;
+        assert_eq!(s, 200, "{e}");
+
+        let object = format!("/api/v1/ontology/objects/{open}");
+        let (_, o) = call(&server, "GET", &object, &alice, org, None).await;
+        assert_eq!(o["derived"]["near_count"], json!({ "value": 2.0 }), "{o}");
+        let (_, o) = call(&server, "GET", &object, &bob, org, None).await;
+        assert_eq!(
+            o["derived"]["near_count"],
+            json!({ "value": 1.0, "partial": true }),
+            "{o}"
+        );
+        let q = json!({ "type_key": "test_site", "ids": [open], "derived": ["near_count"] });
+        let (s, r) = call(
+            &server,
+            "POST",
+            "/api/v1/ontology/query",
+            &bob,
+            org,
+            Some(q),
+        )
+        .await;
+        assert_eq!(s, 200, "{r}");
+        let got = &r["rows"][0]["object"]["derived"]["near_count"];
+        assert_eq!(got, &json!({ "value": 1.0, "partial": true }), "{r}");
+    })
+    .await;
+}

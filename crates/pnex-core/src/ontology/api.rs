@@ -285,6 +285,10 @@ pub struct ObjectView {
     /// `as_of`, for a caller who may read points of interest.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub position: Option<GeoPosition>,
+    /// Derived values (ontology.md D1444), computed with the rights of the reader: every one
+    /// on an object read, those asked by `derived` in a query.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub derived: std::collections::BTreeMap<String, super::derived::DerivedValue>,
 }
 
 /// WGS 84, decimal degrees.
@@ -491,6 +495,9 @@ pub struct OntologyQuery {
     #[serde(skip)]
     #[cfg_attr(feature = "openapi", schema(ignore))]
     pub skip_erased: bool,
+    /// Derived values of `type_key` to compute for each row of the page (D1444).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub derived: Vec<String>,
     /// Property to sort on (as text; ISO dates sort right); title when
     /// absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]

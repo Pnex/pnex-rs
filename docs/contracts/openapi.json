@@ -10042,6 +10042,71 @@
         ],
         "type": "object"
       },
+      "DerivedDef": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "descriptions": {
+            "$ref": "#/components/schemas/BTreeMap"
+          },
+          "key": {
+            "description": "Unique among the properties and derived values of the type.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "names": {
+            "$ref": "#/components/schemas/BTreeMap"
+          },
+          "op": {
+            "$ref": "#/components/schemas/MetricOp"
+          },
+          "path": {
+            "description": "The links followed from the object, 1 to `MAX_HOPS`.",
+            "items": {
+              "$ref": "#/components/schemas/Hop"
+            },
+            "type": "array"
+          },
+          "property": {
+            "description": "A number property of the objects reached; none for `count`. A derived value never\nreads another one.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "where": {
+            "$ref": "#/components/schemas/PropertyFilter",
+            "description": "Only the objects reached that meet it."
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "path",
+          "op"
+        ],
+        "type": "object"
+      },
+      "DerivedValue": {
+        "description": "The value for one object. `partial` says that some objects of the path are hidden from the\nreader, never how many.",
+        "properties": {
+          "partial": {
+            "type": "boolean"
+          },
+          "value": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "DetectQuery": {
         "description": "Detection request (K30): RFC 3339 bounds, defaulting like signals.",
         "properties": {
@@ -22834,6 +22899,13 @@
               "null"
             ]
           },
+          "derived": {
+            "description": "Values computed at read from the objects a path of links reaches (D1444).",
+            "items": {
+              "$ref": "#/components/schemas/DerivedDef"
+            },
+            "type": "array"
+          },
           "description": {
             "description": "What an object of this type stands for (ontology.md D1220), in English: shown under its\nname and given to every AI that reads the object.",
             "type": "string"
@@ -23006,6 +23078,16 @@
           "created_at": {
             "format": "date-time",
             "type": "string"
+          },
+          "derived": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DerivedValue"
+            },
+            "description": "Derived values (ontology.md D1444), computed with the rights of the reader: every one\non an object read, those asked by `derived` in a query.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
           },
           "erased_at": {
             "description": "Set once the object's personal data was erased (crm.md D446): a\nshell kept for the links and provenance of other objects.",
@@ -23239,6 +23321,13 @@
               "string",
               "null"
             ]
+          },
+          "derived": {
+            "description": "Derived values of `type_key` to compute for each row of the page (D1444).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "descending": {
             "type": "boolean"
@@ -108893,7 +108982,7 @@
                 }
               }
             },
-            "description": "`ontology-version-conflict` (args.current = current version)"
+            "description": "`ontology-version-conflict` (args.current = current version), or `ontology-still-active` (args.kind, args.key: an active property removed, D1447)"
           }
         },
         "security": [

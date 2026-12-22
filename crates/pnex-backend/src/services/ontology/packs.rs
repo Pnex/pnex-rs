@@ -1153,6 +1153,7 @@ async fn install_locked(
                 actions: Vec::new(),
                 times: Default::default(),
                 clues: Vec::new(),
+                derived: Vec::new(),
                 ..t.clone()
             };
             types::create(

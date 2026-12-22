@@ -59,6 +59,19 @@ const RULES: &[Rule] = &[
         use_instead: "deprecated",
         allowed_keys: &[],
     },
+    // ontology.md D1444: a value computed from linked objects is « dérivée ».
+    Rule {
+        scope: Scope::Fr,
+        term: "champ calculé",
+        use_instead: "propriété dérivée", // english-guard: allow (lexicon word)
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "rollup",
+        use_instead: "derived property",
+        allowed_keys: &[],
+    },
     // ontology.md D1445: a property with several values is a « liste ».
     Rule {
         scope: Scope::Fr,

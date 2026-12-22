@@ -13,6 +13,7 @@ pub mod api;
 pub mod check;
 pub mod clue;
 pub mod conversion;
+pub mod derived;
 pub mod external;
 pub mod flow;
 pub mod graph;
@@ -182,6 +183,9 @@ pub struct ObjectTypeDef {
     /// (ontology.md D1405): read by the flow node `identity_match`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub clues: Vec<clue::Clue>,
+    /// Values computed at read from the objects a path of links reaches (D1444).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub derived: Vec<derived::DerivedDef>,
     /// Where it is in its life (ontology.md D1447); none = active.
     #[serde(default, skip_serializing_if = "lifecycle::Lifecycle::is_active")]
     pub lifecycle: lifecycle::Lifecycle,
@@ -438,6 +442,7 @@ impl ObjectTypeDef {
         }
         schema::check_defs(&self.properties, "properties", known)?;
         clue::check(&self.clues, &self.properties)?;
+        derived::check(&self.derived, &self.properties)?;
         let kind_of = |key: &Option<String>| {
             key.as_ref().map(|k| {
                 self.properties
@@ -558,6 +563,7 @@ pub fn system_object_types() -> Vec<ObjectTypeDef> {
         role: None,
         never_linked_to: Vec::new(),
         clues: Vec::new(),
+        derived: Vec::new(),
     };
     vec![
         leaf(KIND_DEVICE),

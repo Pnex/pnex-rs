@@ -381,6 +381,8 @@ fn rest(d: &ObjectTypeDef) -> ObjectTypeDef {
         color: None,
         // The lifecycle changes no value: deploys and forms warn of it (D1447).
         lifecycle: Default::default(),
+        // Derived values are computed at read, never stored (D1444).
+        derived: Vec::new(),
         properties: Vec::new(),
         actions: Vec::new(),
         clues: Vec::new(),

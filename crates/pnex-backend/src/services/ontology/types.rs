@@ -343,18 +343,7 @@ pub async fn change(
     let plan = super::type_plan::plan(db, org_id, who, key, input).await?;
     super::type_plan::check_lock(&plan, input)?;
     // After the lock: a locked type says so first.
-    if let Some(old) = schema(db, org_id).await?.object_type(key) {
-        use pnex_core::ontology::lifecycle::{check_change, Refusal};
-        check_change(old, &input.def, chrono::Utc::now().date_naive()).map_err(|r| match r {
-            Refusal::Backwards(field) => {
-                super::invalid(&format!("def.{field}"), pnex_core::err_codes::FIELD_INVALID)
-            }
-            Refusal::StillActive(key) => OntologyError::StillActive {
-                kind: "property",
-                key,
-            },
-        })?;
-    }
+    super::type_plan::check_life(db, org_id, key, input).await?;
     if !plan.unresolved.is_empty() {
         return Err(OntologyError::TypeBreaking {
             breaking: plan.unresolved,

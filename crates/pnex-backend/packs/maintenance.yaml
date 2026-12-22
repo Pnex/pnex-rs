@@ -37,7 +37,7 @@
 key: maintenance
 name: Augmented maintenance
 names: {fr: "Maintenance augmentée"}
-version: "1.14.0"
+version: "1.15.0"
 description: Sites, lines, machines and pumps; sensors bound to equipment series survive sensor replacements.
 descriptions: {fr: "Sites, lignes, machines et pompes ; les capteurs liés aux séries des équipements survivent à leur remplacement."}
 # variants was one text; each value is now an item of a list (D1445).
@@ -79,6 +79,15 @@ types:
     descriptions: {fr: "Une machine installée, avec son numéro de série. Son modèle et sa nomenclature sont sur le modèle d'équipement."}
     icon: cog
     may_be_contained_in: [line, folder]
+    derived:
+      - key: open_work_orders
+        name: Open work orders
+        names: {fr: "Interventions ouvertes"}
+        description: "Work orders on this machine that are neither done nor cancelled, among those you can read."
+        descriptions: {fr: "Interventions sur cette machine, ni terminées ni annulées, parmi celles que vous pouvez lire."}
+        path: [{link_type: work_order_on, direction: in}]
+        op: count
+        where: {key: state, op: in, value: [requested, planned, in_progress, on_hold]}
     properties:
       - { key: serial, name: Serial number, names: {fr: "Numéro de série"}, kind: text, max_len: 64, required: true }
       - { key: manufactured_on, name: Manufactured on, names: {fr: "Fabriqué le"}, description: "Filters the parts list of its model (series and date ranges).", descriptions: {fr: "Filtre la nomenclature de son modèle (plages de séries et de dates)."}, kind: date }

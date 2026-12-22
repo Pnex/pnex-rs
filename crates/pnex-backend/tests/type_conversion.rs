@@ -1002,6 +1002,10 @@ async fn a_type_lives_from_a_draft_to_blocked() {
         let (st, e) = call(&server, "PUT", TYPE, &alice, org, Some(put(&fewer, 2))).await;
         assert_eq!((st, e["error"].as_str()), (409, Some("ontology-still-active")), "{e}");
         assert_eq!(e["errors"]["args"]["key"], "site", "{e}");
+        // The plan says it first: a clean plan is never refused at apply.
+        let plan = format!("{TYPE}/plan");
+        let (st, e) = call(&server, "POST", &plan, &alice, org, Some(put(&fewer, 2))).await;
+        assert_eq!((st, e["error"].as_str()), (409, Some("ontology-still-active")), "{e}");
 
         // Deprecated: every write works, the create says when it ends.
         def["lifecycle"] = deprecated("2999-01-31");

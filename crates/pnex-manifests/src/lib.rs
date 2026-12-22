@@ -896,6 +896,7 @@ fn reader(schema: &str) -> Option<fn(&Value) -> Option<Value>> {
         "GraphqlRequest" => via::<c::named_query::GraphqlRequest>,
         "HttpRequest" => via::<c::named_query::HttpRequest>,
         "Lifecycle" => via::<c::ontology::lifecycle::Lifecycle>,
+        "DerivedDef" => via::<c::ontology::derived::DerivedDef>,
         "LlmCallSettings" => via::<c::LlmCallSettings>,
         "LlmCapabilities" => via::<c::LlmCapabilities>,
         "MissionSpec" => via::<c::browser_agent::MissionSpec>,

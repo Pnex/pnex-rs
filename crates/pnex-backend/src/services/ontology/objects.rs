@@ -44,6 +44,7 @@ pub fn view(o: &objects::Model, s: &OrgSchema) -> ObjectView {
         erased_at: o.erased_at.map(|t| t.to_rfc3339()),
         properties_as_of: None,
         position: None,
+        derived: Default::default(),
     }
 }
 
