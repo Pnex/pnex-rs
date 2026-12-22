@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Statut** | **L'outpost est codé et sur `main` : lectures, outil isolé, accord et règles d'accord avec agent validateur, demande par l'IA, comparaison des deux journaux, écran de gestion (§ Interfaces). Le reste est proposé.** D1001–D1030 sont proposées, sauf D1019, choisie par Shan. D1325–D1345 (sauf celles d'autres documents) suivent les demandes et les choix de Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
-| **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325–D1331, D1334, D1336, D1337, D1344, D1345, D1490 et D1500, lots IT0–IT8, TK0–TK5 et OT1–OT6, questions Q-IT1–Q-IT22. |
+| **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325–D1331, D1334, D1336, D1337, D1344, D1345, D1490, D1500 et D1512, lots IT0–IT8, TK0–TK5 et OT1–OT6, questions Q-IT1–Q-IT22. |
 | **Renvois** | `software-delivery.md` (D850–D866 : code → artefact → déploiement → CVE), `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1, OP2 connecteurs D791–D797), `cases.md` §3.6 (chaînes causales D904–D911), `analysis.md` (OP5), `agents.md` (D780–D786, porte D833–D840), `operational-platform.md` (D998), benchmark `docs/journal/bench/agents-ops-correlation.md` et ses fiches (Coroot, Keep, HolmesGPT, Cartography, NetBox) |
 
 ## Résumé
@@ -853,10 +853,16 @@ flowchart LR
 - L'agent choisit un nom et des valeurs. Il n'écrit jamais de requête ni de commande. La politique locale, les plafonds et les deux journaux s'appliquent comme pour une personne.
 - `requested_by` dit qui demande : `assistant:<utilisateur>` ou `agent:<id>`.
 - Une lecture en mode `pnex` passe par « À valider » (D1336). La personne qui utilise l'assistant ne peut pas accepter cette demande.
-- Par défaut, le LLM reçoit l'état et le nombre de lignes, jamais les lignes. Un administrateur ouvre les lignes outpost par outpost, avec `llm_rows`.
+- Par défaut, le LLM reçoit l'état et le nombre de lignes, jamais les lignes. Les lignes d'une lecture s'ouvrent seulement si deux réglages le permettent (D1512) :
+  - l'administrateur de l'org ouvre l'outpost, avec `llm_rows` ;
+  - la ligne de la lecture, dans la politique, porte `rows: open`. Sans ce champ, elle vaut `rows: closed`.
 - Les lignes ouvertes sont bornées à 16 000 caractères par lecture. Elles sont un contenu non fiable : après elles, une écriture de l'assistant attend la personne, et un agent interne perd son autonomie (D840).
 
 **Danger :** avec `llm_rows`, les données lues partent chez le fournisseur LLM de l'org. Ce que la réponse de l'IA en cite reste dans la conversation ou dans le rapport après l'effacement des lignes. Ouvrir ce réglage seulement si la politique masque les données personnelles et les secrets.
+
+### D1512 — Les lignes s'ouvrent lecture par lecture (choix de Shan, 2026-12-23)
+
+La ligne d'une lecture, dans la politique de l'outpost, dit si l'IA et les flows peuvent recevoir ses lignes : `rows: open` ou `rows: closed`. Sans ce champ, elle vaut `rows: closed`. La personne qui tient la source décide, et la revue de la politique voit ce choix. L'outpost annonce ce choix avec la lecture (`rows_open`). Le réglage `llm_rows` de l'org reste exigé : le second réglage resserre, il n'élargit jamais. Une personne voit toujours les lignes dans le dossier.
 
 ### D1500 — Un flow demande une lecture (choix de Shan, 2026-12-21)
 
@@ -885,7 +891,7 @@ sequenceDiagram
 - `requested_by` nomme le flow : `flow:<id>@<version>:<nœud>`. La politique, les plafonds et les deux journaux s'appliquent comme pour une personne.
 - La personne qui déploie doit avoir `outposts:run`. PNeX contrôle ce droit au déploiement, puis à chaque lecture.
 - Le déploiement est refusé si aucun outpost de cet environnement n'annonce cette lecture à cette version.
-- **Lignes** (choix de Shan) : avec `llm_rows` désactivé, le flow reçoit l'état, le nombre de lignes et le dossier, jamais les lignes. Il ne reçoit jamais la liste des choses regardées (D1490).
+- **Lignes** (choix de Shan) : le flow reçoit les lignes d'une lecture aux mêmes conditions que l'IA (`llm_rows` et `rows: open`, D1512). Sinon, il reçoit l'état, le nombre de lignes et le dossier, jamais les lignes. Il ne reçoit jamais la liste des choses regardées (D1490).
 - **Accord** : une demande en attente n'est jamais déposée deux fois. Pendant 24 heures après la décision, la même lecture du même dossier rend cette décision. Le flow reçoit donc la réponse acceptée à son passage suivant. Si la lecture acceptée échoue, le passage suivant dépose une nouvelle demande.
 - **Échec** : `msg.read.state` vaut `not_read`, et `msg.error.code` donne la raison. Une réponse vide vaut `succeeded` avec `row_count` à 0. Avec `on_error: reject`, le message s'arrête.
 - PNeX attend 90 secondes au plus. Un outpost hors ligne donne une réponse immédiate, sans lecture en file.

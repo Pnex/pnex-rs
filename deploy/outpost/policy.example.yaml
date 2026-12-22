@@ -129,6 +129,9 @@ actions:
     timeout_secs: 10
     max_rows: 20
     approval: none
+    # People always see the rows. `rows: open` also gives them to the AI and the flows,
+    # if the organization allows it too. Closed when absent.
+    rows: closed
   # The newest objects first: did the backup of the day arrive, and how big is it?
   - use: s3.list
     name: backups-of-day

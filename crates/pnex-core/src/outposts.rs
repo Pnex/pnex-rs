@@ -211,6 +211,10 @@ pub struct OutpostRead {
     /// it is refused.
     #[serde(default)]
     pub approval: bool,
+    /// Its policy line says `rows: open`: with the outpost's `llm_rows` on, the AI and the
+    /// flows get its rows. Closed by default.
+    #[serde(default)]
+    pub rows_open: bool,
 }
 
 impl OutpostRead {
@@ -424,6 +428,16 @@ pub struct OutpostCode {
     pub server_url: String,
     /// Authority of that entry, PEM; absent when the server has none of its own.
     pub server_ca_pem: Option<String>,
+}
+
+impl OutpostView {
+    /// The AI and the flows see the rows of this read: the org and the policy both open them.
+    pub fn rows_open(&self, read: &str, version: i32) -> bool {
+        self.llm_rows
+            && self.reads.iter().any(|r| {
+                r.name == read && i64::from(r.version) == i64::from(version) && r.rows_open
+            })
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

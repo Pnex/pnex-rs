@@ -190,7 +190,7 @@ fn shown(a: &OutpostActionView, outpost: &OutpostView) -> Value {
     let Some(rows) = &a.rows else {
         return v;
     };
-    if !outpost.llm_rows {
+    if !outpost.rows_open(&a.name, a.version) {
         v["note"] = json!("the rows are in the case for the user; this organization does not let you see them. Say so, and never guess them.");
         return v;
     }

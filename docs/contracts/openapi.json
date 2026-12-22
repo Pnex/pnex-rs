@@ -24700,6 +24700,10 @@
             },
             "type": "array"
           },
+          "rows_open": {
+            "description": "Its policy line says `rows: open`: with the outpost's `llm_rows` on, the AI and the\nflows get its rows. Closed by default.",
+            "type": "boolean"
+          },
           "version": {
             "format": "int32",
             "minimum": 0,

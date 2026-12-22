@@ -380,7 +380,7 @@ async fn a_read_is_journaled_played_once_and_forgotten() {
             "environment": "client-prod", "policy_digest": "d", "outpost_version": "0.1", "reads": reads,
         });
         let offered = json!([{ "name": "licence-by-site", "version": 1,
-            "params": [{ "name": "site_id", "type": "integer" }], "approval": false }]);
+            "params": [{ "name": "site_id", "type": "integer" }], "approval": false, "rows_open": false }]);
         for bad in [
             json!([{ "name": "DROP TABLE", "version": 1 }]),
             json!([{ "name": "a", "version": 1, "params": [{ "name": "b\u{0}", "type": "text" }] }]),
@@ -720,7 +720,7 @@ async fn an_agent_reads_by_name_and_sees_rows_only_once_opened() {
         let link = cert(&signed);
         let case = e.case_of(org).await;
         let reads = json!([
-            { "name": "licence", "version": 1, "params": [] },
+            { "name": "licence", "version": 1, "params": [], "rows_open": true },
             { "name": "guarded", "version": 1, "params": [], "approval": true },
         ]);
         let claim = json!({
@@ -831,8 +831,9 @@ async fn a_flow_asks_for_a_read_in_the_case_of_a_key() {
         let claim = json!({
             "environment": "client-a", "policy_digest": "d".repeat(64), "outpost_version": "0.1",
             "reads": [
-                { "name": "pods", "version": 1, "params": [] },
-                { "name": "guarded", "version": 1, "params": [], "approval": true },
+                { "name": "pods", "version": 1, "params": [], "rows_open": true },
+                { "name": "guarded", "version": 1, "params": [], "approval": true, "rows_open": true },
+                { "name": "quiet", "version": 1, "params": [] },
             ],
         });
         e.machine(&link, "actions/claim", claim).await;
@@ -843,7 +844,12 @@ async fn a_flow_asks_for_a_read_in_the_case_of_a_key() {
         let flow = common::deploy_nodes(
             &e.db,
             org,
-            json!([node("pods", "pods"), node("guarded", "guarded"), node("gone", "gone")]),
+            json!([
+                node("pods", "pods"),
+                node("guarded", "guarded"),
+                node("quiet", "quiet"),
+                node("gone", "gone"),
+            ]),
         )
         .await;
         let play = |node: &'static str, key: &'static str| {
@@ -930,6 +936,10 @@ async fn a_flow_asks_for_a_read_in_the_case_of_a_key() {
         assert_eq!(other.1["rows"][0]["pod"], "p-2");
         assert_ne!(other.1["case_id"], first["case_id"]);
         assert_eq!(e.text(cases).await.as_deref(), Some("2"));
+        // The org opens the rows, but the policy line of this read does not.
+        let (quiet, _) = tokio::join!(play("quiet", "T-12"), answer(json!([{ "pod": "p-9" }])));
+        assert_eq!(quiet.1["rows_withheld"], true, "{}", quiet.1);
+        assert!(!quiet.1.to_string().contains("p-9"));
 
         // A read the outpost does not announce, then an outpost that is away.
         let (s, v) = play("gone", "T-12").await;

@@ -124,6 +124,9 @@ pub(super) fn OutpostReadForm(
                 if picked.as_ref().is_some_and(|r| r.approval) {
                     p { class: FIELD_HELP, {t!("flows-outpost-read-approval")} }
                 }
+                if picked.as_ref().is_some_and(|r| !r.rows_open) {
+                    p { class: FIELD_HELP, {t!("flows-outpost-read-rows-closed")} }
+                }
             }
             if let Some(read) = picked.filter(|r| !r.params.is_empty()) {
                 div { class: "space-y-3",

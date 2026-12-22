@@ -188,7 +188,8 @@ pub async fn read(ctx: &AppContext, req: &FlowOutpostRead) -> Res<FlowReadReply>
     let ended = ended(db, org_id, id, action).await?;
     // As the setting is now: it may have been closed during the wait.
     let now = outpost_of(db, org_id, &config.outpost).await?;
-    Ok(reply(ended, now.is_some_and(|o| o.llm_rows)))
+    let open = now.is_some_and(|o| o.rows_open(&ended.name, ended.version));
+    Ok(reply(ended, open))
 }
 
 /// Waits for the end of a read, `WAIT` at most.

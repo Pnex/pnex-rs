@@ -188,6 +188,13 @@ fn Status(outpost: OutpostView) -> Element {
     let seen = seen_label(outpost.last_seen_at.as_deref());
     let version = outpost.outpost_version.unwrap_or_else(|| "—".to_string());
     let policy = outpost.policy_digest.unwrap_or_else(|| "—".to_string());
+    let open_reads = outpost
+        .reads
+        .iter()
+        .filter(|r| r.rows_open)
+        .map(|r| r.name.as_str())
+        .collect::<Vec<_>>()
+        .join(", ");
     rsx! {
         dl { class: "{PANEL} grid grid-cols-1 gap-4 p-4 sm:grid-cols-4",
             Fact { label: t!("outposts-col-state").to_string(),
@@ -204,6 +211,13 @@ fn Status(outpost: OutpostView) -> Element {
             Fact { label: t!("outposts-llm").to_string(),
                 if outpost.llm_rows {
                     {t!("outposts-llm-open")}
+                    p { class: "mt-1 text-xs text-slate break-words",
+                        if open_reads.is_empty() {
+                            {t!("outposts-llm-no-read")}
+                        } else {
+                            {t!("outposts-llm-reads", names : open_reads.clone())}
+                        }
+                    }
                 } else {
                     {t!("outposts-llm-closed")}
                 }

@@ -517,6 +517,15 @@ pub enum Approval {
     Signed,
 }
 
+/// Whether the AI and the flows may get the rows of a read; people always see them.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Rows {
+    #[default]
+    Closed,
+    Open,
+}
+
 #[derive(Debug, Deserialize)]
 struct ActionDoc {
     name: String,
@@ -531,6 +540,8 @@ struct ActionDoc {
     max_rows: usize,
     #[serde(default)]
     approval: Approval,
+    #[serde(default)]
+    rows: Rows,
     /// The rest is the request, which refuses a field it does not know.
     #[serde(flatten)]
     request: serde_json::Map<String, serde_json::Value>,
@@ -614,6 +625,7 @@ pub struct Action {
     pub timeout_secs: u64,
     pub max_rows: usize,
     pub approval: Approval,
+    pub rows: Rows,
 }
 
 #[derive(Debug)]
@@ -761,7 +773,7 @@ impl Policy {
                     .into_iter()
                     .map(|v| format!("{at}: {v}")),
             );
-            if !announced(&a.name, a.version, &query.params, a.approval).is_valid() {
+            if !announced(&a.name, a.version, &query.params, a.approval, a.rows).is_valid() {
                 bad.push(format!(
                     "{at}: params: a text or a list of values is too long"
                 ));
@@ -777,6 +789,7 @@ impl Policy {
                 timeout_secs: a.timeout_secs,
                 max_rows: a.max_rows,
                 approval: a.approval,
+                rows: a.rows,
             });
         }
         if doc.subscriptions.len() > SUBSCRIPTIONS_MAX {
@@ -853,13 +866,19 @@ impl Policy {
     pub fn reads(&self) -> Vec<OutpostRead> {
         self.actions
             .iter()
-            .map(|a| announced(&a.name, a.version, &a.query.params, a.approval))
+            .map(|a| announced(&a.name, a.version, &a.query.params, a.approval, a.rows))
             .collect()
     }
 }
 
 /// A default value stays here: the parameter only becomes optional.
-fn announced(name: &str, version: u32, params: &[NamedParam], approval: Approval) -> OutpostRead {
+fn announced(
+    name: &str,
+    version: u32,
+    params: &[NamedParam],
+    approval: Approval,
+    rows: Rows,
+) -> OutpostRead {
     let params = params.iter().cloned().map(|p| NamedParam {
         optional: p.optional || p.default.is_some(),
         default: None,
@@ -870,6 +889,7 @@ fn announced(name: &str, version: u32, params: &[NamedParam], approval: Approval
         version,
         params: params.collect(),
         approval: approval != Approval::None,
+        rows_open: rows == Rows::Open,
     }
 }
 
@@ -896,6 +916,17 @@ mod tests {
         };
         assert_eq!(db.tls, Tls::Verify);
         assert!(!db.allow_primary);
+    }
+
+    /// The AI and the flows get the rows of a read only where its line opens them.
+    #[test]
+    fn the_rows_of_a_read_are_closed_unless_its_line_opens_them() {
+        let p = Policy::parse(EXAMPLE).expect("the example");
+        assert!(p.actions.iter().all(|a| a.rows == Rows::Closed));
+        let open = EXAMPLE.replacen("    rows: closed\n", "    rows: open\n", 1);
+        let reads = Policy::parse(&open).expect("valid").reads();
+        assert!(reads[0].rows_open && reads[1..].iter().all(|r| !r.rows_open));
+        assert!(refused("    rows: closed\n", "    rows: maybe\n").contains("maybe"));
     }
 
     /// The server learns names and parameters, nothing of where or how (D1334).
