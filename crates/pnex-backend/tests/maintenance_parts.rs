@@ -446,6 +446,26 @@ async fn installed_equipment_is_read_across_its_types() {
         let (_, t) = api.call("GET", "/api/v1/ontology/types/pump", None).await;
         assert_eq!(t["def"]["implements"]["installed_equipment"]["serial"], "serial", "{t}");
 
+        // A trigger of a flow follows the interface: the events of its types carry the map.
+        use sea_orm::{ActiveModelTrait, ConnectionTrait, Set};
+        let flow = pnex_backend::models::_entities::flows::ActiveModel {
+            name: Set("t".into()),
+            status: Set(pnex_core::FLOW_STATUS_DEPLOYED.into()),
+            org_id: Set(org),
+            ..Default::default()
+        }
+        .insert(&ctx.db)
+        .await
+        .unwrap();
+        ctx.db
+            .execute_unprepared(&format!(
+                "INSERT INTO flow_cursors (flow_id, node_id, org_id, object_type, position, delivered, retry_until) \
+                 VALUES ({}, 't', {org}, 'installed_equipment', 0, 0, 0)",
+                flow.id
+            ))
+            .await
+            .unwrap();
+
         let made = async |type_key: &str, title: &str, props: Value| {
             let body = json!({ "type_key": type_key, "title": title, "properties": props });
             let (st, o) = api.call("POST", "/api/v1/ontology/objects", Some(body)).await;
@@ -455,6 +475,21 @@ async fn installed_equipment_is_read_across_its_types() {
         let pump = made("pump", "Feed pump", json!({ "serial": "S-1" })).await;
         made("machine", "Press", json!({ "serial": "S-2" })).await;
         let part = made("spare_part", "Seal", json!({ "part_number": "PN-1" })).await;
+        let events: Vec<Value> = ctx
+            .db
+            .query_all_raw(sea_orm::Statement::from_string(
+                sea_orm::DatabaseBackend::Postgres,
+                format!("SELECT payload FROM flow_events WHERE org_id = {org} AND kind = 'ontology'"),
+            ))
+            .await
+            .unwrap()
+            .iter()
+            .map(|r| r.try_get("", "payload").unwrap())
+            .collect();
+        let of = |t: &str| events.iter().filter(|e| e["object_type"] == t).count();
+        assert_eq!((of("pump"), of("machine"), of("spare_part")), (1, 1, 0), "{events:?}");
+        let pump_ev = events.iter().find(|e| e["object_type"] == "pump").unwrap();
+        assert_eq!(pump_ev["implements"]["installed_equipment"]["serial"], "serial");
 
         let all = json!({ "interface": "installed_equipment" });
         let (st, r) = api.call("POST", "/api/v1/ontology/query", Some(all)).await;

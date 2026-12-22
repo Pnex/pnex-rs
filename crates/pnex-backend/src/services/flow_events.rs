@@ -74,20 +74,24 @@ pub async fn record_many(
     Ok(())
 }
 
-/// Those of `types` that an ontology trigger of the org follows.
+/// Those of `types` that an ontology trigger of the org follows, with what it follows:
+/// the type itself or an interface the type implements (ontology.md D1443).
 pub async fn followed_types(
     db: &impl ConnectionTrait,
     org_id: i64,
     types: Vec<String>,
-) -> Result<Vec<String>, DbErr> {
+) -> Result<Vec<(String, String)>, DbErr> {
     db.query_all_raw(stmt(
-        "SELECT DISTINCT object_type FROM flow_cursors \
-         WHERE org_id = $1 AND object_type = ANY($2::text[])",
+        "SELECT DISTINCT t.key, c.object_type FROM flow_cursors c, unnest($2::text[]) AS t(key) \
+         WHERE c.org_id = $1 AND (c.object_type = t.key OR EXISTS ( \
+           SELECT 1 FROM object_types o JOIN object_type_versions v \
+             ON v.object_type_id = o.id AND v.version = o.current_version \
+           WHERE o.org_id = $1 AND o.key = t.key AND v.definition->'implements' ? c.object_type))",
         vec![org_id.into(), types.into()],
     ))
     .await?
     .iter()
-    .map(|r| r.try_get("", "object_type"))
+    .map(|r| Ok((r.try_get("", "key")?, r.try_get("", "object_type")?)))
     .collect()
 }
 
@@ -242,6 +246,7 @@ async fn scan(
         // A flow reads the values of an object back: its event names it only.
         if let Some(p) = payload.as_object_mut() {
             p.remove("entered");
+            p.remove("implements");
         }
         if matches && reply.events.len() == limit {
             reply.more = true;

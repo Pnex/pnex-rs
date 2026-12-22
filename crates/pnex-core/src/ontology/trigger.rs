@@ -38,6 +38,10 @@ pub struct OntologyEvent {
     /// to match `states`: it leaves the event before a flow receives it.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub entered: BTreeMap<String, String>,
+    /// The followed interfaces its type implements, each field mapped to the property of
+    /// the type (ontology.md D1443). Only the server reads it, like `entered`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub implements: super::interface::Implements,
     /// Link type (link events, link proposals).
     #[serde(default)]
     pub link_type: String,
@@ -95,24 +99,33 @@ impl OntologyTriggerConfig {
     /// Whether the event is for this node. `own_source` is the source
     /// prefix of the flow's own writes (`flow:<id>@`).
     pub fn matches(&self, ev: &OntologyEvent, own_source: &str) -> bool {
-        if ev.object_type != self.object_type || !self.wants(&ev.event) {
+        if !self.wants(&ev.event) {
             return false;
         }
+        // On an interface, `properties` names its fields: each reads the type's property.
+        let properties: Vec<String> = match ev.object_type == self.object_type {
+            true => self.properties.clone(),
+            false => match ev.implements.get(&self.object_type) {
+                Some(m) => self
+                    .properties
+                    .iter()
+                    .map(|p| m.get(p).cloned().unwrap_or_default())
+                    .collect(),
+                None => return false,
+            },
+        };
         if self.skip_own && !own_source.is_empty() && ev.source_ref.starts_with(own_source) {
             return false;
         }
         match ev.event.as_str() {
             ON_OBJECT if !self.states.is_empty() => {
                 (self.include_pipelines || !ev.source_ref.starts_with("pipeline"))
-                    && self
-                        .properties
+                    && properties
                         .iter()
                         .filter_map(|p| ev.entered.get(p))
                         .any(|v| self.states.contains(v))
             }
-            ON_OBJECT => {
-                self.properties.is_empty() || ev.changed.iter().any(|c| self.properties.contains(c))
-            }
+            ON_OBJECT => properties.is_empty() || ev.changed.iter().any(|c| properties.contains(c)),
             ON_LINK => self.link_types.is_empty() || self.link_types.contains(&ev.link_type),
             ON_PROPOSAL => {
                 (self.origin.is_empty()
@@ -182,6 +195,7 @@ mod tests {
             object_type: "person".into(),
             changed: vec!["city".into()],
             entered: Default::default(),
+            implements: Default::default(),
             link_type: "employs".into(),
             other_id: String::new(),
             origin: "pack.match".into(),
@@ -189,6 +203,28 @@ mod tests {
             source_ref: "manual:4".into(),
             ts_ms: 1,
         }
+    }
+
+    #[test]
+    fn an_interface_reads_the_property_each_type_maps_its_field_to() {
+        let cfg = OntologyTriggerConfig {
+            object_type: "asset".into(),
+            properties: vec!["serial".into()],
+            ..Default::default()
+        };
+        let mut e = ev(ON_OBJECT);
+        e.changed = vec!["serial_no".into()];
+        assert!(!cfg.matches(&e, ""), "person does not implement asset");
+        e.implements.insert(
+            "asset".into(),
+            [("serial".into(), "serial_no".into())].into(),
+        );
+        assert!(cfg.matches(&e, ""));
+        e.changed = vec!["serial".into()];
+        assert!(
+            !cfg.matches(&e, ""),
+            "the type's own `serial` is not the field"
+        );
     }
 
     #[test]

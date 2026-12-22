@@ -517,7 +517,7 @@ pub const NODE_DOCS: &[NodeDoc] = &[
         kind: "ontology_trigger",
         summary: "Event source fed by the changes of one object type: an object created or updated, a link opened or closed on it, a proposal about it decided. One output port, one message per event.",
         config: &[
-            ("object_type", "key of the object type"),
+            ("object_type", "key of the object type, or of an interface a pack declares (D1443): then the events of every type that implements it, and properties names the interface's fields; states needs a type"),
             ("on", "list of \"object\", \"link\", \"proposal\"; empty = [\"object\"]"),
             ("properties", "object events only when one of these properties changed; empty = any change"),
             ("states", "object events only when the property named in properties (exactly one, an enum) takes one of these values, at creation too; empty = any change. This is how a flow starts when an object enters a state of a process. Checked at deploy"),

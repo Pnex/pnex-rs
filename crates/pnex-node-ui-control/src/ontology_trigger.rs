@@ -124,6 +124,7 @@ mod tests {
             object_type: "person".into(),
             changed: vec!["city".into()],
             entered: Default::default(),
+            implements: Default::default(),
             link_type: String::new(),
             other_id: String::new(),
             origin: String::new(),

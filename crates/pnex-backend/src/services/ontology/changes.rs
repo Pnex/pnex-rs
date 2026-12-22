@@ -18,6 +18,7 @@ use std::time::Duration;
 
 use loco_rs::prelude::*;
 use pnex_core::ontology::api::{ChangeView, LinkView, ObjectView};
+use pnex_core::ontology::interface::Implements;
 use pnex_core::ontology::system_object_types;
 use pnex_core::ontology::trigger::{OntologyEvent, ON_LINK, ON_OBJECT, ON_PROPOSAL};
 use serde_json::Value;
@@ -290,6 +291,7 @@ pub fn event_of(c: &Change, at_us: i64) -> Option<OntologyEvent> {
         object_type: c.type_key.clone(),
         changed: Vec::new(),
         entered: Default::default(),
+        implements: Default::default(),
         link_type: String::new(),
         other_id: String::new(),
         origin: String::new(),
@@ -343,12 +345,13 @@ pub fn event_of(c: &Change, at_us: i64) -> Option<OntologyEvent> {
     Some(ev)
 }
 
-/// The enum properties of each of `types` whose values are not personal, by type key.
+/// The enum properties of each of `types` whose values are not personal, and the
+/// interfaces it implements (D1443), by type key.
 async fn enums_of(
     db: &impl sea_orm::ConnectionTrait,
     org_id: i64,
     types: &[String],
-) -> std::result::Result<HashMap<String, Vec<String>>, DbErr> {
+) -> std::result::Result<HashMap<String, (Vec<String>, Implements)>, DbErr> {
     let rows = db
         .query_all_raw(sea_orm::Statement::from_sql_and_values(
             sea_orm::DatabaseBackend::Postgres,
@@ -362,12 +365,12 @@ async fn enums_of(
     for r in &rows {
         defs.extend(serde_json::from_value(r.try_get("", "definition")?).ok());
     }
-    let mut out: HashMap<String, Vec<String>> = HashMap::new();
+    let mut out: HashMap<String, (Vec<String>, Implements)> = HashMap::new();
     for d in defs {
         let keys = d.properties.iter().filter(|p| p.is_state());
-        out.entry(d.key.clone())
-            .or_default()
-            .extend(keys.map(|p| p.key.clone()));
+        let entry = out.entry(d.key.clone()).or_default();
+        entry.0.extend(keys.map(|p| p.key.clone()));
+        entry.1.extend(d.implements);
     }
     Ok(out)
 }
@@ -385,7 +388,10 @@ pub async fn write(
     let mut types: Vec<String> = changes.iter().map(|c| c.type_key.clone()).collect();
     types.sort();
     types.dedup();
-    let followed = flow_events::followed_types(db, org_id, types).await?;
+    let follows = flow_events::followed_types(db, org_id, types).await?;
+    let mut followed: Vec<String> = follows.iter().map(|(t, _)| t.clone()).collect();
+    followed.sort();
+    followed.dedup();
     let enums = if followed.is_empty() {
         HashMap::new()
     } else {
@@ -397,7 +403,13 @@ pub async fn write(
         .filter(|c| followed.contains(&c.type_key))
         .filter_map(|c| {
             let mut ev = event_of(c, at)?;
-            if let Some(keys) = enums.get(&c.type_key).filter(|_| ev.event == ON_OBJECT) {
+            let (keys, implements) = enums.get(&c.type_key).cloned().unwrap_or_default();
+            // Only the interfaces a trigger follows travel with the event.
+            ev.implements = implements
+                .into_iter()
+                .filter(|(i, _)| follows.iter().any(|(t, f)| t == &c.type_key && f == i))
+                .collect();
+            if ev.event == ON_OBJECT {
                 let after: Value = serde_json::from_str(&c.after.0).unwrap_or_default();
                 ev.entered = keys
                     .iter()

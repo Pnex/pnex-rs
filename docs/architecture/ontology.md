@@ -1675,7 +1675,9 @@ Un pack déclare une interface (choix de Shan, 2026-12-22). Un type en porte plu
 
 État : la requête et les bouts d'un lien sont codés. Un pack déclare `interfaces` : une clé, un nom, `extends` et des champs `fields` (une clé et une sorte chacun). Un type déclare `implements` : pour chaque interface, la propriété qui remplit un champ. Sans correspondance, la propriété a la clé du champ. À la lecture du pack, le serveur complète `implements` avec les interfaces étendues. Il refuse un champ sans propriété de même sorte et de même `many`, une interface inconnue ou une clé d'interface égale à une clé de type. Seul un pack écrit `implements` : un type écrit à la main garde la valeur stockée (`def.implements` invalide sinon). Une requête nomme `interface`. Un filtre sur un champ lit, pour chaque type, la propriété qui le remplit. Un bout de lien `from_types` ou `to_types` accepte une clé d'interface. Premier cas : `installed_equipment` (maintenance 1.16.0), porté par `machine`, `pump`, `controller` et `compressor`.
 
-Reste à faire : les actions et `ontology_trigger` sur une interface. Un tri sur un champ d'interface. Un écran qui montre les interfaces d'un type.
+Un nœud `ontology_trigger` peut suivre une interface. Il reçoit alors les événements de chaque type qui la porte, et `properties` nomme les champs de l'interface. Chaque événement emporte la correspondance des interfaces suivies (`implements`), et le serveur la retire avant la livraison au flow. `states` exige un type.
+
+Reste à faire : les actions sur une interface. `states` sur une interface. Un tri sur un champ d'interface. Un écran qui montre les interfaces d'un type.
 
 ### D1444 — Une propriété dérivée se calcule avec les droits du lecteur (E7)
 
