@@ -72,13 +72,60 @@ const SHIPPED: &[&str] = &[
 /// it writes (display layer, D368), and parsing them each time made an
 /// install take seconds.
 static SHIPPED_PACKS: std::sync::LazyLock<Vec<Pack>> = std::sync::LazyLock::new(|| {
-    SHIPPED
+    let read: Vec<Pack> = SHIPPED
         .iter()
         .map(|y| {
             with_causal_settings(serde_saphyr::from_str(y).expect("shipped pack is valid YAML"))
         })
+        .collect();
+    read.iter()
+        .map(|p| {
+            with_constraints(p.clone(), &read)
+                .unwrap_or_else(|k| panic!("pack {}: unknown constraint {k}", p.key))
+        })
         .collect()
 });
+
+/// Copies into each property that cites a constraint (D1446) its kind, its
+/// normalized form and, when the property has none, its texts. The constraint
+/// comes from the pack or from a pack it requires. `Err` names an unknown one.
+fn with_constraints(mut pack: Pack, others: &[Pack]) -> std::result::Result<Pack, String> {
+    use pnex_core::ontology::PropertyDef;
+    let mut known: Vec<PropertyDef> = pack.constraints.clone();
+    for p in others.iter().filter(|p| pack.requires.contains(&p.key)) {
+        known.extend(p.constraints.iter().cloned());
+    }
+    let apply = |prop: &mut PropertyDef| -> std::result::Result<(), String> {
+        let Some(key) = prop.constraint.clone() else {
+            return Ok(());
+        };
+        let c = known.iter().find(|c| c.key == key).ok_or(key)?;
+        prop.kind = c.kind.clone();
+        prop.normalize = c.normalize.clone();
+        prop.normalize_by = c.normalize_by.clone();
+        if prop.colors.is_empty() {
+            prop.colors = c.colors.clone();
+        }
+        if prop.labels.is_empty() {
+            prop.labels = c.labels.clone();
+        }
+        if prop.description.is_empty() && prop.descriptions.is_empty() {
+            prop.description = c.description.clone();
+            prop.descriptions = c.descriptions.clone();
+        }
+        Ok(())
+    };
+    for t in &mut pack.types {
+        t.properties.iter_mut().try_for_each(apply)?;
+    }
+    for l in &mut pack.link_types {
+        l.attributes.iter_mut().try_for_each(apply)?;
+    }
+    for e in &mut pack.extends {
+        e.properties.iter_mut().try_for_each(apply)?;
+    }
+    Ok(pack)
+}
 
 /// Each causal pair of a pack is two settings the org may set (D906):
 /// its prior and its maximal gap in minutes.
@@ -215,6 +262,8 @@ pub fn parse(yaml: &str) -> Result<Pack> {
     {
         return Err(invalid("key", pnex_core::err_codes::FIELD_INVALID));
     }
+    let pack = with_constraints(pack, &shipped())
+        .map_err(|_| invalid("constraint", pnex_core::err_codes::FIELD_INVALID))?;
     Ok(with_causal_settings(pack))
 }
 
@@ -2292,6 +2341,7 @@ pub async fn export(db: &DatabaseConnection, org_id: i64) -> Result<String> {
         requires: Vec::new(),
         description: String::new(),
         history: false,
+        constraints: Vec::new(),
         types: s.org_types(),
         link_types: s.org_links(),
         page_templates: Vec::new(),
@@ -2410,6 +2460,31 @@ mod tests {
         let blank: PropertyDef =
             serde_json::from_value(serde_json::json!({"key": "amount", "kind": "number"})).unwrap();
         assert_eq!(display_diff(&blank, &pack), None);
+    }
+
+    #[test]
+    fn a_property_takes_the_rules_of_the_constraint_it_cites() {
+        let crm = shipped().into_iter().find(|p| p.key == "crm").unwrap();
+        let source = |t: &str| {
+            let ty = crm.types.iter().find(|x| x.key == t).unwrap();
+            ty.properties
+                .iter()
+                .find(|p| p.key == "source")
+                .unwrap()
+                .clone()
+        };
+        let (lead, opp) = (source("lead"), source("opportunity"));
+        assert_eq!(lead.kind, crm.constraints[0].kind);
+        assert_eq!((&lead.kind, &lead.labels), (&opp.kind, &opp.labels));
+        assert_eq!(lead.labels.len(), 7);
+        let yaml = "key: t\nname: T\nversion: '1'\ntypes:\n  - key: t_a\n    name: A\n    \
+                    properties:\n      - { key: s, name: S, constraint: nowhere }\n";
+        assert!(parse(yaml).is_err());
+        let ok = yaml
+            .replace("nowhere", "source")
+            .replace("version: '1'", "version: '1'\nrequires: [crm]");
+        let t = &parse(&ok).unwrap().types[0].properties[0];
+        assert_eq!(t.kind, lead.kind, "a required pack lends its constraints");
     }
 
     #[test]

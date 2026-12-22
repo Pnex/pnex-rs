@@ -734,6 +734,10 @@ pub struct Pack {
     /// earlier instant replays it (markets-research.md D914, D900).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub history: bool,
+    /// Named constraints (ontology.md D1446): a property that cites one by
+    /// `constraint` takes its kind, normalized form and value texts.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub constraints: Vec<super::PropertyDef>,
     #[serde(default)]
     pub types: Vec<ObjectTypeDef>,
     #[serde(default)]

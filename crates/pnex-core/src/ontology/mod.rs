@@ -635,6 +635,7 @@ fn event_properties() -> Vec<PropertyDef> {
 fn prop(key: &str, kind: PropertyKind) -> PropertyDef {
     PropertyDef {
         lifecycle: Default::default(),
+        constraint: None,
         names: Default::default(),
         description: String::new(),
         descriptions: Default::default(),
@@ -825,6 +826,7 @@ pub fn pose_valid(raw: &str) -> bool {
 pub fn system_link_types() -> Vec<LinkTypeDef> {
     let text = |key: &str| PropertyDef {
         lifecycle: Default::default(),
+        constraint: None,
         names: Default::default(),
         description: String::new(),
         descriptions: Default::default(),

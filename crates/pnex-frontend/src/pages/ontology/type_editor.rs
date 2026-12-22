@@ -96,6 +96,7 @@ pub(super) fn blank_property() -> PropertyDef {
         final_by: None,
         input_of: None,
         lifecycle: Lifecycle::Active,
+        constraint: None,
     }
 }
 
@@ -498,6 +499,7 @@ fn Editor(
                                     d.properties
                                         .push(PropertyDef {
                                             lifecycle: Lifecycle::Experimental,
+                                            constraint: None,
                                             ..blank_property()
                                         })
                                 });
@@ -1255,6 +1257,7 @@ mod display_tests {
     fn enum_texts_and_colours_follow_the_values() {
         let mut p = PropertyDef {
             lifecycle: Default::default(),
+            constraint: None,
             key: "status".into(),
             name: String::new(),
             names: Default::default(),

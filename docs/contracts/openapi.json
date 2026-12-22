@@ -34299,6 +34299,13 @@
                 },
                 "type": "object"
               },
+              "constraint": {
+                "description": "The named constraint it follows (D1446): its kind and normalized form are copied\nfrom it when the pack is read.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "contact_point": {
                 "description": "The value reaches a person (an address, a phone number; crm.md D610):\nan erasure or an objection keeps a hash of it, flows no longer create\nan object carrying it, and other objects holding it are proposed for\nerasure.",
                 "type": "boolean"

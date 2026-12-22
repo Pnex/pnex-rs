@@ -1423,7 +1423,7 @@ une personne propose d'effacer ses pièces et ses noms portés.
 
 ## 12. Ontologie complète (D1437–D1452, D1510)
 
-**Statut** : PRD du 2026-12-20. Les lots ON1, ON3 et ON4 sont codés. Le lot ON2 (D1438, D1439) est codé en partie (voir « Reste à faire »). Dans le lot ON5, D1447 est codé. Les autres lots ne sont pas codés. L'étude `docs/journal/ontology-2026-12-20.md` liste 16 manques (E1 à E16). Shan veut les traiter tous. Un choix marqué « Shan » est pris. Le reste attend sa relecture.
+**Statut** : PRD du 2026-12-20. Les lots ON1, ON3 et ON4 sont codés. Le lot ON2 (D1438, D1439) est codé en partie (voir « Reste à faire »). Dans le lot ON5, D1446 et D1447 sont codés. Les autres lots ne sont pas codés. L'étude `docs/journal/ontology-2026-12-20.md` liste 16 manques (E1 à E16). Shan veut les traiter tous. Un choix marqué « Shan » est pris. Le reste attend sa relecture.
 
 ### 12.1 Termes
 
@@ -1693,7 +1693,14 @@ Choix de Shan. Une propriété reçoit `many: true` : plusieurs valeurs du même
 
 ### D1446 — Une contrainte nommée sert à plusieurs propriétés (E9)
 
-Un pack déclare une contrainte : genre de base, motif, valeurs, bornes, forme normalisée, définition. Une propriété la cite. Corriger la contrainte corrige toutes ses propriétés, par la conversion D1437. Les `normalize` du moteur restent. Une contrainte peut les citer.
+Choix de Shan (2026-12-22) : la contrainte vit dans le pack, pas dans une table de l'org.
+
+- Un pack déclare ses contraintes dans `constraints`. Une contrainte a la forme d'une propriété : clé, genre, valeurs, bornes, longueur, `normalize`, `normalize_by`, textes des valeurs, définition.
+- Une propriété cite une contrainte par `constraint`, à la place de son genre.
+- Le serveur lit le pack et copie dans la propriété le genre, la forme normalisée et les bornes de la contrainte. Il copie aussi les textes des valeurs et la définition, si la propriété n'en a pas.
+- La contrainte vient du pack, ou d'un pack qu'il requiert (`requires`). Une contrainte inconnue rend le pack invalide.
+- Corriger la contrainte corrige toutes ses propriétés à la montée du pack, par la conversion D1437.
+- Le premier usage : la source d'une piste et la source d'une opportunité du pack `crm`.
 
 ### D1447 — Un type, une propriété ou un lien a un cycle de vie (E10)
 
@@ -2157,6 +2164,8 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 
 ## Reste à faire
 
+- **D1446, motif** : une propriété n'a pas encore de motif (expression régulière). Une contrainte n'en a donc pas non plus.
+- **D1446, pack importé** : le serveur garde un pack importé avec ses contraintes déjà copiées. Si une contrainte d'un pack requis change, le pack importé garde l'ancienne copie jusqu'à sa prochaine importation.
 - **D1220, champs restants** : tous les types des packs et leurs champs au sens trompeur ont une
   définition (292 en tout). Les autres champs n'en ont pas, car leur nom suffit. Les types système
   (`device`, `flow`…) n'en ont pas non plus.

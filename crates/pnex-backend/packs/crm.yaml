@@ -65,7 +65,7 @@
 key: crm
 name: Sales follow-up
 names: {fr: "Suivi commercial"}
-version: "4.13.0"
+version: "4.14.0"
 requires: [prospecting_b2b, watch]
 description: "Opportunities of an account, their stages and qualification, the people involved, activities and follow-up plans, a morning digest. Questions: which opportunities had no activity for two weeks? What is due today? Which criteria are missing on this opportunity?"
 descriptions: {fr: "Les opportunités d'un compte, leurs étapes et leur qualification, les personnes impliquées, les activités et les plans de relance, un digest du matin. Questions : quelles opportunités n'ont eu aucune activité depuis deux semaines ? Qu'y a-t-il à faire aujourd'hui ? Quels critères manquent sur cette opportunité ?"}
@@ -672,6 +672,14 @@ hierarchies:
     names: {fr: "Opportunités"}
     steps:
       - { link: opportunity_with, inverse: true }
+# Where a lead or an opportunity comes from: one list for both (D1446).
+constraints:
+  - key: source
+    name: Source
+    names: {fr: "Source"}
+    kind: enum
+    values: [trade_show, buying_group, inbound, outbound, referral, network, other]
+    labels: {trade_show: {fr: "Salon", en: "Trade show"}, buying_group: {fr: "Groupement", en: "Buying group"}, inbound: {fr: "Entrant", en: "Inbound"}, outbound: {fr: "Sortant", en: "Outbound"}, referral: {fr: "Recommandation", en: "Referral"}, network: {fr: "Réseau", en: "Network"}, other: {fr: "Autre", en: "Other"}}
 types:
   - key: opportunity
     name: Opportunity
@@ -701,12 +709,7 @@ types:
       - { key: amount, name: Amount, names: {fr: "Montant"}, description: "Value of the sale as estimated by the seller, then as agreed. The field does not say whether tax is included. It is not an invoiced amount.", descriptions: {fr: "Valeur de la vente estimée par le vendeur, puis convenue. Le champ ne dit pas si la taxe est comprise. Ce n'est pas un montant facturé."}, kind: money }
       - { key: probability, name: Probability (%), names: {fr: "Probabilité (%)"}, description: "Chance of winning given by the seller, from 0 to 100. The forecast multiplies the amount by it. Empty means nobody gave one: never assume a value from the stage.", descriptions: {fr: "Chance de gagner donnée par le vendeur, de 0 à 100. La prévision multiplie le montant par elle. Vide : personne ne l'a donnée, ne jamais la déduire de l'étape."}, kind: number, min: 0, max: 100 }
       - { key: expected_close, name: Expected close, names: {fr: "Clôture prévue"}, description: "Day the seller expects the decision. A forecast, not the real closing day.", descriptions: {fr: "Jour où le vendeur attend la décision. Une prévision, pas le jour réel de clôture."}, kind: date }
-      - key: source
-        name: Source
-        names: {fr: "Source"}
-        kind: enum
-        values: [trade_show, buying_group, inbound, outbound, referral, network, other]
-        labels: {trade_show: {fr: "Salon", en: "Trade show"}, buying_group: {fr: "Groupement", en: "Buying group"}, inbound: {fr: "Entrant", en: "Inbound"}, outbound: {fr: "Sortant", en: "Outbound"}, referral: {fr: "Recommandation", en: "Referral"}, network: {fr: "Réseau", en: "Network"}, other: {fr: "Autre", en: "Other"}}
+      - { key: source, name: Source, names: {fr: "Source"}, constraint: source }
       - { key: source_detail, name: Source detail, names: {fr: "Détail de la source"}, kind: text, max_len: 255 }
       - key: loss_category
         name: Kind of loss
@@ -759,12 +762,7 @@ types:
         # Since 3.7.0: feeds the outreach funnel of the Prospecting screen (crm.md D722).
         history:
           funnel: [new, contacted, qualified, converted]
-      - key: source
-        name: Source
-        names: {fr: "Source"}
-        kind: enum
-        values: [trade_show, buying_group, inbound, outbound, referral, network, other]
-        labels: {trade_show: {fr: "Salon", en: "Trade show"}, buying_group: {fr: "Groupement", en: "Buying group"}, inbound: {fr: "Entrant", en: "Inbound"}, outbound: {fr: "Sortant", en: "Outbound"}, referral: {fr: "Recommandation", en: "Referral"}, network: {fr: "Réseau", en: "Network"}, other: {fr: "Autre", en: "Other"}}
+      - { key: source, name: Source, names: {fr: "Source"}, constraint: source }
       - { key: source_detail, name: Source detail, names: {fr: "Détail de la source"}, kind: text, max_len: 255 }
       - { key: company, name: Company, names: {fr: "Société"}, kind: text, max_len: 255 }
       - { key: contact_name, name: Contact, names: {fr: "Contact"}, kind: text, max_len: 255, classification: personal }

@@ -202,6 +202,10 @@ pub struct PropertyDef {
         skip_serializing_if = "super::lifecycle::Lifecycle::is_active"
     )]
     pub lifecycle: super::lifecycle::Lifecycle,
+    /// The named constraint it follows (D1446): its kind and normalized form are copied
+    /// from it when the pack is read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub constraint: Option<String>,
     /// Text only: this property holds the final text of the sibling text property an AI
     /// writes (proposals.md D1136). The two values form a revision.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -580,7 +584,11 @@ impl<'de> Deserialize<'de> for PropertyDef {
             description: String,
             #[serde(default)]
             descriptions: super::Names,
-            kind: String,
+            /// Absent when the property cites a constraint, which gives it.
+            #[serde(default)]
+            kind: Option<String>,
+            #[serde(default)]
+            constraint: Option<String>,
             #[serde(default)]
             required: bool,
             #[serde(default)]
@@ -632,7 +640,13 @@ impl<'de> Deserialize<'de> for PropertyDef {
         let h: Head = serde_json::from_value(v.clone()).map_err(D::Error::custom)?;
         let c: Cfg = serde_json::from_value(v).map_err(D::Error::custom)?;
         let missing = |f: &'static str| D::Error::missing_field(f);
-        let kind = match h.kind.as_str() {
+        let kind_name = match (h.kind, &h.constraint) {
+            (Some(k), _) => k,
+            // A placeholder: the pack copies the kind of the constraint over it.
+            (None, Some(_)) => "text".to_string(),
+            (None, None) => return Err(missing("kind")),
+        };
+        let kind = match kind_name.as_str() {
             "text" => PropertyKind::Text { max_len: c.max_len },
             "number" => PropertyKind::Number {
                 unit: c.unit,
@@ -687,6 +701,7 @@ impl<'de> Deserialize<'de> for PropertyDef {
         };
         Ok(Self {
             lifecycle: h.lifecycle,
+            constraint: h.constraint,
             key: h.key,
             name: h.name,
             names: h.names,
@@ -1298,6 +1313,7 @@ mod tests {
     fn def(key: &str, kind: PropertyKind) -> PropertyDef {
         PropertyDef {
             lifecycle: Default::default(),
+            constraint: None,
             names: Default::default(),
             description: String::new(),
             descriptions: Default::default(),
