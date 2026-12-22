@@ -1726,7 +1726,7 @@ stateDiagram-v2
 - Le champ `lifecycle` porte l'état : `experimental`, `active` ou `deprecated`, avec `reason`, `ends_on` et `replaced_by`. Bloqué n'est pas stocké : un élément déprécié est bloqué à partir de sa date de fin.
 - Expérimental : la suppression est permise. Toutes les propriétés d'un type expérimental sont expérimentales. Actif : la suppression est refusée (`ontology-still-active`). Un élément publié ne redevient jamais expérimental.
 - Publier un type dans l'éditeur publie aussi ses propriétés expérimentales.
-- `PUT` est complet : une définition envoyée sans `lifecycle` est Active.
+- Une définition envoyée sans `lifecycle` garde l'état enregistré (choix de Shan, 2026-12-22) : un client qui ignore le champ ne publie pas un brouillon. Le serveur écrit toujours `lifecycle` dans ses réponses. Un nouveau type, une nouvelle propriété ou un nouveau type de lien sans `lifecycle` prend l'état par défaut.
 - Déprécié : tout marche, avec un avertissement. L'UI l'affiche dans le formulaire d'un objet. Le déploiement d'un flow rend `deprecated`. La création d'un objet répond avec l'en-tête `Sunset` (RFC 8594).
 - Bloqué : créer un objet, donner une première valeur à une propriété ou créer un lien est refusé (`ontology-retired`, `args.kind`, `args.key`). Lire, corriger une valeur et fermer un lien restent possibles.
 - Retirer une propriété active à la main est refusé avant sa date de fin. Une montée de pack retire ses propriétés elle-même.

@@ -186,8 +186,9 @@ pub struct ObjectTypeDef {
     /// Values computed at read from the objects a path of links reaches (D1444).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub derived: Vec<derived::DerivedDef>,
-    /// Where it is in its life (ontology.md D1447); none = active.
-    #[serde(default, skip_serializing_if = "lifecycle::Lifecycle::is_active")]
+    /// Where it is in its life (ontology.md D1447); always written, so an absent one means
+    /// "unchanged" in an update (`lifecycle::keep_stored`).
+    #[serde(default)]
     pub lifecycle: lifecycle::Lifecycle,
 }
 
@@ -283,8 +284,9 @@ pub struct LinkTypeDef {
     /// per pair whichever end it is written from, and a query follows it from either end.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub symmetric: bool,
-    /// Where it is in its life (ontology.md D1447); none = active.
-    #[serde(default, skip_serializing_if = "lifecycle::Lifecycle::is_active")]
+    /// Where it is in its life (ontology.md D1447); always written, so an absent one means
+    /// "unchanged" in an update (`lifecycle::keep_stored`).
+    #[serde(default)]
     pub lifecycle: lifecycle::Lifecycle,
     /// The link points at what proves its source (external-apps.md
     /// D437): followed by `GET /objects/{id}/evidence`, and given the

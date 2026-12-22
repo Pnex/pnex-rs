@@ -5,8 +5,8 @@ use pnex_core::ontology::api::{LinkTypeInput, LinkTypeView};
 use pnex_core::ontology::LinkTypeDef;
 use sea_orm::sea_query::Expr;
 use sea_orm::{
-    ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, Set,
-    TransactionTrait,
+    ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseConnection, EntityTrait, QueryFilter,
+    Set, TransactionTrait,
 };
 use uuid::Uuid;
 
@@ -88,6 +88,21 @@ async fn find_row(db: &DatabaseConnection, org_id: i64, key: &str) -> Result<lin
 /// Writes the definition on top of `expected_version` (409 otherwise). A change that makes
 /// an open link wrong is refused (D1437): its attributes take conversions, its ends and its
 /// cardinality do not.
+/// The update body of the link type `key`, a `lifecycle` left out taken from the stored one
+/// (D1447).
+pub async fn input_of<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    key: &str,
+    mut raw: serde_json::Value,
+) -> Result<LinkTypeInput> {
+    if let (Some(def), Some(old)) = (raw.get_mut("def"), schema(db, org_id).await?.link_type(key)) {
+        pnex_core::ontology::lifecycle::keep_stored(def, &old.lifecycle, &[]);
+    }
+    serde_json::from_value(raw)
+        .map_err(|_| super::invalid("def", pnex_core::err_codes::FIELD_INVALID))
+}
+
 pub async fn update(
     db: &DatabaseConnection,
     org_id: i64,

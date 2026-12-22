@@ -10,9 +10,7 @@
 //! only closed, which keeps it as history; no physical action (binding a
 //! sensor to a property moves no actuator).
 
-use pnex_core::ontology::api::{
-    LinkInput, ObjectInput, ObjectTypeInput, OntologyQuery, SignalsQuery,
-};
+use pnex_core::ontology::api::{LinkInput, ObjectInput, OntologyQuery, SignalsQuery};
 use pnex_core::ontology::{ObjectTypeDef, WriteRole};
 use serde_json::{json, Value};
 use uuid::Uuid;
@@ -610,18 +608,15 @@ pub async fn save_object_type(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolO
     let view = match expected {
         None => types::create(deps.db, deps.org_id, &deps.prov, &def, None).await,
         Some(v) => {
-            types::check_performers(deps.db, deps.org_id, a.performer, &def)
+            let key = def.key.clone();
+            // The same body as the HTTP update: a lifecycle left out keeps the stored one.
+            let raw = json!({ "def": args.get("def"), "expected_version": v,
+                "conversions": args.get("conversions").cloned().unwrap_or(json!([])),
+                "plan": args.get("plan").and_then(Value::as_str) });
+            let input = types::input_of(deps.db, deps.org_id, &key, raw).await.map_err(onto_error)?;
+            types::check_performers(deps.db, deps.org_id, a.performer, &input.def)
                 .await
                 .map_err(onto_error)?;
-            let key = def.key.clone();
-            let conversions = args.get("conversions").cloned().unwrap_or(json!([]));
-            let input = ObjectTypeInput {
-                def,
-                expected_version: Some(v),
-                conversions: serde_json::from_value(conversions)
-                    .map_err(|e| ToolError::from(format!("invalid conversions: {e}")))?,
-                plan: args.get("plan").and_then(Value::as_str).map(str::to_string),
-            };
             let who = onto::type_plan::Reader {
                 user_id: a.user_id.unwrap_or_default(),
                 grants: &deps.grants,

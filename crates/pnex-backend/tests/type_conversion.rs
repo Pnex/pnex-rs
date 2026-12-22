@@ -1099,3 +1099,50 @@ async fn a_list_property_is_filtered_on_one_or_all_of_its_values() {
     })
     .await;
 }
+
+/// D1447: a client that does not know `lifecycle` sends none; the draft stays a draft, type
+/// and property alike, and the plan reads the same body.
+#[tokio::test]
+#[serial]
+async fn a_lifecycle_left_out_keeps_the_draft() {
+    with_app(|server, alice, _| async move {
+        let org = personal_org(&server, &alice).await;
+        seed(
+            &server,
+            &alice,
+            org,
+            json!([{ "key": "serial", "kind": "text", "lifecycle": { "state": "experimental" } }]),
+            &[],
+        )
+        .await;
+        let (_, t) = once(&server, "GET", TYPE, &alice, org, None).await;
+        let mut def = t["def"].clone();
+        def.as_object_mut().unwrap().remove("lifecycle");
+        def["properties"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("lifecycle");
+        def["name"] = json!("Water pump");
+        let body = json!({ "def": def, "expected_version": 1 });
+        let (st, e) = call(
+            &server,
+            "POST",
+            &format!("{TYPE}/plan"),
+            &alice,
+            org,
+            Some(body.clone()),
+        )
+        .await;
+        assert_eq!(st, 200, "{e}");
+        let (st, e) = call(&server, "PUT", TYPE, &alice, org, Some(body)).await;
+        assert_eq!(st, 200, "{e}");
+        let (_, t) = once(&server, "GET", TYPE, &alice, org, None).await;
+        assert_eq!(t["def"]["name"], "Water pump", "{t}");
+        assert_eq!(t["def"]["lifecycle"]["state"], "experimental", "{t}");
+        assert_eq!(
+            t["def"]["properties"][0]["lifecycle"]["state"], "experimental",
+            "{t}"
+        );
+    })
+    .await;
+}

@@ -730,7 +730,7 @@ async fn create_type(
     tag = "ontology",
     operation_id = "ontology_types_update",
     summary = "Publish a new version of an object type",
-    description = "Replaces the definition of an org type with `def`, creating a new type version. A change that makes stored values wrong, or removes a property that holds some, is refused (`ontology-type-breaking`) unless `conversions` says what becomes of them: `cast`, `move`, `fill`, `drop`, `map` (rename values), `scale` (compute numbers in a new unit) or `keep` (the previous unit was a mistake), applied in order to the live objects, all or none. Only a person gives conversions. A change that converts values, or breaks or changes what names the type, needs `plan`: the `fingerprint` of `POST /ontology/types/{key}/plan` for the same body. The history keeps the previous values. `expected_version` (optimistic concurrency) must match the current version when set. System types are read-only. Org owner or admin only. Only a person changes the transitions of a property that names who makes one (`by`).",
+    description = "Replaces the definition of an org type with `def`, creating a new type version. A change that makes stored values wrong, or removes a property that holds some, is refused (`ontology-type-breaking`) unless `conversions` says what becomes of them: `cast`, `move`, `fill`, `drop`, `map` (rename values), `scale` (compute numbers in a new unit) or `keep` (the previous unit was a mistake), applied in order to the live objects, all or none. Only a person gives conversions. A change that converts values, or breaks or changes what names the type, needs `plan`: the `fingerprint` of `POST /ontology/types/{key}/plan` for the same body. The history keeps the previous values. `expected_version` (optimistic concurrency) must match the current version when set. A `lifecycle` left out of the type or of a property keeps the stored one. System types are read-only. Org owner or admin only. Only a person changes the transitions of a property that names who makes one (`by`).",
     params(("key" = String, Path, description = "Type key")),
     request_body = pnex_core::ontology::api::ObjectTypeInput,
     responses(
@@ -745,8 +745,12 @@ async fn update_type(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(key): Path<String>,
-    Json(input): Json<ObjectTypeInput>,
+    Json(raw): Json<serde_json::Value>,
 ) -> Result<Response> {
+    let input = match types::input_of(&ctx.db, org.org.id, &key, raw).await {
+        Ok(i) => i,
+        Err(e) => return onto_error(e),
+    };
     if let Err(e) = person_converts(&org, !input.conversions.is_empty()) {
         return onto_error(e);
     }
@@ -797,8 +801,12 @@ async fn plan_type(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(key): Path<String>,
-    Json(input): Json<ObjectTypeInput>,
+    Json(raw): Json<serde_json::Value>,
 ) -> Result<Response> {
+    let input = match types::input_of(&ctx.db, org.org.id, &key, raw).await {
+        Ok(i) => i,
+        Err(e) => return onto_error(e),
+    };
     reply(
         onto::type_plan::plan_checked(&ctx.db, org.org.id, &plan_reader(&org), &key, &input).await,
     )
@@ -825,8 +833,12 @@ async fn propose_type(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(key): Path<String>,
-    Json(input): Json<ObjectTypeInput>,
+    Json(raw): Json<serde_json::Value>,
 ) -> Result<Response> {
+    let input = match types::input_of(&ctx.db, org.org.id, &key, raw).await {
+        Ok(i) => i,
+        Err(e) => return onto_error(e),
+    };
     let (who, by) = (plan_reader(&org), actor(&org));
     match onto::type_plan::propose(&ctx.db, org.org.id, &who, &by, &key, &input).await {
         Ok(v) => Ok((StatusCode::ACCEPTED, format::json(v)).into_response()),
@@ -975,7 +987,7 @@ async fn create_link_type(
     tag = "ontology",
     operation_id = "ontology_link_types_update",
     summary = "Publish a new version of a link type",
-    description = "Replaces the definition of an org link type; `expected_version` must match the current version when set. A change that makes open links wrong is refused (`ontology-type-breaking`): `conversions` says what becomes of attribute values, and links outside a new cardinality or new end types must be closed first. Only a person gives conversions. System link types are read-only. Org owner or admin only.",
+    description = "Replaces the definition of an org link type; `expected_version` must match the current version when set; a `lifecycle` left out keeps the stored one. A change that makes open links wrong is refused (`ontology-type-breaking`): `conversions` says what becomes of attribute values, and links outside a new cardinality or new end types must be closed first. Only a person gives conversions. System link types are read-only. Org owner or admin only.",
     params(("key" = String, Path, description = "Link type key")),
     request_body = pnex_core::ontology::api::LinkTypeInput,
     responses(
@@ -990,8 +1002,12 @@ async fn update_link_type(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(key): Path<String>,
-    Json(input): Json<LinkTypeInput>,
+    Json(raw): Json<serde_json::Value>,
 ) -> Result<Response> {
+    let input = match link_types::input_of(&ctx.db, org.org.id, &key, raw).await {
+        Ok(i) => i,
+        Err(e) => return onto_error(e),
+    };
     if let Err(e) = person_converts(&org, !input.conversions.is_empty()) {
         return onto_error(e);
     }

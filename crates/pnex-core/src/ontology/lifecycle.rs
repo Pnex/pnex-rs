@@ -217,6 +217,40 @@ pub fn deprecated_in(
     out
 }
 
+/// Gives each definition of `def` (a type or link type, and its properties) that leaves
+/// `lifecycle` out the one stored in `old`: a client that does not know the field changes no
+/// state. A property new to the definition keeps the default.
+pub fn keep_stored(def: &mut Value, old: &Lifecycle, old_props: &[(String, Lifecycle)]) {
+    let fill = |o: &mut Map<String, Value>, l: &Lifecycle| {
+        if !o.contains_key("lifecycle") {
+            o.insert(
+                "lifecycle".into(),
+                serde_json::to_value(l).unwrap_or(Value::Null),
+            );
+        }
+    };
+    let Some(o) = def.as_object_mut() else {
+        return;
+    };
+    fill(o, old);
+    for p in o
+        .get_mut("properties")
+        .and_then(Value::as_array_mut)
+        .into_iter()
+        .flatten()
+    {
+        let Some(p) = p.as_object_mut() else { continue };
+        let key = p
+            .get("key")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_string();
+        if let Some((_, l)) = old_props.iter().find(|(k, _)| *k == key) {
+            fill(p, l);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -232,6 +266,29 @@ mod tests {
             ends_on: day(ends_on),
             replaced_by: None,
         }
+    }
+
+    #[test]
+    fn a_lifecycle_left_out_keeps_the_stored_one() {
+        let mut def = json!({ "key": "site", "properties": [
+            { "key": "old" }, { "key": "said", "lifecycle": { "state": "active" } }, { "key": "new" }
+        ] });
+        let props = [
+            ("old".to_string(), deprecated("2027-01-31")),
+            ("said".to_string(), Lifecycle::Experimental),
+        ];
+        keep_stored(&mut def, &Lifecycle::Experimental, &props);
+        assert_eq!(def["lifecycle"], json!({ "state": "experimental" }));
+        assert_eq!(def["properties"][0]["lifecycle"]["state"], "deprecated");
+        assert_eq!(
+            def["properties"][1]["lifecycle"],
+            json!({ "state": "active" }),
+            "said wins"
+        );
+        assert!(
+            def["properties"][2].get("lifecycle").is_none(),
+            "a new property keeps the default"
+        );
     }
 
     #[test]
@@ -264,7 +321,7 @@ mod tests {
     }
 
     #[test]
-    fn an_active_definition_is_the_default_and_left_out_of_the_json() {
+    fn an_active_definition_is_the_default_and_always_written() {
         let def: ObjectTypeDef =
             serde_json::from_value(json!({"key": "pump", "name": "Pump"})).unwrap();
         assert!(def.lifecycle.is_active());
@@ -273,10 +330,9 @@ mod tests {
         )
         .unwrap();
         assert_eq!(l.state(day("2027-01-31")), State::Blocked);
-        assert!(serde_json::to_value(&def)
-            .unwrap()
-            .get("lifecycle")
-            .is_none());
+        // Written, so an update that leaves it out means "unchanged" (keep_stored).
+        let written = serde_json::to_value(&def).unwrap();
+        assert_eq!(written["lifecycle"], json!({ "state": "active" }));
     }
 
     #[test]

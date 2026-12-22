@@ -1109,11 +1109,18 @@ fn missing_criteria_follow_the_stage_and_valid_links() {
     .return_json
     .unwrap();
     assert_eq!(r["payload"]["missing_criteria"], json!(["Budget"]));
-    let r = execute(&code_in(CRM, "crm_missing"), &msg("negotiation", json!([])), 2000)
-        .unwrap()
-        .return_json
-        .unwrap();
-    assert_eq!(r["payload"]["missing_criteria"], json!(["Budget", "Decision maker"]));
+    let r = execute(
+        &code_in(CRM, "crm_missing"),
+        &msg("negotiation", json!([])),
+        2000,
+    )
+    .unwrap()
+    .return_json
+    .unwrap();
+    assert_eq!(
+        r["payload"]["missing_criteria"],
+        json!(["Budget", "Decision maker"])
+    );
     assert!(
         execute(
             &code_in(CRM, "crm_missing"),

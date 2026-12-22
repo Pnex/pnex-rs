@@ -17603,7 +17603,7 @@
           },
           "lifecycle": {
             "$ref": "#/components/schemas/Lifecycle",
-            "description": "Where it is in its life (ontology.md D1447); none = active."
+            "description": "Where it is in its life (ontology.md D1447); always written, so an absent one means\n\"unchanged\" in an update (`lifecycle::keep_stored`)."
           },
           "member_only": {
             "description": "A judgement only a member writes, from a case that holds the\nsource: never an import, a service or the assistant\n(markets-research.md D742, a market move attributed to a cause).",
@@ -22924,7 +22924,7 @@
           },
           "lifecycle": {
             "$ref": "#/components/schemas/Lifecycle",
-            "description": "Where it is in its life (ontology.md D1447); none = active."
+            "description": "Where it is in its life (ontology.md D1447); always written, so an absent one means\n\"unchanged\" in an update (`lifecycle::keep_stored`)."
           },
           "may_be_contained_in": {
             "description": "Types this one may be contained in; `None` = never contained."
@@ -34468,7 +34468,7 @@
               },
               "lifecycle": {
                 "$ref": "#/components/schemas/Lifecycle",
-                "description": "Where it is in its life (ontology.md D1447); none = active."
+                "description": "Where it is in its life (ontology.md D1447); always written (`lifecycle::keep_stored`)."
               },
               "many": {
                 "description": "A list of values of its kind (ontology.md D1445): text, number, date, enum or url.\nThe order is kept and a value appears once.",
@@ -102548,7 +102548,7 @@
         ]
       },
       "put": {
-        "description": "Replaces the definition of an org link type; `expected_version` must match the current version when set. A change that makes open links wrong is refused (`ontology-type-breaking`): `conversions` says what becomes of attribute values, and links outside a new cardinality or new end types must be closed first. Only a person gives conversions. System link types are read-only. Org owner or admin only.",
+        "description": "Replaces the definition of an org link type; `expected_version` must match the current version when set; a `lifecycle` left out keeps the stored one. A change that makes open links wrong is refused (`ontology-type-breaking`): `conversions` says what becomes of attribute values, and links outside a new cardinality or new end types must be closed first. Only a person gives conversions. System link types are read-only. Org owner or admin only.",
         "operationId": "ontology_link_types_update",
         "parameters": [
           {
@@ -108674,7 +108674,7 @@
         "x-pnex-as-of": "timeless"
       },
       "put": {
-        "description": "Replaces the definition of an org type with `def`, creating a new type version. A change that makes stored values wrong, or removes a property that holds some, is refused (`ontology-type-breaking`) unless `conversions` says what becomes of them: `cast`, `move`, `fill`, `drop`, `map` (rename values), `scale` (compute numbers in a new unit) or `keep` (the previous unit was a mistake), applied in order to the live objects, all or none. Only a person gives conversions. A change that converts values, or breaks or changes what names the type, needs `plan`: the `fingerprint` of `POST /ontology/types/{key}/plan` for the same body. The history keeps the previous values. `expected_version` (optimistic concurrency) must match the current version when set. System types are read-only. Org owner or admin only. Only a person changes the transitions of a property that names who makes one (`by`).",
+        "description": "Replaces the definition of an org type with `def`, creating a new type version. A change that makes stored values wrong, or removes a property that holds some, is refused (`ontology-type-breaking`) unless `conversions` says what becomes of them: `cast`, `move`, `fill`, `drop`, `map` (rename values), `scale` (compute numbers in a new unit) or `keep` (the previous unit was a mistake), applied in order to the live objects, all or none. Only a person gives conversions. A change that converts values, or breaks or changes what names the type, needs `plan`: the `fingerprint` of `POST /ontology/types/{key}/plan` for the same body. The history keeps the previous values. `expected_version` (optimistic concurrency) must match the current version when set. A `lifecycle` left out of the type or of a property keeps the stored one. System types are read-only. Org owner or admin only. Only a person changes the transitions of a property that names who makes one (`by`).",
         "operationId": "ontology_types_update",
         "parameters": [
           {

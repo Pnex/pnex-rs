@@ -204,11 +204,8 @@ pub struct PropertyDef {
     /// identifier's `value` by its `kind`); other values are only trimmed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub normalize_by: Option<NormalizeBy>,
-    /// Where it is in its life (ontology.md D1447); none = active.
-    #[serde(
-        default,
-        skip_serializing_if = "super::lifecycle::Lifecycle::is_active"
-    )]
+    /// Where it is in its life (ontology.md D1447); always written (`lifecycle::keep_stored`).
+    #[serde(default)]
     pub lifecycle: super::lifecycle::Lifecycle,
     /// The named constraint it follows (D1446): its kind and normalized form are copied
     /// from it when the pack is read.
@@ -2240,7 +2237,8 @@ mod tests {
         let v = serde_json::to_value(&d).unwrap();
         assert_eq!(
             v,
-            json!({"key": "flow", "name": "", "kind": "number", "unit": "m3/h", "required": false})
+            json!({"key": "flow", "name": "", "kind": "number", "unit": "m3/h", "required": false,
+                "lifecycle": {"state": "active"}})
         );
         // A definition stored before D1246 still carries `indexed`: ignored.
         let mut old = v;

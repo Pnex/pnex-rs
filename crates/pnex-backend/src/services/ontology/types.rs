@@ -302,6 +302,29 @@ async fn convert_values<C: ConnectionTrait>(
 
 /// Appends a version on top of `expected_version` (409 otherwise). A change that makes a
 /// stored value wrong is refused without a conversion (D1437).
+/// The update body of the type `key`, each `lifecycle` it leaves out taken from the stored
+/// definition (D1447): a client that does not know the field publishes no draft.
+pub async fn input_of<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    key: &str,
+    mut raw: serde_json::Value,
+) -> Result<ObjectTypeInput> {
+    if let (Some(def), Some(old)) = (
+        raw.get_mut("def"),
+        schema(db, org_id).await?.object_type(key),
+    ) {
+        let props: Vec<_> = old
+            .properties
+            .iter()
+            .map(|p| (p.key.clone(), p.lifecycle.clone()))
+            .collect();
+        pnex_core::ontology::lifecycle::keep_stored(def, &old.lifecycle, &props);
+    }
+    serde_json::from_value(raw)
+        .map_err(|_| super::invalid("def", pnex_core::err_codes::FIELD_INVALID))
+}
+
 pub async fn update(
     db: &DatabaseConnection,
     org_id: i64,
