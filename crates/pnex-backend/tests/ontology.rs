@@ -2799,6 +2799,85 @@ async fn gallery_depicts_a_model_and_its_poses() {
 
 #[tokio::test]
 #[serial]
+async fn gallery_main_image_is_one_per_object_and_masked() {
+    with_app(|server, env| async move {
+        use base64::Engine;
+        let org = personal_org(&server, &env.alice).await;
+        let png = base64::engine::general_purpose::STANDARD
+            .decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==")
+            .unwrap();
+        let mut medias = Vec::new();
+        for name in ["front", "side"] {
+            let res = server
+                .post(&format!("/api/v1/media?name={name}&filename={name}.png&content_type=image%2Fpng"))
+                .add_header("Authorization", format!("Bearer {}", env.alice))
+                .add_header("X-Org-Id", org.to_string())
+                .add_header("Content-Type", "application/octet-stream")
+                .bytes(png.clone().into())
+                .await;
+            assert_eq!(res.status_code().as_u16(), 201, "{}", res.text());
+            let id = res.json::<Value>()["id"].as_str().unwrap().to_string();
+            let (st, m) = call(&server, "GET", &format!("/api/v1/ontology/resolve/media_asset/{id}"), &env.alice, org, None).await;
+            assert_eq!(st, 200, "{m}");
+            medias.push((id, m));
+        }
+        let (st, p) = call(&server, "POST", "/api/v1/ontology/packs/investigation/install", &env.alice, org, None).await;
+        assert!(st < 300, "{p}");
+        let hero = object(&server, &env.alice, org, "person", "Hero", json!({})).await;
+        let hid = hero["id"].as_str().unwrap().to_string();
+        let link = |m: &Value, attrs: Value| json!({"link_type": "depicts", "source_id": m["id"], "target_id": hero["id"], "attributes": attrs});
+        let (st, front) = call(&server, "POST", "/api/v1/ontology/links", &env.alice, org, Some(link(&medias[0].1, json!({"role": "reference", "main": true})))).await;
+        assert_eq!(st, 201, "{front}");
+        // A 3D model or a voice is never a main image.
+        let (st, e) = call(&server, "POST", "/api/v1/ontology/links", &env.alice, org, Some(link(&medias[1].1, json!({"role": "model", "main": true})))).await;
+        assert_eq!((st, e["errors"]["fields"]["attributes.main"].as_str()), (400, Some("invalid")), "{e}");
+        // A closed picture is history, never a main image.
+        let mut closed = link(&medias[1].1, json!({"role": "reference", "main": true}));
+        closed["valid_from"] = json!("2020-01-01T00:00:00Z");
+        closed["valid_to"] = json!("2021-01-01T00:00:00Z");
+        let (st, e) = call(&server, "POST", "/api/v1/ontology/links", &env.alice, org, Some(closed)).await;
+        assert_eq!(st, 400, "{e}");
+        let (st, side) = call(&server, "POST", "/api/v1/ontology/links", &env.alice, org, Some(link(&medias[1].1, json!({"role": "reference", "main": true})))).await;
+        assert_eq!(st, 201, "{side}");
+        let pictures = |who: &str| {
+            let who = who.to_string();
+            let hid = hid.clone();
+            let server = &server;
+            async move {
+                let (st, r) = call(server, "POST", "/api/v1/ontology/pictures/query", &who, org, Some(json!({"ids": [hid]}))).await;
+                assert_eq!(st, 200, "{r}");
+                r["results"].as_array().unwrap().iter().map(|p| p["media_id"].as_str().unwrap().to_string()).collect::<Vec<_>>()
+            }
+        };
+        // The latest main image takes it from the other one.
+        assert_eq!(pictures(&env.alice).await, vec![medias[1].0.clone()]);
+        let main_of = |l: &Value| l["attributes"].get("main").cloned();
+        let (_, links) = call(&server, "GET", &format!("/api/v1/ontology/objects/{hid}/links"), &env.alice, org, None).await;
+        let by_id = |id: &Value| links["results"].as_array().unwrap().iter().find(|l| l["id"] == *id).cloned().unwrap();
+        assert_eq!(main_of(&by_id(&front["id"])), None, "{links}");
+        assert_eq!(main_of(&by_id(&side["id"])), Some(json!(true)), "{links}");
+        // Only `main` changes in place on a picture.
+        let fid = front["id"].as_i64().unwrap();
+        let (st, e) = call(&server, "PUT", &format!("/api/v1/ontology/links/{fid}"), &env.alice, org, Some(json!({"attributes": {"role": "render"}}))).await;
+        assert_eq!(st, 400, "{e}");
+        let (st, l) = call(&server, "PUT", &format!("/api/v1/ontology/links/{fid}"), &env.alice, org, Some(json!({"attributes": {"role": "reference", "main": true}}))).await;
+        assert_eq!((st, main_of(&l)), (200, Some(json!(true))), "{l}");
+        assert_eq!(pictures(&env.alice).await, vec![medias[0].0.clone()]);
+        // A marked picture is not shown to a reader without the clearance (D801).
+        call(&server, "POST", "/api/v1/governance/markings", &env.alice, org, Some(json!({"key": "hr", "name": "HR"}))).await;
+        let mobj = medias[0].1["id"].as_str().unwrap();
+        let (st, m) = call(&server, "POST", &format!("/api/v1/ontology/objects/{mobj}/markings"), &env.alice, org, Some(json!({"markings": ["hr"]}))).await;
+        assert_eq!(st, 200, "{m}");
+        assert!(pictures(&env.alice).await.is_empty());
+        let many: Vec<String> = (0..2001).map(|_| hid.clone()).collect();
+        let (st, e) = call(&server, "POST", "/api/v1/ontology/pictures/query", &env.alice, org, Some(json!({"ids": many}))).await;
+        assert_eq!(st, 400, "{e}");
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
 async fn investigation_pack_legal_basis_and_claims() {
     with_app(|server, env| async move {
         let org = personal_org(&server, &env.alice).await;

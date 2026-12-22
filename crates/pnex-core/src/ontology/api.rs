@@ -2170,3 +2170,24 @@ pub struct OutboxPage {
 pub struct OutboxAck {
     pub up_to: String,
 }
+
+/// Objects whose main image is asked (cases.md D1511), at most [`PICTURES_MAX`].
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PicturesQuery {
+    pub ids: Vec<String>,
+}
+
+/// Objects asked at most by one [`PicturesQuery`]: a case graph draws 2 000 nodes.
+pub const PICTURES_MAX: usize = 2_000;
+
+/// The main image of an object: the media drawn in its place in a case graph.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ObjectPicture {
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub object_id: String,
+    /// The media in the library: its content is `/api/v1/media/{media_id}/content`.
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub media_id: String,
+}

@@ -548,7 +548,8 @@ sélecteur d'objet de type.
 - Packs : YAML embarqués. L'installation crée puis versionne les types. Elle refuse une clé qui
   appartient à l'org hors pack.
 - `PUT /api/v1/ontology/links/{id}` remplace les attributs d'un lien, ouvert ou clos, validés contre
-  son type. Il ne s'applique pas aux liaisons `measures` et `depicts`. Le journal note `link.update`
+  son type. Il ne s'applique pas aux liaisons `measures`. Sur un lien `depicts`, seul `main` change
+  (l'image principale, `cases.md` D1511). Le journal note `link.update`
   avec la version précédente (test `link_attributes_update_in_place`).
 - Test du lien clos à côté du lien ouvert : `closed_link_is_history_beside_the_open_one`.
 - Pack `media_coverage` : `media`, `program`, `party`, `mandate`, et des liens qui portent leur

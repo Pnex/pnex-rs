@@ -157,7 +157,24 @@ const IconProgram = createNodeImageProgram({
   drawingMode: 'color', colorAttribute: 'picto', keepWithinCircle: true, padding: 0.3,
   drawLabel, drawHover,
 });
-const NodeProgram = createNodeCompoundProgram([DiscProgram, IconProgram], drawLabel, drawHover);
+// The object's main image in its own colours, cropped to the disc (D1511, lot 2); the
+// rings are drawn again over it, with a clear middle.
+const PictureProgram = createNodeImageProgram({
+  drawingMode: 'background', imageAttribute: 'picture', colorAttribute: 'backdrop',
+  keepWithinCircle: true, padding: 0,
+  drawLabel, drawHover,
+});
+const RingProgram = createNodeBorderProgram({
+  borders: [
+    { size: { attribute: 'b1', defaultValue: 0 }, color: { attribute: 'c1' } },
+    { size: { attribute: 'b2', defaultValue: 0 }, color: { attribute: 'c2' } },
+    { size: { fill: true }, color: { transparent: true } },
+  ],
+  drawLabel,
+  drawHover,
+});
+const NodeProgram = createNodeCompoundProgram(
+  [DiscProgram, IconProgram, PictureProgram, RingProgram], drawLabel, drawHover);
 
 // A type's icon (24 × 24 strokes, the UI's set) as an image; drawn on canvas only (R11).
 function iconImage(paths) {
@@ -176,6 +193,12 @@ function nodeSize(n, deg) {
 // takes the surface on a full disc, the ring's colour on a ringed one.
 function paint(n, colors) {
   const fam = colors[n.tint] || colors[FAMILY_TOKEN[n.family] || 'idle'];
+  // Without a picture the picture program draws a disc of `backdrop`: it must not show.
+  const look = { image: n.picture ? undefined : n.icon, backdrop: n.picture ? colors.surface : 'rgba(0,0,0,0)' };
+  return { ...look, ...rings(n, colors, fam) };
+}
+
+function rings(n, colors, fam) {
   if (n.event) return { color: colors.ground, b1: 0.32, c1: colors.ink, b2: 0, c2: colors.ground, picto: colors.ink };
   if (RINGED.has(n.family)) return { color: colors.ground, b1: 0.3, c1: fam, b2: 0, c2: fam, picto: fam };
   if (n.extra) return { color: fam, b1: 0.2, c1: fam, b2: 0.15, c2: colors.ground, picto: colors.surface };
@@ -349,6 +372,8 @@ function nodeReducer(h, node, d) {
   }
   if (fade > 0) {
     for (const k of ['color', 'c1', 'c2', 'picto']) out[k] = mix(out[k], c.ground, fade);
+    // A picture cannot fade: the faded node shows its type's icon instead.
+    if (out.picture) Object.assign(out, { picture: undefined, image: d.icon, backdrop: 'rgba(0,0,0,0)' });
   }
   return out;
 }
@@ -488,7 +513,9 @@ function setData(hostId, raw) {
     work.addNode(n.id, {
       label: short(n.title), full: n.title, family: n.family, event: !!n.event,
       extra: !!n.extra, at: n.at, evidence: n.evidence || 0, tint: n.tint || undefined,
-      image: n.event ? undefined : iconImage(data.icons?.[n.type]),
+      // A main image takes the place of the type's icon.
+      icon: n.event ? undefined : iconImage(data.icons?.[n.type]),
+      picture: n.event ? undefined : n.picture || undefined,
     });
   }
   data.edges.forEach((e, k) => {

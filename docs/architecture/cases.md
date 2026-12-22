@@ -232,6 +232,13 @@ Le graphe est biparti : les événements sont des anneaux, les objets des disque
 - La couche d'org garde la couleur et l'icône choisies par l'org, comme une description (D1220). Une montée de version du pack ne les remplace pas.
 - Le mode sombre relit les jetons, comme les familles (GS10).
 
+**Image principale** (D1511, lot 2, choix de Shan du 2026-12-22). Une personne choisit une image de la galerie (D231) comme image principale d'un objet : l'étoile de la galerie pose l'attribut `main` sur le lien `depicts`. L'API et un flow écrivent le même attribut. Le disque montre alors l'image, dans l'anneau de la famille ou du type. Une image atténuée laisse la place à l'icône du type.
+
+- Un objet a une seule image principale. Le serveur retire `main` des autres images ouvertes de l'objet, et le journal note chaque retrait. Une écriture en masse ne les retire pas : la lecture prend alors la plus récente.
+- L'image principale est une image : un modèle 3D ou une voix ne la porte pas.
+- Le graphe lit les images par `POST /api/v1/ontology/pictures/query`. Le serveur retire un objet ou une image que le lecteur ne voit pas (D801, D1442) : le disque montre alors l'icône.
+- Le graphe télécharge chaque image en entier, car il n'existe pas de vignette. Il en montre donc 200 au plus.
+
 - **Réseau** : ForceAtlas2 puis noverlap, positions de départ par FNV-1a de `(caseId, key)`, identique en Rust et en JS. Les nœuds isolés vont en colonne à droite.
 - **Amas** : un disque par type, en spirale de l'angle d'or.
 - **Hiérarchie** : propriétaire au-dessus du possédé, groupe au-dessus de ses membres.
@@ -387,6 +394,8 @@ Les choix d'affichage de la vue Histoire sont enregistrés avec le dossier, dans
 22. Les choix de la vue Histoire doivent survivre à *Réorganiser* le graphe.
 23. Le serveur doit refuser une couleur de type hors des jetons `cat-1` … `cat-8` (400 `field_invalid` sur `color`).
 24. Une montée de version d'un pack doit garder la couleur et l'icône qu'une org a choisies pour un de ses types.
+25. Un objet doit avoir une seule image principale ouverte : poser `main` sur une image doit le retirer des autres (test `gallery_main_image_is_one_per_object_and_masked`).
+26. La lecture des images principales ne doit jamais rendre un objet ou une image que le lecteur ne voit pas.
 
 Hors périmètre (PNEX ne doit pas le faire) :
 
@@ -499,7 +508,7 @@ Graphe (GS1–GS17) :
 | GS15 | Orbite au clic | voisins en anneaux, pile et *Retour* |
 | GS16 | Sous-dossiers | affichage seulement ; `legal_basis` du parent copiée ; contenu non imposé |
 | GS17 | API d'abord | `parent_id` sur `POST /cases`, `parents` / `children` dans le workspace |
-| D1511 | Apparence par type (choix de Shan, 2026-12-21) | `color` du type (`cat-1` … `cat-8`) prime sur la famille ; icône du type dans le disque (`@sigma/node-image` 3.0.0) ; famille « autre » divisée par type dans la légende ; image principale d'un objet au lot suivant |
+| D1511 | Apparence par type (choix de Shan, 2026-12-21) | `color` du type (`cat-1` … `cat-8`) prime sur la famille ; icône du type dans le disque (`@sigma/node-image` 3.0.0) ; famille « autre » divisée par type dans la légende ; image principale = attribut `main` du lien `depicts`, une par objet, masquée au lecteur qui ne la voit pas |
 
 Chaînes causales (D904–D911) :
 
@@ -567,7 +576,7 @@ Le reste (édition d'un événement, d'une note, d'un rôle) passe par `/api/v1/
   3. La même case arrive sur le dashboard, la carte et l'annotation.
 - **Chaînes causales** : jeu d'incidents étiquetés et mesure McNemar avant d'activer le détecteur par défaut.
 - **Sous-dossiers** : découper les dossiers de `pnex-france-overview` par l'API (GS-L7).
-- **Graphe, image principale (D1511, lot 2)** : une personne désigne une image de la galerie (D231) comme image principale d'un objet. L'API et un flow peuvent aussi la désigner. Le disque montre l'image. Une image que le lecteur ne peut pas voir laisse l'icône.
+- **Graphe, vignettes des images principales (D1511)** : une route de vignette lèverait la limite de 200 images par graphe.
 - **Graphe** : licences npm à consigner dans `docs/journal/inventory.md` ; colonne des isolés coupée au bord quand il y a peu de nœuds reliés.
 - **Export** : vérification de divergence SHA-256 des pièces ; JSON canonique RFC 8785 exact (aujourd'hui clés triées seulement) ; réimport entre orgs.
 

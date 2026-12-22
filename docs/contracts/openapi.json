@@ -22536,6 +22536,25 @@
         ],
         "type": "object"
       },
+      "ObjectPicture": {
+        "description": "The main image of an object: the media drawn in its place in a case graph.",
+        "properties": {
+          "media_id": {
+            "description": "The media in the library: its content is `/api/v1/media/{media_id}/content`.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "object_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "object_id",
+          "media_id"
+        ],
+        "type": "object"
+      },
       "ObjectRef": {
         "description": "Compact reference to an object (link ends, breadcrumbs, search).",
         "properties": {
@@ -29400,6 +29419,42 @@
         ],
         "type": "object"
       },
+      "Paginated_ObjectPicture": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/ObjectPicture"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
       "Paginated_ObjectRef": {
         "description": "Envelope of a paginated list.",
         "properties": {
@@ -32069,6 +32124,21 @@
         },
         "required": [
           "state"
+        ],
+        "type": "object"
+      },
+      "PicturesQuery": {
+        "description": "Objects whose main image is asked (cases.md D1511), at most [`PICTURES_MAX`].",
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids"
         ],
         "type": "object"
       },
@@ -102469,7 +102539,7 @@
     },
     "/api/v1/ontology/links/{id}": {
       "put": {
-        "description": "Replaces the attributes of a link, open or closed, validated against its link type (a source added, a note corrected). Ends, type and validity do not change: close the link and create another. Not for `measures` or `depicts` bindings. Attributes the caller may not read stay as stored. Journaled as `link.update` with the previous version. Needs a writer role.",
+        "description": "Replaces the attributes of a link, open or closed, validated against its link type (a source added, a note corrected). Ends, type and validity do not change: close the link and create another. Not for `measures` bindings. On a `depicts` link only `main` may change (the object's main image, a picture of an open link): the server takes it from the object's other pictures. Attributes the caller may not read stay as stored. Journaled as `link.update` with the previous version. Needs a writer role.",
         "operationId": "ontology_links_update",
         "parameters": [
           {
@@ -107207,6 +107277,104 @@
           }
         ],
         "summary": "Find a path between two objects",
+        "tags": [
+          "ontology"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/ontology/pictures/query": {
+      "post": {
+        "description": "Read-only (POST for its list of ids, at most 2000): for each object that has one, the media of its main image (a `depicts` link with `main`). An object or a media the caller may not read is left out, so the reader sees the object's icon. Needs `ontology:read`.",
+        "operationId": "ontology_pictures_query",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PicturesQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_ObjectPicture"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "More than 2000 ids, or one that is not a UUID (`ids` → token)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing permission (`access-denied`) · `access-denied` (`args.permission` = `ontology:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the main image of objects",
         "tags": [
           "ontology"
         ],

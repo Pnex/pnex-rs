@@ -76,6 +76,7 @@ pub fn routes() -> Routes {
         .add("/query", post(run_query))
         .add("/aggregate/query", post(run_aggregate))
         .add("/transitions/query", post(run_transitions))
+        .add("/pictures/query", post(run_pictures))
         .add("/packs", get(list_packs))
         .add("/packs/{key}/install", post(install_pack))
         .add("/packs/{key}/take", post(take_pack_version))
@@ -137,6 +138,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         run_query,
         run_aggregate,
         run_transitions,
+        run_pictures,
         list_packs,
         install_pack,
         take_pack_version,
@@ -2193,7 +2195,7 @@ async fn create_link(
     tag = "ontology",
     operation_id = "ontology_links_update",
     summary = "Update a link's attributes",
-    description = "Replaces the attributes of a link, open or closed, validated against its link type (a source added, a note corrected). Ends, type and validity do not change: close the link and create another. Not for `measures` or `depicts` bindings. Attributes the caller may not read stay as stored. Journaled as `link.update` with the previous version. Needs a writer role.",
+    description = "Replaces the attributes of a link, open or closed, validated against its link type (a source added, a note corrected). Ends, type and validity do not change: close the link and create another. Not for `measures` bindings. On a `depicts` link only `main` may change (the object's main image, a picture of an open link): the server takes it from the object's other pictures. Attributes the caller may not read stay as stored. Journaled as `link.update` with the previous version. Needs a writer role.",
     params(("id" = i64, Path, description = "Link id")),
     request_body = pnex_core::ontology::api::LinkUpdate,
     responses(
@@ -2355,6 +2357,58 @@ async fn run_aggregate(
         .await
         .map_err(|_| Error::InternalServerError)?;
     reply(onto::aggregate::run(&ctx.db, org.org.id, &q, hide).await)
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/ontology/pictures/query",
+    tag = "ontology",
+    operation_id = "ontology_pictures_query",
+    summary = "Read the main image of objects",
+    description = "Read-only (POST for its list of ids, at most 2000): for each object that has one, the media of its main image (a `depicts` link with `main`). An object or a media the caller may not read is left out, so the reader sees the object's icon. Needs `ontology:read`.",
+    request_body = pnex_core::ontology::api::PicturesQuery,
+    params(PageQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<pnex_core::ontology::api::ObjectPicture>),
+        (status = 400, description = "More than 2000 ids, or one that is not a UUID (`ids` → token)", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "Missing permission (`access-denied`)", body = crate::openapi::ErrorDetail),
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn run_pictures(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Query(page): Query<PageQuery>,
+    Json(q): Json<pnex_core::ontology::api::PicturesQuery>,
+) -> Result<Response> {
+    use pnex_core::ontology::api::{ObjectPicture, PICTURES_MAX};
+    let ids: Option<Vec<Uuid>> = q.ids.iter().map(|i| Uuid::parse_str(i).ok()).collect();
+    let Some(ids) = ids.filter(|i| i.len() <= PICTURES_MAX) else {
+        return Ok(super::field_error("ids", err_codes::FIELD_INVALID));
+    };
+    let found = async {
+        let found = links::main_pictures(&ctx.db, org.org.id, &ids).await?;
+        // Neither the object nor its picture may be one the reader does not see (D801, D1442).
+        let named: Vec<[String; 2]> = found
+            .iter()
+            .map(|(o, m, _)| [o.to_string(), m.to_string()])
+            .collect();
+        let mask = masking_for(&ctx, &org, &named).await?;
+        let hidden = |id: &Uuid| {
+            mask.as_ref()
+                .is_some_and(|Masking(m, _)| m.hides_object(&id.to_string()))
+        };
+        Ok(found
+            .into_iter()
+            .filter(|(o, m, _)| !hidden(o) && !hidden(m))
+            .map(|(o, _, media)| ObjectPicture {
+                object_id: o.to_string(),
+                media_id: media,
+            })
+            .collect::<Vec<_>>())
+    }
+    .await;
+    paged("/api/v1/ontology/pictures/query", &[], &page, found)
 }
 
 // ─────────────────────────── packs ───────────────────────────

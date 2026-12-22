@@ -156,7 +156,7 @@ légende les sépare par la couleur et une pastille « réel » marque les perso
 ### D231 — Assets sur tout objet
 
 Lien système `depicts` (média → tout objet) avec un `role` : `reference`, `model`, `voice`, `pose`,
-`render`. Les versions sont celles du média (D221). Livré avec la galerie, le format GLB (type de média `mesh`) et la visionneuse 3D (§2.3).
+`render`. Les versions sont celles du média (D221). L'attribut `main` désigne l'image principale de l'objet (`cases.md` D1511). Livré avec la galerie, le format GLB (type de média `mesh`) et la visionneuse 3D (§2.3).
 
 ### D232 — Le cadrage : un type du pack, le résultat est un média
 

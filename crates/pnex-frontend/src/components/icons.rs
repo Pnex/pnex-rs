@@ -280,6 +280,11 @@ icon!(
     "M14 11v6"
 );
 icon!(Check, "M20 6 9 17l-5-5");
+// Drawn for PneX: a five-point star (the main image of an object, D1511).
+icon!(
+    Star,
+    "M12 3.1 14.47 9.2 21.04 9.66 15.99 13.9 17.58 20.29 12 16.8 6.42 20.29 8.01 13.9 2.96 9.66 9.53 9.2z"
+);
 icon!(
     LogOut,
     "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4",

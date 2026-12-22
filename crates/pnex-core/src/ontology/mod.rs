@@ -796,6 +796,11 @@ pub const DEPICTS_NAME: &str = "name";
 pub const DEPICTS_POSE: &str = "pose";
 /// `depicts` attribute: the 3D model (media object id) a pose belongs to.
 pub const DEPICTS_MODEL: &str = "model";
+/// `depicts` attribute: the picture is the object's main image, drawn in a case graph
+/// (cases.md D1511); one open link per object holds it, never a 3D model nor a voice.
+pub const DEPICTS_MAIN: &str = "main";
+/// Roles a main image may have: pictures.
+pub const MAIN_ROLES: [&str; 3] = [ROLE_REFERENCE, ROLE_POSE, "render"];
 /// Longest pose JSON accepted.
 pub const POSE_MAX_LEN: usize = 16_000;
 
@@ -923,6 +928,7 @@ pub fn system_link_types() -> Vec<LinkTypeDef> {
                         to_type: KIND_MEDIA_ASSET.into(),
                     },
                 ),
+                prop(DEPICTS_MAIN, PropertyKind::Bool),
             ],
             ..link(
                 REL_DEPICTS,

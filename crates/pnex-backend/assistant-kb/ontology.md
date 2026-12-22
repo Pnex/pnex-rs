@@ -34,6 +34,7 @@ Every object except a media has a **Gallery** tab: the pictures, 3D model and vo
 - **Save the pose** (give it a name) keeps the joint angles **and** a thumbnail of the view: the thumbnail appears in the gallery as a *Pose*, and its name appears as a button under the sliders to put the model back in that pose.
 - "This model has no skeleton": the GLB carries no joints, it can be looked at but not posed. A model whose joints move nothing was exported without skin weights: fix it in the modelling tool and upload it again.
 - Removing an item (bin icon) only takes it out of the gallery: the media stays in Media.
+- The star of a picture makes it the object's **Main image**: the disc of the object in the graph of a case shows it. An object has one main image; starring another takes it from the first. A 3D model or a voice cannot be one. A reader who may not see the picture or the object sees the type's icon.
 
 ## Property kinds
 Text, number (unit, min, max), yes/no, date, date and time, list of values, position, web link, reference to another object, **recurrence** (every N days/weeks/months/years: its occurrences show in the Calendar), **time series** and **events**. A time series holds no value in the object: it is fed by a sensor bound to it.

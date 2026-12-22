@@ -2,8 +2,9 @@
 
 use pnex_core::ontology::api::{
     ChangeView, LinkClose, LinkInput, LinkTypeView, LinkView, Neighborhood, ObjectImpact,
-    ObjectInput, ObjectPath, ObjectTypeInput, ObjectTypeVersionView, ObjectTypeView, ObjectView,
-    OntologyQuery, PackView, ProcessInput, ProcessStatus, QueryResult, SeriesView,
+    ObjectInput, ObjectPath, ObjectPicture, ObjectTypeInput, ObjectTypeVersionView, ObjectTypeView,
+    ObjectView, OntologyQuery, PackView, PicturesQuery, ProcessInput, ProcessStatus, QueryResult,
+    SeriesView,
 };
 use pnex_core::ontology::object_set::{CompareQuery, CompareResult, ObjectSetInput, ObjectSetView};
 use pnex_core::ontology::LinkTypeDef;
@@ -534,6 +535,31 @@ pub async fn changes(id: &str) -> Result<Changes, ApiError> {
 
 pub async fn create_link(input: &LinkInput) -> Result<LinkView, ApiError> {
     client::request(Method::POST, &format!("{BASE}/links"), body(input)).await
+}
+
+/// Replaces a link's attributes (on a `depicts` link: only `main`).
+pub async fn update_link(
+    id: i64,
+    attributes: &serde_json::Map<String, serde_json::Value>,
+) -> Result<LinkView, ApiError> {
+    let input = serde_json::json!({ "attributes": attributes });
+    client::request(Method::PUT, &format!("{BASE}/links/{id}"), Some(input)).await
+}
+
+/// The main image of each object of `ids` that has one (cases.md D1511), every page.
+pub async fn pictures(ids: &[String]) -> Result<Vec<ObjectPicture>, ApiError> {
+    let q = body(&PicturesQuery { ids: ids.to_vec() });
+    let mut out: Vec<ObjectPicture> = Vec::new();
+    loop {
+        let path = format!("{BASE}/pictures/query?limit=100&offset={}", out.len());
+        let page: pnex_core::Paginated<ObjectPicture> =
+            client::request(Method::POST, &path, q.clone()).await?;
+        let last = page.next.is_none();
+        out.extend(page.results);
+        if last {
+            return Ok(out);
+        }
+    }
 }
 
 pub async fn close_link(id: i64, close: &LinkClose) -> Result<LinkView, ApiError> {

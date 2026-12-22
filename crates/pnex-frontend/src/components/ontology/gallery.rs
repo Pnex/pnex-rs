@@ -8,8 +8,8 @@ use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::ontology::api::{LinkClose, LinkInput, LinkView, ObjectView};
 use pnex_core::ontology::{
-    DEPICTS_MODEL, DEPICTS_NAME, DEPICTS_POSE, DEPICTS_ROLE, REL_DEPICTS, ROLE_MODEL, ROLE_POSE,
-    ROLE_REFERENCE,
+    DEPICTS_MAIN, DEPICTS_MODEL, DEPICTS_NAME, DEPICTS_POSE, DEPICTS_ROLE, MAIN_ROLES, REL_DEPICTS,
+    ROLE_MODEL, ROLE_POSE, ROLE_REFERENCE,
 };
 use pnex_core::resources::KIND_MEDIA_ASSET;
 use serde_json::{json, Map, Value};
@@ -356,11 +356,49 @@ fn ItemHeader(item: Item, can_write: bool, on_removed: EventHandler<()>) -> Elem
         n => n.to_string(),
     };
     let link_id = item.link.id;
+    let main = item.link.attributes.get(DEPICTS_MAIN) == Some(&Value::Bool(true));
+    let picture = MAIN_ROLES.contains(&role.as_str());
+    let attrs = item.link.attributes.clone();
+    let star = if main {
+        "h-4 w-4 fill-current text-signal"
+    } else {
+        "h-4 w-4"
+    };
     rsx! {
         div { class: "flex items-center gap-2 min-w-0", "data-role": "{role}",
             div { class: "min-w-0 flex-1",
                 p { class: "truncate text-sm font-medium text-ink", "{title}" }
-                p { class: "text-xs text-slate", "{label}" }
+                p { class: "text-xs text-slate",
+                    "{label}"
+                    if main {
+                        span { class: "ml-2 font-medium text-signal-800", {t!("gallery-main")} }
+                    }
+                }
+            }
+            if can_write && picture {
+                button {
+                    class: BTN_GHOST,
+                    r#type: "button",
+                    "data-testid": "gallery-main",
+                    "aria-pressed": main,
+                    title: if main { t!("gallery-main-unset") } else { t!("gallery-main-set") },
+                    aria_label: if main { t!("gallery-main-unset") } else { t!("gallery-main-set") },
+                    onclick: move |_| {
+                        let mut attrs = attrs.clone();
+                        if main {
+                            attrs.remove(DEPICTS_MAIN);
+                        } else {
+                            attrs.insert(DEPICTS_MAIN.into(), Value::Bool(true));
+                        }
+                        spawn(async move {
+                            if let Err(e) = api::ontology::update_link(link_id, &attrs).await {
+                                toasts::error(e);
+                            }
+                            on_removed.call(());
+                        });
+                    },
+                    crate::components::icons::Star { class: star }
+                }
             }
             if can_write {
                 button {

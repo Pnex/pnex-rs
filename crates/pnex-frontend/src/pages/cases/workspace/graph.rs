@@ -521,6 +521,9 @@ pub(super) fn faded(nodes: &[GNode], edges: &[GEdge], cursor: i64) -> Vec<bool> 
     out
 }
 
+/// Main images drawn at most in one graph (D1511): each is downloaded whole.
+const PICTURES_SHOWN: usize = 200;
+
 /// What graph.js draws (cases.md GS3): nodes with their saved
 /// or held position if any, edges by node id.
 pub(super) fn sigma_data(
@@ -528,6 +531,7 @@ pub(super) fn sigma_data(
     edges: &[GEdge],
     pos: &HashMap<String, (f64, f64)>,
     aspect: f64,
+    pictures: &HashMap<String, String>,
 ) -> Value {
     // The drawing of each type's icon once, and its colour on each node (D1511); the role
     // cache is read once per type.
@@ -556,6 +560,9 @@ pub(super) fn sigma_data(
             if let Some((x, y)) = pos.get(&n.id) {
                 v["x"] = json!(x);
                 v["y"] = json!(y);
+            }
+            if let Some(url) = pictures.get(&n.id) {
+                v["picture"] = json!(url);
             }
             v
         })
@@ -736,6 +743,48 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
         let id = ws.case_id.peek().clone();
         async move { api::cases::relations(&id).await.unwrap_or_default() }
     });
+    // The main image of the objects drawn (D1511), as blob URLs; one the reader may not
+    // see, or that does not load, leaves the type's icon.
+    let mut shown_urls = use_signal(Vec::<String>::new);
+    let pictures = use_resource(move || {
+        let rel = relations.read().clone().unwrap_or_default();
+        let follow = (ws.follow)();
+        let ids: Vec<String> = (ws.data)()
+            .map(|w| {
+                let (nodes, _, _) = build(&w, follow.as_deref(), &rel, &extra(), usize::MAX);
+                nodes
+                    .into_iter()
+                    .filter(|n| n.family != "event")
+                    .map(|n| n.id)
+                    .collect()
+            })
+            .unwrap_or_default();
+        async move {
+            let mut out: HashMap<String, String> = HashMap::new();
+            if ids.is_empty() {
+                return out;
+            }
+            let found = api::ontology::pictures(&ids).await.unwrap_or_default();
+            // shortcut: the whole media is downloaded (no thumbnail route), so at most
+            // PICTURES_SHOWN per graph; a thumbnail route would lift the cap.
+            for p in found.into_iter().take(PICTURES_SHOWN) {
+                let path = api::media::content_path(&p.media_id);
+                if let Some(url) = crate::util::media_blob_url(&path, None).await {
+                    out.insert(p.object_id, url);
+                }
+            }
+            // The previous blob URLs are not drawn any more: release them.
+            for url in shown_urls.replace(out.values().cloned().collect()) {
+                crate::util::release_image_url(&url);
+            }
+            out
+        }
+    });
+    use_drop(move || {
+        for url in shown_urls.peek().iter() {
+            crate::util::release_image_url(url);
+        }
+    });
     let mut seeded = use_signal(|| false);
     // Sigma renderer: None while it mounts, then whether it took (else SVG).
     let mut sigma = use_signal(|| None::<bool>);
@@ -873,7 +922,13 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
             cap(),
         );
         let aspect = crate::util::element_rect(GRAPH_HOST).map_or(1.6, |r| r.2 / r.3.max(1.0));
-        let data = sigma_data(&nodes, &edges, &positions.peek(), aspect);
+        let data = sigma_data(
+            &nodes,
+            &edges,
+            &positions.peek(),
+            aspect,
+            &pictures.read().clone().unwrap_or_default(),
+        );
         let selected = match (ws.sel)() {
             Sel::Event(id) | Sel::Object(id) => Some(id),
             Sel::None => None,
@@ -1861,7 +1916,7 @@ mod tests {
         let loose = workspace(Vec::new(), &["ann", "carl"]);
         let (n2, e2, _) = build(&loose, None, &[rel], &[], CAP);
         let pos = HashMap::from([("ann".to_string(), (3.0, 4.0))]);
-        let data = sigma_data(&n2, &e2, &pos, 1.6);
+        let data = sigma_data(&n2, &e2, &pos, 1.6, &HashMap::new());
         assert_eq!(
             (
                 data["nodes"][0]["event"].clone(),

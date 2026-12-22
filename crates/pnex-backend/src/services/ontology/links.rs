@@ -9,8 +9,8 @@ use pnex_core::err_codes::{FIELD_INVALID, FIELD_REQUIRED};
 use pnex_core::ontology::api::{LinkInput, LinkView, ObjectRef};
 use pnex_core::ontology::schema::check_values;
 use pnex_core::ontology::{
-    is_identity_link, PropertyKind, DEPICTS_POSE, MEASURES_METRIC, MEASURES_PROPERTY, REL_DEPICTS,
-    REL_DIFFERENT_FROM, REL_MEASURES, REL_SAME_AS,
+    is_identity_link, PropertyKind, DEPICTS_MAIN, DEPICTS_POSE, DEPICTS_ROLE, MAIN_ROLES,
+    MEASURES_METRIC, MEASURES_PROPERTY, REL_DEPICTS, REL_DIFFERENT_FROM, REL_MEASURES, REL_SAME_AS,
 };
 use sea_orm::prelude::DateTimeWithTimeZone;
 use sea_orm::sea_query::{Expr, OnConflict};
@@ -433,6 +433,16 @@ pub async fn create_with<C: ConnectionTrait>(
             FIELD_INVALID,
         ));
     }
+    if lt.key == REL_DEPICTS {
+        main_allowed(&attrs)?;
+        // A closed picture is history: it is no one's main image.
+        if !open && is_main(&Value::Object(attrs.clone())) {
+            return Err(super::invalid(
+                format!("attributes.{DEPICTS_MAIN}"),
+                FIELD_INVALID,
+            ));
+        }
+    }
     if open && lt.key == REL_MEASURES {
         // The bound property must be a `series` of the target type, fed by
         // one device at a time.
@@ -535,6 +545,9 @@ pub async fn create_with<C: ConnectionTrait>(
             DbErr::RecordNotFound(_) => OntologyError::KeyTaken,
             e => e.into(),
         })?;
+    if open && lt.key == REL_DEPICTS && is_main(&row.attributes) {
+        clear_main(db, org_id, actor, tgt.id, row.id).await?;
+    }
     let v = views(db, org_id, &[row]).await?.remove(0);
     let events: &[&str] = if open {
         &["link.open"]
@@ -597,12 +610,31 @@ pub async fn update_with<C: ConnectionTrait>(
         return Err(OntologyError::LinkMemberOnly);
     }
     // A binding's attributes carry its uniqueness (measures) or a checked
-    // pose (depicts): rebind instead.
-    if lt.key == REL_MEASURES || lt.key == REL_DEPICTS {
+    // pose (depicts): rebind instead. Only the main image of a picture changes in place.
+    if lt.key == REL_MEASURES {
         return Err(super::invalid("attributes", FIELD_INVALID));
     }
     let attrs = check_values(&lt.attributes, attributes)
         .map_err(|(f, t)| super::invalid(format!("attributes.{f}"), t))?;
+    let main = lt.key == REL_DEPICTS && is_main(&Value::Object(attrs.clone()));
+    if lt.key == REL_DEPICTS {
+        let but_main = |a: &Map<String, Value>| {
+            let mut a = a.clone();
+            a.remove(DEPICTS_MAIN);
+            a
+        };
+        let held = row.attributes.as_object().cloned().unwrap_or_default();
+        if but_main(&attrs) != but_main(&held) {
+            return Err(super::invalid("attributes", FIELD_INVALID));
+        }
+        main_allowed(&attrs)?;
+        if main && row.valid_to.is_some() {
+            return Err(super::invalid(
+                format!("attributes.{DEPICTS_MAIN}"),
+                FIELD_INVALID,
+            ));
+        }
+    }
     let before =
         serde_json::to_value(views(db, org_id, &[row]).await?.remove(0)).unwrap_or_default();
     let now: DateTimeWithTimeZone = chrono::Utc::now().into();
@@ -619,6 +651,9 @@ pub async fn update_with<C: ConnectionTrait>(
         .one(db)
         .await?
         .ok_or(OntologyError::NotFound)?;
+    if let (true, Some(target)) = (main, row.target_object_id) {
+        clear_main(db, org_id, actor, target, row.id).await?;
+    }
     let v = views(db, org_id, &[row]).await?.remove(0);
     let mut written = Change::link(org_id, "link.update", &actor.source_ref, &v);
     written
@@ -626,6 +661,96 @@ pub async fn update_with<C: ConnectionTrait>(
         .for_each(|c| c.before = before.clone().into());
     changes::write(db, written.into()).await?;
     Ok(v)
+}
+
+fn is_main(attrs: &Value) -> bool {
+    attrs.get(DEPICTS_MAIN).and_then(Value::as_bool) == Some(true)
+}
+
+/// A main image is a picture: never a 3D model nor a voice (cases.md D1511).
+fn main_allowed(attrs: &Map<String, Value>) -> Result<()> {
+    let role = attrs
+        .get(DEPICTS_ROLE)
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    if is_main(&Value::Object(attrs.clone())) && !MAIN_ROLES.contains(&role) {
+        return Err(super::invalid(
+            format!("attributes.{DEPICTS_MAIN}"),
+            FIELD_INVALID,
+        ));
+    }
+    Ok(())
+}
+
+/// One open picture holds the main image of an object (cases.md D1511): the others lose
+/// it, each change journaled. A bulk write does not clear them: the read takes the latest.
+async fn clear_main<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    actor: &Actor,
+    target: Uuid,
+    keep: i64,
+) -> Result<()> {
+    let rows = resource_edges::Entity::find()
+        .filter(resource_edges::Column::OrgId.eq(org_id))
+        .filter(resource_edges::Column::Relation.eq(REL_DEPICTS))
+        .filter(resource_edges::Column::TargetObjectId.eq(target))
+        .filter(resource_edges::Column::ValidTo.is_null())
+        .filter(resource_edges::Column::Id.ne(keep))
+        .all(db)
+        .await?;
+    let now: DateTimeWithTimeZone = chrono::Utc::now().into();
+    for row in rows.into_iter().filter(|r| is_main(&r.attributes)) {
+        let before = serde_json::to_value(views(db, org_id, &[row.clone()]).await?.remove(0))
+            .unwrap_or_default();
+        let mut attrs = row.attributes.as_object().cloned().unwrap_or_default();
+        attrs.remove(DEPICTS_MAIN);
+        resource_edges::Entity::update_many()
+            .col_expr(
+                resource_edges::Column::Attributes,
+                Expr::value(Value::Object(attrs)),
+            )
+            .col_expr(resource_edges::Column::UpdatedAt, Expr::value(now))
+            .filter(resource_edges::Column::Id.eq(row.id))
+            .exec(db)
+            .await?;
+        let row = resource_edges::Entity::find_by_id(row.id)
+            .one(db)
+            .await?
+            .ok_or(OntologyError::NotFound)?;
+        let v = views(db, org_id, &[row]).await?.remove(0);
+        let mut written = Change::link(org_id, "link.update", &actor.source_ref, &v);
+        written
+            .iter_mut()
+            .for_each(|c| c.before = before.clone().into());
+        changes::write(db, written.into()).await?;
+    }
+    Ok(())
+}
+
+/// The main image of each object of `ids` that has one (cases.md D1511): the media of its
+/// latest open `depicts` link marked `main`, as (object, media object, media id in the
+/// library). The caller masks what the reader may not see.
+pub async fn main_pictures<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    ids: &[Uuid],
+) -> Result<Vec<(Uuid, Uuid, String)>> {
+    let rows = resource_edges::Entity::find()
+        .filter(resource_edges::Column::OrgId.eq(org_id))
+        .filter(resource_edges::Column::Relation.eq(REL_DEPICTS))
+        .filter(resource_edges::Column::TargetObjectId.is_in(ids.to_vec()))
+        .filter(resource_edges::Column::ValidTo.is_null())
+        .order_by_asc(resource_edges::Column::Id)
+        .all(db)
+        .await?;
+    let mut main: HashMap<Uuid, (Uuid, String)> = HashMap::new();
+    for r in rows.into_iter().filter(|r| is_main(&r.attributes)) {
+        if let (Some(t), Some(s)) = (r.target_object_id, r.source_object_id) {
+            main.insert(t, (s, r.source_id));
+        }
+    }
+    Ok(main.into_iter().map(|(t, (s, m))| (t, s, m)).collect())
 }
 
 /// Closes an open link at `valid_to` (default now): it stays as history.
