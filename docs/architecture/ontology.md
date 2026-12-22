@@ -619,7 +619,8 @@ côté de `colors` (8 langues au plus). Sans libellé, l'UI affiche la clé en m
 est la colonne `packs.display`, clé `type:<clé>/<propriété>` ou `link:<clé>/<attribut>`. Chaque
 écriture de type y note ce qui diffère du pack propriétaire. Un libellé que l'org a retiré vaut
 `null` et reste retiré à la montée de version. Les pages générées (`page_render`) écrivent le
-libellé dans la langue de l'auteur.
+libellé dans la langue de l'auteur. La même couche garde la couleur (`color`, jetons `cat-1` … `cat-8`) et
+l'icône d'un type que l'org a changées (`cases.md` D1511).
 
 **Transitions** (`proposals.md` D1062, D1065). `PropertyDef.transitions` déclare les changements
 de valeur permis d'une énumération : `from`, `to`, `permission`, `role`, `requires` et `approval`.

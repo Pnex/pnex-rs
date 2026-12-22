@@ -1044,7 +1044,7 @@ async fn notices_leave_by_email_and_by_the_team_channel() {
         )
         .await;
         let rows = list["results"].as_array().unwrap();
-        assert_eq!(rows.len(), 4, "{list}");
+        assert_eq!(rows.len(), 5, "{list}");
         let request = rows
             .iter()
             .find(|r| r["purpose"] == "proposal_request")
@@ -1724,6 +1724,35 @@ async fn the_org_chooses_who_decides_a_transition_of_a_machine() {
         let (st, _) = call(&server, "GET", "/api/v1/ontology/processes/claim.nothing/status", &env.alice, org, None).await;
         assert_eq!(st, 404);
 
+        // Told once per entry in the state (D1483): by name alone, else as one count.
+        let told = async |remind: Value| {
+            let body = json!({"key": "claim.status", "decisions": [auto],
+                "due_hours": {"triaged": 2}, "remind": {"triaged": remind}});
+            call(&server, "PUT", process, &env.alice, org, Some(body)).await
+        };
+        for wrong in [json!({"kind": "agent", "ref": uuid::Uuid::new_v4()}), json!({"kind": "role", "ref": "nobody"})] {
+            assert_eq!(told(wrong).await.0, 400);
+        }
+        let no_delay = json!({"key": "claim.status", "remind": {"triaged": {"kind": "role", "ref": "owner"}}});
+        assert_eq!(call(&server, "PUT", process, &env.alice, org, Some(no_delay)).await.0, 400, "no delay, no reminder");
+        let (st, r) = told(json!({"kind": "role", "ref": "owner"})).await;
+        assert_eq!((st, r["remind"]["triaged"]["ref"].as_str()), (200, Some("owner")), "{r}");
+        let late = async || pnex_backend::services::ontology::processes::remind_late(&env.db).await.unwrap();
+        let bell = async || {
+            let (_, r) = call(&server, "GET", "/api/v1/notices", &env.alice, org, None).await;
+            r["results"].as_array().unwrap().iter().filter(|n| n["kind"] == "process_late").cloned().collect::<Vec<_>>()
+        };
+        assert_eq!((late().await, late().await), (1, 0), "one object, once");
+        let first = bell().await;
+        assert_eq!((first.len(), &first[0]["args"]["count"]), (1, &json!(1)), "{first:?}");
+        assert_eq!(first[0]["link"], format!("/ontology/object/{id}"), "{first:?}");
+        env.db.execute_unprepared(&format!("UPDATE object_transition_trace \
+            SET created_at = now() - interval '4 hours' WHERE org_id = {org}")).await.unwrap();
+        assert!(late().await > 1, "a new entry in the state is told again");
+        let all = bell().await;
+        assert_eq!((all.len(), all[0]["link"].as_str()), (2, Some("/processes?id=claim.status")), "{all:?}");
+        assert_eq!(late().await, 0);
+
         // Asked while one person decides, accepted once the org asks for a chain (below).
         let (st, r) = rules(env.alice.clone(), json!([])).await;
         assert_eq!(st, 204, "{r}");
@@ -1825,6 +1854,105 @@ async fn the_org_chooses_who_decides_a_transition_of_a_machine() {
         assert_eq!((st, r["approval"].as_array().map(Vec::len)), (200, Some(3)), "{r}");
         let (st, o) = call(&server, "PUT", &format!("/api/v1/ontology/objects/{id}"), &env.alice, org, Some(body("triaged", Some(1)))).await;
         assert_eq!(st, 200, "a person by hand: {o}");
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn a_late_reminder_keeps_to_the_rows_of_each_person() {
+    with_app(|server, env| async move {
+        let (_, me) = call(&server, "GET", "/api/v1/user-info", &env.alice, 0, None).await;
+        let org = me["orgs"][0]["id"].as_i64().unwrap();
+        common::join_org(
+            &server,
+            &env.alice,
+            &env.bob,
+            org,
+            "bob@example.com",
+            "member",
+        )
+        .await;
+        let (_, bob) = call(&server, "GET", "/api/v1/user-info", &env.bob, 0, None).await;
+        let ok = async |method: &str, path: &str, body: Value| {
+            let (st, r) = call(&server, method, path, &env.alice, org, Some(body)).await;
+            assert!((200..300).contains(&st), "{path}: {st} {r}");
+            r
+        };
+        let def = json!({"key": "job", "name": "Job", "properties": [
+            {"key": "region", "kind": "enum", "values": ["north", "south"]},
+            {"key": "status", "kind": "enum", "values": ["open", "done"],
+             "transitions": [{"to": "open"}, {"from": "open", "to": "done"}]}]});
+        ok("POST", "/api/v1/ontology/types", json!({"def": def})).await;
+        let mut ids = Vec::new();
+        for region in ["north", "south"] {
+            let job = json!({"type_key": "job", "title": format!("Job {region}"),
+                "properties": {"region": region, "status": "open"}});
+            ids.push(ok("POST", "/api/v1/ontology/objects", job).await["id"].clone());
+        }
+        let attributes = format!("/api/v1/iam/members/{}/attributes", bob["id"]);
+        ok(
+            "PUT",
+            &attributes,
+            json!({"attributes": {"area": ["north"]}}),
+        )
+        .await;
+        ok(
+            "PUT",
+            "/api/v1/iam/row-policies/job",
+            json!({"property": "region", "attribute": "area"}),
+        )
+        .await;
+        ok(
+            "POST",
+            "/api/v1/ontology/processes",
+            json!({"key": "job.status",
+            "due_hours": {"open": 1}, "remind": {"open": {"kind": "role", "ref": "member"}}}),
+        )
+        .await;
+        env.db
+            .execute_unprepared(&format!(
+                "UPDATE objects SET created_at = now() - interval '2 hours' \
+            WHERE org_id = {org} AND type_key = 'job'"
+            ))
+            .await
+            .unwrap();
+        // The entry in the state counts, not the creation.
+        env.db
+            .execute_unprepared(&format!(
+                "UPDATE object_transition_trace SET created_at = now() - interval '2 hours' \
+            WHERE org_id = {org}"
+            ))
+            .await
+            .unwrap();
+
+        assert_eq!(
+            pnex_backend::services::ontology::processes::remind_late(&env.db)
+                .await
+                .unwrap(),
+            2
+        );
+        let told = async |token: &str| {
+            let (_, r) = call(&server, "GET", "/api/v1/notices", token, org, None).await;
+            let late: Vec<Value> = r["results"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|n| n["kind"] == "process_late")
+                .cloned()
+                .collect();
+            assert_eq!(late.len(), 1, "{r}");
+            (late[0]["args"]["count"].clone(), late[0]["link"].clone())
+        };
+        // The member hears of the one row they read, by name; never of the other.
+        let (count, link) = told(&env.bob).await;
+        assert_eq!(
+            (count, link),
+            (
+                json!(1),
+                json!(format!("/ontology/object/{}", ids[0].as_str().unwrap()))
+            )
+        );
     })
     .await;
 }

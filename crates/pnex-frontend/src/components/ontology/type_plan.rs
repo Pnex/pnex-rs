@@ -60,6 +60,7 @@ fn route(d: &Dependent) -> Route {
         DependentKind::ObjectSet => Route::Ontology {
             tab: String::new(),
             type_key: String::new(),
+            filter: String::new(),
         },
         DependentKind::RowPolicy => Route::Access {
             tab: "visible-objects".into(),

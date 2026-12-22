@@ -19,7 +19,7 @@ use crate::app::Route;
 use crate::components::confirm::ConfirmDialog;
 use crate::components::crud::layout::{ListLayout, DANGER_BTN, PRIMARY_BTN};
 use crate::components::ontology::type_plan::{LockDialog, LockNote, PlanDialog};
-use crate::components::ontology::{field_errors, type_label, ICON_NAMES};
+use crate::components::ontology::{field_errors, type_label, TypeIcon, ICON_NAMES};
 use crate::components::ui::BTN_SECONDARY_SM;
 use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
 use crate::state::toasts;
@@ -54,6 +54,7 @@ fn blank(key: &str) -> ObjectTypeDef {
         key: key.to_string(),
         name: String::new(),
         icon: "cube".into(),
+        color: None,
         system: false,
         properties: Vec::new(),
         write_role: WriteRole::Member,
@@ -152,6 +153,7 @@ pub fn OntologyType(type_key: String) -> Element {
                     .push(Route::Ontology {
                         tab: "schema".into(),
                         type_key: String::new(),
+                        filter: String::new(),
                     });
             },
         }
@@ -242,6 +244,8 @@ fn Editor(
                     conversions.set(Vec::new());
                     plan.set(None);
                     toasts::success(t!("onto-type-saved").to_string());
+                    // The icon and colour of the type are read from the cache (D1511).
+                    crate::state::roles::reload();
                     if is_new {
                         navigator.replace(Route::OntologyType {
                             type_key: v.def.key,
@@ -406,6 +410,7 @@ fn Editor(
                                     }
                                 }
                             }
+                            ColorField { def }
                             div {
                                 label { class: LABEL, {t!("onto-write-role")} }
                                 select {
@@ -1224,5 +1229,57 @@ mod display_tests {
         assert!(p.colors.is_empty());
         set_label(&mut p, "customer", "fr", " ");
         assert!(p.labels.is_empty());
+    }
+}
+
+const SWATCH: &str = "inline-flex h-7 w-7 items-center justify-center rounded-full border-2";
+
+/// The colour of the type's objects in a case graph (cases.md D1511): a category token, or
+/// none for the colour of its family.
+#[component]
+fn ColorField(def: Signal<ObjectTypeDef>) -> Element {
+    let current = def.read().color.clone();
+    let icon = def.read().icon.clone();
+    rsx! {
+        div {
+            span { class: LABEL, id: "type-color-label", {t!("onto-type-color")} }
+            div {
+                class: "flex flex-wrap items-center gap-1.5",
+                role: "group",
+                "aria-labelledby": "type-color-label",
+                button {
+                    r#type: "button",
+                    class: "rounded-md border px-2 py-1 text-xs",
+                    class:
+                    if current.is_none() {
+                        "border-signal text-ink"
+                    } else {
+                        "border-line text-slate"
+                    },
+                    "aria-pressed": current.is_none(),
+                    onclick: move |_| def.with_mut(|d| d.color = None),
+                    {t!("onto-type-color-none")}
+                }
+                for (i, c) in pnex_core::ontology::TYPE_COLORS.iter().enumerate() {
+                    button {
+                        key: "{c}",
+                        r#type: "button",
+                        class:
+                        if current.as_deref() == Some(*c) {
+                            "{SWATCH} border-ink"
+                        } else {
+                            "{SWATCH} border-transparent"
+                        },
+                        style: "background: var(--color-{c}); color: var(--color-surface, #fff)",
+                        "aria-pressed": current.as_deref() == Some(*c),
+                        "aria-label": t!("onto-type-color-n", n : i + 1),
+                        "data-testid": "type-color-{c}",
+                        onclick: move |_| def.with_mut(|d| d.color = Some(c.to_string())),
+                        TypeIcon { icon: icon.clone(), class: "h-4 w-4" }
+                    }
+                }
+            }
+            p { class: "mt-1 text-xs text-gray-500", {t!("onto-type-color-help")} }
+        }
     }
 }

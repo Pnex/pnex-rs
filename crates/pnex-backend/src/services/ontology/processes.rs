@@ -2,20 +2,31 @@
 //! that declares transitions: its states come from the type, what is kept here is the
 //! setting of the org and what is read is where the objects are.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 use pnex_core::ontology::api::{
     LateObject, ProcessDecision, ProcessInput, ProcessState, ProcessStatus, TransitionRules,
 };
+use pnex_core::ontology::proposal::{Assignee, AssigneeKind};
+use pnex_core::ontology::schema::name_in;
 use pnex_core::ontology::{ObjectTypeDef, PropertyDef, PropertyKind};
 use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, Statement, TransactionTrait};
 use uuid::Uuid;
 
 use super::redact::Redaction;
-use super::{invalid, links, transition_rules, OntologyError, OrgSchema, Result};
+use super::{invalid, links, proposal_routing, transition_rules, OntologyError, OrgSchema, Result};
+use crate::services::{governance, notice_sends, notices};
 
 const LATE_MAX: usize = 50;
 const TIMEOUT_MS: u32 = 5_000;
+/// Between two passes of the reminders: a delay is in hours.
+const REMIND_EVERY: std::time::Duration = std::time::Duration::from_secs(600);
+/// The notice of late objects.
+const NOTICE: &str = "process_late";
+
+fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
+    Statement::from_sql_and_values(DatabaseBackend::Postgres, sql, values)
+}
 
 fn find<'a>(s: &'a OrgSchema, key: &str) -> Option<(&'a ObjectTypeDef, &'a PropertyDef)> {
     let (type_key, property) = key.split_once('.')?;
@@ -39,10 +50,12 @@ fn settings(s: &OrgSchema, type_key: &str, property: &str) -> Option<ProcessInpu
         })
         .collect();
     let due_hours = held.due_hours.get(property).cloned().unwrap_or_default();
-    (!decisions.is_empty() || !due_hours.is_empty()).then(|| ProcessInput {
+    let remind = held.remind.get(property).cloned().unwrap_or_default();
+    (!decisions.is_empty() || !due_hours.is_empty() || !remind.is_empty()).then(|| ProcessInput {
         key: format!("{type_key}.{property}"),
         decisions,
         due_hours,
+        remind,
     })
 }
 
@@ -91,6 +104,9 @@ pub async fn save(
         if !new.due_hours.is_empty() {
             held.due_hours.insert(d.key.clone(), new.due_hours.clone());
         }
+        if !new.remind.is_empty() {
+            held.remind.insert(d.key.clone(), new.remind.clone());
+        }
         Ok(())
     })
     .await?;
@@ -111,12 +127,15 @@ pub async fn delete(db: &DatabaseConnection, org_id: i64, user_id: i64, key: &st
 }
 
 fn is_set(held: &TransitionRules, property: &str) -> bool {
-    held.due_hours.contains_key(property) || held.rules.iter().any(|r| r.property == property)
+    held.due_hours.contains_key(property)
+        || held.remind.contains_key(property)
+        || held.rules.iter().any(|r| r.property == property)
 }
 
 fn clear(held: &mut TransitionRules, property: &str) {
     held.rules.retain(|r| r.property != property);
     held.due_hours.remove(property);
+    held.remind.remove(property);
 }
 
 /// How many objects are in each state, and which are late. An object the caller may not read
@@ -137,9 +156,8 @@ pub async fn status(
             property: d.key.clone(),
         });
     }
-    let mut due: BTreeMap<String, u32> = d.due_hours.clone();
-    due.extend(settings(&s, &def.key, &d.key).unwrap_or_default().due_hours);
-    due.retain(|_, hours| *hours > 0);
+    let own = settings(&s, &def.key, &d.key).unwrap_or_default().due_hours;
+    let due = transition_rules::delays(d, &own);
     let hidden: Vec<Uuid> = hide
         .objects
         .iter()
@@ -247,4 +265,168 @@ pub async fn status(
             })
             .collect(),
     })
+}
+
+/// The reminders of late objects, every ten minutes.
+pub fn spawn(ctx: &loco_rs::app::AppContext) {
+    let db = ctx.db.clone();
+    tokio::spawn(async move {
+        let mut tick = tokio::time::interval(REMIND_EVERY);
+        loop {
+            tick.tick().await;
+            if let Err(e) = remind_late(&db).await {
+                tracing::warn!(error = %e, "reminders of late objects stopped");
+            }
+        }
+    });
+}
+
+/// Tells, once per entry in a state, whom the org named of the objects late there (D1483):
+/// one notice per state and per pass. Returns how many objects were told of.
+pub async fn remind_late(db: &DatabaseConnection) -> Result<usize> {
+    let orgs = db
+        .query_all_raw(stmt(
+            "SELECT DISTINCT org_id FROM transition_rules WHERE remind <> '{}'::jsonb",
+            vec![],
+        ))
+        .await?;
+    let mut told = 0;
+    for row in orgs {
+        let org_id: i64 = row.try_get("", "org_id")?;
+        let s = super::schema(db, org_id).await?;
+        for (type_key, held) in &s.transition_rules {
+            for (property, states) in &held.remind {
+                let Some((def, d)) = find(&s, &format!("{type_key}.{property}")) else {
+                    continue;
+                };
+                let own = held.due_hours.get(property).cloned().unwrap_or_default();
+                let due = transition_rules::delays(d, &own);
+                for (state, who) in states.iter().filter(|_| d.is_state()) {
+                    let Some(hours) = due.get(state) else {
+                        continue;
+                    };
+                    // The other states and orgs still get theirs; this one waits for a pass.
+                    match remind_state(db, org_id, def, d, state, *hours, who).await {
+                        Ok(n) => told += n,
+                        Err(e) => {
+                            tracing::warn!(org_id, r#type = %type_key, error = %e, "late objects not told");
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Ok(told)
+}
+
+async fn remind_state(
+    db: &DatabaseConnection,
+    org_id: i64,
+    def: &ObjectTypeDef,
+    d: &PropertyDef,
+    state: &str,
+    hours: u32,
+    who: &Assignee,
+) -> Result<usize> {
+    let users = proposal_routing::users_of(db, org_id, who.kind, &who.reference).await?;
+    let members = db
+        .query_all_raw(stmt(
+            "SELECT m.user_id, coalesce(p.language, 'en') AS lang FROM organization_members m \
+             LEFT JOIN user_profiles p ON p.user_id = m.user_id \
+             WHERE m.org_id = $1 AND m.user_id = ANY($2)",
+            vec![org_id.into(), users.into()],
+        ))
+        .await?;
+    // Nobody to tell: the objects wait until the org names someone else.
+    if members.is_empty() {
+        return Ok(0);
+    }
+    let txn = db.begin().await?;
+    txn.execute_unprepared(&format!("SET LOCAL statement_timeout = {TIMEOUT_MS}"))
+        .await?;
+    let rows = txn
+        .query_all_raw(stmt(
+            "WITH late AS ( \
+               SELECT x.id, x.title, x.since FROM ( \
+                 SELECT o.id, o.title, coalesce( \
+                   (SELECT max(t.created_at) FROM object_transition_trace t \
+                    WHERE t.org_id = $1 AND t.object_id = o.id AND t.property = $3), \
+                   o.created_at) AS since \
+                 FROM objects o WHERE o.org_id = $1 AND o.type_key = $2 \
+                   AND o.valid_to IS NULL AND o.properties ->> $3 = $4) x \
+               WHERE x.since < now() - make_interval(hours => $5) AND NOT EXISTS ( \
+                 SELECT 1 FROM process_reminders r \
+                 WHERE r.object_id = x.id AND r.property = $3 AND r.since = x.since)), \
+             told AS ( \
+               INSERT INTO process_reminders (org_id, object_id, property, since) \
+               SELECT $1, id, $3, since FROM late \
+               ON CONFLICT (object_id, property) DO UPDATE SET since = excluded.since \
+                 WHERE process_reminders.since <> excluded.since \
+               RETURNING object_id) \
+             SELECT l.id::text AS id, l.title FROM late l JOIN told ON told.object_id = l.id",
+            vec![
+                org_id.into(),
+                def.key.clone().into(),
+                d.key.clone().into(),
+                state.into(),
+                i32::try_from(hours).unwrap_or(i32::MAX).into(),
+            ],
+        ))
+        .await?;
+    if rows.is_empty() {
+        return Ok(0);
+    }
+    let late: Vec<(String, String)> = rows
+        .iter()
+        .map(|r| Ok((r.try_get("", "id")?, r.try_get("", "title")?)))
+        .collect::<std::result::Result<_, sea_orm::DbErr>>()?;
+    let subject = format!("process:{}.{}", def.key, d.key);
+    let notice = |hidden: &HashSet<String>, lang: &str| {
+        let seen: Vec<_> = late.iter().filter(|(id, _)| !hidden.contains(id)).collect();
+        let (id, title) = seen.first()?;
+        // One object is named, unless its type says that a name is personal.
+        let one = seen.len() == 1 && !def.title_classification.is_personal();
+        let of = name_in(&def.names, lang).unwrap_or(&def.name);
+        let mut args = serde_json::Map::new();
+        args.insert("title".into(), if one { title } else { of }.into());
+        args.insert("count".into(), seen.len().into());
+        args.insert(
+            "state".into(),
+            d.label_of(state, lang).unwrap_or(state).into(),
+        );
+        let link = match one {
+            true => format!("/ontology/object/{id}"),
+            false => format!("/processes?id={}.{}", def.key, d.key),
+        };
+        Some((args, link))
+    };
+    let ids: HashSet<Uuid> = late
+        .iter()
+        .filter_map(|(id, _)| Uuid::parse_str(id).ok())
+        .collect();
+    // A channel has no clearance and no rows of its own: it hears of no marked object, and of
+    // no row hidden from one of its members.
+    let mut strict = governance::hidden_objects(&txn, org_id, 0).await?;
+    for m in &members {
+        let (user, lang): (i64, String) = (m.try_get("", "user_id")?, m.try_get("", "lang")?);
+        let mut hidden = governance::hidden_objects(&txn, org_id, user).await?;
+        let rules = super::row_policies::rules_of(&txn, org_id, user).await?;
+        hidden.extend(super::row_policies::out_of_rows(&txn, org_id, &rules, ids.clone()).await?);
+        strict.extend(hidden.iter().cloned());
+        let Some((args, link)) = notice(&hidden, &lang) else {
+            continue;
+        };
+        let (link, subject) = (Some(link.as_str()), Some(subject.as_str()));
+        let told = notices::notify(&txn, org_id, &[user], NOTICE, &args, link, subject).await?;
+        notice_sends::enqueue(&txn, org_id, &told, None, NOTICE, &args, link, subject).await?;
+    }
+    if let (AssigneeKind::Team, Ok(team)) = (who.kind, Uuid::parse_str(&who.reference)) {
+        if let Some((args, link)) = notice(&strict, "en") {
+            let (link, subject) = (Some(link.as_str()), Some(subject.as_str()));
+            notice_sends::enqueue(&txn, org_id, &[], Some(team), NOTICE, &args, link, subject)
+                .await?;
+        }
+    }
+    txn.commit().await?;
+    Ok(late.len())
 }

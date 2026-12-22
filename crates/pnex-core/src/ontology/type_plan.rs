@@ -378,6 +378,7 @@ fn rest(d: &ObjectTypeDef) -> ObjectTypeDef {
         description: String::new(),
         descriptions: Default::default(),
         icon: String::new(),
+        color: None,
         properties: Vec::new(),
         actions: Vec::new(),
         clues: Vec::new(),
@@ -499,8 +500,12 @@ mod tests {
             { "key": "note", "kind": "text" }
         ]));
         new.description = "A pump".into();
+        // The look in a case graph (cases.md D1511) is read by people only.
+        new.icon = "flag".into();
+        new.color = Some("cat-3".into());
         let d = TypeDiff::new(&old, &new);
         assert_eq!((d.added.len(), d.removed.len(), d.changed.len()), (1, 0, 0));
+        assert!(!d.whole && d.rules.is_empty(), "{:?}", d.rules);
         let flow = json!([{ "object_type": "pump", "filters": [{ "key": "site" }] }]);
         assert_eq!(
             touch(&d, DependentKind::Flow, flow),

@@ -479,6 +479,7 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                     to: Route::Ontology {
                         tab: String::new(),
                         type_key: String::new(),
+                        filter: String::new(),
                     },
                     label: t!("nav-ontology"),
                     active: matches!(

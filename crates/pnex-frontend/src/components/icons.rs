@@ -24,6 +24,13 @@ macro_rules! icon {
                 }
             }
         }
+
+    };
+    // An icon a type may take: its drawing also as a constant, for a canvas (the case
+    // graph, cases.md D1511).
+    ($name:ident as $paths:ident, $($d:expr),+ $(,)?) => {
+        icon!($name, $($d),+);
+        pub const $paths: &[&str] = &[$($d),+];
     };
 }
 
@@ -44,12 +51,12 @@ icon!(
     "M9 3.236v15"
 );
 icon!(
-    MapPin,
+    MapPin as MAP_PIN_PATHS,
     "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0",
     "M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"
 );
 icon!(
-    Cpu,
+    Cpu as CPU_PATHS,
     "M4 4h16a0 0 0 0 1 0 0v16a0 0 0 0 1 0 0H4a0 0 0 0 1 0 0V4a0 0 0 0 1 0 0z",
     "M9 9h6v6H9z",
     "M15 2v2",
@@ -63,7 +70,7 @@ icon!(
 );
 icon!(Gauge, "m12 14 4-4", "M3.34 19a10 10 0 1 1 17.32 0");
 icon!(
-    Package,
+    Package as PACKAGE_PATHS,
     "M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z",
     "m3.3 7 8.7 5 8.7-5",
     "M12 22V12"
@@ -81,44 +88,44 @@ icon!(
     "M5.6 5.6a9 9 0 0 1 12.8 0"
 );
 icon!(
-    Globe,
+    Globe as GLOBE_PATHS,
     "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0",
     "M2 12h20",
     "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"
 );
 // "Data" group (nav) — lucide database (cylinder).
 icon!(
-    Database,
+    Database as DATABASE_PATHS,
     "M3 5a9 3 0 0 0 18 0a9 3 0 0 0 -18 0",
     "M3 5v14a9 3 0 0 0 18 0V5",
     "M3 12a9 3 0 0 0 18 0"
 );
 icon!(
-    Wrench,
+    Wrench as WRENCH_PATHS,
     "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"
 );
 icon!(
-    Building,
+    Building as BUILDING_PATHS,
     "M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2",
     "M18 14h-8",
     "M15 18h-5",
     "M10 6h8v4h-8V6Z"
 );
 icon!(
-    User,
+    User as USER_PATHS,
     "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2",
     "M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8"
 );
 
 // Media (D21)
 icon!(
-    Image,
+    Image as IMAGE_PATHS,
     "M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
     "M9 7a2 2 0 1 0 0 4 2 2 0 1 0 0-4",
     "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"
 );
 icon!(
-    Camera,
+    Camera as CAMERA_PATHS,
     "M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z",
     "M15 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6"
 );
@@ -128,7 +135,7 @@ icon!(
     "M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"
 );
 icon!(
-    Cube,
+    Cube as CUBE_PATHS,
     "M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z",
     "m3.3 7 8.7 5 8.7-5",
     "M12 22V12"
@@ -155,7 +162,7 @@ icon!(
 );
 // Self-hosted server ("self-hosted" section of the login page)
 icon!(
-    Server,
+    Server as SERVER_PATHS,
     "M4 2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z",
     "M6 6h.01",
     "M4 14h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z",
@@ -195,7 +202,7 @@ icon!(
     "M15 3v18"
 );
 // Playback
-icon!(Play, "M6 3l14 9-14 9z");
+icon!(Play as PLAY_PATHS, "M6 3l14 9-14 9z");
 icon!(Pause, "M6 4h4v16H6z", "M14 4h4v16h-4z");
 icon!(
     ToggleRight,
@@ -227,7 +234,7 @@ icon!(
 );
 // Folders of the D42 tree (/tree).
 icon!(
-    Folder,
+    Folder as FOLDER_PATHS,
     "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
 );
 icon!(Plus, "M5 12h14", "M12 5v14");
@@ -293,7 +300,7 @@ icon!(
     "M12 15V3"
 );
 icon!(
-    BookOpen,
+    BookOpen as BOOK_OPEN_PATHS,
     "M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z",
     "M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"
 );
@@ -335,13 +342,13 @@ icon!(
 );
 icon!(LineChart, "M3 3v18h18", "m19 9-5 5-4-4-3 3");
 icon!(
-    Workflow,
+    Workflow as WORKFLOW_PATHS,
     "M15 13H19A2 2 0 0 1 21 15V19A2 2 0 0 1 19 21H15A2 2 0 0 1 13 19V15A2 2 0 0 1 15 13Z",
     "M7 11v4a2 2 0 0 0 2 2h4",
     "M5 3H9A2 2 0 0 1 11 5V9A2 2 0 0 1 9 11H5A2 2 0 0 1 3 9V5A2 2 0 0 1 5 3Z"
 );
 // Flows ("Flow" nav) — "Flows" entry of the group (Workflow = group button).
-icon!(Activity, "M22 12h-4l-3 9L9 3l-3 9H2");
+icon!(Activity as ACTIVITY_PATHS, "M22 12h-4l-3 9L9 3l-3 9H2");
 // Notifications (D49–D54) — lucide bell.
 icon!(
     Bell,
@@ -369,7 +376,7 @@ icon!(
 );
 // Fluid mixtures (lucide layers — stacking of the components).
 icon!(
-    Layers,
+    Layers as LAYERS_PATHS,
     "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z",
     "m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65",
     "m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"
@@ -444,7 +451,10 @@ icon!(
     "M12 18h.01",
     "M8 18h.01"
 );
-icon!(Thermometer, "M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z");
+icon!(
+    Thermometer as THERMOMETER_PATHS,
+    "M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"
+);
 icon!(
     Snowflake,
     "M2 12h20",
@@ -503,18 +513,18 @@ icon!(
 );
 // D42 labels (lucide "tag").
 icon!(
-    Tag,
+    Tag as TAG_PATHS,
     "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z",
     "M7.5 7.5h.01"
 );
 // Ontology type icons used by the shipped packs and system types (lucide).
 icon!(
-    Flag,
+    Flag as FLAG_PATHS,
     "M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z",
     "M4 22v-7"
 );
 icon!(
-    Landmark,
+    Landmark as LANDMARK_PATHS,
     "M3 22h18",
     "M6 18v-7",
     "M10 18v-7",
@@ -523,15 +533,19 @@ icon!(
     "M12 2l8 5H4z"
 );
 // Pack type icons (cases.md D1133): every name a shipped pack declares.
-icon!(ChartLine, "M3 3v16a2 2 0 0 0 2 2h16", "m19 9-5 5-4-4-3 3");
 icon!(
-    ShieldAlert,
+    ChartLine as CHART_LINE_PATHS,
+    "M3 3v16a2 2 0 0 0 2 2h16",
+    "m19 9-5 5-4-4-3 3"
+);
+icon!(
+    ShieldAlert as SHIELD_ALERT_PATHS,
     "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
     "M12 8v4",
     "M12 16h.01"
 );
 icon!(
-    List,
+    List as LIST_PATHS,
     "M3 6h.01",
     "M3 12h.01",
     "M3 18h.01",
@@ -545,26 +559,26 @@ icon!(
     "M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
 );
 icon!(
-    File,
+    File as FILE_PATHS,
     "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z",
     "M14 2v4a2 2 0 0 0 2 2h4"
 );
 icon!(
-    Calendar,
+    Calendar as CALENDAR_PATHS,
     "M8 2v4",
     "M16 2v4",
     "M3 10h18",
     "M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"
 );
 icon!(
-    Newspaper,
+    Newspaper as NEWSPAPER_PATHS,
     "M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2",
     "M18 14h-8",
     "M15 18h-5",
     "M10 6h8v4h-8V6Z"
 );
 icon!(
-    FileText,
+    FileText as FILE_TEXT_PATHS,
     "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z",
     "M14 2v4a2 2 0 0 0 2 2h4",
     "M10 9H8",
@@ -572,7 +586,7 @@ icon!(
     "M16 17H8"
 );
 icon!(
-    Radio,
+    Radio as RADIO_PATHS,
     "M4.9 19.1C1 15.2 1 8.8 4.9 4.9",
     "M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5",
     "M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0",
@@ -582,7 +596,7 @@ icon!(
 
 // Navigation: assistant entry and settings group.
 icon!(
-    Sparkles,
+    Sparkles as SPARKLES_PATHS,
     "M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z",
     "M20 3v4",
     "M22 5h-4",

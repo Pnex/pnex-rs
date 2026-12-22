@@ -91,6 +91,8 @@ pub struct TransitionRules {
     pub rules: Vec<TransitionRule>,
     /// Property → state → hours; 0 takes the delay of the pack away.
     pub due_hours: BTreeMap<String, BTreeMap<String, u32>>,
+    /// Property → state → who is told of an object late there.
+    pub remind: BTreeMap<String, BTreeMap<String, super::proposal::Assignee>>,
 }
 
 /// Who decides one step of a process: a transition made by an agent or a flow (D563, D1412).
@@ -126,6 +128,10 @@ pub struct ProcessInput {
     /// never late.
     #[serde(default)]
     pub due_hours: BTreeMap<String, u32>,
+    /// State → the person, team or role told once of each object late there; a state not
+    /// named here tells nobody.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub remind: BTreeMap<String, super::proposal::Assignee>,
 }
 
 /// Where the objects of a process are now.

@@ -47,7 +47,7 @@ pub use type_editor::OntologyType;
 use crate::components::ui::{TAB as TAB_IDLE, TAB_ACTIVE, TAB_BAR};
 
 #[component]
-pub fn Ontology(tab: String, type_key: String) -> Element {
+pub fn Ontology(tab: String, type_key: String, filter: String) -> Element {
     let tab = if tab.is_empty() {
         "objects".to_string()
     } else {
@@ -76,6 +76,7 @@ pub fn Ontology(tab: String, type_key: String) -> Element {
                             .push(Route::Ontology {
                                 tab: key.to_string(),
                                 type_key: String::new(),
+                                filter: String::new(),
                             });
                     },
                     "{label}"
@@ -96,18 +97,23 @@ pub fn Ontology(tab: String, type_key: String) -> Element {
             } else if tab == "outbox" {
                 outbox::OutboxTab { tabs: bar }
             } else {
-                ObjectsTab { initial_type: type_key, tabs: bar }
+                ObjectsTab {
+                    initial_type: type_key,
+                    initial_filter: filter,
+                    tabs: bar,
+                }
             }
         }
     }
 }
 
 #[component]
-fn ObjectsTab(initial_type: String, tabs: Element) -> Element {
+fn ObjectsTab(initial_type: String, initial_filter: String, tabs: Element) -> Element {
     let mut reload = use_signal(|| 0u32);
     let mut page = use_signal(|| 0i64);
     let mut base = use_signal(move || OntologyQuery {
         type_key: Some(initial_type.clone()).filter(|t| !t.is_empty()),
+        filters: explore::filter_of(&initial_filter).into_iter().collect(),
         ..Default::default()
     });
     let type_key = use_memo(move || base.read().type_key.clone().unwrap_or_default());
@@ -421,6 +427,7 @@ fn TypePicker(
                             .push(Route::Ontology {
                                 tab: "packs".to_string(),
                                 type_key: String::new(),
+                                filter: String::new(),
                             });
                     },
                     {t!("onto-pick-type-packs")}

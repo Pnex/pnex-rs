@@ -297,6 +297,47 @@ pub(super) fn with_reads(
     (nodes, edges, hidden)
 }
 
+/// A legend chip for one type of the family « other »: its icon in its colour, its name and
+/// count; a click hides or shows its objects (D1511).
+#[component]
+fn TypeChip(
+    type_key: String,
+    name: String,
+    count: usize,
+    families: Signal<HashSet<String>>,
+) -> Element {
+    let chip = type_chip(&type_key);
+    let off = families.read().contains(&chip);
+    let tint = crate::state::roles::color(&type_key).unwrap_or_else(|| "idle".into());
+    let icon = crate::state::roles::icon(&type_key);
+    rsx! {
+        button {
+            r#type: "button",
+            class: "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs",
+            class:
+            if off {
+                "border-line text-slate line-through"
+            } else {
+                "border-line-strong text-ink"
+            },
+            "aria-pressed": !off,
+            "data-testid": "cw-type-{type_key}",
+            onclick: move |_| {
+                families
+                    .with_mut(|h| {
+                        if !h.remove(&chip) {
+                            h.insert(chip.clone());
+                        }
+                    });
+            },
+            span { style: "color: var(--color-{tint})",
+                crate::components::ontology::TypeIcon { icon, class: "h-3 w-3" }
+            }
+            {t!("cw-graph-type", name : name, count : count)}
+        }
+    }
+}
+
 /// The latest read that looked at a node; `reads` come the latest first.
 pub(super) fn read_of(reads: &[OutpostActionView], node: &str) -> Option<String> {
     let looked = |r: &&OutpostActionView| {
@@ -334,6 +375,11 @@ fn family_token(family: &str) -> &'static str {
     }
 }
 
+/// The legend chip of one type of the family « other » (cases.md D1511).
+pub(super) fn type_chip(type_key: &str) -> String {
+    format!("type:{type_key}")
+}
+
 fn is_evidence(family: &str) -> bool {
     matches!(family, r::PIECE | r::CLAIM)
 }
@@ -345,7 +391,9 @@ pub(super) fn without(
     hidden: &HashSet<String>,
 ) -> (Vec<GNode>, Vec<GEdge>, usize) {
     let gone = |n: &GNode| {
-        hidden.contains(n.family) || (is_evidence(n.family) && hidden.contains(EVIDENCE))
+        hidden.contains(n.family)
+            || (is_evidence(n.family) && hidden.contains(EVIDENCE))
+            || hidden.contains(&type_chip(&n.type_key))
     };
     let mut evidence = vec![0usize; nodes.len()];
     for e in &edges {
@@ -481,14 +529,30 @@ pub(super) fn sigma_data(
     pos: &HashMap<String, (f64, f64)>,
     aspect: f64,
 ) -> Value {
+    // The drawing of each type's icon once, and its colour on each node (D1511); the role
+    // cache is read once per type.
+    let mut icons = serde_json::Map::new();
+    let mut tints: HashMap<&str, Option<String>> = HashMap::new();
     let nodes: Vec<Value> = nodes
         .iter()
         .map(|n| {
+            let event = n.family == "event";
             let mut v = json!({
                 "id": n.id, "title": n.title, "family": n.family, "type": n.type_key,
-                "event": n.family == "event", "at": n.event_from, "extra": n.extra,
+                "event": event, "at": n.event_from, "extra": n.extra,
                 "evidence": n.evidence,
             });
+            if !event {
+                let tint = tints
+                    .entry(n.type_key.as_str())
+                    .or_insert_with(|| crate::state::roles::color(&n.type_key));
+                v["tint"] = json!(tint);
+                icons.entry(n.type_key.clone()).or_insert_with(|| {
+                    json!(crate::components::ontology::icon_paths(
+                        &crate::state::roles::icon(&n.type_key)
+                    ))
+                });
+            }
             if let Some((x, y)) = pos.get(&n.id) {
                 v["x"] = json!(x);
                 v["y"] = json!(y);
@@ -508,7 +572,7 @@ pub(super) fn sigma_data(
             json!({ "a": nodes[e.a]["id"], "b": nodes[e.b]["id"], "kind": kind, "label": label, "link": link })
         })
         .collect();
-    json!({ "nodes": nodes, "edges": edges, "aspect": aspect })
+    json!({ "nodes": nodes, "edges": edges, "aspect": aspect, "icons": icons })
 }
 
 /// The cursor's effect, computed here and applied as is by graph.js (GS8):
@@ -939,6 +1003,19 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
         };
         *per_family.entry(f).or_default() += 1;
     }
+    // The family « other » is told apart by type, each with its icon and colour (D1511).
+    let mut per_type: std::collections::BTreeMap<String, usize> = Default::default();
+    for n in all.0.iter().filter(|n| n.family == "other") {
+        *per_type.entry(n.type_key.clone()).or_default() += 1;
+    }
+    let type_chips: Vec<(String, String, usize)> = {
+        let types = types.read();
+        let types = types.as_deref().unwrap_or_default();
+        per_type
+            .into_iter()
+            .map(|(k, c)| (type_label_of(types, &k), k, c))
+            .collect()
+    };
     let (nodes, edges, hidden) = cut(without(all, &families.read()), cap());
     let (cursor, history) = (ws.at(), (ws.history)());
     let mut fade = faded(&nodes, &edges, cursor);
@@ -1131,7 +1208,7 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
                     span { class: "text-xs text-slate", {t!("cw-graph-hidden", count : hidden)} }
                 }
                 // Filterable legend: a family per chip, with its count (K50).
-                for f in FAMILIES.iter().copied().filter(|f| per_family.contains_key(f)) {
+                for f in FAMILIES.iter().copied().filter(|f| *f != "other" && per_family.contains_key(f)) {
                     button {
                         key: "{f}",
                         r#type: "button",
@@ -1157,6 +1234,15 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
                             style: "background: var(--color-{family_token(f)})",
                         }
                         {t!("cw-graph-family", family : f, count : per_family[f])}
+                    }
+                }
+                for (name, k, count) in type_chips {
+                    TypeChip {
+                        key: "{k}",
+                        type_key: k.clone(),
+                        name,
+                        count,
+                        families,
                     }
                 }
                 if follow.is_some() {

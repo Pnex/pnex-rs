@@ -580,6 +580,37 @@ fn meaning_diff(org: (&str, &Names), pack: (&str, &Names)) -> Option<Map<String,
     })
 }
 
+/// The icon and colour the org chose for a type of the pack (cases.md D1511); `null` for
+/// a colour it removed.
+fn look_diff(org: &ObjectTypeDef, pack: &ObjectTypeDef) -> Map<String, Value> {
+    let mut d = Map::new();
+    if org.icon != pack.icon {
+        d.insert("icon".into(), Value::from(org.icon.clone()));
+    }
+    if org.color != pack.color {
+        d.insert("color".into(), json_or_null(&org.color));
+    }
+    d
+}
+
+fn json_or_null(v: &Option<String>) -> Value {
+    v.clone().map_or(Value::Null, Value::String)
+}
+
+/// The org's icon and colour laid over the pack's (D1511).
+fn apply_look(entry: Option<&Value>, def: &mut ObjectTypeDef) {
+    let Some(e) = entry else { return };
+    if let Some(icon) = e.get("icon").and_then(Value::as_str) {
+        def.icon = icon.to_string();
+    }
+    if let Some(c) = e.get("color") {
+        def.color = c
+            .as_str()
+            .filter(|c| pnex_core::ontology::TYPE_COLORS.contains(c))
+            .map(str::to_string);
+    }
+}
+
 /// The org's description laid over the pack's (D1220).
 fn apply_meaning(entry: Option<&Value>, description: &mut String, descriptions: &mut Names) {
     let Some(text) = entry
@@ -635,15 +666,18 @@ fn display_diff(org: &PropertyDef, pack: &PropertyDef) -> Option<Value> {
 }
 
 /// Records in the owning pack's org layer the descriptions the org wrote for `scope`
-/// and its properties (D1220; `meaning` is the one of `scope`), and the labels and colours
-/// it set on the enum properties (D370), so that an upgrade of the pack keeps them. Called by every write of a type or link type; a
-/// property no installed pack ships is the org's own and needs nothing.
+/// and its properties (D1220; `meaning` is the one of `scope`), the icon and colour of a
+/// type (`look`, cases.md D1511), and the labels and colours it set on the enum properties
+/// (D370), so that an upgrade of the pack keeps them. Called by every write of a type or
+/// link type; a property no installed pack ships is the org's own and needs nothing.
+#[allow(clippy::too_many_arguments)]
 pub async fn record_display(
     db: &DatabaseConnection,
     org_id: i64,
     scope: &str,
     owner: Option<&str>,
     meaning: (&str, &Names),
+    look: Option<&ObjectTypeDef>,
     props: &[PropertyDef],
 ) -> Result<()> {
     let mut by_pack: std::collections::BTreeMap<String, Vec<&PropertyDef>> = Default::default();
@@ -674,9 +708,18 @@ pub async fn record_display(
         };
         let before = layer.clone();
         if owner == Some(key.as_str()) {
-            match shipped_meaning(&pack, scope).and_then(|s| meaning_diff(meaning, s)) {
-                Some(d) => layer.insert(scope.to_string(), Value::Object(d)),
-                None => layer.remove(scope),
+            let mut d = shipped_meaning(&pack, scope)
+                .and_then(|s| meaning_diff(meaning, s))
+                .unwrap_or_default();
+            let shipped = scope
+                .strip_prefix("type:")
+                .and_then(|t| pack.types.iter().find(|d| d.key == t));
+            if let (Some(org), Some(pack)) = (look, shipped) {
+                d.extend(look_diff(org, pack));
+            }
+            match d.is_empty() {
+                false => layer.insert(scope.to_string(), Value::Object(d)),
+                true => layer.remove(scope),
             };
         }
         for p in props {
@@ -1270,6 +1313,7 @@ async fn upgraded_type(
         &mut def.description,
         &mut def.descriptions,
     );
+    apply_look(display.get(&scope), &mut def);
     Ok(def)
 }
 
@@ -2273,6 +2317,31 @@ pub async fn export(db: &DatabaseConnection, org_id: i64) -> Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_upgrade_keeps_the_icon_and_colour_the_org_chose() {
+        let pack: ObjectTypeDef = serde_json::from_value(
+            serde_json::json!({ "key": "t", "icon": "tag", "color": "cat-1" }),
+        )
+        .unwrap();
+        let org = ObjectTypeDef {
+            icon: "flag".into(),
+            color: None,
+            ..pack.clone()
+        };
+        let entry = Value::Object(look_diff(&org, &pack));
+        assert_eq!(entry, serde_json::json!({ "icon": "flag", "color": null }));
+        assert!(look_diff(&pack, &pack).is_empty());
+        let mut next = ObjectTypeDef {
+            color: Some("cat-2".into()),
+            ..pack.clone()
+        };
+        apply_look(Some(&entry), &mut next);
+        assert_eq!((next.icon.as_str(), next.color.as_deref()), ("flag", None));
+        // A colour that is no token any more is dropped, never drawn.
+        apply_look(Some(&serde_json::json!({ "color": "red" })), &mut next);
+        assert_eq!(next.color, None);
+    }
 
     #[test]
     fn the_revision_watch_asks_a_person_only_when_no_ai_mail_was_changed() {

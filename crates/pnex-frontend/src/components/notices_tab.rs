@@ -21,6 +21,7 @@ pub fn kind_name(purpose: &str) -> String {
         "proposal_escalated" => t!("notice-kind-proposal-escalated").to_string(),
         "proposal_expired" => t!("notice-kind-proposal-expired").to_string(),
         "outpost_journal_gap" => t!("notice-kind-outpost-journal-gap").to_string(),
+        "process_late" => t!("notice-kind-process-late").to_string(),
         other => other.to_string(),
     }
 }

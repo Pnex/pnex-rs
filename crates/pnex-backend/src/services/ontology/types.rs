@@ -426,6 +426,7 @@ async fn update_held(
         &scope,
         owner.as_deref(),
         (&input.def.description, &input.def.descriptions),
+        Some(&input.def),
         &input.def.properties,
     )
     .await?;
@@ -511,6 +512,7 @@ async fn extend_system(
         &scope,
         None,
         (&def.description, &def.descriptions),
+        None,
         &def.properties,
     )
     .await?;

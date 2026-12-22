@@ -14,12 +14,13 @@ use crate::components::badges::date_label;
 use crate::util::sleep;
 
 /// Kinds the app has a text for; any other shows a generic line.
-const KINDS: [&str; 5] = [
+const KINDS: [&str; 6] = [
     "proposal_request",
     "proposal_reminder",
     "proposal_escalated",
     "proposal_expired",
     "outpost_journal_gap",
+    "process_late",
 ];
 
 /// The notice's text, from its kind and its arguments.
@@ -37,8 +38,13 @@ fn text(n: &NoticeView) -> String {
         .and_then(serde_json::Value::as_str)
         .map(date_label)
         .unwrap_or_default();
+    let count = n
+        .args
+        .get("count")
+        .and_then(serde_json::Value::as_i64)
+        .unwrap_or_default();
     if KINDS.contains(&n.kind.as_str()) {
-        t!(&format!("notice-{}", n.kind.replace('_', "-")), title : arg("title"), due : due)
+        t!(&format!("notice-{}", n.kind.replace('_', "-")), title : arg("title"), due : due, count : count, state : arg("state"))
             .to_string()
     } else {
         t!("notice-other").to_string()

@@ -5,3 +5,5 @@ spec:
   decisions:
     - { from: asked, to: planned, automatic: true }
   due_hours: { asked: 48 }
+  remind:
+    asked: { kind: role, ref: admin }

@@ -30,6 +30,16 @@ fn complete(f: &PropertyFilter) -> bool {
         || !matches!(&f.value, Value::Null) && f.value != "" && f.value != serde_json::json!([""])
 }
 
+/// The filter of an address: `<property>:<value>`.
+pub(super) fn filter_of(address: &str) -> Option<PropertyFilter> {
+    let (key, value) = address.split_once(':')?;
+    Some(PropertyFilter {
+        key: key.into(),
+        op: FilterOp::Eq,
+        value: value.into(),
+    })
+}
+
 /// The query as run and as saved.
 pub(super) fn effective(base: &OntologyQuery, search: &str, label: &str) -> OntologyQuery {
     let text = |s: &str| Some(s.trim().to_string()).filter(|t| !t.is_empty());

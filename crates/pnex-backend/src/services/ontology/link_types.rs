@@ -154,6 +154,7 @@ async fn update_held(
         &scope,
         row.pack_key.as_deref(),
         (&input.def.description, &input.def.descriptions),
+        None,
         &input.def.attributes,
     )
     .await?;
