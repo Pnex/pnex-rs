@@ -209,8 +209,11 @@ async fn natural_keys_extensions_and_hierarchy() {
                 p["unique"] = json!(true);
             }
         }
-        let (st, e) = call(&server, "PUT", "/api/v1/ontology/types/organization", &env.alice, org,
-            Some(json!({"def": def, "expected_version": t["version"]}))).await;
+        let mut change = json!({"def": def, "expected_version": t["version"]});
+        let (st, plan) = call(&server, "POST", "/api/v1/ontology/types/organization/plan", &env.alice, org, Some(change.clone())).await;
+        assert_eq!(st, 200, "{plan}");
+        change["plan"] = plan["fingerprint"].clone();
+        let (st, e) = call(&server, "PUT", "/api/v1/ontology/types/organization", &env.alice, org, Some(change)).await;
         assert_eq!((st, e["error"].as_str()), (409, Some("ontology-unique-duplicates")), "{e}");
         assert_eq!(e["errors"]["args"]["values"], "11111111111");
 
