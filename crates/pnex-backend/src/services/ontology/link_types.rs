@@ -46,6 +46,12 @@ pub async fn create(
     if s.link_type(&def.key).is_some() {
         return Err(OntologyError::KeyTaken);
     }
+    // A link type made by hand starts as a draft; a pack's is published (D1447).
+    let mut def = def.clone();
+    if pack_key.is_none() && def.lifecycle.is_active() {
+        def.lifecycle = pnex_core::ontology::lifecycle::Lifecycle::Experimental;
+    }
+    let def = &def;
     def.check(&|k| s.knows(k))?;
     role_free(&s, def)?;
     link_types::ActiveModel {
@@ -105,6 +111,15 @@ async fn update_held(
     let s = schema(db, org_id).await?;
     if s.link_type(key).is_some_and(|l| l.system) {
         return Err(OntologyError::SystemReadOnly);
+    }
+    // A published link type never goes back to a draft (D1447).
+    if s.link_type(key)
+        .is_some_and(|l| !l.lifecycle.may_become(&input.def.lifecycle))
+    {
+        return Err(super::invalid(
+            "def.lifecycle",
+            pnex_core::err_codes::FIELD_INVALID,
+        ));
     }
     input.def.check(&|k| s.knows(k))?;
     role_free(&s, &input.def)?;
@@ -193,6 +208,14 @@ pub async fn delete(db: &DatabaseConnection, org_id: i64, key: &str) -> Result<(
         .await?;
     if used.is_some() {
         return Err(OntologyError::TypeInUse);
+    }
+    let def: LinkTypeDef =
+        serde_json::from_value(row.definition.clone()).map_err(|_| OntologyError::NotFound)?;
+    if !def.lifecycle.deletable(chrono::Utc::now().date_naive()) {
+        return Err(OntologyError::StillActive {
+            kind: "link_type",
+            key: key.to_string(),
+        });
     }
     link_types::Entity::delete_by_id(row.id).exec(db).await?;
     Ok(())

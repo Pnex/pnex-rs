@@ -1050,6 +1050,22 @@ async fn deploy_version(
     let graph: FlowGraph =
         serde_json::from_value(version.graph).map_err(|_| Error::InternalServerError)?;
     tracing::info!(flow_id = flow.id, version = version_number, "flow deployed");
+    let deprecated = match crate::services::ontology::schema(&ctx.db, flow.org_id).await {
+        Ok(s) => {
+            let nodes: Vec<serde_json::Value> = graph
+                .nodes
+                .iter()
+                .filter_map(|n| serde_json::to_value(n).ok())
+                .collect();
+            let types: Vec<_> = s.types.iter().map(|(d, _, _)| d).collect();
+            let links: Vec<_> = s.links.iter().map(|(d, _, _)| d).collect();
+            pnex_core::ontology::lifecycle::deprecated_in(&nodes, &types, &links)
+        }
+        Err(e) => {
+            tracing::warn!("deprecated definitions not read at deploy: {e}");
+            Vec::new()
+        }
+    };
     // Additive fields: stale notify references (non-blocking editor toast)
     // and tabs of OTHER flows isolated from the projection.
     let dto = FlowDeployResult {
@@ -1064,6 +1080,7 @@ async fn deploy_version(
             .filter(|s| s.flow_id == id)
             .collect(),
         skipped_tabs,
+        deprecated,
     };
     Ok(format::json(dto).into_response())
 }

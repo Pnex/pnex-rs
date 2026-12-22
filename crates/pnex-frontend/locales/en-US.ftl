@@ -1883,6 +1883,7 @@ flows-notify-template-vars-hint = Template variables become wireable input ancho
 flows-notify-trigger-hint = Required: the `trigger` input expects a boolean (e.g. from a logic function) — the notification is sent only while it is true.
 flows-deploy-stale-notify = { $count } stale notify reference(s) — redeploy after fixing channels/templates.
 flows-deploy-skipped-tabs = Deployed — { $count } tab(s) from other flows skipped: unreadable graph, rebuild or delete them.
+flows-deploy-deprecated = This flow uses what is deprecated: { $keys }. After the end date it can make nothing new with it. Open the page of the type to see what replaces it.
 
 # ─────────────── Functions registry (Automation group) ───────────────
 nav-functions = Functions
@@ -5266,6 +5267,16 @@ err-ontology-already-exists = This already exists (same type key, or the same li
 err-ontology-pack-key-taken = The organization already has its own { $keys }: the pack cannot replace them.
 err-ontology-version-conflict = Someone changed it in the meantime (version { $current }): reload, then redo your change.
 err-ontology-type-in-use = This type is still in use (live objects, references or links): archive them or remove the references first.
+err-ontology-retired = { $kind ->
+    [property] The property { $key } is blocked: it takes no new value. A value already there can still be corrected.
+    [link_type] The link type { $key } is blocked: it makes no new link.
+   *[other] The type { $key } is blocked: it makes no new object. Its objects can still be read and corrected.
+}
+err-ontology-still-active = { $kind ->
+    [property] The property { $key } is active: deprecate it with an end date, then remove it after that date.
+    [link_type] The link type { $key } is active: deprecate it with an end date, then delete it after that date.
+   *[other] The type { $key } is active: deprecate it with an end date, then delete it after that date.
+}
 err-ontology-asks-full = { $cap } actions asked by this account already wait for a person. Decide on them in To validate, then ask again.
 err-ontology-set-in-use = This object set is still used by { $names }. Choose another set there, or remove the choice, then delete it.
 err-ontology-type-breaking = This change would make stored values wrong: { $properties }. Say what becomes of them, then save again.
@@ -5654,6 +5665,22 @@ onto-type-color = Colour in a case graph
 onto-type-color-none = Family colour
 onto-type-color-n = Colour { $n }
 onto-type-color-help = The objects of this type take this colour in the graph of a case. Without one, they take the colour of their family.
+onto-life = Lifecycle
+onto-life-experimental = Experimental
+onto-life-active = Active
+onto-life-deprecated = Deprecated
+onto-life-blocked = Blocked
+onto-life-help = Experimental: you can still delete it. Active: deleting it is refused. Deprecated: everything works until the end date, with a warning.
+onto-life-no-draft = A published definition never becomes experimental again.
+onto-life-reason = Reason
+onto-life-ends-on = End date
+onto-life-replaced-by = Replaced by (key)
+onto-life-blocks-on = From { $date } on, nothing new: no object, no value, no link. Reading and correcting stay possible.
+onto-life-blocked-since = Blocked since { $date }: nothing new. Reading and correcting stay possible. You can now delete it.
+onto-life-note-deprecated = “{ $name }” is deprecated ({ $reason }). It is blocked from { $date } on.
+onto-life-note-blocked = “{ $name }” is blocked since { $date } ({ $reason }): it makes nothing new.
+onto-life-note-replaced = Use “{ $by }” instead.
+onto-prop-keep-active = Deprecate this property until its end date before you remove it.
 onto-write-role = Minimal role to write
 onto-role-member = Member
 onto-role-admin = Admin

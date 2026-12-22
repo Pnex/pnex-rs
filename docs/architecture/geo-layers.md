@@ -280,6 +280,8 @@ Exemple d'un relief dans un bucket privé (`POST /api/v1/geo/providers`) :
 
 L'archive doit être au format Mapterhorn : tuiles de 512 pixels, encodage Terrarium. Un TileJSON doit donner son `encoding`.
 
+L'archive mondiale se télécharge à l'adresse <https://download.mapterhorn.com/planet.pmtiles> (355 Go, fichier du 2026-09-11).
+
 Formats proposés :
 
 | Format | Lecteur |
@@ -308,7 +310,7 @@ Chaque licence doit être vérifiée dans `deny.toml` avant l'ajout.
 - Mode `proxied` d'un fond (le backend relaie style et tuiles).
 - Webview Android : tuiles cross-origin par `addProtocol` et le pont Rust.
 - Globe 3D : vérifier la webview Android et le desktop Linux (WebKitGTK).
-- Relief : copier l'archive sur le S3 de PneX, puis mesurer la latence d'une tuile à travers le backend.
+- Relief : copier l'archive mondiale (<https://download.mapterhorn.com/planet.pmtiles>) sur le S3 de PneX, puis mesurer la latence d'une tuile à travers le backend.
 - Questions de Shan sur le Globe 3D : même vue dans la carte d'un dossier d'enquête, modèles 3D de monuments (GLB de la médiathèque, placés sur un objet de l'ontologie), export vidéo d'un trajet.
 - Questions de Shan : raster (GeoTIFF et COG), OGC API – Features en lecture, plafonds par tier, lien d'une feature à un objet (D177, D179), lecteurs comme nœud de flow.
 - Routage : seulement le profil `car` sur l'instance GraphHopper de référence. Tester tous les profils et une couverture monde après le déploiement complet.

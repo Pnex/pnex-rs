@@ -50,6 +50,17 @@ pub(super) fn deploy_action(
                     if skipped > 0 {
                         toasts::info(t!("flows-deploy-skipped-tabs", count: skipped).to_string());
                     }
+                    // Deprecated types, properties or links named by the flow (D1447): it
+                    // runs, but it will make nothing new with them after their end date.
+                    if !deployed.deprecated.is_empty() {
+                        let keys = deployed
+                            .deprecated
+                            .iter()
+                            .map(|u| format!("{} ({})", u.key, u.ends_on))
+                            .collect::<Vec<_>>()
+                            .join(", ");
+                        toasts::info(t!("flows-deploy-deprecated", keys: keys).to_string());
+                    }
                     on_changed.call(());
                     reload_meta.with_mut(|r| *r += 1);
                     propose_deploy.set(None);

@@ -16,6 +16,7 @@ use crate::components::crud::layout::{ListLayout, DANGER_BTN};
 use crate::components::crud::pager::{page_slice, ListPager};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
+use crate::components::ontology::lifecycle::{state_label, LifecycleField};
 use crate::components::ontology::{
     field_errors, icon_of, link_label, type_label, type_label_of, TypeIcon,
 };
@@ -166,12 +167,21 @@ pub fn LinkTypesTab(tabs: Element) -> Element {
     let mut delete_link = use_signal(|| None::<String>);
     let mut new_link = use_signal(|| false);
     let mut shown = use_signal(|| None::<LinkTypeView>);
+    let mut life = use_signal(|| None::<LinkTypeView>);
     let known: Vec<ObjectTypeView> = types.read().clone().unwrap_or_default();
     let columns = vec![
         Column::new(t!("onto-col-type").to_string(), |l: &LinkTypeView| {
+            let state = (!l.def.lifecycle.is_active()).then(|| state_label(&l.def.lifecycle));
             rsx! {
                 span { class: "font-medium text-gray-900", {link_label(Some(&l.def), &l.def.key, false)} }
                 code { class: "ml-2 text-xs text-gray-500", "{l.def.key}" }
+                if let Some(state) = state {
+                    span {
+                        class: "ml-2 rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-600",
+                        "data-testid": "onto-link-life",
+                        "{state}"
+                    }
+                }
             }
         }),
         Column::new(t!("onto-col-ends").to_string(), move |l: &LinkTypeView| {
@@ -194,6 +204,7 @@ pub fn LinkTypesTab(tabs: Element) -> Element {
                 .iter()
                 .any(|a| matches!(a.kind, PropertyKind::Enum { .. }));
             let view = l.clone();
+            let life_view = l.clone();
             rsx! {
                 if system {
                     span { class: "rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-600", {t!("onto-system")} }
@@ -205,6 +216,12 @@ pub fn LinkTypesTab(tabs: Element) -> Element {
                             onclick: move |_| shown.set(Some(view.clone())),
                             {t!("onto-link-values")}
                         }
+                    }
+                    button {
+                        class: "text-xs text-gray-700 hover:underline",
+                        "data-testid": "onto-link-life-edit",
+                        onclick: move |_| life.set(Some(life_view.clone())),
+                        {t!("onto-life")}
                     }
                     DeleteButton { value: key, on_delete: move |k| delete_link.set(Some(k)) }
                 }
@@ -250,6 +267,16 @@ pub fn LinkTypesTab(tabs: Element) -> Element {
                 on_close: move |_| shown.set(None),
                 on_saved: move |_| {
                     shown.set(None);
+                    reload.with_mut(|r| *r += 1);
+                },
+            }
+        }
+        if let Some(view) = life() {
+            LinkLifeForm {
+                view,
+                on_close: move |_| life.set(None),
+                on_saved: move |_| {
+                    life.set(None);
                     reload.with_mut(|r| *r += 1);
                 },
             }
@@ -339,6 +366,7 @@ fn LinkTypeForm(
                 _ => None,
             },
             attributes: Vec::new(),
+            lifecycle: Default::default(),
         };
         busy.set(true);
         spawn(async move {
@@ -533,6 +561,50 @@ fn LinkValuesForm(view: LinkTypeView, on_close: Callback<()>, on_saved: Callback
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/// The lifecycle of a link type (D1447): publish, deprecate, give an end date.
+#[component]
+fn LinkLifeForm(view: LinkTypeView, on_close: Callback<()>, on_saved: Callback<()>) -> Element {
+    let mut def = use_signal(|| view.def.clone());
+    let mut busy = use_signal(|| false);
+    let version = view.version;
+    let on_submit = move |_| {
+        let input = pnex_core::ontology::api::LinkTypeInput {
+            def: def(),
+            expected_version: Some(version),
+            conversions: Vec::new(),
+        };
+        busy.set(true);
+        spawn(async move {
+            let res = api::ontology::update_link_type(&input.def.key, &input).await;
+            busy.set(false);
+            match res {
+                Ok(_) => on_saved.call(()),
+                Err(e) => toasts::error(e),
+            }
+        });
+    };
+    rsx! {
+        FormDialog {
+            title: format!(
+                "{} — {}",
+                t!("onto-life"),
+                link_label(Some(&view.def), &view.def.key, false),
+            ),
+            submit_label: t!("common-save").to_string(),
+            busy: busy(),
+            valid: true,
+            on_close: move |_| on_close.call(()),
+            on_submit,
+            LifecycleField {
+                id: "link-life",
+                value: def.read().lifecycle.clone(),
+                saved: view.def.lifecycle.clone(),
+                on_change: move |l| def.with_mut(|d| d.lifecycle = l),
             }
         }
     }

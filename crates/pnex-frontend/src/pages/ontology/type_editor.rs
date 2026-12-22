@@ -8,6 +8,7 @@ use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::ontology::api::{ObjectTypeInput, ObjectTypeView};
 use pnex_core::ontology::conversion::{BreakReason, Breaking, Conversion};
+use pnex_core::ontology::lifecycle::Lifecycle;
 use pnex_core::ontology::schema::DESCRIPTION_MAX;
 use pnex_core::ontology::type_plan::TypePlan;
 use pnex_core::ontology::{ObjectTypeDef, PropertyDef, PropertyKind, TypeSet, WriteRole};
@@ -18,6 +19,7 @@ use crate::api;
 use crate::app::Route;
 use crate::components::confirm::ConfirmDialog;
 use crate::components::crud::layout::{ListLayout, DANGER_BTN, PRIMARY_BTN};
+use crate::components::ontology::lifecycle::LifecycleField;
 use crate::components::ontology::type_plan::{LockDialog, LockNote, PlanDialog};
 use crate::components::ontology::{field_errors, type_label, TypeIcon, ICON_NAMES};
 use crate::components::ui::BTN_SECONDARY_SM;
@@ -65,6 +67,7 @@ fn blank(key: &str) -> ObjectTypeDef {
         times: Default::default(),
         never_linked_to: Vec::new(),
         clues: Vec::new(),
+        lifecycle: Lifecycle::Experimental,
     }
 }
 
@@ -92,6 +95,7 @@ pub(super) fn blank_property() -> PropertyDef {
         final_of: None,
         final_by: None,
         input_of: None,
+        lifecycle: Lifecycle::Active,
     }
 }
 
@@ -181,6 +185,10 @@ fn Editor(
         let t = initial.as_ref().map(|t| t.def.properties.clone());
         move || t.unwrap_or_default()
     });
+    let mut stored_life = use_signal({
+        let l = initial.as_ref().map(|t| t.def.lifecycle.clone());
+        move || l.unwrap_or(Lifecycle::Experimental)
+    });
     let mut version = use_signal({
         let v = initial.as_ref().map(|t| t.version).unwrap_or(0);
         move || v
@@ -240,6 +248,7 @@ fn Editor(
                 Ok(v) => {
                     version.set(v.version);
                     stored.set(v.def.properties.clone());
+                    stored_life.set(v.def.lifecycle.clone());
                     breaking.set(Vec::new());
                     conversions.set(Vec::new());
                     plan.set(None);
@@ -411,6 +420,24 @@ fn Editor(
                                 }
                             }
                             ColorField { def }
+                            LifecycleField {
+                                id: "type-life",
+                                value: def.read().lifecycle.clone(),
+                                saved: stored_life(),
+                                on_change: move |l: Lifecycle| {
+                                    def.with_mut(|d| {
+                                        // Publishing a type publishes its draft properties.
+                                        if d.lifecycle == Lifecycle::Experimental && l.is_active() {
+                                            for p in &mut d.properties {
+                                                if p.lifecycle == Lifecycle::Experimental {
+                                                    p.lifecycle = Lifecycle::Active;
+                                                }
+                                            }
+                                        }
+                                        d.lifecycle = l;
+                                    })
+                                },
+                            }
                             div {
                                 label { class: LABEL, {t!("onto-write-role")} }
                                 select {
@@ -466,7 +493,14 @@ fn Editor(
                             class: "ml-auto px-3 py-1 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50",
                             "data-testid": "onto-add-property",
                             onclick: move |_| {
-                                def.with_mut(|d| { d.properties.push(blank_property()) });
+                                def.with_mut(|d| {
+                                    // A property added by hand starts as a draft (D1447).
+                                    d.properties
+                                        .push(PropertyDef {
+                                            lifecycle: Lifecycle::Experimental,
+                                            ..blank_property()
+                                        })
+                                });
                             },
                             {t!("onto-add-property")}
                         }
@@ -479,6 +513,8 @@ fn Editor(
                             key: "{i}",
                             index: i,
                             def,
+                            stored: stored(),
+                            draft_type: stored_life() == Lifecycle::Experimental,
                             choices: choices.clone(),
                         }
                     }
@@ -765,11 +801,22 @@ fn SetChoice(
 fn PropertyRow(
     index: usize,
     def: Signal<ObjectTypeDef>,
+    stored: Vec<PropertyDef>,
+    draft_type: bool,
     choices: Vec<(String, String)>,
 ) -> Element {
     let Some(p) = def.read().properties.get(index).cloned() else {
         return rsx! {};
     };
+    // A stored property of a published type leaves only as a draft or once blocked (D1447).
+    let saved = stored
+        .iter()
+        .find(|s| s.key == p.key)
+        .map(|s| s.lifecycle.clone());
+    let keep = !draft_type
+        && saved
+            .as_ref()
+            .is_some_and(|l| !l.deletable(crate::components::ontology::lifecycle::today()));
     let mut edit = move |f: Box<dyn FnOnce(&mut PropertyDef)>| {
         def.with_mut(|d| {
             if let Some(p) = d.properties.get_mut(index) {
@@ -851,7 +898,14 @@ fn PropertyRow(
                         {t!("onto-unique")}
                     }
                     button {
-                        class: "ml-auto text-xs text-red-700 hover:underline",
+                        class: "ml-auto text-xs text-red-700 hover:underline disabled:text-gray-400 disabled:no-underline",
+                        disabled: keep,
+                        title:
+                        if keep {
+                            t!("onto-prop-keep-active").to_string()
+                        } else {
+                            String::new()
+                        },
                         onclick: move |_| {
                             def.write().properties.remove(index);
                         },
@@ -875,6 +929,12 @@ fn PropertyRow(
                         }),
                     );
                 },
+            }
+            LifecycleField {
+                id: "prop-life-{index}",
+                value: p.lifecycle.clone(),
+                saved: saved.unwrap_or(Lifecycle::Experimental),
+                on_change: move |l| edit(Box::new(move |p| p.lifecycle = l)),
             }
             KindConfig {
                 prop: p.clone(),
@@ -1194,6 +1254,7 @@ mod display_tests {
     #[test]
     fn enum_texts_and_colours_follow_the_values() {
         let mut p = PropertyDef {
+            lifecycle: Default::default(),
             key: "status".into(),
             name: String::new(),
             names: Default::default(),

@@ -9,6 +9,7 @@ pub mod filter_row;
 pub mod gallery;
 pub mod graph_view;
 pub mod hierarchy;
+pub mod lifecycle;
 pub mod object_key;
 pub mod object_link;
 pub mod open_case;

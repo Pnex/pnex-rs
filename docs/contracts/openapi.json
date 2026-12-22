@@ -10013,6 +10013,28 @@
         ],
         "type": "string"
       },
+      "DeprecatedUse": {
+        "description": "A deprecated or blocked definition a flow names (D1447): told at deploy, never refused.",
+        "properties": {
+          "ends_on": {
+            "format": "date",
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "description": "`type`, `property` (key `<type>.<property>`) or `link_type`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "ends_on"
+        ],
+        "type": "object"
+      },
       "DetectQuery": {
         "description": "Detection request (K30): RFC 3339 bounds, defaulting like signals.",
         "properties": {
@@ -12816,6 +12838,13 @@
           },
           {
             "properties": {
+              "deprecated": {
+                "description": "Deprecated or blocked types, properties and link types the flow names (D1447).",
+                "items": {
+                  "$ref": "#/components/schemas/DeprecatedUse"
+                },
+                "type": "array"
+              },
               "skipped_tabs": {
                 "description": "Tabs of other flows isolated from the artifact.",
                 "items": {
@@ -12833,7 +12862,8 @@
             },
             "required": [
               "stale_notify_nodes",
-              "skipped_tabs"
+              "skipped_tabs",
+              "deprecated"
             ],
             "type": "object"
           }
@@ -17138,6 +17168,71 @@
         ],
         "type": "object"
       },
+      "Lifecycle": {
+        "oneOf": [
+          {
+            "description": "A draft: it may still be deleted.",
+            "properties": {
+              "state": {
+                "enum": [
+                  "experimental"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "state"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "In use: deleting it is refused.",
+            "properties": {
+              "state": {
+                "enum": [
+                  "active"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "state"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "Everything works, with a warning; from `ends_on` on, nothing new is created with it.",
+            "properties": {
+              "ends_on": {
+                "format": "date",
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "replaced_by": {
+                "description": "The key of what replaces it.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "deprecated"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "reason",
+              "ends_on",
+              "state"
+            ],
+            "type": "object"
+          }
+        ]
+      },
       "LineageDirection": {
         "description": "Which side of the object a neighbor is on.",
         "enum": [
@@ -17431,6 +17526,10 @@
           },
           "key": {
             "type": "string"
+          },
+          "lifecycle": {
+            "$ref": "#/components/schemas/Lifecycle",
+            "description": "Where it is in its life (ontology.md D1447); none = active."
           },
           "member_only": {
             "description": "A judgement only a member writes, from a case that holds the\nsource: never an import, a service or the assistant\n(markets-research.md D742, a market move attributed to a cause).",
@@ -22741,6 +22840,10 @@
           "key": {
             "description": "`[a-z][a-z0-9_]*`, unique per org; system keys are reserved.",
             "type": "string"
+          },
+          "lifecycle": {
+            "$ref": "#/components/schemas/Lifecycle",
+            "description": "Where it is in its life (ontology.md D1447); none = active."
           },
           "may_be_contained_in": {
             "description": "Types this one may be contained in; `None` = never contained."
@@ -34257,6 +34360,10 @@
                   "type": "string"
                 },
                 "type": "object"
+              },
+              "lifecycle": {
+                "$ref": "#/components/schemas/Lifecycle",
+                "description": "Where it is in its life (ontology.md D1447); none = active."
               },
               "name": {
                 "type": "string"
@@ -102318,7 +102425,7 @@
                 }
               }
             },
-            "description": "`ontology-type-in-use`, `ontology-system-read-only`"
+            "description": "`ontology-type-in-use`, `ontology-system-read-only`, `ontology-still-active` (args.kind, args.key): only an experimental or a blocked link type is deleted"
           }
         },
         "security": [
@@ -102523,7 +102630,7 @@
                 }
               }
             },
-            "description": "`ontology-link-cardinality` (an open link already takes this place), `ontology-identity-conflict` (`same_as` and `different_from` would contradict each other), `ontology-identity-person` (only a person may write this `same_as`), `ontology-already-exists`, `ontology-erased` (an end was erased), `prospecting-opposed`"
+            "description": "`ontology-retired` (args.kind, args.key): the link type is blocked, `ontology-link-cardinality` (an open link already takes this place), `ontology-identity-conflict` (`same_as` and `different_from` would contradict each other), `ontology-identity-person` (only a person may write this `same_as`), `ontology-already-exists`, `ontology-erased` (an end was erased), `prospecting-opposed`"
           }
         },
         "security": [
@@ -103606,7 +103713,15 @@
                 }
               }
             },
-            "description": "Created"
+            "description": "Created",
+            "headers": {
+              "Sunset": {
+                "description": "The type is deprecated: from this date on it makes no new object (RFC 8594)",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -103656,7 +103771,7 @@
                 }
               }
             },
-            "description": "`ontology-system-read-only`, `ontology-transition-refused` (args.property, args.to): the type declares initial values and this is not one"
+            "description": "`ontology-system-read-only`, `ontology-transition-refused` (args.property, args.to): the type declares initial values and this is not one, `ontology-retired` (args.kind, args.key): the type or a property is blocked"
           }
         },
         "security": [
@@ -103962,7 +104077,7 @@
                 }
               }
             },
-            "description": "`ontology-version-conflict` (args.current), `ontology-system-read-only`, `ontology-erased` (an erased object is a read-only shell), `ontology-transition-refused` (args.property, args.from, args.to): no declared transition goes there, or `proposal-decided`: the same change was refused on this version"
+            "description": "`ontology-retired` (args.kind, args.key): a first value in a blocked property, `ontology-version-conflict` (args.current), `ontology-system-read-only`, `ontology-erased` (an erased object is a read-only shell), `ontology-transition-refused` (args.property, args.from, args.to): no declared transition goes there, or `proposal-decided`: the same change was refused on this version"
           }
         },
         "security": [
@@ -108359,7 +108474,7 @@
                 }
               }
             },
-            "description": "`ontology-type-in-use`, `ontology-type-locked`, `ontology-system-read-only`"
+            "description": "`ontology-type-in-use`, `ontology-type-locked`, `ontology-system-read-only`, `ontology-still-active` (args.kind, args.key): only an experimental or a blocked type is deleted"
           }
         },
         "security": [
@@ -108542,7 +108657,7 @@
                 }
               }
             },
-            "description": "`ontology-version-conflict` (args.current = current version), `ontology-type-breaking` (args.breaking: property, reason, count, examples), `ontology-type-plan-required`, `ontology-type-plan-stale`, `ontology-type-person` (it breaks a dependent and the caller is not a person), `ontology-type-locked` (args.types, args.reason), `ontology-system-read-only`"
+            "description": "`ontology-still-active` (args.kind = property, args.key): an active or deprecated property removed before its end date, `ontology-version-conflict` (args.current = current version), `ontology-type-breaking` (args.breaking: property, reason, count, examples), `ontology-type-plan-required`, `ontology-type-plan-stale`, `ontology-type-person` (it breaks a dependent and the caller is not a person), `ontology-type-locked` (args.types, args.reason), `ontology-system-read-only`"
           }
         },
         "security": [

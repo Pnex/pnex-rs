@@ -18,6 +18,7 @@ pub mod flow;
 pub mod graph;
 pub mod import;
 pub mod layout;
+pub mod lifecycle;
 pub mod meaning;
 pub mod money;
 pub mod object_set;
@@ -181,6 +182,9 @@ pub struct ObjectTypeDef {
     /// (ontology.md D1405): read by the flow node `identity_match`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub clues: Vec<clue::Clue>,
+    /// Where it is in its life (ontology.md D1447); none = active.
+    #[serde(default, skip_serializing_if = "lifecycle::Lifecycle::is_active")]
+    pub lifecycle: lifecycle::Lifecycle,
 }
 
 /// Properties holding the dates of a fact (D915). A read at an instant
@@ -275,6 +279,9 @@ pub struct LinkTypeDef {
     /// per pair whichever end it is written from, and a query follows it from either end.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub symmetric: bool,
+    /// Where it is in its life (ontology.md D1447); none = active.
+    #[serde(default, skip_serializing_if = "lifecycle::Lifecycle::is_active")]
+    pub lifecycle: lifecycle::Lifecycle,
     /// The link points at what proves its source (external-apps.md
     /// D437): followed by `GET /objects/{id}/evidence`, and given the
     /// pieces of a web proof sealed on its target.
@@ -416,6 +423,7 @@ impl ObjectTypeDef {
         if self.system {
             return Err(("system".into(), FIELD_INVALID.into()));
         }
+        self.lifecycle.check("lifecycle")?;
         check_set("may_contain", &self.may_contain, known)?;
         check_set("may_be_contained_in", &self.may_be_contained_in, known)?;
         if self.never_linked_to.iter().any(|k| !schema::valid_key(k)) {
@@ -491,6 +499,7 @@ impl LinkTypeDef {
             return Err(("key".into(), FIELD_INVALID.into()));
         }
         check_name("name", &self.name)?;
+        self.lifecycle.check("lifecycle")?;
         schema::check_description("description", &self.description, &self.descriptions)?;
         if self.inverse_name.chars().count() > schema::NAME_MAX {
             return Err((
@@ -530,6 +539,7 @@ impl LinkTypeDef {
 pub fn system_object_types() -> Vec<ObjectTypeDef> {
     // Business objects: stored in a folder, contain nothing.
     let leaf = |key: &str| ObjectTypeDef {
+        lifecycle: Default::default(),
         names: Default::default(),
         description: String::new(),
         descriptions: Default::default(),
@@ -624,6 +634,7 @@ fn event_properties() -> Vec<PropertyDef> {
 
 fn prop(key: &str, kind: PropertyKind) -> PropertyDef {
     PropertyDef {
+        lifecycle: Default::default(),
         names: Default::default(),
         description: String::new(),
         descriptions: Default::default(),
@@ -813,6 +824,7 @@ pub fn pose_valid(raw: &str) -> bool {
 /// The system link types.
 pub fn system_link_types() -> Vec<LinkTypeDef> {
     let text = |key: &str| PropertyDef {
+        lifecycle: Default::default(),
         names: Default::default(),
         description: String::new(),
         descriptions: Default::default(),
@@ -837,6 +849,7 @@ pub fn system_link_types() -> Vec<LinkTypeDef> {
         input_of: None,
     };
     let link = |key: &str, from: TypeSet, to: TypeSet| LinkTypeDef {
+        lifecycle: Default::default(),
         inverse_names: Default::default(),
         names: Default::default(),
         description: String::new(),
