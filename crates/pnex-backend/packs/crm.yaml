@@ -65,7 +65,7 @@
 key: crm
 name: Sales follow-up
 names: {fr: "Suivi commercial"}
-version: "4.14.0"
+version: "4.15.0"
 requires: [prospecting_b2b, watch]
 description: "Opportunities of an account, their stages and qualification, the people involved, activities and follow-up plans, a morning digest. Questions: which opportunities had no activity for two weeks? What is due today? Which criteria are missing on this opportunity?"
 descriptions: {fr: "Les opportunités d'un compte, leurs étapes et leur qualification, les personnes impliquées, les activités et les plans de relance, un digest du matin. Questions : quelles opportunités n'ont eu aucune activité depuis deux semaines ? Qu'y a-t-il à faire aujourd'hui ? Quels critères manquent sur cette opportunité ?"}
@@ -680,6 +680,10 @@ constraints:
     kind: enum
     values: [trade_show, buying_group, inbound, outbound, referral, network, other]
     labels: {trade_show: {fr: "Salon", en: "Trade show"}, buying_group: {fr: "Groupement", en: "Buying group"}, inbound: {fr: "Entrant", en: "Inbound"}, outbound: {fr: "Sortant", en: "Outbound"}, referral: {fr: "Recommandation", en: "Referral"}, network: {fr: "Réseau", en: "Network"}, other: {fr: "Autre", en: "Other"}}
+# missing_criteria was one text; each value is now an item of a list (D1445).
+conversions:
+  "type:opportunity":
+    - { property: missing_criteria, op: cast, separator: "\n" }
 types:
   - key: opportunity
     name: Opportunity
@@ -721,7 +725,7 @@ types:
         labels: {price: {fr: "Prix", en: "Price"}, competitor: {fr: "Concurrent", en: "Competitor"}, no_budget: {fr: "Pas de budget", en: "No budget"}, no_decision: {fr: "Pas de décision", en: "No decision"}, timing: {fr: "Calendrier", en: "Timing"}, other: {fr: "Autre", en: "Other"}}
       - { key: loss_reason, name: Reason lost, names: {fr: "Motif de perte"}, kind: text, max_len: 1000 }
       - { key: last_activity, name: Last activity, names: {fr: "Dernière activité"}, description: "Time of the latest activity done on the opportunity, written by a flow. An opportunity with no activity yet starts from the day it entered its stage.", descriptions: {fr: "Heure de la dernière activité faite sur l'opportunité, écrite par un flow. Une opportunité sans activité part du jour de son entrée dans l'étape."}, kind: date_time }
-      - { key: missing_criteria, name: Missing criteria, names: {fr: "Critères manquants"}, description: "Active criteria required up to the current stage and not valid yet, one per line, written by a flow. Empty means nothing is missing.", descriptions: {fr: "Critères actifs exigés jusqu'à l'étape actuelle et pas encore valides, un par ligne, écrits par un flow. Vide : rien ne manque."}, kind: text, max_len: 2000 }
+      - { key: missing_criteria, name: Missing criteria, names: {fr: "Critères manquants"}, description: "Active criteria required up to the current stage and not valid yet, written by a flow. Empty means nothing is missing.", descriptions: {fr: "Critères actifs exigés jusqu'à l'étape actuelle et pas encore valides, écrits par un flow. Vide : rien ne manque."}, kind: text, max_len: 2000, many: true }
       - { key: follow_up_started_on, name: Follow-up started on, names: {fr: "Relances lancées le"}, description: "Day the follow-up plan started for the opportunity, written by a flow. Empty means the plan has not started.", descriptions: {fr: "Jour où le plan de relance a démarré pour l'opportunité, écrit par un flow. Vide : le plan n'a pas démarré."}, kind: date }
       # Written by the convert flow (`lead:<lead id>`): a second convert finds it.
       - { key: ref, name: Key, names: {fr: "Clé"}, description: "Technical key written by the conversion of a lead (lead:<id>). Not a number to show a customer.", descriptions: {fr: "Clé technique écrite par la conversion d'une piste (lead:<id>). Pas un numéro à montrer à un client."}, kind: text, max_len: 255, unique: true }
@@ -1119,12 +1123,12 @@ functions:
               props = c.get("properties", {})
               if props.get("active") == False:
                   continue
-              if rank(props.get("stage", "")) <= stage and c["id"] not in valid:
+              # A list holds a value once (D1445): two criteria may share a title.
+              if rank(props.get("stage", "")) <= stage and c["id"] not in valid and c["title"] not in missing:
                   missing.append(c["title"])
-          text = "\n".join(missing)
-          if text == (p.get("missing_criteria", "") or ""):
+          if missing == (p.get("missing_criteria") or []):
               return None
-          return {"payload": {"missing_criteria": text}, "object_id": msg["object"]["id"]}
+          return {"payload": {"missing_criteria": missing}, "object_id": msg["object"]["id"]}
   - name: crm_draft_prep
     language: starlark
     description: An activity to draft, its instruction and context for the model, the activity kept aside.

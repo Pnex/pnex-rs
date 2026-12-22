@@ -8077,6 +8077,13 @@
           "property": {
             "type": "string"
           },
+          "separator": {
+            "description": "`cast` onto a list only: the text between two values (`\",\"`, `\"\\n\"`).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "to": {
             "description": "`move` only: the property that receives the value.",
             "type": [
@@ -12449,7 +12456,9 @@
           "starts_with",
           "exists",
           "missing",
-          "in"
+          "in",
+          "contains_any",
+          "contains_all"
         ],
         "type": "string"
       },
@@ -34371,6 +34380,10 @@
               "lifecycle": {
                 "$ref": "#/components/schemas/Lifecycle",
                 "description": "Where it is in its life (ontology.md D1447); none = active."
+              },
+              "many": {
+                "description": "A list of values of its kind (ontology.md D1445): text, number, date, enum or url.\nThe order is kept and a value appears once.",
+                "type": "boolean"
               },
               "name": {
                 "type": "string"

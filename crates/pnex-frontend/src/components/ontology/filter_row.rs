@@ -8,7 +8,7 @@ use serde_json::Value;
 
 use crate::components::ui::{BTN_SECONDARY_SM, INPUT};
 
-const OPS: [(FilterOp, &str); 11] = [
+const OPS: [(FilterOp, &str); 13] = [
     (FilterOp::Eq, "eq"),
     (FilterOp::Ne, "ne"),
     (FilterOp::Lt, "lt"),
@@ -18,6 +18,8 @@ const OPS: [(FilterOp, &str); 11] = [
     (FilterOp::Contains, "contains"),
     (FilterOp::StartsWith, "starts_with"),
     (FilterOp::In, "in"),
+    (FilterOp::ContainsAny, "contains_any"),
+    (FilterOp::ContainsAll, "contains_all"),
     (FilterOp::Exists, "exists"),
     (FilterOp::Missing, "missing"),
 ];
@@ -33,6 +35,8 @@ fn op_label(op: FilterOp) -> String {
         FilterOp::Contains => t!("apps-op-contains").to_string(),
         FilterOp::StartsWith => t!("apps-op-starts-with").to_string(),
         FilterOp::In => t!("apps-op-in").to_string(),
+        FilterOp::ContainsAny => t!("apps-op-contains-any").to_string(),
+        FilterOp::ContainsAll => t!("apps-op-contains-all").to_string(),
         FilterOp::Exists => t!("apps-op-exists").to_string(),
         FilterOp::Missing => t!("apps-op-missing").to_string(),
     }
@@ -54,7 +58,7 @@ fn value_text(v: &Value) -> String {
 
 fn value_of(op: FilterOp, text: &str) -> Value {
     match op {
-        FilterOp::In => Value::Array(
+        FilterOp::In | FilterOp::ContainsAny | FilterOp::ContainsAll => Value::Array(
             text.split(',')
                 .map(|s| Value::String(s.trim().to_string()))
                 .collect(),

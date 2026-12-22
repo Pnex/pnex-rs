@@ -104,6 +104,14 @@ impl PropertyKind {
         matches!(self, Self::Series { .. } | Self::Events { .. })
     }
 
+    /// The kinds a list property may hold (D1445).
+    pub fn listable(&self) -> bool {
+        matches!(
+            self,
+            Self::Text { .. } | Self::Number { .. } | Self::Date | Self::Enum { .. } | Self::Url
+        )
+    }
+
     pub fn wire(&self) -> &'static str {
         match self {
             Self::Text { .. } => "text",
@@ -206,6 +214,10 @@ pub struct PropertyDef {
     /// from it when the pack is read.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub constraint: Option<String>,
+    /// A list of values of its kind (ontology.md D1445): text, number, date, enum or url.
+    /// The order is kept and a value appears once.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub many: bool,
     /// Text only: this property holds the final text of the sibling text property an AI
     /// writes (proposals.md D1136). The two values form a revision.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -590,6 +602,8 @@ impl<'de> Deserialize<'de> for PropertyDef {
             #[serde(default)]
             constraint: Option<String>,
             #[serde(default)]
+            many: bool,
+            #[serde(default)]
             required: bool,
             #[serde(default)]
             unique: bool,
@@ -702,6 +716,7 @@ impl<'de> Deserialize<'de> for PropertyDef {
         Ok(Self {
             lifecycle: h.lifecycle,
             constraint: h.constraint,
+            many: h.many,
             key: h.key,
             name: h.name,
             names: h.names,
@@ -822,6 +837,17 @@ pub fn check_defs(
         }
         if d.normalize.is_some() && !matches!(d.kind, PropertyKind::Text { .. }) {
             return Err(err(at("normalize"), FIELD_INVALID));
+        }
+        // A list holds plain values: one with its own date or source is a linked object (D1445).
+        if d.many
+            && (!d.kind.listable()
+                || d.unique
+                || d.normalize_by.is_some()
+                || !d.transitions.is_empty()
+                || d.final_of.is_some()
+                || d.input_of.is_some())
+        {
+            return Err(err(at("many"), FIELD_INVALID));
         }
         if d.kind.is_temporal() && d.required {
             return Err(err(at("required"), FIELD_INVALID));
@@ -1020,6 +1046,59 @@ pub fn normalize_filters(defs: &[PropertyDef], filters: &mut [super::api::Proper
     }
 }
 
+/// Most values a list property holds (D1445).
+pub const LIST_MAX: usize = 100;
+
+/// A filter on a list property (D1445) asks whether it holds one or all of the
+/// values (`contains_any`, `contains_all`), or whether it has values at all;
+/// those two operators mean nothing on another property. The values take the
+/// stored form, so a number typed in a form finds the number. Refused: (field, token).
+pub fn list_filter<'a>(
+    mut defs: impl Iterator<Item = &'a PropertyDef>,
+    f: &mut super::api::PropertyFilter,
+) -> Result<(), (&'static str, &'static str)> {
+    use super::api::FilterOp;
+    let invalid = crate::err_codes::FIELD_INVALID;
+    let on_list = matches!(f.op, FilterOp::ContainsAny | FilterOp::ContainsAll);
+    let Some(d) = defs.find(|d| d.key == f.key) else {
+        return if on_list {
+            Err(("key", invalid))
+        } else {
+            Ok(())
+        };
+    };
+    match (d.many, on_list) {
+        (false, false) => return Ok(()),
+        (true, false) if matches!(f.op, FilterOp::Exists | FilterOp::Missing) => return Ok(()),
+        (true, true) => {}
+        _ => return Err(("op", invalid)),
+    }
+    let one = PropertyDef {
+        many: false,
+        ..d.clone()
+    };
+    let Some(values) = f
+        .value
+        .as_array_mut()
+        .filter(|a| !a.is_empty() && a.len() <= 500)
+    else {
+        return Err(("value", invalid));
+    };
+    for v in values.iter_mut() {
+        if let (PropertyKind::Number { .. }, Some(n)) = (
+            &d.kind,
+            v.as_str().and_then(|s| s.trim().parse::<f64>().ok()),
+        ) {
+            *v = serde_json::json!(n);
+        }
+        // A value that cannot take the stored form matches nothing.
+        if let Ok(stored) = check_value(&one, v) {
+            *v = stored;
+        }
+    }
+    Ok(())
+}
+
 /// Puts the value of a filter on a money property into its stored form. A
 /// bare number has no currency and a text operator no meaning there: refused
 /// (field, token), or the filter would match nothing without a word.
@@ -1080,6 +1159,25 @@ pub fn valid_http_url(s: &str) -> bool {
 
 fn check_value(d: &PropertyDef, v: &Value) -> Result<Value, String> {
     let invalid = || FIELD_INVALID.to_string();
+    if d.many {
+        let items = v.as_array().ok_or_else(invalid)?;
+        if items.len() > LIST_MAX {
+            return Err(format!("{FIELD_MAX_LENGTH}:{LIST_MAX}"));
+        }
+        let one = PropertyDef {
+            many: false,
+            ..d.clone()
+        };
+        let mut out: Vec<Value> = Vec::with_capacity(items.len());
+        for item in items {
+            let item = check_value(&one, item)?;
+            if out.contains(&item) {
+                return Err("duplicate".to_string());
+            }
+            out.push(item);
+        }
+        return Ok(Value::Array(out));
+    }
     // D1056: a phone number with the country it was entered in,
     // `{number, country}`, is stored in E.164 (an identifier's value too:
     // its kind then checks the form).
@@ -1270,7 +1368,8 @@ pub fn check_values(
         let Some(d) = defs.iter().find(|d| &d.key == k) else {
             return Err(err(k.clone(), FIELD_UNKNOWN));
         };
-        if v.is_null() || v.as_str().is_some_and(|s| s.trim().is_empty()) {
+        let empty_list = d.many && v.as_array().is_some_and(Vec::is_empty);
+        if v.is_null() || empty_list || v.as_str().is_some_and(|s| s.trim().is_empty()) {
             continue;
         }
         if d.kind.is_temporal() {
@@ -1314,6 +1413,7 @@ mod tests {
         PropertyDef {
             lifecycle: Default::default(),
             constraint: None,
+            many: false,
             names: Default::default(),
             description: String::new(),
             descriptions: Default::default(),
@@ -1337,6 +1437,79 @@ mod tests {
             final_by: None,
             input_of: None,
         }
+    }
+
+    #[test]
+    fn a_list_holds_values_of_its_kind_once_and_in_order() {
+        let mut d = def(
+            "codes",
+            PropertyKind::Number {
+                unit: None,
+                min: Some(0.0),
+                max: None,
+            },
+        );
+        d.many = true;
+        let ok = |v: Value| {
+            check_values(
+                std::slice::from_ref(&d),
+                json!({ "codes": v }).as_object().unwrap(),
+            )
+        };
+        assert_eq!(ok(json!([3, 1])).unwrap()["codes"], json!([3, 1]));
+        assert_eq!(ok(json!([3, 3])).unwrap_err().1, "duplicate");
+        assert!(ok(json!([-1])).is_err() && ok(json!(3)).is_err());
+        assert!(
+            !ok(json!([])).unwrap().contains_key("codes"),
+            "an empty list is no value"
+        );
+        let many: Vec<u32> = (0..=LIST_MAX as u32).collect();
+        assert_eq!(
+            ok(json!(many)).unwrap_err().1,
+            format!("{FIELD_MAX_LENGTH}:{LIST_MAX}")
+        );
+        // Only plain kinds: a value with its own date or source is a linked object (D1445).
+        let mut geo = def("at", PropertyKind::GeoPoint);
+        geo.many = true;
+        assert!(check_defs(&[geo], "properties", &|_| true).is_err());
+        d.unique = true;
+        assert!(check_defs(&[d], "properties", &|_| true).is_err());
+    }
+
+    #[test]
+    fn a_list_filter_takes_the_stored_form_and_fits_lists_only() {
+        use super::super::api::{FilterOp, PropertyFilter};
+        let mut d = def(
+            "codes",
+            PropertyKind::Number {
+                unit: None,
+                min: None,
+                max: None,
+            },
+        );
+        d.many = true;
+        let plain = def("name", PropertyKind::Text { max_len: None });
+        let defs = [d, plain];
+        let f = |key: &str, op, value| PropertyFilter {
+            key: key.into(),
+            op,
+            value,
+        };
+        let mut any = f("codes", FilterOp::ContainsAny, json!(["12", "x"]));
+        assert_eq!(list_filter(defs.iter(), &mut any), Ok(()));
+        assert_eq!(any.value, json!([12.0, "x"]));
+        let refused = |mut x: PropertyFilter| list_filter(defs.iter(), &mut x).unwrap_err().0;
+        assert_eq!(refused(f("codes", FilterOp::Eq, json!(12))), "op");
+        assert_eq!(
+            refused(f("name", FilterOp::ContainsAll, json!(["a"]))),
+            "op"
+        );
+        assert_eq!(
+            refused(f("codes", FilterOp::ContainsAll, json!([]))),
+            "value"
+        );
+        let mut exists = f("codes", FilterOp::Exists, Value::Null);
+        assert_eq!(list_filter(defs.iter(), &mut exists), Ok(()));
     }
 
     #[test]

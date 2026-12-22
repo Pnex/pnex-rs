@@ -9,7 +9,7 @@ use pnex_core::ontology::api::{
     Direction, FilterOp, OntologyQuery, QueryResult, QueryRow, MAX_HOPS, QUERY_LIMIT_MAX,
 };
 use pnex_core::ontology::flow::LINKS_PER_ROW_MAX;
-use pnex_core::ontology::schema::{money_filter, valid_key};
+use pnex_core::ontology::schema::{list_filter, money_filter, valid_key};
 use sea_orm::prelude::DateTimeWithTimeZone;
 use sea_orm::{ConnectionTrait, DatabaseConnection, FromQueryResult, Statement, Value as DbValue};
 use serde_json::Value;
@@ -144,6 +144,27 @@ pub(super) fn filter_sql(
     Ok(match f.op {
         FilterOp::Exists => format!("o.properties ? '{k}'"),
         FilterOp::Missing => format!("NOT (o.properties ? '{k}')"),
+        // `list_filter` put the values in their stored form (D1445).
+        FilterOp::ContainsAll | FilterOp::ContainsAny
+            if !f
+                .value
+                .as_array()
+                .is_some_and(|a| !a.is_empty() && a.len() <= 500) =>
+        {
+            return Err(invalid(field("value"), FIELD_INVALID));
+        }
+        FilterOp::ContainsAll => {
+            let p = sql.bind(f.value.to_string());
+            format!("(o.properties -> '{k}') @> {p}::jsonb")
+        }
+        FilterOp::ContainsAny => {
+            let p = sql.bind(f.value.to_string());
+            format!(
+                "(jsonb_typeof(o.properties -> '{k}') = 'array' AND EXISTS (\
+                 SELECT 1 FROM jsonb_array_elements(o.properties -> '{k}') e \
+                 WHERE e IN (SELECT jsonb_array_elements({p}::jsonb))))"
+            )
+        }
         FilterOp::In => {
             let Some(values) = f.value.as_array().filter(|a| a.len() <= 500) else {
                 return Err(invalid(field("value"), FIELD_INVALID));
@@ -711,8 +732,10 @@ async fn plan_over(
     let all_props: Vec<_> = s.types.iter().flat_map(|(t, _, _)| &t.properties).collect();
     for (i, f) in filters.iter_mut().enumerate() {
         match typed {
-            Some(t) => money_filter(t.properties.iter(), f),
-            None => money_filter(all_props.iter().copied(), f),
+            Some(t) => money_filter(t.properties.iter(), f)
+                .and_then(|_| list_filter(t.properties.iter(), f)),
+            None => money_filter(all_props.iter().copied(), f)
+                .and_then(|_| list_filter(all_props.iter().copied(), f)),
         }
         .map_err(|(part, token)| invalid(format!("filters.{i}.{part}"), token))?;
         let cond = match is_link(&f.key) {
@@ -828,6 +851,7 @@ async fn plan_over(
     let mut reached = String::new();
     for (i, f) in q.reached.clone().iter_mut().enumerate() {
         money_filter(all_props.iter().copied(), f)
+            .and_then(|_| list_filter(all_props.iter().copied(), f))
             .map_err(|(part, token)| invalid(format!("reached.{i}.{part}"), token))?;
         let cond = match is_link(&f.key) {
             true => link_filter(&mut sql, f, i, &org, &link_valid)?,

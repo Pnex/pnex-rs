@@ -97,6 +97,7 @@ pub(super) fn blank_property() -> PropertyDef {
         input_of: None,
         lifecycle: Lifecycle::Active,
         constraint: None,
+        many: false,
     }
 }
 
@@ -500,6 +501,7 @@ fn Editor(
                                         .push(PropertyDef {
                                             lifecycle: Lifecycle::Experimental,
                                             constraint: None,
+                                            many: false,
                                             ..blank_property()
                                         })
                                 });
@@ -899,6 +901,22 @@ fn PropertyRow(
                         }
                         {t!("onto-unique")}
                     }
+                    if p.kind.listable() {
+                        label {
+                            class: "flex items-center gap-1 text-xs text-gray-700",
+                            title: t!("onto-many-help"),
+                            input {
+                                r#type: "checkbox",
+                                "data-testid": "onto-prop-many",
+                                checked: p.many,
+                                onchange: move |e| {
+                                    let v = e.checked();
+                                    edit(Box::new(move |p| p.many = v));
+                                },
+                            }
+                            {t!("onto-many")}
+                        }
+                    }
                     button {
                         class: "ml-auto text-xs text-red-700 hover:underline disabled:text-gray-400 disabled:no-underline",
                         disabled: keep,
@@ -1258,6 +1276,7 @@ mod display_tests {
         let mut p = PropertyDef {
             lifecycle: Default::default(),
             constraint: None,
+            many: false,
             key: "status".into(),
             name: String::new(),
             names: Default::default(),

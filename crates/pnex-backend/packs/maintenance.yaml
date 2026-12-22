@@ -37,9 +37,13 @@
 key: maintenance
 name: Augmented maintenance
 names: {fr: "Maintenance augmentée"}
-version: "1.13.0"
+version: "1.14.0"
 description: Sites, lines, machines and pumps; sensors bound to equipment series survive sensor replacements.
 descriptions: {fr: "Sites, lignes, machines et pompes ; les capteurs liés aux séries des équipements survivent à leur remplacement."}
+# variants was one text; each value is now an item of a list (D1445).
+conversions:
+  "type:equipment_model":
+    - { property: variants, op: cast, separator: "," }
 types:
   - key: site
     name: Site
@@ -248,7 +252,7 @@ types:
     properties:
       - { key: code, name: Model code, names: {fr: "Code modèle"}, kind: text, max_len: 64, required: true, unique: true }
       - { key: family, name: Family, names: {fr: "Famille"}, kind: text, max_len: 120 }
-      - { key: variants, name: Variants, names: {fr: "Variantes"}, description: "Comma-separated variants the parts lists use (market, voltage, option).", descriptions: {fr: "Variantes séparées par des virgules que les nomenclatures utilisent (marché, tension, option)."}, kind: text, max_len: 500 }
+      - { key: variants, name: Variants, names: {fr: "Variantes"}, description: "Variants the parts lists use (market, voltage, option).", descriptions: {fr: "Variantes que les nomenclatures utilisent (marché, tension, option)."}, kind: text, max_len: 500, many: true }
   # A reference of a part as it is written somewhere: the title keeps it as
   # typed, `reference` is stored normalized (D961) for an exact or prefix
   # search; an old reference stays and keeps finding its part.

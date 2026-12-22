@@ -20,7 +20,8 @@ pub const EXAMPLES_MAX: usize = 3;
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum ConversionOp {
-    /// Reads the value as the new kind (`"12"` → `12`).
+    /// Reads the value as the new kind (`"12"` → `12`). Onto a list (D1445) a value becomes
+    /// a list of one, or of its parts cut at `separator`; a list of one becomes its value.
     Cast,
     /// Puts the value in the property `to`, which must be empty, cast to its kind.
     Move,
@@ -64,6 +65,9 @@ pub struct Conversion {
     /// `scale` only: 0 when absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub offset: Option<f64>,
+    /// `cast` onto a list only: the text between two values (`","`, `"\n"`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub separator: Option<String>,
 }
 
 /// Why stored values block a change of a type.
@@ -120,7 +124,8 @@ pub(super) fn same_rules(a: &PropertyDef, b: &PropertyDef) -> bool {
         (a, b) if a.is_temporal() && b.is_temporal() => true,
         (a, b) => a == b,
     };
-    kind && (a.required || !b.required)
+    kind && a.many == b.many
+        && (a.required || !b.required)
         && a.normalize == b.normalize
         && a.normalize_by == b.normalize_by
 }
@@ -199,6 +204,14 @@ impl<'a> Plan<'a> {
                 ConversionOp::Cast if def(&c.property).is_none() => {
                     return Err(bad("property", FIELD_UNKNOWN));
                 }
+                _ if c.separator.as_ref().is_some_and(|s| {
+                    s.is_empty()
+                        || c.op != ConversionOp::Cast
+                        || !def(&c.property).is_some_and(|d| d.many)
+                }) =>
+                {
+                    return Err(bad("separator", FIELD_INVALID));
+                }
                 ConversionOp::Move
                     if c.to.as_deref() == Some(c.property.as_str())
                         || !c
@@ -271,7 +284,23 @@ impl<'a> Plan<'a> {
             let held = props.get(&c.property).filter(|v| !v.is_null()).cloned();
             match (c.op, held) {
                 (ConversionOp::Cast, Some(v)) => {
-                    if let Some(v) = self.def(&c.property).and_then(|d| cast(d, &v)) {
+                    let d = self.def(&c.property);
+                    let v = match (d.is_some_and(|d| d.many), v, c.separator.as_deref()) {
+                        (true, Value::String(t), Some(sep)) => Value::Array(
+                            t.split(sep).map(str::trim).filter(|p| !p.is_empty()).fold(
+                                Vec::new(),
+                                |mut parts, p| {
+                                    let p = Value::String(p.to_string());
+                                    if !parts.contains(&p) {
+                                        parts.push(p);
+                                    }
+                                    parts
+                                },
+                            ),
+                        ),
+                        (_, v, _) => v,
+                    };
+                    if let Some(v) = d.and_then(|d| cast(d, &v)) {
                         props.insert(c.property.clone(), v);
                     }
                 }
@@ -386,6 +415,27 @@ fn fits(d: &PropertyDef, v: &Value) -> Option<Value> {
 
 /// `v` read as the kind of `d`, `None` when it cannot be.
 fn cast(d: &PropertyDef, v: &Value) -> Option<Value> {
+    let one = PropertyDef {
+        many: false,
+        ..d.clone()
+    };
+    match (d.many, v) {
+        (true, Value::Array(items)) => {
+            let items = items
+                .iter()
+                .map(|i| cast(&one, i))
+                .collect::<Option<Vec<_>>>()?;
+            return fits(d, &Value::Array(items));
+        }
+        (true, v) => return fits(d, &Value::Array(vec![cast(&one, v)?])),
+        (false, Value::Array(items)) => {
+            return items
+                .first()
+                .filter(|_| items.len() == 1)
+                .and_then(|i| cast(d, i))
+        }
+        _ => {}
+    }
     let read = match (&d.kind, v) {
         (PropertyKind::Text { .. }, Value::Number(_) | Value::Bool(_)) => {
             Value::String(v.to_string())
@@ -512,6 +562,42 @@ mod tests {
         // `drop` keeps the values the new definition accepts.
         let (out, _) = run(old, new, conv, json!({ "must": "y", "n": 2, "s": "a" }));
         assert_eq!(out, json!({ "must": "y", "n": 2, "s": "a" }));
+    }
+
+    #[test]
+    fn a_text_becomes_a_list_and_a_list_of_one_its_value() {
+        let text = json!([{ "key": "p", "kind": "text" }]);
+        let list = json!([{ "key": "p", "kind": "text", "many": true }]);
+        let cut = json!([{ "property": "p", "op": "cast", "separator": "," }]);
+        let (v, blocked) = run(
+            text.clone(),
+            list.clone(),
+            cut,
+            json!({ "p": "EU, US,,EU" }),
+        );
+        assert_eq!((v["p"].clone(), blocked), (json!(["EU", "US"]), vec![]));
+        let wrap = json!([{ "property": "p", "op": "cast" }]);
+        let (v, _) = run(
+            text.clone(),
+            list.clone(),
+            wrap.clone(),
+            json!({ "p": "EU, US" }),
+        );
+        assert_eq!(v["p"], json!(["EU, US"]));
+        let (v, _) = run(
+            list.clone(),
+            text.clone(),
+            wrap.clone(),
+            json!({ "p": ["EU"] }),
+        );
+        assert_eq!(v["p"], "EU");
+        let (_, blocked) = run(list, text.clone(), wrap, json!({ "p": ["EU", "US"] }));
+        assert_eq!(blocked, vec![("p".to_string(), BreakReason::Invalid)]);
+        // A separator cuts a text onto a list only.
+        let bad = json!([{ "property": "p", "op": "cast", "separator": "," }]);
+        let c: Vec<Conversion> = serde_json::from_value(bad).unwrap();
+        let d = defs(text);
+        assert!(Plan::new(&d, &d, &c).is_err());
     }
 
     #[test]

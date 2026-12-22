@@ -54,7 +54,7 @@
 key: quali_watch
 name: Partner network watch
 names: {fr: "Veille du réseau de partenaires"}
-version: "3.14.0"
+version: "3.15.0"
 requires: [companies_fr, web_presence]
 extends:
   - type: organization
@@ -106,6 +106,10 @@ settings:
     descriptions: {fr: "Désactivé, les règles du site (WEB-*) ne lisent que les pages qui citent une des certifications contrôlées ; activé, toute page pertinente du site (usage auditeur Qualiopi)."}
     kind: bool
     default: false
+# cited_codes was one text; each value is now an item of a list (D1445).
+conversions:
+  "type:observed_page":
+    - { property: cited_codes, op: cast, separator: "," }
 types:
   - key: certification
     name: Certification
@@ -146,7 +150,7 @@ types:
       - { key: last_seen, name: Last seen, names: {fr: "Vue la dernière fois"}, kind: date_time }
       - { key: text_fingerprint, name: Text fingerprint, names: {fr: "Empreinte du texte"}, kind: text, max_len: 64 }
       - { key: relevant, name: Relevant, names: {fr: "Pertinente"}, kind: bool }
-      - { key: cited_codes, name: Codes quoted, names: {fr: "Codes cités"}, kind: text, max_len: 1000 }
+      - { key: cited_codes, name: Codes quoted, names: {fr: "Codes cités"}, kind: text, max_len: 1000, many: true }
       # The registry states (D309), written by the crawl's `record`.
       - { key: state, name: State, names: {fr: "État"}, description: "Gone means the page was no longer found. Captured means a dated proof was kept.", descriptions: {fr: "Disparue : la page n'a plus été trouvée. Capturée : une preuve datée a été gardée."}, kind: enum, values: [listed, relevant, captured, gone], labels: {listed: {fr: "Listée", en: "Listed"}, relevant: {fr: "Pertinente", en: "Relevant"}, captured: {fr: "Capturée", en: "Captured"}, gone: {fr: "Disparue", en: "Gone"}} }
   - key: cpf_offer

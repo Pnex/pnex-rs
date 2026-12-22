@@ -59,6 +59,19 @@ const RULES: &[Rule] = &[
         use_instead: "deprecated",
         allowed_keys: &[],
     },
+    // ontology.md D1445: a property with several values is a « liste ».
+    Rule {
+        scope: Scope::Fr,
+        term: "multivalu",
+        use_instead: "liste", // english-guard: allow (lexicon word)
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "multi-value",
+        use_instead: "list",
+        allowed_keys: &[],
+    },
     // detection-rules.md D1463: a detection rule over other rules is an « enchaînement ».
     Rule {
         scope: Scope::Fr,

@@ -85,6 +85,11 @@ fn PropertyField(
     current: Option<Value>,
 ) -> Element {
     let key = def.key.clone();
+    if def.many {
+        return rsx! {
+            ListField { def, doc, current }
+        };
+    }
     match def.kind.clone() {
         PropertyKind::Bool => {
             let checked = current.as_ref().and_then(Value::as_bool).unwrap_or(false);
@@ -225,6 +230,138 @@ fn PropertyField(
                         let v = if is_dt && raw.len() == 16 { format!("{raw}:00Z") } else { raw };
                         set(doc, &key, Value::String(v));
                     },
+                }
+            }
+        }
+    }
+}
+
+/// The list `current` with `v` added at its end, or taken out when it holds it (D1445).
+fn toggled(current: Option<&Value>, v: Value) -> Value {
+    let mut items = current
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    match items.iter().position(|x| *x == v) {
+        Some(i) => {
+            items.remove(i);
+        }
+        None => items.push(v),
+    }
+    Value::Array(items)
+}
+
+/// A list property (D1445): ticks for an enum, else its values in order, each removable,
+/// and a field that adds one.
+#[component]
+fn ListField(def: PropertyDef, doc: Signal<Map<String, Value>>, current: Option<Value>) -> Element {
+    let key = def.key.clone();
+    let mut draft = use_signal(String::new);
+    let items = current
+        .as_ref()
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    if let PropertyKind::Enum { values } = def.kind.clone() {
+        return rsx! {
+            div { class: "flex flex-wrap gap-x-4 gap-y-1",
+                for v in values {
+                    label {
+                        key: "{v}",
+                        class: "inline-flex items-center gap-1.5 text-sm",
+                        input {
+                            r#type: "checkbox",
+                            class: "h-4 w-4",
+                            checked: items.contains(&Value::String(v.clone())),
+                            onchange: {
+                                let (key, v, current) = (key.clone(), v.clone(), current.clone());
+                                move |_| set(doc, &key, toggled(current.as_ref(), Value::String(v.clone())))
+                            },
+                        }
+                        {super::value_label(&def, &v)}
+                    }
+                }
+            }
+        };
+    }
+    let input_type = match def.kind {
+        PropertyKind::Number { .. } => "number",
+        PropertyKind::Date => "date",
+        PropertyKind::Url => "url",
+        _ => "text",
+    };
+    let number = input_type == "number";
+    let add = {
+        let (key, current) = (key.clone(), current.clone());
+        move || {
+            let raw = draft.read().trim().to_string();
+            let v = match number {
+                true => match raw.parse::<f64>() {
+                    Ok(n) => json!(n),
+                    Err(_) => return,
+                },
+                false if raw.is_empty() => return,
+                false => Value::String(raw),
+            };
+            let held = current
+                .as_ref()
+                .and_then(Value::as_array)
+                .is_some_and(|a| a.contains(&v));
+            if !held {
+                set(doc, &key, toggled(current.as_ref(), v));
+            }
+            draft.set(String::new());
+        }
+    };
+    let mut add_key = add.clone();
+    let mut add_click = add;
+    let one = PropertyDef {
+        many: false,
+        ..def.clone()
+    };
+    rsx! {
+        div { class: "space-y-1.5",
+            if !items.is_empty() {
+                ul { class: "flex flex-wrap gap-1.5",
+                    for (i, v) in items.iter().cloned().enumerate() {
+                        li {
+                            key: "{i}",
+                            class: "inline-flex max-w-full items-center gap-1 rounded-md border border-gray-300 px-2 py-0.5 text-sm",
+                            PropertyValue { def: one.clone(), value: Some(v.clone()) }
+                            button {
+                                r#type: "button",
+                                class: "text-gray-500 hover:text-red-600",
+                                "aria-label": t!("onto-list-remove"),
+                                onclick: {
+                                    let (key, current) = (key.clone(), current.clone());
+                                    move |_| set(doc, &key, toggled(current.as_ref(), v.clone()))
+                                },
+                                "×"
+                            }
+                        }
+                    }
+                }
+            }
+            div { class: "flex gap-2",
+                input {
+                    r#type: input_type,
+                    step: "any",
+                    class: INPUT,
+                    value: "{draft}",
+                    placeholder: t!("onto-list-add-hint"),
+                    oninput: move |e| draft.set(e.value()),
+                    onkeydown: move |e| {
+                        if e.key() == Key::Named(NamedKey::Enter) {
+                            e.prevent_default();
+                            add_key();
+                        }
+                    },
+                }
+                button {
+                    r#type: "button",
+                    class: crate::components::ui::BTN_SECONDARY_SM,
+                    onclick: move |_| add_click(),
+                    {t!("onto-list-add")}
                 }
             }
         }
@@ -636,6 +773,24 @@ pub fn PropertyValue(
             span { class: "text-gray-500", "—" }
         };
     };
+    if let (true, Value::Array(items)) = (def.many, &v) {
+        let one = PropertyDef {
+            many: false,
+            ..def.clone()
+        };
+        return rsx! {
+            span { class: "inline-flex flex-wrap gap-x-1",
+                for (i, item) in items.iter().cloned().enumerate() {
+                    span { key: "{i}",
+                        PropertyValue { def: one.clone(), value: Some(item) }
+                        if i + 1 < items.len() {
+                            ","
+                        }
+                    }
+                }
+            }
+        };
+    }
     match (&def.kind, &v) {
         (PropertyKind::Url, Value::String(s)) if pnex_core::ontology::schema::valid_http_url(s) => {
             rsx! {

@@ -1060,3 +1060,38 @@ async fn a_type_lives_from_a_draft_to_blocked() {
     })
     .await;
 }
+
+#[tokio::test]
+#[serial]
+async fn a_list_property_is_filtered_on_one_or_all_of_its_values() {
+    with_app(|server, alice, _| async move {
+        let org = personal_org(&server, &alice).await;
+        let codes = json!([{ "key": "codes", "kind": "text", "many": true }]);
+        let docs = [json!({ "codes": ["A", "B"] }), json!({ "codes": ["B"] }), json!({ "codes": ["C"] })];
+        seed(&server, &alice, org, codes, &docs).await;
+        let titles = |filter: Value| {
+            let server = &server;
+            let alice = &alice;
+            async move {
+                let body = json!({ "type_key": "test_pump", "filters": [filter] });
+                let (st, r) = call(server, "POST", "/api/v1/ontology/query", alice, org, Some(body)).await;
+                let mut t: Vec<String> = r["rows"]
+                    .as_array()
+                    .map(|a| a.iter().map(|o| o["object"]["title"].as_str().unwrap().to_string()).collect())
+                    .unwrap_or_default();
+                t.sort();
+                (st, t, r)
+            }
+        };
+        let any = json!({ "key": "codes", "op": "contains_any", "value": ["A", "C"] });
+        assert_eq!(titles(any).await.1, ["P0", "P2"]);
+        let all = json!({ "key": "codes", "op": "contains_all", "value": ["B", "A"] });
+        assert_eq!(titles(all).await.1, ["P0"]);
+        let (st, _, r) = titles(json!({ "key": "codes", "op": "eq", "value": "B" })).await;
+        assert_eq!(st, 400, "{r}");
+        let body = json!({ "type_key": "test_pump", "title": "P3", "properties": { "codes": ["A", "A"] } });
+        let (st, e) = call(&server, "POST", "/api/v1/ontology/objects", &alice, org, Some(body)).await;
+        assert_eq!((st, &e["errors"]["fields"]["codes"]), (400, &json!("duplicate")), "{e}");
+    })
+    .await;
+}

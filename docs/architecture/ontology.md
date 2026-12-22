@@ -1423,7 +1423,7 @@ une personne propose d'effacer ses pièces et ses noms portés.
 
 ## 12. Ontologie complète (D1437–D1452, D1510)
 
-**Statut** : PRD du 2026-12-20. Les lots ON1, ON3 et ON4 sont codés. Le lot ON2 (D1438, D1439) est codé en partie (voir « Reste à faire »). Dans le lot ON5, D1446 et D1447 sont codés. Les autres lots ne sont pas codés. L'étude `docs/journal/ontology-2026-12-20.md` liste 16 manques (E1 à E16). Shan veut les traiter tous. Un choix marqué « Shan » est pris. Le reste attend sa relecture.
+**Statut** : PRD du 2026-12-20. Les lots ON1, ON3 et ON4 sont codés. Le lot ON2 (D1438, D1439) est codé en partie (voir « Reste à faire »). Dans le lot ON5, D1445, D1446 et D1447 sont codés. Les autres lots ne sont pas codés. L'étude `docs/journal/ontology-2026-12-20.md` liste 16 manques (E1 à E16). Shan veut les traiter tous. Un choix marqué « Shan » est pris. Le reste attend sa relecture.
 
 ### 12.1 Termes
 
@@ -1685,11 +1685,13 @@ Choix de Shan pour les droits. La définition donne un chemin de liens et un agr
 
 ### D1445 — Une propriété peut porter une liste simple (E8)
 
-Choix de Shan. Une propriété reçoit `many: true` : plusieurs valeurs du même genre (texte, nombre, date, énumération, url). L'ordre est gardé et les doublons sont refusés.
+Choix de Shan. Une propriété reçoit `many: true` : plusieurs valeurs du même genre (texte, nombre, date, énumération, url). L'ordre est gardé et les doublons sont refusés (`duplicate`). Une liste a `LIST_MAX` (100) valeurs au plus. Une liste vide est l'absence de valeur.
 
-- Un filtre porte sur « contient une de » ou « contient toutes ».
+- Un filtre porte sur « contient une de » (`contains_any`) ou « contient toutes » (`contains_all`). Sur une liste, le moteur refuse les autres opérateurs, sauf `exists` et `missing`.
+- Une liste ne peut pas être unique, ni avoir des transitions, un `normalize_by`, un `final_of` ou un `input_of`.
 - Dès qu'une valeur a sa date ou sa source, c'est un objet lié. Pas de propriété composée, pas de réducteur.
-- Premiers cas, avec leur conversion D1437 : `equipment_model.variants`, `observed_page.cited_codes`, `market_segment.activity_codes`, `opportunity.missing_criteria`. Les flows qui les écrivent changent dans le même lot (D1159).
+- La conversion D1437 `cast` met une valeur dans une liste d'une valeur. Avec `separator`, elle coupe un texte en valeurs. Une liste d'une valeur redevient sa valeur.
+- Premiers cas : `equipment_model.variants`, `observed_page.cited_codes` et `market_segment.activity_codes` (coupés à la virgule), `opportunity.missing_criteria` (coupé à la ligne). La fonction `crm` qui écrit les critères manquants écrit une liste.
 
 ### D1446 — Une contrainte nommée sert à plusieurs propriétés (E9)
 
@@ -2164,6 +2166,8 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 
 ## Reste à faire
 
+- **D1445, données réelles** : la coupe de `cited_codes` et `activity_codes` à la virgule n'est pas vérifiée sur les données des orgs. Aucun code du dépôt n'écrit ces deux propriétés.
+- **D1445, coupe dans l'UI** : le formulaire de conversion met une valeur dans une liste d'une valeur. Couper un texte à un séparateur demande l'API ou un pack.
 - **D1446, motif** : une propriété n'a pas encore de motif (expression régulière). Une contrainte n'en a donc pas non plus.
 - **D1446, pack importé** : le serveur garde un pack importé avec ses contraintes déjà copiées. Si une contrainte d'un pack requis change, le pack importé garde l'ancienne copie jusqu'à sa prochaine importation.
 - **D1220, champs restants** : tous les types des packs et leurs champs au sens trompeur ont une

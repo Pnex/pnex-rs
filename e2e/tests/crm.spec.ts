@@ -267,7 +267,7 @@ test.describe('crm flows on the runtime', { tag: '@crm' }, () => {
 
       await run(crm, 'CRM · missing criteria');
 
-      await expect.poll(async () => (await read(crm, opp.id)).properties.missing_criteria, POLL).toBe('Pain');
+      await expect.poll(async () => (await read(crm, opp.id)).properties.missing_criteria, POLL).toEqual(['Pain']);
     } finally {
       await api.forOrg(orgId).delete(`/orgs/${orgId}`).catch(() => {});
     }

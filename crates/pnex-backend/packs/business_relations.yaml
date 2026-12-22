@@ -16,7 +16,7 @@
 key: business_relations
 name: Business relations
 names: {fr: "Relations d'affaires"}
-version: "1.0.0"
+version: "1.1.0"
 requires: [companies]
 description: "What companies are to each other: suppliers, customers, competitors, partners, tenders and who answered them, mergers and stakes, disputes, decisions of authorities, products, programs and market segments. Questions: who are the competitors of this company? Who won this tender, against whom? Who supplies the parts? Who took whom to court, and who lost? How often do these two companies meet?"
 descriptions: {fr: "Ce que les entreprises sont les unes pour les autres : fournisseurs, clients, concurrents, partenaires, appels d'offres et leurs candidats, rachats et participations, litiges, décisions d'autorités, produits, programmes et segments de marché. Questions : qui sont les concurrents de cette société ? Qui a gagné cet appel d'offres, et contre qui ? Qui fournit les pièces ? Qui a attaqué qui en justice, et qui a perdu ? Combien de fois ces deux sociétés se sont-elles affrontées ?"}
@@ -24,6 +24,10 @@ extends:
   - type: organization
     properties:
       - { key: own_company, name: Our own company, names: {fr: "Notre société"}, description: "This legal unit is ours. Several may be: a group has several companies.", descriptions: {fr: "Cette unité légale est la nôtre. Il peut y en avoir plusieurs : un groupe compte plusieurs sociétés."}, kind: bool }
+# activity_codes was one text; each value is now an item of a list (D1445).
+conversions:
+  "type:market_segment":
+    - { property: activity_codes, op: cast, separator: "," }
 types:
   - key: tender
     name: "Tender"
@@ -292,7 +296,7 @@ types:
     icon: globe
     properties:
       - { key: area, name: "Area", names: {fr: "Zone"}, kind: text, max_len: 255 }
-      - { key: activity_codes, name: "Activities (NACE Rev.2)", names: {fr: "Activités (NACE rév. 2)"}, kind: text, max_len: 255 }
+      - { key: activity_codes, name: "Activities (NACE Rev.2)", names: {fr: "Activités (NACE rév. 2)"}, kind: text, max_len: 255, many: true }
       - { key: size, name: "Market size", names: {fr: "Taille du marché"}, kind: money }
       - { key: size_year, name: "Year of the size", names: {fr: "Année de la taille"}, kind: number, min: 1900, max: 2100 }
       - { key: growth, name: "Yearly growth (%)", names: {fr: "Croissance annuelle (%)"}, kind: number }

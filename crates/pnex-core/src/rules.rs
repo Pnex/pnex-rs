@@ -350,6 +350,17 @@ pub fn filter_matches(f: &PropertyFilter, props: &Map<String, Value>) -> bool {
                 .as_array()
                 .is_some_and(|vs| vs.iter().any(|v| as_text(v) == g))
         }),
+        FilterOp::ContainsAny | FilterOp::ContainsAll => {
+            let (Some(held), Some(wanted)) = (got.and_then(Value::as_array), f.value.as_array())
+            else {
+                return false;
+            };
+            let holds = |v: &Value| held.iter().any(|h| as_text(h) == as_text(v));
+            match f.op {
+                FilterOp::ContainsAny => wanted.iter().any(holds),
+                _ => !wanted.is_empty() && wanted.iter().all(holds),
+            }
+        }
     }
 }
 
@@ -432,6 +443,30 @@ mod tests {
             op,
             value,
         }
+    }
+
+    #[test]
+    fn a_list_holds_one_or_all_of_the_values() {
+        let props = json!({ "codes": ["A", "B"] });
+        let props = props.as_object().unwrap();
+        let f = |op, v: Value| PropertyFilter {
+            key: "codes".into(),
+            op,
+            value: v,
+        };
+        assert!(filter_matches(
+            &f(FilterOp::ContainsAny, json!(["B", "Z"])),
+            props
+        ));
+        assert!(!filter_matches(
+            &f(FilterOp::ContainsAll, json!(["B", "Z"])),
+            props
+        ));
+        assert!(filter_matches(
+            &f(FilterOp::ContainsAll, json!(["B", "A"])),
+            props
+        ));
+        assert!(!filter_matches(&f(FilterOp::ContainsAll, json!([])), props));
     }
 
     #[test]

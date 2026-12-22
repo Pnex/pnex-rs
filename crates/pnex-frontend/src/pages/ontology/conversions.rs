@@ -116,6 +116,8 @@ fn conversion(
         values,
         factor: scale.map(|(f, _)| f),
         offset: scale.map(|(_, o)| o),
+        // shortcut: the form wraps a value in a list of one; cutting a text needs the API or a pack.
+        separator: None,
     })
 }
 

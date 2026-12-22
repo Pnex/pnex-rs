@@ -636,6 +636,7 @@ fn prop(key: &str, kind: PropertyKind) -> PropertyDef {
     PropertyDef {
         lifecycle: Default::default(),
         constraint: None,
+        many: false,
         names: Default::default(),
         description: String::new(),
         descriptions: Default::default(),
@@ -827,6 +828,7 @@ pub fn system_link_types() -> Vec<LinkTypeDef> {
     let text = |key: &str| PropertyDef {
         lifecycle: Default::default(),
         constraint: None,
+        many: false,
         names: Default::default(),
         description: String::new(),
         descriptions: Default::default(),

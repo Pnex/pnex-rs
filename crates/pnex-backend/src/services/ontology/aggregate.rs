@@ -325,6 +325,10 @@ pub async fn run(
     for (i, m) in metrics.iter_mut().enumerate() {
         if let Some(f) = m.filter.as_mut() {
             pnex_core::ontology::schema::money_filter(types.iter().flat_map(|t| &t.properties), f)
+                .and_then(|_| {
+                    let defs = types.iter().flat_map(|t| &t.properties);
+                    pnex_core::ontology::schema::list_filter(defs, f)
+                })
                 .map_err(|(part, token)| invalid(format!("metrics.{i}.where.{part}"), token))?;
         }
     }

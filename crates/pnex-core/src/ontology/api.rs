@@ -402,6 +402,10 @@ pub enum FilterOp {
     Missing,
     /// One of the values of a list (texts as stored).
     In,
+    /// A list property (D1445) holds at least one of the values.
+    ContainsAny,
+    /// A list property holds every one of the values.
+    ContainsAll,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
