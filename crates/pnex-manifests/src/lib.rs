@@ -895,6 +895,7 @@ fn reader(schema: &str) -> Option<fn(&Value) -> Option<Value>> {
         "FunctionOutput" => via::<c::FunctionOutput>,
         "GraphqlRequest" => via::<c::named_query::GraphqlRequest>,
         "HttpRequest" => via::<c::named_query::HttpRequest>,
+        "Lifecycle" => via::<c::ontology::lifecycle::Lifecycle>,
         "LlmCallSettings" => via::<c::LlmCallSettings>,
         "LlmCapabilities" => via::<c::LlmCapabilities>,
         "MissionSpec" => via::<c::browser_agent::MissionSpec>,
