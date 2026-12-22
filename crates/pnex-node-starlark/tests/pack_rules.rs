@@ -3,7 +3,7 @@
 //! (crm.md D336) run as the flow runtime runs them.
 
 use pnex_node_starlark::executor::ExecOutcome;
-use serde_json::json;
+use serde_json::{json, Value};
 
 /// The shipped pack function whose code (or name) matches.
 fn pack_function(
@@ -1091,7 +1091,7 @@ fn a_plan_never_starts_when_every_person_objected() {
 #[test]
 fn missing_criteria_follow_the_stage_and_valid_links() {
     let crit = |id: &str, title: &str, stage: &str, order: i64| json!({"id": id, "title": title, "properties": {"stage": stage, "order": order, "active": true}});
-    let msg = |stage: &str, current: &str| {
+    let msg = |stage: &str, current: Value| {
         json!({
             "payload": {"stage": stage, "missing_criteria": current},
             "object": {"id": "o1", "title": "Acme"},
@@ -1102,22 +1102,22 @@ fn missing_criteria_follow_the_stage_and_valid_links() {
     };
     let r = execute(
         &code_in(CRM, "crm_missing"),
-        &msg("qualification", ""),
+        &msg("qualification", json!([])),
         2000,
     )
     .unwrap()
     .return_json
     .unwrap();
-    assert_eq!(r["payload"]["missing_criteria"], "Budget");
-    let r = execute(&code_in(CRM, "crm_missing"), &msg("negotiation", ""), 2000)
+    assert_eq!(r["payload"]["missing_criteria"], json!(["Budget"]));
+    let r = execute(&code_in(CRM, "crm_missing"), &msg("negotiation", json!([])), 2000)
         .unwrap()
         .return_json
         .unwrap();
-    assert_eq!(r["payload"]["missing_criteria"], "Budget\nDecision maker");
+    assert_eq!(r["payload"]["missing_criteria"], json!(["Budget", "Decision maker"]));
     assert!(
         execute(
             &code_in(CRM, "crm_missing"),
-            &msg("qualification", "Budget"),
+            &msg("qualification", json!(["Budget"])),
             2000
         )
         .unwrap()

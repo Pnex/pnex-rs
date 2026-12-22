@@ -65,7 +65,7 @@
 key: crm
 name: Sales follow-up
 names: {fr: "Suivi commercial"}
-version: "4.15.0"
+version: "4.15.1"
 requires: [prospecting_b2b, watch]
 description: "Opportunities of an account, their stages and qualification, the people involved, activities and follow-up plans, a morning digest. Questions: which opportunities had no activity for two weeks? What is due today? Which criteria are missing on this opportunity?"
 descriptions: {fr: "Les opportunités d'un compte, leurs étapes et leur qualification, les personnes impliquées, les activités et les plans de relance, un digest du matin. Questions : quelles opportunités n'ont eu aucune activité depuis deux semaines ? Qu'y a-t-il à faire aujourd'hui ? Quels critères manquent sur cette opportunité ?"}
@@ -1105,7 +1105,7 @@ functions:
           return {"payload": {}, "criteria": msg["payload"]}
   - name: crm_missing
     language: starlark
-    description: "The criteria required up to the opportunity's stage that are not valid yet, one per line; written only when they changed."
+    description: "The criteria required up to the opportunity's stage that are not valid yet, as a list; written only when they changed."
     code: |
       STAGES = ["discovery", "qualification", "proposal", "negotiation", "won", "lost"]
 
