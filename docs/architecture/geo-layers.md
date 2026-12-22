@@ -257,7 +257,7 @@ Profils de route : `auto`, `bicycle`, `pedestrian`, `truck`. Une instance sert s
 
 Tables :
 
-- `geo_providers` (`m20261011_000005_geo_providers`) : `name`, `kind`, `capabilities`, `base_url`, `secret_id`, `key_param`, `auth`, `username` (`m20261222_000278_geo_provider_auth`), `params`, `rate_limit_per_s`, `timeout_ms`, `store_allowed`. `geo_provider_defaults (org_id, capability, provider_id)`.
+- `geo_providers` (`m20261011_000005_geo_providers`) : `name`, `kind`, `capabilities`, `base_url`, `secret_id`, `key_param`, `auth`, `username` (`m20261222_000279_geo_provider_auth`), `params`, `rate_limit_per_s`, `timeout_ms`, `store_allowed`. `geo_provider_defaults (org_id, capability, provider_id)`.
 - `geo_layers` et `geo_features` (`m20261114_000151_geo_layers`). Index GiST sur `geom_3857`, unicité partielle `(layer_id, fid)`.
 
 Colonnes proposées par les phases B à D : `identity_key`, `cache_policy`, `attributes_schema`, `seed`, `source_media_version_id` sur `geo_layers`. `content_hash` et `source_media_version_id` sur `geo_features`. Tables `geo_import_jobs` et `geo_features_staging`.

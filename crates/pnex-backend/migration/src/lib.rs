@@ -259,7 +259,7 @@ mod m20261221_000273_link_end_kind_length;
 mod m20261221_000274_row_policies;
 mod m20261221_000275_pack_definition;
 mod m20261221_000277_type_plans;
-mod m20261222_000278_geo_provider_auth;
+mod m20261222_000279_geo_provider_auth;
 
 pub struct Migrator;
 
@@ -515,7 +515,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261221_000274_row_policies::Migration),
             Box::new(m20261221_000275_pack_definition::Migration),
             Box::new(m20261221_000277_type_plans::Migration),
-            Box::new(m20261222_000278_geo_provider_auth::Migration),
+            Box::new(m20261222_000279_geo_provider_auth::Migration),
         ]
     }
 }
