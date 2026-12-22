@@ -97,6 +97,7 @@ pub fn spec() -> utoipa::openapi::OpenApi {
         controllers::apps::openapi(),
         controllers::cases::openapi(),
         controllers::flows::openapi(),
+        controllers::flow_api::openapi(),
         controllers::functions::openapi(),
         controllers::notify::openapi(),
         controllers::dashboards::openapi(),

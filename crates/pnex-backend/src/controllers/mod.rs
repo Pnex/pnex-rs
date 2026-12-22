@@ -36,6 +36,7 @@ pub mod events;
 pub mod extension;
 pub mod external_ids;
 pub mod firmware_projects;
+pub mod flow_api;
 pub mod flow_cluster;
 pub mod flows;
 pub mod fluid_mixtures;

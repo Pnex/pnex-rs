@@ -71,6 +71,7 @@ impl BackendProxy {
                 flow_id: c.pnex_flow_id,
                 version: c.pnex_version,
                 node_id: c.pnex_node_id,
+                run_id: None,
             },
             http,
             url: env(url_env)?,

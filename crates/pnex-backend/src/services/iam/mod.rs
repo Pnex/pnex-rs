@@ -224,9 +224,9 @@ pub fn operation_of(method: &Method, path: Option<&MatchedPath>) -> Option<(&'st
     } else {
         method
     };
-    routes()
-        .get(&(method.to_string(), path?.as_str().to_string()))
-        .copied()
+    // A catch-all segment `{*rest}` is `{rest}` in the spec.
+    let path = path?.as_str().replace("{*", "{");
+    routes().get(&(method.to_string(), path)).copied()
 }
 
 /// Routes outside the spec by design: loco probes, WebSockets and

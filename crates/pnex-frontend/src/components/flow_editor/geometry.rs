@@ -228,6 +228,7 @@ pub fn accepts_input(node: &FlowNode) -> bool {
             | FlowNodeKind::PipelineTrigger { .. }
             | FlowNodeKind::OntologyTrigger { .. }
             | FlowNodeKind::AgentRunFinished { .. }
+            | FlowNodeKind::ApiIn { .. }
             | FlowNodeKind::MailReceived { .. }
             | FlowNodeKind::Weather { .. }
             | FlowNodeKind::MediaSource { .. }

@@ -35,7 +35,7 @@ pub const FLOW_AUTHORING_RULES: &[(&str, &str)] = &[
     ),
     (
         "canonical_pipeline",
-        "inject (trigger) → device_read → calc → metric. A flow runs continuously: a periodic inject (repeat_secs) is the default idiom. Event sources (camera_source, control_source, action_trigger, dataset_trigger, table_consumer, pipeline_trigger, agent_run_finished, media_source) need no inject.",
+        "inject (trigger) → device_read → calc → metric. A flow runs continuously: a periodic inject (repeat_secs) is the default idiom. Event sources (api_in, camera_source, control_source, action_trigger, dataset_trigger, table_consumer, pipeline_trigger, agent_run_finished, media_source) need no inject.",
     ),
     (
         "payload_key_rule",
@@ -552,6 +552,25 @@ pub const NODE_DOCS: &[NodeDoc] = &[
             ("limits", "{runs_max (default 10), llm_calls_max (default 500, all runs together), rounds_max (default 3, runs of the same agent)} of the chain this node opens"),
         ],
         notes: "Every run started here belongs to a chain: msg.chain_id joins that chain, else the node opens one with its limits and subject. Port 0: msg.run = {run_id, chain_id, joined}, msg.chain_id = chain id; joined = true means the subject already had an active chain, so no second run was started (repeated report). Port 1: msg.error = {code, args}: agent-chain-exhausted (args.reason runs|rounds|llm_calls: hand over to a person), agent-chain-busy (a run of the chain is still running), agent-chain-closed, agent-artifact-not-found, field-invalid (an input missing or undeclared). The run has the agent's rights, never more; a run takes no physical action. To chain, wire agent_run_finished to the next agent_run: its msg.chain_id and msg.run.outputs feed it. Deploying and stopping stay with a person. A rule run belongs to no chain; it is refused on port 1 with site-recipe-not-found, site-recipe-invalid, site-recipe-param-missing (args.param), site-recipe-no-agent, site-recipe-daily-cap (args.max) or site-recipe-unavailable. Trigger a rule from an inject node with a cron (the studio lists those next runs); read its result with agent_run_finished filtered on the rule. After an abrupt stop of the runtime, a trigger sends its unfinished events again: the run can be started twice.",
+    },
+    NodeDoc {
+        kind: "api_in",
+        summary: "Exposes the flow as a route that other tools call: each call to /api/v1/x/<route> starts a run, and its message goes down the wire. One output port.",
+        config: &[
+            ("route", "lower-case segments and {param} segments, 8 at most (orders/{customer_id})"),
+            ("method", "post (default) | get"),
+            ("mode", "auto (default: waits sync_timeout_s, then 200 with the answer or 202 with the run) | sync (200, or 504 and the run is cancelled) | async (202 at once, Location: /api/v1/runs/<id>)"),
+            ("sync_timeout_s", "seconds the call waits, 1 to 120, default 30"),
+            ("map", "{message field: rule}: source path.<param> | query.<name> | body.<a.b> | header.<name>, then filters default(<json>), max(n), min(n), enum(\"a\", \"b\"), format(\"int\" | \"number\" | \"bool\" | \"date\" | \"uuid\" | \"email\"). No code"),
+            ("callers", "[\"role:<key>\"]: managed or custom roles allowed to call; empty = anyone with flows:call"),
+        ],
+        notes: "Message: payload = the mapped fields, msg.run_id = the run, topic = \"api\". A field without a value and without default answers 422 with no run; max and min refuse a value out of bounds, they never cut it. End the run with api_out on the same message: msg.run_id must reach it. The run acts with the caller's rights: reads apply their markings and visible rows, writes and transitions their permissions. An exposed flow holds only api_in, api_out, calc, json_split, json_merge, pnex_function, debug, ontology_query, ontology_aggregate, object_upsert, link_upsert and named_request: the deploy refuses any other node, and any action on a device. Deploying needs flows:expose (admin). One route and method per organization. The Idempotency-Key header gives the same run for 24 hours.",
+    },
+    NodeDoc {
+        kind: "api_out",
+        summary: "Gives the answer of the run of its message (msg.run_id) to the caller of an exposed flow, then passes the message on. One output port.",
+        config: &[("body", "{answer field: path in the message} (orders: payload.rows); empty = msg.payload")],
+        notes: "A message without a live run of this flow gives nothing. The first answer of a run wins; later ones are dropped. An answer larger than 1 MiB fails the run.",
     },
     NodeDoc {
         kind: "agent_run_finished",

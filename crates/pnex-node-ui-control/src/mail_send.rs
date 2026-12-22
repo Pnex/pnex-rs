@@ -108,6 +108,7 @@ impl MailSendNode {
                 flow_id: c.pnex_flow_id,
                 version: c.pnex_version,
                 node_id: c.pnex_node_id,
+                run_id: None,
             },
             http,
             url: format!("{}/send", base.trim_end_matches('/')),
@@ -217,6 +218,7 @@ mod tests {
             flow_id: 7,
             version: 3,
             node_id: "n".into(),
+            run_id: None,
         };
         let r = request(
             &node,

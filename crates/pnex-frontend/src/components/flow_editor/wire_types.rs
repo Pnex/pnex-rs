@@ -93,6 +93,7 @@ fn port_type(node: &FlowNode, port: usize) -> PortType {
         | FlowNodeKind::AgentRun { .. }
         | FlowNodeKind::PipelineAsk { .. }
         | FlowNodeKind::AgentRunFinished { .. }
+        | FlowNodeKind::ApiIn { .. }
         | FlowNodeKind::MailReceived { .. }
         | FlowNodeKind::OntologyQuery { .. }
         | FlowNodeKind::OntologyAggregate { .. }

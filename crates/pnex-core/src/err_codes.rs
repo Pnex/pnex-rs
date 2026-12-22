@@ -1520,11 +1520,30 @@ pub const ONTOLOGY_EXTERNAL_ID_TAKEN: &str = "ontology-external-id-taken";
 /// The stored external version is not the one the caller read (D369).
 pub const ONTOLOGY_EXTERNAL_VERSION_CONFLICT: &str = "ontology-external-version-conflict";
 
+/// No deployed flow of the organization takes this route and method (business-automation.md D1417).
+pub const FLOW_API_NOT_FOUND: &str = "flow-api-not-found";
+/// A sync call found no answer in time: the run is cancelled (D1423).
+pub const FLOW_API_TIMEOUT: &str = "flow-api-timeout";
+/// The run of a call ended without an answer.
+pub const FLOW_API_FAILED: &str = "flow-api-failed";
+/// An exposed flow holds a node that does not act with the caller's rights (D1422).
+pub const FLOW_API_NODE_NOT_ALLOWED: &str = "flow-api-node-not-allowed";
+/// Another deployed flow of the organization takes this route and method.
+pub const FLOW_API_ROUTE_TAKEN: &str = "flow-api-route-taken";
+/// A node of an exposed flow acted outside a live run.
+pub const FLOW_API_OUTSIDE_RUN: &str = "flow-api-outside-run";
+
 // ── Registered codes ─────────────────────────────────────────────────────
 
 /// All registered codes. A code not listed here falls back to the verbatim
 /// `description`/`message` on the frontend (never panics).
 pub const ALL: &[&str] = &[
+    FLOW_API_NOT_FOUND,
+    FLOW_API_TIMEOUT,
+    FLOW_API_FAILED,
+    FLOW_API_NODE_NOT_ALLOWED,
+    FLOW_API_ROUTE_TAKEN,
+    FLOW_API_OUTSIDE_RUN,
     RUNNER_JOIN_TOKEN_INVALID,
     RUNNER_UNAUTHORIZED,
     RUNNER_NOT_FOUND,

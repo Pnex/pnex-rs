@@ -213,6 +213,7 @@ impl MailReceivedNode {
             flow_id: self.config.pnex_flow_id,
             version: self.config.pnex_version,
             node_id: self.config.pnex_node_id.clone(),
+            run_id: None,
         }
     }
 

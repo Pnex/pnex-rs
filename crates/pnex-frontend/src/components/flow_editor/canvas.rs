@@ -646,6 +646,8 @@ fn CanvasNode(mut cx: EditorCx, node: FlowNode) -> Element {
         pnex_core::FlowNodeKind::PnexNotify { .. } => kind_labels(PaletteKind::PnexNotify),
         pnex_core::FlowNodeKind::NamedRequest { .. } => kind_labels(PaletteKind::NamedRequest),
         pnex_core::FlowNodeKind::OutpostRead { .. } => kind_labels(PaletteKind::OutpostRead),
+        pnex_core::FlowNodeKind::ApiIn { .. } => kind_labels(PaletteKind::ApiIn),
+        pnex_core::FlowNodeKind::ApiOut { .. } => kind_labels(PaletteKind::ApiOut),
         pnex_core::FlowNodeKind::PnexFunction { .. } => kind_labels(PaletteKind::Function),
         pnex_core::FlowNodeKind::JsonSplit { .. } => kind_labels(PaletteKind::JsonSplit),
         pnex_core::FlowNodeKind::JsonMerge { .. } => kind_labels(PaletteKind::JsonMerge),
@@ -1493,6 +1495,12 @@ fn node_subtitle(node: &FlowNode) -> String {
                 }
             }
         }
+        pnex_core::FlowNodeKind::ApiIn { config } if config.route.is_empty() => "—".into(),
+        pnex_core::FlowNodeKind::ApiIn { config } => {
+            format!("{} /{}", config.method.as_str(), config.route)
+        }
+        pnex_core::FlowNodeKind::ApiOut { config } if config.body.is_empty() => "payload".into(),
+        pnex_core::FlowNodeKind::ApiOut { config } => format!("{{ {} }}", config.body.len()),
         pnex_core::FlowNodeKind::OutpostRead { config } if config.read.is_empty() => "—".into(),
         pnex_core::FlowNodeKind::OutpostRead { config } => {
             format!("{} · {}", config.read, config.outpost)

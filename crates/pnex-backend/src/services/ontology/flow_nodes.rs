@@ -39,6 +39,10 @@ pub enum NodeError {
     NotDeployed,
     /// The org spent its write budget of the minute.
     Budget,
+    /// A node of an exposed flow outside a live run (business-automation.md D1422).
+    OutsideRun,
+    /// The caller of the run lacks this permission.
+    Denied(&'static str),
     Onto(OntologyError),
 }
 
@@ -109,20 +113,25 @@ async fn deployed_now(
 }
 
 /// A flow node writes as the flow; declared transitions take the rights of the member
-/// who deployed it (proposals.md D1062), a viewer's when nobody did.
+/// who deployed it (proposals.md D1062), a viewer's when nobody did. In an exposed flow,
+/// the rights of the caller of the run (business-automation.md D1422).
 pub(crate) async fn actor(
     db: &DatabaseConnection,
     r: &FlowNodeRef,
 ) -> std::result::Result<Actor, NodeError> {
     let source_ref = pnex_core::flow::flow_source_ref(r.flow_id, r.version, &r.node_id);
-    let grants = match crate::services::provenance::launcher(db, &source_ref)
-        .await
-        .map_err(OntologyError::from)?
-    {
-        Some(user) => crate::services::iam::store::grants(db, r.org_id, user, None)
+    let caller = crate::services::flow_runs::caller_rights(db, r, "ontology:write").await?;
+    let grants = match caller {
+        Some(c) => c.grants,
+        None => match crate::services::provenance::launcher(db, &source_ref)
             .await
-            .map_err(OntologyError::from)?,
-        None => crate::services::iam::Grants::managed(&OrgMemberRole::Viewer),
+            .map_err(OntologyError::from)?
+        {
+            Some(user) => crate::services::iam::store::grants(db, r.org_id, user, None)
+                .await
+                .map_err(OntologyError::from)?,
+            None => crate::services::iam::Grants::managed(&OrgMemberRole::Viewer),
+        },
     };
     Ok(Actor {
         source_dates: false,
@@ -196,14 +205,11 @@ pub async fn aggregate(
     let FlowNodeKind::OntologyAggregate { config } = deployed(db, &req.node).await? else {
         return Err(NodeError::NotDeployed);
     };
+    let hide = crate::services::flow_runs::caller_rights(db, &req.node, "ontology:read")
+        .await?
+        .map_or(Redaction::NONE, |c| c.hide);
     let filters = resolved_filters(db, req, &config.filters).await?;
-    Ok(super::aggregate::run(
-        db,
-        req.node.org_id,
-        &config.request(filters),
-        Redaction::NONE,
-    )
-    .await?)
+    Ok(super::aggregate::run(db, req.node.org_id, &config.request(filters), hide).await?)
 }
 
 /// `ontology_outbox_read` (ontology.md D1061): the next page of the node's consumer. A
@@ -275,8 +281,22 @@ pub async fn query(
     };
     // A deployed flow reads what its deployer's org holds; its outputs are
     // not an ontology read of a member (masking applies where they surface).
-    let result = query::run(db, None, req.node.org_id, &q, Redaction::NONE).await?;
-    let mut links = joined_links(db, req.node.org_id, &result, &config.with_links).await?;
+    // An exposed flow reads as its caller (D1422), masked as their own reads are.
+    let org = req.node.org_id;
+    let caller = crate::services::flow_runs::caller_rights(db, &req.node, "ontology:read").await?;
+    let hide = caller.map(|c| c.hide);
+    let mut result = query::run(db, None, org, &q, hide.clone().unwrap_or(Redaction::NONE)).await?;
+    let hide = match hide {
+        Some(h) => {
+            let named = serde_json::to_value(&result)
+                .map_err(|e| OntologyError::Db(sea_orm::DbErr::Json(e.to_string())))?;
+            let h = h.for_response(db, org, &named).await?;
+            h.query(&schema(db, org).await?, &mut result);
+            Some(h)
+        }
+        None => None,
+    };
+    let mut links = joined_links(db, org, &result, &config.with_links, hide.as_ref()).await?;
     Ok(FlowQueryReply {
         count: result.count,
         rows: result
@@ -300,6 +320,7 @@ async fn joined_links(
     org_id: i64,
     result: &QueryResult,
     types: &[String],
+    hide: Option<&Redaction>,
 ) -> Result<HashMap<String, serde_json::Map<String, Value>>> {
     let mut out: HashMap<String, serde_json::Map<String, Value>> = HashMap::new();
     let ids: Vec<Uuid> = result
@@ -334,14 +355,34 @@ async fn joined_links(
         .flatten()
         .collect();
     let s = schema(db, org_id).await?;
+    // The caller of an exposed flow sees no end they may not read.
+    let gone = match hide {
+        Some(h) if !h.rules().is_empty() => {
+            super::row_policies::out_of_rows(
+                db,
+                org_id,
+                h.rules(),
+                others.iter().copied().collect(),
+            )
+            .await?
+        }
+        _ => Default::default(),
+    };
     let ends: HashMap<Uuid, Value> = crate::models::_entities::objects::Entity::find()
         .filter(crate::models::_entities::objects::Column::OrgId.eq(org_id))
         .filter(crate::models::_entities::objects::Column::Id.is_in(others))
         .all(db)
         .await?
         .iter()
+        .filter(|o| {
+            let id = o.id.to_string();
+            !gone.contains(&id) && !hide.is_some_and(|h| h.hides_object(&id))
+        })
         .map(|o| {
-            let v = objects::view(o, &s);
+            let mut v = objects::view(o, &s);
+            if let Some(h) = hide {
+                h.object(&s, &mut v);
+            }
             (
                 o.id,
                 serde_json::json!({
@@ -474,6 +515,13 @@ pub async fn upsert(
         }
         objects::find_by_natural_key(db, org, def, p, &checked).await?
     };
+    // The caller of an exposed flow writes only what they may read.
+    if let Some(o) = &existing {
+        let caller = crate::services::flow_runs::caller_rights(db, &req.node, "ontology:write");
+        if let Some(c) = caller.await? {
+            c.sees(db, org, &o.id.to_string()).await?;
+        }
+    }
     // Only creation: an object already there was kept by a person.
     if existing.is_none()
         && (super::opposition::contact_opposed(db, def, org, &checked).await?
@@ -932,6 +980,12 @@ pub async fn link(
         Some(lt) => lt.ordered(src, tgt),
         None => (src, tgt),
     };
+    if let Some(c) =
+        crate::services::flow_runs::caller_rights(db, &req.node, "ontology:write").await?
+    {
+        c.sees(db, org, &src.to_string()).await?;
+        c.sees(db, org, &tgt.to_string()).await?;
+    }
     // D369: the link named by its own identity, when the node keys it so.
     let identity = match pnex_core::ontology::external::external_system(&config.link_key) {
         Some(system) => Some((

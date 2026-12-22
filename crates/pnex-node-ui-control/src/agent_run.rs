@@ -188,6 +188,7 @@ mod tests {
             flow_id: 2,
             version: 3,
             node_id: "n".into(),
+            run_id: None,
         };
         let msg = serde_json::json!({
             "payload": { "ticket": "a1", "key": "repo#7", "description": "Add a search",

@@ -89,6 +89,7 @@ impl Backend {
                 flow_id: c.pnex_flow_id,
                 version: c.pnex_version,
                 node_id: c.pnex_node_id,
+                run_id: None,
             },
             http,
             // `/x` is a sibling route of `/internal/flow/ontology` (D416).
@@ -103,6 +104,15 @@ impl Backend {
             last_error: Mutex::new(None),
             shown: "ontology",
         })
+    }
+
+    /// The reference for one message: with its run, in an exposed flow the backend acts
+    /// with the rights of the caller of that run (business-automation.md D1422).
+    pub(crate) fn node_with(&self, run_id: Option<String>) -> FlowNodeRef {
+        FlowNodeRef {
+            run_id,
+            ..self.node.clone()
+        }
     }
 
     pub(crate) fn showing(mut self, family: &'static str) -> Self {
@@ -208,6 +218,11 @@ fn to_json(v: Option<&Variant>) -> Value {
         .unwrap_or(Value::Null)
 }
 
+/// `msg.run_id`: the run of an exposed flow the message belongs to.
+pub(crate) fn run_of(msg: &Value) -> Option<String> {
+    msg.get("run_id")?.as_str().map(str::to_string)
+}
+
 /// The whole message as JSON (for `$msg.<path>` values).
 pub(crate) async fn msg_json(msg: &MsgHandle) -> Value {
     let m = msg.read().await;
@@ -271,9 +286,10 @@ impl OntologyQueryNode {
     }
 
     async fn execute(&self, msg: MsgHandle, cancel: CancellationToken) -> Result<()> {
+        let m = msg_json(&msg).await;
         let req = FlowQueryRequest {
-            node: self.backend.node.clone(),
-            values: values_for(&self.config.filters, &msg_json(&msg).await),
+            node: self.backend.node_with(run_of(&m)),
+            values: values_for(&self.config.filters, &m),
         };
         let who = format!("pnex-ontology-query [{}]", self.name());
         let Some(result) = self
@@ -370,9 +386,10 @@ impl OntologyAggregateNode {
     }
 
     async fn execute(&self, msg: MsgHandle, cancel: CancellationToken) -> Result<()> {
+        let m = msg_json(&msg).await;
         let req = FlowQueryRequest {
-            node: self.backend.node.clone(),
-            values: values_for(&self.config.filters, &msg_json(&msg).await),
+            node: self.backend.node_with(run_of(&m)),
+            values: values_for(&self.config.filters, &m),
         };
         let who = format!("pnex-ontology-aggregate [{}]", self.name());
         let Some(result) = self.backend.call::<Value, _>(self, &who, &req).await else {
@@ -543,7 +560,9 @@ impl ObjectUpsertNode {
             };
             let object = to_json(m.get("object"));
             FlowUpsertRequest {
-                node: self.backend.node.clone(),
+                node: self
+                    .backend
+                    .node_with(to_json(m.get("run_id")).as_str().map(str::to_string)),
                 object_id: to_json(m.get("object_id"))
                     .as_str()
                     .or_else(|| object.get("id").and_then(Value::as_str))
@@ -873,8 +892,12 @@ impl LinkUpsertNode {
     }
 
     async fn execute(&self, msg: MsgHandle, cancel: CancellationToken) -> Result<()> {
-        let payload = to_json(msg.read().await.get("payload"));
-        let Some(req) = link_request(self.backend.node.clone(), &payload) else {
+        let (payload, run_id) = {
+            let m = msg.read().await;
+            (to_json(m.get("payload")), to_json(m.get("run_id")))
+        };
+        let node = self.backend.node_with(run_id.as_str().map(str::to_string));
+        let Some(req) = link_request(node, &payload) else {
             log::warn!(
                 "pnex-link-upsert [{}] : message dropped — payload needs source_id (or source_external_id) and target_id (or target_external_id)",
                 self.name()
@@ -1007,6 +1030,7 @@ mod tests {
             flow_id: 2,
             version: 3,
             node_id: "n".into(),
+            run_id: None,
         };
         let ask = |topic: Value, payload: Value| detection_request(node.clone(), &topic, &payload);
         let r = ask(
@@ -1033,6 +1057,7 @@ mod tests {
             flow_id: 2,
             version: 3,
             node_id: "n".into(),
+            run_id: None,
         };
         let r = link_request(
             node.clone(),

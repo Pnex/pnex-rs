@@ -59,6 +59,8 @@ pub mod ns {
     pub const O2_ORG: i32 = 0x504e_0013;
     /// Positions of the flow events of an org (D1294).
     pub const FLOW_EVENTS: i32 = 0x504e_0014;
+    /// Idempotency keys of the runs of exposed flows of an org (business-automation.md D1417).
+    pub const FLOW_RUNS: i32 = 0x504e_0015;
 }
 
 /// Advisory lock key used by the boot migration (single int8 form).

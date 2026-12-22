@@ -550,6 +550,10 @@ pub struct FlowNodeRef {
     pub flow_id: i64,
     pub version: i64,
     pub node_id: String,
+    /// The run of an exposed flow the message belongs to: the node then acts with the
+    /// caller's rights (business-automation.md D1422).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub run_id: Option<String>,
 }
 
 /// `ontology_outbox_read` and `ontology_outbox_ack` (ontology.md D1061): the outbox

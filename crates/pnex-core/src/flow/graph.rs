@@ -225,6 +225,16 @@ pub enum FlowNodeKind {
         #[serde(default)]
         config: crate::agent_chains::AgentRunNodeConfig,
     },
+    /// Takes a call of an exposed route and starts a run (business-automation.md D1417).
+    ApiIn {
+        #[serde(default)]
+        config: crate::flow_api::ApiInConfig,
+    },
+    /// Gives the answer of the run of its message (business-automation.md D1417).
+    ApiOut {
+        #[serde(default)]
+        config: crate::flow_api::ApiOutConfig,
+    },
     /// Event source fed by the ended runs of hosted agents (D713).
     AgentRunFinished {
         #[serde(default)]
@@ -510,6 +520,12 @@ impl<'de> Deserialize<'de> for FlowNodeKind {
                     config: opt_config(config)?,
                 }),
                 "agent_run" => Ok(Self::AgentRun {
+                    config: opt_config(config)?,
+                }),
+                "api_in" => Ok(Self::ApiIn {
+                    config: opt_config(config)?,
+                }),
+                "api_out" => Ok(Self::ApiOut {
                     config: opt_config(config)?,
                 }),
                 "agent_run_finished" => Ok(Self::AgentRunFinished {

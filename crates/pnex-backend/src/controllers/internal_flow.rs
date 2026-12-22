@@ -60,6 +60,7 @@ pub fn routes() -> Routes {
         .add("/internal/flow/ontology/query", post(flow_ontology_query))
         .add("/internal/flow/named-request", post(flow_named_request))
         .add("/internal/flow/outpost-read", post(flow_outpost_read))
+        .add("/internal/flow/api-out", post(flow_api_out))
         .add(
             "/internal/flow/ontology/aggregate",
             post(flow_ontology_aggregate),
@@ -749,6 +750,21 @@ fn ontology_reply<T: serde::Serialize>(
         Ok(v) => Ok(axum::Json(v).into_response()),
         Err(NodeError::NotDeployed) => refused(StatusCode::FORBIDDEN, "flow-node-not-deployed"),
         Err(NodeError::Budget) => refused(StatusCode::TOO_MANY_REQUESTS, "flow-ontology-budget"),
+        Err(NodeError::OutsideRun) => refused(
+            StatusCode::FORBIDDEN,
+            pnex_core::err_codes::FLOW_API_OUTSIDE_RUN,
+        ),
+        Err(NodeError::Denied(permission)) => {
+            tracing::warn!(org_id, permission, "flow call refused: the caller lacks it");
+            Ok((
+                StatusCode::FORBIDDEN,
+                axum::Json(serde_json::json!({
+                    "code": pnex_core::err_codes::ACCESS_DENIED,
+                    "args": { "permission": permission },
+                })),
+            )
+                .into_response())
+        }
         Err(NodeError::Onto(e)) => crate::controllers::ontology::onto_error(e),
     }
 }
@@ -782,6 +798,11 @@ async fn flow_named_request(
         Err(flow::CallError::NotDeployed) => {
             refused(StatusCode::FORBIDDEN, "flow-node-not-deployed", none)
         }
+        Err(flow::CallError::OutsideRun) => refused(
+            StatusCode::FORBIDDEN,
+            pnex_core::err_codes::FLOW_API_OUTSIDE_RUN,
+            none,
+        ),
         Err(flow::CallError::Denied(permission)) => refused(
             StatusCode::FORBIDDEN,
             pnex_core::err_codes::ACCESS_DENIED,
@@ -800,6 +821,23 @@ async fn flow_named_request(
             none,
         ),
     }
+}
+
+/// An `api_out` node gives the answer of its run (business-automation.md D1417).
+async fn flow_api_out(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    axum::Json(req): axum::Json<pnex_core::flow_api::FlowApiOut>,
+) -> Result<Response> {
+    if !flow_token_ok(&ctx, &headers) {
+        return Ok(StatusCode::UNAUTHORIZED.into_response());
+    }
+    if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
+        return Ok(r);
+    }
+    let org_id = req.node.org_id;
+    let done = crate::services::flow_runs::answer(&ctx.db, &req).await;
+    ontology_reply(org_id, done.map(|()| serde_json::json!({})))
 }
 
 /// An `outpost_read` node (it-operations.md D1500). A refusal carries what is known of the

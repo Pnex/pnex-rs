@@ -13011,6 +13011,49 @@
         ],
         "type": "object"
       },
+      "FlowRunView": {
+        "description": "A run of an exposed flow, as its caller reads it.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "finished_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "flow_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "output": {
+            "description": "The answer of `api_out`, once the run succeeded."
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          }
+        },
+        "required": [
+          "id",
+          "flow_id",
+          "status",
+          "created_at"
+        ],
+        "type": "object"
+      },
       "FlowRuntimeStatus": {
         "description": "Flow runtime status seen by the backend supervisor: process health\n(`runtime.json`) crossed with the health of THIS flow (runtime events\n`flow_started`/`flow_error`/`flow_stopped`). `deployed_flow_id` and\n`deployed_version_number` are filled by the handler for the requested\nflow, from the database.",
         "properties": {
@@ -37382,10 +37425,14 @@
         "type": "object"
       },
       "RunStatus": {
+        "description": "State of a run (§3.6).",
         "enum": [
+          "queued",
           "running",
-          "ok",
-          "failed"
+          "waiting_human",
+          "succeeded",
+          "failed",
+          "cancelled"
         ],
         "type": "string"
       },
@@ -120026,6 +120073,86 @@
         ]
       }
     },
+    "/api/v1/runs/{id}": {
+      "get": {
+        "description": "The state of one run and, once it succeeded, its answer. Only the caller who started it reads it, since the answer holds what this caller may read. Requires the flow call permission (owner, admin or member).",
+        "operationId": "flows_runs_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Run id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `flows:call`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No such run for this caller"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read a run of an exposed flow",
+        "tags": [
+          "flows"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
     "/api/v1/search": {
       "get": {
         "description": "Searches the org objects (labels, devices, POIs, tours, media, documents, pages, annotation layers, functions, flows, dashboards, edge references, Tables, ontology objects) by name; documents and pages by their text too. Results are grouped by entity type in a fixed order, empty groups omitted; within a group prefix matches come first, then most recently updated. Not paginated: `limit` caps each group (max 20). An empty `q` returns an empty 200. Read-only, any org member.",
@@ -127401,6 +127528,270 @@
         "summary": "Issue a one-time websocket ticket",
         "tags": [
           "ws-ticket"
+        ]
+      }
+    },
+    "/api/v1/x/{path}": {
+      "get": {
+        "description": "Starts a run of the deployed flow whose `api_in` node takes this route and method, with the values its mapping reads from the path, the query, the body and the headers. The run acts with the caller's rights. Mode `sync` answers 200 with the answer of `api_out`, or 504 and cancels the run; `async` answers 202 at once; `auto` waits, then answers 200 or 202. The same `Idempotency-Key` within 24 hours gives the same run. Requires the flow call permission (owner, admin or member), and one of the roles the node names.",
+        "operationId": "flows_call_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Route of the `api_in` node, such as orders/c-12",
+            "in": "path",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Same key, same run, for 24 hours (255 characters at most)",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "The answer of the flow"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunView"
+                }
+              }
+            },
+            "description": "The run goes on: read it at `Location`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Not allowed to call this route (`access-denied`) · `access-denied` (`args.permission` = `flows:call`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No deployed flow takes this route (`flow-api-not-found`)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "A value does not match the mapping; no run is started"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The run ended without an answer (`flow-api-failed`)"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No answer in time; the run is cancelled (`flow-api-timeout`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Call an exposed flow (GET)",
+        "tags": [
+          "flows"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "post": {
+        "description": "Starts a run of the deployed flow whose `api_in` node takes this route and method, with the values its mapping reads from the path, the query, the body and the headers. The run acts with the caller's rights. Mode `sync` answers 200 with the answer of `api_out`, or 504 and cancels the run; `async` answers 202 at once; `auto` waits, then answers 200 or 202. The same `Idempotency-Key` within 24 hours gives the same run. Requires the flow call permission (owner, admin or member), and one of the roles the node names.",
+        "operationId": "flows_call_post",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Route of the `api_in` node, such as orders/c-12",
+            "in": "path",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Same key, same run, for 24 hours (255 characters at most)",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {}
+            }
+          },
+          "description": "A JSON object the mapping reads with `body.<field>`",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "The answer of the flow"
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunView"
+                }
+              }
+            },
+            "description": "The run goes on: read it at `Location`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Not allowed to call this route (`access-denied`) · `access-denied` (`args.permission` = `flows:call`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No deployed flow takes this route (`flow-api-not-found`)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "A value does not match the mapping; no run is started"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The run ended without an answer (`flow-api-failed`)"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No answer in time; the run is cancelled (`flow-api-timeout`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Call an exposed flow (POST)",
+        "tags": [
+          "flows"
         ]
       }
     },

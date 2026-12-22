@@ -1,0 +1,466 @@
+//! Exposed flows (business-automation.md §3.4–3.6, D1417–D1423): a call starts a run, the
+//! `api_in` node reads it as a durable event, `api_out` gives its answer, and the run acts
+//! with the caller's rights. The runtime is played by hand through its internal routes.
+//!
+//! Needs PostgreSQL (TEST_DATABASE_URL), database emptied between tests.
+
+mod common;
+
+use loco_rs::testing::request::{RequestConfig, RequestConfigBuilder};
+use pnex_backend::app::App;
+use sea_orm::{ConnectionTrait, DatabaseConnection};
+use serde_json::{json, Value};
+use serial_test::serial;
+
+const TOKEN: &str = "tok-api-1";
+
+struct Env {
+    alice: String,
+    bob: String,
+    db: DatabaseConnection,
+}
+
+async fn with_app<F, Fut>(f: F)
+where
+    F: FnOnce(axum_test::TestServer, Env) -> Fut,
+    Fut: std::future::Future<Output = ()>,
+{
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    unsafe { std::env::set_var("PNEX_FLOW_ENABLED", "false") };
+    unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", TOKEN) };
+    let token = |sub: &str, name: &str| {
+        common::valid_token(&base, sub, name, &format!("{name}@example.com"))
+    };
+    let (alice, bob) = (
+        token("00000000-0000-0000-0000-00000000000a", "alice"),
+        token("00000000-0000-0000-0000-00000000000b", "bob"),
+    );
+    let config: RequestConfig = RequestConfigBuilder::new().build();
+    loco_rs::testing::request::request_with_config::<App, _, _>(
+        config,
+        move |server, ctx| async move {
+            let db = ctx.db.clone();
+            f(server, Env { alice, bob, db }).await;
+        },
+    )
+    .await;
+}
+
+async fn call(
+    server: &axum_test::TestServer,
+    method: &str,
+    path: &str,
+    token: &str,
+    org: i64,
+    body: Option<Value>,
+    key: Option<&str>,
+) -> (u16, Value, Option<String>) {
+    let mut req = match method {
+        "GET" => server.get(path),
+        "POST" => server.post(path),
+        "PUT" => server.put(path),
+        _ => unreachable!(),
+    }
+    .add_header("Authorization", format!("Bearer {token}"))
+    .add_header("X-Org-Id", org.to_string());
+    if let Some(k) = key {
+        req = req.add_header("Idempotency-Key", k);
+    }
+    let res = match body {
+        Some(b) => req.json(&b).await,
+        None => req.await,
+    };
+    let location = res
+        .maybe_header("location")
+        .and_then(|v| v.to_str().ok().map(str::to_string));
+    let body = serde_json::from_str(&res.text()).unwrap_or(Value::Null);
+    (res.status_code().as_u16(), body, location)
+}
+
+/// A deployed flow of `nodes`, put in the database as a deploy leaves it.
+async fn deployed(db: &DatabaseConnection, org: i64, name: &str, nodes: Value) -> i64 {
+    use pnex_backend::models::_entities::{flow_versions, flows};
+    use sea_orm::{ActiveModelTrait, Set};
+    let flow = flows::ActiveModel {
+        name: Set(name.into()),
+        status: Set(pnex_core::FLOW_STATUS_DEPLOYED.into()),
+        org_id: Set(org),
+        ..Default::default()
+    }
+    .insert(db)
+    .await
+    .unwrap();
+    let version = flow_versions::ActiveModel {
+        source_ref: Set("test".into()),
+        flow_id: Set(flow.id),
+        version_number: Set(1),
+        graph: Set(json!({ "nodes": nodes })),
+        ..Default::default()
+    }
+    .insert(db)
+    .await
+    .unwrap();
+    let id = flow.id;
+    let mut am: flows::ActiveModel = flow.into();
+    am.deployed_version_id = Set(Some(version.id));
+    am.update(db).await.unwrap();
+    id
+}
+
+fn exposed(route: &str, mode: &str, timeout: u32, map: Value, next: &str) -> Value {
+    json!({"id": "in", "kind": "api_in", "config": {
+        "route": route, "method": "get", "mode": mode, "sync_timeout_s": timeout, "map": map},
+        "outputs": [{"port": 0, "targets": [next]}]})
+}
+
+/// The runtime side of one deployed flow.
+struct Runtime<'a> {
+    server: &'a axum_test::TestServer,
+    org: i64,
+    flow: i64,
+}
+
+impl Runtime<'_> {
+    fn node(&self, id: &str, run: Option<&str>) -> Value {
+        json!({"org_id": self.org, "flow_id": self.flow, "version": 1, "node_id": id,
+               "run_id": run})
+    }
+
+    async fn post(&self, path: &str, body: Value) -> (u16, Value) {
+        let res = self
+            .server
+            .post(&format!("/internal/flow/{path}"))
+            .add_header("x-pnex-flow-token", TOKEN)
+            .json(&body)
+            .await;
+        let body = serde_json::from_str(&res.text()).unwrap_or(Value::Null);
+        (res.status_code().as_u16(), body)
+    }
+
+    /// The calls handed to `api_in`, from its first read.
+    async fn calls(&self) -> Vec<Value> {
+        let body = json!({"node": self.node("in", None), "after": null, "limit": 10});
+        let (s, r) = self.post("events/read", body).await;
+        assert_eq!(s, 200, "{r}");
+        r["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| e["payload"].clone())
+            .collect()
+    }
+
+    async fn answer(&self, run: &str, body: Value) {
+        let req = json!({"node": self.node("out", Some(run)), "body": body});
+        let (s, r) = self.post("api-out", req).await;
+        assert_eq!(s, 200, "{r}");
+    }
+}
+
+async fn org_of(server: &axum_test::TestServer, token: &str) -> i64 {
+    let (_, me, _) = call(server, "GET", "/api/v1/user-info", token, 0, None, None).await;
+    me["orgs"][0]["id"].as_i64().unwrap()
+}
+
+#[tokio::test]
+#[serial]
+async fn a_call_starts_a_run_that_the_flow_answers() {
+    with_app(|server, env| async move {
+        let org = org_of(&server, &env.alice).await;
+        let map = json!({"customer_id": "path.customer_id", "limit": "query.limit | max(500)"});
+        let flow = deployed(
+            &env.db,
+            org,
+            "orders",
+            json!([exposed("orders/{customer_id}", "async", 5, map, "out"),
+                   {"id": "out", "kind": "api_out", "config": {"body": {"orders": "payload"}}}]),
+        )
+        .await;
+        let rt = Runtime {
+            server: &server,
+            org,
+            flow,
+        };
+        let get = async |path: &str, key: Option<&str>| {
+            call(&server, "GET", path, &env.alice, org, None, key).await
+        };
+
+        // Async: 202 at once, then the flow reads the call, with its run.
+        let (s, run, location) = get("/api/v1/x/orders/c-1?limit=20", Some("k1")).await;
+        assert_eq!((s, run["status"].as_str()), (202, Some("queued")), "{run}");
+        let id = run["id"].as_str().unwrap().to_string();
+        assert_eq!(location, Some(format!("/api/v1/runs/{id}")));
+        let calls = rt.calls().await;
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0]["run_id"], json!(id));
+        assert_eq!(
+            calls[0]["input"],
+            json!({"customer_id": "c-1", "limit": 20})
+        );
+        let (_, read, _) = get(&format!("/api/v1/runs/{id}"), None).await;
+        assert_eq!(read["status"], "running");
+
+        // The same key gives the same run, and starts no other.
+        let (s, again, _) = get("/api/v1/x/orders/c-1?limit=20", Some("k1")).await;
+        assert_eq!((s, &again["id"]), (202, &json!(id)));
+
+        rt.answer(&id, json!({"orders": [1, 2]})).await;
+        let (_, read, _) = get(&format!("/api/v1/runs/{id}"), None).await;
+        assert_eq!(read["status"], "succeeded");
+        assert_eq!(read["output"], json!({"orders": [1, 2]}));
+        // A second answer does not replace the first.
+        rt.answer(&id, json!({"orders": []})).await;
+        let (_, read, _) = get(&format!("/api/v1/runs/{id}"), None).await;
+        assert_eq!(read["output"], json!({"orders": [1, 2]}));
+        // The key of a run that ended gives its answer.
+        let (s, body, _) = get("/api/v1/x/orders/c-1?limit=20", Some("k1")).await;
+        assert_eq!((s, body), (200, json!({"orders": [1, 2]})));
+
+        // Out of the schema: 422 and no run (requirement 3).
+        let (s, e, _) = get("/api/v1/x/orders/c-1?limit=900", None).await;
+        assert_eq!(s, 422, "{e}");
+        assert_eq!(e["errors"]["fields"]["query.limit"], "max:500");
+        let (s, e, _) = get("/api/v1/x/orders/c-1?limit=x", None).await;
+        assert_eq!(
+            (s, &e["errors"]["fields"]["query.limit"]),
+            (422, &json!("format:number"))
+        );
+        let runs = env
+            .db
+            .query_one_raw(sea_orm::Statement::from_string(
+                sea_orm::DatabaseBackend::Postgres,
+                "SELECT count(*) AS n FROM flow_runs",
+            ))
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(runs.try_get::<i64>("", "n").unwrap(), 1);
+
+        // No flow takes the route, nor the method.
+        let (s, e, _) = get("/api/v1/x/nope", None).await;
+        assert_eq!((s, &e["error"]), (404, &json!("flow-api-not-found")));
+        let (s, _, _) = call(
+            &server,
+            "POST",
+            "/api/v1/x/orders/c-1",
+            &env.alice,
+            org,
+            None,
+            None,
+        )
+        .await;
+        assert_eq!(s, 404);
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn a_sync_call_waits_for_the_answer_or_cancels_the_run() {
+    with_app(|server, env| async move {
+        let org = org_of(&server, &env.alice).await;
+        let out = json!({"id": "out", "kind": "api_out"});
+        let flow = deployed(&env.db, org, "sync", json!([exposed("ping", "sync", 2, json!({}), "out"), out])).await;
+        let rt = Runtime {
+            server: &server,
+            org,
+            flow,
+        };
+        // The flow answers while the call waits.
+        let caller = call(&server, "GET", "/api/v1/x/ping", &env.alice, org, None, None);
+        let flow_side = async {
+            for _ in 0..40 {
+                if let Some(c) = rt.calls().await.first() {
+                    rt.answer(c["run_id"].as_str().unwrap(), json!({"pong": true})).await;
+                    return;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+            }
+            panic!("no call reached the flow");
+        };
+        let ((s, body, _), ()) = tokio::join!(caller, flow_side);
+        assert_eq!((s, body), (200, json!({"pong": true})));
+
+        // Nobody answers: 504, and the run is cancelled; a late answer changes nothing.
+        let (s, e, _) = call(&server, "GET", "/api/v1/x/ping", &env.alice, org, None, None).await;
+        assert_eq!((s, &e["error"]), (504, &json!("flow-api-timeout")), "{e}");
+        let run = e["errors"]["args"]["run_id"].as_str().unwrap().to_string();
+        rt.answer(&run, json!({"late": true})).await;
+        let (_, read, _) = call(&server, "GET", &format!("/api/v1/runs/{run}"), &env.alice, org, None, None).await;
+        assert_eq!((read["status"].as_str(), read.get("output")), (Some("cancelled"), None));
+
+        // Auto: after the wait, 202 and the run goes on.
+        env.db
+            .execute_unprepared(&format!(
+                "UPDATE flow_versions SET graph = jsonb_set(graph, '{{nodes,0,config,mode}}', '\"auto\"') \
+                 WHERE flow_id = {flow}"
+            ))
+            .await
+            .unwrap();
+        let (s, run, _) = call(&server, "GET", "/api/v1/x/ping", &env.alice, org, None, None).await;
+        assert_eq!((s, run["status"].as_str()), (202, Some("queued")), "{run}");
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn an_exposed_flow_acts_with_the_rights_of_its_caller() {
+    with_app(|server, env| async move {
+        let org = org_of(&server, &env.alice).await;
+        common::join_org(&server, &env.alice, &env.bob, org, "bob@example.com", "member").await;
+        let (_, bob, _) = call(&server, "GET", "/api/v1/user-info", &env.bob, 0, None, None).await;
+        let ok = async |method: &str, path: &str, body: Value| {
+            let (s, r, _) = call(&server, method, path, &env.alice, org, Some(body), None).await;
+            assert!((200..300).contains(&s), "{path}: {s} {r}");
+            r
+        };
+        let def = json!({"key": "job", "name": "Job", "properties": [
+            {"key": "region", "kind": "enum", "values": ["north", "south"]}]});
+        ok("POST", "/api/v1/ontology/types", json!({"def": def})).await;
+        for region in ["north", "south"] {
+            let job = json!({"type_key": "job", "title": format!("Job {region}"),
+                "properties": {"region": region}});
+            ok("POST", "/api/v1/ontology/objects", job).await;
+        }
+        let attributes = format!("/api/v1/iam/members/{}/attributes", bob["id"]);
+        ok("PUT", &attributes, json!({"attributes": {"area": ["north"]}})).await;
+        ok("PUT", "/api/v1/iam/row-policies/job", json!({"property": "region", "attribute": "area"})).await;
+        let flow = deployed(
+            &env.db,
+            org,
+            "jobs",
+            json!([exposed("jobs", "async", 5, json!({}), "q"),
+                   {"id": "q", "kind": "ontology_query", "config": {"object_type": "job"},
+                    "outputs": [{"port": 0, "targets": ["out"]}]},
+                   {"id": "out", "kind": "api_out"}]),
+        )
+        .await;
+        let rt = Runtime {
+            server: &server,
+            org,
+            flow,
+        };
+        let titles = |r: &Value| -> Vec<String> {
+            let mut t: Vec<String> = r["rows"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|row| row["object"]["title"].as_str().unwrap().to_string())
+                .collect();
+            t.sort();
+            t
+        };
+        let query = async |run: Option<&str>| {
+            rt.post("ontology/query", json!({"node": rt.node("q", run), "values": []})).await
+        };
+
+        // Bob calls: the query reads his rows only.
+        let (s, run, _) = call(&server, "GET", "/api/v1/x/jobs", &env.bob, org, None, None).await;
+        assert_eq!(s, 202, "{run}");
+        let bob_run = run["id"].as_str().unwrap().to_string();
+        let (s, r) = query(Some(&bob_run)).await;
+        assert_eq!((s, titles(&r)), (200, vec!["Job north".to_string()]), "{r}");
+        // Alice, owner, reads both.
+        let (_, run, _) = call(&server, "GET", "/api/v1/x/jobs", &env.alice, org, None, None).await;
+        let (_, r) = query(run["id"].as_str()).await;
+        assert_eq!(titles(&r), vec!["Job north".to_string(), "Job south".to_string()]);
+        // Outside a run, the node of an exposed flow does nothing: never the rights of
+        // who deployed.
+        let (s, e) = query(None).await;
+        assert_eq!((s, &e["code"]), (403, &json!("flow-api-outside-run")));
+        // A run that ended lends nobody its rights.
+        rt.answer(&bob_run, json!({})).await;
+        let (s, e) = query(Some(&bob_run)).await;
+        assert_eq!((s, &e["code"]), (403, &json!("flow-api-outside-run")));
+        // Bob reads his own run, not the one of Alice.
+        let other = run["id"].as_str().unwrap();
+        let (s, _, _) = call(&server, "GET", &format!("/api/v1/runs/{other}"), &env.bob, org, None, None).await;
+        assert_eq!(s, 404);
+
+        // A role the node does not name may not call.
+        env.db
+            .execute_unprepared(&format!(
+                "UPDATE flow_versions SET graph = jsonb_set(graph, '{{nodes,0,config,callers}}', '[\"role:admin\"]') \
+                 WHERE flow_id = {flow}"
+            ))
+            .await
+            .unwrap();
+        let (s, e, _) = call(&server, "GET", "/api/v1/x/jobs", &env.bob, org, None, None).await;
+        assert_eq!((s, &e["error"]), (403, &json!("access-denied")), "{e}");
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn the_deploy_refuses_what_an_exposed_flow_may_not_do() {
+    with_app(|server, env| async move {
+        let org = org_of(&server, &env.alice).await;
+        common::join_org(
+            &server,
+            &env.alice,
+            &env.bob,
+            org,
+            "bob@example.com",
+            "member",
+        )
+        .await;
+        // Another flow takes the route already.
+        deployed(
+            &env.db,
+            org,
+            "first",
+            json!([exposed("orders/{id}", "async", 5, json!({}), "out"),
+            {"id": "out", "kind": "api_out"}]),
+        )
+        .await;
+        let graph = json!({"nodes": [exposed("orders/{other}", "async", 5, json!({}), "w"),
+            {"id": "w", "kind": "inject", "config": {"repeat_secs": 5}}]});
+        let deploy = async |token: &str| {
+            let (s, f, _) = call(
+                &server,
+                "POST",
+                "/api/v1/flows",
+                token,
+                org,
+                Some(json!({"name": "second", "graph": graph})),
+                None,
+            )
+            .await;
+            assert_eq!(s, 201, "{f}");
+            let path = format!("/api/v1/flows/{}/deploy", f["id"]);
+            let (s, e, _) = call(&server, "POST", &path, token, org, Some(json!({})), None).await;
+            assert_eq!(s, 400, "{e}");
+            let mut codes: Vec<(String, Value)> = e["errors"]["violations"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| (v["code"].as_str().unwrap().to_string(), v["args"].clone()))
+                .collect();
+            codes.sort_by(|a, b| a.0.cmp(&b.0));
+            codes
+        };
+        assert_eq!(
+            deploy(&env.alice).await,
+            vec![
+                (
+                    "flow-api-node-not-allowed".to_string(),
+                    json!({"kind": "inject"})
+                ),
+                ("flow-api-route-taken".to_string(), json!({"flow": "first"})),
+            ]
+        );
+        // A member may write the flow, not expose it.
+        let codes = deploy(&env.bob).await;
+        assert!(
+            codes.contains(&(
+                "access-denied".to_string(),
+                json!({"permission": "flows:expose"})
+            )),
+            "{codes:?}"
+        );
+    })
+    .await;
+}

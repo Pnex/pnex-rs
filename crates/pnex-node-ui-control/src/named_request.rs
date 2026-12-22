@@ -21,7 +21,7 @@ use pnex_flow_macro::*;
 use pnex_core::named_query::node::{FlowNamedRequest, FlowNamedResult, OnError};
 use pnex_core::ontology::flow::{resolve_value, QueryOutput};
 
-use crate::ontology::{msg_json, path, run_each, Backend, Common};
+use crate::ontology::{msg_json, path, run_each, run_of, Backend, Common};
 
 const NAME: &str = "pnex-named-request";
 /// The backend gives a call 60 s.
@@ -87,9 +87,10 @@ impl NamedRequestNode {
     }
 
     async fn execute(&self, msg: MsgHandle, cancel: CancellationToken) -> Result<()> {
-        let (params, after) = values(&self.config, &msg_json(&msg).await);
+        let m = msg_json(&msg).await;
+        let (params, after) = values(&self.config, &m);
         let req = FlowNamedRequest {
-            node: self.backend.node.clone(),
+            node: self.backend.node_with(run_of(&m)),
             params,
             after,
         };

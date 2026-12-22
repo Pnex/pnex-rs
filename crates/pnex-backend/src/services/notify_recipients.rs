@@ -52,6 +52,7 @@ pub async fn check(db: &DatabaseConnection, req: &RecipientCheck) -> Result<(), 
         flow_id: req.flow_id,
         version: req.version,
         node_id: req.node_id.clone(),
+        run_id: None,
     };
     let kind = crate::services::ontology::flow_nodes::deployed(db, &node)
         .await

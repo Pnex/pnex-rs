@@ -111,6 +111,7 @@ impl DurableSource {
                 flow_id: s.pnex_flow_id,
                 version: s.pnex_version,
                 node_id: s.pnex_node_id,
+                run_id: None,
             },
             http: reqwest::Client::builder()
                 .timeout(Duration::from_secs(30))

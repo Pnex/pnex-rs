@@ -392,6 +392,7 @@ async fn a_restarted_node_replays_the_mails_it_missed() {
             flow_id,
             version: 1,
             node_id: id.into(),
+            run_id: None,
         };
         let rq = || pnex_core::mail::MailReplayRequest { node: node("mr") };
 

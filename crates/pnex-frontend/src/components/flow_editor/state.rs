@@ -54,6 +54,8 @@ pub enum PaletteKind {
     AgentRun,
     PipelineAsk,
     AgentRunFinished,
+    ApiIn,
+    ApiOut,
     MailReceived,
     OntologyQuery,
     OntologyAggregate,
@@ -296,6 +298,13 @@ pub fn make_node(id: &str, kind: PaletteKind, pos: Position) -> FlowNode {
                 config: Default::default(),
             },
             PaletteKind::AgentRunFinished => FlowNodeKind::AgentRunFinished {
+                config: Default::default(),
+            },
+            // No route yet: the violation banner guides the user.
+            PaletteKind::ApiIn => FlowNodeKind::ApiIn {
+                config: Default::default(),
+            },
+            PaletteKind::ApiOut => FlowNodeKind::ApiOut {
                 config: Default::default(),
             },
             // No mailbox picked yet: the violation banner guides the user.

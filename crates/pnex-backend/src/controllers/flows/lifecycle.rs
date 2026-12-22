@@ -935,6 +935,11 @@ async fn deploy_version(
             .map_err(|_| Error::InternalServerError)?,
         );
         conflicts.extend(
+            crate::services::flow_runs::deploy_violations(&ctx.db, &org, flow.id, &candidate_graph)
+                .await
+                .map_err(|_| Error::InternalServerError)?,
+        );
+        conflicts.extend(
             crate::services::outpost_flow::deploy_violations(&ctx.db, &org, &candidate_graph)
                 .await
                 .map_err(|_| Error::InternalServerError)?,

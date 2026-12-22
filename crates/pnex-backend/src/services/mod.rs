@@ -60,6 +60,7 @@ pub mod flow;
 pub mod flow_ai;
 pub mod flow_cluster;
 pub mod flow_events;
+pub mod flow_runs;
 pub mod flow_supervisor;
 pub mod flow_usage;
 pub mod forge;

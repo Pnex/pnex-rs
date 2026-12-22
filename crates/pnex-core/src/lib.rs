@@ -23,6 +23,8 @@ pub mod apps;
 pub mod chart;
 /// Quote-checked extraction from documents (markets-research.md D841).
 pub mod extractor;
+/// A flow called as an API: `api_in` and `api_out` (business-automation.md D1416).
+pub mod flow_api;
 /// The envelope of every declarative document (api.md §7).
 pub mod manifest;
 /// Large public files into tables: AIS, ADS-B, DVF (markets-research.md MK22–MK24).

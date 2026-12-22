@@ -167,6 +167,12 @@ L'exposition se déclare sur le nœud `api_in` (exemple : §6.2) :
 | Écrire | `object_upsert`, transition ou connecteur externe, toujours par D563 |
 | Étape humaine | Transition à approbation, ou mode `human` ou `chain` : le run passe en `waiting_human` |
 
+**Nœuds permis.** Un flow exposé contient seulement des nœuds qui agissent avec les droits de l'appelant ou ne touchent aucune donnée : `api_in`, `api_out`, `calc`, `json_split`, `json_merge`, `pnex_function`, `debug`, `ontology_query`, `ontology_aggregate`, `object_upsert`, `link_upsert` et `named_request`. Le déploiement refuse tout autre nœud (`flow-api-node-not-allowed`). La liste s'allonge quand un nœud sait agir avec les droits de l'appelant.
+
+**Droits de l'appelant.** Chaque message d'un run porte `msg.run_id`. Un nœud de données envoie ce `run_id` au serveur, et le serveur applique les rôles, les marquages et les règles de visibilité de l'appelant. Dans un flow exposé, un message sans run vivant est refusé (`flow-api-outside-run`) : le flow ne prend jamais les droits de la personne qui a déployé. Un nœud `pnex_function` doit donc garder `msg.run_id`.
+
+**Déploiement.** Seul un admin ou un owner de l'org déploie un flow exposé (permission `flows:expose`). Une route et une méthode appartiennent à un seul flow de l'org (`flow-api-route-taken`). Appeler un flow exposé demande `flows:call` (owner, admin, member, et un compte de service).
+
 **Action physique.** L'exposition d'un flow qui agit sur un device est refusée jusqu'au lot OP10. Ensuite, l'exploitant règle les accès et le mode, comme pour tout flow. Les protections de D564 (enveloppe, fraîcheur, acquittement, classes) restent obligatoires.
 
 **Raccourcis de l'UI** : « Exposer cette requête », « Exposer ce modèle » et « Exposer cet agent » créent un flow minimal `api_in → nœud → api_out`. L'utilisateur peut ensuite l'enrichir comme tout flow.
@@ -369,7 +375,7 @@ nodes:
   - id: in
     kind: api_in
     route: orders/{customer_id}        # GET /api/v1/x/orders/{customer_id}
-    method: GET
+    method: get
     mode: sync
     map:
       customer_id: path.customer_id
@@ -433,7 +439,7 @@ spec:
 | BA-L1 | **Codé** : `by` sur une transition (D1411), mode par transition en réglage de l'org (D1412) : automatique, une personne, agent validateur en première étape, chaîne. Reste : champs `agent`, `flow`, `due` et `escalate_to` | D1062 |
 | BA-L2 | **Codé** (2026-12-21) : `states` et `include_pipelines` sur `ontology_trigger` (D1413, D1414) | BA-L0 |
 | BA-L3 | **Codé** (2026-12-21) : processus de l'ordre de travail dans le pack Maintenance 1.13.0 (§3.11) | BA-L1, BA-L2 |
-| BA-L4 | Nœuds `api_in` et `api_out` (modes, mapping d'appel, `waiting_human`, callback, flux SSE), raccourci « Exposer cette requête » | BA-L0 |
+| BA-L4 | **Étape 1 codée** (2026-12-22) : nœuds `api_in` et `api_out`, table `flow_runs`, modes, `GET /runs/{id}`, `Idempotency-Key`, `422`, nœuds permis, droits de l'appelant. Reste l'étape 2 (`waiting_human`, callback signé, flux SSE) et l'étape 3 (`run_as` compte de service, « Exposer cette requête », OpenAPI de l'org). Limites de l'étape 1 : un run `async` sans réponse reste `running`, et les exigences 7 et 8 ne sont pas codées | BA-L0 |
 | BA-L4b | Raccourcis modèle et agent, nœud agent à périmètre d'ontologie | BA-L4 |
 | BA-L5 | **Codé** (2026-12-20), avant BA-L2 au choix de Shan : vue processus, manifeste `Process`, délai par état (D1480–D1482), puis rappel d'un retard et objets d'un état en un clic (D1483, 2026-12-21) | BA-L1 |
 | BA-L6 | Kits P1–P3 de `hub.md` et ontologie commune | BA-L3 |

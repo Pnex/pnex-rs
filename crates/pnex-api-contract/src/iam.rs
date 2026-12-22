@@ -43,6 +43,8 @@ pub const SERVICE_WRITES: &[&str] = &[
     "market-decisions:write",
     "manifests:apply",
     "ontology.actions:ask",
+    // Another tool calls an exposed flow, with the account's own rights (D1417).
+    "flows:call",
 ];
 
 /// Every permission, with the lowest managed role that holds it.
@@ -174,8 +176,10 @@ pub const PERMISSIONS: &[(&str, Level)] = &[
     ("firmware:build", Level::Member),
     ("firmware:download", Level::Member),
     ("firmware:read", Level::Viewer),
+    ("flows:call", Level::Member),
     ("flows:delete", Level::Member),
     ("flows:deploy", Level::Member),
+    ("flows:expose", Level::Admin),
     ("flows:read", Level::Viewer),
     ("flows:write", Level::Member),
     ("fluid-mixtures:delete", Level::Member),
@@ -990,6 +994,8 @@ pub const OPERATIONS: &[(&str, Access)] = &[
         "firmware_projects_save",
         Access::Org("firmware-projects:write"),
     ),
+    ("flows_call_get", Access::Org("flows:call")),
+    ("flows_call_post", Access::Org("flows:call")),
     ("flows_create", Access::Org("flows:write")),
     ("flows_debug", Access::Org("flows:read")),
     ("flows_delete", Access::Org("flows:delete")),
@@ -1001,6 +1007,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("flows_nodes_run", Access::Org("flows:deploy")),
     ("flows_restart", Access::Org("flows:deploy")),
     ("flows_rollback", Access::Org("flows:deploy")),
+    ("flows_runs_get", Access::Org("flows:call")),
     ("flows_runtime", Access::Org("flows:read")),
     ("flows_start", Access::Org("flows:deploy")),
     ("flows_stop", Access::Org("flows:deploy")),
@@ -1628,6 +1635,10 @@ pub const GATES: &[(&str, &str)] = &[
     (
         "connectors:use",
         "a pipeline with a connector step: checked at the start of each of its runs",
+    ),
+    (
+        "flows:expose",
+        "deploying a flow that holds an api_in node (business-automation.md D1417)",
     ),
     (
         "maintenance:validate",

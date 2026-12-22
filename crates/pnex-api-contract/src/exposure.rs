@@ -233,6 +233,7 @@ pub const EXPOSED: &[&str] = &[
     "flows_list",
     "flows_llm_usage",
     "flows_node_status",
+    "flows_runs_get",
     "flows_runtime",
     "flows_update",
     "flows_usage",
@@ -691,6 +692,9 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "devices_ota_deploy",
             "edge_lan_scan",
             "ml_models_test_live",
+            // A run of a deployed flow; MCP serves exposed flows in lot BA-L7 (D1427).
+            "flows_call_get",
+            "flows_call_post",
             // Once accepted, it may start a deployed flow.
             "ontology_objects_ask_action",
             "ontology_objects_invoke_action",

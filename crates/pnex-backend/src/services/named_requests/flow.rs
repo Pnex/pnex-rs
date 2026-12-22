@@ -20,8 +20,10 @@ use crate::services::secrets::Keyring;
 
 pub enum CallError {
     NotDeployed,
-    /// The person who deployed the flow no longer holds this right.
+    /// The person who deployed the flow, or the caller of its run, lacks this right.
     Denied(&'static str),
+    /// A node of an exposed flow outside a live run (business-automation.md D1422).
+    OutsideRun,
     Request(RequestError),
     Run(RunError),
     Db(sea_orm::DbErr),
@@ -74,9 +76,9 @@ pub async fn call(
 ) -> Result<NamedRequestResult, CallError> {
     let node = &req.node;
     let org_id = node.org_id;
-    let FlowNodeKind::NamedRequest { config } = deployed(db, node).await.map_err(|e| match e {
-        NodeError::Onto(_) | NodeError::Budget | NodeError::NotDeployed => CallError::NotDeployed,
-    })?
+    let FlowNodeKind::NamedRequest { config } = deployed(db, node)
+        .await
+        .map_err(|_| CallError::NotDeployed)?
     else {
         return Err(CallError::NotDeployed);
     };
@@ -86,10 +88,24 @@ pub async fn call(
         .await
         .map_err(CallError::Request)?;
     let source = flow_source_ref(node.flow_id, node.version, &node.node_id);
+    // In an exposed flow, the caller of the run: even a request with its own address needs
+    // their right to run requests (business-automation.md D1422).
+    let caller = match crate::services::flow_runs::caller_of(db, node).await {
+        Ok(c) => c,
+        Err(NodeError::Onto(crate::services::ontology::OntologyError::Db(e))) => {
+            return Err(e.into())
+        }
+        Err(_) => return Err(CallError::OutsideRun),
+    };
+    let right = right(&request, direct.is_some()).or(caller.map(|_| "named-requests:run"));
     // The right of the person who deployed, as it is now (D1239).
-    if let Some(right) = right(&request, direct.is_some()) {
-        let Some(user) = crate::services::provenance::launcher(db, &source).await? else {
-            return Err(CallError::Denied(right));
+    if let Some(right) = right {
+        let user = match caller {
+            Some(u) => u,
+            None => match crate::services::provenance::launcher(db, &source).await? {
+                Some(u) => u,
+                None => return Err(CallError::Denied(right)),
+            },
         };
         let grants = iam::store::member_grants(db, org_id, user).await?;
         let Some(grants) = grants.filter(|g| g.can(right)) else {

@@ -235,6 +235,12 @@ fn kind_form(node: &FlowNode, cx: EditorCx, can_write: bool, flow_id: i64) -> El
         FlowNodeKind::AgentRunFinished { config } => rsx! {
             AgentRunFinishedForm { cx, initial: config.clone(), can_write }
         },
+        FlowNodeKind::ApiIn { config } => rsx! {
+            ApiInForm { cx, initial: config.clone(), can_write }
+        },
+        FlowNodeKind::ApiOut { config } => rsx! {
+            ApiOutForm { cx, initial: config.clone(), can_write }
+        },
         FlowNodeKind::ActionTrigger { config } => rsx! {
             ActionTriggerForm { cx, initial: config.clone(), can_write }
         },
@@ -354,6 +360,7 @@ fn kind_form(node: &FlowNode, cx: EditorCx, can_write: bool, flow_id: i64) -> El
 
 mod action_trigger;
 mod agent_run;
+mod api_node;
 mod camera_source;
 mod control_source;
 mod coolprop;
@@ -401,6 +408,7 @@ use crate::components::ui::BTN_DANGER;
 use crate::components::ui::FIELD_LABEL;
 use action_trigger::ActionTriggerForm;
 use agent_run::{AgentRunFinishedForm, AgentRunForm};
+use api_node::{ApiInForm, ApiOutForm};
 use camera_source::CameraSourceForm;
 use control_source::ControlSourceForm;
 use coolprop::CoolPropForm;

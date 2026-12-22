@@ -100,6 +100,7 @@ pub fn app_routes() -> AppRoutes {
         .add_route(controllers::doc_comments::routes())
         .add_route(controllers::firmware_projects::routes())
         .add_route(controllers::flows::routes())
+        .add_route(controllers::flow_api::routes())
         .add_route(controllers::media::routes())
         .add_route(controllers::stitch_jobs::routes())
         // POI-first (D35): the sites controller is superseded.

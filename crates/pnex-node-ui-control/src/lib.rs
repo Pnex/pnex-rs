@@ -38,6 +38,7 @@ use pnex_flow_macro::*;
 mod action;
 mod agent_run;
 mod agent_run_finished;
+mod api;
 mod dataset;
 mod durable;
 mod inject_now;

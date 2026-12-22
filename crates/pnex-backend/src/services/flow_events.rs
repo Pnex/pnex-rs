@@ -28,6 +28,7 @@ pub const DATASET: &str = "dataset";
 pub const PIPELINE: &str = "pipeline";
 pub const AGENT_RUN: &str = "agent_run";
 pub const ONTOLOGY: &str = "ontology";
+pub const API_CALL: &str = "api_call";
 
 /// An event older than this is neither delivered nor kept.
 const KEPT: &str = "7 days";
@@ -150,6 +151,8 @@ struct Wanted {
     kind: &'static str,
     /// Set for an ontology trigger.
     object_type: Option<String>,
+    /// The first read takes what came before it: a call is never lost (requirement 1).
+    from_start: bool,
     matches: Box<dyn Fn(&Value) -> bool + Send + Sync>,
 }
 
@@ -160,6 +163,7 @@ fn wanted<T: DeserializeOwned>(
     Wanted {
         kind,
         object_type: None,
+        from_start: false,
         matches: Box::new(move |v| T::deserialize(v).is_ok_and(|e| matches(&e))),
     }
 }
@@ -177,6 +181,15 @@ async fn wanted_by(db: &DatabaseConnection, node: &FlowNodeRef) -> Result<Wanted
             wanted(AGENT_RUN, move |e: &AgentRunFinishedEvent| {
                 e.matches(&config)
             })
+        }
+        FlowNodeKind::ApiIn { .. } => {
+            let (flow_id, node_id) = (node.flow_id, node.node_id.clone());
+            Wanted {
+                from_start: true,
+                ..wanted(API_CALL, move |e: &pnex_core::flow_api::ApiCallEvent| {
+                    e.flow_id == flow_id && e.node_id == node_id
+                })
+            }
         }
         FlowNodeKind::OntologyTrigger { config } => Wanted {
             object_type: Some(config.object_type.clone()),
@@ -260,7 +273,8 @@ pub async fn read(
         db.query_one_raw(stmt(
             "INSERT INTO flow_cursors AS c (flow_id, node_id, org_id, object_type, position, delivered, retry_until) \
              SELECT $1, $2, $3, $4, p, p, p FROM \
-               (SELECT coalesce(max(position), 0) AS p FROM flow_events WHERE org_id = $3) m \
+               (SELECT CASE WHEN $5 THEN 0 ELSE coalesce(max(position), 0) END AS p \
+                FROM flow_events WHERE org_id = $3) m \
              ON CONFLICT (flow_id, node_id) DO UPDATE SET retry_until = c.delivered, updated_at = now(), \
                object_type = excluded.object_type, \
                attempts = CASE WHEN c.delivered > c.position THEN c.attempts + 1 ELSE 0 END \
@@ -270,6 +284,7 @@ pub async fn read(
                 n.node_id.clone().into(),
                 n.org_id.into(),
                 wanted.object_type.clone().into(),
+                wanted.from_start.into(),
             ],
         ))
         .await
@@ -341,6 +356,16 @@ pub async fn read(
     .await
     .map_err(db_err)?;
     reply.skipped = skipped;
+    if wanted.kind == API_CALL {
+        let ids = reply
+            .events
+            .iter()
+            .filter_map(|e| e.payload["run_id"].as_str()?.parse().ok())
+            .collect();
+        crate::services::flow_runs::mark_running(db, ids)
+            .await
+            .map_err(db_err)?;
+    }
     Ok(reply)
 }
 

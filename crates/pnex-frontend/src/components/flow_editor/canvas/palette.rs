@@ -1,7 +1,7 @@
 use super::*;
 
 /// Canonical list of the kinds offered for adding (mockup order).
-pub(crate) const PALETTE_KINDS: [PaletteKind; 65] = [
+pub(crate) const PALETTE_KINDS: [PaletteKind; 67] = [
     PaletteKind::Inject,
     PaletteKind::ControlSource,
     PaletteKind::ActionTrigger,
@@ -10,6 +10,7 @@ pub(crate) const PALETTE_KINDS: [PaletteKind; 65] = [
     PaletteKind::PipelineTrigger,
     PaletteKind::OntologyTrigger,
     PaletteKind::AgentRunFinished,
+    PaletteKind::ApiIn,
     PaletteKind::MailReceived,
     PaletteKind::Weather,
     PaletteKind::Value,
@@ -28,6 +29,7 @@ pub(crate) const PALETTE_KINDS: [PaletteKind; 65] = [
     PaletteKind::PipelineAsk,
     PaletteKind::NamedRequest,
     PaletteKind::OutpostRead,
+    PaletteKind::ApiOut,
     PaletteKind::Function,
     PaletteKind::JsonSplit,
     PaletteKind::JsonMerge,
@@ -119,6 +121,8 @@ pub(crate) fn kind_key(kind: PaletteKind) -> &'static str {
         PaletteKind::AgentRun => "agent-run",
         PaletteKind::PipelineAsk => "pipeline-ask",
         PaletteKind::AgentRunFinished => "agent-run-finished",
+        PaletteKind::ApiIn => "api-in",
+        PaletteKind::ApiOut => "api-out",
         PaletteKind::MailReceived => "mail-received",
         PaletteKind::OntologyQuery => "ontology-query",
         PaletteKind::OntologyAggregate => "ontology-aggregate",
@@ -218,7 +222,8 @@ fn kind_glyph(kind: PaletteKind) -> PaletteIcon {
         PaletteKind::OntologyTrigger => PaletteIcon::Zap,
         PaletteKind::AgentRun => PaletteIcon::Sparkles,
         PaletteKind::PipelineAsk => PaletteIcon::Workflow,
-        PaletteKind::AgentRunFinished => PaletteIcon::Zap,
+        PaletteKind::AgentRunFinished | PaletteKind::ApiIn => PaletteIcon::Zap,
+        PaletteKind::ApiOut => PaletteIcon::Globe,
         PaletteKind::MailReceived => PaletteIcon::Mail,
         PaletteKind::OntologyQuery => PaletteIcon::Database,
         PaletteKind::OntologyAggregate => PaletteIcon::Gauge,
@@ -290,6 +295,8 @@ pub(crate) fn kind_of(kind: &FlowNodeKind) -> PaletteKind {
         FlowNodeKind::AgentRun { .. } => PaletteKind::AgentRun,
         FlowNodeKind::PipelineAsk { .. } => PaletteKind::PipelineAsk,
         FlowNodeKind::AgentRunFinished { .. } => PaletteKind::AgentRunFinished,
+        FlowNodeKind::ApiIn { .. } => PaletteKind::ApiIn,
+        FlowNodeKind::ApiOut { .. } => PaletteKind::ApiOut,
         FlowNodeKind::MailReceived { .. } => PaletteKind::MailReceived,
         FlowNodeKind::OntologyQuery { .. } => PaletteKind::OntologyQuery,
         FlowNodeKind::OntologyAggregate { .. } => PaletteKind::OntologyAggregate,
@@ -356,6 +363,7 @@ pub(crate) fn kind_category(kind: PaletteKind) -> PaletteCategory {
         | PaletteKind::PipelineTrigger
         | PaletteKind::OntologyTrigger
         | PaletteKind::AgentRunFinished
+        | PaletteKind::ApiIn
         | PaletteKind::MailReceived
         | PaletteKind::CameraSource
         | PaletteKind::MediaSource
@@ -409,7 +417,8 @@ pub(crate) fn kind_category(kind: PaletteKind) -> PaletteCategory {
         | PaletteKind::AgentRun
         | PaletteKind::PipelineAsk
         | PaletteKind::NamedRequest
-        | PaletteKind::OutpostRead => PaletteCategory::Integrations,
+        | PaletteKind::OutpostRead
+        | PaletteKind::ApiOut => PaletteCategory::Integrations,
         // Display is an inline probe, not a device node (O49).
         PaletteKind::Debug | PaletteKind::Display => PaletteCategory::Debug,
     }
@@ -624,6 +633,14 @@ pub(crate) fn kind_labels(kind: PaletteKind) -> (String, String) {
         PaletteKind::AgentRunFinished => (
             t!("flows-palette-agent-run-finished").to_string(),
             t!("flows-palette-agent-run-finished-help").to_string(),
+        ),
+        PaletteKind::ApiIn => (
+            t!("flows-palette-api-in").to_string(),
+            t!("flows-palette-api-in-help").to_string(),
+        ),
+        PaletteKind::ApiOut => (
+            t!("flows-palette-api-out").to_string(),
+            t!("flows-palette-api-out-help").to_string(),
         ),
         PaletteKind::MailReceived => (
             t!("flows-palette-mail-received").to_string(),

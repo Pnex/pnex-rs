@@ -346,6 +346,22 @@ pub fn to_red_flows_json_with(
                     "pnex_org_id": meta.org_id,
                 })
             }
+            // The backend reads the route and the mapping in the deployed graph.
+            FlowNodeKind::ApiIn { .. } => serde_json::json!({
+                "type": "pnex-api-in",
+                "pnex_node_id": n.id,
+                "pnex_flow_id": meta.flow_id,
+                "pnex_version": meta.version_number,
+                "pnex_org_id": meta.org_id,
+            }),
+            FlowNodeKind::ApiOut { config } => serde_json::json!({
+                "type": "pnex-api-out",
+                "body": config.body,
+                "pnex_node_id": n.id,
+                "pnex_flow_id": meta.flow_id,
+                "pnex_version": meta.version_number,
+                "pnex_org_id": meta.org_id,
+            }),
             FlowNodeKind::AgentRunFinished { config } => serde_json::json!({
                 "type": "pnex-agent-run-finished",
                 "agent_id": config.agent_id,
