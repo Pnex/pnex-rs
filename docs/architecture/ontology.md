@@ -1659,7 +1659,7 @@ Choix de Shan. Il précise la granularité « Objet » de D296. Exemple : la ré
 - La propriété que la politique compare doit être une énumération, une référence ou une contrainte nommée, jamais un texte libre. Sinon, celui qui écrit le texte se donne l'accès.
 - Une personne ne peut pas modifier cette propriété pour faire sortir un objet de sa portée ou l'y faire entrer, sauf droit explicite.
 - Le nom d'une propriété cachée reste visible. Si son existence est sensible, il faut un type séparé.
-- Un écran « voir comme cette personne » montre le résultat (simulateur du lot I7).
+- Le bouton « Voir comme » d'un membre donne, par type sous règle, ses objets visibles sur le total et trois objets qu'il ne voit pas (choix de Shan, 2026-12-22). Personne n'agit au nom du membre.
 
 **Danger :** une politique d'objet ne protège pas la Table source. L'écran doit nommer ces Tables et proposer de les marquer (D798).
 
@@ -2166,7 +2166,7 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
   - La page Packs ne montre pas les éléments qu'une montée de version casse. Elle montre les valeurs et les verrous.
   - Le serveur lit tous les documents de l'org à chaque plan. Au-delà de quelques milliers, il faut un index des types nommés.
 - **D1438** : restent la condition qui compare la personne à l'objet (après D1442), la saisie des attributs d'un lien dans l'éditeur d'actions, et les modes `autonomous`, `validator` et `chain` pour une machine (D563). Un lien inconnu dans `writes` n'est vu qu'au moment de l'action, car un pack écrit ses types avant ses liens.
-- **D1442** : reste « voir comme cette personne ». Le rappel des objets en retard (`processes::remind_late`, en cours sur une autre branche) doit appliquer la politique à chaque destinataire, dans le compte comme dans le titre.
+- **D1442** : Le rappel des objets en retard (`processes::remind_late`, en cours sur une autre branche) doit appliquer la politique à chaque destinataire, dans le compte comme dans le titre.
 - **Ontologie complète** : lots ON3 à ON7 (§12.2) et choix de Shan (§12.6). Chaque nouveau terme
   visible entre au lexique (`design-system.md` §7) et dans sa garde avec son lot.
 - **Actions D183** : éditeur d'actions dans l'éditeur de type, retour de résultat par

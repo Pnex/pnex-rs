@@ -362,6 +362,7 @@ fn MembersSection(
     can_write: bool,
 ) -> Element {
     let mut editing = use_signal(|| None::<Governed>);
+    let mut viewing = use_signal(|| None::<OrgMember>);
     let mut saved = use_signal(|| 0u32);
     let page = use_signal(|| 0i64);
     let members = use_resource(governed_members);
@@ -415,15 +416,24 @@ fn MembersSection(
         }),
         Column::new(String::new(), move |g: &Governed| {
             let target = g.clone();
+            let member = g.member.clone();
             // Unread attributes would be erased by a save.
             let ready = g.attributes.is_some();
             rsx! {
-                if can_write && ready {
+                div { class: "flex flex-wrap justify-end gap-2",
                     button {
                         class: BTN_SECONDARY_SM,
                         r#type: "button",
-                        onclick: move |_| editing.set(Some(target.clone())),
-                        {t!("access-edit")}
+                        onclick: move |_| viewing.set(Some(member.clone())),
+                        {t!("access-vis-view-as")}
+                    }
+                    if can_write && ready {
+                        button {
+                            class: BTN_SECONDARY_SM,
+                            r#type: "button",
+                            onclick: move |_| editing.set(Some(target.clone())),
+                            {t!("access-edit")}
+                        }
                     }
                 }
             }
@@ -449,6 +459,13 @@ fn MembersSection(
                 }
             }
         }
+        if let Some(m) = viewing() {
+            ReachDialog {
+                member: m,
+                types: types.clone(),
+                on_close: move |_| viewing.set(None),
+            }
+        }
         if let Some(g) = editing() {
             AttributesForm {
                 member: g.member,
@@ -460,6 +477,55 @@ fn MembersSection(
                     editing.set(None);
                     saved.with_mut(|n| *n += 1);
                 },
+            }
+        }
+    }
+}
+
+/// What a member reads of each type under a rule, as counts: nobody acts as them.
+#[component]
+fn ReachDialog(
+    member: OrgMember,
+    types: Vec<ObjectTypeView>,
+    on_close: EventHandler<()>,
+) -> Element {
+    let user_id = member.user_id;
+    let reach = use_resource(move || async move { api::iam::row_policy_reach(user_id).await });
+    let (state, rows) = match &*reach.read() {
+        None => (None, Vec::new()),
+        Some(Ok(v)) => (Some(Ok(())), v.clone()),
+        Some(Err(e)) => (Some(Err(e.clone())), Vec::new()),
+    };
+    rsx! {
+        crate::components::modal::Modal {
+            title: t!("access-vis-view-as-title", member : member_label(& member)).to_string(),
+            max_width: "max-w-lg".to_string(),
+            on_close: move |_| on_close.call(()),
+            ListStates {
+                state,
+                is_empty: rows.is_empty(),
+                empty_message: t!("access-vis-empty").to_string(),
+                ul { class: "divide-y divide-line",
+                    for r in rows {
+                        li { key: "{r.type_key}", class: "space-y-1 py-3",
+                            div { class: "flex flex-wrap items-baseline justify-between gap-2",
+                                span { class: "text-sm font-medium text-ink break-words",
+                                    {type_label_of(&types, &r.type_key)}
+                                }
+                                span { class: "text-sm tabular-nums text-ink",
+                                    {t!("access-vis-sees", visible : r.visible, total : r.total)}
+                                }
+                            }
+                            if !r.hidden.is_empty() {
+                                p { class: "text-xs text-slate break-words",
+                                    {t!("access-vis-misses")}
+                                    " "
+                                    {r.hidden.iter().map(|h| h.title.clone()).collect::<Vec<_>>().join(", ")}
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }

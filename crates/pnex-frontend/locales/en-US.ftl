@@ -7056,6 +7056,10 @@ access-vis-values = { $count ->
     [one] { $count } value
    *[other] { $count } values
 }
+access-vis-view-as = View as
+access-vis-view-as-title = What { $member } sees
+access-vis-sees = { $visible } of { $total }
+access-vis-misses = Does not see, for example:
 access-vis-member-title = Attributes of { $member }
 access-vis-no-rule = Create a visibility rule first: it names the attribute to fill in.
 access-vis-add-object = Add an object

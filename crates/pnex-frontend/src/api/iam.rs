@@ -1,6 +1,6 @@
 //! Access management API (iam.md §8): `/api/v1/iam`.
 
-use pnex_core::ontology::api::{RowPolicyInput, RowPolicyView};
+use pnex_core::ontology::api::{RowPolicyInput, RowPolicyReach, RowPolicyView};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -380,4 +380,9 @@ pub async fn delete_row_policy(type_key: &str) -> Result<(), ApiError> {
     client::request_opt::<Value>(reqwest::Method::DELETE, &path, None)
         .await
         .map(|_| ())
+}
+
+/// What a member reads of each type under a rule, without acting as them.
+pub async fn row_policy_reach(user_id: i64) -> Result<Vec<RowPolicyReach>, ApiError> {
+    client::request_all(&format!("/api/v1/iam/row-policies/members/{user_id}")).await
 }

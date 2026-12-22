@@ -801,6 +801,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "iam_member_attributes_set",
             "iam_row_policies_delete",
             "iam_row_policies_list",
+            "iam_row_policies_member",
             "iam_row_policies_set",
             "iam_permissions_list",
             "iam_roles_create",

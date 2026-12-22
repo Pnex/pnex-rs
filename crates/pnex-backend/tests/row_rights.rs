@@ -346,6 +346,30 @@ async fn market_screens_keep_to_the_rows() {
             .await;
             assert_eq!(t["object_count"], json!(titles.len() + 1), "{t}");
         }
+        // What Bob reads, shown to the owner: nobody acts as Bob.
+        let reach = format!("/api/v1/iam/row-policies/members/{bob_id}");
+        let (s, r) = call(&server, "GET", &reach, &alice, org, None).await;
+        assert_eq!(s, 200, "{r}");
+        let row = &r["results"][0];
+        assert_eq!(
+            (
+                row["type_key"].as_str(),
+                row["visible"].as_i64(),
+                row["total"].as_i64()
+            ),
+            (Some("geo_event"), Some(2), Some(3)),
+            "{r}"
+        );
+        assert_eq!(row["hidden"][0]["title"], "Hidden Quarry", "{r}");
+        let (s, _) = call(&server, "GET", &reach, &bob, org, None).await;
+        assert_eq!(s, 403, "a member never reads what another one reads");
+        let nobody = "/api/v1/iam/row-policies/members/987654321";
+        let (s, r) = call(&server, "GET", nobody, &alice, org, None).await;
+        assert_eq!(
+            (s, r["error"].as_str()),
+            (404, Some("iam-member-not-found")),
+            "{r}"
+        );
     })
     .await;
 }

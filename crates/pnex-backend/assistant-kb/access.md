@@ -29,6 +29,7 @@ The Access page (Settings › Access) decides who can do what in the selected or
 - The rule applies as soon as it is saved. A member without the attribute sees no object of the type, so fill in **Attributes of the members** on the same tab. A service account has no attributes and sees none of them either.
 - Owners and Admins see every object. To hide an object from them too, use a marking.
 - **Good to know** gives the number of objects without a value (only Owners and Admins see them) and the Tables that hold the same data: a rule does not protect a Table, a marking does.
+- **View as** on a member gives, for each type under a rule, how many objects they see out of how many, and a few they do not see. Nobody acts as the member.
 - "I no longer see an object" or "a link opens on not found": the member's attributes do not hold the value of the object. An Owner or an Admin checks them on this tab.
 
 ## Service accounts and access keys

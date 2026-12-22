@@ -14600,6 +14600,22 @@
         ],
         "type": "object"
       },
+      "HiddenObject": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "type": "object"
+      },
       "Hierarchy": {
         "description": "A tree read on links (D305): at each node, its children are the objects\nreached by each step in turn. A node with several parents appears under\neach of them.",
         "properties": {
@@ -30464,6 +30480,42 @@
         ],
         "type": "object"
       },
+      "Paginated_RowPolicyReach": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/RowPolicyReach"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
       "Paginated_RowPolicyView": {
         "description": "Envelope of a paginated list.",
         "properties": {
@@ -36352,6 +36404,38 @@
         "required": [
           "property",
           "attribute"
+        ],
+        "type": "object"
+      },
+      "RowPolicyReach": {
+        "description": "What one member reads of a type under a row policy (D1442), shown to an owner or an admin.",
+        "properties": {
+          "hidden": {
+            "description": "Up to 3 objects the member does not read, by title, as the caller may see them.",
+            "items": {
+              "$ref": "#/components/schemas/HiddenObject"
+            },
+            "type": "array"
+          },
+          "total": {
+            "description": "Live objects of the type.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "type_key": {
+            "type": "string"
+          },
+          "visible": {
+            "description": "Live objects of the type the member reads.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type_key",
+          "visible",
+          "total",
+          "hidden"
         ],
         "type": "object"
       },
@@ -80991,6 +81075,104 @@
           }
         ],
         "summary": "List the row policies",
+        "tags": [
+          "iam"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/iam/row-policies/members/{user_id}": {
+      "get": {
+        "description": "For each object type under a policy: how many live objects the member reads, out of how many, and up to 3 they do not read, by title (masked as the caller reads them). An owner or an admin reads every object. Nobody acts as the member. Owner or admin.",
+        "operationId": "iam_row_policies_member",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "User id of the member",
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_RowPolicyReach"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `iam:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`iam-member-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What a member reads under the row policies",
         "tags": [
           "iam"
         ],

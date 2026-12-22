@@ -188,6 +188,79 @@ pub async fn list(db: &DatabaseConnection, org_id: i64) -> Result<Vec<RowPolicyV
         .collect()
 }
 
+/// What `user` reads of each type under a policy; `None` when they are not a member.
+/// The titles of what they miss are masked for the caller by `hide`.
+pub async fn reach(
+    db: &DatabaseConnection,
+    org_id: i64,
+    user: i64,
+    hide: &super::redact::Redaction,
+) -> Result<Option<Vec<pnex_core::ontology::api::RowPolicyReach>>> {
+    use pnex_core::ontology::api::{HiddenObject, RowPolicyReach};
+    let member = db
+        .query_one_raw(stmt(
+            "SELECT 1 AS one FROM organization_members WHERE org_id = $1 AND user_id = $2",
+            vec![org_id.into(), user.into()],
+        ))
+        .await?;
+    if member.is_none() {
+        return Ok(None);
+    }
+    let rules = rules_of(db, org_id, user).await?;
+    let s = super::schema(db, org_id).await?;
+    let mut out = Vec::new();
+    for p in list(db, org_id).await? {
+        let mut values: Vec<sea_orm::Value> = vec![org_id.into(), p.type_key.clone().into()];
+        let own: Vec<RowRule> = rules
+            .iter()
+            .filter(|r| r.type_key == p.type_key)
+            .cloned()
+            .collect();
+        // An owner or an admin has no rule: they read the whole type.
+        let within = match own.is_empty() {
+            true => "TRUE".to_string(),
+            false => within(&own, "o", |v| {
+                values.push(v);
+                format!("${}", values.len())
+            }),
+        };
+        let of_type =
+            "FROM objects o WHERE o.org_id = $1 AND o.type_key = $2 AND o.valid_to IS NULL";
+        let n = db
+            .query_one_raw(stmt(
+                &format!(
+                    "SELECT count(*) AS total, count(*) FILTER (WHERE {within}) AS visible {of_type}"
+                ),
+                values.clone(),
+            ))
+            .await?;
+        let (total, visible) = match n {
+            Some(r) => (r.try_get("", "total")?, r.try_get("", "visible")?),
+            None => (0, 0),
+        };
+        let mut hidden = Vec::new();
+        for r in db
+            .query_all_raw(stmt(
+                &format!("SELECT o.id, o.title {of_type} AND NOT ({within}) ORDER BY o.title, o.id LIMIT 3"),
+                values,
+            ))
+            .await?
+        {
+            let id = r.try_get::<uuid::Uuid>("", "id")?.to_string();
+            let mut title: String = r.try_get("", "title")?;
+            hide.title(&s, &id, &p.type_key, &mut title);
+            hidden.push(HiddenObject { id, title });
+        }
+        out.push(RowPolicyReach {
+            type_key: p.type_key,
+            visible,
+            total,
+            hidden,
+        });
+    }
+    Ok(Some(out))
+}
+
 /// The Tables that hold the same rows as the objects of a type: what the pipelines that
 /// write these objects read and write. The policy does not protect them.
 fn source_tables(documents: &[Document], type_key: &str) -> Vec<String> {

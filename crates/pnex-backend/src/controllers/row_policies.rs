@@ -7,7 +7,7 @@ use axum::http::StatusCode;
 use axum::routing::get;
 use axum::Json;
 use loco_rs::prelude::*;
-use pnex_core::ontology::api::{RowPolicyInput, RowPolicyView};
+use pnex_core::ontology::api::{RowPolicyInput, RowPolicyReach, RowPolicyView};
 use pnex_core::ontology::schema::Performer;
 
 use crate::auth::OrgContext;
@@ -22,11 +22,12 @@ pub fn routes() -> Routes {
         .prefix(PATH)
         .add("", get(list))
         .add("/{type_key}", axum::routing::put(set).delete(remove))
+        .add("/members/{user_id}", get(member_reach))
 }
 
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
-    #[openapi(paths(list, set, remove))]
+    #[openapi(paths(list, set, remove, member_reach))]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()
 }
@@ -114,6 +115,42 @@ async fn remove(
     person(&org)?;
     match row_policies::delete(&ctx.db, org.org.id, &type_key).await {
         Ok(()) => Ok(StatusCode::NO_CONTENT.into_response()),
+        Err(e) => onto_error(e),
+    }
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/iam/row-policies/members/{user_id}",
+    tag = "iam",
+    operation_id = "iam_row_policies_member",
+    summary = "What a member reads under the row policies",
+    description = "For each object type under a policy: how many live objects the member reads, out of how many, and up to 3 they do not read, by title (masked as the caller reads them). An owner or an admin reads every object. Nobody acts as the member. Owner or admin.",
+    params(("user_id" = i64, Path, description = "User id of the member"), PageQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<RowPolicyReach>),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`iam-member-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn member_reach(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(user_id): Path<i64>,
+    Query(q): Query<PageQuery>,
+) -> Result<Response> {
+    let hide = super::ontology::rights(&ctx, &org).await?;
+    match row_policies::reach(&ctx.db, org.org.id, user_id, &hide).await {
+        Ok(Some(rows)) => {
+            pagination::paged(&format!("{PATH}/members/{user_id}"), &[], q.page(), rows)
+        }
+        Ok(None) => Err(super::coded_error(
+            StatusCode::NOT_FOUND,
+            pnex_core::err_codes::IAM_MEMBER_NOT_FOUND,
+            "This person is not a member of the organization.",
+            None,
+        )),
         Err(e) => onto_error(e),
     }
 }

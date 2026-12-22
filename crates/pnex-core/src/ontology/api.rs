@@ -85,6 +85,27 @@ pub struct RowPolicyView {
     pub tables: Vec<String>,
 }
 
+/// What one member reads of a type under a row policy (D1442), shown to an owner or an admin.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct RowPolicyReach {
+    pub type_key: String,
+    /// Live objects of the type the member reads.
+    pub visible: i64,
+    /// Live objects of the type.
+    pub total: i64,
+    /// Up to 3 objects the member does not read, by title, as the caller may see them.
+    pub hidden: Vec<HiddenObject>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct HiddenObject {
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub id: String,
+    pub title: String,
+}
+
 /// What the org set on the processes of one object type, kept outside the type and its pack.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TransitionRules {
