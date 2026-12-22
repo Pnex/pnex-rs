@@ -16,6 +16,7 @@ pub mod page_from_template;
 pub mod property_input;
 pub mod ref_search;
 pub mod set_picker;
+pub mod type_plan;
 
 use dioxus::prelude::*;
 use dioxus_i18n::prelude::i18n;

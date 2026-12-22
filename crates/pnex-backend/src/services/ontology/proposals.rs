@@ -178,6 +178,8 @@ pub(super) async fn propose_with<C: ConnectionTrait>(
         ProposalKind::VoiceSpan => return Err(invalid("kind", FIELD_INVALID)),
         // Filed by `manifest_launches::file`, with the documents beside.
         ProposalKind::ManifestApply => {}
+        // Filed by `type_plan::propose`, once planned.
+        ProposalKind::TypeChange => {}
         ProposalKind::ToolCall => {
             if p.values
                 .get("tool")
@@ -901,6 +903,8 @@ async fn apply<C: ConnectionTrait>(
         | ProposalKind::DetectionException
         // An action runs through `actions::accept`, by a person (D1438).
         | ProposalKind::ActionRun
+        // A type changes through `type_plan::accept`, by a person (D1510).
+        | ProposalKind::TypeChange
         // Manifests are applied through `manifest_launches::accept` (api.md D1355).
         | ProposalKind::ManifestApply => return Err(invalid("kind", FIELD_INVALID)),
         ProposalKind::CaseEvent => {
@@ -981,6 +985,38 @@ pub async fn pack_of(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<O
         ))
         .await?
         .and_then(|r| r.try_get::<Option<String>>("", "pack_key").ok().flatten()))
+}
+
+/// Accepts an open proposal in the transaction of its write, `correction` kept beside what
+/// was proposed; refused when decided or superseded meanwhile.
+pub(super) async fn accept_open<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    actor: &Actor,
+    id: Uuid,
+    applied: &str,
+    reason: Option<String>,
+    correction: Option<Value>,
+) -> Result<()> {
+    let done = db
+        .execute_raw(stmt(
+            "UPDATE proposals SET status = 'accepted', applied = $1, reason = $2, \
+               decided_by = $3, decided_at = now(), correction = $6 \
+             WHERE id = $4 AND org_id = $5 AND status = 'proposed'",
+            vec![
+                applied.into(),
+                reason.into(),
+                actor.user_id.into(),
+                id.into(),
+                org_id.into(),
+                correction.into(),
+            ],
+        ))
+        .await?;
+    match done.rows_affected() {
+        0 => Err(OntologyError::ProposalDecided),
+        _ => Ok(()),
+    }
 }
 
 /// Marks an open proposal accepted once its write was made elsewhere

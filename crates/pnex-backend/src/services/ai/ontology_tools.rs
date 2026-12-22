@@ -90,6 +90,18 @@ fn onto_error(e: OntologyError) -> ToolError {
                 Some(json!({ "properties": properties })),
             )
         }
+        OntologyError::TypePlanRequired => coded(c::ONTOLOGY_TYPE_PLAN_REQUIRED, "this change has an effect: read its plan first".into(), None),
+        OntologyError::TypePlanStale => coded(c::ONTOLOGY_TYPE_PLAN_STALE, "something changed since this plan was read: call again without `plan` to read the new one".into(), None),
+        OntologyError::TypePerson => coded(c::ONTOLOGY_TYPE_PERSON, "only a person applies this change".into(), None),
+        OntologyError::TypeLocked { types } => {
+            let join = |f: fn(&pnex_core::ontology::type_plan::LockedType) -> &str, sep| types.iter().map(f).collect::<Vec<_>>().join(sep);
+            let (keys, reason) = (join(|t| &t.type_key, ", "), join(|t| &t.reason, " · "));
+            coded(
+                c::ONTOLOGY_TYPE_LOCKED,
+                format!("the organization locked {keys} ({reason}): tell the user, a person removes the lock on the page of the type"),
+                Some(json!({ "types": keys, "reason": reason })),
+            )
+        }
         OntologyError::TypeInUse => coded(c::ONTOLOGY_TYPE_IN_USE, "the type is still in use".into(), None),
         OntologyError::AsksFull { cap } => coded(c::ONTOLOGY_ASKS_FULL, format!("{cap} actions asked by this caller already wait for a person"), Some(json!({ "cap": cap }))),
         OntologyError::SetInUse { names } => coded(
@@ -600,19 +612,40 @@ pub async fn save_object_type(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolO
                 .await
                 .map_err(onto_error)?;
             let key = def.key.clone();
-            types::update(
-                deps.db,
-                deps.org_id,
-                &key,
-                &deps.prov,
-                &ObjectTypeInput {
-                    def,
-                    expected_version: Some(v),
-                    // Only a person says what becomes of stored values (D1437).
-                    conversions: Vec::new(),
-                },
-            )
-            .await
+            let conversions = args.get("conversions").cloned().unwrap_or(json!([]));
+            let input = ObjectTypeInput {
+                def,
+                expected_version: Some(v),
+                conversions: serde_json::from_value(conversions)
+                    .map_err(|e| ToolError::from(format!("invalid conversions: {e}")))?,
+                plan: args.get("plan").and_then(Value::as_str).map(str::to_string),
+            };
+            let who = onto::type_plan::Reader {
+                user_id: a.user_id.unwrap_or_default(),
+                grants: &deps.grants,
+                admin: true,
+            };
+            let (db, org) = (deps.db, deps.org_id);
+            // The assistant is never the person who applies it (D1510).
+            match types::change(db, org, &who, false, &key, &deps.prov, &input, None).await {
+                // A person decides, with the plan in front of them.
+                Err(OntologyError::TypePerson | OntologyError::TypeBreaking { .. }) => {
+                    let p = onto::type_plan::propose(db, org, &who, &a, &key, &input)
+                        .await
+                        .map_err(onto_error)?;
+                    return outcome(json!({ "type_key": key, "proposal_id": p.id,
+                        "status": p.status,
+                        "note": "nothing is written: a person decides on the page To validate" }));
+                }
+                Err(OntologyError::TypePlanRequired) => {
+                    let plan = onto::type_plan::plan(db, org, &who, &key, &input)
+                        .await
+                        .map_err(onto_error)?;
+                    return outcome(json!({ "type_key": key, "plan": plan,
+                        "note": "nothing is written: tell the user what changes, then call again with plan = fingerprint" }));
+                }
+                r => r,
+            }
         }
     }
     .map_err(onto_error)?;
@@ -799,11 +832,17 @@ pub(super) fn tools() -> Vec<ToolDef> {
         ToolDef {
             spec: ToolSpec {
                 name: "save_object_type",
-                description: "Creates an organization object type (no expected_version) or saves a new version of one on top of expected_version (from describe_ontology). def = {key [a-z][a-z0-9_]*, name, description (what one object stands for, ≤ 600 chars), icon, properties: [{key, name, description (what the value means: unit, scope, who writes it), kind: text|number|bool|date|date_time|enum|geo_point|url|ref|series|events|fuzzy_time|recurrence, required, unit, min, max, values, to_type, stream, max_len}], may_contain / may_be_contained_in: '*' or a list of type keys or null, write_role: member|admin|owner}. For a system type only properties are taken. Organization owners and admins only.",
-                input_schema: serde_json::from_str(r#"{"type":"object","properties":{"def":{"type":"object"},"expected_version":{"type":"integer"}},"required":["def"]}"#).expect("static schema"),
+                description: "Creates an organization object type (no expected_version) or saves a new version of one on top of expected_version (from describe_ontology). def = {key [a-z][a-z0-9_]*, name, description (what one object stands for, ≤ 600 chars), icon, properties: [{key, name, description (what the value means: unit, scope, who writes it), kind: text|number|bool|date|date_time|enum|geo_point|url|ref|series|events|fuzzy_time|recurrence, required, unit, min, max, values, to_type, stream, max_len}], may_contain / may_be_contained_in: '*' or a list of type keys or null, write_role: member|admin|owner}. For a system type only properties are taken. A change with an effect on stored values, flows, rules, dashboards, pages, applications, agents or imports is not saved at once: the answer holds its plan (tell the user, then call again with plan = its fingerprint), or the id of a proposal when only a person may apply it. conversions say what becomes of stored values the new definition refuses: [{property, op: cast|move|fill|drop|map|scale|keep, to, value, values, from, factor, offset}]; a change with conversions is always proposed. Organization owners and admins only.",
+                input_schema: serde_json::from_str(r#"{"type":"object","properties":{"def":{"type":"object"},"expected_version":{"type":"integer"},"conversions":{"type":"array","items":{"type":"object"}},"plan":{"type":"string"}},"required":["def"]}"#).expect("static schema"),
             },
             summary: |v| {
             let (k, ver) = (shown(&v["type_key"]), shown(&v["version"]));
+            if v["proposal_id"].is_string() {
+                return trace("ai-trace-ontology-type-proposed", json!({"key": k}), format!("type {k} proposed"));
+            }
+            if v["plan"].is_object() {
+                return trace("ai-trace-ontology-type-planned", json!({"key": k}), format!("type {k} planned"));
+            }
             trace(
                 "ai-trace-ontology-type-saved",
                 json!({"key": k, "version": ver}),

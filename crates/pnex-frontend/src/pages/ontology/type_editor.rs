@@ -9,6 +9,7 @@ use dioxus_i18n::t;
 use pnex_core::ontology::api::{ObjectTypeInput, ObjectTypeView};
 use pnex_core::ontology::conversion::{BreakReason, Breaking, Conversion};
 use pnex_core::ontology::schema::DESCRIPTION_MAX;
+use pnex_core::ontology::type_plan::TypePlan;
 use pnex_core::ontology::{ObjectTypeDef, PropertyDef, PropertyKind, TypeSet, WriteRole};
 
 use super::actions_editor::ActionsEditor;
@@ -17,6 +18,7 @@ use crate::api;
 use crate::app::Route;
 use crate::components::confirm::ConfirmDialog;
 use crate::components::crud::layout::{ListLayout, DANGER_BTN, PRIMARY_BTN};
+use crate::components::ontology::type_plan::{LockDialog, LockNote, PlanDialog};
 use crate::components::ontology::{field_errors, type_label, ICON_NAMES};
 use crate::components::ui::BTN_SECONDARY_SM;
 use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
@@ -181,6 +183,11 @@ fn Editor(
         let v = initial.as_ref().map(|t| t.version).unwrap_or(0);
         move || v
     });
+    let mut lock = use_signal({
+        let l = initial.as_ref().and_then(|t| t.lock.clone());
+        move || l
+    });
+    let mut locking = use_signal(|| false);
     let mut busy = use_signal(|| false);
     let mut error = use_signal(|| None::<(String, String)>);
     let mut deleting = use_signal(|| false);
@@ -209,11 +216,14 @@ fn Editor(
     // What the server refused, and the conversions chosen so far (D1437).
     let mut breaking = use_signal(Vec::<Breaking>::new);
     let mut conversions = use_signal(Vec::<Conversion>::new);
+    // What the change does, read before it is applied (D1510).
+    let mut plan = use_signal(|| None::<TypePlan>);
     let mut save = move |_: ()| {
         let input = ObjectTypeInput {
             def: def.read().clone(),
             expected_version: (!is_new).then(&*version),
             conversions: conversions(),
+            plan: plan.peek().as_ref().map(|p| p.fingerprint.clone()),
         };
         busy.set(true);
         error.set(None);
@@ -230,6 +240,7 @@ fn Editor(
                     stored.set(v.def.properties.clone());
                     breaking.set(Vec::new());
                     conversions.set(Vec::new());
+                    plan.set(None);
                     toasts::success(t!("onto-type-saved").to_string());
                     if is_new {
                         navigator.replace(Route::OntologyType {
@@ -241,10 +252,28 @@ fn Editor(
                     Some((f, tok)) => {
                         error.set(Some((f, tok.as_str().unwrap_or_default().to_string())))
                     }
-                    None => match breaking_of(&e) {
-                        Some(b) => breaking.set(b),
-                        None => toasts::error(e),
-                    },
+                    None => {
+                        use pnex_core::err_codes as c;
+                        let code = e.code.clone().unwrap_or_default();
+                        let stale = code == c::ONTOLOGY_TYPE_PLAN_STALE;
+                        if let Some(b) = breaking_of(&e) {
+                            breaking.set(b);
+                        } else if stale || code == c::ONTOLOGY_TYPE_PLAN_REQUIRED {
+                            // The plan of today replaces the one that was read.
+                            if stale {
+                                toasts::error(e);
+                            }
+                            match api::ontology::plan_type(&input.def.key, &input).await {
+                                Ok(p) => {
+                                    breaking.set(Vec::new());
+                                    plan.set(Some(p));
+                                }
+                                Err(e) => toasts::error(e),
+                            }
+                        } else {
+                            toasts::error(e);
+                        }
+                    }
                 },
             }
         });
@@ -273,6 +302,19 @@ fn Editor(
                         {t!("web-sites-versions")}
                     }
                 }
+                // A system type has a version once the organization adds properties to it.
+                if admin && !is_new && version() > 0 {
+                    button {
+                        class: BTN_SECONDARY_SM,
+                        "data-testid": "onto-lock",
+                        onclick: move |_| locking.set(true),
+                        if lock.read().is_some() {
+                            {t!("onto-unlock")}
+                        } else {
+                            {t!("onto-lock")}
+                        }
+                    }
+                }
                 if admin && !is_new && !system {
                     button { class: DANGER_BTN, onclick: move |_| deleting.set(true), {t!("common-delete")} }
                 }
@@ -287,6 +329,9 @@ fn Editor(
                 }
             },
             div { class: "space-y-4",
+                if let Some(lock) = lock() {
+                    LockNote { lock }
+                }
                 if let Some(e) = err_text {
                     p { class: "rounded-md bg-red-50 px-3 py-2 text-sm text-red-700",
                         "{e}"
@@ -513,6 +558,29 @@ fn Editor(
                             c.extend(more);
                         });
                     save(());
+                },
+            }
+        }
+        if let Some(p) = plan() {
+            PlanDialog {
+                plan: p,
+                conversions: conversions(),
+                busy: busy(),
+                on_close: move |_| {
+                    plan.set(None);
+                    conversions.set(Vec::new());
+                },
+                on_apply: move |_| save(()),
+            }
+        }
+        if locking() {
+            LockDialog {
+                type_key: def.read().key.clone(),
+                locked: lock.read().is_some(),
+                on_close: move |_| locking.set(false),
+                on_done: move |v: ObjectTypeView| {
+                    lock.set(v.lock);
+                    locking.set(false);
                 },
             }
         }

@@ -391,6 +391,8 @@ pub const EXPOSED: &[&str] = &[
     "ontology_types_create",
     "ontology_types_get",
     "ontology_types_list",
+    "ontology_types_plan",
+    "ontology_types_propose",
     "ontology_types_update",
     "ontology_types_versions",
     "orgs_create",
@@ -762,6 +764,8 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "access: membership and roles stay human decisions",
         &[
+            // The lock stops agents too: a person sets and removes it.
+            "ontology_types_lock",
             // What a member may then run with the rights of a connector (pipelines.md D1167).
             "api_services_add",
             "named_requests_copy",

@@ -9929,6 +9929,50 @@
         ],
         "type": "string"
       },
+      "Dependent": {
+        "properties": {
+          "effect": {
+            "$ref": "#/components/schemas/Effect"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DependentKind"
+          },
+          "name": {
+            "type": "string"
+          },
+          "properties": {
+            "description": "Properties and actions of the type behind the effect.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "effect"
+        ],
+        "type": "object"
+      },
+      "DependentKind": {
+        "enum": [
+          "flow",
+          "rule",
+          "dashboard",
+          "page",
+          "app",
+          "agent",
+          "import",
+          "object_set",
+          "row_policy"
+        ],
+        "type": "string"
+      },
       "DeployBody": {
         "properties": {
           "force": {
@@ -11218,10 +11262,10 @@
         "type": "object"
       },
       "Effect": {
-        "description": "Effect of a statement.",
         "enum": [
-          "allow",
-          "deny"
+          "none",
+          "changed",
+          "broken"
         ],
         "type": "string"
       },
@@ -14532,6 +14576,29 @@
           "not_configured"
         ],
         "type": "string"
+      },
+      "HiddenDependents": {
+        "description": "Dependents the reader may not see, counted and never named.",
+        "properties": {
+          "broken": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "changed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "none": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "broken",
+          "changed",
+          "none"
+        ],
+        "type": "object"
       },
       "Hierarchy": {
         "description": "A tree read on links (D305): at each node, its children are the objects\nreached by each step in turn. A node with several parents appears under\neach of them.",
@@ -18047,6 +18114,22 @@
           "kind",
           "id",
           "name"
+        ],
+        "type": "object"
+      },
+      "LockedType": {
+        "description": "A locked type that stops a pack.",
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "type_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type_key",
+          "reason"
         ],
         "type": "object"
       },
@@ -22690,6 +22773,13 @@
               "integer",
               "null"
             ]
+          },
+          "plan": {
+            "description": "Fingerprint of the plan that was read (D1510): asked when the change has an effect.",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -22730,6 +22820,10 @@
         "properties": {
           "def": {
             "$ref": "#/components/schemas/ObjectTypeDef"
+          },
+          "lock": {
+            "$ref": "#/components/schemas/TypeLock",
+            "description": "The org refuses any breaking change of the type (D1510)."
           },
           "object_count": {
             "description": "Live objects of the type in the org.",
@@ -25101,6 +25195,13 @@
           },
           "key": {
             "type": "string"
+          },
+          "locked": {
+            "description": "Locked types the pack's version would break: upgrading is refused until the lock is\nremoved (D1510).",
+            "items": {
+              "$ref": "#/components/schemas/LockedType"
+            },
+            "type": "array"
           },
           "name": {
             "type": "string"
@@ -34498,7 +34599,8 @@
           "manifest_apply",
           "detection_rule_update",
           "detection_exception",
-          "action_run"
+          "action_run",
+          "type_change"
         ],
         "type": "string"
       },
@@ -42364,6 +42466,48 @@
         ],
         "type": "object"
       },
+      "TypeLock": {
+        "description": "The organization refuses any breaking change of the type.",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "by": {
+            "description": "Who set it; absent once they left.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "at"
+        ],
+        "type": "object"
+      },
+      "TypeLockInput": {
+        "additionalProperties": false,
+        "description": "Body of `PUT /ontology/types/{key}/lock`.",
+        "properties": {
+          "locked": {
+            "type": "boolean"
+          },
+          "reason": {
+            "description": "Why, to lock as to unlock.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "locked",
+          "reason"
+        ],
+        "type": "object"
+      },
       "TypeMapping": {
         "description": "What one object type writes.",
         "properties": {
@@ -42389,6 +42533,106 @@
           }
         },
         "type": "object"
+      },
+      "TypePlan": {
+        "properties": {
+          "added": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "base_version": {
+            "description": "The version the change applies on.",
+            "format": "int32",
+            "type": "integer"
+          },
+          "changed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "conversions_needed": {
+            "description": "Stored values the new definition refuses: each asks for a conversion.",
+            "items": {
+              "$ref": "#/components/schemas/Breaking"
+            },
+            "type": "array"
+          },
+          "dependents": {
+            "description": "What names the type, the worst effect first.",
+            "items": {
+              "$ref": "#/components/schemas/Dependent"
+            },
+            "type": "array"
+          },
+          "effect": {
+            "$ref": "#/components/schemas/Effect"
+          },
+          "fingerprint": {
+            "description": "Joined to the write as `plan`; another version, definition, conversion, dependent or\nlock gives another one. The number of objects does not count.",
+            "type": "string"
+          },
+          "hidden": {
+            "$ref": "#/components/schemas/HiddenDependents"
+          },
+          "lock": {
+            "$ref": "#/components/schemas/TypeLock"
+          },
+          "needs_person": {
+            "description": "Only a person applies it.",
+            "type": "boolean"
+          },
+          "objects": {
+            "description": "Live objects of the type.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "removed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rules": {
+            "description": "Rules of the type the change touches.",
+            "items": {
+              "$ref": "#/components/schemas/TypeRule"
+            },
+            "type": "array"
+          },
+          "type_key": {
+            "type": "string"
+          },
+          "unresolved": {
+            "description": "What stays wrong once the given conversions are applied.",
+            "items": {
+              "$ref": "#/components/schemas/Breaking"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "type_key",
+          "base_version",
+          "fingerprint",
+          "effect",
+          "needs_person",
+          "objects",
+          "hidden"
+        ],
+        "type": "object"
+      },
+      "TypeRule": {
+        "description": "A rule of the type that is not in the list of its properties.",
+        "enum": [
+          "write_role",
+          "containment",
+          "other",
+          "person_only"
+        ],
+        "type": "string"
       },
       "TypeSpec": {
         "additionalProperties": false,
@@ -106425,7 +106669,7 @@
                 }
               }
             },
-            "description": "`ontology-pack-key-taken` (`args.keys`: the org's own type or link type keys the pack also ships, D1159), `ontology-already-exists`, `ontology-system-read-only`"
+            "description": "`ontology-pack-key-taken` (`args.keys`: the org's own type or link type keys the pack also ships, D1159), `ontology-type-locked` (args.types, args.reason: it would break a locked type), `ontology-type-person` (it converts values or breaks a dependent and the caller is not a person), `ontology-already-exists`, `ontology-system-read-only`"
           }
         },
         "security": [
@@ -107748,7 +107992,7 @@
                 }
               }
             },
-            "description": "`ontology-type-in-use`, `ontology-system-read-only`"
+            "description": "`ontology-type-in-use`, `ontology-type-locked`, `ontology-system-read-only`"
           }
         },
         "security": [
@@ -107839,7 +108083,7 @@
         "x-pnex-as-of": "timeless"
       },
       "put": {
-        "description": "Replaces the definition of an org type with `def`, creating a new type version. A change that makes stored values wrong, or removes a property that holds some, is refused (`ontology-type-breaking`) unless `conversions` says what becomes of them: `cast`, `move`, `fill`, `drop`, `map` (rename values), `scale` (compute numbers in a new unit) or `keep` (the previous unit was a mistake), applied in order to the live objects, all or none. Only a person gives conversions. The history keeps the previous values. `expected_version` (optimistic concurrency) must match the current version when set. System types are read-only. Org owner or admin only. Only a person changes the transitions of a property that names who makes one (`by`).",
+        "description": "Replaces the definition of an org type with `def`, creating a new type version. A change that makes stored values wrong, or removes a property that holds some, is refused (`ontology-type-breaking`) unless `conversions` says what becomes of them: `cast`, `move`, `fill`, `drop`, `map` (rename values), `scale` (compute numbers in a new unit) or `keep` (the previous unit was a mistake), applied in order to the live objects, all or none. Only a person gives conversions. A change that converts values, or breaks or changes what names the type, needs `plan`: the `fingerprint` of `POST /ontology/types/{key}/plan` for the same body. The history keeps the previous values. `expected_version` (optimistic concurrency) must match the current version when set. System types are read-only. Org owner or admin only. Only a person changes the transitions of a property that names who makes one (`by`).",
         "operationId": "ontology_types_update",
         "parameters": [
           {
@@ -107931,7 +108175,7 @@
                 }
               }
             },
-            "description": "`ontology-version-conflict` (args.current = current version), `ontology-type-breaking` (args.breaking: property, reason, count, examples), `ontology-system-read-only`"
+            "description": "`ontology-version-conflict` (args.current = current version), `ontology-type-breaking` (args.breaking: property, reason, count, examples), `ontology-type-plan-required`, `ontology-type-plan-stale`, `ontology-type-person` (it breaks a dependent and the caller is not a person), `ontology-type-locked` (args.types, args.reason), `ontology-system-read-only`"
           }
         },
         "security": [
@@ -107940,6 +108184,330 @@
           }
         ],
         "summary": "Publish a new version of an object type",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/types/{key}/lock": {
+      "put": {
+        "description": "A locked type refuses any change that breaks stored values or a dependent, whoever asks, the upgrade of a pack included, and it cannot be deleted. There is no way around: remove the lock first. `reason` is required to lock and to unlock; both go to the journal of the organization. A person only, org owner or admin. A system type without a property of the organization cannot be locked.",
+        "operationId": "ontology_types_lock",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Type key",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TypeLockInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectTypeView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`: reason missing or too long"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology.schema:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-type-person`: an access key or an AI client, `ontology-system-read-only`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lock or unlock an object type",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/types/{key}/plan": {
+      "post": {
+        "description": "What publishing `def` would do, computed without writing anything: the stored values that need a conversion, those the given `conversions` leave wrong, and what names the type (flows as deployed, rules, dashboards, live blocks of pages, applications, agents, imports, object sets), each `broken`, `changed` or `none`. What the caller may not see is counted in `hidden`, never named. Code and prompts are read as text: a property named there is `changed`, never `broken`. Send `fingerprint` back as `plan` to publish; it no longer holds once the version, a dependent or the lock changes. `expected_version` is optional. Org owner or admin only.",
+        "operationId": "ontology_types_plan",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Type key",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectTypeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypePlan"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid definition or conversion (field → token)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology.schema:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-version-conflict` (args.current = current version)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Plan a change of an object type",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/types/{key}/propose": {
+      "post": {
+        "description": "Files the change in `To validate` and publishes nothing, whoever asks: this is how an agent or a service account gets a change that converts values or breaks a dependent. Conversions are allowed. The proposal waits 7 days; its plan is computed again when a person decides. The same change on the same plan answers the proposal already filed. Org owner or admin only.",
+        "operationId": "ontology_types_propose",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Type key",
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectTypeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalView"
+                }
+              }
+            },
+            "description": "Accepted"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid definition or conversion (field → token)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology.schema:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-version-conflict` (args.current), `ontology-type-plan-stale`, `ontology-type-locked` (args.types, args.reason)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Propose a change of an object type",
         "tags": [
           "ontology"
         ]

@@ -339,6 +339,7 @@ flowchart LR
 | Règle de détection suivie depuis un dépôt git (`detection-rules.md` D1471) : nouveau texte ou retrait, défaut : automatique si la règle est désactivée et non modifiée, sinon une personne | Oui, règle désactivée et non modifiée | Oui | Non | Non | Oui : une règle activée ou modifiée attend une personne |
 | Écriture vers une source externe (`it-operations.md` D1327) | Non codé | Non codé | Non codé | Non codé | Non codé |
 | Action à écritures déclarées (`ontology.md` D1438, défaut : une personne) | Non codé | Oui : une proposition pour toute l'action | Non codé | Non codé | Oui : toute demande attend une personne |
+| Changement d'un type d'objet par une machine (`ontology.md` D1510, défaut : une personne) | En partie : seulement si le plan n'exige aucune conversion et ne casse rien | Oui : proposition `type_change`, avec le plan refait à la lecture | Non | Non | Oui : une conversion ou un élément cassé attend une personne |
 | Fusion d'un scénario (`ontology.md` D1448, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
 | Valeur de source contre une correction humaine (`ontology.md` D1452, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
 | Transition faite par un agent ou un flow (`business-automation.md` D1411 et D1412, défaut : une personne) | Oui | Oui | Oui | Oui, en première étape | Oui : la machine dépose une proposition, et un validateur sans réponse passe la main |

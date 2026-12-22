@@ -197,6 +197,8 @@ pub const ORDERS: &[(&str, &str)] = &[
     // What becomes of the stored values of one change (D1437), by a person only.
     ("LinkType", "conversions"),
     ("ObjectType", "conversions"),
+    // The plan of one change, read before it is written (D1510).
+    ("ObjectType", "plan"),
     ("MediaStream", "clear_secret"),
     // A person confirms they read the text-mining conditions of the source.
     ("MediaStream", "tdm_checked"),

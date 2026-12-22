@@ -6,7 +6,7 @@
 
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
-use axum::routing::{get, post};
+use axum::routing::{get, post, put};
 use axum::Json;
 use loco_rs::controller::format;
 use loco_rs::prelude::*;
@@ -37,6 +37,9 @@ pub fn routes() -> Routes {
             get(get_type).put(update_type).delete(delete_type),
         )
         .add("/types/{key}/versions", get(type_versions))
+        .add("/types/{key}/plan", post(plan_type))
+        .add("/types/{key}/propose", post(propose_type))
+        .add("/types/{key}/lock", put(lock_type))
         .add("/link-types", get(list_link_types).post(create_link_type))
         .add(
             "/link-types/{key}",
@@ -97,6 +100,9 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         get_type,
         create_type,
         update_type,
+        plan_type,
+        propose_type,
+        lock_type,
         delete_type,
         type_versions,
         list_link_types,
@@ -142,10 +148,14 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
     <Doc as utoipa::OpenApi>::openapi()
 }
 
+/// A person asks, not an AI client nor an access key.
+fn is_person(org: &OrgContext) -> bool {
+    org.performer == Some(pnex_core::ontology::schema::Performer::Human)
+}
+
 /// A conversion may remove values: only a person gives one (D1437).
 fn person_converts(org: &OrgContext, converts: bool) -> std::result::Result<(), OntologyError> {
-    let person = org.performer == Some(pnex_core::ontology::schema::Performer::Human);
-    match person || !converts {
+    match is_person(org) || !converts {
         true => Ok(()),
         false => Err(onto::invalid(
             "conversions",
@@ -205,6 +215,34 @@ pub(crate) fn onto_error(e: OntologyError) -> Result<Response> {
                 err_codes::ONTOLOGY_TYPE_BREAKING,
                 format!("Stored values would become wrong: {properties}. Say what becomes of them with `conversions`."),
                 Some(serde_json::json!({ "properties": properties, "breaking": breaking })),
+            ))
+        }
+        OntologyError::TypePlanRequired => coded(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_TYPE_PLAN_REQUIRED,
+            "This change has an effect: read its plan, then send its fingerprint as `plan`.",
+        ),
+        OntologyError::TypePlanStale => coded(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_TYPE_PLAN_STALE,
+            "Something changed since this plan was read: ask for a new one.",
+        ),
+        OntologyError::TypePerson => coded(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_TYPE_PERSON,
+            "Only a person applies this change: propose it instead.",
+        ),
+        OntologyError::TypeLocked { types } => {
+            let keys: Vec<&str> = types.iter().map(|t| t.type_key.as_str()).collect();
+            let reasons: Vec<&str> = types.iter().map(|t| t.reason.as_str()).collect();
+            Err(coded_error(
+                StatusCode::CONFLICT,
+                err_codes::ONTOLOGY_TYPE_LOCKED,
+                format!("The organization locked {}.", keys.join(", ")),
+                Some(serde_json::json!({
+                    "types": keys.join(", "),
+                    "reason": reasons.join(" · "),
+                })),
             ))
         }
         OntologyError::WriteForbidden => coded(
@@ -678,14 +716,14 @@ async fn create_type(
     tag = "ontology",
     operation_id = "ontology_types_update",
     summary = "Publish a new version of an object type",
-    description = "Replaces the definition of an org type with `def`, creating a new type version. A change that makes stored values wrong, or removes a property that holds some, is refused (`ontology-type-breaking`) unless `conversions` says what becomes of them: `cast`, `move`, `fill`, `drop`, `map` (rename values), `scale` (compute numbers in a new unit) or `keep` (the previous unit was a mistake), applied in order to the live objects, all or none. Only a person gives conversions. The history keeps the previous values. `expected_version` (optimistic concurrency) must match the current version when set. System types are read-only. Org owner or admin only. Only a person changes the transitions of a property that names who makes one (`by`).",
+    description = "Replaces the definition of an org type with `def`, creating a new type version. A change that makes stored values wrong, or removes a property that holds some, is refused (`ontology-type-breaking`) unless `conversions` says what becomes of them: `cast`, `move`, `fill`, `drop`, `map` (rename values), `scale` (compute numbers in a new unit) or `keep` (the previous unit was a mistake), applied in order to the live objects, all or none. Only a person gives conversions. A change that converts values, or breaks or changes what names the type, needs `plan`: the `fingerprint` of `POST /ontology/types/{key}/plan` for the same body. The history keeps the previous values. `expected_version` (optimistic concurrency) must match the current version when set. System types are read-only. Org owner or admin only. Only a person changes the transitions of a property that names who makes one (`by`).",
     params(("key" = String, Path, description = "Type key")),
     request_body = pnex_core::ontology::api::ObjectTypeInput,
     responses(
         (status = 200, body = pnex_core::ontology::api::ObjectTypeView),
         (status = 400, description = "Invalid definition (field → token)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-version-conflict` (args.current = current version), `ontology-type-breaking` (args.breaking: property, reason, count, examples), `ontology-system-read-only`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`ontology-version-conflict` (args.current = current version), `ontology-type-breaking` (args.breaking: property, reason, count, examples), `ontology-type-plan-required`, `ontology-type-plan-stale`, `ontology-type-person` (it breaks a dependent and the caller is not a person), `ontology-type-locked` (args.types, args.reason), `ontology-system-read-only`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -702,15 +740,115 @@ async fn update_type(
         return onto_error(e);
     }
     reply(
-        types::update(
+        types::change(
             &ctx.db,
             org.org.id,
+            &plan_reader(&org),
+            is_person(&org),
             &key,
             &pnex_core::provenance::Provenance::manual(org.auth.user.id),
             &input,
+            None,
         )
         .await,
     )
+}
+
+pub(crate) fn plan_reader(org: &OrgContext) -> onto::type_plan::Reader<'_> {
+    onto::type_plan::Reader {
+        user_id: org.auth.user.id,
+        grants: &org.grants,
+        admin: onto::role_allows(&org.role, pnex_core::ontology::WriteRole::Admin),
+    }
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/ontology/types/{key}/plan",
+    tag = "ontology",
+    operation_id = "ontology_types_plan",
+    summary = "Plan a change of an object type",
+    description = "What publishing `def` would do, computed without writing anything: the stored values that need a conversion, those the given `conversions` leave wrong, and what names the type (flows as deployed, rules, dashboards, live blocks of pages, applications, agents, imports, object sets), each `broken`, `changed` or `none`. What the caller may not see is counted in `hidden`, never named. Code and prompts are read as text: a property named there is `changed`, never `broken`. Send `fingerprint` back as `plan` to publish; it no longer holds once the version, a dependent or the lock changes. `expected_version` is optional. Org owner or admin only.",
+    params(("key" = String, Path, description = "Type key")),
+    request_body = pnex_core::ontology::api::ObjectTypeInput,
+    responses(
+        (status = 200, body = pnex_core::ontology::type_plan::TypePlan),
+        (status = 400, description = "Invalid definition or conversion (field → token)", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`ontology-version-conflict` (args.current = current version)", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn plan_type(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(key): Path<String>,
+    Json(input): Json<ObjectTypeInput>,
+) -> Result<Response> {
+    reply(onto::type_plan::plan(&ctx.db, org.org.id, &plan_reader(&org), &key, &input).await)
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/ontology/types/{key}/propose",
+    tag = "ontology",
+    operation_id = "ontology_types_propose",
+    summary = "Propose a change of an object type",
+    description = "Files the change in `To validate` and publishes nothing, whoever asks: this is how an agent or a service account gets a change that converts values or breaks a dependent. Conversions are allowed. The proposal waits 7 days; its plan is computed again when a person decides. The same change on the same plan answers the proposal already filed. Org owner or admin only.",
+    params(("key" = String, Path, description = "Type key")),
+    request_body = pnex_core::ontology::api::ObjectTypeInput,
+    responses(
+        (status = 202, body = pnex_core::ontology::proposal::ProposalView),
+        (status = 400, description = "Invalid definition or conversion (field → token)", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`ontology-version-conflict` (args.current), `ontology-type-plan-stale`, `ontology-type-locked` (args.types, args.reason)", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn propose_type(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(key): Path<String>,
+    Json(input): Json<ObjectTypeInput>,
+) -> Result<Response> {
+    let (who, by) = (plan_reader(&org), actor(&org));
+    match onto::type_plan::propose(&ctx.db, org.org.id, &who, &by, &key, &input).await {
+        Ok(v) => Ok((StatusCode::ACCEPTED, format::json(v)).into_response()),
+        Err(e) => onto_error(e),
+    }
+}
+
+#[utoipa::path(
+    put,
+    path = "/api/v1/ontology/types/{key}/lock",
+    tag = "ontology",
+    operation_id = "ontology_types_lock",
+    summary = "Lock or unlock an object type",
+    description = "A locked type refuses any change that breaks stored values or a dependent, whoever asks, the upgrade of a pack included, and it cannot be deleted. There is no way around: remove the lock first. `reason` is required to lock and to unlock; both go to the journal of the organization. A person only, org owner or admin. A system type without a property of the organization cannot be locked.",
+    params(("key" = String, Path, description = "Type key")),
+    request_body = pnex_core::ontology::type_plan::TypeLockInput,
+    responses(
+        (status = 200, body = pnex_core::ontology::api::ObjectTypeView),
+        (status = 400, description = "`field-invalid`: reason missing or too long", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`ontology-type-person`: an access key or an AI client, `ontology-system-read-only`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn lock_type(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(key): Path<String>,
+    Json(input): Json<pnex_core::ontology::type_plan::TypeLockInput>,
+) -> Result<Response> {
+    if !is_person(&org) {
+        return onto_error(OntologyError::TypePerson);
+    }
+    let (org_id, user) = (org.org.id, org.auth.user.id);
+    if let Err(e) = onto::type_plan::set_lock(&ctx.db, org_id, user, &key, &input).await {
+        return onto_error(e);
+    }
+    reply(types::get(&ctx.db, org_id, &key).await)
 }
 
 #[utoipa::path(
@@ -724,7 +862,7 @@ async fn update_type(
     responses(
         (status = 204, description = "Deleted"),
         (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-type-in-use`, `ontology-system-read-only`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`ontology-type-in-use`, `ontology-type-locked`, `ontology-system-read-only`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -2283,7 +2421,7 @@ async fn list_packs(
         (status = 200, body = pnex_core::ontology::api::PackView),
         (status = 400, description = "Invalid pack content (field → token)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found` (unknown pack)", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-pack-key-taken` (`args.keys`: the org's own type or link type keys the pack also ships, D1159), `ontology-already-exists`, `ontology-system-read-only`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`ontology-pack-key-taken` (`args.keys`: the org's own type or link type keys the pack also ships, D1159), `ontology-type-locked` (args.types, args.reason: it would break a locked type), `ontology-type-person` (it converts values or breaks a dependent and the caller is not a person), `ontology-already-exists`, `ontology-system-read-only`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -2295,6 +2433,9 @@ async fn install_pack(
     let Some(pack) = packs::shipped().into_iter().find(|p| p.key == key) else {
         return onto_error(OntologyError::NotFound);
     };
+    if let Err(e) = packs::check_person(&ctx.db, org.org.id, org.performer, &pack).await {
+        return onto_error(e);
+    }
     reply(packs::install(&ctx.db, org.org.id, Some(org.auth.user.id), &pack).await)
 }
 
@@ -2409,6 +2550,9 @@ async fn import(
         return onto_error(e);
     }
     if let Err(e) = packs::check_performers(&ctx.db, org.org.id, org.performer, &pack).await {
+        return onto_error(e);
+    }
+    if let Err(e) = packs::check_person(&ctx.db, org.org.id, org.performer, &pack).await {
         return onto_error(e);
     }
     reply(packs::install(&ctx.db, org.org.id, Some(org.auth.user.id), &pack).await)

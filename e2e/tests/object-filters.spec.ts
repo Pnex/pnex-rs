@@ -102,6 +102,7 @@ test.describe('filters of objects', { tag: ['@ontology', '@i18n'] }, () => {
     expect(await mobileLayoutIssues(page)).toEqual([]);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.getByTestId('onto-convert-save').click();
+    await page.getByTestId('onto-plan-apply').click();
     await expect
       .poll(async () => (await api.get<any>(`/ontology/objects/${south.id}`)).properties.status)
       .toBe('closed');
