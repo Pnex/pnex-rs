@@ -662,6 +662,10 @@ pub const ONTOLOGY_PACK_KEY_TAKEN: &str = "ontology-pack-key-taken";
 pub const ONTOLOGY_VERSION_CONFLICT: &str = "ontology-version-conflict";
 /// The type still has live objects, references or links.
 pub const ONTOLOGY_TYPE_IN_USE: &str = "ontology-type-in-use";
+/// A blocked type, property or link type takes nothing new (ontology.md D1447); args `kind`, `key`.
+pub const ONTOLOGY_RETIRED: &str = "ontology-retired";
+/// Only a draft or a blocked definition is deleted (D1447); args `kind`, `key`.
+pub const ONTOLOGY_STILL_ACTIVE: &str = "ontology-still-active";
 /// Rules, deployed flows, dashboards or applications name the object set (D1441); `args.names`.
 pub const ONTOLOGY_SET_IN_USE: &str = "ontology-set-in-use";
 /// Too many actions asked by one machine wait for a person; `args.cap`.
@@ -1565,6 +1569,8 @@ pub const ALL: &[&str] = &[
     ONTOLOGY_PACK_KEY_TAKEN,
     ONTOLOGY_VERSION_CONFLICT,
     ONTOLOGY_TYPE_IN_USE,
+    ONTOLOGY_RETIRED,
+    ONTOLOGY_STILL_ACTIVE,
     ONTOLOGY_SET_IN_USE,
     ONTOLOGY_ASKS_FULL,
     ONTOLOGY_TYPE_BREAKING,

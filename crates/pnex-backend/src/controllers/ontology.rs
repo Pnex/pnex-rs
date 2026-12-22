@@ -196,6 +196,18 @@ pub(crate) fn onto_error(e: OntologyError) -> Result<Response> {
             err_codes::ONTOLOGY_TYPE_IN_USE,
             "The type is still in use.",
         ),
+        OntologyError::Retired { kind, key } => Err(coded_error(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_RETIRED,
+            format!("The {kind} {key} is blocked: it takes nothing new."),
+            Some(serde_json::json!({ "kind": kind, "key": key })),
+        )),
+        OntologyError::StillActive { kind, key } => Err(coded_error(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_STILL_ACTIVE,
+            format!("The {kind} {key} is active: deprecate it until its end date first."),
+            Some(serde_json::json!({ "kind": kind, "key": key })),
+        )),
         OntologyError::AsksFull { cap } => Err(coded_error(
             StatusCode::CONFLICT,
             err_codes::ONTOLOGY_ASKS_FULL,
@@ -723,7 +735,7 @@ async fn create_type(
         (status = 200, body = pnex_core::ontology::api::ObjectTypeView),
         (status = 400, description = "Invalid definition (field → token)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-version-conflict` (args.current = current version), `ontology-type-breaking` (args.breaking: property, reason, count, examples), `ontology-type-plan-required`, `ontology-type-plan-stale`, `ontology-type-person` (it breaks a dependent and the caller is not a person), `ontology-type-locked` (args.types, args.reason), `ontology-system-read-only`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`ontology-still-active` (args.kind = property, args.key): an active or deprecated property removed before its end date, `ontology-version-conflict` (args.current = current version), `ontology-type-breaking` (args.breaking: property, reason, count, examples), `ontology-type-plan-required`, `ontology-type-plan-stale`, `ontology-type-person` (it breaks a dependent and the caller is not a person), `ontology-type-locked` (args.types, args.reason), `ontology-system-read-only`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -862,7 +874,7 @@ async fn lock_type(
     responses(
         (status = 204, description = "Deleted"),
         (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-type-in-use`, `ontology-type-locked`, `ontology-system-read-only`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`ontology-type-in-use`, `ontology-type-locked`, `ontology-system-read-only`, `ontology-still-active` (args.kind, args.key): only an experimental or a blocked type is deleted", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -994,7 +1006,7 @@ async fn update_link_type(
     responses(
         (status = 204, description = "Deleted"),
         (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-type-in-use`, `ontology-system-read-only`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`ontology-type-in-use`, `ontology-system-read-only`, `ontology-still-active` (args.kind, args.key): only an experimental or a blocked link type is deleted", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -1021,11 +1033,11 @@ async fn delete_link_type(
     params(ThroughApp),
     request_body = pnex_core::ontology::api::ObjectInput,
     responses(
-        (status = 201, body = pnex_core::ontology::api::ObjectView),
+        (status = 201, body = pnex_core::ontology::api::ObjectView, headers(("Sunset" = String, description = "The type is deprecated: from this date on it makes no new object (RFC 8594)"))),
         (status = 400, description = "Invalid field (field → token)", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`ontology-write-forbidden`, `app-out-of-scope`, `ontology-transition-forbidden` (args.property, args.to)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found` (unknown type)", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-system-read-only`, `ontology-transition-refused` (args.property, args.to): the type declares initial values and this is not one", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`ontology-system-read-only`, `ontology-transition-refused` (args.property, args.to): the type declares initial values and this is not one, `ontology-retired` (args.kind, args.key): the type or a property is blocked", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -1050,7 +1062,29 @@ async fn create_object(
         Ok(v)
     })
     .await;
-    created(r)
+    let sunset = match &r {
+        Ok(_) => types::get(&ctx.db, org.org.id, &input.type_key)
+            .await
+            .ok()
+            .and_then(|t| sunset_of(&t.def.lifecycle)),
+        Err(_) => None,
+    };
+    let mut res = created(r)?;
+    if let Some(v) = sunset {
+        res.headers_mut()
+            .insert(axum::http::header::HeaderName::from_static("sunset"), v);
+    }
+    Ok(res)
+}
+
+/// The end date of a deprecated type as an HTTP date (RFC 8594): a client is warned that
+/// it makes no new object from that day on (D1447).
+fn sunset_of(l: &pnex_core::ontology::lifecycle::Lifecycle) -> Option<axum::http::HeaderValue> {
+    let pnex_core::ontology::lifecycle::Lifecycle::Deprecated { ends_on, .. } = l else {
+        return None;
+    };
+    let at = ends_on.and_hms_opt(0, 0, 0)?.and_utc();
+    axum::http::HeaderValue::from_str(&at.format("%a, %d %b %Y %H:%M:%S GMT").to_string()).ok()
 }
 
 #[derive(Debug, Deserialize, utoipa::ToSchema)]
@@ -1286,7 +1320,7 @@ async fn get_object(
         (status = 400, description = "Invalid field (field → token), `required` for a property the transition requires", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`ontology-write-forbidden`, `app-out-of-scope`, `marking-required`: the object carries a marking the caller is not cleared for, or `ontology-transition-forbidden` (args.property, args.to): the transition needs a permission or a role the caller lacks", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-version-conflict` (args.current), `ontology-system-read-only`, `ontology-erased` (an erased object is a read-only shell), `ontology-transition-refused` (args.property, args.from, args.to): no declared transition goes there, or `proposal-decided`: the same change was refused on this version", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`ontology-retired` (args.kind, args.key): a first value in a blocked property, `ontology-version-conflict` (args.current), `ontology-system-read-only`, `ontology-erased` (an erased object is a read-only shell), `ontology-transition-refused` (args.property, args.from, args.to): no declared transition goes there, or `proposal-decided`: the same change was refused on this version", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -2154,7 +2188,7 @@ pub(crate) async fn link_in_rows(ctx: &AppContext, org: &OrgContext, id: i64) ->
         (status = 400, description = "Invalid field (field → token), or `ontology-link-not-allowed`", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`ontology-write-forbidden`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found` (link type or object)", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`ontology-link-cardinality` (an open link already takes this place), `ontology-identity-conflict` (`same_as` and `different_from` would contradict each other), `ontology-identity-person` (only a person may write this `same_as`), `ontology-already-exists`, `ontology-erased` (an end was erased), `prospecting-opposed`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`ontology-retired` (args.kind, args.key): the link type is blocked, `ontology-link-cardinality` (an open link already takes this place), `ontology-identity-conflict` (`same_as` and `different_from` would contradict each other), `ontology-identity-person` (only a person may write this `same_as`), `ontology-already-exists`, `ontology-erased` (an end was erased), `prospecting-opposed`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]

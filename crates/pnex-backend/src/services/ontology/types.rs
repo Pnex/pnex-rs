@@ -192,6 +192,12 @@ pub async fn create(
     if s.knows(&def.key) {
         return Err(OntologyError::KeyTaken);
     }
+    // A type made by hand starts as a draft; a pack's is published (D1447).
+    let mut def = def.clone();
+    if pack_key.is_none() && def.lifecycle.is_active() {
+        def.lifecycle = pnex_core::ontology::lifecycle::Lifecycle::Experimental;
+    }
+    let def = &def;
     check(&s, def)?;
     let txn = db.begin().await?;
     let row = object_types::ActiveModel {
@@ -336,6 +342,19 @@ pub async fn change(
     }
     let plan = super::type_plan::plan(db, org_id, who, key, input).await?;
     super::type_plan::check_lock(&plan, input)?;
+    // After the lock: a locked type says so first.
+    if let Some(old) = schema(db, org_id).await?.object_type(key) {
+        use pnex_core::ontology::lifecycle::{check_change, Refusal};
+        check_change(old, &input.def, chrono::Utc::now().date_naive()).map_err(|r| match r {
+            Refusal::Backwards(field) => {
+                super::invalid(&format!("def.{field}"), pnex_core::err_codes::FIELD_INVALID)
+            }
+            Refusal::StillActive(key) => OntologyError::StillActive {
+                kind: "property",
+                key,
+            },
+        })?;
+    }
     if !plan.unresolved.is_empty() {
         return Err(OntologyError::TypeBreaking {
             breaking: plan.unresolved,
@@ -573,14 +592,24 @@ pub async fn delete(db: &DatabaseConnection, org_id: i64, key: &str) -> Result<(
             }],
         });
     }
+    let s = schema(db, org_id).await?;
     let live = objects::Entity::find()
         .filter(objects::Column::OrgId.eq(org_id))
         .filter(objects::Column::TypeKey.eq(key))
         .filter(objects::Column::ValidTo.is_null())
         .one(db)
         .await?;
-    if live.is_some() || referenced(&schema(db, org_id).await?, key) {
+    if live.is_some() || referenced(&s, key) {
         return Err(OntologyError::TypeInUse);
+    }
+    // Objects first: they say what to do before the lifecycle does (D1447).
+    if s.object_type(key)
+        .is_some_and(|d| !d.lifecycle.deletable(chrono::Utc::now().date_naive()))
+    {
+        return Err(OntologyError::StillActive {
+            kind: "type",
+            key: key.to_string(),
+        });
     }
     let txn = db.begin().await?;
     // Archived objects of the type and their links leave with it.

@@ -171,6 +171,9 @@ pub struct DeployedFlow {
     /// the deploy of THIS flow still goes through.
     #[serde(default)]
     pub skipped_tabs: Vec<SkippedTab>,
+    /// Deprecated definitions the flow names (D1447).
+    #[serde(default)]
+    pub deprecated: Vec<pnex_core::ontology::lifecycle::DeprecatedUse>,
 }
 
 pub async fn deploy(id: i64, version_number: Option<i64>) -> Result<DeployedFlow, ApiError> {

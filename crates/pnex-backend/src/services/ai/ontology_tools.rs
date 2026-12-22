@@ -103,6 +103,8 @@ fn onto_error(e: OntologyError) -> ToolError {
             )
         }
         OntologyError::TypeInUse => coded(c::ONTOLOGY_TYPE_IN_USE, "the type is still in use".into(), None),
+        OntologyError::Retired { kind, key } => coded(c::ONTOLOGY_RETIRED, format!("the {kind} {key} is blocked: it takes nothing new; use what replaces it"), Some(json!({ "kind": kind, "key": key }))),
+        OntologyError::StillActive { kind, key } => coded(c::ONTOLOGY_STILL_ACTIVE, format!("the {kind} {key} is active: it is deprecated until its end date before it is deleted"), Some(json!({ "kind": kind, "key": key }))),
         OntologyError::AsksFull { cap } => coded(c::ONTOLOGY_ASKS_FULL, format!("{cap} actions asked by this caller already wait for a person"), Some(json!({ "cap": cap }))),
         OntologyError::SetInUse { names } => coded(
             c::ONTOLOGY_SET_IN_USE,

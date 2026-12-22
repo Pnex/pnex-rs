@@ -414,6 +414,22 @@ pub(super) fn stamp(
 /// transition goes there or it is made by someone else (D1411), forbidden without its
 /// permission or role, and `TransitionNeedsApproval` when one asks for approvals, by its
 /// pack or by the rule of the org (D1412): then nothing is written.
+/// A blocked type takes no object, a blocked property no first value (D1447).
+fn check_lifecycle(
+    def: &ObjectTypeDef,
+    old: Option<&Map<String, Value>>,
+    props: &Map<String, Value>,
+) -> Result<()> {
+    use pnex_core::ontology::lifecycle::{check_write, Retired};
+    check_write(def, old, props, chrono::Utc::now().date_naive()).map_err(|r| match r {
+        Retired::Type(key) => OntologyError::Retired { kind: "type", key },
+        Retired::Property(key) => OntologyError::Retired {
+            kind: "property",
+            key,
+        },
+    })
+}
+
 pub(super) fn check_transitions(
     s: &OrgSchema,
     def: &ObjectTypeDef,
@@ -635,6 +651,7 @@ pub async fn create_with<C: ConnectionTrait>(
     let mut props = check_properties(db, org_id, def, &input.properties).await?;
     stamp(def, actor, None, &mut props);
     check_transitions(s, def, actor, None, &props)?;
+    check_lifecycle(def, None, &props)?;
     super::row_policies::check_write(db, org_id, actor, &def.key, &props).await?;
     check_unique(db, org_id, def, &props, None).await?;
     check_claim(db, org_id, def, None, &props).await?;
@@ -820,6 +837,7 @@ pub async fn update_in_with<C: ConnectionTrait>(
     let mut props = check_properties(db, org_id, def, &input.properties).await?;
     stamp(def, actor, row.properties.as_object(), &mut props);
     check_transitions(s, def, actor, row.properties.as_object(), &props)?;
+    check_lifecycle(def, row.properties.as_object(), &props)?;
     super::row_policies::check_write(db, org_id, actor, &def.key, &props).await?;
     check_unique(db, org_id, def, &props, Some(id)).await?;
     // Checked when the status changes, not on every later edit.
@@ -1111,6 +1129,7 @@ pub async fn create_many_with<C: ConnectionTrait>(
         let mut props = check_values(&def.properties, &input.properties)?;
         stamp(def, actor, None, &mut props);
         check_transitions(s, def, actor, None, &props)?;
+        check_lifecycle(def, None, &props)?;
         checked.push((i, def, title, props));
     }
     let docs: Vec<_> = checked.iter().map(|(_, d, _, p)| (*d, p)).collect();
@@ -1222,6 +1241,7 @@ pub async fn update_many_with<C: ConnectionTrait>(
         let mut props = check_values(&def.properties, &input.properties)?;
         stamp(def, actor, row.properties.as_object(), &mut props);
         check_transitions(s, def, actor, row.properties.as_object(), &props)?;
+        check_lifecycle(def, row.properties.as_object(), &props)?;
         checked.push((row, def, expected, title, props));
     }
     let docs: Vec<_> = checked.iter().map(|(_, d, _, _, p)| (*d, p)).collect();

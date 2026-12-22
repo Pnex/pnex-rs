@@ -360,6 +360,17 @@ fn parse_id(field: &str, raw: &str) -> Result<Uuid> {
 /// Opens a link. Both ends must be live objects of the org, admitted by
 /// the link type; the caller's role must allow writing both ends (D188).
 /// Works inside a transaction (the journal entry is queued at once).
+/// A blocked link type makes no new link; closing one stays possible (D1447).
+fn retired(lt: &pnex_core::ontology::LinkTypeDef) -> Result<()> {
+    if lt.lifecycle.blocked(chrono::Utc::now().date_naive()) {
+        return Err(OntologyError::Retired {
+            kind: "link_type",
+            key: lt.key.clone(),
+        });
+    }
+    Ok(())
+}
+
 pub async fn create<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
@@ -380,6 +391,7 @@ pub async fn create_with<C: ConnectionTrait>(
     let Some(lt) = s.link_type(&input.link_type).cloned() else {
         return Err(super::invalid("link_type", FIELD_INVALID));
     };
+    retired(&lt)?;
     let (sid, tid) = lt.ordered(
         parse_id("source_id", &input.source_id)?,
         parse_id("target_id", &input.target_id)?,
@@ -768,6 +780,7 @@ pub async fn create_many_with<C: ConnectionTrait>(
         let Some(lt) = s.link_type(&input.link_type) else {
             return Err(super::invalid("link_type", FIELD_INVALID));
         };
+        retired(lt)?;
         if lt.key == REL_MEASURES || lt.key == REL_DEPICTS || input.valid_to.is_some() {
             continue;
         }

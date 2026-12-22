@@ -1422,12 +1422,13 @@ une personne propose d'effacer ses pièces et ses noms portés.
 
 ## 12. Ontologie complète (D1437–D1452, D1510)
 
-**Statut** : PRD du 2026-12-20. Le lot ON1 (D1437) est codé. Le lot ON2 (D1438, D1439) est codé en partie (voir « Reste à faire »). Les autres lots ne sont pas codés. L'étude `docs/journal/ontology-2026-12-20.md` liste 16 manques (E1 à E16). Shan veut les traiter tous. Un choix marqué « Shan » est pris. Le reste attend sa relecture.
+**Statut** : PRD du 2026-12-20. Les lots ON1, ON3 et ON4 sont codés. Le lot ON2 (D1438, D1439) est codé en partie (voir « Reste à faire »). Dans le lot ON5, D1447 est codé. Les autres lots ne sont pas codés. L'étude `docs/journal/ontology-2026-12-20.md` liste 16 manques (E1 à E16). Shan veut les traiter tous. Un choix marqué « Shan » est pris. Le reste attend sa relecture.
 
 ### 12.1 Termes
 
 - **Conversion** : règle qui dit quoi faire des valeurs stockées quand un type change.
 - **Plan** : effet d'un changement de type, calculé avant toute écriture.
+- **Cycle de vie** : état d'un type, d'une propriété ou d'un type de lien : Expérimental, Actif, Déprécié, puis Bloqué à la date de fin (D1447).
 - **Élément dépendant** : flow, règle, tableau de bord, page, application, agent, import, filtre, ensemble d'objets ou règle « Objets visibles » (D1442) qui nomme le type.
 - **Empreinte** : somme SHA-256 de ce que le plan a lu. Elle change quand une de ces choses change.
 - **Verrou** : choix de l'org qui refuse tout changement cassant d'un type.
@@ -1693,9 +1694,9 @@ Choix de Shan. Une propriété reçoit `many: true` : plusieurs valeurs du même
 
 Un pack déclare une contrainte : genre de base, motif, valeurs, bornes, forme normalisée, définition. Une propriété la cite. Corriger la contrainte corrige toutes ses propriétés, par la conversion D1437. Les `normalize` du moteur restent. Une contrainte peut les citer.
 
-### D1447 — Un type, une propriété ou un lien a un statut (E10)
+### D1447 — Un type, une propriété ou un lien a un cycle de vie (E10)
 
-Choix de Shan pour l'effet du statut « déprécié ».
+Choix de Shan pour l'effet de l'état « déprécié ». Choix de Shan pour l'état de départ (2026-12-22) : un type, une propriété ou un type de lien d'un pack, et tout ce qui existait avant D1447, est Actif. Ce qu'une personne crée à la main commence Expérimental.
 
 ```mermaid
 stateDiagram-v2
@@ -1708,11 +1709,15 @@ stateDiagram-v2
   Bloqué --> [*] : supprimé par une personne
 ```
 
-- Expérimental : la clé peut changer. Actif : la clé est fixe et la suppression est refusée.
-- Déprécié : tout marche, avec un avertissement dans l'UI, au déploiement d'un flow et dans la réponse de l'API.
-- Bloqué : créer un objet est refusé (`ontology-type-retired`). Lire et corriger restent possibles.
+- Le champ `lifecycle` porte l'état : `experimental`, `active` ou `deprecated`, avec `reason`, `ends_on` et `replaced_by`. Bloqué n'est pas stocké : un élément déprécié est bloqué à partir de sa date de fin.
+- Expérimental : la suppression est permise. Toutes les propriétés d'un type expérimental sont expérimentales. Actif : la suppression est refusée (`ontology-still-active`). Un élément publié ne redevient jamais expérimental.
+- Publier un type dans l'éditeur publie aussi ses propriétés expérimentales.
+- `PUT` est complet : une définition envoyée sans `lifecycle` est Active.
+- Déprécié : tout marche, avec un avertissement. L'UI l'affiche dans le formulaire d'un objet. Le déploiement d'un flow rend `deprecated`. La création d'un objet répond avec l'en-tête `Sunset` (RFC 8594).
+- Bloqué : créer un objet, donner une première valeur à une propriété ou créer un lien est refusé (`ontology-retired`, `args.kind`, `args.key`). Lire, corriger une valeur et fermer un lien restent possibles.
+- Retirer une propriété active à la main est refusé avant sa date de fin. Une montée de pack retire ses propriétés elle-même.
 - PNeX ne supprime jamais un type seul.
-- La page du type liste ce qui en dépend : flows, règles, tableaux de bord, pages, applications, agents, imports.
+- Le plan d'un changement (D1510) liste ce qui dépend du type.
 
 ### D1448 — Un scénario est un groupe de propositions (E2)
 
@@ -1790,6 +1795,7 @@ Ces exigences suivent la liste du §7.
 | `POST /types/{key}/plan` | `ontology.schema:write` | calcule le plan, n'écrit rien (D1510) |
 | `POST /types/{key}/propose` | `ontology.schema:write` | dépose une proposition `type_change`, répond 202 (D1510) |
 | `PUT /types/{key}/lock` | `ontology.schema:write`, une personne | verrouille ou déverrouille avec un motif (D1510) |
+| `PUT /types/{key}`, `PUT /link-types/{key}` | `ontology.schema:write` | `lifecycle` dans la définition, et dans chaque propriété (D1447) |
 | `POST /objects/{id}/actions/{key}` | `write_role` du type | rend les objets et liens modifiés |
 | `POST /objects/{id}/actions/{key}/check` | `write_role` du type | essai à blanc |
 | `POST /action-runs/{id}/undo` | auteur ou `admin` | annule (D1439) |

@@ -99,8 +99,10 @@ async fn personal_org(server: &axum_test::TestServer, token: &str) -> i64 {
         .unwrap()
 }
 
+/// A draft (D1447): a PUT without `lifecycle` would publish it.
 fn pump(properties: Value) -> Value {
-    json!({ "key": "test_pump", "name": "Pump", "properties": properties })
+    json!({ "key": "test_pump", "name": "Pump", "properties": properties,
+        "lifecycle": { "state": "experimental" } })
 }
 
 /// Creates the type at version 1 with one object per document; returns their ids.
@@ -960,6 +962,101 @@ async fn a_pack_imported_again_at_the_same_version_still_needs_a_person() {
             matches!(refused, Err(OntologyError::TypePerson)),
             "{refused:?}"
         );
+    })
+    .await;
+}
+
+fn deprecated(ends_on: &str) -> Value {
+    json!({ "state": "deprecated", "reason": "replaced", "ends_on": ends_on })
+}
+
+/// D1447: a type made by hand starts as a draft. Published, it never goes back and keeps its
+/// properties; deprecated, it warns; blocked, it takes nothing new, and its objects stay
+/// correctable. Only then is it deleted.
+#[tokio::test]
+#[serial]
+async fn a_type_lives_from_a_draft_to_blocked() {
+    with_app(|server, alice, _| async move {
+        let org = personal_org(&server, &alice).await;
+        let ids = seed(
+            &server,
+            &alice,
+            org,
+            json!([{ "key": "serial", "kind": "text" }, { "key": "site", "kind": "text" }]),
+            &[json!({ "serial": "A1" }), json!({})],
+        )
+        .await;
+        let (_, t) = once(&server, "GET", TYPE, &alice, org, None).await;
+        assert_eq!(t["def"]["lifecycle"]["state"], "experimental", "{t}");
+        let mut def = t["def"].clone();
+        def["lifecycle"] = json!({ "state": "active" });
+        let put = |def: &Value, v: i64| json!({ "def": def, "expected_version": v });
+        let (st, e) = call(&server, "PUT", TYPE, &alice, org, Some(put(&def, 1))).await;
+        assert_eq!(st, 200, "{e}");
+        let mut back = def.clone();
+        back["lifecycle"] = json!({ "state": "experimental" });
+        let (st, e) = call(&server, "PUT", TYPE, &alice, org, Some(put(&back, 2))).await;
+        assert_eq!((st, &e["errors"]["fields"]["def.lifecycle"]), (400, &json!("invalid")), "{e}");
+        let mut fewer = def.clone();
+        fewer["properties"].as_array_mut().unwrap().pop();
+        let (st, e) = call(&server, "PUT", TYPE, &alice, org, Some(put(&fewer, 2))).await;
+        assert_eq!((st, e["error"].as_str()), (409, Some("ontology-still-active")), "{e}");
+        assert_eq!(e["errors"]["args"]["key"], "site", "{e}");
+
+        // Deprecated: every write works, the create says when it ends.
+        def["lifecycle"] = deprecated("2999-01-31");
+        let (st, e) = call(&server, "PUT", TYPE, &alice, org, Some(put(&def, 2))).await;
+        assert_eq!(st, 200, "{e}");
+        let res = server
+            .post("/api/v1/ontology/objects")
+            .add_header("Authorization", format!("Bearer {alice}"))
+            .add_header("X-Org-Id", org.to_string())
+            .json(&json!({ "type_key": "test_pump", "title": "P2", "properties": {} }))
+            .await;
+        assert_eq!(res.status_code().as_u16(), 201, "{}", res.text());
+        assert_eq!(res.header("sunset").to_str().unwrap(), "Thu, 31 Jan 2999 00:00:00 GMT");
+        let (st, e) = once(&server, "DELETE", TYPE, &alice, org, None).await;
+        assert_eq!((st, e["error"].as_str()), (409, Some("ontology-type-in-use")), "{e}");
+
+        // Blocked: no new object, no first value; a value already there is corrected.
+        def["lifecycle"] = deprecated("2000-01-31");
+        def["properties"][0]["lifecycle"] = deprecated("2000-01-31");
+        let (st, e) = call(&server, "PUT", TYPE, &alice, org, Some(put(&def, 3))).await;
+        assert_eq!(st, 200, "{e}");
+        let new = json!({ "type_key": "test_pump", "title": "P3", "properties": {} });
+        let (st, e) = once(&server, "POST", "/api/v1/ontology/objects", &alice, org, Some(new)).await;
+        assert_eq!((st, e["error"].as_str()), (409, Some("ontology-retired")), "{e}");
+        assert_eq!(e["errors"]["args"]["kind"], "type", "{e}");
+        let fix = |title: &str, serial: &str| {
+            json!({ "title": title, "properties": { "serial": serial }, "expected_version": 1 })
+        };
+        let path = |id: &str| format!("/api/v1/ontology/objects/{id}");
+        let (st, e) = once(&server, "PUT", &path(&ids[0]), &alice, org, Some(fix("P0", "A2"))).await;
+        assert_eq!(st, 200, "{e}");
+        let (st, e) = once(&server, "PUT", &path(&ids[1]), &alice, org, Some(fix("P1", "B1"))).await;
+        assert_eq!((st, e["errors"]["args"]["kind"].as_str()), (409, Some("property")), "{e}");
+
+        // A link type made by hand is a draft too; blocked, it makes no new link.
+        let link = json!({ "key": "test_feeds", "name": "Feeds", "from_types": ["test_pump"],
+            "to_types": ["test_pump"] });
+        let (st, l) = call(&server, "POST", "/api/v1/ontology/link-types", &alice, org, Some(link)).await;
+        assert_eq!((st, &l["def"]["lifecycle"]["state"]), (201, &json!("experimental")), "{l}");
+        let mut ldef = l["def"].clone();
+        ldef["lifecycle"] = json!({ "state": "active" });
+        let lpath = "/api/v1/ontology/link-types/test_feeds";
+        let (st, e) = call(&server, "PUT", lpath, &alice, org, Some(put(&ldef, 1))).await;
+        assert_eq!(st, 200, "{e}");
+        let (st, e) = once(&server, "DELETE", lpath, &alice, org, None).await;
+        assert_eq!((st, e["errors"]["args"]["kind"].as_str()), (409, Some("link_type")), "{e}");
+        assert_eq!(e["error"], "ontology-still-active", "{e}");
+        ldef["lifecycle"] = deprecated("2000-01-31");
+        let (st, e) = call(&server, "PUT", lpath, &alice, org, Some(put(&ldef, 2))).await;
+        assert_eq!(st, 200, "{e}");
+        let body = json!({ "link_type": "test_feeds", "source_id": ids[0], "target_id": ids[1] });
+        let (st, e) = once(&server, "POST", "/api/v1/ontology/links", &alice, org, Some(body)).await;
+        assert_eq!((st, e["errors"]["args"]["kind"].as_str()), (409, Some("link_type")), "{e}");
+        let (st, e) = once(&server, "DELETE", lpath, &alice, org, None).await;
+        assert!(st < 300, "{st} {e}");
     })
     .await;
 }

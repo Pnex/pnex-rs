@@ -196,6 +196,12 @@ pub struct PropertyDef {
     /// identifier's `value` by its `kind`); other values are only trimmed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub normalize_by: Option<NormalizeBy>,
+    /// Where it is in its life (ontology.md D1447); none = active.
+    #[serde(
+        default,
+        skip_serializing_if = "super::lifecycle::Lifecycle::is_active"
+    )]
+    pub lifecycle: super::lifecycle::Lifecycle,
     /// Text only: this property holds the final text of the sibling text property an AI
     /// writes (proposals.md D1136). The two values form a revision.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -607,6 +613,8 @@ impl<'de> Deserialize<'de> for PropertyDef {
             final_by: Option<String>,
             #[serde(default)]
             input_of: Option<String>,
+            #[serde(default)]
+            lifecycle: super::lifecycle::Lifecycle,
         }
         #[derive(Deserialize, Default)]
         #[serde(default)]
@@ -678,6 +686,7 @@ impl<'de> Deserialize<'de> for PropertyDef {
             }
         };
         Ok(Self {
+            lifecycle: h.lifecycle,
             key: h.key,
             name: h.name,
             names: h.names,
@@ -751,6 +760,7 @@ pub fn check_defs(
             return Err(err(at("name"), format!("{FIELD_MAX_LENGTH}:{NAME_MAX}")));
         }
         check_description(&at("description"), &d.description, &d.descriptions)?;
+        d.lifecycle.check(&at("lifecycle"))?;
         match &d.kind {
             PropertyKind::Enum { values } => {
                 if values.is_empty()
@@ -1287,6 +1297,7 @@ mod tests {
 
     fn def(key: &str, kind: PropertyKind) -> PropertyDef {
         PropertyDef {
+            lifecycle: Default::default(),
             names: Default::default(),
             description: String::new(),
             descriptions: Default::default(),

@@ -87,6 +87,8 @@ pub(super) struct FlowDeployResult {
     pub stale_notify_nodes: Vec<pnex_core::StaleNotifyNode>,
     /// Tabs of other flows isolated from the artifact.
     pub skipped_tabs: Vec<SkippedTab>,
+    /// Deprecated or blocked types, properties and link types the flow names (D1447).
+    pub deprecated: Vec<pnex_core::ontology::lifecycle::DeprecatedUse>,
 }
 
 /// `POST /flows/{id}/stop` answer.

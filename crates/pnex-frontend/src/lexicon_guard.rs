@@ -46,6 +46,19 @@ const RULES: &[Rule] = &[
         use_instead: "visibility rule",
         allowed_keys: &[],
     },
+    // ontology.md D1447: a definition at its end is « déprécié », then « bloqué ».
+    Rule {
+        scope: Scope::Fr,
+        term: "obsolète",
+        use_instead: "déprécié", // english-guard: allow (lexicon word)
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "obsolete",
+        use_instead: "deprecated",
+        allowed_keys: &[],
+    },
     // detection-rules.md D1463: a detection rule over other rules is an « enchaînement ».
     Rule {
         scope: Scope::Fr,

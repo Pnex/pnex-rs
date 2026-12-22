@@ -434,7 +434,13 @@ fn TypePicker(
                 }
             }
             div { class: "grid grid-cols-2 gap-2",
-                for t in types {
+                // A blocked type makes no new object (D1447).
+                for t in types
+                    .into_iter()
+                    .filter(|t| {
+                        !t.def.lifecycle.blocked(crate::components::ontology::lifecycle::today())
+                    })
+                {
                     TypePickerItem { type_view: t, on_pick }
                 }
             }
@@ -495,8 +501,29 @@ pub fn ObjectForm(
                 .filter_map(|d| d.history.as_ref())
                 .any(|h| [&h.entered_on, &h.closed_on].contains(&&Some(p.key.clone())))
         })
+        // A blocked property takes no first value (D1447): only a value already there shows.
+        .filter(|p| {
+            !p.lifecycle
+                .blocked(crate::components::ontology::lifecycle::today())
+                || doc.peek().get(&p.key).is_some_and(|v| !v.is_null())
+        })
         .cloned()
         .collect();
+    let notes: Vec<(String, pnex_core::ontology::lifecycle::Lifecycle)> =
+        std::iter::once((type_label(&def), def.lifecycle.clone()))
+            .chain(props.iter().map(|p| {
+                (
+                    crate::components::ontology::tr(&p.name, &p.names),
+                    p.lifecycle.clone(),
+                )
+            }))
+            .filter(|(_, l)| {
+                matches!(
+                    l,
+                    pnex_core::ontology::lifecycle::Lifecycle::Deprecated { .. }
+                )
+            })
+            .collect();
     let title_label = t!("onto-title");
     let heading = if initial.is_some() {
         t!("onto-edit-object")
@@ -560,6 +587,9 @@ pub fn ObjectForm(
                 });
             },
             div { class: "space-y-3",
+                for (name, value) in notes {
+                    crate::components::ontology::lifecycle::LifecycleNote { key: "{name}", name, value }
+                }
                 if !system {
                     div {
                         label { class: "block text-xs font-medium text-gray-500 mb-1",

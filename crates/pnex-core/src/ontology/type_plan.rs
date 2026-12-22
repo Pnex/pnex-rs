@@ -379,6 +379,8 @@ fn rest(d: &ObjectTypeDef) -> ObjectTypeDef {
         descriptions: Default::default(),
         icon: String::new(),
         color: None,
+        // The lifecycle changes no value: deploys and forms warn of it (D1447).
+        lifecycle: Default::default(),
         properties: Vec::new(),
         actions: Vec::new(),
         clues: Vec::new(),
@@ -403,7 +405,7 @@ fn field_names(v: &Value, fields: &[&str], name: &str) -> bool {
 }
 
 /// Is `key` a string, an object key or a step of a path (`properties.<key>`) of `v`?
-fn mentions(v: &Value, key: &str) -> bool {
+pub(crate) fn mentions(v: &Value, key: &str) -> bool {
     match v {
         Value::String(s) => {
             s == key || (!s.contains(char::is_whitespace) && s.split('.').any(|p| p == key))

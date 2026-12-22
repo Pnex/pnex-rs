@@ -71,6 +71,13 @@ pub enum OntologyError {
     /// A type still has live objects (or a link type open links).
     #[error("type in use")]
     TypeInUse,
+    /// A blocked definition takes no new object, value or link (D1447); `kind` is `type`,
+    /// `property` or `link_type`.
+    #[error("{kind} {key} retired")]
+    Retired { kind: &'static str, key: String },
+    /// Only a draft or a blocked definition is deleted (D1447).
+    #[error("{kind} {key} still active")]
+    StillActive { kind: &'static str, key: String },
     /// Rules, deployed flows, dashboards or applications name the object set (D1441).
     #[error("object set in use: {}", names.join(", "))]
     SetInUse { names: Vec<String> },

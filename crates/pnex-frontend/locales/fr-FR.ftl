@@ -1882,6 +1882,7 @@ flows-notify-antispam-max = Messages max
 flows-notify-antispam-window = Fenêtre (min)
 flows-deploy-stale-notify = { $count } référence(s) notify périmée(s) — re-déployez après correction des canaux/modèles.
 flows-deploy-skipped-tabs = Déployé — { $count } onglet(s) d'autres flows ignoré(s) : graphe illisible, à reconstruire ou supprimer.
+flows-deploy-deprecated = Ce flow utilise ce qui est déprécié : { $keys }. Après la date de fin, il ne pourra plus rien créer avec. Ouvrez la page du type pour voir ce qui le remplace.
 
 # ─────────────── Registre des fonctions (groupe Automation) ───────────────
 nav-functions = Fonctions
@@ -5262,6 +5263,16 @@ err-ontology-already-exists = Cet élément existe déjà (même clé de type, o
 err-ontology-pack-key-taken = L'organisation a déjà ses propres { $keys } : le pack ne peut pas les remplacer.
 err-ontology-version-conflict = Quelqu'un l'a modifié entre-temps (version { $current }) : rechargez puis refaites votre modification.
 err-ontology-type-in-use = Ce type est encore utilisé (objets actifs, références ou liens) : archivez-les ou retirez les références d'abord.
+err-ontology-retired = { $kind ->
+    [property] La propriété { $key } est bloquée : elle ne reçoit plus de nouvelle valeur. Vous pouvez encore corriger une valeur déjà là.
+    [link_type] Le type de lien { $key } est bloqué : il ne crée plus de lien.
+   *[other] Le type { $key } est bloqué : il ne crée plus d'objet. Vous pouvez encore lire et corriger ses objets.
+}
+err-ontology-still-active = { $kind ->
+    [property] La propriété { $key } est active : dépréciez-la avec une date de fin, puis retirez-la après cette date.
+    [link_type] Le type de lien { $key } est actif : dépréciez-le avec une date de fin, puis supprimez-le après cette date.
+   *[other] Le type { $key } est actif : dépréciez-le avec une date de fin, puis supprimez-le après cette date.
+}
 err-ontology-asks-full = { $cap } actions demandées par ce compte attendent déjà une personne. Décidez-les dans À valider, puis demandez à nouveau.
 err-ontology-set-in-use = Cet ensemble d'objets est encore utilisé par { $names }. Choisissez-y un autre ensemble, ou retirez ce choix, puis supprimez-le.
 err-ontology-type-breaking = Ce changement rendrait fausses des valeurs enregistrées : { $properties }. Dites ce qu'elles deviennent, puis enregistrez de nouveau.
@@ -5650,6 +5661,22 @@ onto-type-color = Couleur dans le graphe d'un dossier
 onto-type-color-none = Couleur de la famille
 onto-type-color-n = Couleur { $n }
 onto-type-color-help = Les objets de ce type prennent cette couleur dans le graphe d'un dossier. Sans couleur, ils prennent celle de leur famille.
+onto-life = Cycle de vie
+onto-life-experimental = Expérimental
+onto-life-active = Actif
+onto-life-deprecated = Déprécié
+onto-life-blocked = Bloqué
+onto-life-help = Expérimental : vous pouvez encore le supprimer. Actif : sa suppression est refusée. Déprécié : tout marche jusqu'à la date de fin, avec un avertissement.
+onto-life-no-draft = Une définition publiée ne redevient jamais expérimentale.
+onto-life-reason = Raison
+onto-life-ends-on = Date de fin
+onto-life-replaced-by = Remplacé par (clé)
+onto-life-blocks-on = À partir du { $date }, plus rien de nouveau : ni objet, ni valeur, ni lien. Lire et corriger restent possibles.
+onto-life-blocked-since = Bloqué depuis le { $date } : plus rien de nouveau. Lire et corriger restent possibles. Vous pouvez maintenant le supprimer.
+onto-life-note-deprecated = « { $name } » est déprécié ({ $reason }). Il sera bloqué à partir du { $date }.
+onto-life-note-blocked = « { $name } » est bloqué depuis le { $date } ({ $reason }) : il ne crée plus rien de nouveau.
+onto-life-note-replaced = Utilisez plutôt « { $by } ».
+onto-prop-keep-active = Dépréciez cette propriété jusqu'à sa date de fin avant de la retirer.
 onto-write-role = Rôle minimal pour écrire
 onto-role-member = Membre
 onto-role-admin = Administrateur

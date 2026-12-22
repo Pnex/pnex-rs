@@ -354,6 +354,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Connecteur qui reçoit les appels signés d'un autre système (D795) | Webhook | Webhook | pas « crochet », pas « point de terminaison » |
 | Compartiment de l'org porté par une table ou un objet : il faut une habilitation pour chacun (D798) | Marquage | Marking | pas « étiquette » (= classement libre D288), pas « label de sécurité » |
 | Réglage d'un type d'objet : le membre voit seulement les objets dont une propriété égale un de ses attributs (ontology.md D1442) | Règle de visibilité | Visibility rule | pas « politique de ligne » dans l'UI, pas « marquage » (= compartiment D798), pas « filtre » |
+| État d'un type, d'une propriété ou d'un type de lien (ontology.md D1447) | Cycle de vie : Expérimental, Actif, Déprécié, Bloqué | Lifecycle: Experimental, Active, Deprecated, Blocked | pas « statut » (= valeur d'un objet), pas « obsolète », pas « brouillon » (= flow, visite) |
 | Clé et valeurs qu'un administrateur donne à un membre, comparées par les règles de visibilité (ontology.md D1442) | Attribut du membre | Attribute of the member | pas « étiquette », pas « rôle » |
 | Droit d'un membre à lire des données marquées, pour une finalité, jusqu'à une échéance (D799) | Habilitation | Clearance | pas « autorisation » (= permission d'un rôle), pas « accréditation » |
 | Raison déclarée d'une habilitation, gardée au journal avec chaque lecture (D799) | Finalité | Purpose | pas « motif » (= justification d'une déclassification) |
