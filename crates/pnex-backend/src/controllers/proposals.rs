@@ -612,6 +612,18 @@ async fn decide_now(
             Err(e) => onto_error(e),
         };
     }
+    // A change of an object type (ontology.md D1510).
+    if kind == ProposalKind::TypeChange && body.decision == DecisionKind::Accept {
+        use crate::services::ontology::type_plan;
+        if !org.can("ontology.schema:write") {
+            return Err(crate::auth::access_denied("ontology.schema:write"));
+        }
+        let (who, by) = (super::ontology::plan_reader(org), actor(org));
+        return match type_plan::accept(&ctx.db, org.org.id, &who, &by, id, body).await {
+            Ok(v) => shown(ctx, org, v).await,
+            Err(e) => onto_error(e),
+        };
+    }
     match crate::services::ontology::erase::decide(ctx, org.org.id, &actor(org), id, body).await {
         Ok(v) => shown(ctx, org, v).await,
         Err(e) => onto_error(e),

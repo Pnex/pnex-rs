@@ -669,6 +669,14 @@ pub const ONTOLOGY_ASKS_FULL: &str = "ontology-asks-full";
 /// Stored values would become wrong and no conversion says what becomes of them (D1437);
 /// `args.properties`, `args.breaking`.
 pub const ONTOLOGY_TYPE_BREAKING: &str = "ontology-type-breaking";
+/// The change of a type has an effect: its plan is read first (ontology.md D1510).
+pub const ONTOLOGY_TYPE_PLAN_REQUIRED: &str = "ontology-type-plan-required";
+/// The plan read is not the plan of today.
+pub const ONTOLOGY_TYPE_PLAN_STALE: &str = "ontology-type-plan-stale";
+/// Only a person applies this change of a type.
+pub const ONTOLOGY_TYPE_PERSON: &str = "ontology-type-person";
+/// The org locked the type: no breaking change.
+pub const ONTOLOGY_TYPE_LOCKED: &str = "ontology-type-locked";
 /// The caller's role cannot write objects of this type (D188) or is a viewer.
 pub const ONTOLOGY_WRITE_FORBIDDEN: &str = "ontology-write-forbidden";
 /// System types and objects are edited from their own pages.
@@ -1560,6 +1568,10 @@ pub const ALL: &[&str] = &[
     ONTOLOGY_SET_IN_USE,
     ONTOLOGY_ASKS_FULL,
     ONTOLOGY_TYPE_BREAKING,
+    ONTOLOGY_TYPE_PLAN_REQUIRED,
+    ONTOLOGY_TYPE_PLAN_STALE,
+    ONTOLOGY_TYPE_PERSON,
+    ONTOLOGY_TYPE_LOCKED,
     ONTOLOGY_WRITE_FORBIDDEN,
     ONTOLOGY_SYSTEM_READ_ONLY,
     ONTOLOGY_LINK_NOT_ALLOWED,

@@ -5247,6 +5247,10 @@ err-ontology-type-in-use = This type is still in use (live objects, references o
 err-ontology-asks-full = { $cap } actions asked by this account already wait for a person. Decide on them in To validate, then ask again.
 err-ontology-set-in-use = This object set is still used by { $names }. Choose another set there, or remove the choice, then delete it.
 err-ontology-type-breaking = This change would make stored values wrong: { $properties }. Say what becomes of them, then save again.
+err-ontology-type-plan-required = This change has an effect: read it before you apply it.
+err-ontology-type-plan-stale = Something changed since you read it. Read the effect of the change again, then apply it.
+err-ontology-type-person = Only a person applies this change: it converts values or breaks something that depends on the type.
+err-ontology-type-locked = Type locked by the organization: { $types }. Reason: { $reason }. Unlock it first on the page of the type.
 err-ontology-write-forbidden = Your role cannot change objects of this type.
 err-ontology-system-read-only = System types and objects are edited from their own pages (devices, media, flows…).
 err-ontology-link-not-allowed = This link type does not connect objects of these types.
@@ -5709,7 +5713,60 @@ onto-convert-map = Rename the values
 onto-convert-map-value = { $value } becomes
 onto-convert-drop = Remove the refused values
 onto-convert-history = The history of each object keeps its previous values.
-onto-convert-save = Convert and save
+onto-convert-save = See the effect of the change
+onto-plan-title = Effect of the change
+onto-plan-apply = Apply the change
+onto-plan-objects = Objects of the type
+onto-plan-added = Added
+onto-plan-removed = Removed
+onto-plan-modified = Changed
+onto-plan-rules = Rules of the type
+onto-plan-rule-other = Other rules of the type
+onto-plan-rule-person = Step reserved for a person
+onto-plan-broken = { $count ->
+    [one] 1 item broken
+   *[other] { $count } items broken
+}
+onto-plan-changed = { $count ->
+    [one] 1 item to read again
+   *[other] { $count } items to read again
+}
+onto-plan-none = { $count ->
+    [one] 1 item not affected
+   *[other] { $count } items not affected
+}
+onto-plan-hidden = { $count ->
+    [one] 1 item you are not allowed to see
+   *[other] { $count } items you are not allowed to see
+}
+onto-plan-limits = PneX reads code and prompts as text: a property named there is "to read again", never "broken". It does not follow properties read through a link.
+onto-plan-unresolved = Stored values without a conversion
+onto-plan-conversions = Conversions of the stored values
+onto-plan-correct = Choose the conversions
+onto-plan-conv-cast = { $property }: convert to the new kind
+onto-plan-conv-move = { $property }: move to { $to }
+onto-plan-conv-fill = { $property }: fill with { $value }
+onto-plan-conv-drop = { $property }: remove the refused values
+onto-plan-conv-map = { $property }: rename { $values }
+onto-plan-conv-scale = { $property }: multiply by { $factor }
+onto-plan-conv-keep = { $property }: keep the numbers
+onto-plan-kind-flow = Deployed flow
+onto-plan-kind-rule = Rule
+onto-plan-kind-dashboard = Dashboard
+onto-plan-kind-page = Page
+onto-plan-kind-app = Application
+onto-plan-kind-agent = Agent
+onto-plan-kind-import = Import
+onto-plan-kind-set = Filter or object set
+onto-lock = Lock
+onto-unlock = Unlock
+onto-lock-title = Lock the type
+onto-unlock-title = Unlock the type
+onto-lock-reason = Reason
+onto-lock-help = A locked type refuses any change that breaks values or something that depends on it, even from a pack. The reason goes to the journal of the organization.
+onto-lock-by = Locked by { $by }, { $at }
+onto-lock-at = Locked, { $at }
+onto-pack-locked = Cannot be upgraded: it would break a locked type ({ $types }). Unlock it first on its page.
 onto-pack-take = take the pack's version
 onto-pack-taken = { $name } takes the pack's version; yours stays in its history. A flow runs it at its next deploy.
 onto-pack-taken-import = { $name } takes the pack's version; yours stays in its history, and its schedule stays yours.
@@ -5879,6 +5936,8 @@ ai-trace-ontology-object-saved = object "{ $title }" v{ $version }
 ai-trace-ontology-link-opened = link opened: { $source } —{ $link }→ { $target }
 ai-trace-ontology-link-closed = link closed: { $source } —{ $link }→ { $target }
 ai-trace-ontology-type-saved = type { $key } v{ $version }
+ai-trace-ontology-type-proposed = change of type { $key } proposed
+ai-trace-ontology-type-planned = effect of the change of type { $key } computed
 ## Pages (pages.md #21)
 nav-docs = Pages
 docs-title = Pages
@@ -8970,6 +9029,7 @@ proposals-kind-manifest_apply = YAML files from a machine
 proposals-kind-detection_rule_update = Detection rule changed at its source
 proposals-kind-detection_exception = Exception to a detection rule
 proposals-kind-action_run = Action on an object
+proposals-kind-type_change = Change of an object type
 proposals-action-plan = What this action would do now
 proposals-origin-filter = Only the proposals of { $origin }.
 agents-field-level = Level

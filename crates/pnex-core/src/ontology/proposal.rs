@@ -69,10 +69,15 @@ pub enum ProposalKind {
     /// action read). Accepting runs the whole action with the rights of the person who
     /// decides; never accepted by an org rule.
     ActionRun,
+    /// A change of an object type a machine wants (ontology.md D1510): `type_key` is the
+    /// type, `values` hold `def`, `conversions` and `plan` (fingerprint read by who asked).
+    /// The plan is computed again when a person with `ontology.schema:write` decides; never
+    /// accepted by an org rule.
+    TypeChange,
 }
 
 impl ProposalKind {
-    pub const ALL: [Self; 16] = [
+    pub const ALL: [Self; 17] = [
         Self::ObjectCreate,
         Self::ObjectUpdate,
         Self::LinkCreate,
@@ -89,6 +94,7 @@ impl ProposalKind {
         Self::DetectionRuleUpdate,
         Self::DetectionException,
         Self::ActionRun,
+        Self::TypeChange,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -109,6 +115,7 @@ impl ProposalKind {
             Self::DetectionRuleUpdate => "detection_rule_update",
             Self::DetectionException => "detection_exception",
             Self::ActionRun => "action_run",
+            Self::TypeChange => "type_change",
         }
     }
 
@@ -528,6 +535,8 @@ pub fn slot(p: &ProposalInput) -> Option<String> {
             format!("{}|{}", kind.as_str(), id(&p.target_id))
         }
         ProposalKind::ManifestApply => format!("{}|{}", kind.as_str(), p.origin),
+        // The last change one caller asked of a type replaces the previous one.
+        ProposalKind::TypeChange => format!("{}|{}|{}", kind.as_str(), p.type_key, p.origin),
         // The same exception is asked once; another one stands beside it.
         ProposalKind::DetectionException => format!(
             "{}|{}|{}",

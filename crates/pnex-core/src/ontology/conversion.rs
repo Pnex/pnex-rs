@@ -103,7 +103,7 @@ pub struct Breaking {
 }
 
 /// The part of a definition that decides whether a stored value is right.
-fn same_rules(a: &PropertyDef, b: &PropertyDef) -> bool {
+pub(super) fn same_rules(a: &PropertyDef, b: &PropertyDef) -> bool {
     let kind = match (&a.kind, &b.kind) {
         // A first unit names what the numbers were; another one makes them wrong.
         (

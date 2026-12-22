@@ -4,7 +4,7 @@
 use pnex_core::ontology::api::{ObjectTypeInput, ObjectTypeVersionView, ObjectTypeView};
 use pnex_core::ontology::conversion::Conversion;
 use pnex_core::ontology::schema::{performer_lifted, Performer};
-use pnex_core::ontology::ObjectTypeDef;
+use pnex_core::ontology::{ObjectTypeDef, PropertyDef};
 use sea_orm::sea_query::Expr;
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseConnection, EntityTrait, QueryFilter,
@@ -50,6 +50,11 @@ async fn counts<C: ConnectionTrait>(
         .collect())
 }
 
+/// Live objects of one type.
+pub(super) async fn live(db: &DatabaseConnection, org_id: i64, key: &str) -> Result<i64> {
+    Ok(counts(db, org_id, &[]).await?.remove(key).unwrap_or(0))
+}
+
 pub async fn list(db: &DatabaseConnection, org_id: i64) -> Result<Vec<ObjectTypeView>> {
     list_for(db, org_id, &[]).await
 }
@@ -62,10 +67,12 @@ pub async fn list_for(
 ) -> Result<Vec<ObjectTypeView>> {
     let s = schema(db, org_id).await?;
     let n = counts(db, org_id, rules).await?;
+    let mut locks = super::type_plan::locks(db, org_id).await?;
     Ok(s.types
         .into_iter()
         .map(|(def, version, pack_key)| ObjectTypeView {
             object_count: n.get(&def.key).copied().unwrap_or(0),
+            lock: locks.remove(&def.key),
             def,
             version,
             pack_key,
@@ -161,6 +168,18 @@ fn check(s: &OrgSchema, def: &ObjectTypeDef) -> Result<()> {
     Ok(())
 }
 
+/// The definition alone, before a new version of a type is planned or written.
+pub(super) fn check_input(s: &OrgSchema, system: bool, def: &ObjectTypeDef) -> Result<()> {
+    match system {
+        true => Ok(pnex_core::ontology::schema::check_defs(
+            &def.properties,
+            "properties",
+            &|k| s.knows(k),
+        )?),
+        false => check(s, def),
+    }
+}
+
 /// Creates an org type at version 1. `pack_key` marks a pack install.
 pub async fn create(
     db: &DatabaseConnection,
@@ -196,6 +215,7 @@ pub async fn create(
         version: 1,
         pack_key: row.pack_key,
         object_count: 0,
+        lock: None,
     })
 }
 
@@ -283,7 +303,68 @@ pub async fn update(
     prov: &pnex_core::provenance::Provenance,
     input: &ObjectTypeInput,
 ) -> Result<ObjectTypeView> {
-    super::changes::deferred(update_held(db, org_id, key, prov, input)).await
+    super::changes::deferred(update_held(db, org_id, key, prov, input, None)).await
+}
+
+/// The proposal a write answers: accepted in the same transaction.
+pub struct Accepts<'a> {
+    pub id: Uuid,
+    pub actor: &'a super::Actor,
+    pub reason: Option<String>,
+    /// The conversions the person gave in place of the proposed ones.
+    pub correction: Option<serde_json::Value>,
+}
+
+/// [`update`] asked by someone: the plan of the change says what it needs (D1510).
+/// `person`: a person asks, not an agent nor an access key.
+pub async fn change(
+    db: &DatabaseConnection,
+    org_id: i64,
+    who: &super::type_plan::Reader<'_>,
+    person: bool,
+    key: &str,
+    prov: &pnex_core::provenance::Provenance,
+    input: &ObjectTypeInput,
+    accepts: Option<Accepts<'_>>,
+) -> Result<ObjectTypeView> {
+    use pnex_core::ontology::type_plan::Effect;
+    if input.expected_version.is_none() && !pnex_core::ontology::is_system_key(key) {
+        return Err(super::invalid(
+            "expected_version",
+            pnex_core::err_codes::FIELD_REQUIRED,
+        ));
+    }
+    let plan = super::type_plan::plan(db, org_id, who, key, input).await?;
+    super::type_plan::check_lock(&plan, input)?;
+    if !plan.unresolved.is_empty() {
+        return Err(OntologyError::TypeBreaking {
+            breaking: plan.unresolved,
+        });
+    }
+    if plan.needs_person && !person {
+        return Err(OntologyError::TypePerson);
+    }
+    match &input.plan {
+        None if plan.effect != Effect::None => return Err(OntologyError::TypePlanRequired),
+        Some(read) if *read != plan.fingerprint => return Err(OntologyError::TypePlanStale),
+        _ => {}
+    }
+    // The plan was made on this version: another one meanwhile is refused.
+    let input = ObjectTypeInput {
+        expected_version: Some(plan.base_version),
+        ..input.clone()
+    };
+    super::changes::deferred(update_held(db, org_id, key, prov, &input, accepts)).await
+}
+
+async fn accept<C: ConnectionTrait>(
+    txn: &C,
+    org_id: i64,
+    key: &str,
+    accepts: Option<Accepts<'_>>,
+) -> Result<()> {
+    let Some(a) = accepts else { return Ok(()) };
+    super::proposals::accept_open(txn, org_id, a.actor, a.id, key, a.reason, a.correction).await
 }
 
 async fn update_held(
@@ -292,13 +373,14 @@ async fn update_held(
     key: &str,
     prov: &pnex_core::provenance::Provenance,
     input: &ObjectTypeInput,
+    accepts: Option<Accepts<'_>>,
 ) -> Result<ObjectTypeView> {
     if input.def.key != key {
         return Err(super::invalid("key", pnex_core::err_codes::FIELD_INVALID));
     }
     let s = schema(db, org_id).await?;
     if let Some(sys) = s.object_type(key).filter(|t| t.system) {
-        return extend_system(db, org_id, sys.clone(), &s, prov, input).await;
+        return extend_system(db, org_id, sys.clone(), &s, prov, input, accepts).await;
     }
     check(&s, &input.def)?;
     let Some(expected) = input.expected_version else {
@@ -329,6 +411,7 @@ async fn update_held(
     }
     insert_version(&txn, org_id, row.id, next, &input.def, prov).await?;
     convert_values(&txn, org_id, &s, &input.def, next, prov, &input.conversions).await?;
+    accept(&txn, org_id, key, accepts).await?;
     txn.commit().await?;
     super::changes::flush();
     let owner = s
@@ -349,6 +432,22 @@ async fn update_held(
     get(db, org_id, key).await
 }
 
+/// The properties of the system type `key` extended with `properties`: the built-in ones
+/// stay, named among them or not.
+pub(super) fn with_built_in(key: &str, properties: &[PropertyDef]) -> Vec<PropertyDef> {
+    let mut whole = pnex_core::ontology::system_object_types()
+        .into_iter()
+        .find(|t| t.key == key)
+        .map(|t| t.properties)
+        .unwrap_or_default();
+    for p in properties {
+        if !whole.iter().any(|b| b.key == p.key) {
+            whole.push(p.clone());
+        }
+    }
+    whole
+}
+
 /// A system type gains org properties (D176): only `properties` is taken
 /// from the input, the rest of the definition stays the system one. The
 /// extension is stored as an org type row under the system key.
@@ -359,21 +458,12 @@ async fn extend_system(
     s: &OrgSchema,
     prov: &pnex_core::provenance::Provenance,
     input: &ObjectTypeInput,
+    accepts: Option<Accepts<'_>>,
 ) -> Result<ObjectTypeView> {
-    pnex_core::ontology::schema::check_defs(&input.def.properties, "properties", &|k| s.knows(k))?;
+    check_input(s, true, &input.def)?;
     def.properties = input.def.properties.clone();
-    // The built-in properties stay, named in the input or not.
     let mut whole = def.clone();
-    whole.properties = pnex_core::ontology::system_object_types()
-        .into_iter()
-        .find(|t| t.key == def.key)
-        .map(|t| t.properties)
-        .unwrap_or_default();
-    for p in &def.properties {
-        if !whole.properties.iter().any(|b| b.key == p.key) {
-            whole.properties.push(p.clone());
-        }
-    }
+    whole.properties = with_built_in(&def.key, &def.properties);
     let expected = input.expected_version.unwrap_or(0);
     let txn = db.begin().await?;
     match find_row(&txn, org_id, &def.key).await {
@@ -411,6 +501,7 @@ async fn extend_system(
     }
     let conversions = &input.conversions;
     convert_values(&txn, org_id, s, &whole, expected + 1, prov, conversions).await?;
+    accept(&txn, org_id, &def.key, accepts).await?;
     txn.commit().await?;
     super::changes::flush();
     let scope = format!("type:{}", def.key);
@@ -472,6 +563,14 @@ pub async fn delete(db: &DatabaseConnection, org_id: i64, key: &str) -> Result<(
         return Err(OntologyError::SystemReadOnly);
     }
     let row = find_row(db, org_id, key).await?;
+    if let Some(reason) = row.lock_reason {
+        return Err(OntologyError::TypeLocked {
+            types: vec![pnex_core::ontology::type_plan::LockedType {
+                type_key: row.key,
+                reason,
+            }],
+        });
+    }
     let live = objects::Entity::find()
         .filter(objects::Column::OrgId.eq(org_id))
         .filter(objects::Column::TypeKey.eq(key))
