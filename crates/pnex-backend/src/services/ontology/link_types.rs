@@ -52,7 +52,7 @@ pub async fn create(
         def.lifecycle = pnex_core::ontology::lifecycle::Lifecycle::Experimental;
     }
     let def = &def;
-    def.check(&|k| s.knows(k))?;
+    def.check(&|k| s.knows(k) || s.is_interface(k))?;
     role_free(&s, def)?;
     link_types::ActiveModel {
         id: Set(Uuid::new_v4()),
@@ -136,7 +136,7 @@ async fn update_held(
             pnex_core::err_codes::FIELD_INVALID,
         ));
     }
-    input.def.check(&|k| s.knows(k))?;
+    input.def.check(&|k| s.knows(k) || s.is_interface(k))?;
     role_free(&s, &input.def)?;
     let Some(expected) = input.expected_version else {
         return Err(super::invalid(

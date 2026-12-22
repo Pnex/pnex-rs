@@ -606,7 +606,10 @@ pub async fn save_object_type(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolO
         .and_then(Value::as_i64)
         .map(|v| v as i32);
     let view = match expected {
-        None => types::create(deps.db, deps.org_id, &deps.prov, &def, None).await,
+        None => match types::check_by_hand(&def, None) {
+            Ok(()) => types::create(deps.db, deps.org_id, &deps.prov, &def, None).await,
+            Err(e) => Err(e),
+        },
         Some(v) => {
             let key = def.key.clone();
             // The same body as the HTTP update: a lifecycle left out keeps the stored one.

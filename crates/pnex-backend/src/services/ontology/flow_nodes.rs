@@ -816,7 +816,7 @@ async fn new_links(
         let field = |f: &str| format!("links[{i}].{f}");
         let lt = s
             .link_type(&l.link_type)
-            .filter(|lt| lt.from_types.contains(&def.key))
+            .filter(|lt| lt.from_types.admits(&def.key, &|t, i| s.implements(t, i)))
             .ok_or_else(|| invalid(field("link_type"), pnex_core::err_codes::FIELD_INVALID))?;
         let id = Uuid::parse_str(l.target_id.trim())
             .map_err(|_| invalid(field("target_id"), pnex_core::err_codes::FIELD_INVALID_UUID))?;
@@ -824,7 +824,7 @@ async fn new_links(
         if o.valid_to.is_some() {
             return Err(OntologyError::NotFound);
         }
-        if !lt.to_types.contains(&o.type_key) {
+        if !lt.to_types.admits(&o.type_key, &|t, i| s.implements(t, i)) {
             return Err(invalid(
                 field("target_id"),
                 pnex_core::err_codes::FIELD_INVALID,

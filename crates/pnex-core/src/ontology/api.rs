@@ -495,6 +495,10 @@ pub struct OntologyQuery {
     #[serde(skip)]
     #[cfg_attr(feature = "openapi", schema(ignore))]
     pub skip_erased: bool,
+    /// The objects of every type that implements this interface (D1443). A filter on one of
+    /// its fields reads the property each type maps it to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub interface: Option<String>,
     /// Derived values of `type_key` to compute for each row of the page (D1444).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub derived: Vec<String>,
@@ -749,6 +753,9 @@ pub struct Pack {
     /// `constraint` takes its kind, normalized form and value texts.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub constraints: Vec<super::PropertyDef>,
+    /// What several of its types have in common (D1443).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub interfaces: Vec<super::interface::InterfaceDef>,
     #[serde(default)]
     pub types: Vec<ObjectTypeDef>,
     #[serde(default)]

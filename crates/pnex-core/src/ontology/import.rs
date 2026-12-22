@@ -783,7 +783,12 @@ pub fn check(m: &Mapping, s: &Schema) -> Result<(), FieldError> {
         if lt.member_only {
             return Err(ferr(at("type"), FIELD_INVALID));
         }
-        if !lt.allows(&l.link_type, &from.type_key, &to.type_key) {
+        let implements = |t: &str, i: &str| {
+            s.types
+                .iter()
+                .any(|d| d.key == t && d.implements.contains_key(i))
+        };
+        if !lt.allows(&l.link_type, &from.type_key, &to.type_key, &implements) {
             return Err(ferr(at("type"), FIELD_INVALID));
         }
         for (k, f) in &l.attributes {

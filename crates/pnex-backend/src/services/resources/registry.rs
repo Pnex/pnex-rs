@@ -309,10 +309,13 @@ impl Registry {
         };
         !refuses(source_kind, target_kind)
             && !refuses(target_kind, source_kind)
-            && self
-                .links
-                .iter()
-                .any(|l| l.allows(relation, source_kind, target_kind))
+            && self.links.iter().any(|l| {
+                l.allows(relation, source_kind, target_kind, &|t, i| {
+                    self.kinds
+                        .get(t)
+                        .is_some_and(|e| e.def.implements.contains_key(i))
+                })
+            })
     }
 }
 

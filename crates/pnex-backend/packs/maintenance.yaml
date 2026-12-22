@@ -37,13 +37,23 @@
 key: maintenance
 name: Augmented maintenance
 names: {fr: "Maintenance augmentée"}
-version: "1.15.0"
+version: "1.16.0"
 description: Sites, lines, machines and pumps; sensors bound to equipment series survive sensor replacements.
 descriptions: {fr: "Sites, lignes, machines et pompes ; les capteurs liés aux séries des équipements survivent à leur remplacement."}
 # variants was one text; each value is now an item of a list (D1445).
 conversions:
   "type:equipment_model":
     - { property: variants, op: cast, separator: "," }
+interfaces:
+  - key: installed_equipment
+    name: Installed equipment
+    names: {fr: "Équipement installé"}
+    description: "One piece of equipment on a site, with its own serial number, date of manufacture and variant."
+    descriptions: {fr: "Un équipement sur un site, avec son numéro de série, sa date de fabrication et sa variante."}
+    fields:
+      - {key: serial, name: Serial number, kind: text}
+      - {key: manufactured_on, name: Manufactured on, kind: date}
+      - {key: variant, name: Variant, kind: text}
 types:
   - key: site
     name: Site
@@ -78,6 +88,7 @@ types:
     description: "One installed machine, with its own serial number. Its model and parts list are on the equipment model."
     descriptions: {fr: "Une machine installée, avec son numéro de série. Son modèle et sa nomenclature sont sur le modèle d'équipement."}
     icon: cog
+    implements: {installed_equipment: {}}
     may_be_contained_in: [line, folder]
     derived:
       - key: open_work_orders
@@ -117,6 +128,7 @@ types:
     description: "One installed pump, with its own serial number and sensors."
     descriptions: {fr: "Une pompe installée, avec son numéro de série et ses capteurs."}
     icon: droplet
+    implements: {installed_equipment: {}}
     may_be_contained_in: [line, folder]
     properties:
       - { key: serial, name: Serial number, names: {fr: "Numéro de série"}, kind: text, max_len: 64, required: true }
@@ -147,6 +159,7 @@ types:
     description: "A device that regulates other equipment. Its failure spreads to what it regulates."
     descriptions: {fr: "Un automate qui régule d'autres équipements. Sa panne se propage à ce qu'il régule."}
     icon: cpu
+    implements: {installed_equipment: {}}
     may_be_contained_in: [line, site, folder]
     properties:
       - { key: serial, name: Serial number, names: {fr: "Numéro de série"}, kind: text, max_len: 64 }
@@ -158,6 +171,7 @@ types:
     description: "One installed compressor. Its failure spreads to what it cools or feeds."
     descriptions: {fr: "Un compresseur installé. Sa panne se propage à ce qu'il refroidit ou alimente."}
     icon: cog
+    implements: {installed_equipment: {}}
     may_be_contained_in: [line, site, folder]
     properties:
       - { key: serial, name: Serial number, names: {fr: "Numéro de série"}, kind: text, max_len: 64 }

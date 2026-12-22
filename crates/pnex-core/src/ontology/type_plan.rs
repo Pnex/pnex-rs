@@ -383,6 +383,7 @@ fn rest(d: &ObjectTypeDef) -> ObjectTypeDef {
         lifecycle: Default::default(),
         // Derived values are computed at read, never stored (D1444).
         derived: Vec::new(),
+        implements: Default::default(),
         properties: Vec::new(),
         actions: Vec::new(),
         clues: Vec::new(),

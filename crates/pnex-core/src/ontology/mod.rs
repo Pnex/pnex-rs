@@ -18,6 +18,7 @@ pub mod external;
 pub mod flow;
 pub mod graph;
 pub mod import;
+pub mod interface;
 pub mod layout;
 pub mod lifecycle;
 pub mod meaning;
@@ -104,6 +105,14 @@ impl TypeSet {
             Self::Only(keys) => keys.iter().any(|k| k == key),
         }
     }
+
+    /// The type `key`, or an interface it implements (D1443): `implements(type, interface)`.
+    pub fn admits(&self, key: &str, implements: &dyn Fn(&str, &str) -> bool) -> bool {
+        match self {
+            Self::Any => true,
+            Self::Only(keys) => keys.iter().any(|k| k == key || implements(key, k)),
+        }
+    }
 }
 
 /// Minimal org role allowed to write objects of a type (D188).
@@ -186,6 +195,9 @@ pub struct ObjectTypeDef {
     /// Values computed at read from the objects a path of links reaches (D1444).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub derived: Vec<derived::DerivedDef>,
+    /// The interfaces it implements, each field mapped to one of its properties (D1443).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub implements: interface::Implements,
     /// Where it is in its life (ontology.md D1447); always written, so an absent one means
     /// "unchanged" in an update (`lifecycle::keep_stored`).
     #[serde(default)]
@@ -335,10 +347,17 @@ pub enum BundleEnd {
 }
 
 impl LinkTypeDef {
-    pub fn allows(&self, key: &str, from: &str, to: &str) -> bool {
+    /// `implements(type, interface)` says which interfaces a type implements (D1443).
+    pub fn allows(
+        &self,
+        key: &str,
+        from: &str,
+        to: &str,
+        implements: &dyn Fn(&str, &str) -> bool,
+    ) -> bool {
         self.key == key
-            && self.from_types.contains(from)
-            && self.to_types.contains(to)
+            && self.from_types.admits(from, implements)
+            && self.to_types.admits(to, implements)
             && (!is_identity_link(key) || from == to)
     }
 
@@ -445,6 +464,7 @@ impl ObjectTypeDef {
         schema::check_defs(&self.properties, "properties", known)?;
         clue::check(&self.clues, &self.properties)?;
         derived::check(&self.derived, &self.properties)?;
+        interface::check(self)?;
         let kind_of = |key: &Option<String>| {
             key.as_ref().map(|k| {
                 self.properties
@@ -566,6 +586,7 @@ pub fn system_object_types() -> Vec<ObjectTypeDef> {
         never_linked_to: Vec::new(),
         clues: Vec::new(),
         derived: Vec::new(),
+        implements: Default::default(),
     };
     vec![
         leaf(KIND_DEVICE),
@@ -1074,8 +1095,8 @@ mod tests {
         for key in [REL_SAME_AS, REL_DIFFERENT_FROM] {
             let links = system_link_types();
             let l = links.iter().find(|l| l.key == key).unwrap();
-            assert!(l.symmetric && l.allows(key, "person", "person"));
-            assert!(!l.allows(key, "person", "organization"));
+            assert!(l.symmetric && l.allows(key, "person", "person", &|_, _| false));
+            assert!(!l.allows(key, "person", "organization", &|_, _| false));
         }
     }
 

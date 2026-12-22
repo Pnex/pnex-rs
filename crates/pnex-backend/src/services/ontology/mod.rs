@@ -301,6 +301,19 @@ impl OrgSchema {
         self.object_type(key).is_some()
     }
 
+    /// The type `type_key` implements the interface `interface` (D1443).
+    pub fn implements(&self, type_key: &str, interface: &str) -> bool {
+        self.object_type(type_key)
+            .is_some_and(|t| t.implements.contains_key(interface))
+    }
+
+    /// A type of the org implements the interface `key`.
+    pub fn is_interface(&self, key: &str) -> bool {
+        self.types
+            .iter()
+            .any(|(t, _, _)| t.implements.contains_key(key))
+    }
+
     pub fn org_types(&self) -> Vec<ObjectTypeDef> {
         self.types
             .iter()

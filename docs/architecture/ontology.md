@@ -1667,11 +1667,15 @@ Choix de Shan. Il précise la granularité « Objet » de D296. Exemple : la ré
 
 ### D1443 — Une interface dit ce que plusieurs types ont en commun (E6)
 
-Un pack ou une org déclare une interface. Un type en porte plusieurs, et une interface peut en étendre une autre. Le type dit quelle propriété remplit chaque champ de l'interface.
+Un pack déclare une interface (choix de Shan, 2026-12-22). Un type en porte plusieurs, et une interface peut en étendre une autre. Le type dit quelle propriété remplit chaque champ de l'interface.
 
 - La requête D185, les actions, `ontology_trigger` et les bouts d'un lien acceptent une interface à la place d'un type.
 - `role` (D441) reste le mot du moteur pour un concept unique par org.
 - L'ontologie commune (D1431) peut déclarer ses types de base comme interfaces. Ce point se tranche avec le lot BA-L6.
+
+État : la requête et les bouts d'un lien sont codés. Un pack déclare `interfaces` : une clé, un nom, `extends` et des champs `fields` (une clé et une sorte chacun). Un type déclare `implements` : pour chaque interface, la propriété qui remplit un champ. Sans correspondance, la propriété a la clé du champ. À la lecture du pack, le serveur complète `implements` avec les interfaces étendues. Il refuse un champ sans propriété de même sorte et de même `many`, une interface inconnue ou une clé d'interface égale à une clé de type. Seul un pack écrit `implements` : un type écrit à la main garde la valeur stockée (`def.implements` invalide sinon). Une requête nomme `interface`. Un filtre sur un champ lit, pour chaque type, la propriété qui le remplit. Un bout de lien `from_types` ou `to_types` accepte une clé d'interface. Premier cas : `installed_equipment` (maintenance 1.16.0), porté par `machine`, `pump`, `controller` et `compressor`.
+
+Reste à faire : les actions et `ontology_trigger` sur une interface. Un tri sur un champ d'interface. Un écran qui montre les interfaces d'un type.
 
 ### D1444 — Une propriété dérivée se calcule avec les droits du lecteur (E7)
 

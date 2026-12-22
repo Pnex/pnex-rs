@@ -78,10 +78,16 @@ static SHIPPED_PACKS: std::sync::LazyLock<Vec<Pack>> = std::sync::LazyLock::new(
             with_causal_settings(serde_saphyr::from_str(y).expect("shipped pack is valid YAML"))
         })
         .collect();
-    read.iter()
+    let read: Vec<Pack> = read
+        .iter()
         .map(|p| {
             with_constraints(p.clone(), &read)
                 .unwrap_or_else(|k| panic!("pack {}: unknown constraint {k}", p.key))
+        })
+        .collect();
+    read.iter()
+        .map(|p| {
+            with_interfaces(p.clone(), &read).unwrap_or_else(|e| panic!("pack {}: {e}", p.key))
         })
         .collect()
 });
@@ -123,6 +129,40 @@ fn with_constraints(mut pack: Pack, others: &[Pack]) -> std::result::Result<Pack
     }
     for e in &mut pack.extends {
         e.properties.iter_mut().try_for_each(apply)?;
+    }
+    Ok(pack)
+}
+
+/// Completes what each type of the pack implements (D1443): every field mapped to a
+/// property of its kind, and the interfaces they extend. The interfaces come from the pack
+/// or a pack it requires; an interface key is never a type key. `Err` says what does not fit.
+fn with_interfaces(mut pack: Pack, others: &[Pack]) -> std::result::Result<Pack, String> {
+    use pnex_core::ontology::interface;
+    let deps: Vec<&Pack> = others
+        .iter()
+        .filter(|p| pack.requires.contains(&p.key))
+        .collect();
+    let known: Vec<_> = pack
+        .interfaces
+        .iter()
+        .chain(deps.iter().flat_map(|p| p.interfaces.iter()))
+        .cloned()
+        .collect();
+    for i in &pack.interfaces {
+        interface::check_def(i).map_err(|(f, _)| format!("interface {}: {f}", i.key))?;
+        let taken = pnex_core::ontology::system_object_types()
+            .iter()
+            .any(|t| t.key == i.key)
+            || others
+                .iter()
+                .chain([&pack])
+                .any(|p| p.types.iter().any(|t| t.key == i.key));
+        if taken {
+            return Err(format!("interface {} is a type key", i.key));
+        }
+    }
+    for t in pack.types.iter_mut().filter(|t| !t.implements.is_empty()) {
+        interface::resolve(t, &known)?;
     }
     Ok(pack)
 }
@@ -264,6 +304,8 @@ pub fn parse(yaml: &str) -> Result<Pack> {
     }
     let pack = with_constraints(pack, &shipped())
         .map_err(|_| invalid("constraint", pnex_core::err_codes::FIELD_INVALID))?;
+    let pack = with_interfaces(pack, &shipped())
+        .map_err(|_| invalid("interfaces", pnex_core::err_codes::FIELD_INVALID))?;
     Ok(with_causal_settings(pack))
 }
 
@@ -960,7 +1002,15 @@ fn check_imported(s: &super::OrgSchema, others: &[Pack], pack: &Pack) -> Result<
 /// Checks the whole pack against the org schema plus its own types before
 /// any write, so a pack does not stop halfway on a validation error.
 fn check(s: &super::OrgSchema, pack: &Pack) -> Result<()> {
-    let known = |k: &str| s.knows(k) || pack.types.iter().any(|t| t.key == k);
+    // A link end may name an interface (D1443) the org or the pack declares.
+    let known = |k: &str| {
+        s.knows(k)
+            || s.is_interface(k)
+            || pack
+                .types
+                .iter()
+                .any(|t| t.key == k || t.implements.contains_key(k))
+    };
     for (i, t) in pack.types.iter().enumerate() {
         t.check(&known)
             .map_err(|(f, tok)| invalid(format!("types.{i}.{f}"), tok))?;
@@ -1154,6 +1204,7 @@ async fn install_locked(
                 times: Default::default(),
                 clues: Vec::new(),
                 derived: Vec::new(),
+                implements: Default::default(),
                 ..t.clone()
             };
             types::create(
@@ -2332,6 +2383,22 @@ fn union(pack: &TypeSet, local: &TypeSet) -> TypeSet {
 /// system extensions excluded).
 pub async fn export(db: &DatabaseConnection, org_id: i64) -> Result<String> {
     let s = schema(db, org_id).await?;
+    let types = s.org_types();
+    // The interfaces its types implement go with them (D1443), so the export reads back.
+    let interfaces = installed(db, org_id)
+        .await?
+        .into_iter()
+        .flat_map(|p| p.interfaces)
+        .filter(|i| types.iter().any(|t| t.implements.contains_key(&i.key)))
+        .fold(
+            Vec::new(),
+            |mut all: Vec<pnex_core::ontology::interface::InterfaceDef>, i| {
+                if !all.iter().any(|a| a.key == i.key) {
+                    all.push(i);
+                }
+                all
+            },
+        );
     let pack = Pack {
         apps: Vec::new(),
         descriptions: Default::default(),
@@ -2343,7 +2410,8 @@ pub async fn export(db: &DatabaseConnection, org_id: i64) -> Result<String> {
         description: String::new(),
         history: false,
         constraints: Vec::new(),
-        types: s.org_types(),
+        interfaces,
+        types,
         link_types: s.org_links(),
         page_templates: Vec::new(),
         extends: Vec::new(),
@@ -2580,6 +2648,10 @@ mod tests {
                     .any(|t| t.key == k)
                     || p.types.iter().any(|t| t.key == k)
                     || deps.iter().any(|d| d.types.iter().any(|t| t.key == k))
+                    || p.interfaces
+                        .iter()
+                        .chain(deps.iter().flat_map(|d| d.interfaces.iter()))
+                        .any(|i| i.key == k)
             };
             for t in &p.types {
                 t.check(&known)
@@ -2646,7 +2718,7 @@ mod tests {
                         .find(|d| &d.key == l)
                         .unwrap_or_else(|| panic!("{}: template {} link {l}", p.key, t.key));
                     assert!(
-                        def.allows(l, "doc", subject),
+                        def.allows(l, "doc", subject, &|_, _| false),
                         "{}: {l} doc → {subject}",
                         p.key
                     );

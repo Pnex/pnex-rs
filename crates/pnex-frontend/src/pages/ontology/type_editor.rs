@@ -68,6 +68,7 @@ fn blank(key: &str) -> ObjectTypeDef {
         never_linked_to: Vec::new(),
         clues: Vec::new(),
         derived: Vec::new(),
+        implements: Default::default(),
         lifecycle: Lifecycle::Experimental,
     }
 }

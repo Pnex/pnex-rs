@@ -22961,6 +22961,10 @@
             "description": "Icon name of the UI icon set.",
             "type": "string"
           },
+          "implements": {
+            "$ref": "#/components/schemas/BTreeMap",
+            "description": "The interfaces it implements, each field mapped to one of its properties (D1443)."
+          },
           "key": {
             "description": "`[a-z][a-z0-9_]*`, unique per org; system keys are reserved.",
             "type": "string"
@@ -23390,6 +23394,13 @@
           },
           "include_archived": {
             "type": "boolean"
+          },
+          "interface": {
+            "description": "The objects of every type that implements this interface (D1443). A filter on one of\nits fields reads the property each type maps it to.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "label": {
             "description": "`name` or `name:value`, effective labels (D42); several comma-separated terms all required.",

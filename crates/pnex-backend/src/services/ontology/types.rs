@@ -302,6 +302,21 @@ async fn convert_values<C: ConnectionTrait>(
 
 /// Appends a version on top of `expected_version` (409 otherwise). A change that makes a
 /// stored value wrong is refused without a conversion (D1437).
+/// Only a pack says what a type implements (D1443): a definition written by hand keeps
+/// what is stored.
+pub fn check_by_hand(def: &ObjectTypeDef, old: Option<&ObjectTypeDef>) -> Result<()> {
+    let stored = old.map(|o| &o.implements);
+    match def.implements.is_empty() && stored.is_none_or(|s| s.is_empty())
+        || stored == Some(&def.implements)
+    {
+        true => Ok(()),
+        false => Err(super::invalid(
+            "def.implements",
+            pnex_core::err_codes::FIELD_INVALID,
+        )),
+    }
+}
+
 /// The update body of the type `key`, each `lifecycle` it leaves out taken from the stored
 /// definition (D1447): a client that does not know the field publishes no draft.
 pub async fn input_of<C: ConnectionTrait>(
@@ -320,9 +335,16 @@ pub async fn input_of<C: ConnectionTrait>(
             .map(|p| (p.key.clone(), p.lifecycle.clone()))
             .collect();
         pnex_core::ontology::lifecycle::keep_stored(def, &old.lifecycle, &props);
+        // What the pack says it implements stays when the body leaves it out (D1443).
+        if let (Some(o), false) = (def.as_object_mut(), old.implements.is_empty()) {
+            o.entry("implements")
+                .or_insert_with(|| serde_json::to_value(&old.implements).unwrap_or_default());
+        }
     }
-    serde_json::from_value(raw)
-        .map_err(|_| super::invalid("def", pnex_core::err_codes::FIELD_INVALID))
+    let input: ObjectTypeInput = serde_json::from_value(raw)
+        .map_err(|_| super::invalid("def", pnex_core::err_codes::FIELD_INVALID))?;
+    check_by_hand(&input.def, schema(db, org_id).await?.object_type(key))?;
+    Ok(input)
 }
 
 pub async fn update(

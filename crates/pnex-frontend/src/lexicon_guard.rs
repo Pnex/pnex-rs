@@ -72,6 +72,13 @@ const RULES: &[Rule] = &[
         use_instead: "derived property",
         allowed_keys: &[],
     },
+    // ontology.md D1443: what several types share is an « interface ».
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "mixin",
+        use_instead: "interface",
+        allowed_keys: &[],
+    },
     // ontology.md D1445: a property with several values is a « liste ».
     Rule {
         scope: Scope::Fr,

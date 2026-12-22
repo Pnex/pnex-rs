@@ -657,7 +657,12 @@ async fn link_parts(
             continue;
         };
         let allowed = s.link_type(&relation).is_some_and(|lt| {
-            lt.allows(&relation, &type_key, pnex_core::resources::KIND_MEDIA_ASSET)
+            lt.allows(
+                &relation,
+                &type_key,
+                pnex_core::resources::KIND_MEDIA_ASSET,
+                &|t, i| s.implements(t, i),
+            )
         });
         if !allowed {
             continue;

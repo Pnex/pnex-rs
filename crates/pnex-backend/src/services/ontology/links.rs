@@ -405,7 +405,9 @@ pub async fn create_with<C: ConnectionTrait>(
         return Err(OntologyError::Erased);
     }
     if src.id == tgt.id
-        || !lt.allows(&lt.key, &src.type_key, &tgt.type_key)
+        || !lt.allows(&lt.key, &src.type_key, &tgt.type_key, &|t, i| {
+            s.implements(t, i)
+        })
         || never_linked(s, &src.type_key, &tgt.type_key)
     {
         return Err(OntologyError::LinkNotAllowed);
@@ -971,7 +973,9 @@ pub async fn create_many_with<C: ConnectionTrait>(
                 continue;
             }
             if src.id == tgt.id
-                || !lt.allows(&lt.key, &src.type_key, &tgt.type_key)
+                || !lt.allows(&lt.key, &src.type_key, &tgt.type_key, &|t, i| {
+                    s.implements(t, i)
+                })
                 || never_linked(s, &src.type_key, &tgt.type_key)
             {
                 return Err(OntologyError::LinkNotAllowed);

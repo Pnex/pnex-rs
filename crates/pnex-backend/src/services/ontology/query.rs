@@ -711,6 +711,24 @@ async fn plan_over(
         let p = sql.bind(t.to_string());
         start.push(format!("o.type_key = {p}"));
     }
+    // An interface (D1443): the types that implement it, and the property each fills a field with.
+    let mapped: Vec<(&str, &std::collections::BTreeMap<String, String>)> =
+        match q.interface.as_deref().filter(|i| !i.is_empty()) {
+            Some(i) => {
+                let m: Vec<_> = s
+                    .types
+                    .iter()
+                    .filter_map(|(t, _, _)| t.implements.get(i).map(|f| (t.key.as_str(), f)))
+                    .collect();
+                if m.is_empty() {
+                    return Err(invalid("interface", FIELD_INVALID));
+                }
+                let p = sql.bind(m.iter().map(|(k, _)| k.to_string()).collect::<Vec<_>>());
+                start.push(format!("o.type_key = ANY({p})"));
+                m
+            }
+            None => Vec::new(),
+        };
     if !q.ids.is_empty() {
         let ids: Vec<uuid::Uuid> = q
             .ids
@@ -752,6 +770,34 @@ async fn plan_over(
     };
     let all_props: Vec<_> = s.types.iter().flat_map(|(t, _, _)| &t.properties).collect();
     for (i, f) in filters.iter_mut().enumerate() {
+        // A field of the interface: on each type, the filter on the property that fills it.
+        if mapped.iter().any(|(_, m)| m.contains_key(&f.key)) {
+            let mut any = Vec::new();
+            for (t, m) in &mapped {
+                let (Some(prop), Some(def)) = (m.get(&f.key), s.object_type(t)) else {
+                    continue;
+                };
+                let mut one = vec![pnex_core::ontology::api::PropertyFilter {
+                    key: prop.clone(),
+                    ..f.clone()
+                }];
+                pnex_core::ontology::schema::normalize_filters(&def.properties, &mut one);
+                let g = &mut one[0];
+                money_filter(def.properties.iter(), g)
+                    .and_then(|_| list_filter(def.properties.iter(), g))
+                    .map_err(|(part, token)| invalid(format!("filters.{i}.{part}"), token))?;
+                let tk = sql.bind(t.to_string());
+                let cond = filter_sql(&mut sql, g, i)?;
+                let hidden = hide.property_hidden_types(&s, &g.key);
+                any.push(visible(
+                    &mut sql,
+                    format!("(o.type_key = {tk} AND {cond})"),
+                    hidden,
+                ));
+            }
+            wanted.push(format!("({})", any.join(" OR ")));
+            continue;
+        }
         match typed {
             Some(t) => money_filter(t.properties.iter(), f)
                 .and_then(|_| list_filter(t.properties.iter(), f)),

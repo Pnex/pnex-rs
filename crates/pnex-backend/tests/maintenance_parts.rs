@@ -426,3 +426,62 @@ async fn a_work_order_follows_its_process() {
     })
     .await;
 }
+
+/// D1443: pumps and machines are installed equipment. One query reads both by the fields
+/// they share, a link may end at any of them, and only the pack says what a type implements.
+#[tokio::test]
+#[serial]
+async fn installed_equipment_is_read_across_its_types() {
+    with_app(|server, token, ctx| async move {
+        let org = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", format!("Bearer {token}"))
+            .await
+            .json::<Value>()["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let api = Api { server: &server, ctx: &ctx, token, org };
+        let (st, r) = api.call("POST", "/api/v1/ontology/packs/maintenance/install", None).await;
+        assert_eq!(st, 200, "{r}");
+        let (_, t) = api.call("GET", "/api/v1/ontology/types/pump", None).await;
+        assert_eq!(t["def"]["implements"]["installed_equipment"]["serial"], "serial", "{t}");
+
+        let made = async |type_key: &str, title: &str, props: Value| {
+            let body = json!({ "type_key": type_key, "title": title, "properties": props });
+            let (st, o) = api.call("POST", "/api/v1/ontology/objects", Some(body)).await;
+            assert!(st == 200 || st == 201, "{o}");
+            o["id"].as_str().unwrap().to_string()
+        };
+        let pump = made("pump", "Feed pump", json!({ "serial": "S-1" })).await;
+        made("machine", "Press", json!({ "serial": "S-2" })).await;
+        let part = made("spare_part", "Seal", json!({ "part_number": "PN-1" })).await;
+
+        let all = json!({ "interface": "installed_equipment" });
+        let (st, r) = api.call("POST", "/api/v1/ontology/query", Some(all)).await;
+        assert_eq!(st, 200, "{r}");
+        assert_eq!(titles(&r), ["Feed pump", "Press"], "{r}");
+        let by_serial = json!({ "interface": "installed_equipment",
+            "filters": [{ "key": "serial", "op": "eq", "value": "S-2" }] });
+        let (_, r) = api.call("POST", "/api/v1/ontology/query", Some(by_serial)).await;
+        assert_eq!(titles(&r), ["Press"], "{r}");
+        let none = json!({ "interface": "spare_part" });
+        assert_eq!(api.call("POST", "/api/v1/ontology/query", Some(none)).await.0, 400);
+
+        let watched = json!({ "key": "test_watched_by", "name": "watched by",
+            "from_types": ["installed_equipment"], "to_types": ["spare_part"] });
+        let (st, e) = api.call("POST", "/api/v1/ontology/link-types", Some(watched)).await;
+        assert!(st == 200 || st == 201, "{e}");
+        let link = |a: &str, b: &str| json!({ "link_type": "test_watched_by", "source_id": a, "target_id": b });
+        let (st, e) = api.call("POST", "/api/v1/ontology/links", Some(link(&pump, &part))).await;
+        assert!(st == 200 || st == 201, "{e}");
+        let (st, _) = api.call("POST", "/api/v1/ontology/links", Some(link(&part, &part))).await;
+        assert!(st >= 400, "a spare part is no installed equipment");
+
+        let by_hand = json!({ "def": { "key": "test_valve", "name": "Valve",
+            "properties": [{ "key": "serial", "kind": "text" }],
+            "implements": { "installed_equipment": { "serial": "serial" } } } });
+        let (st, e) = api.call("POST", "/api/v1/ontology/types", Some(by_hand)).await;
+        assert_eq!((st, &e["errors"]["fields"]["def.implements"]), (400, &json!("invalid")), "{e}");
+    })
+    .await;
+}

@@ -12,7 +12,7 @@ use loco_rs::controller::format;
 use loco_rs::prelude::*;
 use pnex_core::err_codes;
 use pnex_core::ontology::api::{
-    LinkClose, LinkInput, LinkTypeInput, LinkUpdate, ObjectInput, ObjectTypeInput, OntologyQuery,
+    LinkClose, LinkInput, LinkUpdate, ObjectInput, ObjectTypeInput, OntologyQuery,
 };
 use pnex_core::ontology::LinkTypeDef;
 use serde::Deserialize;
@@ -712,6 +712,9 @@ async fn create_type(
     org: OrgContext,
     Json(input): Json<ObjectTypeInput>,
 ) -> Result<Response> {
+    if let Err(e) = types::check_by_hand(&input.def, None) {
+        return onto_error(e);
+    }
     created(
         types::create(
             &ctx.db,
