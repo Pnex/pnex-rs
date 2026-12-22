@@ -713,8 +713,12 @@ async fn clear_main<C: ConnectionTrait>(
         .await?;
     let now: DateTimeWithTimeZone = chrono::Utc::now().into();
     for row in rows.into_iter().filter(|r| is_main(&r.attributes)) {
-        let before = serde_json::to_value(views(db, org_id, &[row.clone()]).await?.remove(0))
-            .unwrap_or_default();
+        let before = serde_json::to_value(
+            views(db, org_id, std::slice::from_ref(&row))
+                .await?
+                .remove(0),
+        )
+        .unwrap_or_default();
         let mut attrs = row.attributes.as_object().cloned().unwrap_or_default();
         attrs.remove(DEPICTS_MAIN);
         resource_edges::Entity::update_many()
