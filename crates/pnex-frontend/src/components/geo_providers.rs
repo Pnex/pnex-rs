@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::geo::{
-    GeoCapability, GeoProvider, GeoProviderInput, GeoProviderKind, DEFAULT_KEY_PARAM,
+    GeoAuth, GeoCapability, GeoProvider, GeoProviderInput, GeoProviderKind, DEFAULT_KEY_PARAM,
 };
 use uuid::Uuid;
 
@@ -20,9 +20,11 @@ use crate::components::ui::{BTN_DANGER, BTN_DANGER_SOLID, BTN_PRIMARY, BTN_SECON
 use crate::state::toasts;
 
 const BTN: &str = crate::components::ui::BTN_SECONDARY_SM;
-const KINDS: [GeoProviderKind; 5] = GeoProviderKind::ALL;
+const KINDS: [GeoProviderKind; 6] = GeoProviderKind::ALL;
 /// Key of the dark style variant of a basemap (server: `STYLE_URL_DARK`).
 const STYLE_URL_DARK: &str = "style_url_dark";
+/// Key of the region of an S3 bucket.
+const REGION: &str = "region";
 
 #[derive(Clone, Debug, PartialEq)]
 enum Editing {
@@ -38,6 +40,7 @@ fn kind_label(k: GeoProviderKind) -> String {
         GeoProviderKind::Photon => "Photon".to_string(),
         GeoProviderKind::Valhalla => "Valhalla".to_string(),
         GeoProviderKind::GraphHopper => "GraphHopper".to_string(),
+        GeoProviderKind::Terrain => t!("geo-kind-terrain").to_string(),
     }
 }
 
@@ -50,6 +53,7 @@ fn cap_label(c: GeoCapability) -> String {
         GeoCapability::Route => t!("geo-cap-route"),
         GeoCapability::Isochrone => t!("geo-cap-isochrone"),
         GeoCapability::Matrix => t!("geo-cap-matrix"),
+        GeoCapability::Terrain => t!("geo-cap-terrain"),
     }
     .to_string()
 }
@@ -305,6 +309,17 @@ fn ProviderForm(
             })
             .unwrap_or_default()
     });
+    let mut auth = use_signal(|| init.as_ref().map(|p| p.auth).unwrap_or_default());
+    let mut username = use_signal(|| {
+        init.as_ref()
+            .map(|p| p.username.clone())
+            .unwrap_or_default()
+    });
+    let mut region = use_signal(|| {
+        init.as_ref()
+            .and_then(|p| p.params.get(REGION).cloned())
+            .unwrap_or_default()
+    });
     let mut rate = use_signal(|| {
         init.as_ref()
             .and_then(|p| p.rate_limit_per_s)
@@ -316,13 +331,37 @@ fn ProviderForm(
     let mut busy = use_signal(|| false);
     let id = existing.as_ref().map(|p| p.id);
 
+    // The browser reads these itself: only a key in the URL can work (L27).
+    let browser_key = move || match kind() {
+        GeoProviderKind::Basemap => true,
+        GeoProviderKind::Terrain => !pnex_core::geo::is_pmtiles(base_url().trim()),
+        _ => false,
+    };
     let save = move |_| {
         let mut p = map_of(&params());
         let dark = dark_url().trim().to_string();
         if kind() == GeoProviderKind::Basemap && !dark.is_empty() {
             p.insert(STYLE_URL_DARK.to_string(), dark);
         }
+        let auth = if browser_key() {
+            GeoAuth::Query
+        } else {
+            auth()
+        };
+        if kind() == GeoProviderKind::Terrain {
+            p.clear();
+            let region = region().trim().to_string();
+            if auth == GeoAuth::S3 && !region.is_empty() {
+                p.insert(REGION.to_string(), region);
+            }
+        }
         let input = GeoProviderInput {
+            auth,
+            username: if auth.needs_username() {
+                username().trim().to_string()
+            } else {
+                String::new()
+            },
             name: name(),
             kind: kind(),
             capabilities: caps(),
@@ -354,6 +393,14 @@ fn ProviderForm(
 
     let is_basemap = kind() == GeoProviderKind::Basemap;
     let supported = kind().supported().to_vec();
+    let secret_label = match auth() {
+        _ if browser_key() => t!("geo-api-key"),
+        GeoAuth::Query | GeoAuth::Header => t!("geo-api-key"),
+        GeoAuth::Bearer => t!("geo-token"),
+        GeoAuth::Basic => t!("geo-password"),
+        GeoAuth::S3 => t!("geo-secret-key"),
+    }
+    .to_string();
     rsx! {
         div { class: "mt-2 rounded-lg border border-gray-200 bg-gray-50 p-4 space-y-3",
             div { class: "grid grid-cols-1 md:grid-cols-2 gap-3",
@@ -392,6 +439,8 @@ fn ProviderForm(
                         class: "block text-xs text-gray-600 mb-1",
                         if is_basemap {
                             {t!("geo-style-url")}
+                        } else if kind() == GeoProviderKind::Terrain {
+                            {t!("geo-terrain-url")}
                         } else {
                             {t!("geo-base-url")}
                         }
@@ -445,28 +494,92 @@ fn ProviderForm(
                     }
                 }
             }
-            SecretField {
-                label: t!("geo-api-key").to_string(),
-                draft: api_key,
-                can_manage: true,
-            }
-            div { class: "grid grid-cols-1 md:grid-cols-2 gap-3",
-                div {
-                    label {
-                        r#for: "geo-providers-key-param",
-                        class: "block text-xs text-gray-600 mb-1",
-                        {t!("geo-key-param")}
+            if !browser_key() {
+                div { class: "grid grid-cols-1 md:grid-cols-2 gap-3",
+                    div {
+                        label {
+                            r#for: "geo-providers-auth",
+                            class: "block text-xs text-gray-600 mb-1",
+                            {t!("geo-auth")}
+                        }
+                        select {
+                            id: "geo-providers-auth",
+                            class: INPUT,
+                            onchange: move |e| auth.set(GeoAuth::parse(&e.value()).unwrap_or_default()),
+                            for a in GeoAuth::ALL {
+                                if a != GeoAuth::S3 || kind() == GeoProviderKind::Terrain {
+                                    option {
+                                        value: a.as_str(),
+                                        selected: auth() == a,
+                                        {auth_label(a)}
+                                    }
+                                }
+                            }
+                        }
                     }
-                    input {
-                        id: "geo-providers-key-param",
-                        class: INPUT,
-                        r#type: "text",
-                        value: "{key_param}",
-                        oninput: move |e| key_param.set(e.value()),
+                    if auth().needs_username() {
+                        div {
+                            label {
+                                r#for: "geo-providers-username",
+                                class: "block text-xs text-gray-600 mb-1",
+                                if auth() == GeoAuth::S3 {
+                                    {t!("geo-access-key")}
+                                } else {
+                                    {t!("geo-username")}
+                                }
+                            }
+                            input {
+                                id: "geo-providers-username",
+                                class: INPUT,
+                                r#type: "text",
+                                value: "{username}",
+                                oninput: move |e| username.set(e.value()),
+                            }
+                        }
+                    }
+                    if auth() == GeoAuth::S3 {
+                        div {
+                            label {
+                                r#for: "geo-providers-region",
+                                class: "block text-xs text-gray-600 mb-1",
+                                {t!("geo-region")}
+                            }
+                            input {
+                                id: "geo-providers-region",
+                                class: INPUT,
+                                r#type: "text",
+                                placeholder: "us-east-1",
+                                value: "{region}",
+                                oninput: move |e| region.set(e.value()),
+                            }
+                        }
                     }
                 }
             }
-            if !is_basemap {
+            SecretField { label: secret_label, draft: api_key, can_manage: true }
+            if browser_key() || matches!(auth(), GeoAuth::Query | GeoAuth::Header) {
+                div { class: "grid grid-cols-1 md:grid-cols-2 gap-3",
+                    div {
+                        label {
+                            r#for: "geo-providers-key-param",
+                            class: "block text-xs text-gray-600 mb-1",
+                            if !browser_key() && auth() == GeoAuth::Header {
+                                {t!("geo-key-header")}
+                            } else {
+                                {t!("geo-key-param")}
+                            }
+                        }
+                        input {
+                            id: "geo-providers-key-param",
+                            class: INPUT,
+                            r#type: "text",
+                            value: "{key_param}",
+                            oninput: move |e| key_param.set(e.value()),
+                        }
+                    }
+                }
+            }
+            if !is_basemap && kind() != GeoProviderKind::Terrain {
                 div { class: "grid grid-cols-1 md:grid-cols-2 gap-3",
                     div {
                         label {
@@ -527,6 +640,17 @@ fn ProviderForm(
             }
         }
     }
+}
+
+fn auth_label(a: GeoAuth) -> String {
+    match a {
+        GeoAuth::Query => t!("geo-auth-query"),
+        GeoAuth::Bearer => t!("geo-auth-bearer"),
+        GeoAuth::Header => t!("geo-auth-header"),
+        GeoAuth::Basic => t!("geo-auth-basic"),
+        GeoAuth::S3 => t!("geo-auth-s3"),
+    }
+    .to_string()
 }
 
 /// Adds or removes `c` from a capability list.

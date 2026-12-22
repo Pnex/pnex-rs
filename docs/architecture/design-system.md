@@ -266,6 +266,8 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Ce qui est posé sur un média visuel (D219) | Annotation | Annotation | une note de dossier, une détection |
 | Unité versionnée et publiable d'annotations | Calque d'annotations | Annotation layer | — (plus « ensemble ») |
 | Données vectorielles tuilées, dessinées sous les sites de la carte (geo-layers.md) | Couche géographique | Geographic layer | pas un calque d'annotations ; « couche » seul réservé à la carte |
+| Carte affichée en projection globe, avec atmosphère et relief (geo-layers.md §3.5) | Globe 3D | 3D globe | pas « vue 3D » : la visite 3D est autre chose |
+| Fournisseur géo de tuiles d'élévation (geo-layers.md L31) | Relief | Relief | pas « terrain » |
 | Cadres produits par un modèle sur une vidéo | Détections | Detections | des annotations |
 | Boîtes de vérité terrain d'un jeu d'entraînement | Étiquetage | Labeling | des annotations |
 | Noms des sorties d'un modèle de vision | Classes | Classes | des étiquettes |

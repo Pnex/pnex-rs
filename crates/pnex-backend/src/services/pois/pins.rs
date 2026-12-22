@@ -172,9 +172,13 @@ fn filtered_pins_select(
         .filter(map_pins::Column::Longitude.is_not_null())
         .order_by_desc(map_pins::Column::CreatedAt);
     if let Some((west, south, east, north)) = bbox {
+        // Past ±180° the map keeps counting (east = 200): the same place one
+        // turn away.
+        let turns = [0.0, -360.0, 360.0].into_iter();
         q = q
-            .filter(map_pins::Column::Longitude.gte(west))
-            .filter(map_pins::Column::Longitude.lte(east))
+            .filter(turns.fold(Condition::any(), |c, t| {
+                c.add(map_pins::Column::Longitude.between(west + t, east + t))
+            }))
             .filter(map_pins::Column::Latitude.gte(south))
             .filter(map_pins::Column::Latitude.lte(north));
     }

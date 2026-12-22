@@ -186,7 +186,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.13 | Ingestion de flux média (D159–D175) | Lots 0–6 codés. Essais réels à faire. | `media.md` §7 |
 | P2.14 | Noyau ontologique 0.2.0 (D176–D191) | Livré. | `ontology.md` |
 | P2.15 | Media et Vision Studio (D192–D210) | Livré. | `vision.md` §7 |
-| P2.16 | Couches géo et fournisseurs | Phases F et A livrées, B–E à faire. | `geo-layers.md` §7 |
+| P2.16 | Couches géo et fournisseurs | Phases F et A livrées, B–E à faire. Globe 3D et relief codés (L29–L33). | `geo-layers.md` §7 |
 | P2.17 | Pages | L1 et le cœur de L2 livrés, L3–L7 proposés. | `pages.md` §7 |
 | P2.18 | Recherche documentaire | P1 livrée, P2–P5 proposées. | `doc-search.md` §7 |
 | P2.19 | Dossiers | C0–C7 livrés. | `cases.md` §7 |

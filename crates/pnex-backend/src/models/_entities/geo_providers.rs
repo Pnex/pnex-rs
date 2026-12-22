@@ -20,8 +20,11 @@ pub struct Model {
     pub base_url: String,
     /// Vault secret holding the API key (`secret_usages` tracks the use).
     pub secret_id: Option<Uuid>,
-    /// Query parameter the key is sent in.
+    /// Query parameter or header the key is sent in.
     pub key_param: String,
+    /// `pnex_core::geo::GeoAuth`, snake_case.
+    pub auth: String,
+    pub username: String,
     /// Non-secret query parameters (language, country, profile).
     pub params: Json,
     pub rate_limit_per_s: Option<f32>,

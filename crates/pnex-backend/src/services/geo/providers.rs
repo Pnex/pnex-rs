@@ -8,7 +8,8 @@ use std::collections::{BTreeMap, HashMap};
 
 use pnex_core::err_codes;
 use pnex_core::geo::{
-    Basemap, GeoCapability, GeoProvider, GeoProviderInput, GeoProviderKind, DEFAULT_KEY_PARAM,
+    Basemap, GeoAuth, GeoCapability, GeoProvider, GeoProviderInput, GeoProviderKind,
+    DEFAULT_KEY_PARAM,
 };
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseConnection, DbErr, EntityTrait,
@@ -123,6 +124,24 @@ fn validate(input: &GeoProviderInput) -> Result<String, ProviderError> {
     }
     if let Some(dark) = input.params.get(STYLE_URL_DARK) {
         check_url("params", dark)?;
+    }
+    let browser_reads = match input.kind {
+        GeoProviderKind::Basemap => true,
+        GeoProviderKind::Terrain => !pnex_core::geo::is_pmtiles(input.base_url.trim()),
+        _ => false,
+    };
+    // The browser would need the secret: only a browser key may go there (L27).
+    let auth_ok = match input.auth {
+        GeoAuth::Query => true,
+        GeoAuth::S3 => input.kind == GeoProviderKind::Terrain && !browser_reads,
+        _ => !browser_reads,
+    };
+    if !auth_ok {
+        return Err(invalid("auth", err_codes::FIELD_INVALID));
+    }
+    max_len("username", &input.username, NAME_MAX)?;
+    if input.auth.needs_username() && input.username.trim().is_empty() {
+        return Err(invalid("username", err_codes::FIELD_REQUIRED));
     }
     if input.params.keys().any(|k| k.trim().is_empty()) {
         return Err(invalid("params", err_codes::FIELD_INVALID));
@@ -305,6 +324,8 @@ pub async fn create(
         base_url: Set(input.base_url.trim().to_string()),
         secret_id: Set(secret),
         key_param: Set(key_param(input)),
+        auth: Set(input.auth.as_str().to_string()),
+        username: Set(input.username.trim().to_string()),
         params: Set(map_json(&input.params)),
         rate_limit_per_s: Set(input.rate_limit_per_s),
         timeout_ms: Set(input.timeout_ms as i32),
@@ -368,6 +389,8 @@ pub async fn update(
     am.base_url = Set(input.base_url.trim().to_string());
     am.secret_id = Set(secret);
     am.key_param = Set(key_param(input));
+    am.auth = Set(input.auth.as_str().to_string());
+    am.username = Set(input.username.trim().to_string());
     am.params = Set(map_json(&input.params));
     am.rate_limit_per_s = Set(input.rate_limit_per_s);
     am.timeout_ms = Set(input.timeout_ms as i32);
@@ -431,6 +454,8 @@ pub async fn views<C: ConnectionTrait>(
                 base_url: r.base_url.clone(),
                 api_key,
                 key_param: r.key_param.clone(),
+                auth: GeoAuth::parse(&r.auth)?,
+                username: r.username.clone(),
                 params: strings_of(&r.params),
                 rate_limit_per_s: r.rate_limit_per_s,
                 timeout_ms: r.timeout_ms.max(0) as u32,
@@ -464,13 +489,22 @@ pub async fn basemaps<C: ConnectionTrait>(
     ring: &Keyring,
     org_id: i64,
 ) -> Result<Vec<Basemap>, StoreError> {
-    let default = defaults(db, org_id)
-        .await?
-        .get(GeoCapability::Basemap.as_str())
-        .copied();
+    let defaults = defaults(db, org_id).await?;
+    let default = defaults.get(GeoCapability::Basemap.as_str()).copied();
+    let relief = defaults.get(GeoCapability::Terrain.as_str()).copied();
     let mut out = Vec::new();
+    let mut terrain_url = None;
     for r in list(db, org_id).await? {
-        if !caps_of(&r).contains(&GeoCapability::Basemap) {
+        let is_relief = relief == Some(r.id);
+        if !is_relief && !caps_of(&r).contains(&GeoCapability::Basemap) {
+            continue;
+        }
+        if is_relief && pnex_core::geo::is_pmtiles(&r.base_url) {
+            // `v`: an edited provider is another address for the browser cache.
+            terrain_url = Some(format!(
+                "/api/v1/geo/terrain.pmtiles?v={}",
+                r.updated_at.timestamp_millis()
+            ));
             continue;
         }
         let key = match r.secret_id {
@@ -478,15 +512,23 @@ pub async fn basemaps<C: ConnectionTrait>(
             None => None,
         };
         let key = key.as_deref();
+        if is_relief {
+            terrain_url = Some(with_key(&r.base_url, &r.key_param, key));
+            continue;
+        }
         out.push(Basemap {
             id: r.id,
             style_url_dark: strings_of(&r.params)
                 .remove(STYLE_URL_DARK)
                 .map(|u| with_key(&u, &r.key_param, key)),
+            terrain_url: None,
             is_default: default == Some(r.id),
             style_url: with_key(&r.base_url, &r.key_param, key),
             name: r.name,
         });
+    }
+    for b in &mut out {
+        b.terrain_url.clone_from(&terrain_url);
     }
     Ok(out)
 }
@@ -503,6 +545,8 @@ mod tests {
             base_url: "https://geo.example.org".into(),
             api_key: None,
             key_param: None,
+            auth: GeoAuth::Query,
+            username: String::new(),
             params: BTreeMap::new(),
             rate_limit_per_s: None,
             timeout_ms: 5_000,
@@ -536,6 +580,39 @@ mod tests {
         let mut i = input(Valhalla, &[Route]);
         i.timeout_ms = 10;
         assert!(validate(&i).is_err(), "timeout");
+    }
+
+    #[test]
+    fn only_a_browser_key_reaches_the_browser() {
+        use GeoCapability::{Basemap, Geocode, Terrain};
+        let with = |kind, cap, url: &str, auth| {
+            let mut i = input(kind, &[cap]);
+            i.base_url = url.into();
+            i.auth = auth;
+            i.username = "user".into();
+            validate(&i).is_ok()
+        };
+        let archive = "https://s3.example.org/geo/planet.pmtiles";
+        let tilejson = "https://tiles.example.org/dem.json";
+        for auth in GeoAuth::ALL {
+            assert!(with(GeoProviderKind::Terrain, Terrain, archive, auth));
+            let query = auth == GeoAuth::Query;
+            assert_eq!(
+                with(GeoProviderKind::Terrain, Terrain, tilejson, auth),
+                query
+            );
+            assert_eq!(
+                with(GeoProviderKind::Basemap, Basemap, tilejson, auth),
+                query
+            );
+            assert_eq!(
+                with(GeoProviderKind::Photon, Geocode, tilejson, auth),
+                auth != GeoAuth::S3
+            );
+        }
+        let mut i = input(GeoProviderKind::Photon, &[Geocode]);
+        i.auth = GeoAuth::Basic;
+        assert!(validate(&i).is_err(), "basic without a user name");
     }
 
     #[test]

@@ -668,6 +668,13 @@ const RULES: &[Rule] = &[
         use_instead: "calques (d'annotations)",
         allowed_keys: &["lab-train-help", "geo-layer"],
     },
+    // The map in globe projection (geo-layers.md §3.5).
+    Rule {
+        scope: Scope::Fr,
+        term: "vue globe",
+        use_instead: "Globe 3D",
+        allowed_keys: &[],
+    },
     Rule {
         scope: Scope::Fr,
         term: "ensemble d'annotations",

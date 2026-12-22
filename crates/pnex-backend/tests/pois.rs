@@ -720,6 +720,19 @@ async fn cluster_pois_and_filters() {
             .json::<serde_json::Value>();
         assert_eq!(body["total"], 1, "search by placed slug");
 
+        // A view across the antimeridian finds both sides.
+        let _ = create_poi(&server, &env.alice, org, "Suva", -18.1416, 178.4419).await;
+        let _ = create_poi(&server, &env.alice, org, "Apia", -13.8333, -171.7667).await;
+        for bbox in ["170.0,-30.0,200.0,0.0", "-190.0,-30.0,-160.0,0.0"] {
+            let res = server
+                .get(&format!("/api/v1/pois/cluster?bbox={bbox}&zoom=10"))
+                .add_header("Authorization", bearer(&env.alice))
+                .add_header("X-Org-Id", org.to_string())
+                .await;
+            let body = res.json::<serde_json::Value>();
+            assert_eq!(body["total"], 2, "{bbox}: {body}");
+        }
+
         // invalid bbox -> 400 per-field error.
         let res = server
             .get("/api/v1/pois/cluster?bbox=6.0,44.0,4.0,50.0&zoom=10")

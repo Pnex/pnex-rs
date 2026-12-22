@@ -29,6 +29,7 @@ pub fn routes() -> Routes {
         .add("/providers/{id}", put(update).delete(delete))
         .add("/providers/{id}/test", post(test))
         .add("/basemaps", get(basemaps))
+        .add("/terrain.pmtiles", get(terrain))
         .add("/geocode", get(geocode))
         .add("/reverse", get(reverse))
         .add("/route", get(route))
@@ -62,7 +63,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             layers_list,
             layers_create,
             layers_delete,
-            layers_tile
+            layers_tile,
+            terrain
         ),
         components(schemas(pnex_core::geo::RouteProfile))
     )]
@@ -690,4 +692,74 @@ async fn layers_tile(
         bytes,
     )
         .into_response())
+}
+
+/// `bytes=first-last`, the only form a PMTiles reader sends.
+fn byte_range(headers: &axum::http::HeaderMap) -> Option<(u64, u64)> {
+    let (first, last) = headers
+        .get(axum::http::header::RANGE)?
+        .to_str()
+        .ok()?
+        .strip_prefix("bytes=")?
+        .split_once('-')?;
+    Some((first.parse().ok()?, last.parse().ok()?))
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/geo/terrain.pmtiles",
+    tag = "geo",
+    operation_id = "geo_terrain_read",
+    summary = "Bytes of the relief archive of the 3D globe",
+    description = "The `Range` asked from the PMTiles archive of the organization's default `terrain` provider, read with its credential, which never leaves the server. `Range: bytes=first-last` is required, 8 MiB at most. Any member.",
+    params(("Range" = String, Header, description = "`bytes=first-last`")),
+    responses(
+        (status = 206, content_type = "application/octet-stream", body = Vec<u8>),
+        (status = 400, description = "`field-invalid`: `range` missing, open-ended or too large", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`geo-not-configured`: no default relief archive", body = crate::openapi::ErrorDetail),
+        (status = 502, description = "`geo-provider-failed`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn terrain(
+    org: OrgContext,
+    State(ctx): State<AppContext>,
+    headers: axum::http::HeaderMap,
+) -> Result<Response> {
+    let Some((first, last)) = byte_range(&headers) else {
+        return Ok(super::field_error("range", err_codes::FIELD_INVALID));
+    };
+    let ring = match crate::controllers::secrets::keyring(&ctx) {
+        Ok(ring) => ring,
+        Err(e) => return crate::controllers::secrets::store_error(e),
+    };
+    let deps = Deps {
+        db: &ctx.db,
+        config: &ctx.config,
+        ring: &ring,
+    };
+    let part = match proxy::terrain(&deps, org.org.id, first, last).await {
+        Ok(part) => part,
+        Err(e) => return proxy_error(e),
+    };
+    use axum::http::header;
+    let mut resp = (StatusCode::PARTIAL_CONTENT, part.bytes).into_response();
+    let sent = [
+        (
+            header::CONTENT_TYPE,
+            Some("application/octet-stream".into()),
+        ),
+        (header::X_CONTENT_TYPE_OPTIONS, Some("nosniff".into())),
+        (header::CACHE_CONTROL, Some("private, max-age=86400".into())),
+        // The same address serves every org.
+        (header::VARY, Some("X-Org-Id, Authorization".into())),
+        (header::CONTENT_RANGE, part.content_range),
+        (header::ETAG, part.etag),
+    ];
+    for (name, value) in sent {
+        if let Some(Ok(v)) = value.map(|v: String| v.parse()) {
+            resp.headers_mut().insert(name, v);
+        }
+    }
+    Ok(resp)
 }

@@ -22,6 +22,8 @@ pub enum GeoCapability {
     Route,
     Isochrone,
     Matrix,
+    /// Elevation tiles, the relief of the 3D globe (L31).
+    Terrain,
 }
 
 /// Native adapter (L17). Phase F ships Nominatim / Photon (geocoding) and
@@ -38,15 +40,71 @@ pub enum GeoProviderKind {
     Photon,
     Valhalla,
     GraphHopper,
+    /// Elevation tiles: a PMTiles archive (an object on S3) or a TileJSON (L31).
+    Terrain,
+}
+
+/// How a provider receives its credential, the vault secret `api_key` (L33).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "snake_case")]
+pub enum GeoAuth {
+    /// The secret in the query parameter `key_param`.
+    #[default]
+    Query,
+    /// `Authorization: Bearer <secret>`.
+    Bearer,
+    /// The secret in the header `key_param`.
+    Header,
+    /// `username` and the secret.
+    Basic,
+    /// AWS Signature V4 of a private S3 bucket: `username` is the access key,
+    /// the secret is the secret key. Region in `params.region`.
+    S3,
+}
+
+impl GeoAuth {
+    pub const ALL: [GeoAuth; 5] = [
+        GeoAuth::Query,
+        GeoAuth::Bearer,
+        GeoAuth::Header,
+        GeoAuth::Basic,
+        GeoAuth::S3,
+    ];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            GeoAuth::Query => "query",
+            GeoAuth::Bearer => "bearer",
+            GeoAuth::Header => "header",
+            GeoAuth::Basic => "basic",
+            GeoAuth::S3 => "s3",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|a| a.as_str() == s)
+    }
+
+    pub fn needs_username(self) -> bool {
+        matches!(self, GeoAuth::Basic | GeoAuth::S3)
+    }
+}
+
+/// A PMTiles archive, read by the server; any other relief URL is a TileJSON
+/// read by the browser (L31).
+pub fn is_pmtiles(url: &str) -> bool {
+    Url::parse(url).is_ok_and(|u| u.path().ends_with(".pmtiles"))
 }
 
 impl GeoProviderKind {
-    pub const ALL: [GeoProviderKind; 5] = [
+    pub const ALL: [GeoProviderKind; 6] = [
         GeoProviderKind::Basemap,
         GeoProviderKind::Nominatim,
         GeoProviderKind::Photon,
         GeoProviderKind::Valhalla,
         GeoProviderKind::GraphHopper,
+        GeoProviderKind::Terrain,
     ];
 
     /// Capabilities the adapter is able to serve; a provider row may enable
@@ -58,12 +116,13 @@ impl GeoProviderKind {
             GeoProviderKind::Nominatim | GeoProviderKind::Photon => &[Geocode, Reverse],
             GeoProviderKind::Valhalla => &[Route, Isochrone, Matrix],
             GeoProviderKind::GraphHopper => &[Route],
+            GeoProviderKind::Terrain => &[Terrain],
         }
     }
 }
 
 impl GeoCapability {
-    pub const ALL: [GeoCapability; 7] = [
+    pub const ALL: [GeoCapability; 8] = [
         GeoCapability::Basemap,
         GeoCapability::Geocode,
         GeoCapability::Reverse,
@@ -71,6 +130,7 @@ impl GeoCapability {
         GeoCapability::Route,
         GeoCapability::Isochrone,
         GeoCapability::Matrix,
+        GeoCapability::Terrain,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -82,6 +142,7 @@ impl GeoCapability {
             GeoCapability::Route => "route",
             GeoCapability::Isochrone => "isochrone",
             GeoCapability::Matrix => "matrix",
+            GeoCapability::Terrain => "terrain",
         }
     }
 
@@ -98,6 +159,7 @@ impl GeoProviderKind {
             GeoProviderKind::Photon => "photon",
             GeoProviderKind::Valhalla => "valhalla",
             GeoProviderKind::GraphHopper => "graphhopper",
+            GeoProviderKind::Terrain => "terrain",
         }
     }
 
@@ -124,8 +186,13 @@ pub struct GeoProvider {
     /// Vault reference of the API key, if any.
     #[serde(default)]
     pub api_key: Option<crate::SecretFieldView>,
-    /// Query parameter the key is sent in (`key`, `access_token`, …).
+    /// Query parameter or header the key is sent in (`key`, `access_token`, …).
     pub key_param: String,
+    #[serde(default)]
+    pub auth: GeoAuth,
+    /// User name (`basic`) or access key (`s3`), never a secret.
+    #[serde(default)]
+    pub username: String,
     #[serde(default)]
     pub params: std::collections::BTreeMap<String, String>,
     #[serde(default)]
@@ -150,9 +217,13 @@ pub struct GeoProviderInput {
     /// API key; `None` keeps the current one on update.
     #[serde(default)]
     pub api_key: Option<crate::SecretFieldInput>,
-    /// Query parameter of the key; `None` = [`DEFAULT_KEY_PARAM`].
+    /// Query parameter or header of the key; `None` = [`DEFAULT_KEY_PARAM`].
     #[serde(default)]
     pub key_param: Option<String>,
+    #[serde(default)]
+    pub auth: GeoAuth,
+    #[serde(default)]
+    pub username: String,
     #[serde(default)]
     pub params: std::collections::BTreeMap<String, String>,
     #[serde(default)]
@@ -183,6 +254,10 @@ pub struct Basemap {
     pub style_url: String,
     #[serde(default)]
     pub style_url_dark: Option<String>,
+    /// Relief of the 3D globe, from the org's default `terrain` provider: the
+    /// path of `GET /api/v1/geo/terrain.pmtiles`, or a TileJSON URL (L31).
+    #[serde(default)]
+    pub terrain_url: Option<String>,
     pub is_default: bool,
 }
 

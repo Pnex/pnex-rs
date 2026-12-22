@@ -151,6 +151,12 @@ pub async fn set_layers(host_id: &str, data: &serde_json::Value) -> bool {
     call_json(host_id, "setLayers", &data.to_string()).await
 }
 
+/// 3D globe on or off, with the relief URL (`.pmtiles` or TileJSON) if any.
+pub async fn set_globe(host_id: &str, on: bool, terrain_url: Option<&str>) -> bool {
+    let data = serde_json::json!({ "on": on, "terrainUrl": terrain_url });
+    call_json(host_id, "setGlobe", &data.to_string()).await
+}
+
 /// Cursor instant (ms): map.js redraws the past of each track only.
 pub async fn set_time(host_id: &str, t_ms: i64) -> bool {
     set_time_impl(host_id, t_ms).await

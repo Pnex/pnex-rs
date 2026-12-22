@@ -127,6 +127,124 @@ async fn spawn_mock_nominatim() -> String {
     format!("http://{addr}")
 }
 
+/// Private storage: a 206 only for the right credential, on `/<auth>/`.
+async fn spawn_mock_storage() -> String {
+    use axum::http::{header, HeaderMap, StatusCode};
+    use axum::response::IntoResponse;
+    async fn read(
+        axum::extract::Path(auth): axum::extract::Path<String>,
+        Query(q): Query<std::collections::HashMap<String, String>>,
+        headers: HeaderMap,
+    ) -> axum::response::Response {
+        let h = |n: &str| {
+            headers
+                .get(n)
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or_default()
+        };
+        let ok = match auth.as_str() {
+            "query" => q.get("key").is_some_and(|k| k == "s3cret"),
+            "bearer" => h("authorization") == "Bearer s3cret",
+            "header" => h("x-token") == "s3cret",
+            // user:s3cret
+            "basic" => h("authorization") == "Basic dXNlcjpzM2NyZXQ=",
+            "s3" => {
+                h("authorization").starts_with("AWS4-HMAC-SHA256 Credential=user/")
+                    && h("authorization").contains("/eu-west-3/s3/")
+            }
+            _ => false,
+        };
+        if !ok {
+            return StatusCode::FORBIDDEN.into_response();
+        }
+        assert_eq!(h("range"), "bytes=0-6");
+        (
+            StatusCode::PARTIAL_CONTENT,
+            [
+                (header::CONTENT_RANGE, "bytes 0-6/9000"),
+                (header::ETAG, "\"e1\""),
+            ],
+            "PMTiles",
+        )
+            .into_response()
+    }
+    let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let addr = listener.local_addr().expect("addr");
+    let app = Router::new().route("/{auth}/planet.pmtiles", get(read));
+    tokio::spawn(async move {
+        axum::serve(listener, app).await.expect("mock storage");
+    });
+    format!("http://{addr}")
+}
+
+/// The relief archive is read with each kind of credential, by ranges, and
+/// the credential never reaches the browser.
+#[tokio::test]
+#[serial]
+async fn relief_is_read_by_the_server_with_its_credential() {
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let read = |range: &'static str| {
+            server
+                .get("/api/v1/geo/terrain.pmtiles")
+                .add_header("Authorization", bearer(&env.alice))
+                .add_header("X-Org-Id", org.to_string())
+                .add_header("Range", range)
+        };
+        let none = read("bytes=0-6").await;
+        assert_eq!(none.status_code(), 409, "{}", none.text());
+
+        let storage = spawn_mock_storage().await;
+        let style = serde_json::json!({
+            "name": "tiles", "kind": "basemap", "capabilities": ["basemap"], "base_url": STYLE,
+        });
+        let path = "/api/v1/geo/providers";
+        let res = send_json(&server, "POST", path, &env.alice, org, Some(style)).await;
+        assert_eq!(res.status_code(), 201, "{}", res.text());
+        for auth in ["query", "bearer", "header", "basic", "s3"] {
+            let body = serde_json::json!({
+                "name": auth,
+                "kind": "terrain",
+                "capabilities": ["terrain"],
+                "default_for": ["terrain"],
+                "base_url": format!("{storage}/{auth}/planet.pmtiles"),
+                "auth": auth,
+                "username": "user",
+                "key_param": if auth == "header" { "X-Token" } else { "key" },
+                "api_key": { "value": "s3cret" },
+                "params": { "region": "eu-west-3" },
+            });
+            let res = send_json(&server, "POST", path, &env.alice, org, Some(body)).await;
+            assert_eq!(res.status_code(), 201, "{auth}: {}", res.text());
+            let part = read("bytes=0-6").await;
+            assert_eq!(part.status_code(), 206, "{auth}: {}", part.text());
+            assert_eq!(part.text(), "PMTiles");
+            assert_eq!(part.header("content-range"), "bytes 0-6/9000");
+            assert_eq!(part.header("x-content-type-options"), "nosniff");
+        }
+        let maps = "/api/v1/geo/basemaps";
+        let maps = send_json(&server, "GET", maps, &env.alice, org, None).await;
+        let text = maps.text();
+        assert!(
+            text.contains("/api/v1/geo/terrain.pmtiles?v=") && !text.contains("s3cret"),
+            "{text}"
+        );
+        for range in ["bytes=0-", "bytes=0-99999999", "bytes=6-0"] {
+            assert_eq!(read(range).await.status_code(), 400, "{range}");
+        }
+        // Another org does not read this one's relief (R1).
+        let bob_org = personal_org(&server, &env.bob).await;
+        let other = server
+            .get("/api/v1/geo/terrain.pmtiles")
+            .add_header("Authorization", bearer(&env.bob))
+            .add_header("X-Org-Id", bob_org.to_string())
+            .add_header("Range", "bytes=0-6")
+            .await;
+        assert_eq!(other.status_code(), 409, "{}", other.text());
+    })
+    .await;
+}
+
 /// No basemap until the org adds one (like LLM providers); the first one
 /// becomes the default and its browser key rides in the style URL.
 #[tokio::test]
@@ -185,6 +303,39 @@ async fn basemap_only_once_added_with_its_key() {
             format!("{STYLE}?key=browser-key")
         );
         assert_eq!(maps["results"][0]["is_default"], true);
+        assert!(maps["results"][0]["terrain_url"].is_null(), "no relief yet");
+
+        // The relief is a provider of its own, served with every basemap.
+        let relief = serde_json::json!({
+            "name": "relief",
+            "kind": "terrain",
+            "capabilities": ["terrain"],
+            "base_url": "https://s3.example.org/geo/planet.pmtiles",
+        });
+        let created = send_json(
+            &server,
+            "POST",
+            "/api/v1/geo/providers",
+            &env.alice,
+            org,
+            Some(relief),
+        )
+        .await;
+        assert_eq!(created.status_code(), 201, "{}", created.text());
+        let maps: serde_json::Value = send_json(
+            &server,
+            "GET",
+            "/api/v1/geo/basemaps",
+            &env.alice,
+            org,
+            None,
+        )
+        .await
+        .json();
+        assert_eq!(maps["count"], 1, "the relief is not a basemap");
+        assert!(maps["results"][0]["terrain_url"]
+            .as_str()
+            .is_some_and(|u| u.starts_with("/api/v1/geo/terrain.pmtiles?v=")));
     })
     .await;
 }

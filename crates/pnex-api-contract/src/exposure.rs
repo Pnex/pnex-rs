@@ -934,6 +934,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         &[
             "analysis_queries_export",
             "geo_layers_tile",
+            "geo_terrain_read",
             "governance_journal_export",
             "markets_account_trades_import",
             "datasets_files_get",

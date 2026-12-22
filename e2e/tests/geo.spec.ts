@@ -111,6 +111,64 @@ test.describe('geo providers', { tag: '@geo' }, () => {
     }
   });
 
+  test('relief: declared on a private S3 bucket from the org page', async ({ app, api, prefix, capture }) => {
+    const name = `${prefix} relief`;
+    await app.goto('/orgs/current');
+    await app.page.getByRole('button', { name: app.t('geo-add'), exact: true }).click();
+    await app.page.locator('#geo-providers-name').fill(name);
+    await app.page.locator('#geo-providers-kind').selectOption('terrain');
+    await app.page.locator('#geo-providers-url').fill('https://s3.example.com/geo/planet.pmtiles');
+    await app.page.locator('#geo-providers-auth').selectOption('s3');
+    await app.page.locator('#geo-providers-username').fill('access-key');
+    await app.page.locator('#geo-providers-region').fill('eu-west-3');
+    await capture('geo-relief-form', { caption: 'Declaring a relief on S3' });
+    await app.page.getByRole('button', { name: app.t('geo-save'), exact: true }).click();
+    await app.expectToast(app.t('geo-saved'));
+    const saved = (await api.list<Provider & Record<string, unknown>>('/geo/providers')).find((p) => p.name === name);
+    expect(saved).toMatchObject({
+      kind: 'terrain',
+      auth: 's3',
+      username: 'access-key',
+      params: { region: 'eu-west-3' },
+    });
+    await api.delete(`/geo/providers/${saved!.id}`);
+  });
+
+  test('3D globe: same map, same site detail, remembered', async ({ app, api, prefix, capture }) => {
+    const provider = await api.post('/geo/providers', {
+      name: `${prefix} globe`,
+      kind: 'basemap',
+      capabilities: ['basemap'],
+      default_for: ['basemap'],
+      base_url: BASEMAP_URL,
+    });
+    const label = `${prefix} site`;
+    const poi = await api.post<{ id: string }>('/pois', { label, latitude: 46.6, longitude: 2.4 });
+    try {
+      const map = new MapPage(app);
+      await map.open();
+      const globe = app.page.getByRole('button', { name: app.t('map-globe'), exact: true });
+      const pin = app.page.locator('.maplibregl-marker').filter({ hasText: label });
+      const projection = () =>
+        app.page.evaluate(() => (document.getElementById('pnex-map-host') as any)._pnexMap.getProjection()?.type);
+      for (const view of ['mercator', 'globe']) {
+        await expect.poll(async () => (await projection()) ?? 'mercator').toBe(view);
+        await pin.click();
+        await expect(map.drawer.getByText(label).first()).toBeVisible();
+        await map.open();
+        if (view === 'mercator') await globe.click();
+      }
+      // Remembered on this device after the reload above.
+      await expect(globe).toHaveAttribute('aria-pressed', 'true');
+      await capture('map-globe', { caption: 'The map as a 3D globe' });
+      await globe.click();
+      await expect.poll(projection).toBe('mercator');
+    } finally {
+      await api.delete(`/pois/${poi.id}`);
+      await api.delete(`/geo/providers/${provider.id}`);
+    }
+  });
+
   test('geocode, reverse, route, address search and POI prefill', { tag: '@geo-live' }, async ({
     app,
     api,

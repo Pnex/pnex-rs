@@ -4220,6 +4220,13 @@
               "string",
               "null"
             ]
+          },
+          "terrain_url": {
+            "description": "Relief of the 3D globe, from the org's default `terrain` provider: the\npath of `GET /api/v1/geo/terrain.pmtiles`, or a TileJSON URL (L31).",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -14012,6 +14019,17 @@
         ],
         "type": "string"
       },
+      "GeoAuth": {
+        "description": "How a provider receives its credential, the vault secret `api_key` (L33).",
+        "enum": [
+          "query",
+          "bearer",
+          "header",
+          "basic",
+          "s3"
+        ],
+        "type": "string"
+      },
       "GeoCapability": {
         "description": "What a provider can do (L16). One default provider per capability.",
         "enum": [
@@ -14021,7 +14039,8 @@
           "autocomplete",
           "route",
           "isochrone",
-          "matrix"
+          "matrix",
+          "terrain"
         ],
         "type": "string"
       },
@@ -14166,6 +14185,9 @@
             "$ref": "#/components/schemas/SecretFieldView",
             "description": "Vault reference of the API key, if any."
           },
+          "auth": {
+            "$ref": "#/components/schemas/GeoAuth"
+          },
           "base_url": {
             "type": "string"
           },
@@ -14187,7 +14209,7 @@
             "type": "string"
           },
           "key_param": {
-            "description": "Query parameter the key is sent in (`key`, `access_token`, …).",
+            "description": "Query parameter or header the key is sent in (`key`, `access_token`, …).",
             "type": "string"
           },
           "kind": {
@@ -14223,6 +14245,10 @@
           "updated_at": {
             "format": "date-time",
             "type": "string"
+          },
+          "username": {
+            "description": "User name (`basic`) or access key (`s3`), never a secret.",
+            "type": "string"
           }
         },
         "required": [
@@ -14245,6 +14271,9 @@
             "$ref": "#/components/schemas/SecretFieldInput",
             "description": "API key; `None` keeps the current one on update."
           },
+          "auth": {
+            "$ref": "#/components/schemas/GeoAuth"
+          },
           "base_url": {
             "type": "string"
           },
@@ -14262,7 +14291,7 @@
             "type": "array"
           },
           "key_param": {
-            "description": "Query parameter of the key; `None` = [`DEFAULT_KEY_PARAM`].",
+            "description": "Query parameter or header of the key; `None` = [`DEFAULT_KEY_PARAM`].",
             "type": [
               "string",
               "null"
@@ -14297,6 +14326,9 @@
             "format": "int32",
             "minimum": 0,
             "type": "integer"
+          },
+          "username": {
+            "type": "string"
           }
         },
         "required": [
@@ -14314,7 +14346,8 @@
           "nominatim",
           "photon",
           "valhalla",
-          "graphhopper"
+          "graphhopper",
+          "terrain"
         ],
         "type": "string"
       },
@@ -78825,6 +78858,106 @@
           }
         ],
         "summary": "Compute a route",
+        "tags": [
+          "geo"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/geo/terrain.pmtiles": {
+      "get": {
+        "description": "The `Range` asked from the PMTiles archive of the organization's default `terrain` provider, read with its credential, which never leaves the server. `Range: bytes=first-last` is required, 8 MiB at most. Any member.",
+        "operationId": "geo_terrain_read",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "`bytes=first-last`",
+            "in": "header",
+            "name": "Range",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "206": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Partial Content"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`: `range` missing, open-ended or too large"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `geo:read`): the caller's role does not grant it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`geo-not-configured`: no default relief archive"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`geo-provider-failed`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bytes of the relief archive of the 3D globe",
         "tags": [
           "geo"
         ],

@@ -36,6 +36,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 // hand it back to the lib as a blob URL before any Map is created.
 import workerSource from '../assets/.map-worker.txt';
 import { cut } from './track_cut.js';
+import { PMTiles, Protocol } from 'pmtiles';
 maplibreGl.setWorkerUrl(
   URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }))
 );
@@ -112,11 +113,15 @@ maplibreGl.setWorkerUrl(
   var LAYER_PREFIX = 'pnex-gl-';
   var layerAuth = null;
 
+  function apiHeaders() {
+    var headers = { 'X-Org-Id': String(layerAuth && layerAuth.org) };
+    if (layerAuth && layerAuth.token) headers.Authorization = 'Bearer ' + layerAuth.token;
+    return headers;
+  }
+
   function layerTileRequest(url) {
     if (!layerAuth || url.indexOf('/api/v1/geo/layers/') < 0) return undefined;
-    var headers = { 'X-Org-Id': String(layerAuth.org) };
-    if (layerAuth.token) headers.Authorization = 'Bearer ' + layerAuth.token;
-    return { url: url, headers: headers };
+    return { url: url, headers: apiHeaders() };
   }
 
   function defaultLayerStyle(kind) {
@@ -162,6 +167,66 @@ maplibreGl.setWorkerUrl(
     Object.keys(map.getStyle().sources).forEach(function (src) {
       if (src.indexOf(LAYER_PREFIX) === 0 && !wanted[src]) map.removeSource(src);
     });
+  }
+
+  // 3D globe (geo-layers.md §3.5): the same map in globe projection, with the
+  // relief of the org when it declares one. Buildings come from its style.
+  var DEM = 'pnex-dem';
+  var SHADE = 'pnex-dem-shade';
+
+  // A .pmtiles archive is read by ranges through our API, which holds the
+  // credential of the storage. It does not say its encoding: Terrarium, the
+  // one Mapterhorn publishes.
+  var pmtiles = new Protocol({ metadata: true });
+  maplibreGl.addProtocol('pmtiles', pmtiles.tile);
+
+  function reliefArchive(url) {
+    return {
+      getKey: function () { return url; },
+      getBytes: function (offset, length, signal) {
+        var headers = apiHeaders();
+        headers.Range = 'bytes=' + offset + '-' + (offset + length - 1);
+        return fetch(url, { headers: headers, signal: signal }).then(function (r) {
+          if (r.status !== 206) throw new Error('relief: HTTP ' + r.status);
+          return r.arrayBuffer().then(function (data) {
+            return { data: data, etag: r.headers.get('ETag') || undefined };
+          });
+        });
+      },
+    };
+  }
+
+  function demSource(url) {
+    if (url.charAt(0) !== '/') return { type: 'raster-dem', url: url };
+    var full = ((layerAuth && layerAuth.base) || window.location.origin) + url;
+    if (!pmtiles.get(full)) pmtiles.add(new PMTiles(reliefArchive(full)));
+    return { type: 'raster-dem', url: 'pmtiles://' + full, encoding: 'terrarium', tileSize: 512 };
+  }
+
+  function drawGlobe(host) {
+    var map = host._pnexMap;
+    var g = host._pnexGlobe;
+    // Not isStyleLoaded(): it is false while tiles load, and would drop a click.
+    if (!map || !g || !map._pnexReady) return;
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    map.setProjection({ type: g.on ? 'globe' : 'mercator' });
+    map.setSky(g.on ? {
+      'sky-color': dark ? '#0b1626' : '#6fb1ea',
+      'horizon-color': dark ? '#22364d' : '#dcebf7',
+      'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, dark ? 0.8 : 0.4, 6, dark ? 0.8 : 0.4, 9, 0],
+    } : undefined);
+    var relief = !!(g.on && g.terrainUrl);
+    if (relief && !map.getSource(DEM)) {
+      // One source each: MapLibre advises not to share it with the hillshade.
+      map.addSource(DEM, demSource(g.terrainUrl));
+      map.addSource(SHADE, demSource(g.terrainUrl));
+      var above = map.getStyle().layers.find(function (l) {
+        return l.type === 'symbol' || l.type === 'fill-extrusion' || l.id.indexOf('pnex-') === 0;
+      });
+      map.addLayer({ id: SHADE, type: 'hillshade', source: SHADE, paint: { 'hillshade-exaggeration': 0.4 } }, above && above.id);
+    }
+    map.setTerrain(relief ? { source: DEM } : null);
+    if (map.getLayer(SHADE)) map.setLayoutProperty(SHADE, 'visibility', relief ? 'visible' : 'none');
   }
 
   function drawTracks(host) {
@@ -376,6 +441,7 @@ maplibreGl.setWorkerUrl(
           viewTimer = setTimeout(pushView, VIEW_DEBOUNCE_MS);
         });
         map.on('load', function () {
+          map._pnexReady = true;
           pushView();
           // An empty list here would wipe the markers the page may already
           // have pushed while the style loaded.
@@ -384,6 +450,13 @@ maplibreGl.setWorkerUrl(
           drawLayers(host);
           drawZones(host);
           drawTracks(host);
+          drawGlobe(host);
+        });
+        // A marker takes its height when the map moves: relief tiles that
+        // arrive later would leave it below the ground.
+        map.on('idle', function () {
+          if (!map.getTerrain()) return;
+          host._pnexMapMarkers.forEach(function (m) { m.setLngLat(m.getLngLat()); });
         });
         return true;
       } catch (e) {
@@ -486,9 +559,21 @@ maplibreGl.setWorkerUrl(
       }
       var host = hostOf(hostId);
       if (!host) return false;
-      layerAuth = { org: data.org, token: data.token };
+      layerAuth = { base: data.base, org: data.org, token: data.token };
       host._pnexLayers = data;
       drawLayers(host);
+      return true;
+    },
+
+    /** 3D globe: {on, terrainUrl}. Survives a remount. */
+    setGlobe: function (hostId, data) {
+      if (typeof data === 'string') {
+        try { data = JSON.parse(data); } catch (e) { return false; }
+      }
+      var host = hostOf(hostId);
+      if (!host) return false;
+      host._pnexGlobe = data;
+      drawGlobe(host);
       return true;
     },
 

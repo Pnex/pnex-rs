@@ -4,7 +4,7 @@ Liens : `viz.md` (D27 carte, D37 regroupement des sites, D38 positions GPS), `me
 
 ## 1. Résumé
 
-Une org affiche sur la carte ses propres données vectorielles : zones, réseaux, parcelles, emprises. Ces données forment des couches géographiques, stockées dans PostGIS et servies en tuiles MVT par le backend, sans GeoServer. L'org branche aussi ses propres fournisseurs géo : fond de carte, géocodage, géocodage inverse et routage. PNeX donne l'adaptateur, le coffre, le proxy et le cache, jamais le moteur. Les fournisseurs (phase F) et le socle des couches (phase A) sont codés. L'import de fichier, le cache des tuiles, la mise à jour partielle et l'éditeur de style (phases B à E) sont proposés.
+Une org affiche sur la carte ses propres données vectorielles : zones, réseaux, parcelles, emprises. Ces données forment des couches géographiques, stockées dans PostGIS et servies en tuiles MVT par le backend, sans GeoServer. L'org branche aussi ses propres fournisseurs géo : fond de carte, géocodage, géocodage inverse et routage. PNeX donne l'adaptateur, le coffre, le proxy et le cache, jamais le moteur. Les fournisseurs (phase F) et le socle des couches (phase A) sont codés. L'import de fichier, le cache des tuiles, la mise à jour partielle et l'éditeur de style (phases B à E) sont proposés. La vue « Globe 3D » et le fournisseur « Relief » sont codés (§3.5).
 
 ## 2. Concepts
 
@@ -13,8 +13,12 @@ Une org affiche sur la carte ses propres données vectorielles : zones, réseaux
 - **Génération** : compteur de la couche. Un remplacement complet l'incrémente. Elle fait partie de l'URL des tuiles.
 - **Tuile MVT** : tuile vectorielle `z/x/y`, encodée par PostGIS (`ST_AsMVT`).
 - **Fournisseur géo** : moteur externe déclaré par l'org, avec une URL, une clé facultative et des capacités. Ligne de `geo_providers`.
-- **Capacité** : service d'un fournisseur : `basemap`, `geocode`, `reverse`, `autocomplete`, `route`, `isochrone`, `matrix`.
+- **Capacité** : service d'un fournisseur : `basemap`, `geocode`, `reverse`, `autocomplete`, `route`, `isochrone`, `matrix`, `terrain`.
 - **Fond de carte** : fournisseur `basemap`, un style MapLibre v8 chargé par le navigateur.
+- **Vue plate** : la carte `/map` en projection Mercator, vue par défaut.
+- **Globe 3D** : la même carte en projection globe, avec atmosphère et relief.
+- **Relief** : fournisseur `terrain`, une archive PMTiles de tuiles d'élévation (un objet sur S3) ou un TileJSON.
+- **Authentification** : façon dont un fournisseur reçoit son secret : `query`, `bearer`, `header`, `basic` ou `s3`.
 - **Source** : version de média importée. **Dérivé** : feature, tuile en cache, seed ou staging, recalculable depuis une source (proposé).
 
 ```mermaid
@@ -138,6 +142,32 @@ Le bouton « Tester » fait un vrai appel sans cache et rend la latence. Pour un
 
 Sur `/map`, la barre de recherche géocode une adresse. La création d'un site propose l'adresse du point par géocodage inverse. La route est disponible par l'API et le MCP, pas encore dessinée sur la carte.
 
+### 3.5 Globe 3D et relief
+
+Le Globe 3D n'est pas une seconde carte. MapLibre change la projection de la carte ouverte. Le style de l'org, les couches, les sites, les regroupements et les clics restent donc en place.
+
+```mermaid
+sequenceDiagram
+  participant N as Navigateur
+  participant B as Backend
+  participant S as S3
+  N->>B: GET /geo/basemaps
+  B-->>N: fond et adresse du relief
+  N->>B: GET /geo/terrain.pmtiles (Range)
+  B->>S: GET archive (Range) + secret du coffre
+  S-->>B: 206, octets de la tuile
+  B-->>N: 206, octets de la tuile
+```
+
+L'org déclare son relief comme un géocodeur : une URL, une authentification, un défaut, un bouton « Tester ». Le backend lit l'archive par plages d'octets, sans la copier. Le bucket peut donc rester privé, et le secret ne quitte jamais le serveur. Un TileJSON suit une autre voie : le navigateur le lit seul, avec une clé d'URL au plus.
+
+PneX ne livre aucun relief. L'archive mondiale pèse 355 Go, trop pour une image Docker.
+
+- **Bâtiments** : ils viennent du style de l'org, s'il a une couche `fill-extrusion`. PneX n'en ajoute pas. Un monument prend la forme de son emprise au sol.
+- **Affichage du relief** : il apparaît seulement dans le Globe 3D, si l'org a un relief par défaut. Sans relief, le globe reste lisse et la page n'affiche aucun message.
+- **Couches et zones** : MapLibre les pose sur le relief.
+- **Choix de vue** : il reste dans le navigateur (`pnex.mapview.<org id>`), comme le choix de fond (L25).
+
 ## 4. Exigences
 
 1. Le backend doit lire le `org_id` depuis le principal pour chaque couche, tuile et fournisseur (D2, R1).
@@ -151,9 +181,21 @@ Sur `/map`, la barre de recherche géocode une adresse. La création d'un site p
 9. Le cache des tuiles doit vivre dans Valkey seulement, sans cache mémoire en Rust (proposé).
 10. Une publication ne doit jamais bloquer les lecteurs de tuiles (proposé).
 
+Exigences du Globe 3D et du relief :
+
+11. Le Globe 3D doit garder la même instance de carte : même centre, même zoom, mêmes sites et mêmes couches après chaque bascule.
+12. Le Globe 3D doit lire seulement le fond et le relief déclarés par l'org (L26). PneX ne doit poser aucun relief par défaut.
+13. Un relief en erreur ne doit pas masquer la carte. Le globe reste lisse.
+14. Un clic sur un site doit ouvrir le même détail dans les deux vues. Un test e2e doit le vérifier.
+15. Les regroupements doivent rester justes dans le globe, y compris pour une emprise qui passe l'antiméridien (`east` supérieur à 180). Un test doit le vérifier.
+16. L'attribution du fond et celle du relief, lue dans l'archive ou le TileJSON, doivent rester visibles.
+17. Les libellés doivent exister dans `fr-FR.ftl` et `en-US.ftl`. « Globe 3D » / « 3D globe » doit entrer au lexique (`design-system.md` §7) et dans `lexicon_guard.rs`.
+18. Le secret d'un relief ne doit jamais atteindre le navigateur, sauf une clé d'URL sur un TileJSON (L27).
+19. Une lecture du relief doit demander une plage fermée de 8 Mio au plus. Le backend doit refuser toute réponse autre que `206`.
+
 ## 5. Décisions
 
-Les décisions de ce document gardent leurs numéros L1–L28. Elles ne sont pas renumérotées en Dn.
+Les décisions de ce document gardent leurs numéros L1–L33. Elles ne sont pas renumérotées en Dn.
 
 | # | Décision | État |
 |---|---|---|
@@ -185,6 +227,11 @@ Les décisions de ce document gardent leurs numéros L1–L28. Elles ne sont pas
 | L26 | Aucun fond fourni par PNeX : fond neutre et message | livrée (F) |
 | L27 | Fond en mode `direct` : clé navigateur visible des membres | livrée (F) |
 | L28 | « Tester » un fond : style v8, sources, première tuile, WebGL1 | livrée pour le contrôle `version: 8` |
+| L29 | Globe 3D = une vue de la carte `/map`, la vue plate reste la vue par défaut | codée |
+| L30 | Moteur = MapLibre 6, déjà livré. Le moteur WebGPU `@artembobkin/immersive-map` est écarté : second moteur, archives en plus, WebGPU obligatoire | codée (choix de Shan, 2026-12-22) |
+| L31 | Relief = fournisseur géo `terrain` : archive PMTiles lue par le backend, ou TileJSON lu par le navigateur | codée (choix de Shan, 2026-12-22) |
+| L32 | Bouton « Globe 3D » visible dès qu'un fond est déclaré, relief seulement s'il existe | codée |
+| L33 | Cinq authentifications par fournisseur : clé d'URL, jeton, en-tête, identifiant et mot de passe, clés S3 signées (SigV4, relief seulement). Un fond garde la clé d'URL seule (L27) | codée (choix de Shan, 2026-12-22) |
 
 Choix tranchés : la phase F passe avant la 0.2.0, les phases B à E après. La phase A est avancée pour `labor-market.md` (M6). Le seed garde la génération courante seulement. La 0.2.0 reste sur PostgreSQL 18, et l'image PostGIS se construit sur 18. Les fournisseurs sont de la configuration, pas des objets de l'ontologie.
 
@@ -201,6 +248,7 @@ Décisions liées, tenues ailleurs : D2, D14, D21, D24, D27, D37, D38, D108, D11
 | `PUT/DELETE /api/v1/geo/providers/{id}` | `geo:write` / `geo:delete` | exclu |
 | `POST /api/v1/geo/providers/{id}/test` | `geo:test` (Admin) | exposé |
 | `GET /api/v1/geo/basemaps` | `geo:read` | exposé |
+| `GET /api/v1/geo/terrain.pmtiles` | `geo:read` | exclu (binaire) |
 | `GET /api/v1/geo/geocode`, `/reverse`, `/route` | `geo:read` | exposé |
 
 Codes : `geo-provider-not-found`, `geo-provider-name-taken`, `geo-not-configured`, `geo-rate-limited`, `geo-provider-failed`, `geo-layer-not-found`, `geo-layer-name-taken`.
@@ -209,10 +257,28 @@ Profils de route : `auto`, `bicycle`, `pedestrian`, `truck`. Une instance sert s
 
 Tables :
 
-- `geo_providers` (`m20261011_000005_geo_providers`) : `name`, `kind`, `capabilities`, `base_url`, `secret_id`, `key_param`, `params`, `rate_limit_per_s`, `timeout_ms`, `store_allowed`. `geo_provider_defaults (org_id, capability, provider_id)`.
+- `geo_providers` (`m20261011_000005_geo_providers`) : `name`, `kind`, `capabilities`, `base_url`, `secret_id`, `key_param`, `auth`, `username` (`m20261222_000278_geo_provider_auth`), `params`, `rate_limit_per_s`, `timeout_ms`, `store_allowed`. `geo_provider_defaults (org_id, capability, provider_id)`.
 - `geo_layers` et `geo_features` (`m20261114_000151_geo_layers`). Index GiST sur `geom_3857`, unicité partielle `(layer_id, fid)`.
 
 Colonnes proposées par les phases B à D : `identity_key`, `cache_policy`, `attributes_schema`, `seed`, `source_media_version_id` sur `geo_layers`. `content_hash` et `source_media_version_id` sur `geo_features`. Tables `geo_import_jobs` et `geo_features_staging`.
+
+Exemple d'un relief dans un bucket privé (`POST /api/v1/geo/providers`) :
+
+```json
+{
+  "name": "relief",
+  "kind": "terrain",
+  "capabilities": ["terrain"],
+  "default_for": ["terrain"],
+  "base_url": "https://s3.example.com/geo/planet.pmtiles",
+  "auth": "s3",
+  "username": "<clé d'accès>",
+  "api_key": { "value": "<clé secrète>" },
+  "params": { "region": "us-east-1" }
+}
+```
+
+L'archive doit être au format Mapterhorn : tuiles de 512 pixels, encodage Terrarium. Un TileJSON doit donner son `encoding`.
 
 Formats proposés :
 
@@ -241,6 +307,9 @@ Chaque licence doit être vérifiée dans `deny.toml` avant l'ajout.
 - Nœud de flow `geo_route` avec son `NodeDoc`, et outils de l'assistant, par le même service.
 - Mode `proxied` d'un fond (le backend relaie style et tuiles).
 - Webview Android : tuiles cross-origin par `addProtocol` et le pont Rust.
+- Globe 3D : vérifier la webview Android et le desktop Linux (WebKitGTK).
+- Relief : copier l'archive sur le S3 de PneX, puis mesurer la latence d'une tuile à travers le backend.
+- Questions de Shan sur le Globe 3D : même vue dans la carte d'un dossier d'enquête, modèles 3D de monuments (GLB de la médiathèque, placés sur un objet de l'ontologie), export vidéo d'un trajet.
 - Questions de Shan : raster (GeoTIFF et COG), OGC API – Features en lecture, plafonds par tier, lien d'une feature à un objet (D177, D179), lecteurs comme nœud de flow.
 - Routage : seulement le profil `car` sur l'instance GraphHopper de référence. Tester tous les profils et une couverture monde après le déploiement complet.
 - Référentiels publics à resynchroniser (source, fréquence, clé stable, fermetures). À voir avec `pipelines.md` à l'arrivée sur ce chantier.

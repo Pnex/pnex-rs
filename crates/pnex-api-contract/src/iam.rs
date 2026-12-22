@@ -1037,6 +1037,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("geo_providers_update", Access::Org("geo:write")),
     ("geo_reverse", Access::Org("geo:read")),
     ("geo_route", Access::Org("geo:read")),
+    ("geo_terrain_read", Access::Org("geo:read")),
     ("health_live", Access::Public),
     ("health_ready", Access::Public),
     ("iam_access_keys_create", Access::Org("iam:write")),

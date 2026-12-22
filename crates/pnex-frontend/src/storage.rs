@@ -30,6 +30,8 @@ pub const KEY_SIDEBAR_RAIL: &str = "pnex.sidebar_rail";
 pub const KEY_THEME: &str = "pnex.theme";
 /// Basemap chosen on the map, per org: `pnex.basemap.<org id>` (geo-layers.md L25).
 pub const KEY_BASEMAP_PREFIX: &str = "pnex.basemap.";
+/// Map view of an org, flat or 3D globe: `pnex.mapview.<org id>`.
+pub const KEY_MAPVIEW_PREFIX: &str = "pnex.mapview.";
 /// URL of the self-hosted server — desktop/mobile target only (the web is
 /// same-origin, the key is never written).
 pub const KEY_API_BASE: &str = "pnex.api_base";

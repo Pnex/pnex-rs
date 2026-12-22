@@ -132,6 +132,7 @@ pub fn Map() -> Element {
     // Basemaps of the org (geo-layers.md L24–L26) and the one shown.
     let mut basemaps = use_signal(Vec::<pnex_core::geo::Basemap>::new);
     let mut basemap = use_signal(|| None::<uuid::Uuid>);
+    let globe = use_signal(globe_stored);
     // Geographic layers of the org (geo-layers.md phase A) and the ones
     // the user switched off on this map.
     let mut geo_layers = use_signal(Vec::<pnex_core::geo::GeoLayer>::new);
@@ -184,6 +185,8 @@ pub fn Map() -> Element {
             map_failed.set(!ok);
             geo_layers.set(crate::api::geo::layers().await.unwrap_or_default());
             push_layers(geo_layers, hidden_layers).await;
+            // After the layers: the relief is read with their token.
+            push_globe(basemaps, basemap, globe).await;
 
             let mut view_seen = 0u64;
             let mut click_seen = 0u64;
@@ -404,7 +407,7 @@ pub fn Map() -> Element {
                     MapErrorBadge {}
                 }
                 if !map_failed() {
-                    BasemapControl { basemaps, basemap }
+                    BasemapControl { basemaps, basemap, globe }
                 }
                 // Floating tools, as on a case map: the round `+` (add
                 // mode), the list toggle, then the address search.
@@ -537,6 +540,32 @@ fn basemap_key() -> String {
     format!("{}{org}", crate::storage::KEY_BASEMAP_PREFIX)
 }
 
+/// Storage key of the view (flat or 3D globe) chosen in the current org.
+fn globe_key() -> String {
+    let org = crate::state::org::current().unwrap_or_default();
+    format!("{}{org}", crate::storage::KEY_MAPVIEW_PREFIX)
+}
+
+fn globe_stored() -> bool {
+    use crate::storage::KeyValueStorage;
+    crate::storage::local().get(&globe_key()).as_deref() == Some("globe")
+}
+
+/// Sends the view and the relief of the shown basemap to map.js.
+async fn push_globe(
+    basemaps: Signal<Vec<pnex_core::geo::Basemap>>,
+    basemap: Signal<Option<uuid::Uuid>>,
+    globe: Signal<bool>,
+) {
+    let shown = *basemap.peek();
+    let maps = basemaps.peek().clone();
+    let current = maps.iter().find(|b| Some(b.id) == shown);
+    // No basemap, no button: the plain background stays flat.
+    let on = *globe.peek() && current.is_some();
+    let terrain = current.and_then(|b| b.terrain_url.as_deref());
+    map_viewer::set_globe(MAP_HOST, on, terrain).await;
+}
+
 /// The user's stored choice if it still exists, else the org default,
 /// else the first basemap (L25).
 pub(crate) fn pick_basemap(maps: &[pnex_core::geo::Basemap]) -> Option<&pnex_core::geo::Basemap> {
@@ -550,12 +579,13 @@ pub(crate) fn pick_basemap(maps: &[pnex_core::geo::Basemap]) -> Option<&pnex_cor
         .or_else(|| maps.first())
 }
 
-/// Basemap switcher (more than one basemap) or "no basemap configured"
+/// 3D globe button and basemap switcher (more than one basemap), or "no basemap configured"
 /// notice linking to the org page (none).
 #[component]
 fn BasemapControl(
     basemaps: Signal<Vec<pnex_core::geo::Basemap>>,
     basemap: Signal<Option<uuid::Uuid>>,
+    mut globe: Signal<bool>,
 ) -> Element {
     let maps = basemaps();
     if maps.is_empty() {
@@ -571,19 +601,39 @@ fn BasemapControl(
             }
         };
     }
-    if maps.len() < 2 {
-        return rsx! {};
-    }
     // `selected` per option: a `value` on the select alone shows the first
     // option (dioxus).
     let current = basemap();
     rsx! {
-        select {
-            class: "absolute top-3 right-3 z-10 px-2 py-1.5 text-sm bg-white rounded-lg shadow border border-gray-200",
-            aria_label: t!("geo-basemap-label"),
-            onchange: move |e| switch_basemap(basemaps, basemap, &e.value()),
-            for b in maps {
-                option { value: "{b.id}", selected: current == Some(b.id), "{b.name}" }
+        div { class: "absolute top-3 right-3 z-10 flex items-center gap-2",
+            button {
+                r#type: "button",
+                class:
+                if globe() {
+                    "px-2 py-1.5 text-sm rounded-lg shadow border bg-signal-600 text-white border-signal-600"
+                } else {
+                    "px-2 py-1.5 text-sm rounded-lg shadow border bg-white text-gray-700 border-gray-200"
+                },
+                aria_pressed: globe(),
+                title: t!("map-globe-hint"),
+                onclick: move |_| {
+                    use crate::storage::KeyValueStorage;
+                    globe.toggle();
+                    let view = if globe() { "globe" } else { "flat" };
+                    crate::storage::local().set(&globe_key(), view);
+                    spawn(push_globe(basemaps, basemap, globe));
+                },
+                {t!("map-globe")}
+            }
+            if maps.len() > 1 {
+                select {
+                    class: "px-2 py-1.5 text-sm bg-white rounded-lg shadow border border-gray-200",
+                    aria_label: t!("geo-basemap-label"),
+                    onchange: move |e| switch_basemap(basemaps, basemap, globe, &e.value()),
+                    for b in maps {
+                        option { value: "{b.id}", selected: current == Some(b.id), "{b.name}" }
+                    }
+                }
             }
         }
     }
@@ -594,6 +644,7 @@ fn BasemapControl(
 fn switch_basemap(
     basemaps: Signal<Vec<pnex_core::geo::Basemap>>,
     mut basemap: Signal<Option<uuid::Uuid>>,
+    globe: Signal<bool>,
     value: &str,
 ) {
     use crate::storage::KeyValueStorage;
@@ -619,6 +670,7 @@ fn switch_basemap(
             items: vec![],
         };
         map_viewer::mount(MAP_HOST, &opts).await;
+        push_globe(basemaps, basemap, globe).await;
     });
 }
 

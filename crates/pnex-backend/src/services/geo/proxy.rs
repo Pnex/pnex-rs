@@ -6,7 +6,7 @@
 use std::time::Duration;
 
 use loco_rs::config::Config;
-use pnex_core::geo::{self, GeoCapability, GeoProviderKind, GeocodeResult, Route};
+use pnex_core::geo::{self, GeoAuth, GeoCapability, GeoProviderKind, GeocodeResult, Route};
 use redis::AsyncCommands;
 use sea_orm::ConnectionTrait;
 use serde::{de::DeserializeOwned, Serialize};
@@ -141,24 +141,44 @@ async fn throttle(config: &Config, row: &geo_providers::Model) -> Result<(), Pro
     }
 }
 
-/// Sends the request with the API key (revealed from the vault) added as
-/// the provider's key parameter, and the provider's timeout.
-async fn send<C: ConnectionTrait>(
+/// Sends the request with the credential (revealed from the vault) where the
+/// provider expects it (L33), and the provider's timeout.
+async fn respond<C: ConnectionTrait>(
     d: &Deps<'_, C>,
     row: &geo_providers::Model,
     mut url: reqwest::Url,
     body: Option<serde_json::Value>,
-) -> Result<serde_json::Value, ProxyError> {
-    if let Some(id) = row.secret_id {
-        let key = store::reveal(d.db, d.ring, Some(row.org_id), id).await?;
-        url.query_pairs_mut().append_pair(&row.key_param, &key);
+    range: Option<&str>,
+) -> Result<reqwest::Response, ProxyError> {
+    let auth = GeoAuth::parse(&row.auth).ok_or(ProxyError::BadRequest("auth"))?;
+    let secret = match row.secret_id {
+        Some(id) => Some(store::reveal(d.db, d.ring, Some(row.org_id), id).await?),
+        None => None,
+    };
+    if let (GeoAuth::Query, Some(key)) = (auth, &secret) {
+        url.query_pairs_mut().append_pair(&row.key_param, key);
     }
+    let signed = match (auth, &secret) {
+        (GeoAuth::S3, Some(key)) => Some(sign_s3(row, &url, key).await?),
+        _ => None,
+    };
     let req = match body {
         Some(b) => http().post(url).json(&b),
         None => http().get(url),
     }
     .timeout(Duration::from_millis(row.timeout_ms.max(500) as u64));
-    let resp = req.send().await.map_err(|e| {
+    let req = match (auth, &secret) {
+        (GeoAuth::Bearer, Some(s)) => req.bearer_auth(s),
+        (GeoAuth::Header, Some(s)) => req.header(row.key_param.as_str(), s.as_str()),
+        (GeoAuth::Basic, s) => req.basic_auth(&row.username, s.as_deref()),
+        (GeoAuth::S3, _) => req.headers(signed.unwrap_or_default()),
+        _ => req,
+    };
+    let req = match range {
+        Some(r) => req.header(reqwest::header::RANGE, r),
+        None => req,
+    };
+    req.send().await.map_err(|e| {
         // Never echo the URL: the key is in its query string.
         let e = e.without_url();
         ProxyError::Upstream(if e.is_timeout() {
@@ -166,7 +186,104 @@ async fn send<C: ConnectionTrait>(
         } else {
             e.to_string()
         })
-    })?;
+    })
+}
+
+/// SigV4 headers of a `GET` on a private S3 object.
+async fn sign_s3(
+    row: &geo_providers::Model,
+    url: &reqwest::Url,
+    secret_key: &str,
+) -> Result<http::HeaderMap, ProxyError> {
+    let params = providers::strings_of(&row.params);
+    let region = params.get("region").map_or("us-east-1", String::as_str);
+    let signer = reqsign_core::Signer::new(
+        reqsign_core::Context::new(),
+        reqsign_aws_v4::StaticCredentialProvider::new(&row.username, secret_key),
+        reqsign_aws_v4::RequestSigner::new("s3", region),
+    );
+    let failed = |_| ProxyError::Upstream("S3 signature failed".into());
+    let (mut parts, ()) = http::Request::get(url.as_str())
+        .body(())
+        .map_err(|_| ProxyError::Upstream("invalid provider URL".into()))?
+        .into_parts();
+    signer.sign(&mut parts, None).await.map_err(failed)?;
+    Ok(parts.headers)
+}
+
+/// Most bytes of one read of the relief: a tile or a directory is far smaller.
+const TERRAIN_READ_MAX: u64 = 8 * 1024 * 1024;
+
+/// Bytes of the org's relief archive.
+pub struct TerrainPart {
+    pub bytes: Vec<u8>,
+    /// `Content-Range` and `ETag` of the storage.
+    pub content_range: Option<String>,
+    pub etag: Option<String>,
+}
+
+/// Reads `first..=last` of the org's default relief archive (L31).
+pub async fn terrain<C: ConnectionTrait>(
+    d: &Deps<'_, C>,
+    org_id: i64,
+    first: u64,
+    last: u64,
+) -> Result<TerrainPart, ProxyError> {
+    let (row, _) = provider_for(d, org_id, GeoCapability::Terrain).await?;
+    read_terrain(d, &row, first, last).await
+}
+
+async fn read_terrain<C: ConnectionTrait>(
+    d: &Deps<'_, C>,
+    row: &geo_providers::Model,
+    first: u64,
+    last: u64,
+) -> Result<TerrainPart, ProxyError> {
+    if !geo::is_pmtiles(&row.base_url) {
+        return Err(ProxyError::NotConfigured(GeoCapability::Terrain));
+    }
+    if last < first || last - first >= TERRAIN_READ_MAX {
+        return Err(ProxyError::BadRequest("range"));
+    }
+    let url = reqwest::Url::parse(&row.base_url)
+        .map_err(|_| ProxyError::Upstream("invalid provider URL".into()))?;
+    let mut resp = respond(d, row, url, None, Some(&format!("bytes={first}-{last}"))).await?;
+    // Anything but 206 is an error or the whole archive (hundreds of GB).
+    if resp.status() != reqwest::StatusCode::PARTIAL_CONTENT {
+        return Err(ProxyError::Upstream(format!(
+            "HTTP {} to a Range request, expected 206",
+            resp.status().as_u16()
+        )));
+    }
+    let header = |name| Some(resp.headers().get(name)?.to_str().ok()?.to_string());
+    let content_range = header(reqwest::header::CONTENT_RANGE);
+    let etag = header(reqwest::header::ETAG);
+    let mut bytes = Vec::new();
+    while let Some(chunk) = resp
+        .chunk()
+        .await
+        .map_err(|e| ProxyError::Upstream(e.without_url().to_string()))?
+    {
+        bytes.extend_from_slice(&chunk);
+        if bytes.len() as u64 > last - first + 1 {
+            return Err(ProxyError::Upstream("more bytes than asked".into()));
+        }
+    }
+    Ok(TerrainPart {
+        bytes,
+        content_range,
+        etag,
+    })
+}
+
+/// [`respond`], with a JSON answer.
+async fn send<C: ConnectionTrait>(
+    d: &Deps<'_, C>,
+    row: &geo_providers::Model,
+    url: reqwest::Url,
+    body: Option<serde_json::Value>,
+) -> Result<serde_json::Value, ProxyError> {
+    let resp = respond(d, row, url, body, None).await?;
     let status = resp.status();
     let json: serde_json::Value = resp
         .json()
@@ -317,6 +434,27 @@ pub async fn test<C: ConnectionTrait>(
             let style = send(d, row, url, None).await?;
             if style["version"].as_u64() != Some(8) {
                 return Err(ProxyError::Upstream("not a MapLibre style v8".into()));
+            }
+        }
+        GeoProviderKind::Terrain => {
+            if geo::is_pmtiles(&row.base_url) {
+                if !read_terrain(d, row, 0, 6)
+                    .await?
+                    .bytes
+                    .starts_with(b"PMTiles")
+                {
+                    return Err(ProxyError::Upstream("not a PMTiles archive".into()));
+                }
+            } else {
+                let url = reqwest::Url::parse(&row.base_url)
+                    .map_err(|_| ProxyError::Upstream("invalid provider URL".into()))?;
+                let dem = send(d, row, url, None).await?;
+                // Without `encoding` the browser would draw wrong heights.
+                if !dem["tiles"].is_array() || !dem["encoding"].is_string() {
+                    return Err(ProxyError::Upstream(
+                        "not a TileJSON with an encoding".into(),
+                    ));
+                }
             }
         }
         GeoProviderKind::Nominatim => {
