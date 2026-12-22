@@ -1378,6 +1378,12 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ),
     ("ontology_types_get", Access::Org("ontology.schema:read")),
     ("ontology_types_list", Access::Org("ontology.schema:read")),
+    ("ontology_types_lock", Access::Org("ontology.schema:write")),
+    ("ontology_types_plan", Access::Org("ontology.schema:write")),
+    (
+        "ontology_types_propose",
+        Access::Org("ontology.schema:write"),
+    ),
     (
         "ontology_types_update",
         Access::Org("ontology.schema:write"),

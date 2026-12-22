@@ -23,6 +23,7 @@ use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::manifest::LaunchChanges;
 use crate::components::ontology::action_dialog::ActionPlan;
 use crate::components::ontology::type_label_of;
+use crate::components::ontology::type_plan::{ReadChange, TypeChange};
 use crate::components::proposals_table::{
     assignee_name, gate_note, given_on, label, origin_label, shown_values, value_rows,
     DecisionDialog,
@@ -83,6 +84,7 @@ impl Group {
                 ProposalKind::ObjectCreate,
                 ProposalKind::ObjectUpdate,
                 ProposalKind::ActionRun,
+                ProposalKind::TypeChange,
             ],
             Self::Links => &[
                 ProposalKind::LinkCreate,
@@ -158,6 +160,8 @@ pub fn Proposals(origin: String) -> Element {
     let mut batch_reject = use_signal(|| false);
     let mut reassign = use_signal(|| None::<ProposalView>);
     let mut seen = use_signal(|| None::<(String, String)>);
+    // The conversions given in place of those of a machine, with the plan they were read on.
+    let mut change = use_signal(|| None::<ReadChange>);
 
     let o = origin.clone();
     let rows = use_resource(move || {
@@ -229,7 +233,12 @@ pub fn Proposals(origin: String) -> Element {
         spawn(async move {
             // The differences on screen, when the proposal has some of its own.
             let read = seen.peek().clone().filter(|(of, _)| *of == id);
-            match api::proposals::decide(&id, d, None, None, read.map(|r| r.1)).await {
+            let typed = change.peek().clone().filter(|c| c.proposal == id);
+            let (read, values) = match typed.filter(|_| d == DecisionKind::Accept) {
+                Some(c) => (Some(c.fingerprint), c.values),
+                None => (read.map(|r| r.1), None),
+            };
+            match api::proposals::decide(&id, d, None, values, read).await {
                 Ok(_) => {
                     checked.with_mut(|c| {
                         c.remove(&id);
@@ -485,6 +494,7 @@ pub fn Proposals(origin: String) -> Element {
                         Detail {
                             refresh: reload(),
                             on_read: move |r| seen.set(Some(r)),
+                            on_change: move |c| change.set(Some(c)),
                             proposal: p,
                             can_decide,
                             on_close: move |_| current.set(None),
@@ -572,6 +582,7 @@ fn Detail(
     refresh: u32,
     /// Id of the proposal and digest of the differences shown.
     on_read: EventHandler<(String, String)>,
+    on_change: EventHandler<ReadChange>,
     can_decide: bool,
     on_close: EventHandler<()>,
     on_accept: EventHandler<String>,
@@ -615,6 +626,7 @@ fn Detail(
             | ProposalKind::DetectionRuleUpdate
             | ProposalKind::DetectionException
             | ProposalKind::ActionRun
+            | ProposalKind::TypeChange
     ) && p.approval.is_empty();
     let steps: Vec<(String, Vec<String>)> = p
         .approval
@@ -723,6 +735,12 @@ fn Detail(
                         RuleChange { values: p.values.clone() }
                     } else if p.kind == ProposalKind::DetectionException {
                         RuleException { values: p.values.clone() }
+                    } else if p.kind == ProposalKind::TypeChange {
+                        TypeChange {
+                            proposal: p.clone(),
+                            refresh,
+                            on_read: on_change,
+                        }
                     } else if p.kind == ProposalKind::ManifestApply {
                         LaunchChanges {
                             proposal: p.id.clone(),

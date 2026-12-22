@@ -16,6 +16,10 @@ pub struct Model {
     pub pack_key: Option<String>,
     pub created_at: DateTimeWithTimeZone,
     pub updated_at: DateTimeWithTimeZone,
+    /// Why no breaking change is accepted (D1510); none: not locked.
+    pub lock_reason: Option<String>,
+    pub locked_by: Option<i64>,
+    pub locked_at: Option<DateTimeWithTimeZone>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

@@ -43,6 +43,7 @@ pub mod row_policies;
 pub mod series;
 pub mod transition_rules;
 pub mod transitions;
+pub mod type_plan;
 pub mod types;
 pub mod write_back;
 
@@ -83,6 +84,20 @@ pub enum OntologyError {
     )]
     TypeBreaking {
         breaking: Vec<pnex_core::ontology::conversion::Breaking>,
+    },
+    /// The change has an effect: it is written with the fingerprint of its plan (D1510).
+    #[error("type plan required")]
+    TypePlanRequired,
+    /// The fingerprint joined is not the one of the plan of today.
+    #[error("type plan stale")]
+    TypePlanStale,
+    /// The change converts values or breaks a dependent: a person applies it.
+    #[error("type change needs a person")]
+    TypePerson,
+    /// The org locked these types: no breaking change.
+    #[error("type locked")]
+    TypeLocked {
+        types: Vec<pnex_core::ontology::type_plan::LockedType>,
     },
     /// The caller's role is below the type's write role (D188).
     #[error("write forbidden")]

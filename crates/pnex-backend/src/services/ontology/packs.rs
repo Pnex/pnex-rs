@@ -14,6 +14,7 @@ use pnex_core::ontology::api::{
     PageTemplate,
 };
 use pnex_core::ontology::conversion::{Breaking, Conversion, ConversionOp};
+use pnex_core::ontology::type_plan::LockedType;
 use pnex_core::ontology::{LinkTypeDef, Names, ObjectTypeDef, PropertyDef, TypeSet};
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseConnection, EntityTrait, QueryFilter,
@@ -285,10 +286,15 @@ pub async fn list(db: &DatabaseConnection, org_id: i64) -> Result<Vec<PackView>>
             conflicts(&s, &owners, &p)
         };
         let row = installed.iter().find(|i| i.key == p.key);
-        let breaking = match row.filter(|i| i.version != p.version && blocked_by.is_empty()) {
-            Some(i) => breaking(db, org_id, &s, &last_shipped(i), &p).await?,
-            None => Vec::new(),
-        };
+        let (breaking, locked) =
+            match row.filter(|i| i.version != p.version && blocked_by.is_empty()) {
+                Some(i) => {
+                    let u = upgrade(db, org_id, &s, &last_shipped(i), &p).await?;
+                    let locked = u.locked(db, org_id).await?;
+                    (u.breaking, locked)
+                }
+                None => Default::default(),
+            };
         // An import under a shipped key is in force until the shipped pack is installed again.
         let own = imported(row.and_then(|i| i.definition.clone()))?;
         let used = own.as_ref().unwrap_or(&p);
@@ -311,6 +317,7 @@ pub async fn list(db: &DatabaseConnection, org_id: i64) -> Result<Vec<PackView>>
             retired: Vec::new(),
             blocked_by,
             breaking,
+            locked,
             key: p.key,
             name: p.name,
             version: p.version,
@@ -996,6 +1003,13 @@ pub async fn install(
     out
 }
 
+/// Same version already installed: nothing to do (no duplicate versions). A pack
+/// imported before its definition was kept is installed again, once.
+fn in_place(row: &packs::Model, pack: &Pack) -> bool {
+    row.version == pack.version
+        && (row.definition.is_some() || SHIPPED_PACKS.iter().any(|s| s.key == row.key))
+}
+
 async fn install_locked(
     db: &DatabaseConnection,
     org_id: i64,
@@ -1003,17 +1017,12 @@ async fn install_locked(
     pack: &Pack,
 ) -> Result<PackView> {
     let own = !SHIPPED_PACKS.contains(pack);
-    // Same version already installed: nothing to do (no duplicate versions). A pack
-    // imported before its definition was kept is installed again, once.
     let installed = packs::Entity::find()
         .filter(packs::Column::OrgId.eq(org_id))
         .filter(packs::Column::Key.eq(&pack.key))
         .one(db)
         .await?;
-    if installed.as_ref().is_some_and(|p| {
-        p.version == pack.version
-            && (p.definition.is_some() || SHIPPED_PACKS.iter().any(|s| s.key == p.key))
-    }) {
+    if installed.as_ref().is_some_and(|p| in_place(p, pack)) {
         return Ok(PackView {
             descriptions: pack.descriptions.clone(),
             names: pack.names.clone(),
@@ -1029,6 +1038,7 @@ async fn install_locked(
             retired: Vec::new(),
             blocked_by: Vec::new(),
             breaking: Vec::new(),
+            locked: Vec::new(),
         });
     }
     let before = installed.as_ref().map(last_shipped).unwrap_or_default();
@@ -1067,8 +1077,13 @@ async fn install_locked(
         return Err(OntologyError::PackKeysTaken { keys });
     }
     // Before the first write: an upgrade stopped halfway would mix two versions.
-    let breaking = breaking(db, org_id, &s, &before, pack).await?;
-    if !breaking.is_empty() {
+    let upgrade = upgrade(db, org_id, &s, &before, pack).await?;
+    let locked = upgrade.locked(db, org_id).await?;
+    if !locked.is_empty() {
+        return Err(OntologyError::TypeLocked { types: locked });
+    }
+    if !upgrade.breaking.is_empty() {
+        let breaking = upgrade.breaking;
         return Err(OntologyError::TypeBreaking { breaking });
     }
     // Before the types: `record_display` compares what is written to the pack in force.
@@ -1137,6 +1152,7 @@ async fn install_locked(
                 def,
                 expected_version: Some(current),
                 conversions,
+                plan: None,
             },
         )
         .await?;
@@ -1206,6 +1222,7 @@ async fn install_locked(
         retired,
         blocked_by: Vec::new(),
         breaking: Vec::new(),
+        locked: Vec::new(),
     })
 }
 
@@ -1403,15 +1420,90 @@ pub async fn check_performers(
     Ok(())
 }
 
-/// Properties (`<type>.<key>`) whose stored values this version of the pack would make
-/// wrong, its own conversions applied (D1437). Reads only.
-async fn breaking(
+/// What a version of a pack does to the types the org holds.
+struct Upgrade {
+    /// Properties (`<type>.<key>`) whose stored values it would make wrong, its own
+    /// conversions applied (D1437).
+    breaking: Vec<Breaking>,
+    /// Each type of the org it writes: before, after, and are values converted?
+    types: Vec<(ObjectTypeDef, ObjectTypeDef, bool)>,
+}
+
+impl Upgrade {
+    /// The locked types it would break (D1510).
+    async fn locked(&self, db: &DatabaseConnection, org_id: i64) -> Result<Vec<LockedType>> {
+        let mut locks = super::type_plan::locks(db, org_id).await?;
+        locks.retain(|key, _| self.types.iter().any(|(old, _, _)| old.key == *key));
+        if locks.is_empty() {
+            return Ok(Vec::new());
+        }
+        let documents = super::type_plan::Documents::load(db, org_id).await?;
+        let broken = self.types.iter().filter(|(old, new, values)| {
+            locks.contains_key(&old.key) && (*values || documents.breaks(old, new))
+        });
+        Ok(broken
+            .filter_map(|(old, _, _)| {
+                Some(LockedType {
+                    type_key: old.key.clone(),
+                    reason: locks.get(&old.key)?.reason.clone(),
+                })
+            })
+            .collect())
+    }
+
+    /// Does it convert values, or break something that names a type?
+    async fn needs_person(&self, db: &DatabaseConnection, org_id: i64) -> Result<bool> {
+        if self.types.iter().any(|(_, _, values)| *values) {
+            return Ok(true);
+        }
+        let documents = super::type_plan::Documents::load(db, org_id).await?;
+        Ok(self
+            .types
+            .iter()
+            .any(|(old, new, _)| documents.breaks(old, new)))
+    }
+}
+
+/// Before the install of `pack` asked by `performer`: only a person takes a version that
+/// converts values or breaks a dependent (D1510). The packs it requires count too.
+pub async fn check_person(
+    db: &DatabaseConnection,
+    org_id: i64,
+    performer: Option<pnex_core::ontology::schema::Performer>,
+    pack: &Pack,
+) -> Result<()> {
+    if performer == Some(pnex_core::ontology::schema::Performer::Human) {
+        return Ok(());
+    }
+    for dep in shipped().iter().filter(|p| pack.requires.contains(&p.key)) {
+        Box::pin(check_person(db, org_id, performer, dep)).await?;
+    }
+    let row = packs::Entity::find()
+        .filter(packs::Column::OrgId.eq(org_id))
+        .filter(packs::Column::Key.eq(pack.key.as_str()))
+        .one(db)
+        .await?;
+    // A first install meets the types of the org through `extends` only.
+    let before = row.as_ref().map(last_shipped).unwrap_or_default();
+    if row.is_some_and(|r| in_place(&r, pack)) {
+        return Ok(());
+    }
+    let s = schema(db, org_id).await?;
+    let found = upgrade(db, org_id, &s, &before, pack).await?;
+    match found.needs_person(db, org_id).await? {
+        true => Err(OntologyError::TypePerson),
+        false => Ok(()),
+    }
+}
+
+/// Reads what installing `pack` over `before` does; writes nothing.
+async fn upgrade(
     db: &DatabaseConnection,
     org_id: i64,
     s: &super::OrgSchema,
     before: &Shipped,
     pack: &Pack,
-) -> Result<Vec<Breaking>> {
+) -> Result<Upgrade> {
     let display = display_layer(db, org_id, &pack.key).await?;
     let mut out = Vec::new();
     let mut add = |key: &str, found: Vec<Breaking>| {
@@ -1421,6 +1513,16 @@ async fn breaking(
         }));
     };
     let mut ignored = Vec::new();
+    let mut types = Vec::new();
+    // Refused without a conversion: the ones it ships convert values.
+    let converts = async |old: &ObjectTypeDef, new: &ObjectTypeDef, conv: &[Conversion]| {
+        if conv.is_empty() {
+            return Ok::<_, OntologyError>(false);
+        }
+        Ok(!objects_of(db, org_id, old, new, &[], None)
+            .await?
+            .is_empty())
+    };
     for t in &pack.types {
         let Some(local) = s.object_type(&t.key) else {
             continue;
@@ -1428,10 +1530,10 @@ async fn breaking(
         let scope = format!("type:{}", t.key);
         let conv = conversions_of(pack, &scope, before, &local.properties, &t.properties);
         let def = upgraded_type(db, org_id, s, before, &display, pack, t, &mut ignored).await?;
-        add(
-            &t.key,
-            objects_of(db, org_id, local, &def, &conv, None).await?,
-        );
+        let found = objects_of(db, org_id, local, &def, &conv, None).await?;
+        let values = !found.is_empty() || converts(local, &def, &conv).await?;
+        add(&t.key, found);
+        types.push((local.clone(), def, values));
     }
     for (i, e) in pack.extends.iter().enumerate() {
         let Some(local) = s.object_type(&e.type_key) else {
@@ -1443,10 +1545,10 @@ async fn breaking(
             properties,
             ..local.clone()
         };
-        add(
-            &e.type_key,
-            objects_of(db, org_id, local, &def, &conv, None).await?,
-        );
+        let found = objects_of(db, org_id, local, &def, &conv, None).await?;
+        let values = !found.is_empty() || converts(local, &def, &conv).await?;
+        add(&e.type_key, found);
+        types.push((local.clone(), def, values));
     }
     for l in &pack.link_types {
         let Some(local) = s.link_type(&l.key) else {
@@ -1460,7 +1562,10 @@ async fn breaking(
             links_of(db, org_id, local, &def, &conv, None).await?,
         );
     }
-    Ok(out)
+    Ok(Upgrade {
+        breaking: out,
+        types,
+    })
 }
 
 fn shipped_properties(pack: &Pack) -> Value {
@@ -1622,6 +1727,7 @@ async fn install_extensions(
                 },
                 expected_version: Some(*version),
                 conversions,
+                plan: None,
             },
         )
         .await?;

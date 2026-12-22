@@ -119,7 +119,7 @@ fn conversion(
     })
 }
 
-fn reason_text(b: &Breaking, unit: &str) -> String {
+pub(crate) fn reason_text(b: &Breaking, unit: &str) -> String {
     let count = b.count;
     match b.reason {
         BreakReason::Unit => t!("onto-convert-unit", count: count, unit: unit),
@@ -228,7 +228,7 @@ fn RenameField(
 }
 
 #[component]
-pub(super) fn ConversionDialog(
+pub(crate) fn ConversionDialog(
     breaking: Vec<Breaking>,
     /// Properties the stored values follow.
     stored: Vec<PropertyDef>,

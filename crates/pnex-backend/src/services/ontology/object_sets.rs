@@ -107,6 +107,17 @@ pub async fn list(
     Ok((count, rows.collect::<std::result::Result<_, _>>()?))
 }
 
+/// Ids of every filter and set the caller may use.
+pub(super) async fn visible_ids(
+    db: &DatabaseConnection,
+    who: &Reader,
+) -> Result<std::collections::HashSet<String>> {
+    let sql = format!("SELECT s.id::text AS id FROM object_sets s WHERE {VISIBLE}");
+    let rows = db.query_all_raw(stmt(&sql, who.values())).await?;
+    let ids = rows.iter().map(|r| r.try_get("", "id"));
+    Ok(ids.collect::<std::result::Result<_, _>>()?)
+}
+
 /// One filter or set; 404 when the caller may not use it.
 pub async fn get(db: &DatabaseConnection, who: &Reader, id: Uuid) -> Result<ObjectSetView> {
     let mut values = who.values();

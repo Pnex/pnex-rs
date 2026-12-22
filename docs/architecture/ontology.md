@@ -1420,13 +1420,17 @@ Codé (lot ER3, 2026-12-19), pack `investigation` 3.4.0.
 Le pack livre deux flows en brouillon, un pour les personnes et un pour les organisations. Effacer
 une personne propose d'effacer ses pièces et ses noms portés.
 
-## 12. Ontologie complète (D1437–D1452)
+## 12. Ontologie complète (D1437–D1452, D1510)
 
 **Statut** : PRD du 2026-12-20. Le lot ON1 (D1437) est codé. Le lot ON2 (D1438, D1439) est codé en partie (voir « Reste à faire »). Les autres lots ne sont pas codés. L'étude `docs/journal/ontology-2026-12-20.md` liste 16 manques (E1 à E16). Shan veut les traiter tous. Un choix marqué « Shan » est pris. Le reste attend sa relecture.
 
 ### 12.1 Termes
 
 - **Conversion** : règle qui dit quoi faire des valeurs stockées quand un type change.
+- **Plan** : effet d'un changement de type, calculé avant toute écriture.
+- **Élément dépendant** : flow, règle, tableau de bord, page, application, agent, import, filtre, ensemble d'objets ou règle « Objets visibles » (D1442) qui nomme le type.
+- **Empreinte** : somme SHA-256 de ce que le plan a lu. Elle change quand une de ces choses change.
+- **Verrou** : choix de l'org qui refuse tout changement cassant d'un type.
 - **Condition d'envoi** : règle qui doit être vraie pour qu'une action parte.
 - **Écriture déclarée** : écriture d'objet ou de lien que l'action porte elle-même, sans flow.
 - **Ensemble d'objets** : objets nommés au niveau de l'org. Il est vivant (une requête D185) ou figé (une liste choisie à la main).
@@ -1509,6 +1513,39 @@ sequenceDiagram
 - Un pack livre ses conversions avec sa version, dans `conversions:`, par `type:<clé>` ou `link:<clé>`. Elles mènent aux définitions livrées, quelle que soit la version installée. Un `move` ou un `drop` ne touche que les propriétés que le pack a livrées.
 - Sans ces conversions, la montée de version est refusée avant la première écriture. `GET /packs` le dit dans `breaking`.
 - La même règle vaut pour les attributs d'un lien. Sa cardinalité et ses types de bout n'ont pas de conversion : une personne ferme d'abord les liens en trop.
+
+### D1510 — Un changement de type passe par un plan
+
+Choix de Shan (2026-12-21). Le plan complète D1437 et prépare D1449. Le serveur le calcule sans rien écrire et sans LLM. Deux calculs sur le même état donnent le même plan.
+
+```mermaid
+sequenceDiagram
+  participant P as Personne ou machine
+  participant S as Backend
+  participant B as PostgreSQL
+  P->>S: demander le plan (définition, conversions)
+  S->>B: lire le type, les valeurs et les éléments dépendants
+  S-->>P: effet, éléments, version de départ, empreinte
+  P->>S: enregistrer, avec l'empreinte
+  S->>B: refaire le plan
+  alt empreinte différente
+    S-->>P: 409 ontology-type-plan-stale
+  else même empreinte
+    S->>B: convertir et enregistrer
+  end
+```
+
+- Le plan donne le nombre d'objets, les propriétés ajoutées, retirées et modifiées, les règles du type touchées (rôle d'écriture, contenance, étape réservée à une personne), les conversions requises et les éléments dépendants.
+- Il distingue trois effets. **Cassé** : l'élément lit une propriété ou une valeur qui n'existe plus. **Modifié** : l'élément nomme ce qui change, une personne le relit. **Sans effet** : l'élément nomme le type, pas ce qui change.
+- Le code d'une fonction et les consignes d'un agent sont lus comme du texte. Leur effet est « modifié », jamais « cassé », car un texte ne prouve pas une lecture.
+- Une règle « Objets visibles » (D1442) est cassée si sa propriété part ou change de genre, ou si une valeur portée par un membre quitte la liste. Le membre ne verrait plus ces objets.
+- Le plan compte les éléments que le lecteur n'a pas le droit de voir, par effet. Il ne les nomme jamais. L'effet total en tient compte.
+- **Quand le plan est exigé** : dès que le changement casse ou modifie une valeur ou un élément. Sans empreinte, le serveur répond `ontology-type-plan-required`. Un changement sans effet passe sans plan.
+- L'empreinte porte la version de départ, la définition, les conversions, le verrou et tous les éléments dépendants, visibles ou non. Elle ne porte pas le nombre d'objets : une ingestion en cours ne périme pas un plan.
+- **Qui applique** : une personne, quand le plan exige une conversion ou casse un élément. Une machine reçoit `ontology-type-person`.
+- Une machine dépose alors une proposition `type_change` dans « À valider » (`proposals.md`, D563). La proposition garde la définition et les conversions. Le serveur refait le plan à la lecture, et la décision porte l'empreinte lue. La personne peut choisir d'autres conversions. Elle ne change pas la définition.
+- **Verrou** : un administrateur verrouille un type avec un motif. Tout plan cassant et toute conversion sont alors refusés (`ontology-type-locked`), même celui d'un pack, et la suppression du type aussi. Il n'existe aucun passe-droit. Pour passer, un administrateur retire le verrou. Les deux gestes vont au journal.
+- Un pack calcule ses propres plans. S'il casse un type verrouillé, `GET /packs` le dit dans `locked` et rien n'est écrit.
 
 ### D1438 — Une action écrit elle-même, en une transaction (E1)
 
@@ -1739,12 +1776,20 @@ Ces exigences suivent la liste du §7.
 32. Créer un objet d'un type bloqué doit être refusé. Le lire et le corriger doivent rester possibles (D1447).
 33. Un scénario ouvert ne doit produire aucun effet externe ni physique (D1448).
 34. Une fusion doit revérifier les droits et les conditions au moment où elle s'applique (D1448, D1449).
+35. Le calcul d'un plan ne doit rien écrire et ne doit appeler aucun LLM (D1510).
+36. Un changement qui casse ou modifie une valeur ou un élément doit porter l'empreinte du plan de l'état courant (D1510).
+37. Un plan doit compter les éléments que le lecteur ne peut pas voir, sans donner leur nom ni leur identifiant (D1510).
+38. Une machine ne doit pas appliquer un plan qui convertit des valeurs ou casse un élément (D1510).
+39. Un type verrouillé doit refuser tout plan cassant, venu d'une personne, d'une machine ou d'un pack (D1510).
 
 ### 12.5 Interfaces
 
 | Route (sous `/api/v1/ontology`) | Permission | Effet |
 |---|---|---|
-| `PUT /types/{key}` | `ontology.schema:write` | accepte `conversions`, répond 409 `ontology-type-breaking` |
+| `PUT /types/{key}` | `ontology.schema:write` | accepte `conversions` et `plan` (empreinte), répond 409 `ontology-type-breaking`, `ontology-type-plan-required` ou `ontology-type-plan-stale` |
+| `POST /types/{key}/plan` | `ontology.schema:write` | calcule le plan, n'écrit rien (D1510) |
+| `POST /types/{key}/propose` | `ontology.schema:write` | dépose une proposition `type_change`, répond 202 (D1510) |
+| `PUT /types/{key}/lock` | `ontology.schema:write`, une personne | verrouille ou déverrouille avec un motif (D1510) |
 | `POST /objects/{id}/actions/{key}` | `write_role` du type | rend les objets et liens modifiés |
 | `POST /objects/{id}/actions/{key}/check` | `write_role` du type | essai à blanc |
 | `POST /action-runs/{id}/undo` | auteur ou `admin` | annule (D1439) |
@@ -2113,6 +2158,13 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **D1220, rejeu** : le rejeu d'une compétence (D1138) ne connaît pas le flow d'origine. Il donne
   seulement les définitions des types que la donnée nomme.
 - **D1437** : l'unité d'une série de mesures (`series`) change sans conversion. Les points sont dans O2, pas dans l'objet.
+- **D1510** :
+  - Le plan se refait juste avant l'écriture, pas dans sa transaction. La version et les valeurs sont relues dans la transaction. Un verrou posé ou un élément créé dans cet intervalle n'est pas vu.
+  - Un type de lien n'a pas encore de plan. La règle D1437 le protège seule.
+  - Le plan ne voit pas une propriété lue à travers un lien suivi.
+  - Un type système sans propriété ajoutée par l'org n'a pas de verrou.
+  - La page Packs ne montre pas les éléments qu'une montée de version casse. Elle montre les valeurs et les verrous.
+  - Le serveur lit tous les documents de l'org à chaque plan. Au-delà de quelques milliers, il faut un index des types nommés.
 - **D1438** : restent la condition qui compare la personne à l'objet (après D1442), la saisie des attributs d'un lien dans l'éditeur d'actions, et les modes `autonomous`, `validator` et `chain` pour une machine (D563). Un lien inconnu dans `writes` n'est vu qu'au moment de l'action, car un pack écrit ses types avant ses liens.
 - **D1442** : reste « voir comme cette personne ». Le rappel des objets en retard (`processes::remind_late`, en cours sur une autre branche) doit appliquer la politique à chaque destinataire, dans le compte comme dans le titre.
 - **Ontologie complète** : lots ON3 à ON7 (§12.2) et choix de Shan (§12.6). Chaque nouveau terme

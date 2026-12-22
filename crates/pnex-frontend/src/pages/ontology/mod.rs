@@ -7,7 +7,7 @@
 mod actions_editor;
 mod chart;
 mod compare;
-mod conversions;
+pub(crate) mod conversions;
 mod counts;
 mod explore;
 mod export;

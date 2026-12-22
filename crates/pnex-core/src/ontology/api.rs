@@ -35,6 +35,9 @@ pub struct ObjectTypeView {
     /// Live objects of the type in the org.
     #[serde(default)]
     pub object_count: i64,
+    /// The org refuses any breaking change of the type (D1510).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lock: Option<super::type_plan::TypeLock>,
 }
 
 /// Who decides when an agent or a flow makes one declared transition (D563,
@@ -167,6 +170,9 @@ pub struct ObjectTypeInput {
     /// What becomes of the stored values the new definition refuses (D1437).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub conversions: Vec<super::conversion::Conversion>,
+    /// Fingerprint of the plan that was read (D1510): asked when the change has an effect.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plan: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -1300,6 +1306,10 @@ pub struct PackView {
     /// without saying what becomes of them: upgrading is refused (D1437).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub breaking: Vec<super::conversion::Breaking>,
+    /// Locked types the pack's version would break: upgrading is refused until the lock is
+    /// removed (D1510).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub locked: Vec<super::type_plan::LockedType>,
 }
 
 /// `POST /ontology/packs/{key}/take`: the pack's version of functions,

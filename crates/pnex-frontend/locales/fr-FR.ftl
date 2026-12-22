@@ -5246,6 +5246,10 @@ err-ontology-type-in-use = Ce type est encore utilisé (objets actifs, référen
 err-ontology-asks-full = { $cap } actions demandées par ce compte attendent déjà une personne. Décidez-les dans À valider, puis demandez à nouveau.
 err-ontology-set-in-use = Cet ensemble d'objets est encore utilisé par { $names }. Choisissez-y un autre ensemble, ou retirez ce choix, puis supprimez-le.
 err-ontology-type-breaking = Ce changement rendrait fausses des valeurs enregistrées : { $properties }. Dites ce qu'elles deviennent, puis enregistrez de nouveau.
+err-ontology-type-plan-required = Ce changement a un effet : lisez-le avant de l'appliquer.
+err-ontology-type-plan-stale = Quelque chose a changé depuis votre lecture. Relisez l'effet du changement, puis appliquez-le.
+err-ontology-type-person = Seule une personne applique ce changement : il convertit des valeurs ou casse un élément qui dépend du type.
+err-ontology-type-locked = Type verrouillé par l'organisation : { $types }. Motif : { $reason }. Déverrouillez-le d'abord sur la page du type.
 err-ontology-write-forbidden = Votre rôle ne permet pas de modifier les objets de ce type.
 err-ontology-system-read-only = Les types et objets système se modifient depuis leur page dédiée (appareils, médias, flows…).
 err-ontology-link-not-allowed = Ce type de lien ne relie pas des objets de ces types.
@@ -5712,7 +5716,60 @@ onto-convert-map = Renommer les valeurs
 onto-convert-map-value = { $value } devient
 onto-convert-drop = Retirer les valeurs refusées
 onto-convert-history = L'historique de chaque objet garde ses valeurs d'avant.
-onto-convert-save = Convertir et enregistrer
+onto-convert-save = Voir l'effet du changement
+onto-plan-title = Effet du changement
+onto-plan-apply = Appliquer le changement
+onto-plan-objects = Objets du type
+onto-plan-added = Ajouté
+onto-plan-removed = Retiré
+onto-plan-modified = Modifié
+onto-plan-rules = Règles du type
+onto-plan-rule-other = Autres règles du type
+onto-plan-rule-person = Étape réservée à une personne
+onto-plan-broken = { $count ->
+    [one] 1 élément cassé
+   *[other] { $count } éléments cassés
+}
+onto-plan-changed = { $count ->
+    [one] 1 élément à relire
+   *[other] { $count } éléments à relire
+}
+onto-plan-none = { $count ->
+    [one] 1 élément sans effet
+   *[other] { $count } éléments sans effet
+}
+onto-plan-hidden = { $count ->
+    [one] 1 élément que vous n'avez pas le droit de voir
+   *[other] { $count } éléments que vous n'avez pas le droit de voir
+}
+onto-plan-limits = PneX lit le code et les consignes comme du texte : une propriété citée y est « à relire », jamais « cassée ». Il ne suit pas les propriétés lues à travers un lien.
+onto-plan-unresolved = Valeurs enregistrées sans conversion
+onto-plan-conversions = Conversions des valeurs enregistrées
+onto-plan-correct = Choisir les conversions
+onto-plan-conv-cast = { $property } : convertir dans le nouveau genre
+onto-plan-conv-move = { $property } : déplacer vers { $to }
+onto-plan-conv-fill = { $property } : remplir avec { $value }
+onto-plan-conv-drop = { $property } : retirer les valeurs refusées
+onto-plan-conv-map = { $property } : renommer { $values }
+onto-plan-conv-scale = { $property } : multiplier par { $factor }
+onto-plan-conv-keep = { $property } : garder les nombres
+onto-plan-kind-flow = Flow déployé
+onto-plan-kind-rule = Règle
+onto-plan-kind-dashboard = Tableau de bord
+onto-plan-kind-page = Page
+onto-plan-kind-app = Application
+onto-plan-kind-agent = Agent
+onto-plan-kind-import = Import
+onto-plan-kind-set = Filtre ou ensemble d'objets
+onto-lock = Verrouiller
+onto-unlock = Déverrouiller
+onto-lock-title = Verrouiller le type
+onto-unlock-title = Déverrouiller le type
+onto-lock-reason = Motif
+onto-lock-help = Un type verrouillé refuse tout changement qui casse des valeurs ou un élément qui en dépend, même venu d'un pack. Le motif va au journal de l'organisation.
+onto-lock-by = Verrouillé par { $by }, { $at }
+onto-lock-at = Verrouillé, { $at }
+onto-pack-locked = Mise à niveau impossible : elle casserait un type verrouillé ({ $types }). Déverrouillez-le d'abord sur sa page.
 onto-pack-take = reprendre la version du pack
 onto-pack-taken = { $name } reprend la version du pack ; votre version reste dans son historique. Un flow la prend à son prochain déploiement.
 onto-pack-taken-import = { $name } reprend la version du pack ; la vôtre reste dans son historique, et sa récurrence reste la vôtre.
@@ -5882,6 +5939,8 @@ ai-trace-ontology-object-saved = objet « { $title } » v{ $version }
 ai-trace-ontology-link-opened = lien ouvert : { $source } —{ $link }→ { $target }
 ai-trace-ontology-link-closed = lien fermé : { $source } —{ $link }→ { $target }
 ai-trace-ontology-type-saved = type { $key } v{ $version }
+ai-trace-ontology-type-proposed = changement du type { $key } proposé
+ai-trace-ontology-type-planned = effet du changement du type { $key } calculé
 ## Pages (pages.md #21)
 nav-docs = Pages
 docs-title = Pages
@@ -8971,6 +9030,7 @@ proposals-kind-manifest_apply = Fichiers YAML d'une machine
 proposals-kind-detection_rule_update = Règle de détection changée à la source
 proposals-kind-detection_exception = Exception à une règle de détection
 proposals-kind-action_run = Action sur un objet
+proposals-kind-type_change = Changement d'un type d'objet
 proposals-action-plan = Ce que cette action ferait maintenant
 proposals-origin-filter = Seulement les propositions de { $origin }.
 agents-field-level = Niveau

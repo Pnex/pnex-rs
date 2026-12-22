@@ -37,6 +37,41 @@ pub async fn update_type(key: &str, input: &ObjectTypeInput) -> Result<ObjectTyp
     .await
 }
 
+pub async fn get_type(key: &str) -> Result<ObjectTypeView, ApiError> {
+    client::request(
+        Method::GET,
+        &format!("{BASE}/types/{}", urlencode(key)),
+        None,
+    )
+    .await
+}
+
+/// What saving `input` would do (D1510); writes nothing.
+pub async fn plan_type(
+    key: &str,
+    input: &ObjectTypeInput,
+) -> Result<pnex_core::ontology::type_plan::TypePlan, ApiError> {
+    client::request(
+        Method::POST,
+        &format!("{BASE}/types/{}/plan", urlencode(key)),
+        body(input),
+    )
+    .await
+}
+
+pub async fn lock_type(key: &str, locked: bool, reason: &str) -> Result<ObjectTypeView, ApiError> {
+    let input = pnex_core::ontology::type_plan::TypeLockInput {
+        locked,
+        reason: reason.to_string(),
+    };
+    client::request(
+        Method::PUT,
+        &format!("{BASE}/types/{}/lock", urlencode(key)),
+        body(&input),
+    )
+    .await
+}
+
 pub async fn delete_type(key: &str) -> Result<Option<()>, ApiError> {
     client::request_opt(
         Method::DELETE,
