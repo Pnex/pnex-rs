@@ -32,7 +32,7 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 anyhow = "1"
 # Same package and version as pnex-flow-core: two QuickJS C engines in one binary do not link.
-rquickjs = { version = "0.12.2", default-features = false, features = ["futures"] }
+rquickjs = { version = "0.15.0", default-features = false, features = ["futures"] }
 tokio = { version = "1", default-features = false, features = ["rt-multi-thread", "macros", "signal", "time", "fs", "sync", "process", "io-util"] }
 log = "0.4"
 # Hash of the tabs (reload diff) and of the artifact (flow_rev process health).

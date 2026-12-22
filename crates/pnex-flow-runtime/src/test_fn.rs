@@ -156,6 +156,7 @@ async fn exec_js(
             Ok::<Option<String>, rquickjs::Error>(res)
         })
         .await
+        .map_err(|e| anyhow::anyhow!("JS execution: {e}"))?
         .map_err(|e| anyhow::anyhow!("JS execution: {e}"))?;
 
     let parsed: serde_json::Value = match result {

@@ -5,9 +5,9 @@
 - **Source** : notre moteur de flow compatible Node-RED en Rust, <https://github.com/Pnex/pnex-flow>.
   C'est un hard fork d'EdgeLinkd (<https://github.com/oldrev/edgelinkd>) : il suit les versions de
   Node-RED, sans synchronisation ni PR avec EdgeLinkd.
-- **Version épinglée** : le **tag `v5.0.10-beta.3`** (SHA `d25d3d000975bfc7af48c18175f77d14aaef5d9c`),
-  compatible avec Node-RED 5.0.10. Le numéro de version est celui de Node-RED. On épingle un tag de
-  release.
+- **Version épinglée** : le commit `1af107e` de `main` (version `5.0.12-beta.1`, sans tag), compatible
+  avec Node-RED 5.0.12. Il porte `rquickjs` 0.15 (RUSTSEC-2026-0709). Le numéro de version est celui de
+  Node-RED. On épingle un tag de release : le tag de cette version reste à poser.
 - **Licence** : Apache-2.0 (`vendor/pnex-flow/LICENSE` et `NOTICE`), Copyright Li Wei and other
   contributors, et PNeX contributors. Le code garde sa licence (workspace : MIT).
 - **Comportements dont la plateforme dépend** (à garder à chaque mise à jour) :
