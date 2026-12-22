@@ -273,6 +273,16 @@ const KEYS: &[&str] = &[
     "cpu",
     "memory",
     "ephemeral-storage",
+    "clusterIP",
+    "ports",
+    "port",
+    "targetPort",
+    "nodePort",
+    "protocol",
+    "loadBalancer",
+    "ingress",
+    "ip",
+    "hostname",
 ];
 
 struct Pruned;
@@ -472,6 +482,11 @@ fn row(resource: Resource, o: &Value) -> Value {
             "name": meta["name"], "phase": status["phase"],
             "size": status["capacity"]["storage"], "class": spec["storageClassName"],
         }),
+        // Not its selector: label keys are free text, which the pruning drops.
+        Resource::Services => json!({
+            "name": meta["name"], "type": spec["type"], "cluster_ip": spec["clusterIP"],
+            "ports": spec["ports"], "external": status["loadBalancer"]["ingress"],
+        }),
     }
 }
 
@@ -503,6 +518,7 @@ fn path_of(resource: Resource, namespace: &str) -> String {
         Resource::Pods => ("api/v1", "pods"),
         Resource::Events => ("api/v1", "events"),
         Resource::PersistentVolumeClaims => ("api/v1", "persistentvolumeclaims"),
+        Resource::Services => ("api/v1", "services"),
         Resource::Deployments => ("apis/apps/v1", "deployments"),
         Resource::StatefulSets => ("apis/apps/v1", "statefulsets"),
         Resource::DaemonSets => ("apis/apps/v1", "daemonsets"),
@@ -860,6 +876,13 @@ mod tests {
                 Resource::PersistentVolumeClaims,
                 json!({ "metadata": meta, "spec": { "storageClassName": "c" },
                     "status": { "phase": "Bound", "capacity": { "storage": "1Gi" } } }),
+            ),
+            (
+                Resource::Services,
+                json!({ "metadata": meta, "spec": { "type": "LoadBalancer", "clusterIP": "10.0.0.1",
+                    "ports": [{ "name": "http", "port": 80, "targetPort": "web",
+                        "nodePort": 30080, "protocol": "TCP" }] },
+                    "status": { "loadBalancer": { "ingress": [{ "ip": "1.2.3.4" }] } } }),
             ),
         ];
         for (resource, whole) in cases {

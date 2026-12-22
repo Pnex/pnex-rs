@@ -720,7 +720,7 @@ Le débogage par conteneur éphémère (`kubectl debug`) est écarté (choix de 
 
 | Genre | Rend | Ne rend jamais |
 |---|---|---|
-| `k8s.list` | Pods, événements, déploiements, travaux, tâches planifiées, volumes : état, dernier code de sortie, motif (`OOMKilled`), images, limites | Variables d'environnement, Secrets, ConfigMaps |
+| `k8s.list` | Pods, événements, déploiements, travaux, tâches planifiées, volumes, services : état, dernier code de sortie, motif (`OOMKilled`), images, limites, type, ports et adresses d'un service | Variables d'environnement, Secrets, ConfigMaps |
 | `k8s.logs` | Dernières lignes d'un groupe de pods, ou celles du conteneur mort (`previous: true`) | Un fichier du pod |
 
 Le chart déduit le `Role` de chaque namespace des actions de la politique. Sans action Kubernetes, le pod n'a ni compte de service ni jeton.

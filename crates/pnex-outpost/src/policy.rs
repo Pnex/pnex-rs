@@ -485,6 +485,7 @@ pub enum Resource {
     Jobs,
     CronJobs,
     PersistentVolumeClaims,
+    Services,
 }
 
 impl Resource {
@@ -499,6 +500,7 @@ impl Resource {
             Self::Jobs => "Job",
             Self::CronJobs => "CronJob",
             Self::PersistentVolumeClaims => "PersistentVolumeClaim",
+            Self::Services => "Service",
         }
     }
 }
