@@ -3,7 +3,10 @@ use std::collections::BTreeMap;
 use super::helpers::*;
 use super::*;
 
-use crate::components::ui::FIELD_LABEL;
+use crate::components::modal::{Modal, MODAL_FOOTER};
+use crate::components::ui::{BTN_PRIMARY, BTN_SECONDARY, FIELD_LABEL};
+use crate::pages::pipelines::connectors::CopyField;
+use crate::state::toasts;
 use pnex_core::flow_api::{ApiInConfig, ApiMethod, ApiOutConfig, CallMode, ROUTE_PREFIX};
 
 // ─────────────── api-in / api-out (business-automation.md D1417) ───────────────
@@ -158,6 +161,74 @@ pub(super) fn ApiInForm(mut cx: EditorCx, initial: ApiInConfig, can_write: bool)
                 onchange: move |_| save(),
             }
             p { class: "text-xs text-gray-500", {t!("flows-api-in-callers-help")} }
+            if crate::state::access::can("flows:expose") {
+                CallbackKeyRenew {}
+            }
+        }
+    }
+}
+
+/// The callback key just made, shown once by the editor (D1425).
+#[derive(Clone, Copy)]
+pub(crate) struct CallbackKeyShown {
+    pub flow_id: i64,
+    pub key: Signal<Option<String>>,
+}
+
+#[component]
+fn CallbackKeyRenew() -> Element {
+    let CallbackKeyShown {
+        flow_id,
+        key: mut shown,
+    } = use_context::<CallbackKeyShown>();
+    let mut busy = use_signal(|| false);
+    let renew = move |_| {
+        busy.set(true);
+        spawn(async move {
+            match crate::api::flows::renew_callback_key(flow_id).await {
+                Ok(k) => shown.set(Some(k)),
+                Err(e) => toasts::error(e),
+            }
+            busy.set(false);
+        });
+    };
+    rsx! {
+        p { class: "text-xs text-gray-500", {t!("flows-api-in-callback-help")} }
+        button {
+            r#type: "button",
+            class: BTN_SECONDARY,
+            "data-testid": "api-in-callback-renew",
+            disabled: busy(),
+            onclick: renew,
+            {t!("flows-api-in-callback-renew")}
+        }
+    }
+}
+
+/// The callback key of the flow: shown this once.
+#[component]
+pub(crate) fn CallbackKeyModal(secret: String, on_close: EventHandler<()>) -> Element {
+    rsx! {
+        Modal {
+            title: t!("flows-callback-key-title").to_string(),
+            max_width: "max-w-lg".to_string(),
+            on_close: move |_| on_close.call(()),
+            div { class: "space-y-4",
+                p { class: "text-sm text-ink", {t!("flows-callback-key-once")} }
+                CopyField {
+                    id: "flow-callback-key",
+                    label: t!("flows-callback-key").to_string(),
+                    value: secret,
+                }
+                div { class: MODAL_FOOTER,
+                    button {
+                        r#type: "button",
+                        class: BTN_PRIMARY,
+                        onclick: move |_| on_close.call(()),
+                        {t!("flows-callback-key-done")}
+                    }
+                }
+            }
         }
     }
 }

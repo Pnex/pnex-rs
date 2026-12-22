@@ -1077,6 +1077,13 @@ async fn flow_ontology_upsert(
         return Ok(r);
     }
     let r = crate::services::ontology::flow_nodes::upsert(&ctx.db, &req).await;
+    if let Ok(pnex_core::ontology::flow::FlowUpsertAck {
+        proposal_id: Some(p),
+        ..
+    }) = &r
+    {
+        hold_run(&ctx, &req.node, p).await?;
+    }
     ontology_reply(req.node.org_id, r)
 }
 
@@ -1312,7 +1319,28 @@ async fn flow_ontology_link(
         return Ok(r);
     }
     let r = crate::services::ontology::flow_nodes::link(&ctx.db, &req).await;
+    if let Some(p) = r.as_ref().ok().and_then(|v| v["proposal_id"].as_str()) {
+        hold_run(&ctx, &req.node, p).await?;
+    }
     ontology_reply(req.node.org_id, r)
+}
+
+/// A write of a run became a proposal: the run waits for its decision (D1424).
+async fn hold_run(
+    ctx: &AppContext,
+    node: &pnex_core::ontology::flow::FlowNodeRef,
+    proposal: &str,
+) -> Result<()> {
+    if node.run_id.is_none() {
+        return Ok(());
+    }
+    let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
+    crate::services::flow_runs::hold(&ctx.db, valkey, node, proposal)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = %e, "exposed flow run not held for its proposal");
+            Error::InternalServerError
+        })
 }
 
 async fn flow_ontology_match(

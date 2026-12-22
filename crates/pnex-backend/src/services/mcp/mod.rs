@@ -40,6 +40,7 @@ const REDACTED: &[&str] = &[
     "access_token",
     "api_key",
     "auth_secret",
+    "callback_key",
     "device_token",
     "encryption_key",
     "id_token",

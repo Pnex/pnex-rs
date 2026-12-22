@@ -108,6 +108,12 @@ pub fn FlowEditor(
     // saved by someone else, if any.
     let seen_deployed = use_signal(|| None::<Option<i64>>);
     let mut remote_version = use_signal(|| None::<i64>);
+    // The callback key of an exposed flow, shown once (D1425).
+    let mut callback_key = use_context_provider(|| inspector::CallbackKeyShown {
+        flow_id,
+        key: Signal::new(None),
+    })
+    .key;
     let mut deploy = runtime::deploy_action(
         flow_id,
         saved_version,
@@ -116,6 +122,7 @@ pub fn FlowEditor(
         reload_meta,
         propose_deploy,
         on_changed,
+        callback_key,
     );
 
     // --- Runtime controls (Stop / Start / Restart) ---
@@ -556,6 +563,9 @@ pub fn FlowEditor(
                     }
                 }
             }
+        }
+        if let Some(secret) = callback_key() {
+            inspector::CallbackKeyModal { secret, on_close: move |_| callback_key.set(None) }
         }
         if let Some((from, port, to, pin)) = pending_wire() {
             ConfirmDialog {

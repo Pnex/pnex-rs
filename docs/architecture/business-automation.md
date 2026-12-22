@@ -200,10 +200,21 @@ stateDiagram-v2
   running --> failed
   queued --> cancelled
   running --> cancelled
-  waiting_human --> cancelled
 ```
 
-En `waiting_human`, le run donne l'id de la proposition, son `assignee` et son `due_at`. L'appelant lit la suite par `GET /runs/{id}`, ou en direct par le flux SSE `GET /runs/{id}/events`. Il peut aussi donner une `callback_url` à l'appel : PNeX y envoie un callback signé (HMAC).
+**Attente.** Un nœud `object_upsert` ou `link_upsert` d'un run peut faire une proposition : option `propose`, ou transition à approbation. Le run passe alors en `waiting_human`. Les nœuds suivants du même passage n'agissent plus, car le run n'est plus vivant. En `waiting_human`, le run donne l'id de la proposition, son `assignee_kind` et son `due_at`. Il ne dit jamais qui décide.
+
+**Reprise.** La proposition acceptée fait l'écriture. Puis le même message revient à `api_in` dans les 15 s, avec le même `msg.run_id` et `msg.decision` (`proposal_id`, `status`, `reason`). Le flow doit aiguiller sur `msg.decision` : ce message saute le nœud d'écriture, sinon il propose de nouveau. Une proposition rejetée ou expirée fait échouer le run (`proposal rejected`, `proposal expired`). Une proposition déjà acceptée par une règle fait reprendre le run tout de suite.
+
+**Suivi.** L'appelant lit la suite par `GET /runs/{id}`, ou en direct par le flux SSE `GET /runs/{id}/events`. Le flux envoie un évènement `run` à chaque changement d'état. Il se ferme quand le run est fini, ou après 10 minutes.
+
+**Callback.** L'appelant peut donner l'en-tête `Callback-Url` à l'appel. PNeX y envoie le run à chaque état qu'il n'a pas encore envoyé : `waiting_human`, puis l'état final. Le corps est celui de `GET /runs/{id}`. Ces règles s'appliquent :
+
+- L'adresse est en `http` ou `https`, sans identifiants, de 2048 caractères au plus. Sinon, l'appel répond `422` sur `header.callback-url`.
+- La garde de sortie (R8) vérifie l'adresse à l'appel, puis à chaque essai.
+- La signature est dans `x-pnex-signature` : `sha256=<hex>`, HMAC-SHA256 de `<x-pnex-timestamp>.<corps>`. C'est la forme des webhooks de notification.
+- La clé est propre à chaque flow exposé. Le premier déploiement la crée dans le coffre de l'org et la montre une fois. Un admin la renouvelle dans l'inspecteur de `api_in` (`flows:expose`). L'ancienne clé cesse tout de suite.
+- Un échec réessaie 8 fois au plus, après 30 s, puis un délai qui double. Une adresse refusée par la garde ne réessaie pas.
 
 ### 3.7 Kits FDE
 
@@ -439,7 +450,7 @@ spec:
 | BA-L1 | **Codé** : `by` sur une transition (D1411), mode par transition en réglage de l'org (D1412) : automatique, une personne, agent validateur en première étape, chaîne. Reste : champs `agent`, `flow`, `due` et `escalate_to` | D1062 |
 | BA-L2 | **Codé** (2026-12-21) : `states` et `include_pipelines` sur `ontology_trigger` (D1413, D1414) | BA-L0 |
 | BA-L3 | **Codé** (2026-12-21) : processus de l'ordre de travail dans le pack Maintenance 1.13.0 (§3.11) | BA-L1, BA-L2 |
-| BA-L4 | **Étape 1 codée** (2026-12-22) : nœuds `api_in` et `api_out`, table `flow_runs`, modes, `GET /runs/{id}`, `Idempotency-Key`, `422`, nœuds permis, droits de l'appelant. Reste l'étape 2 (`waiting_human`, callback signé, flux SSE) et l'étape 3 (`run_as` compte de service, « Exposer cette requête », OpenAPI de l'org). Limites de l'étape 1 : un run `async` sans réponse reste `running`, et les exigences 7 et 8 ne sont pas codées | BA-L0 |
+| BA-L4 | **Étapes 1 et 2 codées** (2026-12-22) : nœuds `api_in` et `api_out`, table `flow_runs`, modes, `GET /runs/{id}`, `Idempotency-Key`, `422`, nœuds permis, droits de l'appelant, `waiting_human` et reprise par `api_in`, callback signé par une clé de flow, flux SSE. Reste l'étape 3 (`run_as` compte de service, « Exposer cette requête », OpenAPI de l'org). Limites de l'étape 1 : un run `async` sans réponse reste `running`, et les exigences 7 et 8 ne sont pas codées | BA-L0 |
 | BA-L4b | Raccourcis modèle et agent, nœud agent à périmètre d'ontologie | BA-L4 |
 | BA-L5 | **Codé** (2026-12-20), avant BA-L2 au choix de Shan : vue processus, manifeste `Process`, délai par état (D1480–D1482), puis rappel d'un retard et objets d'un état en un clic (D1483, 2026-12-21) | BA-L1 |
 | BA-L6 | Kits P1–P3 de `hub.md` et ontologie commune | BA-L3 |

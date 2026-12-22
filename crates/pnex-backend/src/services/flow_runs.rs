@@ -1,5 +1,6 @@
 //! Runs of exposed flows (business-automation.md §3.4–3.6): the call that starts one, its
-//! wait, its answer, and the caller whose rights its nodes use (D1422).
+//! wait, its answer, and the caller whose rights its nodes use (D1422). A run that made a
+//! proposal waits for the person who decides it, and its caller hears of it (D1424, D1425).
 
 use std::collections::BTreeMap;
 use std::time::Duration;
@@ -17,6 +18,7 @@ use uuid::Uuid;
 use crate::services::db_lock::{ns, xact_lock};
 use crate::services::flow_events;
 use crate::services::ontology::flow_nodes::{deployed, NodeError};
+use crate::services::secrets::Keyring;
 
 /// An idempotency key gives the same run for this long (requirement 2).
 const IDEMPOTENT: &str = "24 hours";
@@ -111,6 +113,70 @@ pub struct Run {
     pub error: Option<String>,
     pub created_at: chrono::DateTime<chrono::FixedOffset>,
     pub finished_at: Option<chrono::DateTime<chrono::FixedOffset>>,
+    /// Set while the run waits for a person.
+    pub waiting: Option<Waiting>,
+}
+
+/// The proposal a run waits for, as its caller may see it: never who the person is.
+#[derive(Debug, Clone)]
+pub struct Waiting {
+    pub proposal_id: Uuid,
+    /// `user`, `team`, `role` or `agent`; none means any member who may decide.
+    pub assignee_kind: Option<String>,
+    pub due_at: Option<chrono::DateTime<chrono::FixedOffset>>,
+}
+
+/// A run of an exposed flow, as its caller reads it.
+#[derive(Debug, Clone, serde::Serialize, utoipa::ToSchema)]
+pub struct FlowRunView {
+    #[schema(format = "uuid")]
+    pub id: String,
+    pub flow_id: i64,
+    pub status: RunStatus,
+    /// The answer of `api_out`, once the run succeeded.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub output: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+    /// The proposal the run waits for, while it is `waiting_human`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub proposal: Option<FlowRunProposal>,
+    #[schema(format = "date-time")]
+    pub created_at: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(format = "date-time")]
+    pub finished_at: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, utoipa::ToSchema)]
+pub struct FlowRunProposal {
+    #[schema(format = "uuid")]
+    pub id: String,
+    /// `user`, `team`, `role` or `agent`; absent when any member who may decide can.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub assignee_kind: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(format = "date-time")]
+    pub due_at: Option<String>,
+}
+
+impl From<&Run> for FlowRunView {
+    fn from(r: &Run) -> Self {
+        Self {
+            id: r.id.to_string(),
+            flow_id: r.flow_id,
+            status: r.status,
+            output: r.output.clone(),
+            error: r.error.clone(),
+            proposal: r.waiting.as_ref().map(|w| FlowRunProposal {
+                id: w.proposal_id.to_string(),
+                assignee_kind: w.assignee_kind.clone(),
+                due_at: w.due_at.map(|t| t.to_rfc3339()),
+            }),
+            created_at: r.created_at.to_rfc3339(),
+            finished_at: r.finished_at.map(|t| t.to_rfc3339()),
+        }
+    }
 }
 
 const RUN_COLUMNS: &str = "id, flow_id, caller_id, status, output, error, created_at, finished_at";
@@ -126,18 +192,42 @@ fn run_of(row: &sea_orm::QueryResult) -> Result<Run, DbErr> {
         error: row.try_get("", "error")?,
         created_at: row.try_get("", "created_at")?,
         finished_at: row.try_get("", "finished_at")?,
+        waiting: None,
     })
 }
 
 pub async fn get(db: &impl ConnectionTrait, org_id: i64, id: Uuid) -> Result<Option<Run>, DbErr> {
-    db.query_one_raw(stmt(
-        &format!("SELECT {RUN_COLUMNS} FROM flow_runs WHERE id = $1 AND org_id = $2"),
-        vec![id.into(), org_id.into()],
-    ))
-    .await?
-    .as_ref()
-    .map(run_of)
-    .transpose()
+    let Some(mut run) = db
+        .query_one_raw(stmt(
+            &format!("SELECT {RUN_COLUMNS} FROM flow_runs WHERE id = $1 AND org_id = $2"),
+            vec![id.into(), org_id.into()],
+        ))
+        .await?
+        .as_ref()
+        .map(run_of)
+        .transpose()?
+    else {
+        return Ok(None);
+    };
+    if run.status == RunStatus::WaitingHuman {
+        let row = db
+            .query_one_raw(stmt(
+                "SELECT p.id, p.assignee_kind, p.due_at FROM flow_runs r \
+                 JOIN proposals p ON p.id = r.proposal_id WHERE r.id = $1",
+                vec![id.into()],
+            ))
+            .await?;
+        run.waiting = row
+            .map(|r| -> Result<Waiting, DbErr> {
+                Ok(Waiting {
+                    proposal_id: r.try_get("", "id")?,
+                    assignee_kind: r.try_get("", "assignee_kind")?,
+                    due_at: r.try_get("", "due_at")?,
+                })
+            })
+            .transpose()?;
+    }
+    Ok(Some(run))
 }
 
 /// Starts a run and hands its call to the flow, in one transaction. With an idempotency
@@ -150,6 +240,7 @@ pub async fn start(
     exposure: &Exposure,
     input: Map<String, Value>,
     idempotency_key: Option<&str>,
+    callback_url: Option<&str>,
 ) -> Result<Run, DbErr> {
     let txn = db.begin().await?;
     if let Some(key) = idempotency_key {
@@ -166,9 +257,11 @@ pub async fn start(
             ))
             .await?;
         if let Some(row) = found {
-            let run = run_of(&row)?;
+            let id = run_of(&row)?.id;
             txn.commit().await?;
-            return Ok(run);
+            return get(db, org_id, id)
+                .await?
+                .ok_or(DbErr::RecordNotFound(id.to_string()));
         }
     }
     let id = Uuid::new_v4();
@@ -176,7 +269,8 @@ pub async fn start(
         .query_one_raw(stmt(
             &format!(
                 "INSERT INTO flow_runs (id, org_id, flow_id, version, node_id, caller_id, status, \
-                   input, idempotency_key) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) \
+                   input, idempotency_key, callback_url) \
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) \
                  RETURNING {RUN_COLUMNS}"
             ),
             vec![
@@ -189,6 +283,7 @@ pub async fn start(
                 RunStatus::Queued.as_str().into(),
                 Value::Object(input.clone()).into(),
                 idempotency_key.map(str::to_string).into(),
+                callback_url.map(str::to_string).into(),
             ],
         ))
         .await?
@@ -198,6 +293,7 @@ pub async fn start(
         flow_id: exposure.flow_id,
         node_id: exposure.node_id.clone(),
         input,
+        decision: None,
     };
     flow_events::record(&txn, org_id, flow_events::API_CALL, &event).await?;
     txn.commit().await?;
@@ -215,7 +311,9 @@ pub async fn wait(
     let until = tokio::time::Instant::now() + timeout;
     loop {
         let run = get(db, org_id, id).await?;
-        if run.as_ref().is_none_or(|r| r.status.is_over()) || tokio::time::Instant::now() >= until {
+        // A run that waits for a person answers at once: nobody decides within a call.
+        let settled = |r: &Run| r.status.is_over() || r.status == RunStatus::WaitingHuman;
+        if run.as_ref().is_none_or(settled) || tokio::time::Instant::now() >= until {
             return Ok(run);
         }
         // shortcut: polls the row; wake on a Valkey channel if many calls wait at once.
@@ -245,6 +343,244 @@ pub async fn mark_running(db: &impl ConnectionTrait, ids: Vec<Uuid>) -> Result<(
     ))
     .await?;
     Ok(())
+}
+
+/// A node of a run made `proposal`: the run waits for the person who decides it (D1424).
+/// The proposal row is locked first, so a decision made at the same moment is never missed.
+pub async fn hold(
+    db: &DatabaseConnection,
+    valkey: Option<ConnectionManager>,
+    node: &FlowNodeRef,
+    proposal: &str,
+) -> Result<(), DbErr> {
+    let run = node.run_id.as_deref().and_then(|r| Uuid::parse_str(r).ok());
+    let (Some(run), Ok(proposal)) = (run, Uuid::parse_str(proposal)) else {
+        return Ok(());
+    };
+    let txn = db.begin().await?;
+    txn.execute_raw(stmt(
+        "SELECT 1 FROM proposals WHERE id = $1 AND org_id = $2 FOR UPDATE",
+        vec![proposal.into(), node.org_id.into()],
+    ))
+    .await?;
+    let held = txn
+        .execute_raw(stmt(
+            "UPDATE flow_runs SET status = 'waiting_human', proposal_id = $1 \
+             WHERE id = $2 AND org_id = $3 AND flow_id = $4 AND status IN ('queued', 'running')",
+            vec![
+                proposal.into(),
+                run.into(),
+                node.org_id.into(),
+                node.flow_id.into(),
+            ],
+        ))
+        .await?
+        .rows_affected();
+    // Decided already (a rule that accepts, a quick validator): the run resumes now.
+    txn.execute_raw(stmt(
+        "SELECT pnex_flow_runs_decided(ARRAY[$1]::uuid[])",
+        vec![proposal.into()],
+    ))
+    .await?;
+    txn.commit().await?;
+    if held > 0 {
+        flow_events::publish(db, valkey, node.org_id).await?;
+    }
+    Ok(())
+}
+
+/// Tries of one callback before PNeX stops: about four hours with the backoff.
+const CALLBACK_TRIES: i32 = 8;
+const CALLBACK_BATCH: i64 = 20;
+
+/// Sends the callbacks that are due: one per state a caller has not heard of yet, signed
+/// with the key of the flow. A failure tries again later, a refused address never.
+pub async fn send_callbacks(db: &DatabaseConnection, ring: &Keyring) -> Result<usize, DbErr> {
+    // The claim moves the next try forward: another pod skips these rows meanwhile.
+    let rows = db
+        .query_all_raw(stmt(
+            "UPDATE flow_runs r SET callback_next_at = now() + interval '5 minutes' \
+             FROM (SELECT id FROM flow_runs WHERE callback_url IS NOT NULL \
+                     AND callback_sent IS DISTINCT FROM status \
+                     AND status NOT IN ('queued', 'running') AND callback_attempts < $1 \
+                     AND (callback_next_at IS NULL OR callback_next_at <= now()) \
+                   ORDER BY callback_next_at NULLS FIRST LIMIT $2 FOR UPDATE SKIP LOCKED) w \
+             WHERE r.id = w.id \
+             RETURNING r.id, r.org_id, r.status, r.callback_url, r.callback_attempts, \
+               (SELECT f.callback_secret_id FROM flows f WHERE f.id = r.flow_id) AS secret_id",
+            vec![CALLBACK_TRIES.into(), CALLBACK_BATCH.into()],
+        ))
+        .await?;
+    let client = pnex_core::egress::guarded(reqwest::Client::builder())
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(Duration::from_secs(10))
+        .build()
+        .map_err(|e| DbErr::Custom(e.to_string()))?;
+    let mut sent = 0;
+    for row in &rows {
+        let id: Uuid = row.try_get("", "id")?;
+        let org_id: i64 = row.try_get("", "org_id")?;
+        let status: String = row.try_get("", "status")?;
+        let url: String = row.try_get("", "callback_url")?;
+        let attempts: i32 = row.try_get("", "callback_attempts")?;
+        let secret: Option<Uuid> = row.try_get("", "secret_id")?;
+        let Some(run) = get(db, org_id, id).await? else {
+            continue;
+        };
+        let outcome = deliver(db, ring, &client, org_id, secret, &url, &run).await;
+        let (sql, values): (&str, Vec<sea_orm::Value>) = match outcome {
+            Delivery::Sent => {
+                sent += 1;
+                (
+                    "UPDATE flow_runs SET callback_sent = $2, callback_attempts = 0, \
+                     callback_next_at = NULL WHERE id = $1",
+                    vec![id.into(), status.into()],
+                )
+            }
+            Delivery::Retry(why) => {
+                tracing::warn!(%id, why, "flow run callback not delivered");
+                let wait = 30_i64 << attempts.clamp(0, 10);
+                (
+                    "UPDATE flow_runs SET callback_attempts = callback_attempts + 1, \
+                     callback_next_at = now() + make_interval(secs => $2) WHERE id = $1",
+                    vec![id.into(), (wait as f64).into()],
+                )
+            }
+            Delivery::Never(why) => {
+                tracing::warn!(%id, why, "flow run callback refused");
+                (
+                    "UPDATE flow_runs SET callback_attempts = $2 WHERE id = $1",
+                    vec![id.into(), CALLBACK_TRIES.into()],
+                )
+            }
+        };
+        db.execute_raw(stmt(sql, values)).await?;
+    }
+    Ok(sent)
+}
+
+enum Delivery {
+    Sent,
+    Retry(&'static str),
+    Never(&'static str),
+}
+
+async fn deliver(
+    db: &DatabaseConnection,
+    ring: &Keyring,
+    client: &reqwest::Client,
+    org_id: i64,
+    secret: Option<Uuid>,
+    url: &str,
+    run: &Run,
+) -> Delivery {
+    let Ok(url) = reqwest::Url::parse(url) else {
+        return Delivery::Never("address");
+    };
+    // R8: the caller chose the address, so the egress policy decides, at every try.
+    if let Some(code) = pnex_core::egress::check_url(&url) {
+        return Delivery::Never(code);
+    }
+    let Some(secret) = secret else {
+        return Delivery::Retry("no key");
+    };
+    let Ok(key) = crate::services::secrets::store::reveal(db, ring, Some(org_id), secret).await
+    else {
+        return Delivery::Retry("key unreadable");
+    };
+    let Ok(body) = serde_json::to_vec(&FlowRunView::from(run)) else {
+        return Delivery::Never("body");
+    };
+    let ts = chrono::Utc::now().timestamp();
+    let signature = pnex_notify::channels::webhook::signature(&key, ts, &body);
+    let res = client
+        .post(url)
+        .header(reqwest::header::CONTENT_TYPE, "application/json")
+        .header(
+            pnex_core::flow_api::CALLBACK_TIMESTAMP_HEADER,
+            ts.to_string(),
+        )
+        .header(pnex_core::flow_api::CALLBACK_SIGNATURE_HEADER, signature)
+        .body(body)
+        .send()
+        .await;
+    match res {
+        Ok(r) if r.status().is_success() => Delivery::Sent,
+        Ok(_) => Delivery::Retry("status"),
+        Err(_) => Delivery::Retry("send"),
+    }
+}
+
+/// Starts the callback sender: every few seconds, the callbacks that are due.
+pub fn spawn_callbacks(ctx: &loco_rs::app::AppContext) {
+    let Ok(ring) = Keyring::from_config(&ctx.config) else {
+        tracing::warn!("no keyring: flow run callbacks are not sent");
+        return;
+    };
+    let db = ctx.db.clone();
+    tokio::spawn(async move {
+        let mut tick = tokio::time::interval(Duration::from_secs(5));
+        loop {
+            tick.tick().await;
+            if let Err(e) = send_callbacks(&db, &ring).await {
+                tracing::warn!(error = %e, "flow run callbacks stopped");
+            }
+        }
+    });
+}
+
+/// The key that signs the callbacks of exposed flow `flow_id`, kept in the vault of the
+/// org. Made when it has none, or again with `renew`: the new key is given once, here.
+pub async fn callback_key(
+    db: &DatabaseConnection,
+    ring: &Keyring,
+    org_id: i64,
+    user_id: i64,
+    flow_id: i64,
+    renew: bool,
+) -> Result<Option<String>, crate::services::secrets::store::StoreError> {
+    use crate::services::secrets::store::{self, Writer};
+    let current: Option<Uuid> = db
+        .query_one_raw(stmt(
+            "SELECT callback_secret_id FROM flows WHERE id = $1 AND org_id = $2",
+            vec![flow_id.into(), org_id.into()],
+        ))
+        .await?
+        .map(|r| r.try_get("", "callback_secret_id"))
+        .transpose()?
+        .flatten();
+    if current.is_some() && !renew {
+        return Ok(None);
+    }
+    let key = {
+        use rand::RngExt;
+        let mut bytes = [0u8; 32];
+        rand::rng().fill(&mut bytes);
+        let hex: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
+        format!("pnexcb_{hex}")
+    };
+    let writer = Writer {
+        org_id: Some(org_id),
+        user_id: Some(user_id),
+    };
+    let name = format!("flow-{flow_id}-callback");
+    let description = Some("Signs the callbacks of an exposed flow");
+    let txn = db.begin().await?;
+    match current {
+        Some(id) => {
+            store::update(&txn, ring, writer, id, &name, description, Some(&key)).await?;
+        }
+        None => {
+            let secret = store::create(&txn, ring, writer, &name, description, &key).await?;
+            txn.execute_raw(stmt(
+                "UPDATE flows SET callback_secret_id = $1 WHERE id = $2 AND org_id = $3",
+                vec![secret.id.into(), flow_id.into(), org_id.into()],
+            ))
+            .await?;
+        }
+    }
+    txn.commit().await?;
+    Ok(Some(key))
 }
 
 /// The caller of the run of `node.run_id`, while the run is not over.
@@ -423,7 +759,7 @@ pub async fn deploy_violations(
         v.push(FlowViolation::with_args(
             Some(n.id.as_str()),
             err_codes::FLOW_API_NODE_NOT_ALLOWED,
-            &format!("an exposed flow cannot hold a {kind} node"),
+            format!("an exposed flow cannot hold a {kind} node"),
             serde_json::json!({ "kind": kind }),
         ));
     }
@@ -439,7 +775,7 @@ pub async fn deploy_violations(
                 ins[..i]
                     .iter()
                     .any(|(_, o)| same(&o.route, o.method))
-                    .then(|| String::new())
+                    .then(String::new)
             });
         if let Some(flow) = taken {
             v.push(FlowViolation::with_args(

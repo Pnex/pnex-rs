@@ -15,55 +15,33 @@ use serde_json::Value;
 
 use crate::auth::OrgContext;
 use crate::controllers::{coded_error, fields_error};
-use crate::services::flow_runs::{self, Run};
+use crate::services::flow_runs::{self, FlowRunProposal, FlowRunView, Run};
 
 const IDEMPOTENCY_KEY_MAX: usize = 255;
+const CALLBACK_URL_MAX: usize = 2048;
+/// Longest a live stream of one run stays open; the caller opens it again after.
+const STREAM_FOR: Duration = Duration::from_secs(600);
 
 pub fn routes() -> Routes {
     Routes::new()
         .prefix("/api/v1")
         .add("/x/{*path}", get(call_get).post(call_post))
         .add("/runs/{id}", get(run_get))
+        .add("/runs/{id}/events", get(run_events))
+        .add(
+            "/flows/{id}/callback-key",
+            axum::routing::post(callback_key_renew),
+        )
 }
 
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
-    #[openapi(paths(call_get, call_post, run_get), components(schemas(FlowRunView)))]
+    #[openapi(
+        paths(call_get, call_post, run_get, run_events, callback_key_renew),
+        components(schemas(FlowRunView, FlowRunProposal, CallbackKey))
+    )]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()
-}
-
-/// A run of an exposed flow, as its caller reads it.
-#[derive(Debug, serde::Serialize, utoipa::ToSchema)]
-pub struct FlowRunView {
-    #[schema(format = "uuid")]
-    pub id: String,
-    pub flow_id: i64,
-    pub status: RunStatus,
-    /// The answer of `api_out`, once the run succeeded.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub output: Option<Value>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub error: Option<String>,
-    #[schema(format = "date-time")]
-    pub created_at: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    #[schema(format = "date-time")]
-    pub finished_at: Option<String>,
-}
-
-impl From<&Run> for FlowRunView {
-    fn from(r: &Run) -> Self {
-        Self {
-            id: r.id.to_string(),
-            flow_id: r.flow_id,
-            status: r.status,
-            output: r.output.clone(),
-            error: r.error.clone(),
-            created_at: r.created_at.to_rfc3339(),
-            finished_at: r.finished_at.map(|t| t.to_rfc3339()),
-        }
-    }
 }
 
 fn db_error(e: sea_orm::DbErr) -> Error {
@@ -145,6 +123,11 @@ async fn call(
         Some(Ok(k)) if !k.is_empty() && k.len() <= IDEMPOTENCY_KEY_MAX => Some(k.to_string()),
         Some(_) => return Ok(field("header.idempotency-key", err_codes::FIELD_INVALID)),
     };
+    let callback = match headers.get(flow_api::CALLBACK_HEADER).map(|v| v.to_str()) {
+        None => None,
+        Some(Ok(u)) if callback_ok(u) => Some(u.to_string()),
+        Some(_) => return Ok(field("header.callback-url", err_codes::FIELD_INVALID)),
+    };
     let headers: BTreeMap<String, String> = headers
         .iter()
         .filter(|(n, _)| !flow_api::SECRET_HEADERS.contains(&n.as_str()))
@@ -172,10 +155,11 @@ async fn call(
         exposure,
         input,
         key.as_deref(),
+        callback.as_deref(),
     )
     .await
     .map_err(db_error)?;
-    if c.mode == CallMode::Async || run.status.is_over() {
+    if c.mode == CallMode::Async || run.status.is_over() || run.status == RunStatus::WaitingHuman {
         return match run.status.is_over() {
             true => over(&run),
             false => accepted(&run),
@@ -191,7 +175,8 @@ async fn call(
     if run.status.is_over() {
         return over(&run);
     }
-    if c.mode == CallMode::Auto {
+    // A person decides later, whatever the mode: the run is never cancelled for it.
+    if c.mode == CallMode::Auto || run.status == RunStatus::WaitingHuman {
         return accepted(&run);
     }
     flow_runs::cancel(&ctx.db, run.id).await.map_err(db_error)?;
@@ -208,13 +193,24 @@ async fn call(
     }
 }
 
+/// An http(s) address the egress policy lets PNeX reach (R8); checked again at each try.
+fn callback_ok(raw: &str) -> bool {
+    raw.len() <= CALLBACK_URL_MAX
+        && reqwest::Url::parse(raw).is_ok_and(|u| {
+            matches!(u.scheme(), "https" | "http")
+                && u.username().is_empty()
+                && u.password().is_none()
+                && pnex_core::egress::check_url(&u).is_none()
+        })
+}
+
 fn field(name: &str, token: &str) -> Response {
     let mut fields = serde_json::Map::new();
     fields.insert(name.to_string(), token.into());
     fields_error(StatusCode::UNPROCESSABLE_ENTITY, fields)
 }
 
-const CALL_DESCRIPTION: &str = "Starts a run of the deployed flow whose `api_in` node takes this route and method, with the values its mapping reads from the path, the query, the body and the headers. The run acts with the caller's rights. Mode `sync` answers 200 with the answer of `api_out`, or 504 and cancels the run; `async` answers 202 at once; `auto` waits, then answers 200 or 202. The same `Idempotency-Key` within 24 hours gives the same run. Requires the flow call permission (owner, admin or member), and one of the roles the node names.";
+const CALL_DESCRIPTION: &str = "Starts a run of the deployed flow whose `api_in` node takes this route and method, with the values its mapping reads from the path, the query, the body and the headers. The run acts with the caller's rights. Mode `sync` answers 200 with the answer of `api_out`, or 504 and cancels the run; `async` answers 202 at once; `auto` waits, then answers 200 or 202. The same `Idempotency-Key` within 24 hours gives the same run. A run that made a proposal waits for the person who decides it and answers 202 in every mode; `Callback-Url` receives the run, signed with the key of the flow, each time it waits or ends. Requires the flow call permission (owner, admin or member), and one of the roles the node names.";
 
 /// `GET /api/v1/x/{path}`
 #[utoipa::path(
@@ -226,11 +222,12 @@ const CALL_DESCRIPTION: &str = "Starts a run of the deployed flow whose `api_in`
     description = CALL_DESCRIPTION,
     params(
         ("path" = String, Path, description = "Route of the `api_in` node, such as orders/c-12"),
-        ("Idempotency-Key" = Option<String>, Header, description = "Same key, same run, for 24 hours (255 characters at most)")
+        ("Idempotency-Key" = Option<String>, Header, description = "Same key, same run, for 24 hours (255 characters at most)"),
+        ("Callback-Url" = Option<String>, Header, description = "An http(s) address that receives the run when it waits for a person or ends, signed in `x-pnex-signature`")
     ),
     responses(
         (status = 200, description = "The answer of the flow", body = serde_json::Value),
-        (status = 202, description = "The run goes on: read it at `Location`", body = FlowRunView),
+        (status = 202, description = "The run goes on, or waits for a person: read it at `Location`", body = FlowRunView),
         (status = 403, description = "Not allowed to call this route (`access-denied`)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "No deployed flow takes this route (`flow-api-not-found`)", body = crate::openapi::ErrorDetail),
         (status = 422, description = "A value does not match the mapping; no run is started", body = crate::openapi::ErrorDetail),
@@ -259,12 +256,13 @@ pub(crate) async fn call_get(
     description = CALL_DESCRIPTION,
     params(
         ("path" = String, Path, description = "Route of the `api_in` node, such as orders/c-12"),
-        ("Idempotency-Key" = Option<String>, Header, description = "Same key, same run, for 24 hours (255 characters at most)")
+        ("Idempotency-Key" = Option<String>, Header, description = "Same key, same run, for 24 hours (255 characters at most)"),
+        ("Callback-Url" = Option<String>, Header, description = "An http(s) address that receives the run when it waits for a person or ends, signed in `x-pnex-signature`")
     ),
     request_body(content = serde_json::Value, content_type = "application/json", description = "A JSON object the mapping reads with `body.<field>`"),
     responses(
         (status = 200, description = "The answer of the flow", body = serde_json::Value),
-        (status = 202, description = "The run goes on: read it at `Location`", body = FlowRunView),
+        (status = 202, description = "The run goes on, or waits for a person: read it at `Location`", body = FlowRunView),
         (status = 403, description = "Not allowed to call this route (`access-denied`)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "No deployed flow takes this route (`flow-api-not-found`)", body = crate::openapi::ErrorDetail),
         (status = 422, description = "A value does not match the mapping; no run is started", body = crate::openapi::ErrorDetail),
@@ -317,4 +315,115 @@ pub(crate) async fn run_get(
         .filter(|r| r.caller_id == org.auth.user.id)
         .ok_or(Error::NotFound)?;
     format::json(FlowRunView::from(&run))
+}
+
+/// `GET /api/v1/runs/{id}/events`
+#[utoipa::path(
+    get,
+    path = "/api/v1/runs/{id}/events",
+    tag = "flows",
+    operation_id = "flows_runs_events",
+    summary = "Follow a run of an exposed flow live",
+    description = "A server-sent event stream: one `run` event with the run now, then one each time it changes, until it is over or after 10 minutes. Only the caller who started it follows it. Requires the flow call permission (owner, admin or member).",
+    params(("id" = String, Path, format = "uuid", description = "Run id")),
+    responses(
+        (status = 200, description = "`run` events, each the run as `GET /api/v1/runs/{id}` gives it", content_type = "text/event-stream", body = String),
+        (status = 404, description = "No such run for this caller", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+pub(crate) async fn run_events(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<uuid::Uuid>,
+) -> Result<Response> {
+    use axum::response::sse::{Event, KeepAlive, Sse};
+    let (org_id, caller) = (org.org.id, org.auth.user.id);
+    let mine = |r: Option<Run>| r.filter(|r| r.caller_id == caller);
+    let first = mine(
+        flow_runs::get(&ctx.db, org_id, id)
+            .await
+            .map_err(db_error)?,
+    )
+    .ok_or(Error::NotFound)?;
+    let db = ctx.db.clone();
+    let until = tokio::time::Instant::now() + STREAM_FOR;
+    // State: the run read but not looked at yet, and the status the caller last got.
+    let events =
+        futures_util::stream::unfold((Some(first), None::<RunStatus>), move |(mut next, sent)| {
+            let db = db.clone();
+            async move {
+                loop {
+                    if sent.is_some_and(RunStatus::is_over) || tokio::time::Instant::now() >= until
+                    {
+                        return None;
+                    }
+                    let run = match next.take() {
+                        Some(run) => run,
+                        None => {
+                            // shortcut: polls the row each second; wake on a channel if many follow.
+                            tokio::time::sleep(Duration::from_secs(1)).await;
+                            flow_runs::get(&db, org_id, id).await.ok().flatten()?
+                        }
+                    };
+                    if sent != Some(run.status) {
+                        let data = serde_json::to_string(&FlowRunView::from(&run)).ok()?;
+                        let event = Event::default().event("run").data(data);
+                        let state = (None, Some(run.status));
+                        return Some((Ok::<_, std::convert::Infallible>(event), state));
+                    }
+                }
+            }
+        });
+    Ok(Sse::new(events)
+        .keep_alive(KeepAlive::default())
+        .into_response())
+}
+
+/// The key that signs the callbacks of an exposed flow, given once.
+#[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+pub struct CallbackKey {
+    /// HMAC-SHA256 key: the signature is `sha256=<hex>` of `timestamp.body`.
+    pub callback_key: String,
+}
+
+/// `POST /api/v1/flows/{id}/callback-key`
+#[utoipa::path(
+    post,
+    path = "/api/v1/flows/{id}/callback-key",
+    tag = "flows",
+    operation_id = "flows_callback_key_renew",
+    summary = "Renew the key that signs the callbacks of an exposed flow",
+    description = "Makes a new signing key for the callbacks of this flow and gives it once; the old one stops at once. The key is kept in the secrets of the organisation. Requires the permission to expose flows (owner or admin).",
+    params(("id" = i64, Path, description = "Flow id")),
+    responses(
+        (status = 200, body = CallbackKey),
+        (status = 404, description = "No such flow", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+pub(crate) async fn callback_key_renew(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<i64>,
+) -> Result<Response> {
+    // `flows:expose` is checked by the extractor.
+    let ring = crate::services::secrets::Keyring::from_config(&ctx.config)
+        .map_err(|_| Error::InternalServerError)?;
+    let exists = crate::models::_entities::flows::Entity::find_by_id(id)
+        .filter(crate::models::_entities::flows::Column::OrgId.eq(org.org.id))
+        .one(&ctx.db)
+        .await?
+        .is_some();
+    if !exists {
+        return Err(Error::NotFound);
+    }
+    let key = flow_runs::callback_key(&ctx.db, &ring, org.org.id, org.auth.user.id, id, true)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = %e, "callback key not renewed");
+            Error::InternalServerError
+        })?
+        .ok_or(Error::InternalServerError)?;
+    format::json(CallbackKey { callback_key: key })
 }

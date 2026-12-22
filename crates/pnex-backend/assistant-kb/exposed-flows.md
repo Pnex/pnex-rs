@@ -6,7 +6,7 @@ pages: /flows
 nodes: api_in, api_out
 err_codes: flow-api-not-found, flow-api-timeout, flow-api-failed, flow-api-node-not-allowed, flow-api-route-taken, flow-api-outside-run
 tools:
-tags: API, route, exposed flow, flow exposé, exposer, expose, webhook, call, appel, run, endpoint, other tool, autre outil, idempotency, mapping, sync, async
+tags: API, route, exposed flow, flow exposé, exposer, expose, webhook, call, appel, run, endpoint, other tool, autre outil, idempotency, mapping, sync, async, callback, rappel, waiting, attente, proposal, proposition, signature, key, clé
 ---
 An exposed flow is a route of the organization that other tools call. Each call starts a run of the flow, with the values of the call. The run acts with the rights of the caller, never with those of the person who deployed.
 
@@ -25,6 +25,19 @@ An exposed flow is a route of the organization that other tools call. Each call 
 - The same `Idempotency-Key` header within 24 hours gives the same run.
 - Only the caller reads a run and its answer, since the answer holds what this caller may read.
 - An access key of a service account may call: the run then has the roles of that account.
+
+## When a person must decide
+- When an **Object write** or **Link write** node makes a proposal, the run waits for the person who decides it. The caller gets 202, and the run says which proposal it waits for and by when, never who decides.
+- The nodes after the write in the same pass do nothing, since the run waits.
+- Accepted: the proposal makes the write, then the same message comes back from the **Exposed route** node with `msg.decision`. Route on `msg.decision` with a Function node, so that this message skips the write node and goes to the **API answer**. Without it, the flow proposes again.
+- Rejected or expired: the run fails.
+
+## Callback to the caller
+- A caller may give a `Callback-Url` header. PNeX sends the run there when it waits for a person, then when it ends.
+- Each callback is signed with the key of the flow, like the notification webhooks. The first deploy makes the key and shows it once: copy it then. An owner or an admin renews it with **Renew the callback key** in the Exposed route node; the old key stops at once.
+- An address that is not http(s), holds a user name or password, or that the server may not reach answers 422 and starts no run.
+- A callback that fails is sent again 8 times at most, after a longer wait each time.
+- A caller may also follow the run live, until it ends.
 
 ## What an exposed flow may hold
 Only nodes that act with the caller's rights or touch no data: Exposed route, API answer, Calc, JSON Split, Merge to JSON, Function, Debug, Ontology query, Ontology calculation, Object write, Link write and Named request. The deploy refuses any other node and names it. Reads hide what the caller may not read: marked objects and rows out of their visibility rules. A write on an object the caller may not read is refused.

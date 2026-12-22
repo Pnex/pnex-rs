@@ -367,6 +367,11 @@ impl Hooks for App {
         crate::services::ontology::proposal_routing::spawn(ctx);
         // Reminders of the objects late in a process (business-automation.md D1483).
         crate::services::ontology::processes::spawn(ctx);
+        // Callbacks of exposed flow runs (business-automation.md D1425). Tests send them
+        // with `flow_runs::send_callbacks`.
+        if ctx.environment != Environment::Test {
+            crate::services::flow_runs::spawn_callbacks(ctx);
+        }
         // Write-backs of accepted proposals to outside tools (ontology.md D1069). Tests
         // send them with `write_back::drain`.
         if ctx.environment != Environment::Test {

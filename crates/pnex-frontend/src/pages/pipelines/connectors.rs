@@ -247,7 +247,7 @@ pub(super) fn ConnectorList(reload: Signal<u32>, adding: Signal<bool>) -> Elemen
 
 /// One value to hand over, selectable and copyable.
 #[component]
-fn CopyField(id: String, label: String, value: String) -> Element {
+pub(crate) fn CopyField(id: String, label: String, value: String) -> Element {
     let copied = value.clone();
     rsx! {
         div {

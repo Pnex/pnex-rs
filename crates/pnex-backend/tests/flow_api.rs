@@ -1,4 +1,4 @@
-//! Exposed flows (business-automation.md §3.4–3.6, D1417–D1423): a call starts a run, the
+//! Exposed flows (business-automation.md §3.4–3.6, D1417–D1425): a call starts a run, the
 //! `api_in` node reads it as a durable event, `api_out` gives its answer, and the run acts
 //! with the caller's rights. The runtime is played by hand through its internal routes.
 //!
@@ -18,6 +18,7 @@ struct Env {
     alice: String,
     bob: String,
     db: DatabaseConnection,
+    ring: pnex_backend::services::secrets::Keyring,
 }
 
 async fn with_app<F, Fut>(f: F)
@@ -29,6 +30,8 @@ where
     unsafe { std::env::set_var("RAUTHY_URL", &base) };
     unsafe { std::env::set_var("PNEX_FLOW_ENABLED", "false") };
     unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", TOKEN) };
+    // The callbacks go to a listener on this machine, which `lan` refuses.
+    unsafe { std::env::set_var("PNEX_EGRESS", "open") };
     let token = |sub: &str, name: &str| {
         common::valid_token(&base, sub, name, &format!("{name}@example.com"))
     };
@@ -41,7 +44,17 @@ where
         config,
         move |server, ctx| async move {
             let db = ctx.db.clone();
-            f(server, Env { alice, bob, db }).await;
+            let ring = pnex_backend::services::secrets::Keyring::from_config(&ctx.config).unwrap();
+            f(
+                server,
+                Env {
+                    alice,
+                    bob,
+                    db,
+                    ring,
+                },
+            )
+            .await;
         },
     )
     .await;
@@ -461,6 +474,232 @@ async fn the_deploy_refuses_what_an_exposed_flow_may_not_do() {
             )),
             "{codes:?}"
         );
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn a_run_waits_for_the_person_who_decides_its_proposal() {
+    with_app(|server, env| async move {
+        let org = org_of(&server, &env.alice).await;
+        let def =
+            json!({"key": "job", "name": "Job", "properties": [{"key": "ref", "kind": "text"}]});
+        let (s, r, _) = call(
+            &server,
+            "POST",
+            "/api/v1/ontology/types",
+            &env.alice,
+            org,
+            Some(json!({"def": def})),
+            None,
+        )
+        .await;
+        assert!((200..300).contains(&s), "{r}");
+        let flow = deployed(
+            &env.db,
+            org,
+            "jobs",
+            json!([exposed("jobs", "auto", 1, json!({}), "w"),
+                   {"id": "w", "kind": "object_upsert",
+                    "config": {"object_type": "job", "key": "ref", "propose": true},
+                    "outputs": [{"port": 0, "targets": ["out"]}]},
+                   {"id": "out", "kind": "api_out"}]),
+        )
+        .await;
+        let rt = Runtime {
+            server: &server,
+            org,
+            flow,
+        };
+        let (_, me, _) = call(
+            &server,
+            "GET",
+            "/api/v1/user-info",
+            &env.alice,
+            0,
+            None,
+            None,
+        )
+        .await;
+        let alice = me["id"].as_i64().unwrap();
+        let key = pnex_backend::services::flow_runs::callback_key(
+            &env.db, &env.ring, org, alice, flow, false,
+        )
+        .await
+        .unwrap()
+        .expect("a first key");
+
+        // The callback listener: each request it gets, headers and body.
+        let got = std::sync::Arc::new(std::sync::Mutex::new(
+            Vec::<(axum::http::HeaderMap, String)>::new(),
+        ));
+        let sink = got.clone();
+        let app = axum::Router::new().route(
+            "/cb",
+            axum::routing::post(move |h: axum::http::HeaderMap, b: String| {
+                let sink = sink.clone();
+                async move { sink.lock().unwrap().push((h, b)) }
+            }),
+        );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let callback = format!("http://{}/cb", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+
+        let start = async |cb: &str| {
+            let res = server
+                .get("/api/v1/x/jobs")
+                .add_header("Authorization", format!("Bearer {}", env.alice))
+                .add_header("X-Org-Id", org.to_string())
+                .add_header("Callback-Url", cb.to_string())
+                .await;
+            let body: Value = serde_json::from_str(&res.text()).unwrap_or(Value::Null);
+            (res.status_code().as_u16(), body)
+        };
+        // A callback address outside http(s), or with credentials, is refused: no run.
+        for bad in ["ftp://example.com/cb", "https://u:p@example.com/cb"] {
+            let (s, e) = start(bad).await;
+            assert_eq!(s, 422, "{bad}: {e}");
+            assert_eq!(e["errors"]["fields"]["header.callback-url"], "invalid");
+        }
+
+        // The write becomes a proposal: the run waits, and says for what.
+        let (s, run) = start(&callback).await;
+        assert_eq!(s, 202, "{run}");
+        let id = run["id"].as_str().unwrap().to_string();
+        let upsert = async |run: &str, r: &str| {
+            let req = json!({"node": rt.node("w", Some(run)), "title": format!("Job {r}"),
+                             "properties": {"ref": r}});
+            rt.post("ontology/upsert", req).await
+        };
+        let (s, ack) = upsert(&id, "A1").await;
+        assert_eq!((s, &ack["proposed"]), (200, &json!(true)), "{ack}");
+        let proposal = ack["proposal_id"].as_str().unwrap().to_string();
+        let read = async |id: &str| {
+            call(
+                &server,
+                "GET",
+                &format!("/api/v1/runs/{id}"),
+                &env.alice,
+                org,
+                None,
+                None,
+            )
+            .await
+            .1
+        };
+        let r = read(&id).await;
+        assert_eq!(r["status"], "waiting_human", "{r}");
+        assert_eq!(r["proposal"]["id"], json!(proposal));
+        assert!(r["proposal"].get("assignee_ref").is_none());
+        // A waiting run lends no rights: the next nodes of this pass do nothing.
+        let (s, _) = upsert(&id, "A2").await;
+        assert_eq!(s, 403);
+
+        // The caller hears that the run waits, signed with the key of the flow.
+        let sent = pnex_backend::services::flow_runs::send_callbacks(&env.db, &env.ring)
+            .await
+            .unwrap();
+        assert_eq!(sent, 1);
+        {
+            let got = got.lock().unwrap();
+            let (h, body) = &got[0];
+            let ts: i64 = h["x-pnex-timestamp"].to_str().unwrap().parse().unwrap();
+            let want = pnex_notify::channels::webhook::signature(&key, ts, body.as_bytes());
+            assert_eq!(h["x-pnex-signature"].to_str().unwrap(), want);
+            let view: Value = serde_json::from_str(body).unwrap();
+            assert_eq!(view["status"], "waiting_human");
+        }
+        // Nothing new: nothing sent again.
+        let sent = pnex_backend::services::flow_runs::send_callbacks(&env.db, &env.ring)
+            .await
+            .unwrap();
+        assert_eq!(sent, 0);
+
+        // Accepted: the same call comes back to api_in, with the decision.
+        let decide = async |p: &str, d: &str| {
+            let (s, r, _) = call(
+                &server,
+                "POST",
+                &format!("/api/v1/proposals/{p}/decision"),
+                &env.alice,
+                org,
+                Some(json!({"decision": d})),
+                None,
+            )
+            .await;
+            assert_eq!(s, 200, "{r}");
+        };
+        decide(&proposal, "accept").await;
+        // The trigger writes the call; the server sweep numbers it within its tick.
+        pnex_backend::services::flow_events::sweep(&env.db, None)
+            .await
+            .unwrap();
+        let r = read(&id).await;
+        assert_eq!(r["status"], "running", "{r}");
+        let calls = rt.calls().await;
+        let back: Vec<_> = calls.iter().filter(|c| c["run_id"] == json!(id)).collect();
+        assert_eq!(back.len(), 2);
+        assert!(back[0].get("decision").is_none());
+        assert_eq!(back[1]["decision"]["status"], "accepted");
+        assert_eq!(back[1]["decision"]["proposal_id"], json!(proposal));
+        rt.answer(&id, json!({"done": true})).await;
+        assert_eq!(read(&id).await["status"], "succeeded");
+        pnex_backend::services::flow_runs::send_callbacks(&env.db, &env.ring)
+            .await
+            .unwrap();
+        let last: Value = serde_json::from_str(&got.lock().unwrap().last().unwrap().1).unwrap();
+        assert_eq!(last["status"], "succeeded");
+
+        // Rejected: the run fails, with the reason.
+        let (_, run) = start(&callback).await;
+        let other = run["id"].as_str().unwrap().to_string();
+        let (_, ack) = upsert(&other, "B1").await;
+        decide(ack["proposal_id"].as_str().unwrap(), "reject").await;
+        let r = read(&other).await;
+        assert_eq!(
+            (r["status"].as_str(), r["error"].as_str()),
+            (Some("failed"), Some("proposal rejected")),
+            "{r}"
+        );
+
+        // Live stream: the run as it is, then the stream ends since it is over.
+        let res = server
+            .get(&format!("/api/v1/runs/{other}/events"))
+            .add_header("Authorization", format!("Bearer {}", env.alice))
+            .add_header("X-Org-Id", org.to_string())
+            .await;
+        assert_eq!(res.status_code().as_u16(), 200);
+        let text = res.text();
+        assert!(
+            text.contains("event: run") && text.contains("\"failed\""),
+            "{text}"
+        );
+        // Someone else follows nothing.
+        common::join_org(
+            &server,
+            &env.alice,
+            &env.bob,
+            org,
+            "bob@example.com",
+            "member",
+        )
+        .await;
+        let res = server
+            .get(&format!("/api/v1/runs/{other}/events"))
+            .add_header("Authorization", format!("Bearer {}", env.bob))
+            .add_header("X-Org-Id", org.to_string())
+            .await;
+        assert_eq!(res.status_code().as_u16(), 404);
+
+        // A member may not renew the key; the owner gets a new one, and the old one stops.
+        let path = format!("/api/v1/flows/{flow}/callback-key");
+        let (s, _, _) = call(&server, "POST", &path, &env.bob, org, None, None).await;
+        assert_eq!(s, 403);
+        let (s, k, _) = call(&server, "POST", &path, &env.alice, org, None, None).await;
+        assert_eq!(s, 200, "{k}");
+        let renewed = k["callback_key"].as_str().unwrap();
+        assert!(renewed.starts_with("pnexcb_") && renewed != key);
     })
     .await;
 }

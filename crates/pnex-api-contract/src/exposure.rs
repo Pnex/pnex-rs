@@ -725,6 +725,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "credential: sends or issues a secret, key or password (R4, R16)",
         &[
+            "flows_callback_key_renew",
             "runners_join_tokens_create",
             "outposts_create",
             "outposts_enrolment_code_create",
@@ -942,6 +943,8 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "binary: the request or the answer is not JSON",
         &[
+            // A server-sent event stream of one run (D1424).
+            "flows_runs_events",
             "analysis_queries_export",
             "geo_layers_tile",
             "geo_terrain_read",

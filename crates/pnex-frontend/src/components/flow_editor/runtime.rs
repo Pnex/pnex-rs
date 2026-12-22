@@ -20,6 +20,7 @@ pub(super) fn deploy_action(
     mut reload_meta: Signal<u32>,
     mut propose_deploy: Signal<Option<i64>>,
     on_changed: Callback<()>,
+    mut callback_key: Signal<Option<String>>,
 ) -> impl FnMut(MouseEvent) + Copy {
     move |_: MouseEvent| {
         if deploying() {
@@ -60,6 +61,9 @@ pub(super) fn deploy_action(
                             .collect::<Vec<_>>()
                             .join(", ");
                         toasts::info(t!("flows-deploy-deprecated", keys: keys).to_string());
+                    }
+                    if deployed.callback_key.is_some() {
+                        callback_key.set(deployed.callback_key);
                     }
                     on_changed.call(());
                     reload_meta.with_mut(|r| *r += 1);

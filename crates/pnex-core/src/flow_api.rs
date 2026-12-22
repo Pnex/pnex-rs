@@ -23,6 +23,12 @@ const SEGMENTS_MAX: usize = 8;
 const FIELDS_MAX: usize = 32;
 /// Headers a mapping cannot read, and the backend never hands to a flow.
 pub const SECRET_HEADERS: &[&str] = &["authorization", "cookie", "proxy-authorization"];
+/// Where PNeX tells the caller that its run waits for a person or is over.
+pub const CALLBACK_HEADER: &str = "callback-url";
+/// The callback is signed like the webhooks of pnex-notify: these headers, HMAC-SHA256 of
+/// `timestamp.body` under the key of the exposed flow.
+pub const CALLBACK_TIMESTAMP_HEADER: &str = "x-pnex-timestamp";
+pub const CALLBACK_SIGNATURE_HEADER: &str = "x-pnex-signature";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -131,6 +137,10 @@ pub struct ApiCallEvent {
     pub flow_id: i64,
     pub node_id: String,
     pub input: Map<String, Value>,
+    /// Set when the call comes back after a person decided the proposal the run waited
+    /// for: `proposal_id`, `status` (always `accepted`) and `reason`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decision: Option<Value>,
 }
 
 /// `api_out` gives the answer of the run named by `node.run_id`.

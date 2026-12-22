@@ -89,6 +89,10 @@ pub(super) struct FlowDeployResult {
     pub skipped_tabs: Vec<SkippedTab>,
     /// Deprecated or blocked types, properties and link types the flow names (D1447).
     pub deprecated: Vec<pnex_core::ontology::lifecycle::DeprecatedUse>,
+    /// The key that signs the callbacks of an exposed flow, given once at its first deploy
+    /// (D1425). Renew it with `POST /api/v1/flows/{id}/callback-key`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub callback_key: Option<String>,
 }
 
 /// `POST /flows/{id}/stop` answer.

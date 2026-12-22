@@ -174,6 +174,25 @@ pub struct DeployedFlow {
     /// Deprecated definitions the flow names (D1447).
     #[serde(default)]
     pub deprecated: Vec<pnex_core::ontology::lifecycle::DeprecatedUse>,
+    /// The key that signs the callbacks of an exposed flow, given once at its first deploy.
+    #[serde(default)]
+    pub callback_key: Option<String>,
+}
+
+#[derive(serde::Deserialize)]
+struct CallbackKey {
+    callback_key: String,
+}
+
+/// `POST /api/v1/flows/{id}/callback-key`: a new callback key, given once.
+pub async fn renew_callback_key(id: i64) -> Result<String, ApiError> {
+    let k: CallbackKey = client::request(
+        reqwest::Method::POST,
+        &format!("/api/v1/flows/{id}/callback-key"),
+        None,
+    )
+    .await?;
+    Ok(k.callback_key)
 }
 
 pub async fn deploy(id: i64, version_number: Option<i64>) -> Result<DeployedFlow, ApiError> {

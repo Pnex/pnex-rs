@@ -5117,6 +5117,19 @@
         ],
         "type": "object"
       },
+      "CallbackKey": {
+        "description": "The key that signs the callbacks of an exposed flow, given once.",
+        "properties": {
+          "callback_key": {
+            "description": "HMAC-SHA256 key: the signature is `sha256=<hex>` of `timestamp.body`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "callback_key"
+        ],
+        "type": "object"
+      },
       "CameraRecordingsDeleted": {
         "description": "Number of recorded segments deleted.",
         "properties": {
@@ -12912,6 +12925,13 @@
           },
           {
             "properties": {
+              "callback_key": {
+                "description": "The key that signs the callbacks of an exposed flow, given once at its first deploy\n(D1425). Renew it with `POST /api/v1/flows/{id}/callback-key`.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "deprecated": {
                 "description": "Deprecated or blocked types, properties and link types the flow names (D1447).",
                 "items": {
@@ -13011,6 +13031,32 @@
         ],
         "type": "object"
       },
+      "FlowRunProposal": {
+        "properties": {
+          "assignee_kind": {
+            "description": "`user`, `team`, `role` or `agent`; absent when any member who may decide can.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "due_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
       "FlowRunView": {
         "description": "A run of an exposed flow, as its caller reads it.",
         "properties": {
@@ -13041,6 +13087,10 @@
           },
           "output": {
             "description": "The answer of `api_out`, once the run succeeded."
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/FlowRunProposal",
+            "description": "The proposal the run waits for, while it is `waiting_human`."
           },
           "status": {
             "$ref": "#/components/schemas/RunStatus"
@@ -75862,6 +75912,85 @@
         ]
       }
     },
+    "/api/v1/flows/{id}/callback-key": {
+      "post": {
+        "description": "Makes a new signing key for the callbacks of this flow and gives it once; the old one stops at once. The key is kept in the secrets of the organisation. Requires the permission to expose flows (owner or admin).",
+        "operationId": "flows_callback_key_renew",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Flow id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallbackKey"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `flows:expose`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No such flow"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Renew the key that signs the callbacks of an exposed flow",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
     "/api/v1/flows/{id}/debug": {
       "get": {
         "description": "Last 100 debug entries of the flow, oldest first; empty feed when the runtime is not running. Only in dev/debug mode (`settings.flow.debug_tools`).",
@@ -120168,6 +120297,86 @@
         "x-pnex-as-of": "current_only"
       }
     },
+    "/api/v1/runs/{id}/events": {
+      "get": {
+        "description": "A server-sent event stream: one `run` event with the run now, then one each time it changes, until it is over or after 10 minutes. Only the caller who started it follows it. Requires the flow call permission (owner, admin or member).",
+        "operationId": "flows_runs_events",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Run id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "`run` events, each the run as `GET /api/v1/runs/{id}` gives it"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `flows:call`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "No such run for this caller"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Follow a run of an exposed flow live",
+        "tags": [
+          "flows"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
     "/api/v1/search": {
       "get": {
         "description": "Searches the org objects (labels, devices, POIs, tours, media, documents, pages, annotation layers, functions, flows, dashboards, edge references, Tables, ontology objects) by name; documents and pages by their text too. Results are grouped by entity type in a fixed order, empty groups omitted; within a group prefix matches come first, then most recently updated. Not paginated: `limit` caps each group (max 20). An empty `q` returns an empty 200. Read-only, any org member.",
@@ -127548,7 +127757,7 @@
     },
     "/api/v1/x/{path}": {
       "get": {
-        "description": "Starts a run of the deployed flow whose `api_in` node takes this route and method, with the values its mapping reads from the path, the query, the body and the headers. The run acts with the caller's rights. Mode `sync` answers 200 with the answer of `api_out`, or 504 and cancels the run; `async` answers 202 at once; `auto` waits, then answers 200 or 202. The same `Idempotency-Key` within 24 hours gives the same run. Requires the flow call permission (owner, admin or member), and one of the roles the node names.",
+        "description": "Starts a run of the deployed flow whose `api_in` node takes this route and method, with the values its mapping reads from the path, the query, the body and the headers. The run acts with the caller's rights. Mode `sync` answers 200 with the answer of `api_out`, or 504 and cancels the run; `async` answers 202 at once; `auto` waits, then answers 200 or 202. The same `Idempotency-Key` within 24 hours gives the same run. A run that made a proposal waits for the person who decides it and answers 202 in every mode; `Callback-Url` receives the run, signed with the key of the flow, each time it waits or ends. Requires the flow call permission (owner, admin or member), and one of the roles the node names.",
         "operationId": "flows_call_get",
         "parameters": [
           {
@@ -127581,6 +127790,18 @@
                 "null"
               ]
             }
+          },
+          {
+            "description": "An http(s) address that receives the run when it waits for a person or ends, signed in `x-pnex-signature`",
+            "in": "header",
+            "name": "Callback-Url",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         ],
         "responses": {
@@ -127600,7 +127821,7 @@
                 }
               }
             },
-            "description": "The run goes on: read it at `Location`"
+            "description": "The run goes on, or waits for a person: read it at `Location`"
           },
           "401": {
             "content": {
@@ -127675,7 +127896,7 @@
         "x-pnex-as-of": "current_only"
       },
       "post": {
-        "description": "Starts a run of the deployed flow whose `api_in` node takes this route and method, with the values its mapping reads from the path, the query, the body and the headers. The run acts with the caller's rights. Mode `sync` answers 200 with the answer of `api_out`, or 504 and cancels the run; `async` answers 202 at once; `auto` waits, then answers 200 or 202. The same `Idempotency-Key` within 24 hours gives the same run. Requires the flow call permission (owner, admin or member), and one of the roles the node names.",
+        "description": "Starts a run of the deployed flow whose `api_in` node takes this route and method, with the values its mapping reads from the path, the query, the body and the headers. The run acts with the caller's rights. Mode `sync` answers 200 with the answer of `api_out`, or 504 and cancels the run; `async` answers 202 at once; `auto` waits, then answers 200 or 202. The same `Idempotency-Key` within 24 hours gives the same run. A run that made a proposal waits for the person who decides it and answers 202 in every mode; `Callback-Url` receives the run, signed with the key of the flow, each time it waits or ends. Requires the flow call permission (owner, admin or member), and one of the roles the node names.",
         "operationId": "flows_call_post",
         "parameters": [
           {
@@ -127701,6 +127922,18 @@
             "description": "Same key, same run, for 24 hours (255 characters at most)",
             "in": "header",
             "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "description": "An http(s) address that receives the run when it waits for a person or ends, signed in `x-pnex-signature`",
+            "in": "header",
+            "name": "Callback-Url",
             "required": false,
             "schema": {
               "type": [
@@ -127736,7 +127969,7 @@
                 }
               }
             },
-            "description": "The run goes on: read it at `Location`"
+            "description": "The run goes on, or waits for a person: read it at `Location`"
           },
           "401": {
             "content": {

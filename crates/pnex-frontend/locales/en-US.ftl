@@ -9695,6 +9695,12 @@ flows-api-in-map = Mapping, one field per line
 flows-api-in-map-help = field = path.x, query.x, body.x or header.x, then filters: default("…"), max(500), min(1), enum("a", "b"), format("int"). A value out of bounds is refused, never cut.
 flows-api-in-callers = Roles allowed to call
 flows-api-in-callers-help = Separate the roles with commas. Empty: anyone who may call flows.
+flows-api-in-callback-help = A caller may give a Callback-Url: PNeX sends the run there when it waits for a person or ends, signed with the key of this flow.
+flows-api-in-callback-renew = Renew the callback key
+flows-callback-key-title = Callback key of this flow
+flows-callback-key-once = Copy it now: it is not shown again. Give it to the callers that send a Callback-Url, to check the signature. A key renewed later replaces this one at once.
+flows-callback-key = Key
+flows-callback-key-done = Done
 flows-api-out-help = The answer field takes its value from the message. Empty: the answer is msg.payload.
 flows-api-out-body = Answer, one field per line
 flows-outpost-read-help = Each message asks for one read. The answer goes to the investigation case, and to the message: msg.payload holds the rows, msg.read the state, the number of rows and the case.

@@ -1071,6 +1071,32 @@ async fn deploy_version(
             Vec::new()
         }
     };
+    // D1425: the first deploy of an exposed flow makes the key of its callbacks, given once.
+    let exposed = graph
+        .nodes
+        .iter()
+        .any(|n| matches!(n.kind, pnex_core::flow::FlowNodeKind::ApiIn { .. }));
+    let callback_key = match (
+        exposed,
+        crate::services::secrets::Keyring::from_config(&ctx.config),
+    ) {
+        (true, Ok(ring)) => {
+            let made = crate::services::flow_runs::callback_key(
+                &ctx.db,
+                &ring,
+                flow.org_id,
+                org.auth.user.id,
+                flow.id,
+                false,
+            )
+            .await;
+            made.unwrap_or_else(|e| {
+                tracing::error!(flow_id = flow.id, "callback key not made at deploy: {e}");
+                None
+            })
+        }
+        _ => None,
+    };
     // Additive fields: stale notify references (non-blocking editor toast)
     // and tabs of OTHER flows isolated from the projection.
     let dto = FlowDeployResult {
@@ -1086,6 +1112,7 @@ async fn deploy_version(
             .collect(),
         skipped_tabs,
         deprecated,
+        callback_key,
     };
     Ok(format::json(dto).into_response())
 }

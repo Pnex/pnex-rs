@@ -1,7 +1,8 @@
 //! `pnex-api-in` and `pnex-api-out` (business-automation.md D1417): an exposed flow.
 //!
 //! The backend keeps each call as a run and hands it to `api_in` as a durable event
-//! (flow-engine.md D1294): the message carries the mapped values and `msg.run_id`.
+//! (flow-engine.md D1294): the message carries the mapped values and `msg.run_id`. A run
+//! that waited for a person comes back the same way, with `msg.decision`.
 //! `api_out` sends the answer of the run of its message.
 
 use std::sync::Arc;
@@ -43,6 +44,9 @@ fn body_of(ev: &ApiCallEvent) -> VariantObjectMap {
     );
     body.insert("run_id".to_string(), Variant::from(ev.run_id.clone()));
     body.insert("topic".to_string(), Variant::from("api"));
+    if let Some(d) = &ev.decision {
+        body.insert("decision".to_string(), Variant::from(d.clone()));
+    }
     body
 }
 
@@ -129,10 +133,18 @@ mod tests {
                 .as_object()
                 .cloned()
                 .unwrap(),
+            decision: None,
         };
         let body = body_of(&ev);
         let payload = serde_json::to_value(&body["payload"]).unwrap();
         assert_eq!(payload["customer_id"], "c1");
         assert_eq!(serde_json::to_value(&body["run_id"]).unwrap(), "r1");
+        assert!(!body.contains_key("decision"));
+        let back = ApiCallEvent {
+            decision: Some(serde_json::json!({"status": "accepted"})),
+            ..ev
+        };
+        let decision = serde_json::to_value(&body_of(&back)["decision"]).unwrap();
+        assert_eq!(decision["status"], "accepted");
     }
 }
