@@ -72,7 +72,10 @@ fn silent_wav() -> Vec<u8> {
 
 fn tone_server_wav() -> Vec<u8> {
     let samples: Vec<i16> = (0..12 * 16_000)
-        .map(|i| ((i as f32 * 440.0 * std::f32::consts::TAU / 16_000.0).sin() * 8_000.0) as i16)
+        // Same samples each 100 ms: no moment is quieter, so the cut keeps full segments.
+        .map(|i| {
+            (((i % 1_600) as f32 * 440.0 * std::f32::consts::TAU / 16_000.0).sin() * 8_000.0) as i16
+        })
         .collect();
     capture::segmenter::wav_bytes(&samples)
 }
