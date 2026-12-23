@@ -10459,7 +10459,7 @@ dependencies = [
  "hex",
  "indexmap 2.14.2",
  "inventory",
- "itertools 0.14.0",
+ "itertools 0.15.0",
  "libc",
  "log",
  "md-5 0.10.6",
