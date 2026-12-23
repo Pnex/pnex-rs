@@ -1195,6 +1195,49 @@ async fn job_state(ctx: &loco_rs::app::AppContext, job: &str) -> (String, Option
     )
 }
 
+/// A run that finds no room goes back to the queue, and stays when another worker takes
+/// it again at once: a trigger plays that worker, at the worst moment each time.
+#[tokio::test]
+#[serial]
+async fn a_run_without_room_is_never_lost() {
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let id = numbers(&server, &env.alice, org, "full").await;
+        sql(
+            &ctx,
+            "INSERT INTO pipeline_runs (id, org_id, pipeline, version, state, started_at, heartbeat_at) \
+             VALUES (gen_random_uuid(), $1, $2, '1', 'running', now(), now())",
+            vec![org.into(), id.clone().into()],
+        )
+        .await;
+        let job = queued(&ctx, org, &id, "").await;
+        sql(
+            &ctx,
+            "CREATE OR REPLACE FUNCTION test_take_again() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN \
+               UPDATE pipeline_jobs SET state = 'running', attempts = attempts + 1 WHERE id = NEW.id; \
+               RETURN NULL; END $$",
+            vec![],
+        )
+        .await;
+        sql(
+            &ctx,
+            &format!(
+                "CREATE OR REPLACE TRIGGER test_take_again AFTER UPDATE ON pipeline_jobs FOR EACH ROW \
+                 WHEN (NEW.id = '{job}' AND OLD.state = 'running' AND NEW.state = 'queued') \
+                 EXECUTE FUNCTION test_take_again()"
+            ),
+            vec![],
+        )
+        .await;
+        let ran = pnex_backend::services::pipelines::run_next(&ctx).await.unwrap();
+        sql(&ctx, "DROP FUNCTION test_take_again CASCADE", vec![]).await;
+        assert!(!ran, "there was room");
+        let left = sql(&ctx, "SELECT state FROM pipeline_jobs WHERE id = $1::uuid", vec![job.into()]).await;
+        assert_eq!(left, [json!(["running"])]);
+    })
+    .await;
+}
+
 /// The org that waited most goes first, whatever one org has queued; a run
 /// that took two servers down fails, one that took one is tried again.
 #[tokio::test]

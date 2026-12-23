@@ -1259,7 +1259,8 @@ pub async fn run_next(ctx: &AppContext) -> Result<bool, DbErr> {
     // No room for it after all (another server admitted a run first): back to
     // the queue, the attempt not counted.
     if matches!(&outcome, Err((code, _)) if code == crate::services::pipeline_engine::store::BUSY) {
-        ctx.db
+        let requeued = ctx
+            .db
             .execute_raw(stmt(
                 "UPDATE pipeline_jobs j SET state = 'queued', attempts = attempts - 1 \
                  WHERE id = $1 AND state = 'running' AND attempts = $2 AND NOT EXISTS ( \
@@ -1267,13 +1268,16 @@ pub async fn run_next(ctx: &AppContext) -> Result<bool, DbErr> {
                 vec![job.id.into(), job.attempts.into()],
             ))
             .await?;
-        // A run of the pipeline is queued already: this one, which never ran, goes.
-        ctx.db
-            .execute_raw(stmt(
-                "DELETE FROM pipeline_jobs WHERE id = $1 AND state = 'running' AND attempts = $2",
-                vec![job.id.into(), job.attempts.into()],
-            ))
-            .await?;
+        // A run of the pipeline is queued already: this one, which never ran, goes. Never
+        // after a requeue: another worker may have taken it again, with the same attempt.
+        if requeued.rows_affected() == 0 {
+            ctx.db
+                .execute_raw(stmt(
+                    "DELETE FROM pipeline_jobs WHERE id = $1 AND state = 'running' AND attempts = $2",
+                    vec![job.id.into(), job.attempts.into()],
+                ))
+                .await?;
+        }
         return Ok(false);
     }
     let (state, code, args) = match outcome {
