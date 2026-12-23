@@ -151,7 +151,12 @@ jobs:
           PNEX_CLI: ${{ github.workspace }}/target/debug/pnex
           PNEX_WORKER_BIN: ${{ github.workspace }}/target/debug/pnex-pipeline-worker
           PNEX_SERVER_BIN: ${{ github.workspace }}/target/debug/pnex-server
-        run: cargo test -p pnex-backend --no-fail-fast --test manifests_cli --test dataset_sync --test server_kill -- --ignored
+          PNEX_S3_ACCESS_KEY: rustfsadmin
+          PNEX_S3_SECRET_KEY: rustfsadmin
+        # The skipped test reads files that only a developer has (OP1_FC_DIR).
+        run: |
+          cargo build -p pnex-cli -p pnex-pipeline-worker -p pnex-backend --bins
+          cargo test -p pnex-backend --no-fail-fast --test manifests_cli --test dataset_sync --test server_kill -- --ignored --skip all_of_the_france_competences_partners
       - name: Disk left
         if: always()
         run: df -h /

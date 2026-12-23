@@ -364,6 +364,80 @@ pub async fn object(
     .await
 }
 
+/// The objects `left` or `right` acts on, in the order of their first action, read in the
+/// real data, then as each scenario leaves them (replayed as `actor`). An object one
+/// read cannot find (archived since) is left out.
+pub async fn compare(
+    db: &DatabaseConnection,
+    org_id: i64,
+    actor: &Actor,
+    left: Uuid,
+    right: Uuid,
+) -> Result<Vec<(ObjectView, ObjectView, ObjectView)>> {
+    one(db, org_id, left).await?;
+    one(db, org_id, right).await?;
+    let (a, b) = (
+        steps(db, org_id, left).await?,
+        steps(db, org_id, right).await?,
+    );
+    let mut ids: Vec<Uuid> = Vec::new();
+    for st in a.iter().chain(&b) {
+        if !ids.contains(&st.object_id) {
+            ids.push(st.object_id);
+        }
+    }
+    let read_all = async |c: &sea_orm::DatabaseTransaction| {
+        let mut out = std::collections::HashMap::new();
+        for id in &ids {
+            if let Ok(v) = objects::get(c, org_id, *id).await {
+                out.insert(*id, v);
+            }
+        }
+        Ok(out)
+    };
+    let mut l = inside(db, org_id, actor, &a, async |txn, _| read_all(txn).await).await?;
+    let mut r = inside(db, org_id, actor, &b, async |txn, _| read_all(txn).await).await?;
+    let mut out = Vec::new();
+    for id in &ids {
+        let Ok(real) = objects::get(db, org_id, *id).await else {
+            continue;
+        };
+        if let (Some(lv), Some(rv)) = (l.remove(id), r.remove(id)) {
+            out.push((real, lv, rv));
+        }
+    }
+    Ok(out)
+}
+
+/// A query (D185) over the objects as the scenario leaves them, read with the steps
+/// replayed as `actor`; the instant is now.
+pub async fn query(
+    db: &DatabaseConnection,
+    client: Option<&crate::services::openobserve::client::Client>,
+    org_id: i64,
+    actor: &Actor,
+    id: Uuid,
+    q: &pnex_core::ontology::api::OntologyQuery,
+    hide: super::redact::Redaction,
+) -> Result<pnex_core::ontology::api::QueryResult> {
+    if q.as_of.is_some() || q.valid_at.is_some() {
+        return Err(super::invalid(
+            "scenario",
+            pnex_core::err_codes::FIELD_INVALID,
+        ));
+    }
+    one(db, org_id, id).await?;
+    let held = steps(db, org_id, id).await?;
+    let q = pnex_core::ontology::api::OntologyQuery {
+        scenario: None,
+        ..q.clone()
+    };
+    inside(db, org_id, actor, &held, async |txn, _| {
+        super::query::run_on(txn, None, client, org_id, &q, hide, false).await
+    })
+    .await
+}
+
 /// Throws an open scenario away.
 pub async fn discard(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<()> {
     open(&one(db, org_id, id).await?, ScenarioStatus::Open)?;

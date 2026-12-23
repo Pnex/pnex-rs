@@ -167,6 +167,19 @@ pub async fn scenario_move(
     client::request(Method::POST, &path, None).await
 }
 
+/// Every object either scenario acts on: real, in `id`, in `other`.
+pub async fn compare_scenarios(
+    id: &str,
+    other: &str,
+) -> Result<pnex_core::ontology::scenario::ScenarioComparison, ApiError> {
+    let path = format!(
+        "{BASE}/scenarios/{}/compare/{}",
+        urlencode(id),
+        urlencode(other)
+    );
+    client::request(Method::GET, &path, None).await
+}
+
 pub async fn discard_scenario(id: &str) -> Result<Option<()>, ApiError> {
     let path = format!("{BASE}/scenarios/{}/discard", urlencode(id));
     client::request_opt(Method::POST, &path, None).await

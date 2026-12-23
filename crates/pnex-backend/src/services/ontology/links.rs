@@ -271,8 +271,8 @@ pub async fn for_object(
 
 /// Links of the rows of a query of these types, by row, latest first, as
 /// `for_object` dates them: one more than the cap when a row has more.
-pub async fn of_rows(
-    db: &DatabaseConnection,
+pub async fn of_rows<C: sea_orm::ConnectionTrait>(
+    db: &C,
     org_id: i64,
     types: &[String],
     rows: &[Uuid],

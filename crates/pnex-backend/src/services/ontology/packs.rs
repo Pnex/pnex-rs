@@ -2783,7 +2783,7 @@ mod tests {
             for i in &p.imports {
                 // An import of detection rules writes no object: its pipeline is checked by
                 // `every_pack_import_makes_a_valid_org_pipeline`.
-                let copy = super::super::imports::pack_copy(&p, i);
+                let copy = super::super::imports::pack_copy(p, i);
                 if i.mapping.objects.is_empty() && copy.is_some_and(|d| d.writes_detections()) {
                     continue;
                 }

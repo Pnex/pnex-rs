@@ -351,6 +351,7 @@ pub const EXPOSED: &[&str] = &[
     "ontology_scenarios_get",
     "ontology_scenarios_play",
     "ontology_scenarios_object",
+    "ontology_scenarios_compare",
     "ontology_scenarios_submit",
     "ontology_objects_bindings",
     "ontology_objects_changes",

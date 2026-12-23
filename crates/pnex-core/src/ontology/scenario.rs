@@ -112,8 +112,76 @@ impl ScenarioInput {
     }
 }
 
+/// One object two scenarios touch, read three ways: the real data, then each scenario.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ComparedObject {
+    pub object: ObjectRef,
+    pub real: Map<String, Value>,
+    pub left: Map<String, Value>,
+    pub right: Map<String, Value>,
+    /// Properties whose value is not the same in all three, sorted.
+    pub differs: Vec<String>,
+}
+
+impl ComparedObject {
+    pub fn new(
+        object: ObjectRef,
+        real: Map<String, Value>,
+        left: Map<String, Value>,
+        right: Map<String, Value>,
+    ) -> Self {
+        let mut differs: Vec<String> = real
+            .keys()
+            .chain(left.keys())
+            .chain(right.keys())
+            .filter(|k| !(real.get(*k) == left.get(*k) && left.get(*k) == right.get(*k)))
+            .cloned()
+            .collect();
+        differs.sort();
+        differs.dedup();
+        Self {
+            object,
+            real,
+            left,
+            right,
+            differs,
+        }
+    }
+}
+
+/// `GET /ontology/scenarios/{id}/compare/{other}`: every object either scenario acts on.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ScenarioComparison {
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub left: String,
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub right: String,
+    pub objects: Vec<ComparedObject>,
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_comparison_names_what_differs() {
+        use serde_json::json;
+        let map = |v: Value| v.as_object().unwrap().clone();
+        let o = ObjectRef {
+            id: "1".into(),
+            type_key: "t".into(),
+            title: "T".into(),
+            native_id: String::new(),
+        };
+        let c = ComparedObject::new(
+            o,
+            map(json!({ "status": "open", "note": "a" })),
+            map(json!({ "status": "assigned", "note": "a" })),
+            map(json!({ "status": "open", "note": "a", "who": "x" })),
+        );
+        assert_eq!(c.differs, vec!["status".to_string(), "who".to_string()]);
+    }
+
     use super::*;
 
     #[test]

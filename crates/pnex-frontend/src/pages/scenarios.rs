@@ -307,6 +307,7 @@ fn Detail(id: String, reload: u32, on_refresh: Callback<()>) -> Element {
                                 }
                             }
                         }
+                        Compare { key: "{v.id}", scenario: v.id.clone() }
                     }
                 }
             }
@@ -324,6 +325,104 @@ fn Detail(id: String, reload: u32, on_refresh: Callback<()>) -> Element {
                 object,
                 name,
                 on_close: move |_| viewing.set(None),
+            }
+        }
+    }
+}
+
+/// Another scenario chosen, every object either one acts on: real, here, there.
+#[component]
+fn Compare(scenario: String) -> Element {
+    let mut other = use_signal(String::new);
+    let all = use_resource(|| async { api::ontology::scenarios().await });
+    let me = scenario.clone();
+    let read = use_resource(move || {
+        let me = me.clone();
+        async move {
+            match other() {
+                o if o.is_empty() => None,
+                o => Some(api::ontology::compare_scenarios(&me, &o).await),
+            }
+        }
+    });
+    let choices: Vec<(String, String)> = all
+        .read()
+        .clone()
+        .and_then(Result::ok)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|s| s.id != scenario)
+        .map(|s| (s.id, s.name))
+        .collect();
+    if choices.is_empty() {
+        return rsx! {};
+    }
+    let result = read.read().clone().flatten();
+    rsx! {
+        section { class: "space-y-3", "data-testid": "scenario-compare",
+            label { class: FIELD_LABEL, r#for: "scenario-compare", {t!("scenario-compare")} }
+            select {
+                id: "scenario-compare",
+                class: INPUT,
+                onchange: move |e| other.set(e.value()),
+                option { value: "", {t!("scenario-choose")} }
+                for (id, name) in choices {
+                    option { key: "{id}", value: "{id}", "{name}" }
+                }
+            }
+            match result {
+                None => rsx! {},
+                Some(Err(e)) => rsx! {
+                    p { class: "text-sm text-alarm", role: "alert", {crate::api::error_i18n::localize(&e)} }
+                },
+                Some(Ok(c)) => rsx! {
+                    Compared { comparison: c }
+                },
+            }
+        }
+    }
+}
+
+#[component]
+fn Compared(comparison: pnex_core::ontology::scenario::ScenarioComparison) -> Element {
+    let cell = |m: &Map<String, Value>, k: &str| match m.get(k) {
+        None | Some(Value::Null) => "—".to_string(),
+        Some(Value::String(s)) => s.clone(),
+        Some(v) => v.to_string(),
+    };
+    rsx! {
+        if comparison.objects.is_empty() {
+            p { class: "text-sm text-slate", {t!("scenario-compare-empty")} }
+        }
+        for o in comparison.objects.iter() {
+            div {
+                key: "{o.object.id}",
+                class: "rounded-lg border border-line bg-white p-3 space-y-2",
+                p { class: "font-medium text-ink break-words", "{o.object.title}" }
+                if o.differs.is_empty() {
+                    p { class: "text-sm text-slate", {t!("scenario-compare-same")} }
+                } else {
+                    table { class: "w-full text-sm",
+                        thead {
+                            tr { class: "text-left text-slate",
+                                th { class: "font-medium pr-3", {t!("scenario-compare-property")} }
+                                th { class: "font-medium pr-3", {t!("scenario-real-data")} }
+                                th { class: "font-medium pr-3", {t!("scenario-compare-this")} }
+                                th { class: "font-medium", {t!("scenario-compare-other")} }
+                            }
+                        }
+                        tbody {
+                            for k in o.differs.iter() {
+                                tr { key: "{k}",
+                                    td { class: "pr-3 text-slate break-words", "{k}" }
+                                    td { class: "pr-3 break-words", {cell(&o.real, k)} }
+                                    td { class: "pr-3 break-words", {cell(&o.left, k)} }
+                                    td { class: "break-words", {cell(&o.right, k)} }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }

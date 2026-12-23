@@ -11,7 +11,10 @@ use pnex_core::ontology::api::{
 use pnex_core::ontology::flow::LINKS_PER_ROW_MAX;
 use pnex_core::ontology::schema::{list_filter, money_filter, valid_key};
 use sea_orm::prelude::DateTimeWithTimeZone;
-use sea_orm::{ConnectionTrait, DatabaseConnection, FromQueryResult, Statement, Value as DbValue};
+use sea_orm::{
+    ConnectionTrait, DatabaseConnection, FromQueryResult, Statement, TransactionTrait,
+    Value as DbValue,
+};
 use serde_json::Value;
 
 use super::objects::view;
@@ -473,6 +476,25 @@ pub async fn run(
     q: &OntologyQuery,
     hide: super::redact::Redaction,
 ) -> Result<QueryResult> {
+    // Only the ontology query route reads a scenario, by `scenarios::query`.
+    if q.scenario.is_some() {
+        return Err(invalid("scenario", FIELD_INVALID));
+    }
+    run_on(db, Some(db), client, org_id, q, hide, true).await
+}
+
+/// [`run`] over any connection. `read_only` opens each timed read read-only: a read inside
+/// a transaction that already wrote (a scenario, ontology-evolution.md D1448) cannot.
+/// `series` reads the last values of `latest`; without it they are refused.
+pub(super) async fn run_on<C: ConnectionTrait + TransactionTrait>(
+    db: &C,
+    series: Option<&DatabaseConnection>,
+    client: Option<&crate::services::openobserve::client::Client>,
+    org_id: i64,
+    q: &OntologyQuery,
+    hide: super::redact::Redaction,
+    read_only: bool,
+) -> Result<QueryResult> {
     let Plan {
         s,
         mut sql,
@@ -539,14 +561,14 @@ pub async fn run(
     let page = Statement::from_sql_and_values(backend, page, sql.params);
     // What a set costs is its author's choice, not the reader's.
     let found = match q.resolve_identity || q.object_set.is_some() {
-        true => rows_timed(db, page).await?,
+        true => rows_in(db, page, read_only).await?,
         false => db.query_all_raw(page).await?,
     };
     let count = match found.first() {
         Some(r) if traversed => r.try_get("", "total")?,
         None if traversed && offset == 0 => 0,
         // A page past the end has no row to carry the total.
-        _ if q.object_set.is_some() => match rows_timed(db, count_all).await?.first() {
+        _ if q.object_set.is_some() => match rows_in(db, count_all, read_only).await?.first() {
             Some(r) => r.try_get("", "n")?,
             None => 0,
         },
@@ -580,7 +602,8 @@ pub async fn run(
     // The last telemetry value is the present's: never joined to a read
     // as of a past instant (D900).
     if !q.latest.is_empty() && q.as_of.is_none() {
-        super::series::join_latest(db, client, org_id, &s, &q.latest, &mut out).await?;
+        let series = series.ok_or_else(|| invalid("latest", FIELD_INVALID))?;
+        super::series::join_latest(series, client, org_id, &s, &q.latest, &mut out).await?;
     }
     let as_of = parse_instant("as_of", q.as_of.as_deref())?;
     let valid_at = parse_instant("valid_at", q.valid_at.as_deref())?;
@@ -590,7 +613,7 @@ pub async fn run(
         // The whole selection, to count its entities, when the page does not hold it all.
         let ids = match count as usize == page.len() || count > ENTITIES_MAX {
             true => page,
-            false => rows_timed(db, every_id)
+            false => rows_in(db, every_id, read_only)
                 .await?
                 .iter()
                 .map(|r| r.try_get("", "id"))
@@ -671,12 +694,23 @@ pub(super) async fn rows_timed(
     db: &DatabaseConnection,
     statement: Statement,
 ) -> Result<Vec<sea_orm::QueryResult>> {
-    use sea_orm::TransactionTrait;
+    rows_in(db, statement, true).await
+}
+
+async fn rows_in<C: ConnectionTrait + TransactionTrait>(
+    db: &C,
+    statement: Statement,
+    read_only: bool,
+) -> Result<Vec<sea_orm::QueryResult>> {
+    use sea_orm::TransactionSession;
     let txn = db.begin().await?;
-    txn.execute_unprepared(&format!(
-        "SET TRANSACTION READ ONLY; SET LOCAL statement_timeout = {TIMEOUT_MS}"
-    ))
-    .await?;
+    let only = if read_only {
+        "SET TRANSACTION READ ONLY; "
+    } else {
+        ""
+    };
+    txn.execute_unprepared(&format!("{only}SET LOCAL statement_timeout = {TIMEOUT_MS}"))
+        .await?;
     let rows = txn.query_all_raw(statement).await.map_err(|e| {
         match e.to_string().contains("statement timeout") {
             true => super::OntologyError::AggregateTimeout,
@@ -702,8 +736,8 @@ pub(super) struct Plan {
     title_hidden: Vec<String>,
 }
 
-pub(super) async fn plan(
-    db: &DatabaseConnection,
+pub(super) async fn plan<C: ConnectionTrait>(
+    db: &C,
     org_id: i64,
     q: &OntologyQuery,
     hide: super::redact::Redaction,
@@ -731,8 +765,8 @@ pub(super) async fn plan(
 }
 
 /// `within_set`: the plan of the set the objects must belong to.
-async fn plan_over(
-    db: &DatabaseConnection,
+async fn plan_over<C: ConnectionTrait>(
+    db: &C,
     org_id: i64,
     q: &OntologyQuery,
     hide: super::redact::Redaction,

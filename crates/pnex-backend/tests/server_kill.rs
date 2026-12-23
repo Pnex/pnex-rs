@@ -35,6 +35,11 @@ impl Drop for Server {
 }
 
 async fn start(bin: &str, rauthy: &str, truncate: bool) -> Server {
+    // The settings of the tests under another environment name: in `test`, the server
+    // leaves the queue of runs to the test process, and here its own loop must take them.
+    let config = std::env::temp_dir().join("pnex-server-kill");
+    std::fs::create_dir_all(&config).unwrap();
+    std::fs::copy("config/test.yaml", config.join("server_kill.yaml")).unwrap();
     let child = Command::new(bin)
         .args([
             "start",
@@ -43,7 +48,8 @@ async fn start(bin: &str, rauthy: &str, truncate: bool) -> Server {
             "--port",
             &PORT.to_string(),
         ])
-        .env("LOCO_ENV", "test")
+        .env("LOCO_ENV", "server_kill")
+        .env("LOCO_CONFIG_FOLDER", &config)
         .env("RAUTHY_URL", rauthy)
         .env("PNEX_FLOW_ENABLED", "false")
         .env("PNEX_TEST_TRUNCATE", truncate.to_string())
