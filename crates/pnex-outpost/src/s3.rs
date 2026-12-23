@@ -17,7 +17,7 @@ use crate::sql::Rows;
 const SCAN_MAX: usize = 50_000;
 
 /// The answer of the store can quote the key: only a code leaves this module.
-fn code_of(e: Error) -> &'static str {
+pub(crate) fn code_of(e: Error) -> &'static str {
     let code = match e {
         Error::NotFound { .. } => "not_found",
         Error::PermissionDenied { .. } => "denied_by_source",
@@ -47,7 +47,7 @@ fn refused_status(e: &Error) -> Option<u16> {
     None
 }
 
-fn open(target: &Bucket, action: &Action) -> Result<AmazonS3, &'static str> {
+pub(crate) fn open(target: &Bucket, action: &Action) -> Result<AmazonS3, &'static str> {
     let limit = Duration::from_secs(action.timeout_secs);
     let mut client = ClientOptions::new()
         .with_allow_http(target.tls == Tls::Disable)
@@ -76,7 +76,7 @@ fn open(target: &Bucket, action: &Action) -> Result<AmazonS3, &'static str> {
         .map_err(|_| "query_invalid")
 }
 
-fn row(o: &ObjectMeta) -> Value {
+pub(crate) fn row(o: &ObjectMeta) -> Value {
     json!({ "key": o.location.as_ref(), "size": o.size, "last_modified": o.last_modified.to_rfc3339() })
 }
 

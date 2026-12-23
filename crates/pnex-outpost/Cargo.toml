@@ -49,6 +49,8 @@ rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", 
 rcgen = "0.14"
 # `openat2`: the kernel keeps a path inside its folder. A tool ends with what it started.
 rustix = { version = "1", features = ["fs", "process"] }
+# The type of a file by its first bytes, as the media library. MIT.
+infer = { version = "0.19", default-features = false }
 sha2 = "0.11"
 hex = "0.4"
 tracing = "0.1"

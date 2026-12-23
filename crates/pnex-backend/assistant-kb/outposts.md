@@ -29,6 +29,7 @@ They are listed in the **Outposts** page (menu Sources), one per environment, wi
 - The rows themselves never go to the *Links* view alone. In the opened read, tick the rows that matter and press **Retain**: they make one event at their own date, whose note cites the read and keeps the rows. Its title can then be corrected.
 - What is retained stays in the case after the rows of the read are erased, and the assistant can read it there, even when **Let the AI read the rows** is off.
 - An outpost announces the name, version and parameters of the reads its policy allows, never the text of the request, the addresses nor the accounts. After a change of its policy, restart it.
+- A read may tell what a file kept at the client really is (`type`, from its first bytes, whatever its name says: PDF, text, picture, video) and, for a media, its container, codec, dimensions and duration, or `readable: false` when it is broken. `encryption` is `declared` when the format says so, `suspected` when the bytes look random and no type is known: say then that the file is probably encrypted, not broken. The file itself never leaves. No row means that the file is absent.
 - **No outpost announces a read**: none is installed yet, or its version is older than this function. 
 - **A read wants an approval**: give a reason and ask. The request waits in **To validate**, where *another* person with `outposts:run` accepts or rejects it within 24 hours; nobody accepts their own request. Once accepted, the read leaves unchanged and its answer sits on the timeline.
 
