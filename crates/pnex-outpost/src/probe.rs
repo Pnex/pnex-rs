@@ -25,12 +25,38 @@ const READ_MAX: u64 = 64 << 20;
 const START_MAX: u64 = 4 << 10;
 /// Where a PDF or an office file says that it is encrypted.
 const END_MAX: u64 = 64 << 10;
+/// Connections served at once: `ffprobe` holds two, when it jumps in the file.
+const ANSWERS_MAX: usize = 8;
 const HEAD_MAX: usize = 8 << 10;
 /// Containers of one file. A playlist would name other addresses to open.
 const FORMATS: &str = "mov,matroska,webm,avi,mpegts,mpeg,flv,asf,ogg,wav,mp3,aac,flac,\
                        jpeg_pipe,png_pipe,webp_pipe,gif";
 const FIELDS: &str =
     "error=code:format=format_name,duration:stream=codec_type,codec_name,width,height";
+/// The types that [`FORMATS`] opens: only these are told broken.
+const OPENED: &[&str] = &[
+    "video/mp4",
+    "video/x-m4v",
+    "video/quicktime",
+    "video/webm",
+    "video/x-matroska",
+    "video/x-msvideo",
+    "video/mpeg",
+    "video/x-flv",
+    "video/x-ms-wmv",
+    "video/x-ms-asf",
+    "audio/mpeg",
+    "audio/m4a",
+    "audio/ogg",
+    "audio/x-wav",
+    "audio/aac",
+    "audio/x-flac",
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif",
+    "image/heif",
+];
 /// `AVERROR_INVALIDDATA`: the bytes are not a media file `ffprobe` knows.
 const INVALID_DATA: i64 = -1_094_995_529;
 
@@ -39,11 +65,34 @@ struct Relay {
     store: AmazonS3,
     key: Path,
     size: u64,
-    /// The only path served: another program of the host does not guess it.
+    /// Of the object described: another one put in its place is not read.
+    version: Option<String>,
+    port: u16,
+    /// The only path served. It shows in the command of the program, so it is no secret:
+    /// [`Relay::is_ours`] keeps the other accounts of the host out.
     path: String,
     sent: AtomicU64,
     /// Why the program did not get the bytes it asked for.
     fault: OnceLock<&'static str>,
+    stopped: tokio::sync::Notify,
+}
+
+/// The account of the connection from `peer` to `port`, in the table of the kernel.
+fn account_of(table: &str, peer: u16, port: u16) -> Option<u32> {
+    let (from, to) = (format!(":{peer:04X}"), format!(":{port:04X}"));
+    table.lines().skip(1).find_map(|line| {
+        let mut columns = line.split_whitespace().skip(1);
+        let ends = columns.next()?.ends_with(&from) && columns.next()?.ends_with(&to);
+        // Then the state, the queues, the timer and the retries.
+        ends.then(|| columns.nth(4)?.parse().ok()).flatten()
+    })
+}
+
+/// A part of the object, if it is still the one described.
+fn part(range: std::ops::Range<u64>, version: &Option<String>) -> GetOptions {
+    GetOptions::new()
+        .with_range(Some(range))
+        .with_if_match(version.clone())
 }
 
 /// The first byte asked by a request for `path`.
@@ -64,7 +113,23 @@ fn start_of(head: &str, path: &str) -> Option<u64> {
 }
 
 impl Relay {
+    /// The content must not reach another account of the host.
+    fn is_ours(&self, to: &TcpStream) -> bool {
+        let table = std::fs::read_to_string("/proc/net/tcp").unwrap_or_default();
+        let peer = to.peer_addr().map_or(0, |a| a.port());
+        account_of(&table, peer, self.port) == Some(rustix::process::getuid().as_raw())
+    }
+
+    /// Ends the read: the program gets nothing more.
+    fn stop(&self, code: &'static str) {
+        let _ = self.fault.set(code);
+        self.stopped.notify_one();
+    }
+
     async fn answer(&self, mut to: TcpStream) -> std::io::Result<()> {
+        if !self.is_ours(&to) {
+            return Ok(());
+        }
         let mut head = Vec::new();
         while !head.ends_with(b"\r\n\r\n") {
             if head.len() >= HEAD_MAX || to.read_buf(&mut head).await? == 0 {
@@ -76,11 +141,11 @@ impl Relay {
             let no = "HTTP/1.1 416 Range Not Satisfiable\r\ncontent-length: 0\r\nconnection: close\r\n\r\n";
             return to.write_all(no.as_bytes()).await;
         };
-        let options = GetOptions::new().with_range(Some(start..self.size));
+        let options = part(start..self.size, &self.version);
         let mut body = match self.store.get_opts(&self.key, options).await {
             Ok(found) => found.into_stream(),
             Err(e) => {
-                let _ = self.fault.set(crate::s3::code_of(e));
+                self.stop(crate::s3::code_of(e));
                 return Ok(());
             }
         };
@@ -94,13 +159,13 @@ impl Relay {
             let part = match part {
                 Ok(part) => part,
                 Err(e) => {
-                    let _ = self.fault.set(crate::s3::code_of(e));
+                    self.stop(crate::s3::code_of(e));
                     return Ok(());
                 }
             };
             let sent = self.sent.fetch_add(part.len() as u64, Ordering::Relaxed);
             if sent + part.len() as u64 > READ_MAX {
-                let _ = self.fault.set("file_too_long");
+                self.stop("file_too_long");
                 return Ok(());
             }
             // The program closes as soon as it jumps elsewhere in the file.
@@ -113,11 +178,18 @@ impl Relay {
     async fn serve(self: Arc<Self>, on: TcpListener) {
         let mut answers = tokio::task::JoinSet::new();
         loop {
-            if let Ok((to, _)) = on.accept().await {
-                let relay = self.clone();
-                answers.spawn(async move { relay.answer(to).await });
+            match on.accept().await {
+                Ok((to, _)) => {
+                    let relay = self.clone();
+                    answers.spawn(async move { relay.answer(to).await });
+                }
+                // No descriptor left: one of the answers gives it back.
+                Err(_) => tokio::time::sleep(Duration::from_millis(100)).await,
             }
             while answers.try_join_next().is_some() {}
+            if answers.len() >= ANSWERS_MAX {
+                answers.join_next().await;
+            }
         }
     }
 }
@@ -156,8 +228,12 @@ fn declares_encryption(start: &[u8], end: &[u8]) -> bool {
         .collect();
     FIRST.iter().any(|m| start.starts_with(m))
         || (start.starts_with(b"%PDF-") && holds(b"/Encrypt"))
-        // The first flag of the first entry of an archive.
-        || (start.starts_with(b"PK\x03\x04") && start.get(6).is_some_and(|f| f & 1 == 1))
+        // The first flag of an entry, at its place in the archive or in the list at its end.
+        || (start.starts_with(b"PK\x03\x04")
+            && (start.get(6).is_some_and(|f| f & 1 == 1)
+                || end.windows(9).any(|w| w.starts_with(b"PK\x01\x02") && w[8] & 1 == 1)))
+        // A protected track of an MP4. Missed when its mark is in neither part.
+        || (start.get(4..8) == Some(b"ftyp") && [b"encv", b"enca", b"pssh"].iter().any(|m| holds(*m)))
         || (start.starts_with(b"\xd0\xcf\x11\xe0") && holds(&office))
 }
 
@@ -188,8 +264,8 @@ fn word(v: &Value) -> Value {
     json!(v.as_str().filter(fits))
 }
 
-/// A row for each stream, or one that says the file is not readable.
-fn sheet(object: &Value, output: &str) -> Result<Vec<Value>, &'static str> {
+/// A row for each stream, or one for the file. `random`: what its first bytes look like.
+fn sheet(object: &Value, random: bool, output: &str) -> Result<Vec<Value>, &'static str> {
     let found: Value = serde_json::from_str(output).map_err(|_| "output_invalid")?;
     let row = |more: Value| {
         let mut row: Map<String, Value> = object.as_object().cloned().unwrap_or_default();
@@ -198,11 +274,23 @@ fn sheet(object: &Value, output: &str) -> Result<Vec<Value>, &'static str> {
     };
     if let Some(code) = found["error"]["code"].as_i64() {
         return match code {
-            INVALID_DATA => Ok(vec![row(json!({ "readable": false }))]),
+            INVALID_DATA => {
+                let kind = object["type"].as_str();
+                // Null: a type the program does not open says nothing of the file.
+                let readable = kind.is_some_and(|k| OPENED.contains(&k)).then_some(false);
+                let encryption = (kind.is_none() && random).then_some("suspected");
+                Ok(vec![row(
+                    json!({ "readable": readable, "encryption": encryption }),
+                )])
+            }
             _ => Err("tool_failed"),
         };
     }
-    let streams = found["streams"].as_array().ok_or("output_invalid")?;
+    let mut streams = found["streams"].as_array().ok_or("output_invalid")?.clone();
+    if streams.is_empty() {
+        // No row would say that the object is absent.
+        streams.push(json!({}));
+    }
     let format = &found["format"];
     let seconds = format["duration"]
         .as_str()
@@ -247,22 +335,19 @@ async fn probe(
         found => found.map_err(crate::s3::code_of)?,
     };
     let mut about = crate::s3::row(&object);
-    let start = match object.size {
-        0 => Default::default(),
-        size => store
-            .get_range(&key, 0..size.min(START_MAX))
-            .await
-            .map_err(crate::s3::code_of)?,
+    let size = object.size;
+    let bytes = |range: std::ops::Range<u64>| async {
+        if range.is_empty() {
+            return Ok(Default::default());
+        }
+        let found = store.get_opts(&key, part(range, &object.e_tag)).await;
+        let found = found.map_err(crate::s3::code_of)?;
+        found.bytes().await.map_err(crate::s3::code_of)
     };
+    let start = bytes(0..size.min(START_MAX)).await?;
     let kind = type_of(&start);
     about["type"] = json!(kind);
-    let end = match object.size {
-        0 => Default::default(),
-        size => store
-            .get_range(&key, size.saturating_sub(END_MAX)..size)
-            .await
-            .map_err(crate::s3::code_of)?,
-    };
+    let end = bytes(size.saturating_sub(END_MAX)..size).await?;
     let declared = declares_encryption(&start, &end);
     about["encryption"] = json!(declared.then_some("declared"));
     let media = |k: &str| {
@@ -284,10 +369,13 @@ async fn probe(
     let relay = Arc::new(Relay {
         store,
         key,
-        size: object.size,
+        size,
+        version: object.e_tag.clone(),
+        port: at.port(),
         path: format!("/{}", uuid::Uuid::new_v4()),
         sent: AtomicU64::new(0),
         fault: OnceLock::new(),
+        stopped: tokio::sync::Notify::new(),
     });
     let url = format!("http://{at}{}", relay.path);
     let argv = [
@@ -315,18 +403,17 @@ async fn probe(
         ..tool.clone()
     };
     let done = tokio::select! {
-        done = crate::tool::run(&tool, action, &request) => done?,
+        done = crate::tool::play(&tool, action, &request, true) => done,
+        () = relay.stopped.notified() => Err("tool_failed"),
         () = relay.clone().serve(on) => return Err("tool_failed"),
     };
     if let Some(code) = relay.fault.get() {
         return Err(code);
     }
+    let done = done?;
     let output = done.rows.first().and_then(|r| r["output"].as_str());
     let mut out = Rows::default();
-    for mut row in sheet(&about, output.unwrap_or_default())? {
-        if row["readable"] == false && kind.is_none() && looks_random(&start) {
-            row["encryption"] = json!("suspected");
-        }
+    for row in sheet(&about, looks_random(&start), output.unwrap_or_default())? {
         if !out.push(row, action.max_rows) {
             break;
         }
@@ -358,6 +445,46 @@ mod tests {
     }
 
     #[test]
+    fn another_account_of_the_host_is_known() {
+        let table = "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid\n\
+             0: 0100007F:1F90 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 1\n\
+             1: 0100007F:C350 0100007F:1F90 01 00000000:00000000 00:00000000 00000000  1001        0 2\n";
+        assert_eq!(account_of(table, 0xC350, 0x1F90), Some(1001));
+        assert_eq!(account_of(table, 0xC351, 0x1F90), None);
+        assert_eq!(account_of("", 1, 2), None);
+    }
+
+    #[test]
+    fn only_a_type_the_program_opens_is_told_broken() {
+        let invalid = r#"{"error":{"code":-1094995529}}"#;
+        for (kind, random, readable, encryption) in [
+            (json!("video/mp4"), true, json!(false), json!(null)),
+            (json!("image/bmp"), false, json!(null), json!(null)),
+            (json!(null), false, json!(null), json!(null)),
+            (json!(null), true, json!(null), json!("suspected")),
+        ] {
+            let rows = sheet(&json!({ "type": kind }), random, invalid).unwrap();
+            assert_eq!(
+                (&rows[0]["readable"], &rows[0]["encryption"]),
+                (&readable, &encryption),
+                "{kind}"
+            );
+        }
+        let empty = sheet(
+            &json!({}),
+            false,
+            r#"{"streams":[],"format":{"format_name":"mov"}}"#,
+        );
+        assert_eq!(
+            empty.unwrap()[0]["readable"],
+            true,
+            "a file without a track is not absent"
+        );
+        let other = r#"{"error":{"code":-5}}"#;
+        assert_eq!(sheet(&json!({}), false, other), Err("tool_failed"));
+    }
+
+    #[test]
     fn an_encrypted_file_is_told_from_a_broken_one() {
         let office: Vec<u8> = "EncryptedPackage"
             .encode_utf16()
@@ -371,6 +498,19 @@ mod tests {
             (b"PK\x03\x04\x14\0\0\0", b"", false),
             (b"\xd0\xcf\x11\xe0", &office, true),
             (b"a note about /Encrypt", b"", false),
+            // A folder comes first and is never encrypted: the list at the end tells.
+            (
+                b"PK\x03\x04\x14\0\0\0",
+                b"..PK\x01\x02\x1e\x03\x14\0\x09\0",
+                true,
+            ),
+            (
+                b"PK\x03\x04\x14\0\0\0",
+                b"..PK\x01\x02\x1e\x03\x14\0\x08\0",
+                false,
+            ),
+            (b"\0\0\0\x20ftypisom....encv....", b"", true),
+            (b"\0\0\0\x20ftypisom....avc1....", b"", false),
         ] {
             assert_eq!(declares_encryption(start, end), declared, "{start:?}");
         }
@@ -498,7 +638,7 @@ mod tests {
         let noise = read(&target, &tool, action, "noise").await.unwrap();
         assert_eq!(
             (noise.rows.len(), &noise.rows[0]["readable"]),
-            (1, &json!(false))
+            (1, &json!(null))
         );
         // The program is for media only, and the name of a file proves nothing.
         for (key, kind) in [

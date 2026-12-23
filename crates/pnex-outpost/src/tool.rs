@@ -67,6 +67,16 @@ impl Drop for Group {
 }
 
 pub async fn run(target: &Tool, action: &Action, request: &Request) -> Result<Rows, &'static str> {
+    play(target, action, request, false).await
+}
+
+/// `local`: its ports are ours on the loopback, so it needs no name and no UDP.
+pub(crate) async fn play(
+    target: &Tool,
+    action: &Action,
+    request: &Request,
+    local: bool,
+) -> Result<Rows, &'static str> {
     let Request::ToolRun { argv, output } = request else {
         return Err("not_in_policy");
     };
@@ -105,7 +115,7 @@ pub async fn run(target: &Tool, action: &Action, request: &Request) -> Result<Ro
     if read.iter().any(|p| !p.exists()) {
         return Err("source_unreachable");
     }
-    if !target.ports.is_empty() {
+    if !target.ports.is_empty() && !local {
         let present = NETWORK_FILES.iter().map(PathBuf::from);
         read.extend(present.filter(|p| p.exists()));
     }
@@ -113,6 +123,7 @@ pub async fn run(target: &Tool, action: &Action, request: &Request) -> Result<Ro
         read,
         execute: vec![checked],
         connect: target.ports.clone(),
+        tcp_only: local,
         data: target.memory_mb << 20,
         open_files: OPEN_FILES,
         ..Rules::default()

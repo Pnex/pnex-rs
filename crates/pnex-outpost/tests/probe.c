@@ -32,6 +32,7 @@ int main(int n, char **a) {
     const char *path = strchr(a[n - 1] + strlen("http://"), '/');
     char codec[9] = "", none[9];
     if (part(port, "/guessed", 0, none, 4)) return 2;
+    if (socket(AF_INET, SOCK_DGRAM, 0) >= 0) return 4;
     if (!part(port, path, 0, codec, 4) || !part(port, path, 10, codec + 4, 4)) return 3;
     if (!strcmp(codec, "badbytes")) {
         puts("{\"error\":{\"code\":-1094995529,\"string\":\"Invalid data\"}}");

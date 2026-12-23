@@ -671,20 +671,22 @@ sequenceDiagram
 
 - L'outpost lit d'abord les 4 premiers Ko et donne le type réel (`type`), quel que soit le nom du fichier. Un PDF, un texte ou une archive s'arrête là. Une image, un son, une vidéo ou un type inconnu passe par `ffprobe`.
 - La politique nomme un outil isolé (D1344) qui contient `ffprobe`. Cet outil ne reçoit ni la clé du stockage, ni son adresse.
-- L'outil ouvre un seul port : celui du relais local de l'outpost. Les `ports` de la politique ne comptent pas pour cette lecture.
-- Le relais sert un seul objet, à un chemin tiré au hasard, pendant la durée de la lecture. Au-delà de 64 Mo lus, la lecture échoue (`file_too_long`).
+- L'outil se connecte en TCP à un seul numéro de port : celui du relais local de l'outpost. UDP est fermé. Les `ports` de la politique ne comptent pas pour cette lecture.
+- Le noyau contrôle le port, pas la machine. La règle réseau du client doit donc limiter les sorties de l'outpost, comme celle du chart.
+- Le relais sert un seul objet, pendant la durée de la lecture, et seulement au compte de l'outpost. Un autre compte de la machine ne reçoit rien. Sur une VM, donnez donc à l'outpost un compte à lui.
+- Au-delà de 64 Mo lus, la lecture s'arrête (`file_too_long`). Si l'objet change pendant la lecture, elle échoue (`changed_while_read`).
 - L'outpost réécrit la réponse. Une ligne contient la clé, la taille, la date, le type, le conteneur, la durée, le genre de piste, le codec et les dimensions. Un mot inattendu devient vide.
 - `encryption` sépare un fichier chiffré d'un fichier abîmé :
 
 | Valeur | Sens |
 |---|---|
-| `declared` | Le format le dit : PDF, archive ZIP ou document bureautique protégé, OpenSSL, `age`, PGP, `rclone`, LUKS, Ansible Vault |
+| `declared` | Le format le dit : PDF, archive ZIP ou document bureautique protégé, piste protégée d'un MP4, OpenSSL, `age`, PGP, `rclone`, LUKS, Ansible Vault |
 | `suspected` | Aucun type connu et des octets sans ordre. Le fichier est chiffré, ou compressé dans un format inconnu |
-| vide | Aucun signe de chiffrement |
+| vide | Aucun signe de chiffrement dans les parties lues |
 
 - L'outpost ne déchiffre rien et ne reçoit aucune clé de déchiffrement.
-- `readable` porte sur l'en-tête. Une image abîmée après son en-tête reste `readable: true`.
-- Un fichier abîmé rend une ligne avec `readable: false`. Un objet absent ne rend aucune ligne.
+- `readable` porte sur l'en-tête. Un fichier abîmé ou coupé après son en-tête reste `readable: true`, par exemple une vidéo dont l'envoi s'est arrêté.
+- Un en-tête abîmé rend `readable: false`. Un type que `ffprobe` n'ouvre pas rend `readable` vide : l'outpost ne sait pas. Un objet absent ne rend aucune ligne.
 - Une liste de lecture est refusée : elle nomme d'autres adresses.
 
 **Danger :** la clé du stockage peut lire le contenu, comme pour `s3.stat`. Limitez-la au dossier des médias utiles, et écrivez ce dossier en dur dans `key`.

@@ -22,6 +22,7 @@ pub(crate) fn code_of(e: Error) -> &'static str {
         Error::NotFound { .. } => "not_found",
         Error::PermissionDenied { .. } => "denied_by_source",
         Error::Unauthenticated { .. } => "credentials_refused",
+        Error::Precondition { .. } => "changed_while_read",
         e => match refused_status(&e) {
             Some(401 | 403) => "denied_by_source",
             Some(404) => "not_found",
