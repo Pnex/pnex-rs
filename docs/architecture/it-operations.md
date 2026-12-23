@@ -959,7 +959,7 @@ sequenceDiagram
 
 ### D1344 — L'outil isolé, une seule façon d'exécuter un programme tiers (idée de Shan du 2026-12-17, OT1 et OT2 codés)
 
-Un **outil** est un programme tiers qu'une action lance sous isolation : `rclone`, `pg_restore`, `openssl`, un binaire de l'org. PNeX n'ajoute aucun code pour un outil de plus. Seule la déclaration change.
+Un **outil** est un programme tiers qu'une action lance sous isolation : `rclone`, `pg_restore`, `openssl`, un binaire de l'org. PNeX n'ajoute aucun code pour un outil de plus. Seule la déclaration change. Il y a une exception : `s3.probe` (D1513) écrit lui-même la commande de `ffprobe` et relit sa réponse.
 
 PNeX isole un programme de cinq façons :
 
@@ -1038,7 +1038,7 @@ Si le noyau n'applique pas une règle, l'outpost refuse de jouer l'outil (`tool_
 
 | Famille | Contenu | Sert à | Exemples |
 |---|---|---|---|
-| Outil | Un seul programme, sans shell | Outpost et agent | `rclone`, `jq` |
+| Outil | Un seul programme, sans shell | Outpost et agent | `rclone`, `jq`, `ffprobe` |
 | Environnement | Un langage, son gestionnaire de paquets, `git` et un shell | Agent seulement, dans son bac | Node.js, Python, Rust |
 
 Deux usages viennent en premier (choix de Shan, 2026-12-17) :
@@ -1087,7 +1087,7 @@ L'outpost ne télécharge rien. Il contrôle l'empreinte du programme, quel que 
 
 **Essais du 2026-12-17.** Le banc (`run.sh stores`) lance `rclone` et `jq` dans l'outpost, sur Kubernetes 1.33, depuis deux volumes d'image. `rclone` liste une sauvegarde chiffrée. Un autre port, l'identité de l'outpost et un programme changé sont refusés. Un noyau plus ancien reste à essayer.
 
-Un dépôt local, `pnex-images`, contient `rclone`, `jq`, Node.js 26, Python 3.13 et une image de débogage. Rien n'est publié. Dans un pod aux limites du bac d'un agent, un projet Node.js et un projet Python s'installent et passent leurs tests.
+Un dépôt local, `pnex-images`, contient `rclone`, `jq`, `ffprobe` (sur une branche), Node.js 26, Python 3.13 et une image de débogage. Rien n'est publié. Dans un pod aux limites du bac d'un agent, un projet Node.js et un projet Python s'installent et passent leurs tests.
 
 Limites :
 - La première version accepte un binaire statique. Un outil en Python ou avec des bibliothèques attend.
@@ -1375,6 +1375,7 @@ Suite de l'outpost, dans cet ordre (état au 2026-12-18) :
 4. Offrir l'agent validateur dans l'écran « Approbations » de l'outpost (D1345). Le serveur l'accepte, le sélecteur propose seulement Membre, Équipe et Rôle.
 5. Finir l'outil isolé (D1344, OT3 à OT6). Il porte la lecture d'une sauvegarde (D1024) et les commandes sur une VM.
 6. Coder les modes `mfa` et `signed` (D1028).
+7. Publier l'image de `ffprobe`, puis ajouter `s3.probe` au banc `run.sh stores` (D1513). Un essai manuel avec MinIO a réussi le 2026-12-23. La version `arm64` de `ffprobe` n'a jamais tourné.
 
 Questions pour Shan :
 

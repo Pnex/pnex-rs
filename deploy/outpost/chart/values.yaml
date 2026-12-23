@@ -27,7 +27,7 @@ secrets: []
 #   - { name: uploads, claim: uploads }   # a volume several nodes can mount
 files: []
 
-# -- Programs for `tool.run`, each from an image that holds only it, mounted read-only at
+# -- Programs for `tool.run` and `s3.probe`, each from an image that holds only it, mounted read-only at
 # /opt/tools/<name>. Needs the image volumes of Kubernetes: 1.36, or 1.33 with `ImageVolume`.
 # Otherwise leave this empty and build an image from the one of the outpost. The policy holds
 # the fingerprint of the program: another one is never run.
