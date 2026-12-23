@@ -14,6 +14,7 @@ A process is a status of an object type whose changes are declared: a purchase r
 - The states, from top to bottom, with the number of objects in each and how many are late. Click the number to open these objects. An object you may not read is not counted.
 - Under each state, the steps that leave it: who makes each one (a person, an agent or a flow) and who decides it.
 - **Late**: the 50 objects late for the longest. Click one to open it.
+- **Real process**: every change of state the objects really made, with the number of objects and the median time spent in the state they left. Each row says **Declared and seen**, **Declared, never seen** or **Seen, never declared**. **At least** hides the changes made by fewer objects; a declared change never seen always stays. Only the objects you may read count.
 
 ## What an owner or admin can change
 - **Change who decides**, on a step made by an agent or a flow: at once without a decision, one person (the default), a validator agent, or several approvals in order. For a validator agent, choose **Validator agent** as the first step, then an internal agent. It reads each change within a minute and accepts or refuses it with its reason. Alone, it needs the Member role to write the change. A change that waits is in **To validate** (/proposals).

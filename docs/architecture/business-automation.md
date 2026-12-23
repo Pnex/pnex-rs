@@ -117,6 +117,7 @@ Une seule vue sert à régler le processus et à le piloter :
 - Elle montre les états de haut en bas. Sous chaque état, elle montre les étapes qui en partent, leur exécutant et qui décide.
 - Chaque état montre le nombre de ses objets, ceux en retard et le délai. Un clic sur le nombre ouvre ces objets dans l'explorateur.
 - Une liste donne les 50 objets en retard depuis le plus longtemps. Un clic ouvre l'objet.
+- La section « Processus réel » compare les changements vus aux transitions prévues (`ontology.md` D1450).
 - Un objet que le lecteur ne peut pas lire n'est pas compté.
 
 Un processus est une propriété à choix dont les transitions sont déclarées. La vue ne crée pas de deuxième modèle. Les états et les transitions se changent dans le pack ou dans le YAML du type.

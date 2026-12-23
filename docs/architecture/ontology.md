@@ -1779,6 +1779,10 @@ Choix de Shan, qui précise D556. Une branche porte ensemble types, liens, actio
 
 La vue processus D1415 compare les transitions prévues (D1062) aux passages réels (`object_transitions`, D722). Elle donne le nombre et la durée de chaque passage. Elle distingue trois cas : prévu et vu, prévu jamais vu, vu jamais prévu. Un objet a un seul état par processus. Un filtre cache les passages rares.
 
+État : codé (2026-12-23). La source est la trace durable `object_transition_trace` (D1065) en PostgreSQL, pas le flux O2 de D722 : la vue garde ainsi les droits du lecteur. `ProcessStatus.moves` donne chaque changement vu, avec le nombre d'objets et la durée médiane dans l'état quitté. Un changement prévu jamais vu a `count` 0. La section « Processus réel » de la vue processus montre les trois cas, et « Au moins » cache les changements rares. Un changement prévu jamais vu reste toujours affiché.
+
+Reste à faire : une période de lecture. Aujourd'hui, la vue lit toute la trace, dans la limite de 5 secondes.
+
 ### D1451 — Un lien composé traverse un objet intermédiaire (E15)
 
 Un type de lien peut se déclarer par un chemin : `person → assignment → project`. Il se calcule à la lecture et ne s'écrit pas. Si l'objet intermédiaire est caché au lecteur, le lien n'existe pas pour lui (D297).

@@ -164,6 +164,66 @@ pub struct ProcessStatus {
     pub states: Vec<ProcessState>,
     /// The objects late for the longest, 50 at most.
     pub late: Vec<LateObject>,
+    /// The real process (ontology.md D1450): every change of state the trace kept, beside
+    /// the declared transitions never seen. Most frequent first.
+    #[serde(default)]
+    pub moves: Vec<ProcessMove>,
+}
+
+/// One change of state of a process, declared or seen (D1450).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ProcessMove {
+    /// The state left; absent: the object was created in `to`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
+    /// The state reached; absent: the value was cleared.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub to: Option<String>,
+    /// Objects the reader may read that made it; 0: declared, never seen.
+    pub count: i64,
+    /// Median hours spent in `from` before it; absent at creation or never seen.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub median_hours: Option<f64>,
+    /// The type declares it.
+    pub declared: bool,
+}
+
+impl ProcessMove {
+    /// Seen changes beside the declared ones: declared and never seen ones are added with
+    /// `count` 0, most frequent first.
+    pub fn merge(
+        seen: Vec<ProcessMove>,
+        declared: &[super::schema::Transition],
+    ) -> Vec<ProcessMove> {
+        let is_declared = |m: &ProcessMove| {
+            declared
+                .iter()
+                .any(|t| t.from == m.from && Some(&t.to) == m.to.as_ref())
+        };
+        let mut out: Vec<ProcessMove> = seen
+            .into_iter()
+            .map(|m| ProcessMove {
+                declared: is_declared(&m),
+                ..m
+            })
+            .collect();
+        for t in declared {
+            if !out
+                .iter()
+                .any(|m| m.from == t.from && m.to.as_ref() == Some(&t.to))
+            {
+                out.push(ProcessMove {
+                    from: t.from.clone(),
+                    to: Some(t.to.clone()),
+                    declared: true,
+                    ..Default::default()
+                });
+            }
+        }
+        out.sort_by(|a, b| b.count.cmp(&a.count));
+        out
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]

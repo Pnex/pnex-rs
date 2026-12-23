@@ -34237,6 +34237,47 @@
         ],
         "type": "object"
       },
+      "ProcessMove": {
+        "description": "One change of state of a process, declared or seen (D1450).",
+        "properties": {
+          "count": {
+            "description": "Objects the reader may read that made it; 0: declared, never seen.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "declared": {
+            "description": "The type declares it.",
+            "type": "boolean"
+          },
+          "from": {
+            "description": "The state left; absent: the object was created in `to`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "median_hours": {
+            "description": "Median hours spent in `from` before it; absent at creation or never seen.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "to": {
+            "description": "The state reached; absent: the value was cleared.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "count",
+          "declared"
+        ],
+        "type": "object"
+      },
       "ProcessState": {
         "properties": {
           "count": {
@@ -34277,6 +34318,13 @@
             "description": "The objects late for the longest, 50 at most.",
             "items": {
               "$ref": "#/components/schemas/LateObject"
+            },
+            "type": "array"
+          },
+          "moves": {
+            "description": "The real process (ontology.md D1450): every change of state the trace kept, beside\nthe declared transitions never seen. Most frequent first.",
+            "items": {
+              "$ref": "#/components/schemas/ProcessMove"
             },
             "type": "array"
           },
