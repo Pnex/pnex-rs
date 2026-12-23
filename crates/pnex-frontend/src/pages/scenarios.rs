@@ -307,7 +307,7 @@ fn Detail(id: String, reload: u32, on_refresh: Callback<()>) -> Element {
                                 }
                             }
                         }
-                        Compare { key: "{v.id}", scenario: v.id.clone() }
+                        Compare { scenario: v.id.clone() }
                     }
                 }
             }
