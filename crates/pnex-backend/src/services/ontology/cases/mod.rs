@@ -136,6 +136,24 @@ async fn case_of<C: ConnectionTrait>(
 }
 
 /// Is this an open case of the org?
+/// The case is marked or out of the rows of `user` (D801, D1442): for them it does not
+/// exist, and its id never goes back to them.
+pub async fn hidden(
+    db: &sea_orm::DatabaseConnection,
+    org_id: i64,
+    user: i64,
+    case_id: Uuid,
+) -> std::result::Result<bool, sea_orm::DbErr> {
+    let id = case_id.to_string();
+    let seen = super::redact::Redaction::NONE
+        .with_markings(db, org_id, user)
+        .await?;
+    let seen = seen
+        .for_response(db, org_id, &serde_json::json!([id]))
+        .await?;
+    Ok(seen.hides_object(&id))
+}
+
 pub(crate) async fn exists<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
