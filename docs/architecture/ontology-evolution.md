@@ -392,7 +392,9 @@ Choix de Shan (2026-12-23) :
 - Un secret de flow se choisit dans le coffre. Une valeur tapée dans une branche est refusée.
 - Seule une personne change, soumet et fusionne une branche. Les routes d'écriture sont hors du MCP.
 
-Reste à faire : l'essai d'un flow de la branche dans un scénario. Enregistrer dans une branche depuis l'éditeur de type, de type de lien, de flow et d'application (la page de la branche prend un JSON aujourd'hui). Un changement de branche déposé par l'assistant.
+- L'éditeur de type, la création d'un type de lien, l'éditeur de flow et la fiche d'une application ont « Enregistrer dans » : une branche ouverte reçoit le changement à la place de la définition actuelle. La page de la branche prend aussi un JSON.
+
+Reste à faire : l'essai d'un flow de la branche dans un scénario. Un changement de branche déposé par l'assistant.
 
 ```mermaid
 sequenceDiagram

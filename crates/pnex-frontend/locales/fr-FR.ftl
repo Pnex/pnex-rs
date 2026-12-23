@@ -10192,6 +10192,9 @@ process-late-since = { $state } depuis le { $at }
 process-open = Voir le processus : { $name }
 
 ## Scénarios (ontology-evolution.md D1448)
+branch-save-in = Enregistrer dans
+branch-save-live = Les définitions actuelles
+branch-saved-in = Enregistré dans la branche. Rien ne change avant la fusion de la branche.
 branch-title = Branches
 branch-subtitle = Changez ensemble types, types de lien, flows et applications, sans les changer, puis fusionnez-les en une fois.
 branch-empty = Aucune branche. Créez-en une pour préparer des changements de définitions avant qu'ils s'appliquent.

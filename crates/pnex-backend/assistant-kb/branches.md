@@ -16,6 +16,8 @@ A branch changes object types (their actions included), link types, flows and ap
 3. Click **Start from the current one** to load its definition, edit it, then click **Add a change**. The branch must still play from start to end with it: the checks of a normal change apply. Nothing changes for real.
 4. A type or link type that does not exist is created by the merge. A secret of a flow is chosen from the vault, never typed.
 
+The editor of a type, the new link type dialog, the flow editor and the dialog of an application also have **Save in**: choose an open branch instead of **The current definitions**, then save.
+
 A scenario can play actions over a branch: choose it in **Over the definitions of** when creating the scenario. Its merge waits for the merge of the branch.
 
 ## Agree and merge

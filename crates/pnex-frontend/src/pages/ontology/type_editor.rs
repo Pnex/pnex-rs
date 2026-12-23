@@ -245,7 +245,27 @@ fn Editor(
     let mut conversions = use_signal(Vec::<Conversion>::new);
     // What the change does, read before it is applied (D1510).
     let mut plan = use_signal(|| None::<TypePlan>);
+    // An open branch takes the change instead of the live type (D1449).
+    let to_branch = use_signal(String::new);
     let mut save = move |_: ()| {
+        if !to_branch().is_empty() {
+            let (key, body) = (
+                def.read().key.clone(),
+                serde_json::json!({ "def": def.read().clone(), "conversions": conversions() }),
+            );
+            busy.set(true);
+            spawn(async move {
+                crate::components::save_to::save_in(
+                    &to_branch(),
+                    pnex_core::ontology::branch::BranchChangeKind::Type,
+                    key,
+                    body,
+                )
+                .await;
+                busy.set(false);
+            });
+            return;
+        }
         let input = ObjectTypeInput {
             def: def.read().clone(),
             expected_version: (!is_new).then(&*version),
@@ -349,6 +369,7 @@ fn Editor(
                     button { class: DANGER_BTN, onclick: move |_| deleting.set(true), {t!("common-delete")} }
                 }
                 if admin {
+                    crate::components::save_to::SaveTo { branch: to_branch, compact: true }
                     button {
                         class: PRIMARY_BTN,
                         "data-testid": "onto-save-type",

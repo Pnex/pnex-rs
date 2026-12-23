@@ -98,6 +98,25 @@ pub fn FlowEditor(
     let (saving, mut conflict, mut propose_deploy, save) =
         save::use_save(flow_id, cx, loaded_from, reload_meta, on_changed);
 
+    // An open branch takes the new graph instead of a new version (D1449).
+    let to_branch = use_signal(String::new);
+    let save_click = move |_| {
+        if to_branch().is_empty() {
+            save.call(None);
+            return;
+        }
+        let body = serde_json::json!({ "graph": graph() });
+        spawn(async move {
+            crate::components::save_to::save_in(
+                &to_branch(),
+                pnex_core::ontology::branch::BranchChangeKind::Flow,
+                flow_id.to_string(),
+                body,
+            )
+            .await;
+        });
+    };
+
     let mut conflict_reload = save::conflict_reload(flow_id, cx, conflict);
     let conflict_overwrite = save::conflict_overwrite(flow_id, cx, conflict, on_changed);
 
@@ -316,11 +335,12 @@ pub fn FlowEditor(
             },
             actions: rsx! {
                 if can_write {
+                    crate::components::save_to::SaveTo { branch: to_branch, compact: true }
                     // One filled action at a time: Save while edited, Deploy once saved.
                     button {
                         class: if dirty { BTN_PRIMARY_SM } else { BTN_SECONDARY_SM },
                         disabled: saving() || !dirty,
-                        onclick: move |_| save.call(None),
+                        onclick: save_click,
                         {t!("common-save")}
                     }
                     button {

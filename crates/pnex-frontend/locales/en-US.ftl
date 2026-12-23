@@ -10194,6 +10194,9 @@ process-late-since = { $state } since { $at }
 process-open = Open the process: { $name }
 
 ## Scenarios (ontology-evolution.md D1448)
+branch-save-in = Save in
+branch-save-live = The current definitions
+branch-saved-in = Saved in the branch. Nothing changes until the branch is merged.
 branch-title = Branches
 branch-subtitle = Change types, link types, flows and applications together, without changing them, then merge them at once.
 branch-empty = No branch. Create one to prepare changes of definitions before they apply.

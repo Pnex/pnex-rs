@@ -323,6 +323,8 @@ fn LinkTypeForm(
     let mut bundle = use_signal(String::new);
     let mut busy = use_signal(|| false);
     let mut errors = use_signal(Map::<String, Value>::new);
+    // An open branch takes the new link type instead (D1449).
+    let to_branch = use_signal(String::new);
     let err = move |f: &str| {
         errors
             .read()
@@ -370,6 +372,17 @@ fn LinkTypeForm(
             lifecycle: Default::default(),
         };
         busy.set(true);
+        if !to_branch().is_empty() {
+            let (key, body) = (def.key.clone(), serde_json::json!({ "def": def }));
+            spawn(async move {
+                let kind = pnex_core::ontology::branch::BranchChangeKind::LinkType;
+                if crate::components::save_to::save_in(&to_branch(), kind, key, body).await {
+                    on_saved.call(());
+                }
+                busy.set(false);
+            });
+            return;
+        }
         spawn(async move {
             let res = api::ontology::create_link_type(&def).await;
             busy.set(false);
@@ -391,6 +404,7 @@ fn LinkTypeForm(
             on_close: move |_| on_close.call(()),
             on_submit,
             div { class: "space-y-3",
+                crate::components::save_to::SaveTo { branch: to_branch }
                 div {
                     label { class: LABEL, {t!("onto-key")} }
                     input {

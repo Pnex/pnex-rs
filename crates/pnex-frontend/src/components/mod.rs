@@ -99,6 +99,7 @@ pub mod refresh_rate;
 /// generalisation of the MediaPicker.
 pub mod resource_picker;
 pub mod routing_editor;
+pub mod save_to;
 pub mod secret_field;
 /// Root CA download card with fingerprint + QR code (D70).
 pub mod select_search;

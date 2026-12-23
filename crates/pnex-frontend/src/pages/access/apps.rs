@@ -171,6 +171,9 @@ fn AppDialog(
     let sets = serde_json::from_str::<BTreeMap<String, ObjectSetDef>>(&sets_json());
     let sets_ok = sets.is_ok();
     let mut busy = use_signal(|| false);
+    // An open branch takes the change of an existing app instead (D1449).
+    let to_branch = use_signal(String::new);
+    let editing = app.is_some();
     let title = if app.is_some() {
         t!("access-edit-app")
     } else {
@@ -195,6 +198,20 @@ fn AppDialog(
         };
         let id = app.as_ref().map(|a| a.id.clone());
         busy.set(true);
+        if let (Some(id), false) = (id.clone(), to_branch().is_empty()) {
+            let mut body = serde_json::to_value(&input).unwrap_or_default();
+            if let Some(o) = body.as_object_mut() {
+                o.remove("expected_version");
+            }
+            spawn(async move {
+                let kind = pnex_core::ontology::branch::BranchChangeKind::App;
+                if crate::components::save_to::save_in(&to_branch(), kind, id, body).await {
+                    on_saved.call(());
+                }
+                busy.set(false);
+            });
+            return;
+        }
         spawn(async move {
             let res = api::apps::save(id.as_deref(), &input).await;
             busy.set(false);
@@ -266,6 +283,9 @@ fn AppDialog(
                     value: "{max_mb}",
                     oninput: move |e| max_mb.set(e.value()),
                 }
+            }
+            if editing {
+                crate::components::save_to::SaveTo { branch: to_branch }
             }
         }
     }
