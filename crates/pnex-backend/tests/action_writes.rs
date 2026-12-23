@@ -617,6 +617,15 @@ async fn a_scenario_writes_nothing_until_its_merge() {
             assert_eq!((st, &list["count"]), (200, &json!(0)), "{status}: {list}");
         }
 
+        // Compared with an empty scenario: the order, real and in each, and what differs.
+        let (_, empty) = go("POST", "/api/v1/ontology/scenarios", Some(json!({ "name": "Nothing" }))).await;
+        let compare = format!("{base}/compare/{}", empty["id"].as_str().unwrap());
+        let (st, c) = go("GET", &compare, None).await;
+        assert_eq!((st, c["objects"].as_array().map(Vec::len)), (200, Some(1)), "{c}");
+        let o0 = &c["objects"][0];
+        assert_eq!((&o0["real"]["status"], &o0["left"]["status"], &o0["right"]["status"]), (&json!("open"), &json!("assigned"), &json!("open")), "{o0}");
+        assert!(o0["differs"].as_array().unwrap().contains(&json!("status")), "{o0}");
+
         // Submitted, it takes no more actions; accepted, it writes them all.
         let (st, v) = go("POST", &format!("{base}/submit"), None).await;
         assert_eq!((st, v["status"].as_str()), (200, Some("submitted")), "{v}");

@@ -7,7 +7,9 @@ use axum::routing::{delete, get, post};
 use axum::Json;
 use loco_rs::prelude::*;
 use pnex_core::ontology::api::ObjectView;
-use pnex_core::ontology::scenario::{ScenarioInput, ScenarioStepInput, ScenarioView};
+use pnex_core::ontology::scenario::{
+    ComparedObject, ScenarioComparison, ScenarioInput, ScenarioStepInput, ScenarioView,
+};
 use uuid::Uuid;
 
 use crate::auth::OrgContext;
@@ -27,6 +29,7 @@ pub fn routes() -> Routes {
         .add("/{id}/steps", post(play))
         .add("/{id}/steps/{step}", delete(remove))
         .add("/{id}/objects/{object_id}", get(object))
+        .add("/{id}/compare/{other}", get(compare))
         .add("/{id}/submit", post(submit))
         .add("/{id}/reopen", post(reopen))
         .add("/{id}/discard", post(discard))
@@ -35,8 +38,16 @@ pub fn routes() -> Routes {
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
     #[openapi(
-        paths(list, create, one, play, remove, object, submit, reopen, discard),
-        components(schemas(ScenarioInput, ScenarioStepInput, ScenarioView))
+        paths(
+            list, create, one, play, remove, object, compare, submit, reopen, discard
+        ),
+        components(schemas(
+            ScenarioInput,
+            ScenarioStepInput,
+            ScenarioView,
+            ScenarioComparison,
+            ComparedObject
+        ))
     )]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()
@@ -236,6 +247,67 @@ async fn object(
         let hide = redaction(&ctx, &org).await?;
         hide.object(&onto::schema(&ctx.db, org.org.id).await?, &mut v);
         Ok::<ObjectView, onto::OntologyError>(v)
+    };
+    reply(read.await)
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/ontology/scenarios/{id}/compare/{other}",
+    tag = "ontology",
+    operation_id = "ontology_scenarios_compare",
+    summary = "Compare two scenarios object by object",
+    description = "Every object either scenario acts on, read in the real data and as each scenario leaves it (actions replayed with the reader's rights, then thrown away), with the properties that differ. An object outside the reader's rows is left out; what the reader may not see is masked. Permission: ontology:read.",
+    params(("id" = String, Path, format = "uuid"), ("other" = String, Path, format = "uuid")),
+    responses(
+        (status = 200, body = ScenarioComparison),
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`ontology-scenario-stale`, `ontology-action-refused`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn compare(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path((id, other)): Path<(String, String)>,
+) -> Result<Response> {
+    let (left, right) = (parse_uuid(&id)?, parse_uuid(&other)?);
+    let read = async {
+        let read = scenarios::compare(&ctx.db, org.org.id, &actor(&org), left, right).await?;
+        let hide = redaction(&ctx, &org).await?;
+        let s = onto::schema(&ctx.db, org.org.id).await?;
+        let rules = row_policies::rules_of(&ctx.db, org.org.id, org.auth.user.id).await?;
+        let ids = read
+            .iter()
+            .filter_map(|(o, _, _)| Uuid::parse_str(&o.id).ok())
+            .collect();
+        let gone = row_policies::out_of_rows(&ctx.db, org.org.id, &rules, ids).await?;
+        let mut objects = Vec::new();
+        for (mut real, mut l, mut r) in read {
+            if gone.contains(&real.id) {
+                continue;
+            }
+            for v in [&mut real, &mut l, &mut r] {
+                hide.object(&s, v);
+            }
+            let object = pnex_core::ontology::api::ObjectRef {
+                id: real.id.clone(),
+                type_key: real.type_key.clone(),
+                title: real.title.clone(),
+                native_id: real.native_id.clone(),
+            };
+            objects.push(ComparedObject::new(
+                object,
+                real.properties,
+                l.properties,
+                r.properties,
+            ));
+        }
+        Ok::<_, onto::OntologyError>(ScenarioComparison {
+            left: left.to_string(),
+            right: right.to_string(),
+            objects,
+        })
     };
     reply(read.await)
 }

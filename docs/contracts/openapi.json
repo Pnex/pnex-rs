@@ -7405,6 +7405,50 @@
         ],
         "type": "object"
       },
+      "ComparedObject": {
+        "description": "One object two scenarios touch, read three ways: the real data, then each scenario.",
+        "properties": {
+          "differs": {
+            "description": "Properties whose value is not the same in all three, sorted.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "left": {
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "object": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "real": {
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "right": {
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "object",
+          "real",
+          "left",
+          "right",
+          "differs"
+        ],
+        "type": "object"
+      },
       "CompileDiagnostic": {
         "description": "One compiler diagnostic. `in_sketch` = points at the user's `main.cpp`\n(projected in the editor gutter); others are listed with their file.",
         "properties": {
@@ -38730,6 +38774,31 @@
           "none"
         ],
         "type": "string"
+      },
+      "ScenarioComparison": {
+        "description": "`GET /ontology/scenarios/{id}/compare/{other}`: every object either scenario acts on.",
+        "properties": {
+          "left": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "objects": {
+            "items": {
+              "$ref": "#/components/schemas/ComparedObject"
+            },
+            "type": "array"
+          },
+          "right": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "left",
+          "right",
+          "objects"
+        ],
+        "type": "object"
       },
       "ScenarioInput": {
         "additionalProperties": false,
@@ -108957,6 +109026,104 @@
           }
         ],
         "summary": "Read a scenario",
+        "tags": [
+          "ontology"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/ontology/scenarios/{id}/compare/{other}": {
+      "get": {
+        "description": "Every object either scenario acts on, read in the real data and as each scenario leaves it (actions replayed with the reader's rights, then thrown away), with the properties that differ. An object outside the reader's rows is left out; what the reader may not see is masked. Permission: ontology:read.",
+        "operationId": "ontology_scenarios_compare",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "other",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioComparison"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-scenario-stale`, `ontology-action-refused`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Compare two scenarios object by object",
         "tags": [
           "ontology"
         ],

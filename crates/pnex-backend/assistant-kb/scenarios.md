@@ -20,6 +20,8 @@ On the page of an object, an action's dialog also has **Play in**: choose an ope
 
 A query of the objects can read a scenario too: give its id in `scenario`. It never takes `as_of`.
 
+**Compare with**, on the page of a scenario, chooses another scenario. Each object either one acts on shows the properties that differ: in the real data, in this scenario and in the other.
+
 ## Merge
 - **Ask for the merge** puts one proposal in **To validate** (/proposals). The scenario then takes no more actions. **Reopen** withdraws the merge and opens it again.
 - A person accepts: every action runs again, in order, with their rights, in one go. If one fails, none is written. The flows of the actions start after the write.
