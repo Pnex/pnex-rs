@@ -854,8 +854,50 @@ pub fn exposed_request(
         map.insert(p.name.clone(), rule.into());
         params.insert(p.name.clone(), format!("$msg.payload.{}", p.name).into());
     }
-    let mut route: String = q
-        .key
+    let saved = serde_json::json!({"id": id, "version": version});
+    let graph = serde_json::json!({"nodes": [
+        {"id": "in", "kind": "api_in", "position": {"x": 80, "y": 120},
+         "config": {"route": route_of(&q.key, "request"), "method": if body { "post" } else { "get" }, "map": map},
+         "outputs": [{"port": 0, "targets": ["request"]}]},
+        {"id": "request", "kind": "named_request", "position": {"x": 340, "y": 120},
+         "config": {"saved": saved, "params": params},
+         "outputs": [{"port": 0, "targets": ["out"]}]},
+        {"id": "out", "kind": "api_out", "position": {"x": 600, "y": 120}},
+    ]});
+    serde_json::from_value(graph).unwrap_or_default()
+}
+
+/// The draft flow of "Expose this agent" (D1421): each input of the agent comes from the
+/// body of the call, the run is async, and its end answers with the outputs.
+pub fn exposed_agent(id: &str, name: &str, inputs: &[String]) -> crate::flow::FlowGraph {
+    let map: Map<String, Value> = inputs
+        .iter()
+        .filter(|i| is_ident(i))
+        .map(|i| (i.clone(), format!("body.{i}").into()))
+        .collect();
+    let texts: Map<String, Value> = map
+        .keys()
+        .map(|i| (i.clone(), format!("payload.{i}").into()))
+        .collect();
+    let graph = serde_json::json!({"nodes": [
+        {"id": "in", "kind": "api_in", "position": {"x": 80, "y": 120},
+         "config": {"route": route_of(name, "agent"), "method": "post", "mode": "async", "map": map},
+         "outputs": [{"port": 0, "targets": ["agent"]}]},
+        {"id": "agent", "kind": "agent_run", "position": {"x": 340, "y": 120},
+         "config": {"agent_id": id, "texts": texts}},
+        {"id": "done", "kind": "agent_run_finished", "position": {"x": 80, "y": 280},
+         "config": {"agent_id": id},
+         "outputs": [{"port": 0, "targets": ["out"]}]},
+        {"id": "out", "kind": "api_out", "position": {"x": 340, "y": 280},
+         "config": {"body": {"state": "payload.state", "outputs": "payload.outputs",
+                             "texts": "payload.texts"}}},
+    ]});
+    serde_json::from_value(graph).unwrap_or_default()
+}
+
+/// A route from a name: lower case, other characters as `-`, `fallback` when none is left.
+fn route_of(name: &str, fallback: &str) -> String {
+    let route: String = name
         .to_lowercase()
         .chars()
         .map(|c| {
@@ -866,21 +908,11 @@ pub fn exposed_request(
             }
         })
         .collect();
-    route = route.trim_matches(|c| c == '-' || c == '_').to_string();
-    if !is_literal(&route) {
-        route = "request".into();
+    let route = route.trim_matches(|c| c == '-' || c == '_').to_string();
+    match is_literal(&route) {
+        true => route,
+        false => fallback.into(),
     }
-    let saved = serde_json::json!({"id": id, "version": version});
-    let graph = serde_json::json!({"nodes": [
-        {"id": "in", "kind": "api_in", "position": {"x": 80, "y": 120},
-         "config": {"route": route, "method": if body { "post" } else { "get" }, "map": map},
-         "outputs": [{"port": 0, "targets": ["request"]}]},
-        {"id": "request", "kind": "named_request", "position": {"x": 340, "y": 120},
-         "config": {"saved": saved, "params": params},
-         "outputs": [{"port": 0, "targets": ["out"]}]},
-        {"id": "out", "kind": "api_out", "position": {"x": 600, "y": 120}},
-    ]});
-    serde_json::from_value(graph).unwrap_or_default()
 }
 
 #[cfg(test)]
@@ -1086,6 +1118,37 @@ mod tests {
         let answer = &op["responses"]["200"]["content"]["application/json"]["schema"];
         assert_eq!(answer["properties"], json!({"orders": {}}));
         assert_eq!(op["operationId"], "post_orders_customer_id");
+    }
+
+    #[test]
+    fn an_agent_gives_its_minimal_exposed_flow() {
+        let g = exposed_agent(
+            "6f1c2b7e-1d2a-4c3b-9e8f-0a1b2c3d4e5f",
+            "Ticket Triage",
+            &["ticket".into(), "bad name".into()],
+        );
+        let kinds: Vec<String> = g.nodes.iter().map(|n| kind_name(&n.kind)).collect();
+        assert_eq!(
+            kinds,
+            ["api_in", "agent_run", "agent_run_finished", "api_out"]
+        );
+        assert!(g.nodes.iter().all(|n| may_be_exposed(&n.kind)));
+        let crate::flow::FlowNodeKind::ApiIn { config } = &g.nodes[0].kind else {
+            panic!()
+        };
+        assert_eq!(
+            (config.route.as_str(), config.method),
+            ("ticket-triage", ApiMethod::Post)
+        );
+        assert_eq!(config.mode, CallMode::Async);
+        assert_eq!(config.check(), None);
+        assert_eq!(config.map, map(&[("ticket", "body.ticket")]));
+        let crate::flow::FlowNodeKind::AgentRun { config } = &g.nodes[1].kind else {
+            panic!()
+        };
+        assert_eq!(config.check_deployable(), None);
+        assert_eq!(config.texts["ticket"], "payload.ticket");
+        assert_eq!(exposed_agent("a1", "???", &[]).nodes.len(), 4);
     }
 
     #[test]

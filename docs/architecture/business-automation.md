@@ -186,7 +186,7 @@ Le nœud `agent_run` hors d'un run d'un flow exposé est refusé (`flow-api-outs
 
 **Action physique.** L'exposition d'un flow qui agit sur un device est refusée jusqu'au lot OP10. Ensuite, l'exploitant règle les accès et le mode, comme pour tout flow. Les protections de D564 (enveloppe, fraîcheur, acquittement, classes) restent obligatoires.
 
-**Raccourcis de l'UI** : « Exposer cette requête », « Exposer ce modèle » et « Exposer cet agent » créent un flow minimal `api_in → nœud → api_out`. L'utilisateur peut ensuite l'enrichir comme tout flow. Le bouton « Exposer en API » d'une requête nommée crée ce flow en brouillon : chaque paramètre vient de la query (du corps si un paramètre est en JSON), vérifié selon son type. Un paramètre Table reste à écrire dans le nœud (D1374). Les raccourcis du modèle et de l'agent ne sont pas codés (BA-L4b).
+**Raccourcis de l'UI** : « Exposer cette requête », « Exposer ce modèle » et « Exposer cet agent » créent un flow minimal `api_in → nœud → api_out`. L'utilisateur peut ensuite l'enrichir comme tout flow. Le bouton « Exposer en API » d'une requête nommée crée ce flow en brouillon : chaque paramètre vient de la query (du corps si un paramètre est en JSON), vérifié selon son type. Un paramètre Table reste à écrire dans le nœud (D1374). Le bouton « Exposer en API » d'un agent crée `api_in` (POST, `async`) → `agent_run`, puis `agent_run_finished` → `api_out`. Chaque entrée de l'agent vient du corps de l'appel. La réponse donne l'état, les sorties et leurs textes. Le raccourci du modèle attend DM1.
 
 ### 3.5 Modes d'appel
 
@@ -465,7 +465,7 @@ spec:
 | BA-L2 | **Codé** (2026-12-21) : `states` et `include_pipelines` sur `ontology_trigger` (D1413, D1414) | BA-L0 |
 | BA-L3 | **Codé** (2026-12-21) : processus de l'ordre de travail dans le pack Maintenance 1.13.0 (§3.11) | BA-L1, BA-L2 |
 | BA-L4 | **Codé** (2026-12-23) : nœuds `api_in` et `api_out`, table `flow_runs`, modes, `GET /runs/{id}`, `Idempotency-Key`, `422`, nœuds permis, droits de l'appelant, `waiting_human` et reprise par `api_in`, callback signé par une clé de flow, flux SSE, `run_as` par un compte de service qui propose seulement, « Exposer cette requête », contrat OpenAPI de l'org. Reste « Exposer ce modèle » et « Exposer cet agent » (BA-L4b). Limites : un run `async` sans réponse reste `running`, et les exigences 7 et 8 ne sont pas codées | BA-L0 |
-| BA-L4b | **En cours** : `agent_run`, `agent_run_finished` et `text_decide` permis dans un flow exposé, droits communs à l'agent et à l'appelant, fin rendue au run (2026-12-23). Reste le `scope` du nœud agent et le bouton « Exposer cet agent ». « Exposer ce modèle » attend DM1 (choix de Shan, 2026-12-23) | BA-L4 |
+| BA-L4b | **En cours** : `agent_run`, `agent_run_finished` et `text_decide` permis dans un flow exposé, droits communs à l'agent et à l'appelant, fin rendue au run (2026-12-23). Bouton « Exposer en API » d'un agent. Reste le `scope` du nœud agent. « Exposer ce modèle » attend DM1 (choix de Shan, 2026-12-23) | BA-L4 |
 | BA-L5 | **Codé** (2026-12-20), avant BA-L2 au choix de Shan : vue processus, manifeste `Process`, délai par état (D1480–D1482), puis rappel d'un retard et objets d'un état en un clic (D1483, 2026-12-21) | BA-L1 |
 | BA-L6 | Kits P1–P3 de `hub.md` et ontologie commune | BA-L3 |
 | BA-L7 | Exposition par MCP | BA-L4 |

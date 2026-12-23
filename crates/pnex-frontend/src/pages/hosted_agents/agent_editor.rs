@@ -434,6 +434,33 @@ pub(super) fn AgentEditor(agent_id: String, on_back: Callback<()>) -> Element {
         false => t!("agents-edit-tools-hint").to_string(),
     };
     let locked = !can_write;
+    // D1421: a draft flow that exposes this agent, opened in the editor.
+    let expose = {
+        let (id, name, inputs) = (
+            current.id.clone(),
+            current.name.clone(),
+            current.spec.inputs.clone(),
+        );
+        move |_| {
+            let params = pnex_core::CreateFlow {
+                key: None,
+                name: t!("agents-expose-flow-name", name: name.clone()).to_string(),
+                device_id: None,
+                graph: pnex_core::flow_api::exposed_agent(&id, &name, &inputs),
+                note: None,
+            };
+            spawn(async move {
+                match api::flows::create(params).await {
+                    Ok(flow) => {
+                        navigator().push(crate::app::Route::Flows {
+                            id: flow.id.to_string(),
+                        });
+                    }
+                    Err(e) => toasts::error(crate::api::error_i18n::localize(&e)),
+                }
+            });
+        }
+    };
     rsx! {
         EditorShell {
             on_back,
@@ -446,6 +473,17 @@ pub(super) fn AgentEditor(agent_id: String, on_back: Callback<()>) -> Element {
                 EditorStatus::new(StatusTone::Slate, t!("eshell-status-saved").to_string())
             },
             actions: rsx! {
+                if access::can("flows:write") {
+                    button {
+                        class: BTN_SECONDARY_SM,
+                        r#type: "button",
+                        "data-testid": "agent-expose",
+                        title: t!("agents-expose-help"),
+                        onclick: expose,
+                        icons::Send { class: "h-4 w-4" }
+                        {t!("agents-expose")}
+                    }
+                }
                 button {
                     class: BTN_SECONDARY_SM,
                     aria_pressed: panel() == Some(Panel::History),
