@@ -81,7 +81,7 @@ pub async fn ask_outpost_read(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolO
         "params": args.get("params").cloned().unwrap_or_else(|| json!({})),
     }))
     .map_err(|_| ToolError::from("name, version, case_id and params (an object) are expected"))?;
-    let case_id = outposts::check_read(deps.db, deps.org_id, &body)
+    let case_id = outposts::check_read(deps.db, deps.org_id, user_id, &body)
         .await
         .map_err(internal("checking the read"))?
         .map_err(|field| ToolError::from(format!("{field} is not valid")))?;
@@ -147,6 +147,14 @@ pub async fn case_outpost_reads(
     args: &Value,
 ) -> Result<ToolOutcome, ToolError> {
     let case_id = uuid_arg(args, "case_id")?;
+    // Without a known member every marked case stays hidden.
+    let user = deps.actor.as_ref().and_then(|a| a.user_id).unwrap_or(-1);
+    let hidden = outposts::case_hidden(deps.db, deps.org_id, user, case_id)
+        .await
+        .map_err(internal("checking the case"))?;
+    if hidden {
+        return Err(refused(OutpostError::NotFound));
+    }
     if args.get("read_id").is_some_and(|v| !v.is_null()) {
         let action = outposts::get_action(deps.db, deps.org_id, uuid_arg(args, "read_id")?)
             .await
@@ -161,10 +169,13 @@ pub async fn case_outpost_reads(
             .map_err(refused)?;
         return outcome(json!({ "reads": [shown(&action, &outpost)] }));
     }
-    let (total, rows) =
-        outposts::list_actions(deps.db, deps.org_id, ReadsOf::Case(case_id), PAGE, 0)
-            .await
-            .map_err(internal("listing the reads"))?;
+    let seen = outposts::unseen(deps.db, deps.org_id, user)
+        .await
+        .map_err(internal("listing the reads"))?;
+    let of = ReadsOf::Case(case_id);
+    let (total, rows) = outposts::list_actions(deps.db, deps.org_id, of, &seen, PAGE, 0)
+        .await
+        .map_err(internal("listing the reads"))?;
     let reads: Vec<Value> = rows.iter().map(line).collect();
     outcome(json!({ "total": total, "reads": reads }))
 }

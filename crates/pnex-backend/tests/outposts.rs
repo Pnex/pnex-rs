@@ -981,6 +981,27 @@ async fn a_flow_asks_for_a_read_in_the_case_of_a_key() {
         e.user(&bob, "POST", &decision, json!({ "decision": "reject", "reason": "No" })).await;
         let (s, v) = play("guarded", "T-13").await;
         assert_eq!((s, &v["code"]), (422, &json!("outpost-read-rejected")), "{v}");
+
+        // A marked case the deployer may not see: refused, its id and its reads never shown.
+        let marked = first["case_id"].as_str().unwrap().to_string();
+        e.sql(&format!(
+            "INSERT INTO markings (id, org_id, key, name) VALUES (gen_random_uuid(), {org}, 'hr', 'HR'); \
+             INSERT INTO object_markings (object_id, marking_id) \
+             SELECT '{marked}', id FROM markings WHERE org_id = {org}"
+        ))
+        .await;
+        let (s, v) = play("pods", "T-12").await;
+        assert_eq!((s, &v["code"]), (422, &json!("access-denied")), "{v}");
+        assert!(!v.to_string().contains(&marked), "{v}");
+        let of_case = format!("/outpost-actions?case_id={marked}");
+        assert_eq!(e.user(&e.alice, "GET", &of_case, json!({})).await.1["count"], 0);
+        let all = e.user(&e.alice, "GET", &format!("/outposts/{id}/actions"), json!({})).await.1;
+        assert!(all["count"].as_i64().unwrap() > 0 && !all.to_string().contains(&marked), "{all}");
+        let one = format!("/outpost-actions/{}", first["read_id"].as_str().unwrap());
+        assert_eq!(e.user(&e.alice, "GET", &one, json!({})).await.0, 404);
+        let ask = json!({ "name": "pods", "version": 1, "params": {}, "case_id": marked });
+        let asked = e.user(&e.alice, "POST", &format!("/outposts/{id}/actions"), ask).await;
+        assert_eq!(asked.0, 400, "{}", asked.1);
     })
     .await;
 }

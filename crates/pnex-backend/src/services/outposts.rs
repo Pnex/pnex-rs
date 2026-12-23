@@ -30,6 +30,7 @@ use uuid::Uuid;
 use crate::services::agent_gate;
 use crate::services::device_pki::{self, PkiError};
 use crate::services::external_calls::{self, Leaving};
+use crate::services::ontology::redact::Redaction;
 use crate::services::ontology::{self, cases, proposal_routing, proposals, Actor, OntologyError};
 use crate::services::runners::{hash, new_token};
 use crate::services::secrets::Keyring;
@@ -571,6 +572,7 @@ fn param_is_valid(name: &str, v: &Value) -> bool {
 pub async fn check_read(
     db: &DatabaseConnection,
     org_id: i64,
+    user: i64,
     body: &OutpostActionCreate,
 ) -> Result<Result<Uuid, &'static str>, DbErr> {
     if !name_is_valid(&body.name) {
@@ -585,7 +587,9 @@ pub async fn check_read(
     let Ok(case_id) = Uuid::parse_str(&body.case_id) else {
         return Ok(Err("case_id"));
     };
-    let known = cases::exists(db, org_id, case_id).await?;
+    // A case the asker may not see is no case: its id never comes back.
+    let known = cases::exists(db, org_id, case_id).await?
+        && !case_hidden(db, org_id, user, case_id).await?;
     Ok(known.then_some(case_id).ok_or("case_id"))
 }
 
@@ -806,10 +810,30 @@ pub enum ReadsOf {
 }
 
 /// The reads of one outpost or of one case, the latest first, without their rows.
+/// What `user` may not see of the cases (markings D801, rows D1442).
+pub async fn unseen(db: &DatabaseConnection, org_id: i64, user: i64) -> Result<Redaction, DbErr> {
+    Redaction::NONE.with_markings(db, org_id, user).await
+}
+
+/// The case is marked or out of the rows of `user`: for them it does not exist.
+pub async fn case_hidden(
+    db: &DatabaseConnection,
+    org_id: i64,
+    user: i64,
+    case_id: Uuid,
+) -> Result<bool, DbErr> {
+    let id = case_id.to_string();
+    let seen = unseen(db, org_id, user).await?;
+    let seen = seen.for_response(db, org_id, &json!([id])).await?;
+    Ok(seen.hides_object(&id))
+}
+
+/// The reads of an outpost or a case, without those of a case the reader does not see.
 pub async fn list_actions(
     db: &DatabaseConnection,
     org_id: i64,
     of: ReadsOf,
+    seen: &Redaction,
     limit: i64,
     offset: i64,
 ) -> Result<(i64, Vec<OutpostActionView>), DbErr> {
@@ -817,24 +841,39 @@ pub async fn list_actions(
         ReadsOf::Outpost(id) => ("outpost_id", id),
         ReadsOf::Case(id) => ("case_id", id),
     };
+    let mut values: Vec<sea_orm::Value> = vec![org_id.into(), id.into()];
+    let readable = seen.readable("c", |v| {
+        values.push(v);
+        format!("${}", values.len())
+    });
+    let within = if readable.is_empty() {
+        String::new()
+    } else {
+        format!(
+            " AND EXISTS (SELECT 1 FROM objects c WHERE c.id = a.case_id AND c.org_id = $1{readable})"
+        )
+    };
     let count = db
         .query_one_raw(stmt(
             &format!(
-                "SELECT count(*) AS n FROM outpost_actions WHERE org_id = $1 AND {column} = $2"
+                "SELECT count(*) AS n FROM outpost_actions a \
+                 WHERE a.org_id = $1 AND a.{column} = $2{within}"
             ),
-            vec![org_id.into(), id.into()],
+            values.clone(),
         ))
         .await?
         .map_or(Ok(0), |r| r.try_get("", "n"))?;
+    let (l, o) = (values.len() + 1, values.len() + 2);
+    values.extend([limit.into(), offset.into()]);
     let rows = db
         .query_all_raw(stmt(
             &format!(
                 "SELECT {ACTION_COLUMNS} FROM outpost_actions a \
                  JOIN outposts o ON o.id = a.outpost_id \
-                 WHERE a.org_id = $1 AND a.{column} = $2 \
-                 ORDER BY a.created_at DESC, a.id LIMIT $3 OFFSET $4"
+                 WHERE a.org_id = $1 AND a.{column} = $2{within} \
+                 ORDER BY a.created_at DESC, a.id LIMIT ${l} OFFSET ${o}"
             ),
-            vec![org_id.into(), id.into(), limit.into(), offset.into()],
+            values,
         ))
         .await?;
     let views = rows.iter().map(|r| action_view(r, None));

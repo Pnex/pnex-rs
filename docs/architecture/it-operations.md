@@ -855,14 +855,20 @@ flowchart LR
 - Une lecture en mode `pnex` passe par « À valider » (D1336). La personne qui utilise l'assistant ne peut pas accepter cette demande.
 - Par défaut, le LLM reçoit l'état et le nombre de lignes, jamais les lignes. Les lignes d'une lecture s'ouvrent seulement si deux réglages le permettent (D1512) :
   - l'administrateur de l'org ouvre l'outpost, avec `llm_rows` ;
-  - la ligne de la lecture, dans la politique, porte `rows: open`. Sans ce champ, elle vaut `rows: closed`.
+  - la ligne de la lecture, dans la politique, ouvre ses lignes : `rows: open`, ou la nature de la lecture si le champ manque.
 - Les lignes ouvertes sont bornées à 16 000 caractères par lecture. Elles sont un contenu non fiable : après elles, une écriture de l'assistant attend la personne, et un agent interne perd son autonomie (D840).
 
 **Danger :** avec `llm_rows`, les données lues partent chez le fournisseur LLM de l'org. Ce que la réponse de l'IA en cite reste dans la conversation ou dans le rapport après l'effacement des lignes. Ouvrir ce réglage seulement si la politique masque les données personnelles et les secrets.
 
 ### D1512 — Les lignes s'ouvrent lecture par lecture (choix de Shan, 2026-12-23)
 
-La ligne d'une lecture, dans la politique de l'outpost, dit si l'IA et les flows peuvent recevoir ses lignes : `rows: open` ou `rows: closed`. Sans ce champ, elle vaut `rows: closed`. La personne qui tient la source décide, et la revue de la politique voit ce choix. L'outpost annonce ce choix avec la lecture (`rows_open`). Le réglage `llm_rows` de l'org reste exigé : le second réglage resserre, il n'élargit jamais. Une personne voit toujours les lignes dans le dossier.
+La ligne d'une lecture, dans la politique de l'outpost, dit si l'IA et les flows peuvent recevoir ses lignes : `rows: open` ou `rows: closed`. Si le champ manque, la nature de la lecture décide (choix de Shan, 2026-12-23) :
+
+| Défaut | Lectures | Raison |
+|---|---|---|
+| `open` | `k8s.list` sauf `events`, `s3.list`, `s3.stat`, `redis.inspect`, `net.check`, `file.stat` | Un état structuré, que l'outpost a déjà élagué |
+| `closed` | `sql.select`, `k8s.list` de `events`, `k8s.logs`, `http.get`, `command.run`, `tool.run` | Des données métier ou du texte libre, donc une voie d'injection vers l'IA |
+ La personne qui tient la source décide, et la revue de la politique voit ce choix. L'outpost annonce ce choix avec la lecture (`rows_open`). Le réglage `llm_rows` de l'org reste exigé : le second réglage resserre, il n'élargit jamais. Une personne voit toujours les lignes dans le dossier.
 
 ### D1500 — Un flow demande une lecture (choix de Shan, 2026-12-21)
 
@@ -892,6 +898,7 @@ sequenceDiagram
 - La personne qui déploie doit avoir `outposts:run`. PNeX contrôle ce droit au déploiement, puis à chaque lecture.
 - Le déploiement est refusé si aucun outpost de cet environnement n'annonce cette lecture à cette version.
 - **Lignes** (choix de Shan) : le flow reçoit les lignes d'une lecture aux mêmes conditions que l'IA (`llm_rows` et `rows: open`, D1512). Sinon, il reçoit l'état, le nombre de lignes et le dossier, jamais les lignes. Il ne reçoit jamais la liste des choses regardées (D1490).
+- **Dossier marqué** : si la personne qui a déployé ne voit pas le dossier de la clé (marquage, D801, ou lignes, D1442), le nœud refuse avec `access-denied`. Il ne rend jamais l'id du dossier. La même règle vaut pour une personne et pour l'assistant : un dossier qu'ils ne voient pas est un dossier inconnu, et les listes cachent ses lectures (SEC-144).
 - **Accord** : une demande en attente n'est jamais déposée deux fois. Pendant 24 heures après la décision, la même lecture du même dossier rend cette décision. Le flow reçoit donc la réponse acceptée à son passage suivant. Si la lecture acceptée échoue, le passage suivant dépose une nouvelle demande.
 - **Échec** : `msg.read.state` vaut `not_read`, et `msg.error.code` donne la raison. Une réponse vide vaut `succeeded` avec `row_count` à 0. Avec `on_error: reject`, le message s'arrête.
 - PNeX attend 90 secondes au plus. Un outpost hors ligne donne une réponse immédiate, sans lecture en file.

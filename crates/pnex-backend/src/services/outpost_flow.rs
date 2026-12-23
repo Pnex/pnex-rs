@@ -148,6 +148,10 @@ pub async fn read(ctx: &AppContext, req: &FlowOutpostRead) -> Res<FlowReadReply>
         .take(CASE_KEY_MAX)
         .collect();
     let case_id = watch::case_of_key(db, org_id, &actor, key, &title).await?;
+    // A marked case the deployer may not see: refused, and its id never leaves.
+    if outposts::case_hidden(db, org_id, user, case_id).await? {
+        return Ok(not_read(None, err_codes::ACCESS_DENIED));
+    }
     let refused = |code: &str| Ok(not_read(Some(case_id), code));
 
     let Some(outpost) = outpost_of(db, org_id, &config.outpost).await? else {
@@ -162,7 +166,10 @@ pub async fn read(ctx: &AppContext, req: &FlowOutpostRead) -> Res<FlowReadReply>
         case_id: case_id.to_string(),
         params: req.params.clone(),
     };
-    if outposts::check_read(db, org_id, &body).await?.is_err() {
+    if outposts::check_read(db, org_id, user, &body)
+        .await?
+        .is_err()
+    {
         return refused("outpost-read-params");
     }
     let action = if announced.approval {

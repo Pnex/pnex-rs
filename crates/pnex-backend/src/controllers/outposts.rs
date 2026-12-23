@@ -421,7 +421,7 @@ async fn ask(
     Json(body): Json<OutpostActionCreate>,
 ) -> Result<Response> {
     let id = parse_id(&id)?;
-    let case_id = match outposts::check_read(&ctx.db, org.org.id, &body)
+    let case_id = match outposts::check_read(&ctx.db, org.org.id, org.auth.user.id, &body)
         .await
         .map_err(Error::DB)?
     {
@@ -461,7 +461,7 @@ async fn propose(
     let outpost = outposts::get(&ctx.db, org.org.id, parse_id(&id)?)
         .await
         .map_err(outpost_error)?;
-    if let Err(field) = outposts::check_read(&ctx.db, org.org.id, &body.read)
+    if let Err(field) = outposts::check_read(&ctx.db, org.org.id, org.auth.user.id, &body.read)
         .await
         .map_err(Error::DB)?
     {
@@ -525,9 +525,13 @@ async fn list_of(
     of: ReadsOf,
     page: PageParams,
 ) -> Result<Response> {
-    let (count, results) = outposts::list_actions(&ctx.db, org.org.id, of, page.limit, page.offset)
+    let seen = outposts::unseen(&ctx.db, org.org.id, org.auth.user.id)
         .await
         .map_err(Error::DB)?;
+    let (count, results) =
+        outposts::list_actions(&ctx.db, org.org.id, of, &seen, page.limit, page.offset)
+            .await
+            .map_err(Error::DB)?;
     format::json(pnex_core::Paginated {
         count,
         next: page.next_offset(count).map(|o| o.to_string()),
@@ -598,6 +602,15 @@ async fn get_action(
     let action = outposts::get_action(&ctx.db, org.org.id, parse_id(&id)?)
         .await
         .map_err(outpost_error)?;
+    // The read of a case the reader may not see is no read for them.
+    let case_id =
+        Uuid::parse_str(&action.case_id).map_err(|_| outpost_error(OutpostError::NotFound))?;
+    if outposts::case_hidden(&ctx.db, org.org.id, org.auth.user.id, case_id)
+        .await
+        .map_err(Error::DB)?
+    {
+        return Err(outpost_error(OutpostError::NotFound));
+    }
     format::json(action)
 }
 
