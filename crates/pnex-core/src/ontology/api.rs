@@ -545,6 +545,11 @@ pub struct OntologyQuery {
     /// current labels and containment: refused to a point-in-time key.
     #[serde(default)]
     pub as_of: Option<String>,
+    /// Id of a scenario (ontology-evolution.md D1448): the objects as its actions leave
+    /// them, with the reader's rights. Never with `as_of` or `valid_at`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub scenario: Option<String>,
     /// RFC 3339: traversed links valid at that instant in the world (D912),
     /// as known at `as_of` (default `as_of`). Alone: what is known today
     /// about that instant. Objects stay read at `as_of`.

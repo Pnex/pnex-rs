@@ -2414,7 +2414,7 @@ async fn close_link(
     tag = "ontology",
     operation_id = "ontology_query",
     summary = "Run an ontology query",
-    description = "Read-only declarative query: selects objects (by type, object set of the org, ids, title text, property filters, label, containment), traverses up to 4 link hops, optionally reads every record of one real entity together (`resolve_identity`), joins the last value of `series` properties and the links of each row (`with_links`), then pages (`limit` up to 500, `offset`). `count` is the total before paging. Any org member.",
+    description = "Read-only declarative query: selects objects (by type, object set of the org, ids, title text, property filters, label, containment), traverses up to 4 link hops, optionally reads every record of one real entity together (`resolve_identity`), joins the last value of `series` properties and the links of each row (`with_links`), then pages (`limit` up to 500, `offset`). `count` is the total before paging. With `scenario`, the objects are read as the actions of that scenario leave them, with the caller's rights. Any org member.",
     request_body = pnex_core::ontology::api::OntologyQuery,
     responses(
         (status = 200, body = pnex_core::ontology::api::QueryResult),
@@ -2441,7 +2441,23 @@ async fn run_query(
     let hide = redaction(&ctx, &org)
         .await
         .map_err(|_| Error::InternalServerError)?;
-    let mut r = query::run(&ctx.db, client.as_ref(), org.org.id, &q, hide).await;
+    let mut r = match q.scenario.as_deref() {
+        Some(id) => {
+            let id = parse_uuid(id)?;
+            let who = actor(&org);
+            let read = crate::services::ontology::scenarios::query(
+                &ctx.db,
+                client.as_ref(),
+                org.org.id,
+                &who,
+                id,
+                &q,
+                hide,
+            );
+            read.await
+        }
+        None => query::run(&ctx.db, client.as_ref(), org.org.id, &q, hide).await,
+    };
     // A position has no history: never joined to a read as of a past instant.
     if let Some(found) = r
         .as_mut()
