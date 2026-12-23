@@ -6,8 +6,9 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
+use super::action_write::{ActionCondition, ActionWrite};
 use super::schema::{self, FieldError};
-use super::{Names, ObjectTypeDef, PropertyDef};
+use super::{ActionDef, Names, ObjectTypeDef, PropertyDef};
 use crate::err_codes::{FIELD_INVALID, FIELD_REQUIRED};
 
 /// Interface key → field → the property of the type that fills it.
@@ -31,6 +32,9 @@ pub struct InterfaceDef {
     /// What an implementing type must have: a key and a kind each.
     #[serde(default)]
     pub fields: Vec<PropertyDef>,
+    /// Actions every implementing type gets; their conditions and writes name fields.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub actions: Vec<ActionDef>,
 }
 
 /// The keys of `def.implements` and the properties they name are valid. Whether a property
@@ -57,6 +61,8 @@ pub fn resolve(def: &mut ObjectTypeDef, known: &[InterfaceDef]) -> Result<(), St
     let mut todo: Vec<(String, BTreeMap<String, String>)> =
         std::mem::take(&mut def.implements).into_iter().collect();
     let mut done = Implements::new();
+    // The copies of an earlier read (an exported pack) come again from their interface.
+    def.actions.retain(|a| a.interface.is_empty());
     while let Some((key, said)) = todo.pop() {
         if done.contains_key(&key) {
             continue;
@@ -84,11 +90,47 @@ pub fn resolve(def: &mut ObjectTypeDef, known: &[InterfaceDef]) -> Result<(), St
         if let Some(extra) = said.keys().find(|k| !fields.contains_key(*k)) {
             return Err(format!("{}: {key} has no field {extra}", def.key));
         }
+        for a in &iface.actions {
+            if def.actions.iter().any(|d| d.key == a.key) {
+                return Err(format!("{}: action {} twice", def.key, a.key));
+            }
+            let a = with_properties(a, &fields)
+                .map_err(|k| format!("{}: {key}.{} names no field {k}", def.key, a.key))?;
+            def.actions.push(ActionDef {
+                interface: key.clone(),
+                ..a
+            });
+        }
         todo.extend(iface.extends.iter().map(|e| (e.clone(), BTreeMap::new())));
         done.insert(key, fields);
     }
     def.implements = done;
     Ok(())
+}
+
+/// The action of an interface on one type: each field its conditions and writes name
+/// becomes the property that fills it. `Err` is a key that names no field.
+fn with_properties(a: &ActionDef, fields: &BTreeMap<String, String>) -> Result<ActionDef, String> {
+    let prop = |k: &str| match k.starts_with('$') {
+        true => Ok(k.to_string()),
+        false => fields.get(k).cloned().ok_or_else(|| k.to_string()),
+    };
+    let mut a = a.clone();
+    for c in &mut a.conditions {
+        let ActionCondition { all, any, none, .. } = c;
+        for f in all.iter_mut().chain(any.iter_mut()).chain(none.iter_mut()) {
+            f.key = prop(&f.key)?;
+        }
+    }
+    for w in &mut a.writes {
+        if let ActionWrite::Set { set } = w {
+            *set = std::mem::take(set)
+                .into_iter()
+                .map(|(k, v)| Ok((prop(&k)?, v)))
+                .collect::<Result<_, String>>()?;
+        }
+    }
+    Ok(a)
 }
 
 /// An interface has a key, a name and fields with valid keys.
@@ -147,5 +189,43 @@ mod tests {
         assert!(resolve(&mut pump(no_field), &known).is_err());
         let missing = pump(json!({ "asset": { "serial": "nowhere" } }));
         assert_eq!(check(&missing).unwrap_err().0, "implements.asset.serial");
+    }
+
+    #[test]
+    fn an_interface_action_reaches_each_type_with_its_properties() {
+        let known = [iface(json!({ "key": "asset", "name": "Asset",
+            "fields": [{ "key": "code", "kind": "text" }],
+            "actions": [{ "key": "recode", "name": "Recode",
+                "params": [{ "key": "to", "kind": "text" }],
+                "conditions": [{ "all": [{ "key": "code", "op": "exists" }], "message": "No code." }],
+                "writes": [{ "set": { "code": "$to" } }] }] }))];
+        let mut t = pump(json!({ "asset": { "code": "serial" } }));
+        resolve(&mut t, &known).unwrap();
+        let a = t.action("recode").unwrap();
+        assert_eq!(a.interface, "asset");
+        assert_eq!(a.conditions[0].all[0].key, "serial");
+        assert_eq!(
+            serde_json::to_value(&a.writes).unwrap(),
+            json!([{ "set": { "serial": "$to" } }])
+        );
+
+        let mut again = t.clone();
+        resolve(&mut again, &known).unwrap();
+        assert_eq!(
+            again.actions, t.actions,
+            "a copy read again is not a second action"
+        );
+        let mut twice = pump(json!({ "asset": { "code": "serial" } }));
+        twice.actions = vec![ActionDef {
+            interface: String::new(),
+            ..a.clone()
+        }];
+        assert!(
+            resolve(&mut twice, &known).is_err(),
+            "the type declares it already"
+        );
+        let mut bad = known[0].clone();
+        bad.actions[0].writes = serde_json::from_value(json!([{ "set": { "rated": 1 } }])).unwrap();
+        assert!(resolve(&mut pump(json!({ "asset": { "code": "serial" } })), &[bad]).is_err());
     }
 }

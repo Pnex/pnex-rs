@@ -255,6 +255,10 @@ pub struct ActionDef {
     /// What the server writes by itself, all or nothing (D1438).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub writes: Vec<action_write::ActionWrite>,
+    /// The interface that declares it (D1443): set when the pack is read, so a trigger on
+    /// the interface hears it on every type.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub interface: String,
 }
 
 /// A link type (D179): directed, from a set of types to a set of types.

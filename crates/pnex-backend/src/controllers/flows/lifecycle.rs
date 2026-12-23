@@ -275,10 +275,15 @@ pub(crate) async fn unknown_actions_for_deploy(
                     .map_err(|_| Error::InternalServerError)?,
             );
         }
-        let known = schema
-            .as_ref()
-            .and_then(|s| s.object_type(&config.object_type))
-            .is_some_and(|t| t.action(&config.action).is_some());
+        // A type that declares the action, or an interface that does (D1443).
+        let known = schema.as_ref().is_some_and(|s| {
+            s.object_type(&config.object_type)
+                .is_some_and(|t| t.action(&config.action).is_some())
+                || s.types.iter().any(|(t, _, _)| {
+                    t.action(&config.action)
+                        .is_some_and(|a| a.interface == config.object_type)
+                })
+        });
         if !known {
             violations.push(pnex_core::FlowViolation::with_args(
                 Some(n.id.as_str()),

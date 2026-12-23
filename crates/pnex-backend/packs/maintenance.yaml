@@ -4,6 +4,8 @@
 # by the org; a newer pack version appends new type versions.
 # Since 1.1.0 machines and pumps declare the "start_maintenance" action
 # (D183): a deployed flow with an action_trigger node decides what it does.
+# Since 1.17.0 the "installed_equipment" interface declares it (D1443):
+# controllers and compressors have it too.
 # Since 1.2.0 maintenance plans carry a recurrence: their occurrences are
 # time ranges of the plan (ontology.md annex B); a plan maintains any
 # object, a bare device included.
@@ -37,7 +39,7 @@
 key: maintenance
 name: Augmented maintenance
 names: {fr: "Maintenance augmentée"}
-version: "1.16.0"
+version: "1.17.0"
 description: Sites, lines, machines and pumps; sensors bound to equipment series survive sensor replacements.
 descriptions: {fr: "Sites, lignes, machines et pompes ; les capteurs liés aux séries des équipements survivent à leur remplacement."}
 # variants was one text; each value is now an item of a list (D1445).
@@ -54,6 +56,14 @@ interfaces:
       - {key: serial, name: Serial number, kind: text}
       - {key: manufactured_on, name: Manufactured on, kind: date}
       - {key: variant, name: Variant, kind: text}
+    actions:
+      - key: start_maintenance
+        name: Start maintenance
+        names: {fr: "Mettre en maintenance"}
+        confirm: true
+        params:
+          - { key: reason, name: Reason, names: {fr: "Motif"}, kind: text, max_len: 500, required: true }
+          - { key: planned_end, name: Planned end, names: {fr: "Fin prévue"}, kind: date }
 types:
   - key: site
     name: Site
@@ -114,14 +124,6 @@ types:
         labels: {running: {fr: "En marche", en: "Running"}, stopped: {fr: "À l'arrêt", en: "Stopped"}, maintenance: {fr: "En maintenance", en: "Maintenance"}, retired: {fr: "Retiré", en: "Retired"}}
       - { key: manual, name: Manual, names: {fr: "Manuel"}, kind: url }
       - { key: power, name: Power, names: {fr: "Puissance"}, kind: series, unit: kW }
-    actions:
-      - key: start_maintenance
-        name: Start maintenance
-        names: {fr: "Mettre en maintenance"}
-        confirm: true
-        params:
-          - { key: reason, name: Reason, names: {fr: "Motif"}, kind: text, max_len: 500, required: true }
-          - { key: planned_end, name: Planned end, names: {fr: "Fin prévue"}, kind: date }
   - key: pump
     name: Pump
     names: {fr: "Pompe"}
@@ -145,14 +147,6 @@ types:
       - { key: temperature, name: Temperature, names: {fr: "Température"}, kind: series, unit: "°C" }
       - { key: vibration, name: Vibration, names: {fr: "Vibration"}, kind: series, unit: mm/s }
       - { key: pressure, name: Pressure, names: {fr: "Pression"}, kind: series, unit: bar }
-    actions:
-      - key: start_maintenance
-        name: Start maintenance
-        names: {fr: "Mettre en maintenance"}
-        confirm: true
-        params:
-          - { key: reason, name: Reason, names: {fr: "Motif"}, kind: text, max_len: 500, required: true }
-          - { key: planned_end, name: Planned end, names: {fr: "Fin prévue"}, kind: date }
   - key: controller
     name: Controller
     names: {fr: "Régulateur"}

@@ -33,22 +33,26 @@ const ASKS_MAX: i64 = 500;
 /// Provenance action of an invocation.
 pub const ACTION_INVOKE: &str = "action.invoke";
 
-/// Deployed flows holding a trigger for `(type_key, action)`, oldest first.
+/// Deployed flows holding a trigger for `(type_key, action)`, or for the interface that
+/// declares the action (D1443), oldest first.
 pub async fn listeners(
     db: &DatabaseConnection,
     org_id: i64,
     type_key: &str,
-    action: &str,
+    action: &ActionDef,
 ) -> Result<Vec<ActionListener>> {
     let deployed = crate::controllers::flows::deployed_flows_with_versions(db, org_id)
         .await
         .map_err(|e| OntologyError::Db(DbErr::Custom(e.to_string())))?;
-    let wanted = (type_key.to_string(), action.to_string());
+    let wanted = (type_key.to_string(), action.key.clone());
+    let on_iface = (action.interface.clone(), action.key.clone());
     Ok(deployed
         .into_iter()
         .filter(|(_, v)| {
-            serde_json::from_value::<pnex_core::FlowGraph>(v.graph.clone())
-                .is_ok_and(|g| pnex_core::action_refs_of(&g).contains(&wanted))
+            serde_json::from_value::<pnex_core::FlowGraph>(v.graph.clone()).is_ok_and(|g| {
+                let refs = pnex_core::action_refs_of(&g);
+                refs.contains(&wanted) || (!action.interface.is_empty() && refs.contains(&on_iface))
+            })
         })
         .map(|(f, v)| ActionListener {
             flow_id: f.id,
@@ -211,7 +215,7 @@ pub async fn ask(
         return Err(OntologyError::ActionRefused { refused });
     }
     if c.action.writes.is_empty()
-        && listeners(db, org_id, &c.object.type_key, action_key)
+        && listeners(db, org_id, &c.object.type_key, &c.action)
             .await?
             .is_empty()
     {
@@ -295,7 +299,7 @@ pub async fn invoke(
     if writes && actor.performer != Some(Performer::Human) {
         return propose(db, org_id, actor, &row, &action, &params).await;
     }
-    let flows = listeners(db, org_id, &row.type_key, action_key).await?;
+    let flows = listeners(db, org_id, &row.type_key, &action).await?;
     if flows.is_empty() && !writes {
         return Err(OntologyError::ActionNoFlow);
     }
@@ -307,6 +311,7 @@ pub async fn invoke(
         action: action_key.to_string(),
         params,
         by: Some(by.to_string()),
+        interface: action.interface.clone(),
         ts_ms: chrono::Utc::now().timestamp_millis(),
     };
     let run_id = event.invocation_id;
@@ -392,7 +397,7 @@ pub async fn dry_run(
             })
             .collect(),
         closes: planned.closes,
-        flows: listeners(db, org_id, &c.object.type_key, action_key).await?,
+        flows: listeners(db, org_id, &c.object.type_key, &c.action).await?,
     })
 }
 

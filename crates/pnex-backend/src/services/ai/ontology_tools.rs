@@ -513,7 +513,7 @@ pub async fn propose_action(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOut
     let c = onto::actions::check(deps.db, deps.org_id, id, key, &params)
         .await
         .map_err(onto_error)?;
-    let flows = onto::actions::listeners(deps.db, deps.org_id, &c.object.type_key, key)
+    let flows = onto::actions::listeners(deps.db, deps.org_id, &c.object.type_key, &c.action)
         .await
         .map_err(onto_error)?;
     outcome(json!({

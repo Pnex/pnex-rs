@@ -206,6 +206,7 @@ mod tests {
             action: "start_maintenance".into(),
             params,
             by: Some("alice".into()),
+            interface: String::new(),
             ts_ms: 1_790_000_000_000,
         };
         let body = body_of(&ev);

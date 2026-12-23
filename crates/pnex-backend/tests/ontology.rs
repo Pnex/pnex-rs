@@ -4110,6 +4110,35 @@ async fn actions_are_checked_and_need_a_deployed_flow() {
             _ => panic!("{st} {r}"),
         }
 
+        // D1443: the interface declares the action, so a compressor has it, and a trigger
+        // on the interface passes the deploy gate and hears it.
+        let on_iface = json!({"nodes": [
+            {"id": "at", "kind": "action_trigger",
+             "config": {"object_type": "installed_equipment", "action": "start_maintenance"},
+             "outputs": [{"port": 0, "targets": ["dbg"]}]},
+            {"id": "dbg", "kind": "debug"}
+        ]});
+        let (st, f) = call(&server, "POST", "/api/v1/flows", &env.alice, org, Some(json!({"name": "Any", "graph": on_iface}))).await;
+        assert_eq!(st, 201, "{f}");
+        let any_id = f["id"].as_i64().unwrap();
+        let (_, d) = call(&server, "POST", &format!("/api/v1/flows/{any_id}/deploy"), &env.alice, org, Some(json!({}))).await;
+        assert!(!d.to_string().contains("ontology-action-unknown"), "{d}");
+        env.db
+            .execute_unprepared(&format!(
+                "UPDATE flows SET status = 'deployed', deployed_version_id = \
+                 (SELECT max(id) FROM flow_versions WHERE flow_id = {any_id}) WHERE id = {any_id}"
+            ))
+            .await
+            .unwrap();
+        let comp = object(&server, &env.alice, org, "compressor", "C1", json!({"serial": "S-1"})).await;
+        let curl = format!("/api/v1/ontology/objects/{}/actions/start_maintenance", comp["id"].as_str().unwrap());
+        let (st, r) = call(&server, "POST", &curl, &env.alice, org, Some(ok.clone())).await;
+        match st {
+            202 => assert_eq!(r["flows"].as_array().map(|f| f.len()), Some(1), "only the interface flow: {r}"),
+            503 => assert_eq!(r["error"], "ontology-action-unavailable", "{r}"),
+            _ => panic!("{st} {r}"),
+        }
+
         // R2: a viewer never invokes.
         personal_org(&server, &env.bob).await;
         common::join_org(&server, &env.alice, &env.bob, org, "bob@example.com", "viewer").await;

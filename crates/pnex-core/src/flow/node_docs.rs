@@ -481,7 +481,7 @@ pub const NODE_DOCS: &[NodeDoc] = &[
         kind: "action_trigger",
         summary: "Event source fed by the invocations of one ontology action (e.g. \"start_maintenance\" on a pump), made by a user from the object page. One output port.",
         config: &[
-            ("object_type", "object type key, e.g. \"pump\" — must exist with this action at deploy"),
+            ("object_type", "object type key, e.g. \"pump\" — must exist with this action at deploy; or the key of an interface that declares the action (D1443, e.g. \"installed_equipment\"): then the invocations on every type that implements it"),
             ("action", "action key declared on the type"),
         ],
         notes: "Message: payload = the action parameters (object), topic = action key, msg.object = {id, type, title}, msg.action = {invocation_id, key, by, ts_ms}. Invoking an action with no deployed flow holding its trigger is refused. Several flows may listen to the same action; each gets every invocation.",

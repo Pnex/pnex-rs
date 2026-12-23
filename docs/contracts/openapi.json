@@ -306,6 +306,10 @@
             "description": "The UI asks for an explicit confirmation before invoking.",
             "type": "boolean"
           },
+          "interface": {
+            "description": "The interface that declares it (D1443): set when the pack is read, so a trigger on\nthe interface hears it on every type.",
+            "type": "string"
+          },
           "key": {
             "description": "`[a-z][a-z0-9_]*`, unique within the type.",
             "type": "string"

@@ -85,6 +85,7 @@ pub fn ActionsEditor(def: Signal<ObjectTypeDef>, choices: Choices) -> Element {
                                     confirm: false,
                                     conditions: Vec::new(),
                                     writes: Vec::new(),
+                                    interface: String::new(),
                                 });
                         });
                         open.set(Some(def.read().actions.len() - 1));

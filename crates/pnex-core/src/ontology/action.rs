@@ -34,12 +34,18 @@ pub struct ActionEvent {
     /// Display name of the invoking user.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub by: Option<String>,
+    /// The interface that declares the action, if one does (ontology.md D1443).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub interface: String,
     pub ts_ms: i64,
 }
 
 impl ActionEvent {
+    /// A trigger names the type, or the interface that declares the action.
     pub fn matches(&self, cfg: &ActionTriggerConfig) -> bool {
-        self.object_type == cfg.object_type && self.action == cfg.action
+        (self.object_type == cfg.object_type
+            || (!self.interface.is_empty() && self.interface == cfg.object_type))
+            && self.action == cfg.action
     }
 }
 
@@ -147,10 +153,18 @@ mod tests {
             action: "start_maintenance".into(),
             params: Map::new(),
             by: None,
+            interface: String::new(),
             ts_ms: 0,
         };
         assert!(ev.matches(&cfg));
         ev.object_type = "machine".into();
         assert!(!ev.matches(&cfg));
+        // D1443: a trigger on the interface that declares the action hears every type.
+        ev.interface = "installed_equipment".into();
+        let on_iface = ActionTriggerConfig {
+            object_type: "installed_equipment".into(),
+            ..cfg
+        };
+        assert!(ev.matches(&on_iface));
     }
 }

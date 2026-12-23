@@ -1677,7 +1677,9 @@ Un pack déclare une interface (choix de Shan, 2026-12-22). Un type en porte plu
 
 Un nœud `ontology_trigger` peut suivre une interface. Il reçoit alors les événements de chaque type qui la porte, et `properties` nomme les champs de l'interface. Chaque événement emporte la correspondance des interfaces suivies (`implements`), et le serveur la retire avant la livraison au flow. `states` exige un type.
 
-Reste à faire : les actions sur une interface. `states` sur une interface. Un tri sur un champ d'interface. Un écran qui montre les interfaces d'un type.
+Une interface peut déclarer des actions (choix de Shan, 2026-12-23). À la lecture du pack, chaque type qui la porte reçoit une copie de l'action. Les conditions et les écritures de la copie lisent la propriété qui remplit chaque champ. La copie garde le nom de son interface (`interface`). Un nœud `action_trigger` sur l'interface reçoit donc l'action de chaque type. Premier cas : `start_maintenance` passe de `machine` et `pump` à `installed_equipment` (maintenance 1.17.0).
+
+Reste à faire : `states` sur une interface. Un tri sur un champ d'interface. Un écran qui montre les interfaces d'un type.
 
 ### D1444 — Une propriété dérivée se calcule avec les droits du lecteur (E7)
 
