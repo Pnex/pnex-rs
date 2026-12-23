@@ -1407,6 +1407,8 @@ mod tests {
             "vad_model_id",
             // An object of the ontology.
             "unit_id",
+            // A scenario: it has no manifest, and only a query of the moment may read one.
+            "scenario",
             // A person.
             "owner_user_id",
             // Not the id of an object.
