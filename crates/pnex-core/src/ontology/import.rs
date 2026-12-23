@@ -95,6 +95,10 @@ pub struct FieldSpec {
     /// and its links are left out of the row.
     #[serde(default, skip_serializing_if = "Missing::is_error")]
     pub invalid: Missing,
+    /// On an object property (ontology.md D1452): when a person changed the value since the
+    /// last run, a new value of the source becomes a proposal, never a silent overwrite.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub person_wins: bool,
 }
 
 /// The schema of a field: a bare column path or the full spec.
@@ -121,6 +125,8 @@ impl<'de> Deserialize<'de> for FieldSpec {
             convert: Vec<Convert>,
             #[serde(default)]
             invalid: Missing,
+            #[serde(default)]
+            person_wins: bool,
         }
         #[derive(Deserialize)]
         #[serde(untagged)]
@@ -136,6 +142,7 @@ impl<'de> Deserialize<'de> for FieldSpec {
                 sep: None,
                 convert: Vec::new(),
                 invalid: Missing::Error,
+                person_wins: false,
             },
             Repr::Full(f) => Self {
                 from: f.from,
@@ -144,6 +151,7 @@ impl<'de> Deserialize<'de> for FieldSpec {
                 sep: f.sep,
                 convert: f.convert,
                 invalid: f.invalid,
+                person_wins: f.person_wins,
             },
         })
     }
@@ -1839,6 +1847,11 @@ pub struct DiffUpdate {
     pub new_title: Option<String>,
     #[cfg_attr(feature = "openapi", schema(value_type = Object))]
     pub changes: BTreeMap<String, ValueChange>,
+    /// New values of the source that a person's edit holds back (D1452): proposed, not
+    /// written.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[cfg_attr(feature = "openapi", schema(value_type = Object))]
+    pub proposed: BTreeMap<String, ValueChange>,
 }
 
 /// An object archived or a link closed by a snapshot run.

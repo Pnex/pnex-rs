@@ -450,6 +450,23 @@ async fn write(
                     current: row.version,
                 });
             }
+            // What a person's edit holds back waits for them (D1452, D563: a person decides).
+            if !u.proposed.is_empty() {
+                let input = pnex_core::ontology::proposal::ProposalInput {
+                    kind: Some(pnex_core::ontology::proposal::ProposalKind::ObjectUpdate),
+                    type_key: row.type_key.clone(),
+                    target_id: Some(u.id.clone()),
+                    values: u
+                        .proposed
+                        .iter()
+                        .map(|(k, ch)| (k.clone(), ch.to.clone()))
+                        .collect(),
+                    base_version: Some(u.version),
+                    origin: actor.source_ref.clone(),
+                    ..Default::default()
+                };
+                super::proposals::propose(&txn, org_id, &input).await?;
+            }
             let mut props = row.properties.as_object().cloned().unwrap_or_default();
             for (k, ch) in &u.changes {
                 props.insert(k.clone(), ch.to.clone());

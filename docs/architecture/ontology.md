@@ -1787,6 +1787,8 @@ Un type de lien peut se déclarer par un chemin : `person → assignment → pro
 
 Aujourd'hui, la correction humaine reste tant que la source ne change pas la valeur (Q-P6, `pipelines.md`). Ce comportement reste le défaut. Un champ d'un mapping peut choisir « la personne gagne ». La nouvelle valeur de la source devient alors une proposition, jamais une perte silencieuse.
 
+État : codé. Une propriété d'un mapping déclare `person_wins: true`. Si la valeur dans l'ontologie diffère de la valeur du dernier run, une personne l'a changée. Une nouvelle valeur de la source devient alors une proposition `object_update`, et le run n'écrit pas cette propriété. Les autres propriétés de l'objet s'écrivent. Sans base (premier run), la source écrit.
+
 ### 12.4 Exigences
 
 Ces exigences suivent la liste du §7.
