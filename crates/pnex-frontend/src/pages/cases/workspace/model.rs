@@ -278,6 +278,7 @@ mod tests {
                 properties_as_of: None,
                 position: None,
                 derived: Default::default(),
+                composed: Vec::new(),
             },
             attachments: Vec::new(),
         }

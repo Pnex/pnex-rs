@@ -365,6 +365,7 @@ pub fn OntologyObject(id: String) -> Element {
                         can_write: can_write && !closed,
                         on_changed: move |_| relinked.with_mut(|r| *r += 1),
                     }
+                    ComposedPanel { object: o.clone(), link_types: all_links.clone() }
                 } else if let Some(r) = records.clone().filter(|_| tab() == "identity") {
                     super::identity::IdentityPanel {
                         id: o.id.clone(),
@@ -1107,6 +1108,61 @@ pub(super) fn other_end(
         .find(|t| t.def.key == link.link_type)
         .map(|t| &t.def);
     (other.clone(), link_label(def, &link.link_type, !outgoing))
+}
+
+/// Links computed from a path of links (ontology.md D1451): read only, no actions.
+#[component]
+fn ComposedPanel(object: ObjectView, link_types: Vec<LinkTypeView>) -> Element {
+    let mut rows = Vec::new();
+    let mut cut = Vec::new();
+    for c in &object.composed {
+        let def = link_types
+            .iter()
+            .find(|l| l.def.key == c.link_type)
+            .map(|l| &l.def);
+        let inverse = c.direction == pnex_core::ontology::api::Direction::In;
+        let label = link_label(def, &c.link_type, inverse);
+        for other in &c.objects {
+            rows.push((label.clone(), other.clone(), key_label(&other.type_key)));
+        }
+        if c.truncated {
+            cut.push(label);
+        }
+    }
+    if rows.is_empty() {
+        return rsx! {};
+    }
+    rsx! {
+        div { class: SECTION, "data-testid": "onto-composed",
+            h3 {
+                class: "text-xs font-semibold text-gray-500",
+                title: t!("onto-composed-help"),
+                {t!("onto-composed-title")}
+            }
+            ul { class: "divide-y divide-gray-100",
+                for (label, other, kind) in rows {
+                    li {
+                        key: "{label}-{other.id}",
+                        class: "grid grid-cols-1 gap-x-4 py-2 text-sm sm:grid-cols-[12rem_minmax(0,1fr)_12rem]",
+                        span { class: "text-slate", "{label}" }
+                        Link {
+                            class: "font-medium text-signal-600 hover:underline wrap-anywhere",
+                            to: Route::OntologyObject {
+                                id: other.id.clone(),
+                            },
+                            "{other.title}"
+                        }
+                        span { class: "text-slate", "{kind}" }
+                    }
+                }
+            }
+            for label in cut {
+                p { key: "{label}", class: "text-xs text-gray-500",
+                    {t!("onto-composed-truncated", link : label.clone())}
+                }
+            }
+        }
+    }
 }
 
 /// A link to read, in columns; the Links tab has its actions.

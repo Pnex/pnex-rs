@@ -7490,6 +7490,33 @@
         ],
         "type": "object"
       },
+      "ComposedLinks": {
+        "description": "The objects one composed link reaches from an object (D1451). `direction` is `in`\nwhen the object is at its `to_types` end.",
+        "properties": {
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "link_type": {
+            "type": "string"
+          },
+          "objects": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectRef"
+            },
+            "type": "array"
+          },
+          "truncated": {
+            "description": "More objects than shown (`COMPOSED_MAX`).",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "link_type",
+          "direction",
+          "objects"
+        ],
+        "type": "object"
+      },
       "Computed": {
         "description": "One computed [`Output`], in the order the cell asked.",
         "oneOf": [
@@ -17720,6 +17747,13 @@
             "description": "A source has at most one open link of this type.",
             "type": "boolean"
           },
+          "path": {
+            "description": "A composed link (ontology.md D1451): the links it crosses, from a `from_types` object\nto a `to_types` one. Computed at read, never written.",
+            "items": {
+              "$ref": "#/components/schemas/Hop"
+            },
+            "type": "array"
+          },
           "propagates_failure": {
             "description": "A failure of the source may reach the target (cases.md\nD905): a causal chain only follows these links, in their direction,\nopen at the instant of the cause.",
             "type": "boolean"
@@ -23176,6 +23210,13 @@
       },
       "ObjectView": {
         "properties": {
+          "composed": {
+            "description": "Composed links on an object read (ontology.md D1451): the objects each one reaches\nthrough objects the reader sees.",
+            "items": {
+              "$ref": "#/components/schemas/ComposedLinks"
+            },
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "type": "string"

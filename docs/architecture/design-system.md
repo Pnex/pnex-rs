@@ -356,6 +356,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Réglage d'un type d'objet : le membre voit seulement les objets dont une propriété égale un de ses attributs (ontology.md D1442) | Règle de visibilité | Visibility rule | pas « politique de ligne » dans l'UI, pas « marquage » (= compartiment D798), pas « filtre » |
 | Valeur calculée à la lecture depuis les objets liés, avec les droits du lecteur (ontology.md D1444) | Propriété dérivée ; marque « partiel » | Derived property; mark "partial" | pas « champ calculé », pas « rollup » |
 | Ce que plusieurs types ont en commun, déclaré par un pack (ontology.md D1443) | Interface | Interface | pas « mixin », pas « trait » |
+| Lien calculé à la lecture par un chemin d'autres liens (ontology.md D1451) | Lien composé | Composed link | pas « lien virtuel », pas « lien dérivé » |
 | Propriété qui porte plusieurs valeurs du même genre (ontology.md D1445) | Liste ; filtres « contient une de », « contient toutes » | List; filters "holds one of", "holds all of" | pas « multivaluée », pas « tableau » |
 | État d'un type, d'une propriété ou d'un type de lien (ontology.md D1447) | Cycle de vie : Expérimental, Actif, Déprécié, Bloqué | Lifecycle: Experimental, Active, Deprecated, Blocked | pas « statut » (= valeur d'un objet), pas « obsolète », pas « brouillon » (= flow, visite) |
 | Clé et valeurs qu'un administrateur donne à un membre, comparées par les règles de visibilité (ontology.md D1442) | Attribut du membre | Attribute of the member | pas « étiquette », pas « rôle » |

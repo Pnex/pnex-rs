@@ -339,6 +339,10 @@ pub struct LinkTypeDef {
     /// Attributes carried by each link (scalar properties only).
     #[serde(default)]
     pub attributes: Vec<PropertyDef>,
+    /// A composed link (ontology.md D1451): the links it crosses, from a `from_types` object
+    /// to a `to_types` one. Computed at read, never written.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub path: Vec<api::Hop>,
 }
 
 /// End of a link that gathers the other one (cases.md D1130).
@@ -359,7 +363,9 @@ impl LinkTypeDef {
         to: &str,
         implements: &dyn Fn(&str, &str) -> bool,
     ) -> bool {
+        // A composed link is never written (D1451).
         self.key == key
+            && self.path.is_empty()
             && self.from_types.admits(from, implements)
             && self.to_types.admits(to, implements)
             && (!is_identity_link(key) || from == to)
@@ -543,6 +549,19 @@ impl LinkTypeDef {
         }
         check_set("from_types", &Some(self.from_types.clone()), known)?;
         check_set("to_types", &Some(self.to_types.clone()), known)?;
+        // A composed link crosses 2 to MAX_HOPS links and carries nothing of its own (D1451).
+        if !self.path.is_empty()
+            && (self.path.len() < 2
+                || self.path.len() > api::MAX_HOPS
+                || self
+                    .path
+                    .iter()
+                    .any(|h| !schema::valid_key(&h.link_type) || h.link_type == self.key)
+                || self.symmetric
+                || !self.attributes.is_empty())
+        {
+            return Err(("path".into(), FIELD_INVALID.into()));
+        }
         // One meaning read from either end: same types, same name, no cardinality of an end.
         if self.symmetric
             && (self.from_types != self.to_types
@@ -908,6 +927,7 @@ pub fn system_link_types() -> Vec<LinkTypeDef> {
         bundle: None,
         role: None,
         attributes: Vec::new(),
+        path: Vec::new(),
     };
     vec![
         // Media, dashboard or tour placed on a POI (D39 → D42).

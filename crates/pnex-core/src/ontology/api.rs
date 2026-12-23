@@ -289,7 +289,27 @@ pub struct ObjectView {
     /// on an object read, those asked by `derived` in a query.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub derived: std::collections::BTreeMap<String, super::derived::DerivedValue>,
+    /// Composed links on an object read (ontology.md D1451): the objects each one reaches
+    /// through objects the reader sees.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub composed: Vec<ComposedLinks>,
 }
+
+/// The objects one composed link reaches from an object (D1451). `direction` is `in`
+/// when the object is at its `to_types` end.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ComposedLinks {
+    pub link_type: String,
+    pub direction: Direction,
+    pub objects: Vec<ObjectRef>,
+    /// More objects than shown (`COMPOSED_MAX`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub truncated: bool,
+}
+
+/// Objects shown per composed link on an object read.
+pub const COMPOSED_MAX: usize = 100;
 
 /// WGS 84, decimal degrees.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]

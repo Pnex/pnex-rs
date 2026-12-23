@@ -1018,6 +1018,20 @@ fn check(s: &super::OrgSchema, pack: &Pack) -> Result<()> {
     for (i, l) in pack.link_types.iter().enumerate() {
         l.check(&known)
             .map_err(|(f, tok)| invalid(format!("link_types.{i}.{f}"), tok))?;
+        // A hop names a link type of the org or of the pack, declared before it (D1451).
+        let earlier = |k: &str| {
+            pack.link_types[..i]
+                .iter()
+                .find(|d| d.key == k)
+                .cloned()
+                .or_else(|| s.link_type(k).cloned())
+        };
+        super::composed::check_path(l, earlier).map_err(|_| {
+            invalid(
+                format!("link_types.{i}.path"),
+                pnex_core::err_codes::FIELD_INVALID,
+            )
+        })?;
     }
     for i in 0..pack.extends.len() {
         extended_properties(s, pack, i)?;

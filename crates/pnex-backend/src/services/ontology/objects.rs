@@ -45,6 +45,7 @@ pub fn view(o: &objects::Model, s: &OrgSchema) -> ObjectView {
         properties_as_of: None,
         position: None,
         derived: Default::default(),
+        composed: Vec::new(),
     }
 }
 

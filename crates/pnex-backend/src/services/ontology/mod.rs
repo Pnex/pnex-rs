@@ -15,6 +15,7 @@ pub mod aggregate;
 pub mod approvals;
 pub mod cases;
 pub mod changes;
+pub mod composed;
 mod convert;
 pub mod derived;
 pub mod erase;

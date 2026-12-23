@@ -241,7 +241,12 @@ impl Redaction {
         if self.is_none() {
             return;
         }
+        // What a composed link reaches is named like any linked object (D1451).
+        for r in v.composed.iter_mut().flat_map(|c| c.objects.iter_mut()) {
+            self.object_ref(s, r);
+        }
         if self.hides_object(&v.id) {
+            v.composed.clear();
             let mut hidden: Vec<String> = std::mem::take(&mut v.properties)
                 .into_iter()
                 .map(|(k, _)| k)

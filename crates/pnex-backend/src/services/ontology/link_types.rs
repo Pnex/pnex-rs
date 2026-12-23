@@ -53,6 +53,7 @@ pub async fn create(
     }
     let def = &def;
     def.check(&|k| s.knows(k) || s.is_interface(k))?;
+    super::composed::check_path(def, |k| s.link_type(k).cloned())?;
     role_free(&s, def)?;
     link_types::ActiveModel {
         id: Set(Uuid::new_v4()),
@@ -137,6 +138,7 @@ async fn update_held(
         ));
     }
     input.def.check(&|k| s.knows(k) || s.is_interface(k))?;
+    super::composed::check_path(&input.def, |k| s.link_type(k).cloned())?;
     role_free(&s, &input.def)?;
     let Some(expected) = input.expected_version else {
         return Err(super::invalid(

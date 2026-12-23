@@ -1783,6 +1783,12 @@ La vue processus D1415 compare les transitions prévues (D1062) aux passages ré
 
 Un type de lien peut se déclarer par un chemin : `person → assignment → project`. Il se calcule à la lecture et ne s'écrit pas. Si l'objet intermédiaire est caché au lecteur, le lien n'existe pas pour lui (D297).
 
+Choix de Shan (2026-12-23) : le premier lot calcule le lien composé sur la fiche d'un objet et dans le filtre d'une requête.
+
+État : codé. Un type de lien déclare `path` : 2 à `MAX_HOPS` sauts, chacun sur un type de lien stocké. Il n'a ni attribut ni symétrie. Toute écriture d'un lien composé est refusée. La lecture d'un objet donne `composed` : pour chaque lien composé, les objets atteints depuis l'un ou l'autre bout, 100 au plus (`truncated`). Un filtre de requête sur la clé d'un lien composé accepte `eq`, `ne`, `in`, `exists` et `missing`. Chaque objet du chemin garde les règles du lecteur (marques D801, règles de lignes D1442). Premier cas : `received_part`, de `installed_equipment` à `spare_part` par l'ordre de travail (maintenance 1.18.0).
+
+Reste à faire : le graphe d'un dossier, `traverse` d'une requête et les nœuds de flow.
+
 ### D1452 — Un mapping choisit qui gagne entre la source et la personne (E16)
 
 Aujourd'hui, la correction humaine reste tant que la source ne change pas la valeur (Q-P6, `pipelines.md`). Ce comportement reste le défaut. Un champ d'un mapping peut choisir « la personne gagne ». La nouvelle valeur de la source devient alors une proposition, jamais une perte silencieuse.
