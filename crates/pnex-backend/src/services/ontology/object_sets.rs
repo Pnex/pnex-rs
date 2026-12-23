@@ -133,8 +133,8 @@ pub async fn get(db: &DatabaseConnection, who: &Reader, id: Uuid) -> Result<Obje
 }
 
 /// The query of the org's set `key`: anyone in the org may use one.
-pub(crate) async fn query_of(
-    db: &DatabaseConnection,
+pub(crate) async fn query_of<C: sea_orm::ConnectionTrait>(
+    db: &C,
     org_id: i64,
     key: &str,
 ) -> Result<Option<OntologyQuery>> {

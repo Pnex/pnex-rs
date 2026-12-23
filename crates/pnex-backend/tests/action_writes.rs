@@ -587,6 +587,23 @@ async fn a_scenario_writes_nothing_until_its_merge() {
         let (st, seen) = go("GET", &inside, None).await;
         assert_eq!((st, &seen["properties"]["status"]), (200, &json!("assigned")), "{seen}");
 
+        // A query reads the scenario the same way; without it, the real data.
+        let assigned = |scenario: Option<&Value>| {
+            let mut q = json!({ "type_key": "test_order",
+                "filters": [{ "key": "status", "op": "eq", "value": "assigned" }] });
+            if let Some(id) = scenario {
+                q["scenario"] = id.clone();
+            }
+            q
+        };
+        let (st, r) = go("POST", "/api/v1/ontology/query", Some(assigned(Some(&sc["id"])))).await;
+        assert_eq!((st, &r["count"]), (200, &json!(1)), "{r}");
+        let (_, r) = go("POST", "/api/v1/ontology/query", Some(assigned(None))).await;
+        assert_eq!(r["count"], 0, "{r}");
+        let mut dated = assigned(Some(&sc["id"]));
+        dated["as_of"] = json!("2026-01-01T00:00:00Z");
+        assert_eq!(go("POST", "/api/v1/ontology/query", Some(dated)).await.0, 400);
+
         // Each action reads the scenario as the earlier ones left it.
         let (st, e) = go("POST", &format!("{base}/steps"), Some(assign.clone())).await;
         assert_eq!((st, e["error"].as_str()), (409, Some("ontology-action-refused")), "{e}");

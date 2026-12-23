@@ -364,6 +364,35 @@ pub async fn object(
     .await
 }
 
+/// A query (D185) over the objects as the scenario leaves them, read with the steps
+/// replayed as `actor`; the instant is now.
+pub async fn query(
+    db: &DatabaseConnection,
+    client: Option<&crate::services::openobserve::client::Client>,
+    org_id: i64,
+    actor: &Actor,
+    id: Uuid,
+    q: &pnex_core::ontology::api::OntologyQuery,
+    hide: super::redact::Redaction,
+) -> Result<pnex_core::ontology::api::QueryResult> {
+    if q.as_of.is_some() || q.valid_at.is_some() {
+        return Err(super::invalid(
+            "scenario",
+            pnex_core::err_codes::FIELD_INVALID,
+        ));
+    }
+    one(db, org_id, id).await?;
+    let held = steps(db, org_id, id).await?;
+    let q = pnex_core::ontology::api::OntologyQuery {
+        scenario: None,
+        ..q.clone()
+    };
+    inside(db, org_id, actor, &held, async |txn, _| {
+        super::query::run_on(txn, None, client, org_id, &q, hide, false).await
+    })
+    .await
+}
+
 /// Throws an open scenario away.
 pub async fn discard(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<()> {
     open(&one(db, org_id, id).await?, ScenarioStatus::Open)?;

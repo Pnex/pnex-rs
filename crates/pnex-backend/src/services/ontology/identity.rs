@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 
 use pnex_core::ontology::REL_SAME_AS;
 use sea_orm::prelude::DateTimeWithTimeZone;
-use sea_orm::{ConnectionTrait, DatabaseConnection, Statement};
+use sea_orm::{ConnectionTrait, Statement};
 use uuid::Uuid;
 
 use super::query::{known_link, validity, Sql};
@@ -31,8 +31,8 @@ pub(super) fn closure(name: &str, from: &str, org: &str, valid: &str) -> String 
 
 /// The key shared by the records of one entity, for those of `ids` that have another record:
 /// the smallest id among the ones the caller may see.
-pub(super) async fn keys(
-    db: &DatabaseConnection,
+pub(super) async fn keys<C: ConnectionTrait>(
+    db: &C,
     org_id: i64,
     ids: &[Uuid],
     as_of: Option<DateTimeWithTimeZone>,

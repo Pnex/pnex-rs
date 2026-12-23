@@ -23552,6 +23552,14 @@
             "description": "Reads the objects joined by `same_as` links as one real entity (D1404):\nthe start set and every hop also take the other records of each object,\nat no hop. `text` and each filter may be met by different records of\none entity. A row is always one record, `identity` says which ones go\ntogether.",
             "type": "boolean"
           },
+          "scenario": {
+            "description": "Id of a scenario (ontology-evolution.md D1448): the objects as its actions leave\nthem, with the reader's rights. Never with `as_of` or `valid_at`.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "text": {
             "description": "Case-insensitive title search.",
             "type": [
@@ -108555,7 +108563,7 @@
     },
     "/api/v1/ontology/query": {
       "post": {
-        "description": "Read-only declarative query: selects objects (by type, object set of the org, ids, title text, property filters, label, containment), traverses up to 4 link hops, optionally reads every record of one real entity together (`resolve_identity`), joins the last value of `series` properties and the links of each row (`with_links`), then pages (`limit` up to 500, `offset`). `count` is the total before paging. Any org member.",
+        "description": "Read-only declarative query: selects objects (by type, object set of the org, ids, title text, property filters, label, containment), traverses up to 4 link hops, optionally reads every record of one real entity together (`resolve_identity`), joins the last value of `series` properties and the links of each row (`with_links`), then pages (`limit` up to 500, `offset`). `count` is the total before paging. With `scenario`, the objects are read as the actions of that scenario leave them, with the caller's rights. Any org member.",
         "operationId": "ontology_query",
         "parameters": [
           {

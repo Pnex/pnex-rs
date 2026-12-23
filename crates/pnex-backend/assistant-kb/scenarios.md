@@ -18,6 +18,8 @@ A scenario plays actions over the real data without writing them. A person then 
 
 On the page of an object, an action's dialog also has **Play in**: choose an open scenario instead of **The real data**.
 
+A query of the objects can read a scenario too: give its id in `scenario`. It never takes `as_of`.
+
 ## Merge
 - **Ask for the merge** puts one proposal in **To validate** (/proposals). The scenario then takes no more actions. **Reopen** withdraws the merge and opens it again.
 - A person accepts: every action runs again, in order, with their rights, in one go. If one fails, none is written. The flows of the actions start after the write.

@@ -347,8 +347,8 @@ pub async fn search_labeled(
 
 /// Every resource of the org carrying ALL the labels (exact value, or the
 /// bare name for `name` alone): `(kind, id)`, optionally for one kind.
-pub async fn ids_with_label(
-    db: &DatabaseConnection,
+pub async fn ids_with_label<C: sea_orm::ConnectionTrait>(
+    db: &C,
     org_id: i64,
     filters: &[pnex_core::resources::LabelFilter],
     kind: Option<&str>,
