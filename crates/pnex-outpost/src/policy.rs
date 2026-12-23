@@ -394,6 +394,27 @@ pub enum Request {
     },
 }
 
+impl Request {
+    /// The rows of a line without `rows:` (D1512): open where they are a state this outpost
+    /// already pruned, closed where they are data of the business or free text.
+    pub fn rows(&self) -> Rows {
+        match self {
+            Self::K8sList { resource } if *resource != Resource::Events => Rows::Open,
+            Self::S3List { .. }
+            | Self::S3Stat { .. }
+            | Self::Redis { .. }
+            | Self::NetCheck {}
+            | Self::FileStat { .. } => Rows::Open,
+            Self::K8sList { .. }
+            | Self::Sql { .. }
+            | Self::K8sLogs { .. }
+            | Self::HttpGet { .. }
+            | Self::Command { .. }
+            | Self::ToolRun { .. } => Rows::Closed,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ToolOutput {
@@ -518,10 +539,9 @@ pub enum Approval {
 }
 
 /// Whether the AI and the flows may get the rows of a read; people always see them.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Rows {
-    #[default]
     Closed,
     Open,
 }
@@ -540,8 +560,8 @@ struct ActionDoc {
     max_rows: usize,
     #[serde(default)]
     approval: Approval,
-    #[serde(default)]
-    rows: Rows,
+    /// Absent: the request decides, see [`Request::rows`].
+    rows: Option<Rows>,
     /// The rest is the request, which refuses a field it does not know.
     #[serde(flatten)]
     request: serde_json::Map<String, serde_json::Value>,
@@ -732,6 +752,7 @@ impl Policy {
                     continue;
                 }
             };
+            let rows = a.rows.unwrap_or_else(|| request.rows());
             match doc.targets.get(&a.target) {
                 None => bad.push(format!("{at}: unknown target {}", a.target)),
                 Some(target) => {
@@ -773,7 +794,7 @@ impl Policy {
                     .into_iter()
                     .map(|v| format!("{at}: {v}")),
             );
-            if !announced(&a.name, a.version, &query.params, a.approval, a.rows).is_valid() {
+            if !announced(&a.name, a.version, &query.params, a.approval, rows).is_valid() {
                 bad.push(format!(
                     "{at}: params: a text or a list of values is too long"
                 ));
@@ -789,7 +810,7 @@ impl Policy {
                 timeout_secs: a.timeout_secs,
                 max_rows: a.max_rows,
                 approval: a.approval,
-                rows: a.rows,
+                rows,
             });
         }
         if doc.subscriptions.len() > SUBSCRIPTIONS_MAX {
@@ -918,14 +939,31 @@ mod tests {
         assert!(!db.allow_primary);
     }
 
-    /// The AI and the flows get the rows of a read only where its line opens them.
+    /// The AI and the flows get the rows of a read only where its line, or its kind, opens them.
     #[test]
-    fn the_rows_of_a_read_are_closed_unless_its_line_opens_them() {
+    fn the_rows_of_a_read_follow_its_line_then_its_kind() {
         let p = Policy::parse(EXAMPLE).expect("the example");
-        assert!(p.actions.iter().all(|a| a.rows == Rows::Closed));
+        let by_name = |p: &Policy, n: &str| p.actions.iter().find(|a| a.name == n).unwrap().rows;
+        // The example closes its SQL read by hand; a state is open, a log closed, by default.
+        assert_eq!(by_name(&p, "licence-by-site"), Rows::Closed);
+        assert_eq!(by_name(&p, "pods"), Rows::Open);
+        assert_eq!(by_name(&p, "logs-before-restart"), Rows::Closed);
+        let events = Request::K8sList {
+            resource: Resource::Events,
+        };
+        assert_eq!(events.rows(), Rows::Closed);
         let open = EXAMPLE.replacen("    rows: closed\n", "    rows: open\n", 1);
         let reads = Policy::parse(&open).expect("valid").reads();
-        assert!(reads[0].rows_open && reads[1..].iter().all(|r| !r.rows_open));
+        assert!(reads[0].rows_open);
+        let shut = EXAMPLE.replacen(
+            "    resource: pods\n",
+            "    resource: pods\n    rows: closed\n",
+            1,
+        );
+        assert_eq!(
+            by_name(&Policy::parse(&shut).expect("valid"), "pods"),
+            Rows::Closed
+        );
         assert!(refused("    rows: closed\n", "    rows: maybe\n").contains("maybe"));
     }
 

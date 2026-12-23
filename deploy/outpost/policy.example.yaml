@@ -130,7 +130,9 @@ actions:
     max_rows: 20
     approval: none
     # People always see the rows. `rows: open` also gives them to the AI and the flows,
-    # if the organization allows it too. Closed when absent.
+    # if the organization allows it too. Absent, the kind of read decides: a state (k8s.list
+    # but events, s3, file, net, redis) is open, data or free text (sql, logs, events, http,
+    # commands) closed. Written here only to show it.
     rows: closed
   # The newest objects first: did the backup of the day arrive, and how big is it?
   - use: s3.list
