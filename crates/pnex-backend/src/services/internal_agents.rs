@@ -253,13 +253,15 @@ struct Plan {
     /// Set when the run answers an exposed flow: `acts_for` is its caller.
     flow_run_id: Option<Uuid>,
     acts_for: Option<i64>,
+    /// The only ontology types the run reads, from the flow node that started it (D1419).
+    scope_types: Option<Vec<String>>,
 }
 
 async fn plan_of(db: &DatabaseConnection, c: Claimed) -> Result<Option<Plan>, DbErr> {
     let Some(r) = db
         .query_one_raw(stmt(
             "SELECT a.id, a.agent_id, a.provider_id, a.inputs, g.name, g.role, v.spec, s.user_id, \
-                    a.flow_run_id, a.acts_for \
+                    a.flow_run_id, a.acts_for, a.scope_types \
              FROM agent_runs a \
              JOIN agents g ON g.id = a.agent_id AND g.org_id = a.org_id \
              JOIN agent_versions v ON v.agent_id = a.agent_id AND v.number = a.agent_version \
@@ -288,6 +290,7 @@ async fn plan_of(db: &DatabaseConnection, c: Claimed) -> Result<Option<Plan>, Db
         },
         flow_run_id: r.try_get("", "flow_run_id")?,
         acts_for: r.try_get("", "acts_for")?,
+        scope_types: r.try_get("", "scope_types")?,
     }))
 }
 
@@ -454,6 +457,7 @@ async fn play(ctx: &AppContext, c: Claimed, journal: &mut Journal) -> Result<End
         }),
         frozen_at: None,
         caller,
+        scope: plan.scope_types.clone(),
     };
     let mut policy = AgentPolicy {
         ctx,
@@ -895,6 +899,7 @@ pub async fn accept_tool_call(
         }),
         frozen_at: None,
         caller: None,
+        scope: None,
     };
     let reply = crate::services::ai::agent::run_confirmed(&deps, tool, &arguments).await;
     let entry = reply.tool_trace.into_iter().next();

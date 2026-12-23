@@ -2434,6 +2434,7 @@ fn code_reader(
         }),
         frozen_at: None,
         caller: None,
+        scope: None,
     }
 }
 

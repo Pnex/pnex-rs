@@ -250,7 +250,14 @@ pub struct AgentRunNodeConfig {
     /// Bounds of the chain this node opens when the message carries no `chain_id`.
     #[serde(default)]
     pub limits: ChainLimits,
+    /// The only ontology types the run reads; empty = every type its rights allow
+    /// (business-automation.md D1419).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub types: Vec<String>,
 }
+
+/// Most types in the scope of one `agent_run` node.
+pub const SCOPE_TYPES_MAX: usize = 50;
 
 fn path_is_valid(p: &str) -> bool {
     !p.is_empty()
@@ -289,6 +296,14 @@ impl AgentRunNodeConfig {
             if !crate::agent_runs::artifact_name_is_valid(name) || !path_is_valid(path) {
                 return bad("agent_run_invalid", "invalid input name or message path");
             }
+        }
+        if self.types.len() > SCOPE_TYPES_MAX
+            || !self
+                .types
+                .iter()
+                .all(|t| crate::ontology::schema::valid_key(t))
+        {
+            return bad("agent_run_invalid", "at most 50 type keys in the scope");
         }
         if self.texts.keys().any(|name| self.inputs.contains_key(name)) {
             return bad(
@@ -504,6 +519,11 @@ mod tests {
             .insert("ticket".into(), "payload.description".into());
         assert_eq!(cfg.check().unwrap().0, "agent_run_invalid");
         cfg.texts.clear();
+        cfg.types = vec!["site".into()];
+        assert!(cfg.check_deployable().is_none());
+        cfg.types.push("Bad Key".into());
+        assert_eq!(cfg.check().unwrap().0, "agent_run_invalid");
+        cfg.types.clear();
         cfg.limits.rounds_max = 0;
         assert_eq!(cfg.check().unwrap().0, "agent_run_invalid");
         let finished = AgentRunFinishedConfig {

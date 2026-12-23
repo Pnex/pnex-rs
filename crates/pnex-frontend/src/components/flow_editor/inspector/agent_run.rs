@@ -68,6 +68,9 @@ pub(super) fn AgentRunForm(
     let mut subject = use_signal(|| initial.subject_from.clone());
     let mut ticket = use_signal(|| initial.ticket_from.clone());
     let mut limits = use_signal(|| initial.limits);
+    // D1419: the only ontology types the run reads; none = every type.
+    let mut scope = use_signal(|| initial.types.clone());
+    let onto_types = use_resource(|| async { api::ontology::types().await.unwrap_or_default() });
     let mut save = move || {
         let next = AgentRunNodeConfig {
             agent_id: agent_id(),
@@ -77,6 +80,7 @@ pub(super) fn AgentRunForm(
             subject_from: subject(),
             ticket_from: ticket(),
             limits: limits(),
+            types: scope(),
             ..Default::default()
         };
         patch_selected(&mut cx, move |node: &mut FlowNode| {
@@ -157,6 +161,18 @@ pub(super) fn AgentRunForm(
         }
     };
     let current = limits();
+    let type_list: Vec<(String, String)> = onto_types
+        .read()
+        .clone()
+        .unwrap_or_default()
+        .iter()
+        .map(|t| {
+            (
+                t.def.key.clone(),
+                crate::components::ontology::type_label(&t.def),
+            )
+        })
+        .collect();
     let on_mode = move |e: Event<FormData>| {
         rule.set(e.value() == "rule");
         agent_id.set(String::new());
@@ -273,6 +289,36 @@ pub(super) fn AgentRunForm(
                     onchange: move |_| save(),
                 }
                 p { class: "text-xs text-gray-500", {t!("flows-agent-run-ticket-help")} }
+                fieldset { "data-testid": "agent-run-scope",
+                    legend { class: FIELD_LABEL, {t!("flows-agent-run-scope")} }
+                    p { class: "text-xs text-gray-500", {t!("flows-agent-run-scope-help")} }
+                    div { class: "max-h-40 overflow-y-auto space-y-1",
+                        for (key, label) in type_list.clone() {
+                            label {
+                                key: "{key}",
+                                class: "flex items-center gap-2 text-sm text-gray-700",
+                                input {
+                                    r#type: "checkbox",
+                                    disabled: !can_write,
+                                    checked: scope.read().contains(&key),
+                                    onchange: {
+                                        let key = key.clone();
+                                        move |e: Event<FormData>| {
+                                            let mut next = scope();
+                                            next.retain(|k| *k != key);
+                                            if e.checked() {
+                                                next.push(key.clone());
+                                            }
+                                            scope.set(next);
+                                            save();
+                                        }
+                                    },
+                                }
+                                "{label}"
+                            }
+                        }
+                    }
+                }
                 {limit_field(t!("flows-agent-run-runs-max").to_string(), 0, current.runs_max)}
                 {
                     limit_field(

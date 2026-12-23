@@ -3727,6 +3727,7 @@ async fn point_in_time_reads_never_show_a_canary() {
                 actor: Some(pnex_backend::services::ontology::Actor::manual(1, OrgMemberRole::Owner)),
                 frozen_at: Some(t0.fixed_offset()),
                 caller: None,
+                scope: None,
             };
             let q = execute(&deps, "query_ontology", &json!({ "query": { "type_key": "geo_event", "as_of": later } }))
                 .await

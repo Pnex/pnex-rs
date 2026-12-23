@@ -35,6 +35,7 @@ An exposed flow is a route of the organization that other tools call. Each call 
 ## Expose an agent
 - In Agents, open the agent and click **Expose as an API**: it makes this draft flow, each input of the agent read from the body of the call. Or wire it yourself: Exposed route → Agent run, then Run finished (filtered on the same agent) → API answer. Call the route in async mode: an agent run takes minutes, the caller follows the run.
 - The agent run then holds what both the agent and the caller hold: only the rights both have, and nothing either may not read. It keeps only its ontology read tools; a hosted agent gets no PneX tool there.
+- **Types it reads** on the Agent run node (any flow): tick the ontology types the run may read. The other types stay hidden from its tools. None ticked: every type its rights allow.
 - Run finished hears the end only in the flow that started the run, as a message of that run, so API answer can reply.
 - **flow-api-outside-run** on the Agent run node: a message reached it outside a call of the route. Start it from the Exposed route only.
 

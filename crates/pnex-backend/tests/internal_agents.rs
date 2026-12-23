@@ -1055,7 +1055,14 @@ async fn a_run_for_an_exposed_flow_holds_what_the_agent_and_its_caller_hold() {
             async move {
                 let start = pnex_core::agents::AgentRunStart::default();
                 let run = pnex_backend::services::agents::start_run(
-                    &ctx.db, artifacts, org, alice, agent_id, &start, flow_run,
+                    &ctx.db,
+                    artifacts,
+                    org,
+                    alice,
+                    agent_id,
+                    &start,
+                    flow_run,
+                    Vec::new(),
                 )
                 .await
                 .unwrap();
@@ -1134,6 +1141,108 @@ async fn an_agent_reads_by_id_only_the_rows_it_may_read() {
         run(&server, &ctx, a, org, ag["id"].as_str().unwrap()).await;
         let messages = seen.lock().unwrap()[1]["messages"].to_string();
         assert!(messages.contains("t1") && !messages.contains("North plant"), "{messages}");
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn a_run_reads_only_the_types_of_its_scope() {
+    with_db(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let a = env.alice.as_str();
+        let mut pump = Value::Null;
+        for (key, name, title) in [
+            ("site", "Site", "North plant"),
+            ("pump", "Pump station", "Pump P1"),
+        ] {
+            let (s, t) = call(
+                &server,
+                a,
+                org,
+                "POST",
+                "/api/v1/ontology/types",
+                Some(json!({
+                "def": { "key": key, "name": name, "properties": [] } })),
+            )
+            .await;
+            assert_eq!(s, 201, "{t}");
+            let (s, o) = call(
+                &server,
+                a,
+                org,
+                "POST",
+                "/api/v1/ontology/objects",
+                Some(json!({
+                "type_key": key, "title": title })),
+            )
+            .await;
+            assert_eq!(s, 201, "{o}");
+            pump = o["id"].clone();
+        }
+        let replies = vec![
+            tool("t1", "get_object", json!({ "object_id": pump })),
+            tool("t2", "describe_ontology", json!({})),
+        ];
+        let (model, seen) = recording_model(replies).await;
+        let (s, p) = call(
+            &server,
+            a,
+            org,
+            "POST",
+            "/api/v1/ai/providers",
+            Some(json!({
+            "name": "agents", "kind": "anthropic", "base_url": model, "model": "m",
+            "api_key": { "value": "sk-test-key-value" }, "usages": ["agent"] })),
+        )
+        .await;
+        assert_eq!(s, 201, "{p}");
+        let spec = json!({ "level": "internal", "timeout_secs": 120, "llm_calls_max": 5,
+                           "tools": ["get_object", "describe_ontology"], "max_steps": 4 });
+        let (s, ag) = agent(&server, a, org, "sites", "viewer", spec).await;
+        assert_eq!(s, 201, "{ag}");
+        let alice = sql_i64(
+            &ctx.db,
+            "SELECT id FROM users WHERE email = 'alice@example.com'",
+        )
+        .await;
+        let artifacts = pnex_backend::services::fabric_settings::artifacts(&ctx).await;
+        let id = Uuid::parse_str(ag["id"].as_str().unwrap()).unwrap();
+        let start = pnex_core::agents::AgentRunStart::default();
+        let run = pnex_backend::services::agents::start_run(
+            &ctx.db,
+            artifacts,
+            org,
+            alice,
+            id,
+            &start,
+            None,
+            vec!["site".into()],
+        )
+        .await
+        .unwrap();
+        let job = Uuid::parse_str(&run.job_id).unwrap();
+        let claimed = internal_agents::claim(&ctx.db, Some(job))
+            .await
+            .unwrap()
+            .unwrap();
+        internal_agents::run_job(&ctx, claimed).await;
+
+        let seen = seen.lock().unwrap();
+        let last = |i: usize| {
+            seen[i]["messages"]
+                .as_array()
+                .unwrap()
+                .last()
+                .unwrap()
+                .to_string()
+        };
+        assert!(!last(1).contains("Pump P1"), "{}", last(1));
+        assert!(
+            last(2).contains("Site") && !last(2).contains("Pump station"),
+            "{}",
+            last(2)
+        );
     })
     .await;
 }

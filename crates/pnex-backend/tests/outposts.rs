@@ -743,6 +743,7 @@ async fn an_agent_reads_by_name_and_sees_rows_only_once_opened() {
             }),
             frozen_at: None,
             caller: None,
+            scope: None,
         };
         let ask = |name: &str| json!({ "outpost_id": id, "case_id": case, "name": name, "version": 1 });
 

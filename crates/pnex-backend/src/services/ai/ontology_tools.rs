@@ -265,7 +265,7 @@ pub async fn describe_ontology(deps: &ToolDeps<'_>) -> Result<ToolOutcome, ToolE
         .await
         .map_err(onto_error)?;
     outcome(json!({
-        "types": t.iter().map(|t| json!({
+        "types": t.iter().filter(|t| deps.scope.as_ref().is_none_or(|k| k.contains(&t.def.key))).map(|t| json!({
             "key": t.def.key,
             "name": t.def.name,
             "description": t.def.description,
@@ -289,8 +289,12 @@ pub(super) async fn redaction(deps: &ToolDeps<'_>) -> Result<onto::redact::Redac
     let mask = onto::redact::Redaction::of(|p| deps.grants.can(p))
         .with_markings(deps.db, deps.org_id, user)
         .await;
-    match (mask, deps.caller) {
+    let mask = match (mask, deps.caller) {
         (Ok(m), Some(caller)) => m.and_markings(deps.db, deps.org_id, caller).await,
+        (mask, _) => mask,
+    };
+    match (mask, &deps.scope) {
+        (Ok(m), Some(keep)) => m.only_types(deps.db, deps.org_id, keep).await,
         (mask, _) => mask,
     }
     .map_err(|e| ToolError::from(e.to_string()))

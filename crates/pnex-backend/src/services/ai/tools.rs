@@ -48,6 +48,8 @@ pub struct ToolDeps<'a> {
     /// The caller of an exposed flow an agent run answers: what they may not read stays
     /// hidden too (business-automation.md D1419).
     pub caller: Option<i64>,
+    /// The only ontology types the run reads (business-automation.md D1419); `None` = all.
+    pub scope: Option<Vec<String>>,
 }
 
 /// Execution result: the JSON value seen by the model + the id of the touched
@@ -1371,6 +1373,7 @@ mod tests {
             actor: None,
             frozen_at: None,
             caller: None,
+            scope: None,
         };
         for name in [
             "deploy_flow",

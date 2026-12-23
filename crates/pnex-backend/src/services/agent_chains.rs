@@ -494,9 +494,17 @@ pub async fn run_node(
         ticket,
         ..Default::default()
     };
-    let started =
-        crate::services::agents::start_run(db, artifacts, org_id, user, agent, &start, flow_run)
-            .await;
+    let started = crate::services::agents::start_run(
+        db,
+        artifacts,
+        org_id,
+        user,
+        agent,
+        &start,
+        flow_run,
+        config.types.clone(),
+    )
+    .await;
     let (code, args) = match started {
         Ok(run) => {
             return Ok(AgentRunNodeReply {

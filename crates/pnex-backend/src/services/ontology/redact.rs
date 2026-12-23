@@ -108,6 +108,33 @@ impl Redaction {
         Ok(self)
     }
 
+    /// Hides every type of the org out of `keep` (business-automation.md D1419): a row rule
+    /// with no value allowed, so the reads, the walks and the writes of these types all stop.
+    pub async fn only_types(
+        mut self,
+        db: &impl sea_orm::ConnectionTrait,
+        org_id: i64,
+        keep: &[String],
+    ) -> Result<Self, sea_orm::DbErr> {
+        let rows = db
+            .query_all_raw(sea_orm::Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Postgres,
+                "SELECT key FROM object_types WHERE org_id = $1 AND NOT (key = ANY($2))",
+                vec![org_id.into(), keep.to_vec().into()],
+            ))
+            .await?;
+        let mut rules = self.rules().to_vec();
+        for r in rows {
+            rules.push(RowRule {
+                type_key: r.try_get("", "key")?,
+                property: String::new(),
+                values: Vec::new(),
+            });
+        }
+        self.rows = (!rules.is_empty()).then(|| Arc::new(rules));
+        Ok(self)
+    }
+
     /// The objects `doc` names that are out of the caller's rows, looked up in one query.
     pub async fn for_response(
         mut self,

@@ -180,6 +180,8 @@ L'exposition se déclare sur le nœud `api_in` (exemple : §6.2) :
 - **Outils** : seulement ceux qui cachent aussi ce que l'appelant ne peut pas lire (`EXPOSED_TOOLS` : lectures d'ontologie). Un agent hébergé n'a aucun outil PNeX dans ce cas.
 - **Fin** : `agent_run_finished` reçoit la fin seulement dans le flow qui a lancé le run, avec `msg.run_id`. Il la passe à `api_out`. Après la purge du run du flow, aucun flow ne la reçoit.
 
+**Périmètre d'un nœud agent.** Le champ `types` d'un nœud `agent_run` donne les seuls types d'ontologie que le run lit, dans tout flow. Les autres types sont cachés aux outils du run, comme une règle de lignes sans valeur permise : lecture, parcours et écriture s'arrêtent. Chaque appel d'outil reste dans la trace du run. Le serveur lit `types` dans le graphe déployé, jamais dans le message. Un agent hébergé n'a pas d'outil d'ontologie : `types` ne change rien pour lui.
+
 Le nœud `agent_run` hors d'un run d'un flow exposé est refusé (`flow-api-outside-run`). L'appelant suit l'exécution comme toute exécution `async` : le run d'agent dure plusieurs minutes.
 
 **Déploiement.** Seul un admin ou un owner de l'org déploie un flow exposé (permission `flows:expose`). Une route et une méthode appartiennent à un seul flow de l'org (`flow-api-route-taken`). Le compte de `run_as` doit exister (`flow-api-run-as-unknown`) et servir une seule exposition (`flow-api-run-as-taken`). Un compte supprimé après le déploiement fait refuser l'appel (`409`). Appeler un flow exposé demande `flows:call` (owner, admin, member, et un compte de service).
@@ -465,7 +467,7 @@ spec:
 | BA-L2 | **Codé** (2026-12-21) : `states` et `include_pipelines` sur `ontology_trigger` (D1413, D1414) | BA-L0 |
 | BA-L3 | **Codé** (2026-12-21) : processus de l'ordre de travail dans le pack Maintenance 1.13.0 (§3.11) | BA-L1, BA-L2 |
 | BA-L4 | **Codé** (2026-12-23) : nœuds `api_in` et `api_out`, table `flow_runs`, modes, `GET /runs/{id}`, `Idempotency-Key`, `422`, nœuds permis, droits de l'appelant, `waiting_human` et reprise par `api_in`, callback signé par une clé de flow, flux SSE, `run_as` par un compte de service qui propose seulement, « Exposer cette requête », contrat OpenAPI de l'org. Reste « Exposer ce modèle » et « Exposer cet agent » (BA-L4b). Limites : un run `async` sans réponse reste `running`, et les exigences 7 et 8 ne sont pas codées | BA-L0 |
-| BA-L4b | **En cours** : `agent_run`, `agent_run_finished` et `text_decide` permis dans un flow exposé, droits communs à l'agent et à l'appelant, fin rendue au run (2026-12-23). Bouton « Exposer en API » d'un agent. Reste le `scope` du nœud agent. « Exposer ce modèle » attend DM1 (choix de Shan, 2026-12-23) | BA-L4 |
+| BA-L4b | **En cours** : `agent_run`, `agent_run_finished` et `text_decide` permis dans un flow exposé, droits communs à l'agent et à l'appelant, fin rendue au run (2026-12-23). Bouton « Exposer en API » d'un agent. Périmètre `types` du nœud agent. Les actions du périmètre attendent un outil d'écriture pour un agent exposé. « Exposer ce modèle » attend DM1 (choix de Shan, 2026-12-23) | BA-L4 |
 | BA-L5 | **Codé** (2026-12-20), avant BA-L2 au choix de Shan : vue processus, manifeste `Process`, délai par état (D1480–D1482), puis rappel d'un retard et objets d'un état en un clic (D1483, 2026-12-21) | BA-L1 |
 | BA-L6 | Kits P1–P3 de `hub.md` et ontologie commune | BA-L3 |
 | BA-L7 | Exposition par MCP | BA-L4 |

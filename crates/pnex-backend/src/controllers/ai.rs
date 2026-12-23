@@ -964,6 +964,7 @@ async fn run_conversation_turn(
         }),
         frozen_at: conv.frozen_at,
         caller: None,
+        scope: None,
     };
     let reply = match body.confirm {
         // A held write the user confirms runs as stored, no LLM (SEC-71).
