@@ -314,7 +314,10 @@ fn call_via(
 fn invalid(e: &datafusion::error::DataFusionError) -> Failure {
     use datafusion::error::DataFusionError as E;
     match e.find_root() {
-        E::ResourcesExhausted(_) => Failure::new(err_codes::PIPELINE_MEMORY_EXCEEDED, Value::Null),
+        E::ResourcesExhausted(_) => Failure {
+            hash_join: engine::hash_join_too_big(e),
+            ..Failure::new(err_codes::PIPELINE_MEMORY_EXCEEDED, Value::Null)
+        },
         E::ObjectStore(_) | E::IoError(_) | E::ParquetError(_) | E::External(_) => {
             Failure::storage(e)
         }
@@ -370,7 +373,7 @@ impl Worker {
         .execute(&self.pool)
         .await?;
         // A compaction comes after every other step, and only a few run at once
-        // over the fleet (pipelines.md requirements 4.4.5, 4.4.6): the count and
+        // over the fleet (large-volume.md requirements 4.4.5, 4.4.6): the count and
         // the claim happen under one lock.
         let mut tx = self.pool.begin().await?;
         sqlx::query("SELECT pg_advisory_xact_lock($1)")
@@ -611,15 +614,17 @@ impl Worker {
             files.write(&RecordBatch::new_empty(schema)).await?;
             while let Some(batch) = stream.next().await {
                 let batch = batch.map_err(|e| invalid(&e))?;
-                let batch = match &columns {
-                    Some(c) => pnex_iceberg::conform(&batch, c).map_err(Failure::storage)?,
-                    None => batch,
-                };
-                let batch = match erased.is_empty() {
-                    true => batch,
-                    false => without(&batch, &erased).map_err(Failure::storage)?,
-                };
-                files.write(&batch).await?;
+                for batch in pnex_iceberg::parts(batch) {
+                    let batch = match &columns {
+                        Some(c) => pnex_iceberg::conform(&batch, c).map_err(Failure::storage)?,
+                        None => batch,
+                    };
+                    let batch = match erased.is_empty() {
+                        true => batch,
+                        false => without(&batch, &erased).map_err(Failure::storage)?,
+                    };
+                    files.write(&batch).await?;
+                }
             }
             Ok(())
         }
@@ -639,8 +644,24 @@ impl Worker {
             let name = name.as_str().unwrap_or_default();
             inputs.push(self.input(q.org_id, alias, name).await?);
         }
+        match self.sql_joined(q, &inputs, engine::Joins::Hash).await {
+            // Slower, on disk, but it ends (C6). Its files replace the first ones.
+            Err(f) if f.hash_join => {
+                tracing::info!("hash join over the pool, sorting instead");
+                self.sql_joined(q, &inputs, engine::Joins::SortMerge).await
+            }
+            done => done,
+        }
+    }
+
+    async fn sql_joined(
+        &self,
+        q: &Queued,
+        inputs: &[crate::Input],
+        joins: engine::Joins,
+    ) -> Result<Written, Failure> {
         let ctx: SessionContext = self
-            .session(q.org_id, &inputs, engine::Joins::Hash)
+            .session(q.org_id, inputs, joins)
             .await
             .map_err(Failure::storage)?;
         for alias in q.staged.keys() {

@@ -180,7 +180,7 @@ pub(super) async fn predefined_list(
     if let Some(n) = &name_f {
         query = query.filter(
             Expr::col((predefined_devices::Entity, predefined_devices::Column::Name))
-                .ilike(format!("%{n}%")),
+                .ilike(format!("%{}%", pnex_core::fold::escape_like(n))),
         );
     }
     if let Some(p) = &pretty_f {
@@ -189,7 +189,7 @@ pub(super) async fn predefined_list(
                 predefined_devices::Entity,
                 predefined_devices::Column::PrettyName,
             ))
-            .ilike(format!("%{p}%")),
+            .ilike(format!("%{}%", pnex_core::fold::escape_like(p))),
         );
     }
     if let Some(r) = &rev_f {
@@ -207,7 +207,7 @@ pub(super) async fn predefined_list(
     if let Some(s) = search_f.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
         // Multi-field OR search, pushed down to SQL (PG ILIKE = case
         // insensitive) to stay compatible with the database LIMIT/OFFSET.
-        let pat = format!("%{s}%");
+        let pat = format!("%{}%", pnex_core::fold::escape_like(s));
         let text_or_refs = sea_orm::Condition::any()
             .add(
                 Expr::col((predefined_devices::Entity, predefined_devices::Column::Name))

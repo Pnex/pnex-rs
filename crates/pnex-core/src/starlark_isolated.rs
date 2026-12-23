@@ -235,7 +235,28 @@ fn handle(req: Request) -> Reply {
 
 /// Data-size limit of a child, in bytes.
 fn limit_bytes() -> u64 {
-    crate::container_memory_max().map_or(FALLBACK_LIMIT, |max| max / 4)
+    let own = crate::container_memory_max().map_or(FALLBACK_LIMIT, |max| max / 4);
+    own.min(inherited_limit())
+}
+
+/// The limit of the process that started this one: a flow has its own, and a
+/// child cannot raise it.
+#[cfg(unix)]
+fn inherited_limit() -> u64 {
+    let mut lim = libc::rlimit {
+        rlim_cur: 0,
+        rlim_max: 0,
+    };
+    // SAFETY: plain syscall on a valid struct.
+    match unsafe { libc::getrlimit(libc::RLIMIT_DATA, &mut lim) } {
+        0 => lim.rlim_max as u64,
+        _ => u64::MAX,
+    }
+}
+
+#[cfg(not(unix))]
+fn inherited_limit() -> u64 {
+    u64::MAX
 }
 
 #[cfg(unix)]
@@ -273,7 +294,9 @@ impl Proc {
         } else {
             std::env::current_exe().map_err(|e| format!("starlark sandbox: {e}"))?
         };
+        // It runs user code: none of the secrets of the server's environment.
         let mut child = Command::new(exe)
+            .env_clear()
             .env(CHILD_ENV, "1")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -313,8 +336,7 @@ impl Proc {
         match signal {
             // SIGABRT: a refused allocation. SIGKILL: our kill after a closed pipe, or the OOM killer.
             Some(6) | Some(9) => format!(
-                "starlark: the call was stopped, it went over the memory limit of {mib} MiB \
-                 (a quarter of the worker memory limit)"
+                "starlark: the call was stopped, it went over the memory limit of {mib} MiB"
             ),
             _ => format!("starlark: the sandbox process stopped ({status:?})"),
         }

@@ -14,6 +14,7 @@
 //! Strict: a target not found or a false assertion stops the run at that
 //! step; only `optional` steps may be missing.
 
+use crate::services::media::sha256_hex;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -26,7 +27,6 @@ use pnex_core::site_recipe::{
     StepStatus, Target, TypeSpec, WaitSpec,
 };
 use serde_json::json;
-use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 use super::cdp::Tab;
@@ -74,13 +74,6 @@ fn http() -> &'static reqwest::Client {
             .build()
             .expect("reqwest client")
     })
-}
-
-fn sha256_hex(data: &[u8]) -> String {
-    Sha256::digest(data)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
 }
 
 /// Same site: the recipe's host, with or without `www.`.

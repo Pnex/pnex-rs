@@ -11,6 +11,7 @@
 //! - a mission runs only on the agent holding the Valkey lease of its
 //!   target (D257).
 
+use crate::services::media::sha256_hex;
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
 use base64::Engine as _;
 use chrono::{DateTime, FixedOffset, Utc};
@@ -25,7 +26,6 @@ use sea_orm::{
     ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseConnection, DbErr, EntityTrait,
     FromQueryResult, QueryFilter, Set, Statement, TransactionTrait,
 };
-use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
 use crate::models::_entities::{device_registries, predefined_devices};
@@ -106,13 +106,6 @@ impl From<(String, String)> for ExtensionError {
 
 fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
     Statement::from_sql_and_values(sea_orm::DbBackend::Postgres, sql, values)
-}
-
-fn sha256_hex(data: &[u8]) -> String {
-    Sha256::digest(data)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
 }
 
 fn random_b64(url_safe: bool) -> String {

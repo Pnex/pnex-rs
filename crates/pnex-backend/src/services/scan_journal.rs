@@ -10,19 +10,13 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
-use crate::services::openobserve::{
-    ensure_org_credentials, provisioned_credentials, Client, OpenobserveSettings,
-};
+use crate::services::openobserve::{ensure_org_credentials, provisioned_credentials, Client};
 
 pub const SBOM_STREAM: &str = "environment_sboms";
 pub const EVENTS_STREAM: &str = "environment_scan_events";
 const EVENTS_BATCH: usize = 1000;
 const HOUR_US: i64 = 3_600_000_000;
 const HISTORY_WINDOW_US: i64 = 90 * 24 * HOUR_US;
-
-fn client(ctx: &AppContext) -> Option<Client> {
-    OpenobserveSettings::from_config(&ctx.config).map(|s| Client::new(&s))
-}
 
 fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
     Statement::from_sql_and_values(DatabaseBackend::Postgres, sql, values)
@@ -84,7 +78,7 @@ pub async fn store_sbom(
     job: Uuid,
     document: &str,
 ) -> Result<Stored, String> {
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         tracing::warn!(%job, "no OpenObserve on this deployment: SBOM dropped");
         return Ok(Stored::Skipped);
     };
@@ -163,7 +157,7 @@ pub async fn read_sbom(ctx: &AppContext, org_id: i64, build: Uuid) -> Result<Str
     let at_us: i64 = row
         .try_get("", "at_us")
         .map_err(|e| unavailable(e.to_string()))?;
-    let client = client(ctx).ok_or_else(|| unavailable("no OpenObserve".into()))?;
+    let client = Client::of(ctx).ok_or_else(|| unavailable("no OpenObserve".into()))?;
     let creds = provisioned_credentials(&ctx.db, org_id)
         .await
         .map_err(unavailable)?
@@ -232,7 +226,7 @@ fn events_of(subject: &Value, job: Uuid, report: &ScanReport, at_us: i64) -> Vec
 
 /// Journals a recorded scan. Best effort: the report stays in the database.
 pub async fn journal_scan(ctx: &AppContext, org_id: i64, job: Uuid) -> Result<(), String> {
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         return Ok(());
     };
     let Some(row) = scan_row(&ctx.db, org_id, job)
@@ -280,7 +274,7 @@ pub async fn history(
     limit: i64,
     offset: i64,
 ) -> Result<Option<(i64, Vec<ScanHistoryEntry>)>, String> {
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         return Ok(None);
     };
     let Some(creds) = provisioned_credentials(&ctx.db, org_id).await? else {

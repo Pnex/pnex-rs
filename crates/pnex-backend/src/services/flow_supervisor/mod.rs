@@ -977,6 +977,14 @@ mod tests {
         assert_eq!(e.node_id, "n7");
         assert_eq!(e.topic.as_deref(), Some("t"));
         assert_eq!(e.msgid.as_deref(), Some("m9"));
+
+        // A large message is cut in the feed too.
+        push_debug(&serde_json::json!({
+            "event": "debug", "node_red": "n8", "flow": 999_904, "msg": "x".repeat(1 << 20)
+        }));
+        let e = &debug_entries(999_904, 10)[0];
+        assert_eq!(e.msg["truncated"], true);
+        assert!(e.msg.to_string().len() < 10_000);
         // Well-formed RFC 3339 ts.
         assert!(e.ts.len() == 20 && e.ts.ends_with('Z'), "{}", e.ts);
     }

@@ -320,7 +320,10 @@ async fn erase_in<C: ConnectionTrait>(
         super::opposition::record(db, org_id, actor.user_id, &keys).await?;
     }
     // Its contact points stay refused once they are gone (D610).
-    let contacts: Vec<String> = super::opposition::contact_values(def, &row.properties)
+    let held = super::opposition::contact_values(def, &row.properties);
+    let named = held.iter().cloned().chain([row.id.to_string()]).collect();
+    crate::services::flow_runs::forget(db, org_id, named).await?;
+    let contacts: Vec<String> = held
         .iter()
         .map(|v| super::opposition::contact_key(org_id, v))
         .collect();

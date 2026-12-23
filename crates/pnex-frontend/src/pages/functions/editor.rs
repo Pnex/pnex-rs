@@ -1,5 +1,7 @@
 use super::*;
-use crate::components::editor_shell::{Chip, EditorShell, EditorStatus, StatusTone};
+use crate::components::editor_shell::{
+    Chip, ConflictDialog, EditorShell, EditorStatus, StatusTone,
+};
 use crate::components::side_drawer::SideDrawer;
 use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
 
@@ -15,8 +17,8 @@ enum Panel {
 /// Editor of a function in the common shell: the code fills the screen, the
 /// interface (D497), the reference, the live test and the history open in the
 /// right drawer. Remounted by `key` on
-/// `fn_id`; the `generation` counter reloads the detail after save (and
-/// resets the fields — the server truth replaces the local state).
+/// `fn_id`; the `generation` counter reloads the detail when the author drops their
+/// version for the server's (409), and resets the fields.
 #[component]
 pub(super) fn FunctionEditor(fn_id: i64, can_write: bool, on_back: Callback<()>) -> Element {
     let mut generation = use_signal(|| 0u32);
@@ -105,20 +107,27 @@ pub(super) fn FunctionEditor(fn_id: i64, can_write: bool, on_back: Callback<()>)
             || description().trim() != d.description.clone().unwrap_or_default()
     });
 
-    let save = move |_| {
+    let mut saving = use_signal(|| false);
+    let mut conflict = use_signal(|| false);
+    // `overwrite`: the author keeps their version over the one saved meanwhile; it goes whole.
+    let mut save = move |overwrite: bool| {
+        if saving() {
+            return;
+        }
         let Some(base) = loaded() else { return };
+        let sent = (name(), description(), code(), sig());
         let mut params_code = None;
-        if code() != base.code {
+        if overwrite || code() != base.code {
             params_code = Some(code());
         }
         let current = sig();
-        let ports_changed = current != signature_of(&base);
+        let ports_changed = overwrite || current != signature_of(&base);
         let mut params_name = None;
-        if name().trim() != base.name {
+        if overwrite || name().trim() != base.name {
             params_name = Some(name().trim().to_string());
         }
         let mut params_description = None;
-        if description().trim() != base.description.clone().unwrap_or_default() {
+        if overwrite || description().trim() != base.description.clone().unwrap_or_default() {
             let value = description().trim().to_string();
             params_description = Some(if value.is_empty() { None } else { Some(value) });
         }
@@ -129,8 +138,20 @@ pub(super) fn FunctionEditor(fn_id: i64, can_write: bool, on_back: Callback<()>)
         {
             return;
         }
-        let expected = base.current_version_number;
+        saving.set(true);
         spawn(async move {
+            let expected = if overwrite {
+                match api::functions::detail(fn_id).await {
+                    Ok(d) => d.current_version_number,
+                    Err(err) => {
+                        toasts::error(err);
+                        saving.set(false);
+                        return;
+                    }
+                }
+            } else {
+                base.current_version_number
+            };
             let params = pnex_core::SaveFunctionVersion {
                 expected_version_number: expected,
                 code: params_code,
@@ -142,20 +163,21 @@ pub(super) fn FunctionEditor(fn_id: i64, can_write: bool, on_back: Callback<()>)
                 note: None,
             };
             match api::functions::save_version(fn_id, params).await {
-                Ok(_) => {
+                Ok(fresh) => {
                     toasts::success("toast-function-saved");
-                    // Reload of the detail → the effect resets the fields and
-                    // `current_version_number` is up to date (new version).
-                    generation.with_mut(|g| *g += 1);
+                    // What was typed while it saved stays on screen, still to save.
+                    if (name(), description(), code(), sig()) == sent {
+                        name.set(fresh.name.clone());
+                        description.set(fresh.description.clone().unwrap_or_default());
+                        code.set(fresh.code.clone());
+                        sig.set(signature_of(&fresh));
+                    }
+                    loaded.set(Some(fresh));
                 }
-                Err(err) if err.status == Some(409) => {
-                    // Stale version: someone saved before us —
-                    // simple reload + toast (no overwrite modal).
-                    toasts::error(t!("functions-save-conflict").to_string());
-                    generation.with_mut(|g| *g += 1);
-                }
+                Err(err) if err.is_version_conflict() => conflict.set(true),
                 Err(err) => toasts::error(err),
             }
+            saving.set(false);
         });
     };
 
@@ -327,7 +349,10 @@ pub(super) fn FunctionEditor(fn_id: i64, can_write: bool, on_back: Callback<()>)
                     {t!("functions-history")}
                 }
                 if can_write {
-                    button { class: BTN_PRIMARY_SM, disabled: !dirty, onclick: save,
+                    button {
+                        class: BTN_PRIMARY_SM,
+                        disabled: !dirty || saving(),
+                        onclick: move |_| save(false),
                         icons::Save { class: "h-4 w-4" }
                         {t!("functions-save")}
                     }
@@ -394,6 +419,19 @@ pub(super) fn FunctionEditor(fn_id: i64, can_write: bool, on_back: Callback<()>)
                     }
                 }
             },
+        }
+        if conflict() {
+            ConflictDialog {
+                on_reload: move |_| {
+                    conflict.set(false);
+                    generation.with_mut(|g| *g += 1);
+                },
+                on_overwrite: move |_| {
+                    conflict.set(false);
+                    save(true);
+                },
+                on_close: move |_| conflict.set(false),
+            }
         }
         match panel() {
             Some(Panel::Interface) => rsx! {

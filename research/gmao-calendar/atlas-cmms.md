@@ -2,7 +2,7 @@
 
 > Étude documentaire du 2026-10-13 (README, site, tickets publics). Aucun
 > code consulté (AGPL). Les points « à jouer » attendent le passage en
-> local (`ontology.md` annexe B4).
+> local (`methode.md` B4).
 
 ## Identité
 

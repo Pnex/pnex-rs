@@ -11,6 +11,7 @@ use dioxus_i18n::t;
 use crate::api::meta::MetaError;
 use crate::components::gerbe::Gerbe;
 use crate::state::compat::{GateState, GATE};
+use crate::state::session::{self, SessionState, SESSION};
 
 #[component]
 pub fn GateScreen() -> Element {
@@ -64,6 +65,21 @@ pub fn GateScreen() -> Element {
     }
 }
 
+/// The saved session could not be read again (network, server error): the person stays
+/// signed in and tries again, or signs out.
+#[component]
+pub fn BootFailed(message: String) -> Element {
+    rsx! {
+        gate_layout {
+            accent_class: "text-gray-900",
+            title: t!("session-boot-failed-title"),
+            message,
+            hint: Some(t!("session-boot-failed-hint")),
+            can_sign_out: true,
+        }
+    }
+}
+
 /// Message of the unreachable state: technical detail relayed as is (repo
 /// rule — error messages are never translated), the "this is not a PNEX
 /// server" identity being the only specifically translated case.
@@ -87,6 +103,7 @@ fn gate_layout(
     title: String,
     message: String,
     hint: Option<String>,
+    #[props(default)] can_sign_out: bool,
 ) -> Element {
     rsx! {
         div { class: "relative min-h-screen overflow-hidden",
@@ -117,9 +134,20 @@ fn gate_layout(
                                     // cancelled mid-probe and leave the gate stuck on Checking.
                                     dioxus::core::spawn_forever(async {
                                         crate::state::compat::check().await;
+                                        if matches!(&*SESSION.peek(), SessionState::BootFailed { .. }) {
+                                            session::boot().await;
+                                        }
                                     });
                                 },
                                 {t!("gate-retry")}
+                            }
+                            if can_sign_out {
+                                button {
+                                    class: "w-full py-2.5 px-4 rounded-lg text-sm font-medium text-gray-700 \
+                                            bg-gray-100 hover:bg-gray-200 transition-colors",
+                                    onclick: move |_| session::logout(),
+                                    {t!("shell-logout")}
+                                }
                             }
                             // Web: same-origin, a single server possible —
                             // changing server makes no sense.

@@ -13,6 +13,7 @@
 //!
 //! The client stays public (no secret in the browser): PKCE is enough.
 
+use pnex_core::urlencode;
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, OnceLock};
 use std::time::{Duration, Instant};
@@ -313,19 +314,6 @@ fn form_urlencode(pairs: &[(&str, String)]) -> String {
         .map(|(k, v)| format!("{}={}", k, urlencode(v)))
         .collect::<Vec<_>>()
         .join("&")
-}
-
-fn urlencode(input: &str) -> String {
-    let mut out = String::with_capacity(input.len());
-    for byte in input.bytes() {
-        match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                out.push(byte as char);
-            }
-            _ => out.push_str(&format!("%{byte:02X}")),
-        }
-    }
-    out
 }
 
 #[utoipa::path(

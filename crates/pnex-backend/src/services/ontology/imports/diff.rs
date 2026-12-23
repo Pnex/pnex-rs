@@ -98,10 +98,7 @@ pub fn source_like(import_id: Uuid) -> String {
 
 /// What exactly `source_ref` wrote, as a `LIKE` pattern.
 pub fn source_exact(source_ref: &str) -> String {
-    source_ref
-        .replace('\\', "\\\\")
-        .replace('%', "\\%")
-        .replace('_', "\\_")
+    pnex_core::fold::escape_like(source_ref)
 }
 
 fn changes(
@@ -152,7 +149,7 @@ pub struct Planned {
     pub rows: usize,
     pub errors: Vec<RowIssue>,
     pub warnings: Vec<RowIssue>,
-    /// Rows are a history read with a cursor (pipelines.md D794): a later row is the
+    /// Rows are a history read with a cursor (connectors.md D794): a later row is the
     /// newer state of its object, not a conflict, and its title wins too.
     pub replace: bool,
 }

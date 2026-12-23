@@ -116,6 +116,25 @@ pub async fn propose<C: ConnectionTrait>(
     propose_by(db, org_id, p, None, "", &[]).await
 }
 
+/// The proposal already filed with the content of `p`, unless it was accepted: what a run
+/// that asks for it again waits for, or fails on.
+pub(super) async fn filed_before(
+    db: &impl ConnectionTrait,
+    org_id: i64,
+    p: &ProposalInput,
+) -> Result<Option<Uuid>> {
+    let Some(text) = fingerprint_text(p) else {
+        return Ok(None);
+    };
+    let row = db
+        .query_one_raw(stmt(
+            "SELECT id FROM proposals WHERE org_id = $1 AND fingerprint = $2 AND status <> 'accepted'",
+            vec![org_id.into(), digest(&text).into()],
+        ))
+        .await?;
+    Ok(row.map(|r| r.try_get("", "id")).transpose()?)
+}
+
 /// One extra link an `object_create` makes on acceptance, from the new object.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ExtraLink {
@@ -708,7 +727,7 @@ pub async fn list(
     let origin = f
         .origin
         .as_deref()
-        .map(|o| format!("{}%", o.replace('%', "\\%").replace('_', "\\_")));
+        .map(|o| format!("{}%", pnex_core::fold::escape_like(o)));
     let filter = "p.org_id = $1 AND p.status = $2 \
          AND ($3::text IS NULL OR p.origin LIKE $3) \
          AND ($4::uuid IS NULL OR $4 = ANY(p.refs)) \

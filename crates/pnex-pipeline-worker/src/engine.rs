@@ -2,7 +2,7 @@
 //! hostile input: a session holds only the declared inputs, refuses anything but
 //! a query on the logical plan, and offers functions from an allow list.
 //!
-//! Settings come from the OP1.0 measure (§9.7 bis): the default greedy pool fails
+//! Settings come from the OP1.0 measure (pipelines.md §3.8): the default greedy pool fails
 //! as soon as two operators spill, and a hash join never spills.
 
 use std::collections::HashSet;
@@ -136,7 +136,7 @@ pub enum Joins {
     Hash,
     /// Sorts both sides, spilling to disk: for two sides too big for the pool
     /// (C6). Half the pool: the engine also allocates outside its pool while
-    /// sorting (§9.7 bis, cause 4), and a pod killed there loses the whole
+    /// sorting (pipelines.md §3.8), and a pod killed there loses the whole
     /// run. The partitions stay: with one, the planner joins by hash anyway.
     SortMerge,
 }

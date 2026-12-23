@@ -33,6 +33,19 @@ fn folded(c: char) -> Option<&'static str> {
         .map(|(_, to)| *to)
 }
 
+/// `%`, `_` and `\` of a typed text, literal in a SQL `LIKE` pattern (whose
+/// default escape is `\`).
+pub fn escape_like(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        if matches!(c, '\\' | '%' | '_') {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out
+}
+
 /// Lower case, Latin accents folded; other characters kept.
 pub fn fold(text: &str) -> String {
     let mut out = String::with_capacity(text.len());

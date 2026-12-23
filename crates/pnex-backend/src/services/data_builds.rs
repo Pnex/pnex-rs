@@ -762,6 +762,7 @@ pub async fn record_commits(db: &DatabaseConnection) -> Result<(), DbErr> {
         "WITH due AS ( \
            SELECT id FROM dataset_transactions \
            WHERE state = 'committed' AND published_at IS NULL ORDER BY seq LIMIT $1 \
+           FOR UPDATE SKIP LOCKED \
          ), sent AS ( \
            UPDATE dataset_transactions t SET published_at = now() FROM due, datasets d \
            WHERE t.id = due.id AND d.id = t.dataset_id \

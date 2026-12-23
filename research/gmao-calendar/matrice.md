@@ -1,4 +1,4 @@
-# Matrice comparative (annexe B7)
+# Matrice comparative (`methode.md` B7)
 
 Notes de 0 à 3, issues de l'étude documentaire du 2026-10-13. « — » =
 non observé (à jouer en local). Pour FullCalendar, le premium est entre

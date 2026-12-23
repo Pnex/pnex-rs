@@ -126,7 +126,7 @@ services:
   # SQL transforms of data pipelines (pipelines.md D573): `task
   # pipeline-worker:up`. Only the catalogue role and S3 reach it, none of the
   # application environment. The pod cap comes with the pool of the worker
-  # (§9.7 bis): 3 GB out of 4. A profile so that `up` does not build the engine.
+  # (pipelines.md §3.8): 3 GB out of 4. A profile so that `up` does not build the engine.
   pnex-pipeline-worker:
     image: pnex-pipeline-worker:${PNEX_IMAGE_TAG:-dev}
     profiles: [pipelines]

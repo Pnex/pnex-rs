@@ -1,5 +1,5 @@
-//! Named requests on a connector or on the Tables of the org (pipelines.md D1160–D1170,
-//! D1232–D1236, D1240): those an org saves, version after version, and those of the packs it installed.
+//! Named requests on a connector or on the Tables of the org (connectors.md D1160–D1170,
+//! D1232–D1236, pipelines.md D1240): those an org saves, version after version, and those of the packs it installed.
 
 pub mod catalogue;
 pub mod collections;

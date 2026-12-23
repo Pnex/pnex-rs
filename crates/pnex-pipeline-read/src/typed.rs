@@ -96,7 +96,13 @@ impl Cell {
                 _ => return None,
             }),
             ColumnType::Date => {
-                let d = NaiveDate::parse_from_str(v, format.unwrap_or("%Y-%m-%d")).ok()?;
+                let d = match format {
+                    Some(f) => NaiveDate::parse_from_str(v, f).ok()?,
+                    // A date cell of a sheet can carry a time.
+                    None => NaiveDate::parse_from_str(v, "%Y-%m-%d")
+                        .or_else(|_| NaiveDateTime::parse_from_str(v, SHEET_TIME).map(|t| t.date()))
+                        .ok()?,
+                };
                 let epoch = NaiveDate::from_ymd_opt(1970, 1, 1)?;
                 Cell::Date(i32::try_from((d - epoch).num_days()).ok()?)
             }
@@ -220,6 +226,9 @@ pub fn decimal(s: &str, scale: u32) -> Option<i128> {
     Some(if neg { -v } else { v })
 }
 
+/// A wall-clock time without its zone.
+const SHEET_TIME: &str = "%Y-%m-%dT%H:%M:%S%.f";
+
 /// Microseconds since the epoch, UTC. Formats: a chrono pattern (the wall
 /// clock of `zone`), `epoch_s`, `epoch_ms`, `epoch_us`, or RFC 3339 when
 /// absent.
@@ -243,7 +252,10 @@ fn timestamp(v: &str, format: Option<&str>, zone: &Zone) -> Option<i64> {
         None => match DateTime::parse_from_rfc3339(v) {
             Ok(t) => Some(t.timestamp_micros()),
             Err(_) => {
-                let wall = NaiveDateTime::parse_from_str(v, "%Y-%m-%dT%H:%M:%S%.f").ok()?;
+                let wall = NaiveDateTime::parse_from_str(v, SHEET_TIME)
+                    // A sheet writes midnight as the day alone.
+                    .or_else(|_| NaiveDate::parse_from_str(v, "%Y-%m-%d").map(NaiveDateTime::from))
+                    .ok()?;
                 Some(zone.to_utc(wall).and_utc().timestamp_micros())
             }
         },

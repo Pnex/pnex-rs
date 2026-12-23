@@ -1,4 +1,4 @@
-//! The steps the pipeline worker runs (pipelines.md D936, D943, §3.18): `sql`,
+//! The steps the pipeline worker runs (pipelines.md D936, D943, large-volume.md §3.18): `sql`,
 //! `call`, `read`, `extract` and `unpack`. The server queues them and waits; it decodes no
 //! file, and user SQL never runs in it.
 

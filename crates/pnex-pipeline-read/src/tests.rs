@@ -360,3 +360,20 @@ fn a_large_json_is_read_record_by_record() {
     // A single record past the bound is refused, not held.
     assert_eq!(read("/a/*", json!(["k"])).unwrap_err().code, "too_large");
 }
+
+/// Arrays of different lengths: a small document that asks for billions of places.
+#[test]
+fn a_columnar_json_is_bounded_by_what_it_can_hold() {
+    let r: Read = serde_json::from_value(json!({
+        "as": "t", "from": "f", "format": "json", "columnar": true,
+        "columns": [{"name": "a", "at": "/a", "type": "integer"},
+                    {"name": "b", "at": "/b", "type": "integer", "optional": true}]
+    }))
+    .unwrap();
+    let got = rows(&r, r#"{"a":[1,2],"b":[3]}"#).unwrap();
+    assert_eq!(got, [json!({"a": "1", "b": "3"}), json!({"a": "2"})]);
+    let mut wide = serde_json::Map::from_iter([("a".into(), json!(vec![0; 100_000]))]);
+    wide.extend((0..1000).map(|i| (format!("k{i}"), json!([]))));
+    let refused = rows(&r, Value::Object(wide).to_string()).unwrap_err();
+    assert_eq!(refused.code, "too_large");
+}

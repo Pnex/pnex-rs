@@ -684,7 +684,7 @@ async fn ai_node_deployed(
     Some(
         (
             StatusCode::FORBIDDEN,
-            axum::Json(serde_json::json!({ "code": "flow-ai-node-absent" })),
+            axum::Json(serde_json::json!({ "code": pnex_core::err_codes::FLOW_AI_NODE_ABSENT })),
         )
             .into_response(),
     )
@@ -748,8 +748,14 @@ fn ontology_reply<T: serde::Serialize>(
     };
     match r {
         Ok(v) => Ok(axum::Json(v).into_response()),
-        Err(NodeError::NotDeployed) => refused(StatusCode::FORBIDDEN, "flow-node-not-deployed"),
-        Err(NodeError::Budget) => refused(StatusCode::TOO_MANY_REQUESTS, "flow-ontology-budget"),
+        Err(NodeError::NotDeployed) => refused(
+            StatusCode::FORBIDDEN,
+            pnex_core::err_codes::FLOW_NODE_NOT_DEPLOYED,
+        ),
+        Err(NodeError::Budget) => refused(
+            StatusCode::TOO_MANY_REQUESTS,
+            pnex_core::err_codes::FLOW_ONTOLOGY_BUDGET,
+        ),
         Err(NodeError::OutsideRun) => refused(
             StatusCode::FORBIDDEN,
             pnex_core::err_codes::FLOW_API_OUTSIDE_RUN,
@@ -769,7 +775,7 @@ fn ontology_reply<T: serde::Serialize>(
     }
 }
 
-/// A `named_request` node (pipelines.md D1165, D1240): the only way out of a flow, and
+/// A `named_request` node (connectors.md D1165, pipelines.md D1240): the only way out of a flow, and
 /// its question on the Tables.
 async fn flow_named_request(
     State(ctx): State<AppContext>,
@@ -795,9 +801,11 @@ async fn flow_named_request(
     let store = crate::services::datasets::store_of(&ctx.config).ok();
     match flow::call(&ctx.db, &ring, store.as_ref(), &req).await {
         Ok(out) => Ok(axum::Json(out).into_response()),
-        Err(flow::CallError::NotDeployed) => {
-            refused(StatusCode::FORBIDDEN, "flow-node-not-deployed", none)
-        }
+        Err(flow::CallError::NotDeployed) => refused(
+            StatusCode::FORBIDDEN,
+            pnex_core::err_codes::FLOW_NODE_NOT_DEPLOYED,
+            none,
+        ),
         Err(flow::CallError::OutsideRun) => refused(
             StatusCode::FORBIDDEN,
             pnex_core::err_codes::FLOW_API_OUTSIDE_RUN,
@@ -1111,7 +1119,9 @@ async fn flow_web_search(
             );
             Ok((
                 StatusCode::FORBIDDEN,
-                axum::Json(serde_json::json!({ "code": "flow-node-not-deployed" })),
+                axum::Json(
+                    serde_json::json!({ "code": pnex_core::err_codes::FLOW_NODE_NOT_DEPLOYED }),
+                ),
             )
                 .into_response())
         }
@@ -1146,7 +1156,9 @@ async fn flow_org_resolve(
             );
             Ok((
                 StatusCode::FORBIDDEN,
-                axum::Json(serde_json::json!({ "code": "flow-node-not-deployed" })),
+                axum::Json(
+                    serde_json::json!({ "code": pnex_core::err_codes::FLOW_NODE_NOT_DEPLOYED }),
+                ),
             )
                 .into_response())
         }
@@ -1181,7 +1193,9 @@ async fn flow_web_visit(
             );
             Ok((
                 StatusCode::FORBIDDEN,
-                axum::Json(serde_json::json!({ "code": "flow-node-not-deployed" })),
+                axum::Json(
+                    serde_json::json!({ "code": pnex_core::err_codes::FLOW_NODE_NOT_DEPLOYED }),
+                ),
             )
                 .into_response())
         }
@@ -1212,7 +1226,7 @@ async fn flow_site_crawl(
         Ok(reply) => Ok(axum::Json(reply).into_response()),
         Err(NodeError::NotDeployed) => Ok((
             StatusCode::FORBIDDEN,
-            axum::Json(serde_json::json!({ "code": "flow-node-not-deployed" })),
+            axum::Json(serde_json::json!({ "code": pnex_core::err_codes::FLOW_NODE_NOT_DEPLOYED })),
         )
             .into_response()),
         Err(e) => {
@@ -1258,12 +1272,12 @@ async fn flow_agent_run(
         Ok(reply) => Ok(axum::Json(reply).into_response()),
         Err(NodeError::NotDeployed) => Ok((
             StatusCode::FORBIDDEN,
-            axum::Json(serde_json::json!({ "code": "flow-node-not-deployed" })),
+            axum::Json(serde_json::json!({ "code": pnex_core::err_codes::FLOW_NODE_NOT_DEPLOYED })),
         )
             .into_response()),
         Err(NodeError::Budget) => Ok((
             StatusCode::TOO_MANY_REQUESTS,
-            axum::Json(serde_json::json!({ "code": "flow-ontology-budget" })),
+            axum::Json(serde_json::json!({ "code": pnex_core::err_codes::FLOW_ONTOLOGY_BUDGET })),
         )
             .into_response()),
         Err(e) => {
@@ -1292,12 +1306,12 @@ async fn flow_pipeline_ask(
         Ok(reply) => Ok(axum::Json(reply).into_response()),
         Err(NodeError::NotDeployed) => Ok((
             StatusCode::FORBIDDEN,
-            axum::Json(serde_json::json!({ "code": "flow-node-not-deployed" })),
+            axum::Json(serde_json::json!({ "code": pnex_core::err_codes::FLOW_NODE_NOT_DEPLOYED })),
         )
             .into_response()),
         Err(NodeError::Budget) => Ok((
             StatusCode::TOO_MANY_REQUESTS,
-            axum::Json(serde_json::json!({ "code": "flow-ontology-budget" })),
+            axum::Json(serde_json::json!({ "code": pnex_core::err_codes::FLOW_ONTOLOGY_BUDGET })),
         )
             .into_response()),
         Err(e) => {

@@ -1,4 +1,4 @@
-//! The Iceberg table of each Table (pipelines.md D1311–D1313): its pointer in
+//! The Iceberg table of each Table (large-volume.md D1311–D1313): its pointer in
 //! PostgreSQL, its files at a version, and the end of those nothing reads.
 //! Every change of the pointer holds the row of the Table from the read of the
 //! current version to the commit: two writers take turns.
@@ -10,7 +10,7 @@ use bytes::Bytes;
 use chrono::{DateTime, Utc};
 use pnex_core::datasets::COMPACT_SMALL_BYTES;
 use pnex_iceberg::{Catalog, Commit, Committed, File, Objects, Table};
-use sea_orm::{ConnectionTrait, DatabaseConnection, DbErr, TransactionTrait};
+use sea_orm::{ConnectionTrait, DatabaseConnection, DbErr, QueryResult, TransactionTrait};
 use uuid::Uuid;
 
 use super::{dataset_prefix, stmt, storage, DatasetError, ViewFile, RETAIN_DAYS};
@@ -260,37 +260,52 @@ pub(super) async fn expire(
                    AND t.kind IN ('snapshot', 'compact') AND t.committed_at < now() \
                      - interval '1 day' * coalesce(d.retain_days, {RETAIN_DAYS}) \
                    ORDER BY t.seq DESC LIMIT 1) c ON true \
-                 WHERE d.metadata IS NOT NULL AND c.seq > d.expired_seq LIMIT {EXPIRE_BATCH}"
+                 WHERE d.metadata IS NOT NULL AND c.seq > d.expired_seq \
+                 ORDER BY random() LIMIT {EXPIRE_BATCH}"
             ),
             vec![],
         ))
         .await?;
     let mut removed = 0;
     for row in &due {
-        let (id, org_id): (Uuid, i64) = (row.try_get("", "id")?, row.try_get("", "org_id")?);
-        let first: Option<i64> = row.try_get("", "snapshot_id")?;
-        let tx = db.begin().await?;
-        let Some((mut key, table)) = locked(&tx, store, id).await? else {
-            continue;
-        };
-        // Not there: an erasure has already forgotten what came before.
-        let versions = table.snapshots();
-        let old = versions.iter().position(|s| Some(*s) == first).unwrap_or(0);
-        if old > 0 {
-            key = catalog(store)
-                .expire(&dataset_prefix(org_id, id), &table, &versions[..old])
-                .await
-                .map_err(storage)?;
+        let id: Uuid = row.try_get("", "id")?;
+        // One Table that cannot be read leaves the others their turn.
+        match expire_one(db, store, id, row).await {
+            Ok(n) => removed += n,
+            Err(e) => tracing::warn!(dataset = %id, "old versions not removed: {e:?}"),
         }
-        tx.execute_raw(stmt(
-            "UPDATE datasets SET metadata = $2, expired_seq = $3 WHERE id = $1",
-            vec![id.into(), key.into(), row.try_get::<i64>("", "seq")?.into()],
-        ))
-        .await?;
-        tx.commit().await?;
-        removed += clean(db, store, org_id, id, false).await?;
     }
     Ok(removed)
+}
+
+async fn expire_one(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    id: Uuid,
+    row: &QueryResult,
+) -> Result<usize, DatasetError> {
+    let org_id: i64 = row.try_get("", "org_id")?;
+    let first: Option<i64> = row.try_get("", "snapshot_id")?;
+    let tx = db.begin().await?;
+    let Some((mut key, table)) = locked(&tx, store, id).await? else {
+        return Ok(0);
+    };
+    // Not there: an erasure has already forgotten what came before.
+    let versions = table.snapshots();
+    let old = versions.iter().position(|s| Some(*s) == first).unwrap_or(0);
+    if old > 0 {
+        key = catalog(store)
+            .expire(&dataset_prefix(org_id, id), &table, &versions[..old])
+            .await
+            .map_err(storage)?;
+    }
+    tx.execute_raw(stmt(
+        "UPDATE datasets SET metadata = $2, expired_seq = $3 WHERE id = $1",
+        vec![id.into(), key.into(), row.try_get::<i64>("", "seq")?.into()],
+    ))
+    .await?;
+    tx.commit().await?;
+    clean(db, store, org_id, id, false).await
 }
 
 /// Deletes the files of the Table no readable version names, and marks the

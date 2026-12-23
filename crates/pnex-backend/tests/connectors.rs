@@ -11,7 +11,9 @@ use loco_rs::testing::request::{RequestConfig, RequestConfigBuilder};
 use pnex_backend::app::App;
 use pnex_backend::models::_entities::sea_orm_active_enums::OrgMemberRole;
 use pnex_backend::services::ai::tools::{execute, ToolDeps};
-use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, QueryResult, Statement};
+use sea_orm::{
+    ConnectionTrait, DatabaseBackend, DatabaseConnection, QueryResult, Statement, TransactionTrait,
+};
 use serde_json::{json, Value};
 use serial_test::serial;
 
@@ -1528,6 +1530,33 @@ async fn a_webhook_adds_its_events_up_and_keeps_none_of_them() {
         let (_, tables) = api.call("GET", "/api/v1/datasets", None).await;
         assert_eq!(table_rows(&tables, "logins"), 3, "{tables}");
 
+        // The webhook of another org is stuck: this one is kept all the same.
+        let other = personal_org(&server, &env.bob).await;
+        let bob = Api {
+            server: &server,
+            token: &env.bob,
+            org: other,
+        };
+        let table = Some(json!({ "name": "logins" }));
+        assert_eq!(bob.call("POST", "/api/v1/datasets", table).await.0, 201);
+        let (s, c) = bob
+            .call("POST", "/api/v1/connectors", Some(hook("logins", 2)))
+            .await;
+        assert_eq!(s, 201, "{c}");
+        assert_eq!(send(event(21, "ada", 1)).await.0, 202);
+        let row = format!("WHERE connector_id = '{}'", c["id"].as_str().unwrap());
+        let due = format!("UPDATE series_subscriptions SET closed_until = {step} {row}");
+        ctx.db.execute_unprepared(&due).await.unwrap();
+        let stuck = ctx.db.begin().await.unwrap();
+        let hold = format!("SELECT 1 FROM series_subscriptions {row} FOR UPDATE");
+        stuck.execute_unprepared(&hold).await.unwrap();
+        let pass = close_due(&ctx, step + 40);
+        let pass = tokio::time::timeout(std::time::Duration::from_secs(5), pass).await;
+        assert!(pass.is_err(), "the other org holds the pass");
+        stuck.rollback().await.unwrap();
+        let (_, tables) = api.call("GET", "/api/v1/datasets", None).await;
+        assert_eq!(table_rows(&tables, "logins"), 4, "{tables}");
+
         // Without its Table, the sender keeps its events.
         sql(
             &ctx.db,
@@ -2172,7 +2201,7 @@ async fn an_org_pipeline_reads_a_connector_past_its_cursor() {
 }
 
 /// A pack ships the connector of its service without a secret: created once, for a
-/// person who may write connectors, never overwritten (pipelines.md D1232).
+/// person who may write connectors, never overwritten (connectors.md D1232).
 #[tokio::test]
 #[serial]
 async fn a_pack_brings_its_connector_and_never_overwrites_it() {

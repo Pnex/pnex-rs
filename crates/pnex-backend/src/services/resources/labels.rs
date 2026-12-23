@@ -191,12 +191,7 @@ pub async fn name_ids(
     let Some((table, title, _)) = label_only_table(kind) else {
         return Ok(None);
     };
-    let pattern = format!(
-        "%{}%",
-        term.replace('\\', "\\\\")
-            .replace('%', "\\%")
-            .replace('_', "\\_")
-    );
+    let pattern = format!("%{}%", pnex_core::fold::escape_like(term));
     let sql = format!("SELECT id::text AS id FROM {table} WHERE org_id = $1 AND {title} ILIKE $2");
     let rows = db
         .query_all_raw(sea_orm::Statement::from_sql_and_values(
@@ -214,7 +209,7 @@ pub async fn name_ids(
 
 /// Ids of `kind` whose labels `user` may not see: a Table or an object under a marking
 /// `user` is not cleared for (D801), and among `ids` the objects out of their rows
-/// (ontology.md D1442). Other kinds hide none.
+/// (ontology-evolution.md D1442). Other kinds hide none.
 pub async fn hidden_ids(
     db: &DatabaseConnection,
     org_id: i64,
@@ -313,11 +308,7 @@ pub async fn search_labeled(
     exact: bool,
     limit: u64,
 ) -> Result<Vec<(String, String, LabelSet)>, DbErr> {
-    let escape = |t: &str| {
-        t.replace('\\', "\\\\")
-            .replace('%', "\\%")
-            .replace('_', "\\_")
-    };
+    let escape = pnex_core::fold::escape_like;
     let (cond, params): (&str, Vec<sea_orm::Value>) = match (exact, term.split_once(':')) {
         (true, Some((k, v))) => (
             "lower(e.key) = lower($2) AND lower(e.value) = lower($3)",

@@ -263,7 +263,7 @@ async fn a_replaced_version_lives_as_long_as_its_dataset_keeps_it() {
         let org = personal_org(&server, &env.alice).await;
         let store = datasets::store_of(&ctx.config).unwrap();
         let mut prefixes = Vec::new();
-        for name in ["default_kept", "one_day"] {
+        for name in ["default_kept", "one_day", "unreadable"] {
             let (_, d) = create(&server, &env.alice, org, name).await;
             let id = d["id"].as_str().unwrap().to_string();
             for body in ["a\n1\n", "a\n2\n"] {
@@ -273,8 +273,10 @@ async fn a_replaced_version_lives_as_long_as_its_dataset_keeps_it() {
             prefixes.push(format!("org_{org}/datasets/{id}/"));
         }
         // What a transform's `retain_days: 1` writes; the other keeps the default (90).
-        let one_day = format!("UPDATE datasets SET retain_days = 1 WHERE org_id = {org} AND name = 'one_day'");
+        let one_day = format!("UPDATE datasets SET retain_days = 1 WHERE org_id = {org} AND name <> 'default_kept'");
         sql(&ctx.db, &one_day).await;
+        // One Table that cannot be read does not hold the retention of the others.
+        sql(&ctx.db, "UPDATE datasets SET metadata = 'nowhere.json' WHERE name = 'unreadable'").await;
         let aged = format!(
             "UPDATE dataset_transactions SET committed_at = now() - interval '2 days' WHERE org_id = {org}"
         );
@@ -627,6 +629,13 @@ async fn erasing_an_object_removes_its_rows_from_every_version() {
         )).await;
         assert_eq!(datasets::erasure::erase_pass(&ctx.db, &store).await.unwrap(), 0);
         sql(&ctx.db, "DELETE FROM pipeline_jobs").await;
+        // A sync runs without a job.
+        sql(&ctx.db, &format!(
+            "INSERT INTO pipeline_runs (id, org_id, pipeline, version, state, started_at, heartbeat_at) \
+             VALUES (gen_random_uuid(), {org}, 'sync', '1', 'running', now(), now())"
+        )).await;
+        assert_eq!(datasets::erasure::erase_pass(&ctx.db, &store).await.unwrap(), 0);
+        sql(&ctx.db, "DELETE FROM pipeline_runs").await;
         assert_eq!(datasets::erasure::erase_pass(&ctx.db, &store).await.unwrap(), 1);
         assert!(sql(&ctx.db, "SELECT 1 FROM dataset_erasures WHERE done_at IS NULL").await.is_empty());
 

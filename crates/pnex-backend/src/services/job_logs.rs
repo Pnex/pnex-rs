@@ -10,19 +10,13 @@ use pnex_core::runners::{RunnerJobLogLine, RunnerJobLogs, LOG_LINE_MAX_BYTES};
 use serde_json::{json, Value};
 use uuid::Uuid;
 
-use crate::services::openobserve::{
-    ensure_org_credentials, provisioned_credentials, Client, OpenobserveSettings,
-};
+use crate::services::openobserve::{ensure_org_credentials, provisioned_credentials, Client};
 
 pub const LOGS_STREAM: &str = "runner_job_logs";
 const BATCH: usize = 1000;
 const HOUR_US: i64 = 3_600_000_000;
 /// Written in front of a container whose older lines the runner left out.
 pub const TRUNCATED_LINE: &str = "[older lines left out]";
-
-fn client(ctx: &AppContext) -> Option<Client> {
-    OpenobserveSettings::from_config(&ctx.config).map(|s| Client::new(&s))
-}
 
 /// `text` cut to `max` bytes on a character boundary.
 fn cut(text: &str, max: usize) -> &str {
@@ -63,7 +57,7 @@ pub async fn store(
     job: Uuid,
     logs: &RunnerJobLogs,
 ) -> Result<(), String> {
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         tracing::warn!(%job, "no OpenObserve on this deployment: job logs dropped");
         return Ok(());
     };
@@ -95,7 +89,7 @@ pub async fn lines(
     limit: i64,
     offset: i64,
 ) -> Result<Option<(i64, Vec<RunnerJobLogLine>)>, String> {
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         return Ok(None);
     };
     let Some(creds) = provisioned_credentials(&ctx.db, org_id).await? else {

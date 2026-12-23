@@ -4,6 +4,7 @@
 //! truth, wasm32); `update` carries optimistic concurrency
 //! (`expected_version_number`, 409 if stale — same approach as `api/flows.rs`).
 
+pub(crate) use pnex_core::urlencode;
 use pnex_core::{
     CreateTour, Paginated, PublicTour, PublishTour, TourDetail, TourSummary, TourVersionDetail,
     TourVersionSummary, TourViolation, UpdateTour,
@@ -47,19 +48,6 @@ impl TourFilters {
             format!("?{}", parts.join("&"))
         }
     }
-}
-
-pub(crate) fn urlencode(value: &str) -> String {
-    let mut out = String::new();
-    for byte in value.bytes() {
-        match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                out.push(byte as char);
-            }
-            _ => out.push_str(&format!("%{byte:02X}")),
-        }
-    }
-    out
 }
 
 /// `GET /api/v1/tours` — tours of the current org, paginated envelope.

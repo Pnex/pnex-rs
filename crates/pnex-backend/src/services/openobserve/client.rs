@@ -212,6 +212,11 @@ impl Client {
         &self.base
     }
 
+    /// The client of this server, `None` without OpenObserve.
+    pub fn of(ctx: &loco_rs::app::AppContext) -> Option<Self> {
+        OpenobserveSettings::from_config(&ctx.config).map(|s| Self::new(&s))
+    }
+
     pub fn new(settings: &OpenobserveSettings) -> Self {
         Self {
             base: settings.base_url.trim_end_matches('/').to_string(),

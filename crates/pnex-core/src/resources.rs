@@ -53,7 +53,7 @@ pub const KIND_FOLDER: &str = "folder";
 /// (governance.md D801), as an ontology object too.
 pub const KIND_DATASET: &str = "dataset";
 
-/// Live kinds, for `valid_kind` and the registry enumeration.
+/// Live kinds, for the registry enumeration.
 pub const KINDS: [&str; 9] = [
     KIND_DEVICE,
     KIND_MEDIA_ASSET,
@@ -65,10 +65,6 @@ pub const KINDS: [&str; 9] = [
     KIND_FOLDER,
     KIND_DATASET,
 ];
-
-pub fn valid_kind(kind: &str) -> bool {
-    KINDS.contains(&kind)
-}
 
 // ─────────────────────────── labelable kinds ───────────────────────────
 
@@ -95,7 +91,7 @@ pub const KIND_CHART: &str = "chart";
 pub const KIND_DETECTION_RULE: &str = "detection_rule";
 /// A notebook (notebooks.md D1346).
 pub const KIND_NOTEBOOK: &str = "notebook";
-/// A collection of named requests of the org (pipelines.md D1290).
+/// A collection of named requests of the org (connectors.md D1290).
 pub const KIND_NAMED_REQUEST_COLLECTION: &str = "named_request_collection";
 /// Labels need the object's own access first: a mailbox is labelled by
 /// whoever manages it (mail.md D454).
@@ -245,10 +241,6 @@ mod tests {
         let r = ResourceRef::new(7, KIND_MEDIA_ASSET, "3f2e…-uuid");
         assert_eq!(r.kind, KIND_MEDIA_ASSET);
         assert_eq!(r.to_string(), "media_asset/3f2e…-uuid");
-        assert!(valid_kind(KIND_DEVICE));
-        assert!(valid_kind(KIND_FOLDER));
-        assert!(!valid_kind("sites"));
-        assert!(!valid_kind(""));
     }
 
     #[test]

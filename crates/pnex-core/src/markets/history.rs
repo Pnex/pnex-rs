@@ -18,13 +18,6 @@ pub struct HistorySource {
     pub license_note: &'static str,
 }
 
-/// A symbol safe to splice into a path: `BTCUSDT`, 2 to 20 capitals or digits.
-pub fn symbol_ok(s: &str) -> bool {
-    (2..=20).contains(&s.len())
-        && s.bytes()
-            .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit())
-}
-
 /// A decimal text as an integer at `scale` places. Digits past the scale
 /// must be zeros: a price is never rounded.
 pub fn scaled(s: &str, scale: u32) -> Option<i128> {
@@ -65,12 +58,6 @@ pub struct Kline {
     /// Absent when the source does not publish it (MT5).
     pub quote_volume: Option<i128>,
     pub trades: Option<i64>,
-}
-
-/// The 1-based line that could not be read.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct DecodeError {
-    pub line: usize,
 }
 
 /// One quote of a tick file, prices at [`SCALE`].

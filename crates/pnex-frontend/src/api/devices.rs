@@ -4,6 +4,7 @@
 //! (reactivation of a known inactive device) — the caller tells them apart
 //! by the presence of `reactivated`.
 
+use pnex_core::urlencode;
 use pnex_core::{CreateDevice, Device, DeviceCapability, Paginated, PredefinedDevice};
 
 use crate::api::client;
@@ -60,20 +61,6 @@ impl DeviceFilters {
             format!("?{}", parts.join("&"))
         }
     }
-}
-
-/// Minimal percent encoding (the front has no url crate).
-fn urlencode(value: &str) -> String {
-    let mut out = String::new();
-    for byte in value.bytes() {
-        match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                out.push(byte as char);
-            }
-            _ => out.push_str(&format!("%{byte:02X}")),
-        }
-    }
-    out
 }
 
 /// `GET /api/v1/devices` — devices of the current org, paginated envelope.

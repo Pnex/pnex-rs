@@ -8,6 +8,7 @@
 //! the SHA-256 of the org's previous manifest — an append-only chain that a
 //! later change breaks (`verify`).
 
+use crate::services::media::sha256_hex;
 use loco_rs::app::AppContext;
 use pnex_core::browser_agent::{
     self as ba, MissionSpec, ProofChainCheck, ProofPart, ProofPartStored, SitePage, WebProof,
@@ -25,14 +26,6 @@ use crate::services::extension::{AgentAuth, ExtensionError};
 
 fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
     Statement::from_sql_and_values(DatabaseBackend::Postgres, sql, values)
-}
-
-fn sha256_hex(data: &[u8]) -> String {
-    use sha2::Digest;
-    sha2::Sha256::digest(data)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
 }
 
 /// Asks a proof of `page` (D308): one open task per page, which captures

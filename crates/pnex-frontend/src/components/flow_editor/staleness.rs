@@ -5,6 +5,14 @@ use pnex_core::{err_codes, FlowGraph, FlowViolation};
 
 use crate::api;
 
+/// What a presence check reuses of the last full scan. Only answers are kept: a failed
+/// read is asked again on the next tick.
+#[derive(Clone, Default)]
+struct Scanned {
+    pinouts: std::collections::HashMap<String, api::pins::Pinout>,
+    published: Option<std::collections::HashSet<(String, String)>>,
+}
+
 /// Re-checks the device reads/writes of the graph and fills `stale`.
 pub(super) fn use_pin_staleness(graph: Signal<FlowGraph>, mut stale: Signal<Vec<FlowViolation>>) {
     // ─── Pin/device staleness (Phase 6) ───
@@ -15,10 +23,15 @@ pub(super) fn use_pin_staleness(graph: Signal<FlowGraph>, mut stale: Signal<Vec<
     // wifi…) must never show as "deleted or inactive".
     // Client-only violations (never persisted) → node + wire in red.
     // Re-fetched when the read config changes (not on drag: the signature
-    // leaves positions out) and on the presence tick below.
+    // leaves positions out).
     let mut stale_signature = use_signal(String::new);
-    // Presence changes without any edit (a device drops or comes back): the
-    // check is re-run on this tick, not only when the config changes.
+    let mut scanned = use_signal(Scanned::default);
+    // Number of the last scan started and of the last one finished.
+    let mut started = use_signal(|| 0u32);
+    let mut finished = use_signal(|| 0u32);
+    let mut last_tick = use_signal(|| 0u32);
+    // Presence changes without any edit (a device drops or comes back): this
+    // tick asks for the devices again, and for the pinout of one that changed.
     let mut presence_tick = use_signal(|| 0u32);
     let mut presence_polling = use_signal(|| false);
     if !presence_polling() {
@@ -62,14 +75,23 @@ pub(super) fn use_pin_staleness(graph: Signal<FlowGraph>, mut stale: Signal<Vec<
                 }
             }
         }
-        signature.push_str(&format!("tick:{tick}"));
-        if signature == *stale_signature.cloned() {
-            return; // unchanged config (drag/pan): nothing to re-scan
+        let edited = signature != *stale_signature.peek();
+        let ticked = tick != *last_tick.peek();
+        last_tick.set(tick);
+        // Drag or pan: nothing to re-scan. A tick waits for the scan under way.
+        if !edited && (!ticked || *started.peek() != *finished.peek()) {
+            return;
         }
-        stale_signature.set(signature);
+        if edited {
+            stale_signature.set(signature);
+            scanned.set(Scanned::default());
+        }
+        let scan = *started.peek() + 1;
+        started.set(scan);
         spawn(async move {
             if reads.is_empty() {
                 stale.set(Vec::new());
+                finished.set(scan);
                 return;
             }
             /// Machine code per device state — never deduplicated away
@@ -101,8 +123,8 @@ pub(super) fn use_pin_staleness(graph: Signal<FlowGraph>, mut stale: Signal<Vec<
                 Deleted,
                 /// Present but disabled (`active = false`).
                 Inactive,
-                /// Present and active — the connection state comes from the pinout.
-                Active { pk: i64 },
+                /// Present and active.
+                Active { pk: i64, connected: bool },
             }
             let mut states: std::collections::HashMap<String, DeviceState> =
                 std::collections::HashMap::new();
@@ -124,12 +146,14 @@ pub(super) fn use_pin_staleness(graph: Signal<FlowGraph>, mut stale: Signal<Vec<
                         false => DeviceState::Inactive,
                         true => DeviceState::Active {
                             pk: page.results[0].id,
+                            connected: page.results[0].connected,
                         },
                     },
                 };
                 states.insert(slug, state);
             }
             // ── 2. Pinout of active devices (instances + overlay + connection) ──
+            let mut known = scanned.peek().clone();
             let mut pinouts: std::collections::HashMap<String, Result<api::pins::Pinout, String>> =
                 std::collections::HashMap::new();
             for slug in reads
@@ -137,12 +161,21 @@ pub(super) fn use_pin_staleness(graph: Signal<FlowGraph>, mut stale: Signal<Vec<
                 .map(|(_, d, _, _)| d.clone())
                 .collect::<std::collections::HashSet<_>>()
             {
-                if let Some(DeviceState::Active { pk }) = states.get(&slug) {
+                if let Some(DeviceState::Active { pk, connected }) = states.get(&slug) {
+                    if let Some(p) = known.pinouts.get(&slug) {
+                        if p.connected == *connected {
+                            pinouts.insert(slug, Ok(p.clone()));
+                            continue;
+                        }
+                    }
                     // Same source as the inspector (`/pinout`: instances +
                     // overlay) — `/pins` (instances only) would declare
                     // "missing" a pin the editor offers via the overlay
                     // (board default of a never-configured device): false red.
                     let result = api::pins::pinout(*pk).await.map_err(|e| e.message);
+                    if let Ok(p) = &result {
+                        known.pinouts.insert(slug.clone(), p.clone());
+                    }
                     pinouts.insert(slug, result);
                 }
             }
@@ -156,19 +189,21 @@ pub(super) fn use_pin_staleness(graph: Signal<FlowGraph>, mut stale: Signal<Vec<
                         Some(Ok(p)) if !p.pins.iter().any(|x| &x.label == pin)
                     )
             });
-            let published: std::collections::HashSet<(String, String)> = if needs_catalog {
-                api::telemetry::catalog()
-                    .await
-                    .map(|c| {
-                        c.series
-                            .into_iter()
-                            .map(|s| (s.device_id, s.metric.to_ascii_lowercase()))
-                            .collect()
-                    })
-                    .unwrap_or_default()
-            } else {
-                Default::default()
-            };
+            if needs_catalog && known.published.is_none() {
+                known.published = api::telemetry::catalog().await.ok().map(|c| {
+                    c.series
+                        .into_iter()
+                        .map(|s| (s.device_id, s.metric.to_ascii_lowercase()))
+                        .collect()
+                });
+            }
+            // The graph changed meanwhile: a newer scan answers for it.
+            if *started.peek() != scan {
+                return;
+            }
+            let published = known.published.clone().unwrap_or_default();
+            scanned.set(known);
+            finished.set(scan);
             // ── 3. One violation per read, deduplicated (node, code, message) ──
             let mut found: Vec<FlowViolation> = Vec::new();
             let mut seen = std::collections::HashSet::new();

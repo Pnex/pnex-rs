@@ -18,9 +18,7 @@ use uuid::Uuid;
 use super::super::{links, Result};
 use super::case_of;
 use crate::models::_entities::users;
-use crate::services::openobserve::{
-    ensure_org_credentials, provisioned_credentials, Client, OpenobserveSettings,
-};
+use crate::services::openobserve::{ensure_org_credentials, provisioned_credentials, Client};
 
 pub const CASE_READS_STREAM: &str = "case_reads";
 /// How far back the log is read.
@@ -69,12 +67,8 @@ pub fn submit(entry: Entry) {
     }
 }
 
-fn client(ctx: &AppContext) -> Option<Client> {
-    OpenobserveSettings::from_config(&ctx.config).map(|s| Client::new(&s))
-}
-
 async fn record(ctx: &AppContext, e: &Entry) -> std::result::Result<(), String> {
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         return Err("openobserve is not configured".into());
     };
     let creds = ensure_org_credentials(&ctx.db, &client, e.org_id).await?;

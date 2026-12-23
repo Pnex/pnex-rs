@@ -55,7 +55,10 @@ pub(crate) fn read_sheet<'a, S: Source>(
 ) -> Result<(), Failure> {
     let bytes = whole(file, SHEET_MAX_BYTES)?;
     let table = pnex_core::import_read::sheet_table(&bytes, r.sheet.as_deref())
-        .map_err(|_| fail("unreadable", json!({ "what": "spreadsheet" })))?
+        .map_err(|e| match e {
+            import_read::ReadError::TooLarge(l) => fail("too_large", l.args()),
+            _ => fail("unreadable", json!({ "what": "spreadsheet" })),
+        })?
         .ok_or_else(|| fail("not_found", json!({ "sheet": r.sheet })))?;
     let mut w = csv::WriterBuilder::new()
         .flexible(true)
@@ -372,6 +375,10 @@ pub(crate) fn read_parquet<'a, S: Source>(
 /// Records a JSON document gives, at most this many.
 const JSON_RECORDS_MAX: usize = 5_000_000;
 
+fn too_many() -> Failure {
+    fail("too_large", json!({ "max_rows": JSON_RECORDS_MAX }))
+}
+
 /// The records under a pointer whose `*` segments walk every value: each
 /// with the keys it was reached through.
 fn walk<'a>(
@@ -379,26 +386,26 @@ fn walk<'a>(
     segments: &[&str],
     keys: &mut Vec<String>,
     out: &mut Vec<(Vec<String>, &'a Value)>,
-) {
-    if out.len() >= JSON_RECORDS_MAX {
-        return;
-    }
+) -> Result<(), Failure> {
     let Some((first, rest)) = segments.split_first() else {
+        if out.len() >= JSON_RECORDS_MAX {
+            return Err(too_many());
+        }
         out.push((keys.clone(), v));
-        return;
+        return Ok(());
     };
     match (*first, v) {
         ("*", Value::Object(o)) => {
             for (k, child) in o {
                 keys.push(k.clone());
-                walk(child, rest, keys, out);
+                walk(child, rest, keys, out)?;
                 keys.pop();
             }
         }
         ("*", Value::Array(a)) => {
             for (i, child) in a.iter().enumerate() {
                 keys.push(i.to_string());
-                walk(child, rest, keys, out);
+                walk(child, rest, keys, out)?;
                 keys.pop();
             }
         }
@@ -410,10 +417,11 @@ fn walk<'a>(
                 _ => None,
             };
             if let Some(c) = child {
-                walk(c, rest, keys, out);
+                walk(c, rest, keys, out)?;
             }
         }
     }
+    Ok(())
 }
 
 /// A `base` written `^/pointer`: the document's number of the column's
@@ -626,37 +634,52 @@ fn records_of<'a>(
     let unreadable = || fail("unreadable", json!({ "what": "json" }));
     let segments: Vec<&str> = pointer.split('/').skip(1).collect();
     let mut found = Vec::new();
-    walk(doc, &segments, &mut Vec::new(), &mut found);
+    walk(doc, &segments, &mut Vec::new(), &mut found)?;
+    if found.is_empty() && !pointer.contains('*') {
+        return Err(unreadable());
+    }
+    let based = based(r, doc)?;
+    let r = based.as_ref().unwrap_or(r);
+    let mut typed = Typed::new(r, row, &[], out)?;
+    let mut n = 0;
+    // One record at a time: all of them at once hold many times the document.
+    let mut push = |keys: &[String], item: &Value| {
+        n += 1;
+        if n > JSON_RECORDS_MAX {
+            return Err(too_many());
+        }
+        typed.push(n, |c, at| record_cell(r, c, at, doc, keys, item))?;
+        Ok(())
+    };
     // The records: each array reached, or an object of arrays read by position.
-    let mut records: Vec<(Vec<String>, Value)> = Vec::new();
     for (keys, v) in found {
         match (r.columnar, v) {
             (true, Value::Object(o)) => {
-                let n = o
-                    .values()
-                    .filter_map(Value::as_array)
-                    .map(Vec::len)
-                    .max()
-                    .unwrap_or(0);
-                for i in 0..n.min(JSON_RECORDS_MAX) {
+                let lens = o.values().filter_map(Value::as_array).map(Vec::len);
+                let len = lens.max().unwrap_or(0);
+                // A value takes two bytes at least: more places than that means arrays of
+                // different lengths, and each empty place would still be read.
+                if len.saturating_mul(o.len()) > READ_MAX_BYTES / 2 {
+                    return Err(fail("too_large", json!({ "max": READ_MAX_BYTES / 2 })));
+                }
+                for i in 0..len {
                     let rec: serde_json::Map<String, Value> = o
                         .iter()
                         .map(|(k, a)| (k.clone(), a.get(i).cloned().unwrap_or(Value::Null)))
                         .collect();
-                    records.push((keys.clone(), Value::Object(rec)));
+                    push(&keys, &Value::Object(rec))?;
                 }
             }
             (false, Value::Array(a)) if !pointer.ends_with('*') => {
-                records.extend(a.iter().map(|e| (keys.clone(), e.clone())));
+                for e in a {
+                    push(&keys, e)?;
+                }
             }
-            (false, v) if pointer.contains('*') => records.push((keys, v.clone())),
+            (false, v) if pointer.contains('*') => push(&keys, v)?,
             _ => return Err(unreadable()),
         }
     }
-    if records.is_empty() && !pointer.contains('*') && doc.pointer(pointer).is_none() {
-        return Err(unreadable());
-    }
-    typed_records(r, row, doc, &records, out)
+    typed.finish()
 }
 
 /// The cell of a column in a record: by its key, or by `^/…` a field of the

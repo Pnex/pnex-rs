@@ -8,16 +8,10 @@
 use loco_rs::prelude::*;
 use pnex_core::events::{EventInput, EventRecord};
 
-use crate::services::openobserve::{
-    ensure_org_credentials, provisioned_credentials, Client, OpenobserveSettings,
-};
+use crate::services::openobserve::{ensure_org_credentials, provisioned_credentials, Client};
 
 /// Default search window when the caller gives none.
 const DEFAULT_WINDOW_US: i64 = 24 * 3600 * 1_000_000;
-
-fn client(ctx: &AppContext) -> Option<Client> {
-    OpenobserveSettings::from_config(&ctx.config).map(|s| Client::new(&s))
-}
 
 /// Document stored for one event. The payload is serialized to a string:
 /// O2 flattens nested objects (`payload.x` → `payload_x`), a string keeps
@@ -41,7 +35,7 @@ pub fn document_of(ev: &EventInput, ts_us: i64) -> serde_json::Value {
 
 /// Writes one event (lazy O2 provisioning of the org).
 pub async fn record(ctx: &AppContext, ev: &EventInput) -> std::result::Result<(), String> {
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         return Err("openobserve is not configured".into());
     };
     let creds = ensure_org_credentials(&ctx.db, &client, ev.org_id).await?;
@@ -136,7 +130,7 @@ pub async fn search(
     org_id: i64,
     q: &EventQuery,
 ) -> std::result::Result<Option<SearchResult>, String> {
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         return Ok(None);
     };
     let Some(creds) = provisioned_credentials(&ctx.db, org_id).await? else {
@@ -197,7 +191,7 @@ pub async fn streams(
     ctx: &AppContext,
     org_id: i64,
 ) -> std::result::Result<Option<Vec<String>>, String> {
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         return Ok(None);
     };
     let Some(creds) = provisioned_credentials(&ctx.db, org_id).await? else {

@@ -1,4 +1,4 @@
-//! A named query on a connector (pipelines.md D1160–D1170, D1232–D1236): the shape of
+//! A named query on a connector (connectors.md D1160–D1170, D1232–D1236): the shape of
 //! the call, and its parameters written where each place needs them. An outside SQL
 //! gets bound values, a path percent-encoded ones, a JSON body typed ones. Pure logic
 //! only: the server owns the connection.
@@ -233,18 +233,6 @@ fn typed(p: &NamedParam, v: &Option<String>) -> Value {
         (ParamKind::Json, Some(t)) => serde_json::from_str(t).unwrap_or(Value::Null),
         (_, Some(t)) => Value::String(t.clone()),
     }
-}
-
-/// RFC 3986: everything but the unreserved characters.
-fn percent_encoded(s: &str) -> String {
-    s.bytes()
-        .map(|b| match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
-                (b as char).to_string()
-            }
-            _ => format!("%{b:02X}"),
-        })
-        .collect()
 }
 
 /// No segment a URL parser would fold away: the path stays under the base path.
@@ -537,7 +525,7 @@ impl NamedQuery {
                         return Err((name.to_string(), "required".into()));
                     }
                 }
-                read.path = substitute(&r.path, |n| text(n).map(|t| percent_encoded(&t)))?;
+                read.path = substitute(&r.path, |n| text(n).map(|t| crate::urlencode(&t)))?;
                 if !read.path.is_empty() && !path_ok(&read.path) {
                     let name = placeholders(&r.path).first().map_or("path", |n| *n);
                     return Err((name.to_string(), "invalid".into()));

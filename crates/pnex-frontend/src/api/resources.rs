@@ -168,26 +168,6 @@ pub async fn set_parent(
 
 // ─────────────────────────── edges ───────────────────────────
 
-/// `GET /api/v1/resources/edges?relation=&source_kind=&source_id=…` (all
-/// pages).
-pub async fn list_edges(
-    relation: Option<&str>,
-    source: Option<(&str, &str)>,
-    target: Option<(&str, &str)>,
-) -> Result<Vec<Edge>, ApiError> {
-    let mut params: Vec<String> = Vec::new();
-    if let Some(r) = relation {
-        params.push(format!("relation={r}"));
-    }
-    if let Some((k, i)) = source {
-        params.push(format!("source_kind={k}&source_id={i}"));
-    }
-    if let Some((k, i)) = target {
-        params.push(format!("target_kind={k}&target_id={i}"));
-    }
-    client::request_all(&format!("/api/v1/resources/edges?{}", params.join("&"))).await
-}
-
 /// `POST /api/v1/resources/edges` — 201 or 409 (duplicate).
 pub async fn create_edge(
     relation: &str,
@@ -226,11 +206,6 @@ pub async fn delete_edge(id: i64) -> Result<(), ApiError> {
 
 // ─────────────────────────── folders ───────────────────────────
 
-/// `GET /api/v1/resources/folders` (all pages).
-pub async fn list_folders() -> Result<Vec<Folder>, ApiError> {
-    client::request_all("/api/v1/resources/folders").await
-}
-
 /// `POST /api/v1/resources/folders`.
 pub async fn create_folder(name: &str, emoji: Option<&str>) -> Result<Folder, ApiError> {
     client::request(
@@ -251,34 +226,6 @@ pub async fn delete_folder(id: i64) -> Result<(), ApiError> {
     )
     .await
     .map(|_| ())
-}
-
-/// `PATCH /api/v1/resources/folders/{id}` — `None` = absent field;
-/// `Some(None)` = clears the emoji (the controller's `Option<Option>` idiom).
-pub async fn patch_folder(
-    id: i64,
-    name: Option<&str>,
-    emoji: Option<Option<&str>>,
-) -> Result<Folder, ApiError> {
-    let mut body = serde_json::Map::new();
-    if let Some(name) = name {
-        body.insert("name".into(), serde_json::json!(name));
-    }
-    if let Some(emoji) = emoji {
-        body.insert(
-            "emoji".into(),
-            match emoji {
-                Some(e) => serde_json::json!(e),
-                None => serde_json::Value::Null,
-            },
-        );
-    }
-    client::request(
-        reqwest::Method::PATCH,
-        &format!("/api/v1/resources/folders/{id}"),
-        Some(serde_json::Value::Object(body)),
-    )
-    .await
 }
 
 // ─────────────────────────── recherche ───────────────────────────

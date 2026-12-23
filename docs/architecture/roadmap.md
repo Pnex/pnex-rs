@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Statut** | Vue de pilotage, revue le 2026-12-10. Les docs de domaine font foi pour le détail. |
-| **Numérotation** | Entrées **P0.1…P2.63** (§2), registre des décisions produit **#1…#33** (§4). Le code et les docs citent ces numéros. |
+| **Statut** | Vue de pilotage, revue le 2026-12-23. Les docs de domaine font foi pour le détail. |
+| **Numérotation** | Entrées **P0.1…P2.64** (§2), registre des décisions produit **#1…#33** (§4). Le code et les docs citent ces numéros. |
 
 ## Résumé
 
@@ -78,16 +78,12 @@ flowchart LR
         pd2[PD2 visualiseur] --> pd3[PD3 → PD5]
     end
     subgraph com[Outillage commercial]
-        set[D1156 jeux d'outils MCP] --> prm[D1157 compétences en prompts]
-        cb[D1158 retour claude.ai]
+        mcp[Essai MCP avec un vrai client]
     end
     subgraph fus[Fusions]
         c1[C1 appel d'API externe]
         c5[C5 budget LLM commun]
         c2[C2 C3 C6 rangement]
-    end
-    subgraph sec[Sécurité]
-        e5[SEC-E5 et SEC-E6]
     end
 ```
 
@@ -106,15 +102,15 @@ OP10 dépend aussi d'OP9, livré.
 
 | Domaine | État | Doc | Prochains lots | P |
 |---|---|---|---|---|
-| Plateforme opérationnelle | OP1 en grande partie livré. OP2, OP3, OP5 (AN1–AN4), OP9 livrés. | `operational-platform.md` §11 | OP4, OP6, OP8, OP10–OP15 selon la demande client | P2.36 |
-| Ontologie | Noyau 0.2.0 livré (D176–D191), actions D183, D367, D368, D369. | `ontology.md` | Ontologie complète (D1437–D1452, lots ON1 à ON7), résolution d'identité (ER3 : D1405, D1406), éditeur d'actions, mesures 100 k objets, calendrier GMAO (compteurs, équipes, `.ics`), annexe C | P2.14, P2.20, P2.63 |
-| Pipelines, Tables, connecteurs | Moteur codé (D934–D953), lots PE0–PE9 livrés, connecteurs OP2 livrés. | `pipelines.md` §7 | Écarts connus du moteur, compaction (D1116–D1118, à valider) | P2.53 |
+| Plateforme opérationnelle | OP1 en grande partie livré. OP2, OP3, OP5 (AN1–AN4), OP9 livrés. | `operational-platform.md` §2 | OP4, OP6, OP8, OP10–OP15 selon la demande client | P2.36 |
+| Ontologie | Noyau 0.2.0 livré (D176–D191), actions D183, D367, D368, D369. Ontologie complète codée jusqu'à ON5, résolution d'identité codée (D1402–D1406). | `ontology.md`, `ontology-evolution.md`, `ontology-identity.md`, `gmao.md` | Ontologie complète : fin de D1443, lots ON6 et ON7 (`ontology-evolution.md` §12.2), mesures 100 k objets, calendrier GMAO (compteurs, équipes, `.ics`), annexe C | P2.14, P2.20, P2.63 |
+| Pipelines, Tables, connecteurs | Moteur codé (D934–D953), lots PE0–PE9 livrés, connecteurs OP2 livrés. Grand volume : GV1 à GV5 codés. Compaction codée (D1116–D1118). | `pipelines.md`, `connectors.md`, `large-volume.md`, `pipeline-observation.md` (§7 de chacun) | Banc GV0 à 750 Go, puis GV6. Écarts connus du moteur | P2.53 |
 | Gouvernance | G1–G7 livrés (D798–D806), D801 et marquages livrés. | `governance.md` §7 | SAML à la demande | — |
-| IAM | I0, I1, I3 livrés, I2, I6 et I7 partiels. | `iam.md` §16 | I4, I5, `allowed` dans les DTO (I2), simulateur d'accès (I7) | P2.25 |
-| Sécurité | Coffre (D110–D119), profil V1 (D153–D158), audit du 2026-11-06 corrigé. | `security.md` §11 | SEC-E5 et SEC-E6 (choix de Shan du 2026-12-10 : maintenant), clé APK release (SEC-10), V2 profil `industrial` | P0.2, P2.37 |
-| API, SDK, MCP, CLI | Contrat OpenAPI, MCP, CLI `pnex`, SDK d'applications livrés. | `api.md`, `external-apps.md` | MCP pour les clients LLM du marché (D1156–D1158), flux SSE des changements, D440 | P2.45 |
+| IAM | I0, I1, I3 livrés, I2, I5, I6 et I7 partiels. | `iam.md` §16 | I4, reste d'I5, `allowed` dans les DTO (I2), simulateur d'accès (I7) | P2.25 |
+| Sécurité | Coffre (D110–D119), profil V1 (D153–D158), audit du 2026-11-06 corrigé. | `security.md` §11 | Clé APK release (SEC-10), V2 profil `industrial` | P0.2, P2.37 |
+| API, SDK, MCP, CLI | Contrat OpenAPI, MCP, CLI `pnex`, SDK d'applications livrés. | `api.md`, `external-apps.md` | Essai du MCP avec un vrai client du marché (D1156–D1158 codées), flux SSE des changements, D440 | P2.45 |
 | Runtime, cluster | Cluster D106–D108 validé sur dev.pnex.io, PostgreSQL seul (#19), S3 seul (#25). | `runtime.md` | Digests d'images, purge O2 durable, histoire du graphe, PG 19 (M0–M5) | P0.3 |
-| Moteur de flows | Codé, palette par catégories (D109). | `flow-engine.md` §7 | Mise en sommeil des flows, `LAST_VALUES` en Valkey, suite de l'éditeur lisible, fin de la consommation par flow (D1100), fonctions VRL et Luau | P1.7, P2.11, P2.21 |
+| Moteur de flows | Codé, palette par catégories (D109). | `flow-engine.md` §7 | Mise en sommeil des flows, `LAST_VALUES` en Valkey, suite de l'éditeur lisible, fonctions VRL et Luau | P1.7, P2.11, P2.21 |
 | Edge, agent, M2M | Agent edge livré (D95–D99), TLS et OTA signée. | `edge.md` §7 | F3 `regulator`, agent Windows et macOS, POC M2M zenoh-pico | P1.3, P3 |
 | Firmware | Générique et IDE custom livrés (D87–D94), banc du 2026-10-14 vert. | `firmware.md` §7 | Sandbox D91 réelle, E2E BME280, banc HIL | P0.1, P2.10 |
 | Notifications | Codé, sept canaux, journal O2 (D86). | `notifications.md` | Webhooks entrants, push natif (reportés) | P2.9 |
@@ -133,7 +129,7 @@ OP10 dépend aussi d'OP9, livré.
 | Agents navigateur | v2 codée (L0–L5, D254–D270, D281–D284). | `browser-agents.md` §7 | Campagne de test réelle, publication, D268 | P2.1 |
 | Analyse | AN1–AN4 et la règle qui propose (D829) livrés. | `analysis.md` §7 | D827 (choix de Shan) | P2.36 |
 | Carnets, entraînements, modèles | NB1 codé : worker, routes, page, graphiques, complétion, historique et export. | `notebooks.md` §7 | NB0 : étude des outils du marché. NB8 : section « ML » | P2.57 |
-| Propositions | P0–P4 codés. Paire IA / humain D1135–D1146 acceptée le 2026-12-10. | `proposals.md` | Paire IA / humain, lots 1 à 5 (§7) ; acceptation automatique (D377) | — |
+| Propositions | P0–P4 codés. Paire IA / humain codée (D1135–D1149), sauf D1145. | `proposals.md` §7 | D1145 à confirmer par Shan. Mise en place de D563, acceptation automatique (D377) | — |
 | CRM, comptes | Packs `crm`, `prospecting_b2b`, CRM1–CRM7, D341. | `crm.md` §7 | Registres étrangers, prospection | P2.27, P2.28, P2.31 |
 | Présence web | W0–W4 codés (D359–D366). | `web-presence.md` | `address_proof`, captures en Vision Lab | — |
 | Mail | M1–M3, M5 en partie, M6 codés (D453–D467, D518–D521). | `mail.md` §7 | M4 OAuth2, type `mail_message` | — |
@@ -145,7 +141,7 @@ OP10 dépend aussi d'OP9, livré.
 | Carte du code | CM1 et CM2 codés : l'historique git et le code dans des Tables. CM3 codé : questions des agents et des flows. CM4 codé : noms partagés entre dépôts (D1360–D1378). | `code-map.md` §7 | CM5 | P2.59 |
 | Exploitation IT et sécurité | PRD proposé (D1001–D1030). L'outpost est codé (P2.58), la topologie ne l'est pas. | `it-operations.md` | Tickets : TK0 → TK5, sans attendre IT0. Topologie : IT0 → IT2, puis deux pistes en parallèle : exploitation et sécurité. IT8 (applications LLM) après Q-IT8 | P2.23, P2.40, P2.42, P2.58 |
 | Surveillance par abonnement | SV1 (règle d'absence, D1394), SV1b (pipeline bloqué notifié), SV3 (démarrage à chaud, D1395), SV2a et SV2c (Kafka, JetStream et webhook, D1392, D1393) SV2b (`table_consumer`, D1241) et SV5 (détection dans un dossier, D1399) codés. Le reste est proposé (D1391–D1401). | `live-monitoring.md` §7 | SV4, qui attend NB2, puis SV5b | P2.61 |
-| Automatisation d'entreprise | BA-L0, l'exécutant (D1411) et le mode (D1412) par transition sont codés. | `business-automation.md` §7 | Agent validateur d'une transition, puis BA-L2 → BA-L10 | P2.62 |
+| Automatisation d'entreprise | BA-L0 à BA-L3, BA-L5 et les étapes 1 et 2 de BA-L4 sont codés. | `business-automation.md` §7 | BA-L4 étape 3, puis BA-L4b et BA-L6 → BA-L10 | P2.62 |
 | Catalogue de données | DC0 et LG0 codés, le reste est proposé (D1189–D1206, D1221–D1231). | `catalog.md` §7 | DC1 → DC8 | P2.49 |
 | Petits modèles de décision | PRD proposé (D1207–D1219), rien de codé. | `decision-models.md` §7 | DM0 : mesurer avant de coder | P2.50 |
 | Due diligence | PRD proposé (D468–D483), rien de codé. | `due-diligence.md` §7 | DD0 → DD2 | P2.32 |
@@ -160,81 +156,81 @@ OP10 dépend aussi d'OP9, livré.
 
 | P | Titre | État | Renvoi |
 |---|---|---|---|
-| P0.1 | Passe E2E matériel | Points 1–7 validés le 2026-10-14. Reste F3 (P1.3). | `firmware.md` §7 |
-| P0.2 | Chiffrement des secrets de notifications | Clos par le coffre (D110–D119). | `security.md` |
-| P0.3 | E2E du cluster multi-réplicas | Joué sur dev.pnex.io le 2026-10-14, avec une ESP32-CAM sur un pod d'API et le flow sur un pod de flows (`journal/observations.md` O71). Reste le point 5 de `flow-engine.md` §7. | `runtime.md` §3.6 |
-| P1.1 | Organisations (D42) | Sites, fil d'Ariane, étiquettes livrés. Vue arbre dédiée non faite. | `viz.md` |
-| P1.2 | Android distribuable | Plomberie livrée. Reste la clé de release (SEC-10). | `security.md` §11 |
-| P1.3 | Firmware `regulator` (D20, D45, D46) | Non commencé, matériel requis. | `edge.md` §7 |
-| P1.4 | Annotations ETL et device | Clos par D147. | `vision.md` |
-| P1.5 | PRD des axes C, G, X | C = `vision.md`, X = `browser-agents.md`. G sans PRD, D38 codée. | §3 |
-| P1.6 | Fabric de workers : PRD | Choix de Shan : garder, réduire ou abandonner. | `agents.md` §3.18 |
-| P1.7 | Palette par catégories (D109) | Livré. | `flow-engine.md` |
-| P1.8 | Clarté de l'UI (D218–D224) | En cours. | `design-system.md` §11 |
-| P2.1 | Extension navigateur | v2 codée, campagne de test à mener. | `browser-agents.md` §7 |
-| P2.2 | Axe G : GPS | Position par device codée (D38). Pas de PRD. | §3 |
-| P2.3 | Pilier ML et vision | tract en production, nœuds prédictifs livrés. ML classique (linfa) non codé. | `vision.md` §7 |
-| P2.4 | Studio : suite | Maquette 3D, préchargement, vue initiale. | `viz.md` §7 |
-| P2.5 | Take 360 : suite | Portrait 2 anneaux, 1080+, calibration par device. | `media.md` |
-| P2.6 | Viz : décisions §5 | Tables dormantes supprimées (D120), diagramme thermo livré. Style de tuiles ouvert. | `viz.md` |
-| P2.7 | Fabric de workers : MVP | Suit P1.6. | `agents.md` §7 |
-| P2.8 | Caméra et vidéo (D73–D86) | Livré, chaîne validée sur banc. | `vision.md` |
-| P2.9 | Journal des notifications (D86) | Livré. | `notifications.md` |
-| P2.10 | IDE firmware (D87–D94) | Livré, désactivé par défaut. Sandbox D91 réelle à faire. | `firmware.md` §7 |
-| P2.11 | Catalogue de nœuds par descripteurs | PRD à écrire (#10). | §4 |
-| P2.12 | Dashboards Maison (D134–D141) | Livré. REP-2 ouvert. | `viz.md` §7 |
-| P2.13 | Ingestion de flux média (D159–D175) | Lots 0–6 codés. Essais réels à faire. | `media.md` §7 |
-| P2.14 | Noyau ontologique 0.2.0 (D176–D191) | Livré. | `ontology.md` |
-| P2.15 | Media et Vision Studio (D192–D210) | Livré. | `vision.md` §7 |
-| P2.16 | Couches géo et fournisseurs | Phases F et A livrées, B–E à faire. Globe 3D et relief codés (L29–L33). | `geo-layers.md` §7 |
-| P2.17 | Pages | L1 et le cœur de L2 livrés, L3–L7 proposés. | `pages.md` §7 |
-| P2.18 | Recherche documentaire | P1 livrée, P2–P5 proposées. | `doc-search.md` §7 |
-| P2.19 | Dossiers | C0–C7 livrés. | `cases.md` §7 |
-| P2.20 | Calendrier GMAO | Premier lot livré. | `ontology.md` annexe B |
-| P2.21 | Éditeur de flows lisible | Codé le 2026-12-06 (D1111–D1113) : liens à angle droit, icônes, « Réorganiser », groupes de nœuds. Le même lot a codé les graphes de pipelines (D1114, `pipelines.md`). Suite : `flow-engine.md` §7, point 9. | `flow-engine.md` §3.11 |
-| P2.22 | Création assistée (D225–D237) | C1 livré. | `assisted-creation.md` §7 |
-| P2.23 | Observabilité IT (OTLP, Prometheus, syslog) | Rien de codé. Repris par P2.40, jointure aux déploiements par SD8. | `it-operations.md`, `software-delivery.md` |
-| P2.24 | Sécurité logicielle et qualité | Repris par P2.38. | `software-delivery.md` |
-| P2.25 | IAM (D285–D299) | I4, I5 à faire. | `iam.md` §16 |
-| P2.26 | Veille de réseaux de partenaires | Codé, reste au §7 du doc. | `partners.md` §7 |
-| P2.27 | Cartographie des comptes (D329–D343) | Livré, registres étrangers ouverts. | `crm.md` §7 |
-| P2.28 | Outillage commercial : prospection, veille | Livré. Les décisions D367–D370 sont nées de ce chantier, elles vivent dans `ontology.md` §11. | `crm.md` §7 |
-| P2.29 | Agents autonomes (D378–D401) | Repris par D780–D790. | `agents.md` §7 |
-| P2.30 | Appels et visios | R1 codé, R2–R4 en choix. | `media.md` §7 |
-| P2.31 | Suivi commercial (D442–D452) | Livré. | `crm.md` |
-| P2.32 | Due diligence | Rien de codé. | `due-diligence.md` §7 |
-| P2.33 | Recherche juridique | Rien de codé. | `legal-research.md` §7 |
-| P2.34 | Applications dans PNeX (D506–D513) | Codé, en pause. | `app-builder.md` §7 |
-| P2.35 | Recherche d'investissement | Codé en grande partie. | `markets-research.md` §7 |
-| P2.36 | Plateforme opérationnelle (OP1–OP15) | Voir §1. | `operational-platform.md` §11 |
-| P2.37 | Audit du 2026-11-06 | Constats corrigés le 2026-11-07 (SEC-67 à SEC-79). | `docs/journal/audit-2026-11-06.md` |
-| P2.38 | Chaîne de livraison logicielle | PRD proposé. | `software-delivery.md` §7 |
-| P2.39 | Pièces et documentation | PD0–PD1d codés. | `parts-docs.md` §7 |
-| P2.40 | Exploitation IT et sécurité : topologie, impact, exposition | PRD proposé. Q-IT1–Q-IT5 et Q-IT7 tranchées, Q-IT6, Q-IT8, Q-IT9 à trancher. | `it-operations.md` |
-| P2.41 | Agents : traces, évaluations, reprise, boucle, budget | Proposé (D1031–D1037). | `agents.md` §3.19 |
-| P2.42 | Supervision des applications LLM tierces : jetons, coûts, usages hors charte | Rien de codé. Lot IT8, Q-IT8 et Q-IT9 à trancher. Les appels LLM de PNeX sont déjà journalisés (`agent_llm_calls`, `ai_audit`). | `it-operations.md` |
-| P2.43 | Session de site, relais humain, identité (D1091–D1099) | Proposé, rien de codé. | `agents.md` §3.20 |
-| P2.44 | Assistant vocal (D1120–D1122) | Dictée codée (V1). Lecture audio proposée (V2). Temps réel reporté (V3). | `ai-assistant.md` §11 |
-| P2.45 | MCP pour les clients LLM du marché (D1156–D1158) | Codé le 2026-12-10. Reste l'essai avec un vrai client. | `api.md` §7 |
-| P2.46 | Fusion des mécanismes en double (C1–C6) | Décidé (#29), rien de codé. | `docs/journal/audit-2026-12-08-docs.md` §3 |
-| P2.47 | Requêtes nommées sur un connecteur : SQL, HTTP, GraphQL, versionnées, bouton Tester, connecteurs livrés par un pack, dossiers, pagination (D1160–D1170, D1232–D1236) | Décidé le 2026-12-11, complété le 2026-12-13. Maquettes à reprendre, rien de codé. | `pipelines.md` §3.10 |
-| P2.48 | Prompts et compétences : une instruction IA versionnée, à paramètres, qui apprend (D1171–D1178) | Codé le 2026-12-11 et le 2026-12-12. | `ai-instructions.md` §7 |
-| P2.49 | Catalogue de données : glossaire, responsables, contrats, lignage par colonne, qualité, sources du client, réception d'OpenLineage (D1189–D1206, D1221–D1231) | DC0 et LG0 codés le 2026-12-12, le reste est proposé. | `catalog.md` |
-| P2.50 | Modèles de décision : petits modèles qui imitent un expert, un par question (D1207–D1219) | Proposé le 2026-12-12, rien de codé. | `decision-models.md` |
-| P2.51 | Champ de recherche à la place des longues listes de choix | Audit du 2026-12-12, constats L1–L21 ouverts : 11 listes coupées sans message. Reporté par Shan. | `docs/journal/audit-2026-12-12-lists.md` |
-| P2.52 | Reconstruction splat : photos, panoramas 360 ou vidéo vers un média `splat` | Proposé le 2026-12-14, rien de codé. | `splat-reconstruction.md` |
-| P2.53 | Lire les Tables depuis un flow : question bornée, consommateur à curseur (D1240–D1242) | Question bornée codée (D1240). Consommateur pas codé. Choix faits le 2026-12-19. | `pipelines.md` §3.7 |
-| P2.54 | Relations d'affaires : concurrence, appels d'offres, contrats, litiges, carte « Écosystème » (D1260–D1270) | Codé le 2026-12-14. Reste : lecture de la presse (BR6), contrats de tiers (BR7). | `business-relations.md` |
-| P2.55 | Catalogue de connecteurs : inventaire, import OpenAPI vers des requêtes nommées, preuve contre un vrai serveur (D1280–D1288) | Catalogue dans l'application (D1324), aucune API essayée sur le vrai service. Q-CO2 et Q-CO3 à trancher. | `connector-catalog.md` |
-| P2.56 | Grand volume : collecter et traiter plusieurs To à ressources fixes (D1297–D1313) | **Priorité** depuis le 2026-12-15 (#32). GV1 à GV5 codés. Banc GV0 passé à 75 Go sur un S3 réel, à mémoire constante. Reste du banc : 750 Go, coupures réseau, RustFS. Puis GV6. Q-GV1 à Q-GV5, Q-GV7 à Q-GV11 à trancher. | `pipelines.md` §3.18, §7 |
-| P2.57 | Carnets Starlark, entraînements et registre de modèles, sans Python (D1314–D1323) | NB1 codé le 2026-12-18 (D1348) : worker, routes, page, graphiques, complétion, historique et export. NB0 (étude) et NB8 (section « ML » du menu) peuvent démarrer. | `notebooks.md` |
-| P2.58 | De la demande (ticket, mail, alerte) à la réponse : diagnostic en lecture seule, outpost à politique locale, requêtes nommées, audit, réponse validée ou autonome selon un cadre (D1017–D1030, D1325–D1331, D1334, D1336, D1337, D1344, D1345) | Proposé le 2026-12-16. Q-IT10 à Q-IT17 tranchées. TK2 commencé : lectures PostgreSQL, S3, Redis et Kubernetes codées, sondes dans un pod, contrôles HTTP, réseau et fichier aussi. Emballages Kubernetes, Docker et VM essayés. Écran de gestion livré. Demande depuis un dossier, accord et outil de l'agent livrés (D1334, D1336, D1337). Outil isolé (D1344), règles d'accord avec agent validateur (D1345) et comparaison des deux journaux (D1325) livrés. Images de `main` signées. Suite : essai hors production avec l'image `latest`, première version (D1030), catalogue d'images (Q-IT21), modes `mfa` et `signed`. | `it-operations.md` |
-| P2.59 | Carte du code : code, liens et historique des dépôts dans des Tables | CM1 (historique) et CM2 (code) codés le 2026-12-18. CM3 : questions des agents et des flows, commits suspects d'une erreur, codés le 2026-12-19. Comparaison faite : dans un clone, la carte n'aide pas un agent. Sans clone, il répond juste à cinq questions sur cinq. CM4 : routes, images, topics, tables et variables suivis d'un dépôt à l'autre, codé le 2026-12-19. Suite : CM5, après `doc-search.md` P2. | `code-map.md` §7 |
-| P2.60 | Média externe : documents du client lus sur place (S3, Nextcloud, SFTP, SharePoint, Google Drive), versions suivies, classement proposé (D1380–D1390) | Proposé le 2026-12-18, rien de codé. Questions tranchées le même jour. Ordre : ME1 → ME3, OCR, ME4, ME5. | `media.md` §3.15 |
-| P2.61 | Surveillance par abonnement : flux live d'un broker agrégé en séries, règle d'absence, normale apprise, détection en proposition (D1391–D1401) | SV1 (règle d'absence) et SV3 (démarrage à chaud) codés le 2026-12-19. 8 questions sur 9 tranchées. SV0 mesuré : 100 000 événements par seconde. SV2 (Kafka, JetStream, webhook, `table_consumer`) codé. SV5 (détection dans un dossier) codé le 2026-12-20. Suite : SV4. | `live-monitoring.md` |
-| P2.62 | Automatisation d'entreprise : exécutant par transition, flow exposé par API et MCP, kits FDE, ontologie commune (D1411–D1436) | En cours : D1294 et D1411 codés. | `business-automation.md` |
-| P2.63 | Ontologie complète : conversion d'un type, action atomique, explorateur, droits par ligne, interfaces, scénario, branche (D1437–D1452) | PRD du 2026-12-20. ON1 (D1437) est codé, ON2 (D1438, D1439) l'est en partie. | `ontology.md` §12 |
-| P2.64 | Règles de détection sur les événements : format Sigma, catalogue par pipeline git, exécution dans l'outpost et au webhook, exceptions, enchaînements, couverture ATT&CK, agents IA surveillés (D1453–D1477) | DR1 à DR8 codés. Suite : les validations V1 à V8 de `docs/journal/detection-rules-validation-2026-12-21.md`. | `detection-rules.md` |
+| P0.1 | Passe E2E matériel | Validé, reste F3 (P1.3) | `firmware.md` §7 |
+| P0.2 | Chiffrement des secrets de notifications | Clos (D110–D119) | `security.md` |
+| P0.3 | E2E du cluster multi-réplicas | Joué le 2026-10-14 (O71), reste le point 5 de `flow-engine.md` §7 | `runtime.md` §3.6 |
+| P1.1 | Organisations (D42) | Livré, sauf la vue arbre dédiée | `viz.md` |
+| P1.2 | Android distribuable | Reste la clé de release (SEC-10) | `security.md` §11 |
+| P1.3 | Firmware `regulator` (D20, D45, D46) | Non commencé, matériel requis | `edge.md` §7 |
+| P1.4 | Annotations ETL et device | Clos par D147 | `vision.md` |
+| P1.5 | PRD des axes C, G, X | C et X écrits, G sans PRD | §3 |
+| P1.6 | Fabric de workers : PRD | Choix de Shan : garder, réduire ou abandonner | `agents.md` §3.18 |
+| P1.7 | Palette par catégories (D109) | Livré | `flow-engine.md` |
+| P1.8 | Clarté de l'UI (D218–D224) | En cours | `design-system.md` §11 |
+| P2.1 | Extension navigateur | Codé, campagne de test à mener | `browser-agents.md` §7 |
+| P2.2 | Axe G : GPS | Position codée (D38), pas de PRD | §3 |
+| P2.3 | Pilier ML et vision | En production, ML classique (linfa) non codé | `vision.md` §7 |
+| P2.4 | Studio : suite | Suite à faire | `viz.md` §7 |
+| P2.5 | Take 360 : suite | Suite à faire | `media.md` |
+| P2.6 | Viz : décisions §5 | Style de tuiles ouvert | `viz.md` |
+| P2.7 | Fabric de workers : MVP | Suit P1.6 | `agents.md` §7 |
+| P2.8 | Caméra et vidéo (D73–D86) | Livré | `vision.md` |
+| P2.9 | Journal des notifications (D86) | Livré | `notifications.md` |
+| P2.10 | IDE firmware (D87–D94) | Livré, sandbox D91 à faire | `firmware.md` §7 |
+| P2.11 | Catalogue de nœuds par descripteurs | PRD à écrire (#10) | §4 |
+| P2.12 | Dashboards Maison (D134–D141) | Livré, REP-2 ouvert | `viz.md` §7 |
+| P2.13 | Ingestion de flux média (D159–D175) | Codé, essais réels à faire | `media.md` §7 |
+| P2.14 | Noyau ontologique 0.2.0 (D176–D191) | Livré | `ontology.md` |
+| P2.15 | Media et Vision Studio (D192–D210) | Livré | `vision.md` §7 |
+| P2.16 | Couches géo et fournisseurs | Phases F et A livrées, B–E à faire | `geo-layers.md` §7 |
+| P2.17 | Pages | L1 et cœur de L2 livrés | `pages.md` §7 |
+| P2.18 | Recherche documentaire | P1 livrée | `doc-search.md` §7 |
+| P2.19 | Dossiers | Livré | `cases.md` §7 |
+| P2.20 | Calendrier GMAO | Premier lot livré | `gmao.md` annexe B |
+| P2.21 | Éditeur de flows lisible | Codé, suite au point 9 de `flow-engine.md` §7 | `flow-engine.md` §3.11 |
+| P2.22 | Création assistée (D225–D237) | C1 livré | `assisted-creation.md` §7 |
+| P2.23 | Observabilité IT | Repris par P2.40 et SD8 | `it-operations.md`, `software-delivery.md` |
+| P2.24 | Sécurité logicielle et qualité | Repris par P2.38 | `software-delivery.md` |
+| P2.25 | IAM (D285–D299) | I4 et reste d'I5 à faire | `iam.md` §16 |
+| P2.26 | Veille de réseaux de partenaires | Codé | `partners.md` §7 |
+| P2.27 | Cartographie des comptes (D329–D343) | Livré, registres étrangers ouverts | `crm.md` §7 |
+| P2.28 | Outillage commercial : prospection, veille | Livré | `crm.md` §7 |
+| P2.29 | Agents autonomes (D378–D401) | Repris par D780–D790 | `agents.md` §7 |
+| P2.30 | Appels et visios | R1 codé, R2–R4 en choix | `media.md` §7 |
+| P2.31 | Suivi commercial (D442–D452) | Livré | `crm.md` |
+| P2.32 | Due diligence | Rien de codé | `due-diligence.md` §7 |
+| P2.33 | Recherche juridique | Rien de codé | `legal-research.md` §7 |
+| P2.34 | Applications dans PNeX (D506–D513) | Codé, en pause | `app-builder.md` §7 |
+| P2.35 | Recherche d'investissement | Codé en grande partie | `markets-research.md` §7 |
+| P2.36 | Plateforme opérationnelle (OP1–OP15) | Voir §1 | `operational-platform.md` §2 |
+| P2.37 | Audit du 2026-11-06 | Clos (SEC-67 à SEC-79) | `docs/journal/audit-2026-11-06.md` |
+| P2.38 | Chaîne de livraison logicielle | PRD proposé | `software-delivery.md` §7 |
+| P2.39 | Pièces et documentation | PD0–PD1d codés | `parts-docs.md` §7 |
+| P2.40 | Exploitation IT et sécurité | PRD proposé | `it-operations.md` |
+| P2.41 | Agents : traces, évaluations, reprise, budget | Proposé | `agents.md` §3.19 |
+| P2.42 | Supervision des applications LLM tierces | Rien de codé (lot IT8) | `it-operations.md` |
+| P2.43 | Session de site, relais humain, identité (D1091–D1099) | Proposé | `agents.md` §3.20 |
+| P2.44 | Assistant vocal (D1120–D1122) | V1 codée, V2 proposée, V3 reportée | `ai-assistant.md` §11 |
+| P2.45 | MCP pour les clients LLM du marché (D1156–D1158) | Codé, reste l'essai avec un vrai client | `api.md` §7 |
+| P2.46 | Fusion des mécanismes en double (C1–C6) | Décidé (#29), rien de codé | `docs/journal/audit-2026-12-08-docs.md` §3 |
+| P2.47 | Requêtes nommées (D1160–D1170, D1232–D1236) | Codé | `connectors.md` §3.10 |
+| P2.48 | Prompts et compétences (D1171–D1178) | Codé | `ai-instructions.md` §7 |
+| P2.49 | Catalogue de données (D1189–D1206, D1221–D1231) | DC0 et LG0 codés | `catalog.md` |
+| P2.50 | Modèles de décision (D1207–D1219) | Rien de codé | `decision-models.md` |
+| P2.51 | Champ de recherche des longues listes | Fait (L1 à L22 corrigés) | `docs/journal/audit-2026-12-12-lists.md` |
+| P2.52 | Reconstruction splat | Rien de codé | `splat-reconstruction.md` |
+| P2.53 | Tables lues par un flow (D1240–D1242) | Codé (D1240, D1241) | `pipelines.md` §3.7 |
+| P2.54 | Relations d'affaires (D1260–D1270) | Codé, restent BR6 et BR7 | `business-relations.md` |
+| P2.55 | Catalogue de connecteurs (D1280–D1288) | Codé, quatre services essayés en réel | `connector-catalog.md` |
+| P2.56 | Grand volume (D1297–D1313) | **Priorité** (#32). GV1 à GV5 codés, reste le banc GV0 puis GV6 | `large-volume.md` §3.18, §7 |
+| P2.57 | Carnets et modèles (D1314–D1323) | NB1 codé | `notebooks.md` |
+| P2.58 | De la demande à la réponse, outpost (D1017–D1030, D1325–D1345) | Outpost codé, essai hors production à faire | `it-operations.md` |
+| P2.59 | Carte du code (D1360–D1378) | CM1 à CM4 codés, reste CM5 | `code-map.md` §7 |
+| P2.60 | Média externe (D1380–D1390) | Rien de codé, ordre ME1 → ME5 | `media.md` §3.15 |
+| P2.61 | Surveillance par abonnement (D1391–D1401) | Codé, restent SV4 et SV5b | `live-monitoring.md` |
+| P2.62 | Automatisation d'entreprise (D1411–D1436) | En cours (BA-L4) | `business-automation.md` |
+| P2.63 | Ontologie complète (D1437–D1452) | En cours (ON5) | `ontology-evolution.md` §12 |
+| P2.64 | Règles de détection Sigma (D1453–D1477) | Codé, validations V1 à V8 à faire | `detection-rules.md` |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
 
@@ -300,7 +296,7 @@ Le code et les docs citent ces numéros. Une ligne close garde son numéro.
 | 23 | Hub de kits | Tranché : kit = pack (D190), identité GitHub. Reste : `hub.md` §7 |
 | 24 | Dossiers : nom, ACL, acteurs, horodatage | Ouvert : `cases.md` §7 |
 | 25 | Stockage `fs` à côté de S3 | Tranché : S3 seul (RustFS ou compatible). Seul `S3Store` implémente `MediaStore` |
-| 26 | Calendrier GMAO : vue, mode, horizon | Occurrence = plage D182. Reste : `ontology.md` annexe B11 |
+| 26 | Calendrier GMAO : vue, mode, horizon | Occurrence = plage D182. Reste : `gmao.md` annexe B11 |
 | 27 | Plateforme opérationnelle : moteur, bureautique, pilote | Moteur (DataFusion, D572) et format (Iceberg, D1060) tranchés. Bureautique et pilote ouverts : `operational-platform.md` §10 |
 | 28 | Ordre des extensions | Tranché le 2026-12-10 (audit A1, A2) : la roadmap reste, l'outillage commercial passe en tête |
 | 29 | Mécanismes en double | Tranché le 2026-12-10 (audit C1–C6) : un lot de fusion pour C1, C5, C2, C3, C6, plus le rangement des notions. Modifié le 2026-12-11 (D1178) : prompts et compétences vont dans un groupe « IA », plus sous les agents |
@@ -335,7 +331,7 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `software-delivery.md` §7 | 8 | Q-SD1 → Q-SD8 | tous les lots SD, dès SD0 |
 | `legal-research.md` §7 | 8 | Q-LR1 → Q-LR3, Q-LR5 → Q-LR8 | LR7 (Q-LR8), les autres sans lot |
 | `operational-platform.md` §10 | 3 | Q-O2, Q-O4, Q-O5 | OP6, OP10, OP1 (Q-O3 reportée) |
-| `it-operations.md` | 2 | Q-IT8, Q-IT9 | IT8 (Q-IT8, Q-IT9) |
+| `it-operations.md` | 4 | Q-IT8, Q-IT9, Q-IT20, Q-IT21 | IT8 (Q-IT8, Q-IT9) |
 | `live-monitoring.md` §7 | 1 | Q-SV2 | aucun |
 | `detection-rules.md` §7 | 2 | Q-DR2, Q-DR4 | Agents `hosted` et clients MCP |
 | `mail.md` §7 | 4 | Q-M1, Q-M2, Q-M4, Q-M5 | M4 (Q-M4) ; trois défauts à confirmer |
@@ -345,7 +341,9 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `cases.md` §7 | 10 | Q-T1, Q-T2, Q-T4, Q-M4, Q-GS2 | aucun |
 | `analysis.md` §7 | 1 | — | aucun (D827) |
 | `notebooks.md` §7 | 2 | Q-NB9, Q-NB10 | NB2 (Q-NB9, Q-NB10) |
-| `pipelines.md` §7 | 13 | Q-BD2, Q-GV1 → Q-GV5, Q-GV7 → Q-GV9 | compaction (Q-BD2), GV2 (Q-GV9) |
+| `large-volume.md` §7 | 11 | Q-GV1 → Q-GV5, Q-GV7 → Q-GV11, Q-C5 | aucun ; quatre choix à confirmer (Q-GV8 → Q-GV11) |
+| `connectors.md` §7 | 2 | Q-NQ6, Q-CN2 | aucun |
+| `pipelines.md` §7 | 1 | — | aucun (lien `met_at`) |
 | `connector-catalog.md` §7 | 3 | Q-CO1 → Q-CO3 | CO3 (Q-CO2), Google et Microsoft (Q-CO3) |
 | `due-diligence.md` §7 | 6 | — | DD4 (n°5) |
 | `business-relations.md` §7 | 3 | Q-BR3, Q-BR4, Q-BR6 | usage réel des litiges (Q-BR4, Q-BR6) |
@@ -354,7 +352,8 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `agents.md` §7 | 10 | — | sessions de site (§3.20), traces (§3.19) ; fabric au tableau ci-dessus |
 | `media.md` §7 | 11 | — | R2–R4 (appels matériels) |
 | `splat-reconstruction.md` §7 | 6 | — | la construction, après le lot 0 |
-| `ontology.md` §9, annexe B11 | 10 | — | calendrier GMAO (B11) |
+| `ontology.md` §9 | 3 | — | aucun |
+| `gmao.md` annexe B11 | 6 | — | calendrier GMAO (B11) |
 | `viz.md` §7 | 5 | — | OP3 (n°13) |
 | `discourse-analysis.md` §7 | 5 | — | DA6 |
 | `geo-layers.md` §7 | 5 | — | phases B–E |

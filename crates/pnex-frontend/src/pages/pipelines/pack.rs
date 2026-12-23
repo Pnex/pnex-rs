@@ -1,4 +1,4 @@
-//! The page of a pack pipeline (pipelines.md §6.3, D1088): read-only. Its
+//! The page of a pack pipeline (pipelines.md §6.3, pipeline-observation.md D1088): read-only. Its
 //! modes show its progress and runs, its document as the pack ships it, and
 //! its lineage; the org may only lower its concurrency (D1086).
 

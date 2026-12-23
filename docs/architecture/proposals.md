@@ -249,7 +249,7 @@ Au-dessus d'un seuil du pack, surchargeable par l'org (D368), une proposition es
 
 ### Décisions : décision sur un processus (2026-12-03)
 
-Statut : acceptées par Shan le 2026-12-03, codées. Le reste est au §7. Une proposition couvre
+Statut : acceptées par Shan le 2026-12-03, codées, avec les avis hors de l'app. Le reste est au §7. Une proposition couvre
 une écriture incertaine. Ces décisions couvrent la décision sur une donnée vraie : un bon de travail,
 un incident, une opportunité. Elles gardent une seule boîte « À valider » et une seule table.
 
@@ -325,6 +325,15 @@ destinataire, canal, heure d'envoi et heure de lecture. Le panneau de détail mo
 `expires_at`. Passée cette date, elle prend le statut `expired`. D1152 change pour les propositions
 qui portent une date. Les autres n'expirent toujours pas.
 
+Réponses de Shan (2026-12-03) :
+- Une proposition `expired` peut être reproposée. Son empreinte n'est pas bloquée, contrairement à un
+  rejet.
+- Un avis à une équipe ou à un rôle part à chaque membre. La première décision clôt la demande pour tous.
+- Un rôle n'a pas de canal partagé. Une équipe a le sien (`notifications.md` D1068).
+- Une proposition sans destinataire n'envoie aucun avis. Elle reste seulement dans la boîte.
+- Une relance part au délai `remind_in_s` du producteur, avant l'échéance. Sans ce délai, aucune relance
+  ne part.
+
 #### D1064 — Plusieurs approbateurs
 
 Une proposition peut exiger N approbations distinctes, avec un ordre imposé ou non. Chaque approbation
@@ -363,7 +372,7 @@ source.
 
 ### Décisions : paire IA / humain (2026-12-10)
 
-Statut : acceptées par Shan le 2026-12-10 (wizard), à coder, sauf D1145, proposée. Premier cas : le mail de suivi d'une réunion, retouché puis envoyé depuis l'outil CRM de l'org.
+Statut : acceptées par Shan le 2026-12-10 (wizard), codées, sauf D1145, proposée. Le pack `crm` livre l'agent hebdomadaire de D1144 (`agents.md` D1149). Premier cas : le mail de suivi d'une réunion, retouché puis envoyé depuis l'outil CRM de l'org.
 
 #### D1135 — La paire IA / humain est un principe de PNeX
 
@@ -435,7 +444,7 @@ Choix de Shan, 2026-12-10. « Corriger et accepter » remplace les valeurs de pr
 - **Routage d'un producteur** : `routing` = `{assignee, due_in_s, remind_in_s, expires_in_s, escalate_to, approval}`, dans `ProposalInput` et dans la configuration des nœuds `object_upsert` et `link_upsert` (avec `propose`). Le service `proposal_routing` balaie la relance, l'échéance et l'expiration chaque minute. Chaque étape, l'envoi et une réassignation mettent un avis dans la cloche du destinataire (`notifications.md` D1067). Un avis à une équipe ou à un rôle part à chaque membre.
 
 - **Écriture retour (`ontology.md` D1069)** : une proposition `object_update` garde à sa création les valeurs qu'elle remplace (colonne `before`). `changes` donne, pour une création ou une modification d'objet, chaque clé avec sa valeur avant et après. `writes_to` nomme les systèmes externes où une proposition ouverte sera écrite. `write_backs` donne l'état de chaque écriture d'une proposition acceptée : `waiting`, `sending`, `written`, `conflict` ou `failed`, avec un code de motif.
-- **Kinds** : `object_create`, `object_update`, `link_create`, `link_update`, `link_close`, `case_event`, `voice_span` (lu, jamais stocké), `object_erase`, `tool_call`, `dataset_mark`, `instruction_version` (D1138, D1175), `outpost_read`, `manifest_apply`, `detection_rule_update`, `detection_exception`, `type_change` (`ontology.md` D1510 : accepter demande `ontology.schema:write` et l'empreinte du plan lu).
+- **Kinds** : `object_create`, `object_update`, `link_create`, `link_update`, `link_close`, `case_event`, `voice_span` (lu, jamais stocké), `object_erase`, `tool_call`, `dataset_mark`, `instruction_version` (D1138, D1175), `outpost_read`, `manifest_apply`, `detection_rule_update`, `detection_exception`, `type_change` (`ontology-evolution.md` D1510 : accepter demande `ontology.schema:write` et l'empreinte du plan lu).
 - **Statuts** : `proposed`, `accepted`, `rejected`, `superseded`, `expired`.
 - **Origines** : `import:<id>@<run>`, `flow:<id>@<version>:<node>`, `detector:<clé>`, `llm:<modèle>`, `agent:<id>`, `assistant`, `manual:<membre>` et `assistant:<membre>` (une transition à approbation, D1062).
 - **Codes d'erreur** : `proposal-decided`, `proposal-own`, `proposal-not-approver`,
@@ -451,58 +460,16 @@ Choix de Shan, 2026-12-10. « Corriger et accepter » remplace les valeurs de pr
 
 ## 7. Reste à faire
 
-- **Paire IA / humain (D1135–D1146)**, en cinq lots. Chaque lot livre le contrat OpenAPI, l'IAM, le MCP, les clés `.ftl`, la fiche de l'assistant, la page du guide et ses tests :
-  1. Codé : docs, permissions `instructions:*` (D1143), rejet avec motif (D1139), proposition `instruction_version` (D1138). Reste : auteur nommé dans la provenance (D1145, à confirmer par Shan).
-  2. Codé : `llm_text` avec une compétence, et sa provenance (D1137).
-  3. Codé : paires déclarées (`final_of`, `final_by`), pack `crm` 4.7.0 (D1146), route `/revisions`, diff, taux (D1142). Le panneau de « À valider » montre les règles d'un brouillon avec leurs preuves, le rejeu et le changement du texte. Le flow modèle « CRM · revision watch » crée une activité à faire quand aucun mail IA n'a été retouché en 28 jours (D1142). Reste : la page du guide.
-  4. Codé : vérification des preuves (D1140), outils `instruction_revisions` et `propose_instruction_version`. Reste : le modèle d'agent hebdomadaire (D1144).
-  5. Codé : rejeu sur 5 cas au plus, ceux dont l'entrée est gardée (`input_of`, D1148), lancé après le dépôt du brouillon par l'outil (D1141).
-- **Même propriété réécrite** : troisième source de retouche, par l'historique d'un pack (`history: true`). À coder quand un pack en a besoin.
-- **D1145** : à confirmer par Shan. Elle change la règle de D1066 « l'UI résout le nom à la lecture ».
-
+- **Paire IA / humain (D1135–D1148)** : codée. Restent :
+  - l'auteur nommé dans la provenance (D1145), à confirmer par Shan. Cette décision change la règle de D1066 « l'UI résout le nom à la lecture »
+  - la troisième source de retouche, une même propriété réécrite, par l'historique d'un pack (`history: true`). À coder quand un pack en a besoin.
 - **Mettre D563 en place partout** (demande de Shan, 2026-12-17). Le tableau d'état de D563 (`operational-platform.md` §6) dit ce qui manque. Ordre proposé :
   1. acceptation automatique (D377) pour `object_upsert` et pour les imports, avec le doute vers une personne
   2. doute déclaré par un agent interne, et chaîne de plusieurs personnes pour ses outils
   3. routage pour les règles d'org et les cibles de pipeline
-  4. écritures vers une source externe (D1327).
+  4. écritures vers une source externe (D1327)
   5. mode et seuils d'un flow en réglage de l'org : aujourd'hui, ils sont écrits dans le flow, et un changement demande un redéploiement.
-- Entrée d'objet d'un mapping qui propose : à faire quand un cas réel le demande.
-- **D1062–D1065** (acceptées le 2026-12-03) : codées. Reste un pack qui déclare des transitions
-  (un bon de travail de la maintenance) et la trace sur la page d'un objet. Réponses de Shan :
-  - un pipeline qui recopie l'état d'un outil source (D998) passe outre les transitions, car la source
-    affirme l'état ;
-  - avec plusieurs approbateurs, un seul rejet rejette la proposition ;
-  - une proposition `expired` peut être reproposée : son empreinte n'est pas bloquée, contrairement à un
-    rejet ;
-  - le canal d'un avis se configure comme tout canal de l'org. Le défaut est l'e-mail système de la
-    plateforme, que l'admin de l'org peut remplacer. Le destinataire choisit parmi les canaux de l'org.
-    La règle choisit seulement le canal d'une escalade ;
-  - un avis à une équipe ou à un rôle part à chaque membre. La première décision clôt la demande pour
-    tous ;
-  - une proposition sans destinataire n'envoie aucun avis. Elle reste seulement dans la boîte ;
-  - un avis personnel part à l'adresse e-mail du compte et à la cloche de l'app. Un canal partagé
-    (Slack, Teams…) sert aux avis d'équipe ou de rôle ;
-  - l'e-mail système est un canal SMTP de plateforme, édité par l'admin de la plateforme dans la page
-    Système, chiffré en base comme un canal d'org ;
-  - D1063 se livre en deux lots. Lot 1 : destinataire, échéance, expiration, escalade, filtres « À
-    moi » et « Mes équipes », colonnes de l'écran. Lot 2 : avis par canal, modèles, e-mail système,
-    préférences.
-  - une relance part au délai `remind_in_s` que fixe le producteur, avant l'échéance. Sans ce délai,
-    aucune relance ne part ;
-  - le canal partagé d'une équipe se règle sur l'équipe (page Équipes). Un rôle n'a pas de canal
-    partagé : chaque membre reçoit son avis personnel.
-- **Lot 2 de D1063** : codé (cloche D1067, e-mail système, envoi hors de l'app D1068, onglet
-  « Avis » de la page Notifications, canal de l'équipe, liste « Avertis » du panneau). L'e2e
-  `notices.spec.ts` couvre ces écrans. Réponses de Shan (2026-12-03) :
-  - l'admin de l'org choisit le canal des avis personnels dans une section « Avis » de la page
-    Notifications : l'e-mail système (par défaut) ou un canal `smtp` de l'org ;
-  - un membre peut couper l'e-mail de ses avis sur son profil. La cloche reste toujours active ;
-  - les quatre modèles (demande, relance, escalade, expiration) ont un défaut dans le code. Le premier
-    « Modifier » crée la ligne de l'org dans `notify_templates`, « Rétablir » la supprime ;
-  - l'e-mail part dans la langue du membre. L'UI enregistre cette langue sur le compte. Sans langue
-    enregistrée, l'e-mail part en anglais.
-- **Interface** : une règle d'org (`rules.md`) ne fixe pas encore de routage : seuls les nœuds
-  `object_upsert` et `link_upsert` et les producteurs du code le font. Une cible de pipeline qui
-  propose (`pipeline_engine`) ne fixe pas non plus de routage.
-  La recherche dans la boîte n'existe pas encore. Ordre de Shan (2026-12-03) : D1063, puis la boîte
-  d'envoi D1061.
+- **Entrée d'objet d'un mapping qui propose** : à faire quand un cas réel le demande.
+- **D1065** : la page d'un objet ne montre pas encore la trace de ses transitions.
+- **Routage** : une règle d'org (`rules.md`) et une cible de pipeline qui propose (`pipeline_engine`) ne fixent pas de routage. Seuls les nœuds `object_upsert` et `link_upsert` et les producteurs du code le font.
+- **Boîte « À valider »** : la recherche n'existe pas encore.

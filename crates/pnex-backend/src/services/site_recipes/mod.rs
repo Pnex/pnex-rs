@@ -744,35 +744,6 @@ pub async fn hand_to_extension(db: &DatabaseConnection, org_id: i64, run_id: Uui
     moved
 }
 
-/// Waits for the end of a run played elsewhere (a browser agent), up to
-/// `limit`; `Running` when it is still not over.
-pub async fn wait_finished(
-    db: &DatabaseConnection,
-    run_id: Uuid,
-    limit: std::time::Duration,
-) -> RunStatus {
-    let until = tokio::time::Instant::now() + limit;
-    loop {
-        let state = db
-            .query_one_raw(stmt(
-                "SELECT state FROM runner_jobs WHERE id = $1",
-                vec![run_id.into()],
-            ))
-            .await
-            .ok()
-            .flatten()
-            .and_then(|r| r.try_get::<String>("", "state").ok())
-            .unwrap_or_default();
-        match state.as_str() {
-            "succeeded" => return RunStatus::Ok,
-            "queued" | "running" if tokio::time::Instant::now() < until => {}
-            "queued" | "running" => return RunStatus::Running,
-            _ => return RunStatus::Failed,
-        }
-        tokio::time::sleep(std::time::Duration::from_secs(3)).await;
-    }
-}
-
 /// Starts a run on the server browser (studio or assistant): a saved
 /// recipe, or a draft filed under it; answers at once with the run,
 /// `running`, played in the background.

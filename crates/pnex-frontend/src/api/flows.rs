@@ -5,6 +5,7 @@
 //! (shared source of truth, wasm32); `update` carries optimistic
 //! concurrency (`expected_version_number`, 409 if stale).
 
+use pnex_core::urlencode;
 use pnex_core::{
     CreateFlow, DeployFlow, Flow, FlowDebugFeed, FlowRuntimeStatus, FlowSummary, FlowVersionDetail,
     FlowVersionSummary, FlowViolation, Paginated, UpdateFlow,
@@ -53,21 +54,6 @@ impl FlowFilters {
     }
 }
 
-/// Minimal percent encoding (the front has no url crate) — same code
-/// as `api/devices.rs`.
-fn urlencode(value: &str) -> String {
-    let mut out = String::new();
-    for byte in value.bytes() {
-        match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                out.push(byte as char);
-            }
-            _ => out.push_str(&format!("%{byte:02X}")),
-        }
-    }
-    out
-}
-
 /// `GET /api/v1/flows` — flows of the current org, paginated envelope.
 pub async fn list(filters: &FlowFilters) -> Result<Paginated<FlowSummary>, ApiError> {
     client::request(
@@ -76,6 +62,11 @@ pub async fn list(filters: &FlowFilters) -> Result<Paginated<FlowSummary>, ApiEr
         None,
     )
     .await
+}
+
+/// `GET /api/v1/flows`, every page (pickers and names).
+pub async fn list_all() -> Result<Vec<FlowSummary>, ApiError> {
+    client::request_all("/api/v1/flows").await
 }
 
 /// `POST /api/v1/flows` — creation (graph = version 1).

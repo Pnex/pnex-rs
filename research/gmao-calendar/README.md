@@ -1,9 +1,9 @@
 # Étude « Calendrier GMAO »
 
-Phase de recherche de `docs/architecture/ontology.md` annexe B (roadmap
+Phase de recherche de `docs/architecture/gmao.md` annexe B (roadmap
 P2.20, décision #26). Ce dossier contient des **notes**, pas du code.
 
-Règles clean-room (annexe B2), opposables :
+Règles clean-room (`methode.md` B2), opposables :
 
 - aucun extrait ni pseudo-code tiré d'une source copyleft ; on décrit des
   comportements, jamais des implémentations ;
@@ -17,6 +17,7 @@ Règles clean-room (annexe B2), opposables :
 | `atlas-cmms.md`, `odoo-maintenance.md`, `erpnext.md`, `openmaint.md` | GMAO : modèle métier |
 | `eventcalendar.md`, `fullcalendar.md`, `frappe-gantt.md` | UI calendrier |
 | `moteur-recurrence.md` | `rrule`, `icalendar`, RustiCal, contraintes Timefold |
+| `methode.md` | objectif, règles, corpus, méthode, scénarios, hypothèses (B1 à B8, B12) |
 | `matrice.md` | grille comparative (B7) |
 | `patterns.md` | patterns retenus et anti-patterns |
 | `modele-cible.md` | modèle PNEX proposé (B8 tranché) et questions |

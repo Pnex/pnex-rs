@@ -1351,7 +1351,7 @@ async fn conversations_crud_export_and_erasure() {
         // Purge: a conversation inactive for longer than the retention goes.
         let _ = new_conversation(&server, &env.alice, org).await;
         assert_eq!(
-            pnex_backend::services::ai::conversations::purge_inactive(&ctx.db, 30)
+            pnex_backend::services::ai::conversations::purge_inactive_in(&ctx.db, None, 30)
                 .await
                 .expect("purge"),
             0
@@ -1366,7 +1366,7 @@ async fn conversations_crud_export_and_erasure() {
         old.last_message_at = Set((chrono::Utc::now() - chrono::Duration::days(31)).fixed_offset());
         old.update(&ctx.db).await.expect("age");
         assert_eq!(
-            pnex_backend::services::ai::conversations::purge_inactive(&ctx.db, 30)
+            pnex_backend::services::ai::conversations::purge_inactive_in(&ctx.db, None, 30)
                 .await
                 .expect("purge"),
             1

@@ -256,12 +256,12 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Donnée portée par un message de flow (`msg.payload`) | Payload | Payload | terme technique des flows, défini dans l'aide de l'éditeur ; pas « charge utile » |
 | Classement libre d'un objet, pour filtrer et chercher (D42) | Étiquettes | Labels | ni une propriété d'ontologie, ni une annotation |
 | Fait métier typé d'un objet | Propriété | Property | une étiquette |
-| Règle qui dit ce que deviennent les valeurs enregistrées quand un type change (ontology.md D1437) | Conversion | Conversion | pas « migration » |
-| Ce qu'un changement de type fait aux valeurs et aux éléments qui en dépendent, lu avant de l'appliquer (ontology.md D1510) | Effet du changement | Effect of the change | pas « plan » dans l'interface, déjà pris par le plan de maintenance |
-| Choix de l'org qui refuse tout changement cassant d'un type (ontology.md D1510) | Verrouiller, Déverrouiller | Lock, Unlock | pas « geler » ni « figer » |
+| Règle qui dit ce que deviennent les valeurs enregistrées quand un type change (ontology-evolution.md D1437) | Conversion | Conversion | pas « migration » |
+| Ce qu'un changement de type fait aux valeurs et aux éléments qui en dépendent, lu avant de l'appliquer (ontology-evolution.md D1510) | Effet du changement | Effect of the change | pas « plan » dans l'interface, déjà pris par le plan de maintenance |
+| Choix de l'org qui refuse tout changement cassant d'un type (ontology-evolution.md D1510) | Verrouiller, Déverrouiller | Lock, Unlock | pas « geler » ni « figer » |
 | Relation typée entre deux objets | Lien | Link | une étiquette |
-| Jugement qui dit que deux objets sont une seule chose réelle (ontology.md D1402) | Même entité | Same entity | pas « fusion » ni « doublon » : rien n'est fusionné |
-| Ce que deux fiches partagent, ou ce qui les oppose, dans un rapprochement (ontology.md D1405) | Indice | Clue | pas « règle » ni « critère » : un indice ne prouve rien |
+| Jugement qui dit que deux objets sont une seule chose réelle (ontology-identity.md D1402) | Même entité | Same entity | pas « fusion » ni « doublon » : rien n'est fusionné |
+| Ce que deux fiches partagent, ou ce qui les oppose, dans un rapprochement (ontology-identity.md D1405) | Indice | Clue | pas « règle » ni « critère » : un indice ne prouve rien |
 | Carte d'une société : son groupe, ses fournisseurs, ses clients, qui elle affronte (business-relations.md D1263) | Écosystème | Ecosystem | pas la carte géographique |
 | Consultation ouverte par un acheteur, publique ou privée | Appel d'offres | Tender | pas « marché » ni « consultation » seuls |
 | Conflit entre des parties, devant un juge ou non | Litige | Dispute | — |
@@ -322,7 +322,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Faille connue trouvée par le scan d'une image (D720) | Faille | Flaw | pas « vulnérabilité », pas « CVE » à l'écran |
 | Lignes écrites par les conteneurs d'une exécution ou d'un build (D733) | Journal | Log | pas « logs » en français |
 | Une cible et ce dont elle dépend, exécutés dans l'ordre (D575) | Exécution enchaînée | Chained run | pas « build » (= compilation de firmware) |
-| État d'un pipeline, ce qu'il a lu de ses sources et quand il finit (pipelines.md D1078) | Avancement | Progress | pas « progression » |
+| État d'un pipeline, ce qu'il a lu de ses sources et quand il finit (pipeline-observation.md D1078) | Avancement | Progress | pas « progression » |
 | État d'un pipeline dont la source a encore à donner (D1078, D1084) | Rattrapage | Catching up | pas « backfill » |
 | Dernière période avant laquelle une partition n'a plus rien à lire (D1087) | Complet jusqu'à | Complete through | — |
 | Runs d'un pipeline à la fois et éléments lus à la fois par un run (D1086) | Parallélisme | Concurrency | pas « concurrence » (= rivalité) |
@@ -345,22 +345,22 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Petit modèle de l'org qui imite un expert sur une question fermée (decision-models.md D1214) | Modèle de décision | Decision model | pas « décision de modèle » (= distribution datée, D894) |
 | Document de cellules SQL et Starlark qui explore les Tables (notebooks.md D1314) | Carnet | Notebook | pas « notebook » en français, pas « Lab » (= Vision Lab), pas « feuille » |
 | Accès enregistré à une base ou une API externe, ou point d'arrivée d'appels signés, identifiants au coffre (D352, D791) | Connecteur | Connector | pas « connexion » (= se connecter), pas « source » |
-| Outil hors de PNeX qui donne ses propres identifiants (`erp`, `crm`) (ontology.md D369) | Système externe | External system | pas « système tiers », pas « outil tiers » |
-| Couple (système externe, identifiant) d'un objet ou d'un lien (ontology.md D369) | Identité externe | External identity | distincte de l'« identifiant externe » d'une plage (ranges) |
+| Outil hors de PNeX qui donne ses propres identifiants (`erp`, `crm`) (ontology-identity.md D369) | Système externe | External system | pas « système tiers », pas « outil tiers » |
+| Couple (système externe, identifiant) d'un objet ou d'un lien (ontology-identity.md D369) | Identité externe | External identity | distincte de l'« identifiant externe » d'une plage (ranges) |
 | Référence d'un objet vers un objet d'une autre org par sa clé naturelle (legal-research.md) | Renvoi | Cross-reference | pas « référence partagée », pas « lien » (un lien reste dans l'org) |
 | File durable des changements d'objets et de liens qu'un outil externe lit (ontology.md D1061) | Boîte d'envoi | Outbox | pas « file d'attente », pas « journal » (le journal est la provenance D184) |
 | Lecteur nommé d'une boîte d'envoi, avec ses types et son curseur (ontology.md D1061) | Consommateur | Consumer | pas « abonné » |
 | Écriture d'une proposition acceptée dans un système externe, par un connecteur (ontology.md D1069) | Écriture retour | Write-back | pas « synchronisation », pas « export », pas « rétro-écriture » |
 | Connecteur qui reçoit les appels signés d'un autre système (D795) | Webhook | Webhook | pas « crochet », pas « point de terminaison » |
 | Compartiment de l'org porté par une table ou un objet : il faut une habilitation pour chacun (D798) | Marquage | Marking | pas « étiquette » (= classement libre D288), pas « label de sécurité » |
-| Réglage d'un type d'objet : le membre voit seulement les objets dont une propriété égale un de ses attributs (ontology.md D1442) | Règle de visibilité | Visibility rule | pas « politique de ligne » dans l'UI, pas « marquage » (= compartiment D798), pas « filtre » |
-| Valeur calculée à la lecture depuis les objets liés, avec les droits du lecteur (ontology.md D1444) | Propriété dérivée ; marque « partiel » | Derived property; mark "partial" | pas « champ calculé », pas « rollup » |
-| Ce que plusieurs types ont en commun, déclaré par un pack (ontology.md D1443) | Interface | Interface | pas « mixin », pas « trait » |
-| Lien calculé à la lecture par un chemin d'autres liens (ontology.md D1451) | Lien composé | Composed link | pas « lien virtuel », pas « lien dérivé » |
-| Changements d'état vraiment faits par les objets d'un processus, comparés aux transitions prévues (ontology.md D1450) | Processus réel | Real process | pas « process mining », pas « passage » (= règle de navigation) |
-| Propriété qui porte plusieurs valeurs du même genre (ontology.md D1445) | Liste ; filtres « contient une de », « contient toutes » | List; filters "holds one of", "holds all of" | pas « multivaluée », pas « tableau » |
-| État d'un type, d'une propriété ou d'un type de lien (ontology.md D1447) | Cycle de vie : Expérimental, Actif, Déprécié, Bloqué | Lifecycle: Experimental, Active, Deprecated, Blocked | pas « statut » (= valeur d'un objet), pas « obsolète », pas « brouillon » (= flow, visite) |
-| Clé et valeurs qu'un administrateur donne à un membre, comparées par les règles de visibilité (ontology.md D1442) | Attribut du membre | Attribute of the member | pas « étiquette », pas « rôle » |
+| Réglage d'un type d'objet : le membre voit seulement les objets dont une propriété égale un de ses attributs (ontology-evolution.md D1442) | Règle de visibilité | Visibility rule | pas « politique de ligne » dans l'UI, pas « marquage » (= compartiment D798), pas « filtre » |
+| Valeur calculée à la lecture depuis les objets liés, avec les droits du lecteur (ontology-evolution.md D1444) | Propriété dérivée ; marque « partiel » | Derived property; mark "partial" | pas « champ calculé », pas « rollup » |
+| Ce que plusieurs types ont en commun, déclaré par un pack (ontology-evolution.md D1443) | Interface | Interface | pas « mixin », pas « trait » |
+| Lien calculé à la lecture par un chemin d'autres liens (ontology-evolution.md D1451) | Lien composé | Composed link | pas « lien virtuel », pas « lien dérivé » |
+| Changements d'état vraiment faits par les objets d'un processus, comparés aux transitions prévues (ontology-evolution.md D1450) | Processus réel | Real process | pas « process mining », pas « passage » (= règle de navigation) |
+| Propriété qui porte plusieurs valeurs du même genre (ontology-evolution.md D1445) | Liste ; filtres « contient une de », « contient toutes » | List; filters "holds one of", "holds all of" | pas « multivaluée », pas « tableau » |
+| État d'un type, d'une propriété ou d'un type de lien (ontology-evolution.md D1447) | Cycle de vie : Expérimental, Actif, Déprécié, Bloqué | Lifecycle: Experimental, Active, Deprecated, Blocked | pas « statut » (= valeur d'un objet), pas « obsolète », pas « brouillon » (= flow, visite) |
+| Clé et valeurs qu'un administrateur donne à un membre, comparées par les règles de visibilité (ontology-evolution.md D1442) | Attribut du membre | Attribute of the member | pas « étiquette », pas « rôle » |
 | Droit d'un membre à lire des données marquées, pour une finalité, jusqu'à une échéance (D799) | Habilitation | Clearance | pas « autorisation » (= permission d'un rôle), pas « accréditation » |
 | Raison déclarée d'une habilitation, gardée au journal avec chaque lecture (D799) | Finalité | Purpose | pas « motif » (= justification d'une déclassification) |
 | Retrait justifié d'un marquage (D802) | Déclassifier | Declassify | pas « démarquer », pas « retirer le marquage » |
@@ -403,7 +403,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Ensemble nommé de permissions, attribuable (iam.md D287) | Rôle | Role | le rôle d'un acteur dans un dossier |
 | Rôle donné à un membre ou à une équipe (D288) | Attribution | Assignment | pas « affectation », pas un partage |
 | Membres de l'org regroupés pour leurs accès (D286) | Équipe | Team | pas « groupe » (groupe froid, de sociétés, de nœuds) ; jamais un service de l'entreprise |
-| Direction, service ou équipe d'une entreprise, dans l'ontologie (catalog.md D1190) | Unité organisationnelle | Organizational unit | pas « équipe » seule (= accès), pas « org » (= espace de travail PneX) |
+| Direction, service ou équipe d'une entreprise, dans l'ontologie (catalog.md D1190) | Unité organisationnelle | Organizational unit | pas « équipe » seule (= accès), pas « org » (= espace de travail PNeX) |
 | Cadre nommé qui réunit des nœuds d'un flow, sans effet sur l'exécution (flow-engine.md D1113) | Groupe de nœuds | Node group | pas « sous-flow », pas « zone », pas « groupe » seul (= groupe de menu) |
 | Unité d'autorisation `service:verbe` (D289) | Permission | Permission | une autorisation du navigateur ou du device |
 | Écran « qui peut faire quoi » (iam.md §9) | Accès | Access | pas « Partager » (lien public d'un tour) |
@@ -510,7 +510,7 @@ Choix de Shan (2026-12-06). Le graphe d'un flow, le graphe d'étapes d'un pipeli
 - **Couleur** : la teinte dit la famille, jamais l'état. L'état passe par la couleur d'alarme d'un nœud en erreur, par le badge en direct et par `StateMark`.
 - **Lien** : segments horizontaux et verticaux, coude arrondi de 8 px, trait de 1,5 px `gray-400`. Pas de courbe. Un port est un cercle creux de 8 px. Dans le graphe d'étapes d'un pipeline, le lien finit par une flèche, dont la pointe touche le port d'entrée (choix de Shan, 2026-12-06). Le graphe d'un flow n'a pas de flèche.
 - **Type de donnée** : un lien reste neutre, quel que soit son type. Le type s'affiche au survol du lien et du port de sortie. Un lien devient rouge quand un de ses bouts est en erreur.
-- **Sens de lecture** : chaque graphe a un seul sens. Un flow se lit de gauche à droite (flow-engine.md D1112). Le graphe d'étapes d'un pipeline se lit de haut en bas, le lignage de gauche à droite (pipelines.md D1114).
+- **Sens de lecture** : chaque graphe a un seul sens. Un flow se lit de gauche à droite (flow-engine.md D1112). Le graphe d'étapes d'un pipeline se lit de haut en bas, le lignage de gauche à droite (pipeline-observation.md D1114).
 
 | Famille | Teinte | Catégories de palette (D109) | Étapes de pipeline |
 |---|---|---|---|

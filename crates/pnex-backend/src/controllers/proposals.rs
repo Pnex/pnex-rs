@@ -351,10 +351,19 @@ async fn decide(
     Json(body): Json<ProposalDecision>,
 ) -> Result<Response> {
     let id = parse_uuid(&id)?;
-    let (kind, steps) = match proposals::get(&ctx.db, org.org.id, id).await {
-        Ok(p) => (p.kind, !p.approval.is_empty()),
+    let (kind, steps, refs) = match proposals::get(&ctx.db, org.org.id, id).await {
+        Ok(p) => (p.kind, !p.approval.is_empty(), p.refs),
         Err(e) => return onto_error(e),
     };
+    // The decider writes these objects: one they may not read stops them, as the direct
+    // write does (D801, D1442).
+    if body.decision == DecisionKind::Accept {
+        for object in refs.iter().filter_map(|r| r.id.parse().ok()) {
+            if let Some(refused) = super::ontology::hidden_object(&ctx, &org, object).await {
+                return refused;
+            }
+        }
+    }
     // No access key gives an approval asked of a person; `OrgContext` refused AI clients.
     let person = org.performer == Some(pnex_core::ontology::schema::Performer::Human);
     if steps && !person {
@@ -583,7 +592,7 @@ async fn decide_now(
             Err(e) => onto_error(e),
         };
     }
-    // An action a machine asked for (ontology.md D1438).
+    // An action a machine asked for (ontology-evolution.md D1438).
     if kind == ProposalKind::ActionRun && body.decision == DecisionKind::Accept {
         // Another value is another request.
         if body.values.is_some() {
@@ -591,16 +600,6 @@ async fn decide_now(
                 "values",
                 pnex_core::err_codes::FIELD_INVALID,
             ));
-        }
-        // The decider writes the object: a marking they are not cleared for stops them.
-        let asked = match crate::services::ontology::proposals::get(&ctx.db, org.org.id, id).await {
-            Ok(p) => p.refs.first().and_then(|r| r.id.parse().ok()),
-            Err(e) => return onto_error(e),
-        };
-        if let Some(object) = asked {
-            if let Some(refused) = super::ontology::hidden_object(ctx, org, object).await {
-                return refused;
-            }
         }
         let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
         let (who, by) = (actor(org), super::ontology::display_name(org));
@@ -612,7 +611,7 @@ async fn decide_now(
             Err(e) => onto_error(e),
         };
     }
-    // A change of an object type (ontology.md D1510).
+    // A change of an object type (ontology-evolution.md D1510).
     if kind == ProposalKind::TypeChange && body.decision == DecisionKind::Accept {
         use crate::services::ontology::type_plan;
         if !org.can("ontology.schema:write") {

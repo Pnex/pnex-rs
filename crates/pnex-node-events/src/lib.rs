@@ -1,7 +1,7 @@
 //! `pnex-event-log` node (vision.md D84) — writes `msg.payload` (any
 //! JSON) as one event in the org's OpenObserve logs stream, through the
 //! backend internal route `/internal/flow/event` (the backend owns the O2
-//! org provisioning). Lenient: a failed write is logged, the message always
+//! org provisioning). Lenient: a failed write is shown on the node, the message always
 //! passes through on port 0 (chainable into notify, debug, …).
 
 use std::sync::Arc;
@@ -20,6 +20,7 @@ use pnex_flow_core::{PnexFlowError, Result};
 use pnex_flow_macro::*;
 
 use pnex_core::events::{EventInput, EventLevel};
+use pnex_core::vision::{NodeStatus, NodeStatusLevel};
 
 const NODE: &str = "pnex-event-log";
 use pnex_core::flow::FLOW_TOKEN_HEADER;
@@ -111,6 +112,11 @@ impl EventLogNode {
         }))
     }
 
+    fn failed(&self, why: String) {
+        let status = NodeStatus::new(NodeStatusLevel::Error, "event-log-refused").detail(why);
+        pnex_node_camera::status::publish_status(self, &self.config.pnex_node_id, &status);
+    }
+
     async fn execute(&self, msg: MsgHandle, cancel: CancellationToken) -> Result<()> {
         let (payload, topic) = {
             let m = msg.read().await;
@@ -151,8 +157,12 @@ impl EventLogNode {
                     "{NODE} [{}] : event refused ({status}): {body}",
                     self.name()
                 );
+                self.failed(format!("refused ({status}): {body}"));
             }
-            Err(e) => log::warn!("{NODE} [{}] : event write failed: {e}", self.name()),
+            Err(e) => {
+                log::warn!("{NODE} [{}] : event write failed: {e}", self.name());
+                self.failed(format!("write failed: {e}"));
+            }
         }
         self.fan_out_one(Envelope { port: 0, msg }, cancel).await
     }

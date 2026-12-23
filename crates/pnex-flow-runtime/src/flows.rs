@@ -64,6 +64,8 @@ impl Flow {
 pub struct Flows {
     home: PathBuf,
     flows: HashMap<i64, Flow>,
+    /// Flows taken out of the artifact, until their process is gone.
+    stopping: HashMap<i64, tokio::task::JoinHandle<()>>,
     pids: Pids,
 }
 
@@ -77,6 +79,7 @@ impl Flows {
         Self {
             home: home.to_path_buf(),
             flows: HashMap::new(),
+            stopping: HashMap::new(),
             pids,
         }
     }
@@ -111,7 +114,12 @@ impl Flows {
             let old = self.flows.remove(&tab.flow_id);
             let dir = self.home.join(format!("flow-{}", tab.flow_id));
             let (pids, permits) = (self.pids.clone(), permits.clone());
+            let stopping = self.stopping.remove(&tab.flow_id);
             swaps.spawn(async move {
+                // Back before its last process was gone: never two on the same graph.
+                if let Some(stopping) = stopping {
+                    let _ = stopping.await;
+                }
                 let _permit = permits.acquire_owned().await;
                 let id = tab.flow_id;
                 (id, swap(dir, tab, old, pids).await)
@@ -137,13 +145,14 @@ impl Flows {
             .copied()
             .filter(|id| !ids.contains(id))
             .collect();
-        let mut stops = tokio::task::JoinSet::new();
+        // Not waited for: a slow stop would hold the deploys of the other orgs.
+        self.stopping.retain(|_, stop| !stop.is_finished());
         for id in gone {
             let Some(flow) = self.flows.remove(&id) else {
                 continue;
             };
             let dir = self.home.join(format!("flow-{id}"));
-            stops.spawn(async move {
+            let stop = tokio::spawn(async move {
                 let tab_id = flow.tab_id.clone();
                 flow.stop().await;
                 let _ = std::fs::remove_dir_all(dir);
@@ -152,8 +161,8 @@ impl Flows {
                     serde_json::json!({ "flow": id, "tab": tab_id }),
                 );
             });
+            self.stopping.insert(id, stop);
         }
-        while stops.join_next().await.is_some() {}
         changed
     }
 
@@ -161,6 +170,9 @@ impl Flows {
         let mut stops = tokio::task::JoinSet::new();
         for flow in self.flows.into_values() {
             stops.spawn(flow.stop());
+        }
+        for stop in self.stopping.into_values() {
+            let _ = stop.await;
         }
         while stops.join_next().await.is_some() {}
     }
@@ -441,35 +453,83 @@ async fn guard_memory(max: u64, pids: Pids) {
             .ok()
             .and_then(|s| field(&s, "anon "));
         let limit = max / 100 * MEMORY_PERCENT;
-        let Some(mut excess) = used.and_then(|used| used.checked_sub(limit)) else {
+        let Some(used) = used.filter(|used| *used > limit) else {
             continue;
         };
         let mut pids = pids.lock().expect("flow pids");
-        let mut sizes: Vec<(u64, u32)> = pids
-            .keys()
-            .filter_map(|pid| {
-                let status = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
-                Some((field(&status, "RssAnon:")? * 1024, *pid))
-            })
-            .collect();
-        // A killed process takes a moment to give its memory back: count it first.
-        sizes.sort_by_key(|(size, pid)| std::cmp::Reverse((pids[pid], *size)));
-        for (size, pid) in sizes {
-            if excess == 0 {
-                break;
-            }
-            excess = excess.saturating_sub(size);
-            if pids.insert(pid, true) == Some(true) {
-                continue;
-            }
+        let groups = group_sizes(&pids);
+        for (pid, size) in victims(&groups, used, limit) {
+            pids.insert(pid, true);
             log::error!("worker out of memory: flow process {pid} killed, {size} bytes");
+            // Its group: the sandboxes of the flow go with it.
             // SAFETY: plain syscall; a pid leaves the map as soon as it is reaped.
             #[cfg(unix)]
             unsafe {
-                libc::kill(pid as libc::pid_t, libc::SIGKILL)
+                libc::kill(-(pid as libc::pid_t), libc::SIGKILL)
             };
         }
     }
+}
+
+/// A flow process with its children (function sandboxes).
+#[derive(Clone, Copy)]
+struct Group {
+    pid: u32,
+    size: u64,
+    killed: bool,
+}
+
+/// Memory of each flow. Its process leads a group that its children inherit.
+#[cfg(unix)]
+fn group_sizes(pids: &HashMap<u32, bool>) -> Vec<Group> {
+    let mut sizes: HashMap<u32, u64> = pids.keys().map(|pid| (*pid, 0)).collect();
+    for entry in std::fs::read_dir("/proc").into_iter().flatten().flatten() {
+        let Some(pid) = entry.file_name().to_str().and_then(|n| n.parse().ok()) else {
+            continue;
+        };
+        // SAFETY: plain syscall; -1 for a process already gone.
+        let group = unsafe { libc::getpgid(pid) } as u32;
+        if let Some(size) = sizes.get_mut(&group) {
+            let status = std::fs::read_to_string(entry.path().join("status")).unwrap_or_default();
+            *size += field(&status, "RssAnon:").unwrap_or(0) * 1024;
+        }
+    }
+    let group = |(pid, size)| Group {
+        pid,
+        size,
+        killed: pids[&pid],
+    };
+    sizes.into_iter().map(group).collect()
+}
+
+#[cfg(not(unix))]
+fn group_sizes(_pids: &HashMap<u32, bool>) -> Vec<Group> {
+    Vec::new()
+}
+
+/// The flows to kill, the biggest first, until the memory is back under `limit`.
+/// None when the flows are small beside the rest of the container: the server
+/// itself is growing, and killing them one by one would not stop it.
+fn victims(groups: &[Group], used: u64, limit: u64) -> Vec<(u32, u64)> {
+    // A killed process takes a moment to give its memory back: count it first.
+    let leaving: u64 = groups.iter().filter(|g| g.killed).map(|g| g.size).sum();
+    let mut excess = used.saturating_sub(limit).saturating_sub(leaving);
+    let mut live: Vec<&Group> = groups.iter().filter(|g| !g.killed).collect();
+    live.sort_by_key(|g| std::cmp::Reverse(g.size));
+    let total: u64 = live.iter().map(|g| g.size).sum();
+    let biggest = live.first().map_or(0, |g| g.size);
+    if total < used / 2 && biggest < limit / 10 {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for g in live {
+        if excess == 0 {
+            break;
+        }
+        excess = excess.saturating_sub(g.size);
+        out.push((g.pid, g.size));
+    }
+    out
 }
 
 /// Number after `name` in a `/proc` or cgroup file.
@@ -484,7 +544,54 @@ fn field(text: &str, name: &str) -> Option<u64> {
 
 #[cfg(test)]
 mod tests {
-    use super::field;
+    use super::{field, victims, Group};
+
+    fn groups(sizes: &[(u64, bool)]) -> Vec<Group> {
+        let group = |(i, (size, killed)): (usize, &(u64, bool))| Group {
+            pid: i as u32 + 1,
+            size: *size,
+            killed: *killed,
+        };
+        sizes.iter().enumerate().map(group).collect()
+    }
+
+    #[test]
+    fn the_flow_that_fills_the_worker_is_killed_alone() {
+        let flows = groups(&[(5, false), (60, false), (10, false)]);
+        assert_eq!(victims(&flows, 90, 85), [(2, 60)]);
+        // Already killed, its memory not back yet: nobody else pays for it.
+        let flows = groups(&[(5, false), (60, true), (10, false)]);
+        assert_eq!(victims(&flows, 90, 85), []);
+    }
+
+    #[test]
+    fn small_flows_do_not_pay_for_the_server() {
+        let flows = groups(&[(5, false), (3, false)]);
+        assert_eq!(victims(&flows, 90, 85), []);
+        // Many small ones that fill the worker together do.
+        let flows = groups(&[(7, false); 12]);
+        assert_eq!(victims(&flows, 95, 85).len(), 2);
+    }
+
+    /// A function of the flow holds its memory in a child of its process.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_memory_of_a_flow_counts_its_children() {
+        use std::os::unix::process::CommandExt;
+        let mut leader = std::process::Command::new("sh")
+            .args(["-c", "sleep 30 & sleep 30 & wait"])
+            .process_group(0)
+            .spawn()
+            .unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        let pid = leader.id();
+        let status = std::fs::read_to_string(format!("/proc/{pid}/status")).unwrap();
+        let alone = field(&status, "RssAnon:").unwrap() * 1024;
+        let all = super::group_sizes(&[(pid, false)].into())[0].size;
+        unsafe { libc::kill(-(pid as libc::pid_t), libc::SIGKILL) };
+        leader.wait().unwrap();
+        assert!(all > alone, "{all} {alone}");
+    }
 
     #[test]
     fn field_reads_proc_and_cgroup_files() {

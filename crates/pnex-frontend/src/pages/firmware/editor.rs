@@ -11,7 +11,7 @@ use crate::api;
 use crate::components::code_editing::CodeLang;
 use crate::components::code_highlight::{AreaHandle, FunctionCodeEditor, LineMark, MarkSeverity};
 use crate::components::editor_shell::{
-    Chip, EditorDock, EditorShell, EditorStatus, LogView, StatusTone,
+    Chip, ConflictDialog, EditorDock, EditorShell, EditorStatus, LogView, StatusTone,
 };
 use crate::components::icons;
 use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM};
@@ -32,7 +32,7 @@ enum Panel {
 /// Editor of one project in the common shell: name, `main.cpp`, catalog libraries, revisions,
 /// compile-only check (its output in the bottom dock). Remounted by `key`. The server truth replaces the
 /// local fields from the detail the API returns (initial GET, PATCH
-/// response, re-GET after a 409) — never from a refetching resource, whose
+/// response, re-GET the author asks for after a 409) — never from a refetching resource, whose
 /// stale value would be applied as the new state.
 #[component]
 pub(super) fn FirmwareEditor(project_id: i64, can_write: bool, on_back: Callback<()>) -> Element {
@@ -113,40 +113,52 @@ pub(super) fn FirmwareEditor(project_id: i64, can_write: bool, on_back: Callback
 
     // Save (new revision when content changed), optionally chained with a
     // check — « Verify » always compiles the saved revision.
-    let mut save = move |then_check: bool| {
+    // `overwrite`: the author keeps their version over the one saved meanwhile; it goes whole.
+    let mut conflict = use_signal(|| None::<bool>);
+    let mut save = move |then_check: bool, overwrite: bool| {
         let Some(base) = loaded() else { return };
-        if !dirty {
+        if !dirty && !overwrite {
             if then_check {
                 run_check();
             }
             return;
         }
-        let params = SaveFirmwareRevision {
+        let sent = (name(), code(), libs());
+        let mut params = SaveFirmwareRevision {
             expected_revision_number: base.current_revision_number,
-            main_cpp: (code() != base.main_cpp).then(&*code),
-            lib_deps: (libs() != base.lib_deps).then(&*libs),
-            name: (name().trim() != base.name).then(|| name().trim().to_string()),
+            main_cpp: (overwrite || code() != base.main_cpp).then(&*code),
+            lib_deps: (overwrite || libs() != base.lib_deps).then(&*libs),
+            name: (overwrite || name().trim() != base.name).then(|| name().trim().to_string()),
             description: None,
             note: None,
         };
         saving.set(true);
         spawn(async move {
+            if overwrite {
+                match api::firmware::detail(project_id).await {
+                    Ok(now) => params.expected_revision_number = now.current_revision_number,
+                    Err(err) => {
+                        toasts::error(err);
+                        saving.set(false);
+                        return;
+                    }
+                }
+            }
             match api::firmware::save(project_id, params).await {
                 Ok(fresh) => {
                     violations.set(Vec::new());
                     toasts::success("toast-firmware-saved");
-                    apply(fresh);
+                    // What was typed while it saved stays on screen, still to save.
+                    if (name(), code(), libs()) == sent {
+                        apply(fresh);
+                    } else {
+                        loaded.set(Some(fresh));
+                    }
                     if then_check {
                         run_check();
                     }
                 }
-                Err(err) if err.status == Some(409) => {
-                    // Someone saved first: reload the server truth.
-                    toasts::error(err);
-                    if let Ok(fresh) = api::firmware::detail(project_id).await {
-                        apply(fresh);
-                    }
-                }
+                Err(err) if err.is_version_conflict() => conflict.set(Some(then_check)),
                 Err(err) => {
                     let found = api::firmware::source_violations(&err);
                     if !found.is_empty() {
@@ -230,7 +242,7 @@ pub(super) fn FirmwareEditor(project_id: i64, can_write: bool, on_back: Callback
                 button {
                     class: BTN_SECONDARY_SM,
                     disabled: checking() || saving() || (dirty && !can_write),
-                    onclick: move |_| save(true),
+                    onclick: move |_| save(true, false),
                     icons::CheckCircle { class: "h-4 w-4" }
                     if dirty {
                         {t!("firmware-save-and-verify")}
@@ -242,7 +254,7 @@ pub(super) fn FirmwareEditor(project_id: i64, can_write: bool, on_back: Callback
                     button {
                         class: BTN_PRIMARY_SM,
                         disabled: !dirty || saving(),
-                        onclick: move |_| save(false),
+                        onclick: move |_| save(false, false),
                         icons::Save { class: "h-4 w-4" }
                         {t!("firmware-save")}
                     }
@@ -290,6 +302,24 @@ pub(super) fn FirmwareEditor(project_id: i64, can_write: bool, on_back: Callback
                     }
                 }
             },
+        }
+        if let Some(then_check) = conflict() {
+            ConflictDialog {
+                on_reload: move |_| {
+                    conflict.set(None);
+                    spawn(async move {
+                        match api::firmware::detail(project_id).await {
+                            Ok(fresh) => apply(fresh),
+                            Err(err) => toasts::error(err),
+                        }
+                    });
+                },
+                on_overwrite: move |_| {
+                    conflict.set(None);
+                    save(then_check, true);
+                },
+                on_close: move |_| conflict.set(None),
+            }
         }
         match panel() {
             Some(Panel::Libs) => rsx! {

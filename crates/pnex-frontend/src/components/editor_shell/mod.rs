@@ -18,11 +18,13 @@ use dioxus_i18n::t;
 
 use crate::components::icons;
 
+pub mod conflict;
 pub mod dock;
 pub mod floating_panel;
 pub mod inspector;
 pub mod palette;
 
+pub use conflict::ConflictDialog;
 pub use dock::{EditorDock, LogView};
 pub use inspector::InspectorPanel;
 pub use palette::{PaletteIcon, PaletteItem, PalettePopover};

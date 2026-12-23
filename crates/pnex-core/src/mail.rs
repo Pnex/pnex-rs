@@ -856,14 +856,6 @@ fn forward_date(raw: &str) -> Option<String> {
         .map(|d| d.to_rfc3339())
 }
 
-/// The original sender, date and subject of a forward written in the text
-/// of the message (`trusted` is decided by the caller). `None` when the
-/// text holds no forward block, or the subject is no forward and no marker
-/// line opens one.
-pub fn parse_forward_block(subject: &str, text: &str) -> Option<MailForward> {
-    parse_forward_chain(subject, text).into_iter().next()
-}
-
 /// Hops of a forward chain at most (a forward of a forward…).
 pub const FORWARD_HOPS_MAX: usize = 10;
 
@@ -1227,6 +1219,8 @@ mod tests {
 
     #[test]
     fn forwards_are_read_from_gmail_outlook_and_apple() {
+        let parse_forward_block =
+            |subject, text| parse_forward_chain(subject, text).into_iter().next();
         let gmail = "Voir ci-dessous\n\n---------- Forwarded message ---------\nFrom: Élodie Martin <elodie@acme.fr>\nDate: Mon, 26 Oct 2026 at 09:12\nSubject: Devis ligne 3\nTo: <bob@example.com>\n\nBonjour";
         let f = parse_forward_block("Fwd: Devis ligne 3", gmail).unwrap();
         assert_eq!(f.from.address, "elodie@acme.fr");

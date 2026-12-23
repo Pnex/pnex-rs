@@ -169,6 +169,8 @@ pub(super) struct Ws {
     /// Graph positions and Story choices the team saved (K31, D1134); None
     /// until read.
     pub layout: Signal<Option<CaseLayout>>,
+    /// The saved layout was read: a save sends all of it, so never before.
+    pub layout_read: Signal<bool>,
     pub can_write: bool,
 }
 
@@ -193,6 +195,10 @@ impl Ws {
         layout.set(Some(next.clone()));
         // A reader rearranges for themselves: nothing is saved.
         if !self.can_write {
+            return;
+        }
+        if !*self.layout_read.peek() {
+            toasts::error("cw-layout-unread");
             return;
         }
         let id = self.id();
@@ -497,6 +503,7 @@ fn CaseWorkspaceOf(id: String) -> Element {
         add_open: use_signal(|| false),
         map_list: use_signal(|| true),
         layout: use_signal(|| None),
+        layout_read: use_signal(|| false),
         can_write: crate::state::access::can("cases:write"),
         reads: use_signal(Vec::new),
         read_open: use_signal(|| None),
@@ -509,11 +516,20 @@ fn CaseWorkspaceOf(id: String) -> Element {
     let first_id = id.clone();
     let layout_id = id.clone();
     use_hook(move || {
-        let mut layout = ws.layout;
+        let (mut layout, mut layout_read) = (ws.layout, ws.layout_read);
         spawn(async move {
-            layout.set(Some(
-                api::cases::layout(&layout_id).await.unwrap_or_default(),
-            ));
+            match api::cases::layout(&layout_id).await {
+                Ok(l) => {
+                    layout.set(Some(l));
+                    layout_read.set(true);
+                }
+                // The views still draw, on the automatic layout; nothing is saved over the team's.
+                Err(e) => {
+                    toasts::error(e);
+                    toasts::error("cw-layout-unread");
+                    layout.set(Some(CaseLayout::default()));
+                }
+            }
         });
     });
     use_hook(move || {

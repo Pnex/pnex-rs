@@ -2533,13 +2533,25 @@ async fn chains(
 /// an org installed, when its last run is older than its schedule. It waits
 /// while a pipeline upstream is due itself or failed its last run: that one
 /// runs first, and a failure never feeds the steps after it.
+///
+/// The runs go on in `runs` once the pass is over: a long one does not hold the next pass,
+/// which starts what became due since.
 pub async fn sweep(
     ctx: &AppContext,
-    transport: &impl Transport,
+    runs: &mut Runs,
     now: DateTime<Utc>,
 ) -> Result<(), DatasetError> {
     let store = datasets::store_of(&ctx.config)?;
-    let mut ready = Vec::new();
+    while let Some(done) = runs.tasks.try_join_next_with_id() {
+        let id = match done {
+            Ok((id, ())) => id,
+            Err(e) => {
+                tracing::error!(error = %e, "pipeline scheduled run");
+                e.id()
+            }
+        };
+        runs.going.remove(&id);
+    }
     for sp in shipped() {
         if sp.doc.schedule.is_none() {
             continue;
@@ -2555,6 +2567,13 @@ pub async fn sweep(
             .filter_map(|r| r.try_get("", "org_id").ok())
             .collect();
         'org: for org in orgs {
+            if runs
+                .going
+                .values()
+                .any(|(o, id)| *o == org && *id == sp.id())
+            {
+                continue;
+            }
             if !due(&ctx.db, org, sp, now, true).await? {
                 continue;
             }
@@ -2572,46 +2591,63 @@ pub async fn sweep(
                     continue 'org;
                 }
             }
-            ready.push((org, sp));
+            let (ctx, store, turns) = (ctx.clone(), store.clone(), runs.turns.clone());
+            let task = runs.tasks.spawn(async move {
+                // Each org's cap and each pipeline's admit the run too (D1086).
+                let _turn = turns.acquire_owned().await;
+                scheduled(&ctx, &store, org, sp, now).await;
+            });
+            runs.going.insert(task.id(), (org, sp.id()));
         }
     }
-    // The runs go together; each org's cap and each pipeline's admit them (D1086).
-    use futures_util::StreamExt;
-    futures_util::stream::iter(ready)
-        .for_each_concurrent(SWEEP_RUNS, |(org, sp)| {
-            let store = &store;
-            async move {
-                // The pass waits on earlier runs: another server may have run it since.
-                match due(&ctx.db, org, sp, now, true).await {
-                    Ok(true) => {}
-                    Ok(false) => return,
-                    Err(e) => {
-                        tracing::warn!(org, pipeline = %sp.id(), code = e.code(), "pipeline due check");
-                        return;
-                    }
-                }
-                let out = run_with(
-                    Some(ctx),
-                    &ctx.db,
-                    store,
-                    org,
-                    sp,
-                    transport,
-                    now,
-                    None,
-                    Duration::ZERO,
-                )
-                .await;
-                if let Err(e) = out {
-                    tracing::warn!(org, pipeline = %sp.id(), error = %e, "pipeline scheduled run");
-                }
-            }
-        })
-        .await;
     Ok(())
 }
 
-/// Runs one scheduler pass starts at once on this server, every org together.
+async fn scheduled(ctx: &AppContext, store: &S3Store, org: i64, sp: &Shipped, now: DateTime<Utc>) {
+    // The run waited for its turn: another server may have done it since.
+    match due(&ctx.db, org, sp, now, true).await {
+        Ok(true) => {}
+        Ok(false) => return,
+        Err(e) => {
+            tracing::warn!(org, pipeline = %sp.id(), code = e.code(), "pipeline due check");
+            return;
+        }
+    }
+    let out = run_with(
+        Some(ctx),
+        &ctx.db,
+        store,
+        org,
+        sp,
+        &HttpTransport,
+        now,
+        None,
+        Duration::ZERO,
+    )
+    .await;
+    if let Err(e) = out {
+        tracing::warn!(org, pipeline = %sp.id(), error = %e, "pipeline scheduled run");
+    }
+}
+
+/// The scheduled runs under way on this server.
+pub struct Runs {
+    pub tasks: tokio::task::JoinSet<()>,
+    going: std::collections::HashMap<tokio::task::Id, (i64, String)>,
+    turns: std::sync::Arc<tokio::sync::Semaphore>,
+}
+
+impl Default for Runs {
+    fn default() -> Self {
+        Self {
+            tasks: Default::default(),
+            going: Default::default(),
+            turns: std::sync::Arc::new(tokio::sync::Semaphore::new(SWEEP_RUNS)),
+        }
+    }
+}
+
+/// Scheduled runs at once on this server, every org together.
 const SWEEP_RUNS: usize = 16;
 
 /// The scheduler, once a minute.
@@ -2619,15 +2655,19 @@ pub fn spawn(ctx: &AppContext) {
     let ctx = ctx.clone();
     tokio::spawn(async move {
         let mut tick = tokio::time::interval(Duration::from_secs(60));
+        let mut runs = Runs::default();
         for pass in (0..60u32).cycle() {
             tick.tick().await;
-            if let Err(e) = sweep(&ctx, &HttpTransport, Utc::now()).await {
+            if let Err(e) = sweep(&ctx, &mut runs, Utc::now()).await {
                 tracing::warn!(code = e.code(), "pipeline scheduler pass stopped");
             }
-            // The run journal keeps its retention, checked once an hour.
+            // The run journals keep their retention, checked once an hour.
             if pass == 0 {
                 if let Err(e) = super::observe::purge(&ctx.db).await {
                     tracing::warn!(error = %e, "pipeline run journal purge");
+                }
+                if let Err(e) = crate::services::flow_runs::purge(&ctx.db).await {
+                    tracing::warn!(error = %e, "exposed flow run purge");
                 }
             }
         }

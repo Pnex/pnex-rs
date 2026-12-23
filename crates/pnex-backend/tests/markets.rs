@@ -512,7 +512,6 @@ async fn prices_with_a_vault_key_and_the_reaction_to_a_filing() {
         }
         // The key's host is the shipped pipeline's own (pipelines.md D942):
         // no address an org edits can carry it elsewhere.
-        pnex_backend::services::markets::allow_test_host(&base);
         pnex_backend::services::pipeline_engine::store::route_for_tests("stats.bis.org", &base);
 
         // No key in the vault: refused, with a code the UI can explain.
@@ -1326,7 +1325,6 @@ async fn verified_events_confirm_leads_and_reach_the_map() {
         assert_eq!(st, 200, "{r}");
         let seen = Arc::new(Mutex::new(Vec::new()));
         let base = mock_conflicts(seen.clone()).await;
-        pnex_backend::services::markets::allow_test_host(&base);
         for host in [
             "https://ucdpapi.pcr.uu.se",
             "https://ucdp.uu.se",
@@ -1779,7 +1777,6 @@ async fn exhibit_21_subsidiaries_become_organizations() {
                 }),
             );
         tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
-        pnex_backend::services::markets::allow_test_host(&base);
 
         let (st, parent) = api
             .call(
@@ -2000,7 +1997,6 @@ async fn fred_first_releases_date_the_moves() {
         );
         tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
         pnex_backend::services::pipeline_engine::store::route_for_tests("api.stlouisfed.org", &base);
-        pnex_backend::services::markets::allow_test_host(&base);
         let name = "Watched series first releases (ALFRED)";
 
         let r = api.run(name).await;
@@ -2582,7 +2578,6 @@ END:VCALENDAR\r\n".to_string())
                 }),
             );
         tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
-        pnex_backend::services::markets::allow_test_host(&base);
 
         // Calendars: one range per release and decision, in the org's calendar.
         for host in ["www.bls.gov", "www.federalreserve.gov", "www.ecb.europa.eu"] {
@@ -2722,7 +2717,6 @@ async fn open_prices_give_one_series_per_shop() {
             }),
         );
         tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
-        pnex_backend::services::markets::allow_test_host(&base);
         pnex_backend::services::pipeline_engine::store::route_for_tests("prices.openfoodfacts.org", &base);
         let r = api.run("Product prices (Open Prices)").await;
         assert_eq!(r["state"], "done", "{r}");
@@ -2872,7 +2866,9 @@ async fn bulk_files_become_tables() {
         ))
         .await
         .unwrap();
-        store::sweep(&ctx, &store::HttpTransport, now).await.unwrap();
+        let mut runs = store::Runs::default();
+        store::sweep(&ctx, &mut runs, now).await.unwrap();
+        while runs.tasks.join_next().await.is_some() {}
         assert!(item().await.is_empty(), "no quota set: nothing asked");
         db.execute_raw(Statement::from_string(
             sea_orm::DatabaseBackend::Postgres,
@@ -2883,7 +2879,8 @@ async fn bulk_files_become_tables() {
         ))
         .await
         .unwrap();
-        store::sweep(&ctx, &store::HttpTransport, now).await.unwrap();
+        store::sweep(&ctx, &mut runs, now).await.unwrap();
+        while runs.tasks.join_next().await.is_some() {}
         assert_eq!(item().await, ["2026-11-01:done:3"], "two parts read as one tar");
         let tables = count(
             &db,

@@ -26,6 +26,9 @@ pub fn Shell() -> Element {
         SessionState::LoggedOut => rsx! {
             crate::pages::login::Login {}
         },
+        SessionState::BootFailed { error } => rsx! {
+            crate::pages::gate::BootFailed { message: crate::api::error_i18n::localize(&error) }
+        },
         SessionState::Authenticated { .. } => rsx! {
             ShellContent {}
             AssistantPanel {}

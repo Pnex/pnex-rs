@@ -4,7 +4,7 @@ title: Outposts (reading a private source, by named reads only)
 kind: feature
 pages: /outposts, /outposts/:id
 nodes: outpost_read
-err_codes: outpost-not-found, outpost-approval-required, outpost-environment-taken, outpost-environment-mismatch, outpost-code-invalid, outpost-csr-invalid, outpost-unauthorized, outpost-series-no-table, outpost-series-limit
+err_codes: outpost-not-found, outpost-offline, outpost-read-unknown, outpost-read-params, outpost-approval-required, outpost-environment-taken, outpost-environment-mismatch, outpost-code-invalid, outpost-csr-invalid, outpost-unauthorized, outpost-series-no-table, outpost-series-limit
 tools: list_outpost_reads, ask_outpost_read, case_outpost_reads
 tags: outpost, private source, enrolment code, policy, PostgreSQL, S3, Redis, Kubernetes, Docker, VM, named read, audit, revoke
 ---

@@ -49,7 +49,7 @@ pub struct Config {
     pub s3_path_style: bool,
     pub limits: Limits,
     /// Kinds of steps this deployment takes, `question` for the queries of people
-    /// and flows (pipelines.md D1306); all of them when empty.
+    /// and flows (large-volume.md D1306); all of them when empty.
     pub kinds: Vec<String>,
     /// Longest `sql` or `call` step.
     pub transform_timeout: Duration,
@@ -80,7 +80,7 @@ impl Config {
             s3_secret_key: need("PNEX_S3_SECRET_KEY")?,
             s3_path_style: env_or("PNEX_S3_PATH_STYLE", true),
             limits: Limits {
-                // §9.7 bis: a pod of 4 GB, the pool at 75 %.
+                // pipelines.md §3.8: a pod of 4 GB, the pool at 75 %.
                 memory_bytes: env_or("PNEX_PIPELINE_MEMORY_MB", 3072usize) * 1024 * 1024,
                 partitions: env_or("PNEX_PIPELINE_PARTITIONS", 4usize),
                 spill_dir: env_or(
@@ -272,7 +272,7 @@ impl Worker {
         Ok(true)
     }
 
-    /// A killed run leaves its spill files (§9.7 bis). One run at a time per
+    /// A killed run leaves its spill files (pipelines.md §3.8). One run at a time per
     /// process, so whatever is here is dead.
     fn empty_spill_dir(&self) {
         let dir: &PathBuf = &self.config.limits.spill_dir;

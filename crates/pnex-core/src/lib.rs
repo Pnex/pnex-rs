@@ -375,6 +375,20 @@ pub struct OrgId(pub i64);
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct DeviceId(pub i64);
 
+/// Percent-encoding of a value in a URL or a form (unreserved characters kept).
+pub fn urlencode(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    for byte in value.bytes() {
+        match byte {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(byte as char);
+            }
+            _ => out.push_str(&format!("%{byte:02X}")),
+        }
+    }
+    out
+}
+
 /// Memory limit of the container in bytes (cgroup v2), `None` without one.
 pub fn container_memory_max() -> Option<u64> {
     std::fs::read_to_string("/sys/fs/cgroup/memory.max")

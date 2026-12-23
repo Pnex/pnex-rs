@@ -264,6 +264,7 @@ mod m20261222_000279_geo_provider_auth;
 mod m20261222_000280_flow_runs;
 mod m20261222_000281_flow_run_waits;
 mod m20261223_000282_flow_run_acts_as;
+mod m20261223_000283_flow_run_callbacks;
 
 pub struct Migrator;
 
@@ -524,6 +525,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261222_000280_flow_runs::Migration),
             Box::new(m20261222_000281_flow_run_waits::Migration),
             Box::new(m20261223_000282_flow_run_acts_as::Migration),
+            Box::new(m20261223_000283_flow_run_callbacks::Migration),
         ]
     }
 }

@@ -64,3 +64,61 @@ Code : `55b6af49`, en mode release. VM dédiée : 16 vCPU, 32 Go de mémoire, 2,
 - Après l'arrêt brutal du worker, le run reprend et donne le même nombre de lignes.
 - Le débit total est de 27 Mo/s à 75 Go. Le débit de la collecte varie : Scaleway reçoit environ 150 Mo/s, puis met 20 à 40 s à confirmer une partie. La fenêtre TCP du serveur S3 est alors pleine. La collecte envoie une partie à la fois : chaque attente l'arrête.
 - Non joués : 750 Go, source sans `Range`, source en gzip, coupure du réseau, arrêt du serveur, petites archives (GDELT), phase B sur RustFS, essai de référence sur le code d'avant GV1.
+
+## Protocole du banc GV0
+
+Ce protocole vient de `pipelines.md` §7 (déplacé le 2026-12-23).
+
+Le worker a 4 Go de mémoire et 20 Go d'`emptyDir` (`PNEX_PIPELINE_SPILL_MAX_GB` à 20, car son défaut est 50). Le build, la stack et le banc tournent sur une VM dédiée, jamais sur le poste de Shan (choix de Shan, 2026-12-15).
+
+| Élément | Valeur | Raison |
+|---|---|---|
+| Processeur | 16 vCPU | Build et worker en parallèle |
+| Mémoire | 32 Go | `scripts/guarded.sh` réserve 16 Go et refuse un build sous 8 Go |
+| Disque | 3 To, SSD | Sert les deux phases. La phase A seule demande 1 To |
+| Emplacement | Même région que le bucket de la phase A | Sinon le banc mesure le réseau, pas PNeX |
+| Système | Linux avec systemd, Docker | `scripts/guarded.sh` crée un scope systemd |
+
+| Phase | Stockage S3 | Place | Ce qu'elle prouve |
+|---|---|---|---|
+| A, en premier | Object Storage de Scaleway, un bucket dédié | VM : fichier source et débordement. Bucket : 1,3 To environ à 750 Go | Le moteur tient le volume sur un S3 réel, avec ses vraies limites d'envoi |
+| B | RustFS sur la VM | VM : 2 To environ | Le stockage livré avec PNeX tient le même volume (Q-O5) |
+
+Préparation de la phase A :
+
+1. Créez des clés S3 limitées au bucket du banc. Ne les mettez jamais dans le dépôt.
+2. Videz le bucket après chaque essai.
+
+Le test `crates/pnex-backend/tests/large_volume.rs` joue l'essai complet à la taille demandée. Il fabrique le CSV à la volée, sans le garder sur disque. Il refuse un résultat faux et affiche les pics de mémoire :
+
+```bash
+docker compose up -d postgres valkey rustfs rustfs-init   # la stack de test
+scripts/guarded.sh cargo build --release -p pnex-pipeline-worker
+export TEST_DATABASE_URL=postgres://pnex:pnex@localhost:5432/pnex_test
+export PNEX_WORKER_BIN=$PWD/target/release/pnex-pipeline-worker
+export PNEX_PIPELINE_SPILL_MAX_GB=20
+# Phase A seulement. Les clés viennent de la console S3, limitées à ce bucket.
+export PNEX_BENCH_S3_ENDPOINT=… PNEX_BENCH_S3_REGION=… PNEX_BENCH_S3_BUCKET=…
+export PNEX_BENCH_S3_ACCESS_KEY=… PNEX_BENCH_S3_SECRET_KEY=…
+PNEX_TRIAL_MB=7500,75000,750000 scripts/guarded.sh cargo test --release -p pnex-backend \
+  --test large_volume -- --ignored --nocapture
+```
+
+Essais :
+
+1. Lancez le test aux trois tailles : 7,5 Go, 75 Go et 750 Go.
+2. Refaites l'essai à 7,5 Go avec une source sans `Range`, puis en gzip.
+3. Mesurez le pic de mémoire, le pic de disque et la durée, pour la collecte, la lecture et un `GROUP BY`.
+4. Refaites l'essai à 7,5 Go avec `PNEX_TRIAL_EVERY_ROW=1`. Ce regroupement crée un groupe par ligne et déborde sur disque.
+5. Coupez le réseau, puis arrêtez le pod, au milieu de chaque phase. Comparez le résultat à celui d'un essai sans coupure.
+6. Refaites l'essai sur une source à beaucoup de petites archives (GDELT), pour `unpack` et les tranches groupées.
+
+Le banc réussit si le pic de mémoire et le pic de disque ne montent pas entre les trois tailles.
+
+Un regroupement avec un groupe par ligne fait exception : son débordement suit la taille du fichier. Il fait 0,76 fois le CSV dans les essais locaux. Avec 20 Go de débordement, cette forme s'arrête donc vers 25 Go de CSV. Le calcul réparti (GV6) ou un disque plus grand lève cette limite.
+
+Un essai du code d'avant GV1 (`main` au 2026-12-15), à 3 Go, sert de référence : ce code refuse un CSV de plus de 4 Go. Le rapport va dans `docs/journal/`.
+
+**Attention :** en phase B, l'essai à 750 Go demande 2 To environ sur le disque de la VM. Vérifiez la place avant de le lancer, et purgez l'essai précédent.
+
+Constat du banc : la collecte envoie une partie à la fois. Une confirmation lente du stockage S3 l'arrête. Plusieurs envois en parallèle lèvent cette limite, au prix de 64 Mio de mémoire par partie.

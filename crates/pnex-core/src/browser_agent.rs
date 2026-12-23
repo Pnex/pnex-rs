@@ -289,19 +289,9 @@ pub enum ProfileRefusal {
     NotProfile,
 }
 
-/// Lease target of a profile capture: the network's tab (D255).
-pub fn profile_target(network: &str, canonical: &str) -> String {
-    format!("{network}:profile:{canonical}")
-}
-
 /// Most employee list captures per org over 24 h (D779). Compiled: an org
 /// can only ask fewer.
 pub const PEOPLE_CAPTURES_PER_DAY: i64 = 10;
-
-/// Lease target of an employee list capture: the LinkedIn tab (D255).
-pub fn people_target(canonical: &str) -> String {
-    format!("linkedin:people:{canonical}")
-}
 
 /// Most connections explorations per org over 24 h (D977). Compiled: an
 /// org can only ask fewer.
@@ -1638,14 +1628,5 @@ mod tests {
         };
         assert_eq!(fp.default_name(), "Chrome · Linux");
         assert_eq!(AgentFingerprint::default().default_name(), "Browser agent");
-    }
-
-    // Which addresses are profiles is the packs' (D951): tested in the backend.
-    #[test]
-    fn a_capture_leases_its_network_tab() {
-        let target = profile_target("linkedin", "https://www.linkedin.com/in/jane");
-        assert_eq!(platform_of(&target), "linkedin");
-        let target = people_target("https://www.linkedin.com/company/acme/people/");
-        assert_eq!(platform_of(&target), "linkedin");
     }
 }

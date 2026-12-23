@@ -872,6 +872,20 @@ async fn a_validator_agent_decides_a_step_of_a_process() {
         assert_eq!((s, &r["status"]), (200, &json!("accepted")), "{r}");
         assert_eq!(value(&p, "status").await, "ready");
 
+        // Its run was stopped: nothing answers, so a person decides.
+        let p = ask(json!({ "status": "ready" })).await;
+        let stopped = validation(&ctx.db, &p).await["run_id"].as_str().unwrap().to_string();
+        ctx.db
+            .execute_unprepared(&format!(
+                "UPDATE runner_jobs SET state = 'failed', finished_at = now() - interval '3 minutes' \
+                 WHERE id = (SELECT job_id FROM agent_runs WHERE id::text = '{stopped}')"
+            ))
+            .await
+            .unwrap();
+        hand_waiting(&ctx).await.unwrap();
+        let (s, r) = accept(&p).await;
+        assert_eq!((s, &r["status"]), (200, &json!("accepted")), "{r}");
+
         // Another change of the same request asks for one person: the agent alone is not enough.
         let p = read(ask(json!({ "status": "ready", "checked": "ready" })).await, "ACCEPT\nFine.").await;
         assert_eq!((&p["status"], p["approval"].as_array().unwrap().len()), (&json!("proposed"), 2), "{p}");

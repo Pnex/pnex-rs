@@ -117,20 +117,6 @@ struct Candidate {
     hit: SearchHit,
 }
 
-/// Escape LIKE wildcards so user `%`, `_` and `\` stay literal. Paired with
-/// `LikeExpr::escape('\\')`. The pattern is a bind parameter;
-/// this is about wildcard semantics, not injection.
-fn escape_like(term: &str) -> String {
-    let mut out = String::with_capacity(term.len() + 8);
-    for c in term.chars() {
-        if matches!(c, '\\' | '%' | '_') {
-            out.push(LIKE_ESCAPE);
-        }
-        out.push(c);
-    }
-    out
-}
-
 /// Case- and accent-insensitive containment on one column ("elodie"
 /// finds "Élodie", crm.md D447): the column folded by the shared table,
 /// `LIKE pattern ESCAPE '\'`, the pattern folded by [`search_tokens`].
@@ -194,7 +180,7 @@ struct Mask {
     types: Vec<String>,
     /// Marked objects the caller is not cleared for.
     objects: Vec<uuid::Uuid>,
-    /// The rows the caller reads of a type under a policy (ontology.md D1442).
+    /// The rows the caller reads of a type under a policy (ontology-evolution.md D1442).
     rows: Vec<RowRule>,
 }
 
@@ -787,7 +773,7 @@ async fn search(
     let prefix_token = tokens.first().map(String::as_str).unwrap_or("");
     let patterns: Vec<String> = tokens
         .iter()
-        .map(|t| format!("%{}%", escape_like(t)))
+        .map(|t| format!("%{}%", pnex_core::fold::escape_like(t)))
         .collect();
     let candidate_limit = (take as u64 * OVERSHOOT).clamp(6, 30);
     let org_id = org.org.id;

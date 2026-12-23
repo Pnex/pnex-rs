@@ -1,4 +1,4 @@
-//! Files and tables of a run (pipelines.md D935, §3.18). A body is in memory
+//! Files and tables of a run (pipelines.md D935, large-volume.md §3.18). A body is in memory
 //! while small, else objects of the store: nothing goes to the server's disk.
 //! A file goes with the last row that holds it.
 

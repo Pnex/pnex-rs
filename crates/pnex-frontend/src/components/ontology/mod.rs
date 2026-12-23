@@ -244,12 +244,21 @@ pub fn icon_of(def: &ObjectTypeDef) -> String {
     }
 }
 
+/// `YYYY-MM-DDTHH:MM` in UTC, as a datetime-local input takes it; an offset is converted,
+/// never just cut off.
+pub fn utc_minute(rfc3339: &str) -> String {
+    match chrono::DateTime::parse_from_rfc3339(rfc3339) {
+        Ok(t) => t
+            .with_timezone(&chrono::Utc)
+            .format("%Y-%m-%dT%H:%M")
+            .to_string(),
+        Err(_) => rfc3339.get(..16).unwrap_or_default().to_string(),
+    }
+}
+
 /// Short date-time for tables (`YYYY-MM-DD HH:MM`, UTC).
 pub fn short_time(rfc3339: &str) -> String {
-    rfc3339
-        .get(..16)
-        .map(|s| s.replace('T', " "))
-        .unwrap_or_default()
+    utc_minute(rfc3339).replace('T', " ")
 }
 
 /// Dot classes of a property colour token (D339); unknown → gray.
@@ -439,5 +448,15 @@ mod tests {
     #[test]
     fn short_time_drops_seconds_and_zone() {
         assert_eq!(short_time("2026-10-18T06:00:00Z"), "2026-10-18 06:00");
+    }
+
+    #[test]
+    fn a_time_with_an_offset_reads_in_utc() {
+        assert_eq!(utc_minute("2026-10-18T14:00:00+02:00"), "2026-10-18T12:00");
+        assert_eq!(utc_minute("2026-10-18T23:30:00-05:00"), "2026-10-19T04:30");
+        assert_eq!(utc_minute("2026-10-18T14:00:00.5Z"), "2026-10-18T14:00");
+        // Not a full date-time: cut as it is.
+        assert_eq!(utc_minute("2026-10-18T14:00"), "2026-10-18T14:00");
+        assert_eq!(utc_minute(""), "");
     }
 }

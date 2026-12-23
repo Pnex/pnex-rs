@@ -1,4 +1,4 @@
-//! The `connector` step (pipelines.md D352, D793, D795): one read of a
+//! The `connector` step (pipelines.md D352, connectors.md D793, D795): one read of a
 //! connector of the org, its result as CSV in a file of the run, for a
 //! `read`. The result is untrusted data. The text of an outside server stays
 //! in the logs: a failure carries codes only (R4).
@@ -899,7 +899,7 @@ async fn inbox(
         .as_deref()
         .and_then(|v| v.parse().ok())
         .unwrap_or(0);
-    // Calls past the retention go, read or not (pipelines.md D795).
+    // Calls past the retention go, read or not (connectors.md D795).
     let _ = db
         .execute_raw(stmt(
             "DELETE FROM connector_inbox WHERE connector_id = $1 \

@@ -5,7 +5,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use arrow_array::RecordBatch;
+use arrow_array::cast::AsArray;
+use arrow_array::{Array, RecordBatch};
 use arrow_cast::{cast_with_options, CastOptions};
 use arrow_schema::{ArrowError, DataType, Field, Fields, Schema as Arrow, SchemaRef, TimeUnit};
 use iceberg::spec::{ListType, NestedField, PrimitiveType, Schema, StructType, Type};
@@ -160,6 +161,36 @@ fn arrow_shape(t: &Type) -> DataType {
     bare(arrow_type(t))
 }
 
+/// Text one batch may hold once written out plain.
+const TEXT_MAX: usize = 64 * 1024 * 1024;
+
+/// The batch cut until the text of each part fits. A text read as a view is kept once
+/// however often it repeats, and [`conform`] copies it for each row: a file of a few KB
+/// can take GB, and a plain column holds 2 GB at most.
+pub fn parts(batch: RecordBatch) -> Vec<RecordBatch> {
+    let text: usize = batch
+        .columns()
+        .iter()
+        .filter_map(|c| {
+            let views = match c.data_type() {
+                DataType::Utf8View => c.as_string_view().views(),
+                DataType::BinaryView => c.as_binary_view().views(),
+                _ => return None,
+            };
+            // The low half of a view is its length.
+            Some(views.iter().map(|v| *v as u32 as usize).sum::<usize>())
+        })
+        .sum();
+    let rows = batch.num_rows();
+    if text <= TEXT_MAX || rows < 2 {
+        return vec![batch];
+    }
+    let half = rows / 2;
+    let mut out = parts(batch.slice(0, half));
+    out.extend(parts(batch.slice(half, rows - half)));
+    out
+}
+
 /// A batch with the columns of the table's files: same names in the same
 /// order, its values cast. A value the type does not hold is an error.
 pub fn conform(batch: &RecordBatch, to: &SchemaRef) -> Result<RecordBatch, ArrowError> {
@@ -179,6 +210,22 @@ pub fn conform(batch: &RecordBatch, to: &SchemaRef) -> Result<RecordBatch, Arrow
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_text_repeated_on_each_row_is_written_in_parts() {
+        let mut texts = arrow_array::builder::StringViewBuilder::new().with_deduplicate_strings();
+        let long = "x".repeat(300 * 1024);
+        (0..8192).for_each(|_| texts.append_value(&long));
+        let source = Arrow::new(vec![Field::new("t", DataType::Utf8View, true)]);
+        let batch = RecordBatch::try_new(Arc::new(source), vec![Arc::new(texts.finish())]).unwrap();
+        let table: SchemaRef = Arc::new(Arrow::new(vec![Field::new("t", DataType::Utf8, true)]));
+        let parts = parts(batch);
+        assert_eq!(parts.iter().map(RecordBatch::num_rows).sum::<usize>(), 8192);
+        for part in &parts {
+            assert!(part.num_rows() * long.len() <= TEXT_MAX);
+        }
+        assert!(conform(&parts[0], &table).is_ok());
+    }
 
     /// The zone of a table's instants is named: without the zones, the server could not
     /// show a cell of one (2026-12-16).

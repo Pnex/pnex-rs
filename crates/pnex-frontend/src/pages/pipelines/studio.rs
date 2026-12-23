@@ -264,8 +264,11 @@ pub fn PipelineStudio(id: String) -> Element {
             match api::pipelines::update(&id(), &text, expected).await {
                 Ok(p) => {
                     version.set(Some(p.version));
-                    yaml.set(p.document);
-                    dirty.set(false);
+                    // What was typed while it saved stays on screen, still to save.
+                    if *yaml.peek() == text {
+                        yaml.set(p.document);
+                        dirty.set(false);
+                    }
                     opened.set(None);
                     reload.with_mut(|n| *n += 1);
                 }
@@ -293,7 +296,12 @@ pub fn PipelineStudio(id: String) -> Element {
                             break;
                         }
                     }
-                    Err(_) => break,
+                    Err(e) if e.status == Some(404) => {
+                        build.set(None);
+                        break;
+                    }
+                    // The run goes on without us: ask again.
+                    Err(_) => {}
                 }
             }
         });

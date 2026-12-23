@@ -694,29 +694,23 @@ fn ObjectPanel(id: String, workspace: CaseWorkspace) -> Element {
 /// an empty amount removes it.
 #[component]
 fn AmountField(current: Option<Value>, disabled: bool, on_save: EventHandler<Value>) -> Element {
+    use crate::components::ontology::property_input::parse_amount;
     use pnex_core::ontology::schema::Money;
     let m = current.as_ref().and_then(Money::parse);
     let mut amount = use_signal(|| m.as_ref().map(|m| m.amount.to_string()).unwrap_or_default());
     let mut currency = use_signal(|| m.as_ref().map_or("EUR".to_string(), |m| m.currency.clone()));
     let mut estimated = use_signal(|| m.as_ref().is_some_and(|m| m.estimated));
     let commit = move || {
-        let raw = amount
-            .peek()
-            .trim()
-            .replace([' ', '\u{202f}'], "")
-            .replace(',', ".");
-        let v = if raw.is_empty() {
-            Value::Null
-        } else {
-            match raw.parse::<f64>() {
-                Ok(x) if x.is_finite() => Money {
-                    amount: x,
-                    currency: currency.peek().trim().to_uppercase(),
-                    estimated: *estimated.peek(),
-                }
-                .to_value(),
-                _ => return,
+        let v = match parse_amount(&amount.peek()) {
+            Ok(None) => Value::Null,
+            Ok(Some(x)) => Money {
+                amount: x,
+                currency: currency.peek().trim().to_uppercase(),
+                estimated: *estimated.peek(),
             }
+            .to_value(),
+            // Shown under the field; the saved amount stays.
+            Err(()) => return,
         };
         on_save.call(v);
     };
@@ -758,6 +752,9 @@ fn AmountField(current: Option<Value>, disabled: bool, on_save: EventHandler<Val
                     }
                     {t!("onto-money-estimated")}
                 }
+            }
+            if parse_amount(&amount()).is_err() {
+                p { class: "mt-1 text-xs text-alarm", role: "alert", {t!("err-invalid")} }
             }
         }
     }

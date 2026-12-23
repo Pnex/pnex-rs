@@ -1,4 +1,4 @@
-//! `pipeline_ask` flow node (pipelines.md D999, D1379): a flow asks a pipeline
+//! `pipeline_ask` flow node (pipelines.md D999, connectors.md D1379): a flow asks a pipeline
 //! for rows of its `asked` axis (D997), as a route does. serde-only,
 //! wasm32-safe.
 //!

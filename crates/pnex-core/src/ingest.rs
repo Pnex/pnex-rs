@@ -9,8 +9,6 @@ use serde_json::Value;
 pub const MANIFEST_MAX_BYTES: usize = 64 * 1024;
 /// Bytes one download or connector read keeps at most.
 pub const DOWNLOAD_MAX_BYTES: u64 = 500 * 1024 * 1024;
-/// Age after which a run's staging objects are purged.
-pub const STAGING_TTL_DAYS: i64 = 7;
 
 /// One journaled step of an import run (its run history).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

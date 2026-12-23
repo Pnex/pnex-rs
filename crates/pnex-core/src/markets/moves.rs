@@ -260,11 +260,6 @@ pub fn watched_series(raw: &str) -> Vec<WatchedSeries> {
         .collect()
 }
 
-/// Unique key of a move event: one per series, session and mode (D735).
-pub fn event_ref(code: &str, date: NaiveDate, mode: MoveMode) -> String {
-    format!("move:{code}:{date}:{}", mode.as_str())
-}
-
 /// How a series moved around `event`, in the event-study windows
 /// (`market_study::WINDOWS`), for a series without a benchmark (a macro
 /// series): the change from the session before the window to its last

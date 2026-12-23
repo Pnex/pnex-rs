@@ -11,6 +11,7 @@
 //! list). Invalid or out-of-range values fall back to the defaults
 //! silently, never a 400.
 
+pub(crate) use pnex_core::urlencode;
 use serde::Serialize;
 use std::collections::HashMap;
 
@@ -181,15 +182,8 @@ pub const LIKE_ESCAPE: char = '\\';
 /// semantics as [`rust_search_match`].
 pub fn sql_search_pattern(search: Option<&str>) -> Option<String> {
     let term = search.map(str::trim).filter(|s| !s.is_empty())?;
-    let mut out = String::from("%");
-    for c in term.to_lowercase().chars() {
-        if matches!(c, '\\' | '%' | '_') {
-            out.push(LIKE_ESCAPE);
-        }
-        out.push(c);
-    }
-    out.push('%');
-    Some(out)
+    let term = pnex_core::fold::escape_like(&term.to_lowercase());
+    Some(format!("%{term}%"))
 }
 
 /// Case-insensitive containment `lower(col) LIKE pattern ESCAPE '\'`.
@@ -310,20 +304,6 @@ pub fn paged<T: Serialize>(
     let (skip, take) = page.slice(all.len());
     let rows: Vec<T> = all.into_iter().skip(skip).take(take).collect();
     loco_rs::controller::format::json(envelope(path, filters, page, count, rows))
-}
-
-/// Minimal percent-encoding of filter values in the links.
-pub(crate) fn urlencode(value: &str) -> String {
-    let mut out = String::new();
-    for byte in value.bytes() {
-        match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                out.push(byte as char);
-            }
-            _ => out.push_str(&format!("%{byte:02X}")),
-        }
-    }
-    out
 }
 
 #[cfg(test)]

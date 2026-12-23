@@ -1,4 +1,4 @@
-//! The cadence and the pause of a paced host (pipelines.md D938, D1080),
+//! The cadence and the pause of a paced host (pipelines.md D938, pipeline-observation.md D1080),
 //! shared by every pod through Valkey. Without Valkey (tests, a lone dev
 //! server) the process keeps them in memory, like `shared_valkey` callers.
 

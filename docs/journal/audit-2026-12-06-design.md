@@ -92,7 +92,7 @@ Non vu au rendu :
 - Les scènes de média (constat 1) : l'org `E2E` n'a ni média, ni caméra, ni modèle. Le contrôle repose sur `design_guard`.
 - Les éditeurs plein écran et les modales : le tour ouvre seulement les routes.
 
-Environnement : Rauthy signe ses jetons avec l'émetteur `https://192.168.1.185:8443/auth/v1/`, alors que `deploy/edge/edge.env` règle le serveur sur `https://shan-hapster.home`. Le serveur a donc rejeté les jetons (`invalid issuer`). Le tour a tourné avec `RAUTHY_ISSUER_URL=https://192.168.1.185:8443`. Il faut aligner `PUB_URL` de Rauthy et `edge.env`.
+Environnement : Rauthy signe ses jetons avec l'émetteur `https://auth.example.com/auth/v1/`, alors que `deploy/edge/edge.env` règle le serveur sur `https://pnex.example.com`. Le serveur a donc rejeté les jetons (`invalid issuer`). Le tour a tourné avec `RAUTHY_ISSUER_URL=https://auth.example.com`. Il faut aligner `PUB_URL` de Rauthy et `edge.env`.
 
 ## 3. Non lu
 

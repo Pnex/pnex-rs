@@ -38,8 +38,19 @@ const INPUT: &str = "px-3 py-2 border border-gray-300 rounded-lg text-sm bg-whit
 /// can be captured (D779): the engine names no type (D441).
 const PEOPLE_TO_READ: &str = "people_to_read";
 
+/// Keyed by the object, as `CaseWorkspace`: a linked object mounts a fresh page, so what is
+/// shown is always what « Archive » and « Erase » act on.
 #[component]
 pub fn OntologyObject(id: String) -> Element {
+    rsx! {
+        for id in std::iter::once(id) {
+            ObjectPage { key: "{id}", id: id.clone() }
+        }
+    }
+}
+
+#[component]
+fn ObjectPage(id: String) -> Element {
     let mut reload = use_signal(|| 0u32);
     let navigator = use_navigator();
     let oid = id.clone();
@@ -50,7 +61,7 @@ pub fn OntologyObject(id: String) -> Element {
             api::ontology::object(&id).await
         }
     });
-    let types = use_resource(|| async { api::ontology::types().await.unwrap_or_default() });
+    let types = use_resource(|| async { api::ontology::types().await });
     let link_types =
         use_resource(|| async { api::ontology::link_types().await.unwrap_or_default() });
     let hid = id.clone();
@@ -96,11 +107,24 @@ pub fn OntologyObject(id: String) -> Element {
             }
         }
     };
-    let all_types = types.read().clone().unwrap_or_default();
+    let all_types = match &*types.read() {
+        Some(Ok(t)) => t.clone(),
+        Some(Err(e)) => {
+            let msg = crate::api::error_i18n::localize(e);
+            return rsx! {
+                p { class: "text-red-600 text-center py-12", "{msg}" }
+            };
+        }
+        None => {
+            return rsx! {
+                p { class: "text-gray-500 text-center py-12", {t!("common-loading")} }
+            }
+        }
+    };
     let all_links = link_types.read().clone().unwrap_or_default();
     let Some(tv) = all_types.iter().find(|t| t.def.key == o.type_key).cloned() else {
         return rsx! {
-            p { class: "text-gray-500 text-center py-12", {t!("common-loading")} }
+            p { class: "text-red-600 text-center py-12", {t!("err-ontology-not-found")} }
         };
     };
     let archived = o.valid_to.is_some();
@@ -1110,7 +1134,7 @@ pub(super) fn other_end(
     (other.clone(), link_label(def, &link.link_type, !outgoing))
 }
 
-/// Links computed from a path of links (ontology.md D1451): read only, no actions.
+/// Links computed from a path of links (ontology-evolution.md D1451): read only, no actions.
 #[component]
 fn ComposedPanel(object: ObjectView, link_types: Vec<LinkTypeView>) -> Element {
     let mut rows = Vec::new();

@@ -2119,7 +2119,7 @@ async fn installer_grants(
 }
 
 /// Creates the pack's connectors the org has none of by name, without a secret
-/// (pipelines.md D1232). It asks for the right the connector route asks for: an install
+/// (connectors.md D1232). It asks for the right the connector route asks for: an install
 /// without it creates none, and the pack's queries say which connector is missing.
 async fn install_connectors(
     db: &DatabaseConnection,
@@ -2413,6 +2413,9 @@ pub async fn export(db: &DatabaseConnection, org_id: i64) -> Result<String> {
                 all
             },
         );
+    // A path names links declared before it (D1451).
+    let mut link_types = s.org_links();
+    link_types.sort_by_key(|l| !l.path.is_empty());
     let pack = Pack {
         apps: Vec::new(),
         descriptions: Default::default(),
@@ -2426,7 +2429,7 @@ pub async fn export(db: &DatabaseConnection, org_id: i64) -> Result<String> {
         constraints: Vec::new(),
         interfaces,
         types,
-        link_types: s.org_links(),
+        link_types,
         page_templates: Vec::new(),
         extends: Vec::new(),
         hierarchies: Vec::new(),

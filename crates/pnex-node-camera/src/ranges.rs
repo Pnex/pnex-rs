@@ -4,8 +4,8 @@
 //! backend re-checks the scope against the stamped org and the fields.
 //!
 //! Output (one port): on success the message goes on with `msg.range_id`
-//! and `msg.range_created`; a refused or failed write is logged and the
-//! message dropped (downstream only sees stored ranges).
+//! and `msg.range_created`; a refused or failed write is shown on the
+//! node and the message dropped (downstream only sees stored ranges).
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -25,6 +25,8 @@ use pnex_flow_macro::*;
 use pnex_core::time_range::{
     RangeUpsertAck, RangeUpsertConfig, RangeUpsertRequest, TimeRangeInput,
 };
+
+use pnex_core::vision::{NodeStatus, NodeStatusLevel};
 
 const NODE: &str = "pnex-range-upsert";
 use pnex_core::flow::FLOW_TOKEN_HEADER;
@@ -126,6 +128,12 @@ impl RangeUpsertNode {
         }))
     }
 
+    /// Says it on the node: nothing goes out of its port.
+    fn failed(&self, why: String) {
+        let status = NodeStatus::new(NodeStatusLevel::Error, "time-range-refused").detail(why);
+        crate::status::publish_status(self, &self.config.pnex_node_id, &status);
+    }
+
     async fn execute(&self, msg: MsgHandle, cancel: CancellationToken) -> Result<()> {
         let payload = {
             let m = msg.read().await;
@@ -160,10 +168,12 @@ impl RangeUpsertNode {
                     "{NODE} [{}] : range refused ({status}): {body}",
                     self.name()
                 );
+                self.failed(format!("refused ({status}): {body}"));
                 None
             }
             Err(e) => {
                 log::warn!("{NODE} [{}] : range write failed: {e}", self.name());
+                self.failed(format!("write failed: {e}"));
                 None
             }
         };

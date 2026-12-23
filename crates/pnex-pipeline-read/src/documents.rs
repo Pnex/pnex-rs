@@ -1,5 +1,5 @@
 //! The records of a JSON document, one at a time: the memory holds one record,
-//! never the document (pipelines.md requirement 12).
+//! never the document (large-volume.md requirement 4.6.12).
 
 use std::io::BufRead;
 
