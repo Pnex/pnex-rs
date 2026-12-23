@@ -1096,3 +1096,44 @@ async fn a_run_for_an_exposed_flow_holds_what_the_agent_and_its_caller_hold() {
     })
     .await;
 }
+
+#[tokio::test]
+#[serial]
+async fn an_agent_reads_by_id_only_the_rows_it_may_read() {
+    with_db(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let a = env.alice.as_str();
+        let (s, t) = call(&server, a, org, "POST", "/api/v1/ontology/types", Some(json!({
+            "def": { "key": "site", "name": "Site", "properties": [
+                { "key": "area", "name": "Area", "kind": "enum", "values": ["north", "south"] }] } }))).await;
+        assert_eq!(s, 201, "{t}");
+        let (s, o) = call(&server, a, org, "POST", "/api/v1/ontology/objects", Some(json!({
+            "type_key": "site", "title": "North plant", "properties": { "area": "north" } }))).await;
+        assert_eq!(s, 201, "{o}");
+        // A service account has no attribute: it reads no row of a type under a policy.
+        ctx.db
+            .execute_raw(sea_orm::Statement::from_sql_and_values(
+                sea_orm::DatabaseBackend::Postgres,
+                "INSERT INTO row_policies (object_type_id, org_id, property, attribute) \
+                 SELECT id, org_id, 'area', 'region' FROM object_types \
+                 WHERE org_id = $1 AND key = 'site'",
+                vec![org.into()],
+            ))
+            .await
+            .unwrap();
+        let ask = tool("t1", "get_object", json!({ "object_id": o["id"] }));
+        let (model, seen) = recording_model(vec![ask]).await;
+        let (s, p) = call(&server, a, org, "POST", "/api/v1/ai/providers", Some(json!({
+            "name": "agents", "kind": "anthropic", "base_url": model, "model": "m",
+            "api_key": { "value": "sk-test-key-value" }, "usages": ["agent"] }))).await;
+        assert_eq!(s, 201, "{p}");
+        let spec = json!({ "level": "internal", "timeout_secs": 120, "llm_calls_max": 5,
+                           "tools": ["get_object"], "max_steps": 3 });
+        let (s, ag) = agent(&server, a, org, "sites", "viewer", spec).await;
+        assert_eq!(s, 201, "{ag}");
+        run(&server, &ctx, a, org, ag["id"].as_str().unwrap()).await;
+        let messages = seen.lock().unwrap()[1]["messages"].to_string();
+        assert!(messages.contains("t1") && !messages.contains("North plant"), "{messages}");
+    })
+    .await;
+}

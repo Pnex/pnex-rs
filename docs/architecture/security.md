@@ -386,6 +386,7 @@ Détail et correctifs dans `docs/journal/audit-2026-11-06.md` (référence entre
 | SEC-154 | LOW | Le processus enfant Starlark héritait de l'environnement du runtime | R6, R10 | corrigé 2026-12-23 |
 | SEC-155 | LOW | Un run exposé gardait ses entrées et sorties sans limite, même après l'effacement d'une personne | — | corrigé 2026-12-23 ; purge à 90 jours ; test `flow_api.rs` |
 | SEC-156 | MEDIUM | Un run sous compte de service déplaçait un lien identifié par un outil externe sans proposition | R2 | corrigé 2026-12-23, avant toute version livrée ; test `flow_api.rs` |
+| SEC-157 | MEDIUM | L'outil `get_object` de l'assistant et des agents lisait par son id un objet hors des lignes de son lecteur, avec les liens vers ces objets | R2 | corrigé 2026-12-23, avant toute version livrée ; test `internal_agents.rs` |
 
 ## 8. Profils de sécurité
 

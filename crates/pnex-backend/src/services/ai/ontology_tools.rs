@@ -481,8 +481,14 @@ pub async fn get_object(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOutcome
         .await
         .map_err(onto_error)?;
     if let Some((m, s)) = masking(deps).await? {
+        // The object and the ends of its links, out of the reader's rows, leave (SEC-157).
+        let named = json!({ "object": &o, "links": &l });
+        let m = m
+            .for_response(deps.db, deps.org_id, &named)
+            .await
+            .map_err(|e| ToolError::from(e.to_string()))?;
         m.object(&s, &mut o);
-        l.iter_mut().for_each(|x| m.link(&s, x));
+        m.links(&s, &mut l);
     }
     outcome(json!({ "object": o, "links": l }))
 }
