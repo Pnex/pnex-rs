@@ -134,7 +134,7 @@ fn fail(e: VoiceIdError) -> Result<Response> {
 }
 
 /// Drops from `items` the people out of the caller's rows and hides the names they may not
-/// read (crm.md D443, governance.md D801, ontology.md D1442). `of` gives the object id and
+/// read (crm.md D443, governance.md D801, ontology-evolution.md D1442). `of` gives the object id and
 /// the name of an item.
 async fn seen<T: serde::Serialize>(
     ctx: &AppContext,

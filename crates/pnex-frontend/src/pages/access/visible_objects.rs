@@ -1,4 +1,4 @@
-//! Visible objects tab (ontology.md D1442): which objects of a type a member reads, and
+//! Visible objects tab (ontology-evolution.md D1442): which objects of a type a member reads, and
 //! the attributes an admin gives each member to compare. Owners and admins read every
 //! object. The server checks every right; the tab hides what the caller may not do.
 

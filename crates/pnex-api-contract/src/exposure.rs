@@ -773,7 +773,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         &[
             // The lock stops agents too: a person sets and removes it.
             "ontology_types_lock",
-            // What a member may then run with the rights of a connector (pipelines.md D1167).
+            // What a member may then run with the rights of a connector (connectors.md D1167).
             "api_services_add",
             "named_requests_copy",
             "named_requests_create",
@@ -841,7 +841,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "outward: sends a real message or opens a public link",
         &[
-            // The call leaves for an outside service (pipelines.md D1166).
+            // The call leaves for an outside service (connectors.md D1166).
             "named_requests_test",
             // The same, when the query of the chart is on a connector (viz.md D1182).
             "charts_query",

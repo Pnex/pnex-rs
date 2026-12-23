@@ -189,7 +189,7 @@ pub struct ObjectTypeDef {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub never_linked_to: Vec<String>,
     /// What says that two objects of this type are one real entity, or are not
-    /// (ontology.md D1405): read by the flow node `identity_match`.
+    /// (ontology-identity.md D1405): read by the flow node `identity_match`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub clues: Vec<clue::Clue>,
     /// Values computed at read from the objects a path of links reaches (D1444).
@@ -198,7 +198,7 @@ pub struct ObjectTypeDef {
     /// The interfaces it implements, each field mapped to one of its properties (D1443).
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub implements: interface::Implements,
-    /// Where it is in its life (ontology.md D1447); always written, so an absent one means
+    /// Where it is in its life (ontology-evolution.md D1447); always written, so an absent one means
     /// "unchanged" in an update (`lifecycle::keep_stored`).
     #[serde(default)]
     pub lifecycle: lifecycle::Lifecycle,
@@ -300,7 +300,7 @@ pub struct LinkTypeDef {
     /// per pair whichever end it is written from, and a query follows it from either end.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub symmetric: bool,
-    /// Where it is in its life (ontology.md D1447); always written, so an absent one means
+    /// Where it is in its life (ontology-evolution.md D1447); always written, so an absent one means
     /// "unchanged" in an update (`lifecycle::keep_stored`).
     #[serde(default)]
     pub lifecycle: lifecycle::Lifecycle,
@@ -339,7 +339,7 @@ pub struct LinkTypeDef {
     /// Attributes carried by each link (scalar properties only).
     #[serde(default)]
     pub attributes: Vec<PropertyDef>,
-    /// A composed link (ontology.md D1451): the links it crosses, from a `from_types` object
+    /// A composed link (ontology-evolution.md D1451): the links it crosses, from a `from_types` object
     /// to a `to_types` one. Computed at read, never written.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub path: Vec<api::Hop>,
@@ -1008,7 +1008,7 @@ pub fn system_link_types() -> Vec<LinkTypeDef> {
         },
         // What a page cites (pages.md P6): kept in step with its text by the server.
         link(REL_MENTIONS, TypeSet::only(&[KIND_DOC]), TypeSet::Any),
-        // Two objects, one real entity, or the opposite (ontology.md D1402): never a merge,
+        // Two objects, one real entity, or the opposite (ontology-identity.md D1402): never a merge,
         // closing the link undoes it.
         LinkTypeDef {
             description: "Both objects are the same real entity, as judged by someone for the \

@@ -1,4 +1,4 @@
-//! The journal of the calls to outside systems (pipelines.md D1238): one line per call,
+//! The journal of the calls to outside systems (connectors.md D1238): one line per call,
 //! written before it leaves, so that a call without a line cannot happen. It holds no
 //! value, no row, no address beyond the host and no secret (R4).
 

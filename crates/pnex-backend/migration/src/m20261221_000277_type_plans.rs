@@ -1,4 +1,4 @@
-//! A locked object type, and the change of a type a machine asks for (ontology.md D1510).
+//! A locked object type, and the change of a type a machine asks for (ontology-evolution.md D1510).
 
 use sea_orm_migration::prelude::*;
 

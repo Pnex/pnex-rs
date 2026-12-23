@@ -1,4 +1,4 @@
-//! The actions of a type in its editor (ontology.md D1438): parameters, conditions and
+//! The actions of a type in its editor (ontology-evolution.md D1438): parameters, conditions and
 //! declared writes. The server checks the whole declaration when the type is saved.
 
 use dioxus::prelude::*;

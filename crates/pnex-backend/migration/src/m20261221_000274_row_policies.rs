@@ -1,4 +1,4 @@
-//! One row policy per object type (ontology.md D1442): a member reads the objects whose
+//! One row policy per object type (ontology-evolution.md D1442): a member reads the objects whose
 //! property holds a value of their attribute. Kept outside the type, which a pack may own.
 
 use sea_orm_migration::prelude::*;

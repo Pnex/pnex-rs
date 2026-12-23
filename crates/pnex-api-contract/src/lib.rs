@@ -86,7 +86,7 @@ pub mod as_of;
 /// (`source_ref`, `ai_generated`, `ai_model`, `approved_by` as a user id,
 /// `approved_at`) in place of `author` and `created_by`; flow, tour and
 /// annotation layer writes no longer take `author`.
-/// 18 (2026-12-05, pipelines.md D1077): `GET /pipelines/{id}/runs` lists
+/// 18 (2026-12-05, pipeline-observation.md D1077): `GET /pipelines/{id}/runs` lists
 /// the run journal (`PipelineRunLine`) in place of the org's jobs; a queued
 /// run is not listed. `GET …/runs/{run_id}` takes a journal line's id too.
 /// 19 (2026-12-06, flow-engine.md D1100): `FlowSummary` carries `usage_7d`,

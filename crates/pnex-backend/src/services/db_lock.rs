@@ -45,15 +45,15 @@ pub mod ns {
     /// Price history passes of one org (markets-research.md D808): two
     /// passes would load the same partition twice.
     pub const MARKET_HISTORY: i32 = 0x504e_000e;
-    /// Admission of the pipeline runs of one org (pipelines.md D1086): held
+    /// Admission of the pipeline runs of one org (pipeline-observation.md D1086): held
     /// while a run counts the runs already there and opens its line.
     pub const PIPELINE_RUN: i32 = 0x504e_000f;
-    /// Writes of the pipelines to one Table (pipelines.md D1086): a Table
+    /// Writes of the pipelines to one Table (pipeline-observation.md D1086): a Table
     /// holds one open transaction, so concurrent writers take turns.
     pub const TABLE_WRITE: i32 = 0x504e_0010;
     /// Manifests of a machine: one launch of an org applied at a time.
     pub const MANIFEST_LAUNCH: i32 = 0x504e_0011;
-    /// Identity links of one org (ontology.md D1403): a group is read, then extended.
+    /// Identity links of one org (ontology-identity.md D1403): a group is read, then extended.
     pub const ONTOLOGY_IDENTITY: i32 = 0x504e_0012;
     /// First-use creation of the OpenObserve org of one org (key = org id).
     pub const O2_ORG: i32 = 0x504e_0013;

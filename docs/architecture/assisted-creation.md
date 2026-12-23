@@ -214,7 +214,7 @@ Une fonction utile seulement à la création va dans le pack. Une fonction qui s
 
 ### 5.3 Salle blanche
 
-PNeX est sous MIT. L'étude du corpus suit l'annexe B de `ontology.md` :
+PNeX est sous MIT. L'étude du corpus suit les règles de `research/gmao-calendar/methode.md` B2 :
 
 - Étudier des concepts et des comportements, jamais du code, des textes d'interface ni des icônes.
 - Écrire un schéma au niveau concept, sans noms de tables ni de colonnes.

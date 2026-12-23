@@ -1,4 +1,4 @@
-//! The `read`, `extract` and `unpack` steps (pipelines.md §3.18, D1299): the server says
+//! The `read`, `extract` and `unpack` steps (large-volume.md §3.18, D1299): the server says
 //! where the bytes of a file are, this decodes them and writes a working file.
 //! The decoders block: they run on their own thread, fed by ranges and emptied
 //! through a channel, so that neither side holds more than a few batches.

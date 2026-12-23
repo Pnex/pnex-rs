@@ -607,7 +607,7 @@ La personne règle cinq choses dans le pipeline :
 - **Fréquence** : l'horaire du pipeline, ou un lancement à la main.
 - **Accès** : les marquages posés sur chaque document, ou « Toute l'org ». Ce choix n'a pas de valeur par défaut.
 
-Le fichier passe par la zone brute, puis il en part à la fin de l'exécution (`pipelines.md` §3.18). Le serveur ne décode jamais le fichier (D1298). Seul le worker extrait le texte.
+Le fichier passe par la zone brute, puis il en part à la fin de l'exécution (`large-volume.md` §3.18). Le serveur ne décode jamais le fichier (D1298). Seul le worker extrait le texte.
 
 Le rangement ne déplace aucun fichier chez le client. Il porte sur la référence : dossier, étiquettes et liens vers les objets. Le classement est une déduction. Il appartient donc à un flow (D998), et il suit le mode choisi par l'org (D563).
 

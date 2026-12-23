@@ -174,7 +174,7 @@ const COUPLED: &[(&str, &[&str], &str)] = &[
     (
         "pnex-frontend/src/components/named_request/mod.rs",
         &["records"],
-        "field of a named request: where the rows are in the answer (pipelines.md D1161), not the CRM key",
+        "field of a named request: where the rows are in the answer (connectors.md D1161), not the CRM key",
     ),
     (
         "pnex-backend/src/services/device_liveness.rs",

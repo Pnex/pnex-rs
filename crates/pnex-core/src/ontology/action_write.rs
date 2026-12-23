@@ -1,4 +1,4 @@
-//! What an action writes by itself (ontology.md D1438): its conditions, then its declared
+//! What an action writes by itself (ontology-evolution.md D1438): its conditions, then its declared
 //! writes, resolved against the object and the parameters. Pure: the backend loads the
 //! objects, applies every write in one transaction and journals it.
 

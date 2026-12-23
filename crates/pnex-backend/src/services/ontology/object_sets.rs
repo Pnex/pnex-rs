@@ -1,4 +1,4 @@
-//! Saved filters and object sets (ontology.md D1440, D1441). A set holds a query, never its
+//! Saved filters and object sets (ontology-evolution.md D1440, D1441). A set holds a query, never its
 //! result: whoever runs it sees their own objects.
 
 use pnex_core::err_codes::{FIELD_INVALID, FIELD_MAX_LENGTH, FIELD_REQUIRED};

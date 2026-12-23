@@ -338,7 +338,7 @@ pub(crate) async fn unknown_datasets_for_deploy(
     Ok(violations)
 }
 
-/// Pipelines gate (pipelines.md D1082): a `pipeline_trigger` names a pipeline
+/// Pipelines gate (pipeline-observation.md D1082): a `pipeline_trigger` names a pipeline
 /// of the org or of a pack it installed, otherwise it would never fire.
 pub(crate) async fn unknown_pipelines_for_deploy(
     ctx: &AppContext,

@@ -1,4 +1,4 @@
-//! Which other records stand for the same real entity (ontology.md D1405): the clues a type
+//! Which other records stand for the same real entity (ontology-identity.md D1405): the clues a type
 //! declares, weighed between one object and the others, become `same_as` proposals. The engine
 //! knows no trade: what a clue means is data of a pack.
 

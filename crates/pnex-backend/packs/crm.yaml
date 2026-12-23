@@ -43,7 +43,7 @@
 # Since 4.0.0 a trade show is the neutral `show` of the `watch` pack; the
 # pack only adds its `list`. The figures of a show (cost, won, conversion,
 # return) and their flow are gone (breaking).
-# Since 4.4.0 (ontology.md D1056) a lead's phone is stored in E.164: the form
+# Since 4.4.0 (ontology-identity.md D1056) a lead's phone is stored in E.164: the form
 # asks the country of a national number. Values stored before stay as they are.
 # Since 4.5.0 `opportunity_with`, `activity_on`, `meeting_for`, `quote_for`, `invoice_for`, `lead_of` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).

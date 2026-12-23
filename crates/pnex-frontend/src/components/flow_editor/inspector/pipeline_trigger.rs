@@ -4,7 +4,7 @@ use super::*;
 use crate::components::ui::FIELD_LABEL;
 use pnex_core::pipelines::PipelineTriggerConfig;
 
-// ─────────────── pipeline-trigger (pipelines.md D1082) ───────────────
+// ─────────────── pipeline-trigger (pipeline-observation.md D1082) ───────────────
 
 /// Pipeline trigger inspector: an org pipeline or a pack pipeline the org
 /// installed, by name, and which event.

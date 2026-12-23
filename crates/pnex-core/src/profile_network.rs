@@ -198,7 +198,7 @@ fn matched(net: &ProfileNetwork, shapes: &[PageShape], url: &url::Url) -> Option
 static REGISTERED: OnceLock<&'static [ProfileNetwork]> = OnceLock::new();
 
 /// The networks of the shipped packs, set once by the server at startup:
-/// `normalize: profile_url` (ontology.md D1056) reads them.
+/// `normalize: profile_url` (ontology-identity.md D1056) reads them.
 pub fn register(nets: &'static [ProfileNetwork]) {
     let _ = REGISTERED.set(nets);
 }

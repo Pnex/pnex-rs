@@ -145,7 +145,7 @@ Elles remplacent `skills:read` et `skills:write` (D1143), avec les mêmes rôles
 
 Le groupe « IA » contient Agents, Prompts et Compétences. Chaque fiche montre « Utilisé par » et un bouton Tester, qui joue le brouillon ou la version active avec des valeurs saisies (même idée que D1166). Modifie la décision produit #29 (`roadmap.md` §4) : les compétences ne sont plus rangées sous les agents.
 
-Décisions reprises de `agents.md` : D711, D770–D774 (compétences V1), D1139 (rejet avec motif), D1141 (rejeu), D1142 (taux de retouche). Décisions liées : D1135–D1148 (`proposals.md`), D1137 (`flow-engine.md`), D1071 (`ai-assistant.md`), D1157 (`api.md`), D1143 (`iam.md`), D1159 (`ontology.md`), D948 et D1160–D1170 (`pipelines.md`).
+Décisions reprises de `agents.md` : D711, D770–D774 (compétences V1), D1139 (rejet avec motif), D1141 (rejeu), D1142 (taux de retouche). Décisions liées : D1135–D1148 (`proposals.md`), D1137 (`flow-engine.md`), D1071 (`ai-assistant.md`), D1157 (`api.md`), D1143 (`iam.md`), D1159 (`ontology.md`), D948 (`pipelines.md`), D1160–D1170 (`connectors.md`).
 
 ## 6. Interfaces
 

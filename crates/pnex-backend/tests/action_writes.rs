@@ -1,4 +1,4 @@
-//! An action that writes by itself (ontology.md D1438, D1439): its conditions, its writes
+//! An action that writes by itself (ontology-evolution.md D1438, D1439): its conditions, its writes
 //! all or nothing, its dry run, and its undo while nothing moved.
 //!
 //! Needs PostgreSQL (TEST_DATABASE_URL), database emptied between tests.

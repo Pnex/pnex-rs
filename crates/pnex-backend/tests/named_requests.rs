@@ -1,4 +1,4 @@
-//! Named requests on a connector (pipelines.md D1160–D1170, D1232–D1236): saved in
+//! Named requests on a connector (connectors.md D1160–D1170, D1232–D1236): saved in
 //! versions by those who may use connectors, run within limits by members. And on the
 //! Tables of the org (D1240).
 //!

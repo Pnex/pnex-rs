@@ -1,4 +1,4 @@
-//! Raw files of the pipelines (pipelines.md D1297, D1309): the bytes of a
+//! Raw files of the pipelines (large-volume.md D1297, D1309): the bytes of a
 //! source in the object store, as a run of parts. The rows let a collection
 //! cut by a failure or a restart go on from the last part kept.
 

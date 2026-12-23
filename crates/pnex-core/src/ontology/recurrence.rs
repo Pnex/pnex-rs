@@ -1,4 +1,4 @@
-//! `recurrence` property values (ontology.md annex B, maintenance plans):
+//! `recurrence` property values (gmao.md annex B, maintenance plans):
 //! a day-granular series "every N days/weeks/months/years from a start
 //! date", fixed (from the planned dates) or floating (from the last
 //! completion). Shared by the backend materializer and the UI preview.

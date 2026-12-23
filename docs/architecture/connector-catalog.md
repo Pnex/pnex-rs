@@ -4,7 +4,7 @@
 |---|---|
 | **Roadmap** | P2.55 |
 | **Statut** | Inventaire, import et génération faits le 2026-12-15. Rien n'est testé contre un vrai service (§7.1). D1280–D1282 et D1324 sont codées. D1283–D1288 sont proposées. |
-| **Repose sur** | `pipelines.md` §3.10 (connecteurs, requêtes nommées, D1160–D1170, D1232–D1239), `catalog.md` D1199 (OAuth2, stockages) |
+| **Repose sur** | `connectors.md` §3.10 (connecteurs, requêtes nommées, D1160–D1170, D1232–D1239), `catalog.md` D1199 (OAuth2, stockages) |
 | **Inventaire** | `connectors/inventory.csv` |
 
 ## 1. Résumé
@@ -257,7 +257,7 @@ Proposée. `auth: query` et `query_name`. La clé reste au coffre. Elle ne para�
 Proposée. « Compatible » compte les services dont la spécification s'importe. « Vérifié » compte les services `verified`. PNeX annonce seulement le second.
 
 ### D1324 — Le catalogue est dans l'application, essai compris
-Choix de Shan, 2026-12-16. Toutes les API générées sont proposées, même jamais essayées : sans elles, personne ne peut les valider. Une org ajoute une API à la fois. Cette décision répond à Q-CO1. Une API du catalogue n'a jamais de pack d'ontologie en double (`pipelines.md` D1236, 2026-12-18).
+Choix de Shan, 2026-12-16. Toutes les API générées sont proposées, même jamais essayées : sans elles, personne ne peut les valider. Une org ajoute une API à la fois. Cette décision répond à Q-CO1. Une API du catalogue n'a jamais de pack d'ontologie en double (`connectors.md` D1236, 2026-12-18).
 
 ## 6. Interfaces
 

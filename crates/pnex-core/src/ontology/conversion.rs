@@ -1,4 +1,4 @@
-//! What becomes of the stored values when a type changes (ontology.md D1437): a change
+//! What becomes of the stored values when a type changes (ontology-evolution.md D1437): a change
 //! that makes a stored value wrong, or removes a property that holds one, is refused
 //! without a conversion.
 

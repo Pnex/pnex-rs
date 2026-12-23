@@ -1,5 +1,5 @@
 //! A running step of a pipeline says it is alive: a worker lost is replaced
-//! (pipelines.md D1303), and a step may last as long as its file needs. A step
+//! (large-volume.md D1303), and a step may last as long as its file needs. A step
 //! and a raw file say whose run they are: the run after a lost one takes them.
 
 use sea_orm_migration::prelude::*;

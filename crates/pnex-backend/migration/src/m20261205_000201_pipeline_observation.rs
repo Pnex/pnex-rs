@@ -1,4 +1,4 @@
-//! Pipeline observation (pipelines.md D1077, D1078): the run journal of both
+//! Pipeline observation (pipeline-observation.md D1077, D1078): the run journal of both
 //! kinds of pipelines, the progress a tracked run leaves, the partition and
 //! period of each tracked item, and when a cursor last moved.
 

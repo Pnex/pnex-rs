@@ -1037,7 +1037,7 @@ mod tests {
     }
 }
 
-/// What a pipeline is doing now (pipelines.md §3.15, D1076).
+/// What a pipeline is doing now (pipeline-observation.md §3.15, D1076).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "snake_case")]

@@ -2,7 +2,7 @@ import { expect, test } from '../src/fixtures.ts';
 import { mobileLayoutIssues } from '../src/mobile-layout.ts';
 
 // The effect of a change is read before it is applied, a lock refuses what breaks, and a
-// person decides what a machine proposes (ontology.md D1510).
+// person decides what a machine proposes (ontology-evolution.md D1510).
 test.describe('type plan', { tag: '@ontology' }, () => {
   test('a person reads what a change breaks, then applies it', async ({ app, page, api, capture }) => {
     const run = `plan${Date.now()}`;

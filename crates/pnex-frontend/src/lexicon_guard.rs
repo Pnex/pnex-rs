@@ -33,7 +33,7 @@ struct Rule {
 const INFRA_PAGES: &[&str] = &["system-", "admin-", "err-o2-", "toast-system-"];
 
 const RULES: &[Rule] = &[
-    // ontology.md D1442: what limits the objects a member sees is a « règle de visibilité ».
+    // ontology-evolution.md D1442: what limits the objects a member sees is a « règle de visibilité ».
     Rule {
         scope: Scope::Fr,
         term: "politique de ligne",
@@ -46,7 +46,7 @@ const RULES: &[Rule] = &[
         use_instead: "visibility rule",
         allowed_keys: &[],
     },
-    // ontology.md D1447: a definition at its end is « déprécié », then « bloqué ».
+    // ontology-evolution.md D1447: a definition at its end is « déprécié », then « bloqué ».
     Rule {
         scope: Scope::Fr,
         term: "obsolète",
@@ -59,7 +59,7 @@ const RULES: &[Rule] = &[
         use_instead: "deprecated",
         allowed_keys: &[],
     },
-    // ontology.md D1444: a value computed from linked objects is « dérivée ».
+    // ontology-evolution.md D1444: a value computed from linked objects is « dérivée ».
     Rule {
         scope: Scope::Fr,
         term: "champ calculé",
@@ -72,14 +72,14 @@ const RULES: &[Rule] = &[
         use_instead: "derived property",
         allowed_keys: &[],
     },
-    // ontology.md D1450: the changes of state objects really made are the « real process ».
+    // ontology-evolution.md D1450: the changes of state objects really made are the « real process ».
     Rule {
         scope: Scope::EnAndCards,
         term: "process mining",
         use_instead: "real process",
         allowed_keys: &[],
     },
-    // ontology.md D1451: a link computed from a path of links is a « lien composé ».
+    // ontology-evolution.md D1451: a link computed from a path of links is a « lien composé ».
     Rule {
         scope: Scope::Fr,
         term: "lien virtuel",
@@ -92,14 +92,14 @@ const RULES: &[Rule] = &[
         use_instead: "composed link",
         allowed_keys: &[],
     },
-    // ontology.md D1443: what several types share is an « interface ».
+    // ontology-evolution.md D1443: what several types share is an « interface ».
     Rule {
         scope: Scope::EnAndCards,
         term: "mixin",
         use_instead: "interface",
         allowed_keys: &[],
     },
-    // ontology.md D1445: a property with several values is a « liste ».
+    // ontology-evolution.md D1445: a property with several values is a « liste ».
     Rule {
         scope: Scope::Fr,
         term: "multivalu",
@@ -119,7 +119,7 @@ const RULES: &[Rule] = &[
         use_instead: "enchaînement", // english-guard: allow (lexicon word)
         allowed_keys: &[],
     },
-    // ontology.md D1402: two objects that are one real thing are linked, never merged.
+    // ontology-identity.md D1402: two objects that are one real thing are linked, never merged.
     Rule {
         scope: Scope::Fr,
         term: "doublon",
@@ -187,7 +187,7 @@ const RULES: &[Rule] = &[
         use_instead: "steward",
         allowed_keys: &[],
     },
-    // pipelines.md D1116: the small files of a Table rewritten as big ones
+    // large-volume.md D1116: the small files of a Table rewritten as big ones
     // with the same rows are a « Compaction » in both languages.
     Rule {
         scope: Scope::Fr,
@@ -286,7 +286,7 @@ const RULES: &[Rule] = &[
         use_instead: "live cache",
         allowed_keys: INFRA_PAGES,
     },
-    // pipelines.md D1078: a pipeline whose source still has something to give.
+    // pipeline-observation.md D1078: a pipeline whose source still has something to give.
     Rule {
         scope: Scope::Fr,
         term: "backfill",
@@ -299,21 +299,21 @@ const RULES: &[Rule] = &[
         use_instead: "catching up",
         allowed_keys: &[],
     },
-    // pipelines.md D1086: runs and items of a pipeline at once.
+    // pipeline-observation.md D1086: runs and items of a pipeline at once.
     Rule {
         scope: Scope::Fr,
         term: "concurrence",
         use_instead: "parallélisme",
         allowed_keys: &[],
     },
-    // pipelines.md D1089: what feeds a data object and what it feeds.
+    // pipeline-observation.md D1089: what feeds a data object and what it feeds.
     Rule {
         scope: Scope::Fr,
         term: "filiation",
         use_instead: "lignage",
         allowed_keys: &[],
     },
-    // pipelines.md D1081: items by period and partition.
+    // pipeline-observation.md D1081: items by period and partition.
     Rule {
         scope: Scope::Fr,
         term: "complétude",
@@ -425,7 +425,7 @@ const RULES: &[Rule] = &[
         use_instead: "agent validateur",
         allowed_keys: &[],
     },
-    // ontology.md D369: a tool outside PneX that gives its own ids is an external system.
+    // ontology-identity.md D369: a tool outside PneX that gives its own ids is an external system.
     Rule {
         scope: Scope::Fr,
         term: "système tiers",
@@ -466,7 +466,7 @@ const RULES: &[Rule] = &[
         use_instead: "marquage",
         allowed_keys: &[],
     },
-    // pipelines.md D795: a connector that receives signed calls is a webhook.
+    // connectors.md D795: a connector that receives signed calls is a webhook.
     // A lifting hook in a SCADA symbol (`sym-`) is a real hook.
     Rule {
         scope: Scope::Fr,

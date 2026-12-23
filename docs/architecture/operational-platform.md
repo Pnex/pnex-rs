@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Statut | Périmètre validé le 2026-11-03. OP1 en grande partie livré. OP2, OP3, OP5 et OP9 livrés. État des lots au **§11** |
+| Statut | Périmètre validé le 2026-11-03. OP1 en grande partie livré. OP2, OP3, OP5 et OP9 livrés. État des lots au **§2** |
 | Numérotation | **D551…D568**, lots **OP1…OP15** |
 | Repose sur | `ontology.md`, `pipelines.md`, `iam.md`, `proposals.md`, `agents.md` (§3.3), `viz.md`, `security.md` §8, `app-builder.md`, `external-apps.md` |
 | Sécurité | Chaque lot passe `security.md` §6. Un finding = une ligne SEC-n au §7 |
@@ -60,41 +60,44 @@ Tout ce qui est requis pour faire tourner PNeX est en Rust. Python est exclu, m�
 séparé. Seule exception : la chaîne de build du firmware (PlatformIO, esptool), dans l'image
 `pnex-builder` (D1314, `notebooks.md`). La JVM entre seulement dans un **déploiement optionnel,
 séparé et débranchable**, jamais comme dépendance du cœur. PNeX n'embarque ni Spark ni Flink. Les transformations et le streaming passent par un moteur Rust (Q-O1).
-Les gros traitements répartis passent par Ballista (`pipelines.md` D1058).
+Les gros traitements répartis passent par Ballista (`large-volume.md` D1058).
 Les règles de licence (briques permissives) ne changent pas.
 
-## 2. Ce qui manque, par lot
+## 2. Lots : contenu et état
 
-Relevé du 2026-11-03. L'état détaillé de chaque capacité est dans les docs de domaine.
+L'ordre fixé (OP1 → OP2 → OP3, puis OP5 et OP9) est livré. La suite dépend de la demande client. L'état
+détaillé et le reste de chaque lot sont dans son PRD.
 
-| Lot | Capacités | Point de départ | Dépend de |
-|---|---|---|---|
-| **OP1** | Tables versionnées (transactions, historique, retour dans le temps), lignage amont et aval, santé des données, ordonnanceur à dépendances, type d'objet adossé à une Table | Rien (provenance par objet D184 seulement) | — |
-| **OP2** | Framework de connecteurs, bases (D352), SaaS et ERP, écoute de webhooks. Écriture retour : D1069. Stockage cloud du client, CDC et tables virtuelles : `catalog.md` (D1196, D1199, D1200) | Fichier, URL, API, IMAP, RTSP | OP1 |
-| **OP3** | Droits par ligne (I4, I5), marquages obligatoires, habilitations utilisateur, accès par finalité, justification d'accès, détection de données sensibles, pseudonymisation, SAML, export d'audit, droits des personnes | Colonnes sensibles D442, audit D294 | — |
-| **OP4** | Branches transverses : données, ontologie, applications, flows ; revue et fusion ; polymorphisme (interfaces) d'ontologie | Versions par document | OP1 |
-| **OP5** | Agrégats d'objets, analyse tabulaire sans code, canevas d'analyse objets et séries, SQL en lecture, règles sans code avec rejeu historique, blocs vivants dans les pages | Dashboards de type, flows | OP1 |
-| **OP6** | Tableur et traitement de texte (D558) | `sheet_write`, `document_text`, pages | — |
-| **OP7** | Remplacé par les lots NB0 à NB8 : carnets Starlark, entraînements, modèles (D1314, `notebooks.md`) | Requêtes SQL (OP5), registre de modèles | OP1, OP3 |
-| **OP8** | SDK typés générés, applications en code sur origine isolée, génération d'application par l'IA, formulaires hors ligne (D560) | App builder AB0–AB5 | OP3 |
-| **OP9** | Validation générique (D563) | Propositions D367, A0–A2 | P2.29 |
-| **OP10** | Action physique gouvernée (D564) | Surfaces D123, acquittements, HIL | OP9, P0.1, P0.3 |
-| **OP11** | Agents (A0–A5), évaluation des fonctions LLM, chaînes de prompts dédiées, analyse conversationnelle, OCR, extraction de tableaux, vecteurs, scénarios what-if, modèles tabulaires, objectifs et dérive (D565) | Assistant, Lab vision | OP5 |
-| **OP12** | Centre de livraison, canaux, canari, SBOM et vulnérabilités de parc, air-gap, hub de kits avec kits payants (D562) | Images CI, chart, P2.24 | — |
-| **OP13** | Simulation de jumeau, graphes causaux, process mining, ordonnancement Gantt à contraintes, revue CAD | Impact, calendrier P2.20 | OP5 |
-| **OP14** | Inférence embarquée pilotée par le serveur, chaînage de modèles entre sites, réalité mixte via SDK, imagerie satellite civile (D566) | Parc, OTA, Vision | OP8, OP10 |
-| **OP15** | Packs sectoriels civils : production, énergie, supply chain, achats, LCB-FT, assurance, santé, retail, finance | Packs D190 | OP2, OP5 |
+| Lot | Capacités | État | PRD | Dépend de |
+|---|---|---|---|---|
+| **OP1** | Tables versionnées (transactions, historique, retour dans le temps), lignage amont et aval, santé des données, ordonnanceur à dépendances, type d'objet adossé à une Table | En grande partie livré | `pipelines.md` | — |
+| **OP2** | Framework de connecteurs, bases (D352), SaaS et ERP, écoute de webhooks. Écriture retour : D1069. Stockage cloud du client, CDC et tables virtuelles : `catalog.md` (D1196, D1199, D1200) | Livré (CN1–CN5) | `connectors.md` §3.10 | OP1 |
+| **OP3** | Droits par ligne (I4, I5), marquages obligatoires, habilitations utilisateur, accès par finalité, justification d'accès, détection de données sensibles, pseudonymisation, SAML, export d'audit, droits des personnes | Livré (G1–G7). Restent SAML et I4 général | `governance.md` §7 | — |
+| **OP4** | Branches transverses : données, ontologie, applications, flows ; revue et fusion ; polymorphisme (interfaces) d'ontologie | Non commencé | — | OP1 |
+| **OP5** | Agrégats d'objets, analyse tabulaire sans code, canevas d'analyse objets et séries, SQL en lecture, règles sans code avec rejeu historique, blocs vivants dans les pages | Livré (AN1–AN4, D829), avec les agrégats | `analysis.md` §2, `viz.md` | OP1 |
+| **OP6** | Tableur et traitement de texte (D558) | Non commencé | — | — |
+| **OP7** | Carnets Starlark, entraînements, modèles (D1314) | Remplacé par NB0–NB8. NB1 codé | `notebooks.md` | OP1, OP3 |
+| **OP8** | SDK typés générés, applications en code sur origine isolée, génération d'application par l'IA, formulaires hors ligne (D560) | Non commencé | — | OP3 |
+| **OP9** | Validation générique (D563) | Livré (VG1–VG3) | `agents.md` §3.12 | P2.29 |
+| **OP10** | Action physique gouvernée (D564) | Non commencé | — | OP9, P0.1, P0.3 |
+| **OP11** | Agents (A0–A5), évaluation des fonctions LLM, chaînes de prompts dédiées, analyse conversationnelle, OCR, extraction de tableaux, vecteurs, scénarios what-if, modèles tabulaires, objectifs et dérive (D565) | Non commencé | — | OP5 |
+| **OP12** | Centre de livraison, canaux, canari, SBOM et vulnérabilités de parc, air-gap, hub de kits avec kits payants (D562) | Non commencé | — | — |
+| **OP13** | Simulation de jumeau, graphes causaux, process mining, ordonnancement Gantt à contraintes, revue CAD | Non commencé | — | OP5 |
+| **OP14** | Inférence embarquée pilotée par le serveur, chaînage de modèles entre sites, réalité mixte via SDK, imagerie satellite civile (D566) | Non commencé | — | OP8, OP10 |
+| **OP15** | Packs sectoriels civils : production, énergie, supply chain, achats, LCB-FT, assurance, santé, retail, finance | Non commencé | — | OP2, OP5 |
 
-Ordre : OP1 → OP2 → OP3, puis OP5 et OP9. Le reste suit la demande client. La certification (ISO
-27001, SOC 2, SecNumCloud, HDS) n'est pas un lot de code. Ses exigences se tracent dans
-`security.md` §8.
+Décisions des lots : D791–D806 (OP2, OP3), D825–D832 (OP5), D833–D840 (OP9). Le secret d'un webhook est
+généré ou collé (choix de Shan, 2026-11-20).
+
+La certification (ISO 27001, SOC 2, SecNumCloud, HDS) n'est pas un lot de code. Ses exigences se tracent
+dans `security.md` §8.
 
 ## 3. Données (D554–D557, D998)
 
 ### D554 — La Table devient une notion du noyau
 
 Une Table est versionnée par transactions sur S3, en Parquet. Iceberg devient son format et son
-catalogue, dans PostgreSQL (`pipelines.md` D1060). Un type
+catalogue, dans PostgreSQL (`large-volume.md` D1060). Un type
 d'objet peut être adossé à une Table. Le stockage JSONB reste le défaut. L'exécution écrit le
 lignage, personne ne le déclare à la main.
 
@@ -110,7 +113,7 @@ soumise à D563. Les connecteurs CRM et ERP démarrent à OP2. Ils s'appuient su
 Une branche couvre données, schémas, applications et flows. Un flow sur branche **ne touche jamais
 le physique** (D564). Fusion = revue humaine.
 
-`ontology.md` D1449 précise ce point (choix de Shan, 2026-12-20). La branche porte les définitions. Le
+`ontology-evolution.md` D1449 précise ce point (choix de Shan, 2026-12-20). La branche porte les définitions. Le
 scénario (D1448) porte les valeurs des objets.
 
 ### D557 — Analyse : lecture seule, droits de l'appelant
@@ -179,7 +182,7 @@ Tableau des écarts :
 | `markets/filing_events` (MK3) fait lire les communiqués 8-K par le fournisseur d'IA de l'org et en tire des événements | **ingestion** du contenu d'un document de la source. Le pipeline écrit seulement des **propositions** (création de `market_event` + lien `event_about` vers le déposant, affirmé par la source), chaque champ cité mot pour mot. Un membre accepte (Q-MK15, D119) | justifié le 2026-11-19 (markets 1.22.0) |
 | `markets/sec_subsidiaries` pose `subsidiary_of` depuis l'Exhibit 21 | lien affirmé par la source (le groupe déclare ses filiales) : admis | à garder |
 | `prospecting_b2b/profile_capture_*` posent `uses_identifier` vers le profil capté | adresse donnée par un humain sur la fiche de la personne : décision humaine, admis | à garder |
-| Relations d'un contact (D976, PE5.4) : seules les personnes nommant une organisation de la sélection sont gardées, à la collecte | **minimisation** (D254, D341) : une personne hors sélection n'est jamais écrite. `knows` est affirmé par le réseau | **justifié le 2026-11-20** : D976 gardé (Shan), le retrait du 2026-11-18 est annulé. La capture passe dans un pipeline du pack `prospecting_b2b` (PE5.4, en cours) |
+| Relations d'un contact (D976, PE5.4) : seules les personnes nommant une organisation de la sélection sont gardées, à la collecte | **minimisation** (D254, D341) : une personne hors sélection n'est jamais écrite. `knows` est affirmé par le réseau | **justifié le 2026-11-20** : D976 gardé (Shan), le retrait du 2026-11-18 est annulé. La capture est un pipeline du pack `prospecting_b2b` (PE5.4, codé) |
 | Partage des relations du membre (D999, `crm.md` §3.6) : la collecte pose `knows` de la personne du membre vers chaque relation, dans l'org d'équipe | `knows` est affirmé par le réseau. Le membre choisit lui-même le partage et sa personne (interrupteur). Une personne trouvée par l'adresse mail du membre est une correspondance exacte d'identifiant : admis | à garder |
 
 Décision sur Q-D998-1 (Q-D998-2 : voir la ligne presse du tableau des écarts) :
@@ -196,7 +199,7 @@ Tâches de mise en conformité (D998-T1…T12) :
 | **T1** | Nœud `ontology_trigger` (objet créé ou modifié, lien, proposition décidée) | fait (D999.1) |
 | **T2** | Nœud `pipeline_ask` : un flow demande des lignes à un pipeline (droits du déployeur, plafond quotidien) | fait (D999.2) |
 | **T3** | PE5.3 refait : pipeline de collecte, trois flows du pack, action `find_profile` | fait (D999.3, D999.4) |
-| **T4** | PE5.4 : relations d'un contact en pipeline, filtre de minimisation à la collecte | à faire, avec le lot PE5.4 du moteur |
+| **T4** | PE5.4 : relations d'un contact en pipeline, filtre de minimisation à la collecte | fait le 2026-11-20 (`connections_capture_linkedin`) |
 | **T5** | `lead_confirmations` | justifié (volume, rejoué chaque jour) |
 | **T6** | `gleif_identity` | justifié, `retry_days: 30` |
 | **T7** | Presse GDELT | justifié (Q-D998-2) |
@@ -223,7 +226,7 @@ Aucun de ces outils n'est dans la JVM (D553). Tous sont sous licence Apache-2.0.
 | Presse GDELT (T7) | Environ 1 Go par run et par org | Aucun | Le volume vient de la copie par org, pas du calcul |
 | Exploitation IT (`it-operations.md` D1001) | Po chez le client | Aucun | PNeX lit sur place. Il ne reçoit que des signaux et des résultats de requêtes |
 | Télémétrie des devices, captation média | Séries et journaux | Aucun | OpenObserve les garde (D86) |
-| Graphe de l'ontologie (`ontology.md`) | 30 M de liens mesurés | Aucun | Parcours de graphe, pas de calcul de Table. Apache AGE reste en réserve (D589) |
+| Graphe de l'ontologie (`ontology-graph-storage.md`) | 30 M de liens mesurés | Aucun | Parcours de graphe, pas de calcul de Table. Apache AGE reste en réserve (D589) |
 
 Ballista et Arroyo lisent et écrivent sur S3. Leur usage dépend donc aussi de Q-O5 (tenue de RustFS).
 
@@ -322,7 +325,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | Écriture d'un agent interne (`agents.md` §3.12) | Oui | Oui | Non : validateur puis une personne | Oui | En partie : validateur, disjoncteur, contenu extérieur. L'agent ne peut pas déclarer un doute |
 | Lien écrit par un flow (`link_upsert`) | Oui | Oui | Oui | Non | Oui : le seuil est dans le flow (D377) |
-| Rapprochement de deux fiches par un flow (`identity_match`, `ontology.md` D1405, défaut : une personne) | Oui avec un indice fort, jamais entre deux personnes ni deux groupes | Oui | Oui | Non | Oui : deux indices faibles, ou un indice contraire qui retire |
+| Rapprochement de deux fiches par un flow (`identity_match`, `ontology-identity.md` D1405, défaut : une personne) | Oui avec un indice fort, jamais entre deux personnes ni deux groupes | Oui | Oui | Non | Oui : deux indices faibles, ou un indice contraire qui retire |
 | Objet écrit par un flow (`object_upsert`) | Oui | Oui | Oui | Non | En partie : le flow choisit entre deux nœuds, sans règle tracée |
 | Transition déclarée dans un pack (D1062) | Oui | Oui | Oui | Non | Non |
 | Lecture d'outpost (`it-operations.md` D1345) | Oui | Oui | Oui | Oui, en première étape | Oui : le demandeur déclare le doute |
@@ -338,10 +341,10 @@ flowchart LR
 | Écriture d'un agent ou de l'assistant après un constat dans son run (`detection-rules.md` D1477, défaut : une personne) | Exclu | Oui | Non | Non | Oui : le constat resserre le mode de l'agent, il ne l'élargit jamais |
 | Règle de détection suivie depuis un dépôt git (`detection-rules.md` D1471) : nouveau texte ou retrait, défaut : automatique si la règle est désactivée et non modifiée, sinon une personne | Oui, règle désactivée et non modifiée | Oui | Non | Non | Oui : une règle activée ou modifiée attend une personne |
 | Écriture vers une source externe (`it-operations.md` D1327) | Non codé | Non codé | Non codé | Non codé | Non codé |
-| Action à écritures déclarées (`ontology.md` D1438, défaut : une personne) | Non codé | Oui : une proposition pour toute l'action | Non codé | Non codé | Oui : toute demande attend une personne |
-| Changement d'un type d'objet par une machine (`ontology.md` D1510, défaut : une personne) | En partie : seulement si le plan n'exige aucune conversion et ne casse rien | Oui : proposition `type_change`, avec le plan refait à la lecture | Non | Non | Oui : une conversion ou un élément cassé attend une personne |
-| Fusion d'un scénario (`ontology.md` D1448, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
-| Valeur de source contre une correction humaine (`ontology.md` D1452, défaut : une personne) | Non : un champ sans `person_wins` suit Q-P6, la source gagne | Oui : proposition `object_update` | Non : aucun routage | Non | Non |
+| Action à écritures déclarées (`ontology-evolution.md` D1438, défaut : une personne) | Non codé | Oui : une proposition pour toute l'action | Non codé | Non codé | Oui : toute demande attend une personne |
+| Changement d'un type d'objet par une machine (`ontology-evolution.md` D1510, défaut : une personne) | En partie : seulement si le plan n'exige aucune conversion et ne casse rien | Oui : proposition `type_change`, avec le plan refait à la lecture | Non | Non | Oui : une conversion ou un élément cassé attend une personne |
+| Fusion d'un scénario (`ontology-evolution.md` D1448, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
+| Valeur de source contre une correction humaine (`ontology-evolution.md` D1452, défaut : une personne) | Non : un champ sans `person_wins` suit Q-P6, la source gagne | Oui : proposition `object_update` | Non : aucun routage | Non | Non |
 | Transition faite par un agent ou un flow (`business-automation.md` D1411 et D1412, défaut : une personne) | Oui | Oui | Oui | Oui, en première étape | Oui : la machine dépose une proposition, et un validateur sans réponse passe la main |
 | Écriture d'un flow exposé, appelé par une autre application (`business-automation.md` D1417, défaut : la règle du nœud d'écriture) | Oui, avec les rôles de l'appelant | Oui | Oui | Non | Comme `object_upsert` et `link_upsert` : le flow n'écrit que par ces nœuds. Une proposition met le run en `waiting_human` jusqu'à la décision (D1424). Sous un compte de service (`run_as`), toute écriture est une proposition (D1422) |
 | Kit généré par « Décris ta tâche » (`business-automation.md` D1436, défaut : une personne) | Exclu (D1436) | Non codé | Non codé | Non codé | Non codé |
@@ -503,7 +506,7 @@ noyau.
 | Tout-Rust (`pipelines.md`, décisions #5, #18) | Ni Python ni JVM | Cœur en Rust. Pas de Python, sauf la chaîne de build du firmware (D553, D1314) |
 | D353 | Moteur SQL « sur besoin mesuré » | Retenu (D557) |
 | D355 | Studio sans canevas de graphe | Canevas admis pour les pipelines à plusieurs étapes (OP1) |
-| D369 | Identité externe codée au premier connecteur CRM ou ERP, non planifié | Connecteurs planifiés à OP2, écriture retour par action et D563 (D555). D369 est livrée (`ontology.md`) |
+| D369 | Identité externe codée au premier connecteur CRM ou ERP, non planifié | Connecteurs planifiés à OP2, écriture retour par action et D563 (D555). D369 est livrée (`ontology-identity.md`) |
 | D374 | Seul un humain décide | Agent désigné, hors liste réservée (D563) |
 | D119 | Pas de LLM plateforme | Option d'un déploiement géré (D565) |
 | D123, D144, D391 | Aucune action physique par agent | Action gouvernée, à la livraison d'OP10 (D564) |
@@ -522,27 +525,10 @@ en sortie d'outil.
 ## 10. Questions ouvertes
 
 - **Q-O1** — Moteur : DataFusion (`pipelines.md` D572). Format : Iceberg (D1060, choix de Shan du
-  2026-12-03). Reste la mesure d'`iceberg-rust` avant le code.
+  2026-12-03), codé (D1311, D1312). Question close.
 - **Q-O2** — Bureautique : cadre isolé ou portage de l'UI en Dioxus ? Le POC d'OP6 tranche.
 - **Q-O3** — Enquêtes sur des personnes : avis juridique et accès par finalité avant toute levée de
   l'exclusion.
 - **Q-O4** — Premier site pilote pour le mode fantôme d'OP10.
 - **Q-O5** — Stockage d'objets à grande échelle : RustFS tient-il les volumes d'OP1 ? Mesure avant
   engagement.
-
-## 11. État réel des lots
-
-L'ordre fixé (OP1 → OP2 → OP3, puis OP5 et OP9) est livré. La suite dépend de la demande client. Le
-reste de chaque lot est dans son PRD.
-
-Décisions des lots : D791–D806 (OP2, OP3), D825–D832 (OP5), D833–D840 (OP9).
-
-| Lot | État | PRD | Reste |
-|---|---|---|---|
-| OP1 | En grande partie livré | `pipelines.md` | voir le PRD |
-| OP2 | Livré (CN1–CN5) | `pipelines.md` §3.10 | aucun : secret des webhooks généré ou collé, décidé le 2026-11-20 |
-| OP3 | Livré (G1–G7) | `governance.md` §7 | SAML à la première demande client, I4 général |
-| OP5 | Livré (AN1–AN4, D829) + agrégats | `analysis.md` §2, `viz.md` | voir le PRD |
-| OP9 | Livré (VG1–VG3) | `agents.md` §3.12 | voir le PRD |
-| OP7 | Remplacé par NB0–NB8, rien de codé | `notebooks.md` | voir le PRD |
-| OP4, OP6, OP8, OP10–OP15 | Non commencés | — | OP10 dépend aussi de P0.1 et P0.3 |

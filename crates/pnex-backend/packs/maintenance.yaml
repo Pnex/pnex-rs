@@ -7,16 +7,16 @@
 # Since 1.17.0 the "installed_equipment" interface declares it (D1443):
 # controllers and compressors have it too.
 # Since 1.18.0 "received_part" lists the parts an equipment's work orders
-# used: a composed link (ontology.md D1451), computed at read.
+# used: a composed link (ontology-evolution.md D1451), computed at read.
 # Since 1.2.0 maintenance plans carry a recurrence: their occurrences are
-# time ranges of the plan (ontology.md annex B); a plan maintains any
+# time ranges of the plan (gmao.md annex B); a plan maintains any
 # object, a bare device included.
 # Since 1.3.0 names carry their French translation (`names`, O43).
 # Since 1.5.0 controllers and compressors, links that propagate a failure
 # (regulates, powers, cools, feeds) and the cause → effect pairs of the causal
 # chain detector (cases.md D905, D906).
 # Since 1.6.0 work orders, spare parts, stock locations and a stock kept as a
-# ledger of movements (ontology.md annex C): closing a work order issues the
+# ledger of movements (gmao.md annex C): closing a work order issues the
 # parts it used, and the stock levels flow sums the movements per part and
 # location and flags those under their minimum. Suppliers, prices and
 # technicians live in `maintenance_partners`.

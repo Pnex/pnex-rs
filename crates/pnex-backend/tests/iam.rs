@@ -514,7 +514,7 @@ async fn custom_roles_teams_and_assignments() {
             let (s, _) = call(&server, "GET", "/api/v1/iam/roles", &bob, org, None).await;
             assert_eq!(s, 403);
 
-            // Attributes of a member (ontology.md D1442): set by an admin, never by oneself.
+            // Attributes of a member (ontology-evolution.md D1442): set by an admin, never by oneself.
             let of = |who: &str| format!("/api/v1/iam/members/{}/attributes", ids[who]);
             let north =
                 || Some(serde_json::json!({ "attributes": { "region": [" north ", "north"] } }));

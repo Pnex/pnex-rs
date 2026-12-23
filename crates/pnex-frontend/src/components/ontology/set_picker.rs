@@ -1,4 +1,4 @@
-//! Keeps the objects of an object set of the org (ontology.md D1441), beside a type and its
+//! Keeps the objects of an object set of the org (ontology-evolution.md D1441), beside a type and its
 //! filters. Nothing is drawn while the org has no set to offer.
 
 use dioxus::prelude::*;

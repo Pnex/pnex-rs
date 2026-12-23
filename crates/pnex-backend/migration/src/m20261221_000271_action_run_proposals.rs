@@ -1,4 +1,4 @@
-//! A machine asks for an action that writes (ontology.md D1438): one more kind of proposal.
+//! A machine asks for an action that writes (ontology-evolution.md D1438): one more kind of proposal.
 
 use sea_orm_migration::prelude::*;
 

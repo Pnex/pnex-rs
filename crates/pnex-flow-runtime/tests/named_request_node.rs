@@ -1,4 +1,4 @@
-//! `pnex-named-request` node acceptance (pipelines.md D1165): `inject →
+//! `pnex-named-request` node acceptance (connectors.md D1165): `inject →
 //! pnex-named-request → debug` against a canned backend (zero dep, std TcpListener).
 
 mod common;

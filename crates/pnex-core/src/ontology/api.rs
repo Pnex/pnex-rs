@@ -164,7 +164,7 @@ pub struct ProcessStatus {
     pub states: Vec<ProcessState>,
     /// The objects late for the longest, 50 at most.
     pub late: Vec<LateObject>,
-    /// The real process (ontology.md D1450): every change of state the trace kept, beside
+    /// The real process (ontology-evolution.md D1450): every change of state the trace kept, beside
     /// the declared transitions never seen. Most frequent first.
     #[serde(default)]
     pub moves: Vec<ProcessMove>,
@@ -345,11 +345,11 @@ pub struct ObjectView {
     /// `as_of`, for a caller who may read points of interest.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub position: Option<GeoPosition>,
-    /// Derived values (ontology.md D1444), computed with the rights of the reader: every one
+    /// Derived values (ontology-evolution.md D1444), computed with the rights of the reader: every one
     /// on an object read, those asked by `derived` in a query.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub derived: std::collections::BTreeMap<String, super::derived::DerivedValue>,
-    /// Composed links on an object read (ontology.md D1451): the objects each one reaches
+    /// Composed links on an object read (ontology-evolution.md D1451): the objects each one reaches
     /// through objects the reader sees.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub composed: Vec<ComposedLinks>,
@@ -511,7 +511,7 @@ pub struct PropertyFilter {
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct OntologyQuery {
-    /// Key of an object set of the org (ontology.md D1441): only its objects,
+    /// Key of an object set of the org (ontology-evolution.md D1441): only its objects,
     /// read with the caller's rights. Everything else here narrows it further.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub object_set: Option<String>,
@@ -829,7 +829,7 @@ pub struct Pack {
     /// earlier instant replays it (markets-research.md D914, D900).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub history: bool,
-    /// Named constraints (ontology.md D1446): a property that cites one by
+    /// Named constraints (ontology-evolution.md D1446): a property that cites one by
     /// `constraint` takes its kind, normalized form and value texts.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub constraints: Vec<super::PropertyDef>,
@@ -870,7 +870,7 @@ pub struct Pack {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub extractors: Vec<crate::extractor::Extractor>,
     /// Connectors of the service the pack covers, without their secret, created at
-    /// install when the org has none of that name, never overwritten (pipelines.md D1232).
+    /// install when the org has none of that name, never overwritten (connectors.md D1232).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub connectors: Vec<crate::connectors::PackConnector>,
     /// Named queries: on the Tables of the org (pipelines.md D948), run under the

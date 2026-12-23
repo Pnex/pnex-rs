@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Statut** | **L'outpost est codé et sur `main` : lectures, outil isolé, accord et règles d'accord avec agent validateur, demande par l'IA, comparaison des deux journaux, écran de gestion (§ Interfaces). Le reste est proposé.** D1001–D1030 sont proposées, sauf D1019, choisie par Shan. D1325–D1345 (sauf celles d'autres documents) suivent les demandes et les choix de Shan. Q-IT1 à Q-IT5 et Q-IT7 sont tranchées, les autres questions attendent Shan. |
+| **Statut** | **L'outpost est codé et sur `main` : lectures, outil isolé, accord et règles d'accord avec agent validateur, demande par l'IA, comparaison des deux journaux, écran de gestion (§ Interfaces). La topologie, les tickets et les incidents sont proposés, rien n'est codé.** De D1001 à D1030, seules D1017 à D1019, D1027, D1029 et D1030 ont du code, et D1028 en partie (modes `mfa` et `signed` à coder). D1325–D1345 (sauf celles d'autres documents) suivent les demandes et les choix de Shan. Q-IT8, Q-IT9, Q-IT20 et Q-IT21 attendent Shan, les autres questions sont tranchées. |
 | **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325–D1331, D1334, D1336, D1337, D1344, D1345, D1490, D1500 et D1512, lots IT0–IT8, TK0–TK5 et OT1–OT6, questions Q-IT1–Q-IT22. |
-| **Renvois** | `software-delivery.md` (D850–D866 : code → artefact → déploiement → CVE), `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1, OP2 connecteurs D791–D797), `cases.md` §3.6 (chaînes causales D904–D911), `analysis.md` (OP5), `agents.md` (D780–D786, porte D833–D840), `operational-platform.md` (D998), benchmark `docs/journal/bench/agents-ops-correlation.md` et ses fiches (Coroot, Keep, HolmesGPT, Cartography, NetBox) |
+| **Renvois** | `software-delivery.md` (D850–D866 : code → artefact → déploiement → CVE), `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1), `connectors.md` (OP2, D791–D797), `cases.md` §3.6 (chaînes causales D904–D911), `analysis.md` (OP5), `agents.md` (D780–D786, porte D833–D840), `operational-platform.md` (D998), benchmark `docs/journal/bench/agents-ops-correlation.md` et ses fiches (Coroot, Keep, HolmesGPT, Cartography, NetBox) |
 
 ## Résumé
 
@@ -29,7 +29,7 @@ Une organisation a déjà ses journaux d'audit, ses logs applicatifs, son SIEM, 
 | **Demande** | Ce qui déclenche une enquête : ticket, mail, alerte ou saisie. |
 | **Outpost** | Programme installé près des sources privées. Il sort vers PNeX, prend une action et rend son résultat. |
 | **Action de lecture** | Opération nommée de l'outpost, avec des paramètres typés : lire des logs, lister des pods, jouer une requête SQL. |
-| **Requête nommée** | Requête au texte fixe, avec un nom, une version et des paramètres typés. Même notion que dans `pipelines.md` §3.10, mais son texte vit ici dans la politique locale. |
+| **Requête nommée** | Requête au texte fixe, avec un nom, une version et des paramètres typés. Même notion que dans `connectors.md` §3.10, mais son texte vit ici dans la politique locale. |
 | **Sonde** | Commande de vérification au texte fixe, jouée dans une VM, un conteneur ou un pod quand aucune API ne donne l'information. |
 | **Constat** | Résultat daté d'une sonde ou d'une lecture, gardé dans le dossier d'enquête. |
 | **Politique locale** | Fichier YAML posé chez le client, qui liste les actions permises à l'outpost. PNeX ne peut pas le changer. |
@@ -287,7 +287,7 @@ Donner `kubectl` et un kubeconfig à un bac casserait donc une règle de sécuri
 
 ## Décisions
 
-Toutes proposées le 2026-11-24, aucune n'est acceptée. Les questions tranchées (Q-IT1 à Q-IT5, Q-IT7) fixent déjà des points de ces décisions : lecteurs, pack commun, alertes, contenu des logs.
+D1001 à D1030 datent du 2026-11-24 au 2026-12-16. Le titre de chacune dit son état. Les questions tranchées fixent déjà des points des décisions proposées : lecteurs, pack commun, alertes, contenu des logs.
 
 ### D1001 — Lire sur place, jamais copier les logs (proposée)
 
@@ -359,11 +359,11 @@ Le lecteur `network_inventory` lit NetBox et Nautobot, avec un import CSV au for
 
 Une règle produit des faits, puis des constats. Chaque fait déclare un actif d'ancrage et une clé stable d'un passage à l'autre. Un lien ingéré et un lien déduit restent distincts. Les risques de disponibilité (instance unique, nœud ou zone unique, base non répliquée) s'affichent à côté de l'exposition.
 
-### D1017 — L'agent lit par des outils, jamais par un shell (proposée)
+### D1017 — L'agent lit par des outils, jamais par un shell (codée)
 
 Un agent reçoit la liste des requêtes nommées et des actions de lecture qu'il peut jouer. Le serveur vérifie chaque appel. Le secret reste au coffre.
 
-### D1018 — Un outpost sortant, programme à part (proposée)
+### D1018 — Un outpost sortant, programme à part (codée)
 
 L'outpost (`pnex-outpost`) est une crate de ce dépôt, `crates/pnex-outpost` (choix de Shan, 2026-12-16 : pas de projet séparé). Son binaire est distinct de `pnex-runner`. Le runner laisse le serveur choisir une image et une commande. Il crée des pods et lit les Secrets de son namespace. Près d'une production, ces droits donneraient le namespace à un serveur compromis.
 
@@ -433,7 +433,7 @@ Les clusters d'un même client diffèrent. Un profil donne, par environnement : 
 
 Le ticket reste celui de l'outil du client. Un incident peut avoir plusieurs tickets, ou aucun. Le type `work_item` gagne la priorité, l'environnement et l'échéance de réponse.
 
-### D1027 — La politique vit chez le client (proposée)
+### D1027 — La politique vit chez le client (codée)
 
 La politique est un fichier YAML, versionné dans le dépôt du client et relu comme du code. L'outpost la lit au démarrage. Il envoie son empreinte à PNeX, qui affiche les actions permises et signale un changement. Le sens inverse n'existe pas.
 
@@ -456,7 +456,7 @@ Une vérification fréquente devient un genre compilé, plus simple à borner.
 
 Ce genre est fermé par défaut. **Danger :** un interpréteur (`sh`, `python`, `psql`) ne doit pas recevoir de paramètre dans son code ou sa requête. L'outpost ne peut pas le détecter, la revue doit le refuser. **Danger :** une commande déclarée qui écrit donne une écriture à PNeX. La revue de la politique doit le vérifier.
 
-### D1028 — Préparer, valider, exécuter (proposée, demande de Shan du 2026-12-16)
+### D1028 — Préparer, valider, exécuter (codée en partie, demande de Shan du 2026-12-16)
 
 L'agent ou une personne prépare une action : requête nommée, valeurs, cible, dossier et raison. L'action devient une proposition dans « À valider ». Après l'accord, PNeX l'envoie telle quelle à l'outpost. Une valeur corrigée crée une nouvelle proposition.
 
@@ -518,11 +518,11 @@ Une nouvelle requête nommée suit le même écran. Une fois acceptée, PNeX ren
 
 La première version de l'outpost ne contient aucune écriture. Le mode `signed` est une condition pour en ajouter une.
 
-### D1029 — Une identité étroite par outpost (proposée)
+### D1029 — Une identité étroite par outpost (codée)
 
 L'outpost reprend l'enrôlement de l'agent edge (`edge.md` §3.5) : code à usage unique, empreinte de la CA, certificat client. Il crée sa clé privée sur place, et elle n'en sort jamais. Le certificat client dure 30 jours et se renouvelle chaque jour. L'ancien cesse de marcher dès que le nouveau est vu. L'outpost garde sa clé et son certificat dans un petit dossier à lui (choix de Shan, 2026-12-16). L'outpost vérifie le serveur avec l'autorité inscrite dans sa politique. L'identité n'ouvre ni l'API, ni le MCP, ni un autre environnement. PNeX la révoque en un geste.
 
-### D1030 — Un binaire, un fichier, trois emballages (proposée)
+### D1030 — Un binaire, un fichier, trois emballages (codée)
 
 Le même binaire statique et le même YAML servent partout. `deploy/outpost/build-dist.sh` le construit, avec les outils de l'agent edge. Chaque emballage est essayé contre le vrai serveur sur le banc local (`deploy/outpost/bench/run.sh`) :
 
@@ -1206,7 +1206,7 @@ Modèle proposé du pack `it_topology` (D1003). Rien n'existe dans `crates/pnex-
 
 Liens d'impact (`propagates_failure`) : `connected_to`, `hosted_on`, `runs_on`, `depends_on`, `served_by`, `stored_in`. Autres liens : `member_of_env`, `owned_by`, `exposes`, `has_access_to`, `caused_by` (inféré), `impacts` (inféré).
 
-Politique locale de l'outpost (D1027), forme proposée :
+Politique locale de l'outpost (D1027) :
 
 ```yaml
 apiVersion: pnex.io/outpost/v1
@@ -1296,7 +1296,7 @@ Le banc `deploy/outpost/bench/run.sh` lance les deux vrais programmes en local, 
 
 Le chart pose un `Role` par namespace, déduit des actions ouvertes, et une `NetworkPolicy` limitée aux cibles, au DNS et à PNeX. Le fichier Compose emploie un utilisateur non root, `read_only`, `cap_drop: [ALL]` et `no-new-privileges`. L'unité `systemd` emploie un utilisateur système dédié, `NoNewPrivileges`, `ProtectSystem=strict` et `LoadCredential`. Elle n'emploie pas `DynamicUser` : ce réglage bloque `openat2`, qui garde `file.stat` dans son dossier.
 
-Connecteurs : mêmes routes que les connecteurs OP2 (`pipelines.md`). Un lecteur a un test de connexion et un aperçu de requête.
+Connecteurs : mêmes routes que les connecteurs OP2 (`connectors.md`). Un lecteur a un test de connexion et un aperçu de requête.
 
 ## Reste à faire
 

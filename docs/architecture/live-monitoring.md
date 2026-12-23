@@ -4,7 +4,7 @@
 |---|---|
 | **Statut** | SV1 (D1394), SV3 (D1395) et le crate d'agrégation `pnex-aggregate` (D1392) codés le 2026-12-19. SV0 est mesuré : la cible est tenue. SV2a (Kafka, l'outpost, la Table et les métriques) est codé le même jour. SV1 couvre les séries et les appareils. SV1b (pipeline bloqué), SV2b (`table_consumer`) et SV2c (webhook, JetStream) sont codés le 2026-12-20. Le reste est proposé. Shan a tranché toutes les questions sauf Q-SV2 le même jour. |
 | **Numérotation** | D1391–D1401, lots SV0–SV6, questions Q-SV1–Q-SV9. |
-| **Repose sur** | `it-operations.md` (D1001, D1002, D1012, D1018), `flow-engine.md` (§3.12, D1294), `runtime.md` (D1128), `pipelines.md` (D795, D1078), `notebooks.md` (NB2), `vision.md` §3.10, `cases.md` (K30), `analysis.md` (D829, D830) |
+| **Repose sur** | `it-operations.md` (D1001, D1002, D1012, D1018), `flow-engine.md` (§3.12, D1294), `runtime.md` (D1128), `connectors.md` (D795), `pipeline-observation.md` (D1078), `notebooks.md` (NB2), `vision.md` §3.10, `cases.md` (K30), `analysis.md` (D829, D830) |
 
 ## 1. Résumé
 
@@ -248,9 +248,8 @@ Abonnement d'un outpost : la section `subscriptions` de sa politique (`deploy/ou
 | **SV2d** | Lecteur IT1 sur la même agrégation | IT1 |
 | **SV4** | Normale apprise : entraînement par entité, saisonnalité hebdomadaire | NB2 |
 | **SV5b** | Score combiné des deux horizons, seuils réglés par les décisions humaines | SV4 |
-| **SV6** | Règles Sigma : lots DR1 à DR8 de `detection-rules.md` | SV2 |
 
-Ordre conseillé : SV4 dès que NB2 existe, puis SV5b.
+Ordre conseillé : SV4 dès que NB2 existe, puis SV5b. SV6 (règles Sigma) est codé : DR1 à DR8 de `detection-rules.md`.
 
 **Attention :** une règle passe toutes les 5 minutes. Elle ne tient donc pas la détection en 1 minute. Seul un flow (`anomaly`) la tient, nourri par `table_consumer` (`pipelines.md` D1241).
 

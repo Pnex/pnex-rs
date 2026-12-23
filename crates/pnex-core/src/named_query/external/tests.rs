@@ -9,7 +9,7 @@ fn given(v: Value) -> Given {
     v.as_object().unwrap().clone()
 }
 
-/// The shape a pack ships (pipelines.md §6.5).
+/// The shape a pack ships (connectors.md §6.5).
 fn pipelines() -> NamedQuery {
     query(json!({
         "key": "v4_pipelines", "name": "List pipelines", "folder": "GitLab/v4/CI",

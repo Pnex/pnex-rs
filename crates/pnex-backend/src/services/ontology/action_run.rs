@@ -1,4 +1,4 @@
-//! An action that writes by itself (ontology.md D1438): its declared writes in one
+//! An action that writes by itself (ontology-evolution.md D1438): its declared writes in one
 //! transaction, all or nothing, and their undo by the author while nothing moved (D1439).
 
 use pnex_core::err_codes::FIELD_REQUIRED;

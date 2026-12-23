@@ -18,7 +18,7 @@ frame-crypto = ["dep:snow", "dep:base64"]
 # Guarded reqwest resolver + redirect policy for outbound requests to
 # user-chosen hosts (R8) — backend and notify only.
 egress = ["dep:reqwest", "dep:tokio"]
-# Phone numbers to E.164 by the country of their source (ontology.md
+# Phone numbers to E.164 by the country of their source (ontology-identity.md
 # D1056) — backend only; the wasm front never converts a number.
 phone = ["dep:phonenumber"]
 # Document text extraction (doc-search.md P1) — backend worker only.

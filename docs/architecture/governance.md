@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Statut | Livré (lots G1 à G7). SAML, I4 général et I5 restent à faire (§7) |
+| Statut | Livré (lots G1 à G7). SAML, I4 général et le reste d'I5 sont à faire (§7) |
 | Repose sur | `iam.md` (D285–D299, I4, I5), `crm.md` (D442, D443 masque, D446 effacement), `pipelines.md` (D569–D578, lignage), `pipelines.md` |
 
 ## Résumé
@@ -200,6 +200,6 @@ Préfixe `/api/v1`. Permissions au registre `pnex-api-contract/src/iam.rs`.
 
 ## 7. Reste à faire
 
-- SAML à la première demande d'un client. I4 général et I5 : `iam.md`.
+- SAML à la première demande d'un client. I4 général et le reste d'I5 : `iam.md` §16.
 - Hors dépôt : `PNEX_PSEUDONYM_KEY` en secret dans le chart `pipelineWorker` de `pnex-deploy`.
 - L'onglet « Marquages et habilitations » n'a pas de passe axe dédiée.

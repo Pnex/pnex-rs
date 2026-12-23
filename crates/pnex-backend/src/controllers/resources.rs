@@ -778,7 +778,7 @@ async fn list_edges(
     )
     .await
     .map_err(|_| Error::InternalServerError)?;
-    // A link to an object out of the caller's rows would tell of it (ontology.md D1442).
+    // A link to an object out of the caller's rows would tell of it (ontology-evolution.md D1442).
     let gone = out_of_rows(&ctx, &org, &rows)
         .await
         .map_err(|_| Error::InternalServerError)?;

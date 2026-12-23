@@ -46,7 +46,7 @@ pub struct OntologyQueryConfig {
     pub object_type: String,
     #[serde(default)]
     pub filters: Vec<PropertyFilter>,
-    /// Key of an object set of the org: only its objects (ontology.md D1441).
+    /// Key of an object set of the org: only its objects (ontology-evolution.md D1441).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub object_set: Option<String>,
     /// Property to sort on (title by default).
@@ -70,7 +70,7 @@ pub struct OntologyQueryConfig {
     /// Each row carries its external ids, system → id (D369).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub with_external_ids: bool,
-    /// The records of one real entity are read as one (ontology.md D1404).
+    /// The records of one real entity are read as one (ontology-identity.md D1404).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub resolve_identity: bool,
 }
@@ -83,7 +83,7 @@ pub struct OntologyAggregateConfig {
     pub object_type: String,
     #[serde(default)]
     pub filters: Vec<PropertyFilter>,
-    /// Key of an object set of the org: only its objects (ontology.md D1441).
+    /// Key of an object set of the org: only its objects (ontology-evolution.md D1441).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub object_set: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -240,7 +240,7 @@ pub struct LinkUpsertConfig {
     pub link_key: String,
 }
 
-/// `identity_match` (ontology.md D1405): weighs the clues the type declares between
+/// `identity_match` (ontology-identity.md D1405): weighs the clues the type declares between
 /// `msg.payload.object_id` and the other objects of the type, and proposes `same_as`.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct IdentityMatchConfig {
@@ -360,7 +360,7 @@ pub struct FlowMatchRequest {
     pub object_id: String,
 }
 
-/// What became of one other record (ontology.md D1405).
+/// What became of one other record (ontology-identity.md D1405).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MatchOutcome {

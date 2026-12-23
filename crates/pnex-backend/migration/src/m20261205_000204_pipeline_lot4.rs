@@ -1,5 +1,5 @@
 //! A transaction keeps the pipeline that wrote it and its version
-//! (pipelines.md D1085); an item enumerated and never asked is `pending` (D1081);
+//! (pipeline-observation.md D1085); an item enumerated and never asked is `pending` (D1081);
 //! progress events wait in `pipeline_events` until published (D1082).
 
 use sea_orm_migration::prelude::*;

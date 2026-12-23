@@ -1,5 +1,5 @@
 //! What each org pipeline reads and writes, kept at save for the lineage
-//! (pipelines.md D1089): a lineage call finds the neighbors of an object in
+//! (pipeline-observation.md D1089): a lineage call finds the neighbors of an object in
 //! a few indexed queries, without reading every document. The step journal
 //! takes pack runs too: `pipeline:<pack>/<key>` outgrows 64 characters.
 

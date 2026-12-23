@@ -1,4 +1,4 @@
-//! External identity (ontology.md D369): the id an object or a link carries
+//! External identity (ontology-identity.md D369): the id an object or a link carries
 //! in an outside system, kept in the core table `external_ids`, never in a
 //! pack property.
 

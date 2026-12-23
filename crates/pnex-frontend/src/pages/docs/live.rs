@@ -313,7 +313,7 @@ pub(crate) struct Draft {
     /// Columns of a crosstab (AN4), only with `group`.
     column: String,
     filters: Vec<PropertyFilter>,
-    /// Key of an object set of the org (ontology.md D1441).
+    /// Key of an object set of the org (ontology-evolution.md D1441).
     object_set: Option<String>,
 }
 

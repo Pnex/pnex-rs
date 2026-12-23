@@ -1,5 +1,5 @@
 //! Flow graphs as vault consumers (security.md lot S5): the address a
-//! `named_request` node writes by hand (pipelines.md D1237).
+//! `named_request` node writes by hand (connectors.md D1237).
 //!
 //! A secret field of a node is a [`SecretSlot`]. On save every typed
 //! value becomes a reference to the node field's dedicated secret

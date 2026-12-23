@@ -1,4 +1,4 @@
-//! `pnex-pipeline-trigger`: event source of one pipeline (pipelines.md D1082).
+//! `pnex-pipeline-trigger`: event source of one pipeline (pipeline-observation.md D1082).
 //!
 //! The server keeps `pipeline.run_finished`, `pipeline.partition_completed` and
 //! `pipeline.caught_up` (flow-engine.md D1294). This node emits one message per event of

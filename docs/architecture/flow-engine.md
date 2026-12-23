@@ -313,7 +313,7 @@ sequenceDiagram
 - **Priorité OOM** : chaque enfant a `oom_score_adj = 1000`. Si le conteneur manque quand même de mémoire, le noyau tue d'abord un enfant.
 - **Pool** : un enfant par CPU, 8 au plus. Les enfants servent plusieurs appels. Un enfant mort est remplacé au prochain appel.
 - **Points d'entrée** : l'exécution du nœud, l'évaluation du module au build du nœud, le Test de `/functions` (`--test-function`) et le pas `call` des pipelines. L'analyse syntaxique seule (`check`) reste dans le processus, car elle n'exécute rien.
-- **Erreur** : le message rejeté porte `starlark: the call was stopped, it went over the memory limit of <N> MiB (a quarter of the worker memory limit)`. Le runtime l'écrit dans ses logs (niveau WARN).
+- **Erreur** : le message rejeté porte `starlark: the call was stopped, it went over the memory limit of <N> MiB`. Le runtime l'écrit dans ses logs (niveau WARN).
 - **CPU** : pas de limite propre. Les ticks et la durée d'un appel arrêtent une boucle. Un worker chargé tourne plus lentement, sans arrêt.
 
 Pourquoi un processus enfant, et pas seulement la limite du pod :
@@ -480,7 +480,7 @@ Exigences de la livraison (§3.12, D1294) :
 37. Le serveur doit relire le nœud dans la version déployée et refuser un worker qui ne possède plus l'org (409 `fenced`).
 38. Un événement qui échoue 5 fois par arrêt du runtime doit être passé, avec une erreur visible sur le nœud.
 39. Un déclencheur doit avoir 100 événements non finis au plus.
-40. La fiche `NodeDoc` de chaque déclencheur, et de chaque nœud qui écrit hors de PneX, doit dire qu'un événement peut arriver deux fois.
+40. La fiche `NodeDoc` de chaque déclencheur, et de chaque nœud qui écrit hors de PNeX, doit dire qu'un événement peut arriver deux fois.
 41. `benches/flow-durability/run.py` doit montrer zéro événement perdu dans ses trois scénarios.
 
 Exigences de l'isolation des flows (§3.3, D1338) :
@@ -514,7 +514,7 @@ Tests de référence : `tests/flows.rs::deploy_edit_rollback_cycle_with_runtime`
 - **D1101** (2026-12-05, choix de Shan) : le code Starlark d'un utilisateur tourne dans un processus enfant, sous une limite mémoire déduite de celle du pod. Pas de réglage par flow ni par org : la limite du pod est le seul réglage (§3.10).
 - **D1100** (acceptée le 2026-12-06, choix de Shan) : la consommation d'un flow est le CPU de tous ses nœuds, les appels de ses fonctions et le pic mémoire de ses fonctions. La fenêtre dure 7 jours. Le runtime l'envoie par le canal stdout du superviseur. Le superviseur la contrôle, puis l'écrit dans le stream de logs O2 `flow_usage` de l'org, comme la consommation LLM (D1109). Ce stream remplace le stream de métriques choisi le 2026-12-05. La rétention est celle de l'org (D72). Une org sans O2 n'a pas de consommation.
 
-- **D1294** (acceptée le 2026-12-15, codée le 2026-12-19) : un événement de flow reste dans PostgreSQL jusqu'à la fin de son traitement. Un curseur par nœud remplace la publication sans retour (§3.12). La table `flow_events` remplace les files `pipeline_events` et `dataset_syncs`. Shan a délégué les trois choix suivants. Un événement se garde 7 jours, ce qui remplace la limite d'une heure de D1082. Un flow arrêté par une personne reçoit les événements manqués à sa reprise. Un nœud qui écrit hors de PneX peut agir deux fois après un arrêt : sa fiche le dit, sans dédoublonnage.
+- **D1294** (acceptée le 2026-12-15, codée le 2026-12-19) : un événement de flow reste dans PostgreSQL jusqu'à la fin de son traitement. Un curseur par nœud remplace la publication sans retour (§3.12). La table `flow_events` remplace les files `pipeline_events` et `dataset_syncs`. Shan a délégué les trois choix suivants. Un événement se garde 7 jours, ce qui remplace la limite d'une heure de D1082. Un flow arrêté par une personne reçoit les événements manqués à sa reprise. Un nœud qui écrit hors de PNeX peut agir deux fois après un arrêt : sa fiche le dit, sans dédoublonnage.
 - **D1338** (2026-12-17, choix de Shan, codée) : un process par flow (§3.3). Shan accepte jusqu'à 10 fois la mémoire pour la robustesse. Un process par org est écarté : un flow y casse encore ses voisins.
 - **D1339** (2026-12-17, choix de Shan, pas codée) : au-delà d'un seuil, le contenu d'un message va sur S3, et le message porte sa référence. La mémoire d'un flow reste ainsi stable, quelle que soit la taille des données.
 
@@ -642,18 +642,12 @@ pub usage_7d: Option<FlowUsageTotals>,
     - Glissement des nœuds en 200 ms après « Réorganiser ».
     - Trait `signal` sur le fil du dernier message.
     - Pastille de valeur : une broche de `device_write` à valeur déclarée montre « ON », « OFF » ou un nombre suivi de `%` (rapport cyclique). Le `%` est provisoire. La pastille doit montrer l'unité de la broche quand le canevas la connaît.
-10. **Consommation d'un flow** (§3.9, D1100) : la mesure, le stockage et les routes sont livrés. Il reste :
-    1. La fiche flows de `assistant-kb`, avec l'affichage.
-    2. Les nœuds VRL et Luau, quand ils existent : même appel à `report_call` (exigence 12).
+10. **Consommation d'un flow** (§3.9, D1100) : livrée, avec son affichage (colonne de `/flows`, pastille de l'éditeur). Les nœuds VRL et Luau, quand ils existent, doivent faire le même appel à `report_call` (exigence 12). Option non codée : un repère « flow gourmand ».
 11. **Langages de fonction VRL et Luau** : à ajouter à `/functions` (Luau = dialecte Lua de Roblox, choix de Shan du 2026-12-05). Chaque langage doit avoir un sandbox borné, comme Starlark (ticks, tas, durée).
-12. **Consommation, affichage** : maquettes avant toute ligne de Dioxus.
-    - Emplacements : colonne de la liste `/flows` (triable par CPU), et une seule pastille « Consommation » dans l'en-tête de l'éditeur, avec deux courbes horaires (choix de Shan du 2026-12-06). Cette pastille réunit le CPU, la mémoire des fonctions, les jetons et le coût LLM, et remplace `FlowLlmUsageChip`. Option : repère « flow gourmand ».
-    - États : flow avec données, flow `draft` ou jamais déployé (« — »), déployé depuis moins d'une heure, flow sans fonction (mémoire « non mesurée »), mode sombre.
-    - Contraintes : textes par `t!`, « Consommation » au lexique (`design-system.md` §7) et dans `lexicon_guard.rs`, secondes CPU et Mio en format localisé, le chip relit `/usage` au plus toutes les 60 s.
-13. **Isolation des flows, suite** (D1338, étude : `docs/journal/flow-isolation-2026-12-17.md`) :
+12. **Isolation des flows, suite** (D1338, étude : `docs/journal/flow-isolation-2026-12-17.md`) :
     1. Placement par flow : D106 place encore une org entière sur un worker. Le jeton de fencing doit passer de l'org au flow. Une grosse org s'étale alors sur plusieurs workers.
     2. Capacité : un worker doit refuser un flow qu'il ne peut pas porter. `PNEX_FLOW_WORKER_CAPACITY` compte des flows, pas de la mémoire.
     3. Partage du CPU entre les process d'un worker : à étudier (cgroup dans un pod).
     4. Mémoire sur Kubernetes : la limite du worker est de 4 Gio (chart `pnex-deploy` 0.9.1). Reste à essayer `singleProcessOOMKill` du kubelet. Sans cette option, une rafale peut encore faire tuer le conteneur entier.
     5. File sans limite de la bibliothèque `redis` avant le premier nœud : à borner pour la caméra et les contrôles.
-14. **Contenu lourd par référence** (D1339) : fixer le seuil, les nœuds qui déposent et lisent un contenu, sa durée de vie sur S3 et les droits de lecture.
+13. **Contenu lourd par référence** (D1339) : fixer le seuil, les nœuds qui déposent et lisent un contenu, sa durée de vie sur S3 et les droits de lecture.

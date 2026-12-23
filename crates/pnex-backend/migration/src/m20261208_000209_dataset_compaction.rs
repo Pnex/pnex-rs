@@ -1,4 +1,4 @@
-//! Table compaction (pipelines.md §3.17, D1116–D1118) and the view of a
+//! Table compaction (large-volume.md §3.17, D1116–D1118) and the view of a
 //! Table as one SQL function (`dataset_view`): every reader applies the same
 //! rule, as-of reads included.
 

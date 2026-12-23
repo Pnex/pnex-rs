@@ -144,10 +144,8 @@ sequenceDiagram
 - Le handler HTTP ne compile jamais. Le worker `BuildFirmwareWorker` tourne dans l'image `pnex-builder` (cible `builder` de `deploy/docker/Dockerfile`), avec PlatformIO et les libs préchargés : les builds marchent hors ligne.
 - Le tmp par job est effacé au drop. `.pio` n'écrit jamais dans la source, et deux builds sont isolés.
 - Le token et la clé sont relus en base par le worker, jamais mis en queue. Les paramètres Wi-Fi et hôte passent dans le `task_data` de la queue, visible de l'admin DB.
-- L'artefact vit dans `firmware_artifacts` (backend `db`, plafond 50 Mo) ou sur S3 via opendal (`PNEX_STORAGE_BACKEND=s3`, `PNEX_S3_*`). Un upsert par device borne le volume : il n'y a pas de rétention (D6).
+- L'artefact vit sur un stockage compatible S3 (`services/artifact_store.rs`, `PNEX_S3_*`), sous la clé `org_{id}/firmware/…`. La base garde seulement ses métadonnées et sa clé (`firmware_artifacts`). Un artefact fait 50 Mio au plus. Un upsert par device borne le volume : il n'y a pas de rétention (D6).
 - Le job CI `.github/workflows/firmware.yml` compile les projets prédéfinis à chaque changement de `firmware/`.
-
-**Attention :** n'essayez pas de changer de backend d'artefacts après l'installation. Aucune migration entre `db` et `s3` n'existe.
 
 ### 3.4 Variables de build
 
@@ -387,7 +385,7 @@ Le crate `pnex-node-control` enregistre les trois types dans le moteur de flows 
 
 ## 5. Décisions
 
-Décisions générales : D5 (artefacts en base, S3 en option), D6 (pas de rétention d'artefact), D13 (M2M à l'edge), D17 (downlink borné au manuel et aux flows de l'utilisateur), D19 (Rauthy), D44–D48 (`edge.md`), D70 (TLS), D128 (une source d'écriture par pin), D153–D156 (identité device, Noise, `security.md`). Registre : `docs/journal/inventory.md`.
+Décisions générales : D5 (artefacts en base, remplacée par le stockage S3 seul, #25), D6 (pas de rétention d'artefact), D13 (M2M à l'edge), D17 (downlink borné au manuel et aux flows de l'utilisateur), D19 (Rauthy), D44–D48 (`edge.md`), D70 (TLS), D128 (une source d'écriture par pin), D153–D156 (identité device, Noise, `security.md`). Registre : `docs/journal/inventory.md`.
 
 Décisions du firmware générique, gardées pour les renvois du code :
 
@@ -482,7 +480,7 @@ Les rôles requis sont dans le spec `docs/contracts/openapi.json` et le registre
 |---|---|
 | `settings.firmware.custom.{enabled,sandbox,bwrap_cmd,allow_network}` | IDE custom et sa sandbox |
 | `PNEX_FIRMWARE_CUSTOM_ENABLED`, `PNEX_FIRMWARE_SANDBOX` (`bwrap`/`none`) | surcharges d'environnement |
-| `PNEX_STORAGE_BACKEND` (`db`/`s3`), `PNEX_S3_*` | backend d'artefacts |
+| `PNEX_S3_ENDPOINT`, `_BUCKET`, `_REGION`, `_ACCESS_KEY`, `_SECRET_KEY`, `_PATH_STYLE` | stockage S3 des artefacts et des médias, un seul bucket |
 | `PNEX_CA_CERT_FILE` | racine injectée dans chaque build |
 | `PNEX_PROD_HOST` | hôte par défaut des builds (§3.6) |
 

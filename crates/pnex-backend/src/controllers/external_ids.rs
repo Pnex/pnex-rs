@@ -1,4 +1,4 @@
-//! External identities (ontology.md D369) under `/api/v1/ontology`: the id
+//! External identities (ontology-identity.md D369) under `/api/v1/ontology`: the id
 //! an object or a link carries in an outside system. Org from the principal
 //! (R1); the permission of each route is in the IAM registry (R2).
 

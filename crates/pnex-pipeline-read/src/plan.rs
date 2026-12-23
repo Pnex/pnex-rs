@@ -1,5 +1,5 @@
 //! What the server asks of a worker: the parts of a file to read, and where
-//! their bytes are (pipelines.md §3.18).
+//! their bytes are (large-volume.md §3.18).
 
 use std::io::{Error, Result as IoResult};
 use std::ops::Range;

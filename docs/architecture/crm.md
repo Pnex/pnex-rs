@@ -165,7 +165,7 @@ Les pipelines des deux packs collectent et stockent le brut. Les flows du pack r
 | Signal d'une page suivie (D335) | flow `Prospecting · watched pages to signals` | toutes les heures |
 | Nouvel établissement | flow `Prospecting · new establishments` | chaque matin |
 | Article rattaché à un compte | pipeline `press_gdelt` (filtre par nom) | écart justifié par le volume, au tableau D998 |
-| Relations d'un contact (D976) | pipeline du pack `prospecting_b2b` (PE5.4, en cours) | filtre à la collecte justifié par la minimisation, au tableau D998 |
+| Relations d'un contact (D976) | pipeline du pack `prospecting_b2b` (PE5.4) | filtre à la collecte justifié par la minimisation, au tableau D998 |
 
 Le pipeline de recherche d'une personne collecte. Les trois flows du pack notent le profil, proposent ou capturent, puis relancent la requête suivante (`pipeline_ask`, D999). Rescorer veut dire relancer la collecte.
 
@@ -235,11 +235,11 @@ PNeX ne surveille aucun profil et ne parcourt aucun graphe social (D254). Chaque
 
 Le texte capturé est purgé après 30 jours. Une personne opposée n'est ni capturée ni lue (`prospecting-opposed`).
 
-**Relations d'un contact (D976–D977) : gardées (Shan, 2026-11-20).** Le retrait du 2026-11-18 est annulé. La capture passe de la règle `connections_capture` à un pipeline du pack `prospecting_b2b` (PE5.4, en cours, `pipelines.md`). Le code lit les relations d'un contact déclaré en relation avec le membre. Il garde seulement les personnes d'une organisation qui porte l'étiquette du réglage `connections_keep_label`. Il écrit `knows` et propose `employs`. Le code actuel, avant PE5.4 :
+**Relations d'un contact (D976–D977) : gardées (Shan, 2026-11-20).** Le retrait du 2026-11-18 est annulé. La capture est le pipeline `connections_capture_linkedin` du pack `prospecting_b2b` (PE5.4). Il lit les relations d'un contact déclaré en relation avec le membre. Il garde seulement les personnes d'une organisation qui porte l'étiquette du réglage `connections_keep_label`. Il écrit `knows` et propose `employs`. Le code :
 
 - la table `network_connections` (migration `m20261114_000152_network_connections`) et `services/network_connections.rs`, `services/connection_shares.rs`.
 - les routes `GET`/`PUT /api/v1/extension/people/{id}/connection` et `GET`/`POST …/connections-captures`.
-- la règle par défaut `connections_capture` (`pnex-core` `default_rules.rs`, code `ext-connections-hidden`).
+- le pipeline `packs/prospecting_b2b/pipelines/connections_capture_linkedin.yaml` et la fonction de pack `linkedin_contact_connections`, qui garde les personnes des organisations choisies. Le code `ext-connections-hidden` dit qu'un contact cache ses relations.
 - le réglage `connections_keep_label` de `prospecting_b2b` et le panneau de la fiche (`pages/ontology/profile_capture.rs`).
 
 ### 3.7 Chemin d'introduction, rendez-vous et pages
@@ -558,10 +558,10 @@ La période de l'écran Résultats est un filtre de session (D509, 365 jours par
 | D726 | Définition affichée | taux de gain, conversion, bloquée ; clic de barre sur le même écran |
 | D727 | Motifs de perte | `loss_category` + texte libre |
 | D779 | Liste des salariés d'une entreprise | une page, demandée par un humain, 10 par jour par org |
-| D976 | Relations d'un contact | gardée le 2026-11-20 ; capture par un pipeline de pack (PE5.4, en cours, §3.6) |
-| D1146 | Retouche d'un brouillon | `content` finalise `draft` (pack 4.7.0) ; mail de suivi = activité `mail` ; flow modèle « aucune retouche depuis N semaines » ; acceptée le 2026-12-10, pack codé, flow modèle à faire |
+| D976 | Relations d'un contact | gardée le 2026-11-20 ; capture par un pipeline de pack (PE5.4, §3.6) |
+| D1146 | Retouche d'un brouillon | `content` finalise `draft` (pack 4.7.0) ; mail de suivi = activité `mail` ; flow modèle « aucune retouche depuis N semaines » ; acceptée le 2026-12-10, codée |
 | D1147 | Lecture de communication par rendez-vous | type `communication_reading` (pack 4.13.0) : scores 0–100 sur cinq grilles, étiquettes calculées par `cr_labels`, libellés neutres ; liens `reading_of` et `read_in` ; toujours proposée, côté client seulement ; `object_upsert` propose un objet avec ses liens (`msg.links`) ; acceptée le 2026-12-10 |
-| D977 | État de relation et règle `connections_capture` | gardée avec D976 ; la règle devient un pipeline de pack (PE5.4) |
+| D977 | État de relation et règle `connections_capture` | gardée avec D976 ; un pipeline de pack remplace la règle (PE5.4) |
 | D1154 | Journal O2 d'un objet effacé (ex-Q-CRM1) | pas de purge avant la rétention ; choix de Shan du 2026-12-10 |
 | D1155 | Titres `personal` dans le graphe et les chemins (ex-Q-CRM2) | masquage actuel tenu jusqu'à la visibilité par objet (I5) ; choix de Shan du 2026-12-10 |
 | D1248 | Pack `contracts` | au-dessus de `crm` ; `contract` et `contract_clause` partagés avec `due-diligence.md` ; `customer_license` et `customer_environment` distincts de `license` et `environment` (`software-delivery.md`) |

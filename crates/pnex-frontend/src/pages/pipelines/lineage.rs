@@ -1,4 +1,4 @@
-//! The Lineage mode of a pipeline's page (pipelines.md §3.16, D1089): what
+//! The Lineage mode of a pipeline's page (pipeline-observation.md §3.16, D1089): what
 //! the pipeline reads, its steps, and what depends on it, one level each
 //! way. A pipeline of the downstream opens its own downstream beside it.
 

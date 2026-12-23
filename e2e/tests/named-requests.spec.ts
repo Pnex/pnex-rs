@@ -1,4 +1,4 @@
-// Named requests on an outside system (pipelines.md D1160–D1239, D1290–D1293): written in a
+// Named requests on an outside system (connectors.md D1160–D1239, D1290–D1293): written in a
 // collection with a variable, tried, found in the journal of outside calls, then searched in
 // the box of a flow node.
 import { expect, test } from '../src/fixtures.ts';

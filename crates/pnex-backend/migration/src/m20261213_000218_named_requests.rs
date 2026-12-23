@@ -1,4 +1,4 @@
-//! Named requests an org saves on its connectors (pipelines.md D1160, D1163, D1233).
+//! Named requests an org saves on its connectors (connectors.md D1160, D1163, D1233).
 
 use sea_orm_migration::prelude::*;
 

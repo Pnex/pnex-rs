@@ -1,4 +1,4 @@
-// A customer operates sites (ontology.md annex C, D1129): the customer's page
+// A customer operates sites (gmao.md annex C, D1129): the customer's page
 // lists its sites, a site names its customer, in the UI language.
 import { expect, test } from '../src/fixtures.ts';
 

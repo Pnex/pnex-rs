@@ -35,7 +35,7 @@ pub enum IamError {
     RoleNotFound,
     TeamNotFound,
     MemberNotFound,
-    /// Nobody sets their own attributes (ontology.md D1442).
+    /// Nobody sets their own attributes (ontology-evolution.md D1442).
     OwnAttributes,
     AssignmentNotFound,
     RoleKeyTaken,
@@ -700,7 +700,7 @@ pub async fn remove_team_member(
     get_team(db, org_id, team_id).await
 }
 
-/// What an admin says of a member: `{"region": ["north"]}` (ontology.md D1442). They go
+/// What an admin says of a member: `{"region": ["north"]}` (ontology-evolution.md D1442). They go
 /// with the membership.
 pub type Attributes = std::collections::BTreeMap<String, Vec<String>>;
 

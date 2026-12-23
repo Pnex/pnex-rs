@@ -82,7 +82,7 @@ pub struct RuleCondition {
     pub type_key: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub filters: Vec<PropertyFilter>,
-    /// Key of an object set of the org: only its objects (ontology.md D1441).
+    /// Key of an object set of the org: only its objects (ontology-evolution.md D1441).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub object_set: Option<String>,
     // ── series, silence ──

@@ -75,7 +75,7 @@ pub async fn record_many(
 }
 
 /// Those of `types` that an ontology trigger of the org follows, with what it follows:
-/// the type itself or an interface the type implements (ontology.md D1443).
+/// the type itself or an interface the type implements (ontology-evolution.md D1443).
 pub async fn followed_types(
     db: &impl ConnectionTrait,
     org_id: i64,

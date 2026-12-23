@@ -38,7 +38,7 @@ pub enum Access {
 /// The only writes a service account may make (markets-research.md D891):
 /// adds, never a change, a deletion or a physical act.
 /// and filing manifests, which the org decides on (api.md D1355), and asking for an action,
-/// which a person decides on (ontology.md D1438).
+/// which a person decides on (ontology-evolution.md D1438).
 pub const SERVICE_WRITES: &[&str] = &[
     "market-decisions:write",
     "manifests:apply",
@@ -97,7 +97,7 @@ pub const PERMISSIONS: &[(&str, Level)] = &[
     ("connectors:test", Level::Admin),
     ("connectors:use", Level::Admin),
     ("connectors:write", Level::Admin),
-    // pipelines.md D1167, D1239: `run` reads an outside system, `write` saves a request
+    // connectors.md D1167, D1239: `run` reads an outside system, `write` saves a request
     // and runs one that writes there.
     ("external-calls:read", Level::Admin),
     ("named-requests:delete", Level::Admin),
@@ -118,7 +118,7 @@ pub const PERMISSIONS: &[(&str, Level)] = &[
     ("image-registries:write", Level::Admin),
     ("pipelines:delete", Level::Member),
     ("pipelines:read", Level::Viewer),
-    // pipelines.md D1089: the lineage of an object; each neighbor needs its own read right.
+    // pipeline-observation.md D1089: the lineage of an object; each neighbor needs its own read right.
     ("lineage:read", Level::Viewer),
     ("pipelines:run", Level::Member),
     ("pipelines:write", Level::Member),

@@ -183,7 +183,7 @@ La CLI refuse un fichier que sops n'a pas déchiffré, car il porte un bloc `sop
 
 **Danger :** Ne pas commiter un `kind: Secret` en clair. Sa valeur reste dans l'historique git.
 
-Un objet livré par un pack n'est pas exporté : il appartient au pack. Un rôle géré par PneX n'est pas exporté non plus. `apply` ne déploie aucun flow et ne fait aucune action physique (D123).
+Un objet livré par un pack n'est pas exporté : il appartient au pack. Un rôle géré par PNeX n'est pas exporté non plus. `apply` ne déploie aucun flow et ne fait aucune action physique (D123).
 
 **Attention :** `apply` n'est pas une transaction. Si un objet est refusé, les objets déjà écrits restent écrits. Corriger le fichier, puis relancer `apply`.
 
@@ -276,7 +276,7 @@ flowchart TD
 | D1352 | `apply` ne supprime jamais. Un objet absent des fichiers est signalé par `diff`. La suppression passe par `pnex delete -f --yes`. |
 | D1353 | Toute configuration a un `kind`. Les contenus, les fichiers, les données personnelles et les identités n'en ont pas. |
 | D1354 | Un secret s'écrit par manifeste (`kind: Secret`), pour que l'org garde son propre chiffrement au repos (sops, Ansible Vault). La valeur s'écrit et ne se relit jamais. |
-| D1355 | Un `apply` lancé par une machine suit les quatre modes de D563, réglés par compte de service (Shan, 2026-12-18). Sans réglage, il dépose une proposition dans « À valider ». Un lancement donne une seule demande, acceptée ou refusée en entier. Le coffre chiffre les valeurs `kind: Secret` de la demande, et PneX les supprime après la décision. Une personne qui accepte applique avec ses propres droits. En mode automatique ou validé par un agent, le compte de service écrit avec ses rôles, par `apply` seul, jamais sur les accès ni les rôles. Un appel direct à l'API reste refusé à un compte de service (Shan, 2026-12-18). Livré (§3.5). |
+| D1355 | Un `apply` lancé par une machine suit les quatre modes de D563, réglés par compte de service (Shan, 2026-12-18). Sans réglage, il dépose une proposition dans « À valider ». Un lancement donne une seule demande, acceptée ou refusée en entier. Le coffre chiffre les valeurs `kind: Secret` de la demande, et PNeX les supprime après la décision. Une personne qui accepte applique avec ses propres droits. En mode automatique ou validé par un agent, le compte de service écrit avec ses rôles, par `apply` seul, jamais sur les accès ni les rôles. Un appel direct à l'API reste refusé à un compte de service (Shan, 2026-12-18). Livré (§3.5). |
 | D1356 | L'interface montre le manifeste d'un objet et permet de le copier. L'écriture d'un manifeste reste dans la CLI (Shan, 2026-12-18). Route `GET /api/v1/manifests/{kind}/{name}`. |
 | D1410 | `metadata.org` nomme l'org d'un objet, par son nom. Le fichier l'emporte sur `--org`. `get` et l'interface l'écrivent toujours (Shan, 2026-12-19). |
 

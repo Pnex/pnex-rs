@@ -1,4 +1,4 @@
-//! Pipeline concurrency (pipelines.md D1086): the lower value an org sets for
+//! Pipeline concurrency (pipeline-observation.md D1086): the lower value an org sets for
 //! a pack pipeline, the items a run reserved, and org jobs no longer one at a
 //! time per org (the org cap admits them instead).
 

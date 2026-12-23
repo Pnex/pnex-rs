@@ -1,4 +1,4 @@
-//! Tables become Iceberg tables (pipelines.md D1311–D1313). `datasets.metadata`
+//! Tables become Iceberg tables (large-volume.md D1311–D1313). `datasets.metadata`
 //! points at the current metadata file, a transaction names the version it made.
 //!
 //! No file is converted: every Table starts again empty, and so does what the

@@ -94,7 +94,7 @@ flowchart LR
   app[App mobile] --> api[API existante]
 ```
 
-Le modèle « source ≠ binding » de la doctrine initiale a été remplacé. Une page web simple passe par le nœud de flow `named_request` (`pipelines.md` D1237). Une page JS lourde passe par l'extension « type device » de `browser-agents.md`. L'agent edge est un device (D95). L'app mobile est un client OIDC de l'API existante, pas un collecteur push.
+Le modèle « source ≠ binding » de la doctrine initiale a été remplacé. Une page web simple passe par le nœud de flow `named_request` (`connectors.md` D1237). Une page JS lourde passe par l'extension « type device » de `browser-agents.md`. L'agent edge est un device (D95). L'app mobile est un client OIDC de l'API existante, pas un collecteur push.
 
 Règles qui restent valides pour tout collecteur :
 

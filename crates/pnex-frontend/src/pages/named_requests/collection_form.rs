@@ -1,4 +1,4 @@
-//! Making or renaming a collection of the org (pipelines.md D1290).
+//! Making or renaming a collection of the org (connectors.md D1290).
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;

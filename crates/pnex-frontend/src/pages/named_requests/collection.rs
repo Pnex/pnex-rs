@@ -1,4 +1,4 @@
-//! One collection open (pipelines.md D1290): its requests in a table, the one picked in the
+//! One collection open (connectors.md D1290): its requests in a table, the one picked in the
 //! panel beside it.
 
 use dioxus::prelude::*;

@@ -1,4 +1,4 @@
-//! The `extract` step runs in the pipeline worker (pipelines.md §3.18, D1298).
+//! The `extract` step runs in the pipeline worker (large-volume.md §3.18, D1298).
 
 use sea_orm_migration::prelude::*;
 

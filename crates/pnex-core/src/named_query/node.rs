@@ -1,4 +1,4 @@
-//! The flow node `named_request` (pipelines.md D1165, D1237): the only way a flow calls
+//! The flow node `named_request` (connectors.md D1165, D1237): the only way a flow calls
 //! an outside system. It plays a saved request, or one written in the node.
 
 use serde::{Deserialize, Serialize};

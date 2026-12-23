@@ -270,7 +270,7 @@ Pipelines turn sources into versioned datasets
 - **Transforms** are SQL, planned and run by `pnex-pipeline-worker` (Apache DataFusion, a
   separate image) under an allowlist of functions and memory limits — never in the server.
 - **Runs** are chained, retried and journaled; connectors
-  ([`pipelines.md`](docs/architecture/pipelines.md): PostgreSQL, MySQL, REST, webhooks, files
+  ([`connectors.md`](docs/architecture/connectors.md): PostgreSQL, MySQL, REST, webhooks, files
   uploaded in parts) materialize their input before the worker reads it. Importing into the ontology is a
   pipeline step, written in bulk.
 

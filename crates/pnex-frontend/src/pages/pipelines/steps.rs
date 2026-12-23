@@ -1,5 +1,5 @@
 //! Steps of a pipeline document as a graph, and the generic form of one step
-//! (pipelines.md D1088). Both read the YAML text: the form writes back one
+//! (pipeline-observation.md D1088). Both read the YAML text: the form writes back one
 //! value at a time through `pipeline::edit`, so comments and layout stay.
 
 use dioxus::prelude::*;

@@ -4,7 +4,7 @@
 |---|---|
 | **Statut** | PRD validé le 2026-11-17. **Codé** : lots PD0, PD1a à PD1d. **Proposé** : PD2 à PD5, module prix (D969). |
 | **Roadmap** | P2.39 |
-| **Renvois** | `ontology.md` annexe C (GMAO générique : `spare_part`, `work_order`, stock, fournisseurs), `pages.md` (L1–L2, procédures L6), `vision.md` (annotations D147, D219), `doc-search.md`, `proposals.md` (D371–D377), `security.md` (R1, R8, R11–R13), `iam.md`, `ai-assistant.md` §9 |
+| **Renvois** | `gmao.md` annexe C (GMAO générique : `spare_part`, `work_order`, stock, fournisseurs), `pages.md` (L1–L2, procédures L6), `vision.md` (annotations D147, D219), `doc-search.md`, `proposals.md` (D371–D377), `security.md` (R1, R8, R11–R13), `iam.md`, `ai-assistant.md` §9 |
 
 ## 1. Résumé
 
@@ -12,7 +12,7 @@ Ce module aide une équipe de maintenance à trouver la bonne pièce et sa docum
 
 Le module sert tout corps de métier (froid, CVC, cuisines, électricité, ascenseurs, production). Le moteur ne contient aucun type ni aucune règle d'un métier : tout vit dans le pack `maintenance` (garde `tests/engine_genericity.rs`).
 
-Hors périmètre : la recherche dans le catalogue d'un distributeur, l'aspiration de sites tiers, le devis et la facturation. Le module produit un panier de pièces, exportable. La GMAO reste celle de l'annexe C de `ontology.md`.
+Hors périmètre : la recherche dans le catalogue d'un distributeur, l'aspiration de sites tiers, le devis et la facturation. Le module produit un panier de pièces, exportable. La GMAO reste celle de l'annexe C de `gmao.md`.
 
 ## 2. Concepts
 

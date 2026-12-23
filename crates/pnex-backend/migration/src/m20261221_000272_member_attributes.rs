@@ -1,4 +1,4 @@
-//! What an admin says of a member (ontology.md D1442), compared by the row rights.
+//! What an admin says of a member (ontology-evolution.md D1442), compared by the row rights.
 
 use sea_orm_migration::prelude::*;
 

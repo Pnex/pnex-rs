@@ -1,4 +1,4 @@
-//! The fields of a request (pipelines.md D1160–D1168): what leaves, its parameters and
+//! The fields of a request (connectors.md D1160–D1168): what leaves, its parameters and
 //! how a long read goes on. The caller holds the definition; this only edits it.
 
 use std::collections::BTreeMap;

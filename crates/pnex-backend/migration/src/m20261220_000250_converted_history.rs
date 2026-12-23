@@ -1,5 +1,5 @@
 //! An object whose values a change of its type converted keeps every later state
-//! (ontology.md D1437): its first recorded state holds what the conversion removed, and a
+//! (ontology-evolution.md D1437): its first recorded state holds what the conversion removed, and a
 //! read at a past instant needs the ones that follow.
 
 use sea_orm_migration::prelude::*;

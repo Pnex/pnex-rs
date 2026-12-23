@@ -1,4 +1,4 @@
-//! What becomes of the stored values a new type version refuses (ontology.md D1437): one
+//! What becomes of the stored values a new type version refuses (ontology-evolution.md D1437): one
 //! choice per property the server named, sent back with the same definition.
 
 use dioxus::prelude::*;

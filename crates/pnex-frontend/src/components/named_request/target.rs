@@ -1,4 +1,4 @@
-//! The address of a request written in a flow without a connector (pipelines.md D1237).
+//! The address of a request written in a flow without a connector (connectors.md D1237).
 //! Secret fields are vault slots (security.md S5).
 
 use dioxus::prelude::*;

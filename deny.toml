@@ -13,7 +13,7 @@ ignore = [
     # We only verify RS256 signatures with Rauthy's public keys, and sqlx-mysql
     # encrypts a password with the server's public key: no private-key operation
     # (the Marvin timing attack needs one) runs in the process. MySQL connectors
-    # also require TLS, so that path is never taken (pipelines.md D792). No fixed
+    # also require TLS, so that path is never taken (connectors.md D792). No fixed
     # release upstream.
     { id = "RUSTSEC-2023-0071", reason = "rsa 0.9 via mail-auth 0.13 (DKIM): signature checks are public-key operations, the timing attack targets decryption; mail-auth 0.15+ needs mail-parser 1.0, its own lot" },
     # Unmaintained, no vulnerability, no maintained drop-in upstream.

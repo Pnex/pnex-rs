@@ -1,4 +1,4 @@
-//! The `read` and `unpack` steps run in the pipeline worker (pipelines.md
+//! The `read` and `unpack` steps run in the pipeline worker (large-volume.md
 //! §3.18): `result` says where a slice started and ended, or the place of each
 //! entry of an archive.
 

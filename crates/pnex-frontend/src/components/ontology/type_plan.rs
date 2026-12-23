@@ -1,4 +1,4 @@
-//! What a change of an object type does, before it is written (ontology.md D1510): shown in
+//! What a change of an object type does, before it is written (ontology-evolution.md D1510): shown in
 //! the type editor before saving, and on the proposal of a machine.
 
 use dioxus::prelude::*;

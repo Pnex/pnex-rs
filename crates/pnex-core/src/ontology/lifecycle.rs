@@ -1,4 +1,4 @@
-//! Where a type, a property or a link type is in its life (ontology.md D1447).
+//! Where a type, a property or a link type is in its life (ontology-evolution.md D1447).
 //!
 //! Blocked is no stored state: a deprecated definition is blocked from its end date on, so
 //! moving the date back makes it deprecated again.

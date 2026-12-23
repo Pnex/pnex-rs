@@ -422,7 +422,7 @@ Modèle d'enquête (K1–K19) :
 | K8 | Hypothèses et modèles RCA | tableau sans score, cinq modèles de pages, page de conclusion versionnée |
 | K9 | Confinement | par l'org ; ACL par dossier repoussées avec D188 |
 | K10 | Imports « données seules » | traces : K26 ; tableaux : imports d'ontologie (K61) |
-| K11 | Extraction proposée | entités et affirmations proposées en revue, jamais imposées ; aucune inférence sur les personnes, sauf proposer que deux fiches sont la même personne (`ontology.md` D1405, choix de Shan du 2026-12-19) |
+| K11 | Extraction proposée | entités et affirmations proposées en revue, jamais imposées ; aucune inférence sur les personnes, sauf proposer que deux fiches sont la même personne (`ontology-identity.md` D1405, choix de Shan du 2026-12-19) |
 | K12 | Intégrité et gel | gel = K33 ; pas d'horodatage qualifié |
 | K13 | Modèles de dossier | non codés ; les modèles de pages vivent dans les packs |
 | K14 | Vues synchronisées | remplacée par K24 (un seul curseur) |
@@ -483,7 +483,7 @@ Navigation et argent (K48–K64) :
 | K59 | Arcs financiers sur la carte | non fait |
 | K60 | Pack `finance` | reporté : `investigation` porte `owns.share` |
 | K61 | Chemins d'import | tableaux : imports d'ontologie ; nœuds `object_upsert` / `link_upsert` ; FollowTheMoney non fait |
-| K62 | Fusion de doublons | remplacée par les liens `same_as` et `different_from` (`ontology.md` D1402) : rien n'est fusionné |
+| K62 | Fusion de doublons | remplacée par les liens `same_as` et `different_from` (`ontology-identity.md` D1402) : rien n'est fusionné |
 | K63 | Sources ouvertes | catalogue documenté, aucun connecteur imposé ; registres de bénéficiaires effectifs jamais contournés |
 | K64 | Données personnelles et neutralité | K38 et K45 s'appliquent ; une fuite reste une affirmation |
 
