@@ -266,6 +266,7 @@ mod m20261222_000281_flow_run_waits;
 mod m20261223_000282_flow_run_acts_as;
 mod m20261223_000283_flow_run_callbacks;
 mod m20261223_000284_scenarios;
+mod m20261223_000285_agent_run_flow_run;
 
 pub struct Migrator;
 
@@ -528,6 +529,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261223_000282_flow_run_acts_as::Migration),
             Box::new(m20261223_000283_flow_run_callbacks::Migration),
             Box::new(m20261223_000284_scenarios::Migration),
+            Box::new(m20261223_000285_agent_run_flow_run::Migration),
         ]
     }
 }

@@ -91,6 +91,23 @@ impl Redaction {
         Ok(self)
     }
 
+    /// Also hides what `user` may not read: an object hidden from either reader stays hidden,
+    /// and both readers' rows apply (business-automation.md D1419).
+    pub async fn and_markings(
+        mut self,
+        db: &impl sea_orm::ConnectionTrait,
+        org_id: i64,
+        user: i64,
+    ) -> Result<Self, sea_orm::DbErr> {
+        let mut hidden = crate::services::governance::hidden_objects(db, org_id, user).await?;
+        hidden.extend(self.objects.iter().flat_map(|o| o.iter().cloned()));
+        self.objects = (!hidden.is_empty()).then(|| Arc::new(hidden));
+        let mut rules = super::row_policies::rules_of(db, org_id, user).await?;
+        rules.extend(self.rules().iter().cloned());
+        self.rows = (!rules.is_empty()).then(|| Arc::new(rules));
+        Ok(self)
+    }
+
     /// The objects `doc` names that are out of the caller's rows, looked up in one query.
     pub async fn for_response(
         mut self,

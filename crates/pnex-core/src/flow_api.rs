@@ -217,6 +217,9 @@ pub fn may_be_exposed(kind: &crate::flow::FlowNodeKind) -> bool {
             | K::ObjectUpsert { .. }
             | K::LinkUpsert { .. }
             | K::NamedRequest { .. }
+            | K::TextDecide { .. }
+            | K::AgentRun { .. }
+            | K::AgentRunFinished { .. }
     )
 }
 

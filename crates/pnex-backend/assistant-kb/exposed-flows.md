@@ -3,10 +3,10 @@ id: exposed-flows
 title: Exposed flows
 kind: feature
 pages: /flows
-nodes: api_in, api_out
+nodes: api_in, api_out, agent_run, agent_run_finished, text_decide
 err_codes: flow-api-not-found, flow-api-timeout, flow-api-failed, flow-api-node-not-allowed, flow-api-route-taken, flow-api-outside-run, flow-api-run-as-unknown, flow-api-run-as-taken
 tools:
-tags: API, route, exposed flow, flow exposé, exposer, expose, webhook, call, appel, run, endpoint, other tool, autre outil, idempotency, mapping, sync, async, callback, rappel, waiting, attente, proposal, proposition, signature, key, clé, service account, compte de service, run as, contract, contrat, openapi, expose request, exposer la requête
+tags: API, route, exposed flow, flow exposé, exposer, expose, webhook, call, appel, run, endpoint, other tool, autre outil, idempotency, mapping, sync, async, callback, rappel, waiting, attente, proposal, proposition, signature, key, clé, service account, compte de service, run as, contract, contrat, openapi, expose request, exposer la requête, agent, expose agent, exposer un agent
 ---
 An exposed flow is a route of the organization that other tools call. Each call starts a run of the flow, with the values of the call. The run acts with the rights of the caller, never with those of the person who deployed.
 
@@ -32,6 +32,12 @@ An exposed flow is a route of the organization that other tools call. Each call 
 - **flow-api-run-as-unknown**: no service account of this name. Create it, or fix the name.
 - **flow-api-run-as-taken**: the account already serves another exposed flow. Give each route its own account.
 
+## Expose an agent
+- Wire Exposed route → Agent run, then Run finished (filtered on the same agent) → API answer. Call the route in async mode: an agent run takes minutes, the caller follows the run.
+- The agent run then holds what both the agent and the caller hold: only the rights both have, and nothing either may not read. It keeps only its ontology read tools; a hosted agent gets no PneX tool there.
+- Run finished hears the end only in the flow that started the run, as a message of that run, so API answer can reply.
+- **flow-api-outside-run** on the Agent run node: a message reached it outside a call of the route. Start it from the Exposed route only.
+
 ## Expose a saved request
 On a request of **Named requests**, **Expose as an API** makes a draft flow: Exposed route, the request, API answer. Each parameter comes from the query of the call (from the body when a parameter takes JSON), checked by its type. A Table parameter stays to be written in the request node. Check the flow, then deploy it.
 
@@ -54,7 +60,7 @@ Other tools read the contract of the routes they may call as an OpenAPI document
 - PNeX keeps an ended run, its inputs and its answer for 90 days, then deletes it. Copy an answer you must keep longer.
 
 ## What an exposed flow may hold
-Only nodes that act with the caller's rights or touch no data: Exposed route, API answer, Calc, JSON Split, Merge to JSON, Function, Debug, Ontology query, Ontology calculation, Object write, Link write and Named request. The deploy refuses any other node and names it. Reads hide what the caller may not read: marked objects and rows out of their visibility rules. A write on an object the caller may not read is refused.
+Only nodes that act with the caller's rights or touch no data: Exposed route, API answer, Calc, JSON Split, Merge to JSON, Function, Debug, Ontology query, Ontology calculation, Object write, Link write, Named request, Text decision, Agent run and Run finished. The deploy refuses any other node and names it. Reads hide what the caller may not read: marked objects and rows out of their visibility rules. A write on an object the caller may not read is refused.
 
 ## Good to know
 - **flow-api-not-found**: no deployed flow takes this route and method. Check that the flow is deployed.

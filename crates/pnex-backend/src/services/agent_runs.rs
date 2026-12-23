@@ -86,6 +86,8 @@ pub struct RunOrigin {
     pub provider_id: Option<Uuid>,
     /// Values given at launch, checked against the pins of the record (D1174).
     pub prompts: Vec<pnex_core::ai_instructions::PromptValues>,
+    /// The exposed flow run it answers, and that run's caller (business-automation.md D1419).
+    pub flow_run: Option<(Uuid, i64)>,
 }
 
 fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
@@ -265,8 +267,9 @@ pub async fn create_as(
     txn.execute_raw(stmt(
         "INSERT INTO agent_runs \
            (id, org_id, environment_id, build_id, job_id, env, llm_calls_max, created_by, \
-            inputs, outputs, agent_id, agent_version, provider_id, repos, services, caches, chain_id, prompts) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)",
+            inputs, outputs, agent_id, agent_version, provider_id, repos, services, caches, chain_id, prompts, \
+            flow_run_id, acts_for) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)",
         vec![
             id.into(),
             org_id.into(),
@@ -285,7 +288,9 @@ pub async fn create_as(
             serde_json::json!(body.services).into(),
             serde_json::json!(body.caches).into(),
             chain_id.into(),
-            serde_json::json!(origin.map(|o| o.prompts).unwrap_or_default()).into(),
+            serde_json::json!(origin.as_ref().map(|o| o.prompts.clone()).unwrap_or_default()).into(),
+            origin.as_ref().and_then(|o| o.flow_run).map(|f| f.0).into(),
+            origin.as_ref().and_then(|o| o.flow_run).map(|f| f.1).into(),
         ],
     ))
     .await?;
@@ -356,8 +361,8 @@ pub async fn create_internal(
     txn.execute_raw(stmt(
         "INSERT INTO agent_runs \
            (id, org_id, job_id, llm_calls_max, created_by, inputs, outputs, agent_id, \
-            agent_version, provider_id, chain_id, prompts) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
+            agent_version, provider_id, chain_id, prompts, flow_run_id, acts_for) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)",
         vec![
             id.into(),
             org_id.into(),
@@ -371,6 +376,8 @@ pub async fn create_internal(
             origin.provider_id.into(),
             chain_id.into(),
             serde_json::json!(origin.prompts).into(),
+            origin.flow_run.map(|f| f.0).into(),
+            origin.flow_run.map(|f| f.1).into(),
         ],
     ))
     .await?;

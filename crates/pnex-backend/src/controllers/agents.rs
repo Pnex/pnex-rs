@@ -437,7 +437,17 @@ async fn start_run(
     Json(body): Json<AgentRunStart>,
 ) -> Result<Response> {
     let settings = crate::services::fabric_settings::artifacts(&ctx).await;
-    match agents::start_run(&ctx.db, settings, org.org.id, org.auth.user.id, id, &body).await {
+    match agents::start_run(
+        &ctx.db,
+        settings,
+        org.org.id,
+        org.auth.user.id,
+        id,
+        &body,
+        None,
+    )
+    .await
+    {
         Ok(run) => Ok((StatusCode::CREATED, Json(run)).into_response()),
         Err(e) => agent_error(e),
     }

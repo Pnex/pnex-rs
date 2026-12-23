@@ -56,6 +56,7 @@ fn tool(id: &str, name: &str, input: Value) -> Value {
 
 struct Env {
     alice: String,
+    bob: String,
 }
 
 async fn with_db<F, Fut>(f: F)
@@ -77,6 +78,12 @@ where
             "00000000-0000-0000-0000-00000000000a",
             "alice",
             "alice@example.com",
+        ),
+        bob: common::valid_token(
+            &base,
+            "00000000-0000-0000-0000-00000000000b",
+            "bob",
+            "bob@example.com",
         ),
     };
     loco_rs::testing::request::request_with_config::<App, _, _>(
@@ -911,6 +918,181 @@ async fn a_validator_agent_decides_a_step_of_a_process() {
         let p = ask(json!({ "status": "sent", "iban": "FR76" })).await;
         assert!(validation(&ctx.db, &p).await.get("run_id").is_none(), "{p}");
         assert_eq!(p["approval"][0]["who"]["kind"], "role", "{p}");
+    })
+    .await;
+}
+
+/// One scripted reply per call, and every request kept.
+async fn recording_model(replies: Vec<Value>) -> (String, Arc<Mutex<Vec<Value>>>) {
+    let script: Script = Arc::new(Mutex::new(replies.into()));
+    let seen: Arc<Mutex<Vec<Value>>> = Arc::default();
+    let (next, kept) = (script.clone(), seen.clone());
+    let app = axum::Router::new().route(
+        "/v1/messages",
+        axum::routing::post(move |body: axum::Json<Value>| {
+            let (next, kept) = (next.clone(), kept.clone());
+            async move {
+                kept.lock().unwrap().push(body.0);
+                let reply = next.lock().unwrap().pop_front();
+                axum::Json(reply.unwrap_or_else(|| text("done")))
+            }
+        }),
+    );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    (format!("http://{addr}"), seen)
+}
+
+async fn sql_i64(db: &sea_orm::DatabaseConnection, q: &str) -> i64 {
+    db.query_one_raw(sea_orm::Statement::from_string(
+        sea_orm::DatabaseBackend::Postgres,
+        q.to_string(),
+    ))
+    .await
+    .unwrap()
+    .expect(q)
+    .try_get("", "id")
+    .unwrap()
+}
+
+#[tokio::test]
+#[serial]
+async fn a_run_for_an_exposed_flow_holds_what_the_agent_and_its_caller_hold() {
+    with_db(|server, env, ctx| async move {
+        let ask = tool(
+            "t1",
+            "query_ontology",
+            json!({ "query": { "type_key": "dossier" } }),
+        );
+        let (model, seen) = recording_model(vec![ask.clone(), text("done"), ask]).await;
+        let org = personal_org(&server, &env.alice).await;
+        common::join_org(
+            &server,
+            &env.alice,
+            &env.bob,
+            org,
+            "bob@example.com",
+            "member",
+        )
+        .await;
+        let a = env.alice.as_str();
+        let (s, p) = call(
+            &server,
+            a,
+            org,
+            "POST",
+            "/api/v1/ai/providers",
+            Some(json!({
+            "name": "agents", "kind": "anthropic", "base_url": model, "model": "m",
+            "api_key": { "value": "sk-test-key-value" }, "usages": ["agent"] })),
+        )
+        .await;
+        assert_eq!(s, 201, "{p}");
+        let (s, t) = call(
+            &server,
+            a,
+            org,
+            "POST",
+            "/api/v1/ontology/types",
+            Some(json!({
+            "def": { "key": "dossier", "name": "Dossier", "properties": [] } })),
+        )
+        .await;
+        assert_eq!(s, 201, "{t}");
+        let (s, o) = call(
+            &server,
+            a,
+            org,
+            "POST",
+            "/api/v1/ontology/objects",
+            Some(json!({ "type_key": "dossier", "title": "Open file" })),
+        )
+        .await;
+        assert_eq!(s, 201, "{o}");
+        let spec = json!({ "level": "internal", "timeout_secs": 120, "llm_calls_max": 10,
+                           "tools": ["query_ontology", "list_flows"], "max_steps": 5 });
+        let (s, ag) = agent(&server, a, org, "reader", "member", spec).await;
+        assert_eq!(s, 201, "{ag}");
+        let agent_id = Uuid::parse_str(ag["id"].as_str().unwrap()).unwrap();
+        let alice = sql_i64(
+            &ctx.db,
+            "SELECT id FROM users WHERE email = 'alice@example.com'",
+        )
+        .await;
+        let bob = sql_i64(
+            &ctx.db,
+            "SELECT id FROM users WHERE email = 'bob@example.com'",
+        )
+        .await;
+        // Bob may not read the ontology; the agent may.
+        let (s, deny) = call(
+            &server,
+            a,
+            org,
+            "POST",
+            "/api/v1/iam/roles",
+            Some(json!({
+            "key": "no-ontology", "name": "No ontology",
+            "statements": [{ "effect": "deny", "permissions": ["ontology:read"] }] })),
+        )
+        .await;
+        assert_eq!(s, 201, "{deny}");
+        let (s, g) = call(
+            &server,
+            a,
+            org,
+            "POST",
+            "/api/v1/iam/assignments",
+            Some(json!({ "user_id": bob, "role_id": deny["id"] })),
+        )
+        .await;
+        assert_eq!(s, 201, "{g}");
+
+        let artifacts = pnex_backend::services::fabric_settings::artifacts(&ctx).await;
+        let play = |flow_run: Option<(Uuid, i64)>| {
+            let (ctx, artifacts) = (ctx.clone(), artifacts.clone());
+            async move {
+                let start = pnex_core::agents::AgentRunStart::default();
+                let run = pnex_backend::services::agents::start_run(
+                    &ctx.db, artifacts, org, alice, agent_id, &start, flow_run,
+                )
+                .await
+                .unwrap();
+                let job = Uuid::parse_str(&run.job_id).unwrap();
+                let claimed = internal_agents::claim(&ctx.db, Some(job))
+                    .await
+                    .unwrap()
+                    .unwrap();
+                internal_agents::run_job(&ctx, claimed).await;
+            }
+        };
+        let answer = |i: usize| {
+            let seen = seen.lock().unwrap();
+            let request = &seen[i];
+            let tools: Vec<String> = request["tools"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|t| t["name"].as_str().unwrap().to_string())
+                .collect();
+            (tools, request["messages"].to_string())
+        };
+
+        // Alone, the agent reads the file with its two tools.
+        play(None).await;
+        let (tools, messages) = answer(1);
+        assert!(tools.contains(&"list_flows".to_string()), "{tools:?}");
+        assert!(messages.contains("Open file"), "{messages}");
+
+        // For bob's call, it holds what both hold, and keeps only the exposed tools.
+        play(Some((Uuid::new_v4(), bob))).await;
+        let (tools, messages) = answer(3);
+        assert_eq!(tools, vec!["query_ontology".to_string()]);
+        assert!(
+            !messages.contains("Open file") && messages.contains("ontology:read"),
+            "{messages}"
+        );
     })
     .await;
 }

@@ -193,6 +193,20 @@ impl Grants {
             .filter(|p| self.can(p))
             .collect()
     }
+
+    /// What both these grants and `other` allow, as one role: the rights of an agent run
+    /// that answers the caller of an exposed flow (business-automation.md D1419).
+    pub fn and(&self, other: impl Fn(&str) -> bool) -> Self {
+        let permissions = self.permissions().into_iter().filter(|p| other(p));
+        Self(vec![Cow::Owned(Role {
+            key: "intersection".into(),
+            statements: vec![Statement {
+                effect: Effect::Allow,
+                permissions: permissions.map(str::to_string).collect(),
+            }],
+            managed: false,
+        })])
+    }
 }
 
 /// `(METHOD, route template)` → registry entry, built once from the spec.
@@ -253,6 +267,20 @@ mod tests {
             }],
             managed: false,
         }
+    }
+
+    #[test]
+    fn an_intersection_allows_only_what_both_allow() {
+        let agent = Grants(vec![Cow::Owned(custom(
+            "a",
+            Effect::Allow,
+            &["ontology:read", "flows:read"],
+        ))]);
+        let caller = Grants::managed(&OrgMemberRole::Viewer);
+        let both = agent.and(|p| caller.can(p) && p != "flows:read");
+        assert!(both.can("ontology:read"));
+        assert!(!both.can("flows:read"));
+        assert!(!both.can("ontology:write"));
     }
 
     #[test]

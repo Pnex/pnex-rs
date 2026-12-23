@@ -1142,6 +1142,7 @@ async fn the_learning_tools_read_changed_words_and_file_a_draft_with_evidence() 
             app: None,
             actor: Some(Actor::manual(1, role)),
             frozen_at: None,
+            caller: None,
         };
         let read = execute(
             &deps(R::Member),

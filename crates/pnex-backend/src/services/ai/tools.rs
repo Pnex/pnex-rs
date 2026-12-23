@@ -45,6 +45,9 @@ pub struct ToolDeps<'a> {
     /// The conversation is frozen at this instant (D902): the harness sets
     /// every tool's instant, tools without one are withdrawn.
     pub frozen_at: Option<chrono::DateTime<chrono::FixedOffset>>,
+    /// The caller of an exposed flow an agent run answers: what they may not read stays
+    /// hidden too (business-automation.md D1419).
+    pub caller: Option<i64>,
 }
 
 /// Execution result: the JSON value seen by the model + the id of the touched
@@ -1367,6 +1370,7 @@ mod tests {
             app: None,
             actor: None,
             frozen_at: None,
+            caller: None,
         };
         for name in [
             "deploy_flow",

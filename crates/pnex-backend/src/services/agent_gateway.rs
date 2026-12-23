@@ -395,7 +395,9 @@ pub async fn ask(
 ) -> Result<Value, GatewayError> {
     let db = &ctx.db;
     let unread = |e: sea_orm::DbErr| GatewayError::Upstream(e.to_string());
-    // A run started without an agent has no account, hence no right.
+    // A run started without an agent has no account, hence no right. A run that answers
+    // an exposed flow has no hosted tool: none hides what its caller may not read yet
+    // (business-automation.md D1419).
     let row = db
         .query_one_raw(Statement::from_sql_and_values(
             DatabaseBackend::Postgres,
@@ -403,7 +405,8 @@ pub async fn ask(
              JOIN agents g ON g.id = a.agent_id AND g.org_id = a.org_id \
              JOIN agent_versions v ON v.agent_id = a.agent_id AND v.number = a.agent_version \
              JOIN iam_service_accounts s ON s.id = g.service_account_id AND s.org_id = a.org_id \
-             WHERE a.org_id = $1 AND a.id = $2 AND v.spec->'tools' @> jsonb_build_array($3::text)",
+             WHERE a.org_id = $1 AND a.id = $2 AND a.flow_run_id IS NULL \
+               AND v.spec->'tools' @> jsonb_build_array($3::text)",
             vec![run.org_id.into(), run.id.into(), name.into()],
         ))
         .await
@@ -448,6 +451,7 @@ pub async fn ask(
             },
         }),
         frozen_at: None,
+        caller: None,
     };
     let answer = match hidden_from(db, run.org_id, launcher, &args["params"]).await {
         Err(e) => Err(unread(e)),

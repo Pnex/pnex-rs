@@ -250,12 +250,16 @@ struct Plan {
     spec: AgentSpec,
     account_user: i64,
     role: AgentRole,
+    /// Set when the run answers an exposed flow: `acts_for` is its caller.
+    flow_run_id: Option<Uuid>,
+    acts_for: Option<i64>,
 }
 
 async fn plan_of(db: &DatabaseConnection, c: Claimed) -> Result<Option<Plan>, DbErr> {
     let Some(r) = db
         .query_one_raw(stmt(
-            "SELECT a.id, a.agent_id, a.provider_id, a.inputs, g.name, g.role, v.spec, s.user_id \
+            "SELECT a.id, a.agent_id, a.provider_id, a.inputs, g.name, g.role, v.spec, s.user_id, \
+                    a.flow_run_id, a.acts_for \
              FROM agent_runs a \
              JOIN agents g ON g.id = a.agent_id AND g.org_id = a.org_id \
              JOIN agent_versions v ON v.agent_id = a.agent_id AND v.number = a.agent_version \
@@ -282,6 +286,8 @@ async fn plan_of(db: &DatabaseConnection, c: Claimed) -> Result<Option<Plan>, Db
         } else {
             AgentRole::Viewer
         },
+        flow_run_id: r.try_get("", "flow_run_id")?,
+        acts_for: r.try_get("", "acts_for")?,
     }))
 }
 
@@ -392,9 +398,28 @@ async fn play(ctx: &AppContext, c: Claimed, journal: &mut Journal) -> Result<End
         crate::services::ai_instructions::texts_of(db, c.org_id, plan.run, InstructionKind::Prompt)
             .await
             .map_err(|e| e.to_string())?;
-    let grants = crate::services::iam::store::grants(db, c.org_id, plan.account_user, None)
+    let mut grants = crate::services::iam::store::grants(db, c.org_id, plan.account_user, None)
         .await
         .map_err(|e| e.to_string())?;
+    let mut tools = plan.spec.tools.clone();
+    // A run that answers an exposed flow holds what both the agent and its caller hold
+    // (business-automation.md D1419). A caller gone holds nothing: the run fails.
+    let caller = match (plan.flow_run_id, plan.acts_for) {
+        (None, _) => None,
+        (Some(_), None) => return Ok(End::failed(err_codes::ACCESS_DENIED)),
+        (Some(_), Some(holder)) => {
+            let rights = crate::services::flow_runs::holder_grants(db, c.org_id, holder)
+                .await
+                .map_err(|e| e.to_string())?;
+            let Some((held, service)) = rights else {
+                return Ok(End::failed(err_codes::ACCESS_DENIED));
+            };
+            grants = grants
+                .and(|p| held.can(p) && (!service || crate::services::flow_runs::service_may(p)));
+            tools.retain(|t| pnex_core::agents::EXPOSED_TOOLS.contains(&t.as_str()));
+            Some(holder)
+        }
+    };
     let o2 = crate::services::openobserve::OpenobserveSettings::from_config(&ctx.config)
         .map(|s| crate::services::openobserve::client::Client::new(&s));
     let deps = ToolDeps {
@@ -428,6 +453,7 @@ async fn play(ctx: &AppContext, c: Claimed, journal: &mut Journal) -> Result<End
             },
         }),
         frozen_at: None,
+        caller,
     };
     let mut policy = AgentPolicy {
         ctx,
@@ -436,7 +462,7 @@ async fn play(ctx: &AppContext, c: Claimed, journal: &mut Journal) -> Result<End
         agent_id: plan.agent_id,
         provider_id: plan.provider_id,
         agent_name: plan.agent_name.clone(),
-        tools: plan.spec.tools.clone(),
+        tools,
         gate: plan.spec.gate.clone(),
         validator: plan
             .spec
@@ -868,6 +894,7 @@ pub async fn accept_tool_call(
             },
         }),
         frozen_at: None,
+        caller: None,
     };
     let reply = crate::services::ai::agent::run_confirmed(&deps, tool, &arguments).await;
     let entry = reply.tool_trace.into_iter().next();

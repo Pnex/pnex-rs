@@ -64,6 +64,10 @@ fn body_of(ev: &AgentRunFinishedEvent) -> VariantObjectMap {
     if let Some(chain) = &ev.chain_id {
         body.insert("chain_id".to_string(), Variant::from(chain.clone()));
     }
+    // The end of a run an exposed flow started: a message of that run (D1419).
+    if let Some(run) = &ev.flow_run_id {
+        body.insert("run_id".to_string(), Variant::from(run.clone()));
+    }
     body
 }
 
@@ -110,6 +114,8 @@ mod tests {
     #[test]
     fn message_carries_the_run_and_its_chain() {
         let ev = AgentRunFinishedEvent {
+            flow_id: None,
+            flow_run_id: None,
             run_id: "r1".into(),
             agent_id: Some("a1".into()),
             chain_id: Some("c1".into()),
@@ -135,5 +141,15 @@ mod tests {
         assert_eq!(run["texts"]["questions"], "Which status code?");
         assert_eq!(serde_json::to_value(&body["chain_id"]).unwrap(), "c1");
         assert_eq!(serde_json::to_value(&body["topic"]).unwrap(), "succeeded");
+        assert!(!body.contains_key("run_id"));
+        let exposed = AgentRunFinishedEvent {
+            flow_id: Some(2),
+            flow_run_id: Some("f1".into()),
+            ..ev
+        };
+        assert_eq!(
+            serde_json::to_value(&body_of(&exposed)["run_id"]).unwrap(),
+            "f1"
+        );
     }
 }

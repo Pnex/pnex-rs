@@ -57,8 +57,11 @@ fn request_of(
     msg: &Value,
     proxy_node: &pnex_core::ontology::flow::FlowNodeRef,
 ) -> AgentRunNodeRequest {
+    // `msg.run_id`: in an exposed flow, the agent run answers that run's caller (D1419).
+    let mut node = proxy_node.clone();
+    node.run_id = msg["run_id"].as_str().map(str::to_string);
     AgentRunNodeRequest {
-        node: proxy_node.clone(),
+        node,
         inputs: paths
             .inputs
             .iter()
@@ -197,6 +200,12 @@ mod tests {
             "params": { "code": "RS0101", "n": 3 },
         });
         let req = request_of(&paths, &msg, &node);
+        assert_eq!(req.node.run_id, None);
+        let run = serde_json::json!({ "run_id": "r1" });
+        assert_eq!(
+            request_of(&paths, &run, &node).node.run_id.as_deref(),
+            Some("r1")
+        );
         assert_eq!(req.inputs.len(), 1);
         assert_eq!(req.inputs["ticket"], "a1");
         assert_eq!(req.texts["spec"], "Add a search");

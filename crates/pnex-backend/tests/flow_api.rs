@@ -959,3 +959,81 @@ async fn a_run_follows_the_decision_already_made_and_is_purged() {
     })
     .await;
 }
+
+#[tokio::test]
+#[serial]
+async fn an_exposed_agent_runs_for_its_caller_and_ends_in_its_run() {
+    with_app(|server, env| async move {
+        let org = org_of(&server, &env.alice).await;
+        let spec = json!({ "level": "internal", "timeout_secs": 120, "llm_calls_max": 5,
+                           "tools": ["query_ontology"], "max_steps": 3 });
+        let (s, agent, _) = call(&server, "POST", "/api/v1/agents", &env.alice, org,
+            Some(json!({ "name": "triage", "role": "viewer", "spec": spec })), None).await;
+        assert_eq!(s, 201, "{agent}");
+        let agent_id = agent["id"].as_str().unwrap().to_string();
+        let flow = deployed(
+            &env.db,
+            org,
+            "triage",
+            json!([exposed("triage", "async", 5, json!({}), "agent"),
+                   {"id": "agent", "kind": "agent_run", "config": {"agent_id": agent_id}},
+                   {"id": "done", "kind": "agent_run_finished", "config": {"agent_id": agent_id},
+                    "outputs": [{"port": 0, "targets": ["out"]}]},
+                   {"id": "out", "kind": "api_out", "config": {"body": {"run": "payload"}}}]),
+        )
+        .await;
+        let sql = |q: String| {
+            let db = env.db.clone();
+            async move {
+                db.query_one_raw(sea_orm::Statement::from_string(
+                    sea_orm::DatabaseBackend::Postgres,
+                    q,
+                ))
+                .await
+                .unwrap()
+            }
+        };
+        let alice: i64 = sql("SELECT id FROM users WHERE email = 'alice@example.com'".into())
+            .await
+            .unwrap()
+            .try_get("", "id")
+            .unwrap();
+        sql(format!("UPDATE flows SET deployed_by = {alice} WHERE id = {flow} RETURNING id")).await;
+        let rt = Runtime { server: &server, org, flow };
+
+        let (s, run, _) = call(&server, "GET", "/api/v1/x/triage", &env.alice, org, None, None).await;
+        assert_eq!(s, 202, "{run}");
+        let id = run["id"].as_str().unwrap().to_string();
+
+        // Outside a run, the node of an exposed flow starts nothing.
+        let (s, r) = rt.post("agent-run", json!({"node": rt.node("agent", None)})).await;
+        assert_eq!((s, r["port"].as_i64(), r["code"].as_str()), (200, Some(1), Some("flow-api-outside-run")), "{r}");
+
+        // In the run, the agent run answers its caller.
+        let (s, r) = rt.post("agent-run", json!({"node": rt.node("agent", Some(&id))})).await;
+        assert_eq!((s, r["port"].as_i64()), (200, Some(0)), "{r}");
+        let agent_run = r["run_id"].as_str().unwrap().to_string();
+        let row = sql(format!(
+            "SELECT flow_run_id::text AS f, acts_for, job_id FROM agent_runs WHERE id = '{agent_run}'"
+        ))
+        .await
+        .unwrap();
+        assert_eq!(row.try_get::<String>("", "f").unwrap(), id);
+        assert_eq!(row.try_get::<i64>("", "acts_for").unwrap(), alice);
+
+        // Its end goes back to this flow, as a message of the run.
+        let job: uuid::Uuid = row.try_get("", "job_id").unwrap();
+        sql(format!("UPDATE runner_jobs SET state = 'succeeded' WHERE id = '{job}' RETURNING id")).await;
+        let ev = pnex_backend::services::agent_chains::claim_finished(&env.db, org, job)
+            .await
+            .unwrap()
+            .expect("an ended run");
+        assert_eq!((ev.flow_id, ev.flow_run_id.as_deref()), (Some(flow), Some(id.as_str())));
+        let wanted = pnex_core::agent_chains::AgentRunFinishedConfig {
+            agent_id: agent_id.clone(),
+            ..Default::default()
+        };
+        assert!(ev.matches_in(&wanted, flow) && !ev.matches_in(&wanted, flow + 1));
+    })
+    .await;
+}

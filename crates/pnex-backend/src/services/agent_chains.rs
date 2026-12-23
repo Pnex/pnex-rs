@@ -223,7 +223,8 @@ pub async fn claim_finished<C: ConnectionTrait>(
             "UPDATE agent_runs a SET finished_event_at = now() FROM runner_jobs j \
              WHERE j.id = a.job_id AND a.org_id = $1 AND a.job_id = $2 \
                AND a.finished_event_at IS NULL AND j.state NOT IN ('queued', 'running') \
-             RETURNING a.id, a.agent_id, a.chain_id, a.llm_calls, a.error, a.merge_requests, j.state, j.outcome, j.exit_code",
+             RETURNING a.id, a.agent_id, a.chain_id, a.llm_calls, a.error, a.merge_requests, j.state, j.outcome, j.exit_code, \
+               a.flow_run_id, (SELECT f.flow_id FROM flow_runs f WHERE f.id = a.flow_run_id) AS flow_id",
             vec![org_id.into(), job.into()],
         ))
         .await?
@@ -271,6 +272,10 @@ pub async fn claim_finished<C: ConnectionTrait>(
         texts: BTreeMap::new(),
         merge_requests: serde_json::from_value(r.try_get("", "merge_requests")?)
             .unwrap_or_default(),
+        flow_id: r.try_get("", "flow_id")?,
+        flow_run_id: r
+            .try_get::<Option<Uuid>>("", "flow_run_id")?
+            .map(|u| u.to_string()),
         ts_ms: chrono::Utc::now().timestamp_millis(),
     }))
 }
@@ -380,6 +385,24 @@ pub async fn run_node(
     let Ok(agent) = Uuid::parse_str(&config.agent_id) else {
         return Err(NodeError::NotDeployed);
     };
+    // In a run of an exposed flow, the agent run answers its caller: it holds what both
+    // hold (business-automation.md D1419).
+    let flow_run = match crate::services::flow_runs::caller_of(db, &req.node).await {
+        Ok(holder) => holder.zip(
+            req.node
+                .run_id
+                .as_deref()
+                .and_then(|r| Uuid::parse_str(r).ok()),
+        ),
+        Err(NodeError::OutsideRun) => {
+            return Ok(refused(
+                err_codes::FLOW_API_OUTSIDE_RUN,
+                serde_json::json!({}),
+            ))
+        }
+        Err(e) => return Err(e),
+    }
+    .map(|(holder, run)| (run, holder));
     crate::services::ontology::flow_nodes::spend(org_id)?;
     // Only the inputs the deployed node maps; the run checks they are ready artifacts.
     let mut inputs: Vec<pnex_core::agent_runs::ArtifactInput> = config
@@ -472,7 +495,8 @@ pub async fn run_node(
         ..Default::default()
     };
     let started =
-        crate::services::agents::start_run(db, artifacts, org_id, user, agent, &start).await;
+        crate::services::agents::start_run(db, artifacts, org_id, user, agent, &start, flow_run)
+            .await;
     let (code, args) = match started {
         Ok(run) => {
             return Ok(AgentRunNodeReply {

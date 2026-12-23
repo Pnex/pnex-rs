@@ -392,10 +392,25 @@ pub struct AgentRunFinishedEvent {
     /// URLs of the merge requests the run opened, so a flow can tie them to its ticket.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub merge_requests: Vec<String>,
+    /// The exposed flow, and its run, that started the agent run: only that flow hears the
+    /// end, as a message of that run (business-automation.md D1419).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flow_id: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flow_run_id: Option<String>,
     pub ts_ms: i64,
 }
 
 impl AgentRunFinishedEvent {
+    /// [`Self::matches`] for a node of flow `flow_id`: the end of a run an exposed flow
+    /// started goes to that flow alone, and to none once that run is purged.
+    pub fn matches_in(&self, cfg: &AgentRunFinishedConfig, flow_id: i64) -> bool {
+        let to = self
+            .flow_id
+            .map_or(self.flow_run_id.is_none(), |f| f == flow_id);
+        to && self.matches(cfg)
+    }
+
     pub fn matches(&self, cfg: &AgentRunFinishedConfig) -> bool {
         (cfg.agent_id.is_empty() || self.agent_id.as_deref() == Some(cfg.agent_id.as_str()))
             && (!cfg.chained_only || self.chain_id.is_some())
@@ -558,6 +573,8 @@ mod tests {
     #[test]
     fn finished_events_match_agent_and_chain() {
         let ev = AgentRunFinishedEvent {
+            flow_id: None,
+            flow_run_id: None,
             run_id: "r".into(),
             agent_id: Some("a".into()),
             chain_id: None,
@@ -582,8 +599,18 @@ mod tests {
         };
         assert!(ev.matches(&cfg("a", false)));
         assert!(!ev.matches(&cfg("b", false)));
+        let mut exposed = ev.clone();
+        exposed.flow_id = Some(7);
+        assert!(exposed.matches_in(&cfg("a", false), 7));
+        assert!(!exposed.matches_in(&cfg("a", false), 8));
+        assert!(ev.matches_in(&cfg("a", false), 8));
+        exposed.flow_id = None;
+        exposed.flow_run_id = Some("r".into());
+        assert!(!exposed.matches_in(&cfg("a", false), 7));
         assert!(!ev.matches(&cfg("", true)));
         let rule = AgentRunFinishedEvent {
+            flow_id: None,
+            flow_run_id: None,
             agent_id: None,
             recipe_id: Some("r".into()),
             outcome: Some(RULE_BROKE.into()),

@@ -346,6 +346,7 @@ async fn charts_are_versioned_documents() {
                     app: None,
                     actor: None,
                     frozen_at: None,
+                    caller: None,
                 };
                 let owner = deps(OrgMemberRole::Owner);
                 let write = json!({ "document": chart("drawn", "Drawn") });

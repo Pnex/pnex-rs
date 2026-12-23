@@ -2433,6 +2433,7 @@ fn code_reader(
             performer: None,
         }),
         frozen_at: None,
+        caller: None,
     }
 }
 

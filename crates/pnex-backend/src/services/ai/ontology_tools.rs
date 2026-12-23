@@ -286,10 +286,14 @@ pub async fn describe_ontology(deps: &ToolDeps<'_>) -> Result<ToolOutcome, ToolE
 /// Without a known member every marked object stays hidden.
 pub(super) async fn redaction(deps: &ToolDeps<'_>) -> Result<onto::redact::Redaction, ToolError> {
     let user = deps.actor.as_ref().and_then(|a| a.user_id).unwrap_or(-1);
-    onto::redact::Redaction::of(|p| deps.grants.can(p))
+    let mask = onto::redact::Redaction::of(|p| deps.grants.can(p))
         .with_markings(deps.db, deps.org_id, user)
-        .await
-        .map_err(|e| ToolError::from(e.to_string()))
+        .await;
+    match (mask, deps.caller) {
+        (Ok(m), Some(caller)) => m.and_markings(deps.db, deps.org_id, caller).await,
+        (mask, _) => mask,
+    }
+    .map_err(|e| ToolError::from(e.to_string()))
 }
 
 async fn masking(

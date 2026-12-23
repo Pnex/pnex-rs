@@ -251,6 +251,16 @@ pub struct AgentRunStart {
 /// nothing a sandbox sends is ever a write.
 pub const HOSTED_TOOLS: &[&str] = &["query_code"];
 
+/// The tools of a run that answers the caller of an exposed flow (business-automation.md
+/// D1419): each one hides what the caller may not read too. The list grows when a tool
+/// does.
+pub const EXPOSED_TOOLS: &[&str] = &[
+    "describe_ontology",
+    "query_ontology",
+    "aggregate_objects",
+    "get_object",
+];
+
 /// `(field, token)` of the first problem of a record.
 pub fn spec_error(spec: &AgentSpec) -> Option<(&'static str, &'static str)> {
     match spec.level {

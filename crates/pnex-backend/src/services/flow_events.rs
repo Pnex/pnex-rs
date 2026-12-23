@@ -182,8 +182,9 @@ async fn wanted_by(db: &DatabaseConnection, node: &FlowNodeRef) -> Result<Wanted
             wanted(PIPELINE, move |e: &PipelineEvent| config.matches(e))
         }
         FlowNodeKind::AgentRunFinished { config } => {
+            let flow_id = node.flow_id;
             wanted(AGENT_RUN, move |e: &AgentRunFinishedEvent| {
-                e.matches(&config)
+                e.matches_in(&config, flow_id)
             })
         }
         FlowNodeKind::ApiIn { .. } => {
