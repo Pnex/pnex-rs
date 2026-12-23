@@ -265,7 +265,7 @@ impl Desk {
         }
         let failed = |s: AnalysisState| s == AnalysisState::Failed;
         let done = run.error.is_none() && !run.query.as_ref().is_some_and(|q| failed(q.state));
-        self.set_run(uid, &basis, RunState::Answered(run));
+        self.set_run(uid, &basis, RunState::Answered(Box::new(run)));
         done
     }
 

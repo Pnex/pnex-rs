@@ -230,7 +230,7 @@ pub(super) fn CellView(
             match slot.run.map(|r| r.state) {
                 Some(RunState::Answered(run)) => rsx! {
                     div { class: if stale { "border-t border-line opacity-60" } else { "border-t border-line" },
-                        CellResult { run }
+                        CellResult { run: *run }
                     }
                 },
                 Some(RunState::Refused(why)) => rsx! {

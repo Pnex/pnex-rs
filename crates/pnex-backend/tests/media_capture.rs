@@ -20,7 +20,10 @@ use serial_test::serial;
 /// 25 s of a 440 Hz tone, 16 kHz mono WAV.
 fn tone_wav() -> Vec<u8> {
     let samples: Vec<i16> = (0..25 * 16_000)
-        .map(|i| ((i as f32 * 440.0 * std::f32::consts::TAU / 16_000.0).sin() * 8_000.0) as i16)
+        // Same samples each 100 ms: no moment is quieter, so the cut keeps full segments.
+        .map(|i| {
+            (((i % 1_600) as f32 * 440.0 * std::f32::consts::TAU / 16_000.0).sin() * 8_000.0) as i16
+        })
         .collect();
     pnex_backend::services::media_ingest::capture::segmenter::wav_bytes(&samples)
 }

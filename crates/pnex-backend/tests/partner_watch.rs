@@ -3198,6 +3198,18 @@ async fn check_runs_feed_watch_cases_only_on_change() {
         let (st, _) = internal(&server, "check", stale).await;
         assert_eq!(st, 403);
 
+        // SEC-145: a case the deployer may not see is recorded, its ids never go back.
+        env.db.execute_unprepared(&format!(
+            "INSERT INTO markings (id, org_id, key, name) VALUES (gen_random_uuid(), {org}, 'hr', 'HR'); \
+             INSERT INTO object_markings (object_id, marking_id) \
+             SELECT '{case_id}', id FROM markings WHERE org_id = {org} AND key = 'hr'")).await.unwrap();
+        let back = json!([{"code": "ADM-02", "version": 1, "result": "ok"}]);
+        let (st, hidden) = internal(&server, "check", run(&acme, "123456789", back)).await;
+        assert_eq!((st, hidden["changed"].clone()), (200, json!(true)), "{hidden}");
+        assert_eq!((hidden["case_id"].clone(), hidden["event_id"].clone()), (Value::Null, Value::Null), "{hidden}");
+        assert!(!hidden.to_string().contains(&case_id), "{hidden}");
+        env.db.execute_unprepared(&format!("DELETE FROM object_markings WHERE object_id = '{case_id}'")).await.unwrap();
+
         // D431: a pipeline updating a watched partner counts a run in its case.
         let csv = "siret;raison_sociale;code_certification;perimetre;date_debut_habilitation;declaree_france_competences\n\
                    123456789 00012;ACME SAS;RS0101;les_deux;01/02/2024;oui\n";

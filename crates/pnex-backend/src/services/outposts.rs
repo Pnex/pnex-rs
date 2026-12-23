@@ -815,18 +815,7 @@ pub async fn unseen(db: &DatabaseConnection, org_id: i64, user: i64) -> Result<R
     Redaction::NONE.with_markings(db, org_id, user).await
 }
 
-/// The case is marked or out of the rows of `user`: for them it does not exist.
-pub async fn case_hidden(
-    db: &DatabaseConnection,
-    org_id: i64,
-    user: i64,
-    case_id: Uuid,
-) -> Result<bool, DbErr> {
-    let id = case_id.to_string();
-    let seen = unseen(db, org_id, user).await?;
-    let seen = seen.for_response(db, org_id, &json!([id])).await?;
-    Ok(seen.hides_object(&id))
-}
+pub use cases::hidden as case_hidden;
 
 /// The reads of an outpost or a case, without those of a case the reader does not see.
 pub async fn list_actions(

@@ -242,6 +242,7 @@ fn limit_bytes() -> u64 {
 /// The limit of the process that started this one: a flow has its own, and a
 /// child cannot raise it.
 #[cfg(unix)]
+#[allow(clippy::unnecessary_cast)] // `rlim_t` is 32 bits on a 32-bit Linux.
 fn inherited_limit() -> u64 {
     let mut lim = libc::rlimit {
         rlim_cur: 0,

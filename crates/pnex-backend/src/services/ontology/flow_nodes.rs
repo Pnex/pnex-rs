@@ -899,14 +899,24 @@ pub async fn check(
         return Err(NodeError::NotDeployed);
     };
     spend(req.node.org_id)?;
-    Ok(super::cases::watch::record(
-        db,
-        req.node.org_id,
-        &actor(db, &req.node).await?,
-        pnex_core::ontology::EVENT_ORIGIN_FLOW,
-        &req.run,
-    )
-    .await?)
+    let actor = actor(db, &req.node).await?;
+    let origin = pnex_core::ontology::EVENT_ORIGIN_FLOW;
+    let mut rec =
+        super::cases::watch::record(db, req.node.org_id, &actor, origin, &req.run).await?;
+    // A case the deployer may not see: the run is recorded, its ids never go back (SEC-145).
+    if let Some(case) = rec
+        .ack
+        .case_id
+        .as_deref()
+        .and_then(|c| Uuid::parse_str(c).ok())
+    {
+        let user = crate::services::provenance::launcher(db, &actor.source_ref).await?;
+        if super::cases::hidden(db, req.node.org_id, user.unwrap_or(-1), case).await? {
+            rec.ack.case_id = None;
+            rec.ack.event_id = None;
+        }
+    }
+    Ok(rec)
 }
 
 /// Title of an object created from a message: the message's, else its key.
