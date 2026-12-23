@@ -3243,6 +3243,27 @@ async fn an_external_model_reads_bars_and_posts_decisions() {
         assert_eq!(page["count"], 1, "{page}");
         assert_eq!(page["results"][0]["close"], "2000", "the bid, not the ask: {page}");
         assert_eq!(page["results"][0]["volume"], "90", "60 minutes of 1.5: {page}");
+        // O101: a compacted file keeps its text as views, and still gives the bid.
+        datasets::append_batch(&ctx.db, &store, org, duka_id, &dukascopy_rows(start, 60))
+            .await
+            .unwrap();
+        let (st, t) = api.call("POST", &format!("/api/v1/datasets/{duka_id}/compactions"), None).await;
+        assert_eq!(st, 202, "{t}");
+        let worker = common::spawn_pipeline_worker();
+        for _ in 0..240 {
+            datasets::compaction::tick(&ctx.db, &store).await.unwrap();
+            if datasets::current_files(&ctx.db, &store, org, duka_id).await.unwrap().len() == 1 {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+        }
+        worker.abort();
+        assert_eq!(datasets::current_files(&ctx.db, &store, org, duka_id).await.unwrap().len(), 1);
+        let (st, page) = runner("GET", &format!("/api/v1/markets/bars?instrument=XAUUSD&source=dukascopy_public&interval=1h&from={from}"), None).await;
+        assert_eq!(st, 200, "{page}");
+        assert_eq!(page["count"], 1, "{page}");
+        assert_eq!(page["results"][0]["close"], "2000", "the bid, not the ask: {page}");
+        assert_eq!(page["results"][0]["volume"], "90", "each minute once: {page}");
         // O96: a file gives only the rows asked for, and says no before it
         // reads more than its budget.
         {
@@ -3264,7 +3285,7 @@ async fn an_external_model_reads_bars_and_posts_decisions() {
                 }
             };
             let bid: &[(&str, &str)] = &[("instrument", "XAUUSD"), ("side", "bid")];
-            assert_eq!(read(bid, u64::MAX).await.unwrap(), 10);
+            assert_eq!(read(bid, u64::MAX).await.unwrap(), 20, "10 minutes, written twice");
             assert!(matches!(read(bid, 0).await, Err(RangeError::TooLarge)));
             // Another instrument: the statistics skip the group, nothing is read.
             assert_eq!(read(&[("instrument", "EURUSD")], 0).await.unwrap(), 0);

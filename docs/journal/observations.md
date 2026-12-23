@@ -1989,3 +1989,50 @@ champs, il n'en retire aucun.
 - **Statut** : corrigé. `eta.at` est nul avec la raison `stalled` si aucun élément
   n'est lu depuis une heure et si la dernière exécution n'en a lu aucun. Le calcul
   suivait bien le débit des 24 h. Le rythme de lecture ne change pas.
+
+## 2026-12-23 — org 4 : contrôle en direct après le déploiement des correctifs
+
+Constats faits sur dev.pnex.io, en lecture seule. O97, O98 et la fin du
+chargement d'O100 sont vérifiés. `GET /markets/bars` (O96) ne coupe plus l'API :
+12 appels, 0,3 à 0,8 s chacun.
+
+### O101 — `GET /markets/bars` répond une liste vide, en 200, sur un fichier compacté
+
+- **Symptôme** : 0 bougie pour XAUUSD, EURUSD et JPXJPY (`histdata`) et pour
+  XAUUSD (`dukascopy_public`), avec ou sans `from`. Les Tables ont pourtant ces
+  lignes, lues par `POST /analysis/queries`.
+- **Cause** : un fichier compacté garde ses colonnes de texte en `Utf8View`
+  (schéma Arrow du pied Parquet). Le filtre de `read_time_range`
+  (`services/datasets/parquet.rs`) lit `as_string_opt::<i32>()`, qui répond
+  `None` pour ce type, et rejette alors toutes les lignes.
+- **Preuve** : dans `histdata_m1`, le fichier de HKXHKD (novembre 2026) n'est pas
+  compacté et reste en `Utf8`. HKXHKD répond ses bougies du 2026-11-10. JPXJPY,
+  dans un fichier compacté, répond 0 pour les mêmes dates.
+- **Effet** : un résultat faux sans erreur. `chains.rs`, `accounts.rs` et le
+  score des décisions passent par la même lecture (lu dans le code, pas testé).
+- **Second défaut, même cause** : `window` (`services/markets/decisions.rs`) lit
+  `side` de la même façon. Si seul le filtre est corrigé, `side` vaut `None` et
+  les lignes ask se mélangent aux lignes bid de Dukascopy.
+- **Statut** : corrigé dans le code, pas encore déployé. `read_time_range` prend
+  les types du schéma Parquet et ignore le schéma Arrow du fichier. Le texte
+  revient donc en `Utf8` pour le filtre, pour `side` et pour les marchés de
+  prédiction, qui passent par la même lecture. Un test compacte une Table
+  Dukascopy, puis relit le bid.
+
+### O102 — `dukascopy_ohlcv_1m` : 42 jours de XAUUSD bid en double
+
+- **Symptôme** : 2 880 lignes par jour au lieu de 1 440, du 2009-04-20 au
+  2009-05-09 et du 2009-06-08 au 2009-06-29. Les prix des deux copies sont égaux.
+  Les trois autres séries n'ont aucun doublon.
+- **Cause** : non cherchée.
+- **Effet** : une lecture directe de la Table compte ces minutes deux fois.
+- **Statut** : ouvert.
+
+### O103 — `histdata_m1` : novembre 2026 s'arrête au 13, mais compte comme lu
+
+- **Symptôme** : la dernière minute des 27 paires encore publiées est au
+  2026-11-13. `histdata_m1_months` marque le mois `done`.
+- **Hypothèse, non prouvée** : le fichier de HistData était incomplet le
+  2026-12-18, jour de la lecture.
+- **Effet** : la fin de novembre manque sans doute jusqu'au fichier annuel.
+- **Statut** : ouvert.

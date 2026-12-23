@@ -160,7 +160,11 @@ pub async fn read_time_range(
         key: key.to_string(),
         size,
     };
-    let builder = ParquetRecordBatchStreamBuilder::new(reader).await?;
+    // Types from the Parquet schema, not from the Arrow one a writer left: a
+    // compacted file declares its text as views, which the callers and the
+    // filter below do not read (O101).
+    let options = ArrowReaderOptions::new().with_skip_arrow_metadata(true);
+    let builder = ParquetRecordBatchStreamBuilder::new_with_options(reader, options).await?;
     let schema = builder.parquet_schema();
     let index = |name: &str| (0..schema.num_columns()).find(|i| schema.column(*i).name() == name);
     let Some(time) = index(wanted.time_column) else {
