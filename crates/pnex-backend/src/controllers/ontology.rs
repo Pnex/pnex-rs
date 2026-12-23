@@ -1336,7 +1336,8 @@ async fn get_object(
     reply(masked(&ctx, &org, r, |Masking(m, s), v| m.object(s, v)).await)
 }
 
-/// Every derived value of the object's type, with the rights of the reader (D1444).
+/// Every derived value of the object's type (D1444) and its composed links (D1451), with the
+/// rights of the reader.
 async fn with_derived(
     ctx: &AppContext,
     org: &OrgContext,
@@ -1344,14 +1345,25 @@ async fn with_derived(
     at: Option<sea_orm::prelude::DateTimeWithTimeZone>,
 ) -> onto::Result<()> {
     let s = onto::schema(&ctx.db, org.org.id).await?;
+    let Ok(id) = uuid::Uuid::parse_str(&v.id) else {
+        return Ok(());
+    };
+    let composed = s.links.iter().any(|(l, _, _)| !l.path.is_empty());
+    let derived = s
+        .object_type(&v.type_key)
+        .is_some_and(|t| !t.derived.is_empty());
+    if !composed && !derived {
+        return Ok(());
+    }
+    let hide = redaction(ctx, org).await?;
+    if composed {
+        v.composed =
+            onto::composed::of_object(&ctx.db, org.org.id, &s, &v.type_key, id, at, &hide).await?;
+    }
     let Some(t) = s.object_type(&v.type_key).filter(|t| !t.derived.is_empty()) else {
         return Ok(());
     };
     let keys: Vec<String> = t.derived.iter().map(|d| d.key.clone()).collect();
-    let Ok(id) = uuid::Uuid::parse_str(&v.id) else {
-        return Ok(());
-    };
-    let hide = redaction(ctx, org).await?;
     let mut values = onto::derived::values(
         &ctx.db,
         org.org.id,

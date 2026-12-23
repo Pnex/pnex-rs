@@ -227,6 +227,7 @@ pub const EXPOSED: &[&str] = &[
     "firmware_projects_list",
     "firmware_projects_revisions",
     "firmware_projects_save",
+    "flows_contract_get",
     "flows_create",
     "flows_debug",
     "flows_get",

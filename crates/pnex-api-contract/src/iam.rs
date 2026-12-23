@@ -997,6 +997,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("flows_call_get", Access::Org("flows:call")),
     ("flows_call_post", Access::Org("flows:call")),
     ("flows_callback_key_renew", Access::Org("flows:expose")),
+    ("flows_contract_get", Access::Org("flows:call")),
     ("flows_create", Access::Org("flows:write")),
     ("flows_debug", Access::Org("flows:read")),
     ("flows_delete", Access::Org("flows:delete")),

@@ -326,6 +326,107 @@ pub(super) fn link_filter(
     })
 }
 
+/// A composed link (D1451): the object reaches, from either end, through objects the reader
+/// sees (`live`), an object of the other end (`eq`, `ne`, `in` its ids, `exists`, `missing`).
+#[allow(clippy::too_many_arguments)]
+pub(super) fn composed_filter(
+    sql: &mut Sql,
+    s: &super::OrgSchema,
+    lt: &pnex_core::ontology::LinkTypeDef,
+    f: &pnex_core::ontology::api::PropertyFilter,
+    i: usize,
+    org: &str,
+    source: &str,
+    live: &str,
+    edge: &dyn Fn(&str) -> String,
+) -> Result<String> {
+    let end = match f.op {
+        FilterOp::Exists | FilterOp::Missing => None,
+        FilterOp::Eq | FilterOp::Ne | FilterOp::In => {
+            let values = match f.op {
+                FilterOp::In => f.value.as_array().cloned().unwrap_or_default(),
+                _ => vec![f.value.clone()],
+            };
+            let ids = values
+                .iter()
+                .map(|v| {
+                    v.as_str()
+                        .and_then(|v| uuid::Uuid::parse_str(v.trim()).ok())
+                })
+                .collect::<Option<Vec<_>>>()
+                .filter(|ids| !ids.is_empty() && ids.len() <= 500)
+                .ok_or_else(|| {
+                    invalid(
+                        format!("filters.{i}.value"),
+                        pnex_core::err_codes::FIELD_INVALID_UUID,
+                    )
+                })?;
+            Some(sql.bind(ids))
+        }
+        _ => return Err(invalid(format!("filters.{i}.op"), FIELD_INVALID)),
+    };
+    let implements = |t: &str, k: &str| s.implements(t, k);
+    let mut types_of = |set: &pnex_core::ontology::TypeSet| {
+        let keys: Vec<String> = s
+            .types
+            .iter()
+            .map(|(t, _, _)| t.key.clone())
+            .filter(|t| set.admits(t, &implements))
+            .collect();
+        sql.bind(keys)
+    };
+    let ends = [
+        (
+            types_of(&lt.from_types),
+            types_of(&lt.to_types),
+            lt.path.clone(),
+        ),
+        (
+            types_of(&lt.to_types),
+            types_of(&lt.from_types),
+            super::composed::reversed(&lt.path),
+        ),
+    ];
+    let mut either = Vec::new();
+    for (here, there, path) in ends {
+        let mut cond = match &end {
+            Some(ids) => format!("o.type_key = ANY({there}) AND o.id = ANY({ids})"),
+            None => format!("o.type_key = ANY({there})"),
+        };
+        // Built from the far end: each level is one hop, `o` the object it reached.
+        for (n, hop) in path.iter().enumerate().rev() {
+            let Some(hl) = s.link_type(&hop.link_type) else {
+                return Err(invalid(format!("filters.{i}.key"), FIELD_INVALID));
+            };
+            let e = format!("ce{n}");
+            let (near, far) = match hop.direction {
+                Direction::Out => ("source_object_id", "target_object_id"),
+                Direction::In => ("target_object_id", "source_object_id"),
+            };
+            let (here_end, there_end) = match hl.symmetric {
+                true => (
+                    format!("o.id IN ({e}.{near}, {e}.{far})"),
+                    format!("CASE WHEN {e}.{near} = o.id THEN {e}.{far} ELSE {e}.{near} END"),
+                ),
+                false => (format!("{e}.{near} = o.id"), format!("{e}.{far}")),
+            };
+            let rel = sql.bind(hop.link_type.clone());
+            cond = format!(
+                "EXISTS (SELECT 1 FROM resource_edges {e} WHERE {e}.org_id = {org} \
+                 AND {e}.relation = {rel} AND {} AND {here_end} AND EXISTS (SELECT 1 FROM {source} o \
+                 WHERE o.id = {there_end} AND o.org_id = {org} AND {live} AND {cond}))",
+                edge(&e)
+            );
+        }
+        either.push(format!("(o.type_key = ANY({here}) AND {cond})"));
+    }
+    let reached = format!("({})", either.join(" OR "));
+    Ok(match f.op {
+        FilterOp::Ne | FilterOp::Missing => format!("NOT {reached}"),
+        _ => reached,
+    })
+}
+
 /// `@external:<system>` (D369): the object's identity in that system,
 /// matched in its own org only.
 fn external_filter(
@@ -769,6 +870,15 @@ async fn plan_over(
         false => validity("le", &valid, false),
     };
     let all_props: Vec<_> = s.types.iter().flat_map(|(t, _, _)| &t.properties).collect();
+    // A composed link (D1451) walks objects and links as the rest of the query reads them.
+    let composed_source = match q.as_of.is_some() {
+        true => objects_as_of(&at, &known_at_key(&s)),
+        false => "objects".to_string(),
+    };
+    let composed_edge = |e: &str| match q.as_of.is_some() {
+        true => known_link(e, &at, &valid),
+        false => validity(e, &valid, false),
+    };
     for (i, f) in filters.iter_mut().enumerate() {
         // A field of the interface: on each type, the filter on the property that fills it.
         if mapped.iter().any(|(_, m)| m.contains_key(&f.key)) {
@@ -805,9 +915,23 @@ async fn plan_over(
                 .and_then(|_| list_filter(all_props.iter().copied(), f)),
         }
         .map_err(|(part, token)| invalid(format!("filters.{i}.{part}"), token))?;
-        let cond = match is_link(&f.key) {
-            true => link_filter(&mut sql, f, i, &org, &link_valid)?,
-            false => filter_sql(&mut sql, f, i)?,
+        let composed = s
+            .link_type(&f.key)
+            .filter(|l| !l.path.is_empty() && is_link(&f.key));
+        let cond = match (composed, is_link(&f.key)) {
+            (Some(lt), _) => composed_filter(
+                &mut sql,
+                &s,
+                lt,
+                f,
+                i,
+                &org,
+                &composed_source,
+                &live,
+                &composed_edge,
+            )?,
+            (None, true) => link_filter(&mut sql, f, i, &org, &link_valid)?,
+            (None, false) => filter_sql(&mut sql, f, i)?,
         };
         let hidden = hide.property_hidden_types(&s, &f.key);
         wanted.push(visible(&mut sql, cond, hidden));
@@ -920,9 +1044,23 @@ async fn plan_over(
         money_filter(all_props.iter().copied(), f)
             .and_then(|_| list_filter(all_props.iter().copied(), f))
             .map_err(|(part, token)| invalid(format!("reached.{i}.{part}"), token))?;
-        let cond = match is_link(&f.key) {
-            true => link_filter(&mut sql, f, i, &org, &link_valid)?,
-            false => filter_sql(&mut sql, f, i)?,
+        let composed = s
+            .link_type(&f.key)
+            .filter(|l| !l.path.is_empty() && is_link(&f.key));
+        let cond = match (composed, is_link(&f.key)) {
+            (Some(lt), _) => composed_filter(
+                &mut sql,
+                &s,
+                lt,
+                f,
+                i,
+                &org,
+                &composed_source,
+                &live,
+                &composed_edge,
+            )?,
+            (None, true) => link_filter(&mut sql, f, i, &org, &link_valid)?,
+            (None, false) => filter_sql(&mut sql, f, i)?,
         };
         let hidden = hide.property_hidden_types(&s, &f.key);
         reached.push_str(" AND ");

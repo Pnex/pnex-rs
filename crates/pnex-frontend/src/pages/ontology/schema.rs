@@ -337,6 +337,7 @@ fn LinkTypeForm(
     let choices_to = choices.clone();
     let on_submit = move |_| {
         let def = LinkTypeDef {
+            path: Vec::new(),
             role: None,
             inverse_names: Default::default(),
             names: Default::default(),

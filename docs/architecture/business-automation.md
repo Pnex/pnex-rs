@@ -117,6 +117,7 @@ Une seule vue sert à régler le processus et à le piloter :
 - Elle montre les états de haut en bas. Sous chaque état, elle montre les étapes qui en partent, leur exécutant et qui décide.
 - Chaque état montre le nombre de ses objets, ceux en retard et le délai. Un clic sur le nombre ouvre ces objets dans l'explorateur.
 - Une liste donne les 50 objets en retard depuis le plus longtemps. Un clic ouvre l'objet.
+- La section « Processus réel » compare les changements vus aux transitions prévues (`ontology.md` D1450).
 - Un objet que le lecteur ne peut pas lire n'est pas compté.
 
 Un processus est une propriété à choix dont les transitions sont déclarées. La vue ne crée pas de deuxième modèle. Les états et les transitions se changent dans le pack ou dans le YAML du type.
@@ -155,8 +156,9 @@ L'exposition se déclare sur le nœud `api_in` (exemple : §6.2) :
 - **Entrée** : `api_in` porte la route, la méthode, le mapping d'appel, les appelants et le mode d'appel.
 - **Mapping d'appel** : il emploie des filtres déclarés (`default`, `max`, `min`, `enum`, `format`). Il ne contient pas de code.
 - **Réponse** : `api_out` donne la réponse.
-- **Droits** : `run_as` vaut `caller` par défaut, donc les droits de l'appelant. Il peut nommer un compte de service. Un admin de l'org crée ce compte pour une seule exposition, avec ses propres rôles. Les transitions du flow suivent alors ces rôles. Il ne prend jamais en silence les droits du membre qui a déployé.
-- **Contrat** : les schémas d'entrée et de sortie se déduisent de `api_in` et de `api_out`. L'OpenAPI de l'org les publie.
+- **Droits** : `run_as` vaut `caller` par défaut, donc les droits de l'appelant. Il peut nommer un compte de service (`service_account:<nom>`). Un admin de l'org crée ce compte pour une seule exposition, avec ses propres rôles. Le run ne prend jamais en silence les droits du membre qui a déployé.
+- **Compte de service** : un run qui agit comme un compte de service a les droits de ce compte, comme par l'API. Ce cas couvre `run_as` et un appelant qui est un compte de service. Le compte lit. Ses écritures `object_upsert` et `link_upsert` deviennent toujours des propositions qu'une personne décide, et le run attend (§3.6). Le compte doit avoir `ontology.actions:ask`. Il ne ferme ni ne change aucun lien. Une règle d'acceptation automatique ne s'applique pas à ses propositions.
+- **Contrat** : les schémas d'entrée et de sortie se déduisent de `api_in` et de `api_out`. `GET /api/v1/x/openapi.json` publie ce contrat en OpenAPI 3.1. Il liste seulement les routes que le lecteur peut appeler (`flows:call` et les rôles `callers`).
 
 | Besoin | Nœud derrière `api_in` |
 |---|---|
@@ -171,11 +173,11 @@ L'exposition se déclare sur le nœud `api_in` (exemple : §6.2) :
 
 **Droits de l'appelant.** Chaque message d'un run porte `msg.run_id`. Un nœud de données envoie ce `run_id` au serveur, et le serveur applique les rôles, les marquages et les règles de visibilité de l'appelant. Dans un flow exposé, un message sans run vivant est refusé (`flow-api-outside-run`) : le flow ne prend jamais les droits de la personne qui a déployé. Un nœud `pnex_function` doit donc garder `msg.run_id`.
 
-**Déploiement.** Seul un admin ou un owner de l'org déploie un flow exposé (permission `flows:expose`). Une route et une méthode appartiennent à un seul flow de l'org (`flow-api-route-taken`). Appeler un flow exposé demande `flows:call` (owner, admin, member, et un compte de service).
+**Déploiement.** Seul un admin ou un owner de l'org déploie un flow exposé (permission `flows:expose`). Une route et une méthode appartiennent à un seul flow de l'org (`flow-api-route-taken`). Le compte de `run_as` doit exister (`flow-api-run-as-unknown`) et servir une seule exposition (`flow-api-run-as-taken`). Un compte supprimé après le déploiement fait refuser l'appel (`409`). Appeler un flow exposé demande `flows:call` (owner, admin, member, et un compte de service).
 
 **Action physique.** L'exposition d'un flow qui agit sur un device est refusée jusqu'au lot OP10. Ensuite, l'exploitant règle les accès et le mode, comme pour tout flow. Les protections de D564 (enveloppe, fraîcheur, acquittement, classes) restent obligatoires.
 
-**Raccourcis de l'UI** : « Exposer cette requête », « Exposer ce modèle » et « Exposer cet agent » créent un flow minimal `api_in → nœud → api_out`. L'utilisateur peut ensuite l'enrichir comme tout flow.
+**Raccourcis de l'UI** : « Exposer cette requête », « Exposer ce modèle » et « Exposer cet agent » créent un flow minimal `api_in → nœud → api_out`. L'utilisateur peut ensuite l'enrichir comme tout flow. Le bouton « Exposer en API » d'une requête nommée crée ce flow en brouillon : chaque paramètre vient de la query (du corps si un paramètre est en JSON), vérifié selon son type. Un paramètre Table reste à écrire dans le nœud (D1374). Les raccourcis du modèle et de l'agent ne sont pas codés (BA-L4b).
 
 ### 3.5 Modes d'appel
 
@@ -450,7 +452,7 @@ spec:
 | BA-L1 | **Codé** : `by` sur une transition (D1411), mode par transition en réglage de l'org (D1412) : automatique, une personne, agent validateur en première étape, chaîne. Reste : champs `agent`, `flow`, `due` et `escalate_to` | D1062 |
 | BA-L2 | **Codé** (2026-12-21) : `states` et `include_pipelines` sur `ontology_trigger` (D1413, D1414) | BA-L0 |
 | BA-L3 | **Codé** (2026-12-21) : processus de l'ordre de travail dans le pack Maintenance 1.13.0 (§3.11) | BA-L1, BA-L2 |
-| BA-L4 | **Étapes 1 et 2 codées** (2026-12-22) : nœuds `api_in` et `api_out`, table `flow_runs`, modes, `GET /runs/{id}`, `Idempotency-Key`, `422`, nœuds permis, droits de l'appelant, `waiting_human` et reprise par `api_in`, callback signé par une clé de flow, flux SSE. Reste l'étape 3 (`run_as` compte de service, « Exposer cette requête », OpenAPI de l'org). Limites de l'étape 1 : un run `async` sans réponse reste `running`, et les exigences 7 et 8 ne sont pas codées | BA-L0 |
+| BA-L4 | **Codé** (2026-12-23) : nœuds `api_in` et `api_out`, table `flow_runs`, modes, `GET /runs/{id}`, `Idempotency-Key`, `422`, nœuds permis, droits de l'appelant, `waiting_human` et reprise par `api_in`, callback signé par une clé de flow, flux SSE, `run_as` par un compte de service qui propose seulement, « Exposer cette requête », contrat OpenAPI de l'org. Reste « Exposer ce modèle » et « Exposer cet agent » (BA-L4b). Limites : un run `async` sans réponse reste `running`, et les exigences 7 et 8 ne sont pas codées | BA-L0 |
 | BA-L4b | Raccourcis modèle et agent, nœud agent à périmètre d'ontologie | BA-L4 |
 | BA-L5 | **Codé** (2026-12-20), avant BA-L2 au choix de Shan : vue processus, manifeste `Process`, délai par état (D1480–D1482), puis rappel d'un retard et objets d'un état en un clic (D1483, 2026-12-21) | BA-L1 |
 | BA-L6 | Kits P1–P3 de `hub.md` et ontologie commune | BA-L3 |

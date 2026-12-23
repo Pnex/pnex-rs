@@ -423,6 +423,40 @@ async fn a_work_order_follows_its_process() {
             p.to_string().contains("48") && p.to_string().contains("168"),
             "{p}"
         );
+
+        // D1450: the real process beside the declared one. A change no longer declared
+        // (written here as the trace would have kept it) is seen, never declared.
+        sea_orm::ConnectionTrait::execute_unprepared(
+            &ctx.db,
+            &format!(
+                "INSERT INTO object_transition_trace (org_id, object_id, property, from_value, \
+                   to_value, source_ref) VALUES ({org}, '{id}', 'state', 'planned', 'on_hold', 'test')"
+            ),
+        )
+        .await
+        .unwrap();
+        let (_, p) = api
+            .call("GET", "/api/v1/ontology/processes/work_order.state/status", None)
+            .await;
+        let find = |from: Option<&str>, to: &str| {
+            p["moves"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|m| m["from"].as_str() == from && m["to"] == to)
+                .cloned()
+                .unwrap_or_else(|| panic!("{from:?} -> {to}: {p}"))
+        };
+        let on_hold = find(Some("in_progress"), "on_hold");
+        assert_eq!((on_hold["count"].as_i64(), on_hold["declared"].as_bool()), (Some(1), Some(true)));
+        assert!(on_hold["median_hours"].as_f64().is_some(), "{on_hold}");
+        assert_eq!(find(Some("in_progress"), "done")["count"], 1);
+        assert_eq!(find(Some("done"), "in_progress")["count"], 1);
+        let never = find(Some("requested"), "cancelled");
+        assert_eq!((never["count"].as_i64(), never["declared"].as_bool()), (Some(0), Some(true)));
+        let odd = find(Some("planned"), "on_hold");
+        assert_eq!((odd["count"].as_i64(), odd["declared"].as_bool()), (Some(1), Some(false)));
+        assert!(find(None, "requested")["median_hours"].is_null(), "no stay before creation");
     })
     .await;
 }

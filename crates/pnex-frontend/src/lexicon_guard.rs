@@ -72,6 +72,26 @@ const RULES: &[Rule] = &[
         use_instead: "derived property",
         allowed_keys: &[],
     },
+    // ontology.md D1450: the changes of state objects really made are the « real process ».
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "process mining",
+        use_instead: "real process",
+        allowed_keys: &[],
+    },
+    // ontology.md D1451: a link computed from a path of links is a « lien composé ».
+    Rule {
+        scope: Scope::Fr,
+        term: "lien virtuel",
+        use_instead: "lien composé", // english-guard: allow (lexicon word)
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "virtual link",
+        use_instead: "composed link",
+        allowed_keys: &[],
+    },
     // ontology.md D1443: what several types share is an « interface ».
     Rule {
         scope: Scope::EnAndCards,

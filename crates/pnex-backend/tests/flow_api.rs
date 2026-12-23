@@ -703,3 +703,92 @@ async fn a_run_waits_for_the_person_who_decides_its_proposal() {
     })
     .await;
 }
+
+#[tokio::test]
+#[serial]
+async fn a_run_as_its_service_account_only_proposes() {
+    with_app(|server, env| async move {
+        let org = org_of(&server, &env.alice).await;
+        common::join_org(&server, &env.alice, &env.bob, org, "bob@example.com", "member").await;
+        let ok = async |path: &str, body: Value| {
+            let (s, r, _) = call(&server, "POST", path, &env.alice, org, Some(body), None).await;
+            assert!((200..300).contains(&s), "{path}: {s} {r}");
+            r
+        };
+        let def = json!({"key": "job", "name": "Job", "properties": [{"key": "ref", "kind": "text", "unique": true}]});
+        ok("/api/v1/ontology/types", json!({"def": def})).await;
+        // One account that may propose, one that only reads.
+        let account = async |name: &str, permissions: Value| {
+            let sa = ok("/api/v1/iam/service-accounts", json!({"name": name})).await;
+            let role = ok("/api/v1/iam/roles", json!({"key": format!("{name}-role"), "name": name,
+                "statements": [{"effect": "allow", "permissions": permissions}]})).await;
+            ok("/api/v1/iam/assignments", json!({"service_account_id": sa["id"], "role_id": role["id"]})).await;
+        };
+        account("jobs-api", json!(["ontology:read", "ontology.actions:ask"])).await;
+        account("reader-api", json!(["ontology:read"])).await;
+        let graph = |route: &str, account: &str| {
+            let mut input = exposed(route, "async", 5, json!({}), "w");
+            input["config"]["run_as"] = json!(format!("service_account:{account}"));
+            json!([input,
+                   {"id": "w", "kind": "object_upsert", "config": {"object_type": "job", "key": "ref"},
+                    "outputs": [{"port": 0, "targets": ["out"]}]},
+                   {"id": "out", "kind": "api_out", "config": {"body": {"done": "payload"}}}])
+        };
+        let flow = deployed(&env.db, org, "jobs", graph("jobs", "jobs-api")).await;
+        let rt = Runtime { server: &server, org, flow };
+        let upsert = async |rt: &Runtime<'_>, run: &str| {
+            let req = json!({"node": rt.node("w", Some(run)), "title": "Job A1", "properties": {"ref": "A1"}});
+            rt.post("ontology/upsert", req).await
+        };
+
+        // The node writes, but the run acts as the account: a proposal, and the run waits.
+        let (s, run, _) = call(&server, "GET", "/api/v1/x/jobs", &env.bob, org, None, None).await;
+        assert_eq!(s, 202, "{run}");
+        let id = run["id"].as_str().unwrap().to_string();
+        let (s, ack) = upsert(&rt, &id).await;
+        assert_eq!((s, &ack["proposed"]), (200, &json!(true)), "{ack}");
+        let (_, r, _) = call(&server, "GET", &format!("/api/v1/runs/{id}"), &env.bob, org, None, None).await;
+        assert_eq!(r["status"], "waiting_human", "{r}");
+
+        // An account without the right to propose writes nothing.
+        let other = deployed(&env.db, org, "readers", graph("readers", "reader-api")).await;
+        let rt2 = Runtime { server: &server, org, flow: other };
+        let (_, run, _) = call(&server, "GET", "/api/v1/x/readers", &env.bob, org, None, None).await;
+        let (s, e) = upsert(&rt2, run["id"].as_str().unwrap()).await;
+        assert_eq!(s, 403, "{e}");
+
+        // The deploy checks the account: known, and serving this exposure alone.
+        let deploy = async |route: &str, account: &str| {
+            let f = ok("/api/v1/flows", json!({"name": route, "graph": {"nodes": graph(route, account)}})).await;
+            let path = format!("/api/v1/flows/{}/deploy", f["id"]);
+            let (_, e, _) = call(&server, "POST", &path, &env.alice, org, Some(json!({})), None).await;
+            e["errors"]["violations"].as_array().cloned().unwrap_or_default()
+                .iter().map(|v| (v["code"].as_str().unwrap_or("").to_string(), v["args"].clone()))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(deploy("ghost", "nobody").await,
+            vec![("flow-api-run-as-unknown".to_string(), json!({"name": "nobody"}))]);
+        assert_eq!(deploy("twice", "jobs-api").await,
+            vec![("flow-api-run-as-taken".to_string(), json!({"flow": "jobs"}))]);
+
+        // The contract lists what the reader may call.
+        env.db
+            .execute_unprepared(&format!(
+                "UPDATE flow_versions SET graph = jsonb_set(graph, '{{nodes,0,config,callers}}', '[\"role:owner\"]') \
+                 WHERE flow_id = {other}"
+            ))
+            .await
+            .unwrap();
+        let paths = async |token: &str| {
+            let (s, doc, _) = call(&server, "GET", "/api/v1/x/openapi.json", token, org, None, None).await;
+            assert_eq!(s, 200, "{doc}");
+            assert_eq!(doc["openapi"], "3.1.0");
+            let mut p: Vec<String> = doc["paths"].as_object().unwrap().keys().cloned().collect();
+            p.sort();
+            p
+        };
+        assert_eq!(paths(&env.alice).await, vec!["/api/v1/x/jobs", "/api/v1/x/readers"]);
+        assert_eq!(paths(&env.bob).await, vec!["/api/v1/x/jobs"]);
+    })
+    .await;
+}

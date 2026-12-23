@@ -453,3 +453,80 @@ async fn a_derived_value_counts_only_the_rows_of_its_reader() {
     })
     .await;
 }
+
+/// D1451: a composed link crosses an intermediate object; one the reader does not see breaks
+/// it, on the object read and in a query. It is never written.
+#[tokio::test]
+#[serial]
+async fn a_composed_link_needs_every_object_on_its_path() {
+    with_member(|server, alice, bob, org, bob_id| async move {
+        let made = async |path: &str, body: Value| {
+            let (s, v) = call(&server, "POST", path, &alice, org, Some(body)).await;
+            assert!(s == 200 || s == 201, "{path}: {s} {v}");
+            v
+        };
+        for (key, props) in [
+            ("test_person", json!([])),
+            ("test_project", json!([])),
+            ("test_assignment", json!([{ "key": "region", "kind": "enum", "values": ["north", "south"] }])),
+        ] {
+            made("/api/v1/ontology/types", json!({ "def": { "key": key, "name": key, "properties": props } })).await;
+        }
+        let link = |key: &str, from: &str, to: &str| {
+            json!({ "key": key, "name": key, "from_types": [from], "to_types": [to] })
+        };
+        made("/api/v1/ontology/link-types", link("test_holds", "test_person", "test_assignment")).await;
+        made("/api/v1/ontology/link-types", link("test_on", "test_assignment", "test_project")).await;
+        let mut works_on = link("test_works_on", "test_person", "test_project");
+        works_on["path"] = json!([{ "link_type": "test_holds", "direction": "out" },
+                                  { "link_type": "test_on", "direction": "out" }]);
+        made("/api/v1/ontology/link-types", works_on).await;
+
+        let obj = async |type_key: &str, title: &str, props: Value| {
+            let body = json!({ "type_key": type_key, "title": title, "properties": props });
+            made("/api/v1/ontology/objects", body).await["id"].as_str().unwrap().to_string()
+        };
+        let ana = obj("test_person", "Ana", json!({})).await;
+        let (p1, p2) = (obj("test_project", "P1", json!({})).await, obj("test_project", "P2", json!({})).await);
+        let a1 = obj("test_assignment", "A1", json!({ "region": "north" })).await;
+        let a2 = obj("test_assignment", "A2", json!({ "region": "south" })).await;
+        let edge = |t: &str, s: &str, d: &str| json!({ "link_type": t, "source_id": s, "target_id": d });
+        for (t, s, d) in [("test_holds", &ana, &a1), ("test_holds", &ana, &a2), ("test_on", &a1, &p1), ("test_on", &a2, &p2)] {
+            made("/api/v1/ontology/links", edge(t, s, d)).await;
+        }
+        let (s, _) = call(&server, "POST", "/api/v1/ontology/links", &alice, org, Some(edge("test_works_on", &ana, &p1))).await;
+        assert!(s >= 400, "a composed link is never written");
+
+        let attributes = format!("/api/v1/iam/members/{bob_id}/attributes");
+        let area = Some(json!({ "attributes": { "area": ["north"] } }));
+        assert_eq!(call(&server, "PUT", &attributes, &alice, org, area).await.0, 200);
+        let policy = Some(json!({ "property": "region", "attribute": "area" }));
+        let (s, e) = call(&server, "PUT", "/api/v1/iam/row-policies/test_assignment", &alice, org, policy).await;
+        assert_eq!(s, 200, "{e}");
+
+        let reached = |o: &Value| -> Vec<String> {
+            o["composed"].as_array().into_iter().flatten()
+                .filter(|c| c["link_type"] == "test_works_on")
+                .flat_map(|c| c["objects"].as_array().unwrap().iter().map(|x| x["title"].as_str().unwrap().to_string()))
+                .collect()
+        };
+        let person = format!("/api/v1/ontology/objects/{ana}");
+        let (_, o) = call(&server, "GET", &person, &alice, org, None).await;
+        assert_eq!(reached(&o), ["P1", "P2"], "{o}");
+        let (_, o) = call(&server, "GET", &person, &bob, org, None).await;
+        assert_eq!(reached(&o), ["P1"], "A2 is hidden from Bob: {o}");
+        let (_, o) = call(&server, "GET", &format!("/api/v1/ontology/objects/{p2}"), &alice, org, None).await;
+        assert_eq!(reached(&o), ["Ana"], "read from the other end: {o}");
+        assert_eq!(o["composed"][0]["direction"], "in");
+
+        let on_p2 = json!({ "type_key": "test_person",
+            "filters": [{ "key": "test_works_on", "op": "eq", "value": p2 }] });
+        let count = async |who: &str| {
+            let (s, r) = call(&server, "POST", "/api/v1/ontology/query", who, org, Some(on_p2.clone())).await;
+            assert_eq!(s, 200, "{r}");
+            r["count"].as_i64().unwrap()
+        };
+        assert_eq!((count(&alice).await, count(&bob).await), (1, 0));
+    })
+    .await;
+}

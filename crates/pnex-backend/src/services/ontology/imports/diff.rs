@@ -64,6 +64,9 @@ struct Agg {
     /// Set by [`Planned::delta`]: nothing to write. Absent from the ontology, a
     /// person took it out, and it stays out.
     unchanged: bool,
+    /// Set by [`Planned::delta`]: what the last run wrote for the changed `person_wins`
+    /// properties (D1452). A value a person changed since is proposed, not written.
+    base: Map<String, Value>,
 }
 
 /// How a run names an object it planned, in `object_import_runs.skipped_keys`.
@@ -300,6 +303,7 @@ impl Planned {
                 changed: None,
                 title_changed: false,
                 unchanged: false,
+                base: Map::new(),
             });
         }
         for l in b.pairs.iter().cloned() {
@@ -394,6 +398,7 @@ impl Planned {
                         changed: None,
                         title_changed: true,
                         unchanged: false,
+                        base: Map::new(),
                     });
                     self.objs.len() - 1
                 }
@@ -475,6 +480,12 @@ impl Planned {
                 .iter()
                 .filter(|(k, v)| old.properties.get(*k) != Some(*v))
                 .map(|(k, v)| (k.clone(), v.clone()))
+                .collect();
+            let fields = &m.objects[a.entry].properties;
+            a.base = changed
+                .keys()
+                .filter(|k| fields.get(*k).is_some_and(|f| f.person_wins))
+                .filter_map(|k| Some((k.clone(), old.properties.get(k)?.clone())))
                 .collect();
             a.title_changed = a.titled && (!old.titled || old.title != a.title);
             if changed.is_empty() && !a.title_changed {
@@ -725,10 +736,17 @@ pub async fn against<C: ConnectionTrait>(
                     continue;
                 }
                 let before = o.properties.as_object().cloned().unwrap_or_default();
-                let ch = changes(&before, a.changed.as_ref().unwrap_or(&a.properties));
+                let mut ch = changes(&before, a.changed.as_ref().unwrap_or(&a.properties));
+                // A person changed it since the last run: the source proposes (D1452).
+                let proposed: BTreeMap<String, ValueChange> = a
+                    .base
+                    .iter()
+                    .filter(|(k, wrote)| before.get(*k) != Some(*wrote))
+                    .filter_map(|(k, _)| Some((k.clone(), ch.remove(k)?)))
+                    .collect();
                 let new_title =
                     (a.titled && a.title_changed && a.title != o.title).then(|| a.title.clone());
-                if !ch.is_empty() || new_title.is_some() {
+                if !ch.is_empty() || new_title.is_some() || !proposed.is_empty() {
                     diff.updated.push(DiffUpdate {
                         id: o.id.to_string(),
                         type_key: a.type_key.clone(),
@@ -737,6 +755,7 @@ pub async fn against<C: ConnectionTrait>(
                         version: o.version,
                         new_title,
                         changes: ch,
+                        proposed,
                     });
                 }
             }

@@ -6,6 +6,8 @@
 # (D183): a deployed flow with an action_trigger node decides what it does.
 # Since 1.17.0 the "installed_equipment" interface declares it (D1443):
 # controllers and compressors have it too.
+# Since 1.18.0 "received_part" lists the parts an equipment's work orders
+# used: a composed link (ontology.md D1451), computed at read.
 # Since 1.2.0 maintenance plans carry a recurrence: their occurrences are
 # time ranges of the plan (ontology.md annex B); a plan maintains any
 # object, a bare device included.
@@ -39,7 +41,7 @@
 key: maintenance
 name: Augmented maintenance
 names: {fr: "Maintenance augmentée"}
-version: "1.17.0"
+version: "1.18.0"
 description: Sites, lines, machines and pumps; sensors bound to equipment series survive sensor replacements.
 descriptions: {fr: "Sites, lignes, machines et pompes ; les capteurs liés aux séries des équipements survivent à leur remplacement."}
 # variants was one text; each value is now an item of a list (D1445).
@@ -468,6 +470,18 @@ link_types:
     to_types: [spare_part]
     attributes:
       - { key: quantity, name: Quantity, names: {fr: "Quantité"}, kind: number, min: 0, required: true }
+  - key: received_part
+    name: received the part
+    names: {fr: "a reçu la pièce"}
+    description: "Parts its work orders used: computed from them, never written."
+    descriptions: {fr: "Pièces que ses ordres de travail ont utilisées : calculé depuis eux, jamais écrit."}
+    inverse_name: was used on
+    inverse_names: {fr: "a servi sur"}
+    from_types: [installed_equipment]
+    to_types: [spare_part]
+    path:
+      - {link_type: work_order_on, direction: in}
+      - {link_type: uses_part, direction: out}
   - key: fits
     name: fits
     names: {fr: "se monte sur"}

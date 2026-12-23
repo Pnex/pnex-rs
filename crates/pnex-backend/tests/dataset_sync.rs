@@ -1068,3 +1068,62 @@ async fn imports_once_dropped_leave_nothing_to_convert() {
     })
     .await;
 }
+
+/// D1452: on a `person_wins` field, a person's edit holds and the new value of the source
+/// waits as a proposal. A value nobody edited follows the source.
+#[tokio::test]
+#[serial]
+async fn a_person_wins_field_turns_a_new_source_value_into_a_proposal() {
+    with_app(|server, alice, ctx| async move {
+        let org = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", format!("Bearer {alice}"))
+            .await
+            .json::<Value>()["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let api = Api { server: &server, token: &alice, org };
+        let db = &ctx.db;
+        let (s, e) = api.call("POST", "/api/v1/ontology/packs/quali_watch/install", None).await;
+        assert_eq!(s, 200, "{e}");
+        let cert = json!({ "type_key": "certification", "title": "RS1", "properties": { "code": "RS1" } });
+        let (s, e) = api.call("POST", "/api/v1/ontology/objects", Some(cert)).await;
+        assert_eq!(s, 201, "{e}");
+
+        let worker = common::spawn_pipeline_worker();
+        let dataset = api.dataset("partners").await;
+        api.load_partners(&dataset, V1).await;
+        let mapping = MAPPING.replace(
+            "nda: { from: nda, convert: [digits] }",
+            "nda: { from: nda, convert: [digits], person_wins: true }",
+        );
+        let id = api.pipeline("partners", "partners", &mapping, true).await;
+        let (acme, beta) = ("732829320", "552100554");
+        assert_eq!(api.run(&ctx, &id).await["state"], "done");
+        let (acme_id, version, ..) = org_of(db, acme).await.unwrap();
+
+        let edit = json!({ "title": "Acme", "expected_version": version,
+                           "properties": { "siren": acme, "nda": "99999999999" } });
+        let (s, e) = api.call("PUT", &format!("/api/v1/ontology/objects/{acme_id}"), Some(edit)).await;
+        assert_eq!(s, 200, "{e}");
+
+        // The source changes both numbers: Beta follows, Acme keeps the person's value.
+        let v2 = String::from_utf8_lossy(V1)
+            .replace("11111111111", "44444444444")
+            .replace("22222222222", "33333333333");
+        api.load_partners(&dataset, v2.as_bytes()).await;
+        let r = api.run(&ctx, &id).await;
+        assert_eq!(r["state"], "done", "{r}");
+        assert_eq!(org_of(db, beta).await.unwrap().2.as_deref(), Some("33333333333"));
+        assert_eq!(org_of(db, acme).await.unwrap().2.as_deref(), Some("99999999999"));
+        let waiting = sql(db, &format!(
+            "SELECT vals ->> 'nda' AS nda FROM proposals \
+             WHERE org_id = {org} AND kind = 'object_update' AND target_id = '{acme_id}' AND status = 'proposed'"
+        ))
+        .await;
+        let ndas: Vec<String> = waiting.iter().map(|r| r.try_get("", "nda").unwrap()).collect();
+        assert_eq!(ndas, ["44444444444"]);
+        worker.abort();
+    })
+    .await;
+}

@@ -5,7 +5,8 @@
 use std::collections::{BTreeMap, HashSet};
 
 use pnex_core::ontology::api::{
-    LateObject, ProcessDecision, ProcessInput, ProcessState, ProcessStatus, TransitionRules,
+    LateObject, ProcessDecision, ProcessInput, ProcessMove, ProcessState, ProcessStatus,
+    TransitionRules,
 };
 use pnex_core::ontology::proposal::{Assignee, AssigneeKind};
 use pnex_core::ontology::schema::name_in;
@@ -170,7 +171,6 @@ pub async fn status(
         org_id.into(),
         def.key.clone().into(),
         d.key.clone().into(),
-        serde_json::json!(due).into(),
         hidden.into(),
     ];
     let rows = match hide.rules() {
@@ -183,19 +183,38 @@ pub async fn status(
             format!(" AND {sql}")
         }
     };
-    let sql = format!(
-        "WITH here AS ( \
-           SELECT o.id, o.properties ->> $3 AS state, o.created_at, \
-                  ($4::jsonb ->> (o.properties ->> $3))::int AS hours \
-           FROM objects o \
+    // The objects the reader may read, for both reads.
+    let here = format!(
+        "here AS ( \
+           SELECT o.id, o.properties ->> $3 AS state, o.created_at FROM objects o \
            WHERE o.org_id = $1 AND o.type_key = $2 AND o.valid_to IS NULL \
-             AND NOT o.id = ANY($5){rows}), \
+             AND NOT o.id = ANY($4){rows})"
+    );
+    // The changes the trace kept (D1450): how long each object stayed in the state it left.
+    let moves_sql = format!(
+        "WITH {here}, \
+         t AS (SELECT t.from_value, t.to_value, t.created_at, h.created_at AS born, \
+                 lag(t.created_at) OVER (PARTITION BY t.object_id ORDER BY t.created_at, t.id) AS prev \
+               FROM object_transition_trace t JOIN here h ON h.id = t.object_id \
+               WHERE t.org_id = $1 AND t.property = $3) \
+         SELECT from_value, to_value, count(*) AS n, \
+           (percentile_cont(0.5) WITHIN GROUP ( \
+              ORDER BY extract(epoch FROM created_at - coalesce(prev, born)) / 3600) \
+            FILTER (WHERE from_value IS NOT NULL))::double precision AS hours \
+         FROM t GROUP BY from_value, to_value"
+    );
+    let moves_bound = bound.clone();
+    bound.push(serde_json::json!(due).into());
+    let due_at = bound.len();
+    let sql = format!(
+        "WITH {here}, \
+         hours AS (SELECT h.*, (${due_at}::jsonb ->> h.state)::int AS hours FROM here h), \
          timed AS ( \
            SELECT h.*, CASE WHEN h.hours IS NOT NULL THEN coalesce( \
              (SELECT max(t.created_at) FROM object_transition_trace t \
               WHERE t.org_id = $1 AND t.object_id = h.id AND t.property = $3), \
              h.created_at) END AS since \
-           FROM here h WHERE h.state IS NOT NULL) \
+           FROM hours h WHERE h.state IS NOT NULL) \
          SELECT id, state, since, \
            count(*) OVER (PARTITION BY state) AS n, \
            count(*) FILTER (WHERE late) OVER (PARTITION BY state) AS n_late, late \
@@ -212,6 +231,10 @@ pub async fn status(
         "SET TRANSACTION READ ONLY; SET LOCAL statement_timeout = {TIMEOUT_MS}"
     ))
     .await?;
+    let timeout = |e: sea_orm::DbErr| match e.to_string().contains("statement timeout") {
+        true => OntologyError::AggregateTimeout,
+        false => OntologyError::Db(e),
+    };
     let rows = txn
         .query_all_raw(Statement::from_sql_and_values(
             DatabaseBackend::Postgres,
@@ -219,11 +242,28 @@ pub async fn status(
             bound,
         ))
         .await
-        .map_err(|e| match e.to_string().contains("statement timeout") {
-            true => OntologyError::AggregateTimeout,
-            false => OntologyError::Db(e),
-        })?;
+        .map_err(timeout)?;
+    let seen = txn
+        .query_all_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Postgres,
+            moves_sql,
+            moves_bound,
+        ))
+        .await
+        .map_err(timeout)?;
     txn.commit().await?;
+    let seen = seen
+        .iter()
+        .map(|r| {
+            Ok(ProcessMove {
+                from: r.try_get("", "from_value")?,
+                to: r.try_get("", "to_value")?,
+                count: r.try_get("", "n")?,
+                median_hours: r.try_get("", "hours")?,
+                declared: false,
+            })
+        })
+        .collect::<std::result::Result<Vec<_>, sea_orm::DbErr>>()?;
     let mut counts: BTreeMap<String, (i64, i64)> = BTreeMap::new();
     let mut late: Vec<(Uuid, String, String)> = Vec::new();
     for r in &rows {
@@ -264,6 +304,7 @@ pub async fn status(
                 })
             })
             .collect(),
+        moves: ProcessMove::merge(seen, &d.transitions),
     })
 }
 

@@ -269,7 +269,7 @@ flowchart LR
 
 L'étape `write objects` compare les lignes du run à la base gardée au run précédent (`pipeline_object_bases`, D577, D1050). Elle compare des **entités planifiées**, pas des lignes (Q-P8). `plan_row` et `diff::Planned` produisent les objets et liens planifiés par clé d'entité. Une ligne retirée ne ferme donc pas une organisation qu'une ligne sœur porte encore.
 
-Seul ce qui change va vers l'ontologie. Une édition humaine survit tant que la source ne change pas cette valeur (Q-P6). Sans base (premier run, mapping modifié, base retirée par un effacement), la comparaison se fait à l'ontologie. C'est le seul chemin qui écrase une édition. La sonde montre avant le run ce qu'il écrira (D944).
+Seul ce qui change va vers l'ontologie. Une édition humaine survit tant que la source ne change pas cette valeur (Q-P6). Avec `person_wins: true` sur la propriété, la nouvelle valeur de la source devient une proposition (`ontology.md` D1452). Sans base (premier run, mapping modifié, base retirée par un effacement), la comparaison se fait à l'ontologie. C'est le seul chemin qui écrase une édition. La sonde montre avant le run ce qu'il écrira (D944).
 
 L'écriture passe par `objects::create_many_with`, `update_many_with` et leurs équivalents pour les liens (D347). Les contrôles sont ceux du chemin unitaire, faits par lots de 5 000 lignes. Une entrée `create: false` laissée de côté faute d'objet est notée (`skipped_keys`) et replanifiée au run suivant.
 

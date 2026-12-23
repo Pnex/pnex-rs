@@ -164,6 +164,66 @@ pub struct ProcessStatus {
     pub states: Vec<ProcessState>,
     /// The objects late for the longest, 50 at most.
     pub late: Vec<LateObject>,
+    /// The real process (ontology.md D1450): every change of state the trace kept, beside
+    /// the declared transitions never seen. Most frequent first.
+    #[serde(default)]
+    pub moves: Vec<ProcessMove>,
+}
+
+/// One change of state of a process, declared or seen (D1450).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ProcessMove {
+    /// The state left; absent: the object was created in `to`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
+    /// The state reached; absent: the value was cleared.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub to: Option<String>,
+    /// Objects the reader may read that made it; 0: declared, never seen.
+    pub count: i64,
+    /// Median hours spent in `from` before it; absent at creation or never seen.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub median_hours: Option<f64>,
+    /// The type declares it.
+    pub declared: bool,
+}
+
+impl ProcessMove {
+    /// Seen changes beside the declared ones: declared and never seen ones are added with
+    /// `count` 0, most frequent first.
+    pub fn merge(
+        seen: Vec<ProcessMove>,
+        declared: &[super::schema::Transition],
+    ) -> Vec<ProcessMove> {
+        let is_declared = |m: &ProcessMove| {
+            declared
+                .iter()
+                .any(|t| t.from == m.from && Some(&t.to) == m.to.as_ref())
+        };
+        let mut out: Vec<ProcessMove> = seen
+            .into_iter()
+            .map(|m| ProcessMove {
+                declared: is_declared(&m),
+                ..m
+            })
+            .collect();
+        for t in declared {
+            if !out
+                .iter()
+                .any(|m| m.from == t.from && m.to.as_ref() == Some(&t.to))
+            {
+                out.push(ProcessMove {
+                    from: t.from.clone(),
+                    to: Some(t.to.clone()),
+                    declared: true,
+                    ..Default::default()
+                });
+            }
+        }
+        out.sort_by(|a, b| b.count.cmp(&a.count));
+        out
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -289,7 +349,27 @@ pub struct ObjectView {
     /// on an object read, those asked by `derived` in a query.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub derived: std::collections::BTreeMap<String, super::derived::DerivedValue>,
+    /// Composed links on an object read (ontology.md D1451): the objects each one reaches
+    /// through objects the reader sees.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub composed: Vec<ComposedLinks>,
 }
+
+/// The objects one composed link reaches from an object (D1451). `direction` is `in`
+/// when the object is at its `to_types` end.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ComposedLinks {
+    pub link_type: String,
+    pub direction: Direction,
+    pub objects: Vec<ObjectRef>,
+    /// More objects than shown (`COMPOSED_MAX`).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub truncated: bool,
+}
+
+/// Objects shown per composed link on an object read.
+pub const COMPOSED_MAX: usize = 100;
 
 /// WGS 84, decimal degrees.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]

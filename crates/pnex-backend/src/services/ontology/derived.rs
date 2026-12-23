@@ -113,29 +113,8 @@ async fn compute<C: ConnectionTrait>(
     let mut ctes = vec![format!(
         "h0 AS (SELECT o.id AS root, o.id FROM {source} o WHERE o.org_id = {org} AND o.id = ANY({ids}))"
     )];
-    for (i, hop) in d.path.iter().enumerate() {
-        let Some(lt) = s.link_type(&hop.link_type) else {
-            return Ok(None);
-        };
-        let rel = sql.bind(hop.link_type.clone());
-        let (near, far) = match hop.direction {
-            Direction::Out => ("source_object_id", "target_object_id"),
-            Direction::In => ("target_object_id", "source_object_id"),
-        };
-        // A symmetric link is followed from either end (D1262).
-        let (here, there) = match lt.symmetric {
-            true => (
-                format!("h.id IN (e.{near}, e.{far})"),
-                format!("CASE WHEN e.{near} = h.id THEN e.{far} ELSE e.{near} END"),
-            ),
-            false => (format!("e.{near} = h.id"), format!("e.{far}")),
-        };
-        ctes.push(format!(
-            "h{n} AS (SELECT DISTINCT h.root, o.id FROM h{i} h \
-               JOIN resource_edges e ON {here} AND e.org_id = {org} AND e.relation = {rel} AND {edge} \
-               JOIN {source} o ON o.id = {there} WHERE o.org_id = {org} AND {live})",
-            n = i + 1
-        ));
+    if !walk(&mut sql, s, &d.path, &org, &source, &edge, &live, &mut ctes) {
+        return Ok(None);
     }
     let operand = match (d.op, d.property.as_deref()) {
         (MetricOp::CountDistinct, Some(k)) => format!("(o.properties ->> '{k}')"),
@@ -164,4 +143,44 @@ async fn compute<C: ConnectionTrait>(
     Ok(Some(
         rows.into_iter().map(|r| (r.root, (r.v, r.n))).collect(),
     ))
+}
+
+/// Adds to `ctes` one step `h1`…`hN` per hop of `path`, each carrying the `root` of `h0`
+/// and the objects reached that `live` keeps. `false` when a hop names an unknown link type.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn walk(
+    sql: &mut Sql,
+    s: &OrgSchema,
+    path: &[pnex_core::ontology::api::Hop],
+    org: &str,
+    source: &str,
+    edge: &str,
+    live: &str,
+    ctes: &mut Vec<String>,
+) -> bool {
+    for (i, hop) in path.iter().enumerate() {
+        let Some(lt) = s.link_type(&hop.link_type) else {
+            return false;
+        };
+        let rel = sql.bind(hop.link_type.clone());
+        let (near, far) = match hop.direction {
+            Direction::Out => ("source_object_id", "target_object_id"),
+            Direction::In => ("target_object_id", "source_object_id"),
+        };
+        // A symmetric link is followed from either end (D1262).
+        let (here, there) = match lt.symmetric {
+            true => (
+                format!("h.id IN (e.{near}, e.{far})"),
+                format!("CASE WHEN e.{near} = h.id THEN e.{far} ELSE e.{near} END"),
+            ),
+            false => (format!("e.{near} = h.id"), format!("e.{far}")),
+        };
+        ctes.push(format!(
+            "h{n} AS (SELECT DISTINCT h.root, o.id FROM h{i} h \
+               JOIN resource_edges e ON {here} AND e.org_id = {org} AND e.relation = {rel} AND {edge} \
+               JOIN {source} o ON o.id = {there} WHERE o.org_id = {org} AND {live})",
+            n = i + 1
+        ));
+    }
+    true
 }

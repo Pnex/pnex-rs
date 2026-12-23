@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::ontology::api::{
-    ObjectTypeView, ProcessDecision, ProcessInput, ProcessState, ProcessStatus,
+    ObjectTypeView, ProcessDecision, ProcessInput, ProcessMove, ProcessState, ProcessStatus,
 };
 use pnex_core::ontology::proposal::Assignee;
 use pnex_core::ontology::schema::{Performer, Transition, DUE_HOURS_MAX};
@@ -411,6 +411,7 @@ fn Detail(process: Process, reload: u32) -> Element {
                 }
             }
         }
+        ProcessMoves { property: d.clone(), moves: status.moves.clone() }
         if let Some((step, rule)) = editing {
             DecisionDialog {
                 key: "{step}",
@@ -473,6 +474,84 @@ fn Detail(process: Process, reload: u32) -> Element {
                         on_change: move |w| told.set(w),
                     }
                     p { class: FIELD_HELP, {t!("process-remind-help")} }
+                }
+            }
+        }
+    }
+}
+
+/// The real process (ontology.md D1450): the changes the trace kept beside the declared ones.
+#[component]
+fn ProcessMoves(property: PropertyDef, moves: Vec<ProcessMove>) -> Element {
+    let mut least = use_signal(|| 1i64);
+    let d = property;
+    // A declared transition never seen stays: it is what the view is for.
+    let shown: Vec<ProcessMove> = moves
+        .into_iter()
+        .filter(|m| m.count == 0 || m.count >= least())
+        .collect();
+    let state =
+        |v: &Option<String>, none: String| v.as_deref().map_or(none, |v| value_label(&d, v));
+    rsx! {
+        section { class: "mt-6 space-y-3", "data-testid": "process-moves",
+            div { class: "flex flex-wrap items-baseline justify-between gap-3",
+                div {
+                    h3 { class: "font-medium text-ink", {t!("process-moves-title")} }
+                    p { class: "text-sm text-slate", {t!("process-moves-help")} }
+                }
+                label { class: "flex items-center gap-2 text-sm text-slate",
+                    {t!("process-moves-least")}
+                    input {
+                        class: "{INPUT} w-20",
+                        r#type: "number",
+                        min: "1",
+                        value: "{least}",
+                        oninput: move |e| least.set(e.value().trim().parse().unwrap_or(1).max(1)),
+                    }
+                }
+            }
+            if shown.is_empty() {
+                p { class: "text-sm text-slate", {t!("process-moves-none")} }
+            } else {
+                table { class: "w-full rounded-lg border border-line bg-white text-sm",
+                    thead { class: "text-left text-slate",
+                        tr {
+                            th { class: "p-3 font-medium", {t!("process-moves-step")} }
+                            th { class: "p-3 font-medium text-right", {t!("process-moves-count")} }
+                            th { class: "p-3 font-medium text-right", {t!("process-moves-median")} }
+                            th { class: "p-3 font-medium", {t!("process-moves-case")} }
+                        }
+                    }
+                    tbody { class: "divide-y divide-line",
+                        for m in shown {
+                            {
+                                let step = format!(
+                                    "{} → {}",
+                                    state(&m.from, t!("onto-rules-created").to_string()),
+                                    state(&m.to, t!("process-moves-cleared").to_string()),
+                                );
+                                let hours = m
+                                    .median_hours
+                                    .map(|h| {
+                                        t!("process-moves-hours", n : (h * 10.0).round() / 10.0).to_string()
+                                    })
+                                    .unwrap_or_else(|| "—".to_string());
+                                let (case, tone) = match (m.declared, m.count > 0) {
+                                    (true, true) => (t!("process-moves-declared-seen"), "text-slate"),
+                                    (true, false) => (t!("process-moves-declared-unseen"), "text-slate"),
+                                    (false, _) => (t!("process-moves-undeclared"), "font-medium text-warn"),
+                                };
+                                rsx! {
+                                    tr { key: "{step}",
+                                        td { class: "p-3 text-ink break-words", "{step}" }
+                                        td { class: "p-3 text-right tabular-nums", "{m.count}" }
+                                        td { class: "p-3 text-right tabular-nums", "{hours}" }
+                                        td { class: "p-3 {tone}", "{case}" }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

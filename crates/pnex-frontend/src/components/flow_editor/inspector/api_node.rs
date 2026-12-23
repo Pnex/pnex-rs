@@ -56,6 +56,7 @@ pub(super) fn ApiInForm(mut cx: EditorCx, initial: ApiInConfig, can_write: bool)
         .collect::<Vec<_>>()
         .join(", ");
     let mut callers = use_signal(move || callers_text);
+    let mut run_as = use_signal(|| initial.service_account().unwrap_or_default().to_string());
     let mut save = move || {
         let next = ApiInConfig {
             route: route().trim().trim_matches('/').to_string(),
@@ -64,6 +65,9 @@ pub(super) fn ApiInForm(mut cx: EditorCx, initial: ApiInConfig, can_write: bool)
             sync_timeout_s: timeout().trim().parse().ok(),
             map: map_of(&map()),
             callers: callers_of(&callers()),
+            run_as: Some(run_as().trim().to_string())
+                .filter(|n| !n.is_empty())
+                .map(|n| format!("service_account:{n}")),
         };
         patch_selected(&mut cx, move |node: &mut FlowNode| {
             if let FlowNodeKind::ApiIn { config } = &mut node.kind {
@@ -161,6 +165,17 @@ pub(super) fn ApiInForm(mut cx: EditorCx, initial: ApiInConfig, can_write: bool)
                 onchange: move |_| save(),
             }
             p { class: "text-xs text-gray-500", {t!("flows-api-in-callers-help")} }
+            label { class: FIELD_LABEL, r#for: "api-in-run-as", {t!("flows-api-in-run-as")} }
+            input {
+                id: "api-in-run-as",
+                class: INPUT,
+                "data-testid": "api-in-run-as",
+                disabled: !can_write,
+                value: "{run_as}",
+                oninput: move |e| run_as.set(e.value()),
+                onchange: move |_| save(),
+            }
+            p { class: "text-xs text-gray-500", {t!("flows-api-in-run-as-help")} }
             if crate::state::access::can("flows:expose") {
                 CallbackKeyRenew {}
             }
