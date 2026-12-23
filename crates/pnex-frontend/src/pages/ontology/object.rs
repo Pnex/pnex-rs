@@ -542,6 +542,7 @@ fn ObjectPage(id: String) -> Element {
                 crate::components::ontology::action_dialog::ActionDialog {
                     object_id: o.id.clone(),
                     action_key: key,
+                    offer_scenarios: true,
                     on_close: move |_| invoking.set(None),
                     on_done: move |_| reload.with_mut(|r| *r += 1),
                 }

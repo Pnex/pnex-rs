@@ -16,6 +16,8 @@ A scenario plays actions over the real data without writing them. A person then 
 3. Fill in the parameters and click **Play in the scenario**. The conditions of the action are checked on the data as the earlier actions of the scenario left it. Nothing real is written and no flow starts.
 4. **See in the scenario** shows the object as the actions leave it. **Remove** takes an action out.
 
+On the page of an object, an action's dialog also has **Play in**: choose an open scenario instead of **The real data**.
+
 ## Merge
 - **Ask for the merge** puts one proposal in **To validate** (/proposals). The scenario then takes no more actions. **Reopen** withdraws the merge and opens it again.
 - A person accepts: every action runs again, in order, with their rights, in one go. If one fails, none is written. The flows of the actions start after the write.

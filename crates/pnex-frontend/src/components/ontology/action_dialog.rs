@@ -32,6 +32,9 @@ pub fn ActionDialog(
     /// Plays the action in this scenario instead (ontology-evolution.md D1448): nothing real is written.
     #[props(default)]
     scenario: Option<String>,
+    /// Lets the person choose an open scenario to play the action in, instead of the real data.
+    #[props(default)]
+    offer_scenarios: bool,
     on_close: Callback<()>,
     #[props(default)] on_done: Option<Callback<()>>,
 ) -> Element {
@@ -70,6 +73,13 @@ pub fn ActionDialog(
                 linked.set(found);
             }
             Ok::<_, api::error::ApiError>((o, t))
+        }
+    });
+    let mut chosen_scenario = use_signal(move || scenario.clone());
+    let open_scenarios = use_resource(move || async move {
+        match offer_scenarios && crate::state::access::can("ontology:write") {
+            true => api::ontology::scenarios().await.unwrap_or_default(),
+            false => Vec::new(),
         }
     });
     let mut busy = use_signal(|| false);
@@ -120,7 +130,15 @@ pub fn ActionDialog(
         };
     }
     // The dry run reads the real data, not the scenario.
+    let scenario = chosen_scenario();
     let in_scenario = scenario.is_some();
+    let open: Vec<(String, String)> = open_scenarios
+        .read()
+        .iter()
+        .flatten()
+        .filter(|s| s.status == pnex_core::ontology::scenario::ScenarioStatus::Open)
+        .map(|s| (s.id.clone(), s.name.clone()))
+        .collect();
     let writes = !action.writes.is_empty() && !in_scenario;
     let (check_id, check_key) = (object_id.clone(), action_key.clone());
     let submit_label = match in_scenario {
@@ -149,7 +167,7 @@ pub fn ActionDialog(
                 let key = action_key.clone();
                 let body = doc.read().clone();
                 let app = app_id.clone();
-                let into = scenario.clone();
+                let into = chosen_scenario();
                 refused.set(Vec::new());
                 preview.set(None);
                 busy.set(true);
@@ -211,6 +229,34 @@ pub fn ActionDialog(
                             (true, _) => t!("scenario-play-hint"),
                             (false, true) => t!("onto-action-hint-writes"),
                             (false, false) => t!("onto-action-hint"),
+                        }
+                    }
+                }
+                if !open.is_empty() {
+                    div {
+                        label {
+                            class: "block text-xs font-medium text-gray-500 mb-1",
+                            r#for: "action-scenario",
+                            {t!("scenario-play-in")}
+                        }
+                        select {
+                            id: "action-scenario",
+                            class: crate::components::ui::INPUT,
+                            "data-testid": "onto-action-scenario",
+                            onchange: move |e| {
+                                let v = e.value();
+                                preview.set(None);
+                                chosen_scenario.set((!v.is_empty()).then_some(v));
+                            },
+                            option { value: "", {t!("scenario-real-data")} }
+                            for (id, name) in open.iter().cloned() {
+                                option {
+                                    key: "{id}",
+                                    value: "{id}",
+                                    selected: scenario.as_deref() == Some(id.as_str()),
+                                    "{name}"
+                                }
+                            }
                         }
                     }
                 }
