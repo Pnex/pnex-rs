@@ -20,7 +20,7 @@ pub(super) struct Run {
 #[derive(Debug, Clone, PartialEq)]
 pub(super) enum RunState {
     Running,
-    Answered(CellRun),
+    Answered(Box<CellRun>),
     /// The request itself was refused: why, in words.
     Refused(String),
 }

@@ -628,9 +628,9 @@ impl<'a> Org<'a> {
             let mut vault: HashMap<_, _> = self.vault()?.iter().cloned().rev().collect();
             let expected = self.expected.keys().filter(|(kind, _)| kind == "Secret");
             for name in expected.map(|(_, n)| n.clone()).collect::<Vec<_>>() {
-                if !vault.contains_key(&name) {
-                    let id = self.coming("Secret", &name)?.expect("expected");
-                    vault.insert(name, id);
+                if let std::collections::hash_map::Entry::Vacant(e) = vault.entry(name) {
+                    let id = self.coming("Secret", e.key())?.expect("expected");
+                    e.insert(id);
                 }
             }
             each_secret(&mut v, &|o| {

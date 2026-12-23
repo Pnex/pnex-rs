@@ -475,8 +475,7 @@ fn symbol_of(symbols: &[Symbol], start: usize, end: usize) -> Option<String> {
     let first = start + 1;
     symbols
         .iter()
-        .filter(|s| s.line <= first && s.end_line >= first)
-        .next_back()
+        .rfind(|s| s.line <= first && s.end_line >= first)
         .or_else(|| symbols.iter().find(|s| s.line > first && s.line <= end))
         .map(Symbol::full)
 }

@@ -526,7 +526,7 @@ pub(super) async fn check_life<C: ConnectionTrait>(
     };
     check_change(old, &input.def, chrono::Utc::now().date_naive()).map_err(|r| match r {
         Refusal::Backwards(field) => {
-            invalid(&format!("def.{field}"), pnex_core::err_codes::FIELD_INVALID)
+            invalid(format!("def.{field}"), pnex_core::err_codes::FIELD_INVALID)
         }
         Refusal::StillActive(key) => OntologyError::StillActive {
             kind: "property",

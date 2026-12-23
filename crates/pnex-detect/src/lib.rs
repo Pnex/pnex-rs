@@ -50,7 +50,7 @@ pub struct Head {
 enum Body {
     Events {
         sigma: Box<SigmaRule>,
-        engine: Engine,
+        engine: Box<Engine>,
     },
     /// A Sigma correlation over other rules of the org, named by `metadata.name` (D1463).
     Chain(Box<CorrelationRule>),
@@ -155,7 +155,7 @@ impl Rule {
             },
             body: Body::Events {
                 sigma: Box::new(sigma),
-                engine,
+                engine: Box::new(engine),
             },
             fields,
             regex_bytes,

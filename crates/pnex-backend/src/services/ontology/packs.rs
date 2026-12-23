@@ -107,7 +107,7 @@ fn with_constraints(mut pack: Pack, others: &[Pack]) -> std::result::Result<Pack
         };
         let c = known.iter().find(|c| c.key == key).ok_or(key)?;
         prop.kind = c.kind.clone();
-        prop.normalize = c.normalize.clone();
+        prop.normalize = c.normalize;
         prop.normalize_by = c.normalize_by.clone();
         if prop.colors.is_empty() {
             prop.colors = c.colors.clone();
