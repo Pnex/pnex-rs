@@ -72,8 +72,8 @@ pub struct Checked {
 
 /// Checks an invocation without sending it (shared by the HTTP route and
 /// the assistant's proposals).
-pub async fn check(
-    db: &DatabaseConnection,
+pub async fn check<C: ConnectionTrait>(
+    db: &C,
     org_id: i64,
     object_id: Uuid,
     action_key: &str,
@@ -114,7 +114,7 @@ pub async fn check(
 }
 
 /// What a person reads before deciding: another definition is another action.
-fn digest(action: &ActionDef) -> String {
+pub(super) fn digest(action: &ActionDef) -> String {
     let text = serde_json::to_vec(action).unwrap_or_default();
     hex::encode(sha2::Sha256::digest(text))
 }
@@ -348,16 +348,29 @@ pub async fn invoke(
         links_opened: written.links_opened,
         links_closed: written.links_closed,
     };
+    journal(org_id, actor, &row, &event, &out);
+    Ok(out)
+}
+
+/// One journal entry links the author, the action, its version, its parameters and every
+/// object touched (D1438).
+pub(super) fn journal(
+    org_id: i64,
+    actor: &Actor,
+    row: &crate::models::_entities::objects::Model,
+    event: &ActionEvent,
+    out: &ActionInvocation,
+) {
     changes::submit(Change {
         org_id,
         action: ACTION_INVOKE.into(),
-        object_id: object_id.to_string(),
-        type_key: row.type_key,
+        object_id: event.object_id.to_string(),
+        type_key: row.type_key.clone(),
         source_ref: actor.source_ref.clone(),
         before: Value::Null.into(),
         after: serde_json::json!({
             "action": event.action,
-            "invocation_id": run_id,
+            "invocation_id": event.invocation_id,
             "type_version": row.type_version,
             "params": event.params,
             "flows": out.flows,
@@ -366,7 +379,6 @@ pub async fn invoke(
         })
         .into(),
     });
-    Ok(out)
 }
 
 /// The dry run of an action (D1438): its conditions and its writes, nothing written.
@@ -401,7 +413,7 @@ pub async fn dry_run(
     })
 }
 
-async fn publish(
+pub(super) async fn publish(
     conn: Option<redis::aio::ConnectionManager>,
     org_id: i64,
     event: &ActionEvent,

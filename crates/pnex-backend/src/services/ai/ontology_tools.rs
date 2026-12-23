@@ -103,6 +103,9 @@ fn onto_error(e: OntologyError) -> ToolError {
         OntologyError::TypeInUse => coded(c::ONTOLOGY_TYPE_IN_USE, "the type is still in use".into(), None),
         OntologyError::Retired { kind, key } => coded(c::ONTOLOGY_RETIRED, format!("the {kind} {key} is blocked: it takes nothing new; use what replaces it"), Some(json!({ "kind": kind, "key": key }))),
         OntologyError::StillActive { kind, key } => coded(c::ONTOLOGY_STILL_ACTIVE, format!("the {kind} {key} is active: it is deprecated until its end date before it is deleted"), Some(json!({ "kind": kind, "key": key }))),
+        OntologyError::ScenarioClosed { status } => coded(c::ONTOLOGY_SCENARIO_CLOSED, format!("the scenario is {status}"), Some(json!({ "status": status }))),
+        OntologyError::ScenarioFull { cap } => coded(c::ONTOLOGY_SCENARIO_FULL, format!("the scenario holds {cap} steps already"), Some(json!({ "cap": cap }))),
+        OntologyError::ScenarioStale { step } => coded(c::ONTOLOGY_SCENARIO_STALE, format!("step {step} of the scenario changed since it was played"), Some(json!({ "step": step }))),
         OntologyError::AsksFull { cap } => coded(c::ONTOLOGY_ASKS_FULL, format!("{cap} actions asked by this caller already wait for a person"), Some(json!({ "cap": cap }))),
         OntologyError::SetInUse { names } => coded(
             c::ONTOLOGY_SET_IN_USE,

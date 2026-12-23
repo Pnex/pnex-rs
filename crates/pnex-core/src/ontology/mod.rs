@@ -29,6 +29,7 @@ pub mod page_render;
 pub mod proposal;
 pub mod recurrence;
 pub mod roles;
+pub mod scenario;
 pub mod schema;
 pub mod trigger;
 pub mod type_plan;

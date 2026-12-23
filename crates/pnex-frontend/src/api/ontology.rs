@@ -114,6 +114,64 @@ pub async fn process_status(key: &str) -> Result<ProcessStatus, ApiError> {
     client::request(Method::GET, &path, None).await
 }
 
+// Scenarios (ontology-evolution.md D1448): actions played over the real data, merged as one agreement.
+
+pub async fn scenarios() -> Result<Vec<pnex_core::ontology::scenario::ScenarioView>, ApiError> {
+    client::request_all(&format!("{BASE}/scenarios")).await
+}
+
+pub async fn scenario(id: &str) -> Result<pnex_core::ontology::scenario::ScenarioView, ApiError> {
+    let path = format!("{BASE}/scenarios/{}", urlencode(id));
+    client::request(Method::GET, &path, None).await
+}
+
+pub async fn create_scenario(
+    input: &pnex_core::ontology::scenario::ScenarioInput,
+) -> Result<pnex_core::ontology::scenario::ScenarioView, ApiError> {
+    client::request(Method::POST, &format!("{BASE}/scenarios"), body(input)).await
+}
+
+pub async fn play_in_scenario(
+    id: &str,
+    step: &pnex_core::ontology::scenario::ScenarioStepInput,
+) -> Result<pnex_core::ontology::scenario::ScenarioView, ApiError> {
+    let path = format!("{BASE}/scenarios/{}/steps", urlencode(id));
+    client::request(Method::POST, &path, body(step)).await
+}
+
+pub async fn remove_scenario_step(id: &str, step: &str) -> Result<Option<()>, ApiError> {
+    let path = format!(
+        "{BASE}/scenarios/{}/steps/{}",
+        urlencode(id),
+        urlencode(step)
+    );
+    client::request_opt(Method::DELETE, &path, None).await
+}
+
+/// An object as the scenario leaves it.
+pub async fn scenario_object(id: &str, object: &str) -> Result<ObjectView, ApiError> {
+    let path = format!(
+        "{BASE}/scenarios/{}/objects/{}",
+        urlencode(id),
+        urlencode(object)
+    );
+    client::request(Method::GET, &path, None).await
+}
+
+/// `verb`: `submit` or `reopen`.
+pub async fn scenario_move(
+    id: &str,
+    verb: &str,
+) -> Result<pnex_core::ontology::scenario::ScenarioView, ApiError> {
+    let path = format!("{BASE}/scenarios/{}/{verb}", urlencode(id));
+    client::request(Method::POST, &path, None).await
+}
+
+pub async fn discard_scenario(id: &str) -> Result<Option<()>, ApiError> {
+    let path = format!("{BASE}/scenarios/{}/discard", urlencode(id));
+    client::request_opt(Method::POST, &path, None).await
+}
+
 pub async fn create_outbox_consumer(
     input: &pnex_core::ontology::api::OutboxConsumerInput,
 ) -> Result<pnex_core::ontology::api::OutboxConsumer, ApiError> {

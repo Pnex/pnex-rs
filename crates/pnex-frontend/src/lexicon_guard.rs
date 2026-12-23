@@ -79,6 +79,13 @@ const RULES: &[Rule] = &[
         use_instead: "real process",
         allowed_keys: &[],
     },
+    // ontology-evolution.md D1448: actions played without writing them are a « scenario ».
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "what-if",
+        use_instead: "scenario",
+        allowed_keys: &[],
+    },
     // ontology-evolution.md D1451: a link computed from a path of links is a « lien composé ».
     Rule {
         scope: Scope::Fr,

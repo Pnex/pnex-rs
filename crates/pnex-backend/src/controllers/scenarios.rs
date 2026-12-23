@@ -1,0 +1,318 @@
+//! Scenarios (ontology-evolution.md D1448): actions played over the real data, then merged as one
+//! agreement. Org from the principal (R1), permissions applied by `OrgContext` (R2); the
+//! objects a scenario names keep the rights of the reader (D297, D801, D1442).
+
+use axum::extract::{Path, Query, State};
+use axum::routing::{delete, get, post};
+use axum::Json;
+use loco_rs::prelude::*;
+use pnex_core::ontology::api::ObjectView;
+use pnex_core::ontology::scenario::{ScenarioInput, ScenarioStepInput, ScenarioView};
+use uuid::Uuid;
+
+use crate::auth::OrgContext;
+use crate::controllers::ontology::{
+    actor, hidden_object, onto_error, parse_uuid, redaction, reply,
+};
+use crate::controllers::pagination::{self, PageQuery};
+use crate::services::ontology::{self as onto, row_policies, scenarios};
+
+const PATH: &str = "/api/v1/ontology/scenarios";
+
+pub fn routes() -> Routes {
+    Routes::new()
+        .prefix(PATH)
+        .add("", get(list).post(create))
+        .add("/{id}", get(one))
+        .add("/{id}/steps", post(play))
+        .add("/{id}/steps/{step}", delete(remove))
+        .add("/{id}/objects/{object_id}", get(object))
+        .add("/{id}/submit", post(submit))
+        .add("/{id}/reopen", post(reopen))
+        .add("/{id}/discard", post(discard))
+}
+
+pub fn openapi() -> utoipa::openapi::OpenApi {
+    #[derive(utoipa::OpenApi)]
+    #[openapi(
+        paths(list, create, one, play, remove, object, submit, reopen, discard),
+        components(schemas(ScenarioInput, ScenarioStepInput, ScenarioView))
+    )]
+    struct Doc;
+    <Doc as utoipa::OpenApi>::openapi()
+}
+
+/// The objects of the steps keep the rights of the reader: one out of their rows is left
+/// out, a marked one is named by its mask.
+async fn masked(
+    ctx: &AppContext,
+    org: &OrgContext,
+    mut v: ScenarioView,
+) -> onto::Result<ScenarioView> {
+    let hide = redaction(ctx, org).await?;
+    let s = onto::schema(&ctx.db, org.org.id).await?;
+    let rules = row_policies::rules_of(&ctx.db, org.org.id, org.auth.user.id).await?;
+    let ids = v
+        .steps
+        .iter()
+        .filter_map(|st| Uuid::parse_str(&st.object.id).ok())
+        .collect();
+    let gone = row_policies::out_of_rows(&ctx.db, org.org.id, &rules, ids).await?;
+    v.steps.retain(|st| !gone.contains(&st.object.id));
+    for st in &mut v.steps {
+        hide.object_ref(&s, &mut st.object);
+    }
+    Ok(v)
+}
+
+async fn shown(
+    ctx: &AppContext,
+    org: &OrgContext,
+    r: onto::Result<ScenarioView>,
+) -> Result<Response> {
+    match r {
+        Ok(v) => reply(masked(ctx, org, v).await),
+        Err(e) => onto_error(e),
+    }
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/ontology/scenarios",
+    tag = "ontology",
+    operation_id = "ontology_scenarios_list",
+    summary = "List the scenarios",
+    description = "The scenarios of the organization, newest first, without their actions (500 at most). Permission: ontology:read.",
+    params(PageQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<ScenarioView>),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn list(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Query(q): Query<PageQuery>,
+) -> Result<Response> {
+    match scenarios::list(&ctx.db, org.org.id).await {
+        Ok(rows) => pagination::paged(PATH, &[], q.page(), rows),
+        Err(e) => onto_error(e),
+    }
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/ontology/scenarios",
+    tag = "ontology",
+    operation_id = "ontology_scenarios_create",
+    summary = "Create a scenario",
+    description = "An open scenario, empty, that expires after 31 days. Nothing real is written until a person accepts its merge. Permission: ontology:write.",
+    request_body = ScenarioInput,
+    responses(
+        (status = 200, body = ScenarioView),
+        (status = 400, description = "Invalid field (field → token)", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn create(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Json(input): Json<ScenarioInput>,
+) -> Result<Response> {
+    reply(scenarios::create(&ctx.db, org.org.id, &actor(&org), &input).await)
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/ontology/scenarios/{id}",
+    tag = "ontology",
+    operation_id = "ontology_scenarios_get",
+    summary = "Read a scenario",
+    description = "A scenario with its actions, in the order they were played. An action on an object out of the reader's rows is left out. Permission: ontology:read.",
+    params(("id" = String, Path, format = "uuid")),
+    responses(
+        (status = 200, body = ScenarioView),
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn one(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+) -> Result<Response> {
+    let id = parse_uuid(&id)?;
+    shown(&ctx, &org, scenarios::get(&ctx.db, org.org.id, id).await).await
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/ontology/scenarios/{id}/steps",
+    tag = "ontology",
+    operation_id = "ontology_scenarios_play",
+    summary = "Play an action in a scenario",
+    description = "Runs the action on the data as the scenario leaves it, with the caller's rights and conditions, then throws the writes away and keeps the action in the scenario. Nothing real is written and no flow hears it. Permission: ontology:write.",
+    params(("id" = String, Path, format = "uuid")),
+    request_body = ScenarioStepInput,
+    responses(
+        (status = 200, body = ScenarioView),
+        (status = 400, description = "Invalid field (field → token)", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`, `marking-required`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`ontology-scenario-closed`, `ontology-scenario-full`, `ontology-scenario-stale`, `ontology-action-refused`, `ontology-action-no-flow`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn play(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+    Json(input): Json<ScenarioStepInput>,
+) -> Result<Response> {
+    let id = parse_uuid(&id)?;
+    if let Some(refused) = hidden_object(&ctx, &org, parse_uuid(&input.object_id)?).await {
+        return refused;
+    }
+    let r = scenarios::play(&ctx.db, org.org.id, &actor(&org), id, &input).await;
+    shown(&ctx, &org, r).await
+}
+
+#[utoipa::path(
+    delete,
+    path = "/api/v1/ontology/scenarios/{id}/steps/{step}",
+    tag = "ontology",
+    operation_id = "ontology_scenarios_remove_step",
+    summary = "Take an action out of a scenario",
+    description = "Only while the scenario is open. The later actions are read again without it. Permission: ontology:delete.",
+    params(("id" = String, Path, format = "uuid"), ("step" = String, Path, format = "uuid")),
+    responses(
+        (status = 204, description = "Taken out"),
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`ontology-scenario-closed`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn remove(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path((id, step)): Path<(String, String)>,
+) -> Result<Response> {
+    let (id, step) = (parse_uuid(&id)?, parse_uuid(&step)?);
+    match scenarios::remove(&ctx.db, org.org.id, id, step).await {
+        Ok(()) => format::empty(),
+        Err(e) => onto_error(e),
+    }
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/ontology/scenarios/{id}/objects/{object_id}",
+    tag = "ontology",
+    operation_id = "ontology_scenarios_object",
+    summary = "Read an object as a scenario leaves it",
+    description = "Plays the actions of the scenario with the reader's rights, reads the object, then throws everything away. An action the reader may not run, or one whose conditions no longer hold, answers its error. Permission: ontology:read.",
+    params(("id" = String, Path, format = "uuid"), ("object_id" = String, Path, format = "uuid")),
+    responses(
+        (status = 200, body = ObjectView),
+        (status = 403, description = "`access-denied`, `marking-required`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`ontology-scenario-stale`, `ontology-action-refused`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn object(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path((id, object_id)): Path<(String, String)>,
+) -> Result<Response> {
+    let (id, object_id) = (parse_uuid(&id)?, parse_uuid(&object_id)?);
+    if let Some(refused) = hidden_object(&ctx, &org, object_id).await {
+        return refused;
+    }
+    let read = async {
+        let mut v = scenarios::object(&ctx.db, org.org.id, &actor(&org), id, object_id).await?;
+        let hide = redaction(&ctx, &org).await?;
+        hide.object(&onto::schema(&ctx.db, org.org.id).await?, &mut v);
+        Ok::<ObjectView, onto::OntologyError>(v)
+    };
+    reply(read.await)
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/ontology/scenarios/{id}/submit",
+    tag = "ontology",
+    operation_id = "ontology_scenarios_submit",
+    summary = "Ask for the merge of a scenario",
+    description = "The scenario must still play from start to end. Files one `scenario_merge` proposal, decided in To validate like any other; accepting it runs every action for real, in one transaction, with the rights of who decides. Permission: ontology:write.",
+    params(("id" = String, Path, format = "uuid")),
+    responses(
+        (status = 200, body = ScenarioView),
+        (status = 400, description = "`steps` required: the scenario is empty", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`ontology-scenario-closed`, `ontology-scenario-stale`, `ontology-action-refused`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn submit(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+) -> Result<Response> {
+    let id = parse_uuid(&id)?;
+    let r = scenarios::submit(&ctx.db, org.org.id, &actor(&org), id).await;
+    shown(&ctx, &org, r).await
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/ontology/scenarios/{id}/reopen",
+    tag = "ontology",
+    operation_id = "ontology_scenarios_reopen",
+    summary = "Take a submitted scenario back",
+    description = "Withdraws its merge proposal and opens the scenario again, to correct it. Permission: ontology:write.",
+    params(("id" = String, Path, format = "uuid")),
+    responses(
+        (status = 200, body = ScenarioView),
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`ontology-scenario-closed`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn reopen(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+) -> Result<Response> {
+    let id = parse_uuid(&id)?;
+    shown(&ctx, &org, scenarios::reopen(&ctx.db, org.org.id, id).await).await
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/ontology/scenarios/{id}/discard",
+    tag = "ontology",
+    operation_id = "ontology_scenarios_discard",
+    summary = "Throw a scenario away",
+    description = "Only while it is open: it is kept, discarded, with its actions. Permission: ontology:write.",
+    params(("id" = String, Path, format = "uuid")),
+    responses(
+        (status = 204, description = "Discarded"),
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`ontology-scenario-closed`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn discard(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+) -> Result<Response> {
+    let id = parse_uuid(&id)?;
+    match scenarios::discard(&ctx.db, org.org.id, id).await {
+        Ok(()) => format::empty(),
+        Err(e) => onto_error(e),
+    }
+}

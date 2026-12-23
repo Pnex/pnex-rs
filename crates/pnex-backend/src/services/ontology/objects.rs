@@ -117,7 +117,7 @@ pub async fn find_by_native<C: ConnectionTrait>(
         .ok_or(OntologyError::NotFound)
 }
 
-pub async fn get(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<ObjectView> {
+pub async fn get<C: ConnectionTrait>(db: &C, org_id: i64, id: Uuid) -> Result<ObjectView> {
     let s = schema(db, org_id).await?;
     Ok(view(&find(db, org_id, id).await?, &s))
 }

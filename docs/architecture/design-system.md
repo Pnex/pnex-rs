@@ -361,6 +361,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Propriété qui porte plusieurs valeurs du même genre (ontology-evolution.md D1445) | Liste ; filtres « contient une de », « contient toutes » | List; filters "holds one of", "holds all of" | pas « multivaluée », pas « tableau » |
 | État d'un type, d'une propriété ou d'un type de lien (ontology-evolution.md D1447) | Cycle de vie : Expérimental, Actif, Déprécié, Bloqué | Lifecycle: Experimental, Active, Deprecated, Blocked | pas « statut » (= valeur d'un objet), pas « obsolète », pas « brouillon » (= flow, visite) |
 | Clé et valeurs qu'un administrateur donne à un membre, comparées par les règles de visibilité (ontology-evolution.md D1442) | Attribut du membre | Attribute of the member | pas « étiquette », pas « rôle » |
+| Suite d'actions jouées sur la donnée réelle sans l'écrire, puis fusionnée en un seul accord (ontology-evolution.md D1448) | Scénario | Scenario | pas « simulation », pas « what-if », pas « bac à sable » (= hébergement d'un agent) |
 | Droit d'un membre à lire des données marquées, pour une finalité, jusqu'à une échéance (D799) | Habilitation | Clearance | pas « autorisation » (= permission d'un rôle), pas « accréditation » |
 | Raison déclarée d'une habilitation, gardée au journal avec chaque lecture (D799) | Finalité | Purpose | pas « motif » (= justification d'une déclassification) |
 | Retrait justifié d'un marquage (D802) | Déclassifier | Declassify | pas « démarquer », pas « retirer le marquage » |

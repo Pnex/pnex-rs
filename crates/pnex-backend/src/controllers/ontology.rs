@@ -210,6 +210,24 @@ pub(crate) fn onto_error(e: OntologyError) -> Result<Response> {
             format!("The {kind} {key} is active: deprecate it until its end date first."),
             Some(serde_json::json!({ "kind": kind, "key": key })),
         )),
+        OntologyError::ScenarioClosed { status } => Err(coded_error(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_SCENARIO_CLOSED,
+            format!("The scenario is {status}."),
+            Some(serde_json::json!({ "status": status })),
+        )),
+        OntologyError::ScenarioFull { cap } => Err(coded_error(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_SCENARIO_FULL,
+            format!("The scenario holds {cap} steps already."),
+            Some(serde_json::json!({ "cap": cap })),
+        )),
+        OntologyError::ScenarioStale { step } => Err(coded_error(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_SCENARIO_STALE,
+            format!("Action {step} of the scenario changed since it was played: remove it, then play it again."),
+            Some(serde_json::json!({ "step": step })),
+        )),
         OntologyError::AsksFull { cap } => Err(coded_error(
             StatusCode::CONFLICT,
             err_codes::ONTOLOGY_ASKS_FULL,

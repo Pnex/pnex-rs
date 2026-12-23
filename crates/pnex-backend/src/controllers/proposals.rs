@@ -592,6 +592,50 @@ async fn decide_now(
             Err(e) => onto_error(e),
         };
     }
+    // The merge of a scenario (ontology-evolution.md D1448): every action, or none.
+    if kind == ProposalKind::ScenarioMerge {
+        use crate::services::ontology::scenarios;
+        // Another value is another scenario.
+        if body.values.is_some() {
+            return Ok(super::field_error(
+                "values",
+                pnex_core::err_codes::FIELD_INVALID,
+            ));
+        }
+        let who = actor(org);
+        if body.decision == DecisionKind::Reject {
+            let decided =
+                crate::services::ontology::proposals::decide(&ctx.db, org.org.id, &who, id, body)
+                    .await;
+            let decided = match decided {
+                Ok(v) => v,
+                Err(e) => return onto_error(e),
+            };
+            return match scenarios::reject(&ctx.db, org.org.id, &who, id).await {
+                Ok(()) => shown(ctx, org, decided).await,
+                Err(e) => onto_error(e),
+            };
+        }
+        // The decider writes each object: a marking they are not cleared for stops them.
+        let objects = match scenarios::merge_objects(&ctx.db, org.org.id, id).await {
+            Ok(o) => o,
+            Err(e) => return onto_error(e),
+        };
+        for object in objects {
+            if let Some(refused) = super::ontology::hidden_object(ctx, org, object).await {
+                return refused;
+            }
+        }
+        let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
+        let by = super::ontology::display_name(org);
+        if let Err(e) = scenarios::accept(&ctx.db, valkey, org.org.id, &who, &by, id, body).await {
+            return onto_error(e);
+        }
+        return match crate::services::ontology::proposals::get(&ctx.db, org.org.id, id).await {
+            Ok(v) => shown(ctx, org, v).await,
+            Err(e) => onto_error(e),
+        };
+    }
     // An action a machine asked for (ontology-evolution.md D1438).
     if kind == ProposalKind::ActionRun && body.decision == DecisionKind::Accept {
         // Another value is another request.

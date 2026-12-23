@@ -74,10 +74,14 @@ pub enum ProposalKind {
     /// The plan is computed again when a person with `ontology.schema:write` decides; never
     /// accepted by an org rule.
     TypeChange,
+    /// Merge a scenario (ontology-evolution.md D1448): `target_id` is the scenario, `values.steps`
+    /// its number of actions. Accepting replays them all in one transaction with the
+    /// rights of the person who decides; never accepted by an org rule.
+    ScenarioMerge,
 }
 
 impl ProposalKind {
-    pub const ALL: [Self; 17] = [
+    pub const ALL: [Self; 18] = [
         Self::ObjectCreate,
         Self::ObjectUpdate,
         Self::LinkCreate,
@@ -95,6 +99,7 @@ impl ProposalKind {
         Self::DetectionException,
         Self::ActionRun,
         Self::TypeChange,
+        Self::ScenarioMerge,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -116,6 +121,7 @@ impl ProposalKind {
             Self::DetectionException => "detection_exception",
             Self::ActionRun => "action_run",
             Self::TypeChange => "type_change",
+            Self::ScenarioMerge => "scenario_merge",
         }
     }
 
@@ -137,6 +143,8 @@ pub enum ProposalStatus {
     /// Its `expires_at` passed without a decision (D1063). Unlike a rejection, the
     /// same value may be proposed again.
     Expired,
+    /// A step of a scenario not merged yet (D1448): never in the inbox, never decided alone.
+    Draft,
 }
 
 impl ProposalStatus {
@@ -147,6 +155,7 @@ impl ProposalStatus {
             Self::Rejected => "rejected",
             Self::Superseded => "superseded",
             Self::Expired => "expired",
+            Self::Draft => "draft",
         }
     }
 
@@ -157,6 +166,7 @@ impl ProposalStatus {
             Self::Rejected,
             Self::Superseded,
             Self::Expired,
+            Self::Draft,
         ]
         .into_iter()
         .find(|k| k.as_str() == s)
@@ -499,7 +509,9 @@ pub fn slot(p: &ProposalInput) -> Option<String> {
         // A newer draft of a skill supersedes the open one (D1138), a newer text of a
         // detection rule too.
         | ProposalKind::InstructionVersion
-        | ProposalKind::DetectionRuleUpdate => format!("{}|{}", kind.as_str(), id(&p.target_id)),
+        | ProposalKind::DetectionRuleUpdate
+        // One merge waits per scenario.
+        | ProposalKind::ScenarioMerge => format!("{}|{}", kind.as_str(), id(&p.target_id)),
         ProposalKind::LinkCreate => format!(
             "{}|{}|{}|{}",
             kind.as_str(),

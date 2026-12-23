@@ -71,6 +71,7 @@ pub mod proposals;
 pub mod qr;
 pub mod rules;
 pub mod scan;
+pub mod scenarios;
 pub mod secrets;
 pub mod server_url;
 pub mod share;
