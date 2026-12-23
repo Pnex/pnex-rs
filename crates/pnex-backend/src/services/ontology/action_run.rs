@@ -262,65 +262,13 @@ pub async fn run(
     let (written, page) = changes::deferred(async {
         let s = schema(db, org_id).await?;
         let txn = db.begin().await?;
-        let row = locked(&txn, org_id, object_id).await?;
-        if let Some(d) = accepts {
-            accept(&txn, org_id, actor, run_id, row.version, d).await?;
-        }
-        let refused = refusals(action, &row, params, &caller(&txn, org_id, actor).await?);
-        if !refused.is_empty() {
-            return Err(OntologyError::ActionRefused { refused });
-        }
-        let planned = plan(&txn, org_id, &s, action, object_id, params).await?;
-        let mut before_at = None;
-        let mut page = None;
-        if !planned.set.is_empty() {
-            before_at = Some(super::convert::keep_state(&txn, object_id).await?);
-            let mut props = row.properties.as_object().cloned().unwrap_or_default();
-            props.extend(planned.set);
-            let title = row.title.clone();
-            page = write_object(&txn, &s, org_id, actor, &row, title, props).await?;
-        }
-        let mut out = Written::default();
-        // Closed first: a link type may accept one target only.
-        for id in planned.closes {
-            links::close(&txn, org_id, actor, id, None).await?;
-            out.links_closed.push(id);
-        }
-        for (link_type, target_id, attributes) in planned.opens {
-            let input = LinkInput {
-                link_type,
-                source_id: object_id.to_string(),
-                target_id,
-                attributes,
-                ..Default::default()
-            };
-            let link = links::create_with(&txn, &s, org_id, actor, &input).await?;
-            out.links_opened.push(link.id);
-        }
-        let version = locked(&txn, org_id, object_id).await?.version;
-        txn.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Postgres,
-            "INSERT INTO action_runs (id, org_id, object_id, type_key, action, user_id, \
-               before_at, object_version, links_opened, links_closed, links_at) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, (SELECT max(updated_at) \
-               FROM resource_edges WHERE org_id = $2 AND id = ANY($9 || $10)))",
-            vec![
-                run_id.into(),
-                org_id.into(),
-                object_id.into(),
-                row.type_key.into(),
-                action.key.clone().into(),
-                actor.user_id.into(),
-                before_at.into(),
-                version.into(),
-                out.links_opened.clone().into(),
-                out.links_closed.clone().into(),
-            ],
-        ))
+        let out = write_in(
+            &txn, &s, org_id, actor, run_id, object_id, action, params, accepts,
+        )
         .await?;
         txn.commit().await?;
         changes::flush();
-        Ok::<_, OntologyError>((out, page))
+        Ok::<_, OntologyError>(out)
     })
     .await?;
     if let Some(page) = page {
@@ -440,4 +388,78 @@ pub async fn undo(db: &DatabaseConnection, org_id: i64, actor: &Actor, run_id: U
         Ok(())
     })
     .await
+}
+
+/// The writes of one action inside `txn`, which the caller commits: a scenario replays
+/// them in a transaction it rolls back (D1448). Returns what changed and the page of a
+/// case it concluded.
+#[allow(clippy::too_many_arguments)]
+pub(super) async fn write_in<C: ConnectionTrait>(
+    txn: &C,
+    s: &OrgSchema,
+    org_id: i64,
+    actor: &Actor,
+    run_id: Uuid,
+    object_id: Uuid,
+    action: &ActionDef,
+    params: &Map<String, Value>,
+    accepts: Option<&ProposalDecision>,
+) -> Result<(Written, Option<String>)> {
+    let row = locked(txn, org_id, object_id).await?;
+    if let Some(d) = accepts {
+        accept(txn, org_id, actor, run_id, row.version, d).await?;
+    }
+    let refused = refusals(action, &row, params, &caller(txn, org_id, actor).await?);
+    if !refused.is_empty() {
+        return Err(OntologyError::ActionRefused { refused });
+    }
+    let planned = plan(txn, org_id, s, action, object_id, params).await?;
+    let mut before_at = None;
+    let mut page = None;
+    if !planned.set.is_empty() {
+        before_at = Some(super::convert::keep_state(txn, object_id).await?);
+        let mut props = row.properties.as_object().cloned().unwrap_or_default();
+        props.extend(planned.set);
+        let title = row.title.clone();
+        page = write_object(txn, s, org_id, actor, &row, title, props).await?;
+    }
+    let mut out = Written::default();
+    // Closed first: a link type may accept one target only.
+    for id in planned.closes {
+        links::close(txn, org_id, actor, id, None).await?;
+        out.links_closed.push(id);
+    }
+    for (link_type, target_id, attributes) in planned.opens {
+        let input = LinkInput {
+            link_type,
+            source_id: object_id.to_string(),
+            target_id,
+            attributes,
+            ..Default::default()
+        };
+        let link = links::create_with(txn, s, org_id, actor, &input).await?;
+        out.links_opened.push(link.id);
+    }
+    let version = locked(txn, org_id, object_id).await?.version;
+    txn.execute_raw(Statement::from_sql_and_values(
+        DatabaseBackend::Postgres,
+        "INSERT INTO action_runs (id, org_id, object_id, type_key, action, user_id, \
+           before_at, object_version, links_opened, links_closed, links_at) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, (SELECT max(updated_at) \
+           FROM resource_edges WHERE org_id = $2 AND id = ANY($9 || $10)))",
+        vec![
+            run_id.into(),
+            org_id.into(),
+            object_id.into(),
+            row.type_key.into(),
+            action.key.clone().into(),
+            actor.user_id.into(),
+            before_at.into(),
+            version.into(),
+            out.links_opened.clone().into(),
+            out.links_closed.clone().into(),
+        ],
+    ))
+    .await?;
+    Ok((out, page))
 }

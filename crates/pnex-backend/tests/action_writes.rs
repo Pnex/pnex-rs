@@ -52,6 +52,7 @@ async fn call(
         "POST" => server.post(path),
         "PUT" => server.put(path),
         "PATCH" => server.patch(path),
+        "DELETE" => server.delete(path),
         _ => unreachable!(),
     }
     .add_header("Authorization", format!("Bearer {token}"))
@@ -556,6 +557,71 @@ async fn a_type_with_the_longest_key_can_be_linked() {
         let ends = json!({ "link_type": "test_long", "source_id": a, "target_id": b });
         let (st, e) = post("links", ends).await;
         assert_eq!(st, 201, "{e}");
+    })
+    .await;
+}
+
+/// D1448: a scenario plays actions over the real data and writes nothing until a person
+/// accepts its merge; then every action runs, in order, in one transaction.
+#[tokio::test]
+#[serial]
+async fn a_scenario_writes_nothing_until_its_merge() {
+    with_app(|server, alice, _db| async move {
+        let o = seed(&server, &alice).await;
+        let go = async |method: &str, path: &str, body: Option<Value>| {
+            call(&server, method, path, &alice, o.id, body).await
+        };
+        let (st, sc) = go("POST", "/api/v1/ontology/scenarios", Some(json!({ "name": "Plan B" }))).await;
+        assert_eq!(st, 200, "{sc}");
+        let base = format!("/api/v1/ontology/scenarios/{}", sc["id"].as_str().unwrap());
+        let play = |action: &str, params: Value| {
+            json!({ "object_id": o.order, "action": action, "params": params })
+        };
+        let assign = play("assign", json!({ "who": o.ann, "note": "in the scenario" }));
+        let (st, v) = go("POST", &format!("{base}/steps"), Some(assign.clone())).await;
+        assert_eq!((st, v["steps"].as_array().map(Vec::len)), (200, Some(1)), "{v}");
+
+        // The real order did not move; read in the scenario, it is assigned.
+        assert_eq!(state(&server, &alice, &o).await, (json!({ "status": "open" }), 0));
+        let inside = format!("{base}/objects/{}", o.order);
+        let (st, seen) = go("GET", &inside, None).await;
+        assert_eq!((st, &seen["properties"]["status"]), (200, &json!("assigned")), "{seen}");
+
+        // Each action reads the scenario as the earlier ones left it.
+        let (st, e) = go("POST", &format!("{base}/steps"), Some(assign.clone())).await;
+        assert_eq!((st, e["error"].as_str()), (409, Some("ontology-action-refused")), "{e}");
+        assert_eq!(go("POST", &format!("{base}/steps"), Some(play("release", json!({})))).await.0, 200);
+        let (_, v) = go("POST", &format!("{base}/steps"), Some(assign)).await;
+        assert_eq!(v["steps"].as_array().map(Vec::len), Some(3), "{v}");
+
+        // Its actions never reach To validate.
+        for status in ["proposed", "draft"] {
+            let (st, list) = go("GET", &format!("/api/v1/proposals?status={status}"), None).await;
+            assert_eq!((st, &list["count"]), (200, &json!(0)), "{status}: {list}");
+        }
+
+        // Submitted, it takes no more actions; accepted, it writes them all.
+        let (st, v) = go("POST", &format!("{base}/submit"), None).await;
+        assert_eq!((st, v["status"].as_str()), (200, Some("submitted")), "{v}");
+        let (st, e) = go("POST", &format!("{base}/steps"), Some(play("release", json!({})))).await;
+        assert_eq!((st, e["error"].as_str()), (409, Some("ontology-scenario-closed")), "{e}");
+        let merge = format!("/api/v1/proposals/{}/decision", v["proposal_id"].as_str().unwrap());
+        let (st, p) = go("POST", &merge, Some(json!({ "decision": "accept" }))).await;
+        assert_eq!((st, p["status"].as_str()), (200, Some("accepted")), "{p}");
+        let (props, links) = state(&server, &alice, &o).await;
+        assert_eq!((&props["status"], &props["note"], links), (&json!("assigned"), &json!("in the scenario"), 1));
+        assert_eq!(go("GET", &base, None).await.1["status"], "merged");
+
+        // A rejected merge writes nothing and throws the scenario away.
+        let (_, sc) = go("POST", "/api/v1/ontology/scenarios", Some(json!({ "name": "Undo" }))).await;
+        let other = format!("/api/v1/ontology/scenarios/{}", sc["id"].as_str().unwrap());
+        assert_eq!(go("POST", &format!("{other}/steps"), Some(play("release", json!({})))).await.0, 200);
+        let (_, v) = go("POST", &format!("{other}/submit"), None).await;
+        let merge = format!("/api/v1/proposals/{}/decision", v["proposal_id"].as_str().unwrap());
+        let refuse = json!({ "decision": "reject", "reason": "Not now" });
+        assert_eq!(go("POST", &merge, Some(refuse)).await.0, 200);
+        assert_eq!(state(&server, &alice, &o).await.1, 1, "still assigned");
+        assert_eq!(go("GET", &other, None).await.1["status"], "discarded");
     })
     .await;
 }

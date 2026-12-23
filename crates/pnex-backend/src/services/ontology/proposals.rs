@@ -128,7 +128,9 @@ pub(super) async fn filed_before(
     };
     let row = db
         .query_one_raw(stmt(
-            "SELECT id FROM proposals WHERE org_id = $1 AND fingerprint = $2 AND status <> 'accepted'",
+            // A scenario's draft is never the proposal of a real write (D1448).
+            "SELECT id FROM proposals WHERE org_id = $1 AND fingerprint = $2 \
+               AND status NOT IN ('accepted', 'draft')",
             vec![org_id.into(), digest(&text).into()],
         ))
         .await?;
@@ -193,6 +195,7 @@ pub(super) async fn propose_with<C: ConnectionTrait>(
         | ProposalKind::DetectionRuleUpdate
         | ProposalKind::DetectionException
         | ProposalKind::ActionRun
+        | ProposalKind::ScenarioMerge
         | ProposalKind::OutpostRead => needs("target_id", &p.target_id)?,
         ProposalKind::VoiceSpan => return Err(invalid("kind", FIELD_INVALID)),
         // Filed by `manifest_launches::file`, with the documents beside.
@@ -461,10 +464,12 @@ pub async fn propose_accepted(
 
 /// What the inbox reads: the proposals, and the voices recognized on media
 /// (P3, read only: decided on the media review, where they are heard).
+// The actions of a scenario are read on the scenario, never in the inbox (D1448).
 const INBOX: &str = "(SELECT id, org_id, kind, status, type_key, target_id, source_id, \
        link_target_id, title, vals, base_version, evidence, refs, origin, confidence, reason, \
        applied, decided_by, decided_at, created_at, assignee_kind, assignee_ref, due_at, \
        expires_at, escalated_at, approval, before FROM proposals \
+       WHERE scenario_id IS NULL \
      UNION ALL \
      SELECT s.id, s.org_id, 'voice_span', \
        CASE s.status WHEN 'confirmed' THEN 'accepted' ELSE s.status END, 'person', \
@@ -922,6 +927,8 @@ async fn apply<C: ConnectionTrait>(
         | ProposalKind::DetectionException
         // An action runs through `actions::accept`, by a person (D1438).
         | ProposalKind::ActionRun
+        // A scenario merges through `scenarios::accept`, by a person (D1448).
+        | ProposalKind::ScenarioMerge
         // A type changes through `type_plan::accept`, by a person (D1510).
         | ProposalKind::TypeChange
         // Manifests are applied through `manifest_launches::accept` (api.md D1355).

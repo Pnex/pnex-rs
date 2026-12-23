@@ -355,6 +355,12 @@ stateDiagram-v2
 - Un scénario expire après 31 jours par défaut. L'org règle cette durée.
 - Les propositions d'un scénario ouvert ne s'affichent pas dans « À valider ».
 
+Choix de Shan (2026-12-23) : le premier lot joue des actions, montre un objet comme le scénario le laisse, et fusionne. Le scénario ne copie aucun objet : il est la suite de ses propositions, rejouée à la lecture.
+
+État : codé, lot 1. Une action jouée dans un scénario devient une proposition `action_run` au statut `draft`, liée par `scenario_id`. Chaque nouvelle action se vérifie sur les actions précédentes, rejouées dans une transaction annulée. Elle ne déclenche aucun flow. La lecture d'un objet dans le scénario rejoue les actions de la même façon. Soumettre dépose une proposition `scenario_merge`. Une personne l'accepte : le serveur vérifie les marques (D801) de chaque objet, puis rejoue toutes les actions en une transaction, avec les droits de la personne. Les flows reçoivent les actions seulement après l'écriture. Rejeter jette le scénario. Un objet changé depuis une action rend le scénario périmé (`ontology-scenario-stale`). La page « Automatisation › Scénarios » liste les scénarios et les montre un par un.
+
+Reste à faire : la requête D185 sur un scénario, la comparaison de deux scénarios, l'écart montré avant la fusion, la durée réglée par l'org (31 jours fixes aujourd'hui), la fusion par un agent validateur ou une chaîne.
+
 ### D1449 — Une branche porte les définitions, pas les valeurs (E12)
 
 Choix de Shan, qui précise D556. Une branche porte ensemble types, liens, actions, flows et applications. Le scénario porte les valeurs.

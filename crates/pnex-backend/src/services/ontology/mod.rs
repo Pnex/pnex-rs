@@ -42,6 +42,7 @@ pub mod query;
 pub mod recurrence;
 pub mod redact;
 pub mod row_policies;
+pub mod scenarios;
 pub mod series;
 pub mod transition_rules;
 pub mod transitions;
@@ -86,6 +87,15 @@ pub enum OntologyError {
     /// Too many actions of this caller wait for a person (D1438).
     #[error("too many asked actions wait")]
     AsksFull { cap: i64 },
+    /// The scenario is no longer open, or no longer submitted (D1448).
+    #[error("scenario {status}")]
+    ScenarioClosed { status: &'static str },
+    /// The scenario holds its most steps (D1448).
+    #[error("scenario full")]
+    ScenarioFull { cap: usize },
+    /// An action of the scenario changed since it was played: remove it, then play it again (D1448).
+    #[error("scenario stale at step {step}")]
+    ScenarioStale { step: usize },
     /// Stored values would become wrong and no conversion says what becomes of them (D1437).
     #[error(
         "type breaking: {}",

@@ -34,6 +34,7 @@ use crate::pages::proposals::Proposals;
 use crate::pages::qr::{QrScan, QrSheet, QrTags};
 use crate::pages::rules::Rules;
 use crate::pages::scan::Scan;
+use crate::pages::scenarios::Scenarios;
 use crate::pages::web_sites::{WebSiteStudio, WebSites};
 use crate::pages::{
     self, AdminStatus, Annotations, AuthCallback, Calendar, Cameras, CaseWorkspace, Cases, Catalog,
@@ -277,6 +278,10 @@ pub enum Route {
         // Processes: the states of the objects and who decides (business-automation.md D1480).
         #[route("/processes?:id")]
         Processes { id: String },
+
+        // Scenarios: actions played over the real data, merged as one agreement (ontology-evolution.md D1448).
+        #[route("/scenarios?:id")]
+        Scenarios { id: String },
 
         // Detection rules on events (detection-rules.md D1460); `?id=` opens one.
         #[route("/detection-rules?:id")]

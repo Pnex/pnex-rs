@@ -246,6 +246,12 @@ pub fn submit(change: Change) {
     }
 }
 
+/// Runs `work` and drops every change it submits: what a scenario replays in a transaction
+/// it rolls back never reaches the journal nor a flow (ontology-evolution.md D1448).
+pub async fn discarded<T, F: Future<Output = T>>(work: F) -> T {
+    PENDING.scope(RefCell::new(Vec::new()), work).await
+}
+
 /// Queues what the enclosing [`deferred`] scope holds, right after its
 /// transaction committed: later errors of the same call (a read after the
 /// commit) no longer discard it.

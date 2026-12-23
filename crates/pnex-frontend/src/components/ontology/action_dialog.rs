@@ -29,6 +29,9 @@ pub fn ActionDialog(
     /// The application whose screen invokes (app-builder.md D511).
     #[props(default)]
     app_id: Option<String>,
+    /// Plays the action in this scenario instead (ontology-evolution.md D1448): nothing real is written.
+    #[props(default)]
+    scenario: Option<String>,
     on_close: Callback<()>,
     #[props(default)] on_done: Option<Callback<()>>,
 ) -> Element {
@@ -116,13 +119,19 @@ pub fn ActionDialog(
             }
         };
     }
-    let writes = !action.writes.is_empty();
+    // The dry run reads the real data, not the scenario.
+    let in_scenario = scenario.is_some();
+    let writes = !action.writes.is_empty() && !in_scenario;
     let (check_id, check_key) = (object_id.clone(), action_key.clone());
+    let submit_label = match in_scenario {
+        true => t!("scenario-play"),
+        false => t!("onto-action-run"),
+    };
 
     rsx! {
         FormDialog {
             title: title.to_string(),
-            submit_label: t!("onto-action-run").to_string(),
+            submit_label: submit_label.to_string(),
             busy: busy(),
             valid: true,
             max_width: "max-w-xl".to_string(),
@@ -140,12 +149,35 @@ pub fn ActionDialog(
                 let key = action_key.clone();
                 let body = doc.read().clone();
                 let app = app_id.clone();
+                let into = scenario.clone();
                 refused.set(Vec::new());
                 preview.set(None);
                 busy.set(true);
                 spawn(async move {
-                    let res = api::ontology::invoke_action(&id, &key, &body, app.as_deref())
-                        .await;
+                    let res = match into {
+                        Some(sc) => {
+                            let step = pnex_core::ontology::scenario::ScenarioStepInput {
+                                object_id: id.clone(),
+                                action: key.clone(),
+                                params: body.clone(),
+                            };
+                            match api::ontology::play_in_scenario(&sc, &step).await {
+                                Ok(_) => {
+                                    busy.set(false);
+                                    toasts::success("scenario-played");
+                                    if let Some(cb) = on_done {
+                                        cb.call(());
+                                    }
+                                    on_close.call(());
+                                    return;
+                                }
+                                Err(e) => Err(e),
+                            }
+                        }
+                        None => {
+                            api::ontology::invoke_action(&id, &key, &body, app.as_deref()).await
+                        }
+                    };
                     busy.set(false);
                     match res {
                         Ok(r) if r.written => done.set(Some(r)),
@@ -174,7 +206,13 @@ pub fn ActionDialog(
             },
             div { class: "space-y-3",
                 p { class: "text-sm text-gray-600",
-                    {if writes { t!("onto-action-hint-writes") } else { t!("onto-action-hint") }}
+                    {
+                        match (in_scenario, writes) {
+                            (true, _) => t!("scenario-play-hint"),
+                            (false, true) => t!("onto-action-hint-writes"),
+                            (false, false) => t!("onto-action-hint"),
+                        }
+                    }
                 }
                 if action.confirm {
                     p { class: "text-sm text-amber-700", {t!("onto-action-confirm-hint")} }

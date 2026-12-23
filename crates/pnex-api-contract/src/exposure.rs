@@ -345,6 +345,13 @@ pub const EXPOSED: &[&str] = &[
     "ontology_object_sets_list",
     "ontology_object_sets_update",
     "ontology_processes_status",
+    // A scenario writes nothing real: its merge is a proposal a person decides (D1448).
+    "ontology_scenarios_list",
+    "ontology_scenarios_create",
+    "ontology_scenarios_get",
+    "ontology_scenarios_play",
+    "ontology_scenarios_object",
+    "ontology_scenarios_submit",
     "ontology_objects_bindings",
     "ontology_objects_changes",
     "ontology_objects_evidence",
@@ -592,6 +599,8 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "named_request_collections_delete",
             "named_requests_delete",
             "ontology_object_sets_delete",
+            "ontology_scenarios_discard",
+            "ontology_scenarios_remove_step",
             "ontology_outbox_consumers_delete",
             // Acknowledging makes the consumer skip the changes: they are lost to it.
             "ontology_outbox_ack",
@@ -881,6 +890,8 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         "sign-off: approving a document version, deciding a proposal, choosing who decides it or undoing an action is a human act",
         &[
             "ontology_action_runs_undo",
+            // Withdraws a merge proposal that waits for a person.
+            "ontology_scenarios_reopen",
             "agents_validator_rearm",
             "cases_proposals_reject",
             "cases_proposals_retain",

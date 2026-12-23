@@ -373,7 +373,10 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
     );
     let automation = matches!(route, Route::Flows { .. } | Route::NamedRequests { .. })
         || at(Route::Events {})
-        || matches!(route, Route::Functions { .. } | Route::Processes { .. })
+        || matches!(
+            route,
+            Route::Functions { .. } | Route::Processes { .. } | Route::Scenarios { .. }
+        )
         || at(Route::Controls {})
         || at(Route::Notifications {})
         || at(Route::Rules {})
@@ -701,6 +704,14 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                         },
                         label: t!("process-title"),
                         active: matches!(route, Route::Processes { .. }),
+                        on_navigate,
+                    }
+                    NavItem {
+                        to: Route::Scenarios {
+                            id: String::new(),
+                        },
+                        label: t!("scenario-title"),
+                        active: matches!(route, Route::Scenarios { .. }),
                         on_navigate,
                     }
                 }
