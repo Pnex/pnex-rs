@@ -216,6 +216,37 @@ pub(crate) fn onto_error(e: OntologyError) -> Result<Response> {
             format!("The scenario is {status}."),
             Some(serde_json::json!({ "status": status })),
         )),
+        OntologyError::BranchClosed { status } => Err(coded_error(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_BRANCH_CLOSED,
+            format!("The branch is {status}."),
+            Some(serde_json::json!({ "status": status })),
+        )),
+        OntologyError::BranchFull { cap } => Err(coded_error(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_BRANCH_FULL,
+            format!("The branch holds {cap} changes already."),
+            Some(serde_json::json!({ "cap": cap })),
+        )),
+        OntologyError::BranchConflict { changes } => Err(coded_error(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_BRANCH_CONFLICT,
+            "Changes of the branch changed on the main version too: keep one version of each."
+                .to_string(),
+            Some(serde_json::json!({ "changes": changes })),
+        )),
+        OntologyError::BranchWaiting { changes } => Err(coded_error(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_BRANCH_WAITING,
+            "Changes of the branch still wait for their agreement.".to_string(),
+            Some(serde_json::json!({ "changes": changes })),
+        )),
+        OntologyError::ScenarioBranchOpen => Err(coded_error(
+            StatusCode::CONFLICT,
+            err_codes::ONTOLOGY_SCENARIO_BRANCH_OPEN,
+            "The scenario plays over a branch not merged yet: merge the branch first.".to_string(),
+            None,
+        )),
         OntologyError::ScenarioFull { cap } => Err(coded_error(
             StatusCode::CONFLICT,
             err_codes::ONTOLOGY_SCENARIO_FULL,

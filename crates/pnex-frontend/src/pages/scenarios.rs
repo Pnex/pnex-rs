@@ -54,6 +54,27 @@ pub fn Scenarios(id: String) -> Element {
     });
     let mut creating = use_signal(|| false);
     let mut name = use_signal(String::new);
+    let mut branch = use_signal(String::new);
+    let branches = use_resource(move || async move {
+        match can("ontology.schema:read") {
+            true => api::ontology::branches().await.unwrap_or_default(),
+            false => Vec::new(),
+        }
+    });
+    let open_branches: Vec<(String, String)> = branches
+        .read()
+        .clone()
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|b| {
+            matches!(
+                b.status,
+                pnex_core::ontology::branch::BranchStatus::Open
+                    | pnex_core::ontology::branch::BranchStatus::Submitted
+            )
+        })
+        .map(|b| (b.id, b.name))
+        .collect();
     let mut busy = use_signal(|| false);
     let page = use_signal(|| 0i64);
     let all = list.read().clone().and_then(Result::ok).unwrap_or_default();
@@ -93,6 +114,7 @@ pub fn Scenarios(id: String) -> Element {
             add_label: Some(t!("scenario-create").to_string()),
             on_add: move |_| {
                 name.set(String::new());
+                branch.set(String::new());
                 creating.set(true);
             },
             on_refresh,
@@ -120,7 +142,10 @@ pub fn Scenarios(id: String) -> Element {
                 on_close: move |_| creating.set(false),
                 on_submit: move |_| {
                     busy.set(true);
-                    let input = ScenarioInput { name: name() };
+                    let input = ScenarioInput {
+                        name: name(),
+                        branch: Some(branch()).filter(|b| !b.is_empty()),
+                    };
                     spawn(async move {
                         match api::ontology::create_scenario(&input).await {
                             Ok(v) => {
@@ -139,6 +164,18 @@ pub fn Scenarios(id: String) -> Element {
                     maxlength: "200",
                     value: "{name}",
                     oninput: move |e| name.set(e.value()),
+                }
+                if !open_branches.is_empty() {
+                    label { class: FIELD_LABEL, r#for: "scenario-branch", {t!("scenario-branch")} }
+                    select {
+                        id: "scenario-branch",
+                        class: INPUT,
+                        onchange: move |e| branch.set(e.value()),
+                        option { value: "", {t!("scenario-real-data")} }
+                        for (id, name) in open_branches.clone() {
+                            option { key: "{id}", value: "{id}", "{name}" }
+                        }
+                    }
                 }
             }
         }

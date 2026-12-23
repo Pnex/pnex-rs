@@ -45,7 +45,8 @@ struct ListQuery {
     /// Only these kinds, comma-separated: `object_create`, `object_update`, `link_create`,
     /// `link_update`, `link_close`, `case_event`, `voice_span`, `object_erase`, `tool_call`,
     /// `dataset_mark`, `instruction_version`, `outpost_read`, `manifest_apply`,
-    /// `detection_rule_update`, `detection_exception`, `action_run`.
+    /// `detection_rule_update`, `detection_exception`, `action_run`, `type_change`,
+    /// `scenario_merge`, `branch_change`.
     kind: Option<String>,
     /// `me`: only those addressed to the caller; `my_teams`: also to the caller's teams
     /// and roles (D1063).
@@ -588,6 +589,55 @@ async fn decide_now(
         let accepted =
             crate::services::outposts::accept(&ctx.db, org.org.id, &actor(org), id, body).await;
         return match accepted {
+            Ok(v) => shown(ctx, org, v).await,
+            Err(e) => onto_error(e),
+        };
+    }
+    // A change of a branch (ontology-evolution.md D1449): agreed alone, written at the merge.
+    if kind == ProposalKind::BranchChange {
+        use crate::services::ontology::branches;
+        // Another value is another change: it is made in the branch.
+        if body.values.is_some() {
+            return Ok(super::field_error(
+                "values",
+                pnex_core::err_codes::FIELD_INVALID,
+            ));
+        }
+        let (branch, change) = match branches::of_change(&ctx.db, org.org.id, id).await {
+            Ok(b) => b,
+            Err(e) => return onto_error(e),
+        };
+        if !org.can(change.permission()) {
+            return Err(crate::auth::access_denied(change.permission()));
+        }
+        let who = actor(org);
+        if body.decision == DecisionKind::Reject {
+            let decided =
+                crate::services::ontology::proposals::decide(&ctx.db, org.org.id, &who, id, body)
+                    .await;
+            let decided = match decided {
+                Ok(v) => v,
+                Err(e) => return onto_error(e),
+            };
+            return match branches::refused(&ctx.db, org.org.id, branch).await {
+                Ok(()) => shown(ctx, org, decided).await,
+                Err(e) => onto_error(e),
+            };
+        }
+        let reason = body
+            .reason
+            .as_deref()
+            .map(str::trim)
+            .filter(|r| !r.is_empty());
+        let reason = reason.map(|r| {
+            r.chars()
+                .take(pnex_core::ontology::proposal::REASON_MAX)
+                .collect()
+        });
+        if let Err(e) = branches::approve(&ctx.db, org.org.id, &who, id, reason).await {
+            return onto_error(e);
+        }
+        return match crate::services::ontology::proposals::get(&ctx.db, org.org.id, id).await {
             Ok(v) => shown(ctx, org, v).await,
             Err(e) => onto_error(e),
         };

@@ -50,6 +50,10 @@ impl ScenarioStatus {
 #[serde(deny_unknown_fields)]
 pub struct ScenarioInput {
     pub name: String,
+    /// The branch it plays over (D1449): its definitions, its values in the scenario.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub branch: Option<String>,
 }
 
 /// Play one action in a scenario.
@@ -93,6 +97,10 @@ pub struct ScenarioView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
     pub proposal_id: Option<String>,
+    /// The branch it plays over, merged first (D1449).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub branch_id: Option<String>,
     /// In the order they are played. Empty in a list.
     #[serde(default)]
     pub steps: Vec<ScenarioStep>,
@@ -186,7 +194,13 @@ mod tests {
 
     #[test]
     fn a_name_is_required_and_bounded() {
-        let named = |n: &str| ScenarioInput { name: n.into() }.check();
+        let named = |n: &str| {
+            ScenarioInput {
+                name: n.into(),
+                branch: None,
+            }
+            .check()
+        };
         assert_eq!(named("  Plan B "), Ok("Plan B".into()));
         assert_eq!(named(" ").unwrap_err().1, "required");
         assert!(named(&"x".repeat(NAME_MAX + 1)).is_err());

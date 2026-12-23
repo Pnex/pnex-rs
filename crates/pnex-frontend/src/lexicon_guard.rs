@@ -86,6 +86,13 @@ const RULES: &[Rule] = &[
         use_instead: "scenario",
         allowed_keys: &[],
     },
+    // ontology-evolution.md D1449: definitions changed together, merged at once, are a « branche ».
+    Rule {
+        scope: Scope::Fr,
+        term: "fourche",
+        use_instead: "branche",
+        allowed_keys: &[],
+    },
     // ontology-evolution.md D1451: a link computed from a path of links is a « lien composé ».
     Rule {
         scope: Scope::Fr,

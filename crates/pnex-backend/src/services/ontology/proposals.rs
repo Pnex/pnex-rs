@@ -202,6 +202,8 @@ pub(super) async fn propose_with<C: ConnectionTrait>(
         ProposalKind::ManifestApply => {}
         // Filed by `type_plan::propose`, once planned.
         ProposalKind::TypeChange => {}
+        // Filed by `branches::change`, inside its branch.
+        ProposalKind::BranchChange => return Err(invalid("kind", FIELD_INVALID)),
         ProposalKind::ToolCall => {
             if p.values
                 .get("tool")
@@ -464,12 +466,13 @@ pub async fn propose_accepted(
 
 /// What the inbox reads: the proposals, and the voices recognized on media
 /// (P3, read only: decided on the media review, where they are heard).
-// The actions of a scenario are read on the scenario, never in the inbox (D1448).
+// The actions of a scenario are read on the scenario, never in the inbox (D1448). The
+// changes of a branch reach it once the branch is submitted (D1449).
 const INBOX: &str = "(SELECT id, org_id, kind, status, type_key, target_id, source_id, \
        link_target_id, title, vals, base_version, evidence, refs, origin, confidence, reason, \
        applied, decided_by, decided_at, created_at, assignee_kind, assignee_ref, due_at, \
        expires_at, escalated_at, approval, before FROM proposals \
-       WHERE scenario_id IS NULL \
+       WHERE scenario_id IS NULL AND status <> 'draft' \
      UNION ALL \
      SELECT s.id, s.org_id, 'voice_span', \
        CASE s.status WHEN 'confirmed' THEN 'accepted' ELSE s.status END, 'person', \
@@ -931,6 +934,8 @@ async fn apply<C: ConnectionTrait>(
         | ProposalKind::ScenarioMerge
         // A type changes through `type_plan::accept`, by a person (D1510).
         | ProposalKind::TypeChange
+        // A change of a branch is approved through `branches::approve` (D1449).
+        | ProposalKind::BranchChange
         // Manifests are applied through `manifest_launches::accept` (api.md D1355).
         | ProposalKind::ManifestApply => return Err(invalid("kind", FIELD_INVALID)),
         ProposalKind::CaseEvent => {

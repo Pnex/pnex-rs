@@ -13,6 +13,7 @@ pub mod action_run;
 pub mod actions;
 pub mod aggregate;
 pub mod approvals;
+pub mod branches;
 pub mod cases;
 pub mod changes;
 pub mod composed;
@@ -90,6 +91,21 @@ pub enum OntologyError {
     /// The scenario is no longer open, or no longer submitted (D1448).
     #[error("scenario {status}")]
     ScenarioClosed { status: &'static str },
+    /// The branch is no longer open, or no longer submitted (D1449).
+    #[error("branch {status}")]
+    BranchClosed { status: &'static str },
+    /// The branch holds its most changes (D1449).
+    #[error("branch full")]
+    BranchFull { cap: usize },
+    /// Changed on the main version since the branch changed them: a person keeps one (D1449).
+    #[error("branch conflict: {}", changes.join(", "))]
+    BranchConflict { changes: Vec<String> },
+    /// Changes of the branch still wait for their agreement (D1449).
+    #[error("branch waits: {}", changes.join(", "))]
+    BranchWaiting { changes: Vec<String> },
+    /// The scenario plays over a branch not merged yet (D1449).
+    #[error("scenario branch open")]
+    ScenarioBranchOpen,
     /// The scenario holds its most steps (D1448).
     #[error("scenario full")]
     ScenarioFull { cap: usize },

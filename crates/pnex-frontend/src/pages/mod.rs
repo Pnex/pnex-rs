@@ -23,6 +23,7 @@ pub mod detection_coverage;
 pub mod detection_rules;
 pub mod devices;
 // Pages (pages.md #21)
+pub mod branches;
 /// Browser agents and their missions (browser-agents.md D254–D270).
 pub mod browser_agents;
 /// Investigation cases (cases.md).

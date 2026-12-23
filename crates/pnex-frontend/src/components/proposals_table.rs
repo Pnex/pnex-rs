@@ -251,7 +251,24 @@ pub fn ProposalsTable(
                             | ProposalKind::DetectionException
                             | ProposalKind::ActionRun
                             | ProposalKind::TypeChange
+                            | ProposalKind::BranchChange
                     );
+                    // A change of a branch is decided beside the others (D1449).
+                    if p.kind == ProposalKind::BranchChange {
+                        let id = p
+                            .values
+                            .get("branch")
+                            .and_then(serde_json::Value::as_str)
+                            .unwrap_or_default()
+                            .to_string();
+                        return rsx! {
+                            Link {
+                                class: "text-signal-700 hover:underline",
+                                to: Route::Branches { id },
+                                {t!("proposals-open-branch")}
+                            }
+                        };
+                    }
                     // A voice is decided where it can be heard.
                     if p.kind == ProposalKind::VoiceSpan {
                         let id = p

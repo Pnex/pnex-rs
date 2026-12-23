@@ -165,6 +165,8 @@ static DROPPED: AtomicU64 = AtomicU64::new(0);
 
 tokio::task_local! {
     static PENDING: RefCell<Vec<Change>>;
+    /// Set by [`discarded`] and [`held`]: a [`flush`] inside waits for the end of the scope.
+    static HOLD: Hold;
 }
 
 /// Runs `work` (which opens and commits a transaction) holding back the
@@ -248,19 +250,42 @@ pub fn submit(change: Change) {
 
 /// Runs `work` and drops every change it submits: what a scenario replays in a transaction
 /// it rolls back never reaches the journal nor a flow (ontology-evolution.md D1448).
+/// A [`deferred`] scope or a [`flush`] inside drops its changes too.
 pub async fn discarded<T, F: Future<Output = T>>(work: F) -> T {
-    PENDING.scope(RefCell::new(Vec::new()), work).await
+    HOLD.scope(Hold::Discard, PENDING.scope(RefCell::new(Vec::new()), work))
+        .await
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Hold {
+    Discard,
+    UntilEnd,
+}
+
+/// [`deferred`] over writes that commit their own transactions inside one outer
+/// transaction: what they flush waits for `work` to succeed (a branch merge, D1449).
+pub async fn held<T, E, F>(work: F) -> std::result::Result<T, E>
+where
+    F: Future<Output = std::result::Result<T, E>>,
+{
+    deferred(HOLD.scope(Hold::UntilEnd, work)).await
 }
 
 /// Queues what the enclosing [`deferred`] scope holds, right after its
 /// transaction committed: later errors of the same call (a read after the
 /// commit) no longer discard it.
 pub fn flush() {
+    if HOLD.try_with(|_| ()).is_ok() {
+        return;
+    }
     let held = PENDING.try_with(|p| p.take()).unwrap_or_default();
     held.into_iter().for_each(queue);
 }
 
 fn queue(change: Change) {
+    if HOLD.try_with(|h| *h == Hold::Discard).unwrap_or(false) {
+        return;
+    }
     let tx = WRITER.lock().expect("object changes writer").clone();
     let Some(tx) = tx else {
         tracing::debug!("object changes writer not running, change dropped");

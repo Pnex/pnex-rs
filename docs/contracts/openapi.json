@@ -4516,6 +4516,162 @@
         ],
         "type": "object"
       },
+      "BranchChange": {
+        "properties": {
+          "base_version": {
+            "description": "The version the change was made on, 0 for a new one.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "current_version": {
+            "description": "The version now, 0 when there is none.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "def": {},
+          "id": {
+            "description": "The `branch_change` proposal.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/BranchChangeKind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProposalStatus",
+            "description": "`draft` while the branch is open, then each change is decided alone."
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "key",
+          "def",
+          "status",
+          "base_version",
+          "current_version",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "BranchChangeInput": {
+        "additionalProperties": false,
+        "description": "Change one definition in a branch.",
+        "properties": {
+          "def": {
+            "description": "The new definition, as the route that writes it takes it, without `expected_version`."
+          },
+          "key": {
+            "description": "The type or link type key, the flow id or the application id. A type or a link type\nthe org does not hold is created.",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/BranchChangeKind"
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "def"
+        ],
+        "type": "object"
+      },
+      "BranchChangeKind": {
+        "description": "What a change of a branch changes.",
+        "enum": [
+          "type",
+          "link_type",
+          "flow",
+          "app"
+        ],
+        "type": "string"
+      },
+      "BranchInput": {
+        "additionalProperties": false,
+        "description": "Create a branch.",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "BranchMergeInput": {
+        "additionalProperties": false,
+        "description": "Merge a branch whose changes are all accepted.",
+        "properties": {
+          "keep": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Keep"
+            },
+            "description": "By change id, for each change in conflict.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "BranchView": {
+        "properties": {
+          "change_count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "changes": {
+            "description": "In the order they were made. Empty in a list.",
+            "items": {
+              "$ref": "#/components/schemas/BranchChange"
+            },
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ScenarioStatus"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "created_at",
+          "expires_at",
+          "change_count"
+        ],
+        "type": "object"
+      },
       "BreakReason": {
         "description": "Why stored values block a change of a type.",
         "enum": [
@@ -16476,6 +16632,14 @@
         ],
         "type": "object"
       },
+      "Keep": {
+        "description": "Which version a change in conflict keeps at the merge.",
+        "enum": [
+          "branch",
+          "main"
+        ],
+        "type": "string"
+      },
       "LabAnnotationsInput": {
         "description": "`PUT /api/v1/lab/images/{id}/annotations`.",
         "properties": {
@@ -26585,6 +26749,42 @@
         ],
         "type": "object"
       },
+      "Paginated_BranchView": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/BranchView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
       "Paginated_BrowserAgent": {
         "description": "Envelope of a paginated list.",
         "properties": {
@@ -35245,7 +35445,8 @@
           "detection_exception",
           "action_run",
           "type_change",
-          "scenario_merge"
+          "scenario_merge",
+          "branch_change"
         ],
         "type": "string"
       },
@@ -38804,6 +39005,14 @@
         "additionalProperties": false,
         "description": "Create a scenario.",
         "properties": {
+          "branch": {
+            "description": "The branch it plays over (D1449): its definitions, its values in the scenario.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "name": {
             "type": "string"
           }
@@ -38882,6 +39091,14 @@
       },
       "ScenarioView": {
         "properties": {
+          "branch_id": {
+            "description": "The branch it plays over, merged first (D1449).",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "created_at": {
             "format": "date-time",
             "type": "string"
@@ -102402,6 +102619,910 @@
         "x-pnex-as-of": "current_only"
       }
     },
+    "/api/v1/ontology/branches": {
+      "get": {
+        "description": "The branches of the organization, newest first, without their changes (500 at most). Permission: ontology.schema:read.",
+        "operationId": "ontology_branches_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_BranchView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `ontology.schema:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the branches",
+        "tags": [
+          "ontology"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "post": {
+        "description": "An open branch, empty, that expires after 31 days. Nothing changes until a person merges it. A person only. Permission: ontology.schema:write.",
+        "operationId": "ontology_branches_create",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BranchInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid field (field → token)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied`, `ontology-write-forbidden` (not a person) · `access-denied` (`args.permission` = `ontology.schema:write`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a branch",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/branches/{id}": {
+      "get": {
+        "description": "The branch with its changes, in the order made. Each change gives the version it was made on and the version now: a change is in conflict when they differ. The definition of a flow or an application change is left out without `flows:read` or `apps:read`. Permission: ontology.schema:read.",
+        "operationId": "ontology_branches_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology.schema:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read a branch",
+        "tags": [
+          "ontology"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/ontology/branches/{id}/changes": {
+      "post": {
+        "description": "Changes an object type (its actions included), a link type, a flow or an application in an open branch. `def` is the body of the route that writes it, without `expected_version`; a type or a link type the org does not hold is created. The branch must still play from start to end with the change, through the checks of that route; a new change of the same definition replaces the previous one. A secret of a flow is chosen from the vault: a value typed in a branch is refused. A person only. Permission: ontology.schema:write, and flows:write or apps:write for a flow or an application.",
+        "operationId": "ontology_branches_change",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BranchChangeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid definition (field → token)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied`, `ontology-write-forbidden` (not a person) · `access-denied` (`args.permission` = `ontology.schema:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-branch-closed`, `ontology-branch-full`, `ontology-type-breaking`, `ontology-type-locked`, `ontology-still-active`, `ontology-version-conflict`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a definition in a branch",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/branches/{id}/changes/{change}": {
+      "delete": {
+        "description": "Only while the branch is open; the later changes are read again without it. Permission: ontology.schema:delete.",
+        "operationId": "ontology_branches_change_remove",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "change",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology.schema:delete`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-branch-closed`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take a change out of a branch",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/branches/{id}/discard": {
+      "post": {
+        "description": "While it is open or submitted: it is kept, discarded, and its changes leave To validate. Permission: ontology.schema:write.",
+        "operationId": "ontology_branches_discard",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Discarded"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology.schema:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-branch-closed`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Throw a branch away",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/branches/{id}/merge": {
+      "post": {
+        "description": "Every change must be accepted. They are applied in order, in one transaction, with the conversions they carry; a flow gets a new version and is not deployed. A change whose definition changed on the main version since needs `keep`: `branch` replaces the current version, `main` drops the change. A person only. Permission: ontology.schema:write, and flows:write or apps:write when the branch changes a flow or an application.",
+        "operationId": "ontology_branches_merge",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BranchMergeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied`, `ontology-write-forbidden` (not a person) · `access-denied` (`args.permission` = `ontology.schema:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-branch-closed`, `ontology-branch-waiting` (args.changes), `ontology-branch-conflict` (args.changes), or the error of a change that no longer applies"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Merge a branch",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/branches/{id}/reopen": {
+      "post": {
+        "description": "Opens the branch again, to correct it: every change waits for a new agreement. Permission: ontology.schema:write.",
+        "operationId": "ontology_branches_reopen",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology.schema:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-branch-closed`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take a submitted branch back",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/branches/{id}/submit": {
+      "post": {
+        "description": "The branch must still play from start to end. Each change goes to To validate, as a `branch_change` proposal decided alone. Accepting one writes nothing; refusing one sends the branch back to its author. A person only. Permission: ontology.schema:write.",
+        "operationId": "ontology_branches_submit",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BranchView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`changes` required: the branch is empty"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology.schema:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-branch-closed`, or the error of a change that no longer plays"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask for the agreements of a branch",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/branches/{id}/types": {
+      "get": {
+        "description": "Every change of the branch is replayed, then thrown away: nothing is written. Paginated (`limit`/`offset`). Permission: ontology.schema:read.",
+        "operationId": "ontology_branches_types",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_ObjectTypeView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology.schema:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "A change no longer plays: its error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the object types as a branch leaves them",
+        "tags": [
+          "ontology"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
     "/api/v1/ontology/changes": {
       "get": {
         "description": "Objects and links created, updated, closed or deleted in the org after `since`, oldest first, each once per page with its current state. Pass `next` as `since` to resume; `more` = ask again now. `since=0` is a full copy (the log keeps the latest change of every object and link). Order never skips a transaction that commits late. 410 `changes-cursor-expired` when `since` is older than the retention of closes and deletes (30 days): copy again from 0. For an application's service account, only the types and link types of its scope. Any org member, service accounts included.",
@@ -117042,7 +118163,7 @@
             }
           },
           {
-            "description": "Only these kinds, comma-separated: `object_create`, `object_update`, `link_create`,\n`link_update`, `link_close`, `case_event`, `voice_span`, `object_erase`, `tool_call`,\n`dataset_mark`, `instruction_version`, `outpost_read`, `manifest_apply`,\n`detection_rule_update`, `detection_exception`, `action_run`.",
+            "description": "Only these kinds, comma-separated: `object_create`, `object_update`, `link_create`,\n`link_update`, `link_close`, `case_event`, `voice_span`, `object_erase`, `tool_call`,\n`dataset_mark`, `instruction_version`, `outpost_read`, `manifest_apply`,\n`detection_rule_update`, `detection_exception`, `action_run`, `type_change`,\n`scenario_merge`, `branch_change`.",
             "in": "query",
             "name": "kind",
             "required": false,

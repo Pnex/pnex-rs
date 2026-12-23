@@ -180,6 +180,60 @@ pub async fn compare_scenarios(
     client::request(Method::GET, &path, None).await
 }
 
+pub async fn branches() -> Result<Vec<pnex_core::ontology::branch::BranchView>, ApiError> {
+    client::request_all(&format!("{BASE}/branches")).await
+}
+
+pub async fn branch(id: &str) -> Result<pnex_core::ontology::branch::BranchView, ApiError> {
+    let path = format!("{BASE}/branches/{}", urlencode(id));
+    client::request(Method::GET, &path, None).await
+}
+
+pub async fn create_branch(
+    input: &pnex_core::ontology::branch::BranchInput,
+) -> Result<pnex_core::ontology::branch::BranchView, ApiError> {
+    client::request(Method::POST, &format!("{BASE}/branches"), body(input)).await
+}
+
+pub async fn change_in_branch(
+    id: &str,
+    change: &pnex_core::ontology::branch::BranchChangeInput,
+) -> Result<pnex_core::ontology::branch::BranchView, ApiError> {
+    let path = format!("{BASE}/branches/{}/changes", urlencode(id));
+    client::request(Method::POST, &path, body(change)).await
+}
+
+pub async fn remove_branch_change(id: &str, change: &str) -> Result<Option<()>, ApiError> {
+    let path = format!(
+        "{BASE}/branches/{}/changes/{}",
+        urlencode(id),
+        urlencode(change)
+    );
+    client::request_opt(Method::DELETE, &path, None).await
+}
+
+/// `verb`: `submit` or `reopen`.
+pub async fn branch_move(
+    id: &str,
+    verb: &str,
+) -> Result<pnex_core::ontology::branch::BranchView, ApiError> {
+    let path = format!("{BASE}/branches/{}/{verb}", urlencode(id));
+    client::request(Method::POST, &path, None).await
+}
+
+pub async fn merge_branch(
+    id: &str,
+    input: &pnex_core::ontology::branch::BranchMergeInput,
+) -> Result<pnex_core::ontology::branch::BranchView, ApiError> {
+    let path = format!("{BASE}/branches/{}/merge", urlencode(id));
+    client::request(Method::POST, &path, body(input)).await
+}
+
+pub async fn discard_branch(id: &str) -> Result<Option<()>, ApiError> {
+    let path = format!("{BASE}/branches/{}/discard", urlencode(id));
+    client::request_opt(Method::POST, &path, None).await
+}
+
 pub async fn discard_scenario(id: &str) -> Result<Option<()>, ApiError> {
     let path = format!("{BASE}/scenarios/{}/discard", urlencode(id));
     client::request_opt(Method::POST, &path, None).await

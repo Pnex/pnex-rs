@@ -372,6 +372,42 @@ Choix de Shan, qui précise D556. Une branche porte ensemble types, liens, actio
 - Si l'élément a changé sur la version principale, une personne choisit la bonne version.
 - Un flow de la branche s'essaie dans un scénario. Il n'écrit jamais dans la donnée réelle, ni dehors, ni dans le physique.
 
+Choix de Shan (2026-12-23) :
+
+- Une branche est un groupe de propositions de définition, comme un scénario est un groupe de propositions d'action. Il n'y a ni copie de table ni second système d'accord. Un manifeste YAML reste une forme de déploiement, pas le stockage d'une branche.
+- Le premier lot couvre tous les genres : types, types de lien, actions, flows et applications.
+- Toute personne qui a `ontology.schema:write` voit et modifie les branches de l'org.
+- Si un élément a aussi changé sur la version principale, la personne garde l'une ou l'autre version. Elle peut ensuite retoucher la branche.
+- La fusion enregistre la nouvelle version d'un flow, sans la déployer. Le déploiement reste un geste humain (D123, D144).
+- L'essai d'un flow de la branche ajoute au scénario chaque écriture d'objet ou de lien du flow. Un appel sortant ou physique est bloqué et listé.
+
+État : codé (2026-12-23), sauf l'essai d'un flow. La table `branches` porte la branche. Chaque changement est une proposition `branch_change` de la branche, `draft` tant qu'elle est ouverte.
+
+- Un changement porte le corps de la route qui écrit la définition, sans `expected_version`. Un type ou un type de lien absent est créé. Un flow ou une application doit déjà exister.
+- Chaque lecture rejoue les changements dans une transaction annulée, par les écritures et les contrôles des routes. Le journal des objets ne reçoit rien.
+- Un nouveau changement de la même définition remplace le précédent. La branche doit encore se rejouer en entier avec lui.
+- Un scénario peut jouer sur une branche (`branch`). Il rejoue alors la branche avant ses actions. Sa fusion attend celle de la branche (`ontology-scenario-branch-open`).
+- La soumission envoie chaque changement dans « À valider ». Un refus renvoie la branche à son auteur, et chaque changement attend un nouvel accord.
+- La fusion demande tous les accords (`ontology-branch-waiting`). Un changement en conflit demande `keep` (`ontology-branch-conflict`) : `branch` ou `main`.
+- Un secret de flow se choisit dans le coffre. Une valeur tapée dans une branche est refusée.
+- Seule une personne change, soumet et fusionne une branche. Les routes d'écriture sont hors du MCP.
+
+Reste à faire : l'essai d'un flow de la branche dans un scénario. Enregistrer dans une branche depuis l'éditeur de type, de type de lien, de flow et d'application (la page de la branche prend un JSON aujourd'hui). Un changement de branche déposé par l'assistant.
+
+```mermaid
+sequenceDiagram
+  participant P as Personne
+  participant S as Backend
+  participant B as PostgreSQL
+  P->>S: changer un élément dans la branche
+  S->>B: déposer une proposition liée à la branche
+  P->>S: lire comme la branche
+  S->>B: rejouer les propositions, lire, annuler
+  P->>S: demander la fusion
+  S->>B: attendre l'accord de chaque élément
+  S->>B: rejouer et valider en une transaction
+```
+
 ### D1450 — L'historique d'un état montre le processus réel (E14)
 
 La vue processus D1415 compare les transitions prévues (D1062) aux passages réels (`object_transitions`, D722). Elle donne le nombre et la durée de chaque passage. Elle distingue trois cas : prévu et vu, prévu jamais vu, vu jamais prévu. Un objet a un seul état par processus. Un filtre cache les passages rares.

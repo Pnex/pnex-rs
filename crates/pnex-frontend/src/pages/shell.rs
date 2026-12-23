@@ -335,6 +335,7 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
             | Route::Ontology { .. }
             | Route::OntologyObject { .. }
             | Route::OntologyType { .. }
+            | Route::Branches { .. }
             | Route::Proposals { .. }
             | Route::MarketDecisions {}
             | Route::Sites {}
@@ -495,6 +496,16 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                         | Route::OntologyType { .. }
                     ),
                     on_navigate,
+                }
+                if crate::state::access::can("ontology.schema:read") {
+                    NavItem {
+                        to: Route::Branches {
+                            id: String::new(),
+                        },
+                        label: t!("branch-title"),
+                        active: matches!(route, Route::Branches { .. }),
+                        on_navigate,
+                    }
                 }
                 NavItem {
                     to: Route::Proposals {

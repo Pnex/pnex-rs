@@ -10,6 +10,7 @@ pub mod action;
 pub mod action_write;
 pub mod aggregate;
 pub mod api;
+pub mod branch;
 pub mod check;
 pub mod clue;
 pub mod conversion;

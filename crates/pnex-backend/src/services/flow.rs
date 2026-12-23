@@ -297,6 +297,7 @@ mod tests {
 // (`flow_supervisor`) stays outside this module: the AI has no access to it.
 
 use pnex_core::{FlowGraph, FlowViolation};
+use sea_orm::TransactionSession;
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, QuerySelect, Set,
     TransactionTrait,
@@ -330,8 +331,8 @@ pub enum FlowWriteError {
 }
 
 /// Shared validation (name + graph + device) before any write.
-async fn validate_flow_write(
-    db: &DatabaseConnection,
+async fn validate_flow_write<C: sea_orm::ConnectionTrait>(
+    db: &C,
     org_id: i64,
     name: &str,
     graph: &FlowGraph,
@@ -496,8 +497,8 @@ pub async fn append_version_if_stopped(
 }
 
 #[allow(clippy::too_many_arguments)]
-async fn append_version_with(
-    db: &DatabaseConnection,
+pub(crate) async fn append_version_with<C: sea_orm::ConnectionTrait + TransactionTrait>(
+    db: &C,
     flow: &flows::Model,
     expected_version_number: i64,
     graph: &FlowGraph,

@@ -1284,6 +1284,43 @@ pub const OPERATIONS: &[(&str, Access)] = &[
         Access::Org("ontology.actions:ask"),
     ),
     ("ontology_objects_get", Access::Org("ontology:read")),
+    (
+        "ontology_branches_list",
+        Access::Org("ontology.schema:read"),
+    ),
+    (
+        "ontology_branches_create",
+        Access::Org("ontology.schema:write"),
+    ),
+    ("ontology_branches_get", Access::Org("ontology.schema:read")),
+    (
+        "ontology_branches_change",
+        Access::Org("ontology.schema:write"),
+    ),
+    (
+        "ontology_branches_change_remove",
+        Access::Org("ontology.schema:delete"),
+    ),
+    (
+        "ontology_branches_types",
+        Access::Org("ontology.schema:read"),
+    ),
+    (
+        "ontology_branches_submit",
+        Access::Org("ontology.schema:write"),
+    ),
+    (
+        "ontology_branches_reopen",
+        Access::Org("ontology.schema:write"),
+    ),
+    (
+        "ontology_branches_merge",
+        Access::Org("ontology.schema:write"),
+    ),
+    (
+        "ontology_branches_discard",
+        Access::Org("ontology.schema:write"),
+    ),
     ("ontology_scenarios_list", Access::Org("ontology:read")),
     ("ontology_scenarios_create", Access::Org("ontology:write")),
     ("ontology_scenarios_get", Access::Org("ontology:read")),

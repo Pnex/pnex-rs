@@ -4,6 +4,7 @@
 use pnex_core::ontology::api::{LinkTypeInput, LinkTypeView};
 use pnex_core::ontology::LinkTypeDef;
 use sea_orm::sea_query::Expr;
+use sea_orm::TransactionSession;
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseConnection, EntityTrait, QueryFilter,
     Set, TransactionTrait,
@@ -36,8 +37,8 @@ fn role_free(s: &super::OrgSchema, def: &LinkTypeDef) -> Result<()> {
     }
 }
 
-pub async fn create(
-    db: &DatabaseConnection,
+pub async fn create<C: ConnectionTrait>(
+    db: &C,
     org_id: i64,
     def: &LinkTypeDef,
     pack_key: Option<&str>,
@@ -77,7 +78,7 @@ pub async fn create(
     })
 }
 
-async fn find_row(db: &DatabaseConnection, org_id: i64, key: &str) -> Result<link_types::Model> {
+async fn find_row<C: ConnectionTrait>(db: &C, org_id: i64, key: &str) -> Result<link_types::Model> {
     link_types::Entity::find()
         .filter(link_types::Column::OrgId.eq(org_id))
         .filter(link_types::Column::Key.eq(key))
@@ -121,6 +122,45 @@ async fn update_held(
     source_ref: &str,
     input: &LinkTypeInput,
 ) -> Result<LinkTypeView> {
+    let row = write_in(db, org_id, key, source_ref, input).await?;
+    shown(db, org_id, key, input, row.pack_key.as_deref()).await?;
+    Ok(LinkTypeView {
+        def: input.def.clone(),
+        version: row.version + 1,
+        pack_key: row.pack_key,
+    })
+}
+
+/// After the commit of [`write_in`]: what a pack shows of the link type follows the change.
+pub(super) async fn shown(
+    db: &DatabaseConnection,
+    org_id: i64,
+    key: &str,
+    input: &LinkTypeInput,
+    pack_key: Option<&str>,
+) -> Result<()> {
+    let scope = format!("link:{key}");
+    super::packs::record_display(
+        db,
+        org_id,
+        &scope,
+        pack_key,
+        (&input.def.description, &input.def.descriptions),
+        None,
+        &input.def.attributes,
+    )
+    .await
+}
+
+/// The stored part of a change, committed on `db` (a savepoint inside a transaction).
+/// Gives the row as it was before.
+pub(super) async fn write_in<C: ConnectionTrait + TransactionTrait>(
+    db: &C,
+    org_id: i64,
+    key: &str,
+    source_ref: &str,
+    input: &LinkTypeInput,
+) -> Result<link_types::Model> {
     if input.def.key != key {
         return Err(super::invalid("key", pnex_core::err_codes::FIELD_INVALID));
     }
@@ -179,22 +219,7 @@ async fn update_held(
     }
     txn.commit().await?;
     super::changes::flush();
-    let scope = format!("link:{key}");
-    super::packs::record_display(
-        db,
-        org_id,
-        &scope,
-        row.pack_key.as_deref(),
-        (&input.def.description, &input.def.descriptions),
-        None,
-        &input.def.attributes,
-    )
-    .await?;
-    Ok(LinkTypeView {
-        def: input.def.clone(),
-        version: expected + 1,
-        pack_key: row.pack_key,
-    })
+    Ok(row)
 }
 
 /// Moves a link type to another pack (a key handed over on upgrade).

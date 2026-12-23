@@ -32,7 +32,7 @@ const LIST_MAX: i64 = 500;
 const SELECT: &str = "SELECT s.id, s.name, \
     CASE WHEN s.status = 'open' AND s.expires_at < now() THEN 'discarded' ELSE s.status END \
       AS status, \
-    s.created_by, s.created_at, s.expires_at, s.proposal_id, \
+    s.created_by, s.created_at, s.expires_at, s.proposal_id, s.branch_id, \
     (SELECT count(*) FROM proposals p WHERE p.scenario_id = s.id) AS step_count \
     FROM scenarios s";
 
@@ -65,6 +65,9 @@ fn view_of(r: &QueryResult) -> Result<ScenarioView> {
         expires_at: at("expires_at")?,
         proposal_id: r
             .try_get::<Option<Uuid>>("", "proposal_id")?
+            .map(|u| u.to_string()),
+        branch_id: r
+            .try_get::<Option<Uuid>>("", "branch_id")?
             .map(|u| u.to_string()),
         steps: Vec::new(),
         step_count: r.try_get("", "step_count")?,
@@ -177,23 +180,32 @@ async fn replay<C: ConnectionTrait>(
     Ok(())
 }
 
-/// Runs `then` on the data as the open scenario leaves it, then throws everything away.
+/// Runs `then` on the data as the open scenario leaves it, over the definitions of its
+/// branch (D1449), then throws everything away.
 async fn inside<T>(
     db: &DatabaseConnection,
     org_id: i64,
     actor: &Actor,
+    branch: Option<Uuid>,
     steps: &[Step],
     then: impl AsyncFnOnce(&sea_orm::DatabaseTransaction, &OrgSchema) -> Result<T>,
 ) -> Result<T> {
     changes::discarded(async {
-        let s = schema(db, org_id).await?;
         let txn = db.begin().await?;
+        if let Some(b) = branch {
+            super::branches::replay_open(&txn, org_id, actor, b).await?;
+        }
+        let s = schema(&txn, org_id).await?;
         replay(&txn, &s, org_id, actor, steps).await?;
         let out = then(&txn, &s).await;
         txn.rollback().await?;
         out
     })
     .await
+}
+
+fn branch_of(v: &ScenarioView) -> Option<Uuid> {
+    v.branch_id.as_deref().and_then(|b| Uuid::parse_str(b).ok())
 }
 
 fn open(v: &ScenarioView, want: ScenarioStatus) -> Result<()> {
@@ -212,16 +224,27 @@ pub async fn create(
     input: &ScenarioInput,
 ) -> Result<ScenarioView> {
     let name = input.check().map_err(|(f, t)| invalid(f, t))?;
+    let branch = match input.branch.as_deref().map(str::trim) {
+        None | Some("") => None,
+        Some(b) => {
+            let b = Uuid::parse_str(b)
+                .map_err(|_| invalid("branch", pnex_core::err_codes::FIELD_INVALID_UUID))?;
+            // A branch of another org is not found.
+            super::branches::merged(db, org_id, b).await?;
+            Some(b)
+        }
+    };
     let id = Uuid::new_v4();
     db.execute_raw(stmt(
-        "INSERT INTO scenarios (id, org_id, name, created_by, expires_at) \
-         VALUES ($1, $2, $3, $4, now() + make_interval(days => $5))",
+        "INSERT INTO scenarios (id, org_id, name, created_by, expires_at, branch_id) \
+         VALUES ($1, $2, $3, $4, now() + make_interval(days => $5), $6)",
         vec![
             id.into(),
             org_id.into(),
             name.into(),
             actor.user_id.into(),
             (SCENARIO_DAYS as i32).into(),
+            branch.into(),
         ],
     ))
     .await?;
@@ -268,7 +291,8 @@ pub async fn play(
     id: Uuid,
     input: &ScenarioStepInput,
 ) -> Result<ScenarioView> {
-    open(&one(db, org_id, id).await?, ScenarioStatus::Open)?;
+    let v = one(db, org_id, id).await?;
+    open(&v, ScenarioStatus::Open)?;
     let held = steps(db, org_id, id).await?;
     if held.len() >= STEPS_MAX {
         return Err(OntologyError::ScenarioFull { cap: STEPS_MAX });
@@ -277,7 +301,7 @@ pub async fn play(
         .map_err(|_| invalid("object_id", pnex_core::err_codes::FIELD_INVALID_UUID))?;
     let step = Uuid::new_v4();
     let (action, params, type_key, title, version) =
-        inside(db, org_id, actor, &held, async |txn, s| {
+        inside(db, org_id, actor, branch_of(&v), &held, async |txn, s| {
             let (c, _) = play_in(
                 txn,
                 s,
@@ -356,9 +380,9 @@ pub async fn object(
     id: Uuid,
     object_id: Uuid,
 ) -> Result<ObjectView> {
-    one(db, org_id, id).await?;
+    let v = one(db, org_id, id).await?;
     let held = steps(db, org_id, id).await?;
-    inside(db, org_id, actor, &held, async |txn, _| {
+    inside(db, org_id, actor, branch_of(&v), &held, async |txn, _| {
         objects::get(txn, org_id, object_id).await
     })
     .await
@@ -374,8 +398,8 @@ pub async fn compare(
     left: Uuid,
     right: Uuid,
 ) -> Result<Vec<(ObjectView, ObjectView, ObjectView)>> {
-    one(db, org_id, left).await?;
-    one(db, org_id, right).await?;
+    let lv = one(db, org_id, left).await?;
+    let rv = one(db, org_id, right).await?;
     let (a, b) = (
         steps(db, org_id, left).await?,
         steps(db, org_id, right).await?,
@@ -395,8 +419,15 @@ pub async fn compare(
         }
         Ok(out)
     };
-    let mut l = inside(db, org_id, actor, &a, async |txn, _| read_all(txn).await).await?;
-    let mut r = inside(db, org_id, actor, &b, async |txn, _| read_all(txn).await).await?;
+    let (lb, rb) = (branch_of(&lv), branch_of(&rv));
+    let mut l = inside(db, org_id, actor, lb, &a, async |txn, _| {
+        read_all(txn).await
+    })
+    .await?;
+    let mut r = inside(db, org_id, actor, rb, &b, async |txn, _| {
+        read_all(txn).await
+    })
+    .await?;
     let mut out = Vec::new();
     for id in &ids {
         let Ok(real) = objects::get(db, org_id, *id).await else {
@@ -426,13 +457,13 @@ pub async fn query(
             pnex_core::err_codes::FIELD_INVALID,
         ));
     }
-    one(db, org_id, id).await?;
+    let v = one(db, org_id, id).await?;
     let held = steps(db, org_id, id).await?;
     let q = pnex_core::ontology::api::OntologyQuery {
         scenario: None,
         ..q.clone()
     };
-    inside(db, org_id, actor, &held, async |txn, _| {
+    inside(db, org_id, actor, branch_of(&v), &held, async |txn, _| {
         super::query::run_on(txn, None, client, org_id, &q, hide, false).await
     })
     .await
@@ -463,7 +494,7 @@ pub async fn submit(
     if held.is_empty() {
         return Err(invalid("steps", pnex_core::err_codes::FIELD_REQUIRED));
     }
-    inside(db, org_id, actor, &held, async |_, _| Ok(())).await?;
+    inside(db, org_id, actor, branch_of(&v), &held, async |_, _| Ok(())).await?;
     let input = ProposalInput {
         kind: Some(ProposalKind::ScenarioMerge),
         type_key: "scenario".into(),
@@ -561,6 +592,11 @@ pub async fn accept(
         return Err(OntologyError::WriteForbidden);
     }
     let v = of_proposal(db, org_id, proposal).await?;
+    if let Some(b) = branch_of(&v) {
+        if !super::branches::merged(db, org_id, b).await? {
+            return Err(OntologyError::ScenarioBranchOpen);
+        }
+    }
     let id = Uuid::parse_str(&v.id).map_err(|_| OntologyError::NotFound)?;
     let held = steps(db, org_id, id).await?;
     let ran = changes::deferred(async {

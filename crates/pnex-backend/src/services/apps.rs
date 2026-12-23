@@ -137,7 +137,7 @@ pub async fn of_service_account(
 /// Field checks that need the org: the scope names existing types, and the
 /// service account is the org's and no other application's.
 async fn check_in_org(
-    db: &DatabaseConnection,
+    db: &impl ConnectionTrait,
     org_id: i64,
     input: &AppInput,
     except: Option<Uuid>,
@@ -304,7 +304,7 @@ pub async fn aggregate_set(
 }
 
 async fn key_taken(
-    db: &DatabaseConnection,
+    db: &impl ConnectionTrait,
     org_id: i64,
     key: &str,
     except: Option<Uuid>,
@@ -355,7 +355,7 @@ pub async fn create(
 
 /// Replaces an application on the version it was read on.
 pub async fn update(
-    db: &DatabaseConnection,
+    db: &impl ConnectionTrait,
     org_id: i64,
     id: Uuid,
     input: &AppInput,

@@ -6,6 +6,7 @@ use pnex_core::ontology::conversion::Conversion;
 use pnex_core::ontology::schema::{performer_lifted, Performer};
 use pnex_core::ontology::{ObjectTypeDef, PropertyDef};
 use sea_orm::sea_query::Expr;
+use sea_orm::TransactionSession;
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseConnection, EntityTrait, QueryFilter,
     QueryOrder, Set, TransactionTrait,
@@ -55,13 +56,13 @@ pub(super) async fn live(db: &DatabaseConnection, org_id: i64, key: &str) -> Res
     Ok(counts(db, org_id, &[]).await?.remove(key).unwrap_or(0))
 }
 
-pub async fn list(db: &DatabaseConnection, org_id: i64) -> Result<Vec<ObjectTypeView>> {
+pub async fn list<C: ConnectionTrait>(db: &C, org_id: i64) -> Result<Vec<ObjectTypeView>> {
     list_for(db, org_id, &[]).await
 }
 
 /// [`list`], each type counting only the objects within `rules`.
-pub async fn list_for(
-    db: &DatabaseConnection,
+pub async fn list_for<C: ConnectionTrait>(
+    db: &C,
     org_id: i64,
     rules: &[super::redact::RowRule],
 ) -> Result<Vec<ObjectTypeView>> {
@@ -181,8 +182,8 @@ pub(super) fn check_input(s: &OrgSchema, system: bool, def: &ObjectTypeDef) -> R
 }
 
 /// Creates an org type at version 1. `pack_key` marks a pack install.
-pub async fn create(
-    db: &DatabaseConnection,
+pub async fn create<C: ConnectionTrait + TransactionTrait>(
+    db: &C,
     org_id: i64,
     prov: &pnex_core::provenance::Provenance,
     def: &ObjectTypeDef,
@@ -253,8 +254,8 @@ async fn insert_version<C: ConnectionTrait>(
 
 /// Before a write of `def` asked by `performer`: only a person changes who makes a
 /// transition, or a machine would lift the rule, write, then put it back (D1411).
-pub async fn check_performers(
-    db: &DatabaseConnection,
+pub async fn check_performers<C: ConnectionTrait>(
+    db: &C,
     org_id: i64,
     performer: Option<Performer>,
     def: &ObjectTypeDef,
@@ -428,12 +429,51 @@ async fn update_held(
     input: &ObjectTypeInput,
     accepts: Option<Accepts<'_>>,
 ) -> Result<ObjectTypeView> {
+    let written = write_in(db, org_id, key, prov, input, accepts).await?;
+    shown(db, org_id, key, &written).await?;
+    get(db, org_id, key).await
+}
+
+/// After the commit of [`write_in`]: what a pack shows of the type follows the change.
+pub(super) async fn shown(
+    db: &DatabaseConnection,
+    org_id: i64,
+    key: &str,
+    (def, owner, system): &(ObjectTypeDef, Option<String>, bool),
+) -> Result<()> {
+    let scope = format!("type:{key}");
+    // A system type keeps its own look.
+    let look = (!system).then_some(def);
+    super::packs::record_display(
+        db,
+        org_id,
+        &scope,
+        owner.as_deref(),
+        (&def.description, &def.descriptions),
+        look,
+        &def.properties,
+    )
+    .await
+}
+
+/// The stored part of a change: the new version and its converted values, committed on
+/// `db` (a savepoint inside a transaction). Gives the definition shown, its pack and
+/// whether it extends a system type.
+pub(super) async fn write_in<C: ConnectionTrait + TransactionTrait>(
+    db: &C,
+    org_id: i64,
+    key: &str,
+    prov: &pnex_core::provenance::Provenance,
+    input: &ObjectTypeInput,
+    accepts: Option<Accepts<'_>>,
+) -> Result<(ObjectTypeDef, Option<String>, bool)> {
     if input.def.key != key {
         return Err(super::invalid("key", pnex_core::err_codes::FIELD_INVALID));
     }
     let s = schema(db, org_id).await?;
     if let Some(sys) = s.object_type(key).filter(|t| t.system) {
-        return extend_system(db, org_id, sys.clone(), &s, prov, input, accepts).await;
+        let def = extend_system(db, org_id, sys.clone(), &s, prov, input, accepts).await?;
+        return Ok((def, None, true));
     }
     check(&s, &input.def)?;
     let Some(expected) = input.expected_version else {
@@ -472,18 +512,7 @@ async fn update_held(
         .iter()
         .find(|(d, _, _)| d.key == key)
         .and_then(|(_, _, p)| p.clone());
-    let scope = format!("type:{key}");
-    super::packs::record_display(
-        db,
-        org_id,
-        &scope,
-        owner.as_deref(),
-        (&input.def.description, &input.def.descriptions),
-        Some(&input.def),
-        &input.def.properties,
-    )
-    .await?;
-    get(db, org_id, key).await
+    Ok((input.def.clone(), owner, false))
 }
 
 /// The properties of the system type `key` extended with `properties`: the built-in ones
@@ -505,15 +534,15 @@ pub(super) fn with_built_in(key: &str, properties: &[PropertyDef]) -> Vec<Proper
 /// A system type gains org properties (D176): only `properties` is taken
 /// from the input, the rest of the definition stays the system one. The
 /// extension is stored as an org type row under the system key.
-async fn extend_system(
-    db: &DatabaseConnection,
+async fn extend_system<C: ConnectionTrait + TransactionTrait>(
+    db: &C,
     org_id: i64,
     mut def: ObjectTypeDef,
     s: &OrgSchema,
     prov: &pnex_core::provenance::Provenance,
     input: &ObjectTypeInput,
     accepts: Option<Accepts<'_>>,
-) -> Result<ObjectTypeView> {
+) -> Result<ObjectTypeDef> {
     check_input(s, true, &input.def)?;
     def.properties = input.def.properties.clone();
     let mut whole = def.clone();
@@ -558,18 +587,7 @@ async fn extend_system(
     accept(&txn, org_id, &def.key, accepts).await?;
     txn.commit().await?;
     super::changes::flush();
-    let scope = format!("type:{}", def.key);
-    super::packs::record_display(
-        db,
-        org_id,
-        &scope,
-        None,
-        (&def.description, &def.descriptions),
-        None,
-        &def.properties,
-    )
-    .await?;
-    get(db, org_id, &def.key).await
+    Ok(def)
 }
 
 pub async fn versions(

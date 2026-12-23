@@ -670,6 +670,16 @@ pub const ONTOLOGY_SET_IN_USE: &str = "ontology-set-in-use";
 pub const ONTOLOGY_ASKS_FULL: &str = "ontology-asks-full";
 /// The scenario is no longer open, or no longer submitted (D1448); `args.status`.
 pub const ONTOLOGY_SCENARIO_CLOSED: &str = "ontology-scenario-closed";
+/// The branch is no longer open, or no longer submitted (D1449); `args.status`.
+pub const ONTOLOGY_BRANCH_CLOSED: &str = "ontology-branch-closed";
+/// The branch holds its most changes (D1449); `args.cap`.
+pub const ONTOLOGY_BRANCH_FULL: &str = "ontology-branch-full";
+/// Changes of the branch changed on the main version too (D1449); `args.changes`, their ids.
+pub const ONTOLOGY_BRANCH_CONFLICT: &str = "ontology-branch-conflict";
+/// Changes of the branch still wait for their agreement (D1449); `args.changes`.
+pub const ONTOLOGY_BRANCH_WAITING: &str = "ontology-branch-waiting";
+/// The scenario plays over a branch not merged yet (D1449).
+pub const ONTOLOGY_SCENARIO_BRANCH_OPEN: &str = "ontology-scenario-branch-open";
 /// The scenario holds its most steps (D1448); `args.cap`.
 pub const ONTOLOGY_SCENARIO_FULL: &str = "ontology-scenario-full";
 /// An action of the scenario changed since it was played (D1448); `args.step`, from 1.
@@ -1601,6 +1611,11 @@ pub const ALL: &[&str] = &[
     ONTOLOGY_SET_IN_USE,
     ONTOLOGY_ASKS_FULL,
     ONTOLOGY_SCENARIO_CLOSED,
+    ONTOLOGY_BRANCH_CLOSED,
+    ONTOLOGY_BRANCH_FULL,
+    ONTOLOGY_BRANCH_CONFLICT,
+    ONTOLOGY_BRANCH_WAITING,
+    ONTOLOGY_SCENARIO_BRANCH_OPEN,
     ONTOLOGY_SCENARIO_FULL,
     ONTOLOGY_SCENARIO_STALE,
     ONTOLOGY_TYPE_BREAKING,

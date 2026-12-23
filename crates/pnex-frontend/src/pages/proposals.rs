@@ -627,6 +627,7 @@ fn Detail(
             | ProposalKind::DetectionException
             | ProposalKind::ActionRun
             | ProposalKind::TypeChange
+            | ProposalKind::BranchChange
     ) && p.approval.is_empty();
     let steps: Vec<(String, Vec<String>)> = p
         .approval

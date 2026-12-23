@@ -651,3 +651,111 @@ async fn a_scenario_writes_nothing_until_its_merge() {
     })
     .await;
 }
+
+#[tokio::test]
+#[serial]
+async fn a_branch_changes_definitions_only_at_its_merge() {
+    with_app(|server, alice, _db| async move {
+        let o = seed(&server, &alice).await;
+        let go = async |method: &str, path: &str, body: Option<Value>| {
+            call(&server, method, path, &alice, o.id, body).await
+        };
+        let (_, held) = go("GET", "/api/v1/ontology/types/test_order", None).await;
+        let mut def = held["def"].clone();
+        def["properties"][0]["values"] = json!(["open", "assigned", "closed"]);
+        def["actions"].as_array_mut().unwrap().push(json!({
+            "key": "close", "name": "Close",
+            "conditions": [{ "all": [{ "key": "status", "op": "eq", "value": "assigned" }],
+                "message": "Only an assigned order can be closed." }],
+            "writes": [{ "set": { "status": "closed" } }] }));
+        let (st, b) = go("POST", "/api/v1/ontology/branches", Some(json!({ "name": "Closing" }))).await;
+        assert_eq!(st, 200, "{b}");
+        let base = format!("/api/v1/ontology/branches/{}", b["id"].as_str().unwrap());
+        let order = json!({ "kind": "type", "key": "test_order", "def": { "def": def } });
+        let (st, v) = go("POST", &format!("{base}/changes"), Some(order.clone())).await;
+        assert_eq!((st, v["changes"].as_array().map(Vec::len)), (200, Some(1)), "{v}");
+        let site = json!({ "kind": "type", "key": "test_site",
+            "def": { "def": { "key": "test_site", "name": "Site", "properties": [] } } });
+        assert_eq!(go("POST", &format!("{base}/changes"), Some(site)).await.0, 200);
+        // The same definition again replaces the change.
+        let (_, v) = go("POST", &format!("{base}/changes"), Some(order)).await;
+        assert_eq!(v["changes"].as_array().map(Vec::len), Some(2), "{v}");
+        let order_change = v["changes"][1]["id"].as_str().unwrap().to_string();
+        // A change that breaks the branch is refused.
+        let bad = json!({ "kind": "type", "key": "test_order", "def": { "def": { "key": "other" } } });
+        assert_eq!(go("POST", &format!("{base}/changes"), Some(bad)).await.0, 400);
+
+        // Real types do not move; read as the branch, they do.
+        let (_, real) = go("GET", "/api/v1/ontology/types/test_order", None).await;
+        assert_eq!(real["def"]["actions"].as_array().map(Vec::len), Some(3), "{real}");
+        let (st, seen) = go("GET", &format!("{base}/types?limit=100"), None).await;
+        assert_eq!(st, 200, "{seen}");
+        let keys: Vec<&str> = seen["results"].as_array().unwrap().iter().filter_map(|t| t["def"]["key"].as_str()).collect();
+        assert!(keys.contains(&"test_site"), "{keys:?}");
+        assert_eq!(go("GET", "/api/v1/ontology/types/test_site", None).await.0, 404);
+
+        // A scenario plays the new action over the branch.
+        let (st, sc) = go("POST", "/api/v1/ontology/scenarios", Some(json!({ "name": "Try", "branch": b["id"] }))).await;
+        assert_eq!((st, &sc["branch_id"]), (200, &b["id"]), "{sc}");
+        let scenario = format!("/api/v1/ontology/scenarios/{}", sc["id"].as_str().unwrap());
+        let play = |action: &str, params: Value| json!({ "object_id": o.order, "action": action, "params": params });
+        assert_eq!(go("POST", &format!("{scenario}/steps"), Some(play("assign", json!({ "who": o.ann })))).await.0, 200);
+        let (st, v) = go("POST", &format!("{scenario}/steps"), Some(play("close", json!({})))).await;
+        assert_eq!(st, 200, "{v}");
+        let (_, seen) = go("GET", &format!("{scenario}/objects/{}", o.order), None).await;
+        assert_eq!(seen["properties"]["status"], "closed", "{seen}");
+        let (_, v) = go("POST", &format!("{scenario}/submit"), None).await;
+        let scenario_merge = format!("/api/v1/proposals/{}/decision", v["proposal_id"].as_str().unwrap());
+        let (st, e) = go("POST", &scenario_merge, Some(json!({ "decision": "accept" }))).await;
+        assert_eq!((st, e["error"].as_str()), (409, Some("ontology-scenario-branch-open")), "{e}");
+
+        // Submitted, each change waits in To validate; the merge waits for them all.
+        let (st, v) = go("POST", &format!("{base}/submit"), None).await;
+        assert_eq!((st, v["status"].as_str()), (200, Some("submitted")), "{v}");
+        let (_, inbox) = go("GET", "/api/v1/proposals?status=proposed&kind=branch_change", None).await;
+        assert_eq!(inbox["count"], 2, "{inbox}");
+        let (st, e) = go("POST", &format!("{base}/merge"), Some(json!({}))).await;
+        assert_eq!((st, e["error"].as_str()), (409, Some("ontology-branch-waiting")), "{e}");
+        for c in v["changes"].as_array().unwrap() {
+            let decide = format!("/api/v1/proposals/{}/decision", c["id"].as_str().unwrap());
+            let (st, p) = go("POST", &decide, Some(json!({ "decision": "accept" }))).await;
+            assert_eq!((st, p["status"].as_str()), (200, Some("accepted")), "{p}");
+        }
+        assert_eq!(go("GET", "/api/v1/ontology/types/test_site", None).await.0, 404, "nothing before the merge");
+
+        // The order changed on the main version meanwhile: a person keeps one version.
+        let (_, held) = go("GET", "/api/v1/ontology/types/test_order", None).await;
+        let mut renamed = held["def"].clone();
+        renamed["name"] = json!("Work order");
+        let put = json!({ "def": renamed, "expected_version": held["version"] });
+        let (st, e) = go("PUT", "/api/v1/ontology/types/test_order", Some(put)).await;
+        assert_eq!(st, 200, "{e}");
+        let (st, e) = go("POST", &format!("{base}/merge"), Some(json!({}))).await;
+        assert_eq!((st, &e["error"], &e["errors"]["args"]["changes"]), (409, &json!("ontology-branch-conflict"), &json!([order_change])), "{e}");
+        let keep = json!({ "keep": { order_change.clone(): "branch" } });
+        let (st, v) = go("POST", &format!("{base}/merge"), Some(keep)).await;
+        assert_eq!((st, v["status"].as_str()), (200, Some("merged")), "{v}");
+        let (_, merged) = go("GET", "/api/v1/ontology/types/test_order", None).await;
+        assert_eq!(merged["def"]["actions"].as_array().map(Vec::len), Some(4), "{merged}");
+        assert_eq!(go("GET", "/api/v1/ontology/types/test_site", None).await.0, 200);
+
+        // The branch merged, the scenario merges and writes its actions.
+        let (st, p) = go("POST", &scenario_merge, Some(json!({ "decision": "accept" }))).await;
+        assert_eq!((st, p["status"].as_str()), (200, Some("accepted")), "{p}");
+        assert_eq!(state(&server, &alice, &o).await.0["status"], "closed");
+
+        // A refused change sends the branch back to its author, with its reason.
+        let (_, b) = go("POST", "/api/v1/ontology/branches", Some(json!({ "name": "Later" }))).await;
+        let other = format!("/api/v1/ontology/branches/{}", b["id"].as_str().unwrap());
+        let worker = json!({ "kind": "type", "key": "test_crew",
+            "def": { "def": { "key": "test_crew", "name": "Crew", "properties": [] } } });
+        assert_eq!(go("POST", &format!("{other}/changes"), Some(worker)).await.0, 200);
+        let (_, v) = go("POST", &format!("{other}/submit"), None).await;
+        let decide = format!("/api/v1/proposals/{}/decision", v["changes"][0]["id"].as_str().unwrap());
+        assert_eq!(go("POST", &decide, Some(json!({ "decision": "reject", "reason": "Not this name" }))).await.0, 200);
+        let (_, v) = go("GET", &other, None).await;
+        assert_eq!((v["status"].as_str(), v["changes"][0]["status"].as_str()), (Some("open"), Some("rejected")), "{v}");
+        assert_eq!(go("POST", &format!("{other}/discard"), None).await.0, 204);
+    })
+    .await;
+}

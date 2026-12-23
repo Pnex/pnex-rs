@@ -78,10 +78,15 @@ pub enum ProposalKind {
     /// its number of actions. Accepting replays them all in one transaction with the
     /// rights of the person who decides; never accepted by an org rule.
     ScenarioMerge,
+    /// A change of a definition in a branch (ontology-evolution.md D1449): `target_id` is the
+    /// branch, `type_key` the type, link type, flow or application changed, `values` hold
+    /// `kind`, `def` and `branch`. Accepting approves it alone; the merge of the branch applies
+    /// every change, by a person, never by an org rule.
+    BranchChange,
 }
 
 impl ProposalKind {
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 19] = [
         Self::ObjectCreate,
         Self::ObjectUpdate,
         Self::LinkCreate,
@@ -100,6 +105,7 @@ impl ProposalKind {
         Self::ActionRun,
         Self::TypeChange,
         Self::ScenarioMerge,
+        Self::BranchChange,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -122,6 +128,7 @@ impl ProposalKind {
             Self::ActionRun => "action_run",
             Self::TypeChange => "type_change",
             Self::ScenarioMerge => "scenario_merge",
+            Self::BranchChange => "branch_change",
         }
     }
 
@@ -143,7 +150,8 @@ pub enum ProposalStatus {
     /// Its `expires_at` passed without a decision (D1063). Unlike a rejection, the
     /// same value may be proposed again.
     Expired,
-    /// A step of a scenario not merged yet (D1448): never in the inbox, never decided alone.
+    /// A step of a scenario not merged yet (D1448), or a change of a branch still open
+    /// (D1449): never in the inbox, never decided alone.
     Draft,
 }
 
@@ -547,6 +555,8 @@ pub fn slot(p: &ProposalInput) -> Option<String> {
             format!("{}|{}", kind.as_str(), id(&p.target_id))
         }
         ProposalKind::ManifestApply => format!("{}|{}", kind.as_str(), p.origin),
+        // Filed by `branches::change`, one per definition of a branch.
+        ProposalKind::BranchChange => return None,
         // The last change one caller asked of a type replaces the previous one.
         ProposalKind::TypeChange => format!("{}|{}|{}", kind.as_str(), p.type_key, p.origin),
         // The same exception is asked once; another one stands beside it.

@@ -345,6 +345,10 @@ pub const EXPOSED: &[&str] = &[
     "ontology_object_sets_list",
     "ontology_object_sets_update",
     "ontology_processes_status",
+    // Reads of a branch write nothing: the replay is rolled back (D1449).
+    "ontology_branches_list",
+    "ontology_branches_get",
+    "ontology_branches_types",
     // A scenario writes nothing real: its merge is a proposal a person decides (D1448).
     "ontology_scenarios_list",
     "ontology_scenarios_create",
@@ -602,6 +606,8 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "ontology_object_sets_delete",
             "ontology_scenarios_discard",
             "ontology_scenarios_remove_step",
+            "ontology_branches_discard",
+            "ontology_branches_change_remove",
             "ontology_outbox_consumers_delete",
             // Acknowledging makes the consumer skip the changes: they are lost to it.
             "ontology_outbox_ack",
@@ -893,6 +899,12 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "ontology_action_runs_undo",
             // Withdraws a merge proposal that waits for a person.
             "ontology_scenarios_reopen",
+            // A person changes, submits and merges a branch of definitions (D1449).
+            "ontology_branches_create",
+            "ontology_branches_change",
+            "ontology_branches_submit",
+            "ontology_branches_reopen",
+            "ontology_branches_merge",
             "agents_validator_rearm",
             "cases_proposals_reject",
             "cases_proposals_retain",

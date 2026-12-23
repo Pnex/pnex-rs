@@ -8,6 +8,7 @@ pub mod annotation_layers;
 pub mod apps;
 /// Board profiles (/api/v1/boards catalogue — pinout editor + wizard).
 pub mod boards;
+pub mod branches;
 pub mod builds;
 pub mod camera_recordings;
 /// Cameras settings + recorded segments API (D76/D79).

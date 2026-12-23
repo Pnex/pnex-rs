@@ -14,6 +14,7 @@
 use crate::pages::access::Access;
 use crate::pages::ai_instructions::{Prompts, Skills};
 use crate::pages::apps::{AppBuild, AppRun, Apps};
+use crate::pages::branches::Branches;
 use crate::pages::browser_agents::BrowserAgents;
 use crate::pages::charts::Charts;
 use crate::pages::detection_coverage::DetectionCoveragePage;
@@ -278,6 +279,10 @@ pub enum Route {
         // Processes: the states of the objects and who decides (business-automation.md D1480).
         #[route("/processes?:id")]
         Processes { id: String },
+
+        // Branches: definitions changed together, merged at once (ontology-evolution.md D1449).
+        #[route("/branches?:id")]
+        Branches { id: String },
 
         // Scenarios: actions played over the real data, merged as one agreement (ontology-evolution.md D1448).
         #[route("/scenarios?:id")]
