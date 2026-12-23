@@ -221,7 +221,7 @@ impl ProcessMove {
                 });
             }
         }
-        out.sort_by(|a, b| b.count.cmp(&a.count));
+        out.sort_by_key(|n| std::cmp::Reverse(n.count));
         out
     }
 }
