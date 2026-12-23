@@ -26,6 +26,7 @@ pub fn routes() -> Routes {
     Routes::new()
         .prefix("/api/v1")
         .add("/x/{*path}", get(call_get).post(call_post))
+        .add("/x/openapi.json", get(contract))
         .add("/runs/{id}", get(run_get))
         .add("/runs/{id}/events", get(run_events))
         .add(
@@ -37,7 +38,7 @@ pub fn routes() -> Routes {
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
     #[openapi(
-        paths(call_get, call_post, run_get, run_events, callback_key_renew),
+        paths(call_get, call_post, contract, run_get, run_events, callback_key_renew),
         components(schemas(FlowRunView, FlowRunProposal, CallbackKey))
     )]
     struct Doc;
@@ -102,12 +103,7 @@ async fn call(
         ));
     };
     let c = &exposure.config;
-    let allowed = c.callers.is_empty()
-        || c.callers.iter().any(|want| {
-            let want = want.strip_prefix("role:");
-            org.grants.0.iter().any(|r| Some(r.key.as_str()) == want)
-        });
-    if !allowed {
+    if !may_call(&org, c) {
         return Err(coded_error(
             StatusCode::FORBIDDEN,
             err_codes::ACCESS_DENIED,
@@ -146,6 +142,23 @@ async fn call(
             return Ok(fields_error(StatusCode::UNPROCESSABLE_ENTITY, fields));
         }
     };
+    // D1422: the account an admin made for this exposure; gone since its deploy, no run.
+    let acts_as = match c.service_account() {
+        None => None,
+        Some(name) => Some(
+            flow_runs::service_account_id(&ctx.db, org.org.id, name)
+                .await
+                .map_err(db_error)?
+                .ok_or_else(|| {
+                    coded_error(
+                        StatusCode::CONFLICT,
+                        err_codes::FLOW_API_RUN_AS_UNKNOWN,
+                        "the service account this flow runs as is gone",
+                        None,
+                    )
+                })?,
+        ),
+    };
     let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
     let run = flow_runs::start(
         &ctx.db,
@@ -156,6 +169,7 @@ async fn call(
         input,
         key.as_deref(),
         callback.as_deref(),
+        acts_as,
     )
     .await
     .map_err(db_error)?;
@@ -193,6 +207,15 @@ async fn call(
     }
 }
 
+/// The roles the node names, when it names any, include one of the caller's.
+fn may_call(org: &OrgContext, c: &flow_api::ApiInConfig) -> bool {
+    c.callers.is_empty()
+        || c.callers.iter().any(|want| {
+            let want = want.strip_prefix("role:");
+            org.grants.0.iter().any(|r| Some(r.key.as_str()) == want)
+        })
+}
+
 /// An http(s) address the egress policy lets PNeX reach (R8); checked again at each try.
 fn callback_ok(raw: &str) -> bool {
     raw.len() <= CALLBACK_URL_MAX
@@ -210,7 +233,7 @@ fn field(name: &str, token: &str) -> Response {
     fields_error(StatusCode::UNPROCESSABLE_ENTITY, fields)
 }
 
-const CALL_DESCRIPTION: &str = "Starts a run of the deployed flow whose `api_in` node takes this route and method, with the values its mapping reads from the path, the query, the body and the headers. The run acts with the caller's rights. Mode `sync` answers 200 with the answer of `api_out`, or 504 and cancels the run; `async` answers 202 at once; `auto` waits, then answers 200 or 202. The same `Idempotency-Key` within 24 hours gives the same run. A run that made a proposal waits for the person who decides it and answers 202 in every mode; `Callback-Url` receives the run, signed with the key of the flow, each time it waits or ends. Requires the flow call permission (owner, admin or member), and one of the roles the node names.";
+const CALL_DESCRIPTION: &str = "Starts a run of the deployed flow whose `api_in` node takes this route and method, with the values its mapping reads from the path, the query, the body and the headers. The run acts with the caller's rights, or with the service account the node names, whose writes are proposals. Mode `sync` answers 200 with the answer of `api_out`, or 504 and cancels the run; `async` answers 202 at once; `auto` waits, then answers 200 or 202. The same `Idempotency-Key` within 24 hours gives the same run. A run that made a proposal waits for the person who decides it and answers 202 in every mode; `Callback-Url` receives the run, signed with the key of the flow, each time it waits or ends. Requires the flow call permission (owner, admin or member), and one of the roles the node names.";
 
 /// `GET /api/v1/x/{path}`
 #[utoipa::path(
@@ -231,6 +254,7 @@ const CALL_DESCRIPTION: &str = "Starts a run of the deployed flow whose `api_in`
         (status = 403, description = "Not allowed to call this route (`access-denied`)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "No deployed flow takes this route (`flow-api-not-found`)", body = crate::openapi::ErrorDetail),
         (status = 422, description = "A value does not match the mapping; no run is started", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "The service account this flow runs as is gone; no run is started", body = crate::openapi::ErrorDetail),
         (status = 502, description = "The run ended without an answer (`flow-api-failed`)", body = crate::openapi::ErrorDetail),
         (status = 504, description = "No answer in time; the run is cancelled (`flow-api-timeout`)", body = crate::openapi::ErrorDetail)
     ),
@@ -266,6 +290,7 @@ pub(crate) async fn call_get(
         (status = 403, description = "Not allowed to call this route (`access-denied`)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "No deployed flow takes this route (`flow-api-not-found`)", body = crate::openapi::ErrorDetail),
         (status = 422, description = "A value does not match the mapping; no run is started", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "The service account this flow runs as is gone; no run is started", body = crate::openapi::ErrorDetail),
         (status = 502, description = "The run ended without an answer (`flow-api-failed`)", body = crate::openapi::ErrorDetail),
         (status = 504, description = "No answer in time; the run is cancelled (`flow-api-timeout`)", body = crate::openapi::ErrorDetail)
     ),
@@ -426,4 +451,35 @@ pub(crate) async fn callback_key_renew(
         })?
         .ok_or(Error::InternalServerError)?;
     format::json(CallbackKey { callback_key: key })
+}
+
+/// `GET /api/v1/x/openapi.json`
+#[utoipa::path(
+    get,
+    path = "/api/v1/x/openapi.json",
+    tag = "flows",
+    operation_id = "flows_contract_get",
+    summary = "Read the contract of the exposed flows",
+    description = "An OpenAPI 3.1 document of the exposed routes of the organization that the reader may call: the inputs each mapping reads and the answer of each flow. Requires the flow call permission (owner, admin or member).",
+    responses(
+        (status = 200, description = "An OpenAPI 3.1 document", body = Object),
+        (status = 403, description = "The reader may not call flows", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+pub(crate) async fn contract(State(ctx): State<AppContext>, org: OrgContext) -> Result<Response> {
+    // `flows:call` is checked by the extractor.
+    let list = flow_runs::exposures(&ctx.db, org.org.id, None)
+        .await
+        .map_err(db_error)?;
+    let contracts: Vec<_> = list
+        .iter()
+        .filter(|e| may_call(&org, &e.config))
+        .map(|e| flow_api::Contract {
+            input: &e.config,
+            answers: &e.answers,
+        })
+        .collect();
+    let title = format!("{} exposed flows", org.org.name);
+    format::json(flow_api::org_openapi(&title, &contracts))
 }

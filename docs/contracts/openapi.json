@@ -127848,9 +127848,69 @@
         ]
       }
     },
+    "/api/v1/x/openapi.json": {
+      "get": {
+        "description": "An OpenAPI 3.1 document of the exposed routes of the organization that the reader may call: the inputs each mapping reads and the answer of each flow. Requires the flow call permission (owner, admin or member).",
+        "operationId": "flows_contract_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "An OpenAPI 3.1 document"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The reader may not call flows · `access-denied` (`args.permission` = `flows:call`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read the contract of the exposed flows",
+        "tags": [
+          "flows"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
     "/api/v1/x/{path}": {
       "get": {
-        "description": "Starts a run of the deployed flow whose `api_in` node takes this route and method, with the values its mapping reads from the path, the query, the body and the headers. The run acts with the caller's rights. Mode `sync` answers 200 with the answer of `api_out`, or 504 and cancels the run; `async` answers 202 at once; `auto` waits, then answers 200 or 202. The same `Idempotency-Key` within 24 hours gives the same run. A run that made a proposal waits for the person who decides it and answers 202 in every mode; `Callback-Url` receives the run, signed with the key of the flow, each time it waits or ends. Requires the flow call permission (owner, admin or member), and one of the roles the node names.",
+        "description": "Starts a run of the deployed flow whose `api_in` node takes this route and method, with the values its mapping reads from the path, the query, the body and the headers. The run acts with the caller's rights, or with the service account the node names, whose writes are proposals. Mode `sync` answers 200 with the answer of `api_out`, or 504 and cancels the run; `async` answers 202 at once; `auto` waits, then answers 200 or 202. The same `Idempotency-Key` within 24 hours gives the same run. A run that made a proposal waits for the person who decides it and answers 202 in every mode; `Callback-Url` receives the run, signed with the key of the flow, each time it waits or ends. Requires the flow call permission (owner, admin or member), and one of the roles the node names.",
         "operationId": "flows_call_get",
         "parameters": [
           {
@@ -127946,6 +128006,16 @@
             },
             "description": "No deployed flow takes this route (`flow-api-not-found`)"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The service account this flow runs as is gone; no run is started"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -127989,7 +128059,7 @@
         "x-pnex-as-of": "current_only"
       },
       "post": {
-        "description": "Starts a run of the deployed flow whose `api_in` node takes this route and method, with the values its mapping reads from the path, the query, the body and the headers. The run acts with the caller's rights. Mode `sync` answers 200 with the answer of `api_out`, or 504 and cancels the run; `async` answers 202 at once; `auto` waits, then answers 200 or 202. The same `Idempotency-Key` within 24 hours gives the same run. A run that made a proposal waits for the person who decides it and answers 202 in every mode; `Callback-Url` receives the run, signed with the key of the flow, each time it waits or ends. Requires the flow call permission (owner, admin or member), and one of the roles the node names.",
+        "description": "Starts a run of the deployed flow whose `api_in` node takes this route and method, with the values its mapping reads from the path, the query, the body and the headers. The run acts with the caller's rights, or with the service account the node names, whose writes are proposals. Mode `sync` answers 200 with the answer of `api_out`, or 504 and cancels the run; `async` answers 202 at once; `auto` waits, then answers 200 or 202. The same `Idempotency-Key` within 24 hours gives the same run. A run that made a proposal waits for the person who decides it and answers 202 in every mode; `Callback-Url` receives the run, signed with the key of the flow, each time it waits or ends. Requires the flow call permission (owner, admin or member), and one of the roles the node names.",
         "operationId": "flows_call_post",
         "parameters": [
           {
@@ -128093,6 +128163,16 @@
               }
             },
             "description": "No deployed flow takes this route (`flow-api-not-found`)"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "The service account this flow runs as is gone; no run is started"
           },
           "422": {
             "content": {

@@ -107,8 +107,15 @@ pub async fn call(
                 None => return Err(CallError::Denied(right)),
             },
         };
-        let grants = iam::store::member_grants(db, org_id, user).await?;
-        let Some(grants) = grants.filter(|g| g.can(right)) else {
+        // A service account of a run holds its own rights, as over the API (D1422).
+        let held = match caller {
+            Some(_) => crate::services::flow_runs::holder_grants(db, org_id, user)
+                .await?
+                .filter(|(_, service)| !service || crate::services::flow_runs::service_may(right))
+                .map(|(g, _)| g),
+            None => iam::store::member_grants(db, org_id, user).await?,
+        };
+        let Some(grants) = held.filter(|g| g.can(right)) else {
             return Err(CallError::Denied(right));
         };
         if request.on_tables() {

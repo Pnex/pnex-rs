@@ -4,9 +4,9 @@ title: Exposed flows
 kind: feature
 pages: /flows
 nodes: api_in, api_out
-err_codes: flow-api-not-found, flow-api-timeout, flow-api-failed, flow-api-node-not-allowed, flow-api-route-taken, flow-api-outside-run
+err_codes: flow-api-not-found, flow-api-timeout, flow-api-failed, flow-api-node-not-allowed, flow-api-route-taken, flow-api-outside-run, flow-api-run-as-unknown, flow-api-run-as-taken
 tools:
-tags: API, route, exposed flow, flow exposé, exposer, expose, webhook, call, appel, run, endpoint, other tool, autre outil, idempotency, mapping, sync, async, callback, rappel, waiting, attente, proposal, proposition, signature, key, clé
+tags: API, route, exposed flow, flow exposé, exposer, expose, webhook, call, appel, run, endpoint, other tool, autre outil, idempotency, mapping, sync, async, callback, rappel, waiting, attente, proposal, proposition, signature, key, clé, service account, compte de service, run as, contract, contrat, openapi, expose request, exposer la requête
 ---
 An exposed flow is a route of the organization that other tools call. Each call starts a run of the flow, with the values of the call. The run acts with the rights of the caller, never with those of the person who deployed.
 
@@ -24,7 +24,19 @@ An exposed flow is a route of the organization that other tools call. Each call 
 - A value missing or out of bounds answers 422 and starts no run. `max` and `min` refuse a value, they never cut it.
 - The same `Idempotency-Key` header within 24 hours gives the same run.
 - Only the caller reads a run and its answer, since the answer holds what this caller may read.
-- An access key of a service account may call: the run then has the roles of that account.
+- An access key of a service account may call: the run then has the rights of that account, and its writes become proposals.
+
+## Act as a service account
+- **Act as** in the Exposed route node: empty means the caller, with their rights. Or write the name of a service account an owner or an admin made for this route alone, in Access, Service accounts.
+- The run then has the rights of that account, as when the account calls with its key: it reads, and its Object write and Link write nodes always make proposals a person decides. Give the account a role with the right to propose on the ontology. It closes and changes no link.
+- **flow-api-run-as-unknown**: no service account of this name. Create it, or fix the name.
+- **flow-api-run-as-taken**: the account already serves another exposed flow. Give each route its own account.
+
+## Expose a saved request
+On a request of **Named requests**, **Expose as an API** makes a draft flow: Exposed route, the request, API answer. Each parameter comes from the query of the call (from the body when a parameter takes JSON), checked by its type. A Table parameter stays to be written in the request node. Check the flow, then deploy it.
+
+## The contract of the exposed flows
+Other tools read the contract of the routes they may call as an OpenAPI document: the inputs each mapping reads and the answer of each flow. It lists only the routes the reader may call.
 
 ## When a person must decide
 - When an **Object write** or **Link write** node makes a proposal, the run waits for the person who decides it. The caller gets 202, and the run says which proposal it waits for and by when, never who decides.

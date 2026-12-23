@@ -75,7 +75,13 @@ pub struct ApiInConfig {
     /// `role:<key>`: a managed or custom role. Empty = anyone who may call flows.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub callers: Vec<String>,
+    /// Whose rights the run acts with: `caller` (default), or `service_account:<name>`, an
+    /// account an admin made for this exposure alone (D1422). Its writes are proposals.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub run_as: Option<String>,
 }
+
+const RUN_AS_SERVICE: &str = "service_account:";
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct ApiOutConfig {
@@ -521,6 +527,11 @@ impl ApiInConfig {
         self.sync_timeout_s.unwrap_or(SYNC_TIMEOUT_DEFAULT_S)
     }
 
+    /// The name of the service account the run acts as, if not its caller.
+    pub fn service_account(&self) -> Option<&str> {
+        self.run_as.as_deref()?.strip_prefix(RUN_AS_SERVICE)
+    }
+
     /// Save validation, without the database: route conflicts are checked at deploy.
     pub fn check(&self) -> Option<(&'static str, String)> {
         if !route_is_valid(&self.route) {
@@ -570,6 +581,18 @@ impl ApiInConfig {
                 "name each caller as role:<key>".into(),
             ));
         }
+        let run_as_ok = match self.run_as.as_deref() {
+            None | Some("caller") => true,
+            Some(_) => self
+                .service_account()
+                .is_some_and(|n| !n.trim().is_empty() && n.chars().count() <= 120),
+        };
+        if !run_as_ok {
+            return Some((
+                "flow_api_run_as_invalid",
+                "run as caller, or as service_account:<name>".into(),
+            ));
+        }
         None
     }
 }
@@ -604,6 +627,257 @@ impl ApiOutConfig {
             false => Value::Object(self.body.iter().map(|(k, p)| (k.clone(), at(p))).collect()),
         }
     }
+}
+
+/// One exposed route as the org contract shows it: its `api_in` and the `api_out` nodes of
+/// its flow.
+pub struct Contract<'a> {
+    pub input: &'a ApiInConfig,
+    pub answers: &'a [ApiOutConfig],
+}
+
+/// The schema of one mapped value, and whether the call must give it.
+fn rule_schema(rule: &Rule) -> (Value, bool) {
+    let mut s = Map::new();
+    let mut required = true;
+    for f in &rule.filters {
+        match f {
+            Filter::Default(v) => {
+                s.insert("default".into(), v.clone());
+                required = false;
+            }
+            Filter::Max(n) => {
+                s.insert("maximum".into(), (*n).into());
+            }
+            Filter::Min(n) => {
+                s.insert("minimum".into(), (*n).into());
+            }
+            Filter::Enum(values) => {
+                s.insert("enum".into(), values.clone().into());
+            }
+            Filter::Format(fmt) => {
+                let (t, format) = match fmt {
+                    Format::Int => ("integer", None),
+                    Format::Number => ("number", None),
+                    Format::Bool => ("boolean", None),
+                    Format::Date => ("string", Some("date")),
+                    Format::Uuid => ("string", Some("uuid")),
+                    Format::Email => ("string", Some("email")),
+                };
+                s.insert("type".into(), t.into());
+                if let Some(f) = format {
+                    s.insert("format".into(), f.into());
+                }
+            }
+        }
+    }
+    // Path, query and header values come as text, a body value as its JSON.
+    if rule.source != Source::Body && !s.contains_key("type") {
+        s.insert("type".into(), "string".into());
+    }
+    (Value::Object(s), required || rule.source == Source::Path)
+}
+
+/// Puts `schema` at `path` (`a.b`) in an object schema, making the objects on the way.
+fn put_property(object: &mut Map<String, Value>, path: &[&str], schema: Value, required: bool) {
+    let Some((head, rest)) = path.split_first() else {
+        return;
+    };
+    if required {
+        let list = object
+            .entry("required")
+            .or_insert_with(|| Value::Array(Vec::new()));
+        if let Some(a) = list.as_array_mut().filter(|a| !a.contains(&(*head).into())) {
+            a.push((*head).into());
+        }
+    }
+    object.insert("type".into(), "object".into());
+    let props = object
+        .entry("properties")
+        .or_insert_with(|| Value::Object(Map::new()));
+    let Some(props) = props.as_object_mut() else {
+        return;
+    };
+    if rest.is_empty() {
+        props.insert((*head).to_string(), schema);
+        return;
+    }
+    let child = props
+        .entry(head.to_string())
+        .or_insert_with(|| Value::Object(Map::new()));
+    if let Some(child) = child.as_object_mut() {
+        put_property(child, rest, schema, required);
+    }
+}
+
+/// The OpenAPI document of the routes a reader may call (business-automation.md §3.4):
+/// inputs from the mapping of each `api_in`, the answer from its `api_out` nodes.
+pub fn org_openapi(title: &str, contracts: &[Contract]) -> Value {
+    let mut paths = Map::new();
+    for c in contracts {
+        let route = &c.input.route;
+        let mut params = Vec::new();
+        let mut body = Map::new();
+        for (field, text) in &c.input.map {
+            let Ok(rule) = parse_rule(text) else { continue };
+            let (schema, required) = rule_schema(&rule);
+            let place = match rule.source {
+                Source::Path => "path",
+                Source::Query => "query",
+                Source::Header => "header",
+                Source::Body => {
+                    let path: Vec<&str> = rule.name.split('.').collect();
+                    put_property(&mut body, &path, schema, required);
+                    continue;
+                }
+            };
+            params.push(serde_json::json!({
+                "name": rule.name, "in": place, "required": required, "schema": schema,
+                "description": format!("Gives `{field}` to the flow"),
+            }));
+        }
+        // A `{param}` segment the mapping does not read is still part of the path.
+        for p in route_params(route) {
+            if !params.iter().any(|v| v["in"] == "path" && v["name"] == p) {
+                params.push(serde_json::json!({
+                    "name": p, "in": "path", "required": true, "schema": {"type": "string"}}));
+            }
+        }
+        for (name, text) in [
+            ("Idempotency-Key", "Same key, same run, for 24 hours"),
+            (
+                "Callback-Url",
+                "Receives the run, signed, when it waits for a person or ends",
+            ),
+        ] {
+            params.push(serde_json::json!({
+                "name": name, "in": "header", "required": false,
+                "schema": {"type": "string"}, "description": text}));
+        }
+        let fields: Vec<&String> = c.answers.iter().flat_map(|a| a.body.keys()).collect();
+        let answer = match c.answers.iter().all(|a| !a.body.is_empty()) && !fields.is_empty() {
+            true => serde_json::json!({"type": "object", "properties":
+                fields.iter().map(|f| ((*f).clone(), serde_json::json!({}))).collect::<Map<_, _>>()}),
+            false => serde_json::json!({}),
+        };
+        let content = |schema: Value| serde_json::json!({"application/json": {"schema": schema}});
+        let mut op = serde_json::json!({
+            "operationId": format!("{}_{}", c.input.method.as_str().to_lowercase(),
+                route.replace(['{', '}'], "").replace(['/', '-'], "_")),
+            "parameters": params,
+            "responses": {
+                "200": {"description": "The answer of the flow", "content": content(answer)},
+                "202": {"description": "The run goes on, or waits for a person",
+                        "content": content(serde_json::json!({"$ref": "#/components/schemas/FlowRun"}))},
+                "422": {"description": "A value does not match the mapping; no run is started"},
+            },
+        });
+        if !body.is_empty() {
+            op["requestBody"] = serde_json::json!({"content": content(Value::Object(body))});
+        }
+        let path = format!("{ROUTE_PREFIX}{route}");
+        let entry = paths
+            .entry(path)
+            .or_insert_with(|| Value::Object(Map::new()));
+        entry[c.input.method.as_str().to_lowercase()] = op;
+    }
+    serde_json::json!({
+        "openapi": "3.1.0",
+        "info": {"title": title, "version": "1"},
+        "security": [{"bearer": []}],
+        "paths": paths,
+        "components": {
+            "securitySchemes": {"bearer": {"type": "http", "scheme": "bearer"}},
+            "schemas": {"FlowRun": {"type": "object",
+                "required": ["id", "flow_id", "status", "created_at"], "properties": {
+                "id": {"type": "string", "format": "uuid"},
+                "flow_id": {"type": "integer", "format": "int64"},
+                "created_at": {"type": "string", "format": "date-time"},
+                "finished_at": {"type": "string", "format": "date-time"},
+                "status": {"type": "string", "enum": ["queued", "running", "waiting_human",
+                    "succeeded", "failed", "cancelled"]},
+                "output": {}, "error": {"type": "string"},
+                "proposal": {"type": "object", "properties": {
+                    "id": {"type": "string", "format": "uuid"},
+                    "assignee_kind": {"type": "string"},
+                    "due_at": {"type": "string", "format": "date-time"}}},
+            }}},
+        },
+    })
+}
+
+/// D1421: the minimal flow that exposes a saved request, `api_in → named_request →
+/// api_out`. Each parameter comes from the query (from the body if one takes JSON), checked
+/// by its kind. A Table parameter stays to be written in the node (D1374).
+pub fn exposed_request(
+    id: &str,
+    version: Option<i32>,
+    q: &crate::named_query::NamedQuery,
+) -> crate::flow::FlowGraph {
+    use crate::named_query::ParamKind;
+    let body = q.params.iter().any(|p| p.kind == ParamKind::Json);
+    let source = if body { "body" } else { "query" };
+    let mut map = Map::new();
+    let mut params = Map::new();
+    for p in q
+        .params
+        .iter()
+        .filter(|p| is_ident(&p.name) && p.kind != ParamKind::Table)
+    {
+        let mut rule = format!("{source}.{}", p.name);
+        let filter = match p.kind {
+            ParamKind::Integer => Some("format(\"int\")".to_string()),
+            ParamKind::Number => Some("format(\"number\")".into()),
+            ParamKind::Date => Some("format(\"date\")".into()),
+            ParamKind::Uuid => Some("format(\"uuid\")".into()),
+            ParamKind::Choice if !p.values.is_empty() => Some(format!(
+                "enum({})",
+                p.values
+                    .iter()
+                    .map(|v| Value::from(v.as_str()).to_string())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )),
+            _ => None,
+        };
+        if let Some(f) = filter {
+            rule.push_str(&format!(" | {f}"));
+        }
+        match (&p.default, p.optional) {
+            (Some(d), _) => rule.push_str(&format!(" | default({d})")),
+            (None, true) => rule.push_str(" | default(null)"),
+            (None, false) => {}
+        }
+        map.insert(p.name.clone(), rule.into());
+        params.insert(p.name.clone(), format!("$msg.payload.{}", p.name).into());
+    }
+    let mut route: String = q
+        .key
+        .to_lowercase()
+        .chars()
+        .map(|c| {
+            if c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' {
+                c
+            } else {
+                '-'
+            }
+        })
+        .collect();
+    route = route.trim_matches(|c| c == '-' || c == '_').to_string();
+    if !is_literal(&route) {
+        route = "request".into();
+    }
+    let saved = serde_json::json!({"id": id, "version": version});
+    let graph = serde_json::json!({"nodes": [
+        {"id": "in", "kind": "api_in", "position": {"x": 80, "y": 120},
+         "config": {"route": route, "method": if body { "post" } else { "get" }, "map": map},
+         "outputs": [{"port": 0, "targets": ["request"]}]},
+        {"id": "request", "kind": "named_request", "position": {"x": 340, "y": 120},
+         "config": {"saved": saved, "params": params},
+         "outputs": [{"port": 0, "targets": ["out"]}]},
+        {"id": "out", "kind": "api_out", "position": {"x": 600, "y": 120}},
+    ]});
+    serde_json::from_value(graph).unwrap_or_default()
 }
 
 #[cfg(test)]
@@ -721,6 +995,19 @@ mod tests {
         c.callers = vec!["portal".into()];
         assert_eq!(c.check().unwrap().0, "flow_api_callers_invalid");
         c.callers = vec!["role:portal".into()];
+        for (run_as, ok) in [
+            ("caller", true),
+            ("service_account:orders", true),
+            ("service_account:", false),
+            ("admin", false),
+        ] {
+            c.run_as = Some(run_as.into());
+            assert_eq!(c.check().is_none(), ok, "{run_as}");
+        }
+        assert_eq!(c.service_account(), None);
+        c.run_as = Some("service_account:orders".into());
+        assert_eq!(c.service_account(), Some("orders"));
+        c.run_as = None;
         c.map = map(&[("t", "header.authorization")]);
         assert_eq!(c.check().unwrap().0, "flow_api_map_invalid");
         c.map.clear();
@@ -739,5 +1026,101 @@ mod tests {
             body: map(&[("orders", "payload.rows"), ("gone", "msg.nope")]),
         };
         assert_eq!(out.answer(&msg), json!({"orders": [1, 2], "gone": null}));
+    }
+
+    #[test]
+    fn the_org_contract_comes_from_the_mapping_and_the_answer() {
+        let input = ApiInConfig {
+            route: "orders/{customer_id}".into(),
+            method: ApiMethod::Post,
+            map: map(&[
+                ("customer_id", "path.customer_id"),
+                (
+                    "limit",
+                    "query.limit | format(\"int\") | max(500) | default(20)",
+                ),
+                ("state", "body.filter.state | enum(\"open\", \"closed\")"),
+            ]),
+            ..Default::default()
+        };
+        let answers = [ApiOutConfig {
+            body: map(&[("orders", "payload.rows")]),
+        }];
+        let doc = org_openapi(
+            "Orders",
+            &[Contract {
+                input: &input,
+                answers: &answers,
+            }],
+        );
+        let op = &doc["paths"]["/api/v1/x/orders/{customer_id}"]["post"];
+        let param = |name: &str| {
+            op["parameters"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|p| p["name"] == name)
+                .cloned()
+                .unwrap()
+        };
+        assert_eq!(param("customer_id")["in"], "path");
+        assert_eq!(param("customer_id")["required"], true);
+        let limit = param("limit");
+        assert_eq!(
+            (limit["required"].clone(), limit["schema"].clone()),
+            (
+                json!(false),
+                json!({"type": "integer", "maximum": 500.0, "default": 20})
+            )
+        );
+        assert_eq!(param("Callback-Url")["required"], false);
+        let body = &op["requestBody"]["content"]["application/json"]["schema"];
+        assert_eq!(
+            body["properties"]["filter"]["properties"]["state"]["enum"],
+            json!(["open", "closed"])
+        );
+        assert_eq!(body["required"], json!(["filter"]));
+        let answer = &op["responses"]["200"]["content"]["application/json"]["schema"];
+        assert_eq!(answer["properties"], json!({"orders": {}}));
+        assert_eq!(op["operationId"], "post_orders_customer_id");
+    }
+
+    #[test]
+    fn a_saved_request_gives_its_minimal_exposed_flow() {
+        let q: crate::named_query::NamedQuery = serde_json::from_value(json!({
+        "key": "Orders.By-Customer", "name": "Orders", "kind": "sql", "sql": "select 1",
+        "params": [
+            {"name": "customer_id", "type": "uuid"},
+            {"name": "limit", "type": "integer", "default": 50},
+            {"name": "state", "type": "choice", "values": ["open", "closed"], "optional": true},
+            {"name": "into", "type": "table"},
+        ]}))
+        .unwrap();
+        let g = exposed_request("abc", Some(3), &q);
+        let kinds: Vec<String> = g.nodes.iter().map(|n| kind_name(&n.kind)).collect();
+        assert_eq!(kinds.len(), 3, "{kinds:?}");
+        let crate::flow::FlowNodeKind::ApiIn { config } = &g.nodes[0].kind else {
+            panic!()
+        };
+        assert_eq!(config.route, "orders-by-customer");
+        assert_eq!(config.method, ApiMethod::Get);
+        assert_eq!(config.check(), None);
+        assert_eq!(
+            config.map["limit"],
+            "query.limit | format(\"int\") | default(50)"
+        );
+        assert_eq!(
+            config.map["state"],
+            "query.state | enum(\"open\", \"closed\") | default(null)"
+        );
+        assert!(!config.map.contains_key("into"));
+        let crate::flow::FlowNodeKind::NamedRequest { config } = &g.nodes[1].kind else {
+            panic!()
+        };
+        assert_eq!(config.params["customer_id"], "$msg.payload.customer_id");
+        assert_eq!(
+            config.saved.as_ref().map(|s| (s.id.as_str(), s.version)),
+            Some(("abc", Some(3)))
+        );
     }
 }

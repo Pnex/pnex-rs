@@ -343,7 +343,7 @@ flowchart LR
 | Fusion d'un scénario (`ontology.md` D1448, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
 | Valeur de source contre une correction humaine (`ontology.md` D1452, défaut : une personne) | Non : un champ sans `person_wins` suit Q-P6, la source gagne | Oui : proposition `object_update` | Non : aucun routage | Non | Non |
 | Transition faite par un agent ou un flow (`business-automation.md` D1411 et D1412, défaut : une personne) | Oui | Oui | Oui | Oui, en première étape | Oui : la machine dépose une proposition, et un validateur sans réponse passe la main |
-| Écriture d'un flow exposé, appelé par une autre application (`business-automation.md` D1417, défaut : la règle du nœud d'écriture) | Oui, avec les rôles de l'appelant | Oui | Oui | Non | Comme `object_upsert` et `link_upsert` : le flow n'écrit que par ces nœuds. Une proposition met le run en `waiting_human` jusqu'à la décision (D1424) |
+| Écriture d'un flow exposé, appelé par une autre application (`business-automation.md` D1417, défaut : la règle du nœud d'écriture) | Oui, avec les rôles de l'appelant | Oui | Oui | Non | Comme `object_upsert` et `link_upsert` : le flow n'écrit que par ces nœuds. Une proposition met le run en `waiting_human` jusqu'à la décision (D1424). Sous un compte de service (`run_as`), toute écriture est une proposition (D1422) |
 | Kit généré par « Décris ta tâche » (`business-automation.md` D1436, défaut : une personne) | Exclu (D1436) | Non codé | Non codé | Non codé | Non codé |
 
 **Pas de second système** : la proposition (D367) a le kind `operation`. Ce kind porte un

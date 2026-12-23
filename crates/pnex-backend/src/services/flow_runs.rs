@@ -39,6 +39,8 @@ pub struct Exposure {
     pub version: i64,
     pub node_id: String,
     pub config: ApiInConfig,
+    /// The `api_out` nodes of its flow: the answers it may give.
+    pub answers: Vec<pnex_core::flow_api::ApiOutConfig>,
 }
 
 /// The deployed `api_in` nodes of the org, `but` one flow.
@@ -67,6 +69,14 @@ pub async fn exposures(
         let Ok(graph) = serde_json::from_value::<FlowGraph>(graph) else {
             continue;
         };
+        let answers: Vec<_> = graph
+            .nodes
+            .iter()
+            .filter_map(|n| match &n.kind {
+                FlowNodeKind::ApiOut { config } => Some(config.clone()),
+                _ => None,
+            })
+            .collect();
         for n in graph.nodes {
             if let FlowNodeKind::ApiIn { config } = n.kind {
                 out.push(Exposure {
@@ -75,6 +85,7 @@ pub async fn exposures(
                     version: row.try_get("", "version_number")?,
                     node_id: n.id,
                     config,
+                    answers: answers.clone(),
                 });
             }
         }
@@ -241,6 +252,7 @@ pub async fn start(
     input: Map<String, Value>,
     idempotency_key: Option<&str>,
     callback_url: Option<&str>,
+    acts_as: Option<i64>,
 ) -> Result<Run, DbErr> {
     let txn = db.begin().await?;
     if let Some(key) = idempotency_key {
@@ -269,8 +281,8 @@ pub async fn start(
         .query_one_raw(stmt(
             &format!(
                 "INSERT INTO flow_runs (id, org_id, flow_id, version, node_id, caller_id, status, \
-                   input, idempotency_key, callback_url) \
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) \
+                   input, idempotency_key, callback_url, acts_as) \
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) \
                  RETURNING {RUN_COLUMNS}"
             ),
             vec![
@@ -284,6 +296,7 @@ pub async fn start(
                 Value::Object(input.clone()).into(),
                 idempotency_key.map(str::to_string).into(),
                 callback_url.map(str::to_string).into(),
+                acts_as.into(),
             ],
         ))
         .await?
@@ -583,19 +596,20 @@ pub async fn callback_key(
     Ok(Some(key))
 }
 
-/// The caller of the run of `node.run_id`, while the run is not over.
+/// Whose rights the run of `node.run_id` acts with, while it is not over: the service
+/// account of `run_as`, else its caller.
 async fn live(db: &impl ConnectionTrait, node: &FlowNodeRef) -> Result<Option<i64>, DbErr> {
     let Some(id) = node.run_id.as_deref().and_then(|r| Uuid::parse_str(r).ok()) else {
         return Ok(None);
     };
     let row = db
         .query_one_raw(stmt(
-            "SELECT caller_id FROM flow_runs WHERE id = $1 AND org_id = $2 AND flow_id = $3 \
-             AND status IN ('queued', 'running')",
+            "SELECT COALESCE(acts_as, caller_id) AS holder FROM flow_runs \
+             WHERE id = $1 AND org_id = $2 AND flow_id = $3 AND status IN ('queued', 'running')",
             vec![id.into(), node.org_id.into(), node.flow_id.into()],
         ))
         .await?;
-    row.map(|r| r.try_get("", "caller_id")).transpose()
+    row.map(|r| r.try_get("", "holder")).transpose()
 }
 
 /// `api_out`: the first answer of a live run of this flow ends it. A message without one
@@ -657,23 +671,82 @@ pub async fn caller_of(
     }
 }
 
-/// The caller's grants, when they still belong to the org and hold `permission`.
+/// The user id of service account `name` of the org.
+pub async fn service_account_id(
+    db: &impl ConnectionTrait,
+    org_id: i64,
+    name: &str,
+) -> Result<Option<i64>, DbErr> {
+    db.query_one_raw(stmt(
+        "SELECT user_id FROM iam_service_accounts WHERE org_id = $1 AND name = $2",
+        vec![org_id.into(), name.into()],
+    ))
+    .await?
+    .map(|r| r.try_get("", "user_id"))
+    .transpose()
+}
+
+/// The grants of who holds the rights of a run, and whether it is a service account: a
+/// member's, or an account's own assignments (iam.md §7). Nobody else holds any.
+pub async fn holder_grants(
+    db: &impl ConnectionTrait,
+    org_id: i64,
+    user: i64,
+) -> Result<Option<(crate::services::iam::Grants, bool)>, DbErr> {
+    let service = db
+        .query_one_raw(stmt(
+            "SELECT 1 AS x FROM iam_service_accounts WHERE org_id = $1 AND user_id = $2",
+            vec![org_id.into(), user.into()],
+        ))
+        .await?
+        .is_some();
+    if service {
+        let g = crate::services::iam::store::grants(db, org_id, user, None).await?;
+        return Ok(Some((g, true)));
+    }
+    let g = crate::services::iam::store::member_grants(db, org_id, user).await?;
+    Ok(g.map(|g| (g, false)))
+}
+
+/// What a service account may do, as over the API: it reads, never the access service,
+/// and writes only [`SERVICE_WRITES`](pnex_api_contract::iam::SERVICE_WRITES).
+pub fn service_may(permission: &str) -> bool {
+    let access = permission.starts_with("iam:") || permission.starts_with("iam.");
+    (!access && permission.ends_with(":read"))
+        || pnex_api_contract::iam::SERVICE_WRITES.contains(&permission)
+}
+
+/// A service account writes objects and links only by a proposal a person decides.
+const SERVICE_ONTOLOGY_WRITE: &str = "ontology.actions:ask";
+
+/// The holder's grants, when they still belong to the org and hold `permission`. For a
+/// service account, an ontology write needs the right to propose, and nothing above its
+/// closed list passes. Returns whether the holder is a service account.
 pub async fn caller_grants(
     db: &impl ConnectionTrait,
     org_id: i64,
     caller: i64,
     permission: &'static str,
-) -> Result<crate::services::iam::Grants, NodeError> {
-    crate::services::iam::store::member_grants(db, org_id, caller)
-        .await?
-        .filter(|g| g.can(permission))
-        .ok_or(NodeError::Denied(permission))
+) -> Result<(crate::services::iam::Grants, bool), NodeError> {
+    let Some((grants, service)) = holder_grants(db, org_id, caller).await? else {
+        return Err(NodeError::Denied(permission));
+    };
+    let needed = match (service, permission) {
+        (true, "ontology:write") => SERVICE_ONTOLOGY_WRITE,
+        _ => permission,
+    };
+    match (!service || service_may(needed)) && grants.can(needed) {
+        true => Ok((grants, service)),
+        false => Err(NodeError::Denied(permission)),
+    }
 }
 
 /// What the caller of a run may do and read, when a node acts for one (D1422).
 pub struct CallerRights {
     pub user: i64,
     pub grants: crate::services::iam::Grants,
+    /// A service account: its writes are proposals only.
+    pub service: bool,
     /// Their classification by role, markings and visible rows.
     pub hide: crate::services::ontology::redact::Redaction,
 }
@@ -687,11 +760,16 @@ pub async fn caller_rights(
     let Some(user) = caller_of(db, node).await? else {
         return Ok(None);
     };
-    let grants = caller_grants(db, node.org_id, user, permission).await?;
+    let (grants, service) = caller_grants(db, node.org_id, user, permission).await?;
     let hide = crate::services::ontology::redact::Redaction::of(|p| grants.can(p))
         .with_markings(db, node.org_id, user)
         .await?;
-    Ok(Some(CallerRights { user, grants, hide }))
+    Ok(Some(CallerRights {
+        user,
+        grants,
+        service,
+        hide,
+    }))
 }
 
 impl CallerRights {
@@ -785,6 +863,37 @@ pub async fn deploy_violations(
                 serde_json::json!({ "flow": flow }),
             ));
         }
+        // Q-BA9: an account made for one exposure, so its rights say what this one does.
+        let Some(account) = c.service_account() else {
+            continue;
+        };
+        if service_account_id(db, org.org.id, account).await?.is_none() {
+            v.push(FlowViolation::with_args(
+                Some(n.id.as_str()),
+                err_codes::FLOW_API_RUN_AS_UNKNOWN,
+                "the organization has no service account of this name",
+                serde_json::json!({ "name": account }),
+            ));
+            continue;
+        }
+        let shared = others
+            .iter()
+            .find(|e| e.config.service_account() == Some(account))
+            .map(|e| e.flow_name.clone())
+            .or_else(|| {
+                ins[..i]
+                    .iter()
+                    .any(|(_, o)| o.service_account() == Some(account))
+                    .then(String::new)
+            });
+        if let Some(flow) = shared {
+            v.push(FlowViolation::with_args(
+                Some(n.id.as_str()),
+                err_codes::FLOW_API_RUN_AS_TAKEN,
+                "this service account already serves another exposure",
+                serde_json::json!({ "flow": flow }),
+            ));
+        }
     }
     Ok(v)
 }
@@ -804,6 +913,7 @@ mod tests {
                 method,
                 ..Default::default()
             },
+            answers: Vec::new(),
         }
     }
 

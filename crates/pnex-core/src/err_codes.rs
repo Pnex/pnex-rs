@@ -1532,6 +1532,10 @@ pub const FLOW_API_NODE_NOT_ALLOWED: &str = "flow-api-node-not-allowed";
 pub const FLOW_API_ROUTE_TAKEN: &str = "flow-api-route-taken";
 /// A node of an exposed flow acted outside a live run.
 pub const FLOW_API_OUTSIDE_RUN: &str = "flow-api-outside-run";
+/// `run_as` names a service account the organization does not have (D1422).
+pub const FLOW_API_RUN_AS_UNKNOWN: &str = "flow-api-run-as-unknown";
+/// The service account of `run_as` already serves another exposure (D1422, Q-BA9).
+pub const FLOW_API_RUN_AS_TAKEN: &str = "flow-api-run-as-taken";
 
 // ── Registered codes ─────────────────────────────────────────────────────
 
@@ -1544,6 +1548,8 @@ pub const ALL: &[&str] = &[
     FLOW_API_NODE_NOT_ALLOWED,
     FLOW_API_ROUTE_TAKEN,
     FLOW_API_OUTSIDE_RUN,
+    FLOW_API_RUN_AS_UNKNOWN,
+    FLOW_API_RUN_AS_TAKEN,
     RUNNER_JOIN_TOKEN_INVALID,
     RUNNER_UNAUTHORIZED,
     RUNNER_NOT_FOUND,

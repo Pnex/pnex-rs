@@ -58,6 +58,29 @@ pub(super) fn Detail(
     let own = request.version;
     let can_write = can("named-requests:write");
     let (id, for_copy, for_delete) = (request.id.clone(), request.id.clone(), request.id.clone());
+    // D1421: a draft flow that exposes this request, opened in the editor.
+    let expose = {
+        let (id, version, q) = (request.id.clone(), request.version, q.clone());
+        move |_| {
+            let params = pnex_core::CreateFlow {
+                key: None,
+                name: t!("nr-expose-flow-name", name: q.name.clone()).to_string(),
+                device_id: None,
+                graph: pnex_core::flow_api::exposed_request(&id, version, &q),
+                note: None,
+            };
+            spawn(async move {
+                match api::flows::create(params).await {
+                    Ok(flow) => {
+                        navigator().push(crate::app::Route::Flows {
+                            id: flow.id.to_string(),
+                        });
+                    }
+                    Err(e) => crate::state::toasts::error(localize(&e)),
+                }
+            });
+        }
+    };
     let what = match q.kind {
         QueryKind::Sql => q.sql.clone(),
         QueryKind::Http => q
@@ -89,7 +112,17 @@ pub(super) fn Detail(
                 title: q.name.clone(),
                 subtitle,
                 on_close,
-                footer: (own.is_some() || can_write).then(|| rsx! {
+                footer: (own.is_some() || can_write || can("flows:write")).then(|| rsx! {
+                    if can("flows:write") {
+                        button {
+                            class: BTN_SECONDARY_SM,
+                            r#type: "button",
+                            "data-testid": "nr-expose",
+                            title: t!("nr-expose-help"),
+                            onclick: expose.clone(),
+                            {t!("nr-expose")}
+                        }
+                    }
                     if own.is_some() {
                         LabelsButton {
                             kind: KIND_NAMED_REQUEST.to_string(),

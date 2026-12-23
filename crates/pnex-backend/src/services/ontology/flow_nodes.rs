@@ -112,6 +112,15 @@ async fn deployed_now(
         .ok_or(NodeError::NotDeployed)
 }
 
+/// The run of this node acts as a service account, which holds the right to propose.
+async fn service_run(
+    db: &DatabaseConnection,
+    r: &FlowNodeRef,
+) -> std::result::Result<bool, NodeError> {
+    let rights = crate::services::flow_runs::caller_rights(db, r, "ontology:write").await?;
+    Ok(rights.is_some_and(|c| c.service))
+}
+
 /// A flow node writes as the flow; declared transitions take the rights of the member
 /// who deployed it (proposals.md D1062), a viewer's when nobody did. In an exposed flow,
 /// the rights of the caller of the run (business-automation.md D1422).
@@ -428,9 +437,11 @@ pub async fn upsert(
     db: &DatabaseConnection,
     req: &FlowUpsertRequest,
 ) -> std::result::Result<FlowUpsertAck, NodeError> {
-    let FlowNodeKind::ObjectUpsert { config } = deployed(db, &req.node).await? else {
+    let FlowNodeKind::ObjectUpsert { mut config } = deployed(db, &req.node).await? else {
         return Err(NodeError::NotDeployed);
     };
+    // A service account writes only by a proposal a person decides (D1422).
+    config.propose |= service_run(db, &req.node).await?;
     let req = &FlowUpsertRequest {
         properties: config.with_phone_countries(&req.properties),
         ..req.clone()
@@ -950,9 +961,11 @@ pub async fn link(
     db: &DatabaseConnection,
     req: &FlowLinkRequest,
 ) -> std::result::Result<Value, NodeError> {
-    let FlowNodeKind::LinkUpsert { config } = deployed(db, &req.node).await? else {
+    let FlowNodeKind::LinkUpsert { mut config } = deployed(db, &req.node).await? else {
         return Err(NodeError::NotDeployed);
     };
+    let service = service_run(db, &req.node).await?;
+    config.propose |= service;
     let org = req.node.org_id;
     spend(org)?;
     let actor = actor(db, &req.node).await?;
@@ -1056,6 +1069,10 @@ pub async fn link(
             return Ok(view(links::views(db, org, &[e]).await?.remove(0)));
         }
     }
+    // A service account proposes a new link; it closes or changes none (D1422).
+    if service && (open.is_some() || config.close) {
+        return Err(NodeError::Denied("ontology:write"));
+    }
     // D375: a new link is proposed, never written by the flow itself.
     if open.is_none() && config.propose && !config.close {
         let input = pnex_core::ontology::proposal::ProposalInput {
@@ -1070,7 +1087,7 @@ pub async fn link(
             routing: config.routing.clone(),
             ..Default::default()
         };
-        let id = match req.accept.as_deref() {
+        let id = match req.accept.as_deref().filter(|_| !service) {
             Some(rule) => super::proposals::propose_accepted(db, org, &actor, &input, rule).await?,
             None => super::proposals::propose(db, org, &input).await?,
         };
