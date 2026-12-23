@@ -1,4 +1,4 @@
-//! Materializes `recurrence` properties (ontology.md annex B) as time ranges
+//! Materializes `recurrence` properties (gmao.md annex B) as time ranges
 //! of their object (D182): one range per occurrence on a rolling horizon,
 //! keyed by `external_id = rec:<property>:<YYYY-MM-DD>` so that a replay
 //! (object save, sweep, second pod) never duplicates nor misses one.

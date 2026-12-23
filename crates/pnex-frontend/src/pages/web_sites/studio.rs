@@ -329,9 +329,17 @@ pub fn WebSiteStudio(site: String) -> Element {
                 Ok(r) => {
                     let moved = r.site != *site.peek();
                     let to = r.site.clone();
-                    open_recipe(r);
+                    // What was typed while it saved stays on screen, still to save.
+                    if current_yaml() == text {
+                        open_recipe(r);
+                    } else {
+                        editing.set(Some(Editing::Saved {
+                            id: r.id,
+                            version: r.version,
+                        }));
+                    }
                     reload.with_mut(|n| *n += 1);
-                    if moved {
+                    if moved && !dirty() {
                         navigator.push(Route::WebSiteStudio { site: to });
                     }
                 }

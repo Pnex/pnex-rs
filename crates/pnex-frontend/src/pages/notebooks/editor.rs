@@ -19,7 +19,7 @@ use crate::app::Route;
 use crate::components::code_editing::{CodeLang, Word};
 use crate::components::code_highlight::{FunctionCodeEditor, LineMark, MarkSeverity};
 use crate::components::crud::states::ListStates;
-use crate::components::editor_shell::{EditorShell, EditorStatus, StatusTone};
+use crate::components::editor_shell::{ConflictDialog, EditorShell, EditorStatus, StatusTone};
 use crate::components::icons;
 use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM, MODE, MODE_ACTIVE};
 use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
@@ -55,6 +55,9 @@ struct Desk {
     shown: Signal<String>,
     wrong: Signal<Vec<NotebookViolation>>,
     busy: Signal<bool>,
+    saving: Signal<bool>,
+    /// A newer version was saved meanwhile: the author reloads or overwrites.
+    conflict: Signal<bool>,
     next_uid: Signal<u64>,
 }
 
@@ -158,9 +161,23 @@ impl Desk {
         parse(&base.document).is_ok_and(|saved| self.doc().is_some_and(|d| d != saved))
     }
 
-    async fn save(mut self) {
+    /// Drops the work on screen for the server's version.
+    async fn reload(self) {
+        let id = self.base.peek().as_ref().map(|b| b.id.clone());
+        let Some(id) = id else { return };
+        match api::notebooks::get(&id).await {
+            Ok(n) => self.open(n),
+            Err(e) => toasts::error(e),
+        }
+    }
+
+    /// `overwrite`: saves on the server's current version, whatever it holds.
+    async fn save(mut self, overwrite: bool) {
+        if *self.saving.peek() {
+            return;
+        }
         let Some(doc) = self.checked() else { return };
-        let Some((id, version)) = self
+        let Some((id, mut version)) = self
             .base
             .peek()
             .as_ref()
@@ -173,6 +190,17 @@ impl Desk {
         } else {
             self.text.peek().clone()
         };
+        self.saving.set(true);
+        if overwrite {
+            match api::notebooks::get(&id).await {
+                Ok(now) => version = now.current_version_number,
+                Err(e) => {
+                    toasts::error(e);
+                    self.saving.set(false);
+                    return;
+                }
+            }
+        }
         match api::notebooks::update(&id, version, text.clone()).await {
             Ok(n) => {
                 if *self.mode.peek() != Mode::Cells {
@@ -183,8 +211,10 @@ impl Desk {
                 toasts::success("toast-notebook-saved");
             }
             // The work stays on screen: the author chooses what to do with it.
+            Err(e) if e.is_version_conflict() => self.conflict.set(true),
             Err(e) => toasts::error(localize(&e)),
         }
+        self.saving.set(false);
     }
 
     fn set_run(mut self, uid: u64, basis: &str, state: RunState) {
@@ -378,6 +408,8 @@ pub(super) fn NotebookEditor(id: String) -> Element {
         shown: use_signal(String::new),
         wrong: use_signal(Vec::new),
         busy: use_signal(|| false),
+        saving: use_signal(|| false),
+        conflict: use_signal(|| false),
         next_uid: use_signal(|| 0),
     };
     let mut panel = use_signal(|| None::<Panel>);
@@ -410,6 +442,8 @@ pub(super) fn NotebookEditor(id: String) -> Element {
     let dirty = desk.dirty();
     let mode = *desk.mode.read();
     let busy = *desk.busy.read();
+    let saving = *desk.saving.read();
+    let mut conflict = desk.conflict;
     let version = desk.base.read().as_ref().map(|b| b.current_version_number);
     let slots = desk.slots.read().clone();
     let runnable: Vec<u64> = slots
@@ -529,8 +563,8 @@ pub(super) fn NotebookEditor(id: String) -> Element {
                 if can_write {
                     button {
                         class: BTN_PRIMARY_SM,
-                        disabled: !dirty,
-                        onclick: move |_| desk.save(),
+                        disabled: !dirty || saving,
+                        onclick: move |_| desk.save(false),
                         icons::Save { class: "h-4 w-4" }
                         {t!("common-save")}
                     }
@@ -593,6 +627,19 @@ pub(super) fn NotebookEditor(id: String) -> Element {
                     DocumentText { desk, can_write }
                 }
             },
+        }
+        if conflict() {
+            ConflictDialog {
+                on_reload: move |_| {
+                    conflict.set(false);
+                    spawn(desk.reload());
+                },
+                on_overwrite: move |_| {
+                    conflict.set(false);
+                    spawn(desk.save(true));
+                },
+                on_close: move |_| conflict.set(false),
+            }
         }
         match panel() {
             Some(Panel::Explorer) => rsx! {

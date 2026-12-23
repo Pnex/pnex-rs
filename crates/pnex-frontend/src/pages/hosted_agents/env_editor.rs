@@ -14,7 +14,9 @@ use crate::api;
 use crate::api::error::ApiError;
 use crate::components::code_editing::CodeLang;
 use crate::components::code_highlight::FunctionCodeEditor;
-use crate::components::editor_shell::{EditorDock, EditorShell, EditorStatus, StatusTone};
+use crate::components::editor_shell::{
+    ConflictDialog, EditorDock, EditorShell, EditorStatus, StatusTone,
+};
 use crate::components::icons;
 use crate::components::side_drawer::SideDrawer;
 use crate::components::ui::{
@@ -166,25 +168,59 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
         None => !dockerfile().trim().is_empty() || !files().is_empty(),
     };
 
-    let save_source = move |source: EnvironmentSource| {
+    let mut saving = use_signal(|| false);
+    // The source a newer version refused, until the author reloads or overwrites.
+    let mut conflict = use_signal(|| Option::<EnvironmentSource>::None);
+    let mut save_source = move |source: EnvironmentSource, overwrite: bool| {
         let Some(e) = env() else { return };
+        if saving() {
+            return;
+        }
+        let sent = draft();
+        saving.set(true);
         spawn(async move {
+            let expected_latest = if overwrite {
+                match api::hosted_agents::environment(&e.id).await {
+                    Ok(now) => now.latest_version,
+                    Err(err) => {
+                        toasts::error(err);
+                        saving.set(false);
+                        return;
+                    }
+                }
+            } else {
+                e.latest_version
+            };
             let input = EnvironmentVersionInput {
                 source,
-                expected_latest: e.latest_version,
+                expected_latest,
             };
             match api::hosted_agents::save_version(&e.id, &input).await {
-                Ok(v) => toasts::info(t!("agents-env-saved", v : v.number).to_string()),
-                Err(err) if err.status == Some(409) => {
-                    toasts::error(t!("agents-env-save-conflict").to_string());
+                Ok(v) => {
+                    toasts::info(t!("agents-env-saved", v : v.number).to_string());
+                    // What was typed while it saved stays on screen, still to save.
+                    if draft() == sent {
+                        dockerfile.set(input.source.dockerfile.clone());
+                        files.set(input.source.files.clone());
+                        build_args.set(input.source.build_args.clone());
+                    }
+                    base.set(Some(input.source));
+                    shown_version.set(Some(v.number));
+                    env.with_mut(|e| {
+                        if let Some(e) = e {
+                            e.latest_version = Some(v.number);
+                        }
+                    });
+                    panel.set(None);
+                    builds_reload.with_mut(|r| *r += 1);
                 }
-                Err(err) => {
-                    toasts::error(err);
-                    return;
+                Err(err) if err.is_version_conflict() => {
+                    panel.set(None);
+                    conflict.set(Some(input.source));
                 }
+                Err(err) => toasts::error(err),
             }
-            panel.set(None);
-            generation.with_mut(|g| *g += 1);
+            saving.set(false);
         });
     };
 
@@ -360,8 +396,9 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
                 // One filled action: save a draft, else build the version shown.
                 if dirty && can_write {
                     button {
-                    class: BTN_PRIMARY_SM,
-                    onclick: move |_| save_source(draft()),
+                        class: BTN_PRIMARY_SM,
+                        disabled: saving(),
+                        onclick: move |_| save_source(draft(), false),
                         icons::Save { class: "h-4 w-4" }
                         {t!("agents-env-save-next", v : latest + 1)}
                     }
@@ -492,6 +529,19 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
                 }
             },
         }
+        if let Some(source) = conflict() {
+            ConflictDialog {
+                on_reload: move |_| {
+                    conflict.set(None);
+                    generation.with_mut(|g| *g += 1);
+                },
+                on_overwrite: move |_| {
+                    conflict.set(None);
+                    save_source(source.clone(), true);
+                },
+                on_close: move |_| conflict.set(None),
+            }
+        }
         match panel() {
             Some(Panel::Builds) => rsx! {
                 SideDrawer {
@@ -556,7 +606,7 @@ pub(super) fn EnvironmentEditor(env_id: String, on_back: Callback<()>) -> Elemen
                     },
                     on_restore: move |n: i32| {
                         if let Some(v) = find_version(n, &restore_list) {
-                            save_source(v.source);
+                            save_source(v.source, false);
                         }
                     },
                 }
@@ -860,8 +910,9 @@ fn Settings(env: Environment, on_saved: EventHandler<()>) -> Element {
     let changed =
         name() != env.name || description() != env.description || registry() != env.registry_id;
     let (id, version) = (env.id.clone(), env.version);
-    let save = move |_| {
-        let input = EnvironmentInput {
+    let mut conflict = use_signal(|| false);
+    let save = use_callback(move |overwrite: bool| {
+        let mut input = EnvironmentInput {
             name: name().trim().to_string(),
             description: description().trim().to_string(),
             registry_id: registry(),
@@ -870,6 +921,16 @@ fn Settings(env: Environment, on_saved: EventHandler<()>) -> Element {
         let id = id.clone();
         busy.set(true);
         spawn(async move {
+            if overwrite {
+                match api::hosted_agents::environment(&id).await {
+                    Ok(now) => input.expected_version = Some(now.version),
+                    Err(e) => {
+                        busy.set(false);
+                        toasts::error(e);
+                        return;
+                    }
+                }
+            }
             let result = api::hosted_agents::update_environment(&id, &input).await;
             busy.set(false);
             match result {
@@ -877,14 +938,11 @@ fn Settings(env: Environment, on_saved: EventHandler<()>) -> Element {
                     toasts::info(t!("agents-env-settings-saved").to_string());
                     on_saved.call(());
                 }
-                Err(e) if e.status == Some(409) => {
-                    toasts::error(t!("agents-env-save-conflict").to_string());
-                    on_saved.call(());
-                }
+                Err(e) if e.is_version_conflict() => conflict.set(true),
                 Err(e) => toasts::error(e),
             }
         });
-    };
+    });
     let isolation_id = env.id.clone();
     let set_isolation = use_callback(move |isolation: Isolation| {
         let id = isolation_id.clone();
@@ -950,8 +1008,21 @@ fn Settings(env: Environment, on_saved: EventHandler<()>) -> Element {
                 button {
                     class: BTN_SECONDARY,
                     disabled: !changed || busy() || name().trim().is_empty(),
-                    onclick: save,
+                    onclick: move |_| save.call(false),
                     {t!("common-save")}
+                }
+            }
+            if conflict() {
+                ConflictDialog {
+                    on_reload: move |_| {
+                        conflict.set(false);
+                        on_saved.call(());
+                    },
+                    on_overwrite: move |_| {
+                        conflict.set(false);
+                        save.call(true);
+                    },
+                    on_close: move |_| conflict.set(false),
                 }
             }
             fieldset { class: "space-y-2",

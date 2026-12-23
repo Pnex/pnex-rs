@@ -518,7 +518,7 @@ fn changes(
     after: ObjectId,
     push: &mut dyn FnMut(Value) -> Result<(), Failure>,
 ) -> Result<(), Failure> {
-    let (mut gone, mut come) = (Vec::new(), Vec::new());
+    let (mut gone, mut come, mut held) = (Vec::new(), Vec::new(), 0);
     let sha = id.to_string();
     let row = |change: &str, path: &str, e: &Entry, from: Option<(&str, &Entry)>| {
         json!({
@@ -529,6 +529,12 @@ fn changes(
         })
     };
     repo.diff(before.as_ref(), Some(&after), &mut |path, old, new| {
+        if old.is_none() || new.is_none() {
+            held += path.len();
+            if held > PATHS_MAX {
+                return Err(fail("too_large", json!({ "what": "paths" })));
+            }
+        }
         match (old, new) {
             (Some(o), Some(n)) => {
                 let r = row("modified", &path, &n, Some((&path, &o)));

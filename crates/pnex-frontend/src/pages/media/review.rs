@@ -1042,8 +1042,9 @@ fn BlockView(
                     properties: props,
                     ..Default::default()
                 };
-                let Ok(obj) = api::ontology::create_object(&input).await else {
-                    return;
+                let obj = match api::ontology::create_object(&input).await {
+                    Ok(obj) => obj,
+                    Err(e) => return crate::state::toasts::error(e),
                 };
                 if let Some((pid, _)) = person {
                     let mut attributes = serde_json::Map::new();
@@ -1058,7 +1059,10 @@ fn BlockView(
                         valid_from: None,
                         valid_to: None,
                     };
-                    let _ = api::ontology::create_link(&link).await;
+                    // The statement exists: it opens, without its speaker.
+                    if let Err(e) = api::ontology::create_link(&link).await {
+                        crate::state::toasts::error(e);
+                    }
                 }
                 created.set(Some(obj.id));
             });

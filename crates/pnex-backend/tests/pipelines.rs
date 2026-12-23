@@ -481,6 +481,17 @@ async fn lineage_reads_kept_edges_and_hides_what_the_caller_cannot_read() {
         assert_eq!(s, 200, "{l}");
         assert_eq!(group(&l, "upstream", "pipeline")["count"], 1, "{l}");
 
+        // A trigger on an interface follows the types that implement it, both ways.
+        sql(&ctx, "WITH t AS (INSERT INTO object_types (org_id, key) VALUES ($1, 'lead') RETURNING id) \
+            INSERT INTO object_type_versions (org_id, object_type_id, version, definition, source_ref) \
+            SELECT $1, id, 1, '{\"key\": \"lead\", \"implements\": {\"party\": {}}}', 'test' FROM t", vec![org.into()]).await;
+        let graph = json!({"nodes": [{"id": "n1", "kind": "ontology_trigger", "config": {"object_type": "party"}}]});
+        sql(&ctx, "UPDATE flow_versions SET graph = $1 WHERE flow_id = $2::bigint", vec![graph.into(), flow.clone().into()]).await;
+        let (s, l) = get("/api/v1/lineage/type:lead".into()).await;
+        assert_eq!((s, &group(&l, "downstream", "flow")["nodes"][0]["name"]), (200, &json!("on clean")), "{l}");
+        let (_, l) = get(format!("/api/v1/lineage/flow:{flow}")).await;
+        assert_eq!(group(&l, "upstream", "type")["nodes"][0]["node"], "type:lead", "{l}");
+
         // An edit re-indexes: the pipeline now reads `out`.
         let doc2 = common::sql_pipeline("raw", &[("r", "out")], "SELECT * FROM r");
         let (s, _) = call(&server, "PUT", &format!("/api/v1/pipelines/{id}"), &env.alice, org, Some(json!({ "document": doc2, "expected_version": 1 }))).await;

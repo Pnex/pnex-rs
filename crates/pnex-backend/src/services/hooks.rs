@@ -1,4 +1,4 @@
-//! Incoming webhooks (pipelines.md D795): a call signed with the connector's secret
+//! Incoming webhooks (connectors.md D795): a call signed with the connector's secret
 //! lands in its inbox, in the connector's org (R1); an import reads the inbox later.
 //! With series, its events are added up and nothing of them is kept (D1393).
 //! Nothing of the request names the org, and nothing tells an unknown connector

@@ -94,6 +94,16 @@ impl ApiError {
         self.body.as_ref()?.get("errors")?.get("violations")
     }
 
+    /// A newer version was saved since the one read (409 `<object>-version-conflict`);
+    /// other 409s, such as a taken name, are not one.
+    pub fn is_version_conflict(&self) -> bool {
+        self.status == Some(409)
+            && self
+                .code
+                .as_deref()
+                .is_some_and(|c| c.ends_with("-version-conflict"))
+    }
+
     pub fn network(err: &reqwest::Error) -> Self {
         Self::local(
             pnex_core::err_codes::CLIENT_NETWORK,

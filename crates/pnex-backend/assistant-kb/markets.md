@@ -4,7 +4,7 @@ title: Markets — filings, figures, prices, reactions to filings and fictitious
 kind: feature
 pages: /ontology
 nodes:
-err_codes: import-contact-required, import-key-required, import-key-host
+err_codes: import-contact-required, import-key-required
 tools: market_figures, market_rule_test
 tags: markets, marchés, subsidiaries, filiales, Exhibit 21, group structure, structure de groupe, investment, investissement, trading, ticker, SEC, EDGAR, FRED, filing, dépôt, 10-K, 10-Q, 8-K, reported figures, chiffres publiés, macro, inflation, known at, connu au, point in time, Tiingo, closing price, cours de clôture, event study, étude d'événement, reaction, réaction, abnormal return, rendement anormal, ECB, BCE, BIS, BRI, central bank, banque centrale, policy rate, taux directeur, Eurostat, HICP, COT, CFTC, EIA, crude stocks, stocks de pétrole, Commitments of Traders, positioning, positionnement, real yield, taux réel, gold, or, IPCH, house prices, prix des logements, PortWatch, chokepoint, Suez, Hormuz, Ormuz, calendar, calendrier, FOMC, Bank of England, Banque d'Angleterre, Bank of Japan, Banque du Japon, press release, communiqué, extraction, supply disruption, rupture d'approvisionnement, release, publication, ESEF, GDELT, press, presse, thesis, thèse, catalyst, catalyseur, paper position, position fictive, Binance, crypto, minute bars, bougies minute, price history, historique de prix, Dukascopy, forex, ticks, bid, ask, MetaTrader, MT5, Expert Advisor, broker, courtier, HistData, gold, or, oil, pétrole, index, indice
 ---
@@ -85,6 +85,5 @@ A series of transits or stocks (PortWatch, EIA) can feed the causal chains as a 
 ## Troubleshooting
 - *This source requires a declared contact* (`import-contact-required`): the contact setting of the pack is empty. Fill it, then run the pipeline again.
 - *This source takes an API key* (`import-key-required`): store the key in **Secrets** under the name `markets_tiingo_key`.
-- *This import uses an API key and can only point at the address of its source* (`import-key-host`): the pipeline's address was changed. Put back the address of the source.
 - **Revenue stops years ago**: companies change the name of the indicator over time. Look at the other revenue indicators in the list, such as *Revenues*.
 - **Two values for one period**: the source itself changed. It can be a real restatement, a rounding, or a tagging error in the filing: open the filing to check before relying on it.

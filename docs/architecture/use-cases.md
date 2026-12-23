@@ -37,7 +37,7 @@ flowchart LR
 | Énergie | Suivi par circuit, talon nocturne anormal, délestage, chauffage selon présence, autoconsommation solaire, prévision de consommation | Codé | `edge.md`, `flow-engine.md`, `viz.md` |
 | Maintenance conditionnelle | Maintenance augmentée (vedette du site : notification, visite 360°, question à l'assistant), dérive avec date de franchissement, changement de régime, compteur d'heures, courts-cycles, vibrations | Codé | `flow-engine.md` (nœuds `anomaly`, `forecast`), `viz.md`, `ai-assistant.md` |
 | Maintenance comparée | Machine qui diffère de ses sœurs, durée de vie résiduelle apprise | Proposé | `roadmap.md` |
-| GMAO, pièces | Pièce et documentation d'un appareil, ordres de travail | En partie | `parts-docs.md`, `ontology.md` annexe C |
+| GMAO, pièces | Pièce et documentation d'un appareil, ordres de travail | En partie | `parts-docs.md`, `gmao.md` annexe C |
 | Froid, CVC | Chaîne du froid, dégivrage, diagnostic frigorifique (surchauffe, sous-refroidissement), psychrométrie, qualité d'air | Codé | `flow-engine.md` (nœud `cool_prop`), `viz.md` |
 | Régulation | Thermostat et PID castés sur la carte | En partie : côté serveur seulement, aucun firmware n'exécute les cartes | `firmware.md` |
 | Eau | Fuite au sol avec coupure, fuite lente, niveau de cuve, pression réseau, pompe de relevage | Codé | `edge.md`, `flow-engine.md` |

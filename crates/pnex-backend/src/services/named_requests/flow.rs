@@ -1,4 +1,4 @@
-//! The `named_request` node of a flow (pipelines.md D1165, D1237–D1240). The runtime is
+//! The `named_request` node of a flow (connectors.md D1165, D1237–D1239, pipelines.md D1240). The runtime is
 //! untrusted: it names its place in a deployed flow and gives values, nothing else. The
 //! request, its address and its secrets are read in the deployed graph.
 

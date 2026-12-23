@@ -1,4 +1,4 @@
-//! Calendar of the org time ranges (ontology.md annex B): a month grid of
+//! Calendar of the org time ranges (gmao.md annex B): a month grid of
 //! every range, recurrence occurrences included (maintenance plans). An
 //! occurrence is completed, cancelled or moved here; the plan is never
 //! touched (the materializer keeps what a user acted on).

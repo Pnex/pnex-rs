@@ -5,7 +5,7 @@
 | **Statut** | **CM1 à CM4 codés (§7), le reste est proposé.** D1360 à D1365 et D1376 à D1378 sont des choix de Shan du 2026-12-18, D1373 du 2026-12-19. Les autres décisions sont proposées. |
 | **Numérotation** | D1360–D1379 réservées (toutes utilisées), lots CM1–CM5. Entrée roadmap P2.59. |
 | **Remplace** | La spec `pnex-ctx` du 2026-12-04, jamais codée (§5.3). |
-| **Repose sur** | `pipelines.md` (pipelines, Tables Iceberg, requêtes nommées), `operational-platform.md` (D998), `agents.md` (D729), `doc-search.md` (P2), `governance.md`, `security.md` |
+| **Repose sur** | `pipelines.md` (pipelines, Tables), `large-volume.md` (Iceberg), `connectors.md` (connecteur `git`, requêtes nommées), `operational-platform.md` (D998), `agents.md` (D729), `doc-search.md` (P2), `governance.md`, `security.md` |
 | **Étude** | `docs/journal/bench/code-map.md` |
 
 ## 1. Résumé
@@ -111,14 +111,14 @@ Une question compte comme un appel au modèle, dans le budget du run et dans le 
 ### 3.5 Comment PNeX lit un dépôt
 
 1. Le connecteur `git` demande au serveur git où en est chaque branche. Le jeton reste au coffre.
-2. Si aucune branche n'a bougé, le run s'arrête là. Il ne télécharge rien et n'écrit rien. Après une mise à jour de PneX, le premier run relit tout, car le nouveau lecteur peut trouver plus.
+2. Si aucune branche n'a bougé, le run s'arrête là. Il ne télécharge rien et n'écrit rien. Après une mise à jour de PNeX, le premier run relit tout, car le nouveau lecteur peut trouver plus.
 3. Sinon, le serveur télécharge l'historique de tous les dépôts de l'étape, ou des seuls dépôts qui ont bougé avec `by: repo` (D1379), sans le contenu des fichiers. Il garde chaque dépôt comme un fichier au format « git bundle ».
 4. Le worker décode ce fichier sans réseau (étapes `read`). Il n'exécute jamais le code du dépôt.
 5. Le serveur remplace les Tables. Une Table contient donc toujours tous les dépôts de la carte.
 
 Une lecture complète à chaque changement donne toujours le bon résultat, même après une réécriture de l'historique. Elle coûte plus cher sur un très gros dépôt.
 
-Les demandes de fusion et les revues ne sont pas dans git. Elles viennent de l'API de la forge, par un second pipeline (`pipelines.md`, « Remplir une Table par deux voies », D1379).
+Les demandes de fusion et les revues ne sont pas dans git. Elles viennent de l'API de la forge, par un second pipeline (`connectors.md`, « Remplir une Table par deux voies », D1379).
 
 Avec `contents: true`, l'étape prend le code au lieu de l'historique (CM2). Elle télécharge les fichiers actuels de chaque branche, sans les anciens commits. Le format `code` lit ensuite les fichiers, les symboles, les références, les liens et les passages. Une carte complète a donc deux étapes `connector` : une pour l'historique, une pour le code.
 
@@ -186,7 +186,7 @@ Le format `code` lit les noms partagés avec `records: names` (CM4). Chaque lign
 PNeX écrit le nom de la même façon des deux côtés. Une route perd son hôte, et ses parties variables deviennent `{}`. Une image perd sa version. La colonne `written` garde ce que le fichier dit.
 
 - PNeX ignore un commentaire et un document (`.md`) : ils donnent des exemples, pas des faits.
-- PneX ne lit pas les noms d'un langage inconnu (PowerShell, modèle nginx), ni les variables d'un script shell. Une liste n'est donc jamais complète.
+- PNeX ne lit pas les noms d'un langage inconnu (PowerShell, modèle nginx), ni les variables d'un script shell. Une liste n'est donc jamais complète.
 - Un nom construit à l'exécution ne donne aucune ligne. Exemple : une route dont le préfixe est dans un autre fichier.
 - Une route réduite à sa racine (`/api/v1`) et une variable du système (`HOME`) ne donnent aucune ligne.
 - Le même nom ne prouve pas un lien. Deux dépôts peuvent avoir chacun une route `/health`. Si un dépôt fournit lui-même un nom, `code_between` ne le relie pas à un autre, sauf pour une variable d'environnement. La colonne `providers` dit combien de dépôts peuvent être le bon.
@@ -241,7 +241,7 @@ PNeX écrit le nom de la même façon des deux côtés. Une route perd son hôte
 | **D1373** | Un agent hébergé pose ses questions par la passerelle, et un agent interne par l'outil `query_code` (choix de Shan, 2026-12-19). Remplace la copie de la carte en entrée du run | Une réponse prend moins de trois secondes sur pnex-rust. Les droits valent à chaque question, et aucune copie ne reste dans le bac |
 | **D1374** | Une requête nommée reçoit un nouveau type de paramètre, `table` : une Table que l'appelant peut lire | Les mêmes questions pour toutes les cartes. Le moteur vérifie le nom, qui ne devient jamais du SQL libre |
 | **D1375** | Aucun LLM n'est nécessaire pour construire une carte | Pas de coût, et un résultat stable |
-| **D1379** | Deux voies remplissent les Tables d'un dépôt : git pour l'historique et le code, l'API de la forge pour le reste et pour les nouveautés (`pipelines.md`, « Remplir une Table par deux voies ») | Une forge limite les appels à son API |
+| **D1379** | Deux voies remplissent les Tables d'un dépôt : git pour l'historique et le code, l'API de la forge pour le reste et pour les nouveautés (`connectors.md`, « Remplir une Table par deux voies ») | Une forge limite les appels à son API |
 
 ### 5.3 Ce qui est annulé de `pnex-ctx`
 
@@ -279,7 +279,7 @@ steps:
   - write: { from: files, table: { name: shop_files, replace: true, by: repo } }
 ```
 
-**Attention :** `author_email` est une donnée personnelle en clair. Posez un marquage sur la Table si tous les membres ne doivent pas la lire. Pour masquer l'adresse, écrivez `pseudonym(author_email) AS author_id` dans le SQL. PneX retire les adresses qu'il reconnaît dans un message ou dans un nom.
+**Attention :** `author_email` est une donnée personnelle en clair. Posez un marquage sur la Table si tous les membres ne doivent pas la lire. Pour masquer l'adresse, écrivez `pseudonym(author_email) AS author_id` dans le SQL. PNeX retire les adresses qu'il reconnaît dans un message ou dans un nom.
 
 La colonne `branches` donne les branches lues qui contiennent le commit, en liste JSON. Elle ne connaît que les branches de `refs`.
 

@@ -7,7 +7,7 @@ use dioxus_i18n::t;
 
 use crate::api;
 use crate::api::error::ApiError;
-use crate::components::editor_shell::{EditorShell, EditorStatus, StatusTone};
+use crate::components::editor_shell::{ConflictDialog, EditorShell, EditorStatus, StatusTone};
 use crate::components::icons;
 use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
 use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
@@ -323,15 +323,33 @@ pub(super) fn AgentEditor(agent_id: String, on_back: Callback<()>) -> Element {
     let mut busy = use_signal(|| false);
     let mut panel = use_signal(|| Option::<Panel>::None);
 
-    let mut save = move |spec: AgentSpec| {
+    // The spec a newer version refused, until the author reloads or overwrites.
+    let mut conflict = use_signal(|| Option::<AgentSpec>::None);
+    let mut save = move |spec: AgentSpec, overwrite: bool| {
         let Some(a) = agent() else { return };
-        let input = AgentUpdate {
-            expected_version: a.version,
-            description: Some(draft.peek().description.trim().to_string()),
-            spec,
-        };
+        if busy() {
+            return;
+        }
+        let sent = draft.peek().clone();
         busy.set(true);
         spawn(async move {
+            let expected_version = if overwrite {
+                match api::hosted_agents::agent(&a.id).await {
+                    Ok(now) => now.version,
+                    Err(e) => {
+                        busy.set(false);
+                        form_error.set(Some(e));
+                        return;
+                    }
+                }
+            } else {
+                a.version
+            };
+            let input = AgentUpdate {
+                expected_version,
+                description: Some(sent.description.trim().to_string()),
+                spec,
+            };
             let result = api::ai_instructions::update_agent(&a.id, &input).await;
             busy.set(false);
             match result {
@@ -339,13 +357,15 @@ pub(super) fn AgentEditor(agent_id: String, on_back: Callback<()>) -> Element {
                     toasts::success(t!("agents-edit-saved", v : saved.version).to_string());
                     form_error.set(None);
                     panel.set(None);
-                    draft.set(Draft::of(&saved.description, &saved.spec));
+                    // What was typed while it saved stays on screen, still to save.
+                    if *draft.peek() == sent {
+                        draft.set(Draft::of(&saved.description, &saved.spec));
+                    }
                     agent.set(Some(saved));
                 }
-                Err(e) if e.status == Some(409) => {
-                    toasts::error(t!("agents-edit-conflict").to_string());
+                Err(e) if e.is_version_conflict() => {
                     panel.set(None);
-                    generation.with_mut(|g| *g += 1);
+                    conflict.set(Some(input.spec));
                 }
                 Err(e) => form_error.set(Some(e)),
             }
@@ -440,7 +460,7 @@ pub(super) fn AgentEditor(agent_id: String, on_back: Callback<()>) -> Element {
                     button {
                         class: BTN_PRIMARY_SM,
                         disabled: !dirty || busy(),
-                        onclick: move |_| save(draft.peek().spec()),
+                        onclick: move |_| save(draft.peek().spec(), false),
                         icons::Save { class: "h-4 w-4" }
                         {t!("agents-edit-save")}
                     }
@@ -549,6 +569,19 @@ pub(super) fn AgentEditor(agent_id: String, on_back: Callback<()>) -> Element {
                 }
             },
         }
+        if let Some(spec) = conflict() {
+            ConflictDialog {
+                on_reload: move |_| {
+                    conflict.set(None);
+                    generation.with_mut(|g| *g += 1);
+                },
+                on_overwrite: move |_| {
+                    conflict.set(None);
+                    save(spec.clone(), true);
+                },
+                on_close: move |_| conflict.set(None),
+            }
+        }
         match panel() {
             Some(Panel::Repo(index)) => rsx! {
                 RepoDrawer {
@@ -584,7 +617,7 @@ pub(super) fn AgentEditor(agent_id: String, on_back: Callback<()>) -> Element {
                     },
                     on_restore: move |n: i32| {
                         if let Some(v) = restore_list.iter().find(|v| v.number == n) {
-                            save(v.spec.clone());
+                            save(v.spec.clone(), false);
                         }
                     },
                 }

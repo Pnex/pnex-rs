@@ -236,30 +236,6 @@ pub fn merge_spans(mut spans: Vec<MediaSpan>) -> Vec<MediaSpan> {
     out
 }
 
-/// Person of each speaker label of a run: the confirmed attribution that
-/// covers most of the label's turns (D272 resolution, at the label grain
-/// the transcript needs).
-pub fn person_of_label<'a>(
-    turns: &[ReviewTurn],
-    label: &str,
-    attributions: &'a [SpeechAttribution],
-) -> Option<&'a SpeechAttribution> {
-    let overlap = |a: &SpeechAttribution| -> i64 {
-        turns
-            .iter()
-            .filter(|t| t.label == label)
-            .map(|t| (t.end_ms.min(a.end_ms) - t.start_ms.max(a.start_ms)).max(0))
-            .sum()
-    };
-    attributions
-        .iter()
-        .filter(|a| a.status == AttributionStatus::Confirmed)
-        .map(|a| (overlap(a), a))
-        .filter(|(o, _)| *o > 0)
-        .max_by_key(|(o, _)| *o)
-        .map(|(_, a)| a)
-}
-
 /// Person speaking at `ms`: the confirmed attribution containing the
 /// instant (the shortest wins, being the most precise), else none.
 pub fn person_at(ms: i64, attributions: &[SpeechAttribution]) -> Option<&SpeechAttribution> {
@@ -292,22 +268,6 @@ pub fn voice_turns(segments: &[ReviewSegment], label: &str) -> Vec<MediaSpan> {
     turns.sort_by_key(|t| std::cmp::Reverse(t.end_ms - t.start_ms));
     turns.truncate(VOICE_TURNS_PER_SPEAKER);
     turns
-}
-
-/// Every turn of `label`, merged, in media order: the spans a voice
-/// proposal covers.
-pub fn label_spans(segments: &[ReviewSegment], label: &str) -> Vec<MediaSpan> {
-    merge_spans(
-        segments
-            .iter()
-            .flat_map(|s| s.turns.iter())
-            .filter(|t| t.label == label)
-            .map(|t| MediaSpan {
-                start_ms: t.start_ms,
-                end_ms: t.end_ms,
-            })
-            .collect(),
-    )
 }
 
 /// Objects detected on a video of the library (D215), for the review
@@ -509,23 +469,6 @@ mod tests {
         );
         assert_eq!(person_at(1_000, &all).unwrap().person, "Alice");
         assert!(person_at(10_000, &all).is_none(), "end excluded");
-        let turns = [
-            ReviewTurn {
-                label: "S1".into(),
-                start_ms: 0,
-                end_ms: 3_000,
-            },
-            ReviewTurn {
-                label: "S2".into(),
-                start_ms: 3_000,
-                end_ms: 6_000,
-            },
-        ];
-        // S2 overlaps Alice 3 s, Bob 2 s.
-        assert_eq!(person_of_label(&turns, "S2", &all).unwrap().person, "Alice");
-        let mut rejected = attribution(0, 3_000, "Carol");
-        rejected.status = AttributionStatus::Rejected;
-        assert!(person_of_label(&turns, "S1", &[rejected]).is_none());
     }
 
     #[test]
@@ -552,10 +495,6 @@ mod tests {
         // 2 s is too short; 70 s is cut to 30 s and comes first.
         assert_eq!(v.len(), 3);
         assert_eq!((v[0].start_ms, v[0].end_ms), (10_000, 40_000));
-        // Touching turns merge into the proposal spans.
-        let spans = label_spans(&[seg], "S1");
-        assert_eq!(spans.len(), 3, "{spans:?}");
-        assert_eq!((spans[2].start_ms, spans[2].end_ms), (90_000, 100_000));
     }
 
     #[test]

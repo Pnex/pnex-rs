@@ -480,7 +480,7 @@ fn Detail(process: Process, reload: u32) -> Element {
     }
 }
 
-/// The real process (ontology.md D1450): the changes the trace kept beside the declared ones.
+/// The real process (ontology-evolution.md D1450): the changes the trace kept beside the declared ones.
 #[component]
 fn ProcessMoves(property: PropertyDef, moves: Vec<ProcessMove>) -> Element {
     let mut least = use_signal(|| 1i64);

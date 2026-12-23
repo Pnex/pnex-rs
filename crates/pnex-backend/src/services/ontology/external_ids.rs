@@ -1,4 +1,4 @@
-//! External identity (ontology.md D369): the id an object or a link carries
+//! External identity (ontology-identity.md D369): the id an object or a link carries
 //! in an outside system, one per target and system, one target per org,
 //! system, external id and kind. Org from the principal (R1); writes keep
 //! the type's write role (D188) and never touch an erased shell (D446).

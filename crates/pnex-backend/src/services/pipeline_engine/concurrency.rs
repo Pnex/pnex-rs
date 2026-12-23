@@ -1,4 +1,4 @@
-//! Concurrency of pipelines (pipelines.md D1086): what a document allows,
+//! Concurrency of pipelines (pipeline-observation.md D1086): what a document allows,
 //! the lower value an org sets for a pack pipeline, the org's cap a platform
 //! admin sets, and the items a run reserves.
 

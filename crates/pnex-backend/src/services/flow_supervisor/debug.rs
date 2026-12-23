@@ -212,7 +212,8 @@ pub fn push_debug(raw: &serde_json::Value) {
             .unwrap_or_default()
             .to_string(),
         name: raw.get("name").and_then(|v| v.as_str()).map(str::to_string),
-        msg: raw.get("msg").cloned().unwrap_or(serde_json::Value::Null),
+        // The feed keeps hundreds of them per flow, for every org: none whole.
+        msg: cap_message(raw.get("msg").cloned().unwrap_or(serde_json::Value::Null)),
         source: raw
             .get("source")
             .and_then(|v| v.as_str())
@@ -234,8 +235,7 @@ pub fn push_debug(raw: &serde_json::Value) {
         );
     }
     if matches!(entry.source.as_str(), "debug" | "pnex-display") && !entry.node_id.is_empty() {
-        let mut last = entry.clone();
-        last.msg = cap_message(last.msg);
+        let last = entry.clone();
         node_last_map()
             .lock()
             .expect("lock node last")

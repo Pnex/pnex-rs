@@ -1,4 +1,4 @@
-//! Saved ontology queries (ontology.md D1440, D1441): a filter belongs to its author, who may
+//! Saved ontology queries (ontology-evolution.md D1440, D1441): a filter belongs to its author, who may
 //! share it; with a key it is an object set of the org, which other features name.
 
 use serde::{Deserialize, Serialize};

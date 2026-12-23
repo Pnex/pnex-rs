@@ -137,7 +137,7 @@ pub struct TimeRange {
     pub updated_at: String,
 }
 
-/// Lifecycle of an occurrence (ontology.md annex B), computed, never
+/// Lifecycle of an occurrence (gmao.md annex B), computed, never
 /// stored: `cancelled` / `done` come from `attrs.status` or the actual end;
 /// `late` = planned end passed; `due` = within `attrs.lead_days` of the
 /// planned start.

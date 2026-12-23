@@ -29,7 +29,7 @@ pub enum Refusal {
 impl Refusal {
     pub fn code(self) -> &'static str {
         match self {
-            Self::NotDeployed => "flow-node-not-deployed",
+            Self::NotDeployed => pnex_core::err_codes::FLOW_NODE_NOT_DEPLOYED,
             Self::ChannelNotDynamic => "notify-dynamic-recipients-off",
             Self::InvalidAddress => "notify-recipient-invalid",
             Self::ChannelCap => "notify-channel-daily-cap",

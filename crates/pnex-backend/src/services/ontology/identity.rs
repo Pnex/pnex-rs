@@ -1,4 +1,4 @@
-//! The records of one real entity (ontology.md D1404): objects joined by `same_as` links, read
+//! The records of one real entity (ontology-identity.md D1404): objects joined by `same_as` links, read
 //! at the instant of the reader. Nothing is stored: closing a link is enough to part them.
 
 use std::collections::{HashMap, HashSet};

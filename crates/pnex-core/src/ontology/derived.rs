@@ -1,4 +1,4 @@
-//! A derived value (ontology.md D1444): an aggregate of the objects a path of links reaches,
+//! A derived value (ontology-evolution.md D1444): an aggregate of the objects a path of links reaches,
 //! computed at read with the rights of the reader. Never stored, never written.
 
 use serde::{Deserialize, Serialize};

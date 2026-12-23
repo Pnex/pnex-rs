@@ -1257,28 +1257,8 @@ fn columns_of(schema: &arrow_schema::Schema) -> Vec<DatasetColumn> {
 /// one Parquet file of one transaction. The reader sends `None` once the
 /// file is read whole: only then is it committed; a channel closed before
 /// (a cut download, an unreadable line) aborts it. `None` when the file had
-/// no row. The quota is checked as it grows.
-pub async fn append_stream(
-    db: &DatabaseConnection,
-    store: &S3Store,
-    org_id: i64,
-    id: Uuid,
-    batches: tokio::sync::mpsc::Receiver<Option<arrow_array::RecordBatch>>,
-) -> Result<Option<DatasetTransaction>, DatasetError> {
-    write_stream(
-        db,
-        store,
-        org_id,
-        id,
-        DatasetTransactionKind::Append,
-        batches,
-        Read::default(),
-    )
-    .await
-}
-
-/// [`append_stream`] as a transaction of `kind`: a snapshot is the whole
-/// table from its commit on (a pipeline that fills an import's table).
+/// no row. The quota is checked as it grows. A snapshot is the whole table
+/// from its commit on.
 pub async fn write_stream(
     db: &DatabaseConnection,
     store: &S3Store,
@@ -1617,59 +1597,72 @@ pub async fn sweep_orphans(
     db: &DatabaseConnection,
     store: &S3Store,
 ) -> Result<usize, DatasetError> {
-    let grace = chrono::Utc::now() - chrono::Duration::days(ORPHAN_GRACE_DAYS);
     let orgs = db
         .query_all_raw(stmt("SELECT id FROM organizations", vec![]))
         .await?;
     let mut removed = 0;
     for org in &orgs {
         let org_id: i64 = org.try_get("", "id")?;
-        let old: Vec<String> = store
-            .list_prefix(&format!("org_{org_id}/datasets/"))
-            .await
-            .map_err(storage)?
-            .into_iter()
-            .filter(|(_, _, at)| at.is_some_and(|t| t < grace))
-            .map(|(key, _, _)| key)
-            .collect();
-        if old.is_empty() {
-            continue;
+        match sweep_org(db, store, org_id).await {
+            Ok(n) => removed += n,
+            Err(e) => tracing::warn!(org_id, "files without a Table not removed: {e:?}"),
         }
-        // Read after the listing: a file written in between is young, never taken.
-        let mut known = Catalogue::default();
-        for r in db
-            .query_all_raw(stmt(
-                "SELECT id FROM datasets WHERE org_id = $1",
-                vec![org_id.into()],
-            ))
-            .await?
-        {
-            known.datasets.insert(r.try_get("", "id")?);
-        }
-        for r in db
-            .query_all_raw(stmt(
-                "SELECT id, state, purged_at IS NOT NULL AS purged FROM dataset_transactions \
-                 WHERE org_id = $1",
-                vec![org_id.into()],
-            ))
-            .await?
-        {
-            let state: String = r.try_get("", "state")?;
-            let files = match (r.try_get::<bool>("", "purged")?, state.as_str()) {
-                (true, _) => TxFiles::Purged,
-                (false, "committed") => TxFiles::Committed,
-                _ => TxFiles::Pending,
-            };
-            known.transactions.insert(r.try_get("", "id")?, files);
-        }
-        for key in old.iter().filter(|k| orphan(k, &known)) {
-            store.delete_key(key).await.map_err(storage)?;
-            removed += 1;
-        }
-        // Each commit leaves the metadata file it replaced.
-        for id in &known.datasets {
-            removed += versions::clean(db, store, org_id, *id, false).await?;
-        }
+    }
+    Ok(removed)
+}
+
+async fn sweep_org(
+    db: &DatabaseConnection,
+    store: &S3Store,
+    org_id: i64,
+) -> Result<usize, DatasetError> {
+    let grace = chrono::Utc::now() - chrono::Duration::days(ORPHAN_GRACE_DAYS);
+    let mut removed = 0;
+    let old: Vec<String> = store
+        .list_prefix(&format!("org_{org_id}/datasets/"))
+        .await
+        .map_err(storage)?
+        .into_iter()
+        .filter(|(_, _, at)| at.is_some_and(|t| t < grace))
+        .map(|(key, _, _)| key)
+        .collect();
+    if old.is_empty() {
+        return Ok(0);
+    }
+    // Read after the listing: a file written in between is young, never taken.
+    let mut known = Catalogue::default();
+    for r in db
+        .query_all_raw(stmt(
+            "SELECT id FROM datasets WHERE org_id = $1",
+            vec![org_id.into()],
+        ))
+        .await?
+    {
+        known.datasets.insert(r.try_get("", "id")?);
+    }
+    for r in db
+        .query_all_raw(stmt(
+            "SELECT id, state, purged_at IS NOT NULL AS purged FROM dataset_transactions \
+             WHERE org_id = $1",
+            vec![org_id.into()],
+        ))
+        .await?
+    {
+        let state: String = r.try_get("", "state")?;
+        let files = match (r.try_get::<bool>("", "purged")?, state.as_str()) {
+            (true, _) => TxFiles::Purged,
+            (false, "committed") => TxFiles::Committed,
+            _ => TxFiles::Pending,
+        };
+        known.transactions.insert(r.try_get("", "id")?, files);
+    }
+    for key in old.iter().filter(|k| orphan(k, &known)) {
+        store.delete_key(key).await.map_err(storage)?;
+        removed += 1;
+    }
+    // Each commit leaves the metadata file it replaced.
+    for id in &known.datasets {
+        removed += versions::clean(db, store, org_id, *id, false).await?;
     }
     Ok(removed)
 }

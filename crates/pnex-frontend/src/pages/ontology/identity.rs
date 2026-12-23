@@ -1,4 +1,4 @@
-//! The *Same entity* tab of an object (ontology.md D1404): the records of one
+//! The *Same entity* tab of an object (ontology-identity.md D1404): the records of one
 //! real thing read together. Each fact names the record it comes from, and
 //! closing a link takes its record out.
 

@@ -351,14 +351,7 @@ pub async fn symbols<C: ConnectionTrait>(
     offset: i64,
 ) -> Result<(i64, Vec<Mt5Symbol>), Mt5Error> {
     let t = get(db, org, id).await?;
-    let like = format!(
-        "%{}%",
-        q.unwrap_or("")
-            .trim()
-            .replace('\\', "\\\\")
-            .replace('%', "\\%")
-            .replace('_', "\\_")
-    );
+    let like = format!("%{}%", pnex_core::fold::escape_like(q.unwrap_or("").trim()));
     let filter = "terminal_id = $1 AND (symbol ILIKE $2 OR description ILIKE $2)";
     let count: i64 = db
         .query_one_raw(stmt(

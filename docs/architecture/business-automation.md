@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Roadmap** | P2.62 |
-| **Statut** | Proposé le 2026-12-19 (demande de Shan). Shan a tranché les 13 questions le même jour (§5.1). Rien n'est codé, et ce n'est pas à coder maintenant. Les chantiers en cours doivent en tenir compte. |
+| **Statut** | Proposé le 2026-12-19 (demande de Shan). Shan a tranché les 13 questions le même jour (§5.1). Codés : BA-L0 à BA-L3, BA-L5, et BA-L4 en partie. L'état de chaque lot est au §7. |
 | **Numérotation** | D1411–D1436 (BA1–BA20 dans la demande), lots BA-L0–BA-L10, questions Q-BA1–Q-BA13 (tranchées). |
 | **Prérequis** | D1294 codée : les événements de flow restent dans PostgreSQL (`flow-engine.md` §3.12). |
 | **Repose sur** | `proposals.md` (D1062–D1065), `operational-platform.md` (D556, D563, D998), `flow-engine.md` (D1100, D1294, D1339), `hub.md`, `connector-catalog.md`, `ontology.md`, `governance.md` (D801, D805), `iam.md`, `api.md` (D1156, D1355), `notifications.md` |
@@ -117,7 +117,7 @@ Une seule vue sert à régler le processus et à le piloter :
 - Elle montre les états de haut en bas. Sous chaque état, elle montre les étapes qui en partent, leur exécutant et qui décide.
 - Chaque état montre le nombre de ses objets, ceux en retard et le délai. Un clic sur le nombre ouvre ces objets dans l'explorateur.
 - Une liste donne les 50 objets en retard depuis le plus longtemps. Un clic ouvre l'objet.
-- La section « Processus réel » compare les changements vus aux transitions prévues (`ontology.md` D1450).
+- La section « Processus réel » compare les changements vus aux transitions prévues (`ontology-evolution.md` D1450).
 - Un objet que le lecteur ne peut pas lire n'est pas compté.
 
 Un processus est une propriété à choix dont les transitions sont déclarées. La vue ne crée pas de deuxième modèle. Les états et les transitions se changent dans le pack ou dans le YAML du type.
@@ -206,7 +206,7 @@ stateDiagram-v2
 
 **Attente.** Un nœud `object_upsert` ou `link_upsert` d'un run peut faire une proposition : option `propose`, ou transition à approbation. Le run passe alors en `waiting_human`. Les nœuds suivants du même passage n'agissent plus, car le run n'est plus vivant. En `waiting_human`, le run donne l'id de la proposition, son `assignee_kind` et son `due_at`. Il ne dit jamais qui décide.
 
-**Reprise.** La proposition acceptée fait l'écriture. Puis le même message revient à `api_in` dans les 15 s, avec le même `msg.run_id` et `msg.decision` (`proposal_id`, `status`, `reason`). Le flow doit aiguiller sur `msg.decision` : ce message saute le nœud d'écriture, sinon il propose de nouveau. Une proposition rejetée ou expirée fait échouer le run (`proposal rejected`, `proposal expired`). Une proposition déjà acceptée par une règle fait reprendre le run tout de suite.
+**Reprise.** La proposition acceptée fait l'écriture. Puis le même message revient à `api_in` dans les 15 s, avec le même `msg.run_id` et `msg.decision` (`proposal_id`, `status`, `reason`). Le flow doit aiguiller sur `msg.decision` : ce message saute le nœud d'écriture, sinon il propose de nouveau. Une proposition rejetée ou expirée fait échouer le run (`proposal rejected`, `proposal expired`). Une proposition déjà acceptée par une règle fait reprendre le run tout de suite. Un run qui demande un changement déjà proposé attend cette proposition. Si une personne l'a déjà rejetée, le run échoue tout de suite.
 
 **Suivi.** L'appelant lit la suite par `GET /runs/{id}`, ou en direct par le flux SSE `GET /runs/{id}/events`. Le flux envoie un évènement `run` à chaque changement d'état. Il se ferme quand le run est fini, ou après 10 minutes.
 
@@ -216,7 +216,10 @@ stateDiagram-v2
 - La garde de sortie (R8) vérifie l'adresse à l'appel, puis à chaque essai.
 - La signature est dans `x-pnex-signature` : `sha256=<hex>`, HMAC-SHA256 de `<x-pnex-timestamp>.<corps>`. C'est la forme des webhooks de notification.
 - La clé est propre à chaque flow exposé. Le premier déploiement la crée dans le coffre de l'org et la montre une fois. Un admin la renouvelle dans l'inspecteur de `api_in` (`flows:expose`). L'ancienne clé cesse tout de suite.
-- Un échec réessaie 8 fois au plus, après 30 s, puis un délai qui double. Une adresse refusée par la garde ne réessaie pas.
+- Un échec réessaie 8 fois au plus, après 30 s, puis un délai qui double. Une adresse refusée par la garde ne réessaie pas. Le compte repart à zéro à chaque nouvel état du run.
+- Un passage envoie 100 callbacks au plus, dont 20 par org. Une adresse lente ne retarde donc pas les autres orgs.
+
+**Conservation.** PNeX garde un run fini 90 jours, avec ses entrées et sa réponse, puis le supprime (choix de Shan, 2026-12-23). L'effacement d'une personne supprime aussi les runs qui la nomment.
 
 ### 3.7 Kits FDE
 
@@ -303,7 +306,7 @@ Limite : un ordre rouvert garde sa date de sortie des pièces. Le flow des pièc
 
 ## 5. Décisions
 
-Statut : proposées le 2026-12-19, aucune codée. Les réponses de Shan (§5.1) les précisent. La colonne « Demande » garde le numéro d'origine.
+Statut : proposées le 2026-12-19. D1411 à D1414 et D1480 à D1483 sont codées. L'état des autres suit leur lot (§7). Les réponses de Shan (§5.1) les précisent. La colonne « Demande » garde le numéro d'origine.
 
 | Décision | Demande | Contenu |
 |---|---|---|

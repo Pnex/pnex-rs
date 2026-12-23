@@ -144,7 +144,7 @@ pub enum Route {
         #[route("/controls")]
         Controls {},
 
-        // Org time ranges, recurrence occurrences included (ontology.md annex B).
+        // Org time ranges, recurrence occurrences included (gmao.md annex B).
         #[route("/calendar")]
         Calendar {},
 
@@ -286,7 +286,7 @@ pub enum Route {
         #[route("/detection-rules/coverage")]
         DetectionCoveragePage {},
 
-        // Named requests on outside systems (pipelines.md D1160–D1239).
+        // Named requests on outside systems (connectors.md D1160–D1239).
         #[route("/named-requests?:id")]
         NamedRequests { id: String },
 

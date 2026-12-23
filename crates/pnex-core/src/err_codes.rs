@@ -368,8 +368,6 @@ pub const CAMERA_EXPORT_EMPTY: &str = "camera-export-empty";
 pub const CAMERA_ALREADY_RECORDED: &str = "camera-already-recorded";
 /// A recorded segment upload from the flow runtime is malformed.
 pub const VIDEO_SEGMENT_INVALID: &str = "video-segment-invalid";
-/// The configured media store (fs | s3) is unavailable.
-pub const VIDEO_STORE_UNAVAILABLE: &str = "video-store-unavailable";
 /// The events storage (OpenObserve logs) is unreachable or failed.
 pub const EVENTS_UNAVAILABLE: &str = "events-unavailable";
 /// The shared memory store (Valkey) is unreachable or disabled.
@@ -662,7 +660,7 @@ pub const ONTOLOGY_PACK_KEY_TAKEN: &str = "ontology-pack-key-taken";
 pub const ONTOLOGY_VERSION_CONFLICT: &str = "ontology-version-conflict";
 /// The type still has live objects, references or links.
 pub const ONTOLOGY_TYPE_IN_USE: &str = "ontology-type-in-use";
-/// A blocked type, property or link type takes nothing new (ontology.md D1447); args `kind`, `key`.
+/// A blocked type, property or link type takes nothing new (ontology-evolution.md D1447); args `kind`, `key`.
 pub const ONTOLOGY_RETIRED: &str = "ontology-retired";
 /// Only a draft or a blocked definition is deleted (D1447); args `kind`, `key`.
 pub const ONTOLOGY_STILL_ACTIVE: &str = "ontology-still-active";
@@ -673,7 +671,7 @@ pub const ONTOLOGY_ASKS_FULL: &str = "ontology-asks-full";
 /// Stored values would become wrong and no conversion says what becomes of them (D1437);
 /// `args.properties`, `args.breaking`.
 pub const ONTOLOGY_TYPE_BREAKING: &str = "ontology-type-breaking";
-/// The change of a type has an effect: its plan is read first (ontology.md D1510).
+/// The change of a type has an effect: its plan is read first (ontology-evolution.md D1510).
 pub const ONTOLOGY_TYPE_PLAN_REQUIRED: &str = "ontology-type-plan-required";
 /// The plan read is not the plan of today.
 pub const ONTOLOGY_TYPE_PLAN_STALE: &str = "ontology-type-plan-stale";
@@ -689,7 +687,7 @@ pub const ONTOLOGY_SYSTEM_READ_ONLY: &str = "ontology-system-read-only";
 pub const ONTOLOGY_LINK_NOT_ALLOWED: &str = "ontology-link-not-allowed";
 /// An open link already takes this place (one-to-one, or a series already bound).
 pub const ONTOLOGY_LINK_CARDINALITY: &str = "ontology-link-cardinality";
-/// Two objects would be both the same entity and different ones (ontology.md D1403).
+/// Two objects would be both the same entity and different ones (ontology-identity.md D1403).
 pub const ONTOLOGY_IDENTITY_CONFLICT: &str = "ontology-identity-conflict";
 /// Only a person may say that these objects are one entity (D1405).
 pub const ONTOLOGY_IDENTITY_PERSON: &str = "ontology-identity-person";
@@ -762,11 +760,6 @@ pub const NOTIFY_DYNAMIC_RECIPIENTS_OFF: &str = "notify-dynamic-recipients-off";
 pub const NOTIFY_DYNAMIC_RECIPIENTS_ADMIN: &str = "notify-dynamic-recipients-admin";
 /// An ontology flow node names a type, key or link type absent from the org\nschema (D312), refused at deploy.
 pub const ONTOLOGY_NODE_UNKNOWN: &str = "ontology-node-unknown";
-/// The preview was already applied, or the import or the data changed since.
-pub const IMPORT_RUN_STALE: &str = "import-run-stale";
-pub const IMPORT_PREVIEW_REQUIRED: &str = "import-preview-required";
-/// Another import of the org kept writing past the wait (10 minutes).
-pub const IMPORT_ORG_BUSY: &str = "import-org-busy";
 pub const DATASET_UNCHANGED: &str = "dataset-unchanged";
 pub const DATASET_RESERVED: &str = "dataset-reserved";
 pub const DATASET_ERASURE_PENDING: &str = "dataset-erasure-pending";
@@ -776,15 +769,10 @@ pub const DATASET_COMPACTION_OPEN: &str = "dataset-compaction-open";
 pub const DATASET_COMPACTION_NOT_NEEDED: &str = "dataset-compaction-not-needed";
 /// The files a compaction covered changed before it could commit; nothing was replaced.
 pub const DATASET_COMPACTION_CONFLICT: &str = "dataset-compaction-conflict";
-/// A flow import run whose server stopped working on it (no heartbeat for
-/// 10 minutes): journaled as failed, nothing of it was written.
-pub const IMPORT_RUN_INTERRUPTED: &str = "import-run-interrupted";
 /// The server is stopping: it starts no import run (try again).
 pub const IMPORT_SERVER_STOPPING: &str = "import-server-stopping";
 /// An import preview with row errors cannot be applied (D301).
 pub const IMPORT_HAS_ERRORS: &str = "import-has-errors";
-/// A snapshot run that lost over 30 % of the records of the previous one:\nrefused without closing anything (D303); `args.previous`, `args.rows`.
-pub const IMPORT_SUSPICIOUS_DROP: &str = "import-suspicious-drop";
 /// A scheduled run whose records lack columns of the mapping, or hold no\nrecord while the previous run had some: refused without writing (D303);\n`args.columns`.
 pub const IMPORT_SCHEMA_CHANGED: &str = "import-schema-changed";
 /// An import URL that cannot be fetched (refused address, network, HTTP error).
@@ -798,8 +786,6 @@ pub const IMPORT_SOURCE_UNREADABLE: &str = "import-source-unreadable";
 pub const IMPORT_CONTACT_REQUIRED: &str = "import-contact-required";
 /// The source takes a key and the org's vault does not hold it.
 pub const IMPORT_KEY_REQUIRED: &str = "import-key-required";
-/// An import that uses a key points at another host than the key's.
-pub const IMPORT_KEY_HOST: &str = "import-key-host";
 /// No pipeline of the org has this id (D571).
 pub const PIPELINE_NOT_FOUND: &str = "pipeline-not-found";
 /// The object of a lineage does not exist in the org, or the caller may not read it (D1089).
@@ -1152,12 +1138,22 @@ pub const DATASET_UPLOAD_PART_TOO_LARGE: &str = "dataset-upload-part-too-large";
 pub const DATASET_UPLOAD_PARTS_MISSING: &str = "dataset-upload-parts-missing";
 /// Too many uploads in progress in the org (args `max`).
 pub const DATASET_UPLOAD_TOO_MANY: &str = "dataset-upload-too-many";
+/// The node that calls is not in a deployed flow of the org.
+pub const FLOW_NODE_NOT_DEPLOYED: &str = "flow-node-not-deployed";
+/// No AI node of the deployed flow matches the call.
+pub const FLOW_AI_NODE_ABSENT: &str = "flow-ai-node-absent";
+/// The flows of the org made too many ontology calls in a minute.
+pub const FLOW_ONTOLOGY_BUDGET: &str = "flow-ontology-budget";
+/// The outpost no longer announces this read (its policy changed).
+pub const OUTPOST_READ_UNKNOWN: &str = "outpost-read-unknown";
+/// A value of the read does not fit what the outpost announces.
+pub const OUTPOST_READ_PARAMS: &str = "outpost-read-params";
+/// The outpost is not connected: nothing was read.
+pub const OUTPOST_OFFLINE: &str = "outpost-offline";
 /// Replaced by a newer upload, or left unfinished for a day.
 pub const DATASET_UPLOAD_EXPIRED: &str = "dataset-upload-expired";
 /// Its conversion was lost with its server, again and again.
 pub const DATASET_UPLOAD_LOST: &str = "dataset-upload-lost";
-/// The object storage holding the staging area is not reachable (D318).
-pub const INGEST_STAGING_UNAVAILABLE: &str = "ingest-staging-unavailable";
 /// No file to read: no extracted entry matches, or no earlier step staged
 /// one (D319); `args.entry`.
 pub const INGEST_ENTRY_MISSING: &str = "ingest-entry-missing";
@@ -1512,10 +1508,10 @@ pub const ONTOLOGY_ERASED: &str = "ontology-erased";
 /// An aggregate ran past its time cap (viz.md D586).
 pub const ONTOLOGY_AGGREGATE_TIMEOUT: &str = "ontology-aggregate-timeout";
 /// A path search stopped at its cap before finding a path: "no path" would
-/// be a guess (ontology.md D589).
+/// be a guess (ontology-graph-storage.md D589).
 pub const ONTOLOGY_PATH_INCOMPLETE: &str = "ontology-path-incomplete";
 /// Another live object or open link of the org already holds this external
-/// identity (ontology.md D369).
+/// identity (ontology-identity.md D369).
 pub const ONTOLOGY_EXTERNAL_ID_TAKEN: &str = "ontology-external-id-taken";
 /// The stored external version is not the one the caller read (D369).
 pub const ONTOLOGY_EXTERNAL_VERSION_CONFLICT: &str = "ontology-external-version-conflict";
@@ -1658,26 +1654,20 @@ pub const ALL: &[&str] = &[
     NOTIFY_DYNAMIC_RECIPIENTS_OFF,
     NOTIFY_DYNAMIC_RECIPIENTS_ADMIN,
     ONTOLOGY_NODE_UNKNOWN,
-    IMPORT_RUN_STALE,
-    IMPORT_PREVIEW_REQUIRED,
-    IMPORT_ORG_BUSY,
     DATASET_UNCHANGED,
     DATASET_RESERVED,
     DATASET_ERASURE_PENDING,
     DATASET_COMPACTION_OPEN,
     DATASET_COMPACTION_NOT_NEEDED,
     DATASET_COMPACTION_CONFLICT,
-    IMPORT_RUN_INTERRUPTED,
     IMPORT_SERVER_STOPPING,
     IMPORT_HAS_ERRORS,
-    IMPORT_SUSPICIOUS_DROP,
     IMPORT_SCHEMA_CHANGED,
     IMPORT_SOURCE_UNREACHABLE,
     IMPORT_SOURCE_TOO_LARGE,
     IMPORT_SOURCE_UNREADABLE,
     IMPORT_CONTACT_REQUIRED,
     IMPORT_KEY_REQUIRED,
-    IMPORT_KEY_HOST,
     PIPELINE_NOT_FOUND,
     LINEAGE_NODE_NOT_FOUND,
     PIPELINE_NAME_TAKEN,
@@ -1846,6 +1836,12 @@ pub const ALL: &[&str] = &[
     DATASET_UPLOAD_PART_TOO_LARGE,
     DATASET_UPLOAD_PARTS_MISSING,
     DATASET_UPLOAD_TOO_MANY,
+    FLOW_NODE_NOT_DEPLOYED,
+    FLOW_AI_NODE_ABSENT,
+    FLOW_ONTOLOGY_BUDGET,
+    OUTPOST_READ_UNKNOWN,
+    OUTPOST_READ_PARAMS,
+    OUTPOST_OFFLINE,
     DATASET_UPLOAD_EXPIRED,
     DATASET_UPLOAD_LOST,
     DATASET_NAME_TAKEN,
@@ -1862,7 +1858,6 @@ pub const ALL: &[&str] = &[
     TABLE_PAGE_STUCK,
     TABLE_CONSUMER_LIMIT,
     DATASET_STORAGE_UNAVAILABLE,
-    INGEST_STAGING_UNAVAILABLE,
     INGEST_ENTRY_MISSING,
     INGEST_SUSPICIOUS_CLOSURES,
     SITE_RECIPE_INVALID,
@@ -2150,7 +2145,6 @@ pub const ALL: &[&str] = &[
     CAMERA_EXPORT_EMPTY,
     CAMERA_ALREADY_RECORDED,
     VIDEO_SEGMENT_INVALID,
-    VIDEO_STORE_UNAVAILABLE,
     EVENTS_UNAVAILABLE,
     MEMORY_UNAVAILABLE,
     NOTIFY_JOURNAL_UNAVAILABLE,

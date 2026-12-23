@@ -8,6 +8,8 @@ mod common;
 
 use loco_rs::testing::request::{RequestConfig, RequestConfigBuilder};
 use pnex_backend::app::App;
+use pnex_backend::services::ontology::proposals;
+use pnex_core::ontology::proposal::{ProposalInput, ProposalKind};
 use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, QueryResult, Statement};
 use serde_json::{json, Value};
 use serial_test::serial;
@@ -282,6 +284,38 @@ async fn a_marked_object_is_masked_and_cannot_be_written() {
         let (s, e) = call(&server, b, org, "DELETE", &one, None).await;
         assert_eq!((s, e["error"].as_str()), (403, Some("marking-required")), "{e}");
 
+        // Nor does a proposal open the way: accepting it is writing the object.
+        let (_, seen) = call(&server, b, org, "GET", &one, None).await;
+        let base_version = seen["version"].as_i64().map(|v| v.try_into().unwrap());
+        assert!(base_version.is_some(), "{seen}");
+        let propose = async |kind, values: Value| {
+            let input = ProposalInput {
+                kind: Some(kind),
+                type_key: "employee".into(),
+                target_id: Some(ada_id.clone()),
+                values: values.as_object().cloned().unwrap_or_default(),
+                base_version,
+                origin: "flow:1/n".into(),
+                ..Default::default()
+            };
+            let id = proposals::propose(&ctx.db, org, &input).await.unwrap().unwrap();
+            format!("/api/v1/proposals/{id}/decision")
+        };
+        let raise = propose(ProposalKind::ObjectUpdate, json!({ "salary": "6000" })).await;
+        let erase = propose(ProposalKind::ObjectErase, json!({})).await;
+        for (path, body) in [
+            (&raise, json!({ "decision": "accept" })),
+            (&raise, json!({ "decision": "accept", "values": { "salary": "1" } })),
+            (&erase, json!({ "decision": "accept" })),
+        ] {
+            for t in [a, b] {
+                let (s, e) = call(&server, t, org, "POST", path, Some(body.clone())).await;
+                assert_eq!((s, e["error"].as_str()), (403, Some("marking-required")), "{e}");
+            }
+        }
+        let (s, e) = call(&server, a, org, "POST", &erase, Some(json!({ "decision": "reject" }))).await;
+        assert_eq!(s, 200, "a refusal writes nothing: {e}");
+
         // Cleared, bob reads it as it is.
         let bob_id: i64 = sql(&ctx.db, "SELECT id FROM users WHERE email = 'bob@example.com'").await[0]
             .try_get("", "id").unwrap();
@@ -289,6 +323,8 @@ async fn a_marked_object_is_masked_and_cannot_be_written() {
             Some(json!({ "user_id": bob_id, "marking_key": "hr", "purpose": "payroll", "days": 1 }))).await;
         let (_, o) = call(&server, b, org, "GET", &one, None).await;
         assert_eq!((o["title"].as_str(), o["properties"]["salary"].as_str()), (Some("Ada"), Some("5000")), "{o}");
+        let (s, e) = call(&server, b, org, "POST", &raise, Some(json!({ "decision": "accept" }))).await;
+        assert_eq!(s, 200, "{e}");
         let (_, q) = call(&server, b, org, "POST", "/api/v1/ontology/query",
             Some(json!({ "type_key": "employee" }))).await;
         assert_eq!(q["count"], 2, "{q}");

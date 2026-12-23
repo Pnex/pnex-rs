@@ -1,5 +1,5 @@
 //! The run journal names the job that carried an org pipeline's run
-//! (pipelines.md D1077): the journal lists runs, the job keeps their steps.
+//! (pipeline-observation.md D1077): the journal lists runs, the job keeps their steps.
 
 use sea_orm_migration::prelude::*;
 

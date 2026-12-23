@@ -134,10 +134,10 @@ yrs = "0.28"
 pulldown-cmark = { version = "0.13", default-features = false }
 # sha256 fingerprint of firmware artifacts (integrity, firmware_artifacts table)
 sha2 = "0.11"
-# Close names of two records of one entity (ontology.md D1405).
+# Close names of two records of one entity (ontology-identity.md D1405).
 strsim = "0.11"
 hex = "0.4"
-# HMAC-SHA256 of incoming webhook calls (pipelines.md D795)
+# HMAC-SHA256 of incoming webhook calls (connectors.md D795)
 hmac = "0.13"
 # Browser agent signatures (WebCrypto ECDSA P-256, D266); already in the tree via rustls-webpki.
 ring = "0.17"
@@ -159,7 +159,6 @@ form_urlencoded = "1"
 arrow-array = "59"
 arrow-cast = { version = "59", default-features = false }
 arrow-schema = "59"
-arrow-select = "59"
 parquet = { version = "59", default-features = false, features = ["arrow", "async", "snap", "zstd"] }
 csv-core = "0.1"
 # Pipeline engine (pipelines.md D939): CSV read as a stream, working
@@ -224,5 +223,3 @@ serial_test = { version = "4" }
 ctor = "1"
 # Synthetic pictures of the Vision Lab training test (already a pnex-vision dep).
 image = { version = "0.25", default-features = false, features = ["png"] }
-# Dukascopy-like .bi5 files of the tick history test (already a pnex-core dep).
-lzma-rs = "0.3"

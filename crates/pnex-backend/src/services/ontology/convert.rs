@@ -1,4 +1,4 @@
-//! The stored values of a type that changes (ontology.md D1437): counted when the new
+//! The stored values of a type that changes (ontology-evolution.md D1437): counted when the new
 //! definition refuses them, converted in the transaction that writes the definition.
 //!
 //! Only live objects and open links are read: an archived object or a closed link is

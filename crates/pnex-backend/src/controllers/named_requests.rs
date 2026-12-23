@@ -1,4 +1,4 @@
-//! Named requests (pipelines.md D1160–D1170, D1240): the org's own, saved in
+//! Named requests (connectors.md D1160–D1170, pipelines.md D1240): the org's own, saved in
 //! versions, and those of its packs. Org from the principal (R1), permissions applied by
 //! `OrgContext` (R2). Nothing here shows a connector's address nor its secret (R4).
 
@@ -183,7 +183,7 @@ struct ListQuery {
     tag = "named-requests",
     operation_id = "named_requests_list",
     summary = "List the named requests",
-    description = "The requests the org saved and those of its installed packs, on a connector or on the tables of the org (no `connector`), by folder then name (pipelines.md D1160, D1233, D1240). A pack's request has `pack` and no `version`: it follows its pack. `flows` counts the flows whose latest version plays it. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `collection` (D1290), `label` (D218, the requests of the org only) and `search`.",
+    description = "The requests the org saved and those of its installed packs, on a connector or on the tables of the org (no `connector`), by folder then name (connectors.md D1160, D1233, pipelines.md D1240). A pack's request has `pack` and no `version`: it follows its pack. `flows` counts the flows whose latest version plays it. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `collection` (D1290), `label` (D218, the requests of the org only) and `search`.",
     params(ListQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::named_query::NamedRequestView>),
@@ -589,7 +589,7 @@ struct CallsQuery {
     tag = "named-requests",
     operation_id = "external_calls_list",
     summary = "List the calls to outside systems",
-    description = "One line per call that left the org for an outside system, from a flow, a pipeline, a test or a write-back, the latest first, for 90 days (pipelines.md D1238). It never holds a value, a row nor an address. Filtered by period, caller, connector, collection, request, read or write and result (D1293). Requires `external-calls:read`. Paginated (`limit`/`offset`).",
+    description = "One line per call that left the org for an outside system, from a flow, a pipeline, a test or a write-back, the latest first, for 90 days (connectors.md D1238). It never holds a value, a row nor an address. Filtered by period, caller, connector, collection, request, read or write and result (D1293). Requires `external-calls:read`. Paginated (`limit`/`offset`).",
     params(CallsQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::external_calls::ExternalCall>),
@@ -700,7 +700,7 @@ fn collection_error(e: CollectionError) -> Result<Response> {
     tag = "named-requests",
     operation_id = "named_request_collections_list",
     summary = "List the collections of named requests",
-    description = "The collections of the org, empty ones included, then one per installed pack that ships requests (pipelines.md D1290). Each says how many requests it holds, the connectors that serve it and the flows that play it. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `search` on the name.",
+    description = "The collections of the org, empty ones included, then one per installed pack that ships requests (connectors.md D1290). Each says how many requests it holds, the connectors that serve it and the flows that play it. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `search` on the name.",
     params(pagination::LabeledPageQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::named_query::NamedRequestCollection>),

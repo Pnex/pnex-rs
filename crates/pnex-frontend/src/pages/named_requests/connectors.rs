@@ -1,4 +1,4 @@
-//! The connectors a named request may call (pipelines.md D1292), and the collection each
+//! The connectors a named request may call (connectors.md D1292), and the collection each
 //! serves. The same connectors as the tab of the Pipelines page, seen from the requests.
 
 use dioxus::prelude::*;

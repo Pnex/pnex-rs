@@ -1,4 +1,4 @@
-//! Collections of named requests (pipelines.md D1290–D1293): an org's requests live in one
+//! Collections of named requests (connectors.md D1290–D1293): an org's requests live in one
 //! of its collections, a pack's in the pack. A connector may serve one collection, and the
 //! journal of outside calls keeps the request and the collection it played.
 

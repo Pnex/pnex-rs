@@ -1,4 +1,4 @@
-//! `pnex-named-request` (pipelines.md D1165, D1235, D1237): the only call of a flow to
+//! `pnex-named-request` (connectors.md D1165, D1235, D1237): the only call of a flow to
 //! an outside system. The runtime sends the place of the node and the values of the
 //! message; the backend reads the request in the deployed graph and makes the call.
 

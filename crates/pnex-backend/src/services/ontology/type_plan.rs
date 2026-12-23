@@ -1,4 +1,4 @@
-//! The plan of a change of an object type (ontology.md D1510): what it does to the stored
+//! The plan of a change of an object type (ontology-evolution.md D1510): what it does to the stored
 //! values and to what names the type, computed without a write; the lock of a type.
 //!
 //! Every dependent counts in the effect and in the fingerprint; one the reader may not see

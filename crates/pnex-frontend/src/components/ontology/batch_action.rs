@@ -1,4 +1,4 @@
-//! One action on several objects of a type (ontology.md D1438, D1441): the parameters are
+//! One action on several objects of a type (ontology-evolution.md D1438, D1441): the parameters are
 //! given once, then each object is written on its own, all or nothing, with its own answer.
 
 use dioxus::prelude::*;

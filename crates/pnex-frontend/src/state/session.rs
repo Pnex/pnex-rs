@@ -1,7 +1,7 @@
 //! User session — global signal + restore at boot.
 //!
 //! `SessionState`: `Booting` (restore in progress) → `LoggedOut` |
-//! `Authenticated`. The shell renders the login page in place of the Outlet
+//! `BootFailed` | `Authenticated`. The shell renders the login page in place of the Outlet
 //! until the session is established (no `/login` route).
 
 use dioxus::prelude::*;
@@ -14,6 +14,10 @@ use crate::storage::{self, KeyValueStorage, KEY_LOCALE, KEY_REFRESH_TOKEN};
 pub enum SessionState {
     Booting,
     LoggedOut,
+    /// The restore could not reach the server: the tokens stay, a retry is offered.
+    BootFailed {
+        error: crate::api::error::ApiError,
+    },
     /// Boxed: UserInfo is large (clippy large_enum_variant).
     Authenticated {
         user: Box<UserInfo>,
@@ -26,13 +30,18 @@ pub static SESSION: GlobalSignal<SessionState> = GlobalSignal::new(|| SessionSta
 /// logged out; otherwise `user-info` (a possible 401 goes through the client's
 /// single-flight refresh) → authenticated + org + profile language.
 pub async fn boot() {
+    SESSION.with_mut(|s| *s = SessionState::Booting);
     if storage::local().get(KEY_REFRESH_TOKEN).is_none() {
         SESSION.with_mut(|s| *s = SessionState::LoggedOut);
         return;
     }
     match api::user::get_user_info().await {
         Ok(user) => login(user),
-        Err(_) => logout(),
+        // A refused refresh token has already signed out.
+        Err(_) if matches!(&*SESSION.peek(), SessionState::LoggedOut) => {}
+        // Never `logout()` here: it drops the page edits made offline.
+        Err(error) if matches!(error.status, Some(401 | 403)) => expire(),
+        Err(error) => SESSION.with_mut(|s| *s = SessionState::BootFailed { error }),
     }
 }
 

@@ -39,7 +39,7 @@ pub struct OntologyEvent {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub entered: BTreeMap<String, String>,
     /// The followed interfaces its type implements, each field mapped to the property of
-    /// the type (ontology.md D1443). Only the server reads it, like `entered`.
+    /// the type (ontology-evolution.md D1443). Only the server reads it, like `entered`.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub implements: super::interface::Implements,
     /// Link type (link events, link proposals).

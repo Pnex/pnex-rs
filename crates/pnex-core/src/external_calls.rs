@@ -1,4 +1,4 @@
-//! The journal of the calls to outside systems (pipelines.md D1238).
+//! The journal of the calls to outside systems (connectors.md D1238).
 
 use serde::{Deserialize, Serialize};
 

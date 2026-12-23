@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Statut | Lots I0–I3 livrés. I6 livré en lecture seule, I7 livré sans simulateur ni « Gérer l'accès ». I4 et I5 à faire (§16) |
+| Statut | Lots I0–I3 livrés. I6 livré en lecture seule, I7 livré sans simulateur ni « Gérer l'accès ». I5 en partie (droits par ligne D1442 et « Voir comme »). I4 à faire (§16) |
 | Numérotation | **D285…D299**. Rouvre D188 (`ontology.md`) |
 | Repose sur | D117 (rôles d'org), D72 (admin plateforme), `security.md` (R1–R23), `api.md` (D238–D245), `ontology.md` (D183, D185, D187, D190), `design-system.md` §7 (lexique) |
 | Sécurité | Chaque changement passe `security.md` §6 |
@@ -229,15 +229,18 @@ Ces principaux gardent leur mécanisme. Le registre les marque `Machine`.
 
 ## 6. Ontologie : accès fins (lot I5)
 
-État actuel : la lecture d'un objet n'a aucun contrôle par objet. L'écriture teste `write_role` sur
-le rôle d'adhésion (objets, liens, actions, purge, plages). Les propriétés `personal` et `sensitive`
-sont déjà masquées sans `ontology.personal:read` ou `ontology.sensitive:read` (`crm.md` D443).
+État actuel : trois contrôles bornent la lecture d'un objet.
+
+- Une règle « Objets visibles » compare un attribut du membre à une propriété de l'objet (`ontology-evolution.md` D1442, `services/ontology/row_policies.rs`). Les listes, les requêtes, le graphe, la recherche et les comptes l'appliquent.
+- Un marquage cache un objet à qui n'a pas l'habilitation (`governance.md` D801).
+- Les propriétés `personal` et `sensitive` sont masquées sans `ontology.personal:read` ou `ontology.sensitive:read` (`crm.md` D443).
+
+Sans règle ni marquage, un membre lit tous les objets de l'org. L'écriture teste encore `write_role` sur le rôle d'adhésion (objets, liens, actions, purge, plages).
 
 ### 6.1 Où vit le filtre (D295)
 
-Le prédicat de visibilité doit vivre dans `services/ontology/{objects,links,graph}.rs`. Au moins dix
-chemins lisent aujourd'hui `objects` ou `resource_edges` en direct. Ils doivent passer par ces
-modules. Une garde par grep, sur le modèle d'`i18n_guard`, doit interdire tout autre accès (R21).
+Le prédicat de visibilité vit dans `services/ontology/` (`redact.rs`, `row_policies.rs`). Chaque
+lecture d'`objects` ou de `resource_edges` doit passer par ces modules. Une garde par grep, sur le modèle d'`i18n_guard`, doit interdire tout autre accès (R21).
 
 ### 6.2 Granularités (D296)
 
@@ -249,7 +252,7 @@ modules. Une garde par grep, sur le modèle d'`i18n_guard`, doit interdire tout 
 | **Lien** | traverser `possède` mais pas `finance` | prédicat sur `relation` | lien vers un objet invisible : supprimé ou bout caviardé |
 | **Action D183** | proposer sans invoquer | `actions::invoke`, `propose_action` | — |
 
-La règle par propriété du niveau **Objet** compare un attribut de la personne à l'objet. `ontology.md` D1442 donne sa forme. Un propriétaire ou un administrateur pose cet attribut par `PUT /api/v1/iam/members/{user_id}/attributes`, jamais sur lui-même (`iam-own-attributes`).
+La règle par propriété du niveau **Objet** compare un attribut de la personne à l'objet. `ontology-evolution.md` D1442 donne sa forme. Un propriétaire ou un administrateur pose cet attribut par `PUT /api/v1/iam/members/{user_id}/attributes`, jamais sur lui-même (`iam-own-attributes`).
 
 ### 6.3 Graphe (D297)
 
@@ -332,7 +335,7 @@ flowchart TD
 - Un compte de service lit (`*:read`, jamais `iam`). Il écrit seulement les permissions de
   `SERVICE_WRITES` : `market-decisions:write` (`markets-research.md` D891), `manifests:apply` et
   `ontology.actions:ask`.
-- `ontology.actions:ask` dépose une proposition qu'une personne accepte (`ontology.md` D1438). Elle
+- `ontology.actions:ask` dépose une proposition qu'une personne accepte (`ontology-evolution.md` D1438). Elle
   n'écrit aucun objet et ne lance aucun flow.
 - `manifests:apply` dépose un lancement de manifestes (`api.md` D1355). Si le compte est réglé ainsi, le
   serveur rejoue lui-même les écritures au nom du compte, avec ses rôles, jamais sur `iam`. Le
@@ -582,11 +585,12 @@ Reste à faire :
 - **I4** : prédicat de visibilité sur toutes les listes, les `…/query`, les recherches, les exports,
   l'assistant, `notify::publish` et les caches. Portées d'attribution par type, objet et étiquette
   (D288).
-- **I5** : ontologie fine (D295–D297), gels, `write_role` replié dans les rôles (D287). L'assistant
-  lit encore `write_role` sur le rôle d'adhésion (`Actor.role`).
+- **I5** : la règle par propriété est livrée (D1442). Restent la lecture par type, par id et par
+  étiquette (D296), la garde par grep (D295, R21), les gels, et `write_role` replié dans les rôles
+  (D287). L'assistant lit encore `write_role` sur le rôle d'adhésion (`Actor.role`).
 - **I6** : limite de permissions par clé, quotas d'org appliqués aux clés, doc du site (exemples
   Next.js et Dioxus fullstack, dépôt `pnex-website`).
-- **I7** : simulateur d'accès (`check`), « Gérer l'accès » depuis une fiche d'objet
+- **I7** : « Voir comme » d'un membre est livré (D1442). Restent le simulateur d'accès (`check`), « Gérer l'accès » depuis une fiche d'objet
   (`resources/{prn}/access`), historique des versions de rôle (D221 : seulement `version`
   aujourd'hui), équipes et attributions sur la page Organisations.
 - **D292** : cache compilé avec invalidation Valkey, si la latence l'exige.

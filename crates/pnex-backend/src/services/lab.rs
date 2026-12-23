@@ -1143,7 +1143,7 @@ pub async fn interpolate(
     .collect())
 }
 
-/// Pre-annotation (§4.6.1 step 4): runs a detection model of the org's
+/// Pre-annotation (D201): runs a detection model of the org's
 /// registry on the image and returns proposals (nothing is written). A
 /// model label equal to a class name maps to that class.
 pub async fn suggest(

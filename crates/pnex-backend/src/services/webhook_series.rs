@@ -2,9 +2,11 @@
 //! call adds its sums to the open steps, then its body is dropped. A step that is over
 //! leaves as the series of an outpost do: once to a Table, then to the metrics.
 
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use futures_util::StreamExt;
 use loco_rs::app::AppContext;
 use pnex_aggregate::{Aggregator, Found, Partial};
 use pnex_core::connectors::WebhookSeries;
@@ -31,6 +33,10 @@ const TICK_EVERY: Duration = Duration::from_secs(5);
 const STUCK_SECS: i64 = 3600;
 /// What the rules may take on the events of one call.
 const RULES_MAX: Duration = Duration::from_secs(5);
+/// What one pass gives the webhooks of an org, and the orgs it serves at once: a Table slow
+/// to write holds its own org only.
+const ORG_SHARE: Duration = Duration::from_secs(20);
+const ORGS_AT_ONCE: usize = 8;
 /// Findings of an open step that keep their entity; past them, the rule still tells.
 const FOUND_MAX: i64 = 10_000;
 
@@ -379,21 +385,31 @@ pub async fn close_due(ctx: &AppContext, now: i64) -> Result<(), DbErr> {
         .db
         .query_all_raw(stmt(
             "SELECT s.id, s.closed_until, c.org_id, c.settings->'series' AS series \
-             FROM series_subscriptions s JOIN connectors c ON c.id = s.connector_id",
+             FROM series_subscriptions s JOIN connectors c ON c.id = s.connector_id \
+             ORDER BY random()",
             vec![],
         ))
         .await?;
+    // In no fixed order: the share of an org does not always go to the same webhooks.
+    let mut orgs: HashMap<i64, Vec<(Uuid, i64, WebhookSeries)>> = HashMap::new();
     for r in rows {
-        let id: Uuid = r.try_get("", "id")?;
-        let Ok(of) = serde_json::from_value::<WebhookSeries>(r.try_get("", "series")?) else {
+        let Ok(of) = serde_json::from_value(r.try_get("", "series")?) else {
             continue;
         };
-        let closed: i64 = r.try_get("", "closed_until")?;
-        // One webhook failing does not hold the others.
-        if let Err(e) = close(ctx, r.try_get("", "org_id")?, id, &of, closed, now).await {
-            tracing::warn!(subscription = %id, error = ?e, "webhook step not kept");
-        }
+        let due = (r.try_get("", "id")?, r.try_get("", "closed_until")?, of);
+        orgs.entry(r.try_get("", "org_id")?).or_default().push(due);
     }
+    futures_util::stream::iter(orgs)
+        .for_each_concurrent(ORGS_AT_ONCE, |(org_id, due)| async move {
+            let until = Instant::now() + ORG_SHARE;
+            for (id, closed, of) in &due {
+                // One webhook failing does not hold the others.
+                if let Err(e) = close(ctx, org_id, *id, of, *closed, now, until).await {
+                    tracing::warn!(subscription = %id, error = ?e, "webhook step not kept");
+                }
+            }
+        })
+        .await;
     Ok(())
 }
 
@@ -404,6 +420,7 @@ async fn close(
     of: &WebhookSeries,
     closed: i64,
     now: i64,
+    until: Instant,
 ) -> Result<(), SeriesError> {
     let db = &ctx.db;
     let step = i64::from(of.spec.step_secs);
@@ -430,6 +447,10 @@ async fn close(
         ))
         .await?;
     for r in over {
+        // The steps left wait for the next pass.
+        if Instant::now() > until {
+            break;
+        }
         let at: i64 = r.try_get("", "at")?;
         let step = OutpostSeries {
             name: of.name.clone(),

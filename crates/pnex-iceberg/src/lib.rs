@@ -1,4 +1,4 @@
-//! The Iceberg table behind an org's Table (pipelines.md D1311–D1313): its
+//! The Iceberg table behind an org's Table (large-volume.md D1311–D1313): its
 //! files at a version, one commit, and the end of old versions. The pointer to
 //! the current metadata lives in PostgreSQL: the caller holds the Table's lock
 //! from [`Catalog::load`] to the write of the key [`Catalog::commit`] returns.
@@ -24,7 +24,7 @@ use iceberg::spec::{
     SnapshotSummaryCollector, Struct, Summary, TableMetadata, TableMetadataBuilder, MAIN_BRANCH,
 };
 use iceberg::TableCreation;
-pub use schema::{arrow_of, conform, Unsupported};
+pub use schema::{arrow_of, conform, parts, Unsupported};
 pub use store::{key_of, Objects};
 
 /// Manifests of a version before a commit gathers the small ones: reading a

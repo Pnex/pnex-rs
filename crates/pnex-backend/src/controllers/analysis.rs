@@ -539,7 +539,7 @@ async fn chains(
     };
     // A chain touching an object the caller is not cleared for (marking,
     // governance.md D801) is left out whole: its ids would reveal it.
-    // So is one that touches an object out of their rows (ontology.md D1442).
+    // So is one that touches an object out of their rows (ontology-evolution.md D1442).
     let hide = super::ontology::rights(&ctx, &org).await?;
     match ch::chains(&ctx.db, &store, org.org.id, &query).await {
         Ok(mut rows) => {

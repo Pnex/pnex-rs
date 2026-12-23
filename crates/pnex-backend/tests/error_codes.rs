@@ -1,5 +1,4 @@
-//! Cross-check: every literal code passed to `ErrorDetail::new(` in the
-//! backend controllers must be registered in `pnex_core::err_codes::ALL`
+//! Cross-check: every literal error code the backend answers must be registered in `pnex_core::err_codes::ALL`
 //! (or belong to the GENERIC allowlist below — legacy sites still awaiting
 //! their specific code). This guarantees the frontend can resolve
 //! `err-<kebab>` for any server error the UI may display, with verbatim
@@ -16,51 +15,41 @@ const DYNAMIC_ALLOWED: &[&str] = &[
     "upstream", // oauth2.rs — embeds the IdP error
     // "last_version" — pruned: media.rs 409 now coins media-last-version.
     // "render" — pruned: notify templates now coin notify-template-render.
+    // Read by the flow runtime only: the worker lost its orgs, the device is not there.
+    "fenced",
+    "offline",
     "coolprop-error", // thermo.rs, fluid_mixtures.rs: embeds the CoolProp error
 ];
 
 #[test]
 fn error_detail_codes_are_registered() {
-    let src = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src/controllers");
+    let src = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src");
+    // The call and its code are often on different lines: read over the whole file.
+    let site = regex::Regex::new(
+        r#"(?:ErrorDetail::new\(|(?:coded_error|\brefused)\(\s*(?:\w+::)*StatusCode::[A-Z_]+,|\brefused\()\s*"([^"]+)"|"code":\s*"([a-z0-9-]+)""#,
+    )
+    .unwrap();
     let mut violations: Vec<String> = Vec::new();
-    let mut files = 0;
+    let mut sites = 0;
     for path in rust_files(&src) {
-        files += 1;
-        let text = std::fs::read_to_string(&path).unwrap_or_default();
-        for (line_no, line) in strip_comments(&text).lines().enumerate() {
-            let Some(code) = literal_error_detail_code(line) else {
-                continue;
-            };
-            if DYNAMIC_ALLOWED.contains(&code) {
-                continue;
-            }
-            if !pnex_core::err_codes::exists(code) {
-                violations.push(format!("{}:{} → \"{}\"", path.display(), line_no + 1, code));
+        let text = strip_comments(&std::fs::read_to_string(&path).unwrap_or_default());
+        // Test modules close their file.
+        let text = text.split("#[cfg(test)]\nmod ").next().unwrap_or_default();
+        for found in site.captures_iter(text) {
+            sites += 1;
+            let code = found.get(1).or(found.get(2)).expect("one of two").as_str();
+            if !DYNAMIC_ALLOWED.contains(&code) && !pnex_core::err_codes::exists(code) {
+                violations.push(format!("{} → \"{code}\"", path.display()));
             }
         }
     }
-    if !violations.is_empty() {
-        panic!(
-            "Unregistered error codes (add the const to pnex_core::err_codes::ALL and the \
-             err-<kebab> key to BOTH locales/*.ftl):\n{}",
-            violations.join("\n")
-        );
-    }
     assert!(
-        files > 15,
-        "sterile sweep: only {files} controller files scanned"
+        violations.is_empty(),
+        "Unregistered error codes (add the const to pnex_core::err_codes::ALL and the \
+         err-<kebab> key to BOTH locales/*.ftl):\n{}",
+        violations.join("\n")
     );
-}
-
-fn literal_error_detail_code(line: &str) -> Option<&str> {
-    let rest = line.trim_start();
-    let rest = rest
-        .strip_prefix("loco_rs::controller::ErrorDetail::new(")
-        .or_else(|| rest.strip_prefix("ErrorDetail::new("))?;
-    let rest = rest.trim_start();
-    let rest = rest.strip_prefix('"')?;
-    let end = rest.find('"')?;
-    Some(&rest[..end])
+    assert!(sites > 5, "sterile sweep: only {sites} codes read");
 }
 
 /// Std-only recursive walker (no walkdir dependency).

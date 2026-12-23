@@ -6,18 +6,12 @@
 use loco_rs::app::AppContext;
 use pnex_core::media_ingest::{is_valid_slug, transcript_stream, TranscriptRecord};
 
-use crate::services::openobserve::{
-    ensure_org_credentials, provisioned_credentials, Client, OpenobserveSettings,
-};
+use crate::services::openobserve::{ensure_org_credentials, provisioned_credentials, Client};
 
 /// Longest search text accepted.
 pub const QUERY_MAX: usize = 200;
 /// Default search window when `from` is absent: 7 days.
 const DEFAULT_WINDOW_US: i64 = 7 * 24 * 3600 * 1_000_000;
-
-fn client(ctx: &AppContext) -> Option<Client> {
-    OpenobserveSettings::from_config(&ctx.config).map(|s| Client::new(&s))
-}
 
 /// Fields of one transcribed segment.
 pub struct Doc<'a> {
@@ -126,7 +120,7 @@ pub async fn run_documents(
     from_us: i64,
     to_us: i64,
 ) -> Result<Option<Vec<(i64, i64, String, String, String)>>, String> {
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         return Ok(None);
     };
     let Some(creds) = provisioned_credentials(&ctx.db, org_id).await? else {
@@ -183,7 +177,7 @@ pub async fn window_documents(
     from_us: i64,
     to_us: i64,
 ) -> Result<Option<Vec<(i64, i64, String, String, String)>>, String> {
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         return Ok(None);
     };
     let Some(creds) = provisioned_credentials(&ctx.db, org_id).await? else {
@@ -239,7 +233,7 @@ pub(crate) async fn ingest_retried(
     stream: &str,
     body: &[serde_json::Value],
 ) -> Result<(), String> {
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         return Err("openobserve is not configured".into());
     };
     let mut last = String::new();
@@ -319,7 +313,7 @@ pub async fn search(
     org_id: i64,
     q: &Query,
 ) -> Result<(i64, Vec<TranscriptRecord>), String> {
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         return Ok((0, Vec::new()));
     };
     let Some(creds) = provisioned_credentials(&ctx.db, org_id).await? else {

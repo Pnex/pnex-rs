@@ -16,16 +16,10 @@ use pnex_core::{NotifyDelivery, NotifyDeliveryEntry, NOTIFY_DELIVERY_STREAM};
 use tokio::sync::mpsc;
 use uuid::Uuid;
 
-use crate::services::openobserve::{
-    ensure_org_credentials, provisioned_credentials, Client, OpenobserveSettings,
-};
+use crate::services::openobserve::{ensure_org_credentials, provisioned_credentials, Client};
 
 /// Default search window (and the "last status" badge window).
 const DEFAULT_WINDOW_US: i64 = 30 * 24 * 3600 * 1_000_000;
-
-fn client(ctx: &AppContext) -> Option<Client> {
-    OpenobserveSettings::from_config(&ctx.config).map(|s| Client::new(&s))
-}
 
 /// Flat O2 document of one attempt (absent optionals are left out).
 /// `message` (subject + error) is the full-text field: O2 `match_all` only
@@ -109,7 +103,7 @@ pub async fn record(
     ctx: &AppContext,
     entry: &NotifyDeliveryEntry,
 ) -> std::result::Result<(), String> {
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         return Err("openobserve is not configured".into());
     };
     let creds = ensure_org_credentials(&ctx.db, &client, entry.org_id).await?;
@@ -250,7 +244,7 @@ pub async fn search(
     org_id: i64,
     q: &DeliveryQuery,
 ) -> std::result::Result<Option<(i64, Vec<NotifyDelivery>)>, String> {
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         return Ok(None);
     };
     let Some(creds) = provisioned_credentials(&ctx.db, org_id).await? else {
@@ -350,7 +344,7 @@ pub async fn last_status_by_channel(
     if channel_ids.is_empty() {
         return HashMap::new();
     }
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         return HashMap::new();
     };
     let creds = match provisioned_credentials(&ctx.db, org_id).await {

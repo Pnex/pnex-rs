@@ -227,8 +227,18 @@ fn lineage_graph(table: &Dataset, l: &DatasetLineage) -> (Vec<GraphNode>, Vec<(S
     (nodes, edges)
 }
 
+/// Keyed by the Table, as `CaseWorkspace`: one picked in the lineage mounts a fresh page.
 #[component]
 pub fn PipelineTable(id: String) -> Element {
+    rsx! {
+        for id in std::iter::once(id) {
+            TablePage { key: "{id}", id: id.clone() }
+        }
+    }
+}
+
+#[component]
+fn TablePage(id: String) -> Element {
     let id = use_signal(|| id);
     let mut reload = use_signal(|| 0u32);
     let mut as_of = use_signal(|| None::<String>);

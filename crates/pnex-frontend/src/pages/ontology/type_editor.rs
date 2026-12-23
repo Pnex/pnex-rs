@@ -142,12 +142,25 @@ pub fn OntologyType(type_key: String) -> Element {
     let navigator = use_navigator();
     let is_new = key == "_new";
     let admin = crate::state::access::can("ontology.schema:write");
-    let types = use_resource(|| async { api::ontology::types().await.unwrap_or_default() });
-    let all: Vec<ObjectTypeView> = types.read().clone().unwrap_or_default();
+    let types = use_resource(|| async { api::ontology::types().await });
+    let all: Vec<ObjectTypeView> = match &*types.read() {
+        Some(Ok(t)) => t.clone(),
+        Some(Err(e)) => {
+            let msg = crate::api::error_i18n::localize(e);
+            return rsx! {
+                p { class: "text-red-600 text-center py-12", "{msg}" }
+            };
+        }
+        None => {
+            return rsx! {
+                p { class: "text-gray-500 text-center py-12", {t!("common-loading")} }
+            }
+        }
+    };
     let existing = all.iter().find(|t| t.def.key == key).cloned();
-    if types.read().is_none() || (!is_new && existing.is_none()) {
+    if !is_new && existing.is_none() {
         return rsx! {
-            p { class: "text-gray-500 text-center py-12", {t!("common-loading")} }
+            p { class: "text-red-600 text-center py-12", {t!("err-ontology-not-found")} }
         };
     }
     rsx! {

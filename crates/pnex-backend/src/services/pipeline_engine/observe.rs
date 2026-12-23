@@ -1,4 +1,4 @@
-//! Observation of pipelines (pipelines.md §3.15, D1076–D1080): the run
+//! Observation of pipelines (pipeline-observation.md §3.15, D1076–D1080): the run
 //! journal of both kinds, the progress a tracked run leaves, and the read
 //! that tells a client whether to wait.
 

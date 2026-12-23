@@ -249,7 +249,7 @@ pub async fn create(
 }
 
 /// Creates the connector a pack ships, without a secret, unless the org has one of
-/// that name: that one is the org's and is left alone (pipelines.md D1232).
+/// that name: that one is the org's and is left alone (connectors.md D1232).
 pub async fn create_shipped(
     db: &DatabaseConnection,
     org_id: i64,
@@ -701,7 +701,7 @@ const TOKEN_MAX_BYTES: usize = 64 * 1024;
 /// Bytes of the answer to a write-back call.
 const ANSWER_MAX_BYTES: usize = 1024 * 1024;
 
-/// A REST connector ready to send GETs (pipelines.md D793). The client reaches the
+/// A REST connector ready to send GETs (connectors.md D793). The client reaches the
 /// connector's host at the address checked above only, follows no redirect, and every
 /// other host (the OAuth2 token endpoint) goes through the guarded resolver.
 pub(crate) struct RestTarget {
@@ -720,7 +720,7 @@ pub(crate) struct RestTarget {
 }
 
 impl RestTarget {
-    /// An address written by hand (pipelines.md D1237): no connector and no allowed
+    /// An address written by hand (connectors.md D1237): no connector and no allowed
     /// host, so the egress rule of the process decides at each resolution.
     pub(crate) fn direct(
         t: &DirectTarget,
@@ -951,7 +951,7 @@ impl RestTarget {
         }
     }
 
-    /// One call per duration from now on, tries again included (pipelines.md D1379).
+    /// One call per duration from now on, tries again included (connectors.md D1379).
     pub(crate) fn pace(&mut self, pace: Option<(String, u64)>) {
         self.pace = pace;
     }
@@ -972,7 +972,7 @@ impl RestTarget {
         }
     }
 
-    /// How this service pages, for a query that says nothing (pipelines.md D1234).
+    /// How this service pages, for a query that says nothing (connectors.md D1234).
     pub(crate) fn paging(&self) -> Option<&pnex_core::named_query::QueryPaging> {
         self.settings.paging.as_ref()
     }

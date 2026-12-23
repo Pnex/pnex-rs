@@ -1,4 +1,4 @@
-//! The runs of the actions that write by themselves (ontology.md D1438), for their undo
+//! The runs of the actions that write by themselves (ontology-evolution.md D1438), for their undo
 //! (D1439). A run holds ids and instants only: the previous values stay in
 //! `object_versions`, where masking and erasure already apply.
 

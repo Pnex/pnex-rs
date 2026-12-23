@@ -1,4 +1,4 @@
-//! Calendar tools of the assistant (ontology.md annex B): read the org
+//! Calendar tools of the assistant (gmao.md annex B): read the org
 //! occurrences, propose one change to an occurrence. The assistant never
 //! writes a range: a proposal is reviewed and applied by the user from the
 //! button under the answer (same dialog as the Calendar page).

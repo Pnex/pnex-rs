@@ -1,4 +1,4 @@
-//! The lifecycle of a type, a property or a link type (ontology.md D1447): the field of the
+//! The lifecycle of a type, a property or a link type (ontology-evolution.md D1447): the field of the
 //! editors and the note shown where something new would be made with it.
 
 use chrono::{Days, NaiveDate, Utc};

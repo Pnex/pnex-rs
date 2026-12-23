@@ -471,6 +471,7 @@ pub async fn upsert(
         .collect();
     let checked = pnex_core::ontology::schema::check_values(&loose, &req.properties)
         .map_err(|(f, t)| invalid(f, t))?;
+    let caller = crate::services::flow_runs::caller_rights(db, &req.node, "ontology:write").await?;
     // D369: `@external:<system>` names the object by its id in that system.
     let external = match pnex_core::ontology::external::external_system(&config.key) {
         Some(system) => {
@@ -526,12 +527,18 @@ pub async fn upsert(
         }
         objects::find_by_natural_key(db, org, def, p, &checked).await?
     };
-    // The caller of an exposed flow writes only what they may read.
-    if let Some(o) = &existing {
-        let caller = crate::services::flow_runs::caller_rights(db, &req.node, "ontology:write");
-        if let Some(c) = caller.await? {
-            c.sees(db, org, &o.id.to_string()).await?;
+    // The caller of an exposed flow writes only what they may read, and leaves it so.
+    if let Some(c) = &caller {
+        let named = existing.iter().map(|o| o.id.to_string());
+        let named = named.chain(linked.iter().map(|l| l.other.to_string()));
+        for id in named.chain(req.links.iter().map(|l| l.target_id.trim().to_string())) {
+            c.sees(db, org, &id).await?;
         }
+        let held = existing.as_ref().and_then(|o| o.properties.as_object());
+        let mut after = held.cloned().unwrap_or_default();
+        after.extend(req.properties.clone());
+        after.extend(checked.clone());
+        super::row_policies::leaves_within(c.hide.rules(), &def.key, &after)?;
     }
     // Only creation: an object already there was kept by a person.
     if existing.is_none()
@@ -559,12 +566,17 @@ pub async fn upsert(
             .collect();
         actor.ai.instructions = (!refs.is_empty()).then(|| refs.join(","));
     }
-    let ack = |created, object| FlowUpsertAck {
-        created,
-        object: Some(object),
-        proposed: false,
-        proposal_id: None,
-        opposed: false,
+    let ack = |created, mut object| {
+        if let Some(c) = &caller {
+            c.hide.object(&s, &mut object);
+        }
+        FlowUpsertAck {
+            created,
+            object: Some(object),
+            proposed: false,
+            proposal_id: None,
+            opposed: false,
+        }
     };
     match existing {
         // Left as is (a reviewed finding is never reset by a rule).
@@ -591,9 +603,10 @@ pub async fn upsert(
                 base_version: Some(o.version),
                 ..proposal(&actor, req, &config.routing)
             };
+            let filed = super::proposals::propose(db, org, &input).await?;
             Ok(FlowUpsertAck {
                 proposed: true,
-                proposal_id: propose(db, org, &input).await?,
+                proposal_id: asked(db, &req.node, &input, filed).await?,
                 ..ack(false, object)
             })
         }
@@ -611,7 +624,7 @@ pub async fn upsert(
                 created: false,
                 object: None,
                 proposed: true,
-                proposal_id: id.map(|i| i.to_string()),
+                proposal_id: asked(db, &req.node, &input, id).await?,
                 opposed: false,
             })
         }
@@ -862,7 +875,7 @@ pub async fn detection(
     Ok(super::cases::series::propose(db, req.node.org_id, &actor, &config, req).await?)
 }
 
-/// `identity_match` (ontology.md D1405): what one object shares with the others of its type.
+/// `identity_match` (ontology-identity.md D1405): what one object shares with the others of its type.
 pub async fn identity_match(
     db: &DatabaseConnection,
     req: &FlowMatchRequest,
@@ -953,14 +966,21 @@ fn proposal(
     }
 }
 
-async fn propose(
+/// The id a proposal node answers. In a run of an exposed flow, a change asked for before
+/// answers the proposal it has, so that the run waits for it or fails with it.
+async fn asked(
     db: &DatabaseConnection,
-    org: i64,
+    node: &FlowNodeRef,
     input: &ProposalInput,
-) -> std::result::Result<Option<String>, NodeError> {
-    Ok(super::proposals::propose(db, org, input)
-        .await?
-        .map(|id| id.to_string()))
+    filed: Option<Uuid>,
+) -> Result<Option<String>> {
+    let id = match filed {
+        None if node.run_id.is_some() => {
+            super::proposals::filed_before(db, node.org_id, input).await?
+        }
+        filed => filed,
+    };
+    Ok(id.map(|i| i.to_string()))
 }
 
 /// `link_upsert`: open (or update the attributes of the open link), or
@@ -999,16 +1019,22 @@ pub async fn link(
         )
         .await?,
     );
-    let (src, tgt) = match super::schema(db, org).await?.link_type(&config.link_type) {
+    let s = schema(db, org).await?;
+    let (src, tgt) = match s.link_type(&config.link_type) {
         Some(lt) => lt.ordered(src, tgt),
         None => (src, tgt),
     };
-    if let Some(c) =
-        crate::services::flow_runs::caller_rights(db, &req.node, "ontology:write").await?
-    {
+    let caller = crate::services::flow_runs::caller_rights(db, &req.node, "ontology:write").await?;
+    if let Some(c) = &caller {
         c.sees(db, org, &src.to_string()).await?;
         c.sees(db, org, &tgt.to_string()).await?;
     }
+    let view = |mut l: pnex_core::ontology::api::LinkView| {
+        if let Some(c) = &caller {
+            c.hide.link(&s, &mut l);
+        }
+        view(l)
+    };
     // D369: the link named by its own identity, when the node keys it so.
     let identity = match pnex_core::ontology::external::external_system(&config.link_key) {
         Some(system) => Some((
@@ -1024,8 +1050,18 @@ pub async fn link(
         Some((system, eid)) => named_link(db, org, &config.link_type, system, eid).await?,
         None => None,
     };
+    // The link an identity names may join other objects than the message says.
+    if let (Some(c), Some(e)) = (&caller, &named) {
+        for end in [e.source_object_id, e.target_object_id]
+            .into_iter()
+            .flatten()
+        {
+            c.sees(db, org, &end.to_string()).await?;
+        }
+    }
     if let (Some(e), Some((system, eid)), false) = (&named, &identity, config.close) {
-        if (e.source_object_id, e.target_object_id) != (Some(src), Some(tgt)) {
+        // A service account moves none: refused below, as any change of an open link.
+        if !service && (e.source_object_id, e.target_object_id) != (Some(src), Some(tgt)) {
             // Moved in the outside system: the old pair closes, the new one takes
             // the identity, in one transaction (Shan, 2026-12-03).
             let id = e.id;
@@ -1101,6 +1137,7 @@ pub async fn link(
             Some(rule) => super::proposals::propose_accepted(db, org, &actor, &input, rule).await?,
             None => super::proposals::propose(db, org, &input).await?,
         };
+        let id = asked(db, &req.node, &input, id).await?;
         return Ok(serde_json::json!({ "proposed": true, "proposal_id": id }));
     }
     Ok(view(match (open, config.close) {

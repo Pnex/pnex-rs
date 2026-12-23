@@ -238,7 +238,7 @@ pub async fn views<C: ConnectionTrait>(
 /// D111/D115: may the flow runtime of `org_id` read `secret_id`? Only
 /// through an enabled channel of the org that a notify node of a deployed
 /// flow sends on (lot S4). The secrets of a `named_request` node stay on the
-/// server, which makes the call (pipelines.md D1237).
+/// server, which makes the call (connectors.md D1237).
 pub async fn reachable_from_deployed_flows(
     db: &DatabaseConnection,
     org_id: i64,

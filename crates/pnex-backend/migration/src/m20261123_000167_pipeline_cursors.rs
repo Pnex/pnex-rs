@@ -1,4 +1,4 @@
-//! The cursor of each `connector` step of a pipeline (pipelines.md D794):
+//! The cursor of each `connector` step of a pipeline (connectors.md D794):
 //! the last value a successful run read, and the incremental reads since the
 //! last full one.
 

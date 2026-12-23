@@ -12,9 +12,6 @@
 use pnex_core::runners::SandboxRepo;
 use serde_json::{json, Value};
 
-/// Branches a run may push: never the base or a default branch (D388).
-pub const BRANCH_PREFIX: &str = "pnex/run-";
-
 /// `$1` base ref, `$2` url, `$3` agent's folder, `$4` branch. Token in `$GIT_TOKEN`.
 pub const PUSH_SCRIPT: &str = r#"set -u
 base="$1"; url="$2"; tree="$3"; branch="$4"

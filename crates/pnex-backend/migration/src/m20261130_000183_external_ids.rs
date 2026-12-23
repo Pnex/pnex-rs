@@ -1,4 +1,4 @@
-//! External identity (ontology.md D369): per org, the id an object or a
+//! External identity (ontology-identity.md D369): per org, the id an object or a
 //! link carries in an outside system. One identity per target and system;
 //! one target per org, system, external id and kind of target.
 

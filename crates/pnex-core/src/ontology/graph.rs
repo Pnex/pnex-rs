@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 
-use petgraph::algo::{is_cyclic_directed, kosaraju_scc};
+use petgraph::algo::kosaraju_scc;
 use petgraph::graph::{DiGraph, NodeIndex};
 use petgraph::visit::EdgeRef;
 use petgraph::Direction::{Incoming, Outgoing};
@@ -99,10 +99,6 @@ impl Subgraph {
         None
     }
 
-    pub fn has_cycle(&self) -> bool {
-        is_cyclic_directed(&self.graph)
-    }
-
     /// Strongly connected components with more than one node (the cycles).
     pub fn cycles(&self) -> Vec<BTreeSet<String>> {
         kosaraju_scc(&self.graph)
@@ -141,7 +137,7 @@ mod tests {
         // Undirected: line back to sensor.
         assert_eq!(g.shortest_path("line", "sensor").unwrap().len(), 5);
         assert!(g.shortest_path("pump", "nowhere").is_none());
-        assert!(!g.has_cycle());
+        assert!(g.cycles().is_empty());
     }
 
     #[test]
@@ -177,7 +173,6 @@ mod tests {
     #[test]
     fn cycles_are_found() {
         let g = Subgraph::new(&[e("a", "b"), e("b", "c"), e("c", "a"), e("c", "d")]);
-        assert!(g.has_cycle());
         assert_eq!(g.cycles(), vec![["a", "b", "c"].map(String::from).into()]);
     }
 }

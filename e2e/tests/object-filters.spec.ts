@@ -1,4 +1,4 @@
-// Filters and object sets of the Objects tab (ontology.md D1440, D1441), and the
+// Filters and object sets of the Objects tab (ontology-evolution.md D1440, D1441), and the
 // conversion asked when a type loses a value its objects hold (D1437).
 import { expect, test } from '../src/fixtures.ts';
 import { mobileLayoutIssues } from '../src/mobile-layout.ts';

@@ -33,14 +33,18 @@ pub fn extract<S: Source>(e: &Extract, row: &Cols, file: &S) -> Result<Vec<Cols>
             .iter()
             .all(|(c, glob)| text(&all, c).is_some_and(|v| glob_match(glob, &v)));
         if kept {
+            if out.len() == ROWS_MAX {
+                return Err(fail("too_large", json!({ "max_rows": ROWS_MAX })));
+            }
             out.push(all);
         }
+        Ok(())
     };
     let bytes = whole(file, READ_MAX_BYTES as u64)?;
     let body = String::from_utf8_lossy(&bytes);
     if e.text {
         let page = page::text(&scraper::Html::parse_document(&body));
-        push(Map::from_iter([("text".into(), Value::String(page))]));
+        push(Map::from_iter([("text".into(), Value::String(page))]))?;
     } else if let Some(sel) = &e.form {
         let sel = scraper::Selector::parse(sel).map_err(|_| unreadable("selector"))?;
         let html = scraper::Html::parse_document(&body);
@@ -64,11 +68,11 @@ pub fn extract<S: Source>(e: &Extract, row: &Cols, file: &S) -> Result<Vec<Cols>
         if let Some(a) = absolute(action) {
             cols.insert("action".into(), Value::String(a));
         }
-        push(cols);
+        push(cols)?;
     } else if let Some(sel) = &e.links {
         let sel = scraper::Selector::parse(sel).map_err(|_| unreadable("selector"))?;
         let html = scraper::Html::parse_document(&body);
-        for a in html.select(&sel).take(ROWS_MAX) {
+        for a in html.select(&sel) {
             let Some(href) = a.value().attr("href").and_then(absolute) else {
                 continue;
             };
@@ -78,7 +82,7 @@ pub fn extract<S: Source>(e: &Extract, row: &Cols, file: &S) -> Result<Vec<Cols>
                 "text".into(),
                 Value::String(a.text().collect::<String>().trim().to_string()),
             );
-            push(cols);
+            push(cols)?;
         }
     } else if let Some(pointer) = &e.json {
         let doc: Value = serde_json::from_slice(&bytes).map_err(|_| unreadable("json"))?;
@@ -86,22 +90,22 @@ pub fn extract<S: Source>(e: &Extract, row: &Cols, file: &S) -> Result<Vec<Cols>
             .pointer(pointer)
             .and_then(Value::as_array)
             .ok_or_else(|| unreadable("json"))?;
-        for item in items.iter().take(ROWS_MAX) {
+        for item in items.iter() {
             let cols = match item {
                 Value::Object(o) => o.clone(),
                 v => Map::from_iter([("value".to_string(), v.clone())]),
             };
-            push(cols);
+            push(cols)?;
         }
     } else if let Some(pattern) = &e.regex {
         let re = regex::Regex::new(pattern).map_err(|_| unreadable("regex"))?;
-        for caps in re.captures_iter(&body).take(ROWS_MAX) {
+        for caps in re.captures_iter(&body) {
             let cols = re
                 .capture_names()
                 .flatten()
                 .filter_map(|n| Some((n.to_string(), Value::String(caps.name(n)?.as_str().into()))))
                 .collect();
-            push(cols);
+            push(cols)?;
         }
     }
     Ok(out)
@@ -125,6 +129,22 @@ pub fn latest(e: &Extract, rows: Vec<Cols>) -> Vec<Cols> {
 mod tests {
     use super::*;
     use bytes::Bytes;
+
+    /// Cut without a word, the rows left out would look deleted.
+    #[test]
+    fn more_rows_than_the_bound_is_an_error() {
+        let e: Extract = serde_json::from_value(json!({
+            "as": "r", "from": "f", "json": "/items"
+        }))
+        .unwrap();
+        let row = Cols::default();
+        let read = |n: usize| {
+            let body = json!({ "items": vec![0; n] }).to_string();
+            extract(&e, &row, &Bytes::from(body))
+        };
+        assert_eq!(read(ROWS_MAX).unwrap().len(), ROWS_MAX);
+        assert_eq!(read(ROWS_MAX + 1).unwrap_err().code, "too_large");
+    }
 
     fn drawn(e: &Extract, body: &'static str) -> Vec<Cols> {
         let row = json!({ "pair": "EURUSD", "url": "https://data.example.io/p/2024" });

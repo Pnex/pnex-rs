@@ -12,13 +12,7 @@ use pnex_core::camera::{
     AnnotationBatch, AnnotationLayer, FrameAnnotation, ANNOTATIONS_MAX, DETECTIONS_STREAM,
 };
 
-use crate::services::openobserve::{
-    ensure_org_credentials, provisioned_credentials, Client, OpenobserveSettings,
-};
-
-fn client(ctx: &AppContext) -> Option<Client> {
-    OpenobserveSettings::from_config(&ctx.config).map(|s| Client::new(&s))
-}
+use crate::services::openobserve::{ensure_org_credentials, provisioned_credentials, Client};
 
 /// Stored document of one annotation — `detections` serialized to a
 /// string (O2 flattens nested objects), `labels` kept searchable.
@@ -61,7 +55,7 @@ pub fn annotation_of(hit: &serde_json::Value) -> Option<FrameAnnotation> {
 
 /// Writes a batch (empty detections are skipped by the caller).
 pub async fn record(ctx: &AppContext, batch: &AnnotationBatch) -> std::result::Result<(), String> {
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         return Err("openobserve is not configured".into());
     };
     let docs: Vec<serde_json::Value> = batch
@@ -118,7 +112,7 @@ async fn read(
     from_ms: i64,
     to_ms: i64,
 ) -> std::result::Result<Option<Vec<serde_json::Value>>, String> {
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         return Ok(None);
     };
     let Some(creds) = provisioned_credentials(&ctx.db, org_id).await? else {

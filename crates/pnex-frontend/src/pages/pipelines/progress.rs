@@ -1,4 +1,4 @@
-//! Progress of a pipeline (pipelines.md §3.15, D1076–D1080): its state, what
+//! Progress of a pipeline (pipeline-observation.md §3.15, D1076–D1080): its state, what
 //! it read of each source and when the rest is read, laid out as the page's
 //! Observe mode (§6.3). Polled while it moves.
 

@@ -379,7 +379,7 @@ Les workers de file ne publient pas de présence : la topologie et les cartes de
 
 ### 3.9 Version de PostgreSQL
 
-L'image de référence est `postgis/postgis:18-3.6-alpine` (`compose.yaml`, `.github/workflows/ci.yml`). En cluster, l'image CNPG PostGIS est utilisée. Le graphe reste « jointures + CTE + `petgraph` » (`ontology.md` annexe A3).
+L'image de référence est `postgis/postgis:18-3.6-alpine` (`compose.yaml`, `.github/workflows/ci.yml`). En cluster, l'image CNPG PostGIS est utilisée. Le graphe reste « jointures + CTE + `petgraph` » (`ontology-graph-storage.md` annexe A3).
 
 PostgreSQL 19 n'apporte pas de graphe natif : SQL/PGQ a été retiré avant la GA, au plus tôt en PG 20. `UPDATE … FOR PORTION OF` est absent. Les apports utiles sont :
 

@@ -1,4 +1,4 @@
-//! Derived values (ontology.md D1444): an aggregate of the objects a path of links reaches
+//! Derived values (ontology-evolution.md D1444): an aggregate of the objects a path of links reaches
 //! from each object of a page, computed with the rights of the reader. One statement per
 //! derived value for the whole page.
 

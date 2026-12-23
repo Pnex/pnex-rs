@@ -363,8 +363,14 @@ pub async fn request_upload<T: DeserializeOwned>(
     }
 }
 
+/// The identity provider refused the refresh token (RFC 6749 §5.2). Any other
+/// error (network, 5xx) says nothing about it: the session stays.
+fn token_refused(err: &ApiError) -> bool {
+    matches!(err.status, Some(400 | 401))
+}
+
 /// Single-flight refresh: a single IdP call at a time, shared between
-/// all concurrent 401 callers. Failure → session expired.
+/// all concurrent 401 callers. Token refused → session expired.
 async fn ensure_refresh() -> Result<(), ApiError> {
     // No await between the borrow and the insertion → no race (single-threaded
     // event loop between two awaits).
@@ -387,7 +393,9 @@ async fn ensure_refresh() -> Result<(), ApiError> {
                         Ok(())
                     }
                     Err(err) => {
-                        crate::state::session::expire();
+                        if token_refused(&err) {
+                            crate::state::session::expire();
+                        }
                         Err(err)
                     }
                 }
@@ -406,6 +414,16 @@ async fn ensure_refresh() -> Result<(), ApiError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_refusal_ends_the_session() {
+        let refused = r#"{"error":"invalid_grant"}"#;
+        assert!(token_refused(&ApiError::http(400, refused)));
+        assert!(token_refused(&ApiError::http(401, refused)));
+        assert!(!token_refused(&ApiError::http(502, "")));
+        assert!(!token_refused(&ApiError::http(503, "")));
+        assert!(!token_refused(&ApiError::new("network error")));
+    }
 
     /// A 204 answers a `request::<()>` (deletes); a body-carrying type still
     /// reports the empty response.

@@ -17,8 +17,8 @@ pub struct IngestSettings {
     pub silence_ttl_secs: i64,
     /// Reaper cadence.
     pub reaper_interval_secs: u64,
-    /// Per-frame token/device revalidation cache (§7.8 ws-channels-crypto:
-    /// 0 = always revalidate).
+    /// Per-frame token/device revalidation cache (0 = always
+    /// revalidate).
     /// Each revalidation is a cheap token + fingerprint check; the full
     /// session snapshot is rebuilt only when the fingerprint changed (or
     /// every `snapshot_rebuild_secs`). Revocation semantics: a deactivated

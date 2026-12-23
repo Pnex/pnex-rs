@@ -161,9 +161,9 @@ sequenceDiagram
 
 L'org déclare son relief comme un géocodeur : une URL, une authentification, un défaut, un bouton « Tester ». Le backend lit l'archive par plages d'octets, sans la copier. Le bucket peut donc rester privé, et le secret ne quitte jamais le serveur. Un TileJSON suit une autre voie : le navigateur le lit seul, avec une clé d'URL au plus.
 
-PneX ne livre aucun relief. L'archive mondiale pèse 355 Go, trop pour une image Docker.
+PNeX ne livre aucun relief. L'archive mondiale pèse 355 Go, trop pour une image Docker.
 
-- **Bâtiments** : ils viennent du style de l'org, s'il a une couche `fill-extrusion`. PneX n'en ajoute pas. Un monument prend la forme de son emprise au sol.
+- **Bâtiments** : ils viennent du style de l'org, s'il a une couche `fill-extrusion`. PNeX n'en ajoute pas. Un monument prend la forme de son emprise au sol.
 - **Affichage du relief** : il apparaît seulement dans le Globe 3D, si l'org a un relief par défaut. Sans relief, le globe reste lisse et la page n'affiche aucun message.
 - **Couches et zones** : MapLibre les pose sur le relief.
 - **Choix de vue** : il reste dans le navigateur (`pnex.mapview.<org id>`), comme le choix de fond (L25).
@@ -184,7 +184,7 @@ PneX ne livre aucun relief. L'archive mondiale pèse 355 Go, trop pour une image
 Exigences du Globe 3D et du relief :
 
 11. Le Globe 3D doit garder la même instance de carte : même centre, même zoom, mêmes sites et mêmes couches après chaque bascule.
-12. Le Globe 3D doit lire seulement le fond et le relief déclarés par l'org (L26). PneX ne doit poser aucun relief par défaut.
+12. Le Globe 3D doit lire seulement le fond et le relief déclarés par l'org (L26). PNeX ne doit poser aucun relief par défaut.
 13. Un relief en erreur ne doit pas masquer la carte. Le globe reste lisse.
 14. Un clic sur un site doit ouvrir le même détail dans les deux vues. Un test e2e doit le vérifier.
 15. Les regroupements doivent rester justes dans le globe, y compris pour une emprise qui passe l'antiméridien (`east` supérieur à 180). Un test doit le vérifier.
@@ -310,7 +310,7 @@ Chaque licence doit être vérifiée dans `deny.toml` avant l'ajout.
 - Mode `proxied` d'un fond (le backend relaie style et tuiles).
 - Webview Android : tuiles cross-origin par `addProtocol` et le pont Rust.
 - Globe 3D : vérifier la webview Android et le desktop Linux (WebKitGTK).
-- Relief : copier l'archive mondiale (<https://download.mapterhorn.com/planet.pmtiles>) sur le S3 de PneX, puis mesurer la latence d'une tuile à travers le backend.
+- Relief : copier l'archive mondiale (<https://download.mapterhorn.com/planet.pmtiles>) sur le S3 de PNeX, puis mesurer la latence d'une tuile à travers le backend.
 - Questions de Shan sur le Globe 3D : même vue dans la carte d'un dossier d'enquête, modèles 3D de monuments (GLB de la médiathèque, placés sur un objet de l'ontologie), export vidéo d'un trajet.
 - Questions de Shan : raster (GeoTIFF et COG), OGC API – Features en lecture, plafonds par tier, lien d'une feature à un objet (D177, D179), lecteurs comme nœud de flow.
 - Routage : seulement le profil `car` sur l'instance GraphHopper de référence. Tester tous les profils et une couverture monde après le déploiement complet.

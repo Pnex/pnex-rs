@@ -1,4 +1,4 @@
-//! Row policies (ontology.md D1442): a member reads the objects of a type whose property
+//! Row policies (ontology-evolution.md D1442): a member reads the objects of a type whose property
 //! holds one of the values of their attribute.
 
 use pnex_core::err_codes::FIELD_INVALID;
@@ -55,7 +55,16 @@ pub async fn check_write(
     else {
         return Ok(());
     };
-    for r in rules_of(db, org_id, user).await? {
+    leaves_within(&rules_of(db, org_id, user).await?, type_key, properties)
+}
+
+/// Refuses `properties` when they put an object of `type_key` out of `rules`.
+pub fn leaves_within(
+    rules: &[RowRule],
+    type_key: &str,
+    properties: &serde_json::Map<String, serde_json::Value>,
+) -> Result<()> {
+    for r in rules {
         let value = properties.get(&r.property).and_then(|v| v.as_str());
         if r.type_key == type_key && !value.is_some_and(|v| r.values.iter().any(|x| x == v)) {
             return Err(invalid(format!("properties.{}", r.property), FIELD_INVALID));

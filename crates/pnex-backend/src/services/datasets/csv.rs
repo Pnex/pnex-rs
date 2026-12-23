@@ -298,7 +298,7 @@ mod tests {
         Ok((names, rows))
     }
 
-    /// The shape that broke the engine's chunked inference (§9.7 bis): a quoted
+    /// The shape that broke the engine's chunked inference (pipelines.md §3.8): a quoted
     /// newline in a middle column, CRLF lines, doubled quotes. Every chunk
     /// boundary must give the same rows.
     #[test]

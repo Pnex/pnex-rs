@@ -2,6 +2,7 @@
 //! `GET /build-records` (paginated, D14), `GET /download/firmware/{id}`
 //! (proxied bytes).
 
+use pnex_core::urlencode;
 use pnex_core::{BuildRecord, CreateBuild, CreateBuildResponse, Paginated};
 
 use crate::api::client;
@@ -39,19 +40,6 @@ impl BuildFilters {
             format!("?{}", parts.join("&"))
         }
     }
-}
-
-fn urlencode(value: &str) -> String {
-    let mut out = String::new();
-    for byte in value.bytes() {
-        match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                out.push(byte as char);
-            }
-            _ => out.push_str(&format!("%{byte:02X}")),
-        }
-    }
-    out
 }
 
 /// `GET /api/v1/build-records` — records of the current org.

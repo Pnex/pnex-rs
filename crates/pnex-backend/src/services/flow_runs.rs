@@ -404,7 +404,10 @@ pub async fn hold(
 
 /// Tries of one callback before PNeX stops: about four hours with the backoff.
 const CALLBACK_TRIES: i32 = 8;
-const CALLBACK_BATCH: i64 = 20;
+/// Callbacks one pass sends, all at once, and the most of them one org gets: slow addresses
+/// hold neither the pass nor the other orgs.
+const CALLBACK_BATCH: i64 = 100;
+const CALLBACK_ORG_SHARE: i64 = 20;
 
 /// Sends the callbacks that are due: one per state a caller has not heard of yet, signed
 /// with the key of the flow. A failure tries again later, a refused address never.
@@ -413,15 +416,24 @@ pub async fn send_callbacks(db: &DatabaseConnection, ring: &Keyring) -> Result<u
     let rows = db
         .query_all_raw(stmt(
             "UPDATE flow_runs r SET callback_next_at = now() + interval '5 minutes' \
-             FROM (SELECT id FROM flow_runs WHERE callback_url IS NOT NULL \
-                     AND callback_sent IS DISTINCT FROM status \
-                     AND status NOT IN ('queued', 'running') AND callback_attempts < $1 \
-                     AND (callback_next_at IS NULL OR callback_next_at <= now()) \
-                   ORDER BY callback_next_at NULLS FIRST LIMIT $2 FOR UPDATE SKIP LOCKED) w \
+             FROM (SELECT id FROM flow_runs WHERE id IN ( \
+                     SELECT id FROM (SELECT id, callback_next_at, row_number() OVER \
+                         (PARTITION BY org_id ORDER BY callback_next_at NULLS FIRST) AS place \
+                       FROM flow_runs WHERE callback_url IS NOT NULL \
+                         AND callback_sent IS DISTINCT FROM status \
+                         AND status NOT IN ('queued', 'running') AND callback_attempts < $1 \
+                         AND (callback_next_at IS NULL OR callback_next_at <= now())) due \
+                     WHERE place <= $3 ORDER BY place, callback_next_at NULLS FIRST LIMIT $2) \
+                   AND (callback_next_at IS NULL OR callback_next_at <= now()) \
+                   FOR UPDATE SKIP LOCKED) w \
              WHERE r.id = w.id \
              RETURNING r.id, r.org_id, r.status, r.callback_url, r.callback_attempts, \
                (SELECT f.callback_secret_id FROM flows f WHERE f.id = r.flow_id) AS secret_id",
-            vec![CALLBACK_TRIES.into(), CALLBACK_BATCH.into()],
+            vec![
+                CALLBACK_TRIES.into(),
+                CALLBACK_BATCH.into(),
+                CALLBACK_ORG_SHARE.into(),
+            ],
         ))
         .await?;
     let client = pnex_core::egress::guarded(reqwest::Client::builder())
@@ -429,47 +441,95 @@ pub async fn send_callbacks(db: &DatabaseConnection, ring: &Keyring) -> Result<u
         .timeout(Duration::from_secs(10))
         .build()
         .map_err(|e| DbErr::Custom(e.to_string()))?;
-    let mut sent = 0;
-    for row in &rows {
-        let id: Uuid = row.try_get("", "id")?;
-        let org_id: i64 = row.try_get("", "org_id")?;
-        let status: String = row.try_get("", "status")?;
-        let url: String = row.try_get("", "callback_url")?;
-        let attempts: i32 = row.try_get("", "callback_attempts")?;
-        let secret: Option<Uuid> = row.try_get("", "secret_id")?;
-        let Some(run) = get(db, org_id, id).await? else {
-            continue;
-        };
-        let outcome = deliver(db, ring, &client, org_id, secret, &url, &run).await;
-        let (sql, values): (&str, Vec<sea_orm::Value>) = match outcome {
-            Delivery::Sent => {
-                sent += 1;
-                (
-                    "UPDATE flow_runs SET callback_sent = $2, callback_attempts = 0, \
-                     callback_next_at = NULL WHERE id = $1",
-                    vec![id.into(), status.into()],
-                )
-            }
-            Delivery::Retry(why) => {
-                tracing::warn!(%id, why, "flow run callback not delivered");
-                let wait = 30_i64 << attempts.clamp(0, 10);
-                (
-                    "UPDATE flow_runs SET callback_attempts = callback_attempts + 1, \
-                     callback_next_at = now() + make_interval(secs => $2) WHERE id = $1",
-                    vec![id.into(), (wait as f64).into()],
-                )
-            }
-            Delivery::Never(why) => {
-                tracing::warn!(%id, why, "flow run callback refused");
-                (
-                    "UPDATE flow_runs SET callback_attempts = $2 WHERE id = $1",
-                    vec![id.into(), CALLBACK_TRIES.into()],
-                )
-            }
-        };
-        db.execute_raw(stmt(sql, values)).await?;
+    let sent =
+        futures_util::future::join_all(rows.iter().map(|row| send_one(db, ring, &client, row)));
+    let mut count = 0;
+    for sent in sent.await {
+        match sent {
+            Ok(sent) => count += usize::from(sent),
+            // Tried again once its claim ends.
+            Err(e) => tracing::warn!(error = %e, "flow run callback not sent"),
+        }
     }
+    Ok(count)
+}
+
+/// Whether the callback of `row` was delivered.
+async fn send_one(
+    db: &DatabaseConnection,
+    ring: &Keyring,
+    client: &reqwest::Client,
+    row: &sea_orm::QueryResult,
+) -> Result<bool, DbErr> {
+    let id: Uuid = row.try_get("", "id")?;
+    let org_id: i64 = row.try_get("", "org_id")?;
+    let status: String = row.try_get("", "status")?;
+    let url: String = row.try_get("", "callback_url")?;
+    let attempts: i32 = row.try_get("", "callback_attempts")?;
+    let secret: Option<Uuid> = row.try_get("", "secret_id")?;
+    let Some(run) = get(db, org_id, id).await? else {
+        return Ok(false);
+    };
+    let outcome = deliver(db, ring, client, org_id, secret, &url, &run).await;
+    let sent = matches!(outcome, Delivery::Sent);
+    let (sql, values): (&str, Vec<sea_orm::Value>) = match outcome {
+        Delivery::Sent => (
+            "UPDATE flow_runs SET callback_sent = $2, callback_attempts = 0, \
+                     callback_next_at = NULL WHERE id = $1",
+            vec![id.into(), status.into()],
+        ),
+        Delivery::Retry(why) => {
+            tracing::warn!(%id, why, "flow run callback not delivered");
+            let wait = 30_i64 << attempts.clamp(0, 10);
+            (
+                "UPDATE flow_runs SET callback_attempts = callback_attempts + 1, \
+                     callback_next_at = now() + make_interval(secs => $2) WHERE id = $1",
+                vec![id.into(), (wait as f64).into()],
+            )
+        }
+        Delivery::Never(why) => {
+            tracing::warn!(%id, why, "flow run callback refused");
+            (
+                "UPDATE flow_runs SET callback_attempts = $2 WHERE id = $1",
+                vec![id.into(), CALLBACK_TRIES.into()],
+            )
+        }
+    };
+    db.execute_raw(stmt(sql, values)).await?;
     Ok(sent)
+}
+
+/// Days an ended run is kept, its input and output with it.
+const KEPT_DAYS: i32 = 90;
+
+/// Deletes the runs ended for longer than [`KEPT_DAYS`].
+pub async fn purge(db: &impl ConnectionTrait) -> Result<u64, DbErr> {
+    let r = db
+        .execute_raw(stmt(
+            "DELETE FROM flow_runs WHERE finished_at < now() - make_interval(days => $1)",
+            vec![KEPT_DAYS.into()],
+        ))
+        .await?;
+    Ok(r.rows_affected())
+}
+
+/// Deletes the ended runs whose input or output holds one of `values`: the id or a contact
+/// of an erased object.
+// shortcut: a run still waiting keeps its input until it ends and is purged, since it
+// resumes on it; blank it if runs come to wait for months.
+pub async fn forget(
+    db: &impl ConnectionTrait,
+    org_id: i64,
+    values: Vec<String>,
+) -> Result<(), DbErr> {
+    db.execute_raw(stmt(
+        "DELETE FROM flow_runs WHERE org_id = $1 AND finished_at IS NOT NULL AND EXISTS ( \
+           SELECT 1 FROM unnest($2::text[]) v \
+           WHERE strpos(lower(input::text || coalesce(output::text, '')), lower(v)) > 0)",
+        vec![org_id.into(), values.into()],
+    ))
+    .await?;
+    Ok(())
 }
 
 enum Delivery {

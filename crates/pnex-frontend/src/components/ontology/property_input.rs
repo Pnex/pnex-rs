@@ -48,6 +48,57 @@ fn text_of(v: Option<&Value>) -> String {
     }
 }
 
+/// An amount as people write it: spaces between the thousands, a comma or a point before
+/// the decimals. `Ok(None)` = empty; `Err` = not an amount, which is never "no amount".
+pub fn parse_amount(raw: &str) -> Result<Option<f64>, ()> {
+    // `is_whitespace` covers U+00A0 and U+202F, the thousands separators of French text.
+    let text: String = raw.chars().filter(|c| !c.is_whitespace()).collect();
+    if text.is_empty() {
+        return Ok(None);
+    }
+    match text.replace(',', ".").parse::<f64>() {
+        Ok(x) if x.is_finite() => Ok(Some(x)),
+        _ => Err(()),
+    }
+}
+
+/// What a number field shows: the text typed while it still means `current`, else `current`
+/// (`5`, not `5.0`: the next digit goes after it).
+fn number_shown(typed: &str, current: Option<&Value>) -> String {
+    if typed.trim().parse::<f64>().ok() == current.and_then(Value::as_f64) {
+        return typed.to_string();
+    }
+    let text = text_of(current);
+    match text.strip_suffix(".0") {
+        Some(whole) => whole.to_string(),
+        None => text,
+    }
+}
+
+/// A number typed as text: written back digit by digit, `5` would become `5.0`.
+#[component]
+fn NumberField(
+    current: Option<Value>,
+    #[props(default)] placeholder: Option<String>,
+    on_text: EventHandler<String>,
+) -> Element {
+    let mut typed = use_signal(String::new);
+    let value = number_shown(&typed.read(), current.as_ref());
+    rsx! {
+        input {
+            r#type: "number",
+            step: "any",
+            class: INPUT,
+            placeholder,
+            value,
+            oninput: move |e| {
+                typed.set(e.value());
+                on_text.call(e.value());
+            },
+        }
+    }
+}
+
 /// One editable property.
 #[component]
 pub fn PropertyInput(
@@ -64,6 +115,11 @@ pub fn PropertyInput(
     };
     let required = if def.required { " *" } else { "" };
     let meaning = prop_meaning(&def);
+    // An amount that does not read stays in the document as typed: the check refuses it.
+    let unread = !def.many
+        && matches!(def.kind, PropertyKind::Money)
+        && matches!(current, Some(Value::String(_)));
+    let error = error.or_else(|| unread.then(|| t!("err-invalid").to_string()));
     rsx! {
         div { class: "min-w-0 wrap-anywhere", "data-prop": "{key}",
             label { class: "block text-xs font-medium text-gray-500 mb-1", "{label}{unit}{required}" }
@@ -102,27 +158,20 @@ fn PropertyField(
                 }
             }
         }
-        PropertyKind::Number { .. } => {
-            let value = text_of(current.as_ref());
-            rsx! {
-                input {
-                    r#type: "number",
-                    step: "any",
-                    class: INPUT,
-                    value,
-                    oninput: move |e| {
-                        let v = e
-                            .value()
-                            .trim()
-                            .parse::<f64>()
-                            .ok()
-                            .map(|n| json!(n))
-                            .unwrap_or(Value::Null);
-                        set(doc, &key, v);
-                    },
-                }
+        PropertyKind::Number { .. } => rsx! {
+            NumberField {
+                current,
+                on_text: move |text: String| {
+                    let v = text
+                        .trim()
+                        .parse::<f64>()
+                        .ok()
+                        .map(|n| json!(n))
+                        .unwrap_or(Value::Null);
+                    set(doc, &key, v);
+                },
             }
-        }
+        },
         PropertyKind::Enum { values } => {
             let value = text_of(current.as_ref());
             rsx! {
@@ -151,34 +200,20 @@ fn PropertyField(
             }
         }
         PropertyKind::GeoPoint => {
-            let lat = current
-                .as_ref()
-                .and_then(|v| v.get("lat"))
-                .map(|v| v.to_string())
-                .unwrap_or_default();
-            let lon = current
-                .as_ref()
-                .and_then(|v| v.get("lon"))
-                .map(|v| v.to_string())
-                .unwrap_or_default();
+            let lat = current.as_ref().and_then(|v| v.get("lat")).cloned();
+            let lon = current.as_ref().and_then(|v| v.get("lon")).cloned();
             let k2 = key.clone();
             rsx! {
                 div { class: "flex gap-2",
-                    input {
-                        r#type: "number",
-                        step: "any",
-                        class: INPUT,
-                        placeholder: t!("onto-lat"),
-                        value: lat,
-                        oninput: move |e| geo_set(doc, &key, "lat", &e.value()),
+                    NumberField {
+                        current: lat,
+                        placeholder: t!("onto-lat").to_string(),
+                        on_text: move |text: String| geo_set(doc, &key, "lat", &text),
                     }
-                    input {
-                        r#type: "number",
-                        step: "any",
-                        class: INPUT,
-                        placeholder: t!("onto-lon"),
-                        value: lon,
-                        oninput: move |e| geo_set(doc, &k2, "lon", &e.value()),
+                    NumberField {
+                        current: lon,
+                        placeholder: t!("onto-lon").to_string(),
+                        on_text: move |text: String| geo_set(doc, &k2, "lon", &text),
                     }
                 }
             }
@@ -217,7 +252,7 @@ fn PropertyField(
             let is_dt = input_type == "datetime-local";
             let mut value = text_of(current.as_ref());
             if is_dt {
-                value = value.get(..16).unwrap_or_default().to_string();
+                value = super::utc_minute(&value);
             }
             rsx! {
                 input {
@@ -487,18 +522,22 @@ fn MoneyField(name: String, doc: Signal<Map<String, Value>>, current: Option<Val
     let m = current
         .as_ref()
         .and_then(pnex_core::ontology::schema::Money::parse);
-    let mut amount = use_signal(|| m.as_ref().map(|m| m.amount.to_string()).unwrap_or_default());
+    let mut amount = use_signal(|| match &m {
+        Some(m) => m.amount.to_string(),
+        None => text_of(current.as_ref()),
+    });
     let mut currency = use_signal(|| m.as_ref().map_or("EUR".to_string(), |m| m.currency.clone()));
     let mut estimated = use_signal(|| m.as_ref().is_some_and(|m| m.estimated));
     let apply = move |a: String, c: String, e: bool| {
-        let v = match a.trim().replace(',', ".").parse::<f64>() {
-            Ok(x) if x.is_finite() => pnex_core::ontology::schema::Money {
+        let v = match parse_amount(&a) {
+            Ok(Some(x)) => pnex_core::ontology::schema::Money {
                 amount: x,
                 currency: c.trim().to_uppercase(),
                 estimated: e,
             }
             .to_value(),
-            _ => Value::Null,
+            Ok(None) => Value::Null,
+            Err(()) => Value::String(a),
         };
         set(doc, &name, v);
     };
@@ -594,7 +633,7 @@ fn country_name(code: &str) -> String {
     }
 }
 
-/// Phone entry (ontology.md D1056): a number in international form is stored
+/// Phone entry (ontology-identity.md D1056): a number in international form is stored
 /// as typed; a national one goes with the country picked here, and the
 /// server stores it in E.164.
 #[component]
@@ -1080,5 +1119,38 @@ fn RecurrenceField(
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_amount_reads_as_people_write_it() {
+        assert_eq!(parse_amount("12 000"), Ok(Some(12000.0)));
+        assert_eq!(parse_amount("1\u{a0}234,50"), Ok(Some(1234.5)));
+        assert_eq!(parse_amount("1\u{202f}234.50 "), Ok(Some(1234.5)));
+        assert_eq!(parse_amount("-3,2"), Ok(Some(-3.2)));
+        assert_eq!(parse_amount(" "), Ok(None));
+    }
+
+    #[test]
+    fn a_bad_amount_is_not_an_empty_one() {
+        for raw in ["abc", "12 k", "1,234.50", "NaN", "inf"] {
+            assert_eq!(parse_amount(raw), Err(()), "{raw}");
+        }
+    }
+
+    #[test]
+    fn a_number_keeps_the_text_typed() {
+        let v = json!(5.0);
+        assert_eq!(number_shown("5", Some(&v)), "5");
+        assert_eq!(number_shown("5.0", Some(&v)), "5.0");
+        assert_eq!(number_shown("", Some(&v)), "5");
+        // Changed elsewhere: the value wins over the text.
+        assert_eq!(number_shown("7", Some(&json!(1.05))), "1.05");
+        assert_eq!(number_shown("7", None), "");
+        assert_eq!(number_shown("", None), "");
     }
 }

@@ -1,4 +1,4 @@
-//! Rewrites one value of a pipeline document in place (pipelines.md D1088):
+//! Rewrites one value of a pipeline document in place (pipeline-observation.md D1088):
 //! the graph view edits a field, and every other byte of the document,
 //! comments included, stays as it was.
 

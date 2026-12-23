@@ -1,5 +1,5 @@
 //! What the page of the named requests and the `named_request` node of a flow share
-//! (pipelines.md D1160–D1239): the fields of a request, its values and what it gave.
+//! (connectors.md D1160–D1239): the fields of a request, its values and what it gave.
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;

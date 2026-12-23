@@ -45,8 +45,6 @@ pub fn spawn_scheduler(ctx: &loco_rs::app::AppContext) {
 }
 
 static RING: std::sync::OnceLock<Keyring> = std::sync::OnceLock::new();
-/// Hosts of mocks of keyed sources: integration tests only, never set by the app.
-static TEST_HOSTS: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
 /// The vault keyring of the imports, which run without an `AppContext`.
 pub fn init(ctx: &loco_rs::app::AppContext) {
@@ -57,23 +55,6 @@ pub fn init(ctx: &loco_rs::app::AppContext) {
 
 pub fn keyring() -> Option<&'static Keyring> {
     RING.get()
-}
-
-pub fn allow_test_host(base: &str) {
-    if let Ok(mut hosts) = TEST_HOSTS.lock() {
-        hosts.push(base.to_string());
-    }
-}
-
-/// The mocks allowed, for the sweeps that pick their URLs in SQL.
-pub fn test_hosts() -> Vec<String> {
-    TEST_HOSTS.lock().map(|h| h.clone()).unwrap_or_default()
-}
-
-pub fn test_host_allowed(url: &str) -> bool {
-    TEST_HOSTS
-        .lock()
-        .is_ok_and(|hosts| hosts.iter().any(|b| url.starts_with(b.as_str())))
 }
 
 /// Rows written per statement.

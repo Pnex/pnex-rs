@@ -4,6 +4,7 @@
 //! runs in the browser before save). The 409 (stale save) is
 //! told apart via `ApiError.status`, `api/flows.rs` style.
 
+use pnex_core::urlencode;
 use pnex_core::{
     CreateDashboard, CreateVizWidget, Paginated, SeriesBatchRequest, SeriesBatchResponse,
     UpdateDashboard, VizDashboard, VizDashboardSummary, VizDashboardVersion,
@@ -44,19 +45,6 @@ impl DashboardFilters {
             format!("?{}", parts.join("&"))
         }
     }
-}
-
-fn urlencode(s: &str) -> String {
-    let mut out = String::new();
-    for byte in s.bytes() {
-        match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                out.push(byte as char)
-            }
-            _ => out.push_str(&format!("%{byte:02X}")),
-        }
-    }
-    out
 }
 
 /// `GET /api/v1/dashboards` — D14 envelope.

@@ -55,7 +55,7 @@ pub enum FlowNodeKind {
     /// PNEX custom node: multi-channel notification (`websocket`/`webhook`
     /// v1) rendered from an org minijinja template (D49–D54).
     PnexNotify { config: NotifyNodeConfig },
-    /// The only call of a flow to an outside system (pipelines.md D1165, D1237): a saved
+    /// The only call of a flow to an outside system (connectors.md D1165, D1237): a saved
     /// request, or one written in the node.
     NamedRequest {
         #[serde(default)]
@@ -214,7 +214,7 @@ pub enum FlowNodeKind {
         #[serde(default)]
         config: crate::pipelines::TableConsumerConfig,
     },
-    /// Event source fed by the progress of one pipeline (pipelines.md D1082).
+    /// Event source fed by the progress of one pipeline (pipeline-observation.md D1082).
     PipelineTrigger {
         #[serde(default)]
         config: crate::pipelines::PipelineTriggerConfig,
@@ -286,7 +286,7 @@ pub enum FlowNodeKind {
         #[serde(default)]
         config: crate::ontology::flow::CaseDetectionConfig,
     },
-    /// Proposes that two objects are one real entity (ontology.md D1405).
+    /// Proposes that two objects are one real entity (ontology-identity.md D1405).
     IdentityMatch {
         #[serde(default)]
         config: crate::ontology::flow::IdentityMatchConfig,

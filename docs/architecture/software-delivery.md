@@ -4,7 +4,7 @@
 |---|---|
 | **Statut** | **Proposé, rien n'est codé.** D850–D871 sont proposées et attendent Shan (§7). Existe déjà : les packs `software_supply` (D728) et `agent_ops`, les connecteurs OP2 (D791–D797), le runner (D764). |
 | **Numérotation** | D850–D879 réservées (D850–D871 utilisées), lots SD0–SD9, questions Q-SD1–Q-SD10. |
-| **Renvois** | `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1, OP2), `agents.md` (D708, D728, D764), `operational-platform.md` (OP3, OP5, OP9), `proposals.md` (D367), `cases.md`, `security.md`, `roadmap.md` P2.23, P2.24, P2.38 |
+| **Renvois** | `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1), `connectors.md` (OP2), `agents.md` (D708, D728, D764), `operational-platform.md` (OP3, OP5, OP9), `proposals.md` (D367), `cases.md`, `security.md`, `roadmap.md` P2.23, P2.24, P2.38 |
 
 ## 1. Résumé
 
@@ -230,7 +230,7 @@ Vocabulaire CDEvents enrichi des attributs OpenTelemetry (`vcs.*`, `cicd.*`). Id
 
 ### D858 — Pousser quand la source pousse, tirer pour rattraper (proposée)
 
-Webhooks signés (D795) pour le temps réel, lecture incrémentale (D794) pour l'amorçage et les trous. Pour une forge, D1379 (`pipelines.md`) sépare deux voies : les commits et le code par git, le reste par l'API.
+Webhooks signés (D795) pour le temps réel, lecture incrémentale (D794) pour l'amorçage et les trous. Pour une forge, D1379 (`connectors.md`) sépare deux voies : les commits et le code par git, le reste par l'API.
 
 ### D859 — Un collecteur dans le réseau du client, sortant seulement (proposée)
 
@@ -314,7 +314,7 @@ Lots proposés, dans l'ordre SD0 → SD1 → SD3 → SD4, puis selon Q-SD1 :
 | Lot | Contenu | Preuve |
 |---|---|---|
 | SD0 | Pack `software_delivery`, alias datés, résolution d'identité | Rejouer un dépôt et ses tags à une date passée |
-| SD1 | Forge, par les deux voies de D1379 : dépôts et commits par git, demandes de fusion et revues par l'API. Les tags viennent de l'API, car l'historique git de PneX n'en porte pas | `pnex-rust` ingéré, demandes de fusion d'agents reliées à leurs runs |
+| SD1 | Forge, par les deux voies de D1379 : dépôts et commits par git, demandes de fusion et revues par l'API. Les tags viennent de l'API, car l'historique git de PNeX n'en porte pas | `pnex-rust` ingéré, demandes de fusion d'agents reliées à leurs runs |
 | SD2a | Tickets, commentaires, comptes, liste des pièces jointes (D867, D868) | Un projet entier importé deux fois, sans doublon ni perte |
 | SD2b | Client et environnement du ticket, groupes de tickets (D869, D870) | Une campagne proposée par l'IA, acceptée en un geste, affichée par cible |
 | SD2c | Liens ticket ↔ changement, tickets support | Un ticket → sa demande de fusion → son déploiement |
@@ -341,7 +341,7 @@ Questions pour Shan, à trancher avant tout lot :
 - **Q-SD6** : exigences et risques saisis dans PNeX, importés (ReqIF) ou lus dans les tickets ?
 - **Q-SD7** : CDEvents interne seulement, ou exposé pour que les clients poussent leurs événements ?
 - **Q-SD8** : PNeX s'ingère-t-il lui-même comme premier client (`pnex-rust`, `pnex-deploy`, images, chart, dev.pnex.io) ?
-- **Q-SD9**, tranchée par Shan le 2026-12-21 : PneX garde le nom et l'e-mail. Une organisation doit savoir qui a agi sur un code critique. Le pseudonyme reste une option (`code-map.md` D1376).
+- **Q-SD9**, tranchée par Shan le 2026-12-21 : PNeX garde le nom et l'e-mail. Une organisation doit savoir qui a agi sur un code critique. Le pseudonyme reste une option (`code-map.md` D1376).
 - **Q-SD10** : le ticket parent d'un groupe est-il créé dans l'outil dès SD2b, ou le groupe reste-t-il d'abord dans PNeX ?
 
 Chiffres d'éditeurs et normes payantes de la recherche du 2026-11-08 : à vérifier avant toute citation publique. La liste des sources est dans l'historique git de ce fichier.

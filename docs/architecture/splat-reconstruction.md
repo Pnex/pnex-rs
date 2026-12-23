@@ -8,7 +8,7 @@
 
 ## 1. Résumé
 
-La reconstruction transforme des médias de la bibliothèque en splat. La source est une photo, un lot de photos, un panorama 360, un lot de panoramas ou une vidéo. PneX choisit la méthode selon le nombre de points de vue, entraîne le splat et l'enregistre comme nouveau média `splat`. Le splat s'ouvre dans la visionneuse existante (D21), s'annote (D147) et s'exporte pour Blender, un moteur 3D ou un SIG. La brique sert la visite 3D de site, l'inspection et le jumeau numérique, sans logiciel tiers.
+La reconstruction transforme des médias de la bibliothèque en splat. La source est une photo, un lot de photos, un panorama 360, un lot de panoramas ou une vidéo. PNeX choisit la méthode selon le nombre de points de vue, entraîne le splat et l'enregistre comme nouveau média `splat`. Le splat s'ouvre dans la visionneuse existante (D21), s'annote (D147) et s'exporte pour Blender, un moteur 3D ou un SIG. La brique sert la visite 3D de site, l'inspection et le jumeau numérique, sans logiciel tiers.
 
 ## 2. Concepts
 
@@ -240,7 +240,7 @@ Le banc tranche les choix ci-dessous sur des captures réelles, avant toute lign
 | zone d'usine | vidéo, puis 10 panoramas, surfaces sans texture et métal |
 | vue unique | un panorama de la pièce |
 
-Mesures par cas : PSNR, SSIM et LPIPS sur des vues de test, temps, VRAM, nombre de gaussiennes. Mesure de géométrie : erreur sur 2 cotes mesurées au mètre. Matériel : le GPU de référence de PneX.
+Mesures par cas : PSNR, SSIM et LPIPS sur des vues de test, temps, VRAM, nombre de gaussiennes. Mesure de géométrie : erreur sur 2 cotes mesurées au mètre. Matériel : le GPU de référence de PNeX.
 
 Comparaisons :
 

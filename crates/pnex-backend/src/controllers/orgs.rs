@@ -681,7 +681,7 @@ async fn remove_membership(
     crate::services::connection_shares::forget_member(&txn, org_id, user_id)
         .await
         .map_err(|_| Error::InternalServerError)?;
-    // Their own filters go, those they shared stay (ontology.md D1440).
+    // Their own filters go, those they shared stay (ontology-evolution.md D1440).
     crate::services::ontology::object_sets::forget_member(&txn, org_id, user_id)
         .await
         .map_err(|_| Error::InternalServerError)?;

@@ -1,4 +1,4 @@
-//! Composed links (ontology.md D1451): a link type declared by a path of links, computed at
+//! Composed links (ontology-evolution.md D1451): a link type declared by a path of links, computed at
 //! read and never written. An object the reader does not see breaks the path (D297).
 
 use pnex_core::ontology::api::{ComposedLinks, Direction, Hop, ObjectRef, COMPOSED_MAX};

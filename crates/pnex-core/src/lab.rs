@@ -2,8 +2,6 @@
 //! of object classes, images of the media library annotated with boxes,
 //! frozen dataset versions and their COCO export. Pure, wasm-safe.
 
-use std::collections::BTreeMap;
-
 use serde::{Deserialize, Serialize};
 
 /// Classes of one project.
@@ -12,7 +10,7 @@ pub const LAB_MAX_CLASSES: usize = 50;
 pub const LAB_MAX_BOXES: usize = 200;
 pub const LAB_NAME_MAX: usize = 120;
 pub const LAB_CLASS_MAX: usize = 64;
-/// Indicative floor of annotated images per class before training (§4.6.2).
+/// Indicative floor of annotated images per class before training (vision.md §3.8).
 pub const LAB_MIN_PER_CLASS: usize = 20;
 /// Indicative floor of validation images.
 pub const LAB_MIN_VAL_IMAGES: usize = 5;
@@ -216,7 +214,7 @@ impl LabAnnotationsInput {
 }
 
 /// `POST /api/v1/lab/images/{id}/suggest` — pre-annotation with a model
-/// of the registry (§4.6.1 step 4): proposals only, nothing is written.
+/// of the registry (D201): proposals only, nothing is written.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct LabSuggestRequest {
@@ -514,7 +512,7 @@ fn box_iou(a: [f32; 4], b: [f32; 4]) -> f32 {
     }
 }
 
-/// Propagation by tracking (§4.6.1, M4): each box of the previous annotated
+/// Propagation by tracking (D205): each box of the previous annotated
 /// frame takes the model proposal that overlaps it most (≥
 /// [`LAB_PROPAGATE_MIN_IOU`], best pairs first) and gives it its class.
 /// Proposals matching no previous box are dropped; the model label is kept
@@ -547,7 +545,7 @@ pub fn propagate(previous: &[LabBox], proposals: Vec<LabSuggestion>) -> Vec<LabS
 }
 
 /// Boxes of an image between two annotated frames of the same source,
-/// linearly interpolated at `t_ms` (§4.6.1, Q3). Boxes are paired per
+/// linearly interpolated at `t_ms` (D203). Boxes are paired per
 /// class, nearest centres first; an unpaired box is left out. Empty when
 /// `t_ms` is not strictly between the two frames.
 pub fn interpolate(before: (i64, &[LabBox]), after: (i64, &[LabBox]), t_ms: i64) -> Vec<LabBox> {
@@ -627,7 +625,7 @@ fn fnv1a(s: &str) -> u64 {
     })
 }
 
-/// Split by **source**, never by frame (§4.6.2): every image of a source
+/// Split by **source**, never by frame (D198): every image of a source
 /// lands on the same side, so near-identical frames never leak from train
 /// into validation.
 pub fn auto_split(source: &str) -> LabSplit {
@@ -638,7 +636,7 @@ pub fn auto_split(source: &str) -> LabSplit {
     }
 }
 
-/// Counts of a dataset and the warnings shown before a training (§4.6.2,
+/// Counts of a dataset and the warnings shown before a training (vision.md §3.8,
 /// indicative floors: never blocking).
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -713,7 +711,7 @@ pub fn stats(classes: &[String], images: &[LabImage]) -> LabStats {
     s
 }
 
-/// Diversity guidance (§4.6.1 step 3, M4): what the annotated pictures
+/// Diversity guidance (D205): what the annotated pictures
 /// lack — sources, object sizes, object places, lighting. Advice only.
 fn diversity(classes: &[String], images: &[LabImage], out: &mut Vec<LabWarning>) {
     let annotated: Vec<&LabImage> = images.iter().filter(|i| i.annotated()).collect();
@@ -857,19 +855,6 @@ pub fn coco(
         "annotations": annotations,
         "categories": categories,
     })
-}
-
-/// Counts per split of a snapshot (shown before an export).
-pub fn snapshot_split_counts(snapshot: &DatasetSnapshot) -> BTreeMap<&'static str, usize> {
-    let mut m = BTreeMap::new();
-    for img in &snapshot.images {
-        let k = match img.split {
-            LabSplit::Val => "val",
-            _ => "train",
-        };
-        *m.entry(k).or_insert(0) += 1;
-    }
-    m
 }
 
 #[cfg(test)]

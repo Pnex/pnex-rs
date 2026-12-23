@@ -158,7 +158,7 @@ pub async fn read(ctx: &AppContext, req: &FlowOutpostRead) -> Res<FlowReadReply>
         return refused(err_codes::OUTPOST_NOT_FOUND);
     };
     let Some(announced) = announced(&outpost, &config) else {
-        return refused("outpost-read-unknown");
+        return refused(pnex_core::err_codes::OUTPOST_READ_UNKNOWN);
     };
     let body = OutpostActionCreate {
         name: config.read.clone(),
@@ -170,7 +170,7 @@ pub async fn read(ctx: &AppContext, req: &FlowOutpostRead) -> Res<FlowReadReply>
         .await?
         .is_err()
     {
-        return refused("outpost-read-params");
+        return refused(pnex_core::err_codes::OUTPOST_READ_PARAMS);
     }
     let action = if announced.approval {
         let about = if title.is_empty() { key } else { &title };
@@ -179,7 +179,7 @@ pub async fn read(ctx: &AppContext, req: &FlowOutpostRead) -> Res<FlowReadReply>
             Err(reply) => return Ok(*reply),
         }
     } else if !outpost.online {
-        return refused("outpost-offline");
+        return refused(pnex_core::err_codes::OUTPOST_OFFLINE);
     } else {
         let id = Uuid::parse_str(&outpost.id).map_err(|_| OntologyError::NotFound)?;
         match outposts::ask(db, org_id, id, &actor.source_ref, case_id, &body).await {

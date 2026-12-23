@@ -14,13 +14,13 @@
 //! - `GET /api/v1/agent/download/{target}`, `/SHA256SUMS`, `/install.sh`,
 //!   `/install.ps1` — binaries shipped with this server + install scripts.
 
+use crate::services::media::sha256_hex;
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use loco_rs::prelude::*;
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, EntityTrait, QueryFilter, QueryOrder, Set, TransactionTrait,
 };
-use sha2::{Digest, Sha256};
 
 use crate::auth::OrgContext;
 use crate::models::_entities::{
@@ -47,14 +47,6 @@ fn agent_error(status: StatusCode, code: &str, msg: &str) -> Error {
         status,
         loco_rs::controller::ErrorDetail::new(code, msg.to_string()),
     )
-}
-
-/// Hex SHA-256.
-fn sha256_hex(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
 }
 
 /// Org agent by registry id — `NotFound` outside the org, 400 when the

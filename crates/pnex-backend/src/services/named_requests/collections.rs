@@ -1,4 +1,4 @@
-//! Collections of named requests (pipelines.md D1290–D1292): those of the org, which may be
+//! Collections of named requests (connectors.md D1290–D1292): those of the org, which may be
 //! empty, and one per installed pack that ships requests.
 
 use pnex_core::named_query::{NamedRequestCollection, NamedRequestCollectionInput};

@@ -342,7 +342,7 @@ struct MemberAttributes {
     attributes: Attributes,
 }
 
-/// What the org says of a member, compared by the visibility rules (ontology.md D1442).
+/// What the org says of a member, compared by the visibility rules (ontology-evolution.md D1442).
 pub async fn member_attributes(user_id: i64) -> Result<Attributes, ApiError> {
     let path = format!("/api/v1/iam/members/{user_id}/attributes");
     client::request::<MemberAttributes>(reqwest::Method::GET, &path, None)

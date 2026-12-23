@@ -170,6 +170,22 @@ test.describe('ontology', { tag: ['@ontology', '@i18n'] }, () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await expect(page.getByTestId('onto-link-external-ids')).toContainText(`L-${link.id}`);
   });
+
+  test('following a link shows the linked object', async ({ app, page, api, prefix }) => {
+    const stamp = Date.now().toString(36);
+    const a = await api.post('/ontology/objects', { type_key: 'site', title: `${prefix} from ${stamp}`, properties: {} });
+    const b = await api.post('/ontology/objects', { type_key: 'site', title: `${prefix} to ${stamp}`, properties: {} });
+    const key = `e2e_follows_${stamp}_${prefix}`.toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 60);
+    await api.post('/ontology/link-types', { key, name: 'follows', from_types: ['site'], to_types: ['site'] });
+    await api.post('/ontology/links', { link_type: key, source_id: a.id, target_id: b.id, attributes: {} });
+    await app.goto(`/ontology/object/${a.id}`);
+    await expect(page.getByRole('heading', { name: a.title, exact: true })).toBeVisible();
+    await page.locator('[data-tab="links"]').click();
+    await page.getByRole('link', { name: b.title }).first().click();
+    await expect(page).toHaveURL(new RegExp(`/ontology/object/${b.id}`));
+    await expect(page.getByRole('heading', { name: b.title, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: a.title, exact: true })).toHaveCount(0);
+  });
 });
 
 test.describe('same entity', { tag: ['@ontology', '@i18n'] }, () => {

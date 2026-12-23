@@ -1,4 +1,4 @@
-//! Lineage of a data object (pipelines.md §3.16, D1089): its neighbors one
+//! Lineage of a data object (pipeline-observation.md §3.16, D1089): its neighbors one
 //! level each way, read from the edges kept at save for org pipelines, the
 //! shipped documents of installed packs, the graphs of deployed flows and
 //! the lineage of transactions (D574, D1085). Never the graph of the org.
@@ -534,16 +534,20 @@ async fn neighbors(db: &DatabaseConnection, org: i64, node: &str) -> Result<Opti
             }
         }
         Kind::Type => {
-            let exists = db
+            let Some(found) = db
                 .query_one_raw(stmt(
-                    "SELECT 1 AS one FROM object_types WHERE org_id = $1 AND key = $2",
+                    "SELECT coalesce(v.definition->'implements', '{}') AS implements \
+                     FROM object_types o LEFT JOIN object_type_versions v \
+                       ON v.object_type_id = o.id AND v.version = o.current_version \
+                     WHERE o.org_id = $1 AND o.key = $2",
                     vec![org.into(), id.into()],
                 ))
                 .await?
-                .is_some();
-            if !exists {
+            else {
                 return Ok(None);
-            }
+            };
+            // A trigger on an interface follows the types that implement it (D1443).
+            let implements: serde_json::Value = found.try_get("", "implements")?;
             for p in org_pipelines_with(db, org, "lineage_type_writes", id).await? {
                 add(&mut f, Dir::Upstream, Kind::Pipeline, p, Edge::Data);
             }
@@ -557,7 +561,10 @@ async fn neighbors(db: &DatabaseConnection, org: i64, node: &str) -> Result<Opti
                 add(&mut f, Dir::Downstream, Kind::Pipeline, p, Edge::Data);
             }
             for n in flow_nodes(db, org, None).await? {
-                if n.kind == "ontology_trigger" && config_str(&n.config, "object_type") == id {
+                let follows = config_str(&n.config, "object_type");
+                if n.kind == "ontology_trigger"
+                    && (follows == id || implements.get(follows).is_some())
+                {
                     add(
                         &mut f,
                         Dir::Downstream,
@@ -591,12 +598,22 @@ async fn neighbors(db: &DatabaseConnection, org: i64, node: &str) -> Result<Opti
                     }
                     "ontology_trigger" => {
                         let t = config_str(&n.config, "object_type");
-                        if !t.is_empty() {
+                        for r in db
+                            .query_all_raw(stmt(
+                                "SELECT o.key FROM object_types o LEFT JOIN object_type_versions v \
+                                   ON v.object_type_id = o.id AND v.version = o.current_version \
+                                 WHERE o.org_id = $1 \
+                                   AND (o.key = $2 OR v.definition->'implements' ? $2)",
+                                vec![org.into(), t.into()],
+                            ))
+                            .await?
+                        {
+                            let key: String = r.try_get("", "key")?;
                             add(
                                 &mut f,
                                 Dir::Upstream,
                                 Kind::Type,
-                                format!("type:{t}"),
+                                format!("type:{key}"),
                                 Edge::Trigger,
                             );
                         }

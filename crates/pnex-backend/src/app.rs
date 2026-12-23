@@ -331,7 +331,7 @@ impl Hooks for App {
         crate::services::retention::spawn_reconciler(ctx);
         // Erasure of inactive assistant conversations (D145).
         crate::services::ai::conversations::spawn_purger(ctx);
-        // Recurrence occurrences roll forward (ontology.md annex B).
+        // Recurrence occurrences roll forward (gmao.md annex B).
         crate::services::ontology::recurrence::spawn_sweeper(ctx);
         crate::services::runners::spawn_reaper(ctx);
         crate::services::outposts::spawn_sweeper(ctx);
@@ -360,7 +360,7 @@ impl Hooks for App {
         // Server site crawls (partners.md D307).
         crate::services::crawl::spawn_scheduler(ctx);
         crate::services::markets::spawn_scheduler(ctx);
-        // The pace of paced hosts, shared by every pod (pipelines.md D1080).
+        // The pace of paced hosts, shared by every pod (pipeline-observation.md D1080).
         crate::services::pipeline_engine::pace::share(&ctx.config);
         crate::services::pipeline_engine::store::spawn(ctx);
         // Expiry and escalation of open proposals (proposals.md D1063).
@@ -379,7 +379,7 @@ impl Hooks for App {
         }
         // Purge of old in-app notices (notifications.md D1067).
         crate::services::notices::spawn(ctx);
-        // The same for the journal of outside calls (pipelines.md D1238).
+        // The same for the journal of outside calls (connectors.md D1238).
         crate::services::external_calls::spawn(ctx);
         crate::services::notice_sends::spawn(ctx);
         // Runs of the orgs' own pipelines (pipelines.md D934). Tests take

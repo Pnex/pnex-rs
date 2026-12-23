@@ -6,6 +6,7 @@
 
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
+pub use pnex_core::urlencode;
 use sha2::{Digest, Sha256};
 
 pub struct Pkce {
@@ -23,20 +24,6 @@ pub fn generate() -> Pkce {
         verifier,
         challenge,
     }
-}
-
-/// Form-urlencoded percent-encoding (unreserved characters kept).
-pub fn urlencode(input: &str) -> String {
-    let mut out = String::with_capacity(input.len());
-    for byte in input.bytes() {
-        match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                out.push(byte as char);
-            }
-            _ => out.push_str(&format!("%{byte:02X}")),
-        }
-    }
-    out
 }
 
 #[cfg(test)]

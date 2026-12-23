@@ -1,4 +1,4 @@
-//! Row policies (ontology.md D1442): a member reads the objects of a type whose property
+//! Row policies (ontology-evolution.md D1442): a member reads the objects of a type whose property
 //! holds one of the values of their attribute, and no read of the API tells of the others.
 
 use std::time::Duration;
@@ -375,7 +375,7 @@ async fn market_screens_keep_to_the_rows() {
 }
 
 /// A derived value counts what the reader sees, and says "partial" without the number hidden
-/// (ontology.md D1444).
+/// (ontology-evolution.md D1444).
 #[tokio::test]
 #[serial]
 async fn a_derived_value_counts_only_the_rows_of_its_reader() {

@@ -1,4 +1,4 @@
-//! Page `/named-requests` (pipelines.md D1160–D1239, D1290–D1293): the collections of
+//! Page `/named-requests` (connectors.md D1160–D1239, D1290–D1293): the collections of
 //! requests a flow, a pipeline or an agent plays on an outside system, the connectors that
 //! serve them, and the journal of every call that left. The server checks each right; the
 //! page hides what the caller may not do.

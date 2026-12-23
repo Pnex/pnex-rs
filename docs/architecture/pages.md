@@ -218,7 +218,7 @@ Les décisions de ce document portent les numéros P1 à P22. Les numéros D ren
 | P6 | Mentions `@` | Une mention est un `ResourceRef` résolu au rendu, avec un lien système `mentions` (D179, D184) et des rétroliens. | Codé. Sans puce vivante (état de l'objet dans la mention). |
 | P7 | Deux sortes de tableaux | (a) vue de collection : les lignes sont des objets (D185), édition par le service ontologique. (b) tableau local IronCalc : une formule lit, jamais n'écrit. | Proposé (L5). |
 | P8 | Mesures | Valeur, unité, tolérance, opérateur. Une mesure publiée va seulement dans une série `*_manual`. | Proposé (L6). |
-| P9 | Procédures et cycle de vie | Cycle brouillon → relecture → validée → obsolète. Procédure en étapes, avec action D183 proposée, jamais de commande device (D123, D128). | Proposé (L6). Le bon de travail GMAO est l'objet `work_order` (`ontology.md`). |
+| P9 | Procédures et cycle de vie | Cycle brouillon → relecture → validée → obsolète. Procédure en étapes, avec action D183 proposée, jamais de commande device (D123, D128). | Proposé (L6). Le bon de travail GMAO est l'objet `work_order` (`gmao.md`). |
 | P10 | Carte | Bloc `pnexMap`, live ou figé à une date, fond de carte de l'org. | Proposé (L4). |
 | P11 | Médias, import, export | Import Markdown, export Markdown et PDF. Médias par la médiathèque (D21). Import `.docx`, `.csv`, `.xlsx`, `.geojson` par les extracteurs de `doc-search.md`. | Markdown et PDF codés. Le reste proposé (L4, L5). |
 | P12 | Commentaires | Fils ancrés, résolus ou rouverts. | Codé. Notification des personnes mentionnées proposée. |

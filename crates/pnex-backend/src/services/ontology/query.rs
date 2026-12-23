@@ -219,20 +219,14 @@ pub(super) fn filter_sql(
             }
         }
         FilterOp::Contains => {
-            let pat = pnex_core::fold::fold(&text(&f.value))
-                .replace('\\', "\\\\")
-                .replace('%', "\\%")
-                .replace('_', "\\_");
+            let pat = pnex_core::fold::escape_like(&pnex_core::fold::fold(&text(&f.value)));
             let p = sql.bind(format!("%{pat}%"));
             // Accent-insensitive (crm.md D447), like the title search.
             let col = pnex_core::fold::sql(&format!("(o.properties ->> '{k}')"));
             format!("{col} LIKE {p}")
         }
         FilterOp::StartsWith => {
-            let pat = text(&f.value)
-                .replace('\\', "\\\\")
-                .replace('%', "\\%")
-                .replace('_', "\\_");
+            let pat = pnex_core::fold::escape_like(&text(&f.value));
             let p = sql.bind(format!("{pat}%"));
             format!("(o.properties ->> '{k}') LIKE {p}")
         }
@@ -846,10 +840,7 @@ async fn plan_over(
     let mut wanted = Vec::new();
     if let Some(text) = q.text.as_deref().map(str::trim).filter(|t| !t.is_empty()) {
         // « elodie » finds « Élodie » (crm.md D447).
-        let pat = pnex_core::fold::fold(text)
-            .replace('\\', "\\\\")
-            .replace('%', "\\%")
-            .replace('_', "\\_");
+        let pat = pnex_core::fold::escape_like(&pnex_core::fold::fold(text));
         let p = sql.bind(format!("%{pat}%"));
         let cond = format!("{} LIKE {p}", pnex_core::fold::sql("o.title"));
         wanted.push(visible(&mut sql, cond, title_hidden.clone()));

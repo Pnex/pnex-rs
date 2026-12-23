@@ -1,4 +1,4 @@
-//! Runs a named request on its connector (pipelines.md D1160–D1166, D1234, D1235):
+//! Runs a named request on its connector (connectors.md D1160–D1166, D1234, D1235):
 //! bounded, and never with the text of the outside server in its answer (R4).
 
 use std::collections::HashMap;

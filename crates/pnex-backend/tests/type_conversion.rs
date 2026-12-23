@@ -1,4 +1,4 @@
-//! A change of a type and the values already stored (ontology.md D1437): refused with the
+//! A change of a type and the values already stored (ontology-evolution.md D1437): refused with the
 //! objects it touches, converted all or none, the history kept, masked and erased; a pack
 //! upgrade stopped before its first write.
 //!

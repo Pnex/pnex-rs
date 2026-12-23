@@ -95,7 +95,7 @@ pub struct FieldSpec {
     /// and its links are left out of the row.
     #[serde(default, skip_serializing_if = "Missing::is_error")]
     pub invalid: Missing,
-    /// On an object property (ontology.md D1452): when a person changed the value since the
+    /// On an object property (ontology-evolution.md D1452): when a person changed the value since the
     /// last run, a new value of the source becomes a proposal, never a silent overwrite.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub person_wins: bool,

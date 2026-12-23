@@ -2,6 +2,7 @@
 //! `docs/contracts/media.http`). Octet-stream upload via
 //! `client::request_upload` (no multipart), D14 paginated listing.
 
+pub(crate) use pnex_core::urlencode;
 use serde::{Deserialize, Serialize};
 
 use crate::api::client;
@@ -167,20 +168,6 @@ impl MediaFilters {
             format!("?{}", pairs.join("&"))
         }
     }
-}
-
-/// Minimal percent-encoding (the front has no url crate — as in flows.rs).
-pub(crate) fn urlencode(value: &str) -> String {
-    let mut out = String::new();
-    for byte in value.bytes() {
-        match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                out.push(byte as char);
-            }
-            _ => out.push_str(&format!("%{byte:02X}")),
-        }
-    }
-    out
 }
 
 /// `GET /api/v1/media` — paginated list.

@@ -1,4 +1,4 @@
-//! Interfaces (ontology.md D1443): what several types have in common. A pack declares an
+//! Interfaces (ontology-evolution.md D1443): what several types have in common. A pack declares an
 //! interface and its fields; a type implements it and says which of its properties fills
 //! each field. A query and the ends of a link accept an interface in the place of a type.
 

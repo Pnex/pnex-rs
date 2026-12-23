@@ -1,4 +1,4 @@
-//! The query of the Objects tab (ontology.md D1440, D1441): its filters, the links it
+//! The query of the Objects tab (ontology-evolution.md D1440, D1441): its filters, the links it
 //! follows, and the filters and object sets it is saved as.
 
 use dioxus::prelude::*;

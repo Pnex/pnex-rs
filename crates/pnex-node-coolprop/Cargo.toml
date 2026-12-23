@@ -17,13 +17,9 @@ pnex-flow-macro = { path = "../../vendor/pnex-flow/crates/macro" }
 config = { version = "0.15", default-features = false, features = ["convert-case", "toml"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
-tokio = { version = "1", default-features = false, features = ["time"] }
 async-trait = "0.1"
 tokio-util = "0.7"
 log = "0.4"
 smallvec = "1"
 # The `#[flow_node]` macro emits an unqualified `inventory::submit!` — direct dependency required
 inventory = "0.3"
-
-[dev-dependencies]
-tokio = { version = "1", default-features = false, features = ["rt", "macros", "time"] }

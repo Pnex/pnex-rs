@@ -214,6 +214,8 @@ pub(crate) fn status_text(code: &str) -> String {
         "outpost-read-refused" => t!("flow-status-outpost-read-refused").to_string(),
         "ontology-ok" => t!("flow-status-ontology-ok").to_string(),
         "ontology-refused" => t!("flow-status-ontology-refused").to_string(),
+        "time-range-refused" => t!("flow-status-time-range-refused").to_string(),
+        "event-log-refused" => t!("flow-status-event-log-refused").to_string(),
         "table-reading" => t!("flow-status-table-reading").to_string(),
         "table-unreachable" => t!("flow-status-table-unreachable").to_string(),
         code if pnex_core::err_codes::exists(code) => {

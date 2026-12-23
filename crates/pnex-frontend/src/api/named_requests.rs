@@ -1,4 +1,4 @@
-//! Named requests on connectors (pipelines.md D1160–D1239) and the journal of the calls
+//! Named requests on connectors (connectors.md D1160–D1239) and the journal of the calls
 //! to outside systems.
 
 use pnex_core::external_calls::ExternalCall;

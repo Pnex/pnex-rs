@@ -3,12 +3,12 @@
 //!
 //! Before this, the push was fire-and-forget: a command lost between the
 //! WebSocket push and the device handler left no trace (firmware.md
-//! §14.6, 2026-10-06). The session now remembers each pushed command,
+//! §3.8). The session now remembers each pushed command,
 //! logs its acknowledgement, warns when none comes back within
 //! [`ACK_TIMEOUT`], and pushes an unacknowledged `Write` once more — a pin
 //! write sets an absolute value, so a duplicate is harmless. A custom
 //! `Command` is never pushed twice: nothing tells whether it is idempotent
-//! (a button press would fire twice) and the PneX lib does not deduplicate
+//! (a button press would fire twice) and the PNeX lib does not deduplicate
 //! `cmd_id`.
 
 use std::collections::HashMap;

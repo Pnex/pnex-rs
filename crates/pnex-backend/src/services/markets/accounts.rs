@@ -406,7 +406,7 @@ pub async fn list(
 }
 
 /// The `<platform>:<account id>` keys of the accounts `hide` hides (governance.md D801,
-/// ontology.md D1442).
+/// ontology-evolution.md D1442).
 pub async fn refs_of(
     db: &DatabaseConnection,
     org: i64,

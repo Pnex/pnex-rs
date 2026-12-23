@@ -1,4 +1,4 @@
-//! Periods of an `enumerate` axis (pipelines.md D936, D1087): the years,
+//! Periods of an `enumerate` axis (pipelines.md D936, pipeline-observation.md D1087): the years,
 //! quarters, months, ISO weeks, days or hours from a start to today, each
 //! with the parts an address template needs.
 

@@ -571,11 +571,6 @@ pub async fn purge_inactive_in(
     Ok(q.exec(db).await?.rows_affected)
 }
 
-/// Erases conversations without a message for `days` (every org).
-pub async fn purge_inactive(db: &DatabaseConnection, days: u32) -> Result<u64, DbErr> {
-    purge_inactive_in(db, None, days).await
-}
-
 /// One purge pass: the platform retention everywhere, then the shorter
 /// retention of the orgs that set one.
 pub async fn purge_pass(db: &DatabaseConnection) -> Result<u64, DbErr> {

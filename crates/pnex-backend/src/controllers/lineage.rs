@@ -1,4 +1,4 @@
-//! Lineage API (pipelines.md §3.16, D1089): the neighbors of one data
+//! Lineage API (pipeline-observation.md §3.16, D1089): the neighbors of one data
 //! object, one level each way. Org from the principal (R1); `lineage:read`
 //! applied by `OrgContext`, then each neighbor by its own read right (R2).
 

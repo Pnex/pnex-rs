@@ -450,12 +450,6 @@ pub fn geometry_media_kinds(g: &AnnotationGeometry) -> &'static [&'static str] {
     }
 }
 
-/// `true` if the geometry requires a `panorama` kind media (otherwise flat image:
-/// `photo`/`floorplan` — same list as the tours' floor plans).
-pub fn geometry_requires_panorama(g: &AnnotationGeometry) -> bool {
-    matches!(g, AnnotationGeometry::Equirect { .. })
-}
-
 // ─────────────────────────── DTOs API ───────────────────────────
 
 /// Annotation layer in a list (like `TourSummary`); `media_asset_id` is the
@@ -951,18 +945,6 @@ mod tests {
             .map(|v| v.code)
             .collect();
         assert!(codes.iter().any(|c| c == "invalid_yaw"));
-    }
-
-    #[test]
-    fn kind_for_geometry() {
-        assert!(geometry_requires_panorama(&AnnotationGeometry::Equirect {
-            yaw: 0.0,
-            pitch: 0.0
-        }));
-        assert!(!geometry_requires_panorama(&AnnotationGeometry::Flat {
-            x: 0.0,
-            y: 0.0
-        }));
     }
 
     #[test]

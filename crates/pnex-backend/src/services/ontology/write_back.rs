@@ -421,7 +421,7 @@ async fn linked<C: ConnectionTrait>(
         .and_then(|r| Some((r.try_get("", "id").ok()?, r.try_get("", "type_key").ok()?))))
 }
 
-/// What the journal writes of every call of one write-back (pipelines.md D1238).
+/// What the journal writes of every call of one write-back (connectors.md D1238).
 struct Out<'a> {
     db: &'a DatabaseConnection,
     org_id: i64,

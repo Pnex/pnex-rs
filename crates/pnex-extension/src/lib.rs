@@ -10,6 +10,7 @@
 //! The planning rules ([`due_missions`], [`next_run`]) are plain Rust,
 //! tested natively; the browser parts only build for wasm32.
 
+pub use pnex_core::urlencode;
 use std::collections::{BTreeMap, BTreeSet};
 
 use pnex_core::browser_agent::{self as ba, AssignedMission};
@@ -37,19 +38,6 @@ pub struct Creds {
     pub name: String,
     pub token: String,
     pub encryption_key: String,
-}
-
-/// Form/query encoding (RFC 3986 unreserved kept).
-pub fn urlencode(input: &str) -> String {
-    input
-        .bytes()
-        .map(|b| match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                (b as char).to_string()
-            }
-            _ => format!("%{b:02X}"),
-        })
-        .collect()
 }
 
 /// Server base without trailing slash; `None` unless http(s).

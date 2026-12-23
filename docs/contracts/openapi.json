@@ -16783,7 +16783,7 @@
         "type": "string"
       },
       "LabStats": {
-        "description": "Counts of a dataset and the warnings shown before a training (§4.6.2,\nindicative floors: never blocking).",
+        "description": "Counts of a dataset and the warnings shown before a training (vision.md §3.8,\nindicative floors: never blocking).",
         "properties": {
           "annotated": {
             "minimum": 0,
@@ -16842,7 +16842,7 @@
         "type": "object"
       },
       "LabSuggestRequest": {
-        "description": "`POST /api/v1/lab/images/{id}/suggest` — pre-annotation with a model\nof the registry (§4.6.1 step 4): proposals only, nothing is written.",
+        "description": "`POST /api/v1/lab/images/{id}/suggest` — pre-annotation with a model\nof the registry (D201): proposals only, nothing is written.",
         "properties": {
           "min_score": {
             "description": "Overrides the model threshold when > 0.",
@@ -17727,7 +17727,7 @@
           },
           "lifecycle": {
             "$ref": "#/components/schemas/Lifecycle",
-            "description": "Where it is in its life (ontology.md D1447); always written, so an absent one means\n\"unchanged\" in an update (`lifecycle::keep_stored`)."
+            "description": "Where it is in its life (ontology-evolution.md D1447); always written, so an absent one means\n\"unchanged\" in an update (`lifecycle::keep_stored`)."
           },
           "member_only": {
             "description": "A judgement only a member writes, from a case that holds the\nsource: never an import, a service or the assistant\n(markets-research.md D742, a market move attributed to a cause).",
@@ -17748,7 +17748,7 @@
             "type": "boolean"
           },
           "path": {
-            "description": "A composed link (ontology.md D1451): the links it crosses, from a `from_types` object\nto a `to_types` one. Computed at read, never written.",
+            "description": "A composed link (ontology-evolution.md D1451): the links it crosses, from a `from_types` object\nto a `to_types` one. Computed at read, never written.",
             "items": {
               "$ref": "#/components/schemas/Hop"
             },
@@ -23017,7 +23017,7 @@
             "type": "array"
           },
           "clues": {
-            "description": "What says that two objects of this type are one real entity, or are not\n(ontology.md D1405): read by the flow node `identity_match`.",
+            "description": "What says that two objects of this type are one real entity, or are not\n(ontology-identity.md D1405): read by the flow node `identity_match`.",
             "items": {
               "$ref": "#/components/schemas/Clue"
             },
@@ -23059,7 +23059,7 @@
           },
           "lifecycle": {
             "$ref": "#/components/schemas/Lifecycle",
-            "description": "Where it is in its life (ontology.md D1447); always written, so an absent one means\n\"unchanged\" in an update (`lifecycle::keep_stored`)."
+            "description": "Where it is in its life (ontology-evolution.md D1447); always written, so an absent one means\n\"unchanged\" in an update (`lifecycle::keep_stored`)."
           },
           "may_be_contained_in": {
             "description": "Types this one may be contained in; `None` = never contained."
@@ -23211,7 +23211,7 @@
       "ObjectView": {
         "properties": {
           "composed": {
-            "description": "Composed links on an object read (ontology.md D1451): the objects each one reaches\nthrough objects the reader sees.",
+            "description": "Composed links on an object read (ontology-evolution.md D1451): the objects each one reaches\nthrough objects the reader sees.",
             "items": {
               "$ref": "#/components/schemas/ComposedLinks"
             },
@@ -23225,7 +23225,7 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/DerivedValue"
             },
-            "description": "Derived values (ontology.md D1444), computed with the rights of the reader: every one\non an object read, those asked by `derived` in a query.",
+            "description": "Derived values (ontology-evolution.md D1444), computed with the rights of the reader: every one\non an object read, those asked by `derived` in a query.",
             "propertyNames": {
               "type": "string"
             },
@@ -23520,7 +23520,7 @@
             ]
           },
           "object_set": {
-            "description": "Key of an object set of the org (ontology.md D1441): only its objects,\nread with the caller's rights. Everything else here narrows it further.",
+            "description": "Key of an object set of the org (ontology-evolution.md D1441): only its objects,\nread with the caller's rights. Everything else here narrows it further.",
             "type": [
               "string",
               "null"
@@ -33504,7 +33504,7 @@
         "type": "object"
       },
       "PipelineState": {
-        "description": "What a pipeline is doing now (pipelines.md §3.15, D1076).",
+        "description": "What a pipeline is doing now (pipeline-observation.md §3.15, D1076).",
         "enum": [
           "due",
           "running",
@@ -34322,7 +34322,7 @@
             "type": "array"
           },
           "moves": {
-            "description": "The real process (ontology.md D1450): every change of state the trace kept, beside\nthe declared transitions never seen. Most frequent first.",
+            "description": "The real process (ontology-evolution.md D1450): every change of state the trace kept, beside\nthe declared transitions never seen. Most frequent first.",
             "items": {
               "$ref": "#/components/schemas/ProcessMove"
             },
@@ -34669,10 +34669,10 @@
               },
               "lifecycle": {
                 "$ref": "#/components/schemas/Lifecycle",
-                "description": "Where it is in its life (ontology.md D1447); always written (`lifecycle::keep_stored`)."
+                "description": "Where it is in its life (ontology-evolution.md D1447); always written (`lifecycle::keep_stored`)."
               },
               "many": {
-                "description": "A list of values of its kind (ontology.md D1445): text, number, date, enum or url.\nThe order is kept and a value appears once.",
+                "description": "A list of values of its kind (ontology-evolution.md D1445): text, number, date, enum or url.\nThe order is kept and a value appears once.",
                 "type": "boolean"
               },
               "name": {
@@ -36317,7 +36317,7 @@
           },
           "paging": {
             "$ref": "#/components/schemas/QueryPaging",
-            "description": "How this service pages, for the named queries that declare no paging\n(pipelines.md D1234). No parameter here."
+            "description": "How this service pages, for the named queries that declare no paging\n(connectors.md D1234). No parameter here."
           },
           "scope": {
             "type": "string"
@@ -37097,7 +37097,7 @@
             "type": "string"
           },
           "object_set": {
-            "description": "Key of an object set of the org: only its objects (ontology.md D1441).",
+            "description": "Key of an object set of the org: only its objects (ontology-evolution.md D1441).",
             "type": [
               "string",
               "null"
@@ -44714,7 +44714,7 @@
         "type": "object"
       },
       "WebhookSettings": {
-        "description": "How the sender of a webhook signs its calls (pipelines.md D795): HMAC-SHA256 of\nthe body, or of `<timestamp>.<body>` when a timestamp header is named, with the\nconnector's secret, hex encoded after `signature_prefix`.",
+        "description": "How the sender of a webhook signs its calls (connectors.md D795): HMAC-SHA256 of\nthe body, or of `<timestamp>.<body>` when a timestamp header is named, with the\nconnector's secret, hex encoded after `signature_prefix`.",
         "properties": {
           "series": {
             "$ref": "#/components/schemas/WebhookSeries",
@@ -74600,7 +74600,7 @@
     },
     "/api/v1/external-calls": {
       "get": {
-        "description": "One line per call that left the org for an outside system, from a flow, a pipeline, a test or a write-back, the latest first, for 90 days (pipelines.md D1238). It never holds a value, a row nor an address. Filtered by period, caller, connector, collection, request, read or write and result (D1293). Requires `external-calls:read`. Paginated (`limit`/`offset`).",
+        "description": "One line per call that left the org for an outside system, from a flow, a pipeline, a test or a write-back, the latest first, for 90 days (connectors.md D1238). It never holds a value, a row nor an address. Filtered by period, caller, connector, collection, request, read or write and result (D1293). Requires `external-calls:read`. Paginated (`limit`/`offset`).",
         "operationId": "external_calls_list",
         "parameters": [
           {
@@ -96925,7 +96925,7 @@
     },
     "/api/v1/named-request-collections": {
       "get": {
-        "description": "The collections of the org, empty ones included, then one per installed pack that ships requests (pipelines.md D1290). Each says how many requests it holds, the connectors that serve it and the flows that play it. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `search` on the name.",
+        "description": "The collections of the org, empty ones included, then one per installed pack that ships requests (connectors.md D1290). Each says how many requests it holds, the connectors that serve it and the flows that play it. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `search` on the name.",
         "operationId": "named_request_collections_list",
         "parameters": [
           {
@@ -97297,7 +97297,7 @@
     },
     "/api/v1/named-requests": {
       "get": {
-        "description": "The requests the org saved and those of its installed packs, on a connector or on the tables of the org (no `connector`), by folder then name (pipelines.md D1160, D1233, D1240). A pack's request has `pack` and no `version`: it follows its pack. `flows` counts the flows whose latest version plays it. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `collection` (D1290), `label` (D218, the requests of the org only) and `search`.",
+        "description": "The requests the org saved and those of its installed packs, on a connector or on the tables of the org (no `connector`), by folder then name (connectors.md D1160, D1233, pipelines.md D1240). A pack's request has `pack` and no `version`: it follows its pack. `flows` counts the flows whose latest version plays it. Requires `named-requests:run`. Paginated (`limit`/`offset`), filtered by `collection` (D1290), `label` (D218, the requests of the org only) and `search`.",
         "operationId": "named_requests_list",
         "parameters": [
           {

@@ -204,14 +204,14 @@ pub struct PropertyDef {
     /// identifier's `value` by its `kind`); other values are only trimmed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub normalize_by: Option<NormalizeBy>,
-    /// Where it is in its life (ontology.md D1447); always written (`lifecycle::keep_stored`).
+    /// Where it is in its life (ontology-evolution.md D1447); always written (`lifecycle::keep_stored`).
     #[serde(default)]
     pub lifecycle: super::lifecycle::Lifecycle,
     /// The named constraint it follows (D1446): its kind and normalized form are copied
     /// from it when the pack is read.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub constraint: Option<String>,
-    /// A list of values of its kind (ontology.md D1445): text, number, date, enum or url.
+    /// A list of values of its kind (ontology-evolution.md D1445): text, number, date, enum or url.
     /// The order is kept and a value appears once.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub many: bool,

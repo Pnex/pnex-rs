@@ -1,4 +1,4 @@
-//! Saved filters and object sets (ontology.md D1440, D1441): who sees, changes and inherits
+//! Saved filters and object sets (ontology-evolution.md D1440, D1441): who sees, changes and inherits
 //! one, and that sharing a query never shows an object the reader may not see.
 //!
 //! Needs PostgreSQL (TEST_DATABASE_URL), database emptied between tests.

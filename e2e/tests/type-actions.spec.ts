@@ -1,4 +1,4 @@
-// The actions of a type (ontology.md D1438): declared on the type page, refused with the
+// The actions of a type (ontology-evolution.md D1438): declared on the type page, refused with the
 // message of their condition, run by a person, or asked by a machine and accepted.
 import { expect, test } from '../src/fixtures.ts';
 import { BASE_URL } from '../src/env.ts';

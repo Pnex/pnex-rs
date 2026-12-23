@@ -345,39 +345,6 @@ async fn upsert_position(
     Ok(())
 }
 
-/// Manual position (POC/tests — admin PUT endpoint).
-pub async fn set_manual(
-    db: &DatabaseConnection,
-    org_id: i64,
-    device_id: &str,
-    latitude: f64,
-    longitude: f64,
-    positioned_at: DateTimeWithTimeZone,
-) -> Result<(), VizWriteError> {
-    validate_lat(latitude)?;
-    validate_lon(longitude)?;
-    let device = find_device(db, org_id, device_id)
-        .await
-        .map_err(|_| VizWriteError::Db)?
-        .ok_or(VizWriteError::DeviceUnknown)?;
-    upsert_position(
-        db,
-        org_id,
-        device.id,
-        device_id,
-        latitude,
-        longitude,
-        None,
-        None,
-        None,
-        None,
-        "manual",
-        positioned_at,
-    )
-    .await
-    .map_err(|_| VizWriteError::Db)
-}
-
 /// Latest position of each of the org's devices (live map layer).
 pub async fn list_positions(
     db: &DatabaseConnection,

@@ -1340,7 +1340,7 @@ fn SuggestionView(
     }
 }
 
-/// Pre-annotation: a model of the registry proposes boxes (§4.6.1 step 4).
+/// Pre-annotation: a model of the registry proposes boxes (D201).
 #[component]
 fn SuggestBar(
     models: Vec<(String, String)>,
@@ -1535,7 +1535,7 @@ fn split_of(v: &str) -> LabSplit {
 
 /// "Ready to train?": one line per class with a tick once it has enough
 /// pictures, then the first advice in sight and the others on demand
-/// (§4.6.2, indicative floors: never blocking).
+/// (vision.md §3.8, indicative floors: never blocking).
 #[component]
 fn StatsPanel(classes: Vec<String>, stats: lab::LabStats) -> Element {
     let rows: Vec<(u32, String, usize)> = classes

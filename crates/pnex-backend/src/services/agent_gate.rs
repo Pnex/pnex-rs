@@ -409,6 +409,7 @@ async fn start_validation(
 /// writers (a flow, an agent, an AI client) only file them: this hands them over, on any
 /// server, and takes back those a stopped server left.
 pub async fn hand_waiting(ctx: &AppContext) -> Result<(), DbErr> {
+    take_back_ended(&ctx.db).await?;
     let rows = ctx
         .db
         .query_all_raw(stmt(
@@ -429,6 +430,31 @@ pub async fn hand_waiting(ctx: &AppContext) -> Result<(), DbErr> {
         // One failure leaves the others: this one is taken back later.
         if let Err(e) = hand_change(ctx, org_id, id, &validator).await {
             tracing::warn!(proposal = %id, error = %e, "not handed to its validator");
+        }
+    }
+    Ok(())
+}
+
+/// The requests whose validation run is over without an answer: stopped by a person, expired
+/// in the queue or lost with its server, it never reached [`run_ended`]. A person decides.
+async fn take_back_ended(db: &DatabaseConnection) -> Result<(), DbErr> {
+    let ended = db
+        .query_all_raw(stmt(
+            "SELECT p.id, p.org_id FROM proposals p \
+             JOIN agent_runs r ON r.org_id = p.org_id AND r.id::text = p.validation->>'run_id' \
+             JOIN runner_jobs j ON j.id = r.job_id \
+             WHERE p.status = 'proposed' AND p.approval->0->'who'->>'kind' = 'agent' \
+               AND j.finished_at < now() - interval '2 minutes' \
+               AND NOT EXISTS (SELECT 1 FROM proposal_approvals a \
+                 WHERE a.proposal_id = p.id AND a.agent_id IS NOT NULL) \
+             LIMIT 100",
+            vec![],
+        ))
+        .await?;
+    for r in ended {
+        let id: Uuid = r.try_get("", "id")?;
+        if let Err(e) = to_human(db, r.try_get("", "org_id")?, id).await {
+            tracing::warn!(proposal = %id, error = %e, "not handed to a person");
         }
     }
     Ok(())

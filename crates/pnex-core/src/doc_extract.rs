@@ -455,12 +455,19 @@ mod extract {
     fn sheets(bytes: &[u8], limits: &Limits) -> Result<ExtractedDoc, ExtractError> {
         use calamine::Reader;
         zip_guard(bytes, limits)?;
-        let mut book = calamine::open_workbook_auto_from_rs(Cursor::new(bytes))
-            .map_err(|_| ExtractError::Malformed)?;
+        let limit = |e| match e {
+            crate::import_read::ReadError::TooLarge(_) => ExtractError::TooLarge,
+            crate::import_read::ReadError::Malformed => ExtractError::Malformed,
+        };
+        let mut book = crate::import_read::open_book(bytes).map_err(limit)?;
         let mut sections = Vec::new();
         for (i, name) in book.sheet_names().into_iter().enumerate() {
-            let Ok(range) = book.worksheet_range(&name) else {
-                continue;
+            let range = match crate::import_read::sheet_range(&mut book, &name) {
+                Ok(range) => range,
+                Err(crate::import_read::ReadError::TooLarge(_)) => {
+                    return Err(ExtractError::TooLarge)
+                }
+                Err(_) => continue,
             };
             let mut text = String::new();
             for row in range.rows() {

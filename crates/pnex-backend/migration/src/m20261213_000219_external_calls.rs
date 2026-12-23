@@ -1,4 +1,4 @@
-//! The journal of the calls to outside systems (pipelines.md D1238), and the purge of the
+//! The journal of the calls to outside systems (connectors.md D1238), and the purge of the
 //! labels of a deleted named request (`m20261015_000022_label_purge`).
 
 use sea_orm_migration::prelude::*;

@@ -1,4 +1,4 @@
-//! Table compaction (pipelines.md §3.17, D1116–D1118). The small files of a
+//! Table compaction (large-volume.md §3.17, D1116–D1118). The small files of a
 //! Table are rewritten by the pipeline worker as fewer files, sorted by the
 //! Table's key, holding the same rows: an Iceberg `replace`. The `data_builds`
 //! tick plans one and commits it once its jobs end; nothing downstream sees it.

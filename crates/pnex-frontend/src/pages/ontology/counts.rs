@@ -1,5 +1,5 @@
 //! How many objects of the query hold each value of a property, as bars that filter it
-//! (ontology.md D1441).
+//! (ontology-evolution.md D1441).
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;

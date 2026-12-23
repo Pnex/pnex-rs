@@ -4,7 +4,7 @@
 |---|---|
 | **Statut** | NB1 en cours (2026-12-18) : le worker, les routes et la page sont codés. Le §7 dit ce qui reste. D1314, D1316, D1317, D1322, D1323 et D1346 à D1348 sont des choix de Shan. Les autres décisions sont proposées. |
 | **Remplace** | D559 (JupyterHub en déploiement séparé, lot OP7 d'`operational-platform.md`) et le poste d'analyse proposé le 2026-12-07 (`docs/journal/data-ui-2026-12-07.md`) |
-| **Repose sur** | `analysis.md` (D825–D828), `pipelines.md` (Tables Iceberg D1311–D1313, lignage D574 et D1089, Starlark D940), `flow-engine.md` (enfant Starlark D1101), `media.md` (bibliothèque D21), `vision.md` (registre D81–D104, entraînement D204), `governance.md` (marquages D798–D802), `decision-models.md` (D1207–D1219), `proposals.md` (D1135) |
+| **Repose sur** | `analysis.md` (D825–D828), `pipelines.md` (lignage D574, Starlark D940), `large-volume.md` (Tables Iceberg D1311–D1313), `pipeline-observation.md` (lignage D1089), `flow-engine.md` (enfant Starlark D1101), `media.md` (bibliothèque D21), `vision.md` (registre D81–D104, entraînement D204), `governance.md` (marquages D798–D802), `decision-models.md` (D1207–D1219), `proposals.md` (D1135) |
 
 ## 1. Résumé
 

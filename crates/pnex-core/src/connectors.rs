@@ -22,7 +22,7 @@ pub const ALLOWED_HOSTS_MAX: usize = 100;
 pub enum ConnectorKind {
     #[default]
     Postgres,
-    /// An HTTP API read with GET (pipelines.md D793).
+    /// An HTTP API read with GET (connectors.md D793).
     Rest,
     /// Calls an outside system sends, signed, kept until an import reads them (D795).
     Webhook,
@@ -93,7 +93,7 @@ pub struct RestSettings {
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub headers: std::collections::BTreeMap<String, String>,
     /// How this service pages, for the named queries that declare no paging
-    /// (pipelines.md D1234). No parameter here.
+    /// (connectors.md D1234). No parameter here.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub paging: Option<crate::named_query::QueryPaging>,
 }
@@ -129,7 +129,7 @@ fn root() -> String {
     "/".into()
 }
 
-/// How the sender of a webhook signs its calls (pipelines.md D795): HMAC-SHA256 of
+/// How the sender of a webhook signs its calls (connectors.md D795): HMAC-SHA256 of
 /// the body, or of `<timestamp>.<body>` when a timestamp header is named, with the
 /// connector's secret, hex encoded after `signature_prefix`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -445,7 +445,7 @@ fn default_tls() -> bool {
     true
 }
 
-/// A connector a pack ships (pipelines.md D1232), created at install when the org has
+/// A connector a pack ships (connectors.md D1232), created at install when the org has
 /// none of that name. It has no field for a secret, and an unknown field is refused.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -569,7 +569,7 @@ pub fn egress_policy(
 /// Placeholder of the cursor in a SQL query, replaced by a literal the source quotes.
 pub const CURSOR_PLACEHOLDER: &str = "{{cursor}}";
 
-/// An incremental read (pipelines.md D794).
+/// An incremental read (connectors.md D794).
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, schemars::JsonSchema)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct CursorSpec {

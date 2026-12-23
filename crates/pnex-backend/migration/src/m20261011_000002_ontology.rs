@@ -1,5 +1,5 @@
 //! Ontology core of 0.2.0 (docs/architecture/ontology.md D176–D191,
-//! annex A2): universal object identity, org object and link types,
+//! ontology-graph-storage.md annex A2): universal object identity, org object and link types,
 //! temporal typed links, installed packs.
 //!
 //! Identity is kept by the database itself: a generic trigger gives every

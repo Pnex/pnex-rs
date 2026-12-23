@@ -479,7 +479,7 @@ pub(crate) async fn masking(ctx: &AppContext, org: &OrgContext) -> onto::Result<
 }
 
 /// [`masking`] for the response `v`: it knows which of the objects `v` names are out of the
-/// caller's rows (ontology.md D1442).
+/// caller's rows (ontology-evolution.md D1442).
 pub(crate) async fn masking_for<T: serde::Serialize + ?Sized>(
     ctx: &AppContext,
     org: &OrgContext,
@@ -501,7 +501,7 @@ pub(crate) struct Masking(pub Redaction, pub onto::OrgSchema);
 
 /// A write on an object the caller may not read would overwrite what it never saw
 /// (governance.md D801): `Some` is the refusal to send. One out of the caller's rows does
-/// not exist for them (ontology.md D1442).
+/// not exist for them (ontology-evolution.md D1442).
 pub(crate) async fn hidden_object(
     ctx: &AppContext,
     org: &OrgContext,

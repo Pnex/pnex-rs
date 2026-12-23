@@ -64,12 +64,12 @@ pub enum ProposalKind {
     /// `exception`, `rejected` and `diff`. The test cases of the rule proved it; a person
     /// with `detections:write` accepts it.
     DetectionException,
-    /// An action with declared writes a machine wants run (ontology.md D1438): `target_id`
+    /// An action with declared writes a machine wants run (ontology-evolution.md D1438): `target_id`
     /// is the object, `values` hold `action`, `params` and `definition` (digest of the
     /// action read). Accepting runs the whole action with the rights of the person who
     /// decides; never accepted by an org rule.
     ActionRun,
-    /// A change of an object type a machine wants (ontology.md D1510): `type_key` is the
+    /// A change of an object type a machine wants (ontology-evolution.md D1510): `type_key` is the
     /// type, `values` hold `def`, `conversions` and `plan` (fingerprint read by who asked).
     /// The plan is computed again when a person with `ontology.schema:write` decides; never
     /// accepted by an org rule.

@@ -290,14 +290,7 @@ pub async fn unlinked(
     if title.chars().count() < MIN_NAME_CHARS {
         return Ok(Vec::new());
     }
-    let mut pattern = String::from("%");
-    for c in title.chars() {
-        if matches!(c, '\\' | '%' | '_') {
-            pattern.push('\\');
-        }
-        pattern.push(c);
-    }
-    pattern.push('%');
+    let pattern = format!("%{}%", pnex_core::fold::escape_like(title));
     let rows = PageRow::find_by_statement(stmt(
         "SELECT d.id, d.title, d.updated_at FROM docs d \
          WHERE d.org_id = $1 AND d.id <> $2 AND d.object_id <> ALL($5) AND d.id IN ( \

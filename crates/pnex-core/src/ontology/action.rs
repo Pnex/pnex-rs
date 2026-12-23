@@ -34,7 +34,7 @@ pub struct ActionEvent {
     /// Display name of the invoking user.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub by: Option<String>,
-    /// The interface that declares the action, if one does (ontology.md D1443).
+    /// The interface that declares the action, if one does (ontology-evolution.md D1443).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub interface: String,
     pub ts_ms: i64,

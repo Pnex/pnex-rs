@@ -18,6 +18,7 @@ pub mod documents;
 pub mod html;
 pub mod robots;
 
+pub(crate) use crate::services::media::sha256_hex;
 use std::collections::{HashSet, VecDeque};
 use std::time::Duration;
 
@@ -184,14 +185,6 @@ pub struct CrawlRef<'a> {
     pub site: &'a str,
     pub params: &'a CrawlSiteParams,
     pub relevance: &'a Relevance,
-}
-
-pub(crate) fn sha256_hex(data: &[u8]) -> String {
-    use sha2::Digest;
-    sha2::Sha256::digest(data)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
 }
 
 /// Records one page in the registry; a relevant page new or changed keeps

@@ -1,4 +1,4 @@
-//! Raw files (pipelines.md §3.18, D1297, D1309): the bytes of a source go to
+//! Raw files (large-volume.md §3.18, D1297, D1309): the bytes of a source go to
 //! the object store as they come, in parts, never decoded nor written to the
 //! local disk. A collection cut by the network or a restart goes on from the
 //! last part kept, when the source allows it.

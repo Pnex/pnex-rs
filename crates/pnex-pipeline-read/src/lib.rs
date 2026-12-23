@@ -1,4 +1,4 @@
-//! Format readers of the `read` step (pipelines.md §3.18, D939, D1299): a
+//! Format readers of the `read` step (large-volume.md §3.18, D1299, pipelines.md D939): a
 //! file into typed rows, batch after batch. A reader knows no source and
 //! keeps no file. Runs in the pipeline worker, on blocking threads.
 

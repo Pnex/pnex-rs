@@ -1,4 +1,4 @@
-//! Reading the records of one entity follows `same_as` links only (ontology.md D1404): without
+//! Reading the records of one entity follows `same_as` links only (ontology-identity.md D1404): without
 //! these indexes, each record reads all of its links to find them.
 
 use sea_orm_migration::prelude::*;

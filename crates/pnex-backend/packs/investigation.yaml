@@ -36,7 +36,7 @@
 # Since 3.2.0 `member_of`, `employs`, `published_by`, `appears_in`, `located_at` say which end gathers the other in the Story
 # view of a case (`bundle`, cases.md D1130).
 # Since 3.3.0 types, links and the fields whose name can mislead carry a definition (ontology.md D1220).
-# Since 3.4.0 an identity document, a vehicle and a name borne are objects (ontology.md D1406):
+# Since 3.4.0 an identity document, a vehicle and a name borne are objects (ontology-identity.md D1406):
 # dated, sourced and shared between records. They replace the free text `aliases` of a person.
 # `clues` says what makes two records one entity (D1405); the flows "same person" and "same
 # organization" read them and propose, a person decides.

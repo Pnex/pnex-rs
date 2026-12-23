@@ -1,27 +1,24 @@
-//! Readers of import sources (partners.md D301): hostile input, read
-//! with caps (§5): zip bombs refused from the central directory and the
-//! inflate itself capped, XML without DTD or entities and with a bounded
-//! depth, sheets cut at the row cap. Each reader yields the records the
-//! mapping plans (`ontology::import`).
+//! Readers of outside files (partners.md D301): hostile input, read with
+//! caps (§5): zip bombs refused from the central directory, XML without DTD
+//! or entities and with a bounded depth, sheets of a bounded number of cells.
 
 use std::io::{Cursor, Read};
 
 use serde_json::{Map, Value};
 
-use crate::ontology::import::{json_rows, parse_csv, table_rows, Mapping, SourceFormat, ROWS_MAX};
-
 /// Decompressed size of a source (zip content, xlsx parts).
 pub const UNZIPPED_MAX: u64 = 200 * 1024 * 1024;
 const ZIP_ENTRIES_MAX: usize = 10_000;
 const XML_DEPTH_MAX: usize = 32;
+/// Cells of the rectangle a sheet spans. The reader fills all of it, empty cells
+/// too: a file of a few KB can span billions.
+const CELLS_MAX: usize = 10_000_000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReadError {
     /// Not the expected format, or broken.
     Malformed,
     TooLarge(Limit),
-    /// The format cannot be told (no mapping format, no known extension).
-    UnknownFormat,
 }
 
 /// The limit a source went over: `what` (`rows`, `bytes`, `entries`,
@@ -48,7 +45,7 @@ impl Limit {
     }
 }
 
-fn zip_guard(bytes: &[u8]) -> Result<zip::ZipArchive<Cursor<&[u8]>>, ReadError> {
+fn zip_guard(bytes: &[u8]) -> Result<(), ReadError> {
     let mut z = zip::ZipArchive::new(Cursor::new(bytes)).map_err(|_| ReadError::Malformed)?;
     if z.len() > ZIP_ENTRIES_MAX {
         return Err(Limit::of("entries", z.len(), ZIP_ENTRIES_MAX));
@@ -61,36 +58,7 @@ fn zip_guard(bytes: &[u8]) -> Result<zip::ZipArchive<Cursor<&[u8]>>, ReadError> 
     if total > UNZIPPED_MAX {
         return Err(Limit::of("bytes", total as usize, UNZIPPED_MAX as usize));
     }
-    Ok(z)
-}
-
-/// The first file of a zip whose extension gives a format (or `want`).
-fn unzip(bytes: &[u8], want: Option<SourceFormat>) -> Result<(Vec<u8>, SourceFormat), ReadError> {
-    let mut z = zip_guard(bytes)?;
-    for i in 0..z.len() {
-        let f = z.by_index(i).map_err(|_| ReadError::Malformed)?;
-        let Some(fmt) = f.name().ok().and_then(|n| SourceFormat::of_name(&n)) else {
-            continue;
-        };
-        if f.is_dir() || want.is_some_and(|w| w != fmt) {
-            continue;
-        }
-        let mut out = Vec::new();
-        // The declared size can lie: cap the actual inflate too.
-        f.take(UNZIPPED_MAX + 1)
-            .read_to_end(&mut out)
-            .map_err(|_| ReadError::Malformed)?;
-        if out.len() as u64 > UNZIPPED_MAX {
-            return Err(Limit::of("bytes", out.len(), UNZIPPED_MAX as usize));
-        }
-        return Ok((out, fmt));
-    }
-    Err(ReadError::UnknownFormat)
-}
-
-/// The CSV file of a zip, under the same caps as an import's source.
-pub fn unzip_csv(bytes: &[u8]) -> Result<Vec<u8>, ReadError> {
-    unzip(bytes, Some(SourceFormat::Csv)).map(|(b, _)| b)
+    Ok(())
 }
 
 /// A raw LZMA stream (`.lzma`, as Dukascopy's `.bi5`), capped at
@@ -132,51 +100,124 @@ pub fn text_of(bytes: &[u8]) -> String {
     }
 }
 
-/// Records of a source. `name` (file name or URL path) gives the format
-/// when the mapping does not.
-pub fn read_records(bytes: &[u8], name: &str, m: &Mapping) -> Result<Vec<Value>, ReadError> {
-    let mut fmt = m.format.or_else(|| SourceFormat::of_name(name));
-    let owned;
-    let mut bytes = bytes;
-    let is_zip = bytes.starts_with(b"PK\x03\x04");
-    if is_zip && fmt != Some(SourceFormat::Xlsx) {
-        let (inner, f) = unzip(bytes, fmt)?;
-        owned = inner;
-        bytes = &owned;
-        fmt = Some(f);
-    }
-    let rows = match fmt.ok_or(ReadError::UnknownFormat)? {
-        SourceFormat::Csv => table_rows(parse_csv(&text_of(bytes), m.delimiter)),
-        SourceFormat::Xlsx => sheet_rows(bytes)?,
-        SourceFormat::Json => {
-            let doc: Value = serde_json::from_slice(bytes).map_err(|_| ReadError::Malformed)?;
-            json_rows(&doc, &m.rows).ok_or(ReadError::Malformed)?
-        }
-        SourceFormat::Xml => xml_rows(bytes, &m.rows)?,
-    };
-    if rows.len() > ROWS_MAX {
-        return Err(Limit::of("rows", rows.len(), ROWS_MAX));
-    }
-    Ok(rows)
-}
-
 fn cell(c: &calamine::Data) -> String {
     use calamine::Data;
     match c {
         Data::Empty | Data::Error(_) => String::new(),
         Data::Float(f) if f.fract() == 0.0 && f.abs() < 1e15 => format!("{}", *f as i64),
-        Data::DateTime(d) => {
-            let serial = d.as_f64();
-            let day = chrono::NaiveDate::from_ymd_opt(1899, 12, 30).and_then(|o| {
-                o.checked_add_days(chrono::Days::new(serial.floor().max(0.0) as u64))
-            });
-            match day {
-                Some(day) => day.format("%Y-%m-%d").to_string(),
-                None => String::new(),
-            }
-        }
+        Data::DateTime(d) => date_cell(d.as_f64(), d.is_duration()),
         other => other.to_string(),
     }
+}
+
+/// `YYYY-MM-DD`, with `THH:MM:SS` when it has a time; the time alone of a duration
+/// or of a cell without a day.
+fn date_cell(serial: f64, duration: bool) -> String {
+    let secs = (serial.max(0.0) * 86_400.0).round() as u64;
+    let (day, time) = (secs / 86_400, secs % 86_400);
+    let (h, m, s) = (time / 3600, time / 60 % 60, time % 60);
+    if duration || (day == 0 && time > 0) {
+        return format!("{:02}:{m:02}:{s:02}", day * 24 + h);
+    }
+    let date = chrono::NaiveDate::from_ymd_opt(1899, 12, 30)
+        .and_then(|o| o.checked_add_days(chrono::Days::new(day)));
+    match date {
+        Some(d) if time > 0 => format!("{d}T{h:02}:{m:02}:{s:02}"),
+        Some(d) => d.to_string(),
+        None => String::new(),
+    }
+}
+
+type Book<'a> = calamine::Sheets<Cursor<&'a [u8]>>;
+
+/// A workbook, its zip already checked. An OpenDocument one is expanded when it
+/// opens: its cells are counted before.
+pub(crate) fn open_book(bytes: &[u8]) -> Result<Book<'_>, ReadError> {
+    let mut zip = zip::ZipArchive::new(Cursor::new(bytes)).map_err(|_| ReadError::Malformed)?;
+    if let (true, Ok(xml)) = (
+        zip.index_for_name("mimetype").is_some(),
+        zip.by_name("content.xml"),
+    ) {
+        ods_cells(std::io::BufReader::new(xml.take(UNZIPPED_MAX)))?;
+    }
+    calamine::open_workbook_auto_from_rs(Cursor::new(bytes)).map_err(|_| ReadError::Malformed)
+}
+
+/// Refuses a table of an OpenDocument file that spans too many cells. The empty
+/// rows and cells an editor repeats up to the edge do not count.
+fn ods_cells(from: impl std::io::BufRead) -> Result<(), ReadError> {
+    use quick_xml::events::Event;
+    let mut xml = quick_xml::Reader::from_reader(from);
+    let mut buf = Vec::new();
+    let (mut row, mut rows, mut col, mut cols) = (0usize, 1usize, 0usize, 0usize);
+    loop {
+        buf.clear();
+        let e = match xml.read_event_into(&mut buf) {
+            Ok(Event::Start(e) | Event::Empty(e)) => e,
+            Ok(Event::Eof) => return Ok(()),
+            Ok(_) => continue,
+            Err(_) => return Err(ReadError::Malformed),
+        };
+        let (mut repeat, mut full) = (1usize, false);
+        for a in e.attributes().flatten() {
+            match a.key.local_name().as_ref() {
+                "number-rows-repeated" | "number-columns-repeated" => {
+                    repeat = a.value.parse().map_err(|_| ReadError::Malformed)?;
+                }
+                "value-type" | "formula" => full = true,
+                _ => {}
+            }
+        }
+        match e.local_name().as_ref() {
+            "table" => (row, rows, col, cols) = (0, 1, 0, 0),
+            "table-row" => {
+                row = row.saturating_add(rows);
+                (rows, col) = (repeat, 0);
+            }
+            "table-cell" | "covered-table-cell" => {
+                col = col.saturating_add(repeat);
+                if full {
+                    cols = cols.max(col);
+                    span(row.saturating_add(rows), cols)?;
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+fn span(rows: usize, cols: usize) -> Result<(), ReadError> {
+    match rows.saturating_mul(cols) {
+        n if n > CELLS_MAX => Err(Limit::of("cells", n, CELLS_MAX)),
+        _ => Ok(()),
+    }
+}
+
+/// The cells of one sheet, once their rectangle is known to fit.
+pub(crate) fn sheet_range(
+    book: &mut Book<'_>,
+    name: &str,
+) -> Result<calamine::Range<calamine::Data>, ReadError> {
+    use calamine::Reader;
+    macro_rules! check {
+        ($b:expr) => {
+            if let Ok(mut cells) = $b.worksheet_cells_reader(name) {
+                let (mut rows, mut cols) = (0, 0);
+                while let Some(c) = cells.next_cell().map_err(|_| ReadError::Malformed)? {
+                    let (r, c) = c.get_position();
+                    (rows, cols) = (rows.max(r as usize + 1), cols.max(c as usize + 1));
+                    span(rows, cols)?;
+                }
+            }
+        };
+    }
+    match book {
+        calamine::Sheets::Xlsx(b) => check!(b),
+        calamine::Sheets::Xlsb(b) => check!(b),
+        // 65 536 rows of 256 at most, or counted when it opened.
+        calamine::Sheets::Xls(_) | calamine::Sheets::Ods(_) => {}
+    }
+    book.worksheet_range(name).map_err(|_| ReadError::Malformed)
 }
 
 /// Every row of one sheet as text cells (a pipeline's `read` of a
@@ -188,8 +229,7 @@ pub fn sheet_table(
 ) -> Result<Option<Vec<Vec<String>>>, ReadError> {
     use calamine::Reader;
     zip_guard(bytes)?;
-    let mut book = calamine::open_workbook_auto_from_rs(Cursor::new(bytes))
-        .map_err(|_| ReadError::Malformed)?;
+    let mut book = open_book(bytes)?;
     let names = book.sheet_names();
     let name = match sheet {
         None => names.first().cloned(),
@@ -201,33 +241,10 @@ pub fn sheet_table(
     let Some(name) = name else {
         return Ok(None);
     };
-    let range = book
-        .worksheet_range(&name)
-        .map_err(|_| ReadError::Malformed)?;
+    let range = sheet_range(&mut book, &name)?;
     Ok(Some(
         range.rows().map(|r| r.iter().map(cell).collect()).collect(),
     ))
-}
-
-/// The first sheet, its first row as headers.
-fn sheet_rows(bytes: &[u8]) -> Result<Vec<Value>, ReadError> {
-    use calamine::Reader;
-    zip_guard(bytes)?;
-    let mut book = calamine::open_workbook_auto_from_rs(Cursor::new(bytes))
-        .map_err(|_| ReadError::Malformed)?;
-    let Some(first) = book.sheet_names().into_iter().next() else {
-        return Ok(Vec::new());
-    };
-    let range = book
-        .worksheet_range(&first)
-        .map_err(|_| ReadError::Malformed)?;
-    let table: Vec<Vec<String>> = range
-        .rows()
-        .take(ROWS_MAX + 2)
-        .map(|r| r.iter().map(cell).collect())
-        .filter(|r: &Vec<String>| r.iter().any(|c| !c.is_empty()))
-        .collect();
-    Ok(table_rows(table))
 }
 
 /// Says how many bytes a [`Held`] reader may still give: what a parser keeps
@@ -357,24 +374,11 @@ impl<R: std::io::Read> std::io::Read for Utf8<R> {
     }
 }
 
-/// XML → JSON-like records: an element is an object of its attributes
-/// (`@name`) and children (repeated ones as arrays), or its text when it
-/// has neither. `path` names the record elements from the root
-/// (`root/item`; the root alone when empty).
-pub fn xml_rows(bytes: &[u8], path: &str) -> Result<Vec<Value>, ReadError> {
-    let mut rows = Vec::new();
-    xml_each(bytes, path, usize::MAX, |v| {
-        if rows.len() >= ROWS_MAX {
-            return Err(Limit::of("rows", rows.len() + 1, ROWS_MAX));
-        }
-        rows.push(v);
-        Ok(())
-    })?;
-    Ok(rows)
-}
-
-/// The records of [`xml_rows`], one at a time: the memory holds one of them, of
-/// `max` bytes at most.
+/// XML → JSON-like records, one at a time: the memory holds one of them, of
+/// `max` bytes at most. An element is an object of its attributes (`@name`) and
+/// children (repeated ones as arrays), or its text when it has neither. `path`
+/// names the record elements from the root (`root/item`; the root alone when
+/// empty).
 pub fn xml_each<E: From<ReadError>>(
     from: impl std::io::Read,
     path: &str,
@@ -521,18 +525,19 @@ mod tests {
     use serde_json::json;
     use std::io::Write;
 
-    fn mapping(format: Option<SourceFormat>, rows: &str) -> Mapping {
-        crate::ontology::import::from_value(json!({
-            "key": "m", "name": "m", "rows": rows,
-            "format": format, "objects": []
-        }))
-        .unwrap()
+    fn xml_rows(xml: &str, path: &str) -> Result<Vec<Value>, ReadError> {
+        let mut rows = Vec::new();
+        xml_each(xml.as_bytes(), path, usize::MAX, |v| {
+            rows.push(v);
+            Ok::<_, ReadError>(())
+        })?;
+        Ok(rows)
     }
 
     #[test]
     fn xml_records_by_path() {
         let xml = r#"<?xml version="1.0"?><fiches><fiche id="1"><code>RNCP1</code><t>A &amp; B &#233;</t><certificateurs><c>A</c><c>B</c></certificateurs></fiche><fiche id="2"><code>RS2</code></fiche></fiches>"#;
-        let rows = read_records(xml.as_bytes(), "x.xml", &mapping(None, "fiches/fiche")).unwrap();
+        let rows = xml_rows(xml, "fiches/fiche").unwrap();
         assert_eq!(rows.len(), 2);
         assert_eq!(rows[0]["@id"], json!("1"));
         assert_eq!(rows[0]["code"], json!("RNCP1"));
@@ -567,24 +572,11 @@ mod tests {
     #[test]
     fn xml_with_a_dtd_is_refused() {
         let xml = r#"<?xml version="1.0"?><!DOCTYPE a [<!ENTITY x SYSTEM "file:///etc/passwd">]><a>&x;</a>"#;
-        assert_eq!(
-            read_records(xml.as_bytes(), "x.xml", &mapping(None, "")),
-            Err(ReadError::Malformed)
-        );
+        assert_eq!(xml_rows(xml, ""), Err(ReadError::Malformed));
     }
 
     #[test]
-    fn zipped_csv_is_read_and_bombs_refused() {
-        let mut w = zip::ZipWriter::new(Cursor::new(Vec::new()));
-        w.start_file("readme.txt.md", zip::write::SimpleFileOptions::default())
-            .unwrap();
-        w.write_all(b"ignored").unwrap();
-        w.start_file("data.csv", zip::write::SimpleFileOptions::default())
-            .unwrap();
-        w.write_all("siret;nom\n1;Été\n".as_bytes()).unwrap();
-        let bytes = w.finish().unwrap().into_inner();
-        let rows = read_records(&bytes, "export.zip", &mapping(None, "")).unwrap();
-        assert_eq!(rows, vec![json!({"siret": "1", "nom": "Été"})]);
+    fn a_zip_bomb_is_refused() {
         // Declared sizes over the cap: refused before any inflate.
         let mut w = zip::ZipWriter::new(Cursor::new(Vec::new()));
         let opts = zip::write::SimpleFileOptions::default().large_file(true);
@@ -594,7 +586,7 @@ mod tests {
             w.write_all(&chunk).unwrap();
         }
         let bomb = w.finish().unwrap().into_inner();
-        match read_records(&bomb, "b.zip", &mapping(None, "")) {
+        match zip_guard(&bomb) {
             Err(ReadError::TooLarge(l)) => {
                 assert_eq!((l.what, l.max), ("bytes", UNZIPPED_MAX));
                 assert_eq!(l.args()["max"], UNZIPPED_MAX);
@@ -604,9 +596,23 @@ mod tests {
         }
     }
 
-    #[test]
-    fn xlsx_first_sheet_is_read_and_garbage_refused() {
-        let parts = [
+    fn zipped(parts: &[(&str, &str)]) -> Vec<u8> {
+        let mut w = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        for (name, body) in parts {
+            w.start_file(*name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            w.write_all(body.as_bytes()).unwrap();
+        }
+        w.finish().unwrap().into_inner()
+    }
+
+    /// A workbook of one sheet with these rows.
+    fn xlsx(rows: &str) -> Vec<u8> {
+        let sheet = format!(
+            r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>{rows}</sheetData></worksheet>"#
+        );
+        let styles = r#"<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cellXfs count="2"><xf numFmtId="0"/><xf numFmtId="22"/></cellXfs></styleSheet>"#;
+        zipped(&[
             (
                 "[Content_Types].xml",
                 r#"<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>"#,
@@ -623,37 +629,71 @@ mod tests {
                 "xl/_rels/workbook.xml.rels",
                 r#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
             ),
-            (
-                "xl/worksheets/sheet1.xml",
-                r#"<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>siret</t></is></c><c r="B1" t="inlineStr"><is><t>nom</t></is></c></row><row r="2"><c r="A2"><v>12</v></c><c r="B2" t="inlineStr"><is><t>Été</t></is></c></row></sheetData></worksheet>"#,
-            ),
-        ];
-        let mut w = zip::ZipWriter::new(Cursor::new(Vec::new()));
-        for (name, body) in parts {
-            w.start_file(name, zip::write::SimpleFileOptions::default())
-                .unwrap();
-            w.write_all(body.as_bytes()).unwrap();
-        }
-        let bytes = w.finish().unwrap().into_inner();
-        let rows = read_records(&bytes, "a.xlsx", &mapping(None, "")).unwrap();
-        assert_eq!(rows, vec![json!({"siret": "12", "nom": "Été"})]);
-        // An OLE2 header with a junk body: an error, never a panic.
-        let mut ole = b"\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1".to_vec();
-        ole.extend(vec![0xFF; 4096]);
-        assert!(read_records(&ole, "a.xlsx", &mapping(None, "")).is_err());
+            ("xl/styles.xml", styles),
+            ("xl/worksheets/sheet1.xml", &sheet),
+        ])
     }
 
     #[test]
-    fn latin1_csv_and_json_path() {
-        let rows = read_records(b"nom\nB\xe9ziers\n", "a.csv", &mapping(None, "")).unwrap();
-        assert_eq!(rows[0]["nom"], json!("Béziers"));
-        let doc = br#"{"results": [{"siren": "1"}, {"siren": "2"}], "page": 1}"#;
-        let rows = read_records(doc, "api", &mapping(Some(SourceFormat::Json), "results")).unwrap();
-        assert_eq!(rows.len(), 2);
-        assert_eq!(
-            read_records(b"x", "noext", &mapping(None, "")),
-            Err(ReadError::UnknownFormat)
+    fn a_sheet_is_read_and_garbage_refused() {
+        let bytes = xlsx(
+            r#"<row r="1"><c r="A1" t="inlineStr"><is><t>siret</t></is></c></row><row r="2"><c r="A2"><v>12</v></c><c r="B2" t="inlineStr"><is><t>Été</t></is></c></row>"#,
         );
+        let table = sheet_table(&bytes, None).unwrap().unwrap();
+        assert_eq!(table, [["siret", ""], ["12", "Été"]]);
+        assert_eq!(sheet_table(&bytes, Some("none")), Ok(None));
+        // An OLE2 header with a junk body: an error, never a panic.
+        let mut ole = b"\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1".to_vec();
+        ole.extend(vec![0xFF; 4096]);
+        assert!(sheet_table(&ole, None).is_err());
+    }
+
+    #[test]
+    fn a_date_cell_keeps_its_time() {
+        assert_eq!(date_cell(46024.0, false), "2026-01-02");
+        assert_eq!(date_cell(46024.604166666664, false), "2026-01-02T14:30:00");
+        assert_eq!(date_cell(0.604166666664, false), "14:30:00");
+        assert_eq!(date_cell(1.25, true), "30:00:00");
+        let bytes = xlsx(r#"<row r="1"><c r="A1" s="1"><v>46024.604166666664</v></c></row>"#);
+        let table = sheet_table(&bytes, None).unwrap().unwrap();
+        assert_eq!(table, [["2026-01-02T14:30:00"]]);
+    }
+
+    /// The two corners of a sheet: a few KB, billions of cells once filled.
+    #[test]
+    fn a_sheet_that_spans_too_many_cells_is_refused() {
+        let wide = xlsx(
+            r#"<row r="1"><c r="A1"><v>1</v></c></row><row r="6000"><c r="XFD6000"><v>1</v></c></row>"#,
+        );
+        let refused = sheet_table(&wide, None).unwrap_err();
+        assert!(matches!(refused, ReadError::TooLarge(l) if l.what == "cells"));
+
+        let ods = |rows: &str| {
+            let body = format!(
+                r#"<office:document-content xmlns:office="o" xmlns:table="t"><office:body><office:spreadsheet><table:table table:name="S">{rows}</table:table></office:spreadsheet></office:body></office:document-content>"#
+            );
+            zipped(&[
+                ("mimetype", "application/vnd.oasis.opendocument.spreadsheet"),
+                ("content.xml", &body),
+                ("META-INF/manifest.xml", "<manifest/>"),
+            ])
+        };
+        let cell = r#"<table:table-cell office:value-type="float" office:value="1" table:number-columns-repeated="16000"/>"#;
+        let bomb = ods(&format!(
+            r#"<table:table-row table:number-rows-repeated="1000000">{cell}</table:table-row>"#
+        ));
+        let refused = sheet_table(&bomb, None).unwrap_err();
+        assert!(matches!(refused, ReadError::TooLarge(l) if l.what == "cells"));
+        // The empty end an editor writes up to the edge of the sheet.
+        let usual = ods(
+            r#"<table:table-row><table:table-cell office:value-type="float" office:value="1"/><table:table-cell table:number-columns-repeated="16383"/></table:table-row><table:table-row table:number-rows-repeated="1048575"><table:table-cell table:number-columns-repeated="16384"/></table:table-row>"#,
+        );
+        assert_eq!(sheet_table(&usual, None).unwrap().unwrap(), [["1"]]);
+    }
+
+    #[test]
+    fn a_text_that_is_not_utf8_reads_as_latin1() {
+        assert_eq!(text_of(b"B\xe9ziers"), "Béziers");
     }
 
     #[test]

@@ -33,7 +33,7 @@ fn blank() -> InlineRequest {
     }
 }
 
-/// Form of the `named_request` node (pipelines.md D1165, D1237): a saved request picked in
+/// Form of the `named_request` node (connectors.md D1165, D1237): a saved request picked in
 /// the same tree as the page, or one written here, then the values each message gives.
 #[component]
 pub(super) fn NamedRequestForm(
@@ -376,7 +376,7 @@ enum Row {
 /// Requests a search shows at most: more words narrow it.
 const FOUND_MAX: i64 = 30;
 
-/// The saved request of the node (pipelines.md D1290, D1291): searched in the box, no
+/// The saved request of the node (connectors.md D1290, D1291): searched in the box, no
 /// dialog, then the instance it goes to.
 #[component]
 fn Saved(

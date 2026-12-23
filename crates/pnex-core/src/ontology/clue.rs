@@ -1,4 +1,4 @@
-//! Clues that two objects of one type are one real entity (ontology.md D1405). A type
+//! Clues that two objects of one type are one real entity (ontology-identity.md D1405). A type
 //! declares them; the engine knows no trade. serde-only, wasm32-safe.
 
 use serde::{Deserialize, Serialize};

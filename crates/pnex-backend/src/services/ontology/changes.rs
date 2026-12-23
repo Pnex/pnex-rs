@@ -25,9 +25,7 @@ use serde_json::Value;
 use tokio::sync::mpsc;
 
 use crate::services::flow_events;
-use crate::services::openobserve::{
-    ensure_org_credentials, provisioned_credentials, Client, OpenobserveSettings,
-};
+use crate::services::openobserve::{ensure_org_credentials, provisioned_credentials, Client};
 
 pub const OBJECT_CHANGES_STREAM: &str = "object_changes";
 /// One row per change of a property with a history (crm.md
@@ -275,10 +273,6 @@ fn dropped() {
     }
 }
 
-fn client(ctx: &AppContext) -> Option<Client> {
-    OpenobserveSettings::from_config(&ctx.config).map(|s| Client::new(&s))
-}
-
 /// The flow event of a change (operational-platform.md D998): `None` for what
 /// a flow does not follow (an action invocation).
 pub fn event_of(c: &Change, at_us: i64) -> Option<OntologyEvent> {
@@ -460,7 +454,7 @@ async fn publish_events(ctx: &AppContext, batch: &[Queued]) {
 /// Sends a batch, one request per org.
 async fn record(ctx: &AppContext, batch: Vec<Queued>) {
     publish_events(ctx, &batch).await;
-    let Some(client) = client(ctx) else {
+    let Some(client) = Client::of(ctx) else {
         tracing::debug!(
             "openobserve is not configured, {} change(s) dropped",
             batch.len()
@@ -651,7 +645,7 @@ pub async fn history(
     let end = chrono::Utc::now().timestamp_micros();
     Ok(history_of(
         &ctx.db,
-        client(ctx).as_ref(),
+        Client::of(ctx).as_ref(),
         org_id,
         &[object_id.to_string()],
         end - WINDOW_US,

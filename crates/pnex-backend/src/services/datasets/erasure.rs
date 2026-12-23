@@ -271,6 +271,9 @@ pub async fn erase_pass(db: &DatabaseConnection, store: &S3Store) -> Result<usiz
                    SELECT 1 FROM pipeline_jobs j WHERE j.org_id = e.org_id AND j.state = 'running' \
                    AND j.heartbeat_at > now() - interval '{DEAD_AFTER_MINUTES} minutes') \
                  AND NOT EXISTS ( \
+                   SELECT 1 FROM pipeline_runs r WHERE r.org_id = e.org_id AND r.state = 'running' \
+                   AND r.heartbeat_at > now() - interval '{DEAD_AFTER_MINUTES} minutes') \
+                 AND NOT EXISTS ( \
                    SELECT 1 FROM dataset_transactions t WHERE t.dataset_id = e.dataset_id \
                    AND t.state = 'open' \
                    AND t.heartbeat_at > now() - interval '{DEAD_AFTER_MINUTES} minutes')"

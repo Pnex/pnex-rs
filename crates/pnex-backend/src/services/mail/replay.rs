@@ -99,10 +99,7 @@ pub async fn replay(
     let like = |s: &str| {
         format!(
             "%{}%",
-            pnex_core::fold::fold(s)
-                .replace('\\', "\\\\")
-                .replace('%', "\\%")
-                .replace('_', "\\_")
+            pnex_core::fold::escape_like(&pnex_core::fold::fold(s))
         )
     };
     if !cfg.from_contains.is_empty() {

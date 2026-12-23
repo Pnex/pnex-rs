@@ -1,4 +1,4 @@
-//! `pipeline_ask` flow nodes on the server side (pipelines.md D999, D1379).
+//! `pipeline_ask` flow nodes on the server side (pipelines.md D999, connectors.md D1379).
 //!
 //! The flow runtime runs user code and is not trusted: the pipeline and the
 //! daily ceiling come from the *deployed* node, the request gives rows only.

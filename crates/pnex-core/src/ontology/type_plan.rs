@@ -1,4 +1,4 @@
-//! What a change of an object type does before it is written (ontology.md D1510): the stored
+//! What a change of an object type does before it is written (ontology-evolution.md D1510): the stored
 //! values, and what reads or writes the type. Pure and deterministic, no LLM.
 
 use std::collections::{BTreeMap, BTreeSet};

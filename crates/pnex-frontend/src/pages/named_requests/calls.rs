@@ -1,4 +1,4 @@
-//! The journal of the calls to outside systems (pipelines.md D1238, D1293): who called
+//! The journal of the calls to outside systems (connectors.md D1238, D1293): who called
 //! what, and how it ended, filtered by period, caller, connector, collection, request,
 //! action and result. Never a value nor an address.
 
@@ -130,16 +130,7 @@ pub(super) fn Calls(
             api::named_requests::calls(&f, 1, 0).await.map(|p| p.count)
         }
     });
-    let flows = use_resource(|| async {
-        let only = api::flows::FlowFilters {
-            limit: Some(200),
-            ..Default::default()
-        };
-        api::flows::list(&only)
-            .await
-            .map(|p| p.results)
-            .unwrap_or_default()
-    });
+    let flows = use_resource(|| async { api::flows::list_all().await.unwrap_or_default() });
     let requests = use_resource(move || {
         let c = filter().collection;
         async move {

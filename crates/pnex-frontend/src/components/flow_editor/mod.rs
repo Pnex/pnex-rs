@@ -30,14 +30,14 @@ use pnex_core::{FlowGraph, FlowVersionDetail, FlowViolation};
 use crate::api;
 use crate::components::confirm::ConfirmDialog;
 use crate::components::editor_shell::{
-    Chip, EditorShell, InspectorPanel, PalettePopover, StatusTone,
+    Chip, ConflictDialog, EditorShell, InspectorPanel, PalettePopover, StatusTone,
 };
 use crate::components::icons;
 use crate::components::modal::Modal;
 pub(crate) mod cx;
 
 use crate::components::gerbe::Gerbe;
-use crate::components::ui::{BTN_DANGER_SOLID, BTN_PRIMARY_SM, BTN_SECONDARY, BTN_SECONDARY_SM};
+use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM};
 use cx::{EditorCx, Interaction, RuntimeAction};
 
 /// Editor mounted by the `/flows` page — orchestration: loading, save,
@@ -542,26 +542,11 @@ pub fn FlowEditor(
 
         // ─── Modals ───
         if let Some(description) = conflict() {
-            Modal {
-                title: t!("flows-conflict-title"),
-                max_width: "max-w-md".to_string(),
+            ConflictDialog {
+                description,
+                on_reload: move |_| conflict_reload(()),
+                on_overwrite: conflict_overwrite,
                 on_close: move |_| conflict.set(None),
-                div { class: "space-y-4",
-                    p { class: "text-sm text-gray-600", {description.clone()} }
-                    p { class: "text-sm text-gray-600", {t!("flows-conflict-message")} }
-                    div { class: "flex flex-col gap-2 pt-2",
-                        button {
-                            class: BTN_SECONDARY,
-                            onclick: move |_| conflict_reload(()),
-                            {t!("flows-conflict-reload")}
-                        }
-                        button {
-                            class: BTN_DANGER_SOLID,
-                            onclick: conflict_overwrite,
-                            {t!("flows-conflict-overwrite")}
-                        }
-                    }
-                }
             }
         }
         if let Some(secret) = callback_key() {

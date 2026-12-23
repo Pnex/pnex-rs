@@ -789,6 +789,173 @@ async fn a_run_as_its_service_account_only_proposes() {
         };
         assert_eq!(paths(&env.alice).await, vec!["/api/v1/x/jobs", "/api/v1/x/readers"]);
         assert_eq!(paths(&env.bob).await, vec!["/api/v1/x/jobs"]);
+
+        // A link the outside system moved: the account neither closes it nor opens another.
+        ok("/api/v1/ontology/link-types", json!({"key": "next", "name": "Next",
+            "from_types": ["job"], "to_types": ["job"]})).await;
+        let mut ids = Vec::new();
+        for r in ["B1", "B2", "B3"] {
+            let job = json!({"type_key": "job", "title": r, "properties": {"ref": r}});
+            ids.push(ok("/api/v1/ontology/objects", job).await["id"].clone());
+        }
+        let join = async |route: &str, run_as: Option<&str>, target: &Value| {
+            let mut input = exposed(route, "async", 5, json!({}), "l");
+            if let Some(a) = run_as {
+                input["config"]["run_as"] = json!(a);
+            }
+            let flow = deployed(&env.db, org, route, json!([input,
+                {"id": "l", "kind": "link_upsert", "config": {"link_type": "next", "link_key": "@external:erp"}},
+                {"id": "out", "kind": "api_out"}])).await;
+            let rt = Runtime { server: &server, org, flow };
+            let (s, run, _) = call(&server, "GET", &format!("/api/v1/x/{route}"), &env.alice, org, None, None).await;
+            assert_eq!(s, 202, "{run}");
+            rt.post("ontology/link", json!({"node": rt.node("l", run["id"].as_str()), "source_id": ids[0],
+                "target_id": target, "link_external_id": "L-1"})).await
+        };
+        let (s, link) = join("links", None, &ids[1]).await;
+        assert_eq!(s, 200, "{link}");
+        let (s, e) = join("moves", Some("service_account:jobs-api"), &ids[2]).await;
+        assert_eq!(s, 403, "{e}");
+        let (s, l) = join("again", None, &ids[1]).await;
+        assert_eq!((s, &l["id"]), (200, &link["id"]), "still the open one");
+    })
+    .await;
+}
+
+/// What a write of an exposed flow answers, and what it leaves, stay within what the caller
+/// of the run may read (business-automation.md D1422).
+#[tokio::test]
+#[serial]
+async fn a_write_of_a_run_stays_within_the_rights_of_its_caller() {
+    with_app(|server, env| async move {
+        let org = org_of(&server, &env.alice).await;
+        common::join_org(&server, &env.alice, &env.bob, org, "bob@example.com", "member").await;
+        let (_, bob, _) = call(&server, "GET", "/api/v1/user-info", &env.bob, 0, None, None).await;
+        let ok = async |method: &str, path: &str, body: Value| {
+            let (s, r, _) = call(&server, method, path, &env.alice, org, Some(body), None).await;
+            assert!((200..300).contains(&s), "{path}: {s} {r}");
+            r
+        };
+        let secret = json!("sensitive");
+        ok("POST", "/api/v1/ontology/types", json!({"def": {"key": "job", "name": "Job", "properties": [
+            {"key": "ref", "kind": "text"}, {"key": "iban", "kind": "text", "classification": secret},
+            {"key": "region", "kind": "enum", "values": ["north", "south"]}]}})).await;
+        ok("POST", "/api/v1/ontology/link-types", json!({"key": "next", "name": "Next",
+            "from_types": ["job"], "to_types": ["job"], "attributes": [
+                {"key": "cost", "kind": "text", "classification": secret}]})).await;
+        let attributes = format!("/api/v1/iam/members/{}/attributes", bob["id"]);
+        ok("PUT", &attributes, json!({"attributes": {"area": ["north"]}})).await;
+        ok("PUT", "/api/v1/iam/row-policies/job", json!({"property": "region", "attribute": "area"})).await;
+        let link = |id: &str, close: bool| json!({"id": id, "kind": "link_upsert", "config": {
+            "link_type": "next", "link_key": "@external:erp", "close": close}});
+        let flow = deployed(&env.db, org, "jobs", json!([
+            exposed("jobs", "async", 5, json!({}), "w"),
+            {"id": "w", "kind": "object_upsert", "config": {"object_type": "job", "key": "ref"}},
+            link("open", false), link("close", true), {"id": "out", "kind": "api_out"}])).await;
+        let rt = Runtime { server: &server, org, flow };
+        let run_of = async |token: &str| {
+            let (s, run, _) = call(&server, "GET", "/api/v1/x/jobs", token, org, None, None).await;
+            assert_eq!(s, 202, "{run}");
+            run["id"].as_str().unwrap().to_string()
+        };
+        let (alice, bob) = (run_of(&env.alice).await, run_of(&env.bob).await);
+        let write = async |run: &str, r: &str, region: &str| {
+            rt.post("ontology/upsert", json!({"node": rt.node("w", Some(run)), "title": r,
+                "properties": {"ref": r, "region": region, "iban": "FR76"}})).await
+        };
+        let mut ids = Vec::new();
+        for (run, r, region) in [(&alice, "s1", "south"), (&alice, "s2", "south"), (&bob, "n1", "north"), (&bob, "n2", "north")] {
+            let (s, a) = write(run, r, region).await;
+            assert_eq!(s, 200, "{a}");
+            // The owner reads the value, a member does not.
+            assert_eq!(a["object"]["properties"].get("iban").is_some(), run == &alice, "{a}");
+            ids.push(a["object"]["id"].clone());
+        }
+        // Neither made out of their rows, nor sent out of them.
+        for r in ["new", "n1"] {
+            let (s, e) = write(&bob, r, "south").await;
+            assert_eq!(s, 400, "{e}");
+        }
+
+        let join = async |run: &str, node: &str, ends: [&Value; 2], id: &str| {
+            rt.post("ontology/link", json!({"node": rt.node(node, Some(run)), "source_id": ends[0],
+                "target_id": ends[1], "link_external_id": id, "attributes": {"cost": "9"}})).await
+        };
+        let (s, l) = join(&alice, "open", [&ids[0], &ids[1]], "L-1").await;
+        assert_eq!((s, &l["attributes"]["cost"]), (200, &json!("9")), "{l}");
+        let (s, l) = join(&bob, "open", [&ids[2], &ids[3]], "L-2").await;
+        assert_eq!((s, l["attributes"].get("cost")), (200, None), "{l}");
+        // The identity names a link between objects they do not see.
+        for node in ["close", "open"] {
+            let (s, e) = join(&bob, node, [&ids[2], &ids[3]], "L-1").await;
+            assert_eq!(s, 404, "{e}");
+        }
+        let (s, _) = join(&alice, "close", [&ids[0], &ids[1]], "L-1").await;
+        assert_eq!(s, 200, "still open");
+    })
+    .await;
+}
+
+/// A change asked for again answers the decision it has; a caller hears each state, and an
+/// ended run does not stay for good (business-automation.md D1424, D1425).
+#[tokio::test]
+#[serial]
+async fn a_run_follows_the_decision_already_made_and_is_purged() {
+    use pnex_backend::services::flow_runs;
+    with_app(|server, env| async move {
+        let org = org_of(&server, &env.alice).await;
+        let api = async |method: &str, path: &str, body: Option<Value>| {
+            let (s, r, _) = call(&server, method, path, &env.alice, org, body, None).await;
+            assert!((200..300).contains(&s), "{path}: {s} {r}");
+            r
+        };
+        let def = json!({"key": "job", "name": "Job", "properties": [{"key": "ref", "kind": "text"}]});
+        api("POST", "/api/v1/ontology/types", Some(json!({"def": def}))).await;
+        let flow = deployed(&env.db, org, "jobs", json!([
+            exposed("jobs", "async", 5, json!({}), "w"),
+            {"id": "w", "kind": "object_upsert", "config": {"object_type": "job", "key": "ref", "propose": true}},
+            {"id": "out", "kind": "api_out"}])).await;
+        let rt = Runtime { server: &server, org, flow };
+        // A new run that asks for job `r`: its id and its state after.
+        let ask = async |r: &str| {
+            let run = api("GET", "/api/v1/x/jobs", None).await["id"].as_str().unwrap().to_string();
+            let (s, a) = rt.post("ontology/upsert", json!({"node": rt.node("w", Some(&run)), "title": r,
+                "properties": {"ref": r}})).await;
+            assert_eq!(s, 200, "{a}");
+            let state = api("GET", &format!("/api/v1/runs/{run}"), None).await;
+            (run, state, a["proposal_id"].clone())
+        };
+        let decide = async |p: &Value, d: &str| {
+            let path = format!("/api/v1/proposals/{}/decision", p.as_str().unwrap());
+            api("POST", &path, Some(json!({"decision": d}))).await
+        };
+        let (_, first, p) = ask("A").await;
+        let (second, again, same) = ask("A").await;
+        assert_eq!((&first["status"], &again["status"]), (&json!("waiting_human"), &json!("waiting_human")));
+        assert_eq!(p, same);
+        // Its caller was not there while it waited: the end is told all the same.
+        let tries = async |sql: &str| {
+            env.db.execute_unprepared(&format!("UPDATE flow_runs SET {sql} WHERE id = '{second}'")).await.unwrap()
+        };
+        tries("callback_url = 'http://127.0.0.1:9/', callback_attempts = 8").await;
+        assert_eq!(flow_runs::send_callbacks(&env.db, &env.ring).await.unwrap(), 0);
+        decide(&p, "reject").await;
+        let count = async |of: &str| {
+            let sql = format!("SELECT count(*) AS n FROM flow_runs WHERE {of}");
+            let row = env.db.query_one_raw(sea_orm::Statement::from_string(sea_orm::DatabaseBackend::Postgres, sql));
+            row.await.unwrap().unwrap().try_get::<i64>("", "n").unwrap()
+        };
+        assert_eq!(count(&format!("id = '{second}' AND callback_attempts = 0")).await, 1);
+        let (_, refused, _) = ask("A").await;
+        assert_eq!((&refused["status"], &refused["error"]), (&json!("failed"), &json!("proposal rejected")));
+
+        // Ended for longer than the retention: gone, and the others stay.
+        tries("finished_at = now() - interval '91 days'").await;
+        assert_eq!(flow_runs::purge(&env.db).await.unwrap(), 1);
+        // A run that names an erased person goes with them.
+        env.db.execute_unprepared("UPDATE flow_runs SET input = '{\"mail\": \"Ann@example.com\"}'").await.unwrap();
+        flow_runs::forget(&env.db, org, vec!["ann@example.com".into()]).await.unwrap();
+        assert_eq!(count("true").await, 0);
     })
     .await;
 }

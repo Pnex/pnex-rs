@@ -1,4 +1,4 @@
-//! Row policies of the object types (ontology.md D1442): which objects a member reads,
+//! Row policies of the object types (ontology-evolution.md D1442): which objects a member reads,
 //! by an attribute an admin gave them. Org from the principal (R1), permissions applied
 //! by `OrgContext` (R2).
 

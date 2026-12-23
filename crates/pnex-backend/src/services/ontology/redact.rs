@@ -32,7 +32,7 @@ pub struct Redaction {
     /// Objects carrying a marking the caller is not cleared for (governance.md
     /// D801): masked whole, title and every property.
     pub objects: Option<Arc<HashSet<String>>>,
-    /// Types whose rows the caller reads in part (ontology.md D1442).
+    /// Types whose rows the caller reads in part (ontology-evolution.md D1442).
     pub rows: Option<Arc<Vec<RowRule>>>,
     /// Among the objects of a response, those out of the caller's rows
     /// ([`Self::for_response`]): they leave it, with their links.

@@ -4,7 +4,7 @@
 |---|---|
 | **Roadmap** | P2.49, décision #30 |
 | **Statut** | Lots DC0 et LG0 codés le 2026-12-12 (§7). Le reste est proposé. D1189, D1199 et D1200 sont des choix de Shan (2026-12-12). D1190 (responsable) et D1206 aussi. Shan a délégué le choix de D1222, D1230 et D1231 (2026-12-12). Les autres attendent sa relecture, dont D1221 et D1229 (codées) et D1223–D1228. |
-| **Repose sur** | `pipelines.md` (Tables, lignage, contrôles, connecteurs), `ontology.md` (D176–D190, D369), `governance.md` (OP3), `proposals.md`, `analysis.md` (règles), `doc-search.md` (P2) |
+| **Repose sur** | `pipelines.md` (Tables, lignage, contrôles), `connectors.md`, `ontology.md` (D176–D190), `ontology-identity.md` (D369), `governance.md` (OP3), `proposals.md`, `analysis.md` (règles), `doc-search.md` (P2) |
 | **Benchmark** | `docs/journal/bench/data-catalog.md`, `docs/journal/bench/openlineage.md` |
 
 ## 1. Résumé
@@ -62,13 +62,13 @@ Le pack `data_catalog` porte tout le métier : description, glossaire, domaines,
 
 Un marquage vit sur la Table, jamais sur son objet. Le marquage posé depuis la fiche de l'objet s'écrit donc sur la Table. Le responsable d'une Table ne reçoit aucun droit de plus.
 
-**Équipe de PneX et structure de l'entreprise.** Les deux peuvent porter le même nom, mais elles restent séparées.
+**Équipe de PNeX et structure de l'entreprise.** Les deux peuvent porter le même nom, mais elles restent séparées.
 
 | | Équipe (`iam.md` D286) | Unité organisationnelle (`org_unit`) |
 |---|---|---|
 | Lieu | Page Accès | Ontologie, pack `org_structure` |
 | Question | Qui a le droit de faire quoi ? | Qui travaille où, et répond de quoi ? |
-| Membres | Membres de l'org PneX | Personnes, même sans compte PneX |
+| Membres | Membres de l'org PNeX | Personnes, même sans compte PNeX |
 | Donne des droits | Oui | Jamais |
 
 Une équipe peut nommer l'unité à laquelle elle correspond (`iam_teams.unit_id`). Seule une personne avec `iam:write` pose ce lien. Il ne donne aucun droit et ne copie aucun membre.
@@ -258,7 +258,7 @@ stateDiagram-v2
 Choix de Shan, 2026-12-12. Une Table devient un type natif. Un catalogue à part, en tables SQL dédiées, est écarté : il referait les liens, l'historique, les propositions et les droits.
 
 ### D1190 — Un pack générique `data_catalog` porte le métier
-Glossaire, domaines, produits, contrats, incidents, certification et responsables sont des types, des liens et des propriétés de ce pack. Ses états sont des transitions déclarées (D1062). Un responsable est une personne ou une unité organisationnelle (choix de Shan, 2026-12-12). Une équipe de PneX sert aux accès : elle n'entre pas dans l'ontologie (§3.1). Le pack `org_structure` porte les unités, car d'autres domaines que le catalogue en ont besoin.
+Glossaire, domaines, produits, contrats, incidents, certification et responsables sont des types, des liens et des propriétés de ce pack. Ses états sont des transitions déclarées (D1062). Un responsable est une personne ou une unité organisationnelle (choix de Shan, 2026-12-12). Une équipe de PNeX sert aux accès : elle n'entre pas dans l'ontologie (§3.1). Le pack `org_structure` porte les unités, car d'autres domaines que le catalogue en ont besoin.
 
 ### D1191 — Une colonne devient un objet à la première description
 Le schéma reste dans la Table. L'objet « colonne » a pour clé la Table et le nom de la colonne. Une colonne renommée à la source est une nouvelle colonne.
