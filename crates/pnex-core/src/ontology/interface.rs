@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use super::action_write::{ActionCondition, ActionWrite};
-use super::schema::{self, FieldError};
+use super::schema::{self, FieldError, PropertyKind};
 use super::{ActionDef, Names, ObjectTypeDef, PropertyDef};
 use crate::err_codes::{FIELD_INVALID, FIELD_REQUIRED};
 
@@ -74,10 +74,18 @@ pub fn resolve(def: &mut ObjectTypeDef, known: &[InterfaceDef]) -> Result<(), St
         let mut fields = BTreeMap::new();
         for f in &iface.fields {
             let prop = said.get(&f.key).unwrap_or(&f.key);
+            // A state field (D1443) lists its values: the type's enum has each of them.
+            let has_values = |p: &PropertyDef| match (&f.kind, &p.kind) {
+                (PropertyKind::Enum { values: want }, PropertyKind::Enum { values }) => {
+                    want.iter().all(|v| values.contains(v))
+                }
+                _ => true,
+            };
             let fits = def.properties.iter().any(|p| {
                 &p.key == prop
                     && std::mem::discriminant(&p.kind) == std::mem::discriminant(&f.kind)
                     && p.many == f.many
+                    && has_values(p)
             });
             if !fits {
                 return Err(format!(
@@ -189,6 +197,27 @@ mod tests {
         assert!(resolve(&mut pump(no_field), &known).is_err());
         let missing = pump(json!({ "asset": { "serial": "nowhere" } }));
         assert_eq!(check(&missing).unwrap_err().0, "implements.asset.serial");
+    }
+
+    #[test]
+    fn a_state_field_needs_each_of_its_values_on_the_type() {
+        let known = [iface(json!({ "key": "running", "name": "Running",
+            "fields": [{ "key": "state", "kind": "enum", "values": ["in_service", "stopped"] }] }))];
+        let typed = |values: serde_json::Value| -> ObjectTypeDef {
+            serde_json::from_value(json!({ "key": "pump", "name": "Pump",
+                "implements": { "running": { "state": "status" } },
+                "properties": [{ "key": "status", "kind": "enum", "values": values }] }))
+            .unwrap()
+        };
+        assert!(resolve(
+            &mut typed(json!(["in_service", "stopped", "scrapped"])),
+            &known
+        )
+        .is_ok());
+        assert!(
+            resolve(&mut typed(json!(["in_service"])), &known).is_err(),
+            "stopped missing"
+        );
     }
 
     #[test]

@@ -264,7 +264,7 @@ Un pack déclare une interface (choix de Shan, 2026-12-22). Un type en porte plu
 
 État : la requête et les bouts d'un lien sont codés. Un pack déclare `interfaces` : une clé, un nom, `extends` et des champs `fields` (une clé et une sorte chacun). Un type déclare `implements` : pour chaque interface, la propriété qui remplit un champ. Sans correspondance, la propriété a la clé du champ. À la lecture du pack, le serveur complète `implements` avec les interfaces étendues. Il refuse un champ sans propriété de même sorte et de même `many`, une interface inconnue ou une clé d'interface égale à une clé de type. Seul un pack écrit `implements` : un type écrit à la main garde la valeur stockée (`def.implements` invalide sinon). Une requête nomme `interface`. Un filtre sur un champ lit, pour chaque type, la propriété qui le remplit. Un bout de lien `from_types` ou `to_types` accepte une clé d'interface. Premier cas : `installed_equipment` (maintenance 1.16.0), porté par `machine`, `pump`, `controller` et `compressor`.
 
-Un nœud `ontology_trigger` peut suivre une interface. Il reçoit alors les événements de chaque type qui la porte, et `properties` nomme les champs de l'interface. Chaque événement emporte la correspondance des interfaces suivies (`implements`), et le serveur la retire avant la livraison au flow. `states` exige un type.
+Un nœud `ontology_trigger` peut suivre une interface. Il reçoit alors les événements de chaque type qui la porte, et `properties` nomme les champs de l'interface. Chaque événement emporte la correspondance des interfaces suivies (`implements`), et le serveur la retire avant la livraison au flow.
 
 Une interface peut déclarer des actions (choix de Shan, 2026-12-23). À la lecture du pack, chaque type qui la porte reçoit une copie de l'action. Les conditions et les écritures de la copie lisent la propriété qui remplit chaque champ. La copie garde le nom de son interface (`interface`). Un nœud `action_trigger` sur l'interface reçoit donc l'action de chaque type. Premier cas : `start_maintenance` passe de `machine` et `pump` à `installed_equipment` (maintenance 1.17.0).
 
@@ -272,7 +272,7 @@ Un éditeur de type montre ses interfaces en lecture seule : pour chaque interfa
 
 Un tri `order_by` sur un champ d'interface lit, pour chaque type, la propriété qui le remplit. Une valeur masquée trie comme absente.
 
-Reste à faire : `states` sur une interface.
+Choix de Shan (2026-12-24) : une interface porte un champ d'état partagé. Un champ `enum` d'interface peut lister ses valeurs. Le type qui remplit ce champ doit avoir un enum avec chacune de ces valeurs, sinon le pack est refusé. Un nœud `ontology_trigger` qui suit une interface accepte `states` : au déploiement, chaque type qui porte l'interface doit remplir le champ par une propriété d'état qui contient ces valeurs.
 
 ### D1444 — Une propriété dérivée se calcule avec les droits du lecteur (E7)
 

@@ -1399,14 +1399,35 @@ impl Need {
                 object_type,
                 property,
                 states,
-            } => s
-                .object_type(object_type)
-                .and_then(|t| t.properties.iter().find(|p| &p.key == property))
-                .filter(|p| p.is_state())
-                .is_some_and(|p| match &p.kind {
-                    PropertyKind::Enum { values } => states.iter().all(|v| values.contains(v)),
-                    _ => false,
-                }),
+            } => {
+                let state_of = |t: &pnex_core::ontology::ObjectTypeDef, key: &str| {
+                    t.properties
+                        .iter()
+                        .find(|p| p.key == key)
+                        .filter(|p| p.is_state())
+                        .is_some_and(|p| match &p.kind {
+                            PropertyKind::Enum { values } => {
+                                states.iter().all(|v| values.contains(v))
+                            }
+                            _ => false,
+                        })
+                };
+                match s.object_type(object_type) {
+                    Some(t) => state_of(t, property),
+                    // An interface (D1443): every type that implements it, on the property
+                    // that fills the field.
+                    None => {
+                        let mut filled = s.types.iter().filter_map(|(t, _, _)| {
+                            Some((t, t.implements.get(object_type)?.get(property)?))
+                        });
+                        let mut any = false;
+                        filled.all(|(t, p)| {
+                            any = true;
+                            state_of(t, p)
+                        }) && any
+                    }
+                }
+            }
             Self::Clues(t) => s.object_type(t).is_some_and(|t| {
                 !t.clues.is_empty()
                     && t.clues
@@ -1563,5 +1584,43 @@ mod tests {
             keeps_best("score", &serde_json::json!({}), &msg(70.into())),
             "nothing stored"
         );
+    }
+
+    /// D1443: a trigger on an interface waits for a state of every type that implements it.
+    #[test]
+    fn states_on_an_interface_need_them_on_every_type() {
+        let typed = |key: &str, prop: &str, values: Value| -> pnex_core::ontology::ObjectTypeDef {
+            serde_json::from_value(serde_json::json!({ "key": key, "name": key,
+                "implements": { "running": { "state": prop } },
+                "properties": [{ "key": prop, "kind": "enum", "values": values }] }))
+            .unwrap()
+        };
+        let schema = |b: Value| super::super::OrgSchema {
+            types: vec![
+                (
+                    typed("pump", "status", serde_json::json!(["on", "off"])),
+                    1,
+                    None,
+                ),
+                (typed("fan", "mode", b), 1, None),
+            ],
+            links: Vec::new(),
+            transition_rules: Vec::new(),
+        };
+        let need = |states: &[&str]| Need::States {
+            object_type: "running".into(),
+            property: "state".into(),
+            states: states.iter().map(|s| s.to_string()).collect(),
+        };
+        let both = schema(serde_json::json!(["on", "off", "eco"]));
+        assert!(need(&["off"]).met(&both));
+        assert!(!need(&["eco"]).met(&both), "a pump has no eco");
+        assert!(!need(&["off"]).met(&schema(serde_json::json!(["on"]))));
+        let unknown = Need::States {
+            object_type: "nothing".into(),
+            property: "state".into(),
+            states: vec!["off".into()],
+        };
+        assert!(!unknown.met(&both), "no type implements it");
     }
 }
