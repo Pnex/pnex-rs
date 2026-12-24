@@ -4,6 +4,11 @@
 
 use sea_orm_migration::prelude::*;
 
+const KINDS: &str = "'object_create', 'object_update', 'link_create', 'link_update', \
+    'link_close', 'case_event', 'object_erase', 'tool_call', 'dataset_mark', \
+    'instruction_version', 'outpost_read', 'manifest_apply', 'detection_rule_update', \
+    'detection_exception', 'action_run', 'type_change', 'scenario_merge', 'branch_change'";
+
 #[derive(DeriveMigrationName)]
 pub struct Migration;
 
@@ -11,7 +16,7 @@ pub struct Migration;
 impl MigrationTrait for Migration {
     async fn up(&self, m: &SchemaManager) -> Result<(), DbErr> {
         m.get_connection()
-            .execute_unprepared(
+            .execute_unprepared(&format!(
                 "CREATE TABLE flow_trials (
                    id uuid PRIMARY KEY,
                    org_id bigint NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
@@ -27,15 +32,23 @@ impl MigrationTrait for Migration {
                    ended_at timestamptz,
                    CONSTRAINT flow_trials_status CHECK (status IN ('running', 'done', 'failed'))
                  );
-                 CREATE INDEX flow_trials_scenario ON flow_trials (org_id, scenario_id, created_at);",
-            )
+                 CREATE INDEX flow_trials_scenario ON flow_trials (org_id, scenario_id, created_at);
+                 ALTER TABLE proposals DROP CONSTRAINT proposals_kind;
+                 ALTER TABLE proposals ADD CONSTRAINT proposals_kind
+                   CHECK (kind IN ({KINDS}, 'flow_write'));"
+            ))
             .await?;
         Ok(())
     }
 
     async fn down(&self, m: &SchemaManager) -> Result<(), DbErr> {
         m.get_connection()
-            .execute_unprepared("DROP TABLE flow_trials")
+            .execute_unprepared(&format!(
+                "DELETE FROM proposals WHERE kind = 'flow_write';
+                 ALTER TABLE proposals DROP CONSTRAINT proposals_kind;
+                 ALTER TABLE proposals ADD CONSTRAINT proposals_kind CHECK (kind IN ({KINDS}));
+                 DROP TABLE flow_trials;"
+            ))
             .await?;
         Ok(())
     }

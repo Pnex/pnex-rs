@@ -16,7 +16,7 @@ use pnex_core::ontology::{
 use sea_orm::sea_query::Expr;
 use sea_orm::{
     ActiveModelTrait, ColumnTrait, ConnectionTrait, DatabaseConnection, EntityTrait, QueryFilter,
-    Set, TransactionTrait,
+    Set,
 };
 use serde_json::{Map, Value};
 use uuid::Uuid;
@@ -702,6 +702,22 @@ pub async fn update(
     id: Uuid,
     input: &ObjectInput,
 ) -> Result<ObjectView> {
+    let (view, conclusion) = update_on(db, org_id, actor, id, input).await?;
+    if let Some(page) = conclusion {
+        super::cases::on_concluded(db, org_id, actor, &page).await;
+    }
+    Ok(view)
+}
+
+/// `update` on any connection, a scenario's transaction included (D1449). It returns the
+/// conclusion page of a case that just concluded: the caller versions it after its commit.
+pub async fn update_on<C: ConnectionTrait + sea_orm::TransactionTrait>(
+    db: &C,
+    org_id: i64,
+    actor: &Actor,
+    id: Uuid,
+    input: &ObjectInput,
+) -> Result<(ObjectView, Option<String>)> {
     match update_now(db, org_id, actor, id, input).await {
         Err(OntologyError::TransitionNeedsApproval { routing }) => {
             Err(OntologyError::TransitionProposed(
@@ -715,8 +731,8 @@ pub async fn update(
 /// A change whose transition asks for approvals becomes an `object_update` proposal on
 /// the version read, with the transition's steps (proposals.md D1062). The same request
 /// on the same version answers the open proposal; refused once, it waits for a new version.
-async fn propose_transition(
-    db: &DatabaseConnection,
+async fn propose_transition<C: ConnectionTrait>(
+    db: &C,
     org_id: i64,
     actor: &Actor,
     id: Uuid,
@@ -775,23 +791,21 @@ async fn propose_transition(
         .ok_or(OntologyError::ProposalDecided)
 }
 
-async fn update_now(
-    db: &DatabaseConnection,
+async fn update_now<C: ConnectionTrait + sea_orm::TransactionTrait>(
+    db: &C,
     org_id: i64,
     actor: &Actor,
     id: Uuid,
     input: &ObjectInput,
-) -> Result<ObjectView> {
+) -> Result<(ObjectView, Option<String>)> {
+    use sea_orm::TransactionSession;
     crate::services::ontology::changes::deferred(async {
         // One transaction: a failure after the write leaves nothing behind its error.
         let txn = db.begin().await?;
-        let (view, conclusion) = update_in(&txn, org_id, actor, id, input).await?;
+        let written = update_in(&txn, org_id, actor, id, input).await?;
         txn.commit().await?;
         crate::services::ontology::changes::flush();
-        if let Some(page) = conclusion {
-            super::cases::on_concluded(db, org_id, actor, &page).await;
-        }
-        Ok(view)
+        Ok(written)
     })
     .await
 }

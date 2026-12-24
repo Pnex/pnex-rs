@@ -83,10 +83,14 @@ pub enum ProposalKind {
     /// `kind`, `def` and `branch`. Accepting approves it alone; the merge of the branch applies
     /// every change, by a person, never by an org rule.
     BranchChange,
+    /// A write of a branch flow tried in a scenario (ontology-evolution.md D1449): a `draft`
+    /// step of the scenario, `values` hold `node` (`object_upsert` or `link_upsert`) and the
+    /// node's `request`. The scenario replays it; only its merge writes it.
+    FlowWrite,
 }
 
 impl ProposalKind {
-    pub const ALL: [Self; 19] = [
+    pub const ALL: [Self; 20] = [
         Self::ObjectCreate,
         Self::ObjectUpdate,
         Self::LinkCreate,
@@ -106,6 +110,7 @@ impl ProposalKind {
         Self::TypeChange,
         Self::ScenarioMerge,
         Self::BranchChange,
+        Self::FlowWrite,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -129,6 +134,7 @@ impl ProposalKind {
             Self::TypeChange => "type_change",
             Self::ScenarioMerge => "scenario_merge",
             Self::BranchChange => "branch_change",
+            Self::FlowWrite => "flow_write",
         }
     }
 
@@ -557,6 +563,8 @@ pub fn slot(p: &ProposalInput) -> Option<String> {
         ProposalKind::ManifestApply => format!("{}|{}", kind.as_str(), p.origin),
         // Filed by `branches::change`, one per definition of a branch.
         ProposalKind::BranchChange => return None,
+        // Filed by a flow trial, one per write, inside its scenario.
+        ProposalKind::FlowWrite => return None,
         // The last change one caller asked of a type replaces the previous one.
         ProposalKind::TypeChange => format!("{}|{}|{}", kind.as_str(), p.type_key, p.origin),
         // The same exception is asked once; another one stands beside it.

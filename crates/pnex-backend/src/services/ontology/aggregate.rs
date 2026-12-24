@@ -12,7 +12,7 @@ use pnex_core::ontology::aggregate::{
 };
 use pnex_core::ontology::api::{Direction, Hop, OntologyQuery, PropertyFilter};
 use pnex_core::ontology::{ObjectTypeDef, PropertyKind, TypeSet};
-use sea_orm::{ConnectionTrait, DatabaseConnection, Statement, TransactionTrait};
+use sea_orm::{ConnectionTrait, DatabaseConnection, Statement, TransactionSession};
 
 use super::query::{filter_sql, link_filter, plan, validity, Plan, Sql};
 use super::redact::Redaction;
@@ -290,6 +290,18 @@ pub async fn run(
     req: &AggregateQuery,
     hide: Redaction,
 ) -> Result<AggregateResult> {
+    run_on(db, org_id, req, hide, true).await
+}
+
+/// [`run`] over any connection. `read_only` opens the read read-only: a read inside a
+/// transaction that already wrote (a scenario, ontology-evolution.md D1448) cannot.
+pub async fn run_on<C: ConnectionTrait + sea_orm::TransactionTrait>(
+    db: &C,
+    org_id: i64,
+    req: &AggregateQuery,
+    hide: Redaction,
+    read_only: bool,
+) -> Result<AggregateResult> {
     let clock = chrono::Utc::now();
     let (today, now) = (clock.format("%Y-%m-%d").to_string(), clock.to_rfc3339());
     let mut q = req.query.clone();
@@ -409,10 +421,13 @@ pub async fn run(
     );
 
     let txn = db.begin().await?;
-    txn.execute_unprepared(&format!(
-        "SET TRANSACTION READ ONLY; SET LOCAL statement_timeout = {TIMEOUT_MS}"
-    ))
-    .await?;
+    let only = if read_only {
+        "SET TRANSACTION READ ONLY; "
+    } else {
+        ""
+    };
+    txn.execute_unprepared(&format!("{only}SET LOCAL statement_timeout = {TIMEOUT_MS}"))
+        .await?;
     let backend = sea_orm::DatabaseBackend::Postgres;
     let timed = |e: sea_orm::DbErr| {
         if e.to_string().contains("statement timeout") {

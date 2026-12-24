@@ -202,8 +202,10 @@ pub(super) async fn propose_with<C: ConnectionTrait>(
         ProposalKind::ManifestApply => {}
         // Filed by `type_plan::propose`, once planned.
         ProposalKind::TypeChange => {}
-        // Filed by `branches::change`, inside its branch.
-        ProposalKind::BranchChange => return Err(invalid("kind", FIELD_INVALID)),
+        // Filed by `branches::change`, inside its branch; a flow write by its trial (D1449).
+        ProposalKind::BranchChange | ProposalKind::FlowWrite => {
+            return Err(invalid("kind", FIELD_INVALID))
+        }
         ProposalKind::ToolCall => {
             if p.values
                 .get("tool")
@@ -936,6 +938,8 @@ async fn apply<C: ConnectionTrait>(
         | ProposalKind::TypeChange
         // A change of a branch is approved through `branches::approve` (D1449).
         | ProposalKind::BranchChange
+        // A write of a flow trial is replayed by the merge of its scenario (D1449).
+        | ProposalKind::FlowWrite
         // Manifests are applied through `manifest_launches::accept` (api.md D1355).
         | ProposalKind::ManifestApply => return Err(invalid("kind", FIELD_INVALID)),
         ProposalKind::CaseEvent => {
