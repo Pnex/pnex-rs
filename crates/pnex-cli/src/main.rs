@@ -425,6 +425,9 @@ fn call_json(
     Ok((status, serde_json::from_slice(&res.bytes()?)?))
 }
 
+/// A reasoning model answers in minutes: the client's default of 30 s would cut it.
+const REQUEST_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(300);
+
 /// Well under what a proxy lets through in one request (Cloudflare: 100 MB).
 const UPLOAD_PART_BYTES: u64 = 32 * 1024 * 1024;
 const UPLOAD_ATTEMPTS: u32 = 4;
@@ -616,6 +619,7 @@ fn run() -> Result<()> {
     let matches = cli(&ops).get_matches();
     let http = Client::builder()
         .user_agent(concat!("pnex-cli/", env!("CARGO_PKG_VERSION")))
+        .timeout(REQUEST_TIMEOUT)
         .build()?;
     let org = matches.get_one::<i64>("org").copied();
     match matches.subcommand().expect("subcommand required") {
