@@ -10588,9 +10588,11 @@ dependencies = [
  "http",
  "pnex-api-contract",
  "pnex-core",
+ "semver",
  "serde",
  "serde-saphyr",
  "serde_json",
+ "uuid",
 ]
 
 [[package]]

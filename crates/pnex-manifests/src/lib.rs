@@ -15,6 +15,8 @@ use pnex_core::manifest::{ManifestAction, ManifestChange, API_VERSION};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
+pub mod kit;
+
 /// The largest page a list serves.
 const PAGE: usize = 100;
 

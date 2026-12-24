@@ -246,9 +246,9 @@ Un kit livre un cas d'usage complet. Il peut contenir :
 - des compétences et des prompts
 - des fixtures et des tests.
 
-Le format, les slots, les besoins et les paramètres sont ceux de `hub.md`. Les expositions d'un kit forment son interface publique. Un kit ne dépend pas d'un autre kit. Il dépend seulement de l'ontologie commune et d'une plage de versions de PNeX.
+Le format, les slots, les besoins et les paramètres sont ceux de `hub.md` : un dossier de manifestes YAML avec un `kit.yaml` (D1514). Les expositions d'un kit forment son interface publique. Un kit ne dépend pas d'un autre kit. Il dépend seulement de l'ontologie commune et d'une plage de versions de PNeX.
 
-**Ontologie commune.** Les types de base sont : Organisation, Personne, Équipe, Site, Actif, Article, Commande, Facture, Paiement, Ticket, Document, Contrat. Un client les étend sans les casser. Un type entre dans la liste seulement si trois kits en ont besoin.
+**Ontologie commune.** Les types candidats sont : Organisation, Personne, Équipe, Site, Actif, Article, Commande, Facture, Paiement, Ticket, Document, Contrat. Un client les étend sans les casser. Un type entre dans le pack commun seulement si trois kits en ont besoin (D1431). Avant, un kit nomme les packs qui portent ses types : `investigation` (organisation, personne), `maintenance` (site), `crm` (facture), `contracts` (contrat). Aucun type n'est déplacé (D1515).
 
 **Catalogue.** Chaque kit déclare son secteur, son processus, ses connecteurs requis, sa maturité (`draft`, `deployed`, `verified`) et sa plage de versions de PNeX. Le catalogue ajoute le nombre d'installations. Il cherche sur ces champs et signale les doublons probables. Les kits payants (D562) sont dans le même catalogue, avec une marque et un filtre.
 
@@ -427,7 +427,8 @@ Ces commandes complètent celles de `hub.md` §6.
 | `pnex kit new` | Crée un squelette. Un agent peut le générer depuis une description |
 | `pnex kit test` | Installe le kit sur une instance éphémère, charge les fixtures et lance les tests |
 | `pnex kit publish` | Publie sur un tap public ou privé |
-| `pnex kit install`, `pnex kit bind` | Installe le kit, puis lie ses slots chez le client |
+| `pnex kit export`, `pnex kit check` | **Codé** : écrit le kit d'objets de l'org, contrôle qu'il ne nomme rien d'une org (`hub.md` §3.2, §3.3) |
+| `pnex kit install` | **Codé** : lie les slots (`--bind`), règle les paramètres (`--set`), puis applique les manifestes (`hub.md` §3.4) |
 
 ### 6.4 Réglages d'un processus
 
@@ -469,7 +470,7 @@ spec:
 | BA-L4 | **Codé** (2026-12-23) : nœuds `api_in` et `api_out`, table `flow_runs`, modes, `GET /runs/{id}`, `Idempotency-Key`, `422`, nœuds permis, droits de l'appelant, `waiting_human` et reprise par `api_in`, callback signé par une clé de flow, flux SSE, `run_as` par un compte de service qui propose seulement, « Exposer cette requête », contrat OpenAPI de l'org. Reste « Exposer ce modèle » et « Exposer cet agent » (BA-L4b). Limites : un run `async` sans réponse reste `running`, et les exigences 7 et 8 ne sont pas codées | BA-L0 |
 | BA-L4b | **En cours** : `agent_run`, `agent_run_finished` et `text_decide` permis dans un flow exposé, droits communs à l'agent et à l'appelant, fin rendue au run (2026-12-23). Bouton « Exposer en API » d'un agent. Périmètre `types` du nœud agent. Les actions du périmètre attendent un outil d'écriture pour un agent exposé. « Exposer ce modèle » attend DM1 (choix de Shan, 2026-12-23) | BA-L4 |
 | BA-L5 | **Codé** (2026-12-20), avant BA-L2 au choix de Shan : vue processus, manifeste `Process`, délai par état (D1480–D1482), puis rappel d'un retard et objets d'un état en un clic (D1483, 2026-12-21) | BA-L1 |
-| BA-L6 | Kits P1–P3 de `hub.md` et ontologie commune | BA-L3 |
+| BA-L6 | **En cours** : P1 de `hub.md` codé (2026-12-24) : format `kit.yaml` + manifestes (D1514), `pnex kit export`, `check`, `install`. Ontologie commune selon la règle des trois kits (D1515). Reste : P2 (dépôt `Pnex/hub`, D1516), P3 (catalogue, interface, `origin`), `pnex kit new` et `test` | BA-L3 |
 | BA-L7 | **Codé** (2026-12-24) : un outil MCP par flow exposé, attente du mode `auto`, jeu `?set=flows` (choix de Shan, 2026-12-24) | BA-L4 |
 | BA-L8 | Connecteurs vérifiés prioritaires | — |
 | BA-L9 | SAML, SCIM, export d'audit | — |

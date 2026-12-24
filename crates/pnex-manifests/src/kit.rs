@@ -1,0 +1,498 @@
+//! Kits (hub.md, business-automation.md §3.7): a folder of manifests with a `kit.yaml`.
+//! A kit names no object of its author's organisation: what it uses from the
+//! organisation that installs it is a slot, a value it lets that organisation set is a
+//! param, a secret it reads is a need.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use anyhow::{bail, Context, Result};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use super::{documents, each_ref, manifest_of, secret_name, to_yaml, Contract, Doc, Org, Shape};
+
+pub use semver;
+
+/// The file that makes a folder a kit.
+pub const FILE: &str = "kit.yaml";
+/// The folder of its manifests.
+pub const OBJECTS: &str = "objects";
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Kit {
+    #[serde(rename = "apiVersion")]
+    pub api_version: String,
+    pub kind: String,
+    pub metadata: KitMeta,
+    pub spec: KitSpec,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KitMeta {
+    /// Unique in a tap.
+    pub name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KitSpec {
+    pub version: semver::Version,
+    /// Versions of PNeX it installs on.
+    pub pnex: semver::VersionReq,
+    #[serde(default)]
+    pub maturity: Maturity,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sector: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub process: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub license: Option<String>,
+    /// Ontology packs the organisation must have installed, with their versions.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub packs: BTreeMap<String, semver::VersionReq>,
+    /// Connectors of the catalogue the kit expects.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub connectors: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub slots: Vec<Slot>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub params: Vec<Param>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub needs: Vec<Need>,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Maturity {
+    #[default]
+    Draft,
+    Deployed,
+    Verified,
+}
+
+/// An object of the organisation that installs the kit, of one kind.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Slot {
+    pub name: String,
+    pub kind: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Param {
+    pub name: String,
+    pub default: Value,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+}
+
+/// A secret of the vault, by its name.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Need {
+    pub secret: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+}
+
+/// `${slot:name}` or `${param:name}`, as a whole value.
+fn placeholder(s: &str) -> Option<(&str, &str)> {
+    let inner = s.strip_prefix("${")?.strip_suffix('}')?;
+    let (what, name) = inner.split_once(':')?;
+    matches!(what, "slot" | "param").then_some((what, name))
+}
+
+fn walk(v: &Value, f: &mut dyn FnMut(&Value) -> Result<()>) -> Result<()> {
+    f(v)?;
+    match v {
+        Value::Object(o) => o.values().try_for_each(|v| walk(v, f)),
+        Value::Array(a) => a.iter().try_for_each(|v| walk(v, f)),
+        _ => Ok(()),
+    }
+}
+
+fn walk_mut(v: &mut Value, f: &mut dyn FnMut(&mut Value) -> Result<()>) -> Result<()> {
+    f(v)?;
+    match v {
+        Value::Object(o) => o.values_mut().try_for_each(|v| walk_mut(v, f)),
+        Value::Array(a) => a.iter_mut().try_for_each(|v| walk_mut(v, f)),
+        _ => Ok(()),
+    }
+}
+
+/// A text that only one organisation can hold: an id or an address.
+fn local(s: &str) -> bool {
+    s.split(|c: char| !(c.is_ascii_hexdigit() || c == '-' || c == '.'))
+        .any(|w| uuid::Uuid::parse_str(w).is_ok() || w.parse::<std::net::Ipv4Addr>().is_ok())
+}
+
+pub fn read(text: &str) -> Result<Kit> {
+    let kit: Kit = serde_saphyr::from_str(text).context(FILE)?;
+    if kit.kind != "Kit" || kit.api_version != pnex_core::manifest::API_VERSION {
+        bail!(
+            "{FILE}: write `apiVersion: {}` and `kind: Kit`",
+            pnex_core::manifest::API_VERSION
+        );
+    }
+    Ok(kit)
+}
+
+/// Checks that the kit holds what any organisation can install: every slot, param and need
+/// declared once and used, no organisation, no secret value, no id nor address.
+pub fn check(contract: &Contract, kit: &Kit, docs: &[(String, Doc)]) -> Result<()> {
+    let s = &kit.spec;
+    let mut names = BTreeSet::new();
+    for n in s
+        .slots
+        .iter()
+        .map(|x| &x.name)
+        .chain(s.params.iter().map(|x| &x.name))
+    {
+        if n.is_empty() || !names.insert(n.as_str()) {
+            bail!("{FILE}: slot or param `{n}` is empty or there twice");
+        }
+    }
+    for slot in &s.slots {
+        Shape::new(contract, &slot.kind).with_context(|| format!("slot {}", slot.name))?;
+    }
+    let mut used = BTreeSet::new();
+    let mut secrets = BTreeSet::new();
+    for (file, doc) in docs {
+        let at = || format!("{file}: {} {}", doc.kind, doc.metadata.name);
+        if doc.metadata.org.is_some() {
+            bail!("{}: a kit names no organisation, remove `org`", at());
+        }
+        if doc.kind == "Secret" {
+            bail!(
+                "{}: a kit holds no secret value, declare it in `needs`",
+                at()
+            );
+        }
+        walk(&Value::Object(doc.spec.clone()), &mut |v| {
+            if let Some(n) = secret_name(v) {
+                secrets.insert(n.to_string());
+            }
+            let Value::String(t) = v else { return Ok(()) };
+            match placeholder(t) {
+                Some((what, n)) => {
+                    let declared = match what {
+                        "slot" => s.slots.iter().any(|x| x.name == n),
+                        _ => s.params.iter().any(|x| x.name == n),
+                    };
+                    if !declared {
+                        bail!("`{t}` is not declared in {FILE}");
+                    }
+                    used.insert(n.to_string());
+                }
+                None if t.contains("${slot:") || t.contains("${param:") => {
+                    bail!("`${{slot:…}}` and `${{param:…}}` must be the whole value")
+                }
+                None if local(t) => bail!("`{t}` holds an id or an address of one organisation"),
+                None => {}
+            }
+            Ok(())
+        })
+        .with_context(at)?;
+    }
+    if let Some(n) = names.iter().find(|n| !used.contains(**n)) {
+        bail!("{FILE}: `{n}` is used by no object");
+    }
+    let needed: BTreeSet<String> = s.needs.iter().map(|n| n.secret.clone()).collect();
+    if let Some(n) = secrets.symmetric_difference(&needed).next() {
+        bail!("{FILE}: secret `{n}` must be both in `needs` and used by an object");
+    }
+    Ok(())
+}
+
+/// The manifests of the kit for one organisation: each slot names one of its objects,
+/// each param takes its set value or its default.
+pub fn render(
+    kit: &Kit,
+    docs: &[(String, Doc)],
+    binds: &BTreeMap<String, String>,
+    sets: &BTreeMap<String, Value>,
+) -> Result<Vec<(String, String)>> {
+    let s = &kit.spec;
+    for n in binds.keys() {
+        if !s.slots.iter().any(|x| &x.name == n) {
+            bail!("the kit has no slot `{n}`");
+        }
+    }
+    for n in sets.keys() {
+        if !s.params.iter().any(|x| &x.name == n) {
+            bail!("the kit has no param `{n}`");
+        }
+    }
+    let missing: Vec<&str> = s
+        .slots
+        .iter()
+        .filter(|x| !binds.contains_key(&x.name))
+        .map(|x| x.name.as_str())
+        .collect();
+    if !missing.is_empty() {
+        bail!("bind every slot: {}", missing.join(", "));
+    }
+    let mut out = Vec::new();
+    for (file, doc) in docs {
+        let mut spec = Value::Object(doc.spec.clone());
+        walk_mut(&mut spec, &mut |v| {
+            let Some((what, n)) = v.as_str().and_then(placeholder) else {
+                return Ok(());
+            };
+            *v = match what {
+                "slot" => Value::String(binds[n].clone()),
+                _ => sets.get(n).cloned().unwrap_or_else(|| {
+                    s.params
+                        .iter()
+                        .find(|x| x.name == n)
+                        .expect("checked")
+                        .default
+                        .clone()
+                }),
+            };
+            Ok(())
+        })?;
+        let Value::Object(spec) = spec else {
+            unreachable!()
+        };
+        let text = match spec.get("document").and_then(Value::as_str) {
+            // A chart or a notebook goes as written: `check` refuses a placeholder in it.
+            Some(t) if spec.len() == 1 => t.to_string(),
+            _ => to_yaml(&doc.kind, &doc.metadata.name, None, &spec)?,
+        };
+        out.push((file.clone(), text));
+    }
+    Ok(out)
+}
+
+/// Lower case letters, digits and `_`: a name of a slot or of a file.
+fn slug(s: &str) -> String {
+    let mut out = String::new();
+    for c in s.chars() {
+        match c.to_ascii_lowercase() {
+            c @ ('a'..='z' | '0'..='9') => out.push(c),
+            _ if !out.ends_with('_') => out.push('_'),
+            _ => {}
+        }
+    }
+    out.trim_matches('_').to_string()
+}
+
+/// A kit of these objects of the organisation: what they name outside the kit becomes a
+/// slot, each secret a need. Gives the kit and its files, by path in the folder.
+pub fn export(
+    org: &mut Org,
+    name: &str,
+    pnex: semver::VersionReq,
+    wanted: &[(String, String)],
+) -> Result<(Kit, Vec<(String, String)>)> {
+    let contract = org.contract.clone();
+    let mut docs = Vec::new();
+    for (kind, n) in wanted {
+        let shape = Shape::new(&contract, kind)?;
+        let live = org
+            .find(&shape, n)?
+            .with_context(|| format!("no {} named `{n}`", shape.k.kind))?;
+        let text = manifest_of(org, &shape, &live)?;
+        docs.extend(
+            documents(&contract, &text)?
+                .into_iter()
+                .map(|d| (shape.is_text(), d)),
+        );
+    }
+    let inside: BTreeSet<(String, String)> = docs
+        .iter()
+        .map(|(_, d)| (d.kind.clone(), d.metadata.name.clone()))
+        .collect();
+    let mut slots: Vec<Slot> = Vec::new();
+    let mut needs: BTreeSet<String> = BTreeSet::new();
+    let mut files = Vec::new();
+    for (text, mut doc) in docs {
+        let file = format!(
+            "{OBJECTS}/{}.{}.yaml",
+            slug(&doc.kind),
+            slug(&doc.metadata.name)
+        );
+        doc.metadata.org = None;
+        let mut spec = Value::Object(std::mem::take(&mut doc.spec));
+        walk(&spec, &mut |v| {
+            if let Some(n) = secret_name(v) {
+                needs.insert(n.to_string());
+            }
+            Ok(())
+        })?;
+        if text {
+            let Value::Object(spec) = spec else {
+                unreachable!()
+            };
+            files.push((
+                file,
+                spec["document"].as_str().unwrap_or_default().to_string(),
+            ));
+            continue;
+        }
+        each_ref(&mut spec, &mut |kind, v| {
+            let Some(n) = v.as_str().map(str::to_string) else {
+                return Ok(());
+            };
+            if inside.contains(&(kind.to_string(), n.clone())) {
+                return Ok(());
+            }
+            let slot = format!("{}_{}", slug(kind), slug(&n));
+            if !slots.iter().any(|s| s.name == slot) {
+                slots.push(Slot {
+                    name: slot.clone(),
+                    kind: kind.into(),
+                    description: None,
+                });
+            }
+            *v = Value::String(format!("${{slot:{slot}}}"));
+            Ok(())
+        })?;
+        let Value::Object(spec) = spec else {
+            unreachable!()
+        };
+        files.push((file, to_yaml(&doc.kind, &doc.metadata.name, None, &spec)?));
+    }
+    let kit = Kit {
+        api_version: pnex_core::manifest::API_VERSION.into(),
+        kind: "Kit".into(),
+        metadata: KitMeta { name: name.into() },
+        spec: KitSpec {
+            version: semver::Version::new(0, 1, 0),
+            pnex,
+            maturity: Maturity::Draft,
+            sector: None,
+            process: None,
+            license: None,
+            packs: BTreeMap::new(),
+            connectors: Vec::new(),
+            slots,
+            params: Vec::new(),
+            needs: needs
+                .into_iter()
+                .map(|secret| Need {
+                    secret,
+                    description: None,
+                })
+                .collect(),
+        },
+    };
+    Ok((kit, files))
+}
+
+/// The version of a server as `GET /api/v1/meta/version` gives it (`0.4.0-beta.2 (abc)`),
+/// without its pre-release, so that a range of releases admits its betas.
+pub fn server_version(text: &str) -> Result<semver::Version> {
+    let first = text.split_whitespace().next().unwrap_or_default();
+    let mut v =
+        semver::Version::parse(first).with_context(|| format!("server version `{text}`"))?;
+    v.pre = semver::Prerelease::EMPTY;
+    v.build = semver::BuildMetadata::EMPTY;
+    Ok(v)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn contract() -> Contract {
+        let spec = include_str!("../../../docs/contracts/openapi.json");
+        Contract::new(serde_json::from_str(spec).unwrap())
+    }
+
+    const KIT: &str = "apiVersion: pnex.io/v1
+kind: Kit
+metadata: { name: cold-room }
+spec:
+  version: 1.0.0
+  pnex: \">=0.4.0, <0.5.0\"
+  slots: [{ name: ops, kind: NotifyChannel }]
+  params: [{ name: on, default: true }]
+";
+
+    fn rule(channel: &str, extra: &str) -> String {
+        format!(
+            "apiVersion: pnex.io/v1
+kind: Rule
+metadata: {{ name: Cold room too warm{extra} }}
+spec:
+  enabled: \"${{param:on}}\"
+  channel_id: \"{channel}\"
+"
+        )
+    }
+
+    fn docs(text: &str) -> Vec<(String, Doc)> {
+        let c = contract();
+        documents(&c, text)
+            .unwrap()
+            .into_iter()
+            .map(|d| ("rule.yaml".into(), d))
+            .collect()
+    }
+
+    #[test]
+    fn a_kit_names_nothing_of_one_organisation() {
+        let c = contract();
+        let kit = read(KIT).unwrap();
+        check(&c, &kit, &docs(&rule("${slot:ops}", ""))).unwrap();
+        let refused = |text: &str, why: &str| {
+            let e = check(&c, &kit, &docs(text)).unwrap_err();
+            assert!(format!("{e:#}").contains(why), "{why}: {e:#}");
+        };
+        refused(&rule("${slot:other}", ""), "not declared");
+        refused(&rule("Ops ${slot:ops}", ""), "whole value");
+        refused(
+            &rule("6f1c2a3e-1b2c-4d5e-8f90-1234567890ab", ""),
+            "an id or an address",
+        );
+        refused(&rule("10.0.0.12", ""), "an id or an address");
+        let with_org = rule("${slot:ops}", "")
+            .replace("Cold room too warm }", "Cold room too warm, org: Acme }");
+        refused(&with_org, "names no organisation");
+        let unused = KIT.replace(
+            "default: true }]",
+            "default: true }, { name: spare, default: 1 }]",
+        );
+        let e = check(&c, &read(&unused).unwrap(), &docs(&rule("${slot:ops}", ""))).unwrap_err();
+        assert!(
+            e.to_string().contains("`spare` is used by no object"),
+            "{e}"
+        );
+    }
+
+    #[test]
+    fn install_binds_each_slot_and_sets_each_param() {
+        let kit = read(KIT).unwrap();
+        let d = docs(&rule("${slot:ops}", ""));
+        let (none, unset) = (BTreeMap::new(), BTreeMap::new());
+        assert!(render(&kit, &d, &none, &unset)
+            .unwrap_err()
+            .to_string()
+            .contains("bind every slot: ops"));
+        let binds = BTreeMap::from([("ops".to_string(), "Ops mail".to_string())]);
+        let out = render(&kit, &d, &binds, &unset).unwrap();
+        let back = documents(&contract(), &out[0].1).unwrap().remove(0);
+        assert_eq!(back.spec["channel_id"], "Ops mail");
+        assert_eq!(back.spec["enabled"], true);
+        let sets = BTreeMap::from([("on".to_string(), Value::from(false))]);
+        let out = render(&kit, &d, &binds, &sets).unwrap();
+        assert!(out[0].1.contains("enabled: false"), "{}", out[0].1);
+        let wrong = BTreeMap::from([("nope".to_string(), Value::from(1))]);
+        assert!(render(&kit, &d, &binds, &wrong).is_err());
+    }
+
+    #[test]
+    fn a_server_version_admits_its_betas() {
+        let req = semver::VersionReq::parse(">=0.4.0, <0.5.0").unwrap();
+        assert!(req.matches(&server_version("0.4.0-beta.2 (ca4cd7d)").unwrap()));
+        assert!(!req.matches(&server_version("0.5.1").unwrap()));
+        assert_eq!(slug("Cold room — too warm!"), "cold_room_too_warm");
+    }
+}

@@ -13,3 +13,5 @@ serde_json = { workspace = true }
 anyhow = "1"
 http = "1"
 serde-saphyr = "2"
+semver = { version = "1", features = ["serde"] }
+uuid = { workspace = true }

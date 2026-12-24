@@ -105,3 +105,115 @@ async fn an_object_is_read_as_a_manifest_with_the_rights_of_the_caller() {
     })
     .await;
 }
+
+/// A kit exported from one organisation installs in another (hub.md): the channel it
+/// names becomes a slot, which the second organisation binds to its own channel.
+#[tokio::test(flavor = "multi_thread")]
+#[serial]
+async fn a_kit_moves_objects_to_another_organisation() {
+    use pnex_manifests::kit::{self, semver::VersionReq};
+    use pnex_manifests::{documents, Contract, Org};
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    let token =
+        |id: &str, name: &str| common::valid_token(&base, id, name, &format!("{name}@example.com"));
+    let alice = token("00000000-0000-0000-0000-00000000000a", "alice");
+    let bob = token("00000000-0000-0000-0000-00000000000b", "bob");
+    loco_rs::testing::request::request::<App, _, _>(move |s, ctx| async move {
+        common::seed_catalogue(&ctx.db).await;
+        let org_of = |info: Value| info["orgs"][0]["id"].as_i64().expect("personal org");
+        let mine = org_of(call(&s, &alice, 0, "/api/v1/user-info", None).await.1);
+        let theirs = org_of(call(&s, &bob, 0, "/api/v1/user-info", None).await.1);
+        let channel = |name: &str| {
+            json!({"kind": "smtp", "name": name, "enabled": true, "config": {
+            "host": "127.0.0.1", "port": 2525, "tls": "none",
+            "from": "pnex@example.com", "to": "team@example.com"}})
+        };
+        let path = "/api/v1/notify/channels";
+        let (code, ops) = call(&s, &alice, mine, path, Some(channel("Ops mail"))).await;
+        assert!(code < 300, "{ops}");
+        let (code, desk) = call(&s, &bob, theirs, path, Some(channel("Night desk"))).await;
+        assert!(code < 300, "{desk}");
+        let rule = json!({"name": "Pump silent", "channel_id": ops["id"], "condition": {
+            "kind": "silence", "device_id": "pump-1", "silent_minutes": 10}});
+        let (code, r) = call(&s, &alice, mine, "/api/v1/rules", Some(rule)).await;
+        assert!(code < 300, "{r}");
+
+        let contract = Contract::new(
+            serde_json::from_str(include_str!("../../../docs/contracts/openapi.json")).unwrap(),
+        );
+        let handle = tokio::runtime::Handle::current();
+        // The engine is synchronous: each of its calls plays one request on the test server.
+        let sync = |token: String, org: i64| {
+            let (s, handle) = (&s, handle.clone());
+            move |m: axum::http::Method, p: &str, b: Option<&Value>| -> anyhow::Result<Value> {
+                tokio::task::block_in_place(|| {
+                    handle.block_on(async {
+                        let req = match (m.as_str(), b) {
+                            ("GET", _) => s.get(p),
+                            ("DELETE", _) => s.delete(p),
+                            ("PUT", Some(b)) => s.put(p).json(b),
+                            ("PATCH", Some(b)) => s.patch(p).json(b),
+                            (_, b) => s.post(p).json(&b.cloned().unwrap_or(Value::Null)),
+                        };
+                        let res = req
+                            .add_header("Authorization", format!("Bearer {token}"))
+                            .add_header("X-Org-Id", org.to_string())
+                            .await;
+                        let body = serde_json::from_slice(res.as_bytes()).unwrap_or(Value::Null);
+                        match res.status_code().is_success() {
+                            true => Ok(body),
+                            false => anyhow::bail!("{} {p}: {body}", res.status_code()),
+                        }
+                    })
+                })
+            }
+        };
+        let mut from = sync(alice.clone(), mine);
+        let mut org = Org::new(contract.clone(), &mut from);
+        let any = VersionReq::parse(">=0.0.0").unwrap();
+        let wanted = [("Rule".to_string(), "Pump silent".to_string())];
+        let (k, files) = kit::export(&mut org, "pump-watch", any, &wanted).unwrap();
+        assert_eq!(k.spec.slots.len(), 1, "{:?}", k.spec.slots);
+        let slot = k.spec.slots[0].name.clone();
+        assert_eq!(
+            (slot.as_str(), k.spec.slots[0].kind.as_str()),
+            ("notifychannel_ops_mail", "NotifyChannel")
+        );
+        let text = &files[0].1;
+        assert!(
+            text.contains("${slot:notifychannel_ops_mail}") && !text.contains("Ops mail"),
+            "{text}"
+        );
+
+        let mut docs = Vec::new();
+        for (file, text) in &files {
+            let found = documents(&contract, text).unwrap();
+            docs.extend(found.into_iter().map(|d| (file.clone(), d)));
+        }
+        kit::check(&contract, &k, &docs).unwrap();
+        let binds = std::collections::BTreeMap::from([(slot, "Night desk".to_string())]);
+        let texts = kit::render(&k, &docs, &binds, &Default::default()).unwrap();
+        let docs: Vec<_> = texts
+            .iter()
+            .flat_map(|(f, t)| {
+                documents(&contract, t)
+                    .unwrap()
+                    .into_iter()
+                    .map(|d| (f.clone(), d))
+            })
+            .collect();
+        let mut to = sync(bob.clone(), theirs);
+        let mut org = Org::new(contract.clone(), &mut to);
+        pnex_manifests::apply(&mut org, &docs, &mut |_| {}).unwrap();
+
+        let (_, rules) = call(&s, &bob, theirs, "/api/v1/rules", None).await;
+        let made = &rules["results"][0];
+        assert_eq!(
+            (made["name"].as_str(), made["channel_id"].clone()),
+            (Some("Pump silent"), desk["id"].clone()),
+            "{rules}"
+        );
+    })
+    .await;
+}
