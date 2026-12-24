@@ -10,7 +10,7 @@
 
 Le hub permet de partager un kit : un lot d'objets PNeX prêts à l'emploi (flow, règle, tableau de bord, processus…). Un kit est un dossier de manifestes YAML, ceux de `pnex apply`, avec un fichier `kit.yaml` (D1514). Une personne exporte un kit depuis son org et l'installe dans une autre org. Le hub n'a pas de backend : un dépôt Git, une CI et un index statique suffisent.
 
-**État du code** : `crates/pnex-manifests/src/kit.rs` lit, contrôle, exporte et installe un kit. La CLI porte `pnex kit export`, `pnex kit check` et `pnex kit install`. Le dépôt public `Pnex/hub` existe : sa CI contrôle chaque kit et la signature DCO de chaque commit. L'interface, les taps, le catalogue, `origin` et `pnex kit publish` ne sont pas codés.
+**État du code** : `crates/pnex-manifests/src/kit.rs` lit, contrôle, exporte et installe un kit. La CLI porte `pnex kit export`, `pnex kit check`, `pnex kit publish` et `pnex kit install`. Le dépôt public `Pnex/hub` existe : sa CI contrôle chaque kit et la signature DCO de chaque commit. L'interface, les taps, le catalogue et `origin` ne sont pas codés.
 
 Hors périmètre de la v1 : notation et commentaires, lien vivant avec la source (un kit installé est une copie), télémétrie et médias lourds, fichiers KiCad. Les kits payants sont admis au lot OP12 (D562).
 
@@ -61,14 +61,15 @@ config:
 flowchart LR
   a[Org A] -->|pnex kit export| k[Dossier du kit]
   k -->|pnex kit check| k
-  k -->|demande de fusion| hub[Tap]
+  k -->|pnex kit publish| c[Clone du hub]
+  c -->|demande de fusion| hub[Tap]
   hub -->|CI| idx[index.json + archives]
   idx -->|egress R8| cat[Catalogue de l'org B]
   k -->|pnex kit install| b[Objets de l'org B, non déployés]
   cat -->|install| b
 ```
 
-Les étapes « tap », « index » et « catalogue » ne sont pas codées (§7).
+Les étapes « index » et « catalogue » ne sont pas codées (§7). Le hub public est le seul tap.
 
 ### 3.2 Export
 
@@ -119,7 +120,19 @@ L'écriture est celle de `pnex apply` : mêmes routes, mêmes droits, même 409 
 
 La version de PNeX se compare sans sa pré-version : la plage `>=0.4.0, <0.5.0` admet `0.4.0-beta.2`.
 
-### 3.5 Taps
+### 3.5 Publication
+
+`pnex kit publish <dossier> --hub <clone>` ne lit aucun serveur. Il refait le contrôle du §3.3. Ensuite il copie le kit dans `kits/<nom>/` du clone d'un hub. Il refuse le kit dans ces cas :
+
+- Le clone n'a pas de dossier `kits/`.
+- Le kit n'a pas de `README.md`.
+- Le hub contient déjà ce kit à une version égale ou plus haute.
+
+Seuls `kit.yaml`, `README.md`, les manifestes de `objects/` et `media/` sont copiés. Un autre fichier du dossier (`.env`, notes) reste chez l'auteur. La personne crée ensuite la branche, signe le commit (`git commit -s`), pousse et ouvre la demande de fusion. Aucune commande `pnex` ne fait ces étapes Git.
+
+`metadata.name` est le nom d'un dossier du hub : des minuscules, des chiffres et `-`.
+
+### 3.6 Taps
 
 Une org pourra ajouter un tap dans l'interface ou par la CLI. Un tap suit la structure du hub et réutilise la CI publiée par PNeX. Cas d'usage : hub interne d'une org, hub d'un fabricant de cartes, fork communautaire. Le tap public sera actif par défaut, et une org pourra le couper (air-gap).
 
@@ -211,6 +224,7 @@ spec:
 |---|---|
 | `pnex kit export <dossier> --name <kit> <Kind>/<nom>…` | Écrit le kit des objets de l'org |
 | `pnex kit check <dossier>` | Contrôle le kit, sans serveur |
+| `pnex kit publish <dossier> --hub <clone>` | Contrôle le kit, puis le copie dans `kits/<nom>/` du clone d'un hub |
 | `pnex kit install <dossier> [--bind <slot>=<nom>]… [--set <param>=<valeur>]… [--reason <texte>] [--yes]` | Lie, règle, puis applique les manifestes |
 
 ## 7. Reste à faire
@@ -218,7 +232,7 @@ spec:
 | Phase | Contenu |
 |---|---|
 | P1 | **Codé** (2026-12-24) : format, export, contrôle, installation par la CLI. Reste : `pnex kit new`, `pnex kit test` (`business-automation.md` §6.3) |
-| P2 | **En cours** : le dépôt `Pnex/hub` et sa CI de contrôle existent (2026-12-24). Reste : `pnex kit publish`, et la CI qui prend l'archive d'une release de `pnex` au lieu de compiler la CLI (D1516) |
+| P2 | **Codé** (2026-12-24) : le dépôt `Pnex/hub`, sa CI de contrôle et `pnex kit publish`. Reste : la CI qui prend l'archive d'une release de `pnex` au lieu de compiler la CLI (D1516) |
 | P3 | `index.json`, catalogue, installation et liaison dans l'interface, `origin`, checksum |
 | P4 | Install test éphémère, captures en CI, mises à jour de kits (diff, liaisons gardées) |
 | P5 | Bouton « Partager », taps, signature cosign / sigstore, badge « vérifié » |

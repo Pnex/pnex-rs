@@ -4,6 +4,7 @@
 //! param, a secret it reads is a need.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
 
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -139,7 +140,69 @@ pub fn read(text: &str) -> Result<Kit> {
             pnex_core::manifest::API_VERSION
         );
     }
+    let n = &kit.metadata.name;
+    let plain = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-';
+    if n.is_empty() || n.starts_with('-') || !n.chars().all(plain) {
+        bail!("{FILE}: metadata.name `{n}` is a folder of the hub: write lowercase letters, digits and -");
+    }
     Ok(kit)
+}
+
+/// The README a hub asks of each kit.
+pub const README: &str = "README.md";
+
+/// Copies a checked kit into `kits/<name>` of a clone of a hub. A kit already there must
+/// have a lower version. Only the parts of a kit are copied, never other files of `dir`.
+pub fn publish(kit: &Kit, dir: &Path, hub: &Path) -> Result<PathBuf> {
+    if !hub.join("kits").is_dir() {
+        bail!(
+            "{} is not a clone of a hub: it has no kits/ folder",
+            hub.display()
+        );
+    }
+    if !dir.join(README).is_file() {
+        bail!(
+            "add a {README} to {}: what the kit does, for whom",
+            dir.display()
+        );
+    }
+    let to = hub.join("kits").join(&kit.metadata.name);
+    if let Ok(text) = std::fs::read_to_string(to.join(FILE)) {
+        let held = read(&text)?.spec.version;
+        if kit.spec.version <= held {
+            bail!(
+                "the hub holds {} {held}: raise spec.version",
+                kit.metadata.name
+            );
+        }
+        std::fs::remove_dir_all(&to)?;
+    }
+    for (part, yaml) in [
+        (FILE, false),
+        (README, false),
+        (OBJECTS, true),
+        ("media", false),
+    ] {
+        copy(&dir.join(part), &to.join(part), yaml)?;
+    }
+    Ok(to)
+}
+
+/// `yaml`: only the manifests, the files `pnex kit check` has read.
+fn copy(from: &Path, to: &Path, yaml: bool) -> Result<()> {
+    if from.is_dir() {
+        std::fs::create_dir_all(to)?;
+        for e in std::fs::read_dir(from)? {
+            let e = e?;
+            copy(&e.path(), &to.join(e.file_name()), yaml)?;
+        }
+    } else if from.is_file()
+        && (!yaml || from.extension().is_some_and(|e| e == "yaml" || e == "yml"))
+    {
+        std::fs::create_dir_all(to.parent().expect("a file has a folder"))?;
+        std::fs::copy(from, to).with_context(|| from.display().to_string())?;
+    }
+    Ok(())
 }
 
 /// Checks that the kit holds what any organisation can install: every slot, param and need
@@ -435,6 +498,38 @@ spec:
             .into_iter()
             .map(|d| ("rule.yaml".into(), d))
             .collect()
+    }
+
+    #[test]
+    fn publish_copies_a_newer_kit_into_the_hub() {
+        let root = std::env::temp_dir().join(format!("pnex-kit-publish-{}", std::process::id()));
+        let (dir, hub) = (root.join("cold-room"), root.join("hub"));
+        std::fs::create_dir_all(dir.join(OBJECTS)).unwrap();
+        std::fs::create_dir_all(hub.join("kits")).unwrap();
+        std::fs::write(dir.join(FILE), KIT).unwrap();
+        std::fs::write(dir.join(OBJECTS).join("rule.yaml"), rule("${slot:ops}", "")).unwrap();
+        std::fs::write(dir.join(".env"), "TOKEN=x").unwrap();
+        std::fs::write(dir.join(OBJECTS).join("notes.txt"), "unchecked").unwrap();
+        let kit = read(KIT).unwrap();
+        let e = publish(&kit, &dir, &hub).unwrap_err();
+        assert!(e.to_string().contains("add a README.md"), "{e}");
+        std::fs::write(dir.join(README), "Cold room").unwrap();
+        let to = publish(&kit, &dir, &hub).unwrap();
+        assert!(to.join(OBJECTS).join("rule.yaml").is_file());
+        assert!(!to.join(".env").exists(), "only the parts of a kit");
+        assert!(
+            !to.join(OBJECTS).join("notes.txt").exists(),
+            "only the manifests"
+        );
+        let e = publish(&kit, &dir, &hub).unwrap_err();
+        assert!(e.to_string().contains("raise spec.version"), "{e}");
+        let next = read(&KIT.replace("version: 1.0.0", "version: 1.1.0")).unwrap();
+        publish(&next, &dir, &hub).unwrap();
+        assert!(read("apiVersion: pnex.io/v1\nkind: Kit\nmetadata: { name: ../x }\nspec: { version: 1.0.0, pnex: '*' }\n")
+            .unwrap_err()
+            .to_string()
+            .contains("folder of the hub"));
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

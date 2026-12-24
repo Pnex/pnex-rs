@@ -98,6 +98,18 @@ fn kit_command() -> Command {
                 .arg(dir()),
         )
         .subcommand(
+            Command::new("publish")
+                .about("Check a kit, then copy it into kits/<name> of a clone of a hub; reads no server")
+                .arg(dir())
+                .arg(
+                    Arg::new("hub")
+                        .long("hub")
+                        .required(true)
+                        .value_name("DIR")
+                        .help("A clone of the hub, e.g. of https://github.com/Pnex/hub"),
+                ),
+        )
+        .subcommand(
             Command::new("install")
                 .about("Bind the slots of a kit, set its params, then apply its manifests; deploys nothing")
                 .arg(dir())
@@ -163,6 +175,22 @@ fn kit_run(args: &ArgMatches, key: bool, default: Option<i64>, send: Send) -> Re
                 k.spec.version,
                 docs.len()
             );
+            Ok(())
+        }
+        "publish" => {
+            let (k, _) = read_kit(&contract, dir)?;
+            let hub = Path::new(m.get_one::<String>("hub").expect("required"));
+            let to = kit::publish(&k, dir, hub)?;
+            let (name, v) = (&k.metadata.name, &k.spec.version);
+            println!(
+                "{name} {v} copied to {}. Then, in {}:",
+                to.display(),
+                hub.display()
+            );
+            println!("  git switch -c kit/{name}-{v}");
+            println!("  git add kits/{name} && git commit -s -m \"feat(kits): {name} {v}\"");
+            println!("  git push -u origin kit/{name}-{v}");
+            println!("and open a pull request.");
             Ok(())
         }
         "export" => {

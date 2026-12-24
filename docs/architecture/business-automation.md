@@ -426,7 +426,7 @@ Ces commandes complètent celles de `hub.md` §6.
 |---|---|
 | `pnex kit new` | Crée un squelette. Un agent peut le générer depuis une description |
 | `pnex kit test` | Installe le kit sur une instance éphémère, charge les fixtures et lance les tests |
-| `pnex kit publish` | Publie sur un tap public ou privé |
+| `pnex kit publish` | **Codé** : contrôle le kit, puis le copie dans le clone d'un hub, avant la demande de fusion (`hub.md` §3.5) |
 | `pnex kit export`, `pnex kit check` | **Codé** : écrit le kit d'objets de l'org, contrôle qu'il ne nomme rien d'une org (`hub.md` §3.2, §3.3) |
 | `pnex kit install` | **Codé** : lie les slots (`--bind`), règle les paramètres (`--set`), puis applique les manifestes (`hub.md` §3.4) |
 
