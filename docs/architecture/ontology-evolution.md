@@ -268,7 +268,9 @@ Un nœud `ontology_trigger` peut suivre une interface. Il reçoit alors les év�
 
 Une interface peut déclarer des actions (choix de Shan, 2026-12-23). À la lecture du pack, chaque type qui la porte reçoit une copie de l'action. Les conditions et les écritures de la copie lisent la propriété qui remplit chaque champ. La copie garde le nom de son interface (`interface`). Un nœud `action_trigger` sur l'interface reçoit donc l'action de chaque type. Premier cas : `start_maintenance` passe de `machine` et `pump` à `installed_equipment` (maintenance 1.17.0).
 
-Reste à faire : `states` sur une interface. Un tri sur un champ d'interface. Un écran qui montre les interfaces d'un type.
+Un éditeur de type montre ses interfaces en lecture seule : pour chaque interface, le champ et la propriété qui le remplit. Un pack seul les change.
+
+Reste à faire : `states` sur une interface. Un tri sur un champ d'interface.
 
 ### D1444 — Une propriété dérivée se calcule avec les droits du lecteur (E7)
 

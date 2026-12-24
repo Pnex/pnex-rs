@@ -523,6 +523,7 @@ fn Editor(
                         }
                     }
                     FactTimesEditor { def }
+                    InterfacesView { def }
                 }
                 div { class: SECTION,
                     div { class: "flex items-center",
@@ -689,6 +690,42 @@ fn Editor(
 /// `None` (nothing), `*` (any type) or a closed list.
 fn non_empty(v: String) -> Option<String> {
     (!v.is_empty()).then_some(v)
+}
+
+/// The interfaces the type carries, read-only: a pack declares them (D1443).
+#[component]
+fn InterfacesView(def: Signal<ObjectTypeDef>) -> Element {
+    let implements = def.read().implements.clone();
+    if implements.is_empty() {
+        return rsx! {};
+    }
+    rsx! {
+        div { class: SECTION, "data-testid": "onto-interfaces",
+            h3 { class: "text-sm font-medium text-gray-900", {t!("onto-interfaces")} }
+            p { class: "text-xs text-gray-500", {t!("onto-interfaces-hint")} }
+            for (key, fields) in implements {
+                div { key: "{key}", class: "space-y-1",
+                    p { class: "text-sm font-medium text-gray-900 font-mono", "{key}" }
+                    table { class: "w-full text-sm",
+                        thead {
+                            tr { class: "text-left text-xs text-gray-500",
+                                th { class: "font-medium pr-3", {t!("onto-interface-field")} }
+                                th { class: "font-medium", {t!("onto-interface-property")} }
+                            }
+                        }
+                        tbody {
+                            for (field, prop) in fields {
+                                tr { key: "{field}",
+                                    td { class: "pr-3 text-gray-700 font-mono", "{field}" }
+                                    td { class: "text-gray-700 font-mono", "{prop}" }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 /// Which properties carry the two dates of a fact (markets-research.md
