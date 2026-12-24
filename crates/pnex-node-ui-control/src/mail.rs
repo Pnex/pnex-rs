@@ -214,6 +214,7 @@ impl MailReceivedNode {
             version: self.config.pnex_version,
             node_id: self.config.pnex_node_id.clone(),
             run_id: None,
+            trial_id: None,
         }
     }
 

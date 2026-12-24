@@ -554,6 +554,10 @@ pub struct FlowNodeRef {
     /// caller's rights (business-automation.md D1422).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub run_id: Option<String>,
+    /// The trial of a branch flow in a scenario (ontology-evolution.md D1449): the server
+    /// reads the node from the trial and keeps its writes in the scenario.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trial_id: Option<String>,
 }
 
 /// `ontology_outbox_read` and `ontology_outbox_ack` (ontology.md D1061): the outbox

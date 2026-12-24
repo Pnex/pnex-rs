@@ -47,6 +47,9 @@ pub(crate) struct Common {
     pnex_version: i64,
     #[serde(default)]
     pnex_org_id: i64,
+    /// The trial of a branch flow in a scenario (ontology-evolution.md D1449).
+    #[serde(default)]
+    pnex_trial_id: Option<String>,
 }
 
 /// HTTP side shared by the three nodes.
@@ -90,6 +93,7 @@ impl Backend {
                 version: c.pnex_version,
                 node_id: c.pnex_node_id,
                 run_id: None,
+                trial_id: c.pnex_trial_id,
             },
             http,
             // `/x` is a sibling route of `/internal/flow/ontology` (D416).
@@ -1031,6 +1035,7 @@ mod tests {
             version: 3,
             node_id: "n".into(),
             run_id: None,
+            trial_id: None,
         };
         let ask = |topic: Value, payload: Value| detection_request(node.clone(), &topic, &payload);
         let r = ask(
@@ -1058,6 +1063,7 @@ mod tests {
             version: 3,
             node_id: "n".into(),
             run_id: None,
+            trial_id: None,
         };
         let r = link_request(
             node.clone(),

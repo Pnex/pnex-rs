@@ -39,6 +39,7 @@ mod red_flows;
 mod run_now;
 #[cfg(test)]
 mod tests;
+mod trial;
 mod validate;
 
 pub use config::*;
@@ -50,6 +51,7 @@ pub use node_types::*;
 pub use payload::*;
 pub use red_flows::*;
 pub use run_now::*;
+pub use trial::*;
 pub use validate::*;
 
 /// Header carrying the flow runtime service token (nodes → backend `/internal`).

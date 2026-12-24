@@ -434,6 +434,7 @@ impl VisionDetectNode {
                 version: self.config.pnex_version,
                 node_id: self.config.pnex_node_id.clone(),
                 run_id: None,
+                trial_id: None,
             },
             project_id: self.config.review_project.clone(),
             frame_key: frame_key.to_string(),

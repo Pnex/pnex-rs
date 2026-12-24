@@ -388,6 +388,8 @@ Choix de Shan (2026-12-23) :
 - L'essai d'un flow de la branche ajoute au scénario chaque écriture d'objet ou de lien du flow. Un appel sortant ou physique est bloqué et listé.
 - Choix de Shan (2026-12-24) : une écriture du flow devient une étape d'un nouveau genre, à côté de l'action déclarée. Le scénario la rejoue et la fusionne comme une action.
 - Choix de Shan (2026-12-24) : la personne choisit un objet réel. Le déclencheur du flow le reçoit comme si l'objet venait de changer.
+- Choix de Shan (2026-12-24) : pendant l'essai, seuls les nœuds d'une liste blanche tournent (ontologie et calcul pur). Un nœud hors de la liste est bloqué et listé, même s'il est nouveau.
+- Choix de Shan (2026-12-24) : une lecture du flow pendant l'essai voit l'état du scénario, avec ses étapes déjà jouées.
 - Choix de Shan (2026-12-24) : l'assistant peut déposer en brouillon le changement d'un flow déployé. Le brouillon ne touche pas le flow déployé, et la fusion ne déploie rien.
 
 État : codé (2026-12-23), sauf l'essai d'un flow. La table `branches` porte la branche. Chaque changement est une proposition `branch_change` de la branche, `draft` tant qu'elle est ouverte.
@@ -403,7 +405,28 @@ Choix de Shan (2026-12-23) :
 
 - L'éditeur de type, la création d'un type de lien, l'éditeur de flow et la fiche d'une application ont « Enregistrer dans » : une branche ouverte reçoit le changement à la place de la définition actuelle. La page de la branche prend aussi un JSON.
 
-Reste à faire : l'essai d'un flow de la branche dans un scénario.
+Conception de l'essai d'un flow (2026-12-24) :
+
+```mermaid
+sequenceDiagram
+    participant P as Personne
+    participant S as Serveur
+    participant R as Runtime (essai)
+    P->>S: essai (flow de la branche, objet)
+    S->>S: graphe d'essai : déclencheur → injection, nœud hors liste → bloqué
+    S->>R: pnex-flow-runtime --flow (jeton d'essai sur chaque nœud)
+    R->>S: lecture ou écriture d'ontologie (trial_id)
+    S->>S: lecture dans l'état du scénario, écriture → étape flow_write
+    S->>R: arrêt (calme ou délai)
+    S->>P: écritures ajoutées, nœuds bloqués
+```
+
+- Le serveur lance lui-même le runtime en mode `--flow`, comme pour l'essai d'une fonction. Le runtime ne reçoit pas de nouveau mode.
+- La liste blanche est une correspondance exhaustive sur `FlowNodeKind` (`pnex_core::flow::trial`). Un nouveau genre de nœud ne compile pas tant qu'il n'est pas classé.
+- Un essai est une ligne de `flow_trials` : l'org, le scénario, le graphe d'essai, les nœuds bloqués et l'état. Un nœud d'essai porte `trial_id` dans `FlowNodeRef`, et le serveur lit sa configuration dans cette ligne, jamais dans la version déployée.
+- Lots : 1, le graphe d'essai, le lancement et les nœuds bloqués. 2, les étapes `flow_write`, leur rejeu, leur fusion et les lectures dans l'état du scénario. 3, l'écran et le guide.
+
+Reste à faire : les trois lots de l'essai d'un flow de la branche dans un scénario.
 
 ```mermaid
 sequenceDiagram
