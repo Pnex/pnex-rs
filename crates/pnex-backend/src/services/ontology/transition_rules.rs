@@ -59,11 +59,7 @@ pub(super) fn needs(
     if !t.gated() {
         return None;
     }
-    let rule = s
-        .transition_rules
-        .iter()
-        .find(|(k, _)| k == type_key)
-        .and_then(|(_, r)| r.rules.iter().find(|r| is_for(r, property, t)));
+    let rule = rule_of(s, type_key, property, t);
     if rule.is_some_and(|r| r.automatic) {
         return None;
     }
@@ -80,6 +76,41 @@ pub(super) fn needs(
         .then_some(routing),
         _ => Some(routing),
     }
+}
+
+fn rule_of<'a>(
+    s: &'a OrgSchema,
+    type_key: &str,
+    property: &str,
+    t: &Transition,
+) -> Option<&'a TransitionRule> {
+    s.transition_rules
+        .iter()
+        .find(|(k, _)| k == type_key)
+        .and_then(|(_, r)| r.rules.iter().find(|r| is_for(r, property, t)))
+}
+
+/// The org named the agent or the flow that makes `t`, and `actor` is another machine
+/// (business-automation.md D1411). A person may always make the step.
+pub(super) fn named_other(
+    s: &OrgSchema,
+    type_key: &str,
+    actor: &Actor,
+    property: &str,
+    t: &Transition,
+) -> bool {
+    let Some(rule) = rule_of(s, type_key, property, t) else {
+        return false;
+    };
+    let who = &actor.source_ref;
+    actor.performer != Some(Performer::Human)
+        && (rule
+            .agent_id
+            .as_ref()
+            .is_some_and(|a| *who != format!("agent:{a}"))
+            || rule
+                .flow_id
+                .is_some_and(|f| !who.starts_with(&format!("flow:{f}@"))))
 }
 
 fn is_for(r: &TransitionRule, property: &str, t: &Transition) -> bool {
@@ -267,10 +298,25 @@ pub(super) async fn check(
             to: d.to.clone(),
             automatic: d.automatic,
             routing: d.routing.clone(),
+            agent_id: d.agent_id.clone(),
+            flow_id: d.flow_id,
         };
         let twice = rules.iter().any(|o| o.from == r.from && o.to == r.to);
-        if twice || !declared(def, &r).is_some_and(Transition::gated) {
+        let Some(t) = declared(def, &r).filter(|t| t.gated()).filter(|_| !twice) else {
             return Err(invalid(format!("decisions.{i}"), FIELD_INVALID));
+        };
+        // An agent for a step of agents, a flow for a step of flows, of this org.
+        if let Some(a) = &r.agent_id {
+            let ok = t.by == Some(Performer::Agent) && exists(db, AGENT_OF_ORG, org_id, a).await?;
+            if !ok {
+                return Err(invalid(format!("decisions.{i}.agent_id"), FIELD_INVALID));
+            }
+        }
+        if let Some(f) = r.flow_id {
+            let ok = t.by == Some(Performer::Flow) && exists(db, FLOW_OF_ORG, org_id, f).await?;
+            if !ok {
+                return Err(invalid(format!("decisions.{i}.flow_id"), FIELD_INVALID));
+            }
         }
         proposal_routing::check(db, org_id, &r.routing, true).await?;
         rules.push(r);
@@ -295,6 +341,21 @@ pub(super) async fn check(
         proposal_routing::check_assignee(db, org_id, who, &field).await?;
     }
     Ok(rules)
+}
+
+const AGENT_OF_ORG: &str = "SELECT 1 AS x FROM agents WHERE org_id = $1 AND id::text = $2";
+const FLOW_OF_ORG: &str = "SELECT 1 AS x FROM flows WHERE org_id = $1 AND id = $2";
+
+async fn exists(
+    db: &DatabaseConnection,
+    sql: &str,
+    org_id: i64,
+    id: impl Into<sea_orm::Value>,
+) -> Result<bool> {
+    Ok(db
+        .query_one_raw(stmt(sql, vec![org_id.into(), id.into()]))
+        .await?
+        .is_some())
 }
 
 /// Changes the settings of type `key` with `change`, one change at a time.

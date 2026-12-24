@@ -64,7 +64,8 @@ fn with_decision(mut settings: ProcessInput, new: ProcessDecision) -> ProcessInp
         .decisions
         .retain(|d| d.from != new.from || d.to != new.to);
     // A decision that says nothing is the default one.
-    if new.automatic || !new.routing.is_empty() {
+    let named = new.agent_id.is_some() || new.flow_id.is_some();
+    if new.automatic || !new.routing.is_empty() || named {
         settings.decisions.push(new);
     }
     settings
@@ -203,6 +204,21 @@ fn Detail(process: Process, reload: u32) -> Element {
     let choices = use_assignee_choices();
     let names = choices.read().clone().unwrap_or_default();
     let mut deciding = use_signal(|| None::<Transition>);
+    // The step whose agent or flow is being chosen, and the id picked.
+    let mut naming = use_signal(|| None::<Transition>);
+    let mut picked = use_signal(String::new);
+    // The agents and the flows a step may name: empty for who may not read them.
+    let machines = use_resource(|| async {
+        let agents = api::hosted_agents::agents_all().await.unwrap_or_default();
+        let flows = api::flows::list_all().await.unwrap_or_default();
+        let agents: Vec<(String, String)> = agents.into_iter().map(|a| (a.id, a.name)).collect();
+        let flows: Vec<(String, String)> = flows
+            .into_iter()
+            .map(|f| (f.id.to_string(), f.name))
+            .collect();
+        (agents, flows)
+    });
+    let (agents, flows) = machines.read().clone().unwrap_or_default();
     let mut timing = use_signal(|| None::<String>);
     let mut hours = use_signal(String::new);
     let mut told = use_signal(|| None::<Assignee>);
@@ -232,6 +248,7 @@ fn Detail(process: Process, reload: u32) -> Element {
                 Ok(()) => {
                     toasts::success("toast-saved");
                     deciding.set(None);
+                    naming.set(None);
                     timing.set(None);
                     changed += 1;
                 }
@@ -270,6 +287,7 @@ fn Detail(process: Process, reload: u32) -> Element {
     };
     let editing = deciding().map(|t| (step_label(&d, &t), decision(&t)));
     let (for_decision, for_delay) = (settings.clone(), settings.clone());
+    let for_naming = settings.clone();
     let typed = hours().trim().parse::<u32>().ok();
     let may_be_late = match typed {
         Some(h) => h > 0,
@@ -350,6 +368,23 @@ fn Detail(process: Process, reload: u32) -> Element {
                                                         Some(Performer::Flow) => t!("onto-rules-by-flow"),
                                                         _ => t!("process-by-person"),
                                                     };
+                                                    let held = decision(&step);
+                                                    let named = match (&held.agent_id, held.flow_id) {
+                                                        (Some(a), _) => name_of(&agents, a),
+                                                        (_, Some(f)) => name_of(&flows, &f.to_string()),
+                                                        _ => None,
+                                                    };
+                                                    let by = match named {
+                                                        Some(name) => t!("process-by-named", by : by, name : name),
+                                                        None => by,
+                                                    };
+                                                    let current = held
+                                                        .agent_id
+                                                        .clone()
+                                                        .or(held.flow_id.map(|f| f.to_string()))
+                                                        .unwrap_or_default();
+                                                    let machine = matches!(step.by, Some(Performer::Agent | Performer::Flow));
+                                                    let to_name = step.clone();
                                                     let who = decides(&step);
                                                     let gated = step.gated();
                                                     rsx! {
@@ -361,11 +396,25 @@ fn Detail(process: Process, reload: u32) -> Element {
                                                                 p { class: "text-slate break-words", {t!("process-step-who", by : by, who : who)} }
                                                             }
                                                             if admin && gated {
-                                                                button {
-                                                                    class: BTN_SECONDARY_SM,
-                                                                    r#type: "button",
-                                                                    onclick: move |_| deciding.set(Some(step.clone())),
-                                                                    {t!("process-step-edit")}
+                                                                div { class: "flex flex-wrap gap-2",
+                                                                    if machine {
+                                                                        button {
+                                                                            class: BTN_SECONDARY_SM,
+                                                                            r#type: "button",
+                                                                            "data-testid": "process-performer-{i}",
+                                                                            onclick: move |_| {
+                                                                                picked.set(current.clone());
+                                                                                naming.set(Some(to_name.clone()));
+                                                                            },
+                                                                            {t!("process-performer-edit")}
+                                                                        }
+                                                                    }
+                                                                    button {
+                                                                        class: BTN_SECONDARY_SM,
+                                                                        r#type: "button",
+                                                                        onclick: move |_| deciding.set(Some(step.clone())),
+                                                                        {t!("process-step-edit")}
+                                                                    }
                                                                 }
                                                             }
                                                         }
@@ -434,6 +483,37 @@ fn Detail(process: Process, reload: u32) -> Element {
                 },
             }
         }
+        if let Some(step) = naming() {
+            PerformerDialog {
+                step: step_label(&d, &step),
+                agent: step.by == Some(Performer::Agent),
+                choices: if step.by == Some(Performer::Agent) { agents.clone() } else { flows.clone() },
+                picked: picked(),
+                busy: busy(),
+                on_pick: move |v: String| picked.set(v),
+                on_close: move |_| naming.set(None),
+                on_save: move |_| {
+                    let v = picked();
+                    let agent = step.by == Some(Performer::Agent);
+                    let held = for_naming
+                        .decisions
+                        .iter()
+                        .find(|r| r.from == step.from && r.to == step.to)
+                        .cloned()
+                        .unwrap_or_else(|| ProcessDecision {
+                            from: step.from.clone(),
+                            to: step.to.clone(),
+                            ..Default::default()
+                        });
+                    let new = ProcessDecision {
+                        agent_id: (agent && !v.is_empty()).then(|| v.clone()),
+                        flow_id: if agent { None } else { v.parse().ok() },
+                        ..held
+                    };
+                    save(with_decision(for_naming.clone(), new));
+                },
+            }
+        }
         if let Some(v) = timing() {
             FormDialog {
                 title: t!("process-due-title", state : value_label(& d, & v)).to_string(),
@@ -481,6 +561,55 @@ fn Detail(process: Process, reload: u32) -> Element {
 }
 
 /// The real process (ontology-evolution.md D1450): the changes the trace kept beside the declared ones.
+/// The name of the agent or the flow `id` among `choices`, or a mark that it is gone.
+fn name_of(choices: &[(String, String)], id: &str) -> Option<String> {
+    let found = choices
+        .iter()
+        .find(|(i, _)| i == id)
+        .map(|(_, n)| n.clone());
+    Some(found.unwrap_or_else(|| t!("process-performer-gone").to_string()))
+}
+
+/// Chooses the only agent, or the only flow, that may make one step (D1411).
+#[component]
+fn PerformerDialog(
+    step: String,
+    agent: bool,
+    choices: Vec<(String, String)>,
+    picked: String,
+    busy: bool,
+    on_pick: EventHandler<String>,
+    on_close: EventHandler<()>,
+    on_save: EventHandler<()>,
+) -> Element {
+    let any = match agent {
+        true => t!("process-performer-any-agent"),
+        false => t!("process-performer-any-flow"),
+    };
+    rsx! {
+        FormDialog {
+            title: t!("process-performer-title", step : step).to_string(),
+            submit_label: t!("common-save").to_string(),
+            on_close: move |_| on_close.call(()),
+            on_submit: move |_| on_save.call(()),
+            busy,
+            valid: true,
+            label { class: FIELD_LABEL, r#for: "process-performer", {t!("process-performer-label")} }
+            select {
+                id: "process-performer",
+                class: INPUT,
+                "data-testid": "process-performer-select",
+                onchange: move |e| on_pick.call(e.value()),
+                option { value: "", selected: picked.is_empty(), "{any}" }
+                for (id, name) in choices {
+                    option { key: "{id}", value: "{id}", selected: id == picked, "{name}" }
+                }
+            }
+            p { class: FIELD_HELP, {t!("process-performer-help")} }
+        }
+    }
+}
+
 #[component]
 fn ProcessMoves(property: PropertyDef, moves: Vec<ProcessMove>) -> Element {
     let mut least = use_signal(|| 1i64);
@@ -584,7 +713,13 @@ mod tests {
         };
         let back = with_decision(held.clone(), d("a", false));
         assert_eq!(back.decisions, [d("c", true)], "back to a person");
-        let more = with_decision(held, d("b", true));
+        let more = with_decision(held.clone(), d("b", true));
         assert_eq!(more.decisions.len(), 3);
+        // Naming who makes the step is a setting too.
+        let named = ProcessDecision {
+            flow_id: Some(7),
+            ..d("b", false)
+        };
+        assert_eq!(with_decision(held, named).decisions.len(), 3);
     }
 }

@@ -58,6 +58,8 @@ Chaque transition déclarée (D1062) dit qui la fait. La porte D563 dit qui déc
 - `by: flow` : le flow demande la transition avec les droits du membre qui l'a déployé. Le mode D563 dit si elle s'applique seule. Un flow exposé suit `run_as` (§3.4).
 - Sans `by`, la transition reste ouverte à tout auteur qui a les droits.
 
+L'org peut nommer le seul agent d'une transition `by: agent`, ou le seul flow d'une transition `by: flow` (D1411, choix de Shan du 2026-12-24). Elle le règle sur la page du processus, à côté du mode, ou dans le manifeste `Process` par son nom (§6.4). Un autre agent ou un autre flow reçoit alors `ontology-transition-performer`. Le nom ne lance rien : un flow qui réagit à l'état (BA-L2) lance l'agent.
+
 Le serveur refuse un mauvais exécutant avec `ontology-transition-performer` :
 - Une personne peut remplacer un agent ou un flow. Ainsi, une panne de la machine ne bloque pas le processus.
 - Une machine ne remplace jamais une personne, ni une autre sorte de machine.
@@ -323,7 +325,7 @@ Statut : proposées le 2026-12-19. D1411 à D1414 et D1480 à D1483 sont codées
 
 | Décision | Demande | Contenu |
 |---|---|---|
-| **D1411** | BA1 | L'exécutant (`by`) se déclare sur la transition, dans le pack. |
+| **D1411** | BA1 | L'exécutant (`by`) se déclare sur la transition, dans le pack. L'org peut nommer le seul agent ou le seul flow qui la fait. |
 | **D1412** | BA2 | Le mode D563 d'une transition est un réglage de l'org. |
 | **D1413** | BA3 | L'entrée dans un état est une option de `ontology_trigger` (`states`). Elle passe par `flow_events`. |
 | **D1414** | BA4 | L'état écrit par un pipeline ne déclenche rien par défaut (D998). |
@@ -376,25 +378,21 @@ Statut : proposées le 2026-12-19. D1411 à D1414 et D1480 à D1483 sont codées
 
 ### 6.1 Transitions avec exécutant
 
-`by`, `agent`, `flow`, `due` et `escalate_to` sont nouveaux. `approval` est le champ codé de D1062.
+Le pack écrit `by`. `approval` est le champ codé de D1062. Le pack ne nomme ni agent, ni flow, ni personne : l'org les choisit (§6.4). Le délai et le rappel d'un retard sont sur l'état (D1482, D1483).
 
 ```yaml
 transitions:
   - from: requested
     to: qualified
     by: agent
-    agent: purchase-qualifier
   - from: qualified
     to: approved
     by: human
     approval:
       - { who: { kind: role, ref: manager }, count: 1 }
-    due: 48h
-    escalate_to: role:director
   - from: approved
     to: ordered
     by: flow
-    flow: erp-order
 ```
 
 ### 6.2 Flow exposé
@@ -448,7 +446,7 @@ metadata:
   name: purchase_request.status      # type et propriété de l'état
 spec:
   decisions:
-    - { from: requested, to: qualified, automatic: true }
+    - { from: requested, to: qualified, automatic: true, agent_id: purchase-qualifier }
     - from: approved
       to: ordered
       routing:
@@ -465,7 +463,7 @@ spec:
 | Lot | Contenu | Dépend de |
 |---|---|---|
 | BA-L0 | **Codé** (2026-12-19) : D1294 | — |
-| BA-L1 | **Codé** : `by` sur une transition (D1411), mode par transition en réglage de l'org (D1412) : automatique, une personne, agent validateur en première étape, chaîne. Reste : champs `agent`, `flow`, `due` et `escalate_to` | D1062 |
+| BA-L1 | **Codé** : `by` sur une transition (D1411), mode par transition en réglage de l'org (D1412) : automatique, une personne, agent validateur en première étape, chaîne. Seul agent ou seul flow d'une transition, nommé par l'org (2026-12-24). `due` et `escalate_to` sont retirés : le délai et le rappel sont sur l'état (D1482, D1483, choix de Shan du 2026-12-24) | D1062 |
 | BA-L2 | **Codé** (2026-12-21) : `states` et `include_pipelines` sur `ontology_trigger` (D1413, D1414) | BA-L0 |
 | BA-L3 | **Codé** (2026-12-21) : processus de l'ordre de travail dans le pack Maintenance 1.13.0 (§3.11) | BA-L1, BA-L2 |
 | BA-L4 | **Codé** (2026-12-23) : nœuds `api_in` et `api_out`, table `flow_runs`, modes, `GET /runs/{id}`, `Idempotency-Key`, `422`, nœuds permis, droits de l'appelant, `waiting_human` et reprise par `api_in`, callback signé par une clé de flow, flux SSE, `run_as` par un compte de service qui propose seulement, « Exposer cette requête », contrat OpenAPI de l'org. Reste « Exposer ce modèle » et « Exposer cet agent » (BA-L4b). Limites : un run `async` sans réponse reste `running`, et les exigences 7 et 8 ne sont pas codées | BA-L0 |

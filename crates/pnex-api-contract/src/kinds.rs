@@ -161,6 +161,8 @@ pub const REFS: &[(&str, &str)] = &[
     ("collection", "NamedRequestCollection"),
     ("control_id", "Control"),
     ("dashboard_id", "Dashboard"),
+    // The agent that makes one step of a process (business-automation.md D1411).
+    ("decisions.agent_id", "Agent"),
     ("environment_id", "Environment"),
     ("flow_id", "Flow"),
     ("function_id", "Function"),

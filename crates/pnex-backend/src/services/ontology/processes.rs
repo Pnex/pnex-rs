@@ -48,6 +48,8 @@ fn settings(s: &OrgSchema, type_key: &str, property: &str) -> Option<ProcessInpu
             to: r.to,
             automatic: r.automatic,
             routing: r.routing,
+            agent_id: r.agent_id,
+            flow_id: r.flow_id,
         })
         .collect();
     let due_hours = held.due_hours.get(property).cloned().unwrap_or_default();

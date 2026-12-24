@@ -6,7 +6,7 @@ pages: /processes
 nodes: ontology_trigger
 err_codes: ontology-transition-refused, ontology-transition-performer
 tools:
-tags: validator agent, agent validateur, process, processus, business process, status, statut, state, état, step, étape, who decides, qui décide, late, retard, en retard, delay, délai, due, échéance, transition, approval, approbation, automatic, automatique, YAML
+tags: validator agent, agent validateur, process, processus, business process, status, statut, state, état, step, étape, who decides, qui décide, who makes it, qui la fait, performer, exécutant, late, retard, en retard, delay, délai, due, échéance, transition, approval, approbation, automatic, automatique, YAML
 ---
 A process is a status of an object type whose changes are declared: a purchase request goes from asked to approved, then ordered. **Automation › Processes** lists every process of the organization, with its objects and how many are late. Click one to open it.
 
@@ -18,6 +18,7 @@ A process is a status of an object type whose changes are declared: a purchase r
 
 ## What an owner or admin can change
 - **Change who decides**, on a step made by an agent or a flow: at once without a decision, one person (the default), a validator agent, or several approvals in order. For a validator agent, choose **Validator agent** as the first step, then an internal agent. It reads each change within a minute and accepts or refuses it with its reason. Alone, it needs the Member role to write the change. A change that waits is in **To validate** (/proposals).
+- **Choose who makes it**, on a step made by an agent or a flow: pick the only agent (or the only flow) that may make it. Any other agent or flow then gets `ontology-transition-performer`; a person can still make the step by hand. Choosing does not start the agent: a flow that reacts to the state does. **Removed** means the chosen agent or flow no longer exists: choose another one.
 - **Change the delay** of a state: the hours an object may stay there before it is late. Empty keeps the delay of the pack, 0 means never late.
 - **Who is told of a late object**, in the same dialog: a person, a team or a role. They get one notice when an object becomes late, in the bell and by e-mail; a team also in its shared channel. Several objects late in one state make one notice with their number. An object that leaves the state and comes back is told again. Nobody is chosen at first, even when the pack brings a delay.
 - A new version of the pack keeps these settings.

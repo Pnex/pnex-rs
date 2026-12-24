@@ -58,6 +58,13 @@ pub struct TransitionRule {
     /// Steps of people, who is told, reminder, takeover and expiry.
     #[serde(default)]
     pub routing: super::proposal::Routing,
+    /// The only agent that may make it (business-automation.md D1411); a person still may.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub agent_id: Option<String>,
+    /// The only flow that may make it; a person still may.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flow_id: Option<i64>,
 }
 
 /// Who reads the objects of a type (D1442): a member whose `attribute` holds the value of
@@ -131,6 +138,13 @@ pub struct ProcessDecision {
     /// Steps of people, who is told, reminder, takeover and expiry.
     #[serde(default, skip_serializing_if = "super::proposal::Routing::is_empty")]
     pub routing: super::proposal::Routing,
+    /// The only agent that may make it (business-automation.md D1411); a person still may.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub agent_id: Option<String>,
+    /// The only flow that may make it; a person still may.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flow_id: Option<i64>,
 }
 
 /// The settings of the org for one process (business-automation.md D1481): the process

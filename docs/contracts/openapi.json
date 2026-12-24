@@ -34617,9 +34617,25 @@
         "additionalProperties": false,
         "description": "Who decides one step of a process: a transition made by an agent or a flow (D563, D1412).",
         "properties": {
+          "agent_id": {
+            "description": "The only agent that may make it (business-automation.md D1411); a person still may.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "automatic": {
             "description": "Written at once, with the rights of who makes it.",
             "type": "boolean"
+          },
+          "flow_id": {
+            "description": "The only flow that may make it; a person still may.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "from": {
             "description": "The state left; absent: the initial state, at creation.",

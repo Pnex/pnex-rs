@@ -1572,6 +1572,85 @@ async fn a_transition_is_made_by_its_performer() {
 /// flow. Without a rule one person does; the steps of a rule hold whatever way it came.
 #[tokio::test]
 #[serial]
+async fn the_org_names_the_only_agent_or_flow_of_a_step() {
+    use pnex_backend::models::_entities::sea_orm_active_enums::OrgMemberRole;
+    use pnex_backend::services::ontology::{objects, Actor, OntologyError};
+    use pnex_core::ontology::api::ObjectInput;
+    use pnex_core::ontology::schema::Performer;
+    with_app(|server, env| async move {
+        let (_, me) = call(&server, "GET", "/api/v1/user-info", &env.alice, 0, None).await;
+        let org = me["orgs"][0]["id"].as_i64().unwrap();
+        let def = json!({"key": "order", "name": "Order", "properties": [{"key": "status",
+            "name": "Status", "kind": "enum", "values": ["open", "checked", "sent"], "transitions": [
+                {"to": "open"},
+                {"from": "open", "to": "checked", "by": "agent"},
+                {"from": "checked", "to": "sent", "by": "flow"}]}]});
+        let (st, t) = call(&server, "POST", "/api/v1/ontology/types", &env.alice, org, Some(json!({"def": def}))).await;
+        assert_eq!(st, 201, "{t}");
+        let spec = json!({"level": "internal", "timeout_secs": 60, "tools": [], "max_steps": 1});
+        let mut agents = Vec::new();
+        for name in ["checker", "other"] {
+            let body = json!({"name": name, "role": "member", "spec": spec});
+            let (st, a) = call(&server, "POST", "/api/v1/agents", &env.alice, org, Some(body)).await;
+            assert_eq!(st, 201, "{a}");
+            agents.push(a["id"].as_str().unwrap().to_string());
+        }
+        let mut flows = Vec::new();
+        for name in ["sender", "other"] {
+            let graph = json!({"nodes": [{"id": "n1", "kind": "debug", "config": {}}]});
+            let body = json!({"name": name, "graph": graph});
+            let (st, f) = call(&server, "POST", "/api/v1/flows", &env.alice, org, Some(body)).await;
+            assert_eq!(st, 201, "{f}");
+            flows.push(f["id"].as_i64().unwrap());
+        }
+        let process = |checked: Value, sent: Value| json!({"key": "order.status", "decisions": [
+            {"from": "open", "to": "checked", "automatic": true, "agent_id": checked},
+            {"from": "checked", "to": "sent", "automatic": true, "flow_id": sent}]});
+        let path = "/api/v1/ontology/processes";
+        // An agent names a step of agents, a flow one of flows, each of this org.
+        for (checked, sent, field) in [
+            (json!(flows[0].to_string()), json!(flows[0]), "decisions.0.agent_id"),
+            (json!(agents[0]), json!(9_999_999), "decisions.1.flow_id"),
+            (json!(uuid::Uuid::new_v4().to_string()), json!(flows[0]), "decisions.0.agent_id"),
+        ] {
+            let (st, r) = call(&server, "POST", path, &env.alice, org, Some(process(checked, sent))).await;
+            assert_eq!(st, 400, "{r}");
+            assert!(r.to_string().contains(field), "{field}: {r}");
+        }
+        let named = process(json!(agents[0]), json!(flows[0]));
+        let (st, r) = call(&server, "POST", path, &env.alice, org, Some(named)).await;
+        assert_eq!(st, 201, "{r}");
+        let (_, read) = call(&server, "GET", "/api/v1/ontology/processes/order.status", &env.alice, org, None).await;
+        assert_eq!(read["decisions"][0]["agent_id"], json!(agents[0]), "{read}");
+
+        let body = |status: &str, version: Option<i64>| json!({"type_key": "order", "title": "O-1",
+            "properties": {"status": status}, "expected_version": version});
+        let (st, o) = call(&server, "POST", "/api/v1/ontology/objects", &env.alice, org, Some(body("open", None))).await;
+        assert_eq!(st, 201, "{o}");
+        let id: uuid::Uuid = o["id"].as_str().unwrap().parse().unwrap();
+        let set = |performer, source_ref: String, status: &str, version| {
+            let db = env.db.clone();
+            let actor = Actor { performer, source_ref, ..Actor::manual(1, OrgMemberRole::Owner) };
+            let input: ObjectInput = serde_json::from_value(body(status, Some(version))).unwrap();
+            async move { objects::update(&db, org, &actor, id, &input).await }
+        };
+        let refused = |r: Result<pnex_core::ontology::api::ObjectView, OntologyError>| {
+            assert!(matches!(r, Err(OntologyError::TransitionPerformer { .. })), "{r:?}");
+        };
+        let agent = Some(Performer::Agent);
+        refused(set(agent, format!("agent:{}", agents[1]), "checked", 1).await);
+        refused(set(agent, "assistant:1".into(), "checked", 1).await);
+        set(agent, format!("agent:{}", agents[0]), "checked", 1).await.unwrap();
+        let flow = Some(Performer::Flow);
+        let from = |f: i64| pnex_core::flow::flow_source_ref(f, 1, "write");
+        refused(set(flow, from(flows[1]), "sent", 2).await);
+        set(flow, from(flows[0]), "sent", 2).await.unwrap();
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
 async fn the_org_chooses_who_decides_a_transition_of_a_machine() {
     use pnex_backend::models::_entities::sea_orm_active_enums::OrgMemberRole;
     use pnex_backend::services::ontology::{objects, proposals, Actor, OntologyError};

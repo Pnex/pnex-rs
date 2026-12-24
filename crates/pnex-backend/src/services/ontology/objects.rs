@@ -488,7 +488,11 @@ pub(super) fn check_transitions(
         if let Some(k) = t.requires.iter().find(|k| empty(k)) {
             return Err(super::invalid(k.clone(), FIELD_REQUIRED));
         }
-        if let Some(by) = t.by.filter(|by| !by.accepts(actor.performer)) {
+        let by = t.by.filter(|by| {
+            !by.accepts(actor.performer)
+                || super::transition_rules::named_other(s, &def.key, actor, &d.key, t)
+        });
+        if let Some(by) = by {
             return Err(OntologyError::TransitionPerformer {
                 property: d.key.clone(),
                 to: new.unwrap_or_default().to_string(),
