@@ -10,7 +10,7 @@
 
 Le hub permet de partager un kit : un lot d'objets PNeX prêts à l'emploi (flow, règle, tableau de bord, processus…). Un kit est un dossier de manifestes YAML, ceux de `pnex apply`, avec un fichier `kit.yaml` (D1514). Une personne exporte un kit depuis son org et l'installe dans une autre org. Le hub n'a pas de backend : un dépôt Git, une CI et un index statique suffisent.
 
-**État du code** : `crates/pnex-manifests/src/kit.rs` lit, contrôle, exporte et installe un kit. La CLI porte `pnex kit export`, `pnex kit check` et `pnex kit install`. L'interface, les taps, le catalogue, `origin` et le dépôt `Pnex/hub` ne sont pas codés.
+**État du code** : `crates/pnex-manifests/src/kit.rs` lit, contrôle, exporte et installe un kit. La CLI porte `pnex kit export`, `pnex kit check` et `pnex kit install`. Le dépôt public `Pnex/hub` existe : sa CI contrôle chaque kit et la signature DCO de chaque commit. L'interface, les taps, le catalogue, `origin` et `pnex kit publish` ne sont pas codés.
 
 Hors périmètre de la v1 : notation et commentaires, lien vivant avec la source (un kit installé est une copie), télémétrie et médias lourds, fichiers KiCad. Les kits payants sont admis au lot OP12 (D562).
 
@@ -218,7 +218,7 @@ spec:
 | Phase | Contenu |
 |---|---|
 | P1 | **Codé** (2026-12-24) : format, export, contrôle, installation par la CLI. Reste : `pnex kit new`, `pnex kit test` (`business-automation.md` §6.3) |
-| P2 | Dépôt `Pnex/hub`, CI de contrôle, `pnex kit publish` (D1516) |
+| P2 | **En cours** : le dépôt `Pnex/hub` et sa CI de contrôle existent (2026-12-24). Reste : `pnex kit publish`, et la CI qui prend l'archive d'une release de `pnex` au lieu de compiler la CLI (D1516) |
 | P3 | `index.json`, catalogue, installation et liaison dans l'interface, `origin`, checksum |
 | P4 | Install test éphémère, captures en CI, mises à jour de kits (diff, liaisons gardées) |
 | P5 | Bouton « Partager », taps, signature cosign / sigstore, badge « vérifié » |
