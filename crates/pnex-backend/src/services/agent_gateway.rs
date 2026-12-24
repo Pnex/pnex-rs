@@ -421,6 +421,15 @@ pub async fn ask(
     let grants = crate::services::iam::store::grants(db, run.org_id, user, None)
         .await
         .map_err(unread)?;
+    // The run holds what both the agent and who started it hold (agents.md D757).
+    let grants = match launcher {
+        None => return Err(GatewayError::ToolDenied),
+        Some(l) if l == user => grants,
+        Some(l) => crate::services::flow_runs::held_by(db, run.org_id, &grants, l)
+            .await
+            .map_err(unread)?
+            .ok_or(GatewayError::ToolDenied)?,
+    };
     let source_ref = format!("agent:{agent_id}");
     let deps = ToolDeps {
         db,

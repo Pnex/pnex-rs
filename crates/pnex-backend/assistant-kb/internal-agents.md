@@ -8,7 +8,7 @@ err_codes: agent-loop-detected, proposal-tool-failed, agent-run-llm-budget, agen
 tools: 
 tags: agent, internal, hosted, level, tools, proposal, validate, report, steps, loop, validator, rearm, who decides, autonomous, interne, hébergé, niveau, outils, étapes, rapport, validateur, réarmer, qui décide
 ---
-An agent has a **Level**. A **Hosted** agent runs in a sandbox from the active build of an environment. An **Internal** agent runs inside PneX: no environment, no image, no command, no variable, no repository, no secret. It works with a closed list of the assistant's own tools, picked on its record, and the rights of its own identity (its service account and role), never those of the person who starts it.
+An agent has a **Level**. A **Hosted** agent runs in a sandbox from the active build of an environment. An **Internal** agent runs inside PneX: no environment, no image, no command, no variable, no repository, no secret. It works with a closed list of the assistant's own tools, picked on its record. It acts as its own identity (its service account and role), and holds only the rights that this identity and the person who starts it both hold: a member cannot reach more through an agent than on their own.
 
 ## What you can do
 

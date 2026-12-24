@@ -253,6 +253,8 @@ struct Plan {
     /// Set when the run answers an exposed flow: `acts_for` is its caller.
     flow_run_id: Option<Uuid>,
     acts_for: Option<i64>,
+    /// Who started the run; `None` once their account is gone.
+    launcher: Option<i64>,
     /// The only ontology types the run reads, from the flow node that started it (D1419).
     scope_types: Option<Vec<String>>,
 }
@@ -261,7 +263,7 @@ async fn plan_of(db: &DatabaseConnection, c: Claimed) -> Result<Option<Plan>, Db
     let Some(r) = db
         .query_one_raw(stmt(
             "SELECT a.id, a.agent_id, a.provider_id, a.inputs, g.name, g.role, v.spec, s.user_id, \
-                    a.flow_run_id, a.acts_for, a.scope_types \
+                    a.flow_run_id, a.acts_for, a.scope_types, a.created_by \
              FROM agent_runs a \
              JOIN agents g ON g.id = a.agent_id AND g.org_id = a.org_id \
              JOIN agent_versions v ON v.agent_id = a.agent_id AND v.number = a.agent_version \
@@ -290,6 +292,7 @@ async fn plan_of(db: &DatabaseConnection, c: Claimed) -> Result<Option<Plan>, Db
         },
         flow_run_id: r.try_get("", "flow_run_id")?,
         acts_for: r.try_get("", "acts_for")?,
+        launcher: r.try_get("", "created_by")?,
         scope_types: r.try_get("", "scope_types")?,
     }))
 }
@@ -401,26 +404,34 @@ async fn play(ctx: &AppContext, c: Claimed, journal: &mut Journal) -> Result<End
         crate::services::ai_instructions::texts_of(db, c.org_id, plan.run, InstructionKind::Prompt)
             .await
             .map_err(|e| e.to_string())?;
-    let mut grants = crate::services::iam::store::grants(db, c.org_id, plan.account_user, None)
+    let grants = crate::services::iam::store::grants(db, c.org_id, plan.account_user, None)
         .await
         .map_err(|e| e.to_string())?;
     let mut tools = plan.spec.tools.clone();
-    // A run that answers an exposed flow holds what both the agent and its caller hold
-    // (business-automation.md D1419). A caller gone holds nothing: the run fails.
-    let caller = match (plan.flow_run_id, plan.acts_for) {
-        (None, _) => None,
+    // A run holds what both the agent and its holder hold (agents.md D757): the caller of
+    // an exposed flow (business-automation.md D1419), else who started it. A holder gone
+    // holds nothing: the run fails. An agent that starts itself (a validator) keeps its own.
+    let holder = match (plan.flow_run_id, plan.acts_for) {
         (Some(_), None) => return Ok(End::failed(err_codes::ACCESS_DENIED)),
-        (Some(_), Some(holder)) => {
-            let rights = crate::services::flow_runs::holder_grants(db, c.org_id, holder)
-                .await
-                .map_err(|e| e.to_string())?;
-            let Some((held, service)) = rights else {
-                return Ok(End::failed(err_codes::ACCESS_DENIED));
-            };
-            grants = grants
-                .and(|p| held.can(p) && (!service || crate::services::flow_runs::service_may(p)));
+        (Some(_), Some(caller)) => {
             tools.retain(|t| pnex_core::agents::EXPOSED_TOOLS.contains(&t.as_str()));
-            Some(holder)
+            Some(caller)
+        }
+        (None, _) => match plan.launcher {
+            None => return Ok(End::failed(err_codes::ACCESS_DENIED)),
+            Some(l) => Some(l).filter(|l| *l != plan.account_user),
+        },
+    };
+    let grants = match holder {
+        None => grants,
+        Some(holder) => {
+            match crate::services::flow_runs::held_by(db, c.org_id, &grants, holder)
+                .await
+                .map_err(|e| e.to_string())?
+            {
+                Some(g) => g,
+                None => return Ok(End::failed(err_codes::ACCESS_DENIED)),
+            }
         }
     };
     let o2 = crate::services::openobserve::OpenobserveSettings::from_config(&ctx.config)
@@ -456,7 +467,7 @@ async fn play(ctx: &AppContext, c: Claimed, journal: &mut Journal) -> Result<End
             },
         }),
         frozen_at: None,
-        caller,
+        caller: holder,
         scope: plan.scope_types.clone(),
     };
     let mut policy = AgentPolicy {

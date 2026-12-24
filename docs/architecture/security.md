@@ -387,6 +387,7 @@ Détail et correctifs dans `docs/journal/audit-2026-11-06.md` (référence entre
 | SEC-155 | LOW | Un run exposé gardait ses entrées et sorties sans limite, même après l'effacement d'une personne | — | corrigé 2026-12-23 ; purge à 90 jours ; test `flow_api.rs` |
 | SEC-156 | MEDIUM | Un run sous compte de service déplaçait un lien identifié par un outil externe sans proposition | R2 | corrigé 2026-12-23, avant toute version livrée ; test `flow_api.rs` |
 | SEC-157 | MEDIUM | L'outil `get_object` de l'assistant et des agents lisait par son id un objet hors des lignes de son lecteur, avec les liens vers ces objets | R2 | corrigé 2026-12-23, avant toute version livrée ; test `internal_agents.rs` |
+| SEC-158 | MEDIUM | Un run d'agent lancé par un membre gardait tous les droits de l'agent, au-delà de ceux du membre (D757 promettait l'intersection) | R2 | corrigé 2026-12-24 ; présent dans les versions livrées jusqu'à `v0.4.0-beta.2` ; test `internal_agents.rs` |
 
 ## 8. Profils de sécurité
 

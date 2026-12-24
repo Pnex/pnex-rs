@@ -958,14 +958,21 @@ async fn sql_i64(db: &sea_orm::DatabaseConnection, q: &str) -> i64 {
 
 #[tokio::test]
 #[serial]
-async fn a_run_for_an_exposed_flow_holds_what_the_agent_and_its_caller_hold() {
+async fn a_run_holds_what_the_agent_and_who_it_answers_hold() {
     with_db(|server, env, ctx| async move {
         let ask = tool(
             "t1",
             "query_ontology",
             json!({ "query": { "type_key": "dossier" } }),
         );
-        let (model, seen) = recording_model(vec![ask.clone(), text("done"), ask]).await;
+        let (model, seen) = recording_model(vec![
+            ask.clone(),
+            text("done"),
+            ask.clone(),
+            text("done"),
+            ask,
+        ])
+        .await;
         let org = personal_org(&server, &env.alice).await;
         common::join_org(
             &server,
@@ -1050,7 +1057,7 @@ async fn a_run_for_an_exposed_flow_holds_what_the_agent_and_its_caller_hold() {
         assert_eq!(s, 201, "{g}");
 
         let artifacts = pnex_backend::services::fabric_settings::artifacts(&ctx).await;
-        let play = |flow_run: Option<(Uuid, i64)>| {
+        let play = |launcher: i64, flow_run: Option<(Uuid, i64)>| {
             let (ctx, artifacts) = (ctx.clone(), artifacts.clone());
             async move {
                 let start = pnex_core::agents::AgentRunStart::default();
@@ -1058,7 +1065,7 @@ async fn a_run_for_an_exposed_flow_holds_what_the_agent_and_its_caller_hold() {
                     &ctx.db,
                     artifacts,
                     org,
-                    alice,
+                    launcher,
                     agent_id,
                     &start,
                     flow_run,
@@ -1087,15 +1094,24 @@ async fn a_run_for_an_exposed_flow_holds_what_the_agent_and_its_caller_hold() {
         };
 
         // Alone, the agent reads the file with its two tools.
-        play(None).await;
+        play(alice, None).await;
         let (tools, messages) = answer(1);
         assert!(tools.contains(&"list_flows".to_string()), "{tools:?}");
         assert!(messages.contains("Open file"), "{messages}");
 
         // For bob's call, it holds what both hold, and keeps only the exposed tools.
-        play(Some((Uuid::new_v4(), bob))).await;
+        play(alice, Some((Uuid::new_v4(), bob))).await;
         let (tools, messages) = answer(3);
         assert_eq!(tools, vec!["query_ontology".to_string()]);
+        assert!(
+            !messages.contains("Open file") && messages.contains("ontology:read"),
+            "{messages}"
+        );
+
+        // Started by bob, it holds what both hold too, and keeps its tools (agents.md D757).
+        play(bob, None).await;
+        let (tools, messages) = answer(5);
+        assert!(tools.contains(&"list_flows".to_string()), "{tools:?}");
         assert!(
             !messages.contains("Open file") && messages.contains("ontology:read"),
             "{messages}"

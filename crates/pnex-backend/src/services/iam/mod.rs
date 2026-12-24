@@ -195,7 +195,7 @@ impl Grants {
     }
 
     /// What both these grants and `other` allow, as one role: the rights of an agent run
-    /// that answers the caller of an exposed flow (business-automation.md D1419).
+    /// and of who started it, or of the caller of an exposed flow (agents.md D757).
     pub fn and(&self, other: impl Fn(&str) -> bool) -> Self {
         let permissions = self.permissions().into_iter().filter(|p| other(p));
         Self(vec![Cow::Owned(Role {

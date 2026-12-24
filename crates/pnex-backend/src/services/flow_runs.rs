@@ -776,6 +776,19 @@ pub fn service_may(permission: &str) -> bool {
         || pnex_api_contract::iam::SERVICE_WRITES.contains(&permission)
 }
 
+/// `grants` tightened to what `holder` holds (agents.md D757): the rights of an agent run
+/// for who started it, or for the caller of an exposed flow. `None` once the holder left.
+pub async fn held_by(
+    db: &impl ConnectionTrait,
+    org_id: i64,
+    grants: &crate::services::iam::Grants,
+    holder: i64,
+) -> Result<Option<crate::services::iam::Grants>, DbErr> {
+    Ok(holder_grants(db, org_id, holder)
+        .await?
+        .map(|(held, service)| grants.and(|p| held.can(p) && (!service || service_may(p)))))
+}
+
 /// A service account writes objects and links only by a proposal a person decides.
 const SERVICE_ONTOLOGY_WRITE: &str = "ontology.actions:ask";
 
