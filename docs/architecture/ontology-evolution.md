@@ -472,7 +472,7 @@ Choix de Shan (2026-12-23) : le premier lot calcule le lien composé sur la fich
 
 Une étape `traverse` d'une requête accepte aussi un lien composé : le serveur le déplie en ses sauts stockés, lus depuis l'autre bout pour `in`. Chaque objet du chemin garde les règles du lecteur. La limite `MAX_HOPS` compte les sauts dépliés. Les nœuds `ontology_query` d'un flow suivent la même règle.
 
-Reste à faire : le graphe d'un dossier.
+Choix de Shan (2026-12-24) : le graphe d'un dossier trace un lien composé entre deux membres, en pointillé. L'objet intermédiaire reste hors du graphe et l'expansion ne le propose pas. `relations` d'un dossier rend ces liens avec `composed` et `id` 0, valides à tout instant du curseur. Un objet du chemin caché au lecteur coupe le lien. Le dessin WebGL n'a pas de pointillé : le lien y est plus fin et plus clair. Le dessin simplifié le trace en pointillé.
 
 ### D1452 — Un mapping choisit qui gagne entre la source et la personne (E16)
 

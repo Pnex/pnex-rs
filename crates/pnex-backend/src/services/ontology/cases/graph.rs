@@ -7,12 +7,15 @@
 
 use std::collections::{BTreeMap, HashSet};
 
-use pnex_core::ontology::api::{ExpandFacet, ExpandInput, ExpandResult, LinkView};
+use pnex_core::ontology::api::{
+    Direction, ExpandFacet, ExpandInput, ExpandResult, LinkView, ObjectRef,
+};
 use pnex_core::ontology::{REL_INVOLVES, REL_IN_CASE};
 use sea_orm::{ColumnTrait, DatabaseConnection, EntityTrait, QueryFilter, QueryOrder, QuerySelect};
 use uuid::Uuid;
 
-use super::super::{links, OntologyError, Result};
+use super::super::redact::Redaction;
+use super::super::{composed, links, OntologyError, Result};
 use super::membership;
 use super::signals::events_span;
 use crate::models::_entities::resource_edges;
@@ -26,24 +29,64 @@ fn structural(relation: &str) -> bool {
     relation == REL_IN_CASE || relation == REL_INVOLVES
 }
 
-/// Every relation ever opened between two members, closed ones included.
+/// Every relation ever opened between two members, closed ones included, then the
+/// composed links (D1451) between two members through objects `hide` lets the reader see.
 pub async fn relations(
     db: &DatabaseConnection,
     org_id: i64,
     case_id: Uuid,
+    hide: &Redaction,
 ) -> Result<Vec<LinkView>> {
     let ids = membership(db, org_id, case_id).await?.member_ids();
     let rows = resource_edges::Entity::find()
         .filter(resource_edges::Column::OrgId.eq(org_id))
         .filter(resource_edges::Column::SourceObjectId.is_in(ids.clone()))
-        .filter(resource_edges::Column::TargetObjectId.is_in(ids))
+        .filter(resource_edges::Column::TargetObjectId.is_in(ids.clone()))
         .filter(resource_edges::Column::Relation.is_not_in([REL_IN_CASE, REL_INVOLVES]))
         // Stable under the cap: pages of the same case never overlap or skip.
         .order_by_asc(resource_edges::Column::Id)
         .limit(RELATIONS_CAP)
         .all(db)
         .await?;
-    Ok(links::views(db, org_id, &rows).await?)
+    let mut out = links::views(db, org_id, &rows).await?;
+    let s = super::super::schema(db, org_id).await?;
+    if !s.links.iter().any(|(l, _, _)| !l.path.is_empty()) {
+        return Ok(out);
+    }
+    let members = links::refs(db, org_id, ids).await?;
+    let now = chrono::Utc::now().to_rfc3339();
+    // shortcut: one walk per member, fine for a case of hundreds; a set query when cases grow.
+    for (id, m) in &members {
+        let from = ObjectRef {
+            id: id.to_string(),
+            type_key: m.type_key.clone(),
+            title: m.title.clone(),
+            native_id: m.native_id.clone(),
+        };
+        let found = composed::of_object(db, org_id, &s, &m.type_key, *id, None, hide).await?;
+        // `out` only: the other end reads the same link `in`.
+        for c in found.into_iter().filter(|c| c.direction == Direction::Out) {
+            for to in c.objects {
+                let member = Uuid::parse_str(&to.id).is_ok_and(|t| members.contains_key(&t));
+                if !member || out.len() as u64 >= RELATIONS_CAP {
+                    continue;
+                }
+                out.push(LinkView {
+                    id: 0,
+                    link_type: c.link_type.clone(),
+                    source: from.clone(),
+                    target: to,
+                    attributes: Default::default(),
+                    valid_from: now.clone(),
+                    valid_to: None,
+                    source_ref: None,
+                    history: None,
+                    composed: true,
+                });
+            }
+        }
+    }
+    Ok(out)
 }
 
 /// Neighbours of a node over the case window (now when nothing is dated).

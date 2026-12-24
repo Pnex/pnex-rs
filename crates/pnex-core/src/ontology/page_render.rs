@@ -297,6 +297,7 @@ mod tests {
             valid_to: None,
             source_ref: None,
             history: None,
+            composed: false,
         }
     }
 

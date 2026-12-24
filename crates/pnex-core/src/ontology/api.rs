@@ -426,6 +426,10 @@ pub struct LinkView {
     /// has no known date (markets-research.md D913, Q-BT1).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub history: Option<String>,
+    /// A composed link (ontology-evolution.md D1451), computed at read: no stored link
+    /// (`id` 0), valid now.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub composed: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]

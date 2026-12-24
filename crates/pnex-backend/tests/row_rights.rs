@@ -542,6 +542,28 @@ async fn a_composed_link_needs_every_object_on_its_path() {
         assert_eq!(walk(&alice, "test_person", &ana, "out").await, ["P1", "P2"]);
         assert_eq!(walk(&bob, "test_person", &ana, "out").await, ["P1"], "A2 is hidden from Bob");
         assert_eq!(walk(&alice, "test_project", &p2, "in").await, ["Ana"]);
+
+        // The case graph draws it between two members, never through a hidden object.
+        let (st, p) = call(&server, "POST", "/api/v1/ontology/packs/investigation/install", &alice, org, None).await;
+        assert!(st < 300, "{p}");
+        let case = obj("case", "Staffing", json!({ "status": "open", "legal_basis": "contract" })).await;
+        for o in [&ana, &p1, &p2] {
+            let (st, w) = call(&server, "POST", &format!("/api/v1/cases/{case}/attach"), &alice, org,
+                Some(json!({ "object_id": o }))).await;
+            assert_eq!(st, 200, "{w}");
+        }
+        let drawn = async |who: &str| -> Vec<String> {
+            let (st, r) = call(&server, "GET", &format!("/api/v1/cases/{case}/relations"), who, org, None).await;
+            assert_eq!(st, 200, "{r}");
+            let mut t: Vec<String> = r["results"].as_array().unwrap().iter()
+                .filter(|l| l["composed"] == true)
+                .map(|l| format!("{}>{}", l["source"]["title"].as_str().unwrap(), l["target"]["title"].as_str().unwrap()))
+                .collect();
+            t.sort();
+            t
+        };
+        assert_eq!(drawn(&alice).await, ["Ana>P1", "Ana>P2"]);
+        assert_eq!(drawn(&bob).await, ["Ana>P1"], "A2 is hidden from Bob");
     })
     .await;
 }

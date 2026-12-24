@@ -542,6 +542,7 @@ mod tests {
             valid_to: closed.then(String::new),
             source_ref: None,
             history: None,
+            composed: false,
         }
     }
 

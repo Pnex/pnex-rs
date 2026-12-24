@@ -862,7 +862,7 @@ async fn reads(
     tag = "cases",
     operation_id = "cases_relations",
     summary = "List the links among the case members",
-    description = "Every link ever opened between two members of the case, closed ones included (the edges of the case graph; structural case links excluded, at most 2000). Any org member.",
+    description = "Every link ever opened between two members of the case, closed ones included (the edges of the case graph; structural case links excluded, at most 2000), then the composed links between two members (`composed`, `id` 0) through objects the caller sees. Any org member.",
     params(("id" = String, Path, format = "uuid", description = "Case object id (UUID)"), PageQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::ontology::api::LinkView>),
@@ -876,7 +876,8 @@ async fn relations(
     Path(id): Path<String>,
     Query(q): Query<PageQuery>,
 ) -> Result<Response> {
-    let rows = cases::relations(&ctx.db, org.org.id, parse_uuid(&id)?).await;
+    let hide = crate::controllers::ontology::rights(&ctx, &org).await?;
+    let rows = cases::relations(&ctx.db, org.org.id, parse_uuid(&id)?, &hide).await;
     paged_masked(
         &ctx,
         &org,

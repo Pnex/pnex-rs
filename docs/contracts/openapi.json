@@ -18187,6 +18187,10 @@
             },
             "type": "object"
           },
+          "composed": {
+            "description": "A composed link (ontology-evolution.md D1451), computed at read: no stored link\n(`id` 0), valid now.",
+            "type": "boolean"
+          },
           "history": {
             "description": "`partial` on a read at `as_of` when the state shown was taken over\nat the versioning migration: an earlier closing or attribute change\nhas no known date (markets-research.md D913, Q-BT1).",
             "type": [
@@ -58306,7 +58310,7 @@
     },
     "/api/v1/cases/{id}/relations": {
       "get": {
-        "description": "Every link ever opened between two members of the case, closed ones included (the edges of the case graph; structural case links excluded, at most 2000). Any org member.",
+        "description": "Every link ever opened between two members of the case, closed ones included (the edges of the case graph; structural case links excluded, at most 2000), then the composed links between two members (`composed`, `id` 0) through objects the caller sees. Any org member.",
         "operationId": "cases_relations",
         "parameters": [
           {

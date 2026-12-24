@@ -100,6 +100,8 @@ pub(super) enum EdgeKind {
         link_type: String,
         from: Option<i64>,
         to: Option<i64>,
+        /// Computed at read through another object (D1451): dotted, valid at every instant.
+        composed: bool,
     },
 }
 
@@ -203,6 +205,7 @@ pub(super) fn build(
                     link_type: REL_IN_CASE.into(),
                     from: None,
                     to: None,
+                    composed: false,
                 },
             });
         }
@@ -220,8 +223,9 @@ pub(super) fn build(
             b: *b,
             kind: EdgeKind::Relation {
                 link_type: l.link_type.clone(),
-                from: ms(&l.valid_from),
+                from: (!l.composed).then(|| ms(&l.valid_from)).flatten(),
                 to: l.valid_to.as_deref().and_then(ms),
+                composed: l.composed,
             },
         });
     }
@@ -290,6 +294,7 @@ pub(super) fn with_reads(
                     link_type: String::new(),
                     from: None,
                     to: None,
+                    composed: false,
                 },
             });
         }
@@ -570,13 +575,13 @@ pub(super) fn sigma_data(
     let edges: Vec<Value> = edges
         .iter()
         .map(|e| {
-            let (kind, label, link) = match &e.kind {
-                EdgeKind::Role { role, .. } => ("role", role_label(role), None),
-                EdgeKind::Relation { link_type, .. } => {
-                    ("relation", link_type.replace('_', " "), Some(link_type))
+            let (kind, label, link, composed) = match &e.kind {
+                EdgeKind::Role { role, .. } => ("role", role_label(role), None, false),
+                EdgeKind::Relation { link_type, composed, .. } => {
+                    ("relation", link_type.replace('_', " "), Some(link_type), *composed)
                 }
             };
-            json!({ "a": nodes[e.a]["id"], "b": nodes[e.b]["id"], "kind": kind, "label": label, "link": link })
+            json!({ "a": nodes[e.a]["id"], "b": nodes[e.b]["id"], "kind": kind, "label": label, "link": link, "composed": composed })
         })
         .collect();
     json!({ "nodes": nodes, "edges": edges, "aspect": aspect, "icons": icons })
@@ -1473,10 +1478,14 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
                     for (k, e) in edges.iter().enumerate() {
                         {
                             let ((x1, y1), (x2, y2)) = (at(e.a), at(e.b));
-                            let (dashed, shown, label) = match &e.kind {
-                                EdgeKind::Role { role, .. } => (false, Shown::Live, role_label(role)),
-                                EdgeKind::Relation { link_type, from, to } => {
-                                    (true, relation_at(*from, *to, cursor), link_type.replace('_', " "))
+                            let (dash, shown, label) = match &e.kind {
+                                EdgeKind::Role { role, .. } => ("none", Shown::Live, role_label(role)),
+                                EdgeKind::Relation { link_type, from, to, composed } => {
+                                    (
+                                        if *composed { "2 4" } else { "6 5" },
+                                        relation_at(*from, *to, cursor),
+                                        link_type.replace('_', " "),
+                                    )
                                 }
                             };
                             let live = shown != Shown::Gone && !(history && shown == Shown::Ahead)
@@ -1492,7 +1501,7 @@ pub(super) fn Graph(workspace: CaseWorkspace) -> Element {
                                         y2: "{y2}",
                                         stroke: if lit { "var(--color-signal, #1f6f8b)" } else { "var(--color-line-strong, #c3cbd3)" },
                                         stroke_width: if lit { "2.5" } else { "1.5" },
-                                        stroke_dasharray: if dashed { "6 5" } else { "none" },
+                                        stroke_dasharray: dash,
                                     }
                                     if lit {
                                         text {
@@ -1791,6 +1800,7 @@ mod tests {
             valid_to: None,
             source_ref: None,
             history: None,
+            composed: false,
         };
         let full = build(&w, None, &[rel], &[], CAP);
         assert_eq!(full.0.len(), 4);
@@ -1826,6 +1836,7 @@ mod tests {
             valid_to: None,
             source_ref: None,
             history: None,
+            composed: false,
         };
         let (nodes, edges, hidden) = build(&w, None, &[rel], &[], CAP);
         let ids: Vec<&str> = nodes.iter().map(|n| n.id.as_str()).collect();
@@ -1905,6 +1916,7 @@ mod tests {
             valid_to: None,
             source_ref: None,
             history: None,
+            composed: false,
         };
         let (nodes, edges, _) = build(&w, None, std::slice::from_ref(&rel), &[], CAP);
         assert_eq!(
@@ -1930,7 +1942,7 @@ mod tests {
         );
         assert_eq!(
             data["edges"][0],
-            json!({"a": "ann", "b": "carl", "kind": "relation", "label": "member of", "link": "member_of"})
+            json!({"a": "ann", "b": "carl", "kind": "relation", "label": "member of", "link": "member_of", "composed": false})
         );
         // At 10:30: e2 and Carl ahead, the relation not yet valid.
         let t = model::ms("2025-01-01T10:30:00Z").unwrap();
@@ -2005,6 +2017,7 @@ mod tests {
             valid_to: None,
             source_ref: None,
             history: None,
+            composed: false,
         };
         let (nodes, edges, capped) = cut(build(&w, None, &[link], &[], usize::MAX), 3);
         let ids: Vec<&str> = nodes.iter().map(|n| n.id.as_str()).collect();

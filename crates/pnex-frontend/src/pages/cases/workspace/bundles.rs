@@ -339,6 +339,7 @@ mod tests {
             valid_to: until.map(str::to_string),
             source_ref: None,
             history: None,
+            composed: false,
         }
     }
 

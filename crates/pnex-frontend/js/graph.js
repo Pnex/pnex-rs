@@ -391,7 +391,10 @@ function edgeReducer(h, edge, d) {
       h.state.hidden.has(h.graph.getNodeAttribute(t, 'family'))) {
     return { ...d, hidden: true };
   }
-  const out = { ...d, color: c['line-strong'], size: 1.2, label: null };
+  // A composed link (D1451) reads through another object: thinner and lighter (no dashes in WebGL).
+  const out = d.composed
+    ? { ...d, color: mix(c['line-strong'], c.ground, 0.4), size: 0.8, label: null }
+    : { ...d, color: c['line-strong'], size: 1.2, label: null };
   const focus = h.focus;
   const lit = focus && (s === focus.node || t === focus.node);
   if (lit) {
@@ -522,7 +525,7 @@ function setData(hostId, raw) {
     if (!work.hasNode(e.a) || !work.hasNode(e.b)) return;
     work.addEdgeWithKey(`e${k}`, e.a, e.b, {
       label: e.label, type: e.kind === 'relation' ? 'curve' : 'line',
-      curvature: 0.25,
+      curvature: 0.25, composed: !!e.composed,
     });
   });
   work.forEachNode((n, attr) => {

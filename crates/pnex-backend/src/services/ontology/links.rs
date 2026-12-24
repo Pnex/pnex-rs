@@ -135,6 +135,7 @@ fn views_from(
             valid_to: e.valid_to.map(|t| t.to_rfc3339()),
             source_ref: e.source_ref.clone(),
             history: None,
+            composed: false,
         })
         .collect()
 }
