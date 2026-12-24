@@ -23,8 +23,11 @@ A query of the objects can read a scenario too: give its id in `scenario`. It ne
 **Compare with**, on the page of a scenario, chooses another scenario. Each object either one acts on shows the properties that differ: in the real data, in this scenario and in the other.
 
 ## Try a flow
-A flow can run once in an open scenario, as the branch of the scenario leaves it. A person chooses its ontology trigger and a real object: the trigger receives the object as if it had just changed.
-- Each object or link the flow writes becomes a step of the scenario. Its reads see the scenario. Nothing real is written before the merge.
+A flow can run once in an open scenario, as the branch of the scenario leaves it.
+1. On the page of an open scenario, click **Try a flow**.
+2. Choose the **Flow**, its **Trigger** (an ontology trigger) and the **Object** it receives, as if the object had just changed. Click **Try**.
+- Each object or link the flow writes becomes an action of the scenario, labelled **Flow write**. Its reads see the scenario. Nothing real is written before the merge.
+- **Flow trials** lists each trial, its state, and the nodes it did not run (**Not run**).
 - Only ontology and pure computing nodes run. Mail, device, outside calls and every other node are blocked and listed.
 - The trial ends on its own, once its nodes are quiet. You cannot start a trial: a person starts it.
 

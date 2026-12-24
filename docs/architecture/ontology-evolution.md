@@ -426,7 +426,7 @@ sequenceDiagram
 - Un essai est une ligne de `flow_trials` : l'org, le scénario, le graphe d'essai, les nœuds bloqués et l'état. Un nœud d'essai porte `trial_id` dans `FlowNodeRef`, et le serveur lit sa configuration dans cette ligne, jamais dans la version déployée.
 - Lots : 1, le graphe d'essai, le lancement et les nœuds bloqués. 2, les étapes `flow_write`, leur rejeu, leur fusion et les lectures dans l'état du scénario. 3, l'écran et le guide.
 
-État de l'essai : lots 1 et 2 codés (2026-12-24). La route est `POST /api/v1/ontology/scenarios/{id}/flow-trials`, hors du MCP (D144).
+État de l'essai : lots 1, 2 et 3 codés (2026-12-24). La route est `POST /api/v1/ontology/scenarios/{id}/flow-trials`, hors du MCP (D144).
 
 - Un nœud d'essai agit avec les droits de la personne qui lance l'essai. Ses lectures et ses écritures passent par la transaction du scénario.
 - Une écriture devient une étape `flow_write`, `draft`, avec la requête du nœud. Le rejeu et la fusion jouent de nouveau cette requête.
@@ -434,7 +434,9 @@ sequenceDiagram
 - Un nœud d'un essai terminé est refusé. L'essai prend fin après 1,5 s sans appel de ses nœuds, ou après 15 s au plus.
 - Limite : un lien d'essai avec une règle d'acceptation (`accept`) reste une proposition, même à la fusion. Une personne l'accepte.
 
-Reste à faire : le lot 3 de l'essai (l'écran du scénario, la liste des essais, le guide). Une étape qui crée un objet n'apparaît pas encore dans la liste des étapes.
+- La page d'un scénario ouvert a « Essayer un flow » : le flow, son déclencheur d'ontologie et l'objet. « Essais de flow » liste chaque essai, son état et ses nœuds non exécutés. Une écriture du flow est une action « Écriture d'un flow », même pour un objet créé seulement dans le scénario.
+
+Reste à faire : la vérification de l'essai avec le vrai runtime, sur le cluster de dev.
 
 ```mermaid
 sequenceDiagram

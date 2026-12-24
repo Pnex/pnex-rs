@@ -4,8 +4,9 @@
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
+use pnex_core::flow::{FlowNodeKind, FlowTrialInput, FlowTrialStatus, FlowTrialView};
 use pnex_core::ontology::api::{ObjectTypeView, ObjectView};
-use pnex_core::ontology::scenario::{ScenarioInput, ScenarioStatus, ScenarioView};
+use pnex_core::ontology::scenario::{ScenarioInput, ScenarioStatus, ScenarioStep, ScenarioView};
 use serde_json::{Map, Value};
 
 use crate::api;
@@ -191,6 +192,7 @@ fn Detail(id: String, reload: u32, on_refresh: Callback<()>) -> Element {
         api::ontology::scenario(&key).await
     }));
     let mut adding = use_signal(|| false);
+    let mut trying = use_signal(|| false);
     let mut viewing = use_signal(|| None::<(String, String)>);
     let mut busy = use_signal(|| false);
     let v = match &*read.read() {
@@ -245,6 +247,15 @@ fn Detail(id: String, reload: u32, on_refresh: Callback<()>) -> Element {
                         "data-testid": "scenario-add",
                         onclick: move |_| adding.set(true),
                         {t!("scenario-add")}
+                    }
+                    if can("flows:read") {
+                        button {
+                            class: BTN_SECONDARY,
+                            r#type: "button",
+                            "data-testid": "scenario-try-flow",
+                            onclick: move |_| trying.set(true),
+                            {t!("scenario-try-flow")}
+                        }
                     }
                     button {
                         class: BTN_SECONDARY,
@@ -304,14 +315,19 @@ fn Detail(id: String, reload: u32, on_refresh: Callback<()>) -> Element {
                                                 div { class: "min-w-0",
                                                     p { class: "text-ink break-words",
                                                         span { class: "mr-2 tabular-nums text-slate", "{i + 1}." }
-                                                        "{st.action}"
+                                                        {step_label(&st)}
                                                     }
-                                                    Link {
-                                                        class: "text-signal-700 hover:underline break-words",
-                                                        to: Route::OntologyObject {
-                                                            id: st.object.id.clone(),
-                                                        },
-                                                        "{st.object.title}"
+                                                    // A flow write may name an object that exists only in the scenario.
+                                                    if st.flow_node.is_some() {
+                                                        span { class: "text-slate break-words", "{st.object.title}" }
+                                                    } else {
+                                                        Link {
+                                                            class: "text-signal-700 hover:underline break-words",
+                                                            to: Route::OntologyObject {
+                                                                id: st.object.id.clone(),
+                                                            },
+                                                            "{st.object.title}"
+                                                        }
                                                     }
                                                 }
                                                 div { class: "flex gap-2",
@@ -344,6 +360,11 @@ fn Detail(id: String, reload: u32, on_refresh: Callback<()>) -> Element {
                                 }
                             }
                         }
+                        Trials {
+                            scenario: v.id.clone(),
+                            reload,
+                            on_change: move |_| changed += 1,
+                        }
                         if open || submitted {
                             Gap { scenario: v.id.clone() }
                         }
@@ -356,6 +377,13 @@ fn Detail(id: String, reload: u32, on_refresh: Callback<()>) -> Element {
             AddAction {
                 scenario: scenario_id.clone(),
                 on_close: move |_| adding.set(false),
+                on_done: move |_| changed += 1,
+            }
+        }
+        if trying() {
+            TryFlow {
+                scenario: scenario_id.clone(),
+                on_close: move |_| trying.set(false),
                 on_done: move |_| changed += 1,
             }
         }
@@ -542,6 +570,225 @@ fn Compared(comparison: pnex_core::ontology::scenario::ScenarioComparison) -> El
 }
 
 /// Chooses a type, an object and an action, then plays it in the scenario.
+fn step_label(st: &ScenarioStep) -> String {
+    match st.flow_node {
+        Some(_) => t!("scenario-flow-write").to_string(),
+        None => st.action.clone(),
+    }
+}
+
+fn trial_status(s: FlowTrialStatus) -> String {
+    match s {
+        FlowTrialStatus::Running => t!("scenario-trial-running"),
+        FlowTrialStatus::Done => t!("scenario-trial-done"),
+        FlowTrialStatus::Failed => t!("scenario-trial-failed"),
+    }
+    .to_string()
+}
+
+/// The flow trials of a scenario (D1449). While one runs, the list and the actions are read
+/// again every 2 s: its writes arrive as actions of the scenario.
+#[component]
+fn Trials(scenario: String, reload: u32, on_change: Callback<()>) -> Element {
+    let mut tick = use_signal(|| 0u32);
+    let flows = use_resource(|| async { api::flows::list_all().await });
+    let read = use_resource(use_reactive!(|scenario, reload| async move {
+        let _ = (reload, tick());
+        let r = api::ontology::flow_trials(&scenario).await;
+        let running = r
+            .as_ref()
+            .is_ok_and(|l| l.iter().any(|t| t.status == FlowTrialStatus::Running));
+        if running {
+            crate::util::sleep(std::time::Duration::from_secs(2)).await;
+            on_change.call(());
+            tick += 1;
+        }
+        r
+    }));
+    let trials: Vec<FlowTrialView> = read.read().clone().and_then(Result::ok).unwrap_or_default();
+    if trials.is_empty() {
+        return rsx! {};
+    }
+    let names = flows
+        .read()
+        .clone()
+        .and_then(Result::ok)
+        .unwrap_or_default();
+    rsx! {
+        section { class: "space-y-2", "data-testid": "scenario-trials",
+            h2 { class: "font-medium text-ink", {t!("scenario-trials")} }
+            ul { class: "rounded-lg border border-line bg-white divide-y divide-line",
+                for tr in trials {
+                    {
+                        let name = names
+                            .iter()
+                            .find(|f| f.id == tr.flow_id)
+                            .map(|f| f.name.clone())
+                            .unwrap_or_else(|| format!("#{}", tr.flow_id));
+                        let blocked: Vec<String> = tr
+                            .blocked
+                            .iter()
+                            .map(|b| b.name.clone().unwrap_or_else(|| b.kind.clone()))
+                            .collect();
+                        rsx! {
+                            li { key: "{tr.id}", class: "p-3 text-sm space-y-1",
+                                p { class: "flex flex-wrap justify-between gap-2",
+                                    span { class: "text-ink break-words", "{name}" }
+                                    span { class: "text-slate", {trial_status(tr.status)} }
+                                }
+                                p { class: "text-slate break-words",
+                                    if blocked.is_empty() {
+                                        {t!("scenario-trial-all-ran")}
+                                    } else {
+                                        {t!("scenario-trial-blocked", nodes : blocked.join(", "))}
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Starts a flow trial: a flow, one of its ontology triggers and the object it receives.
+#[component]
+fn TryFlow(scenario: String, on_close: Callback<()>, on_done: Callback<()>) -> Element {
+    let flows = use_resource(|| async { api::flows::list_all().await });
+    let mut flow_id = use_signal(|| None::<i64>);
+    let detail = use_resource(move || async move {
+        match flow_id() {
+            Some(id) => api::flows::detail(id).await.ok(),
+            None => None,
+        }
+    });
+    let mut trigger = use_signal(String::new);
+    let doc = use_signal(Map::<String, Value>::new);
+    let mut busy = use_signal(|| false);
+    let list = flows
+        .read()
+        .clone()
+        .and_then(Result::ok)
+        .unwrap_or_default();
+    // (node id, label, object type) of each ontology trigger of the chosen flow.
+    let triggers: Vec<(String, String, String)> = detail
+        .read()
+        .clone()
+        .flatten()
+        .map(|f| {
+            f.graph
+                .nodes
+                .iter()
+                .filter_map(|n| match &n.kind {
+                    FlowNodeKind::OntologyTrigger { config } => Some((
+                        n.id.clone(),
+                        n.name.clone().unwrap_or_else(|| n.id.clone()),
+                        config.object_type.clone(),
+                    )),
+                    _ => None,
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let to_type = triggers
+        .iter()
+        .find(|t| t.0 == trigger())
+        .map(|t| t.2.clone())
+        .unwrap_or_default();
+    let object = doc
+        .read()
+        .get("object")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_string();
+    let no_trigger = flow_id().is_some() && detail.read().is_some() && triggers.is_empty();
+    let submit = {
+        let object = object.clone();
+        move |_| {
+            let Some(flow_id) = flow_id() else { return };
+            let input = FlowTrialInput {
+                flow_id,
+                trigger: trigger(),
+                object_id: object.clone(),
+            };
+            let scenario = scenario.clone();
+            busy.set(true);
+            spawn(async move {
+                match api::ontology::try_flow(&scenario, &input).await {
+                    Ok(_) => {
+                        toasts::success("scenario-trial-started");
+                        on_done.call(());
+                        on_close.call(());
+                    }
+                    Err(e) => toasts::error(e),
+                }
+                busy.set(false);
+            });
+        }
+    };
+    rsx! {
+        FormDialog {
+            title: t!("scenario-try-flow").to_string(),
+            submit_label: t!("scenario-try").to_string(),
+            busy: busy(),
+            valid: flow_id().is_some() && !trigger().is_empty() && !object.is_empty(),
+            on_close: move |_| on_close.call(()),
+            on_submit: submit,
+            div { class: "space-y-3",
+                p { class: "text-sm text-slate", {t!("scenario-try-flow-help")} }
+                label { class: FIELD_LABEL, r#for: "scenario-flow", {t!("scenario-flow")} }
+                select {
+                    id: "scenario-flow",
+                    class: INPUT,
+                    onchange: move |e| {
+                        flow_id.set(e.value().parse().ok());
+                        trigger.set(String::new());
+                    },
+                    option { value: "", {t!("scenario-choose")} }
+                    for f in list.iter() {
+                        option {
+                            key: "{f.id}",
+                            value: "{f.id}",
+                            selected: Some(f.id) == flow_id(),
+                            "{f.name}"
+                        }
+                    }
+                }
+                if no_trigger {
+                    p { class: "text-sm text-slate", {t!("scenario-no-trigger")} }
+                }
+                if !triggers.is_empty() {
+                    label { class: FIELD_LABEL, r#for: "scenario-trigger", {t!("scenario-trigger")} }
+                    select {
+                        id: "scenario-trigger",
+                        class: INPUT,
+                        onchange: move |e| trigger.set(e.value()),
+                        option { value: "", {t!("scenario-choose")} }
+                        for (id, label, _) in triggers.iter() {
+                            option {
+                                key: "{id}",
+                                value: "{id}",
+                                selected: *id == trigger(),
+                                "{label}"
+                            }
+                        }
+                    }
+                }
+                if !to_type.is_empty() {
+                    RefSearch {
+                        key: "{to_type}",
+                        field: "object".to_string(),
+                        label: t!("scenario-object").to_string(),
+                        to_type: to_type.clone(),
+                        doc,
+                    }
+                }
+            }
+        }
+    }
+}
+
 #[component]
 fn AddAction(scenario: String, on_close: Callback<()>, on_done: Callback<()>) -> Element {
     let types = use_resource(|| async { api::ontology::types().await });

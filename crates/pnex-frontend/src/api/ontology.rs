@@ -165,6 +165,20 @@ pub async fn remove_scenario_step(id: &str, step: &str) -> Result<Option<()>, Ap
     client::request_opt(Method::DELETE, &path, None).await
 }
 
+/// The flow trials of a scenario, newest first (D1449).
+pub async fn flow_trials(id: &str) -> Result<Vec<pnex_core::flow::FlowTrialView>, ApiError> {
+    client::request_all(&format!("{BASE}/scenarios/{}/flow-trials", urlencode(id))).await
+}
+
+/// Runs a flow once in a scenario; its writes become actions of the scenario.
+pub async fn try_flow(
+    id: &str,
+    input: &pnex_core::flow::FlowTrialInput,
+) -> Result<pnex_core::flow::FlowTrialView, ApiError> {
+    let path = format!("{BASE}/scenarios/{}/flow-trials", urlencode(id));
+    client::request(Method::POST, &path, body(input)).await
+}
+
 /// An object as the scenario leaves it.
 pub async fn scenario_object(id: &str, object: &str) -> Result<ObjectView, ApiError> {
     let path = format!(
