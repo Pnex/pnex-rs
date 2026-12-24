@@ -527,6 +527,21 @@ async fn a_composed_link_needs_every_object_on_its_path() {
             r["count"].as_i64().unwrap()
         };
         assert_eq!((count(&alice).await, count(&bob).await), (1, 0));
+
+        // A traversal crosses it the same way, from either end.
+        let walk = async |who: &str, from: &str, id: &str, direction: &str| -> Vec<String> {
+            let q = json!({ "type_key": from, "ids": [id],
+                "traverse": [{ "link_type": "test_works_on", "direction": direction }] });
+            let (s, r) = call(&server, "POST", "/api/v1/ontology/query", who, org, Some(q)).await;
+            assert_eq!(s, 200, "{r}");
+            let mut t: Vec<String> = r["rows"].as_array().unwrap().iter()
+                .map(|x| x["object"]["title"].as_str().unwrap().to_string()).collect();
+            t.sort();
+            t
+        };
+        assert_eq!(walk(&alice, "test_person", &ana, "out").await, ["P1", "P2"]);
+        assert_eq!(walk(&bob, "test_person", &ana, "out").await, ["P1"], "A2 is hidden from Bob");
+        assert_eq!(walk(&alice, "test_project", &p2, "in").await, ["Ana"]);
     })
     .await;
 }

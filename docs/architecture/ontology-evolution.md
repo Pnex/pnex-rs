@@ -468,7 +468,9 @@ Choix de Shan (2026-12-23) : le premier lot calcule le lien composé sur la fich
 
 État : codé. Un type de lien déclare `path` : 2 à `MAX_HOPS` sauts, chacun sur un type de lien stocké. Il n'a ni attribut ni symétrie. Toute écriture d'un lien composé est refusée. La lecture d'un objet donne `composed` : pour chaque lien composé, les objets atteints depuis l'un ou l'autre bout, 100 au plus (`truncated`). Un filtre de requête sur la clé d'un lien composé accepte `eq`, `ne`, `in`, `exists` et `missing`. Chaque objet du chemin garde les règles du lecteur (marques D801, règles de lignes D1442). Premier cas : `received_part`, de `installed_equipment` à `spare_part` par l'ordre de travail (maintenance 1.18.0).
 
-Reste à faire : le graphe d'un dossier, `traverse` d'une requête et les nœuds de flow.
+Une étape `traverse` d'une requête accepte aussi un lien composé : le serveur le déplie en ses sauts stockés, lus depuis l'autre bout pour `in`. Chaque objet du chemin garde les règles du lecteur. La limite `MAX_HOPS` compte les sauts dépliés. Les nœuds `ontology_query` d'un flow suivent la même règle.
+
+Reste à faire : le graphe d'un dossier.
 
 ### D1452 — Un mapping choisit qui gagne entre la source et la personne (E16)
 

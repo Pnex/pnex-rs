@@ -615,7 +615,7 @@ pub const NODE_DOCS: &[NodeDoc] = &[
             ("order_by", "property key to sort on (title by default); descending: bool"),
             ("limit", "1..=500, default 100"),
             ("output", "each (default: one message per object) | array (one message, payload = list)"),
-            ("traverse", "[{link_type, direction: out|in}] up to 4 steps: the rows are the objects reached (certification code in [...] then accredited_for in = its partners)"),
+            ("traverse", "[{link_type, direction: out|in}] up to 4 steps: the rows are the objects reached (certification code in [...] then accredited_for in = its partners). A composed link type counts as the steps of its path"),
             ("with_links", "up to 8 link types joined to each row, both directions, open links only (200 per type)"),
             ("resolve_identity", "bool: objects joined by same_as links are read as one entity: the other records of a match join the result, at each traversal step, and each filter may be met by a different record of the entity; msg.object.identity (output array: identity on each object) = the key its records share, absent when it has no other record"),
             ("with_external_ids", "bool: each row carries its ids in outside systems, msg.object.external_ids = {system: id} (output array: external_ids on each object)"),

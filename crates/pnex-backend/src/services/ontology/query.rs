@@ -6,7 +6,7 @@
 
 use pnex_core::err_codes::FIELD_INVALID;
 use pnex_core::ontology::api::{
-    Direction, FilterOp, OntologyQuery, QueryResult, QueryRow, MAX_HOPS, QUERY_LIMIT_MAX,
+    Direction, FilterOp, Hop, OntologyQuery, QueryResult, QueryRow, MAX_HOPS, QUERY_LIMIT_MAX,
 };
 use pnex_core::ontology::flow::LINKS_PER_ROW_MAX;
 use pnex_core::ontology::schema::{list_filter, money_filter, valid_key};
@@ -321,6 +321,23 @@ pub(super) fn link_filter(
         }
         _ => return Err(invalid(format!("filters.{i}.op"), FIELD_INVALID)),
     })
+}
+
+/// The stored hops of `traverse`: a composed link (D1451) unfolds into its path, read from its
+/// other end when the hop goes `in`. Each object on the way keeps the reader's rules.
+fn traversal(s: &super::OrgSchema, traverse: &[Hop]) -> Result<Vec<Hop>> {
+    let mut hops = Vec::new();
+    for (i, hop) in traverse.iter().enumerate() {
+        let Some(lt) = s.link_type(&hop.link_type) else {
+            return Err(invalid(format!("traverse.{i}.link_type"), FIELD_INVALID));
+        };
+        match (lt.path.is_empty(), hop.direction) {
+            (true, _) => hops.push(hop.clone()),
+            (false, Direction::Out) => hops.extend(lt.path.iter().cloned()),
+            (false, Direction::In) => hops.extend(super::composed::reversed(&lt.path)),
+        }
+    }
+    Ok(hops)
 }
 
 /// A composed link (D1451): the object reaches, from either end, through objects the reader
@@ -773,7 +790,8 @@ async fn plan_over<C: ConnectionTrait>(
     within_set: Option<Plan>,
 ) -> Result<Plan> {
     let s = schema(db, org_id).await?;
-    if q.traverse.len() > MAX_HOPS {
+    let hops = traversal(&s, &q.traverse)?;
+    if hops.len() > MAX_HOPS {
         return Err(invalid(
             "traverse",
             format!("{}:{MAX_HOPS}", pnex_core::err_codes::FIELD_MAX_LENGTH),
@@ -1091,9 +1109,9 @@ async fn plan_over<C: ConnectionTrait>(
         reached.push_str(" AND ");
         reached.push_str(&visible(&mut sql, cond, hidden));
     }
-    for (i, hop) in q.traverse.iter().enumerate() {
+    for (i, hop) in hops.iter().enumerate() {
         let Some(lt) = s.link_type(&hop.link_type) else {
-            return Err(invalid(format!("traverse.{i}.link_type"), FIELD_INVALID));
+            return Err(invalid("traverse", FIELD_INVALID));
         };
         let rel = sql.bind(hop.link_type.clone());
         let (from, to) = match hop.direction {
@@ -1112,7 +1130,7 @@ async fn plan_over<C: ConnectionTrait>(
         }
         // `IN`, not a join with `DISTINCT`: an object reached twice is one row
         // without comparing whole rows, their jsonb included.
-        let last = if i + 1 == q.traverse.len() {
+        let last = if i + 1 == hops.len() {
             reached.as_str()
         } else {
             ""
@@ -1126,7 +1144,7 @@ async fn plan_over<C: ConnectionTrait>(
             true => format!("RECURSIVE {}", ctes.join(", ")),
             false => ctes.join(", "),
         },
-        last: format!("h{}", q.traverse.len()),
+        last: format!("h{}", hops.len()),
         source,
         at,
         title_hidden,
