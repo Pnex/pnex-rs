@@ -1058,7 +1058,7 @@ async fn a_run_holds_what_the_agent_and_who_it_answers_hold() {
 
         let artifacts = pnex_backend::services::fabric_settings::artifacts(&ctx).await;
         let play = |launcher: i64, flow_run: Option<(Uuid, i64)>| {
-            let (ctx, artifacts) = (ctx.clone(), artifacts.clone());
+            let (ctx, artifacts) = (ctx.clone(), artifacts);
             async move {
                 let start = pnex_core::agents::AgentRunStart::default();
                 let run = pnex_backend::services::agents::start_run(
