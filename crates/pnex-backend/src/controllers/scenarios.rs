@@ -30,7 +30,7 @@ pub fn routes() -> Routes {
         .add("/{id}", get(one))
         .add("/{id}/steps", post(play))
         .add("/{id}/steps/{step}", delete(remove))
-        .add("/{id}/flow-trials", post(try_flow))
+        .add("/{id}/flow-trials", get(trials).post(try_flow))
         .add("/{id}/objects/{object_id}", get(object))
         .add("/{id}/compare/{other}", get(compare))
         .add("/{id}/gap", get(gap))
@@ -50,6 +50,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             one,
             play,
             try_flow,
+            trials,
             remove,
             object,
             compare,
@@ -269,6 +270,34 @@ async fn play(
     }
     let r = scenarios::play(&ctx.db, org.org.id, &actor(&org), id, &input).await;
     shown(&ctx, &org, r).await
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/ontology/scenarios/{id}/flow-trials",
+    tag = "ontology",
+    operation_id = "ontology_scenarios_flow_trials_list",
+    summary = "List the flow trials of a scenario",
+    description = "The trials of flows in the scenario, newest first (200 at most), with the nodes each did not run. Their writes are the steps of the scenario. Permission: ontology:read.",
+    params(("id" = String, Path, format = "uuid"), PageQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<pnex_core::flow::FlowTrialView>),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn trials(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+    Query(q): Query<PageQuery>,
+) -> Result<Response> {
+    let id = parse_uuid(&id)?;
+    let path = format!("{PATH}/{id}/flow-trials");
+    match onto::flow_trials::list(&ctx.db, org.org.id, id).await {
+        Ok(rows) => pagination::paged(&path, &[], q.page(), rows),
+        Err(e) => onto_error(e),
+    }
 }
 
 #[utoipa::path(

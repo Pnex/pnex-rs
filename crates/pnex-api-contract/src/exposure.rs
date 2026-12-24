@@ -362,6 +362,7 @@ pub const EXPOSED: &[&str] = &[
     "ontology_scenarios_duration_get",
     "ontology_scenarios_duration_update",
     "ontology_scenarios_get",
+    "ontology_scenarios_flow_trials_list",
     "ontology_scenarios_play",
     "ontology_scenarios_object",
     "ontology_scenarios_compare",

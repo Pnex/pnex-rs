@@ -28312,6 +28312,42 @@
         ],
         "type": "object"
       },
+      "Paginated_FlowTrialView": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/FlowTrialView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
       "Paginated_FlowVersionSummary": {
         "description": "Envelope of a paginated list.",
         "properties": {
@@ -39220,11 +39256,19 @@
       "ScenarioStep": {
         "properties": {
           "action": {
+            "description": "The action played; empty for a write of a flow trial.",
             "type": "string"
           },
           "created_at": {
             "format": "date-time",
             "type": "string"
+          },
+          "flow_node": {
+            "description": "A write of a flow trial (ontology-evolution.md D1449): the kind of its node\n(`object_upsert`, `link_upsert`). `params` then hold the properties it wrote.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "format": "uuid",
@@ -110679,6 +110723,91 @@
       }
     },
     "/api/v1/ontology/scenarios/{id}/flow-trials": {
+      "get": {
+        "description": "The trials of flows in the scenario, newest first (200 at most), with the nodes each did not run. Their writes are the steps of the scenario. Permission: ontology:read.",
+        "operationId": "ontology_scenarios_flow_trials_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_FlowTrialView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `ontology:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the flow trials of a scenario",
+        "tags": [
+          "ontology"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
       "post": {
         "description": "Runs the flow once, as the scenario's branch leaves it, its ontology trigger fed by the chosen object. Its writes become steps of the scenario; nothing real is written before the merge. Nodes outside the trial allowlist (mail, device, outside calls) do not run and come back as blocked. Answers at once; the trial ends on its own. Permission: ontology:write and flows:read.",
         "operationId": "ontology_scenarios_flow_trials_create",

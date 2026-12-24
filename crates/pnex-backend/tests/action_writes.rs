@@ -971,6 +971,13 @@ async fn a_flow_trial_writes_in_its_scenario_only() {
         assert_eq!((st, &t["status"], &t["blocked"][0]["node_id"]), (200, &json!("running"), &json!("m")), "{t}");
         let wrong = json!({ "flow_id": flow.id, "trigger": "q", "object_id": o.order });
         assert_eq!(go("POST", &format!("{base}/flow-trials"), Some(wrong)).await.0, 400);
+        let (st, list) = go("GET", &format!("{base}/flow-trials"), None).await;
+        assert_eq!((st, &list["count"]), (200, &json!(2)), "{list}");
+        // Each write is a step, the note created only in the scenario too.
+        let (_, v) = go("GET", &base, None).await;
+        let nodes: Vec<_> = v["steps"].as_array().unwrap().iter().map(|s| s["flow_node"].clone()).collect();
+        assert_eq!(nodes, [json!("object_upsert"), json!("object_upsert"), json!("link_upsert")], "{v}");
+        assert_eq!(v["steps"][1]["object"]["title"], "N1", "{v}");
 
         // The merge writes the steps for real: the note keeps the id the trial gave it.
         let (_, v) = go("POST", &format!("{base}/submit"), None).await;

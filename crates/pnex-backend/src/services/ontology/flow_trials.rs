@@ -409,3 +409,41 @@ async fn launch(
     let _ = std::fs::remove_dir_all(&dir);
     Ok(ended)
 }
+
+/// Trials of a scenario listed at most, newest first.
+const TRIALS_MAX: i64 = 200;
+
+/// The trials of the scenario `scenario`, newest first.
+pub async fn list(
+    db: &DatabaseConnection,
+    org_id: i64,
+    scenario: Uuid,
+) -> super::Result<Vec<FlowTrialView>> {
+    let rows = db
+        .query_all_raw(stmt(
+            "SELECT id, flow_id, object_id, status, blocked, created_at FROM flow_trials \
+             WHERE org_id = $1 AND scenario_id = $2 ORDER BY created_at DESC LIMIT $3",
+            vec![org_id.into(), scenario.into(), TRIALS_MAX.into()],
+        ))
+        .await?;
+    rows.iter()
+        .map(|r| {
+            let status = match r.try_get::<String>("", "status")?.as_str() {
+                "running" => FlowTrialStatus::Running,
+                "done" => FlowTrialStatus::Done,
+                _ => FlowTrialStatus::Failed,
+            };
+            Ok(FlowTrialView {
+                id: r.try_get::<Uuid>("", "id")?.to_string(),
+                scenario_id: scenario.to_string(),
+                flow_id: r.try_get("", "flow_id")?,
+                object_id: r.try_get::<Uuid>("", "object_id")?.to_string(),
+                status,
+                blocked: serde_json::from_value(r.try_get("", "blocked")?).unwrap_or_default(),
+                created_at: r
+                    .try_get::<sea_orm::prelude::DateTimeWithTimeZone>("", "created_at")?
+                    .to_rfc3339(),
+            })
+        })
+        .collect()
+}

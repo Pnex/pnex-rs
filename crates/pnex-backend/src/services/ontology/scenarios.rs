@@ -54,6 +54,8 @@ struct Step {
     /// A write of a flow trial (D1449): the node kind, its request, and the id of the object
     /// it creates. `None` for an action.
     flow: Option<(String, Value, Uuid)>,
+    /// The object a flow write wrote, as the scenario saw it: it may not exist for real.
+    shown: Option<pnex_core::ontology::api::ObjectRef>,
 }
 
 fn view_of(r: &QueryResult) -> Result<ScenarioView> {
@@ -133,6 +135,9 @@ async fn steps<C: ConnectionTrait>(db: &C, org_id: i64, id: Uuid) -> Result<Vec<
                 created_at: r
                     .try_get::<sea_orm::prelude::DateTimeWithTimeZone>("", "created_at")?
                     .to_rfc3339(),
+                shown: vals
+                    .get("object")
+                    .and_then(|o| serde_json::from_value(o.clone()).ok()),
                 flow,
             })
         })
@@ -270,7 +275,13 @@ pub(crate) async fn flow_step(
     .await??;
     let object = super::flow_trials::object_of(node, &request, &reply);
     let step = Uuid::new_v4();
-    let values = serde_json::json!({ "node": node, "request": request, "seed": seed.to_string() });
+    // The object the write left, for the list of steps: it may exist only in the scenario.
+    let shown = reply.get("object").filter(|o| o.is_object()).map(
+        |o| serde_json::json!({ "id": o["id"], "type_key": o["type_key"], "title": o["title"] }),
+    );
+    let values = serde_json::json!({
+        "node": node, "request": request, "seed": seed.to_string(), "object": shown,
+    });
     db.execute_raw(stmt(
         "INSERT INTO proposals (id, org_id, kind, type_key, target_id, title, vals, refs, \
            origin, slot, fingerprint, status, scenario_id) \
@@ -403,11 +414,23 @@ pub async fn get(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<Scena
     v.steps = held
         .into_iter()
         .filter_map(|st| {
+            let object = match found.get(&st.object_id) {
+                Some(o) => links::object_ref(o),
+                None => st.shown?,
+            };
+            let (flow_node, params) = match st.flow {
+                Some((node, request, _)) => {
+                    let props = request.get("properties").and_then(Value::as_object);
+                    (Some(node), props.cloned().unwrap_or_default())
+                }
+                None => (None, st.params),
+            };
             Some(ScenarioStep {
                 id: st.id.to_string(),
-                object: links::object_ref(found.get(&st.object_id)?),
+                object,
                 action: st.action,
-                params: st.params,
+                params,
+                flow_node,
                 created_at: st.created_at,
             })
         })

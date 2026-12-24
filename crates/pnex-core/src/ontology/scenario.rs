@@ -76,8 +76,13 @@ pub struct ScenarioStep {
     #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
     pub id: String,
     pub object: ObjectRef,
+    /// The action played; empty for a write of a flow trial.
     pub action: String,
     pub params: Map<String, Value>,
+    /// A write of a flow trial (ontology-evolution.md D1449): the kind of its node
+    /// (`object_upsert`, `link_upsert`). `params` then hold the properties it wrote.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flow_node: Option<String>,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub created_at: String,
 }
