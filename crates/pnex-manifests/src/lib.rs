@@ -323,6 +323,8 @@ fn each_ref_of(
             for (field, v) in o.iter_mut() {
                 let named = |r: &str| r == field || r.split_once('.') == Some((parent, field));
                 match (REFS.iter().find(|(r, _)| named(r)), &mut *v) {
+                    // A path in the message of a flow: the parameter only bears the name of a field.
+                    (Some(_), Value::String(s)) if s.starts_with("$msg.") => {}
                     (Some((_, kind)), Value::Array(items)) => {
                         items.iter_mut().try_for_each(|v| f(kind, v))?;
                     }
@@ -1646,6 +1648,18 @@ mod tests {
         assert_eq!(body["expected_version"], 7);
         assert_eq!(body["enabled"], false);
         assert_eq!(body["channel_id"], "c-1", "a field not in the file is kept");
+    }
+
+    #[test]
+    fn a_path_in_the_message_is_no_reference() {
+        let mut seen = Vec::new();
+        let mut v = json!({ "params": { "skill_id": "$msg.ask.id" }, "skill_id": "tone" });
+        each_ref(&mut v, &mut |_, r| {
+            seen.push(r.clone());
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(seen, [json!("tone")]);
     }
 
     #[test]
