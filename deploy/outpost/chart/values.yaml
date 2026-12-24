@@ -31,7 +31,8 @@ files: []
 # /opt/tools/<name>. Needs the image volumes of Kubernetes: 1.36, or 1.33 with `ImageVolume`.
 # Otherwise leave this empty and build an image from the one of the outpost. The policy holds
 # the fingerprint of the program: another one is never run.
-#   - { name: rclone, image: registry.example.com/rclone@sha256:... }
+# Ready to use: https://github.com/Pnex/pnex-images
+#   - { name: ffprobe, image: docker.io/shanisma/pnex-tool-ffprobe@sha256:14637e56d841af2826ecedfc4d51e13263665e47c3de32be531cbb0d09a10b04 }
 tools: []
 
 # -- Where it may go, and nowhere else, DNS aside. Entries of a NetworkPolicy `egress`
