@@ -26,6 +26,7 @@ A query of the objects can read a scenario too: give its id in `scenario`. It ne
 - **Ask for the merge** puts one proposal in **To validate** (/proposals). The scenario then takes no more actions. **Reopen** withdraws the merge and opens it again.
 - A person accepts: every action runs again, in order, with their rights, in one go. If one fails, none is written. The flows of the actions start after the write.
 - A person rejects: nothing is written and the scenario is discarded.
+- **Changed since the actions**, on the page of an open or submitted scenario, lists the real objects changed since the scenario acted on them: their properties at the action and now. The merge plays the actions on the values of now.
 - The actions of a scenario never show in **To validate** one by one.
 
 ## Good to know

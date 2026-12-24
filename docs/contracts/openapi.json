@@ -11524,6 +11524,52 @@
         ],
         "description": "One named version (P5)."
       },
+      "DriftedObject": {
+        "description": "A real object changed since the scenario first acted on it (D1448): its properties as\nknown when that action was played, then now.",
+        "properties": {
+          "differs": {
+            "description": "Properties whose value changed, sorted.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "exact": {
+            "description": "Whether `then` is the recorded state (D900); false when it is a best guess.",
+            "type": "boolean"
+          },
+          "now": {
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "object": {
+            "$ref": "#/components/schemas/ObjectRef"
+          },
+          "played_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "then": {
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "object",
+          "played_at",
+          "then",
+          "now",
+          "differs",
+          "exact"
+        ],
+        "type": "object"
+      },
       "EdgeCreate": {
         "properties": {
           "placement": {},
@@ -38997,6 +39043,26 @@
         "required": [
           "left",
           "right",
+          "objects"
+        ],
+        "type": "object"
+      },
+      "ScenarioGap": {
+        "description": "`GET /ontology/scenarios/{id}/gap`: what changed in the real data since the actions.",
+        "properties": {
+          "objects": {
+            "items": {
+              "$ref": "#/components/schemas/DriftedObject"
+            },
+            "type": "array"
+          },
+          "scenario": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scenario",
           "objects"
         ],
         "type": "object"
@@ -110330,6 +110396,85 @@
         "tags": [
           "ontology"
         ]
+      }
+    },
+    "/api/v1/ontology/scenarios/{id}/gap": {
+      "get": {
+        "description": "Every object the scenario acts on that changed in the real data since its first action on it: its properties as known then and now, with those that differ. The merge plays the actions on the values of now. An object outside the reader's rows is left out; what the reader may not see is masked. Permission: ontology:read.",
+        "operationId": "ontology_scenarios_gap",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioGap"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ontology:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What changed in the real data since the actions of a scenario",
+        "tags": [
+          "ontology"
+        ],
+        "x-pnex-as-of": "current_only"
       }
     },
     "/api/v1/ontology/scenarios/{id}/objects/{object_id}": {

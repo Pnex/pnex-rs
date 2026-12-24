@@ -8,7 +8,8 @@ use axum::Json;
 use loco_rs::prelude::*;
 use pnex_core::ontology::api::ObjectView;
 use pnex_core::ontology::scenario::{
-    ComparedObject, ScenarioComparison, ScenarioInput, ScenarioStepInput, ScenarioView,
+    ComparedObject, DriftedObject, ScenarioComparison, ScenarioGap, ScenarioInput,
+    ScenarioStepInput, ScenarioView,
 };
 use uuid::Uuid;
 
@@ -30,6 +31,7 @@ pub fn routes() -> Routes {
         .add("/{id}/steps/{step}", delete(remove))
         .add("/{id}/objects/{object_id}", get(object))
         .add("/{id}/compare/{other}", get(compare))
+        .add("/{id}/gap", get(gap))
         .add("/{id}/submit", post(submit))
         .add("/{id}/reopen", post(reopen))
         .add("/{id}/discard", post(discard))
@@ -39,14 +41,16 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
     #[openapi(
         paths(
-            list, create, one, play, remove, object, compare, submit, reopen, discard
+            list, create, one, play, remove, object, compare, gap, submit, reopen, discard
         ),
         components(schemas(
             ScenarioInput,
             ScenarioStepInput,
             ScenarioView,
             ScenarioComparison,
-            ComparedObject
+            ComparedObject,
+            ScenarioGap,
+            DriftedObject
         ))
     )]
     struct Doc;
@@ -306,6 +310,67 @@ async fn compare(
         Ok::<_, onto::OntologyError>(ScenarioComparison {
             left: left.to_string(),
             right: right.to_string(),
+            objects,
+        })
+    };
+    reply(read.await)
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/ontology/scenarios/{id}/gap",
+    tag = "ontology",
+    operation_id = "ontology_scenarios_gap",
+    summary = "What changed in the real data since the actions of a scenario",
+    description = "Every object the scenario acts on that changed in the real data since its first action on it: its properties as known then and now, with those that differ. The merge plays the actions on the values of now. An object outside the reader's rows is left out; what the reader may not see is masked. Permission: ontology:read.",
+    params(("id" = String, Path, format = "uuid")),
+    responses(
+        (status = 200, body = ScenarioGap),
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn gap(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+) -> Result<Response> {
+    let id = parse_uuid(&id)?;
+    let read = async {
+        let read = scenarios::gap(&ctx.db, org.org.id, id).await?;
+        let hide = redaction(&ctx, &org).await?;
+        let s = onto::schema(&ctx.db, org.org.id).await?;
+        let rules = row_policies::rules_of(&ctx.db, org.org.id, org.auth.user.id).await?;
+        let ids = read
+            .iter()
+            .filter_map(|(_, o, _)| Uuid::parse_str(&o.id).ok())
+            .collect();
+        let gone = row_policies::out_of_rows(&ctx.db, org.org.id, &rules, ids).await?;
+        let mut objects = Vec::new();
+        for (at, mut then, mut now) in read {
+            if gone.contains(&now.id) {
+                continue;
+            }
+            for v in [&mut then, &mut now] {
+                hide.object(&s, v);
+            }
+            let object = pnex_core::ontology::api::ObjectRef {
+                id: now.id.clone(),
+                type_key: now.type_key.clone(),
+                title: now.title.clone(),
+                native_id: now.native_id.clone(),
+            };
+            let exact = then.properties_as_of.as_deref() == Some("exact");
+            objects.push(DriftedObject::new(
+                object,
+                at,
+                then.properties,
+                now.properties,
+                exact,
+            ));
+        }
+        Ok::<_, onto::OntologyError>(ScenarioGap {
+            scenario: id.to_string(),
             objects,
         })
     };

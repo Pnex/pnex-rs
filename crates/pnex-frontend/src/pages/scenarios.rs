@@ -344,6 +344,9 @@ fn Detail(id: String, reload: u32, on_refresh: Callback<()>) -> Element {
                                 }
                             }
                         }
+                        if open || submitted {
+                            Gap { scenario: v.id.clone() }
+                        }
                         Compare { scenario: v.id.clone() }
                     }
                 }
@@ -362,6 +365,61 @@ fn Detail(id: String, reload: u32, on_refresh: Callback<()>) -> Element {
                 object,
                 name,
                 on_close: move |_| viewing.set(None),
+            }
+        }
+    }
+}
+
+/// The real objects changed since the actions: the merge plays them on the values of now.
+#[component]
+fn Gap(scenario: String) -> Element {
+    let read = use_resource(use_reactive!(|scenario| async move {
+        api::ontology::scenario_gap(&scenario).await
+    }));
+    let Some(Ok(gap)) = read.read().clone() else {
+        return rsx! {};
+    };
+    if gap.objects.is_empty() {
+        return rsx! {};
+    }
+    let cell = |m: &Map<String, Value>, k: &str| match m.get(k) {
+        None | Some(Value::Null) => "—".to_string(),
+        Some(Value::String(s)) => s.clone(),
+        Some(v) => v.to_string(),
+    };
+    rsx! {
+        section { class: "space-y-3", "data-testid": "scenario-gap",
+            h2 { class: "font-medium text-ink", {t!("scenario-gap")} }
+            p { class: "text-sm text-slate", {t!("scenario-gap-help")} }
+            for o in gap.objects.iter() {
+                div {
+                    key: "{o.object.id}",
+                    class: "rounded-lg border border-line bg-white p-3 space-y-2",
+                    p { class: "font-medium text-ink break-words", "{o.object.title}" }
+                    if !o.exact {
+                        p { class: "text-sm text-slate", {t!("scenario-gap-unknown")} }
+                    }
+                    table { class: "w-full text-sm",
+                        thead {
+                            tr { class: "text-left text-slate",
+                                th { class: "font-medium pr-3", {t!("scenario-compare-property")} }
+                                th { class: "font-medium pr-3",
+                                    {t!("scenario-gap-then", at : date_label(& o.played_at))}
+                                }
+                                th { class: "font-medium", {t!("scenario-gap-now")} }
+                            }
+                        }
+                        tbody {
+                            for k in o.differs.iter() {
+                                tr { key: "{k}",
+                                    td { class: "pr-3 text-slate break-words", "{k}" }
+                                    td { class: "pr-3 break-words", {cell(&o.then, k)} }
+                                    td { class: "break-words", {cell(&o.now, k)} }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }

@@ -626,6 +626,19 @@ async fn a_scenario_writes_nothing_until_its_merge() {
         assert_eq!((&o0["real"]["status"], &o0["left"]["status"], &o0["right"]["status"]), (&json!("open"), &json!("assigned"), &json!("open")), "{o0}");
         assert!(o0["differs"].as_array().unwrap().contains(&json!("status")), "{o0}");
 
+        // A real change since the actions shows as the gap before the merge.
+        let (_, g) = go("GET", &format!("{base}/gap"), None).await;
+        assert_eq!(g["objects"], json!([]), "{g}");
+        let (_, real) = go("GET", &format!("/api/v1/ontology/objects/{}", o.order), None).await;
+        let mut props = real["properties"].clone();
+        props["note"] = json!("changed outside");
+        let edit = json!({ "title": real["title"], "properties": props, "expected_version": real["version"] });
+        let (st, e) = go("PUT", &format!("/api/v1/ontology/objects/{}", o.order), Some(edit)).await;
+        assert_eq!(st, 200, "{e}");
+        let (st, g) = go("GET", &format!("{base}/gap"), None).await;
+        assert_eq!((st, &g["objects"][0]["differs"]), (200, &json!(["note"])), "{g}");
+        assert_eq!(g["objects"][0]["now"]["note"], "changed outside", "{g}");
+
         // Submitted, it takes no more actions; accepted, it writes them all.
         let (st, v) = go("POST", &format!("{base}/submit"), None).await;
         assert_eq!((st, v["status"].as_str()), (200, Some("submitted")), "{v}");

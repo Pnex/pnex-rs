@@ -169,8 +169,78 @@ pub struct ScenarioComparison {
     pub objects: Vec<ComparedObject>,
 }
 
+/// A real object changed since the scenario first acted on it (D1448): its properties as
+/// known when that action was played, then now.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct DriftedObject {
+    pub object: ObjectRef,
+    #[cfg_attr(feature = "openapi", schema(format = DateTime))]
+    pub played_at: String,
+    pub then: Map<String, Value>,
+    pub now: Map<String, Value>,
+    /// Properties whose value changed, sorted.
+    pub differs: Vec<String>,
+    /// Whether `then` is the recorded state (D900); false when it is a best guess.
+    pub exact: bool,
+}
+
+impl DriftedObject {
+    pub fn new(
+        object: ObjectRef,
+        played_at: String,
+        then: Map<String, Value>,
+        now: Map<String, Value>,
+        exact: bool,
+    ) -> Self {
+        let mut differs: Vec<String> = then
+            .keys()
+            .chain(now.keys())
+            .filter(|k| then.get(*k) != now.get(*k))
+            .cloned()
+            .collect();
+        differs.sort();
+        differs.dedup();
+        Self {
+            object,
+            played_at,
+            then,
+            now,
+            differs,
+            exact,
+        }
+    }
+}
+
+/// `GET /ontology/scenarios/{id}/gap`: what changed in the real data since the actions.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ScenarioGap {
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub scenario: String,
+    pub objects: Vec<DriftedObject>,
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_drift_names_what_changed() {
+        let m = |v: serde_json::Value| v.as_object().cloned().unwrap();
+        let d = super::DriftedObject::new(
+            super::ObjectRef {
+                id: String::new(),
+                type_key: String::new(),
+                title: String::new(),
+                native_id: String::new(),
+            },
+            String::new(),
+            m(serde_json::json!({"a": 1, "b": 2})),
+            m(serde_json::json!({"a": 1, "b": 3, "c": 4})),
+            true,
+        );
+        assert_eq!(d.differs, ["b", "c"]);
+    }
+
     #[test]
     fn a_comparison_names_what_differs() {
         use serde_json::json;

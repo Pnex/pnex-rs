@@ -180,6 +180,14 @@ pub async fn compare_scenarios(
     client::request(Method::GET, &path, None).await
 }
 
+/// The real objects changed since the actions of scenario `id`.
+pub async fn scenario_gap(
+    id: &str,
+) -> Result<pnex_core::ontology::scenario::ScenarioGap, ApiError> {
+    let path = format!("{BASE}/scenarios/{}/gap", urlencode(id));
+    client::request(Method::GET, &path, None).await
+}
+
 pub async fn branches() -> Result<Vec<pnex_core::ontology::branch::BranchView>, ApiError> {
     client::request_all(&format!("{BASE}/branches")).await
 }

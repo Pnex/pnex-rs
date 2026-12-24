@@ -47,6 +47,8 @@ struct Step {
     action: String,
     params: Map<String, Value>,
     definition: String,
+    /// The real properties of the object when the step was played (D1448 gap).
+    before: Option<Map<String, Value>>,
     created_at: String,
 }
 
@@ -88,7 +90,7 @@ async fn one<C: ConnectionTrait>(db: &C, org_id: i64, id: Uuid) -> Result<Scenar
 async fn steps<C: ConnectionTrait>(db: &C, org_id: i64, id: Uuid) -> Result<Vec<Step>> {
     let rows = db
         .query_all_raw(stmt(
-            "SELECT id, target_id, vals, created_at FROM proposals \
+            "SELECT id, target_id, vals, before, created_at FROM proposals \
              WHERE org_id = $1 AND scenario_id = $2 ORDER BY created_at, id",
             vec![org_id.into(), id.into()],
         ))
@@ -110,6 +112,9 @@ async fn steps<C: ConnectionTrait>(db: &C, org_id: i64, id: Uuid) -> Result<Vec<
                     .cloned()
                     .unwrap_or_default(),
                 definition: text("definition").to_string(),
+                before: r
+                    .try_get::<Option<Value>>("", "before")?
+                    .and_then(|b| b.as_object().cloned()),
                 created_at: r
                     .try_get::<sea_orm::prelude::DateTimeWithTimeZone>("", "created_at")?
                     .to_rfc3339(),
@@ -300,6 +305,7 @@ pub async fn play(
     let object_id = Uuid::parse_str(input.object_id.trim())
         .map_err(|_| invalid("object_id", pnex_core::err_codes::FIELD_INVALID_UUID))?;
     let step = Uuid::new_v4();
+    let before = objects::get(db, org_id, object_id).await?.properties;
     let (action, params, type_key, title, version) =
         inside(db, org_id, actor, branch_of(&v), &held, async |txn, s| {
             let (c, _) = play_in(
@@ -335,9 +341,9 @@ pub async fn play(
     });
     db.execute_raw(stmt(
         "INSERT INTO proposals (id, org_id, kind, type_key, target_id, title, vals, \
-           base_version, refs, origin, slot, fingerprint, status, scenario_id) \
+           base_version, refs, origin, slot, fingerprint, status, scenario_id, before) \
          VALUES ($1, $2, 'action_run', $3, $4, $5, $6, $7, ARRAY[$8::uuid], $9, $10, $10, \
-           'draft', $11)",
+           'draft', $11, $12)",
         vec![
             step.into(),
             org_id.into(),
@@ -350,6 +356,7 @@ pub async fn play(
             format!("manual:{}", actor.user_id.unwrap_or_default()).into(),
             format!("scenario:{id}:{step}").into(),
             id.into(),
+            Value::Object(before).into(),
         ],
     ))
     .await?;
@@ -435,6 +442,45 @@ pub async fn compare(
         };
         if let (Some(lv), Some(rv)) = (l.remove(id), r.remove(id)) {
             out.push((real, lv, rv));
+        }
+    }
+    Ok(out)
+}
+
+/// The real objects changed since the scenario first acted on each (D1448), with the time
+/// of that action: as the step found them, and now. A step kept before the step recorded
+/// them reads the history instead (D900). One archived since is left out.
+pub async fn gap(
+    db: &DatabaseConnection,
+    org_id: i64,
+    id: Uuid,
+) -> Result<Vec<(String, ObjectView, ObjectView)>> {
+    one(db, org_id, id).await?;
+    let mut seen = Vec::new();
+    let mut out = Vec::new();
+    for st in steps(db, org_id, id).await? {
+        if seen.contains(&st.object_id) {
+            continue;
+        }
+        seen.push(st.object_id);
+        let Ok(now) = objects::get(db, org_id, st.object_id).await else {
+            continue;
+        };
+        let then = match st.before {
+            Some(properties) => Ok(ObjectView {
+                properties,
+                properties_as_of: Some("exact".into()),
+                ..now.clone()
+            }),
+            None => match chrono::DateTime::parse_from_rfc3339(&st.created_at) {
+                Ok(at) => objects::get_as_of(db, org_id, st.object_id, at).await,
+                Err(_) => continue,
+            },
+        };
+        if let Ok(then) = then {
+            if then.properties != now.properties {
+                out.push((st.created_at, then, now));
+            }
         }
     }
     Ok(out)
