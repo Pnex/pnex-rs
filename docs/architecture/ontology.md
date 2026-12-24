@@ -338,6 +338,7 @@ Le serveur injecte le schéma de l'org dans le prompt système. L'assistant a ce
 | `query_ontology`, `get_object` | lisent par D185 |
 | `create_object`, `update_object`, `open_link`, `close_link`, `save_object_type` | écrivent par le service du contrôleur (`expected_version`, R1, R2, D144) |
 | `propose_action` | propose une action (D183), sans l'exécuter |
+| `change_in_branch` | dépose un changement en brouillon dans une branche ouverte (`ontology-evolution.md` D1449). Une personne soumet et fusionne |
 
 L'assistant n'archive et ne supprime jamais. La fiche `assistant-kb/ontology.md` décrit ces outils.
 Un type système, un type de lien système ou un nœud sans fiche pour l'assistant est un travail non

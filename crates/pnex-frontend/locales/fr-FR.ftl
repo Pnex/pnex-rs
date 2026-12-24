@@ -6025,6 +6025,7 @@ ai-trace-ontology-object-saved = objet « { $title } » v{ $version }
 ai-trace-ontology-link-opened = lien ouvert : { $source } —{ $link }→ { $target }
 ai-trace-ontology-link-closed = lien fermé : { $source } —{ $link }→ { $target }
 ai-trace-ontology-type-saved = type { $key } v{ $version }
+ai-trace-branch-change = { $key } préparé dans la branche { $branch }
 ai-trace-ontology-type-proposed = changement du type { $key } proposé
 ai-trace-ontology-type-planned = effet du changement du type { $key } calculé
 ## Pages (pages.md #21)

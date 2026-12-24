@@ -428,7 +428,8 @@ pub async fn get(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<Branc
 }
 
 /// Changes one definition in an open branch; a change of the same definition replaces the
-/// previous one. The branch must still play from start to end with it.
+/// previous one. The branch must still play from start to end with it. The assistant may
+/// draft a change too: only a person submits and merges (D1449).
 pub async fn change(
     db: &DatabaseConnection,
     org_id: i64,
@@ -436,7 +437,13 @@ pub async fn change(
     id: Uuid,
     input: &BranchChangeInput,
 ) -> Result<BranchView> {
-    person(actor)?;
+    let origin = match actor.performer {
+        Some(Performer::Human) => format!("manual:{}", actor.user_id.unwrap_or_default()),
+        Some(Performer::Agent) if actor.source_ref.starts_with("assistant:") => {
+            actor.source_ref.clone()
+        }
+        _ => return Err(OntologyError::WriteForbidden),
+    };
     open(&one(db, org_id, id).await?, BranchStatus::Open)?;
     let key = input.key.trim().to_string();
     if key.is_empty() {
@@ -488,7 +495,7 @@ pub async fn change(
             format!("{} · {key}", input.kind.as_str()).into(),
             values.into(),
             (base as i32).into(),
-            format!("manual:{}", actor.user_id.unwrap_or_default()).into(),
+            origin.into(),
             format!("branch:{id}:{change}").into(),
             id.into(),
             actor.user_id.into(),

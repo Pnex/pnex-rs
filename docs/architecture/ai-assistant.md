@@ -192,7 +192,7 @@ Le registre est le `match` de `tools::dispatch`. La garde `registry_contains_onl
 | Fonctions JS/Starlark | `list_functions`, `get_function`, `validate_function`, `test_function`, `create_function`, `update_function` | `more_tools.rs` |
 | Lectures diverses | `list_annotation_sets`, `list_tours`, `list_pois`, `list_controls`, `read_memory` | `more_tools.rs` |
 | Taxonomies | `list_taxonomies`, `get_taxonomy`, `create_taxonomy_version` | `more_tools.rs` |
-| Ontologie | `describe_ontology`, `query_ontology`, `aggregate_objects`, `get_object`, `create_object`, `update_object`, `open_link`, `close_link`, `propose_action`, `save_object_type` | `ontology_tools.rs` |
+| Ontologie | `describe_ontology`, `query_ontology`, `aggregate_objects`, `get_object`, `create_object`, `update_object`, `open_link`, `close_link`, `propose_action`, `save_object_type`, `change_in_branch` | `ontology_tools.rs` |
 | Dossiers | `case_workspace`, `case_signals`, `case_board`, `case_proposals` | `ontology_tools.rs` |
 | Calendrier | `list_calendar`, `propose_occurrence_change` | `calendar_tools.rs` |
 | Marchés | `market_figures`, `market_rule_test`, `market_session` | `market_tools.rs` |

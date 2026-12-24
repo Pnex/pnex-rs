@@ -5,7 +5,7 @@ kind: feature
 pages: /branches
 nodes:
 err_codes: ontology-branch-closed, ontology-branch-full, ontology-branch-conflict, ontology-branch-waiting, ontology-scenario-branch-open
-tools:
+tools: change_in_branch
 tags: branch, branche, definitions, définitions, schema, schéma, change types together, changer ensemble, merge, fusion, fusionner, conflict, conflit
 ---
 A branch changes object types (their actions included), link types, flows and applications together, without changing them. A person then merges it, and every change applies at once. **Knowledge › Branches** lists the branches of the organization.
@@ -17,6 +17,8 @@ A branch changes object types (their actions included), link types, flows and ap
 4. A type or link type that does not exist is created by the merge. A secret of a flow is chosen from the vault, never typed.
 
 The editor of a type, the new link type dialog, the flow editor and the dialog of an application also have **Save in**: choose an open branch instead of **The current definitions**, then save.
+
+The assistant can also draft a change in an open branch for you: name the branch. It never submits nor merges: you do.
 
 A scenario can play actions over a branch: choose it in **Over the definitions of** when creating the scenario. Its merge waits for the merge of the branch.
 

@@ -673,6 +673,7 @@ async fn dispatch(deps: &ToolDeps<'_>, name: &str, args: &Value) -> Result<ToolO
         "close_link" => super::ontology_tools::close_link(deps, args).await,
         "propose_action" => super::ontology_tools::propose_action(deps, args).await,
         "save_object_type" => super::ontology_tools::save_object_type(deps, args).await,
+        "change_in_branch" => super::ontology_tools::change_in_branch(deps, args).await,
         "list_calendar" => super::calendar_tools::list_calendar(deps, args).await,
         "propose_occurrence_change" => {
             super::calendar_tools::propose_occurrence_change(deps, args).await
@@ -1305,6 +1306,7 @@ mod tests {
                 "close_link",
                 "propose_action",
                 "save_object_type",
+                "change_in_branch",
                 "list_calendar",
                 "propose_occurrence_change",
                 "market_figures",

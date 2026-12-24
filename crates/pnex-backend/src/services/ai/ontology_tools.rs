@@ -676,6 +676,58 @@ pub async fn save_object_type(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolO
     )
 }
 
+/// Drafts a definition change in an open branch, found by id or exact name: nothing of the
+/// main version changes, a person submits and merges the branch (D1449).
+pub async fn change_in_branch(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOutcome, ToolError> {
+    use crate::services::ontology::branches;
+    use pnex_core::ontology::branch::{BranchChangeInput, BranchStatus};
+    let a = actor(deps)?;
+    let input: BranchChangeInput = serde_json::from_value(json!({
+        "kind": args.get("kind"), "key": args.get("key"), "def": args.get("def"),
+    }))
+    .map_err(|e| ToolError::from(format!("invalid change: {e}")))?;
+    let permission = input.kind.permission();
+    if !deps.grants.can(permission) {
+        return Err(ToolError {
+            message: format!("the user's role does not grant the {permission} permission"),
+            code: Some(pnex_core::err_codes::ACCESS_DENIED),
+            args: Some(json!({ "permission": permission })),
+        });
+    }
+    let wanted = args
+        .get("branch")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .trim();
+    let open = branches::list(deps.db, deps.org_id)
+        .await
+        .map_err(onto_error)?;
+    let id = open
+        .iter()
+        .find(|b| b.status == BranchStatus::Open && (b.id == wanted || b.name == wanted))
+        .map(|b| b.id.clone())
+        .ok_or_else(|| {
+            let names: Vec<&str> = open
+                .iter()
+                .filter(|b| b.status == BranchStatus::Open)
+                .map(|b| b.name.as_str())
+                .collect();
+            ToolError::from(format!(
+                "no open branch '{wanted}' — open branches: {}",
+                names.join(", ")
+            ))
+        })?;
+    let id = Uuid::parse_str(&id).map_err(internal("branch id"))?;
+    let b = branches::change(deps.db, deps.org_id, &a, id, &input)
+        .await
+        .map_err(onto_error)?;
+    outcome(
+        json!({ "branch_id": b.id, "branch": b.name, "kind": input.kind.as_str(),
+        "key": input.key, "change_count": b.change_count,
+        "note": "nothing of the main version changed: a person submits and merges the branch" }),
+    )
+}
+
 // ─────────────────────────── Registry entries ───────────────────────────
 
 use super::provider::ToolSpec;
@@ -869,6 +921,21 @@ pub(super) fn tools() -> Vec<ToolDef> {
                 "ai-trace-ontology-type-saved",
                 json!({"key": k, "version": ver}),
                 format!("type {k} v{ver}"),
+            )
+        },
+        },
+        ToolDef {
+            spec: ToolSpec {
+                name: "change_in_branch",
+                description: "Drafts a definition change in an open branch (branch = its exact name or id), never in the main version: kind type (def = the body save_object_type takes: {def, conversions}), link_type (def = {def}), flow (key = the flow id, def = {graph}) or app (key = the application id, def = its fields). A new change of the same definition replaces the previous one; the whole branch must still play with it, else the refusal says why. Nothing applies until a person submits the branch, each change is agreed and the branch is merged: tell the user so. Needs the permission of the kind.",
+                input_schema: serde_json::from_str(r#"{"type":"object","properties":{"branch":{"type":"string"},"kind":{"type":"string","enum":["type","link_type","flow","app"]},"key":{"type":"string"},"def":{"type":"object"}},"required":["branch","kind","key","def"]}"#).expect("static schema"),
+            },
+            summary: |v| {
+            let (b, k) = (shown(&v["branch"]), shown(&v["key"]));
+            trace(
+                "ai-trace-branch-change",
+                json!({"branch": b, "key": k}),
+                format!("{k} drafted in branch {b}"),
             )
         },
         },

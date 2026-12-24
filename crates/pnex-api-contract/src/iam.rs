@@ -1804,6 +1804,7 @@ pub const TOOLS: &[(&str, Option<&str>)] = &[
     ("market_rule_test", Some("ontology:read")),
     ("market_session", Some("ontology:read")),
     ("read_memory", Some("memory:read")),
+    ("change_in_branch", Some("ontology.schema:write")),
     ("save_object_type", Some("ontology.schema:write")),
     ("search_docs", Some("docs:read")),
     ("search_knowledge", None),

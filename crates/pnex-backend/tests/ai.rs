@@ -1987,6 +1987,38 @@ async fn assistant_works_the_ontology_through_the_ui_services() {
     .await;
 }
 
+/// Branch (D1449): the assistant drafts a definition change in an open branch, found by its
+/// name; the main version does not move, and a viewer drafts nothing.
+#[tokio::test]
+#[serial]
+async fn assistant_drafts_a_change_in_a_branch() {
+    with_app_ai(true, true, |server, env, _ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let b = send_json(&server, "POST", "/api/v1/ontology/branches", &env.alice, org, Some(serde_json::json!({"name": "Pumps"})))
+            .await
+            .json::<serde_json::Value>();
+        let pump = serde_json::json!({"key": "pump", "name": "Pump", "properties": []});
+        let change = serde_json::json!({"branch": "Pumps", "kind": "type", "key": "pump", "def": {"def": pump}});
+        let trace = run_tools(&server, &env.alice, org, vec![
+            ("change_in_branch", change.clone()),
+            ("change_in_branch", serde_json::json!({"branch": "Nope", "kind": "type", "key": "pump", "def": {"def": pump}})),
+        ])
+        .await;
+        assert_eq!(trace[0]["ok"], true, "{trace:?}");
+        assert_eq!(trace[1]["ok"], false, "{trace:?}");
+        let r = send_json(&server, "GET", "/api/v1/ontology/types/pump", &env.alice, org, None).await;
+        assert_eq!(r.status_code(), 404, "the main version does not move");
+        let path = format!("/api/v1/ontology/branches/{}", b["id"].as_str().unwrap());
+        let v = send_json(&server, "GET", &path, &env.alice, org, None).await.json::<serde_json::Value>();
+        assert_eq!(v["changes"].as_array().map(Vec::len), Some(1), "{v}");
+
+        add_bob(&server, &env, org, "viewer").await;
+        let trace = run_tools(&server, &env.bob, org, vec![("change_in_branch", change)]).await;
+        assert_eq!(trace[0]["code"], pnex_core::err_codes::ACCESS_DENIED, "{trace:?}");
+    })
+    .await;
+}
+
 /// Document search tools (doc-search.md P1): the assistant searches the
 /// org's documents and reads a passage; a page of a page-less document or
 /// an unknown chunk is a readable refusal.
