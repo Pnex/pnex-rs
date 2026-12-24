@@ -365,7 +365,9 @@ Choix de Shan (2026-12-23) : deux scénarios se comparent objet par objet. La co
 
 L'écart est codé (2026-12-24). La page d'un scénario ouvert ou soumis montre l'écart. La décision de fusion, dans « À valider », le montre aussi. Pour chaque objet changé dans la donnée réelle depuis la première action du scénario sur lui, elle donne ses propriétés lues par l'action et maintenant (`GET …/scenarios/{id}/gap`). L'action garde ces propriétés dans la colonne `before` de sa proposition. La fusion joue les actions sur les valeurs actuelles.
 
-Reste à faire : la durée réglée par l'org (31 jours fixes aujourd'hui), la fusion par un agent validateur ou une chaîne.
+Choix de Shan (2026-12-24) : l'org règle la durée d'un scénario ouvert. La valeur va de 1 à 365 jours, 31 par défaut (`organizations.scenario_days`). Une personne qui a `ontology.schema:write` la règle sur la page « Système », ou par `PUT …/scenarios/duration`. Un scénario déjà ouvert garde sa date.
+
+Reste à faire : la fusion par un agent validateur ou une chaîne.
 
 ### D1449 — Une branche porte les définitions, pas les valeurs (E12)
 
@@ -384,6 +386,9 @@ Choix de Shan (2026-12-23) :
 - Si un élément a aussi changé sur la version principale, la personne garde l'une ou l'autre version. Elle peut ensuite retoucher la branche.
 - La fusion enregistre la nouvelle version d'un flow, sans la déployer. Le déploiement reste un geste humain (D123, D144).
 - L'essai d'un flow de la branche ajoute au scénario chaque écriture d'objet ou de lien du flow. Un appel sortant ou physique est bloqué et listé.
+- Choix de Shan (2026-12-24) : une écriture du flow devient une étape d'un nouveau genre, à côté de l'action déclarée. Le scénario la rejoue et la fusionne comme une action.
+- Choix de Shan (2026-12-24) : la personne choisit un objet réel. Le déclencheur du flow le reçoit comme si l'objet venait de changer.
+- Choix de Shan (2026-12-24) : l'assistant peut déposer en brouillon le changement d'un flow déployé. Le brouillon ne touche pas le flow déployé, et la fusion ne déploie rien.
 
 État : codé (2026-12-23), sauf l'essai d'un flow. La table `branches` porte la branche. Chaque changement est une proposition `branch_change` de la branche, `draft` tant qu'elle est ouverte.
 

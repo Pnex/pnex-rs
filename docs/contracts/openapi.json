@@ -39047,6 +39047,48 @@
         ],
         "type": "object"
       },
+      "ScenarioDuration": {
+        "description": "How long an open scenario of the org lives (`GET …/scenarios/duration`).",
+        "properties": {
+          "days": {
+            "description": "Days in force: the org value, else the default.",
+            "format": "int32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "editable": {
+            "description": "The caller may change it.",
+            "type": "boolean"
+          },
+          "org_days": {
+            "description": "The org value, when the org set one.",
+            "format": "int32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "days"
+        ],
+        "type": "object"
+      },
+      "ScenarioDurationUpdate": {
+        "description": "The days an open scenario lives, 1 to `SCENARIO_DAYS_MAX`; `null` keeps the default.",
+        "properties": {
+          "days": {
+            "format": "int32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "ScenarioGap": {
         "description": "`GET /ontology/scenarios/{id}/gap`: what changed in the real data since the actions.",
         "properties": {
@@ -110063,7 +110105,7 @@
         "x-pnex-as-of": "current_only"
       },
       "post": {
-        "description": "An open scenario, empty, that expires after 31 days. Nothing real is written until a person accepts its merge. Permission: ontology:write.",
+        "description": "An open scenario, empty, that expires after the days of the org (31 by default). Nothing real is written until a person accepts its merge. Permission: ontology:write.",
         "operationId": "ontology_scenarios_create",
         "parameters": [
           {
@@ -110135,6 +110177,143 @@
           }
         ],
         "summary": "Create a scenario",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/scenarios/duration": {
+      "get": {
+        "description": "How many days a new open scenario of the organization lives, and whether the caller may change it. Permission: ontology:read.",
+        "operationId": "ontology_scenarios_duration_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioDuration"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `ontology:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the scenario duration",
+        "tags": [
+          "ontology"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "put": {
+        "description": "Sets how many days a new open scenario of the organization lives (1 to 365); `null` keeps the default of 31 days. A scenario already open keeps its date. Permission: ontology.schema:write.",
+        "operationId": "ontology_scenarios_duration_update",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenarioDurationUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioDuration"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid field (field → token)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `ontology.schema:write`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the scenario duration",
         "tags": [
           "ontology"
         ]

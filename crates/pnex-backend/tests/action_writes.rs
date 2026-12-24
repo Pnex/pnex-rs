@@ -772,3 +772,87 @@ async fn a_branch_changes_definitions_only_at_its_merge() {
     })
     .await;
 }
+
+/// D1448: the org sets how long a new open scenario lives; a member cannot change it.
+#[tokio::test]
+#[serial]
+async fn the_org_sets_how_long_a_scenario_lives() {
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    unsafe { std::env::set_var("PNEX_FLOW_ENABLED", "false") };
+    let config: RequestConfig = RequestConfigBuilder::new().build();
+    let token = |n: u8, name: &str| {
+        let sub = format!("00000000-0000-0000-0000-0000000000{n:02x}");
+        common::valid_token(&base, &sub, name, &format!("{name}@example.com"))
+    };
+    let (alice, bob) = (token(10, "alice"), token(11, "bob"));
+    loco_rs::testing::request::request_with_config::<App, _, _>(
+        config,
+        move |server, ctx| async move {
+            common::seed_catalogue(&ctx.db).await;
+            let org = personal_org(&server, &alice).await;
+            common::join_org(&server, &alice, &bob, org, "bob@example.com", "member").await;
+            let path = "/api/v1/ontology/scenarios/duration";
+            let (st, d) = call(&server, "GET", path, &alice, org, None).await;
+            assert_eq!(
+                (st, &d["days"], &d["editable"]),
+                (200, &json!(31), &json!(true)),
+                "{d}"
+            );
+            for bad in [0, 366] {
+                let (st, _) = call(
+                    &server,
+                    "PUT",
+                    path,
+                    &alice,
+                    org,
+                    Some(json!({ "days": bad })),
+                )
+                .await;
+                assert_eq!(st, 400, "{bad} days");
+            }
+            let (st, d) = call(
+                &server,
+                "PUT",
+                path,
+                &alice,
+                org,
+                Some(json!({ "days": 7 })),
+            )
+            .await;
+            assert_eq!(
+                (st, &d["days"], &d["org_days"]),
+                (200, &json!(7), &json!(7)),
+                "{d}"
+            );
+            let (st, d) = call(&server, "GET", path, &bob, org, None).await;
+            assert_eq!(
+                (st, &d["days"], &d["editable"]),
+                (200, &json!(7), &json!(false)),
+                "{d}"
+            );
+            let (st, _) = call(&server, "PUT", path, &bob, org, Some(json!({ "days": 30 }))).await;
+            assert_eq!(st, 403);
+
+            let new = Some(json!({ "name": "Short" }));
+            let (st, sc) = call(
+                &server,
+                "POST",
+                "/api/v1/ontology/scenarios",
+                &alice,
+                org,
+                new,
+            )
+            .await;
+            assert_eq!(st, 200, "{sc}");
+            let left = chrono::DateTime::parse_from_rfc3339(sc["expires_at"].as_str().unwrap())
+                .unwrap()
+                .signed_duration_since(chrono::Utc::now());
+            assert!(
+                left > chrono::Duration::days(6) && left <= chrono::Duration::days(7),
+                "{sc}"
+            );
+        },
+    )
+    .await;
+}

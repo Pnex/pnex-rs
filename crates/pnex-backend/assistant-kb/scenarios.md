@@ -32,5 +32,5 @@ A query of the objects can read a scenario too: give its id in `scenario`. It ne
 ## Good to know
 - **The scenario is out of date** (`ontology-scenario-stale`): an object changed after its action was played. Remove that action and play it again.
 - **The scenario is closed** (`ontology-scenario-closed`): its merge was asked, or it was merged, discarded or expired. Reopen it while the merge waits.
-- A scenario takes 200 actions at most and expires after 31 days.
+- A scenario takes 200 actions at most and expires after 31 days, unless the org sets another duration (1 to 365 days) in **System**, card **Scenarios**. A scenario already open keeps its date.
 - Merging needs to see every object of the scenario: a marking you are not cleared for stops the merge.

@@ -352,6 +352,8 @@ pub const EXPOSED: &[&str] = &[
     // A scenario writes nothing real: its merge is a proposal a person decides (D1448).
     "ontology_scenarios_list",
     "ontology_scenarios_create",
+    "ontology_scenarios_duration_get",
+    "ontology_scenarios_duration_update",
     "ontology_scenarios_get",
     "ontology_scenarios_play",
     "ontology_scenarios_object",

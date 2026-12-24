@@ -242,7 +242,8 @@ pub async fn create(
     let id = Uuid::new_v4();
     db.execute_raw(stmt(
         "INSERT INTO scenarios (id, org_id, name, created_by, expires_at, branch_id) \
-         VALUES ($1, $2, $3, $4, now() + make_interval(days => $5), $6)",
+         VALUES ($1, $2, $3, $4, now() + make_interval(days => COALESCE( \
+           (SELECT scenario_days FROM organizations WHERE id = $2), $5)), $6)",
         vec![
             id.into(),
             org_id.into(),
@@ -254,6 +255,21 @@ pub async fn create(
     ))
     .await?;
     one(db, org_id, id).await
+}
+
+/// Sets how long the new open scenarios of the org live; `None` keeps the default.
+pub async fn set_duration(
+    db: &DatabaseConnection,
+    org: &crate::models::_entities::organizations::Model,
+    days: Option<u32>,
+) -> Result<crate::models::_entities::organizations::Model> {
+    use sea_orm::ActiveModelTrait;
+    if days.is_some_and(|d| !(1..=pnex_core::ontology::scenario::SCENARIO_DAYS_MAX).contains(&d)) {
+        return Err(invalid("days", pnex_core::err_codes::FIELD_INVALID));
+    }
+    let mut active: crate::models::_entities::organizations::ActiveModel = org.clone().into();
+    active.scenario_days = sea_orm::Set(days.map(|d| d as i32));
+    Ok(active.update(db).await?)
 }
 
 /// The scenarios of the org, newest first, without their steps.

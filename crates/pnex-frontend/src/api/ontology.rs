@@ -120,6 +120,23 @@ pub async fn scenarios() -> Result<Vec<pnex_core::ontology::scenario::ScenarioVi
     client::request_all(&format!("{BASE}/scenarios")).await
 }
 
+pub async fn scenario_duration() -> Result<pnex_core::ontology::scenario::ScenarioDuration, ApiError>
+{
+    client::request(Method::GET, &format!("{BASE}/scenarios/duration"), None).await
+}
+
+pub async fn set_scenario_duration(
+    days: Option<u32>,
+) -> Result<pnex_core::ontology::scenario::ScenarioDuration, ApiError> {
+    let input = pnex_core::ontology::scenario::ScenarioDurationUpdate { days };
+    client::request(
+        Method::PUT,
+        &format!("{BASE}/scenarios/duration"),
+        body(&input),
+    )
+    .await
+}
+
 pub async fn scenario(id: &str) -> Result<pnex_core::ontology::scenario::ScenarioView, ApiError> {
     let path = format!("{BASE}/scenarios/{}", urlencode(id));
     client::request(Method::GET, &path, None).await

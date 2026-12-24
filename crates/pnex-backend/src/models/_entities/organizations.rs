@@ -19,6 +19,8 @@ pub struct Model {
     pub ai_retention_days: Option<i32>,
     /// The user this org was made for at sign-up (their personal org).
     pub personal_of: Option<i64>,
+    /// Days an open scenario of the org lives (D1448); NULL keeps the default.
+    pub scenario_days: Option<i32>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

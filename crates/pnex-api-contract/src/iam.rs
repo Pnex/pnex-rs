@@ -1323,6 +1323,14 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ),
     ("ontology_scenarios_list", Access::Org("ontology:read")),
     ("ontology_scenarios_create", Access::Org("ontology:write")),
+    (
+        "ontology_scenarios_duration_get",
+        Access::Org("ontology:read"),
+    ),
+    (
+        "ontology_scenarios_duration_update",
+        Access::Org("ontology.schema:write"),
+    ),
     ("ontology_scenarios_get", Access::Org("ontology:read")),
     ("ontology_scenarios_play", Access::Org("ontology:write")),
     (

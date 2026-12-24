@@ -99,6 +99,7 @@ pub fn System() -> Element {
                     },
                 }
                 crate::components::ai_retention::AiRetentionCard { platform: false }
+                crate::components::scenario_duration::ScenarioDurationCard {}
                 DataCard {
                     streams: streams.value().read().clone(),
                     can_write,

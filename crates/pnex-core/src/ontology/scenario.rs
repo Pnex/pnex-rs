@@ -9,6 +9,8 @@ use super::api::ObjectRef;
 
 /// Days an open scenario lives by default.
 pub const SCENARIO_DAYS: i64 = 31;
+/// Days an org may let an open scenario live at most.
+pub const SCENARIO_DAYS_MAX: u32 = 365;
 /// Steps of one scenario at most: each read replays them all.
 pub const STEPS_MAX: usize = 200;
 /// Characters of a name at most.
@@ -279,4 +281,26 @@ mod tests {
             Some(ScenarioStatus::Merged)
         );
     }
+}
+
+/// How long an open scenario of the org lives (`GET …/scenarios/duration`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ScenarioDuration {
+    /// Days in force: the org value, else the default.
+    pub days: u32,
+    /// The org value, when the org set one.
+    #[serde(default)]
+    pub org_days: Option<u32>,
+    /// The caller may change it.
+    #[serde(default)]
+    pub editable: bool,
+}
+
+/// The days an open scenario lives, 1 to `SCENARIO_DAYS_MAX`; `null` keeps the default.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ScenarioDurationUpdate {
+    #[serde(default)]
+    pub days: Option<u32>,
 }

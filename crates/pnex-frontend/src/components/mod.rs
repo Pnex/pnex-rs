@@ -100,6 +100,7 @@ pub mod refresh_rate;
 pub mod resource_picker;
 pub mod routing_editor;
 pub mod save_to;
+pub mod scenario_duration;
 pub mod secret_field;
 /// Root CA download card with fingerprint + QR code (D70).
 pub mod select_search;

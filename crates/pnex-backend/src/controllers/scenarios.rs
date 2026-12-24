@@ -8,8 +8,8 @@ use axum::Json;
 use loco_rs::prelude::*;
 use pnex_core::ontology::api::ObjectView;
 use pnex_core::ontology::scenario::{
-    ComparedObject, DriftedObject, ScenarioComparison, ScenarioGap, ScenarioInput,
-    ScenarioStepInput, ScenarioView,
+    ComparedObject, DriftedObject, ScenarioComparison, ScenarioDuration, ScenarioDurationUpdate,
+    ScenarioGap, ScenarioInput, ScenarioStepInput, ScenarioView, SCENARIO_DAYS,
 };
 use uuid::Uuid;
 
@@ -26,6 +26,7 @@ pub fn routes() -> Routes {
     Routes::new()
         .prefix(PATH)
         .add("", get(list).post(create))
+        .add("/duration", get(duration).put(set_duration))
         .add("/{id}", get(one))
         .add("/{id}/steps", post(play))
         .add("/{id}/steps/{step}", delete(remove))
@@ -41,7 +42,19 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
     #[openapi(
         paths(
-            list, create, one, play, remove, object, compare, gap, submit, reopen, discard
+            list,
+            create,
+            duration,
+            set_duration,
+            one,
+            play,
+            remove,
+            object,
+            compare,
+            gap,
+            submit,
+            reopen,
+            discard
         ),
         components(schemas(
             ScenarioInput,
@@ -50,11 +63,69 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             ScenarioComparison,
             ComparedObject,
             ScenarioGap,
-            DriftedObject
+            DriftedObject,
+            ScenarioDuration,
+            ScenarioDurationUpdate
         ))
     )]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()
+}
+
+fn duration_of(org: &OrgContext) -> ScenarioDuration {
+    let own = org.org.scenario_days.and_then(|d| u32::try_from(d).ok());
+    ScenarioDuration {
+        days: own.unwrap_or(SCENARIO_DAYS as u32),
+        org_days: own,
+        editable: org.can("ontology.schema:write"),
+    }
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/ontology/scenarios/duration",
+    tag = "ontology",
+    operation_id = "ontology_scenarios_duration_get",
+    summary = "Get the scenario duration",
+    description = "How many days a new open scenario of the organization lives, and whether the caller may change it. Permission: ontology:read.",
+    responses(
+        (status = 200, body = ScenarioDuration),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn duration(org: OrgContext) -> Result<Response> {
+    format::json(duration_of(&org))
+}
+
+#[utoipa::path(
+    put,
+    path = "/api/v1/ontology/scenarios/duration",
+    tag = "ontology",
+    operation_id = "ontology_scenarios_duration_update",
+    summary = "Set the scenario duration",
+    description = "Sets how many days a new open scenario of the organization lives (1 to 365); `null` keeps the default of 31 days. A scenario already open keeps its date. Permission: ontology.schema:write.",
+    request_body = ScenarioDurationUpdate,
+    responses(
+        (status = 200, body = ScenarioDuration),
+        (status = 400, description = "Invalid field (field → token)", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn set_duration(
+    State(ctx): State<AppContext>,
+    mut org: OrgContext,
+    Json(body): Json<ScenarioDurationUpdate>,
+) -> Result<Response> {
+    match scenarios::set_duration(&ctx.db, &org.org, body.days).await {
+        Ok(updated) => {
+            tracing::info!(org_id = updated.id, days = ?body.days, "scenario duration updated");
+            org.org = updated;
+            format::json(duration_of(&org))
+        }
+        Err(e) => onto_error(e),
+    }
 }
 
 /// The objects of the steps keep the rights of the reader: one out of their rows is left
@@ -122,7 +193,7 @@ async fn list(
     tag = "ontology",
     operation_id = "ontology_scenarios_create",
     summary = "Create a scenario",
-    description = "An open scenario, empty, that expires after 31 days. Nothing real is written until a person accepts its merge. Permission: ontology:write.",
+    description = "An open scenario, empty, that expires after the days of the org (31 by default). Nothing real is written until a person accepts its merge. Permission: ontology:write.",
     request_body = ScenarioInput,
     responses(
         (status = 200, body = ScenarioView),
