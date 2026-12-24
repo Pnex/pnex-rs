@@ -550,10 +550,39 @@ pub(super) async fn run_on<C: ConnectionTrait + TransactionTrait>(
         // The key enters the text: same charset check as the filters.
         // jsonb, not text: numbers sort as numbers (9 before 85), strings and ISO dates as text.
         Some(k) if valid_key(k) => {
-            let col = unless(
-                format!("(properties -> '{k}')"),
-                hide.property_hidden_types(&s, k),
-            );
+            // A field of the interface (D1443): on each type, the property that fills it.
+            let filled: Vec<(String, String)> = match q.interface.as_deref() {
+                Some(i) if !i.is_empty() => s
+                    .types
+                    .iter()
+                    .filter_map(|(t, _, _)| {
+                        let prop = t.implements.get(i)?.get(k)?;
+                        Some((t.key.clone(), prop.clone()))
+                    })
+                    .filter(|(_, prop)| valid_key(prop))
+                    .collect(),
+                _ => Vec::new(),
+            };
+            let col = match filled.is_empty() {
+                true => unless(
+                    format!("(properties -> '{k}')"),
+                    hide.property_hidden_types(&s, k),
+                ),
+                false => {
+                    let mut arms = String::new();
+                    for (t, prop) in filled {
+                        let shown = !hide.property_hidden_types(&s, &prop).contains(&t);
+                        if shown {
+                            let p = sql.bind(t);
+                            arms.push_str(&format!(" WHEN {p} THEN properties -> '{prop}'"));
+                        }
+                    }
+                    match arms.is_empty() {
+                        true => "NULL::jsonb".to_string(),
+                        false => format!("(CASE type_key{arms} END)"),
+                    }
+                }
+            };
             format!("{col} {dir} NULLS LAST, {title}, id")
         }
         Some(_) => return Err(invalid("order_by", FIELD_INVALID)),

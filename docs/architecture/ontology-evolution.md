@@ -270,7 +270,9 @@ Une interface peut déclarer des actions (choix de Shan, 2026-12-23). À la lect
 
 Un éditeur de type montre ses interfaces en lecture seule : pour chaque interface, le champ et la propriété qui le remplit. Un pack seul les change.
 
-Reste à faire : `states` sur une interface. Un tri sur un champ d'interface.
+Un tri `order_by` sur un champ d'interface lit, pour chaque type, la propriété qui le remplit. Une valeur masquée trie comme absente.
+
+Reste à faire : `states` sur une interface.
 
 ### D1444 — Une propriété dérivée se calcule avec les droits du lecteur (E7)
 

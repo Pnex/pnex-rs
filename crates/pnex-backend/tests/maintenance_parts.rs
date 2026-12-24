@@ -533,6 +533,12 @@ async fn installed_equipment_is_read_across_its_types() {
             "filters": [{ "key": "serial", "op": "eq", "value": "S-2" }] });
         let (_, r) = api.call("POST", "/api/v1/ontology/query", Some(by_serial)).await;
         assert_eq!(titles(&r), ["Press"], "{r}");
+        let by_serial_desc = json!({ "interface": "installed_equipment",
+            "order_by": "serial", "descending": true });
+        let (_, r) = api.call("POST", "/api/v1/ontology/query", Some(by_serial_desc)).await;
+        let order: Vec<&str> = r["rows"].as_array().unwrap().iter()
+            .map(|x| x["object"]["title"].as_str().unwrap()).collect();
+        assert_eq!(order, ["Press", "Feed pump"], "sorted by the field: {r}");
         let none = json!({ "interface": "spare_part" });
         assert_eq!(api.call("POST", "/api/v1/ontology/query", Some(none)).await.0, 400);
 

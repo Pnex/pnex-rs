@@ -612,7 +612,7 @@ pub const NODE_DOCS: &[NodeDoc] = &[
             ("object_type", "object type key, must exist at deploy"),
             ("object_set", "optional key of an object set of the organization, must exist at deploy: only its objects, then the filters narrow them; changing the set changes what the flow reads"),
             ("filters", "[{key: property, op: eq|ne|lt|lte|gt|gte|contains|exists|missing|in, value}] — a money property takes \"500000 EUR\", a bare number is refused; value may be \"$today\" (YYYY-MM-DD), \"$today-14\" / \"$today+7\" (days before or after, up to 3650), \"$now\" (RFC 3339) or \"$msg.<path>\" (read from the incoming message); `in` takes a list or \"$setting.<pack>.<key>\" (the comma-separated codes of a pack setting, read by the server; an empty setting drops the filter); key \"@external:<system>\" (e.g. \"@external:erp\") filters on the object's id in that outside system, with eq, in, exists or missing only"),
-            ("order_by", "property key to sort on (title by default); descending: bool"),
+            ("order_by", "property key to sort on (title by default), or a field of `interface`; descending: bool"),
             ("limit", "1..=500, default 100"),
             ("output", "each (default: one message per object) | array (one message, payload = list)"),
             ("traverse", "[{link_type, direction: out|in}] up to 4 steps: the rows are the objects reached (certification code in [...] then accredited_for in = its partners). A composed link type counts as the steps of its path"),
