@@ -88,7 +88,7 @@ fn slope(points: &[(f64, f64)]) -> Option<f64> {
         cov += (x - mx) * (y - my);
         var += (x - mx) * (x - mx);
     }
-    (var > 0.0).then(|| cov / var)
+    (var > 0.0).then_some(cov / var)
 }
 
 /// The study of one event, or `None` when the history before it is too short

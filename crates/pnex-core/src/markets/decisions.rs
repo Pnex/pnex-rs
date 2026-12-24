@@ -354,12 +354,12 @@ pub fn scores(items: &[(Vec<f64>, Option<Outcome>)], threshold: f64) -> Scores {
             bin.2 += y;
         }
     }
-    let share = |a: u64, b: u64| (b > 0).then(|| a as f64 / b as f64);
+    let share = |a: u64, b: u64| (b > 0).then_some(a as f64 / b as f64);
     Scores {
         decisions: items.len() as u64,
         measured,
         hit_rate: share(hits, measured),
-        brier: (measured > 0).then(|| brier / measured as f64),
+        brier: (measured > 0).then_some(brier / measured as f64),
         reliability: bins
             .iter()
             .enumerate()

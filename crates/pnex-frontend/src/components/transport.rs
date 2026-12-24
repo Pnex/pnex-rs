@@ -290,7 +290,7 @@ pub fn MediaPlayer(
         rate.set(r);
         run(format!("el.playbackRate = {} / 100;", r));
     };
-    let cursor = (dur > 0.0).then(|| pos / dur * 100.0);
+    let cursor = (dur > 0.0).then_some(pos / dur * 100.0);
     let (r1, r2, r3, r4, r5) = (
         refresh.clone(),
         refresh.clone(),

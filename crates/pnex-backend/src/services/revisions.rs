@@ -302,7 +302,7 @@ pub async fn skill_stats(
                 revised,
                 changed,
                 rate: (revised > 0).then(|| changed as f64 / revised as f64),
-                mean_distance: (revised > 0).then(|| dist / revised as f64),
+                mean_distance: (revised > 0).then_some(dist / revised as f64),
             },
         )
         .collect())
