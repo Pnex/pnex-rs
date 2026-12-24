@@ -10940,6 +10940,7 @@ dependencies = [
  "chrono",
  "futures-util",
  "hex",
+ "infer",
  "object_store",
  "pnex-aggregate",
  "pnex-confine",

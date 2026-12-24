@@ -12,6 +12,7 @@ pub mod k8s;
 pub mod nats;
 pub mod net;
 pub mod policy;
+pub mod probe;
 pub mod redis;
 pub mod s3;
 pub mod sql;

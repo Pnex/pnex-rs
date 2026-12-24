@@ -15,7 +15,7 @@ use serde_json::{json, Map, Value};
 use crate::audit::Audit;
 use crate::policy::{Action, Approval, Policy, Request, Target};
 use crate::sql::{self, Rows};
-use crate::{files, http, identity, k8s, net, redis, s3, tool};
+use crate::{files, http, identity, k8s, net, probe, redis, s3, tool};
 
 /// An action that lives longer is refused, so the numbers to remember stay few.
 fn life_max() -> Duration {
@@ -234,6 +234,12 @@ impl<W: Write> Engine<W> {
         let started = Instant::now();
         let done = match (target, &call) {
             (Target::Postgres(t), Call::Sql(sql)) => sql::select(t, action, sql, &a.id).await,
+            (Target::S3(t), Call::Words(Request::S3Probe { key, tool })) => {
+                match self.policy.targets.get(tool) {
+                    Some(Target::Tool(tool)) => probe::read(t, tool, action, key).await,
+                    _ => Err("not_in_policy"),
+                }
+            }
             (Target::S3(t), Call::Words(r)) => s3::read(t, action, r).await,
             (Target::Redis(t), Call::Words(r)) => redis::read(t, action, r).await,
             (Target::Kubernetes(t), Call::Words(r)) => k8s::read(t, action, r).await,

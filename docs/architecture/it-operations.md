@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Statut** | **L'outpost est codé et sur `main` : lectures, outil isolé, accord et règles d'accord avec agent validateur, demande par l'IA, comparaison des deux journaux, écran de gestion (§ Interfaces). La topologie, les tickets et les incidents sont proposés, rien n'est codé.** De D1001 à D1030, seules D1017 à D1019, D1027, D1029 et D1030 ont du code, et D1028 en partie (modes `mfa` et `signed` à coder). D1325–D1345 (sauf celles d'autres documents) suivent les demandes et les choix de Shan. Q-IT8, Q-IT9, Q-IT20 et Q-IT21 attendent Shan, les autres questions sont tranchées. |
-| **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325–D1331, D1334, D1336, D1337, D1344, D1345, D1490, D1500 et D1512, lots IT0–IT8, TK0–TK5 et OT1–OT6, questions Q-IT1–Q-IT22. |
+| **Numérotation** | D1001–D1030 réservées, toutes utilisées, plus D1325–D1331, D1334, D1336, D1337, D1344, D1345, D1490, D1500, D1512 et D1513, lots IT0–IT8, TK0–TK5 et OT1–OT6, questions Q-IT1–Q-IT22. |
 | **Renvois** | `software-delivery.md` (D850–D866 : code → artefact → déploiement → CVE), `ontology.md` (D179 liens datés, D184 provenance, D190 packs), `pipelines.md` (OP1), `connectors.md` (OP2, D791–D797), `cases.md` §3.6 (chaînes causales D904–D911), `analysis.md` (OP5), `agents.md` (D780–D786, porte D833–D840), `operational-platform.md` (D998), benchmark `docs/journal/bench/agents-ops-correlation.md` et ses fiches (Coroot, Keep, HolmesGPT, Cartography, NetBox) |
 
 ## Résumé
@@ -186,6 +186,7 @@ Une panne se comprend en croisant des lectures prises au même moment. Ce tablea
 | Une file déborde-t-elle ? | Longueur, retard des consommateurs | `redis.inspect`, `sql.select`, API du courtier | Codé pour Redis et SQL |
 | La sauvegarde est-elle arrivée, avec une taille normale ? | Dernier objet, taille, date | `s3.list` | Codé |
 | Le fichier du client existe-t-il ? | Présence, taille, date | `s3.stat` | Codé |
+| Le lecteur du client sait-il lire ce fichier ? | Type réel, chiffrement, conteneur, codec, dimensions, durée, fichier abîmé | `s3.probe` | Codé |
 | Le service répond-il de l'intérieur ? | Code HTTP, durée, état de santé | `http.get` | Codé |
 | Le réseau, le DNS ou le certificat sont-ils en cause ? | Résolution, port ouvert, date de fin du certificat | `net.check` | Codé |
 | La configuration en place est-elle la bonne ? | Empreinte d'un fichier, nom et version des Secrets, jamais leur valeur | `file.stat` | Codé, sauf les Secrets |
@@ -636,6 +637,7 @@ Une base a souvent déjà un compte dans un Secret. CloudNativePG, par exemple, 
 |---|---|---|
 | `s3.list` | Nom, taille et date des objets d'un dossier, les plus récents d'abord | Le contenu |
 | `s3.stat` | Taille et date d'un objet. Aucune ligne si l'objet est absent | Le contenu |
+| `s3.probe` | Type réel d'un fichier et fiche technique d'un média (D1513) | Le contenu, le titre, le lieu et les autres métadonnées |
 | `redis.inspect` | Mémoire, réplication, latence, longueur d'une file, retard d'un groupe, nom des commandes lentes | Une valeur stockée, les arguments d'une commande lente |
 
 - `redis.inspect` accepte une liste fermée de commandes, écrite dans le code (`crates/pnex-outpost/src/redis.rs`). `GET`, `KEYS` et `CONFIG` n'y sont pas.
@@ -646,6 +648,48 @@ Une base a souvent déjà un compte dans un Secret. CloudNativePG, par exemple, 
 - Le client doit créer une clé S3 limitée à `s3:ListBucket` et `s3:GetObject` sur un bucket, et un compte Valkey limité aux commandes ouvertes.
 
 **Attention :** S3 n'a pas de droit séparé pour la taille et la date. La clé de `s3.stat` peut donc lire le contenu. L'outpost ne le demande jamais.
+
+### D1513 — La fiche technique d'un média, sans le média (choix de Shan, 2026-12-23)
+
+Une vidéo peut exister et rester illisible pour un lecteur : son codec est la cause. `s3.probe` donne ce codec sans envoyer la vidéo à PNeX.
+
+```mermaid
+sequenceDiagram
+  participant P as PNeX
+  participant O as Outpost
+  participant S as Stockage objet
+  participant F as ffprobe isolé
+  P->>O: Lecture nommée, nom du fichier
+  O->>S: Taille et date de l'objet
+  O->>F: Adresse locale à usage unique
+  F->>O: Demande une partie du fichier
+  O->>S: Lit cette partie
+  O-->>F: Octets
+  F-->>O: Fiche technique
+  O-->>P: Une ligne par piste
+```
+
+- L'outpost lit d'abord les 4 premiers Ko et donne le type réel (`type`), quel que soit le nom du fichier. Un PDF, un texte ou une archive s'arrête là. Une image, un son, une vidéo ou un type inconnu passe par `ffprobe`.
+- La politique nomme un outil isolé (D1344) qui contient `ffprobe`. Cet outil ne reçoit ni la clé du stockage, ni son adresse.
+- L'outil se connecte en TCP à un seul numéro de port : celui du relais local de l'outpost. UDP est fermé. Les `ports` de la politique ne comptent pas pour cette lecture.
+- Le noyau contrôle le port, pas la machine. La règle réseau du client doit donc limiter les sorties de l'outpost, comme celle du chart.
+- Le relais sert un seul objet, pendant la durée de la lecture, et seulement au compte de l'outpost. Un autre compte de la machine ne reçoit rien. Sur une VM, donnez donc à l'outpost un compte à lui.
+- Au-delà de 64 Mo lus, la lecture s'arrête (`file_too_long`). Si l'objet change pendant la lecture, elle échoue (`changed_while_read`).
+- L'outpost réécrit la réponse. Une ligne contient la clé, la taille, la date, le type, le conteneur, la durée, le genre de piste, le codec et les dimensions. Un mot inattendu devient vide.
+- `encryption` sépare un fichier chiffré d'un fichier abîmé :
+
+| Valeur | Sens |
+|---|---|
+| `declared` | Le format le dit : PDF, archive ZIP ou document bureautique protégé, piste protégée d'un MP4, OpenSSL, `age`, PGP, `rclone`, LUKS, Ansible Vault |
+| `suspected` | Aucun type connu et des octets sans ordre. Le fichier est chiffré, ou compressé dans un format inconnu |
+| vide | Aucun signe de chiffrement dans les parties lues |
+
+- L'outpost ne déchiffre rien et ne reçoit aucune clé de déchiffrement.
+- `readable` porte sur l'en-tête. Un fichier abîmé ou coupé après son en-tête reste `readable: true`, par exemple une vidéo dont l'envoi s'est arrêté.
+- Un en-tête abîmé rend `readable: false`. Un type que `ffprobe` n'ouvre pas rend `readable` vide : l'outpost ne sait pas. Un objet absent ne rend aucune ligne.
+- Une liste de lecture est refusée : elle nomme d'autres adresses.
+
+**Danger :** la clé du stockage peut lire le contenu, comme pour `s3.stat`. Limitez-la au dossier des médias utiles, et écrivez ce dossier en dur dans `key`.
 
 ### D1330 — Les sondes (choix de Shan, 2026-12-16)
 
@@ -866,7 +910,7 @@ La ligne d'une lecture, dans la politique de l'outpost, dit si l'IA et les flows
 
 | Défaut | Lectures | Raison |
 |---|---|---|
-| `open` | `k8s.list` sauf `events`, `s3.list`, `s3.stat`, `redis.inspect`, `net.check`, `file.stat` | Un état structuré, que l'outpost a déjà élagué |
+| `open` | `k8s.list` sauf `events`, `s3.list`, `s3.stat`, `s3.probe`, `redis.inspect`, `net.check`, `file.stat` | Un état structuré, que l'outpost a déjà élagué |
 | `closed` | `sql.select`, `k8s.list` de `events`, `k8s.logs`, `http.get`, `command.run`, `tool.run` | Des données métier ou du texte libre, donc une voie d'injection vers l'IA |
  La personne qui tient la source décide, et la revue de la politique voit ce choix. L'outpost annonce ce choix avec la lecture (`rows_open`). Le réglage `llm_rows` de l'org reste exigé : le second réglage resserre, il n'élargit jamais. Une personne voit toujours les lignes dans le dossier.
 
@@ -917,7 +961,7 @@ sequenceDiagram
 
 ### D1344 — L'outil isolé, une seule façon d'exécuter un programme tiers (idée de Shan du 2026-12-17, OT1 et OT2 codés)
 
-Un **outil** est un programme tiers qu'une action lance sous isolation : `rclone`, `pg_restore`, `openssl`, un binaire de l'org. PNeX n'ajoute aucun code pour un outil de plus. Seule la déclaration change.
+Un **outil** est un programme tiers qu'une action lance sous isolation : `rclone`, `pg_restore`, `openssl`, un binaire de l'org. PNeX n'ajoute aucun code pour un outil de plus. Seule la déclaration change. Il y a une exception : `s3.probe` (D1513) écrit lui-même la commande de `ffprobe` et relit sa réponse.
 
 PNeX isole un programme de cinq façons :
 
@@ -996,7 +1040,7 @@ Si le noyau n'applique pas une règle, l'outpost refuse de jouer l'outil (`tool_
 
 | Famille | Contenu | Sert à | Exemples |
 |---|---|---|---|
-| Outil | Un seul programme, sans shell | Outpost et agent | `rclone`, `jq` |
+| Outil | Un seul programme, sans shell | Outpost et agent | `rclone`, `jq`, `ffprobe` |
 | Environnement | Un langage, son gestionnaire de paquets, `git` et un shell | Agent seulement, dans son bac | Node.js, Python, Rust |
 
 Deux usages viennent en premier (choix de Shan, 2026-12-17) :
@@ -1045,7 +1089,7 @@ L'outpost ne télécharge rien. Il contrôle l'empreinte du programme, quel que 
 
 **Essais du 2026-12-17.** Le banc (`run.sh stores`) lance `rclone` et `jq` dans l'outpost, sur Kubernetes 1.33, depuis deux volumes d'image. `rclone` liste une sauvegarde chiffrée. Un autre port, l'identité de l'outpost et un programme changé sont refusés. Un noyau plus ancien reste à essayer.
 
-Un dépôt local, `pnex-images`, contient `rclone`, `jq`, Node.js 26, Python 3.13 et une image de débogage. Rien n'est publié. Dans un pod aux limites du bac d'un agent, un projet Node.js et un projet Python s'installent et passent leurs tests.
+Un dépôt local, `pnex-images`, contient `rclone`, `jq`, `ffprobe` (sur une branche), Node.js 26, Python 3.13 et une image de débogage. Rien n'est publié. Dans un pod aux limites du bac d'un agent, un projet Node.js et un projet Python s'installent et passent leurs tests.
 
 Limites :
 - La première version accepte un binaire statique. Un outil en Python ou avec des bibliothèques attend.
@@ -1283,13 +1327,13 @@ stateDiagram-v2
   claimed --> lost : aucun résultat ne revient
 ```
 
-État du code : `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `k8s.list`, `k8s.logs`, `http.get`, `net.check`, `file.stat`, `command.run` dans un pod, `tool.run`, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` passe par « À valider » (D1336). L'assistant et les agents internes demandent une lecture par trois outils (D1337). Le chart (`deploy/outpost/chart`) est essayé sur `kind`. La page `/outposts` (menu Sources) déclare un outpost, montre son code une fois avec le début de sa politique, change ses réglages, révoque, et liste les lectures avec leurs lignes. Un dossier demande une lecture et la montre sur sa frise (D1334). L'org règle l'accord de chaque lecture (D1345), dans la section « Approbations » de l'outpost. Un agent validateur peut décider en premier (D563). PNeX compare chaque heure son journal avec celui de l'outpost (D1325). Le § Reste à faire liste ce qui manque.
+État du code : `sql.select`, `s3.list`, `s3.stat`, `s3.probe`, `redis.inspect`, `k8s.list`, `k8s.logs`, `http.get`, `net.check`, `file.stat`, `command.run` dans un pod, `tool.run`, politique, contrôles, journal chaîné, enrôlement, renouvellement et routes du serveur existent. Une politique qui demande `mfa` ou `signed` est refusée. Une lecture en mode `pnex` passe par « À valider » (D1336). L'assistant et les agents internes demandent une lecture par trois outils (D1337). Le chart (`deploy/outpost/chart`) est essayé sur `kind`. La page `/outposts` (menu Sources) déclare un outpost, montre son code une fois avec le début de sa politique, change ses réglages, révoque, et liste les lectures avec leurs lignes. Un dossier demande une lecture et la montre sur sa frise (D1334). L'org règle l'accord de chaque lecture (D1345), dans la section « Approbations » de l'outpost. Un agent validateur peut décider en premier (D563). PNeX compare chaque heure son journal avec celui de l'outpost (D1325). Le § Reste à faire liste ce qui manque.
 
 Le banc `deploy/outpost/bench/run.sh` lance les deux vrais programmes en local, avec un primaire et son réplica. `run.sh up`, puis `run.sh cnpg`, essaie les Secrets de CloudNativePG (D1328). `run.sh stores` essaie MinIO, RustFS, Valkey (D1329) et deux outils isolés (D1344), construits depuis le dépôt voisin `pnex-images`. `run.sh cluster` essaie les lectures du cluster et les sondes (D1330, D1331).
 
 | Genre d'action | Kubernetes | Docker | VM |
 |---|---|---|---|
-| `sql.select`, `s3.list`, `s3.stat`, `redis.inspect`, `http.get`, `net.check`, `file.stat`, `tool.run` | Oui | Oui | Oui |
+| `sql.select`, `s3.list`, `s3.stat`, `s3.probe`, `redis.inspect`, `http.get`, `net.check`, `file.stat`, `tool.run` | Oui | Oui | Oui |
 | `command.run` (D1330) | Oui | Oui | Oui |
 | `k8s.list`, `k8s.logs` | Oui | Non | Non |
 | `systemd.status`, `journal.read`, `disk.usage` | Non | Non | Oui |
@@ -1333,6 +1377,7 @@ Suite de l'outpost, dans cet ordre (état au 2026-12-18) :
 4. Offrir l'agent validateur dans l'écran « Approbations » de l'outpost (D1345). Le serveur l'accepte, le sélecteur propose seulement Membre, Équipe et Rôle.
 5. Finir l'outil isolé (D1344, OT3 à OT6). Il porte la lecture d'une sauvegarde (D1024) et les commandes sur une VM.
 6. Coder les modes `mfa` et `signed` (D1028).
+7. Publier l'image de `ffprobe`, puis ajouter `s3.probe` au banc `run.sh stores` (D1513). Un essai manuel avec MinIO a réussi le 2026-12-23. La version `arm64` de `ffprobe` n'a jamais tourné.
 
 Questions pour Shan :
 

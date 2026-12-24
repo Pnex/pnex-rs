@@ -199,7 +199,7 @@ fn memory_mb() -> u64 {
 
 /// A third-party program, static, next to the outpost (D1344). It starts confined: what is
 /// not written here is refused to it.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Tool {
     pub path: PathBuf,
@@ -354,6 +354,13 @@ pub enum Request {
     S3List { prefix: String },
     #[serde(rename = "s3.stat")]
     S3Stat { key: String },
+    /// The technical sheet of one media file, by an `ffprobe` that gets nothing else.
+    #[serde(rename = "s3.probe")]
+    S3Probe {
+        key: String,
+        /// The `tool` target that holds `ffprobe`.
+        tool: String,
+    },
     #[serde(rename = "redis.inspect")]
     Redis { command: Vec<String> },
     #[serde(rename = "k8s.list")]
@@ -402,6 +409,7 @@ impl Request {
             Self::K8sList { resource } if *resource != Resource::Events => Rows::Open,
             Self::S3List { .. }
             | Self::S3Stat { .. }
+            | Self::S3Probe { .. }
             | Self::Redis { .. }
             | Self::NetCheck {}
             | Self::FileStat { .. } => Rows::Open,
@@ -433,6 +441,7 @@ impl Request {
             Self::Sql { sql: t }
             | Self::S3List { prefix: t }
             | Self::S3Stat { key: t }
+            | Self::S3Probe { key: t, .. }
             | Self::HttpGet { path: t, .. }
             | Self::FileStat { path: t } => *t = f(t)?,
             Self::Redis { command: words } | Self::ToolRun { argv: words, .. } => {
@@ -451,7 +460,7 @@ impl Request {
     fn violation(&self, target: &Target) -> Option<&'static str> {
         match (self, target) {
             (Self::Sql { .. }, Target::Postgres(_))
-            | (Self::S3List { .. } | Self::S3Stat { .. }, Target::S3(_))
+            | (Self::S3List { .. } | Self::S3Stat { .. } | Self::S3Probe { .. }, Target::S3(_))
             | (Self::K8sList { .. }, Target::Kubernetes(_))
             | (Self::NetCheck {}, Target::Net(_)) => None,
             (Self::HttpGet { path, .. }, Target::Http(_)) => (!path.starts_with('/')
@@ -759,6 +768,11 @@ impl Policy {
                     bad.extend(request.violation(target).map(|v| format!("{at}: {v}")));
                 }
             }
+            if let Request::S3Probe { tool, .. } = &request {
+                if !matches!(doc.targets.get(tool), Some(Target::Tool(_))) {
+                    bad.push(format!("{at}: tool: a target of kind tool expected"));
+                }
+            }
             // SQL must be one SELECT; another request only has its parameters checked.
             let (connector, text) = match &request {
                 Request::Sql { sql } => (String::new(), sql.clone()),
@@ -1048,6 +1062,8 @@ mod tests {
         assert!(refused("SELECT", "DELETE").contains("select_only"));
         assert!(refused("max_rows: 20", "max_rows: 100000").contains("max_rows"));
         assert!(refused("use: s3.list", "use: s3.stat").contains("unknown field `prefix`"));
+        assert!(refused("tool: ffprobe", "tool: main-db").contains("kind tool"));
+        assert!(refused("tool: ffprobe", "tool: \"{{file}}\"").contains("kind tool"));
         assert!(refused("use: s3.list", "use: s3.list\n    sql: SELECT 1")
             .contains("unknown field `sql`"));
         assert!(refused("target: backups", "target: cache").contains("kind of read"));

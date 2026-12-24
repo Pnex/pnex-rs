@@ -9,6 +9,7 @@
 //! - `PR_SET_PDEATHSIG`: the child dies with its parent.
 //!
 //! UDP stays open next to a TCP port, because a name needs it: Landlock has no rule for it.
+//! `tcp_only` closes it. Landlock knows the port, not the host.
 //! The network around the process bounds where it goes.
 
 use std::path::PathBuf;
@@ -22,6 +23,8 @@ pub struct Rules {
     pub execute: Vec<PathBuf>,
     /// TCP ports it may connect to.
     pub connect: Vec<u16>,
+    /// No UDP next to these ports: for a program that is given an address, not a name.
+    pub tcp_only: bool,
     /// `RLIMIT_AS` in bytes, 0 = none. A Go or ONNX program reserves far more than it uses.
     pub address_space: u64,
     /// `RLIMIT_DATA` in bytes, 0 = none: the memory it can really write.
@@ -83,7 +86,7 @@ mod linux {
     }
 
     /// `network`: TCP and UDP sockets over IP are allowed, and no other.
-    fn seccomp_program(network: bool) -> Vec<libc::sock_filter> {
+    fn seccomp_program(network: bool, tcp_only: bool) -> Vec<libc::sock_filter> {
         let load = |at| stmt(libc::BPF_LD | libc::BPF_W | libc::BPF_ABS, at);
         let eq = |k, jt, jf| jump(libc::BPF_JMP | libc::BPF_JEQ | libc::BPF_K, k, jt, jf);
         let ge = |k, jt, jf| jump(libc::BPF_JMP | libc::BPF_JGE | libc::BPF_K, k, jt, jf);
@@ -114,6 +117,16 @@ mod linux {
                     has(libc::MSG_FASTOPEN as u32, 0, 1),
                     deny,
                     allow,
+                ]);
+            }
+            if tcp_only {
+                p.extend([
+                    eq(libc::SYS_socket as u32, 0, 5),
+                    load(arg(1)),
+                    stmt(libc::BPF_ALU | libc::BPF_AND | libc::BPF_K, 0xf),
+                    eq(libc::SOCK_DGRAM as u32, 0, 1),
+                    deny,
+                    load(0),
                 ]);
             }
             // The protocol counts: Landlock does not see a connection over MPTCP or SCTP.
@@ -220,7 +233,7 @@ mod linux {
     pub fn confine(cmd: &mut tokio::process::Command, rules: &Rules, level: Level) -> Result<()> {
         let kernel = level != Level::Limits;
         let strict = level == Level::Strict;
-        let program = seccomp_program(!rules.connect.is_empty());
+        let program = seccomp_program(!rules.connect.is_empty(), rules.tcp_only);
         let mut landlock = match level {
             Level::Limits => None,
             Level::BestEffort => landlock_ruleset(rules, false).ok(),
@@ -440,6 +453,19 @@ mod tests {
             t.run(Some(&rules), &["unix"]).await.as_deref(),
             Some("refused")
         );
+        let tcp_only = Rules {
+            tcp_only: true,
+            ..rules.clone()
+        };
+        for (attempt, result) in [
+            (vec!["connect", &o], "done"),
+            (vec!["connect", &c], "refused"),
+            (vec!["udp"], "refused"),
+            (vec!["unix"], "refused"),
+        ] {
+            let got = t.run(Some(&tcp_only), &attempt).await;
+            assert_eq!(got.as_deref(), Some(result), "{attempt:?}");
+        }
         // Without a port, no socket at all.
         let none = t.rules(vec![]);
         for attempt in [vec!["connect", &o], vec!["udp"], vec!["unix"]] {

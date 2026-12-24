@@ -73,6 +73,14 @@ targets:
     ca_file: /etc/pnex-outpost/s3-ca.pem
     ports: [9000]
     memory_mb: 256
+  # For `s3.probe`. No port: the outpost hands it the one file, it never sees the store.
+  ffprobe:
+    kind: tool
+    path: /opt/tools/ffprobe/ffprobe
+    sha256:
+      x86_64: "0000000000000000000000000000000000000000000000000000000000000000"
+      aarch64: "0000000000000000000000000000000000000000000000000000000000000000"
+    memory_mb: 128
   # An account that may read the topics below and, as a group,
   # `pnex-outpost-<environment>-<subscription>`.
   events:
@@ -144,6 +152,19 @@ actions:
       - { name: day, type: date }
     timeout_secs: 20
     max_rows: 50
+    approval: none
+  # What a file really is, and the codec, size and duration of a media: never its content. `ffprobe` reads only
+  # the parts it needs. A fixed folder: the key of the account opens nothing else either.
+  - use: s3.probe
+    name: media-sheet
+    version: 1
+    target: backups
+    tool: ffprobe
+    key: videos/{{file}}
+    params:
+      - { name: file, type: text }
+    timeout_secs: 30
+    max_rows: 10
     approval: none
   # State only: no command that gives a stored value is allowed.
   - use: redis.inspect
