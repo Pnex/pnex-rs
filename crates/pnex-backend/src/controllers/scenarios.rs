@@ -27,6 +27,7 @@ pub fn routes() -> Routes {
         .prefix(PATH)
         .add("", get(list).post(create))
         .add("/duration", get(duration).put(set_duration))
+        .add("/merge-rule", get(merge_rule).put(set_merge_rule))
         .add("/{id}", get(one))
         .add("/{id}/steps", post(play))
         .add("/{id}/steps/{step}", delete(remove))
@@ -47,6 +48,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             create,
             duration,
             set_duration,
+            merge_rule,
+            set_merge_rule,
             one,
             play,
             try_flow,
@@ -72,7 +75,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             ScenarioGap,
             DriftedObject,
             ScenarioDuration,
-            ScenarioDurationUpdate
+            ScenarioDurationUpdate,
+            pnex_core::ontology::scenario::ScenarioMergeRule
         ))
     )]
     struct Doc;
@@ -130,6 +134,64 @@ async fn set_duration(
             tracing::info!(org_id = updated.id, days = ?body.days, "scenario duration updated");
             org.org = updated;
             format::json(duration_of(&org))
+        }
+        Err(e) => onto_error(e),
+    }
+}
+
+fn merge_rule_of(org: &OrgContext) -> pnex_core::ontology::scenario::ScenarioMergeRule {
+    pnex_core::ontology::scenario::ScenarioMergeRule {
+        routing: scenarios::merge_rule(&org.org),
+        editable: org.can("ontology.schema:write"),
+    }
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/ontology/scenarios/merge-rule",
+    tag = "ontology",
+    operation_id = "ontology_scenarios_merge_rule_get",
+    summary = "Get who decides a scenario merge",
+    description = "The approval steps of a scenario merge of the organization: none leaves it to a person; a validator agent may read first, then people. Permission: ontology:read.",
+    responses(
+        (status = 200, body = pnex_core::ontology::scenario::ScenarioMergeRule),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn merge_rule(org: OrgContext) -> Result<Response> {
+    format::json(merge_rule_of(&org))
+}
+
+#[utoipa::path(
+    put,
+    path = "/api/v1/ontology/scenarios/merge-rule",
+    tag = "ontology",
+    operation_id = "ontology_scenarios_merge_rule_update",
+    summary = "Set who decides a scenario merge",
+    description = "Sets the approval steps of the scenario merges submitted from now on (D1063 routing): an empty routing leaves them to a person, an agent step comes first only. A merge already submitted keeps its steps. Permission: ontology.schema:write.",
+    request_body = pnex_core::ontology::proposal::Routing,
+    responses(
+        (status = 200, body = pnex_core::ontology::scenario::ScenarioMergeRule),
+        (status = 400, description = "Unknown member, team, role or agent, or an impossible delay (`routing.<field>`)", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn set_merge_rule(
+    State(ctx): State<AppContext>,
+    mut org: OrgContext,
+    Json(body): Json<pnex_core::ontology::proposal::Routing>,
+) -> Result<Response> {
+    match scenarios::set_merge_rule(&ctx.db, &org.org, &body).await {
+        Ok(updated) => {
+            tracing::info!(
+                org_id = updated.id,
+                steps = body.approval.len(),
+                "scenario merge rule updated"
+            );
+            org.org = updated;
+            format::json(merge_rule_of(&org))
         }
         Err(e) => onto_error(e),
     }

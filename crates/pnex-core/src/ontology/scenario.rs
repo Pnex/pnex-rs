@@ -302,6 +302,18 @@ pub struct ScenarioDuration {
     pub editable: bool,
 }
 
+/// Who decides the merge of a scenario of the org (`GET …/scenarios/merge-rule`, D1448): no
+/// approval step leaves it to a person; a validator agent may read first, then people.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct ScenarioMergeRule {
+    #[serde(default)]
+    pub routing: super::proposal::Routing,
+    /// The caller may change it.
+    #[serde(default)]
+    pub editable: bool,
+}
+
 /// The days an open scenario lives, 1 to `SCENARIO_DAYS_MAX`; `null` keeps the default.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]

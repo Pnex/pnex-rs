@@ -369,7 +369,9 @@ L'écart est codé (2026-12-24). La page d'un scénario ouvert ou soumis montre 
 
 Choix de Shan (2026-12-24) : l'org règle la durée d'un scénario ouvert. La valeur va de 1 à 365 jours, 31 par défaut (`organizations.scenario_days`). Une personne qui a `ontology.schema:write` la règle sur la page « Système », ou par `PUT …/scenarios/duration`. Un scénario déjà ouvert garde sa date.
 
-Reste à faire : la fusion par un agent validateur ou une chaîne.
+Choix de Shan (2026-12-24) : l'org règle qui décide la fusion, une règle pour toute l'org. Il y a trois choix : une personne (défaut), un agent validateur, ou une chaîne (l'agent, puis une personne). Il n'y a pas de mode automatique. La règle est un routage D1063 (`organizations.scenario_routing`), avec les étapes de D1064. Une personne qui a `ontology.schema:write` la règle sur la page « Système », ou par `PUT …/scenarios/merge-rule`. Un scénario déjà soumis garde ses étapes.
+
+État : codé (2026-12-24). L'agent validateur lit les actions du scénario avec leurs valeurs, et l'écart. Il ne lit jamais le texte complet d'un document tiers. Si l'agent ne peut pas lire un objet du scénario, une personne décide. Un refus jette le scénario. Un accord sans étape après lui fusionne le scénario avec les droits du compte de l'agent. Les marques se vérifient de nouveau à ce moment. Si la fusion échoue, une personne décide.
 
 ### D1449 — Une branche porte les définitions, pas les valeurs (E12)
 

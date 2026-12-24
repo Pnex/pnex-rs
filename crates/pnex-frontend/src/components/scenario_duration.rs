@@ -1,11 +1,14 @@
-//! How long an open scenario of the org lives (ontology-evolution.md D1448): 31 days unless
-//! the org sets another value; only someone who may change the schema sets it.
+//! How long an open scenario of the org lives, and who decides its merge (ontology-evolution.md
+//! D1448): 31 days and a person unless the org sets otherwise; only someone who may change the
+//! schema sets them.
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 
 use crate::api;
-use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM};
+use crate::components::assignee_picker::use_assignee_choices;
+use crate::components::routing_editor::{steps_label, RoutingEditor};
+use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_ERROR};
 use crate::state::toasts;
 
 #[component]
@@ -80,6 +83,68 @@ pub fn ScenarioDurationCard() -> Element {
                             {t!("ai-retention-reset-platform")}
                         }
                     }
+                }
+            }
+            MergeRule {}
+        }
+    }
+}
+
+/// Who decides a merge: a person by default, a validator agent first if the org names one.
+#[component]
+fn MergeRule() -> Element {
+    let mut reload = use_signal(|| 0u32);
+    let info = use_resource(move || async move {
+        let _ = reload();
+        let _ = crate::state::org::current();
+        api::ontology::scenario_merge_rule().await
+    });
+    let choices = use_assignee_choices();
+    let names = choices.read().clone().unwrap_or_default();
+    let mut built =
+        use_signal(|| Option::<Result<pnex_core::ontology::proposal::Routing, String>>::None);
+    let mut saving = use_signal(|| false);
+    let Some(Ok(current)) = info.value().read().clone() else {
+        return rsx! {};
+    };
+    let summary = steps_label(&names, &current.routing.approval);
+    let save = move |_| {
+        let Some(Ok(routing)) = built() else { return };
+        saving.set(true);
+        spawn(async move {
+            match api::ontology::set_scenario_merge_rule(&routing).await {
+                Ok(_) => {
+                    built.set(None);
+                    reload.with_mut(|r| *r += 1);
+                    toasts::success(t!("scenario-merge-saved").to_string());
+                }
+                Err(err) => toasts::error(err),
+            }
+            saving.set(false);
+        });
+    };
+    rsx! {
+        div {
+            class: "border-t border-line pt-3 space-y-2",
+            "data-testid": "scenario-merge-rule",
+            h3 { class: "text-sm font-semibold text-gray-900", {t!("scenario-merge-title")} }
+            p { class: "text-sm text-gray-600", {t!("scenario-merge-help")} }
+            p { class: "text-sm text-ink", "{summary}" }
+            if current.editable {
+                RoutingEditor {
+                    initial: current.routing.clone(),
+                    choices: names.clone(),
+                    expires_hours: None,
+                    on_change: move |r| built.set(Some(r)),
+                }
+                if let Some(Err(e)) = built() {
+                    p { class: FIELD_ERROR, role: "alert", "{e}" }
+                }
+                button {
+                    class: BTN_PRIMARY_SM,
+                    disabled: saving() || !matches!(built(), Some(Ok(_))),
+                    onclick: save,
+                    {t!("common-save")}
                 }
             }
         }

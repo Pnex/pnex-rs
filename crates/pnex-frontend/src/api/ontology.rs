@@ -137,6 +137,22 @@ pub async fn set_scenario_duration(
     .await
 }
 
+pub async fn scenario_merge_rule(
+) -> Result<pnex_core::ontology::scenario::ScenarioMergeRule, ApiError> {
+    client::request(Method::GET, &format!("{BASE}/scenarios/merge-rule"), None).await
+}
+
+pub async fn set_scenario_merge_rule(
+    routing: &pnex_core::ontology::proposal::Routing,
+) -> Result<pnex_core::ontology::scenario::ScenarioMergeRule, ApiError> {
+    client::request(
+        Method::PUT,
+        &format!("{BASE}/scenarios/merge-rule"),
+        body(routing),
+    )
+    .await
+}
+
 pub async fn scenario(id: &str) -> Result<pnex_core::ontology::scenario::ScenarioView, ApiError> {
     let path = format!("{BASE}/scenarios/{}", urlencode(id));
     client::request(Method::GET, &path, None).await

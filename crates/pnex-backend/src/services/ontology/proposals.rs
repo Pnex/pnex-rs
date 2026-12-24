@@ -157,7 +157,12 @@ pub async fn propose_by<C: ConnectionTrait>(
 ) -> Result<Option<Uuid>> {
     let agents = matches!(
         p.kind,
-        Some(ProposalKind::ToolCall | ProposalKind::OutpostRead | ProposalKind::ManifestApply)
+        Some(
+            ProposalKind::ToolCall
+                | ProposalKind::OutpostRead
+                | ProposalKind::ManifestApply
+                | ProposalKind::ScenarioMerge
+        )
     );
     propose_with(db, org_id, p, author, scope, extra, agents).await
 }
@@ -932,7 +937,7 @@ async fn apply<C: ConnectionTrait>(
         | ProposalKind::DetectionException
         // An action runs through `actions::accept`, by a person (D1438).
         | ProposalKind::ActionRun
-        // A scenario merges through `scenarios::accept`, by a person (D1448).
+        // A scenario merges through `scenarios::accept`, by a person or its validator (D1448).
         | ProposalKind::ScenarioMerge
         // A type changes through `type_plan::accept`, by a person (D1510).
         | ProposalKind::TypeChange

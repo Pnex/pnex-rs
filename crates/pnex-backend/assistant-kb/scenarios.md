@@ -35,6 +35,7 @@ A flow can run once in an open scenario, as the branch of the scenario leaves it
 - **Ask for the merge** puts one proposal in **To validate** (/proposals). The scenario then takes no more actions. **Reopen** withdraws the merge and opens it again.
 - A person accepts: every action runs again, in order, with their rights, in one go. If one fails, none is written. The flows of the actions start after the write.
 - A person rejects: nothing is written and the scenario is discarded.
+- **Who decides a merge**, on the **System** page: a person by default. The organization can name a validator agent, alone or before a person. The agent reads the actions and **Changed since the actions**. If it cannot read an object of the scenario, a person decides. A scenario already submitted keeps its rule.
 - **Changed since the actions**, on the page of an open or submitted scenario and in the merge decision of To validate, lists the real objects changed since the scenario acted on them: their properties at the action and now. The merge plays the actions on the values of now.
 - The actions of a scenario never show in **To validate** one by one.
 

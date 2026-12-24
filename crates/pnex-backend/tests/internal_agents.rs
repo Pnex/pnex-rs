@@ -922,6 +922,118 @@ async fn a_validator_agent_decides_a_step_of_a_process() {
     .await;
 }
 
+/// The org names who decides a scenario merge (ontology-evolution.md D1448): a validator
+/// agent reads the steps and the gap; alone it merges or throws the scenario away, in a
+/// chain a person decides after it.
+#[tokio::test]
+#[serial]
+async fn a_validator_agent_decides_a_scenario_merge() {
+    use pnex_backend::services::agent_gate::hand_waiting;
+    with_db(|server, env, ctx| async move {
+        let (model, script) = fake_model().await;
+        let org = personal_org(&server, &env.alice).await;
+        personal_org(&server, &env.bob).await;
+        common::join_org(&server, &env.alice, &env.bob, org, "bob@example.com", "member").await;
+        let a = env.alice.as_str();
+        let (s, p) = call(&server, a, org, "POST", "/api/v1/ai/providers", Some(json!({
+            "name": "agents", "kind": "anthropic", "base_url": model, "model": "m",
+            "api_key": { "value": "sk-test-key-value" }, "usages": ["agent"] }))).await;
+        assert_eq!(s, 201, "{p}");
+        let spec = json!({ "level": "internal", "timeout_secs": 120, "llm_calls_max": 5, "tools": [], "max_steps": 2 });
+        let (s, v) = agent(&server, a, org, "checker", "member", spec).await;
+        assert_eq!(s, 201, "{v}");
+        let checker = json!({ "who": { "kind": "agent", "ref": v["id"] }, "count": 1 });
+        let member = json!({ "who": { "kind": "role", "ref": "member" }, "count": 1 });
+        let def = json!({ "key": "test_order", "name": "Order",
+            "properties": [{ "key": "status", "kind": "enum", "values": ["open", "done"] }],
+            "actions": [{ "key": "close", "name": "Close", "writes": [{ "set": { "status": "done" } }] }] });
+        let (s, t) = call(&server, a, org, "POST", "/api/v1/ontology/types", Some(json!({ "def": def }))).await;
+        assert_eq!(s, 201, "{t}");
+        let (s, o) = call(&server, a, org, "POST", "/api/v1/ontology/objects",
+            Some(json!({ "type_key": "test_order", "title": "O-1", "properties": { "status": "open" } }))).await;
+        assert_eq!(s, 201, "{o}");
+        let order = o["id"].clone();
+        let rule = "/api/v1/ontology/scenarios/merge-rule";
+        let set = |steps: Value| {
+            let server = &server;
+            async move { call(server, a, org, "PUT", rule, Some(json!({ "approval": steps }))).await }
+        };
+        // A person by default; a member reads the rule, never sets it; an agent reads first only.
+        let (s, r) = call(&server, a, org, "GET", rule, None).await;
+        assert_eq!((s, &r["routing"], &r["editable"]), (200, &json!({}), &json!(true)), "{r}");
+        let (s, r) = call(&server, &env.bob, org, "GET", rule, None).await;
+        assert_eq!((s, &r["editable"]), (200, &json!(false)), "{r}");
+        assert_eq!(call(&server, &env.bob, org, "PUT", rule, Some(json!({ "approval": [checker] }))).await.0, 403);
+        assert_eq!(set(json!([member, checker])).await.0, 400);
+        // A scenario closes the order and is submitted, its merge handed to the validator.
+        let submitted = || {
+            let (server, ctx) = (&server, &ctx);
+            let order = order.clone();
+            async move {
+                let (_, sc) = call(server, a, org, "POST", "/api/v1/ontology/scenarios", Some(json!({ "name": "Close" }))).await;
+                let base = format!("/api/v1/ontology/scenarios/{}", sc["id"].as_str().unwrap());
+                let step = json!({ "object_id": order, "action": "close", "params": {} });
+                let (s, v) = call(server, a, org, "POST", &format!("{base}/steps"), Some(step)).await;
+                assert_eq!(s, 200, "{v}");
+                let (s, v) = call(server, a, org, "POST", &format!("{base}/submit"), None).await;
+                assert_eq!(s, 200, "{v}");
+                hand_waiting(ctx).await.unwrap();
+                let path = format!("/api/v1/proposals/{}", v["proposal_id"].as_str().unwrap());
+                (base, call(server, a, org, "GET", &path, None).await.1)
+            }
+        };
+        let read = |p: Value, answer: &'static str| {
+            let (server, ctx, script) = (&server, &ctx, &script);
+            async move {
+                script.lock().unwrap().push_back(text(answer));
+                play_validator(server, ctx, a, org, &p).await;
+                let path = format!("/api/v1/proposals/{}", p["id"].as_str().unwrap());
+                call(server, a, org, "GET", &path, None).await.1
+            }
+        };
+        let status = || {
+            let server = &server;
+            let path = format!("/api/v1/ontology/objects/{}", order.as_str().unwrap());
+            async move { call(server, a, org, "GET", &path, None).await.1["properties"]["status"].clone() }
+        };
+
+        // Alone: a refusal throws the scenario away, an acceptance merges it.
+        let (s, r) = set(json!([checker])).await;
+        assert_eq!((s, r["routing"]["approval"].as_array().map(Vec::len)), (200, Some(1)), "{r}");
+        let (base, p) = submitted().await;
+        let p = read(p, "REJECT\nNot now.").await;
+        assert_eq!(p["status"], "rejected", "{p}");
+        assert_eq!(call(&server, a, org, "GET", &base, None).await.1["status"], "discarded");
+        assert_eq!(status().await, "open");
+        let (base, p) = submitted().await;
+        let accept = format!("/api/v1/proposals/{}/decision", p["id"].as_str().unwrap());
+        assert_eq!(call(&server, a, org, "POST", &accept, Some(json!({ "decision": "accept" }))).await.0, 403, "the validator reads first");
+        let p = read(p, "ACCEPT\nFine.").await;
+        assert_eq!(p["status"], "accepted", "{p}");
+        assert_eq!(call(&server, a, org, "GET", &base, None).await.1["status"], "merged");
+        assert_eq!(status().await, "done");
+
+        // In a chain, a person decides after the validator: another than the one who asked.
+        let (s, o) = call(&server, a, org, "PUT", &format!("/api/v1/ontology/objects/{}", order.as_str().unwrap()),
+            Some(json!({ "title": "O-1", "properties": { "status": "open" }, "expected_version": 2 }))).await;
+        assert_eq!(s, 200, "{o}");
+        assert_eq!(set(json!([checker, member])).await.0, 200);
+        let (base, p) = submitted().await;
+        let p = read(p, "ACCEPT\nFine.").await;
+        assert_eq!(p["status"], "proposed", "{p}");
+        assert_eq!(status().await, "open");
+        let accept = format!("/api/v1/proposals/{}/decision", p["id"].as_str().unwrap());
+        let decide = json!({ "decision": "accept" });
+        let (s, r) = call(&server, a, org, "POST", &accept, Some(decide.clone())).await;
+        assert_eq!((s, &r["error"]), (403, &json!("proposal-own")), "{r}");
+        let (s, r) = call(&server, &env.bob, org, "POST", &accept, Some(decide)).await;
+        assert_eq!((s, &r["status"]), (200, &json!("accepted")), "{r}");
+        assert_eq!(call(&server, a, org, "GET", &base, None).await.1["status"], "merged");
+        assert_eq!(status().await, "done");
+    })
+    .await;
+}
+
 /// One scripted reply per call, and every request kept.
 async fn recording_model(replies: Vec<Value>) -> (String, Arc<Mutex<Vec<Value>>>) {
     let script: Script = Arc::new(Mutex::new(replies.into()));

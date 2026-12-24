@@ -39264,6 +39264,19 @@
         ],
         "type": "object"
       },
+      "ScenarioMergeRule": {
+        "description": "Who decides the merge of a scenario of the org (`GET …/scenarios/merge-rule`, D1448): no\napproval step leaves it to a person; a validator agent may read first, then people.",
+        "properties": {
+          "editable": {
+            "description": "The caller may change it.",
+            "type": "boolean"
+          },
+          "routing": {
+            "$ref": "#/components/schemas/Routing"
+          }
+        },
+        "type": "object"
+      },
       "ScenarioStatus": {
         "enum": [
           "open",
@@ -110479,6 +110492,143 @@
           }
         ],
         "summary": "Set the scenario duration",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/scenarios/merge-rule": {
+      "get": {
+        "description": "The approval steps of a scenario merge of the organization: none leaves it to a person; a validator agent may read first, then people. Permission: ontology:read.",
+        "operationId": "ontology_scenarios_merge_rule_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioMergeRule"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `ontology:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get who decides a scenario merge",
+        "tags": [
+          "ontology"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "put": {
+        "description": "Sets the approval steps of the scenario merges submitted from now on (D1063 routing): an empty routing leaves them to a person, an agent step comes first only. A merge already submitted keeps its steps. Permission: ontology.schema:write.",
+        "operationId": "ontology_scenarios_merge_rule_update",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Routing"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioMergeRule"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Unknown member, team, role or agent, or an impossible delay (`routing.<field>`)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `ontology.schema:write`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set who decides a scenario merge",
         "tags": [
           "ontology"
         ]

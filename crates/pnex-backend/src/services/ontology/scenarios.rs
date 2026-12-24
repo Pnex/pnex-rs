@@ -8,7 +8,7 @@
 use pnex_core::ontology::action::{ActionEvent, ActionInvocation};
 use pnex_core::ontology::api::ObjectView;
 use pnex_core::ontology::proposal::{
-    ProposalDecision, ProposalInput, ProposalKind, ProposalStatus,
+    ProposalDecision, ProposalInput, ProposalKind, ProposalStatus, Routing,
 };
 use pnex_core::ontology::scenario::{
     ScenarioInput, ScenarioStatus, ScenarioStep, ScenarioStepInput, ScenarioView, SCENARIO_DAYS,
@@ -16,7 +16,8 @@ use pnex_core::ontology::scenario::{
 };
 use pnex_core::ontology::schema::Performer;
 use sea_orm::{
-    ConnectionTrait, DatabaseBackend, DatabaseConnection, QueryResult, Statement, TransactionTrait,
+    ConnectionTrait, DatabaseBackend, DatabaseConnection, EntityTrait, QueryResult, Statement,
+    TransactionTrait,
 };
 use serde_json::{Map, Value};
 use uuid::Uuid;
@@ -395,6 +396,30 @@ pub async fn set_duration(
     Ok(active.update(db).await?)
 }
 
+/// Who decides the merges of the org (D1448): its routing, none when a person decides.
+pub fn merge_rule(org: &crate::models::_entities::organizations::Model) -> Routing {
+    org.scenario_routing
+        .clone()
+        .and_then(|r| serde_json::from_value(r).ok())
+        .unwrap_or_default()
+}
+
+/// Sets who decides the merges of the org: a validator agent may read first, then people.
+pub async fn set_merge_rule(
+    db: &DatabaseConnection,
+    org: &crate::models::_entities::organizations::Model,
+    routing: &Routing,
+) -> Result<crate::models::_entities::organizations::Model> {
+    use sea_orm::ActiveModelTrait;
+    super::proposal_routing::check(db, org.id, routing, true).await?;
+    let mut active: crate::models::_entities::organizations::ActiveModel = org.clone().into();
+    active.scenario_routing = sea_orm::Set(match routing == &Routing::default() {
+        true => None,
+        false => Some(serde_json::json!(routing)),
+    });
+    Ok(active.update(db).await?)
+}
+
 /// The scenarios of the org, newest first, without their steps.
 pub async fn list(db: &DatabaseConnection, org_id: i64) -> Result<Vec<ScenarioView>> {
     let rows = db
@@ -692,6 +717,13 @@ pub async fn submit(
         return Err(invalid("steps", pnex_core::err_codes::FIELD_REQUIRED));
     }
     inside(db, org_id, actor, branch_of(&v), &held, async |_, _| Ok(())).await?;
+    let rule = match crate::models::_entities::organizations::Entity::find_by_id(org_id)
+        .one(db)
+        .await?
+    {
+        Some(org) => merge_rule(&org),
+        None => Routing::default(),
+    };
     let input = ProposalInput {
         kind: Some(ProposalKind::ScenarioMerge),
         type_key: "scenario".into(),
@@ -702,6 +734,7 @@ pub async fn submit(
             .cloned()
             .unwrap_or_default(),
         origin: format!("manual:{}", actor.user_id.unwrap_or_default()),
+        routing: rule,
         ..Default::default()
     };
     let scope = format!("|{}", Uuid::new_v4());
@@ -744,7 +777,11 @@ pub async fn reopen(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<Sc
 }
 
 /// The scenario a `scenario_merge` proposal merges, while it waits.
-async fn of_proposal(db: &DatabaseConnection, org_id: i64, proposal: Uuid) -> Result<ScenarioView> {
+pub async fn of_proposal(
+    db: &DatabaseConnection,
+    org_id: i64,
+    proposal: Uuid,
+) -> Result<ScenarioView> {
     let r = db
         .query_one_raw(stmt(
             &format!("{SELECT} WHERE s.org_id = $1 AND s.proposal_id = $2"),
@@ -785,7 +822,8 @@ pub async fn accept(
     proposal: Uuid,
     d: &ProposalDecision,
 ) -> Result<()> {
-    if actor.performer != Some(Performer::Human) {
+    // A person, or the validator agent the org named (`agent_gate`).
+    if !matches!(actor.performer, Some(Performer::Human | Performer::Agent)) {
         return Err(OntologyError::WriteForbidden);
     }
     let v = of_proposal(db, org_id, proposal).await?;

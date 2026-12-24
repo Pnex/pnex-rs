@@ -21,6 +21,8 @@ pub struct Model {
     pub personal_of: Option<i64>,
     /// Days an open scenario of the org lives (D1448); NULL keeps the default.
     pub scenario_days: Option<i32>,
+    /// Who decides the merge of a scenario (D1448): a routing; NULL leaves it to a person.
+    pub scenario_routing: Option<Json>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

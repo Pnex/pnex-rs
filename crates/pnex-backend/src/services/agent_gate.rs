@@ -405,7 +405,8 @@ async fn start_validation(
     Uuid::parse_str(&r.id).map_err(|e| e.to_string())
 }
 
-/// Object changes whose first step is a validator agent and that wait for its run. Their
+/// Object changes and scenario merges (D1448) whose first step is a validator agent and that
+/// wait for its run. Their
 /// writers (a flow, an agent, an AI client) only file them: this hands them over, on any
 /// server, and takes back those a stopped server left.
 pub async fn hand_waiting(ctx: &AppContext) -> Result<(), DbErr> {
@@ -416,19 +417,25 @@ pub async fn hand_waiting(ctx: &AppContext) -> Result<(), DbErr> {
             "UPDATE proposals SET validation = jsonb_build_object('handed_at', now()) \
              WHERE id IN (SELECT id FROM proposals \
                WHERE status = 'proposed' AND approval->0->'who'->>'kind' = 'agent' \
-                 AND kind IN ('object_create', 'object_update') \
+                 AND kind IN ('object_create', 'object_update', 'scenario_merge') \
                  AND (validation IS NULL OR (validation->>'run_id' IS NULL \
                    AND (validation->>'handed_at')::timestamptz < now() - interval '10 minutes')) \
                ORDER BY created_at LIMIT 50 FOR UPDATE SKIP LOCKED) \
-             RETURNING id, org_id, approval->0->'who'->>'ref' AS validator",
+             RETURNING id, org_id, kind, approval->0->'who'->>'ref' AS validator",
             vec![],
         ))
         .await?;
     for r in rows {
         let (id, org_id): (Uuid, i64) = (r.try_get("", "id")?, r.try_get("", "org_id")?);
         let validator: String = r.try_get("", "validator")?;
+        let kind: String = r.try_get("", "kind")?;
+        let handed = match kind.as_str() {
+            // Boxed: its future would grow the stack of every hand-over.
+            "scenario_merge" => Box::pin(hand_merge(ctx, org_id, id, &validator)).await,
+            _ => hand_change(ctx, org_id, id, &validator).await,
+        };
         // One failure leaves the others: this one is taken back later.
-        if let Err(e) = hand_change(ctx, org_id, id, &validator).await {
+        if let Err(e) = handed {
             tracing::warn!(proposal = %id, error = %e, "not handed to its validator");
         }
     }
@@ -508,6 +515,55 @@ async fn hand_change(
         return to_human(db, org_id, id).await;
     }
     hand_over(ctx, org_id, id, validator, asker, text).await
+}
+
+/// A merge goes to its validator with its steps and its gap (D1448), as the validator reads
+/// them: anything it may not read hands the merge to a person.
+async fn hand_merge(ctx: &AppContext, org_id: i64, id: Uuid, validator: &str) -> Result<(), DbErr> {
+    use crate::services::ontology::{self, proposals, redact::Redaction, scenarios};
+    let db = &ctx.db;
+    let Ok(validator) = Uuid::parse_str(validator) else {
+        return to_human(db, org_id, id).await;
+    };
+    let Ok(v) = account(db, org_id, validator).await else {
+        return to_human(db, org_id, id).await;
+    };
+    let p = proposals::get(db, org_id, id).await.map_err(onto)?;
+    let held = scenarios::of_proposal(db, org_id, id).await.map_err(onto)?;
+    let Ok(scenario) = Uuid::parse_str(&held.id) else {
+        return to_human(db, org_id, id).await;
+    };
+    let view = scenarios::get(db, org_id, scenario).await.map_err(onto)?;
+    let gap = scenarios::gap(db, org_id, scenario).await.map_err(onto)?;
+    let steps: Vec<Value> = view
+        .steps
+        .iter()
+        // shortcut: action params are shown as typed (no classification of their own); mask
+        // them by the action's params when a param kind can be sensitive.
+        .map(|s| json!({ "action": s.action, "object": s.object, "params": s.params }))
+        .collect();
+    let gap: Vec<Value> = gap
+        .iter()
+        .map(|(_, then, now)| json!({ "then": then, "now": now }))
+        .collect();
+    let doc = json!({ "kind": p.kind.as_str(), "scenario": view.name, "steps": steps, "gap": gap });
+    let mask = Redaction::of(|permission| v.grants.can(permission))
+        .with_markings(db, org_id, v.user_id)
+        .await?
+        .for_response(db, org_id, &doc)
+        .await?;
+    let objects = scenarios::merge_objects(db, org_id, id)
+        .await
+        .map_err(onto)?;
+    let mut read = doc.clone();
+    mask.json(&ontology::schema(db, org_id).await?, &mut read);
+    let hidden = objects.iter().any(|o| mask.hides_object(&o.to_string()));
+    let text = serde_json::to_string_pretty(&doc).unwrap_or_default();
+    let too_long = text.len() as u64 > crate::services::internal_agents::INPUT_MAX_BYTES;
+    if hidden || read != doc || too_long {
+        return to_human(db, org_id, id).await;
+    }
+    hand_over(ctx, org_id, id, validator, None, text).await
 }
 
 /// The request run `run` validates, if it is a validation run still waiting.
@@ -620,11 +676,12 @@ pub async fn answered(ctx: &AppContext, org_id: i64, id: Uuid, answer: &str) -> 
         .and_then(|a| Uuid::parse_str(a).ok());
     let read = p.kind == ProposalKind::OutpostRead;
     let launch = p.kind == ProposalKind::ManifestApply;
+    let merge = p.kind == ProposalKind::ScenarioMerge;
     let change = matches!(
         p.kind,
         ProposalKind::ObjectCreate | ProposalKind::ObjectUpdate
     );
-    if !accept && !change {
+    if !accept && !change && !merge {
         db.execute_raw(stmt(
             "UPDATE proposals SET status = 'rejected', decided_at = now(), reason = $3 \
              WHERE org_id = $1 AND id = $2 AND status = 'proposed'",
@@ -637,10 +694,15 @@ pub async fn answered(ctx: &AppContext, org_id: i64, id: Uuid, answer: &str) -> 
         .await?;
         return Ok(());
     }
-    let Some(validator) = validator.filter(|_| read || launch || change || agent.is_some()) else {
+    let Some(validator) =
+        validator.filter(|_| read || launch || change || merge || agent.is_some())
+    else {
         return to_human(db, org_id, id).await;
     };
     let why = Some(format!("validator: {reason}"));
+    if merge {
+        return Box::pin(merged(ctx, org_id, id, validator, accept, why)).await;
+    }
     // The flows that follow the object hear of a refusal as of any decision.
     if !accept {
         let actor = decider(account(db, org_id, validator).await?, validator);
@@ -728,6 +790,71 @@ pub async fn answered(ctx: &AppContext, org_id: i64, id: Uuid, answer: &str) -> 
                 Ok(_) => Ok(()),
                 // Refused with the account's rights, or already decided: a person looks.
                 Err(_) => to_human(db, org_id, id).await,
+            }
+        }
+        Err(e) => {
+            tracing::warn!(proposal = %id, error = %e, "validator approval not recorded");
+            to_human(db, org_id, id).await
+        }
+    }
+}
+
+/// The validator's verdict on a merge (D1448): a refusal throws the scenario away; an
+/// acceptance is the first step, and with no person after it the merge runs with the
+/// validator's rights. Whatever it cannot write goes to a person.
+async fn merged(
+    ctx: &AppContext,
+    org_id: i64,
+    id: Uuid,
+    validator: Uuid,
+    accept: bool,
+    why: Option<String>,
+) -> Result<(), DbErr> {
+    use crate::services::ontology::{approvals, proposals, scenarios};
+    let db = &ctx.db;
+    let v = account(db, org_id, validator).await?;
+    let objects = scenarios::merge_objects(db, org_id, id)
+        .await
+        .map_err(onto)?;
+    let mask = crate::services::ontology::redact::Redaction::of(|p| v.grants.can(p))
+        .with_markings(db, org_id, v.user_id)
+        .await?
+        .for_response(db, org_id, &json!(objects))
+        .await?;
+    let name = v.name.clone();
+    let actor = decider(v, validator);
+    let decision = ProposalDecision {
+        seen: None,
+        decision: if accept {
+            DecisionKind::Accept
+        } else {
+            DecisionKind::Reject
+        },
+        reason: why.clone(),
+        values: None,
+    };
+    if !accept {
+        proposals::decide(db, org_id, &actor, id, &decision)
+            .await
+            .map_err(onto)?;
+        return scenarios::reject(db, org_id, &actor, id)
+            .await
+            .map_err(onto);
+    }
+    match approvals::agent_approved(db, org_id, id, validator, why).await {
+        Ok(Approved::Pending) => Ok(()),
+        Ok(Approved::Final { .. }) => {
+            // Marked since it was handed over: the validator writes nothing it may not read.
+            if objects.iter().any(|o| mask.hides_object(&o.to_string())) {
+                return to_human(db, org_id, id).await;
+            }
+            let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
+            match scenarios::accept(db, valkey, org_id, &actor, &name, id, &decision).await {
+                Ok(()) => Ok(()),
+                Err(e) => {
+                    tracing::info!(proposal = %id, error = %e, "not merged for the validator: a person decides");
+                    to_human(db, org_id, id).await
+                }
             }
         }
         Err(e) => {

@@ -928,6 +928,9 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "manifests_apply",
             "manifests_approvals_get",
             "manifests_approvals_set",
+            // Who decides a scenario merge is set by a person (D1448).
+            "ontology_scenarios_merge_rule_get",
+            "ontology_scenarios_merge_rule_update",
             "ontology_processes_create",
             "ontology_processes_delete",
             "ontology_processes_get",
