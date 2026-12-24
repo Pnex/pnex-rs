@@ -101,6 +101,47 @@ pub struct TrialBlockedNode {
     pub kind: String,
 }
 
+/// What a person asks to try: flow `flow_id`, as the scenario's branch leaves it, started by
+/// its ontology trigger `trigger` on the object `object_id`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct FlowTrialInput {
+    pub flow_id: i64,
+    /// The id of the ontology trigger node.
+    pub trigger: String,
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub object_id: String,
+}
+
+/// Where a trial is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum FlowTrialStatus {
+    Running,
+    Done,
+    Failed,
+}
+
+/// A trial of a flow in a scenario (ontology-evolution.md D1449). Its writes are the
+/// `flow_write` steps of the scenario.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct FlowTrialView {
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub id: String,
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub scenario_id: String,
+    pub flow_id: i64,
+    #[cfg_attr(feature = "openapi", schema(format = "uuid"))]
+    pub object_id: String,
+    pub status: FlowTrialStatus,
+    /// The nodes the trial did not run.
+    pub blocked: Vec<TrialBlockedNode>,
+    #[cfg_attr(feature = "openapi", schema(format = DateTime))]
+    pub created_at: String,
+}
+
 /// Why a graph cannot be tried.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TrialError {

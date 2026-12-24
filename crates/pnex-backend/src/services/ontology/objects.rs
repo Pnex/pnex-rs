@@ -625,6 +625,16 @@ async fn trace_transitions<C: ConnectionTrait>(
     Ok(())
 }
 
+tokio::task_local! {
+    static FIXED_ID: std::cell::Cell<Option<Uuid>>;
+}
+
+/// Runs `f` with the next object it creates under `id`: a flow trial step creates the same
+/// object each time its scenario replays it, so the steps after it still find it (D1449).
+pub async fn with_id<T>(id: Uuid, f: impl std::future::Future<Output = T>) -> T {
+    FIXED_ID.scope(std::cell::Cell::new(Some(id)), f).await
+}
+
 pub async fn create<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
@@ -657,7 +667,11 @@ pub async fn create_with<C: ConnectionTrait>(
     super::row_policies::check_write(db, org_id, actor, &def.key, &props).await?;
     check_unique(db, org_id, def, &props, None).await?;
     check_claim(db, org_id, def, None, &props).await?;
-    let id = Uuid::new_v4();
+    let id = FIXED_ID
+        .try_with(|f| f.take())
+        .ok()
+        .flatten()
+        .unwrap_or_else(Uuid::new_v4);
     let row = objects::ActiveModel {
         id: Set(id),
         org_id: Set(org_id),

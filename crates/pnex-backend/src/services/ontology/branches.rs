@@ -345,6 +345,33 @@ pub(super) async fn replay_open<C: ConnectionTrait + TransactionTrait>(
     replay(txn, org_id, actor, &held).await
 }
 
+/// The graph of flow `flow_id` as the open branch `id` leaves it: its last version once the
+/// changes of the branch are replayed (D1449).
+pub(super) async fn flow_graph(
+    db: &DatabaseConnection,
+    org_id: i64,
+    actor: &Actor,
+    id: Option<Uuid>,
+    flow_id: i64,
+) -> Result<Value> {
+    let held = match id {
+        Some(b) if !merged(db, org_id, b).await? => stored(db, org_id, b, true).await?,
+        _ => Vec::new(),
+    };
+    inside(db, org_id, actor, &held, async |txn| {
+        txn.query_one_raw(stmt(
+            "SELECT v.graph FROM flows f JOIN flow_versions v ON v.flow_id = f.id \
+             WHERE f.org_id = $1 AND f.id = $2 ORDER BY v.version_number DESC LIMIT 1",
+            vec![org_id.into(), flow_id.into()],
+        ))
+        .await?
+        .map(|r| r.try_get::<Value>("", "graph"))
+        .transpose()?
+        .ok_or(OntologyError::NotFound)
+    })
+    .await
+}
+
 /// Whether the branch `id` is merged: a scenario over it merges only then.
 pub(super) async fn merged<C: ConnectionTrait>(db: &C, org_id: i64, id: Uuid) -> Result<bool> {
     Ok(one(db, org_id, id).await?.status == BranchStatus::Merged)

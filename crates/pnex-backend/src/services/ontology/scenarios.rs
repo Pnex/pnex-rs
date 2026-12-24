@@ -21,6 +21,7 @@ use sea_orm::{
 use serde_json::{Map, Value};
 use uuid::Uuid;
 
+use super::flow_nodes::NodeError;
 use super::{
     action_run, actions, changes, invalid, links, objects, proposals, role_allows, schema, Actor,
     OntologyError, OrgSchema, Result,
@@ -50,6 +51,9 @@ struct Step {
     /// The real properties of the object when the step was played (D1448 gap).
     before: Option<Map<String, Value>>,
     created_at: String,
+    /// A write of a flow trial (D1449): the node kind, its request, and the id of the object
+    /// it creates. `None` for an action.
+    flow: Option<(String, Value, Uuid)>,
 }
 
 fn view_of(r: &QueryResult) -> Result<ScenarioView> {
@@ -90,7 +94,7 @@ async fn one<C: ConnectionTrait>(db: &C, org_id: i64, id: Uuid) -> Result<Scenar
 async fn steps<C: ConnectionTrait>(db: &C, org_id: i64, id: Uuid) -> Result<Vec<Step>> {
     let rows = db
         .query_all_raw(stmt(
-            "SELECT id, target_id, vals, before, created_at FROM proposals \
+            "SELECT id, kind, target_id, vals, before, created_at FROM proposals \
              WHERE org_id = $1 AND scenario_id = $2 ORDER BY created_at, id",
             vec![org_id.into(), id.into()],
         ))
@@ -100,11 +104,22 @@ async fn steps<C: ConnectionTrait>(db: &C, org_id: i64, id: Uuid) -> Result<Vec<
             let vals: Value = r.try_get("", "vals")?;
             let text = |k: &str| vals.get(k).and_then(Value::as_str).unwrap_or_default();
             let target: Option<String> = r.try_get("", "target_id")?;
+            let target = target.and_then(|t| Uuid::parse_str(&t).ok());
+            let flow = match r.try_get::<String>("", "kind")?.as_str() {
+                "flow_write" => Some((
+                    text("node").to_string(),
+                    vals.get("request").cloned().unwrap_or_default(),
+                    text("seed").parse().unwrap_or_default(),
+                )),
+                _ => None,
+            };
             Ok(Step {
                 id: r.try_get("", "id")?,
-                object_id: target
-                    .and_then(|t| Uuid::parse_str(&t).ok())
-                    .ok_or(OntologyError::NotFound)?,
+                // A flow write names no object when it wrote none.
+                object_id: match flow.is_some() {
+                    true => target.unwrap_or_default(),
+                    false => target.ok_or(OntologyError::NotFound)?,
+                },
                 action: text("action").to_string(),
                 params: vals
                     .get("params")
@@ -118,6 +133,7 @@ async fn steps<C: ConnectionTrait>(db: &C, org_id: i64, id: Uuid) -> Result<Vec<
                 created_at: r
                     .try_get::<sea_orm::prelude::DateTimeWithTimeZone>("", "created_at")?
                     .to_rfc3339(),
+                flow,
             })
         })
         .collect()
@@ -159,8 +175,9 @@ async fn play_in<C: ConnectionTrait>(
     Ok((c, written))
 }
 
-/// Replays `steps` in `txn`, in order, as `actor`.
-async fn replay<C: ConnectionTrait>(
+/// Replays `steps` in `txn`, in order, as `actor`. A flow write reads its node on `db`.
+async fn replay<C: ConnectionTrait + sea_orm::TransactionTrait>(
+    db: &DatabaseConnection,
     txn: &C,
     s: &OrgSchema,
     org_id: i64,
@@ -168,6 +185,10 @@ async fn replay<C: ConnectionTrait>(
     steps: &[Step],
 ) -> Result<()> {
     for (i, st) in steps.iter().enumerate() {
+        if let Some((node, request, seed)) = &st.flow {
+            play_flow(db, txn, node, request, *seed, i + 1).await?;
+            continue;
+        }
         let def = Some((st.definition.as_str(), i + 1));
         play_in(
             txn,
@@ -201,12 +222,103 @@ async fn inside<T>(
             super::branches::replay_open(&txn, org_id, actor, b).await?;
         }
         let s = schema(&txn, org_id).await?;
-        replay(&txn, &s, org_id, actor, steps).await?;
+        replay(db, &txn, &s, org_id, actor, steps).await?;
         let out = then(&txn, &s).await;
         txn.rollback().await?;
         out
     })
     .await
+}
+
+/// Plays a flow write kept as step `step`: a refusal now means the data moved under it.
+async fn play_flow<C: ConnectionTrait + sea_orm::TransactionTrait>(
+    db: &DatabaseConnection,
+    txn: &C,
+    node: &str,
+    request: &Value,
+    seed: Uuid,
+    step: usize,
+) -> Result<Value> {
+    super::flow_trials::play(db, txn, node, request, seed)
+        .await
+        .map_err(|e| match e {
+            NodeError::Onto(e @ OntologyError::Db(_)) => e,
+            _ => OntologyError::ScenarioStale { step },
+        })
+}
+
+/// A write of a flow trial (D1449): played on the data as the open scenario `id` leaves it,
+/// then kept as its next step, a `draft` proposal. Answers what the node answered.
+pub(crate) async fn flow_step(
+    db: &DatabaseConnection,
+    org_id: i64,
+    actor: &Actor,
+    id: Uuid,
+    node: &str,
+    request: Value,
+) -> std::result::Result<Value, NodeError> {
+    let v = one(db, org_id, id).await?;
+    open(&v, ScenarioStatus::Open)?;
+    let held = steps(db, org_id, id).await?;
+    if held.len() >= STEPS_MAX {
+        return Err(OntologyError::ScenarioFull { cap: STEPS_MAX }.into());
+    }
+    let seed = Uuid::new_v4();
+    let reply = inside(db, org_id, actor, branch_of(&v), &held, async |txn, _| {
+        Ok(super::flow_trials::play(db, txn, node, &request, seed).await)
+    })
+    .await??;
+    let object = super::flow_trials::object_of(node, &request, &reply);
+    let step = Uuid::new_v4();
+    let values = serde_json::json!({ "node": node, "request": request, "seed": seed.to_string() });
+    db.execute_raw(stmt(
+        "INSERT INTO proposals (id, org_id, kind, type_key, target_id, title, vals, refs, \
+           origin, slot, fingerprint, status, scenario_id) \
+         VALUES ($1, $2, 'flow_write', '', $3, $4, $5, $6, $7, $8, $8, 'draft', $9)",
+        vec![
+            step.into(),
+            org_id.into(),
+            object.map(|o| o.to_string()).into(),
+            node.into(),
+            values.into(),
+            object.into_iter().collect::<Vec<_>>().into(),
+            format!("manual:{}", actor.user_id.unwrap_or_default()).into(),
+            format!("scenario:{id}:{step}").into(),
+            id.into(),
+        ],
+    ))
+    .await
+    .map_err(OntologyError::from)?;
+    Ok(reply)
+}
+
+/// A read of a flow trial (D1449): `then` reads on the data as the open scenario `id`
+/// leaves it.
+pub(crate) async fn flow_read<T>(
+    db: &DatabaseConnection,
+    org_id: i64,
+    actor: &Actor,
+    id: Uuid,
+    then: impl AsyncFnOnce(&sea_orm::DatabaseTransaction) -> std::result::Result<T, NodeError>,
+) -> std::result::Result<T, NodeError> {
+    let v = one(db, org_id, id).await?;
+    open(&v, ScenarioStatus::Open)?;
+    let held = steps(db, org_id, id).await?;
+    inside(db, org_id, actor, branch_of(&v), &held, async |txn, _| {
+        Ok(then(txn).await)
+    })
+    .await?
+}
+
+/// The branch of the open scenario `id`, if it plays on one (D1449).
+pub(crate) async fn open_branch(
+    db: &DatabaseConnection,
+    org_id: i64,
+    id: Uuid,
+) -> Result<Option<Uuid>> {
+    let v = one(db, org_id, id).await?;
+    open(&v, ScenarioStatus::Open)?;
+    Ok(branch_of(&v))
 }
 
 fn branch_of(v: &ScenarioView) -> Option<Uuid> {
@@ -666,6 +778,11 @@ pub async fn accept(
         let txn = db.begin().await?;
         let mut ran = Vec::new();
         for (i, st) in held.iter().enumerate() {
+            // A flow write runs as its trial's author, as when it was tried; its flow heard it.
+            if let Some((node, request, seed)) = &st.flow {
+                play_flow(db, &txn, node, request, *seed, i + 1).await?;
+                continue;
+            }
             let actor = Actor {
                 source_ref: format!("proposal:{}", st.id),
                 ..actor.clone()

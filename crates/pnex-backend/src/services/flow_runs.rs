@@ -714,6 +714,10 @@ pub async fn caller_of(
     db: &impl ConnectionTrait,
     node: &FlowNodeRef,
 ) -> Result<Option<i64>, NodeError> {
+    // A trial runs with the rights of the person who started it (D1449).
+    if node.trial_id.is_some() {
+        return crate::services::ontology::flow_trials::author(db, node).await;
+    }
     if let Some(caller) = live(db, node).await? {
         return Ok(Some(caller));
     }

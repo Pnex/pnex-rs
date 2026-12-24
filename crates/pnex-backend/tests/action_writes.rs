@@ -856,3 +856,124 @@ async fn the_org_sets_how_long_a_scenario_lives() {
     )
     .await;
 }
+
+/// A flow tried in a scenario (D1449): its writes are steps, its reads see the scenario, its
+/// blocked nodes never run, and only the merge writes, with the objects it created.
+#[tokio::test]
+#[serial]
+async fn a_flow_trial_writes_in_its_scenario_only() {
+    use pnex_backend::models::_entities::{flow_versions, flows};
+    use pnex_backend::services::ontology::flow_trials;
+    use pnex_core::flow::{FlowTrialInput, FlowTrialStatus};
+    use sea_orm::{ActiveModelTrait, ActiveValue::Set, ConnectionTrait};
+    with_app(|server, alice, db| async move {
+        let o = seed(&server, &alice).await;
+        let go = async |method: &str, path: &str, body: Option<Value>| {
+            call(&server, method, path, &alice, o.id, body).await
+        };
+        let note = json!({ "def": { "key": "test_note", "name": "Note",
+            "properties": [{ "key": "code", "kind": "text" }] } });
+        assert_eq!(go("POST", "/api/v1/ontology/types", Some(note)).await.0, 201);
+        let noted = json!({ "key": "test_noted", "name": "Noted", "from_types": ["test_order"],
+            "to_types": ["test_note"], "attributes": [] });
+        assert_eq!(go("POST", "/api/v1/ontology/link-types", Some(noted)).await.0, 201);
+        unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", "tok-trial-1") };
+        let graph = json!({ "nodes": [
+            { "id": "t", "kind": "ontology_trigger", "config": { "object_type": "test_order" } },
+            { "id": "u1", "kind": "object_upsert", "config": { "object_type": "test_order", "key": "id" } },
+            { "id": "u2", "kind": "object_upsert", "config": { "object_type": "test_note", "key": "code" } },
+            { "id": "l", "kind": "link_upsert", "config": { "link_type": "test_noted" } },
+            { "id": "q", "kind": "ontology_query", "config": { "object_type": "test_note" } },
+            { "id": "m", "kind": "mail_send", "name": "Tell the client" },
+        ]});
+        let flow = flows::ActiveModel {
+            name: Set("tried".into()),
+            status: Set("draft".into()),
+            org_id: Set(o.id),
+            ..Default::default()
+        }
+        .insert(&db)
+        .await
+        .unwrap();
+        flow_versions::ActiveModel {
+            source_ref: Set("test".into()),
+            flow_id: Set(flow.id),
+            version_number: Set(1),
+            graph: Set(graph),
+            ..Default::default()
+        }
+        .insert(&db)
+        .await
+        .unwrap();
+        let (_, sc) = go("POST", "/api/v1/ontology/scenarios", Some(json!({ "name": "Try" }))).await;
+        let scenario = uuid::Uuid::parse_str(sc["id"].as_str().unwrap()).unwrap();
+        let user: i64 = db
+            .query_one_raw(sea_orm::Statement::from_string(
+                sea_orm::DatabaseBackend::Postgres,
+                "SELECT id FROM users WHERE email = 'alice@example.com'",
+            ))
+            .await
+            .unwrap()
+            .unwrap()
+            .try_get("", "id")
+            .unwrap();
+        let person = Actor::manual(user, OrgMemberRole::Owner);
+        let input = |trigger: &str| FlowTrialInput {
+            flow_id: flow.id,
+            trigger: trigger.into(),
+            object_id: o.order.clone(),
+        };
+        assert!(flow_trials::create(&db, o.id, &person, scenario, &input("u1")).await.is_err());
+        let trial = flow_trials::create(&db, o.id, &person, scenario, &input("t")).await.unwrap();
+        let blocked: Vec<_> = trial.blocked.iter().map(|b| b.node_id.as_str()).collect();
+        assert_eq!(blocked, ["m"]);
+
+        let node = |id: &str| {
+            json!({ "org_id": o.id, "flow_id": flow.id, "version": 1, "node_id": id,
+                    "trial_id": trial.id })
+        };
+        let post = async |path: &str, body: Value| {
+            let res = server
+                .post(&format!("/internal/flow/ontology/{path}"))
+                .add_header("x-pnex-flow-token", "tok-trial-1")
+                .json(&body)
+                .await;
+            let st = res.status_code().as_u16();
+            (st, serde_json::from_str::<Value>(&res.text()).unwrap_or_default())
+        };
+        let (st, a) = post("upsert", json!({ "node": node("u1"), "object_id": o.order,
+            "properties": { "note": "from the flow" } })).await;
+        assert_eq!(st, 200, "{a}");
+        let (st, a) = post("upsert", json!({ "node": node("u2"), "properties": { "code": "N1" } })).await;
+        assert_eq!((st, &a["created"]), (200, &json!(true)), "{a}");
+        let made = a["object"]["id"].as_str().unwrap().to_string();
+        let (st, l) = post("link", json!({ "node": node("l"), "source_id": o.order,
+            "target_id": made })).await;
+        assert_eq!(st, 200, "{l}");
+        // A read of the trial sees what it wrote; the real data does not hold it.
+        let (st, r) = post("query", json!({ "node": node("q") })).await;
+        assert_eq!((st, &r["count"]), (200, &json!(1)), "{r}");
+        let real = json!({ "type_key": "test_note" });
+        assert_eq!(go("POST", "/api/v1/ontology/query", Some(real.clone())).await.1["count"], 0);
+        assert_eq!(state(&server, &alice, &o).await, (json!({ "status": "open" }), 0));
+        // A blocked node is no node of the trial, and a trial that ended takes nothing more.
+        assert_eq!(post("upsert", json!({ "node": node("m"), "properties": {} })).await.0, 403);
+        flow_trials::finish(&db, o.id, uuid::Uuid::parse_str(&trial.id).unwrap(), FlowTrialStatus::Done)
+            .await
+            .unwrap();
+        let again = json!({ "node": node("u2"), "properties": { "code": "N2" } });
+        assert_eq!(post("upsert", again).await.0, 403);
+
+        // The merge writes the steps for real: the note keeps the id the trial gave it.
+        let base = format!("/api/v1/ontology/scenarios/{scenario}");
+        let (_, v) = go("POST", &format!("{base}/submit"), None).await;
+        let merge = format!("/api/v1/proposals/{}/decision", v["proposal_id"].as_str().unwrap());
+        let (st, p) = go("POST", &merge, Some(json!({ "decision": "accept" }))).await;
+        assert_eq!((st, p["status"].as_str()), (200, Some("accepted")), "{p}");
+        let (props, links) = state(&server, &alice, &o).await;
+        assert_eq!((&props["note"], links), (&json!("from the flow"), 1));
+        let (st, n) = go("GET", &format!("/api/v1/ontology/objects/{made}"), None).await;
+        assert_eq!((st, &n["properties"]["code"]), (200, &json!("N1")), "{n}");
+    })
+    .await;
+}

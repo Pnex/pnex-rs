@@ -884,7 +884,10 @@ async fn flow_ontology_query(
     if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
         return Ok(r);
     }
-    let r = crate::services::ontology::flow_nodes::query(&ctx.db, &req).await;
+    let r = match req.node.trial_id {
+        Some(_) => crate::services::ontology::flow_trials::query(&ctx.db, &req).await,
+        None => crate::services::ontology::flow_nodes::query(&ctx.db, &req).await,
+    };
     ontology_reply(req.node.org_id, r)
 }
 
@@ -899,7 +902,10 @@ async fn flow_ontology_aggregate(
     if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
         return Ok(r);
     }
-    let r = crate::services::ontology::flow_nodes::aggregate(&ctx.db, &req).await;
+    let r = match req.node.trial_id {
+        Some(_) => crate::services::ontology::flow_trials::aggregate(&ctx.db, &req).await,
+        None => crate::services::ontology::flow_nodes::aggregate(&ctx.db, &req).await,
+    };
     ontology_reply(req.node.org_id, r)
 }
 
@@ -1084,7 +1090,10 @@ async fn flow_ontology_upsert(
     if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
         return Ok(r);
     }
-    let r = crate::services::ontology::flow_nodes::upsert(&ctx.db, &req).await;
+    let r = match req.node.trial_id {
+        Some(_) => crate::services::ontology::flow_trials::upsert(&ctx.db, &req).await,
+        None => crate::services::ontology::flow_nodes::upsert(&ctx.db, &req).await,
+    };
     if let Ok(pnex_core::ontology::flow::FlowUpsertAck {
         proposal_id: Some(p),
         ..
@@ -1332,7 +1341,10 @@ async fn flow_ontology_link(
     if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
         return Ok(r);
     }
-    let r = crate::services::ontology::flow_nodes::link(&ctx.db, &req).await;
+    let r = match req.node.trial_id {
+        Some(_) => crate::services::ontology::flow_trials::link(&ctx.db, &req).await,
+        None => crate::services::ontology::flow_nodes::link(&ctx.db, &req).await,
+    };
     if let Some(p) = r.as_ref().ok().and_then(|v| v["proposal_id"].as_str()) {
         hold_run(&ctx, &req.node, p).await?;
     }

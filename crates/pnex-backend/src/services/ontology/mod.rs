@@ -24,6 +24,7 @@ pub mod evidence;
 pub mod external_ids;
 pub mod feed;
 pub mod flow_nodes;
+pub mod flow_trials;
 pub mod graph;
 pub mod hierarchy;
 mod identity;

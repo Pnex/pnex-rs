@@ -70,6 +70,9 @@ pub(crate) async fn deployed(
     // lose the message, so give a deploy of the org in progress 5 s, under its 10 s ack. Each
     // try reads the database first: a stop holds this lock while it waits for this very node to
     // end, and a blocking wait would hold a connection the deploy may need to finish.
+    if r.trial_id.is_some() {
+        return deployed_now(db, r).await;
+    }
     for _ in 0..20 {
         let found = deployed_now(db, r).await;
         if !matches!(found, Err(NodeError::NotDeployed)) {
@@ -91,6 +94,9 @@ async fn deployed_now(
     db: &DatabaseConnection,
     r: &FlowNodeRef,
 ) -> std::result::Result<FlowNodeKind, NodeError> {
+    if r.trial_id.is_some() {
+        return super::flow_trials::node(db, r).await;
+    }
     let flow = flows::Entity::find_by_id(r.flow_id)
         .filter(flows::Column::OrgId.eq(r.org_id))
         .filter(flows::Column::Status.eq(pnex_core::FLOW_STATUS_DEPLOYED))
@@ -1194,8 +1200,9 @@ pub async fn link_on<C: ConnectionTrait + TransactionTrait>(
             ..Default::default()
         };
         let id = match req.accept.as_deref().filter(|_| !service) {
-            // shortcut: a trial files the proposal without its auto-accept (`decide` needs the
-            // real database); the merge replays the step for real, and the rule accepts it then.
+            // shortcut: a link proposal of a trial skips its auto-accept (`decide` writes outside
+            // the scenario's transaction), even at the merge: a person accepts it. Upgrade when
+            // `decide` runs on a given connection.
             Some(rule) if !trial => {
                 super::proposals::propose_accepted(db, org, &actor, &input, rule).await?
             }
