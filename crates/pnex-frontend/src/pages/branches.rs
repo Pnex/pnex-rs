@@ -428,7 +428,7 @@ fn ChangeItem(
             if !c.def.is_null() {
                 details {
                     summary { class: "cursor-pointer text-signal-700", {t!("branch-change-see")} }
-                    pre { class: "mt-2 max-h-80 overflow-auto rounded bg-gray-50 p-2 text-xs",
+                    pre { class: "mt-2 max-h-80 overflow-auto rounded-md bg-gray-50 p-2 text-xs",
                         "{text}"
                     }
                 }
