@@ -6,7 +6,7 @@ pages: /scenarios
 nodes:
 err_codes: ontology-scenario-closed, ontology-scenario-full, ontology-scenario-stale, ontology-action-refused
 tools:
-tags: scenario, scénario, try, essayer, plan, simulate, simuler, merge, fusion, fusionner, actions, draft, brouillon, before writing, avant d'écrire
+tags: scenario, scénario, try, essayer, flow trial, essai de flow, plan, simulate, simuler, merge, fusion, fusionner, actions, draft, brouillon, before writing, avant d'écrire
 ---
 A scenario plays actions over the real data without writing them. A person then accepts its merge, and every action is written at once. **Automation › Scenarios** lists the scenarios of the organization.
 
@@ -21,6 +21,12 @@ On the page of an object, an action's dialog also has **Play in**: choose an ope
 A query of the objects can read a scenario too: give its id in `scenario`. It never takes `as_of`.
 
 **Compare with**, on the page of a scenario, chooses another scenario. Each object either one acts on shows the properties that differ: in the real data, in this scenario and in the other.
+
+## Try a flow
+A flow can run once in an open scenario, as the branch of the scenario leaves it. A person chooses its ontology trigger and a real object: the trigger receives the object as if it had just changed.
+- Each object or link the flow writes becomes a step of the scenario. Its reads see the scenario. Nothing real is written before the merge.
+- Only ontology and pure computing nodes run. Mail, device, outside calls and every other node are blocked and listed.
+- The trial ends on its own, once its nodes are quiet. You cannot start a trial: a person starts it.
 
 ## Merge
 - **Ask for the merge** puts one proposal in **To validate** (/proposals). The scenario then takes no more actions. **Reopen** withdraws the merge and opens it again.

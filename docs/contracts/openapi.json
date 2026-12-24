@@ -13534,6 +13534,83 @@
         ],
         "type": "object"
       },
+      "FlowTrialInput": {
+        "description": "What a person asks to try: flow `flow_id`, as the scenario's branch leaves it, started by\nits ontology trigger `trigger` on the object `object_id`.",
+        "properties": {
+          "flow_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "object_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "trigger": {
+            "description": "The id of the ontology trigger node.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "flow_id",
+          "trigger",
+          "object_id"
+        ],
+        "type": "object"
+      },
+      "FlowTrialStatus": {
+        "description": "Where a trial is.",
+        "enum": [
+          "running",
+          "done",
+          "failed"
+        ],
+        "type": "string"
+      },
+      "FlowTrialView": {
+        "description": "A trial of a flow in a scenario (ontology-evolution.md D1449). Its writes are the\n`flow_write` steps of the scenario.",
+        "properties": {
+          "blocked": {
+            "description": "The nodes the trial did not run.",
+            "items": {
+              "$ref": "#/components/schemas/TrialBlockedNode"
+            },
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "flow_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "object_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "scenario_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FlowTrialStatus"
+          }
+        },
+        "required": [
+          "id",
+          "scenario_id",
+          "flow_id",
+          "object_id",
+          "status",
+          "blocked",
+          "created_at"
+        ],
+        "type": "object"
+      },
       "FlowUsage": {
         "description": "Consumption of a flow's functions: totals and hourly points (D1100).",
         "properties": {
@@ -35492,7 +35569,8 @@
           "action_run",
           "type_change",
           "scenario_merge",
-          "branch_change"
+          "branch_change",
+          "flow_write"
         ],
         "type": "string"
       },
@@ -43633,6 +43711,29 @@
         "required": [
           "type_key",
           "property"
+        ],
+        "type": "object"
+      },
+      "TrialBlockedNode": {
+        "description": "A node the trial does not run.",
+        "properties": {
+          "kind": {
+            "description": "Its kind (`mail_send`…).",
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "node_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "kind"
         ],
         "type": "object"
       },
@@ -110572,6 +110673,114 @@
           }
         ],
         "summary": "Throw a scenario away",
+        "tags": [
+          "ontology"
+        ]
+      }
+    },
+    "/api/v1/ontology/scenarios/{id}/flow-trials": {
+      "post": {
+        "description": "Runs the flow once, as the scenario's branch leaves it, its ontology trigger fed by the chosen object. Its writes become steps of the scenario; nothing real is written before the merge. Nodes outside the trial allowlist (mail, device, outside calls) do not run and come back as blocked. Answers at once; the trial ends on its own. Permission: ontology:write and flows:read.",
+        "operationId": "ontology_scenarios_flow_trials_create",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlowTrialInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowTrialView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Invalid field (field → token)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied`, `marking-required` · `access-denied` (`args.permission` = `ontology:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`ontology-scenario-closed`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Try a flow in a scenario",
         "tags": [
           "ontology"
         ]

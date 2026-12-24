@@ -964,8 +964,15 @@ async fn a_flow_trial_writes_in_its_scenario_only() {
         let again = json!({ "node": node("u2"), "properties": { "code": "N2" } });
         assert_eq!(post("upsert", again).await.0, 403);
 
-        // The merge writes the steps for real: the note keeps the id the trial gave it.
+        // Through the API: the trial answers at once with the nodes it blocks.
         let base = format!("/api/v1/ontology/scenarios/{scenario}");
+        let ask = json!({ "flow_id": flow.id, "trigger": "t", "object_id": o.order });
+        let (st, t) = go("POST", &format!("{base}/flow-trials"), Some(ask)).await;
+        assert_eq!((st, &t["status"], &t["blocked"][0]["node_id"]), (200, &json!("running"), &json!("m")), "{t}");
+        let wrong = json!({ "flow_id": flow.id, "trigger": "q", "object_id": o.order });
+        assert_eq!(go("POST", &format!("{base}/flow-trials"), Some(wrong)).await.0, 400);
+
+        // The merge writes the steps for real: the note keeps the id the trial gave it.
         let (_, v) = go("POST", &format!("{base}/submit"), None).await;
         let merge = format!("/api/v1/proposals/{}/decision", v["proposal_id"].as_str().unwrap());
         let (st, p) = go("POST", &merge, Some(json!({ "decision": "accept" }))).await;

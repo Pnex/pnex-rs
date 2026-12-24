@@ -30,6 +30,7 @@ pub fn routes() -> Routes {
         .add("/{id}", get(one))
         .add("/{id}/steps", post(play))
         .add("/{id}/steps/{step}", delete(remove))
+        .add("/{id}/flow-trials", post(try_flow))
         .add("/{id}/objects/{object_id}", get(object))
         .add("/{id}/compare/{other}", get(compare))
         .add("/{id}/gap", get(gap))
@@ -48,6 +49,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             set_duration,
             one,
             play,
+            try_flow,
             remove,
             object,
             compare,
@@ -60,6 +62,10 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             ScenarioInput,
             ScenarioStepInput,
             ScenarioView,
+            pnex_core::flow::FlowTrialInput,
+            pnex_core::flow::FlowTrialView,
+            pnex_core::flow::FlowTrialStatus,
+            pnex_core::flow::TrialBlockedNode,
             ScenarioComparison,
             ComparedObject,
             ScenarioGap,
@@ -263,6 +269,53 @@ async fn play(
     }
     let r = scenarios::play(&ctx.db, org.org.id, &actor(&org), id, &input).await;
     shown(&ctx, &org, r).await
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/ontology/scenarios/{id}/flow-trials",
+    tag = "ontology",
+    operation_id = "ontology_scenarios_flow_trials_create",
+    summary = "Try a flow in a scenario",
+    description = "Runs the flow once, as the scenario's branch leaves it, its ontology trigger fed by the chosen object. Its writes become steps of the scenario; nothing real is written before the merge. Nodes outside the trial allowlist (mail, device, outside calls) do not run and come back as blocked. Answers at once; the trial ends on its own. Permission: ontology:write and flows:read.",
+    params(("id" = String, Path, format = "uuid")),
+    request_body = pnex_core::flow::FlowTrialInput,
+    responses(
+        (status = 200, body = pnex_core::flow::FlowTrialView),
+        (status = 400, description = "Invalid field (field → token)", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`, `marking-required`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`ontology-scenario-closed`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn try_flow(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+    Json(input): Json<pnex_core::flow::FlowTrialInput>,
+) -> Result<Response> {
+    let id = parse_uuid(&id)?;
+    if !org.can("flows:read") {
+        return Err(crate::auth::access_denied("flows:read"));
+    }
+    if let Some(refused) = hidden_object(&ctx, &org, parse_uuid(&input.object_id)?).await {
+        return refused;
+    }
+    let trial = match onto::flow_trials::create(&ctx.db, org.org.id, &actor(&org), id, &input).await
+    {
+        Ok(t) => t,
+        Err(e) => return onto_error(e),
+    };
+    let (db, org_id) = (ctx.db.clone(), org.org.id);
+    let settings = crate::services::flow::FlowSettings::from_config(&ctx.config);
+    let trial_id = parse_uuid(&trial.id)?;
+    tokio::spawn(async move {
+        if let Err(e) = onto::flow_trials::run(&db, &settings, org_id, trial_id).await {
+            tracing::warn!(error = %e, trial = %trial_id, "flow trial did not end cleanly");
+        }
+    });
+    reply(Ok(trial))
 }
 
 #[utoipa::path(

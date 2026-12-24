@@ -11,7 +11,8 @@ use pnex_core::ontology::flow::{
     FlowUpsertRequest,
 };
 use sea_orm::{
-    ColumnTrait, ConnectionTrait, DatabaseConnection, EntityTrait, QueryFilter, Statement,
+    ColumnTrait, ConnectionTrait, DatabaseConnection, EntityTrait, QueryFilter, QueryOrder,
+    Statement,
 };
 use serde_json::Value;
 use uuid::Uuid;
@@ -91,6 +92,9 @@ pub(crate) async fn author(
 async fn running(db: &DatabaseConnection, r: &FlowNodeRef) -> Result<(Uuid, Actor), NodeError> {
     let t = trial(db, r).await?.ok_or(NodeError::NotDeployed)?;
     let by = t.by.filter(|_| t.running).ok_or(NodeError::NotDeployed)?;
+    if let Some(id) = r.trial_id.as_deref() {
+        heard(id);
+    }
     let role = crate::models::_entities::organization_members::Entity::find()
         .filter(crate::models::_entities::organization_members::Column::UserId.eq(by))
         .filter(crate::models::_entities::organization_members::Column::OrgId.eq(r.org_id))
@@ -272,4 +276,136 @@ pub async fn finish(
     ))
     .await?;
     Ok(())
+}
+
+/// Quiet time after which a trial is over: its last node call ended this long ago.
+const QUIET: std::time::Duration = std::time::Duration::from_millis(1500);
+/// Longest run of a trial.
+const CAP: std::time::Duration = std::time::Duration::from_secs(15);
+
+/// The last node call of each running trial (this process).
+// shortcut: per pod; a node call that reaches another pod does not delay the end here.
+// Move to Valkey if trials ever run behind several pods.
+static HEARD: std::sync::Mutex<Option<std::collections::HashMap<String, std::time::Instant>>> =
+    std::sync::Mutex::new(None);
+
+fn heard(id: &str) {
+    let mut g = HEARD.lock().unwrap_or_else(|p| p.into_inner());
+    g.get_or_insert_with(Default::default)
+        .insert(id.to_string(), std::time::Instant::now());
+}
+
+fn last_heard(id: &str) -> Option<std::time::Instant> {
+    let g = HEARD.lock().unwrap_or_else(|p| p.into_inner());
+    g.as_ref().and_then(|m| m.get(id).copied())
+}
+
+fn forget(id: &str) {
+    let mut g = HEARD.lock().unwrap_or_else(|p| p.into_inner());
+    if let Some(m) = g.as_mut() {
+        m.remove(id);
+    }
+}
+
+/// Runs the trial `id` once in its own runtime process, then ends it: done once its
+/// nodes went quiet, failed when the runtime cannot start or runs past the cap.
+pub async fn run(
+    db: &DatabaseConnection,
+    settings: &crate::services::flow::FlowSettings,
+    org_id: i64,
+    id: Uuid,
+) -> super::Result<()> {
+    let key = id.to_string();
+    let status = match launch(db, settings, org_id, id, &key).await {
+        Ok(true) => FlowTrialStatus::Done,
+        Ok(false) => FlowTrialStatus::Failed,
+        Err(e) => {
+            tracing::warn!(error = %e, trial = %id, "flow trial did not run");
+            FlowTrialStatus::Failed
+        }
+    };
+    forget(&key);
+    finish(db, org_id, id, status).await
+}
+
+/// Starts the runtime on the trial graph and waits for its end. `false`: past the cap.
+async fn launch(
+    db: &DatabaseConnection,
+    settings: &crate::services::flow::FlowSettings,
+    org_id: i64,
+    id: Uuid,
+    key: &str,
+) -> Result<bool, String> {
+    use crate::models::_entities::{flow_versions, flows};
+    let err = |e: sea_orm::DbErr| e.to_string();
+    let row = db
+        .query_one_raw(stmt(
+            "SELECT flow_id, graph FROM flow_trials WHERE id = $1 AND org_id = $2",
+            vec![id.into(), org_id.into()],
+        ))
+        .await
+        .map_err(err)?
+        .ok_or("trial not found")?;
+    let flow_id: i64 = row.try_get("", "flow_id").map_err(err)?;
+    let flow = flows::Entity::find_by_id(flow_id)
+        .filter(flows::Column::OrgId.eq(org_id))
+        .one(db)
+        .await
+        .map_err(err)?
+        .ok_or("flow not found")?;
+    let mut version = flow_versions::Entity::find()
+        .filter(flow_versions::Column::FlowId.eq(flow_id))
+        .order_by_desc(flow_versions::Column::VersionNumber)
+        .one(db)
+        .await
+        .map_err(err)?
+        .ok_or("flow has no version")?;
+    version.graph = row.try_get("", "graph").map_err(err)?;
+    let graph: FlowGraph =
+        serde_json::from_value(version.graph.clone()).map_err(|e| e.to_string())?;
+    let meta = pnex_core::flow::FlowArtifactMeta {
+        flow_id,
+        version_number: version.version_number,
+        org_id,
+        o2_org: String::new(),
+    };
+    let (fns, _) = crate::services::functions::resolve_for_projection(db, &[(flow, version)])
+        .await
+        .map_err(err)?;
+    let mut entries = pnex_core::to_red_flows_json_with(&graph, &meta, &fns);
+    pnex_core::flow::stamp_trial(&mut entries, key);
+
+    let dir = std::env::temp_dir().join(format!("pnex-flow-trial-{key}"));
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let file = dir.join("flows.json");
+    std::fs::write(&file, entries.to_string()).map_err(|e| e.to_string())?;
+    let program = crate::services::flow_supervisor::resolve_program(&settings.runtime_cmd);
+    let mut cmd = tokio::process::Command::new(&program);
+    cmd.arg(&file)
+        .arg("--flow")
+        .arg("--home")
+        .arg(&dir)
+        .env_clear()
+        .kill_on_drop(true)
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    crate::services::flow_supervisor::apply_runtime_env(&mut cmd, settings);
+    let started = std::time::Instant::now();
+    let mut child = cmd.spawn().map_err(|e| format!("runtime launch: {e}"))?;
+    let ended = loop {
+        tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+        if let Ok(Some(status)) = child.try_wait() {
+            break status.success();
+        }
+        let since = last_heard(key).unwrap_or(started);
+        if started.elapsed() > QUIET && since.elapsed() > QUIET {
+            break true;
+        }
+        if started.elapsed() > CAP {
+            break false;
+        }
+    };
+    let _ = child.kill().await;
+    let _ = std::fs::remove_dir_all(&dir);
+    Ok(ended)
 }

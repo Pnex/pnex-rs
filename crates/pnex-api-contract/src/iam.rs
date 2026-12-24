@@ -1334,6 +1334,10 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("ontology_scenarios_get", Access::Org("ontology:read")),
     ("ontology_scenarios_play", Access::Org("ontology:write")),
     (
+        "ontology_scenarios_flow_trials_create",
+        Access::Org("ontology:write"),
+    ),
+    (
         "ontology_scenarios_remove_step",
         Access::Org("ontology:delete"),
     ),
