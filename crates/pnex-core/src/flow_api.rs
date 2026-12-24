@@ -635,6 +635,8 @@ impl ApiOutConfig {
 /// One exposed route as the org contract shows it: its `api_in` and the `api_out` nodes of
 /// its flow.
 pub struct Contract<'a> {
+    /// The name of the flow, the summary of its operation.
+    pub name: &'a str,
     pub input: &'a ApiInConfig,
     pub answers: &'a [ApiOutConfig],
 }
@@ -765,6 +767,7 @@ pub fn org_openapi(title: &str, contracts: &[Contract]) -> Value {
         };
         let content = |schema: Value| serde_json::json!({"application/json": {"schema": schema}});
         let mut op = serde_json::json!({
+            "summary": c.name,
             "operationId": format!("{}_{}", c.input.method.as_str().to_lowercase(),
                 route.replace(['{', '}'], "").replace(['/', '-'], "_")),
             "parameters": params,
@@ -1084,11 +1087,13 @@ mod tests {
         let doc = org_openapi(
             "Orders",
             &[Contract {
+                name: "Orders",
                 input: &input,
                 answers: &answers,
             }],
         );
         let op = &doc["paths"]["/api/v1/x/orders/{customer_id}"]["post"];
+        assert_eq!(op["summary"], "Orders");
         let param = |name: &str| {
             op["parameters"]
                 .as_array()

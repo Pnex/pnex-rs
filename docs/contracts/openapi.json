@@ -91139,7 +91139,7 @@
     },
     "/api/v1/mcp": {
       "post": {
-        "description": "Model Context Protocol endpoint (Streamable HTTP, JSON answers, stateless): `initialize`, `ping`, `tools/list`, `tools/call`. The tools are the operations of this spec listed as exposed (D245); a call runs with the caller's token and rights. `X-Org-Id` on this request is the default organisation of the calls. `?tags=` limits `tools/list` to the tools of those spec tags, `?set=` to a named tool set (D1156). `prompts/list` and `prompts/get` serve the active skills of the organisation, read with the caller's rights (D1157). Notifications answer 202.",
+        "description": "Model Context Protocol endpoint (Streamable HTTP, JSON answers, stateless): `initialize`, `ping`, `tools/list`, `tools/call`. The tools are the operations of this spec listed as exposed (D245); a call runs with the caller's token and rights. `X-Org-Id` on this request is the default organisation of the calls. `?tags=` limits `tools/list` to the tools of those spec tags, `?set=` to a named tool set (D1156). Each exposed flow the caller may call is one more tool, `flow_<operation id>` with the schema of the org contract (D1427); a run still going on after the flow's wait answers its id, and an `async` flow waits like `auto`. `?set=flows` lists only them. `prompts/list` and `prompts/get` serve the active skills of the organisation, read with the caller's rights (D1157). Notifications answer 202.",
         "operationId": "mcp",
         "parameters": [
           {

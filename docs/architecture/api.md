@@ -300,9 +300,10 @@ flowchart TD
 - Une réponse est plafonnée à 4 Mio. Au-delà, l'outil demande de restreindre la requête.
 - `tools/list` envoie environ 340 Ko. Un client peut limiter la liste aux tags du spec : `?tags=devices,flows` dans l'URL du serveur. `tools/call` accepte toujours tout outil exposé.
 - Jeu d'outils (D1156) : `?set=records` limite `tools/list` à 26 outils (trouver, lire et écrire objets, liens et POI, géocoder, déposer une proposition, lire le mail). La liste vit dans `SETS` de `exposure.rs`. Un nom inconnu répond l'erreur -32602.
+- Flows exposés (D1427) : chaque route exposée que l'appelant peut appeler devient un outil `flow_<operationId>`, avec le schéma du contrat de l'org. Un flow `async` appelé par MCP attend comme en mode `auto`. `?set=flows` limite la liste à ces outils, à `user_info_get` et à `flows_runs_get`.
 - Prompts (D1157) : une compétence de l'org avec un texte actif devient un prompt du même nom. `prompts/get` rend ce texte en un message. Le serveur lit les compétences par leurs routes, avec les droits de l'appelant (`instructions:read`).
 - claude.ai et Claude Desktop (D1158) : ajouter un connecteur personnalisé avec l'URL `https://<hôte>/api/v1/mcp?set=records` et l'id de client OAuth `pnex`, sans secret.
-- Motifs d'`EXCLUDED` : `destructive`, `physical`, `runtime`, `firmware`, `credential`, `access`, `outward`, `sign-off`, `assistant`, `platform`, `bulk`, `binary`, `auth`, `mcp`.
+- Motifs d'`EXCLUDED` : `destructive`, `physical`, `runtime`, `firmware`, `credential`, `access`, `outward`, `sign-off`, `assistant`, `platform`, `bulk`, `binary`, `auth`, `mcp`, `per-flow`.
 
 ```sh
 claude mcp add --transport http --client-id pnex --callback-port 33418 \

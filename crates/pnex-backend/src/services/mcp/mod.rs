@@ -1,6 +1,7 @@
 //! MCP server (D245): the OpenAPI spec becomes the tools, served at
 //! `POST /api/v1/mcp` (Streamable HTTP, JSON answers, stateless). Only the
-//! operations of [`exposure::EXPOSED`] are tools. A call is replayed
+//! operations of [`exposure::EXPOSED`] are tools, with one tool per exposed flow of the
+//! caller's org (business-automation.md D1427). A call is replayed
 //! in-process on the app router with the caller's own `Authorization`, so
 //! it gets exactly the caller's rights and the handlers' validation.
 
@@ -51,6 +52,13 @@ const REDACTED: &[&str] = &[
     "token",
 ];
 
+/// Prefix of the tools of the org's exposed flows (business-automation.md D1427).
+pub const FLOW_PREFIX: &str = "flow_";
+/// The tool set of the exposed flows: their tools, and these.
+pub const FLOWS_SET: &str = "flows";
+/// Longest tool name MCP clients take.
+const NAME_MAX: usize = 64;
+
 struct Tool {
     method: Method,
     path: String,
@@ -65,15 +73,13 @@ static TOOLS: LazyLock<Vec<(String, Tool)>> = LazyLock::new(build_tools);
 
 /// `tools/list` answer: every exposed operation, or only those carrying one
 /// of `tags` (spec tags) and those of the tool set `only` (D1156), when given.
-pub fn tool_list(tags: Option<&[&str]>, only: Option<&[&str]>) -> Value {
-    Value::Array(
-        TOOLS
-            .iter()
-            .filter(|(_, t)| tags.is_none_or(|w| t.tags.iter().any(|g| w.contains(&g.as_str()))))
-            .filter(|(n, _)| only.is_none_or(|o| o.contains(&n.as_str())))
-            .map(|(_, t)| t.def.clone())
-            .collect(),
-    )
+pub fn tool_list(tags: Option<&[&str]>, only: Option<&[&str]>) -> Vec<Value> {
+    TOOLS
+        .iter()
+        .filter(|(_, t)| tags.is_none_or(|w| t.tags.iter().any(|g| w.contains(&g.as_str()))))
+        .filter(|(n, _)| only.is_none_or(|o| o.contains(&n.as_str())))
+        .map(|(_, t)| t.def.clone())
+        .collect()
 }
 
 /// The operations of the tool set `name` (D1156); `None` for an unknown set.
@@ -82,6 +88,53 @@ pub fn tool_set(name: &str) -> Option<&'static [&'static str]> {
         .iter()
         .find(|(n, _)| *n == name)
         .map(|(_, ops)| *ops)
+}
+
+/// One tool per exposed flow the caller may call (D1427), from the org's contract read with
+/// the caller's rights: none without an org, or for a caller who may not call flows.
+async fn flow_tools(router: &axum::Router, headers: &HeaderMap) -> Vec<(String, Tool)> {
+    let Ok(contract) = replay(router, headers, "flows_contract_get", json!({})).await else {
+        return Vec::new();
+    };
+    let schemas = &contract["components"]["schemas"];
+    let mut tools = Vec::new();
+    for (path, item) in contract["paths"].as_object().into_iter().flatten() {
+        for (method, op) in item.as_object().into_iter().flatten() {
+            let (Some(id), Ok(method)) = (
+                op["operationId"].as_str(),
+                Method::from_bytes(method.to_uppercase().as_bytes()),
+            ) else {
+                continue;
+            };
+            let name = flow_tool_name(id);
+            let mut t = tool(&name, method, path, op, schemas);
+            // A flow may write, whatever its method.
+            t.def["annotations"]["readOnlyHint"] = false.into();
+            t.tags = vec!["flows".into()];
+            tools.push((name, t));
+        }
+    }
+    tools
+}
+
+/// The definitions of [`flow_tools`], for `tools/list`.
+pub async fn flow_tool_list(router: &axum::Router, headers: &HeaderMap) -> Vec<Value> {
+    flow_tools(router, headers)
+        .await
+        .into_iter()
+        .map(|(_, t)| t.def)
+        .collect()
+}
+
+/// `flow_` and the operation id; a long one keeps a hash of the whole, to stay unique.
+fn flow_tool_name(id: &str) -> String {
+    use sha2::Digest;
+    let name = format!("{FLOW_PREFIX}{id}");
+    if name.len() <= NAME_MAX {
+        return name;
+    }
+    let hash = hex::encode(sha2::Sha256::digest(name.as_bytes()));
+    format!("{}_{}", &name[..NAME_MAX - 9], &hash[..8])
 }
 
 fn build_tools() -> Vec<(String, Tool)> {
@@ -238,9 +291,16 @@ pub async fn call(
     params: &Value,
 ) -> Result<Value, CallError> {
     let name = params["name"].as_str().unwrap_or_default();
-    let Some((_, tool)) = TOOLS.iter().find(|(n, _)| n == name) else {
-        return Err((-32602, format!("unknown tool `{name}`")));
+    let unknown = || (-32602, format!("unknown tool `{name}`"));
+    let flows = match name.starts_with(FLOW_PREFIX) {
+        true => flow_tools(&router, headers).await,
+        false => Vec::new(),
     };
+    let (_, tool) = TOOLS
+        .iter()
+        .chain(&flows)
+        .find(|(n, _)| n == name)
+        .ok_or_else(unknown)?;
     let req = request(tool, params, headers)?;
     let res = router.oneshot(req).await.expect("router is infallible");
     let status = res.status();
@@ -514,6 +574,15 @@ mod tests {
             let sent: Vec<_> = req.headers().get_all(ORG_HEADER).iter().collect();
             assert_eq!(sent, ["5"], "{args}");
         }
+    }
+
+    #[test]
+    fn flow_tools_have_their_own_names() {
+        assert!(TOOLS.iter().all(|(n, _)| !n.starts_with(FLOW_PREFIX)));
+        assert_eq!(flow_tool_name("post_orders"), "flow_post_orders");
+        let long = flow_tool_name(&"post_a".repeat(20));
+        assert_eq!(long.len(), NAME_MAX);
+        assert_ne!(long, flow_tool_name(&"post_b".repeat(20)));
     }
 
     #[test]

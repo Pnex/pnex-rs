@@ -6,7 +6,7 @@ pages: /flows
 nodes: api_in, api_out, agent_run, agent_run_finished, text_decide
 err_codes: flow-api-not-found, flow-api-timeout, flow-api-failed, flow-api-node-not-allowed, flow-api-route-taken, flow-api-outside-run, flow-api-run-as-unknown, flow-api-run-as-taken
 tools:
-tags: API, route, exposed flow, flow exposé, exposer, expose, webhook, call, appel, run, endpoint, other tool, autre outil, idempotency, mapping, sync, async, callback, rappel, waiting, attente, proposal, proposition, signature, key, clé, service account, compte de service, run as, contract, contrat, openapi, expose request, exposer la requête, agent, expose agent, exposer un agent
+tags: API, route, exposed flow, flow exposé, exposer, expose, webhook, call, appel, run, endpoint, other tool, autre outil, idempotency, mapping, sync, async, callback, rappel, waiting, attente, proposal, proposition, signature, key, clé, service account, compte de service, run as, contract, contrat, openapi, expose request, exposer la requête, agent, expose agent, exposer un agent, MCP, AI client, client IA, tool, outil
 ---
 An exposed flow is a route of the organization that other tools call. Each call starts a run of the flow, with the values of the call. The run acts with the rights of the caller, never with those of the person who deployed.
 
@@ -44,6 +44,11 @@ On a request of **Named requests**, **Expose as an API** makes a draft flow: Exp
 
 ## The contract of the exposed flows
 Other tools read the contract of the routes they may call as an OpenAPI document: the inputs each mapping reads and the answer of each flow. It lists only the routes the reader may call.
+
+## Call from an AI client (MCP)
+- An AI client connected to PneX (MCP) sees each exposed route it may call as one tool: `flow_` and the operation id of the contract, titled with the name of the flow, with its inputs.
+- The tool waits like the default mode, even for a route that answers at once. A run still going on gives its run: read it later with the tool `flows_runs_get`.
+- Add `?set=flows` to the server address to list only these tools, `user_info_get` and `flows_runs_get`.
 
 ## When a person must decide
 - When an **Object write** or **Link write** node makes a proposal, the run waits for the person who decides it. The caller gets 202, and the run says which proposal it waits for and by when, never who decides.

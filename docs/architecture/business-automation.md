@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Roadmap** | P2.62 |
-| **Statut** | Proposé le 2026-12-19 (demande de Shan). Shan a tranché les 13 questions le même jour (§5.1). Codés : BA-L0 à BA-L3, BA-L5, et BA-L4 en partie. L'état de chaque lot est au §7. |
+| **Statut** | Proposé le 2026-12-19 (demande de Shan). Shan a tranché les 13 questions le même jour (§5.1). Codés : BA-L0 à BA-L3, BA-L5, BA-L7, et BA-L4 en partie. L'état de chaque lot est au §7. |
 | **Numérotation** | D1411–D1436 (BA1–BA20 dans la demande), lots BA-L0–BA-L10, questions Q-BA1–Q-BA13 (tranchées). |
 | **Prérequis** | D1294 codée : les événements de flow restent dans PostgreSQL (`flow-engine.md` §3.12). |
 | **Repose sur** | `proposals.md` (D1062–D1065), `operational-platform.md` (D556, D563, D998), `flow-engine.md` (D1100, D1294, D1339), `hub.md`, `connector-catalog.md`, `ontology.md`, `governance.md` (D801, D805), `iam.md`, `api.md` (D1156, D1355), `notifications.md` |
@@ -185,6 +185,8 @@ L'exposition se déclare sur le nœud `api_in` (exemple : §6.2) :
 Le nœud `agent_run` hors d'un run d'un flow exposé est refusé (`flow-api-outside-run`). L'appelant suit l'exécution comme toute exécution `async` : le run d'agent dure plusieurs minutes.
 
 **Déploiement.** Seul un admin ou un owner de l'org déploie un flow exposé (permission `flows:expose`). Une route et une méthode appartiennent à un seul flow de l'org (`flow-api-route-taken`). Le compte de `run_as` doit exister (`flow-api-run-as-unknown`) et servir une seule exposition (`flow-api-run-as-taken`). Un compte supprimé après le déploiement fait refuser l'appel (`409`). Appeler un flow exposé demande `flows:call` (owner, admin, member, et un compte de service).
+
+**MCP (D1427).** Un client MCP voit chaque route exposée qu'il peut appeler comme un outil, `flow_` suivi de l'id d'opération du contrat. L'outil a le schéma d'entrée du contrat et le nom du flow pour titre. Le serveur relit le contrat à chaque `tools/list`, avec les droits de l'appelant. Un appel rejoue la route, donc il a les mêmes droits, le même mapping et la même trace. Un flow `async` attend comme en mode `auto` : le modèle reçoit la réponse, ou le run et son id. Il lit la suite avec l'outil `flows_runs_get`. Les outils des flows sont dans la liste complète et dans le jeu `?set=flows`.
 
 **Action physique.** L'exposition d'un flow qui agit sur un device est refusée jusqu'au lot OP10. Ensuite, l'exploitant règle les accès et le mode, comme pour tout flow. Les protections de D564 (enveloppe, fraîcheur, acquittement, classes) restent obligatoires.
 
@@ -470,7 +472,7 @@ spec:
 | BA-L4b | **En cours** : `agent_run`, `agent_run_finished` et `text_decide` permis dans un flow exposé, droits communs à l'agent et à l'appelant, fin rendue au run (2026-12-23). Bouton « Exposer en API » d'un agent. Périmètre `types` du nœud agent. Les actions du périmètre attendent un outil d'écriture pour un agent exposé. « Exposer ce modèle » attend DM1 (choix de Shan, 2026-12-23) | BA-L4 |
 | BA-L5 | **Codé** (2026-12-20), avant BA-L2 au choix de Shan : vue processus, manifeste `Process`, délai par état (D1480–D1482), puis rappel d'un retard et objets d'un état en un clic (D1483, 2026-12-21) | BA-L1 |
 | BA-L6 | Kits P1–P3 de `hub.md` et ontologie commune | BA-L3 |
-| BA-L7 | Exposition par MCP | BA-L4 |
+| BA-L7 | **Codé** (2026-12-24) : un outil MCP par flow exposé, attente du mode `auto`, jeu `?set=flows` (choix de Shan, 2026-12-24) | BA-L4 |
 | BA-L8 | Connecteurs vérifiés prioritaires | — |
 | BA-L9 | SAML, SCIM, export d'audit | — |
 | BA-L10 | « Décris ta tâche » | BA-L6 |

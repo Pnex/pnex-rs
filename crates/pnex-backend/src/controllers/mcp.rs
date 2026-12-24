@@ -18,7 +18,9 @@ account and rights. Org-scoped tools take `X-Org-Id`: list your organisations wi
 `user_info_get`. Lists are paginated (`limit`, `offset`, answer `{count, results}`). Deleting data, acting on \
 devices and deploying or stopping flows are not available here: they stay in the PneX UI. Prompts are the \
 active skills of the organisation: read the one that fits the task before you write objects or links, and \
-search for an object (`search_global`, `ontology_query`, `ontology_external_ids_resolve`) before you create it.";
+search for an object (`search_global`, `ontology_query`, `ontology_external_ids_resolve`) before you create it. \
+Tools named `flow_…` call the exposed flows of the organisation: one that answers a run still going on gives its \
+`id`, read later with `flows_runs_get`.";
 
 /// Query of the MCP endpoint, set once in the client's server URL.
 #[derive(Debug, serde::Deserialize, utoipa::IntoParams)]
@@ -39,7 +41,7 @@ pub struct McpQuery {
     tag = "mcp",
     operation_id = "mcp",
     summary = "MCP server (JSON-RPC)",
-    description = "Model Context Protocol endpoint (Streamable HTTP, JSON answers, stateless): `initialize`, `ping`, `tools/list`, `tools/call`. The tools are the operations of this spec listed as exposed (D245); a call runs with the caller's token and rights. `X-Org-Id` on this request is the default organisation of the calls. `?tags=` limits `tools/list` to the tools of those spec tags, `?set=` to a named tool set (D1156). `prompts/list` and `prompts/get` serve the active skills of the organisation, read with the caller's rights (D1157). Notifications answer 202.",
+    description = "Model Context Protocol endpoint (Streamable HTTP, JSON answers, stateless): `initialize`, `ping`, `tools/list`, `tools/call`. The tools are the operations of this spec listed as exposed (D245); a call runs with the caller's token and rights. `X-Org-Id` on this request is the default organisation of the calls. `?tags=` limits `tools/list` to the tools of those spec tags, `?set=` to a named tool set (D1156). Each exposed flow the caller may call is one more tool, `flow_<operation id>` with the schema of the org contract (D1427); a run still going on after the flow's wait answers its id, and an `async` flow waits like `auto`. `?set=flows` lists only them. `prompts/list` and `prompts/get` serve the active skills of the organisation, read with the caller's rights (D1157). Notifications answer 202.",
     params(McpQuery),
     request_body = Value,
     responses(
@@ -103,7 +105,16 @@ async fn rpc(
                 .map(|n| mcp::tool_set(n).ok_or(n))
                 .transpose()
             {
-                Ok(only) => Ok(json!({ "tools": mcp::tool_list(tags.as_deref(), only) })),
+                Ok(only) => {
+                    let mut tools = mcp::tool_list(tags.as_deref(), only);
+                    // The exposed flows of the org (D1427): everywhere but in another set.
+                    let flows = query.set.as_deref().is_none_or(|n| n == mcp::FLOWS_SET)
+                        && tags.as_ref().is_none_or(|t| t.contains(&"flows"));
+                    if let (true, Some(axum::Extension(AppRouter(router)))) = (flows, &replay) {
+                        tools.extend(mcp::flow_tool_list(router, &headers).await);
+                    }
+                    Ok(json!({ "tools": tools }))
+                }
                 Err(name) => Err((-32602, format!("unknown tool set `{name}`"))),
             }
         }

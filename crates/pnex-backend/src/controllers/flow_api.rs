@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-use axum::extract::{Path, Query, State};
+use axum::extract::{Extension, Path, Query, State};
 use axum::http::{header, HeaderMap, StatusCode};
 use axum::routing::get;
 use loco_rs::prelude::*;
@@ -16,6 +16,7 @@ use serde_json::Value;
 use crate::auth::OrgContext;
 use crate::controllers::{coded_error, fields_error};
 use crate::services::flow_runs::{self, FlowRunProposal, FlowRunView, Run};
+use crate::services::mcp::FromMcp;
 
 const IDEMPOTENCY_KEY_MAX: usize = 255;
 const CALLBACK_URL_MAX: usize = 2048;
@@ -88,6 +89,7 @@ async fn call(
     query: BTreeMap<String, String>,
     headers: HeaderMap,
     body: Value,
+    mcp: bool,
 ) -> Result<Response> {
     // `flows:call` is checked by the extractor.
     let list = flow_runs::exposures(&ctx.db, org.org.id, None)
@@ -173,7 +175,12 @@ async fn call(
     )
     .await
     .map_err(db_error)?;
-    if c.mode == CallMode::Async || run.status.is_over() || run.status == RunStatus::WaitingHuman {
+    // A model waits like in `auto`, then reads the run with `flows_runs_get` (D1427).
+    let mode = match (mcp, c.mode) {
+        (true, CallMode::Async) => CallMode::Auto,
+        (_, mode) => mode,
+    };
+    if mode == CallMode::Async || run.status.is_over() || run.status == RunStatus::WaitingHuman {
         return match run.status.is_over() {
             true => over(&run),
             false => accepted(&run),
@@ -190,7 +197,7 @@ async fn call(
         return over(&run);
     }
     // A person decides later, whatever the mode: the run is never cancelled for it.
-    if c.mode == CallMode::Auto || run.status == RunStatus::WaitingHuman {
+    if mode == CallMode::Auto || run.status == RunStatus::WaitingHuman {
         return accepted(&run);
     }
     flow_runs::cancel(&ctx.db, run.id).await.map_err(db_error)?;
@@ -265,9 +272,21 @@ pub(crate) async fn call_get(
     org: OrgContext,
     Path(path): Path<String>,
     Query(query): Query<BTreeMap<String, String>>,
+    mcp: Option<Extension<FromMcp>>,
     headers: HeaderMap,
 ) -> Result<Response> {
-    call(ctx, org, ApiMethod::Get, path, query, headers, Value::Null).await
+    let mcp = mcp.is_some();
+    call(
+        ctx,
+        org,
+        ApiMethod::Get,
+        path,
+        query,
+        headers,
+        Value::Null,
+        mcp,
+    )
+    .await
 }
 
 /// `POST /api/v1/x/{path}`
@@ -301,6 +320,7 @@ pub(crate) async fn call_post(
     org: OrgContext,
     Path(path): Path<String>,
     Query(query): Query<BTreeMap<String, String>>,
+    mcp: Option<Extension<FromMcp>>,
     headers: HeaderMap,
     raw: axum::body::Bytes,
 ) -> Result<Response> {
@@ -310,7 +330,17 @@ pub(crate) async fn call_post(
         // Unreadable JSON falls to the object check of `call`, as a 422.
         false => serde_json::from_slice(&raw).unwrap_or(Value::Bool(false)),
     };
-    call(ctx, org, ApiMethod::Post, path, query, headers, body).await
+    call(
+        ctx,
+        org,
+        ApiMethod::Post,
+        path,
+        query,
+        headers,
+        body,
+        mcp.is_some(),
+    )
+    .await
 }
 
 /// `GET /api/v1/runs/{id}`
@@ -476,6 +506,7 @@ pub(crate) async fn contract(State(ctx): State<AppContext>, org: OrgContext) -> 
         .iter()
         .filter(|e| may_call(&org, &e.config))
         .map(|e| flow_api::Contract {
+            name: &e.flow_name,
             input: &e.config,
             answers: &e.answers,
         })
