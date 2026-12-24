@@ -730,6 +730,9 @@ fn Detail(
                             "{g}"
                         }
                     }
+                    if p.kind == ProposalKind::ScenarioMerge && p.status == ProposalStatus::Proposed {
+                        crate::pages::scenarios::MergeGap { proposal: p.id.clone() }
+                    }
                     if p.kind == ProposalKind::InstructionVersion {
                         SkillDraft { values: p.values.clone() }
                     } else if p.kind == ProposalKind::DetectionRuleUpdate {

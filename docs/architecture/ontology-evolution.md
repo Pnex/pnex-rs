@@ -361,7 +361,7 @@ Choix de Shan (2026-12-23) : le premier lot joue des actions, montre un objet co
 
 Choix de Shan (2026-12-23) : deux scénarios se comparent objet par objet. La comparaison lit chaque objet que l'un ou l'autre scénario touche, dans la donnée réelle et dans chaque scénario. Elle donne les propriétés qui diffèrent (`differs`). Un objet hors des lignes du lecteur n'apparaît pas, et ce qu'il ne peut pas voir est masqué.
 
-L'écart est codé (2026-12-24). La page d'un scénario ouvert ou soumis montre l'écart. Pour chaque objet changé dans la donnée réelle depuis la première action du scénario sur lui, elle donne ses propriétés lues par l'action et maintenant (`GET …/scenarios/{id}/gap`). L'action garde ces propriétés dans la colonne `before` de sa proposition. La fusion joue les actions sur les valeurs actuelles.
+L'écart est codé (2026-12-24). La page d'un scénario ouvert ou soumis montre l'écart. La décision de fusion, dans « À valider », le montre aussi. Pour chaque objet changé dans la donnée réelle depuis la première action du scénario sur lui, elle donne ses propriétés lues par l'action et maintenant (`GET …/scenarios/{id}/gap`). L'action garde ces propriétés dans la colonne `before` de sa proposition. La fusion joue les actions sur les valeurs actuelles.
 
 Reste à faire : la durée réglée par l'org (31 jours fixes aujourd'hui), la fusion par un agent validateur ou une chaîne.
 

@@ -370,6 +370,24 @@ fn Detail(id: String, reload: u32, on_refresh: Callback<()>) -> Element {
     }
 }
 
+/// The gap of the scenario a `scenario_merge` proposal asks to merge, for the person who decides.
+#[component]
+pub fn MergeGap(proposal: String) -> Element {
+    let all = use_resource(|| async { api::ontology::scenarios().await });
+    let Some(Ok(list)) = all.read().clone() else {
+        return rsx! {};
+    };
+    match list
+        .into_iter()
+        .find(|s| s.proposal_id.as_deref() == Some(proposal.as_str()))
+    {
+        Some(s) => rsx! {
+            Gap { scenario: s.id }
+        },
+        None => rsx! {},
+    }
+}
+
 /// The real objects changed since the actions: the merge plays them on the values of now.
 #[component]
 fn Gap(scenario: String) -> Element {
