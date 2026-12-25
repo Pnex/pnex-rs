@@ -1089,7 +1089,15 @@ L'outpost ne télécharge rien. Il contrôle l'empreinte du programme, quel que 
 
 **Essais du 2026-12-17.** Le banc (`run.sh stores`) lance `rclone` et `jq` dans l'outpost, sur Kubernetes 1.33, depuis deux volumes d'image. `rclone` liste une sauvegarde chiffrée. Un autre port, l'identité de l'outpost et un programme changé sont refusés. Un noyau plus ancien reste à essayer.
 
-Un dépôt local, `pnex-images`, contient `rclone`, `jq`, `ffprobe` (sur une branche), Node.js 26, Python 3.13 et une image de débogage. Rien n'est publié. Dans un pod aux limites du bac d'un agent, un projet Node.js et un projet Python s'installent et passent leurs tests.
+Le catalogue est le dépôt public [`Pnex/pnex-images`](https://github.com/Pnex/pnex-images) (choix de Shan, 2026-12-24). Ce dépôt-ci garde seulement l'outpost.
+
+- **Outils :** `crane`, `ffprobe`, `grpcurl`, `helm`, `jq`, `kubectl`, `rclone`, `restic` et `yq`. Leur image s'appelle `shanisma/pnex-tool-<nom>` sur Docker Hub.
+- **Environnements :** Node.js 26, Python 3.13 et `debug`, qui contient les outils courants d'un SRE. Leur image s'appelle `shanisma/pnex-env-<nom>`.
+- **Tests :** la CI du dépôt joue `test.sh` sur `amd64` et sur `arm64`.
+- **Publication :** une personne lance le pipeline `Publish`, une image à la fois. Il signe l'image sans clé (D1343), ajoute son SBOM et refuse une version déjà publiée.
+- **État au 2026-12-24 :** seul `shanisma/pnex-tool-ffprobe:9.1` est publié. Le robot des nouvelles versions et le scan quotidien n'existent pas encore.
+
+Dans un pod aux limites du bac d'un agent, un projet Node.js et un projet Python s'installent et passent leurs tests.
 
 Limites :
 - La première version accepte un binaire statique. Un outil en Python ou avec des bibliothèques attend.
@@ -1377,7 +1385,7 @@ Suite de l'outpost, dans cet ordre (état au 2026-12-18) :
 4. Offrir l'agent validateur dans l'écran « Approbations » de l'outpost (D1345). Le serveur l'accepte, le sélecteur propose seulement Membre, Équipe et Rôle.
 5. Finir l'outil isolé (D1344, OT3 à OT6). Il porte la lecture d'une sauvegarde (D1024) et les commandes sur une VM.
 6. Coder les modes `mfa` et `signed` (D1028).
-7. Publier l'image de `ffprobe`, puis ajouter `s3.probe` au banc `run.sh stores` (D1513). Un essai manuel avec MinIO a réussi le 2026-12-23. La version `arm64` de `ffprobe` n'a jamais tourné.
+7. Ajouter `s3.probe` au banc `run.sh stores` (D1513). Un essai manuel avec MinIO a réussi le 2026-12-23. L'image de `ffprobe` est publiée depuis le 2026-12-24. Sa version `arm64` démarre dans la CI, mais n'a encore lu aucun fichier.
 
 Questions pour Shan :
 
