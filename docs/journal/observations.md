@@ -2036,3 +2036,51 @@ chargement d'O100 sont vérifiés. `GET /markets/bars` (O96) ne coupe plus l'API
   2026-12-18, jour de la lecture.
 - **Effet** : la fin de novembre manque sans doute jusqu'au fichier annuel.
 - **Statut** : ouvert.
+
+## 2026-12-25 — MCP : la surface des outils ne tient pas la croissance de l'API
+
+### O105 — le contrat est trop gros pour un modèle, et il grandit
+
+Mesures du 2026-12-25 sur `main` (8308d12a3) :
+
+| Mesure | Valeur |
+|---|---|
+| `docs/contracts/openapi.json` | 3,9 Mo, environ 1 million de tokens |
+| Opérations du spec | 936 |
+| Schémas du spec | 1 459 |
+| `tools/list` sans filtre | environ 340 Ko (`api.md` §6.2) |
+| `tools/list?set=records` | 26 outils (D1156) |
+| Outils écrits à la main de l'assistant intégré | environ 100 (`services/ai/*_tools.rs`) |
+
+Croissance du nombre d'opérations, lue dans l'historique git du spec :
+
+| Date | Opérations |
+|---|---|
+| 2026-10-17 | 421 |
+| 2026-10-29 | 547 |
+| 2026-11-20 | 757 |
+| 2026-12-08 | 796 |
+| 2026-12-20 | 869 |
+| 2026-12-25 | 936 |
+
+- **Symptôme** : le contexte du Claude de pnex-sales a débordé avec les seuls appels MCP, sans
+  écriture de code.
+- **Causes** : il y a deux causes possibles, et la part de chacune n'est pas mesurée.
+  1. Les définitions d'outils. Le jeu `records` réduit leur nombre, mais chaque définition
+     embarque ses schémas en `$defs`.
+  2. Les résultats d'outils. Une page entière de `ontology_query` ou de `mailboxes_messages_list`
+     passe dans le contexte, même si le modèle garde trois lignes.
+- **Limite de D1156** : un jeu d'outils se code à la main par client, et chaque jeu grandit avec
+  l'API. Le nombre d'opérations a doublé en 10 semaines.
+- **Pratiques du marché** (lues le 2026-12-25) :
+  - Cloudflare sert plus de 2 500 opérations par deux outils, `search` et `execute`, pour environ
+    1 000 tokens fixes (Code Mode, février 2026). Le code du modèle tourne dans un bac à sable et
+    rend seulement son résultat.
+  - Anthropic offre le *tool search* (`defer_loading`) et le *programmatic tool calling*. Ces deux
+    fonctions sont côté client, et propres à un fournisseur.
+  - GitHub choisit 44 outils sur environ 1 093 actions, soit environ 56 000 tokens au départ
+    (mesure d'un éditeur tiers).
+  - La feuille de route MCP du 2026-08-22 met la découverte progressive en priorité, sans
+    standard à cette date.
+- **Correction proposée** : un Code Mode côté serveur, `api.md` §8 (D1526–D1533).
+- **Statut** : ouvert. La première étape est la mesure de pnex-sales (`api.md` §8.7).

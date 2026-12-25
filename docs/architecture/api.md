@@ -1,4 +1,4 @@
-# API HTTP : contrat OpenAPI, serveur MCP et CLI `pnex` (D238–D253, D1350–D1356, D1410)
+# API HTTP : contrat OpenAPI, serveur MCP et CLI `pnex` (D238–D253, D1350–D1356, D1410, D1526–D1533)
 
 ## 1. Résumé
 
@@ -359,3 +359,127 @@ Les verbes (D242) et les enums restent à la revue humaine.
 - Manifestes : les types de nœud d'un flow gardent des id qui n'ont pas de `kind` (média, modèle, appareil du registre). Un manifeste qui les porte n'est bon que dans son org.
 - Manifestes : le `spec` d'un `Pipeline` porte son document YAML dans un texte (`document`). Une forme imbriquée demande que le serveur garde les commentaires.
 - Manifestes : l'action « Voir en YAML » manque pour `Chart`, `Folder`, `MapPoint`, `OutboxConsumer` et `Widget`, qui n'ont pas de table de liste. La CLI les lit.
+
+## 8. Code Mode : l'API entière en deux outils (D1526–D1533, PRD)
+
+### 8.1 Résumé
+
+Le MCP actuel donne un outil par opération du spec. Le spec a 936 opérations et grandit d'environ 35 opérations par semaine (`docs/journal/observations.md` O105). Un client LLM ne peut pas lire cette surface. Un jeu d'outils (D1156) réduit la liste, mais chaque jeu se code à la main et grandit aussi. Le Code Mode remplace cette surface par deux outils fixes : `search` trouve une opération, `execute` lance un script qui appelle l'API. Le script tourne sur le serveur, et seul son résultat entre dans le contexte du modèle. Le MCP reste le transport, l'OAuth et la découverte. Cette section est un PRD : rien n'est codé.
+
+### 8.2 Concepts
+
+- **Code Mode** : surface MCP de deux outils, `search` et `execute`, à coût fixe en contexte, quelle que soit la taille du spec.
+- **Signature** : la forme TypeScript d'une opération, générée du spec : `operationId`, paramètres, corps, réponse, résumé.
+- **Script** : un texte JavaScript écrit par le modèle et envoyé à `execute`.
+- **Bac à sable** : un processus isolé qui exécute un script. Il n'a ni réseau, ni variable d'environnement, ni fichier. Sa seule sortie vers PNeX est `pnex.call`.
+- **`pnex.call`** : la fonction du bac à sable qui rejoue une opération de `EXPOSED` sur le routeur, avec l'`Authorization` de l'appelant.
+- **Appel interne** : un `pnex.call` fait pendant un script.
+- **Script contaminé** : un script qui a lu un contenu externe (mail, page web, document) par un appel interne.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  client[Client MCP ou assistant] -->|search| spec[Signatures du spec]
+  client -->|execute| box[Bac à sable]
+  box -->|pnex.call| mcp[Serveur MCP]
+  mcp -->|EXPOSED, REDACTED| router[Routeur backend]
+  mcp --> trace[Trace des appels internes]
+  expo[Table d'exposition] --> spec
+  expo --> mcp
+```
+
+### 8.3 Fonctionnement
+
+```mermaid
+sequenceDiagram
+  participant C as Client LLM
+  participant M as POST /api/v1/mcp
+  participant B as Bac à sable
+  participant R as Routeur backend
+  C->>M: tools/call search ("objets liés à un dossier")
+  M-->>C: signatures des opérations trouvées
+  C->>M: tools/call execute (script)
+  M->>B: script + limites
+  loop chaque pnex.call
+    B->>M: operationId + arguments
+    M->>M: EXPOSED, contamination, limites
+    M->>R: rejeu + Authorization de l'appelant
+    R-->>M: réponse
+    M->>M: REDACTED, trace
+    M-->>B: réponse masquée
+  end
+  B-->>M: sortie du script
+  M-->>C: sortie + trace courte
+```
+
+Le modèle cherche d'abord l'opération, puis il écrit le script. Le script filtre, compte et enchaîne les appels dans le bac à sable. Une page de 200 lignes ne passe donc jamais dans le contexte. Chaque appel interne passe par les mêmes gardes qu'un outil MCP actuel (§3.2). Le Code Mode n'ajoute aucun droit.
+
+Le texte d'un mail ou d'une page reste aussi dans le bac à sable. Le modèle voit seulement ce que le script imprime. Le Code Mode réduit donc aussi la surface d'injection.
+
+### 8.4 Exigences
+
+1. Le coût de `tools/list` doit rester fixe quand le spec grandit.
+2. `search` doit rendre seulement des opérations de `EXPOSED` que l'appelant peut appeler.
+3. `execute` doit refuser un `operationId` hors de `EXPOSED`, avec un code machine et `args`.
+4. Chaque appel interne doit passer par le rejeu de §3.2 : mêmes extracteurs, IAM, gardes et 409 que l'UI (R1, R2).
+5. Chaque réponse d'un appel interne doit être masquée par `REDACTED` avant que le script la reçoive (R4, R16).
+6. Le bac à sable ne doit avoir ni réseau, ni environnement, ni fichier, ni horloge précise (R5, R6, R8).
+7. Un script doit avoir des limites : durée, mémoire, nombre d'appels internes, taille de sortie. Une limite atteinte arrête le script avec un code.
+8. Chaque appel interne doit être journalisé et visible par la personne. La trace donne l'`operationId`, le statut et le lien de l'objet.
+9. Après une lecture de contenu externe, un script contaminé doit retenir ses écritures, comme un tour contaminé (`ai-assistant.md` §2.2).
+10. Une écriture d'un script doit porter la version lue, comme une écriture de l'assistant (`expected_version`).
+11. Une écriture d'un script doit passer par la porte de D563, une écriture à la fois.
+12. Aucune action physique, ni deploy, stop ou suppression ne doit être accessible au script. La table d'exposition reste la frontière (exigence 16).
+13. Le Code Mode doit marcher avec tout fournisseur LLM (D119), sans fonction propre à un fournisseur.
+
+### 8.5 Décisions
+
+Toutes ces décisions sont proposées le 2026-12-25. Shan ne les a pas encore tranchées.
+
+| Dn | Décision |
+|---|---|
+| D1526 | Proposée : le MCP garde son transport et son OAuth. Sa surface devient deux outils, `search` et `execute`. |
+| D1527 | Proposée : `execute` lance un script JavaScript dans un processus isolé, avec rquickjs comme les fonctions, et `pnex.call` pour seule sortie. |
+| D1528 | Proposée : la surface du script est `EXPOSED`. `EXCLUDED` reste inaccessible, et `REDACTED` masque chaque réponse interne. |
+| D1529 | Proposée : chaque appel interne est journalisé, et la trace revient avec la sortie du script. |
+| D1530 | Proposée : la table d'exposition marque les opérations qui rendent un contenu externe. Ce marqueur remplace la liste de noms `UNTRUSTED_TOOLS`. |
+| D1531 | Proposée : l'assistant intégré utilise le même `search` et le même `execute`. Ses outils écrits à la main deviennent des opérations du spec. |
+| D1532 | Proposée : `search` cherche dans le texte des signatures (résumé, description, tags), sans script. |
+| D1533 | Proposée : le Code Mode remplace D1156 (`?set=`) et la liste d'un outil par opération. |
+
+### 8.6 Interfaces
+
+- Route : `POST /api/v1/mcp`, sans changement. `tools/list` rend `search` et `execute`. Les prompts (D1157, D1174) restent.
+- `search` : `{ "query": "<texte>", "limit": 10 }` → signatures TypeScript des opérations trouvées.
+- `execute` : `{ "script": "<JavaScript>", "org": <id optionnel> }` → `{ "output": …, "trace": [{ "operation", "status", "link" }] }`.
+- Dans le script :
+
+```js
+const page = await pnex.call("ontology_query", { body: { type_key: "case", limit: 200 } });
+const open = page.results.filter((c) => c.properties.status === "open");
+console.log(open.length, open.slice(0, 3).map((c) => c.title));
+```
+
+### 8.7 Reste à faire
+
+À corriger avant de coder :
+1. Mesurer une session pnex-sales qui a débordé : quelle part vient des définitions, et quelle part des résultats.
+2. Traiter la dette de l'audit : 28 constats ouverts au tableau « Suivi » de `audit-2026-12-23.md`. Au-dessus de 5 constats ouverts, la règle demande de les traiter d'abord. Shan décide.
+3. Relire les résumés et descriptions du spec. `search` en dépend. Ce point continue le travail P2.45 de §7.
+4. Faire l'inventaire des outils de l'assistant (`services/ai/*_tools.rs`) : opération du spec équivalente, ou route à créer. Exemples sans route probable : `validate_flow_graph`, `search_knowledge`, `describe_node_types`.
+5. Ajouter dans `exposure.rs` le marqueur « contenu externe » par opération, et le tester contre `UNTRUSTED_TOOLS`.
+6. Faire l'inventaire des routes `PATCH` et `PUT` sans version attendue. L'exigence 10 en a besoin.
+7. Donner à chaque opération une trace et un lien générique. Aujourd'hui, la clé `ai-trace-*` est écrite par outil.
+8. Choisir le processus du bac à sable. rquickjs vit dans `pnex-flow-runtime`, pas dans le backend.
+9. Générer les signatures TypeScript du spec. Le SDK TS de `task sdk` peut servir de base.
+10. Inscrire `search` et `execute` dans `iam.rs` et `exposure.rs`, et ajouter la ligne de D563 pour une écriture par script.
+11. Changer l'URL du connecteur de pnex-sales (`?set=records`) quand D1533 est livrée.
+
+Questions ouvertes pour Shan :
+- Faut-il garder la liste d'un outil par opération comme repli pour les modèles faibles ? La proposition D1533 dit non.
+- JavaScript ou Starlark dans le bac à sable ? La proposition D1527 dit JavaScript, que les LLM écrivent mieux.
+- `search` par texte (D1532) ou par script, comme Cloudflare ?
+- Un script qui fait 50 écritures donne-t-il 50 propositions, ou une demande groupée comme `apply` (D1355) ?
