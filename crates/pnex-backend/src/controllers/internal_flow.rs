@@ -169,6 +169,20 @@ async fn fenced(ctx: &AppContext, headers: &HeaderMap, org_id: i64) -> Option<Re
     )
 }
 
+/// Fencing of an ontology node call. A trial (D1449) runs in the server's own runtime, outside
+/// every worker, so it carries no fence: its trial id, which the trial service checks running
+/// for this org and flow, proves the org instead.
+async fn fenced_node(
+    ctx: &AppContext,
+    headers: &HeaderMap,
+    node: &pnex_core::ontology::flow::FlowNodeRef,
+) -> Option<Response> {
+    if node.trial_id.is_some() {
+        return None;
+    }
+    fenced(ctx, headers, node.org_id).await
+}
+
 #[derive(Debug, Deserialize)]
 pub struct SecretQuery {
     pub org_id: i64,
@@ -881,7 +895,7 @@ async fn flow_ontology_query(
     if !flow_token_ok(&ctx, &headers) {
         return Ok(StatusCode::UNAUTHORIZED.into_response());
     }
-    if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
+    if let Some(r) = fenced_node(&ctx, &headers, &req.node).await {
         return Ok(r);
     }
     let r = match req.node.trial_id {
@@ -899,7 +913,7 @@ async fn flow_ontology_aggregate(
     if !flow_token_ok(&ctx, &headers) {
         return Ok(StatusCode::UNAUTHORIZED.into_response());
     }
-    if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
+    if let Some(r) = fenced_node(&ctx, &headers, &req.node).await {
         return Ok(r);
     }
     let r = match req.node.trial_id {
@@ -1087,7 +1101,7 @@ async fn flow_ontology_upsert(
     if !flow_token_ok(&ctx, &headers) {
         return Ok(StatusCode::UNAUTHORIZED.into_response());
     }
-    if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
+    if let Some(r) = fenced_node(&ctx, &headers, &req.node).await {
         return Ok(r);
     }
     let r = match req.node.trial_id {
@@ -1338,7 +1352,7 @@ async fn flow_ontology_link(
     if !flow_token_ok(&ctx, &headers) {
         return Ok(StatusCode::UNAUTHORIZED.into_response());
     }
-    if let Some(r) = fenced(&ctx, &headers, req.node.org_id).await {
+    if let Some(r) = fenced_node(&ctx, &headers, &req.node).await {
         return Ok(r);
     }
     let r = match req.node.trial_id {

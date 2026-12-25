@@ -878,6 +878,10 @@ async fn a_flow_trial_writes_in_its_scenario_only() {
             "to_types": ["test_note"], "attributes": [] });
         assert_eq!(go("POST", "/api/v1/ontology/link-types", Some(noted)).await.0, 201);
         unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_TOKEN", "tok-trial-1") };
+        // On a cluster a worker is registered; the trial runs outside it, with no fence.
+        pnex_backend::services::flow_cluster::store::register_worker(&db, "trial-pod", 1, "", 0)
+            .await
+            .unwrap();
         let graph = json!({ "nodes": [
             { "id": "t", "kind": "ontology_trigger", "config": { "object_type": "test_order" } },
             { "id": "u1", "kind": "object_upsert", "config": { "object_type": "test_order", "key": "id" } },
@@ -963,6 +967,13 @@ async fn a_flow_trial_writes_in_its_scenario_only() {
             .unwrap();
         let again = json!({ "node": node("u2"), "properties": { "code": "N2" } });
         assert_eq!(post("upsert", again).await.0, 403);
+        // Without a trial, an unfenced call is still refused while a worker is registered.
+        let plain = json!({ "node": { "org_id": o.id, "flow_id": flow.id, "version": 1,
+            "node_id": "u2" }, "properties": { "code": "N3" } });
+        assert_eq!(post("upsert", plain).await.0, 409);
+        sea_orm::ConnectionTrait::execute_unprepared(&db, "DELETE FROM flow_workers WHERE id = 'trial-pod'")
+            .await
+            .unwrap();
 
         // Through the API: the trial answers at once with the nodes it blocks.
         let base = format!("/api/v1/ontology/scenarios/{scenario}");

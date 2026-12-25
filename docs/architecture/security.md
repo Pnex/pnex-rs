@@ -388,6 +388,7 @@ Détail et correctifs dans `docs/journal/audit-2026-11-06.md` (référence entre
 | SEC-156 | MEDIUM | Un run sous compte de service déplaçait un lien identifié par un outil externe sans proposition | R2 | corrigé 2026-12-23, avant toute version livrée ; test `flow_api.rs` |
 | SEC-157 | MEDIUM | L'outil `get_object` de l'assistant et des agents lisait par son id un objet hors des lignes de son lecteur, avec les liens vers ces objets | R2 | corrigé 2026-12-23, avant toute version livrée ; test `internal_agents.rs` |
 | SEC-158 | MEDIUM | Un run d'agent lancé par un membre gardait tous les droits de l'agent, au-delà de ceux du membre (D757 promettait l'intersection) | R2 | corrigé 2026-12-24 ; présent dans les versions livrées jusqu'à `v0.4.0-beta.2` ; test `internal_agents.rs` |
+| SEC-159 | LOW | Exception au fence (SEC-101) : un appel d'ontologie d'un essai de flow (D1449) n'a pas de fence, car le serveur lance l'essai hors des workers. Sans cette exception, toute écriture d'essai était refusée (`fenced`) sur un cluster | R7, SEC-101 | accepté 2026-12-25 : seules les routes query, aggregate, upsert et link l'acceptent, et seulement avec un `trial_id` d'un essai en cours de la même org et du même flow. Cet id est un UUID que seul le fichier du runtime de l'essai porte. Test `action_writes.rs` : sans `trial_id`, le même appel reste refusé |
 
 ## 8. Profils de sécurité
 

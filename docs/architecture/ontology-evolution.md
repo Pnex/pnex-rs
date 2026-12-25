@@ -396,7 +396,7 @@ Choix de Shan (2026-12-23) :
 - Choix de Shan (2026-12-24) : une lecture du flow pendant l'essai voit l'état du scénario, avec ses étapes déjà jouées.
 - Choix de Shan (2026-12-24) : l'assistant peut déposer en brouillon le changement d'un flow déployé. Le brouillon ne touche pas le flow déployé, et la fusion ne déploie rien.
 
-État : codé (2026-12-23), sauf l'essai d'un flow. La table `branches` porte la branche. Chaque changement est une proposition `branch_change` de la branche, `draft` tant qu'elle est ouverte.
+État : codé (2026-12-23), l'essai d'un flow le 2026-12-24. La table `branches` porte la branche. Chaque changement est une proposition `branch_change` de la branche, `draft` tant qu'elle est ouverte.
 
 - Un changement porte le corps de la route qui écrit la définition, sans `expected_version`. Un type ou un type de lien absent est créé. Un flow ou une application doit déjà exister.
 - Chaque lecture rejoue les changements dans une transaction annulée, par les écritures et les contrôles des routes. Le journal des objets ne reçoit rien.
@@ -428,6 +428,7 @@ sequenceDiagram
 - Le serveur lance lui-même le runtime en mode `--flow`, comme pour l'essai d'une fonction. Le runtime ne reçoit pas de nouveau mode.
 - La liste blanche est une correspondance exhaustive sur `FlowNodeKind` (`pnex_core::flow::trial`). Un nouveau genre de nœud ne compile pas tant qu'il n'est pas classé.
 - Un essai est une ligne de `flow_trials` : l'org, le scénario, le graphe d'essai, les nœuds bloqués et l'état. Un nœud d'essai porte `trial_id` dans `FlowNodeRef`, et le serveur lit sa configuration dans cette ligne, jamais dans la version déployée.
+- Le runtime d'un essai tourne hors des workers du cluster : ses appels n'ont pas de fence. Pour un appel qui porte `trial_id`, l'essai en cours de la même org et du même flow prouve l'org à la place du fence (SEC-159).
 - Lots : 1, le graphe d'essai, le lancement et les nœuds bloqués. 2, les étapes `flow_write`, leur rejeu, leur fusion et les lectures dans l'état du scénario. 3, l'écran et le guide.
 
 État de l'essai : lots 1, 2 et 3 codés (2026-12-24). La route est `POST /api/v1/ontology/scenarios/{id}/flow-trials`, hors du MCP (D144).
