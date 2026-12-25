@@ -316,6 +316,35 @@ pub(crate) fn each_file(
     Ok(())
 }
 
+/// The files under `prefix` of the first branch of a bundle, with the commit read:
+/// what the hub of kits holds (hub.md D1517). Past `max` bytes of files, it fails.
+pub fn files_under(
+    bundle: bytes::Bytes,
+    prefix: &str,
+    max: u64,
+) -> Result<(String, Vec<(String, Vec<u8>)>), Failure> {
+    let (heads, repo) = open(&bundle)?;
+    let (Some(mut repo), Some(first)) = (repo, heads.first().cloned()) else {
+        return Ok((String::new(), Vec::new()));
+    };
+    let (mut files, mut held) = (Vec::new(), 0u64);
+    each_file(&mut repo, &[first.clone()], &mut |at, content| {
+        let Content::Bytes(b) = content else {
+            return Ok(());
+        };
+        if !at.path.starts_with(prefix) {
+            return Ok(());
+        }
+        held += b.len() as u64;
+        if held > max {
+            return Err(fail("too_large", json!({ "max": max })));
+        }
+        files.push((at.path.to_string(), b));
+        Ok(())
+    })?;
+    Ok((first.1.to_string(), files))
+}
+
 fn branch_of(head: &str) -> &str {
     head.strip_prefix("refs/heads/")
         .or_else(|| head.strip_prefix("refs/tags/"))
@@ -635,6 +664,30 @@ mod tests {
         };
         crate::read(&r, &cols, file, None, &mut emit)?;
         Ok(out)
+    }
+
+    #[test]
+    fn files_under_keeps_one_folder_of_the_first_branch() {
+        let top = tempfile::tempdir().unwrap();
+        let dir = top.path().join("repo");
+        std::fs::create_dir_all(dir.join("kits/cold-room")).unwrap();
+        git(&dir, &["init", "-q", "-b", "main"]);
+        std::fs::write(dir.join("kits/cold-room/kit.yaml"), "kind: Kit\n").unwrap();
+        std::fs::write(dir.join("README.md"), "hub\n").unwrap();
+        git(&dir, &["add", "."]);
+        git(&dir, &["commit", "-qm", "start"]);
+        let head = git(&dir, &["rev-parse", "HEAD"]);
+        let file = bundle(&dir, &["main"]);
+        let (commit, files) = files_under(file.clone(), "kits/", 1024).unwrap();
+        assert_eq!(commit, head);
+        assert_eq!(
+            files,
+            vec![(
+                "kits/cold-room/kit.yaml".to_string(),
+                b"kind: Kit\n".to_vec()
+            )]
+        );
+        assert!(files_under(file, "kits/", 4).is_err(), "past its max");
     }
 
     #[test]

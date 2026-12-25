@@ -60,6 +60,11 @@ static CONTRACT: LazyLock<Contract> = LazyLock::new(|| {
     Contract::new(serde_json::from_str(&crate::openapi::spec_json()).expect("spec parses"))
 });
 
+/// The contract the engine reads the routes from.
+pub fn contract() -> &'static Contract {
+    &CONTRACT
+}
+
 /// A route that refused, as it answered.
 #[derive(Debug)]
 pub struct Refused {

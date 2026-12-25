@@ -68,6 +68,7 @@ pub mod functions;
 pub mod geo;
 pub mod governance;
 pub mod hooks;
+pub mod hub;
 /// Authorization engine and action registry checks (iam.md D285–D299).
 pub mod iam;
 pub mod image_registries;

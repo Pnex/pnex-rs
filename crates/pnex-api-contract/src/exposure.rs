@@ -470,6 +470,9 @@ pub const EXPOSED: &[&str] = &[
     "instructions_versions_get",
     "instructions_diff",
     "instructions_stats",
+    // The catalogue of the hub: reading it is no act; installing stays a person's (D1519).
+    "kits_list",
+    "kits_get",
     "instructions_uses",
     "instructions_create",
     "instructions_update",
@@ -947,6 +950,8 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "platform: instance administration stays in the UI",
         &[
+            "system_hub_get",
+            "system_hub_set",
             "system_agent_limits_set",
             "system_mail_get",
             "system_mail_set",

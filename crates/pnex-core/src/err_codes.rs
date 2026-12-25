@@ -247,6 +247,12 @@ pub const SECRET_NAME_TAKEN: &str = "secret-name-taken";
 pub const SECRET_WRITE_FORBIDDEN: &str = "secret-write-forbidden";
 /// 404 of `GET /manifests/{kind}/{name}`: no such object, or a pack or PneX manages it.
 pub const MANIFEST_NONE: &str = "manifest-none";
+/// The platform turned the hub of kits off (hub.md D1520).
+pub const KIT_HUB_OFF: &str = "kit-hub-off";
+/// The hub of kits did not answer, or answered something unreadable.
+pub const KIT_HUB_UNREACHABLE: &str = "kit-hub-unreachable";
+/// No kit of this name in the hub.
+pub const KIT_NONE: &str = "kit-none";
 /// 413 of the same route: too much to read for one manifest.
 pub const MANIFEST_TOO_LARGE: &str = "manifest-too-large";
 /// Launches of `apply` by a machine (api.md D1355). Args of the first two: `detail`.
@@ -2101,6 +2107,9 @@ pub const ALL: &[&str] = &[
     SECRET_NAME_TAKEN,
     SECRET_WRITE_FORBIDDEN,
     MANIFEST_NONE,
+    KIT_HUB_OFF,
+    KIT_HUB_UNREACHABLE,
+    KIT_NONE,
     MANIFEST_TOO_LARGE,
     MANIFEST_INVALID,
     MANIFEST_APPLY_FAILED,

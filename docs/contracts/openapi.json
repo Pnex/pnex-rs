@@ -15677,6 +15677,55 @@
         },
         "type": "object"
       },
+      "HubSource": {
+        "description": "Where the server reads the hub (`GET /api/v1/system/hub`).",
+        "properties": {
+          "set": {
+            "description": "Set on the System page; `false`: the deployment default (`PNEX_HUB_URL`).",
+            "type": "boolean"
+          },
+          "token_set": {
+            "description": "A token is in the platform's vault for it. Its value is never given.",
+            "type": "boolean"
+          },
+          "url": {
+            "description": "The HTTPS address of its Git repository; `null`: the hub is off.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "set",
+          "token_set"
+        ],
+        "type": "object"
+      },
+      "HubSourceUpdate": {
+        "description": "A new source of the hub (`PUT /api/v1/system/hub`).",
+        "properties": {
+          "remove_token": {
+            "description": "Removes the token held.",
+            "type": "boolean"
+          },
+          "token": {
+            "description": "A new token, kept in the platform's vault; absent keeps the one held.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "description": "HTTPS address of a Git repository; `null` or empty turns the hub off.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "Hunk": {
         "description": "One change: paragraphs `from` (index in the old text) and `to` (index\nin the new one), with their text.",
         "properties": {
@@ -16762,6 +16811,250 @@
           "main"
         ],
         "type": "string"
+      },
+      "KitDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/KitSummary"
+          },
+          {
+            "properties": {
+              "connectors": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "needs": {
+                "items": {
+                  "$ref": "#/components/schemas/KitNeed"
+                },
+                "type": "array"
+              },
+              "objects": {
+                "items": {
+                  "$ref": "#/components/schemas/KitObject"
+                },
+                "type": "array"
+              },
+              "packs": {
+                "items": {
+                  "$ref": "#/components/schemas/KitPack"
+                },
+                "type": "array"
+              },
+              "params": {
+                "items": {
+                  "$ref": "#/components/schemas/KitParam"
+                },
+                "type": "array"
+              },
+              "readme": {
+                "description": "Its README, Markdown written by its author.",
+                "type": "string"
+              },
+              "slots": {
+                "items": {
+                  "$ref": "#/components/schemas/KitSlot"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "readme",
+              "objects",
+              "slots",
+              "params",
+              "needs",
+              "packs",
+              "connectors"
+            ],
+            "type": "object"
+          }
+        ],
+        "description": "A kit with what installing it writes and reads (`GET /api/v1/kits/{name}`)."
+      },
+      "KitNeed": {
+        "description": "A secret the kit reads: it must be in the vault of the org, under its name.",
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "present": {
+            "description": "The vault of the org holds a secret of this name.",
+            "type": "boolean"
+          },
+          "secret": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "secret",
+          "present"
+        ],
+        "type": "object"
+      },
+      "KitObject": {
+        "description": "An object a kit writes.",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ],
+        "type": "object"
+      },
+      "KitPack": {
+        "description": "A pack of the ontology the kit needs.",
+        "properties": {
+          "fits": {
+            "description": "That version is in the range.",
+            "type": "boolean"
+          },
+          "installed": {
+            "description": "The version installed in the org, if any.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "wanted": {
+            "description": "The range it needs.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "wanted",
+          "fits"
+        ],
+        "type": "object"
+      },
+      "KitParam": {
+        "properties": {
+          "default": {},
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "default"
+        ],
+        "type": "object"
+      },
+      "KitSlot": {
+        "description": "What the org binds a slot to.",
+        "properties": {
+          "choices": {
+            "description": "The names of the objects of this kind the caller reads.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "choices"
+        ],
+        "type": "object"
+      },
+      "KitSummary": {
+        "description": "A kit of the catalogue (`GET /api/v1/kits`).",
+        "properties": {
+          "commit": {
+            "description": "The commit of the hub it was read from.",
+            "type": "string"
+          },
+          "description": {
+            "description": "The first line of its README that is not a title.",
+            "type": "string"
+          },
+          "fits": {
+            "description": "This server's version is in that range.",
+            "type": "boolean"
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "maturity": {
+            "description": "`draft`, `deployed` or `verified`.",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "objects": {
+            "description": "Its manifests.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "pnex": {
+            "description": "The range of PNeX versions it installs on.",
+            "type": "string"
+          },
+          "process": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sector": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "maturity",
+          "description",
+          "pnex",
+          "fits",
+          "objects",
+          "commit"
+        ],
+        "type": "object"
       },
       "LabAnnotationsInput": {
         "description": "`PUT /api/v1/lab/images/{id}/annotations`.",
@@ -28738,6 +29031,42 @@
             "description": "Items of this page.",
             "items": {
               "$ref": "#/components/schemas/InstructionVersion"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_KitSummary": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/KitSummary"
             },
             "type": "array"
           }
@@ -85952,6 +86281,193 @@
         ]
       }
     },
+    "/api/v1/kits": {
+      "get": {
+        "description": "The kits of the last commit of the hub, each checked as `pnex kit check` does; a folder that is no kit is left out. The hub is read only here and when a kit is opened, within 10 seconds, then kept 5 minutes (1 minute after a failure). 503 `kit-hub-off` when the platform turned it off, `kit-hub-unreachable` when it did not answer: nothing else of PNeX depends on it. Permission: kits:read.",
+        "operationId": "kits_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_KitSummary"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `kits:read`): the caller's role does not grant it"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`kit-hub-off` or `kit-hub-unreachable`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the kits of the hub",
+        "tags": [
+          "kits"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/kits/{name}": {
+      "get": {
+        "description": "The kit, its README, the objects it writes, and what it reads of the org: for each slot the names of the objects of its kind the caller reads, each secret it needs and whether the vault holds it, each pack and the version installed. Read with the caller's rights. 404 `kit-none`, 503 as for the list. Permission: kits:read.",
+        "operationId": "kits_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "`metadata.name` of the kit",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organisation that would install it",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `kits:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`kit-none`"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`kit-hub-off` or `kit-hub-unreachable`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read a kit of the hub before installing it",
+        "tags": [
+          "kits"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
     "/api/v1/lab/images/{id}": {
       "delete": {
         "description": "Removes the image and its annotations from the project; the media stays in the library. Owner, admin or member.",
@@ -124512,6 +125028,119 @@
           }
         ],
         "summary": "Set the global limits of hosted agents",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/v1/system/hub": {
+      "get": {
+        "description": "Platform admin only. The HTTPS address of the Git repository of the hub, or `null` when it is off; whether it was set here or comes from the deployment (`PNEX_HUB_URL`, empty for none, unset for the public hub); whether a token is held. The token is never given.",
+        "operationId": "system_hub_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HubSource"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`platform-admin-required`: not a platform admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read where the hub of kits is read",
+        "tags": [
+          "system"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "put": {
+        "description": "Platform admin only. `url`: the HTTPS address of a Git repository, the public hub or an internal one; `null` or empty turns the hub off, for an install with no way out. `token`: kept in the platform's vault, sent as the password of the user `git`; `remove_token` removes it. The next read uses the new source. 400 `url` `field-invalid`: not HTTPS, no repository path, or a user name in it.",
+        "operationId": "system_hub_set",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HubSourceUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HubSource"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`url`: `field-invalid`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`platform-admin-required`: not a platform admin"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set where the hub of kits is read, or turn it off",
         "tags": [
           "system"
         ]

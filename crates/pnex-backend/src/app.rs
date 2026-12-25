@@ -114,6 +114,7 @@ pub fn app_routes() -> AppRoutes {
         .add_route(controllers::detection_rules::routes())
         .add_route(controllers::object_sets::routes())
         .add_route(controllers::processes::routes())
+        .add_route(controllers::kits::routes())
         .add_route(controllers::scenarios::routes())
         .add_route(controllers::branches::routes())
         .add_route(controllers::row_policies::routes())

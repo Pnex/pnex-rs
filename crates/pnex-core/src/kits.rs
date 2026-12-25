@@ -1,0 +1,120 @@
+//! Kits of the hub as the API gives them (hub.md §3.7, §3.8, D1517–D1520).
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+/// A kit of the catalogue (`GET /api/v1/kits`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct KitSummary {
+    pub name: String,
+    pub version: String,
+    /// `draft`, `deployed` or `verified`.
+    pub maturity: String,
+    pub sector: Option<String>,
+    pub process: Option<String>,
+    pub license: Option<String>,
+    /// The first line of its README that is not a title.
+    pub description: String,
+    /// The range of PNeX versions it installs on.
+    pub pnex: String,
+    /// This server's version is in that range.
+    pub fits: bool,
+    /// Its manifests.
+    pub objects: usize,
+    /// The commit of the hub it was read from.
+    pub commit: String,
+}
+
+/// An object a kit writes.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct KitObject {
+    pub kind: String,
+    pub name: String,
+}
+
+/// What the org binds a slot to.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct KitSlot {
+    pub name: String,
+    pub kind: String,
+    pub description: Option<String>,
+    /// The names of the objects of this kind the caller reads.
+    pub choices: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct KitParam {
+    pub name: String,
+    pub default: Value,
+    pub description: Option<String>,
+}
+
+/// A secret the kit reads: it must be in the vault of the org, under its name.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct KitNeed {
+    pub secret: String,
+    pub description: Option<String>,
+    /// The vault of the org holds a secret of this name.
+    pub present: bool,
+}
+
+/// A pack of the ontology the kit needs.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct KitPack {
+    pub key: String,
+    /// The range it needs.
+    pub wanted: String,
+    /// The version installed in the org, if any.
+    pub installed: Option<String>,
+    /// That version is in the range.
+    pub fits: bool,
+}
+
+/// A kit with what installing it writes and reads (`GET /api/v1/kits/{name}`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct KitDetail {
+    #[serde(flatten)]
+    pub summary: KitSummary,
+    /// Its README, Markdown written by its author.
+    pub readme: String,
+    pub objects: Vec<KitObject>,
+    pub slots: Vec<KitSlot>,
+    pub params: Vec<KitParam>,
+    pub needs: Vec<KitNeed>,
+    pub packs: Vec<KitPack>,
+    pub connectors: Vec<String>,
+}
+
+/// Where the server reads the hub (`GET /api/v1/system/hub`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct HubSource {
+    /// The HTTPS address of its Git repository; `null`: the hub is off.
+    pub url: Option<String>,
+    /// Set on the System page; `false`: the deployment default (`PNEX_HUB_URL`).
+    pub set: bool,
+    /// A token is in the platform's vault for it. Its value is never given.
+    pub token_set: bool,
+}
+
+/// A new source of the hub (`PUT /api/v1/system/hub`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct HubSourceUpdate {
+    /// HTTPS address of a Git repository; `null` or empty turns the hub off.
+    #[serde(default)]
+    pub url: Option<String>,
+    /// A new token, kept in the platform's vault; absent keeps the one held.
+    #[serde(default)]
+    pub token: Option<String>,
+    /// Removes the token held.
+    #[serde(default)]
+    pub remove_token: bool,
+}

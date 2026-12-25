@@ -812,3 +812,80 @@ async fn system_mail_is_a_platform_channel_with_vaulted_secrets() {
     })
     .await;
 }
+
+/// The hub of kits (hub.md D1520): a platform admin turns it off or points it elsewhere,
+/// and a hub that is off or does not answer only changes the Kits page.
+#[tokio::test]
+#[serial]
+async fn the_hub_of_kits_can_be_turned_off_and_never_blocks() {
+    with_app(|server, ctx, alice, bob| async move {
+        let (alice_id, alice_org, _) = provision(&server, &alice).await;
+        let (_, _, _) = provision(&server, &bob).await;
+        make_platform_admin(&ctx.db, alice_id).await;
+        let put = |token: &str, body: serde_json::Value| {
+            server
+                .put("/api/v1/system/hub")
+                .add_header("Authorization", bearer(token))
+                .json(&body)
+        };
+        let kits = || {
+            server
+                .get("/api/v1/kits")
+                .add_header("Authorization", bearer(&alice))
+                .add_header("X-Org-Id", alice_org.to_string())
+        };
+
+        let res = put(&bob, serde_json::json!({ "url": null })).await;
+        assert_eq!(res.status_code(), 403, "only a platform admin");
+        let res = server
+            .get("/api/v1/system/hub")
+            .add_header("Authorization", bearer(&alice))
+            .await;
+        assert_eq!(res.status_code(), 200);
+        assert_eq!(res.json::<serde_json::Value>()["set"], false);
+
+        for wrong in ["http://git.example.com/ops/hub", "https://git.example.com/"] {
+            let res = put(&alice, serde_json::json!({ "url": wrong })).await;
+            assert_eq!(res.status_code(), 400, "{wrong}");
+            assert!(res.text().contains("field-invalid"), "{}", res.text());
+        }
+
+        let res = put(&alice, serde_json::json!({ "url": "" })).await;
+        assert_eq!(res.status_code(), 200);
+        let v: serde_json::Value = res.json();
+        assert_eq!(
+            (v["url"].clone(), v["set"].clone()),
+            (serde_json::Value::Null, true.into())
+        );
+        let res = kits().await;
+        assert_eq!(res.status_code(), 503);
+        assert!(res.text().contains("kit-hub-off"), "{}", res.text());
+
+        // Refused by the egress guard at once: the page says the hub does not answer.
+        let res = put(
+            &alice,
+            serde_json::json!({ "url": "https://127.0.0.1/ops/hub", "token": "t0ken" }),
+        )
+        .await;
+        assert_eq!(res.status_code(), 200);
+        let v: serde_json::Value = res.json();
+        assert_eq!(v["token_set"], true);
+        assert!(!res.text().contains("t0ken"), "the token is never given");
+        let res = kits().await;
+        assert_eq!(res.status_code(), 503);
+        assert!(res.text().contains("kit-hub-unreachable"), "{}", res.text());
+        let res = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", bearer(&alice))
+            .await;
+        assert_eq!(res.status_code(), 200, "the rest works");
+
+        let res = put(
+            &alice,
+            serde_json::json!({ "url": "https://127.0.0.1/ops/hub", "remove_token": true }),
+        )
+        .await;
+        assert_eq!(res.json::<serde_json::Value>()["token_set"], false);
+    })
+    .await;
+}

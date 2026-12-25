@@ -107,6 +107,7 @@ pub fn spec() -> utoipa::openapi::OpenApi {
         controllers::detection_rules::openapi(),
         controllers::object_sets::openapi(),
         controllers::processes::openapi(),
+        controllers::kits::openapi(),
         controllers::scenarios::openapi(),
         controllers::branches::openapi(),
         controllers::row_policies::openapi(),

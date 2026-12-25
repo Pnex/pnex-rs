@@ -279,9 +279,9 @@ async fn history(
     repo: &Repository<'_>,
     contents: bool,
     cap: u64,
-    zone: &Zone,
+    zone: Option<&Zone>,
 ) -> Result<Blob, Failure> {
-    let mut out = Collector::new(Some(zone), "connector", cap);
+    let mut out = Collector::new(zone, "connector", cap);
     let mut header = String::from("# v2 git bundle\n");
     for (name, id) in &repo.heads {
         header += &format!("{id} {name}\n");
@@ -329,6 +329,23 @@ async fn history(
     }
 }
 
+/// The last commit of the default branch of `path`, with its files, as a bundle in
+/// memory (the hub of kits, hub.md D1517). `cap`: bytes of the bundle.
+pub(crate) async fn last_commit(
+    t: &mut RestTarget,
+    path: &str,
+    cap: u64,
+) -> Result<Bytes, Failure> {
+    let q = GitQuery {
+        repositories: Vec::new(),
+        refs: Vec::new(),
+        latest_tag: None,
+        contents: true,
+    };
+    let repo = look(t, path, &q).await?;
+    history(t, &repo, true, cap, None).await?.bytes(cap)
+}
+
 fn print(text: &str) -> String {
     hex::encode(&Sha256::digest(text)[..16])
 }
@@ -374,7 +391,7 @@ pub(super) async fn read(
             if same(i + 1) {
                 continue;
             }
-            let file = history(t, repo, q.contents, cap, zone).await?;
+            let file = history(t, repo, q.contents, cap, Some(zone)).await?;
             out.push((repo_name(repo.path).to_string(), file));
         }
     }

@@ -865,6 +865,55 @@ impl RestTarget {
         })
     }
 
+    /// A git repository by its HTTPS clone address, set by a platform admin (the hub
+    /// of kits, hub.md D1520), with the path of the repository on its server. The
+    /// egress rule of the process decides at each resolution; no redirect is followed.
+    pub(crate) fn git_url(url: &str, secret: Option<String>) -> Result<(Self, String), Refusal> {
+        let url = reqwest::Url::parse(url).map_err(|_| err_codes::CONNECTOR_HOST_REFUSED)?;
+        let path = url.path().trim_matches('/').to_string();
+        if url.scheme() != "https"
+            || path.is_empty()
+            || pnex_core::egress::check_url(&url).is_some()
+        {
+            return Err(err_codes::CONNECTOR_HOST_REFUSED);
+        }
+        let mut base = url.clone();
+        base.set_path("/");
+        base.set_query(None);
+        let headers = [
+            ("git-protocol", "version=2"),
+            ("content-type", "application/x-git-upload-pack-request"),
+        ];
+        let settings = RestSettings {
+            base_path: "/".into(),
+            auth: match secret {
+                Some(_) => RestAuth::Basic,
+                None => RestAuth::None,
+            },
+            headers: headers.map(|(k, v)| (k.into(), v.into())).into(),
+            ..Default::default()
+        };
+        let client = pnex_core::egress::guarded(reqwest::Client::builder())
+            .redirect(reqwest::redirect::Policy::none())
+            .connect_timeout(CONNECT_TIMEOUT)
+            .timeout(REST_TIMEOUT)
+            .user_agent("pnex-hub")
+            .build()
+            .map_err(|_| err_codes::CONNECTOR_UNREACHABLE)?;
+        let target = Self {
+            client,
+            base,
+            settings,
+            username: "git".into(),
+            secret,
+            token: None,
+            text: false,
+            timeout: REST_TIMEOUT,
+            pace: None,
+        };
+        Ok((target, path))
+    }
+
     /// The base URL followed by `path` (already checked by `RestQuery::check`).
     pub(crate) fn url(&self, path: &str) -> reqwest::Url {
         let mut url = self.base.clone();

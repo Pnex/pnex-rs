@@ -54,6 +54,7 @@ pub mod image_registries;
 pub mod internal_flow;
 /// Internal websocket delivery endpoint (flow runtime / loopback).
 pub mod internal_notify;
+pub mod kits;
 /// Time ranges (media.md D169).
 pub mod lab;
 pub mod lineage;

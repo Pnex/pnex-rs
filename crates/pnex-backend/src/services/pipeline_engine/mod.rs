@@ -9,7 +9,7 @@ pub mod board;
 pub mod concurrency;
 pub mod connector;
 pub mod flow_ask;
-mod git;
+pub(crate) mod git;
 pub mod observe;
 pub mod pace;
 pub mod raw;

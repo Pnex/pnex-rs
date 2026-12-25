@@ -27,6 +27,7 @@ use serde_json::{Map, Value};
 pub use archive::{unpack, Entry};
 pub use extract::{extract, latest};
 pub use formats::READ_MAX_BYTES;
+pub use git::files_under;
 pub use plan::{
     held, needs, output, parts, place, ExtractJob, File, Object, Part, ReadJob, Segment, UnpackJob,
     OUTPUT_BYTES,
