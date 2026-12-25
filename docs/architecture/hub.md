@@ -62,14 +62,13 @@ flowchart LR
   a[Org A] -->|pnex kit export| k[Dossier du kit]
   k -->|pnex kit check| k
   k -->|pnex kit publish| c[Clone du hub]
-  c -->|demande de fusion| hub[Tap]
-  hub -->|CI| idx[index.json + archives]
-  idx -->|egress R8| cat[Catalogue de l'org B]
+  c -->|demande de fusion| hub[Dépôt du hub]
+  hub -->|lecture Git, à la demande| cat[Page Kits de l'org B]
   k -->|pnex kit install| b[Objets de l'org B, non déployés]
-  cat -->|install| b
+  cat -->|Installer| b
 ```
 
-Les étapes « index » et « catalogue » ne sont pas codées (§7). Le hub public est le seul tap.
+La page « Kits » n'est pas codée (§7).
 
 ### 3.2 Export
 
@@ -136,6 +135,38 @@ Seuls `kit.yaml`, `README.md`, les manifestes de `objects/` et `media/` sont cop
 
 Une org pourra ajouter un tap dans l'interface ou par la CLI. Un tap suit la structure du hub et réutilise la CI publiée par PNeX. Cas d'usage : hub interne d'une org, hub d'un fabricant de cartes, fork communautaire. Le tap public sera actif par défaut, et une org pourra le couper (air-gap).
 
+### 3.7 Source du hub
+
+Un administrateur de la plateforme règle la source du hub sur la page Système. La source est l'une de ces deux valeurs :
+
+- L'URL HTTPS d'un dépôt Git : le hub public `https://github.com/Pnex/hub`, ou un dépôt interne. Un dépôt interne peut demander un jeton, rangé au coffre de la plateforme.
+- Aucune : le hub est coupé. La page « Kits » le dit, et `pnex kit install` depuis un dossier reste possible.
+
+Sans réglage, la source vient de `PNEX_HUB_URL` au déploiement. Une valeur vide coupe le hub : un environnement souverain démarre ainsi sans aucune sortie vers le hub.
+
+Le hub ne bloque jamais PNeX. Le serveur ne lit le dépôt qu'à l'ouverture de la page « Kits », jamais au démarrage. La lecture a un délai court et une taille maximale. Son résultat reste en cache quelques minutes. Si le dépôt ne répond pas, seule la page « Kits » le dit. Le reste de PNeX ne change pas.
+
+### 3.8 Catalogue et installation dans l'interface
+
+```mermaid
+sequenceDiagram
+  participant P as Personne
+  participant S as Serveur PNeX
+  participant H as Dépôt du hub
+  P->>S: ouvre la page Kits
+  S->>H: lecture Git, profondeur 1, kits/
+  H-->>S: fichiers du dernier commit
+  S-->>P: catalogue, avec le commit lu
+  P->>S: Installer, avec liaisons et paramètres
+  S->>S: contrôle, version, packs, rendu
+  S->>S: apply avec les droits de la personne
+  S-->>P: objets écrits, installation enregistrée
+```
+
+Le serveur lit le dépôt par le protocole Git version 2, en HTTPS, à la profondeur 1. Tout hôte Git convient (GitHub, GitLab, Gitea). Il garde les fichiers de `kits/` du dernier commit de la branche par défaut.
+
+L'installation refait le contrôle du §3.3 sur le kit du commit affiché. Elle écrit comme `pnex apply`, avec les droits de la personne (R1, R2). Chaque installation est enregistrée : kit, version, source, commit, personne, date, et les objets écrits (`kind`, nom). Cet enregistrement est l'`origin` des objets (D184). La page « Kits » liste les installations de l'org.
+
 ## 4. Exigences
 
 1. L'export doit convertir en slot chaque objet nommé hors du kit, et en besoin chaque secret.
@@ -145,11 +176,13 @@ Une org pourra ajouter un tap dans l'interface ou par la CLI. Un tap suit la str
 5. Installer un kit doit passer par les routes publiques, avec l'org prise du principal (R1, R2).
 6. L'installation doit refuser une version de PNeX hors de la plage du kit.
 7. L'installation doit refuser un pack absent ou hors de sa plage.
-8. L'installation par un catalogue doit vérifier le checksum SHA-256 de l'archive (P3).
+8. L'installation par la page « Kits » doit enregistrer le commit du hub qu'elle a lu (D1517).
 9. L'interface doit montrer avant l'installation ce que le kit crée et ce qu'il lit (P3).
-10. L'index doit passer par la garde de sortie (R8), avec un cache Valkey (P3).
+10. La lecture du hub doit passer par la garde de sortie (R8), avec un délai, une taille maximale et un cache.
 11. Chaque geste utilisateur (export, installation, taps) doit exister dans l'interface (P3). La CLI sert aux contributeurs.
 12. Un changement de slots, de paramètres ou de besoins doit monter la version majeure du kit.
+13. Un administrateur de la plateforme doit pouvoir couper le hub, ou changer son URL (D1520).
+14. Un hub coupé ou injoignable ne doit gêner aucune autre fonction de PNeX (D1520).
 
 Critères d'acceptation de la v1 : un tableau de bord multi-appareils exporté de l'org A s'installe dans une org B vierge et marche. Un développeur exporte et publie un kit en moins de 2 minutes.
 
@@ -157,6 +190,10 @@ Critères d'acceptation de la v1 : un tableau de bord multi-appareils exporté d
 
 | Dn | Décision |
 |---|---|
+| **D1517** | Le serveur lit le catalogue dans le dépôt Git du hub, sans index ni archive par kit. Le commit lu tient lieu de checksum (Shan, 2026-12-25). |
+| **D1518** | Chaque installation d'un kit est enregistrée avec les objets écrits. Cet enregistrement porte l'`origin` (D184) pour tout `kind` (Shan, 2026-12-25). |
+| **D1519** | Une page « Kits » dans le menu, près de Packs : catalogue, installation, installations de l'org (Shan, 2026-12-25). |
+| **D1520** | La source du hub est un réglage de la plateforme : une URL Git, avec un jeton optionnel, ou aucune. Le hub n'est lu qu'à la demande et ne bloque jamais PNeX. Les taps par org restent en P5 (Shan, 2026-12-25). |
 | **D1514** | Un kit est un dossier de manifestes YAML avec un `kit.yaml`. Les classes de sensibilité par champ de `pnex-core` sont abandonnées : `REFS` et `{secret: <nom>}` en tiennent lieu (Shan, 2026-12-24). |
 | **D1515** | L'ontologie commune attend la règle des trois kits (D1431). Un kit nomme les packs dont il a besoin. Aucun type n'est déplacé avant (Shan, 2026-12-24). |
 | **D1516** | Un kit s'installe d'abord depuis un dossier. Le dépôt `Pnex/hub` et sa CI viennent dans un lot suivant (Shan, 2026-12-24). |
@@ -233,7 +270,7 @@ spec:
 |---|---|
 | P1 | **Codé** (2026-12-24) : format, export, contrôle, installation par la CLI. Reste : `pnex kit new`, `pnex kit test` (`business-automation.md` §6.3) |
 | P2 | **Codé** (2026-12-24) : le dépôt `Pnex/hub`, sa CI de contrôle et `pnex kit publish`. Reste : la CI qui prend l'archive d'une release de `pnex` au lieu de compiler la CLI (D1516) |
-| P3 | `index.json`, catalogue, installation et liaison dans l'interface, `origin`, checksum |
+| P3 | **En cours** : source du hub (D1520), catalogue lu dans le dépôt (D1517), installation et liaison dans l'interface, enregistrement des installations (D1518), page « Kits » (D1519) |
 | P4 | Install test éphémère, captures en CI, mises à jour de kits (diff, liaisons gardées) |
 | P5 | Bouton « Partager », taps, signature cosign / sigstore, badge « vérifié » |
 
@@ -250,4 +287,3 @@ Questions ouvertes à Shan :
 1. Kit « matériel d'abord » : faut-il un objet `firmware_profile`, ou la variante de carte et ses capabilities suffisent-elles ? Le firmware custom (D87–D94) est candidat.
 2. Fonctions en source seule. À revoir si WASM entre un jour dans la stack.
 3. Modération : des co-mainteneurs par catégorie (`CODEOWNERS`) quand le volume monte ?
-4. Index : GitHub Pages seul, ou un miroir (Codeberg, stockage objet) ?
