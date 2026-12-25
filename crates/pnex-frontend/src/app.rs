@@ -21,6 +21,7 @@ use crate::pages::detection_coverage::DetectionCoveragePage;
 use crate::pages::detection_rules::DetectionRules;
 use crate::pages::edge_refs::EdgeRefs;
 use crate::pages::hosted_agents::{AgentTooling, HostedAgents};
+use crate::pages::kits::Kits;
 use crate::pages::mailbox_messages::MailboxMessages;
 use crate::pages::mailboxes::Mailboxes;
 use crate::pages::market_decisions::MarketDecisions;
@@ -279,6 +280,9 @@ pub enum Route {
         // Processes: the states of the objects and who decides (business-automation.md D1480).
         #[route("/processes?:id")]
         Processes { id: String },
+        // Kits of the hub, and the kits the org installed (hub.md D1519).
+        #[route("/kits?:name")]
+        Kits { name: String },
 
         // Branches: definitions changed together, merged at once (ontology-evolution.md D1449).
         #[route("/branches?:id")]

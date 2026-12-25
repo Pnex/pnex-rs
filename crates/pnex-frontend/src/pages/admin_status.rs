@@ -96,6 +96,7 @@ pub fn AdminStatus() -> Element {
             }
             AgentLimitsCard {}
             SystemMailCard {}
+            HubCard {}
             section { class: "mt-8 rounded-lg border border-line bg-surface p-5",
                 SecretsRekey {
                     stale: stale_secrets(&status.value().read()),
@@ -1173,3 +1174,164 @@ fn SystemMailCard() -> Element {
         }
     }
 }
+
+/// Where PNeX reads the hub of kits (hub.md D1520): the public hub, an internal Git
+/// repository with its token, or none. Off, PNeX never reaches it.
+#[component]
+fn HubCard() -> Element {
+    let mut reload = use_signal(|| 0u32);
+    let source = use_resource(move || async move {
+        let _ = reload();
+        api::kits::source().await
+    });
+    rsx! {
+        section {
+            class: "mt-8 rounded-lg border border-line bg-surface p-5 space-y-4",
+            "data-testid": "system-hub",
+            div {
+                h2 { class: "text-lg font-semibold text-gray-900", {t!("system-hub-title")} }
+                p { class: "text-sm text-gray-600", {t!("system-hub-help")} }
+            }
+            match &*source.value().read() {
+                None => rsx! {
+                    div { class: "text-center py-6",
+                        Gerbe { size: 28 }
+                    }
+                },
+                Some(Err(err)) => rsx! {
+                    p { class: "text-sm text-red-700", {api::error_i18n::localize(err)} }
+                },
+                Some(Ok(s)) => rsx! {
+                    HubForm {
+                        key: "{reload}",
+                        source: s.clone(),
+                        on_saved: move |_| reload.with_mut(|r| *r += 1),
+                    }
+                },
+            }
+        }
+    }
+}
+
+#[component]
+fn HubForm(source: pnex_core::kits::HubSource, on_saved: Callback<()>) -> Element {
+    let mut url = use_signal(|| source.url.clone().unwrap_or_default());
+    let mut token = use_signal(String::new);
+    let mut error = use_signal(|| None::<String>);
+    let mut busy = use_signal(|| false);
+    let mut save = move |update: pnex_core::kits::HubSourceUpdate| {
+        busy.set(true);
+        error.set(None);
+        spawn(async move {
+            let saved = api::kits::set_source(&update).await;
+            busy.set(false);
+            match saved {
+                Ok(_) => {
+                    toasts::success("toast-saved");
+                    on_saved.call(());
+                }
+                Err(err) => {
+                    let field = err
+                        .fields()
+                        .and_then(|f| f.get("url"))
+                        .and_then(|v| v.as_str())
+                        .map(|t| api::error_i18n::localize_field("url", t));
+                    error.set(field);
+                    toasts::error(err);
+                }
+            }
+        });
+    };
+    let state = match (&source.url, source.set) {
+        (None, _) => t!("system-hub-is-off").to_string(),
+        (Some(_), true) => t!("system-hub-from-setting").to_string(),
+        (Some(_), false) => t!("system-hub-from-deployment").to_string(),
+    };
+    let token_set = source.token_set;
+    rsx! {
+        p { class: "text-xs text-gray-500", "{state}" }
+        div { class: "grid gap-4 md:grid-cols-2",
+            div {
+                label { r#for: "system-hub-url", class: FIELD_LABEL, {t!("system-hub-url")} }
+                input {
+                    id: "system-hub-url",
+                    class: INPUT,
+                    r#type: "url",
+                    placeholder: "https://git.example.com/ops/hub.git",
+                    value: "{url}",
+                    oninput: move |e| url.set(e.value()),
+                }
+                p { class: FIELD_HELP, {t!("system-hub-url-help")} }
+                if let Some(e) = error() {
+                    p { class: FIELD_ERROR, "{e}" }
+                }
+            }
+            div {
+                label { r#for: "system-hub-token", class: FIELD_LABEL, {t!("system-hub-token")} }
+                input {
+                    id: "system-hub-token",
+                    class: INPUT,
+                    r#type: "password",
+                    autocomplete: "off",
+                    value: "{token}",
+                    oninput: move |e| token.set(e.value()),
+                }
+                p { class: FIELD_HELP, {t!("system-hub-token-help")} }
+                if token_set {
+                    p { class: FIELD_HELP, {t!("system-hub-token-set")} }
+                }
+            }
+        }
+        div { class: "flex flex-wrap gap-2",
+            button {
+                class: BTN_PRIMARY_SM,
+                disabled: busy(),
+                onclick: move |_| {
+                    let typed = token().trim().to_string();
+                    save(pnex_core::kits::HubSourceUpdate {
+                        url: Some(url().trim().to_string()),
+                        token: (!typed.is_empty()).then_some(typed),
+                        remove_token: false,
+                    });
+                },
+                {t!("common-save")}
+            }
+            button {
+                class: BTN_SECONDARY_SM,
+                disabled: busy(),
+                onclick: move |_| url.set(PUBLIC_HUB.to_string()),
+                {t!("system-hub-public")}
+            }
+            button {
+                class: BTN_SECONDARY_SM,
+                disabled: busy(),
+                "data-testid": "system-hub-off",
+                onclick: move |_| {
+                    save(pnex_core::kits::HubSourceUpdate {
+                        url: None,
+                        token: None,
+                        remove_token: false,
+                    });
+                },
+                {t!("system-hub-off")}
+            }
+            if token_set {
+                button {
+                    class: BTN_SECONDARY_SM,
+                    disabled: busy(),
+                    onclick: move |_| {
+                        save(pnex_core::kits::HubSourceUpdate {
+                            url: Some(url().trim().to_string()),
+                            token: None,
+                            remove_token: true,
+                        });
+                    },
+                    {t!("system-hub-token-remove")}
+                }
+            }
+        }
+    }
+}
+
+/// The public hub (`services::hub::PUBLIC` on the server).
+const PUBLIC_HUB: &str = "https://github.com/Pnex/hub";

@@ -33,6 +33,31 @@ struct Rule {
 const INFRA_PAGES: &[&str] = &["system-", "admin-", "err-o2-", "toast-system-"];
 
 const RULES: &[Rule] = &[
+    // hub.md D1514, D1520: a folder of manifests is a « kit », the repository of kits the « hub ».
+    Rule {
+        scope: Scope::Fr,
+        term: "modèle de kit",
+        use_instead: "kit",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "kit template",
+        use_instead: "kit",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::Fr,
+        term: "marketplace",
+        use_instead: "hub des kits",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "marketplace",
+        use_instead: "hub of kits",
+        allowed_keys: &[],
+    },
     // ontology-evolution.md D1442: what limits the objects a member sees is a « règle de visibilité ».
     Rule {
         scope: Scope::Fr,

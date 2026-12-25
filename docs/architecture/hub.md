@@ -137,7 +137,7 @@ Une org pourra ajouter un tap dans l'interface ou par la CLI. Un tap suit la str
 
 ### 3.7 Source du hub
 
-Un administrateur de la plateforme règle la source du hub sur la page Système. La source est l'une de ces deux valeurs :
+Un administrateur de la plateforme règle la source du hub sur la page « Statut plateforme » (menu « Système »), carte « Hub des kits ». La source est l'une de ces deux valeurs :
 
 - L'URL HTTPS d'un dépôt Git : le hub public `https://github.com/Pnex/hub`, ou un dépôt interne. Un dépôt interne peut demander un jeton, rangé au coffre de la plateforme.
 - Aucune : le hub est coupé. La page « Kits » le dit, et `pnex kit install` depuis un dossier reste possible.
@@ -165,7 +165,9 @@ sequenceDiagram
 
 Le serveur lit le dépôt par le protocole Git version 2, en HTTPS, à la profondeur 1. Tout hôte Git convient (GitHub, GitLab, Gitea). Il garde les fichiers de `kits/` du dernier commit de la branche par défaut.
 
-L'installation refait le contrôle du §3.3 sur le kit du commit affiché. Elle écrit comme `pnex apply`, avec les droits de la personne (R1, R2). Chaque installation est enregistrée : kit, version, source, commit, personne, date, et les objets écrits (`kind`, nom). Cet enregistrement est l'`origin` des objets (D184). La page « Kits » liste les installations de l'org.
+L'installation refait le contrôle du §3.3 sur le kit du commit affiché. Elle écrit comme `pnex apply`, avec les droits de la personne (R1, R2). Chaque installation est enregistrée : kit, version, source, commit, personne, date, et les objets écrits (`kind`, nom). Cet enregistrement est l'`origin` des objets (D184). La page « Kits » (menu « Connaissance ») liste les installations de l'org, même quand le hub est coupé.
+
+Seule une personne installe un kit. Un agent, un flow ou une clé de service reçoit 403 (D563). Le commit envoyé doit être le commit lu : si le hub a changé entre-temps, le serveur refuse avec `kit-changed`.
 
 ## 4. Exigences
 
@@ -264,20 +266,30 @@ spec:
 | `pnex kit publish <dossier> --hub <clone>` | Contrôle le kit, puis le copie dans `kits/<nom>/` du clone d'un hub |
 | `pnex kit install <dossier> [--bind <slot>=<nom>]… [--set <param>=<valeur>]… [--reason <texte>] [--yes]` | Lie, règle, puis applique les manifestes |
 
+| Route | Rôle | Effet |
+|---|---|---|
+| `GET /api/v1/kits` | `kits:read` (lecteur) | Catalogue du hub. 503 `kit-hub-off` ou `kit-hub-unreachable` |
+| `GET /api/v1/kits/{name}` | `kits:read` | Un kit : README, objets, slots avec les objets de l'org, paramètres, besoins, packs |
+| `POST /api/v1/kits/{name}/install` | `kits:install` (membre), une personne | Installe le kit du commit envoyé (`commit`, `binds`, `sets`) |
+| `GET /api/v1/kits/installs` | `kits:read` | Installations de l'org, sans lire le hub |
+| `GET`, `PUT /api/v1/system/hub` | Administrateur de la plateforme | Source du hub : `url` (absente = coupé), `token`, `remove_token` |
+
+Codes d'erreur : `kit-hub-off`, `kit-hub-unreachable`, `kit-none`, `kit-changed`, `kit-pnex`, `kit-pack`, `kit-bind`.
+
 ## 7. Reste à faire
 
 | Phase | Contenu |
 |---|---|
 | P1 | **Codé** (2026-12-24) : format, export, contrôle, installation par la CLI. Reste : `pnex kit new`, `pnex kit test` (`business-automation.md` §6.3) |
 | P2 | **Codé** (2026-12-24) : le dépôt `Pnex/hub`, sa CI de contrôle et `pnex kit publish`. Reste : la CI qui prend l'archive d'une release de `pnex` au lieu de compiler la CLI (D1516) |
-| P3 | **En cours** : source du hub (D1520), catalogue lu dans le dépôt (D1517), installation et liaison dans l'interface, enregistrement des installations (D1518), page « Kits » (D1519) |
+| P3 | **Codé** (2026-12-25) : source du hub (D1520), catalogue lu dans le dépôt (D1517), installation et liaison dans l'interface, enregistrement des installations (D1518), page « Kits » (D1519). Reste : les captures du guide |
 | P4 | Install test éphémère, captures en CI, mises à jour de kits (diff, liaisons gardées) |
 | P5 | Bouton « Partager », taps, signature cosign / sigstore, badge « vérifié » |
 
 Limites de P1 :
 
 - Un slot non lié bloque l'installation. L'état « non lié » de l'ancien format n'existe pas.
-- Un objet installé ne garde pas encore `origin` (D184).
+- Une installation par la CLI n'est pas enregistrée : seule la page « Kits » garde l'`origin` (D184).
 - Un paramètre ou un slot dans le texte d'un `Chart` ou d'un `Notebook` est refusé.
 - Seuls les champs de `REFS` deviennent des slots. Un autre champ qui vise un objet local (un appareil par son nom, par exemple) reste tel quel : l'auteur en fait un paramètre.
 - L'installation est un `pnex apply` : un objet de même nom dans l'org est modifié, pas doublé.

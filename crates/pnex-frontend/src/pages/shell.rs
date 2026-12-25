@@ -210,12 +210,24 @@ fn NavItem(
     #[props(default)] on_navigate: Option<Callback<()>>,
 ) -> Element {
     let class = match (active, rail, icon.is_some()) {
-        (true, true, _) => "relative flex w-full items-center justify-center rounded-md py-2 bg-surface text-ink shadow-[0_0_0_1px_var(--color-line)]",
-        (false, true, _) => "relative flex w-full items-center justify-center rounded-md py-2 text-slate hover:bg-surface hover:text-ink",
-        (true, false, true) => "relative flex w-full items-center gap-3 rounded-md py-2 pl-3 pr-3 text-sm font-semibold bg-surface text-ink shadow-[0_0_0_1px_var(--color-line)]",
-        (false, false, true) => "relative flex w-full items-center gap-3 rounded-md py-2 pl-3 pr-3 text-sm text-ink hover:bg-surface",
-        (true, false, false) => "relative flex w-full items-center rounded-md py-1.5 pl-11 pr-3 text-sm font-semibold bg-surface text-ink shadow-[0_0_0_1px_var(--color-line)]",
-        (false, false, false) => "relative flex w-full items-center rounded-md py-1.5 pl-11 pr-3 text-sm text-ink hover:bg-surface",
+        (true, true, _) => {
+            "relative flex w-full items-center justify-center rounded-md py-2 bg-surface text-ink shadow-[0_0_0_1px_var(--color-line)]"
+        }
+        (false, true, _) => {
+            "relative flex w-full items-center justify-center rounded-md py-2 text-slate hover:bg-surface hover:text-ink"
+        }
+        (true, false, true) => {
+            "relative flex w-full items-center gap-3 rounded-md py-2 pl-3 pr-3 text-sm font-semibold bg-surface text-ink shadow-[0_0_0_1px_var(--color-line)]"
+        }
+        (false, false, true) => {
+            "relative flex w-full items-center gap-3 rounded-md py-2 pl-3 pr-3 text-sm text-ink hover:bg-surface"
+        }
+        (true, false, false) => {
+            "relative flex w-full items-center rounded-md py-1.5 pl-11 pr-3 text-sm font-semibold bg-surface text-ink shadow-[0_0_0_1px_var(--color-line)]"
+        }
+        (false, false, false) => {
+            "relative flex w-full items-center rounded-md py-1.5 pl-11 pr-3 text-sm text-ink hover:bg-surface"
+        }
     };
     rsx! {
         Link {
@@ -267,10 +279,18 @@ fn NavMark() -> Element {
 fn NavGroup(label: String, icon: Element, active: bool, rail: bool, children: Element) -> Element {
     let mut open = use_signal(|| active);
     let class = match (rail, active) {
-        (true, true) => "flex w-full items-center justify-center rounded-md py-2 text-ink bg-surface/60",
-        (true, false) => "flex w-full items-center justify-center rounded-md py-2 text-slate hover:bg-surface hover:text-ink",
-        (false, true) => "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm font-semibold text-ink hover:bg-surface",
-        (false, false) => "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm font-medium text-ink hover:bg-surface",
+        (true, true) => {
+            "flex w-full items-center justify-center rounded-md py-2 text-ink bg-surface/60"
+        }
+        (true, false) => {
+            "flex w-full items-center justify-center rounded-md py-2 text-slate hover:bg-surface hover:text-ink"
+        }
+        (false, true) => {
+            "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm font-semibold text-ink hover:bg-surface"
+        }
+        (false, false) => {
+            "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm font-medium text-ink hover:bg-surface"
+        }
     };
     rsx! {
         div { class: "space-y-0.5",
@@ -336,6 +356,7 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
             | Route::OntologyObject { .. }
             | Route::OntologyType { .. }
             | Route::Branches { .. }
+            | Route::Kits { .. }
             | Route::Proposals { .. }
             | Route::MarketDecisions {}
             | Route::Sites {}
@@ -496,6 +517,14 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                         | Route::OntologyType { .. }
                     ),
                     on_navigate,
+                }
+                if crate::state::access::can("kits:read") {
+                    NavItem {
+                        to: Route::Kits { name: String::new() },
+                        label: t!("kits-title"),
+                        active: matches!(route, Route::Kits { .. }),
+                        on_navigate,
+                    }
                 }
                 if crate::state::access::can("ontology.schema:read") {
                     NavItem {

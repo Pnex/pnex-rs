@@ -1,0 +1,390 @@
+//! Page `/kits` (hub.md §3.8, D1517–D1519): the kits of the hub, one kit before it is
+//! installed, and the kits the org installed. The installs read only PNeX: a hub that is
+//! off or does not answer leaves them on the page.
+
+use std::collections::BTreeMap;
+
+use dioxus::prelude::*;
+use dioxus_i18n::t;
+use pnex_core::kits::{KitDetail, KitInstall, KitInstallInput, KitSummary};
+
+use crate::api;
+use crate::app::Route;
+use crate::components::badges::date_label;
+use crate::components::crud::layout::ListLayout;
+use crate::components::crud::states::ListStates;
+use crate::components::crud::table::{Column, DataTable, RowKey};
+use crate::components::ui::{BTN_PRIMARY, FIELD_HELP, FIELD_LABEL, INPUT, PANEL};
+use crate::state::access::can;
+use crate::state::toasts;
+
+fn maturity(m: &str) -> String {
+    match m {
+        "verified" => t!("kits-maturity-verified").to_string(),
+        "deployed" => t!("kits-maturity-deployed").to_string(),
+        _ => t!("kits-maturity-draft").to_string(),
+    }
+}
+
+/// A value as a person types it: a text without its quotes.
+fn typed(v: &serde_json::Value) -> String {
+    match v {
+        serde_json::Value::String(s) => s.clone(),
+        other => other.to_string(),
+    }
+}
+
+/// What a person typed, read as `pnex kit install --set` reads it: JSON, else a text.
+fn value_of(text: &str) -> serde_json::Value {
+    serde_json::from_str(text).unwrap_or_else(|_| serde_json::Value::String(text.to_string()))
+}
+
+/// `name`: the kit open, else the catalogue and the installs.
+#[component]
+pub fn Kits(name: String) -> Element {
+    let mut reload = use_signal(|| 0u32);
+    let on_refresh = move |_| reload.with_mut(|r| *r += 1);
+    if !name.is_empty() {
+        return rsx! {
+            ListLayout {
+                title: name.clone(),
+                subtitle: Some(t!("kits-title").to_string()),
+                can_write: false,
+                on_back: move |_| {
+                    navigator().push(Route::Kits { name: String::new() });
+                },
+                on_refresh,
+                Detail { key: "{name}-{reload}", name: name.clone() }
+            }
+        };
+    }
+    let catalogue = use_resource(move || async move {
+        let _ = reload();
+        api::kits::list().await
+    });
+    let installs = use_resource(move || async move {
+        let _ = reload();
+        api::kits::installs().await
+    });
+    let kits = catalogue.read().clone();
+    let state = kits
+        .as_ref()
+        .map(|r| r.as_ref().map(|_| ()).map_err(Clone::clone));
+    let rows = kits.and_then(Result::ok).unwrap_or_default();
+    let done = installs.read().clone();
+    let done_state = done
+        .as_ref()
+        .map(|r| r.as_ref().map(|_| ()).map_err(Clone::clone));
+    let done_rows = done.and_then(Result::ok).unwrap_or_default();
+    let columns = vec![
+        Column::new(t!("kits-col-kit").to_string(), |k: &KitSummary| {
+            rsx! {
+                span { class: "block font-medium text-ink break-words", "{k.name}" }
+                span { class: "block text-xs text-slate", "{k.description}" }
+            }
+        }),
+        Column::new(t!("kits-col-version").to_string(), |k: &KitSummary| {
+            let m = maturity(&k.maturity);
+            rsx! {
+                span { class: "block tabular-nums", "{k.version}" }
+                span { class: "block text-xs text-slate", "{m}" }
+            }
+        }),
+        Column::new(t!("kits-col-objects").to_string(), |k: &KitSummary| {
+            rsx! {
+                span { class: "tabular-nums", "{k.objects}" }
+            }
+        }),
+    ];
+    let done_columns = vec![
+        Column::new(t!("kits-col-kit").to_string(), |i: &KitInstall| {
+            rsx! {
+                span { class: "font-medium text-ink break-words", "{i.kit}" }
+            }
+        }),
+        Column::new(t!("kits-col-version").to_string(), |i: &KitInstall| {
+            rsx! {
+                span { class: "tabular-nums", "{i.version}" }
+            }
+        }),
+        Column::new(t!("kits-col-by").to_string(), |i: &KitInstall| {
+            let by = i.installed_by_name.clone().unwrap_or_default();
+            rsx! {
+                span { "{by}" }
+            }
+        }),
+        Column::new(t!("kits-col-date").to_string(), |i: &KitInstall| {
+            let at = date_label(&i.installed_at);
+            rsx! {
+                span { class: "tabular-nums", "{at}" }
+            }
+        }),
+        Column::new(t!("kits-col-objects").to_string(), |i: &KitInstall| {
+            let n = i.objects.len();
+            rsx! {
+                span { class: "tabular-nums", "{n}" }
+            }
+        }),
+    ];
+    rsx! {
+        ListLayout {
+            title: t!("kits-title").to_string(),
+            subtitle: Some(t!("kits-subtitle").to_string()),
+            can_write: false,
+            on_refresh,
+            div { class: "space-y-8",
+                ListStates {
+                    state,
+                    is_empty: rows.is_empty(),
+                    empty_message: t!("kits-empty").to_string(),
+                    DataTable {
+                        columns,
+                        rows,
+                        row_key: RowKey::new(|k: &KitSummary| k.name.clone()),
+                        on_row_click: move |name: String| {
+                            navigator().push(Route::Kits { name });
+                        },
+                    }
+                }
+                section { class: "space-y-3", "data-testid": "kits-installed",
+                    h2 { class: "text-base font-semibold text-ink", {t!("kits-installed-title")} }
+                    ListStates {
+                        state: done_state,
+                        is_empty: done_rows.is_empty(),
+                        empty_message: t!("kits-installed-empty").to_string(),
+                        DataTable {
+                            columns: done_columns,
+                            rows: done_rows,
+                            row_key: RowKey::new(|i: &KitInstall| i.id.to_string()),
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn Detail(name: String) -> Element {
+    let read = use_resource(use_reactive!(
+        |name| async move { api::kits::get(&name).await }
+    ));
+    let value = read.read().clone();
+    let state = value
+        .as_ref()
+        .map(|r| r.as_ref().map(|_| ()).map_err(Clone::clone));
+    rsx! {
+        ListStates { state, is_empty: false, empty_message: String::new(),
+            if let Some(Ok(kit)) = value {
+                Install { kit }
+            }
+        }
+    }
+}
+
+#[component]
+fn Install(kit: KitDetail) -> Element {
+    let mut binds = use_signal(BTreeMap::<String, String>::new);
+    let defaults: BTreeMap<String, String> = kit
+        .params
+        .iter()
+        .map(|p| (p.name.clone(), typed(&p.default)))
+        .collect();
+    let mut sets = use_signal(move || defaults);
+    let mut busy = use_signal(|| false);
+    let s = &kit.summary;
+    let packs_fit = kit.packs.iter().all(|p| p.fits);
+    let bound = kit
+        .slots
+        .iter()
+        .all(|x| binds.read().get(&x.name).is_some_and(|v| !v.is_empty()));
+    let allowed = can("kits:install");
+    let ready = allowed && s.fits && packs_fit && bound && !busy();
+    let (kit_name, commit) = (s.name.clone(), s.commit.clone());
+    let install = move |_| {
+        let input = KitInstallInput {
+            commit: commit.clone(),
+            binds: binds.read().clone(),
+            sets: sets
+                .read()
+                .iter()
+                .map(|(k, v)| (k.clone(), value_of(v)))
+                .collect(),
+        };
+        let name = kit_name.clone();
+        busy.set(true);
+        spawn(async move {
+            match api::kits::install(&name, &input).await {
+                Ok(_) => {
+                    toasts::success("kits-installed-toast");
+                    navigator().push(Route::Kits {
+                        name: String::new(),
+                    });
+                }
+                Err(e) => toasts::error(e),
+            }
+            busy.set(false);
+        });
+    };
+    let short = s.commit.chars().take(7).collect::<String>();
+    let unfit = (!s.fits).then(|| t!("kits-unfit", range : s.pnex.clone()).to_string());
+    rsx! {
+        div { class: "grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]",
+            article { class: "{PANEL} p-5 space-y-3 min-w-0",
+                p { class: "flex gap-3 text-sm text-slate",
+                    span { class: "tabular-nums", "{s.version}" }
+                    span { {maturity(&s.maturity)} }
+                }
+                // The README of a kit is written by its author: shown as text, never as HTML.
+                p {
+                    class: "text-sm text-ink whitespace-pre-line break-words",
+                    "data-testid": "kit-readme",
+                    "{kit.readme}"
+                }
+                p { class: "text-xs text-slate", {t!("kits-hub-commit", commit : short)} }
+            }
+            div { class: "space-y-6 min-w-0",
+                section { class: "space-y-2",
+                    h2 { class: "text-base font-semibold text-ink", {t!("kits-writes")} }
+                    ul { class: "{PANEL} divide-y divide-line text-sm",
+                        for o in kit.objects.iter() {
+                            li {
+                                key: "{o.kind}/{o.name}",
+                                class: "px-3 py-2 flex justify-between gap-3",
+                                span { class: "text-ink break-words", "{o.name}" }
+                                span { class: "text-slate shrink-0", "{o.kind}" }
+                            }
+                        }
+                    }
+                }
+                if !kit.packs.is_empty() || !kit.needs.is_empty() || !kit.connectors.is_empty() {
+                    section { class: "space-y-2",
+                        h2 { class: "text-base font-semibold text-ink", {t!("kits-reads")} }
+                        ul { class: "{PANEL} divide-y divide-line text-sm",
+                            for p in kit.packs.iter() {
+                                li {
+                                    key: "pack-{p.key}",
+                                    class: "px-3 py-2 flex justify-between gap-3",
+                                    span { class: "text-ink",
+                                        {t!("kits-pack", key : p.key.clone(), wanted : p.wanted.clone())}
+                                    }
+                                    if p.fits {
+                                        span { class: "text-slate shrink-0",
+                                            {t!("kits-pack-installed", version : p.installed.clone().unwrap_or_default())}
+                                        }
+                                    } else {
+                                        span { class: "text-warn font-medium shrink-0",
+                                            {t!("kits-pack-missing")}
+                                        }
+                                    }
+                                }
+                            }
+                            for n in kit.needs.iter() {
+                                li {
+                                    key: "secret-{n.secret}",
+                                    class: "px-3 py-2 flex justify-between gap-3",
+                                    span { class: "text-ink",
+                                        {t!("kits-secret", name : n.secret.clone())}
+                                    }
+                                    if n.present {
+                                        span { class: "text-slate shrink-0",
+                                            {t!("kits-secret-present")}
+                                        }
+                                    } else {
+                                        span { class: "text-warn font-medium shrink-0",
+                                            {t!("kits-secret-missing")}
+                                        }
+                                    }
+                                }
+                            }
+                            for c in kit.connectors.iter() {
+                                li {
+                                    key: "connector-{c}",
+                                    class: "px-3 py-2 text-ink",
+                                    {t!("kits-connector", name : c.clone())}
+                                }
+                            }
+                        }
+                    }
+                }
+                section {
+                    class: "{PANEL} p-5 space-y-4",
+                    "data-testid": "kit-install",
+                    h2 { class: "text-base font-semibold text-ink", {t!("kits-install-title")} }
+                    for x in kit.slots.iter() {
+                        {
+                            let slot = x.name.clone();
+                            let held = binds.read().get(&slot).cloned().unwrap_or_default();
+                            rsx! {
+                                div { key: "slot-{x.name}",
+                                    label { r#for: "kit-slot-{x.name}", class: FIELD_LABEL, "{x.name}" }
+                                    select {
+                                        id: "kit-slot-{x.name}",
+                                        class: INPUT,
+                                        value: "{held}",
+                                        onchange: move |e| {
+                                            binds.with_mut(|b| b.insert(slot.clone(), e.value()));
+                                        },
+                                        option { value: "", {t!("kits-slot-none")} }
+                                        for c in x.choices.iter() {
+                                            option { key: "{c}", value: "{c}", selected: *c == held, "{c}" }
+                                        }
+                                    }
+                                    p { class: FIELD_HELP, {t!("kits-slot-help", kind : x.kind.clone())} }
+                                }
+                            }
+                        }
+                    }
+                    for p in kit.params.iter() {
+                        {
+                            let param = p.name.clone();
+                            let text = sets.read().get(&param).cloned().unwrap_or_default();
+                            let default = typed(&p.default);
+                            rsx! {
+                                div { key: "param-{p.name}",
+                                    label { r#for: "kit-param-{p.name}", class: FIELD_LABEL, "{p.name}" }
+                                    input {
+                                        id: "kit-param-{p.name}",
+                                        class: INPUT,
+                                        value: "{text}",
+                                        oninput: move |e| {
+                                            sets.with_mut(|m| m.insert(param.clone(), e.value()));
+                                        },
+                                    }
+                                    p { class: FIELD_HELP, {t!("kits-param-help", value : default)} }
+                                }
+                            }
+                        }
+                    }
+                    if let Some(unfit) = unfit {
+                        p { class: "text-sm text-warn", "{unfit}" }
+                    }
+                    if !allowed {
+                        p { class: "text-sm text-slate", {t!("kits-readonly")} }
+                    }
+                    button {
+                        class: BTN_PRIMARY,
+                        "data-testid": "kit-install-button",
+                        disabled: !ready,
+                        onclick: install,
+                        {t!("kits-install")}
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_param_is_typed_and_read_back_as_the_cli_does() {
+        assert_eq!(typed(&serde_json::json!("pump-1")), "pump-1");
+        assert_eq!(typed(&serde_json::json!(10)), "10");
+        assert_eq!(value_of("15"), serde_json::json!(15));
+        assert_eq!(value_of("true"), serde_json::json!(true));
+        assert_eq!(value_of("pump-1"), serde_json::json!("pump-1"));
+    }
+}

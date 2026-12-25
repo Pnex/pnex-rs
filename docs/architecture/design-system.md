@@ -247,6 +247,8 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Événement commercial avec un coût, où l'on rencontre des prospects (Q-AG1) | Salon | Trade show | — |
 | Liste des pièces d'un modèle d'appareil, bornée par série, date et variante (parts-docs.md D960) | Nomenclature | Parts list | pas « BOM » ni « bill of materials » |
 | Écriture d'une pièce chez un fabricant ou un distributeur, gardée normalisée (D961) | Référence de pièce | Part reference | pas le numéro interne de l'org (« Référence interne ») |
+| Dossier de manifestes YAML qu'une autre org installe (hub.md D1514) | Kit | Kit | pas « modèle de kit », « template » ni « paquet » |
+| Dépôt Git des kits, réglé par la plateforme (hub.md D1520) | Hub des kits | Hub of kits | pas « marketplace » ni « boutique » |
 | Nom du produit (audit 2026-12-08, A7) | PNeX | PNeX | pas « PneX », « PNEX » ni « Pnex » en prose ; les identifiants gardent `pnex`, `PNEX_` |
 | Objet physique qui mesure ou agit, relié à PNeX (carte, caméra, agent edge) | Appareil | Device | pas « device » en français ; les routes et le code gardent `device` |
 | Service qui garde les mesures et l'historique (télémétrie, événements) | Service de mesures | Metrics service | pas le nom du produit, sauf sur les pages d'admin plateforme |

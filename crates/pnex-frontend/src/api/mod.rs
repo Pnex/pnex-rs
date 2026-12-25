@@ -28,6 +28,7 @@ pub mod fluid_mixtures;
 pub mod hosts;
 /// Access management (iam.md §8).
 pub mod iam;
+pub mod kits;
 pub mod meta;
 // Used only by the capture360 pipeline (cfg android) — dead on the
 // other targets, capture360/mod.rs pattern (documented allow(dead_code)).

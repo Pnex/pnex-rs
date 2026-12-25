@@ -350,6 +350,7 @@ flowchart LR
 | Transition faite par un agent ou un flow (`business-automation.md` D1411 et D1412, défaut : une personne) | Oui | Oui | Oui | Oui, en première étape | Oui : la machine dépose une proposition, et un validateur sans réponse passe la main |
 | Écriture d'un flow exposé, appelé par une autre application (`business-automation.md` D1417, défaut : la règle du nœud d'écriture) | Oui, avec les rôles de l'appelant | Oui | Oui | Non | Comme `object_upsert` et `link_upsert` : le flow n'écrit que par ces nœuds. Une proposition met le run en `waiting_human` jusqu'à la décision (D1424). Sous un compte de service (`run_as`), toute écriture est une proposition (D1422). Un agent lancé par le flow a les droits communs à l'agent et à l'appelant, et seulement des outils de lecture (D1419) |
 | Kit généré par « Décris ta tâche » (`business-automation.md` D1436, défaut : une personne) | Exclu (D1436) | Non codé | Non codé | Non codé | Non codé |
+| Installation d'un kit du hub (`hub.md` D1518, défaut : une personne) | Exclu : un agent, un flow ou une clé de service reçoit 403 | Oui : la personne installe elle-même, avec ses droits | Sans objet | Sans objet | Sans objet : seule une personne installe |
 
 **Pas de second système** : la proposition (D367) a le kind `operation`. Ce kind porte un
 `operationId` du spec, ses arguments canoniques et leur empreinte, `expected_version` et `origin =
