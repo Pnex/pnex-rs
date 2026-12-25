@@ -2037,6 +2037,20 @@ chargement d'O100 sont vérifiés. `GET /markets/bars` (O96) ne coupe plus l'API
 - **Effet** : la fin de novembre manque sans doute jusqu'au fichier annuel.
 - **Statut** : ouvert.
 
+### O104 — org 4 : des imports du pack `markets` n'ont jamais eu leur pipeline d'org
+2026-12-24, dev.pnex.io. Après la montée du pack `markets` en 1.26.0, `GET /pipelines` montre
+« Declared subsidiaries (SEC Exhibit 21) », mais pas « Companies followed (SEC) »,
+« Filings (SEC EDGAR) » ni les autres imports livrés plus tôt. `covered_tickers` était réglé, et
+l'org avait 0 dépôt.
+
+Cause probable, non vérifiée en base : `object_imports` contient encore ces imports.
+`install_copies` les saute alors (`held`), et la conversion au démarrage ne les a pas convertis.
+À vérifier : les lignes de `object_imports` pour l'org 4, et le journal de la conversion.
+
+Contournement : l'org 4 a ses propres copies, `market_sec_companies` et `market_edgar_filings`
+(YAML dans pnex-market-advisor-python, `pnex/06-companies.yaml`). Elles écrivent les Tables
+`sec_companies` et `edgar_filings` du pack. À retirer quand celles du pack apparaissent.
+
 ## 2026-12-25 — MCP : la surface des outils ne tient pas la croissance de l'API
 
 ### O105 — le contrat est trop gros pour un modèle, et il grandit
@@ -2084,3 +2098,16 @@ Croissance du nombre d'opérations, lue dans l'historique git du spec :
     standard à cette date.
 - **Correction proposée** : un Code Mode côté serveur, `api.md` §8 (D1526–D1533).
 - **Statut** : ouvert. La première étape est la mesure de pnex-sales (`api.md` §8.7).
+
+### O106 — HistData : minutes en avance d'une heure en mars et fin octobre depuis 2019
+
+- **Symptôme** : les jours où seuls les États-Unis sont à l'heure d'été (2 à 3 semaines en mars, une
+  semaine fin octobre), la semaine du change s'ouvre à 16 h à New York au lieu de 17 h.
+- **Preuve** : heure d'ouverture de la semaine dans `histdata_m1`, 2019-2022 : 16 h ces semaines-là,
+  17 h les autres, sur EURUSD, USDJPY, GBPUSD et les autres paires ; même écart sur l'or, le pétrole et
+  les indices. Rien de tel de 2009 à 2018.
+- **Cause probable** : depuis 2019, HistData change d'heure aux dates de l'Europe, et le chargeur lit
+  les heures comme celles de New York.
+- **Correction proposée** : à partir de 2019, ajouter une heure les jours où Londres a 4 heures d'avance
+  sur New York, puis recharger. Le client Python corrige déjà à la lecture et détecte si c'est réparé.
+- **Statut** : ouvert.
