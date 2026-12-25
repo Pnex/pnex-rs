@@ -683,7 +683,11 @@ fn TryFlow(scenario: String, on_close: Callback<()>, on_done: Callback<()>) -> E
                 .filter_map(|n| match &n.kind {
                     FlowNodeKind::OntologyTrigger { config } => Some((
                         n.id.clone(),
-                        n.name.clone().unwrap_or_else(|| n.id.clone()),
+                        // An unnamed trigger shows the type it follows, not its internal id.
+                        n.name
+                            .clone()
+                            .filter(|s| !s.trim().is_empty())
+                            .unwrap_or_else(|| config.object_type.clone()),
                         config.object_type.clone(),
                     )),
                     _ => None,
