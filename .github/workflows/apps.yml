@@ -142,7 +142,9 @@ jobs:
 
   # PNeX recorder (media.md §3.13): tray utility, plain cargo (no dx,
   # no asset!). Linux built on 24.04 (system webkit2gtk and libpulse),
-  # Windows cross-built with WebView2Loader.dll.
+  # Windows cross-built with WebView2Loader.dll, on 26.04: since Rust 1.101
+  # windows-gnu needs binutils 2.44, an exe linked by the 2.41 of 24.04
+  # crashes at its first thread-local.
   recorder:
     name: recorder ${{ matrix.os }}-x86_64
     if: >-
@@ -154,14 +156,16 @@ jobs:
       matrix:
         include:
           - os: linux
+            runner: ubuntu-24.04
             apt: libwebkit2gtk-4.1-dev libgtk-3-dev libxdo-dev libssl-dev libasound2-dev libpulse-dev
             target: x86_64-unknown-linux-gnu
             file: tar.gz
           - os: windows
+            runner: ubuntu-26.04
             apt: mingw-w64 zip
             target: x86_64-pc-windows-gnu
             file: zip
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -191,7 +195,7 @@ jobs:
   # it to stay up — catches missing DLLs, a bad subsystem or an early panic.
   windows-smoke:
     name: windows smoke test
-    needs: [windows, recorder]
+    needs: [windows, recorder, cli]
     runs-on: windows-latest
     steps:
       - uses: actions/download-artifact@v7
@@ -224,6 +228,15 @@ jobs:
           if ($p.HasExited) { throw "recorder exited early with code $($p.ExitCode)" }
           Write-Host "recorder still running after 20 s (pid $($p.Id))"
           Stop-Process -Id $p.Id -Force
+      - uses: actions/download-artifact@v7
+        with:
+          name: pnex-cli-x86_64-pc-windows-gnu
+      - name: Run the admin CLI
+        shell: pwsh
+        run: |
+          Expand-Archive pnex-cli-x86_64-pc-windows-gnu.zip -DestinationPath cli
+          & (Get-ChildItem -Recurse cli -Filter pnex.exe).FullName --version
+          if ($LASTEXITCODE -ne 0) { throw "pnex.exe exited with code $LASTEXITCODE" }
 
   # Admin CLI (D251): static musl binaries for Linux, cross-built Windows,
   # native macOS. No system library: rustls, no webview.
@@ -243,8 +256,9 @@ jobs:
           - target: aarch64-unknown-linux-musl
             runner: ubuntu-24.04-arm
             apt: musl-tools
+          # 26.04: binutils 2.44 or later, as for the recorder.
           - target: x86_64-pc-windows-gnu
-            runner: ubuntu-24.04
+            runner: ubuntu-26.04
             apt: mingw-w64 zip
           - target: aarch64-apple-darwin
             runner: macos-latest

@@ -238,6 +238,7 @@ tasks:
 
   # Windows cross-build from Linux (x86_64-pc-windows-gnu). Prerequisites:
   # `apt install mingw-w64` + `rustup target add x86_64-pc-windows-gnu`.
+  # Since Rust 1.101 the exe crashes when binutils is older than 2.44 (Ubuntu 24.04 has 2.41).
   # win-linker.sh strips the MSVC-only flags dx injects for Windows bundles.
   # WebView2Loader.dll must ship next to the exe (gnu target; the msvc target
   # links it statically). The WebView2 runtime itself ships with Windows 10/11.
