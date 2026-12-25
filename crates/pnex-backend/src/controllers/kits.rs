@@ -192,6 +192,7 @@ async fn one(
             .map(|(_, d)| KitObject {
                 kind: d.kind.clone(),
                 name: d.metadata.name.clone(),
+                yaml: pnex_manifests::to_yaml(&d.kind, &d.metadata.name, None, &d.spec).ok(),
             })
             .collect(),
         slots: s

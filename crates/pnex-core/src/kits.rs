@@ -32,6 +32,10 @@ pub struct KitSummary {
 pub struct KitObject {
     pub kind: String,
     pub name: String,
+    /// The manifest as the kit holds it, placeholders included: shown before an install
+    /// (SEC-160). Only in the detail of a kit, never in an install record.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub yaml: Option<String>,
 }
 
 /// What the org binds a slot to.

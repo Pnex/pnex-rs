@@ -843,7 +843,8 @@ fn org_edits(text: &str, org: Option<&str>) -> Vec<String> {
     out
 }
 
-fn to_yaml(kind: &str, name: &str, org: Option<&str>, spec: &Spec) -> Result<String> {
+/// The YAML text of one manifest, as `pnex get` writes it.
+pub fn to_yaml(kind: &str, name: &str, org: Option<&str>, spec: &Spec) -> Result<String> {
     let mut metadata = json!({ "name": name });
     if let Some(org) = org {
         metadata["org"] = org.into();

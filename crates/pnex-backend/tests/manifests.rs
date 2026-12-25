@@ -265,7 +265,9 @@ async fn a_kit_of_the_hub_installs_with_the_rights_of_the_person() {
         let (code, one) = call(&s, &alice, mine, "/api/v1/kits/pump-watch", None).await;
         assert_eq!(code, 200, "{one}");
         assert_eq!(one["slots"][0]["choices"], json!(["Night desk"]), "{one}");
-        assert_eq!(one["objects"][0], json!({"kind": "Rule", "name": "Pump silent"}));
+        assert_eq!(one["objects"][0]["name"], "Pump silent");
+        let yaml = one["objects"][0]["yaml"].as_str().unwrap_or_default();
+        assert!(yaml.contains("${slot:ops}") && yaml.contains("kind: Rule"), "{yaml}");
 
         let path = "/api/v1/kits/pump-watch/install";
         let (code, e) = call(&s, &alice, mine, path, Some(json!({"commit": "old"}))).await;

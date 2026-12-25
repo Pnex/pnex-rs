@@ -248,11 +248,19 @@ fn Install(kit: KitDetail) -> Element {
                     h2 { class: "text-base font-semibold text-ink", {t!("kits-writes")} }
                     ul { class: "{PANEL} divide-y divide-line text-sm",
                         for o in kit.objects.iter() {
-                            li {
-                                key: "{o.kind}/{o.name}",
-                                class: "px-3 py-2 flex justify-between gap-3",
-                                span { class: "text-ink break-words", "{o.name}" }
-                                span { class: "text-slate shrink-0", "{o.kind}" }
+                            li { key: "{o.kind}/{o.name}", class: "px-3 py-2",
+                                // The manifest is shown before the install: what the kit writes, in full (SEC-160).
+                                details {
+                                    summary { class: "flex cursor-pointer justify-between gap-3",
+                                        span { class: "text-ink break-words", "{o.name}" }
+                                        span { class: "text-slate shrink-0", "{o.kind}" }
+                                    }
+                                    pre {
+                                        class: "mt-2 max-h-80 overflow-auto rounded-md bg-gray-50 p-3 text-xs text-ink",
+                                        "data-testid": "kit-object-yaml",
+                                        {o.yaml.clone().unwrap_or_default()}
+                                    }
+                                }
                             }
                         }
                     }

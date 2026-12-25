@@ -11,7 +11,7 @@ tags: kit, kits, hub, hub of kits, hub des kits, install a kit, installer un kit
 A kit is a folder of YAML manifests that another organization can install: flows, rules, channels, dashboards and the like, with the objects it needs from you named as slots. The hub of kits is a Git repository. **Knowledge › Kits** lists the kits of the hub and the kits this organization installed.
 
 ## Install a kit
-1. Open **Knowledge › Kits** and click a kit. The page shows its README, the objects it writes and what it needs: packs, secrets, connectors.
+1. Open **Knowledge › Kits** and click a kit. The page shows its README, the objects it writes and what it needs: packs, secrets, connectors. Click an object to read its whole YAML manifest before you install.
 2. Under **Install**, choose an object of this organization for each slot, and change a param if its default does not fit.
 3. Click **Install the kit**. The objects are written with your rights: you need the Member role, and each object needs the permission it always needs.
 

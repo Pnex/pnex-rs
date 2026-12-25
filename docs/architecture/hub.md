@@ -167,6 +167,8 @@ Le serveur lit le dépôt par le protocole Git version 2, en HTTPS, à la profon
 
 L'installation refait le contrôle du §3.3 sur le kit du commit affiché. Elle écrit comme `pnex apply`, avec les droits de la personne (R1, R2). Chaque installation est enregistrée : kit, version, source, commit, personne, date, et les objets écrits (`kind`, nom). Cet enregistrement est l'`origin` des objets (D184). La page « Kits » (menu « Connaissance ») liste les installations de l'org, même quand le hub est coupé.
 
+Avant l'installation, chaque objet de la page s'ouvre sur son manifeste YAML entier, avec ses slots et ses paramètres (SEC-160).
+
 Seule une personne installe un kit. Un agent, un flow ou une clé de service reçoit 403 (D563). Le commit envoyé doit être le commit lu : si le hub a changé entre-temps, le serveur refuse avec `kit-changed`.
 
 ## 4. Exigences

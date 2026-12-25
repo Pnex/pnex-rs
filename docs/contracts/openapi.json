@@ -16991,6 +16991,13 @@
           },
           "name": {
             "type": "string"
+          },
+          "yaml": {
+            "description": "The manifest as the kit holds it, placeholders included: shown before an install\n(SEC-160). Only in the detail of a kit, never in an install record.",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
