@@ -4,13 +4,13 @@
 
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
-use axum::routing::get;
+use axum::routing::{get, post};
 use axum::Json;
 use loco_rs::prelude::*;
 use pnex_core::err_codes;
 use pnex_core::kits::{
-    HubSource, HubSourceUpdate, KitDetail, KitNeed, KitObject, KitPack, KitParam, KitSlot,
-    KitSummary,
+    HubSource, HubSourceUpdate, KitDetail, KitInstall, KitInstallInput, KitNeed, KitObject,
+    KitPack, KitParam, KitSlot, KitSummary,
 };
 use pnex_manifests::kit::semver;
 use pnex_manifests::Shape;
@@ -21,7 +21,7 @@ use crate::controllers::pagination::{self, PageQuery};
 use crate::controllers::secrets::{keyring, store_error};
 use crate::models::_entities::packs;
 use crate::services::hub::{self, HubKit, ReadError, SetError, TokenChange};
-use crate::services::manifests::{self, Caller, READ};
+use crate::services::manifests::{self, Caller, Refused, TooLarge, READ, WRITE};
 use crate::services::mcp::AppRouter;
 
 const PATH: &str = "/api/v1/kits";
@@ -29,13 +29,15 @@ const PATH: &str = "/api/v1/kits";
 pub fn routes() -> Routes {
     Routes::new()
         .add(PATH, get(list))
+        .add("/api/v1/kits/installs", get(installs))
         .add("/api/v1/kits/{name}", get(one))
+        .add("/api/v1/kits/{name}/install", post(install))
         .add("/api/v1/system/hub", get(source_get).put(source_put))
 }
 
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
-    #[openapi(paths(list, one, source_get, source_put))]
+    #[openapi(paths(list, one, install, installs, source_get, source_put))]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()
 }
@@ -142,14 +144,7 @@ async fn one(
     Path(name): Path<String>,
 ) -> Result<Response> {
     let c = catalogue(&ctx).await?;
-    let Some(k) = c.kits.iter().find(|k| k.kit.metadata.name == name) else {
-        return Err(crate::controllers::coded_error(
-            StatusCode::NOT_FOUND,
-            err_codes::KIT_NONE,
-            "No kit of this name in the hub.",
-            None,
-        ));
-    };
+    let k = find(&c, &name)?;
     let s = &k.kit.spec;
     let kinds: Vec<String> = s.slots.iter().map(|x| x.kind.clone()).collect();
     let read = manifests::with_org(router, Caller::Request(headers), READ, move |o| {
@@ -245,6 +240,192 @@ async fn one(
     format::json(detail)
 }
 
+fn find<'a>(c: &'a hub::Catalogue, name: &str) -> Result<&'a HubKit> {
+    c.kits
+        .iter()
+        .find(|k| k.kit.metadata.name == name)
+        .ok_or_else(|| {
+            crate::controllers::coded_error(
+                StatusCode::NOT_FOUND,
+                err_codes::KIT_NONE,
+                "No kit of this name in the hub.",
+                None,
+            )
+        })
+}
+
+fn unprocessable(code: &str, text: String, args: serde_json::Value) -> Error {
+    crate::controllers::coded_error(StatusCode::UNPROCESSABLE_ENTITY, code, text, Some(args))
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/kits/{name}/install",
+    tag = "kits",
+    operation_id = "kits_install",
+    summary = "Install a kit of the hub",
+    description = "Binds each slot to an object of the org, sets the params, then writes the manifests as `pnex apply` does: on the public routes, with the rights of the person. Deploys no flow and acts on no device. A person only: an access key or an agent is refused. The install is recorded with the commit of the hub and the objects written. 409 `kit-changed` when the hub moved past `commit`; 422 `kit-pnex` (server out of the kit's range), `kit-pack` (a pack missing or out of range), `kit-bind` (a slot not bound, or an unknown name); a route that refuses an object answers as it does. Permission: kits:install.",
+    params(
+        ("name" = String, Path, description = "`metadata.name` of the kit"),
+        ("X-Org-Id" = i64, Header, description = "Organisation that installs it")
+    ),
+    request_body = KitInstallInput,
+    responses(
+        (status = 200, body = KitInstall),
+        (status = 403, description = "`access-denied`, also for a machine", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`kit-none`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`kit-changed`", body = crate::openapi::ErrorDetail),
+        (status = 422, description = "`kit-pnex`, `kit-pack` or `kit-bind`", body = crate::openapi::ErrorDetail),
+        (status = 503, description = "`kit-hub-off` or `kit-hub-unreachable`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn install(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    axum::Extension(AppRouter(router)): axum::Extension<AppRouter>,
+    headers: HeaderMap,
+    Path(name): Path<String>,
+    Json(body): Json<KitInstallInput>,
+) -> Result<Response> {
+    // A machine would install what nobody read (D563).
+    if org.auth.service.is_some()
+        || !matches!(
+            org.performer,
+            Some(pnex_core::ontology::schema::Performer::Human)
+        )
+    {
+        return Err(crate::auth::access_denied("kits:install"));
+    }
+    let c = catalogue(&ctx).await?;
+    let k = find(&c, &name)?;
+    if body.commit != c.commit {
+        return Err(crate::controllers::coded_error(
+            StatusCode::CONFLICT,
+            err_codes::KIT_CHANGED,
+            "The hub changed since this kit was shown: read it again.",
+            Some(serde_json::json!({ "commit": c.commit })),
+        ));
+    }
+    let s = &k.kit.spec;
+    let server = pnex_manifests::kit::server_version(&crate::app::app_version())
+        .map_err(|_| Error::InternalServerError)?;
+    if !s.pnex.matches(&server) {
+        let args = serde_json::json!({ "range": s.pnex.to_string(), "server": server.to_string() });
+        return Err(unprocessable(
+            err_codes::KIT_PNEX,
+            format!("The kit installs on PNeX {}.", s.pnex),
+            args,
+        ));
+    }
+    let held = packs::Entity::find()
+        .filter(packs::Column::OrgId.eq(org.org.id))
+        .all(&ctx.db)
+        .await?;
+    for (key, req) in &s.packs {
+        let ok = held
+            .iter()
+            .find(|p| &p.key == key)
+            .and_then(|p| semver::Version::parse(&p.version).ok())
+            .is_some_and(|v| req.matches(&v));
+        if !ok {
+            let args = serde_json::json!({ "pack": key, "wanted": req.to_string() });
+            return Err(unprocessable(
+                err_codes::KIT_PACK,
+                format!("Install the pack {key} ({req}) first."),
+                args,
+            ));
+        }
+    }
+    let texts =
+        pnex_manifests::kit::render(&k.kit, &k.docs, &body.binds, &body.sets).map_err(|e| {
+            unprocessable(
+                err_codes::KIT_BIND,
+                format!("{e:#}"),
+                serde_json::json!({ "detail": format!("{e:#}") }),
+            )
+        })?;
+    let contract = manifests::contract();
+    let mut docs = Vec::new();
+    for (file, text) in &texts {
+        let found = pnex_manifests::documents(contract, text).map_err(|e| {
+            tracing::error!("kit {name}: rendered {file}: {e:#}");
+            Error::InternalServerError
+        })?;
+        for d in found {
+            let shape = Shape::new(contract, &d.kind).map_err(|_| Error::InternalServerError)?;
+            shape.check(&d.spec).map_err(|e| {
+                unprocessable(
+                    err_codes::KIT_BIND,
+                    format!("{file}: {e:#}"),
+                    serde_json::json!({ "detail": format!("{file}: {e:#}") }),
+                )
+            })?;
+            docs.push((file.clone(), d));
+        }
+    }
+    let wrote = manifests::with_org(router, Caller::Request(headers), WRITE, move |o| {
+        pnex_manifests::apply(o, &docs, &mut |_| {})
+    });
+    if let Err(e) = wrote.await {
+        if let Some(r) = e.downcast_ref::<Refused>() {
+            return Ok((r.status, axum::Json(r.body.clone())).into_response());
+        }
+        if e.is::<TooLarge>() {
+            return Err(crate::controllers::coded_error(
+                StatusCode::PAYLOAD_TOO_LARGE,
+                err_codes::MANIFEST_TOO_LARGE,
+                "The kit holds too much to install at once.",
+                None,
+            ));
+        }
+        if let Some(s) = e.downcast_ref::<crate::services::compute_limits::Saturated>() {
+            return Err(crate::services::compute_limits::busy_error(*s));
+        }
+        return Err(unprocessable(
+            err_codes::KIT_BIND,
+            format!("{e:#}"),
+            serde_json::json!({ "detail": format!("{e:#}") }),
+        ));
+    }
+    let id = hub::record(&ctx.db, org.org.id, org.auth.user.id, &c, k).await?;
+    tracing::info!(
+        org = org.org.id,
+        by = org.auth.user.id,
+        kit = name,
+        commit = c.commit,
+        "kit installed"
+    );
+    let all = hub::installs(&ctx.db, org.org.id).await?;
+    match all.into_iter().find(|i| i.id == id) {
+        Some(i) => format::json(i),
+        None => Err(Error::InternalServerError),
+    }
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/kits/installs",
+    tag = "kits",
+    operation_id = "kits_installs_list",
+    summary = "List the kits installed in the organization",
+    description = "Each install of a kit of the hub, newest first: kit, version, hub and commit, who and when, and the objects it wrote. Needs no hub: it reads only PNeX. Permission: kits:read.",
+    params(PageQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<KitInstall>),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn installs(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Query(q): Query<PageQuery>,
+) -> Result<Response> {
+    let rows = hub::installs(&ctx.db, org.org.id).await?;
+    pagination::paged("/api/v1/kits/installs", &[], q.page(), rows)
+}
+
 async fn source_view(ctx: &AppContext) -> Result<HubSource> {
     let s = hub::source(&ctx.db).await?;
     Ok(HubSource {
@@ -307,7 +488,7 @@ async fn source_put(
             return Ok(crate::controllers::field_error(
                 "url",
                 err_codes::FIELD_INVALID,
-            ))
+            ));
         }
         Err(SetError::Vault(e)) => return store_error(e),
     }

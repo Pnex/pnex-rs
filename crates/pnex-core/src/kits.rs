@@ -118,3 +118,34 @@ pub struct HubSourceUpdate {
     #[serde(default)]
     pub remove_token: bool,
 }
+
+/// Installing a kit of the hub (`POST /api/v1/kits/{name}/install`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct KitInstallInput {
+    /// The commit of the hub the person read the kit from: a newer one is refused.
+    pub commit: String,
+    /// Each slot and the name of an object of the org.
+    #[serde(default)]
+    pub binds: std::collections::BTreeMap<String, String>,
+    /// Params set; the others keep their default.
+    #[serde(default)]
+    pub sets: std::collections::BTreeMap<String, Value>,
+}
+
+/// One install of a kit, and what it wrote: the `origin` of those objects (D1518).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct KitInstall {
+    pub id: i64,
+    pub kit: String,
+    pub version: String,
+    /// The address of the hub it came from.
+    pub source: String,
+    pub commit: String,
+    pub installed_by: Option<i64>,
+    pub installed_by_name: Option<String>,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub installed_at: String,
+    pub objects: Vec<KitObject>,
+}

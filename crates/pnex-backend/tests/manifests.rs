@@ -217,3 +217,74 @@ async fn a_kit_moves_objects_to_another_organisation() {
     })
     .await;
 }
+
+/// A kit of the hub installs from the Kits page (hub.md §3.8, D1518): each slot bound to
+/// an object of the org, with the rights of the person, and the install is recorded.
+#[tokio::test(flavor = "multi_thread")]
+#[serial]
+async fn a_kit_of_the_hub_installs_with_the_rights_of_the_person() {
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    unsafe { std::env::remove_var(pnex_backend::services::hub::ENV) };
+    let alice = common::valid_token(
+        &base,
+        "00000000-0000-0000-0000-0000000000a1",
+        "alice",
+        "alice@example.com",
+    );
+    loco_rs::testing::request::request::<App, _, _>(move |s, ctx| async move {
+        use sea_orm::ConnectionTrait;
+        common::seed_catalogue(&ctx.db).await;
+        ctx.db
+            .execute_unprepared("DELETE FROM system_settings WHERE key = 'hub'")
+            .await
+            .unwrap();
+        let mine = call(&s, &alice, 0, "/api/v1/user-info", None).await.1["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let channel = json!({"kind": "smtp", "name": "Night desk", "enabled": true, "config": {
+            "host": "127.0.0.1", "port": 2525, "tls": "none",
+            "from": "pnex@example.com", "to": "team@example.com"}});
+        let (code, desk) = call(&s, &alice, mine, "/api/v1/notify/channels", Some(channel)).await;
+        assert!(code < 300, "{desk}");
+        let kit = "apiVersion: pnex.io/v1\nkind: Kit\nmetadata: { name: pump-watch }\nspec:\n  version: 1.0.0\n  pnex: '*'\n  slots: [{ name: ops, kind: NotifyChannel }]\n  params: [{ name: minutes, default: 10 }]\n";
+        let rule = "apiVersion: pnex.io/v1\nkind: Rule\nmetadata: { name: Pump silent }\nspec:\n  channel_id: \"${slot:ops}\"\n  condition: { kind: silence, device_id: pump-1, silent_minutes: \"${param:minutes}\" }\n";
+        pnex_backend::services::hub::hold(
+            pnex_backend::services::hub::PUBLIC,
+            "c0ffee",
+            vec![
+                ("kits/pump-watch/kit.yaml".into(), kit.as_bytes().to_vec()),
+                ("kits/pump-watch/README.md".into(), b"# Pump watch\n\nTells when a pump goes silent.".to_vec()),
+                ("kits/pump-watch/objects/rule.yaml".into(), rule.as_bytes().to_vec()),
+            ],
+        );
+
+        let (code, list) = call(&s, &alice, mine, "/api/v1/kits", None).await;
+        assert_eq!(code, 200, "{list}");
+        assert_eq!(list["results"][0]["description"], "Tells when a pump goes silent.");
+        let (code, one) = call(&s, &alice, mine, "/api/v1/kits/pump-watch", None).await;
+        assert_eq!(code, 200, "{one}");
+        assert_eq!(one["slots"][0]["choices"], json!(["Night desk"]), "{one}");
+        assert_eq!(one["objects"][0], json!({"kind": "Rule", "name": "Pump silent"}));
+
+        let path = "/api/v1/kits/pump-watch/install";
+        let (code, e) = call(&s, &alice, mine, path, Some(json!({"commit": "old"}))).await;
+        assert_eq!((code, e["error"].clone()), (409, json!("kit-changed")), "{e}");
+        let (code, e) = call(&s, &alice, mine, path, Some(json!({"commit": "c0ffee"}))).await;
+        assert_eq!((code, e["error"].clone()), (422, json!("kit-bind")), "{e}");
+        let body = json!({"commit": "c0ffee", "binds": {"ops": "Night desk"}, "sets": {"minutes": 15}});
+        let (code, done) = call(&s, &alice, mine, path, Some(body)).await;
+        assert_eq!(code, 200, "{done}");
+        assert_eq!(done["commit"], "c0ffee");
+
+        let (_, rules) = call(&s, &alice, mine, "/api/v1/rules", None).await;
+        let r = rules["results"].as_array().unwrap().iter().find(|r| r["name"] == "Pump silent").expect("rule written");
+        assert_eq!(r["channel_id"], desk["id"], "{r}");
+        assert_eq!(r["condition"]["silent_minutes"], 15, "{r}");
+        let (code, installs) = call(&s, &alice, mine, "/api/v1/kits/installs", None).await;
+        assert_eq!(code, 200, "{installs}");
+        assert_eq!(installs["results"][0]["kit"], "pump-watch");
+        assert_eq!(installs["results"][0]["installed_by_name"].is_null(), false, "{installs}");
+    })
+    .await;
+}

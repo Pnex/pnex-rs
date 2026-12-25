@@ -207,6 +207,7 @@ pub const PERMISSIONS: &[(&str, Level)] = &[
     // Decisions on the maintenance pack's proposals (parts-docs.md PD1d): an org may
     // keep it to its referents with a custom role.
     ("maintenance:validate", Level::Member),
+    ("kits:install", Level::Member),
     ("kits:read", Level::Viewer),
     ("manifests:apply", Level::Member),
     ("manifests:manage", Level::Admin),
@@ -1108,6 +1109,8 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     // Each object is read through its own route, with its own permission.
     ("kits_list", Access::Org("kits:read")),
     ("kits_get", Access::Org("kits:read")),
+    ("kits_install", Access::Org("kits:install")),
+    ("kits_installs_list", Access::Org("kits:read")),
     ("manifests_get", Access::User),
     ("manifests_apply", Access::Org("manifests:apply")),
     ("manifests_launches_get", Access::Org("proposals:read")),

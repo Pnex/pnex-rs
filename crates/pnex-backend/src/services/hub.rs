@@ -309,6 +309,79 @@ fn one(name: &str, files: Vec<(String, Vec<u8>)>) -> anyhow::Result<HubKit> {
     Ok(HubKit { kit, readme, docs })
 }
 
+/// For the tests of the routes: puts what a read of `url` would give in the cache,
+/// from files of `kits/` as a commit holds them.
+#[doc(hidden)]
+pub fn hold(url: &str, commit: &str, files: Vec<(String, Vec<u8>)>) {
+    let c = parse(url, commit.to_string(), files);
+    *CACHE.lock().expect("cache lock") = Some((Instant::now(), url.to_string(), Ok(Arc::new(c))));
+}
+
+/// Records an install and what it wrote (D1518).
+pub async fn record<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    user_id: i64,
+    c: &Catalogue,
+    k: &HubKit,
+) -> Result<i64, DbErr> {
+    let objects: Vec<serde_json::Value> = k
+        .docs
+        .iter()
+        .map(|(_, d)| serde_json::json!({ "kind": d.kind, "name": d.metadata.name }))
+        .collect();
+    let row = db
+        .query_one_raw(stmt(
+            "INSERT INTO kit_installs (org_id, kit, version, source, commit_id, installed_by, objects) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id",
+            vec![
+                org_id.into(),
+                k.kit.metadata.name.clone().into(),
+                k.kit.spec.version.to_string().into(),
+                c.url.clone().into(),
+                c.commit.clone().into(),
+                user_id.into(),
+                serde_json::Value::Array(objects).into(),
+            ],
+        ))
+        .await?
+        .ok_or_else(|| DbErr::RecordNotInserted)?;
+    row.try_get("", "id")
+}
+
+/// The installs of the org, newest first.
+pub async fn installs<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+) -> Result<Vec<pnex_core::kits::KitInstall>, DbErr> {
+    let rows = db
+        .query_all_raw(stmt(
+            "SELECT i.id, i.kit, i.version, i.source, i.commit_id, i.installed_by, \
+                    u.full_name AS by_name, i.installed_at, i.objects \
+             FROM kit_installs i LEFT JOIN users u ON u.id = i.installed_by \
+             WHERE i.org_id = $1 ORDER BY i.installed_at DESC, i.id DESC",
+            vec![org_id.into()],
+        ))
+        .await?;
+    let mut out = Vec::new();
+    for r in rows {
+        let at: chrono::DateTime<chrono::FixedOffset> = r.try_get("", "installed_at")?;
+        let objects: serde_json::Value = r.try_get("", "objects")?;
+        out.push(pnex_core::kits::KitInstall {
+            id: r.try_get("", "id")?,
+            kit: r.try_get("", "kit")?,
+            version: r.try_get("", "version")?,
+            source: r.try_get("", "source")?,
+            commit: r.try_get("", "commit_id")?,
+            installed_by: r.try_get("", "installed_by")?,
+            installed_by_name: r.try_get("", "by_name")?,
+            installed_at: at.to_rfc3339(),
+            objects: serde_json::from_value(objects).unwrap_or_default(),
+        });
+    }
+    Ok(out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -335,7 +408,9 @@ mod tests {
     #[test]
     fn each_folder_of_kits_is_one_kit_or_says_why_not() {
         let kit = |name: &str| {
-            format!("apiVersion: pnex.io/v1\nkind: Kit\nmetadata: {{ name: {name} }}\nspec: {{ version: 1.0.0, pnex: '*' }}\n")
+            format!(
+                "apiVersion: pnex.io/v1\nkind: Kit\nmetadata: {{ name: {name} }}\nspec: {{ version: 1.0.0, pnex: '*' }}\n"
+            )
         };
         let rule = "apiVersion: pnex.io/v1\nkind: Rule\nmetadata: { name: Cold room too warm }\nspec: { enabled: true }\n";
         let files = vec![

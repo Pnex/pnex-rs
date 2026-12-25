@@ -272,6 +272,7 @@ mod m20261223_000287_branches;
 mod m20261224_000288_scenario_days;
 mod m20261224_000289_flow_trials;
 mod m20261224_000290_scenario_routing;
+mod m20261225_000291_kit_installs;
 
 pub struct Migrator;
 
@@ -540,6 +541,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261224_000288_scenario_days::Migration),
             Box::new(m20261224_000289_flow_trials::Migration),
             Box::new(m20261224_000290_scenario_routing::Migration),
+            Box::new(m20261225_000291_kit_installs::Migration),
         ]
     }
 }

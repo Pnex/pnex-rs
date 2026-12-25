@@ -253,6 +253,14 @@ pub const KIT_HUB_OFF: &str = "kit-hub-off";
 pub const KIT_HUB_UNREACHABLE: &str = "kit-hub-unreachable";
 /// No kit of this name in the hub.
 pub const KIT_NONE: &str = "kit-none";
+/// The hub moved since the kit was shown: read it again (`args.commit`).
+pub const KIT_CHANGED: &str = "kit-changed";
+/// This server runs a version out of the kit's range (`args.range`, `args.server`).
+pub const KIT_PNEX: &str = "kit-pnex";
+/// A pack the kit needs is missing or out of its range (`args.pack`, `args.wanted`).
+pub const KIT_PACK: &str = "kit-pack";
+/// A slot is not bound, or a bind or a param names nothing of the kit (`args.detail`).
+pub const KIT_BIND: &str = "kit-bind";
 /// 413 of the same route: too much to read for one manifest.
 pub const MANIFEST_TOO_LARGE: &str = "manifest-too-large";
 /// Launches of `apply` by a machine (api.md D1355). Args of the first two: `detail`.
@@ -2110,6 +2118,10 @@ pub const ALL: &[&str] = &[
     KIT_HUB_OFF,
     KIT_HUB_UNREACHABLE,
     KIT_NONE,
+    KIT_CHANGED,
+    KIT_PNEX,
+    KIT_PACK,
+    KIT_BIND,
     MANIFEST_TOO_LARGE,
     MANIFEST_INVALID,
     MANIFEST_APPLY_FAILED,

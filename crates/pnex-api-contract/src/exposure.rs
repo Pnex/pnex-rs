@@ -473,6 +473,7 @@ pub const EXPOSED: &[&str] = &[
     // The catalogue of the hub: reading it is no act; installing stays a person's (D1519).
     "kits_list",
     "kits_get",
+    "kits_installs_list",
     "instructions_uses",
     "instructions_create",
     "instructions_update",
@@ -969,6 +970,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         "bulk: writes many objects at once from a reviewed preview, a human act (D301)",
         &[
             "data_builds_start",
+            "kits_install",
             "detection_rules_enable",
             "pipelines_create",
             "pipelines_runs_start",
