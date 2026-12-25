@@ -362,7 +362,8 @@ fn Detail(id: String, reload: u32, on_refresh: Callback<()>) -> Element {
                         }
                         Trials {
                             scenario: v.id.clone(),
-                            reload,
+                            // A started trial bumps `changed`: the list reads it again.
+                            reload: reload.wrapping_add(changed()),
                             on_change: move |_| changed += 1,
                         }
                         if open || submitted {
@@ -590,10 +591,9 @@ fn trial_status(s: FlowTrialStatus) -> String {
 /// again every 2 s: its writes arrive as actions of the scenario.
 #[component]
 fn Trials(scenario: String, reload: u32, on_change: Callback<()>) -> Element {
-    let mut tick = use_signal(|| 0u32);
     let flows = use_resource(|| async { api::flows::list_all().await });
     let read = use_resource(use_reactive!(|scenario, reload| async move {
-        let _ = (reload, tick());
+        let _ = reload;
         let r = api::ontology::flow_trials(&scenario).await;
         let running = r
             .as_ref()
@@ -601,7 +601,6 @@ fn Trials(scenario: String, reload: u32, on_change: Callback<()>) -> Element {
         if running {
             crate::util::sleep(std::time::Duration::from_secs(2)).await;
             on_change.call(());
-            tick += 1;
         }
         r
     }));
