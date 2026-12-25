@@ -67,7 +67,7 @@ fn kit_command() -> Command {
         Arg::new("dir")
             .required(true)
             .value_name("DIR")
-            .help("Folder of the kit: kit.yaml and objects/")
+            .help("Folder of the kit: kit.yaml, objects/ and fixtures/")
     };
     let pair = |id: &'static str, help: &'static str| {
         Arg::new(id)
@@ -79,6 +79,12 @@ fn kit_command() -> Command {
     Command::new("kit")
         .about("Kits: a folder of manifests that any organisation installs (hub.md)")
         .subcommand_required(true)
+        .subcommand(
+            Command::new("new")
+                .about("Write the skeleton of a kit: kit.yaml, a README, objects/ and fixtures/; reads no server")
+                .arg(dir())
+                .arg(Arg::new("name").long("name").required(true).help("metadata.name of the kit")),
+        )
         .subcommand(
             Command::new("export")
                 .about("Write a kit of objects of the organisation; what they name outside the kit becomes a slot")
@@ -123,6 +129,12 @@ fn kit_command() -> Command {
                 )
                 .arg(crate::yes_arg()),
         )
+        .subcommand(
+            Command::new("test")
+                .about("Install the kit in a throwaway organisation with its fixtures and spec.test, read every object back, then delete the organisation")
+                .arg(dir())
+                .arg(crate::yes_arg()),
+        )
 }
 
 /// `kit.yaml` and the manifests of `objects/`.
@@ -131,18 +143,106 @@ fn read_kit(contract: &Contract, dir: &Path) -> Result<(kit::Kit, Vec<(String, D
     let text = std::fs::read_to_string(&file)
         .with_context(|| format!("cannot read {}", file.display()))?;
     let k = kit::read(&text)?;
+    let docs = read_folder(contract, &dir.join(kit::OBJECTS))?;
+    kit::check(contract, &k, &docs)?;
+    kit::check_fixtures(&read_folder(contract, &dir.join(kit::FIXTURES))?)?;
+    Ok((k, docs))
+}
+
+/// The manifests of a folder of the kit; none if it is not there.
+fn read_folder(contract: &Contract, dir: &Path) -> Result<Vec<(String, Doc)>> {
     let mut texts = Vec::new();
-    let objects = dir.join(kit::OBJECTS);
-    if objects.is_dir() {
-        read_path(&objects, &mut texts)?;
+    if dir.is_dir() {
+        read_path(dir, &mut texts)?;
     }
     let mut docs = Vec::new();
     for (file, text) in texts {
         let found = documents(contract, &text).with_context(|| file.clone())?;
         docs.extend(found.into_iter().map(|d| (file.clone(), d)));
     }
-    kit::check(contract, &k, &docs)?;
-    Ok((k, docs))
+    Ok(docs)
+}
+
+/// Refuses unless the organisation holds every pack of the kit at a version it takes.
+fn check_packs(k: &kit::Kit, send: Send, org: Option<i64>) -> Result<()> {
+    if k.spec.packs.is_empty() {
+        return Ok(());
+    }
+    let mut held = BTreeMap::new();
+    for offset in (0..).step_by(100) {
+        let path = format!("/api/v1/ontology/packs?limit=100&offset={offset}");
+        let page = send(org, Method::GET, &path, None)?;
+        let rows = page["results"].as_array().cloned().unwrap_or_default();
+        for p in &rows {
+            let version = p["installed_version"].as_str().map(semver::Version::parse);
+            if let (Some(key), Some(Ok(v))) = (p["key"].as_str(), version) {
+                held.insert(key.to_string(), v);
+            }
+        }
+        if page["next"].is_null() || rows.is_empty() {
+            break;
+        }
+    }
+    for (pack, req) in &k.spec.packs {
+        match held.get(pack) {
+            Some(v) if req.matches(v) => {}
+            Some(v) => bail!("pack {pack} is at {v}, the kit needs {req}"),
+            None => bail!("install the pack {pack} ({req}) first"),
+        }
+    }
+    Ok(())
+}
+
+/// Refuses a server out of the range of the kit.
+fn check_server(k: &kit::Kit, send: Send, org: Option<i64>) -> Result<()> {
+    let v = server_version(send, org)?;
+    if !k.spec.pnex.matches(&v) {
+        bail!(
+            "the kit installs on PNeX {}, the server runs {v}",
+            k.spec.pnex
+        );
+    }
+    Ok(())
+}
+
+/// Packs, fixtures, then the kit, in the organisation `id`. Gives the count of objects
+/// of the kit the server holds as it wrote them.
+fn test_in(
+    contract: &Contract,
+    k: &kit::Kit,
+    fixtures: &[(String, Doc)],
+    texts: &[(String, String)],
+    id: i64,
+    send: Send,
+) -> Result<usize> {
+    for pack in k.spec.packs.keys() {
+        let path = format!("/api/v1/ontology/packs/{pack}/install");
+        send(Some(id), Method::POST, &path, None).with_context(|| format!("pack {pack}"))?;
+    }
+    check_packs(k, &mut *send, Some(id))?;
+    let mut docs = Vec::new();
+    for (file, text) in texts {
+        let found = documents(contract, text).with_context(|| file.clone())?;
+        docs.extend(found.into_iter().map(|d| (file.clone(), d)));
+    }
+    let mut call = |m: Method, p: &str, b: Option<&Value>| send(Some(id), m, p, b);
+    let mut org = Org::new(contract.clone(), &mut call);
+    apply(&mut org, fixtures, &mut |line| println!("fixture {line}"))?;
+    apply(&mut org, &docs, &mut |line| println!("{line}"))?;
+    let mut drift = Vec::new();
+    for (file, doc) in &docs {
+        let line = diff_one(&mut org, doc).with_context(|| file.clone())?;
+        if !line.ends_with(": unchanged") {
+            drift.push(line);
+        }
+    }
+    if !drift.is_empty() {
+        bail!(
+            "the server does not hold what the kit wrote:\n{}",
+            drift.join("\n")
+        );
+    }
+    Ok(docs.len())
 }
 
 fn pairs(args: &ArgMatches, id: &str) -> Result<BTreeMap<String, String>> {
@@ -200,12 +300,7 @@ fn kit_run(args: &ArgMatches, key: bool, default: Option<i64>, send: Send) -> Re
             if default.is_none() && !key {
                 bail!("{NO_ORG}");
             }
-            let v = server_version(&mut *send, default)?;
-            let next = match v.major {
-                0 => format!("<0.{}.0", v.minor + 1),
-                n => format!("<{}.0.0", n + 1),
-            };
-            let pnex = semver::VersionReq::parse(&format!(">={}.{}.0, {next}", v.major, v.minor))?;
+            let pnex = kit::range_of(&server_version(&mut *send, default)?);
             let mut wanted = Vec::new();
             for o in m.get_many::<String>("object").into_iter().flatten() {
                 let (k, n) = o
@@ -236,39 +331,74 @@ fn kit_run(args: &ArgMatches, key: bool, default: Option<i64>, send: Send) -> Re
             );
             Ok(())
         }
+        "new" => {
+            if dir.join(kit::FILE).exists() {
+                bail!("{} already holds a kit", dir.display());
+            }
+            let name = m.get_one::<String>("name").expect("required");
+            let cli = semver::Version::parse(env!("CARGO_PKG_VERSION"))?;
+            let k = kit::new(name, kit::range_of(&cli))?;
+            for part in [kit::OBJECTS, kit::FIXTURES] {
+                std::fs::create_dir_all(dir.join(part))?;
+            }
+            std::fs::write(dir.join(kit::FILE), serde_saphyr::to_string(&k)?)?;
+            if !dir.join(kit::README).exists() {
+                std::fs::write(dir.join(kit::README), readme(name))?;
+            }
+            println!(
+                "Kit {name} in {}. Put its manifests in {}/, the objects its slots name in {}/, then run `pnex kit check`.",
+                dir.display(),
+                kit::OBJECTS,
+                kit::FIXTURES
+            );
+            Ok(())
+        }
+        "test" => {
+            if key {
+                bail!("an access key creates no organisation: sign in as a person (`pnex login`)");
+            }
+            let (k, docs) = read_kit(&contract, dir)?;
+            let fixtures = read_folder(&contract, &dir.join(kit::FIXTURES))?;
+            let t = k.spec.test.clone().unwrap_or_default();
+            let texts = kit::render(&k, &docs, &t.binds, &t.sets)
+                .with_context(|| format!("spec.test of {}", kit::FILE))?;
+            for (file, doc) in fixtures.iter().chain(&docs) {
+                check(&contract, "apply", m, doc)
+                    .with_context(|| format!("{file}: {} {}", doc.kind, doc.metadata.name))?;
+            }
+            check_server(&k, &mut *send, default)?;
+            let mut tag = [0u8; 4];
+            getrandom::fill(&mut tag).expect("os random");
+            let tag: String = tag.iter().map(|b| format!("{b:02x}")).collect();
+            let name = format!("kit-test-{}-{tag}", k.metadata.name);
+            let body = serde_json::json!({ "name": name });
+            let made = send(None, Method::POST, "/api/v1/orgs", Some(&body))?;
+            let id = made["id"]
+                .as_i64()
+                .context("the server gave no organisation id")?;
+            eprintln!("Organisation {name} ({id}), deleted at the end.");
+            let tested = test_in(&contract, &k, &fixtures, &texts, id, &mut *send);
+            let gone = send(
+                Some(id),
+                Method::DELETE,
+                &format!("/api/v1/orgs/{id}"),
+                None,
+            );
+            if let Err(e) = &gone {
+                eprintln!("Organisation {name} ({id}) is still there, delete it by hand: {e:#}");
+            }
+            let n = tested?;
+            gone?;
+            println!(
+                "{} {}: {n} object(s) installed and read back as written.",
+                k.metadata.name, k.spec.version
+            );
+            Ok(())
+        }
         _ => {
             let (k, docs) = read_kit(&contract, dir)?;
-            let v = server_version(&mut *send, default)?;
-            if !k.spec.pnex.matches(&v) {
-                bail!(
-                    "the kit installs on PNeX {}, the server runs {v}",
-                    k.spec.pnex
-                );
-            }
-            if !k.spec.packs.is_empty() {
-                let mut held = BTreeMap::new();
-                for offset in (0..).step_by(100) {
-                    let path = format!("/api/v1/ontology/packs?limit=100&offset={offset}");
-                    let page = send(default, Method::GET, &path, None)?;
-                    let rows = page["results"].as_array().cloned().unwrap_or_default();
-                    for p in &rows {
-                        let version = p["installed_version"].as_str().map(semver::Version::parse);
-                        if let (Some(key), Some(Ok(v))) = (p["key"].as_str(), version) {
-                            held.insert(key.to_string(), v);
-                        }
-                    }
-                    if page["next"].is_null() || rows.is_empty() {
-                        break;
-                    }
-                }
-                for (pack, req) in &k.spec.packs {
-                    match held.get(pack) {
-                        Some(v) if req.matches(v) => {}
-                        Some(v) => bail!("pack {pack} is at {v}, the kit needs {req}"),
-                        None => bail!("install the pack {pack} ({req}) first"),
-                    }
-                }
-            }
+            check_server(&k, &mut *send, default)?;
+            check_packs(&k, &mut *send, default)?;
             let mut sets = BTreeMap::new();
             for (n, v) in pairs(m, "set")? {
                 sets.insert(n, serde_json::from_str(&v).unwrap_or(Value::String(v)));
@@ -277,6 +407,13 @@ fn kit_run(args: &ArgMatches, key: bool, default: Option<i64>, send: Send) -> Re
             write(&contract, "apply", m, key, default, send, &texts)
         }
     }
+}
+
+fn readme(name: &str) -> String {
+    format!(
+        "# {name}\n\nWhat the kit does, and for whom.\n\n## Install\n\n\
+         ```\npnex kit install {name} --bind <slot>=<object of your organisation>\n```\n"
+    )
 }
 
 fn read_texts(args: &ArgMatches) -> Result<Vec<(String, String)>> {
@@ -576,4 +713,63 @@ fn launch(org: &mut Org, texts: &[(String, String)], reason: Option<&String>) ->
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_kit_test_deletes_its_organisation_when_the_install_fails() {
+        let dir = std::env::temp_dir().join(format!("pnex-kit-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let new = kit_command().get_matches_from([
+            "kit",
+            "new",
+            "--name",
+            "cold-room",
+            dir.to_str().unwrap(),
+        ]);
+        kit_run(&new, false, None, &mut |_, _, p, _| {
+            bail!("new reads no server: {p}")
+        })
+        .unwrap();
+        std::fs::write(
+            dir.join(kit::FIXTURES).join("desk.yaml"),
+            "apiVersion: pnex.io/v1\nkind: NotifyChannel\nmetadata: { name: Night desk }\nspec: { kind: email, config: { to: desk@example.com } }\n",
+        )
+        .unwrap();
+        let calls = std::cell::RefCell::new(Vec::new());
+        let mut fake = |org: Option<i64>, m: Method, p: &str, _: Option<&Value>| {
+            calls.borrow_mut().push(format!("{org:?} {m} {p}"));
+            Ok(match (m.as_str(), p) {
+                ("GET", "/api/v1/meta/version") => {
+                    serde_json::json!({ "version": env!("CARGO_PKG_VERSION") })
+                }
+                ("POST", "/api/v1/orgs") => {
+                    serde_json::json!({ "id": 9, "name": "x", "role": "owner" })
+                }
+                ("DELETE", _) => Value::Null,
+                ("GET", _) => serde_json::json!({ "results": [], "next": null }),
+                _ => bail!("the fake server refuses"),
+            })
+        };
+        let test = kit_command().get_matches_from(["kit", "test", "--yes", dir.to_str().unwrap()]);
+        let e = kit_run(&test, false, None, &mut fake).unwrap_err();
+        assert!(
+            format!("{e:#}").contains("the fake server refuses"),
+            "{e:#}"
+        );
+        let calls = calls.borrow().clone();
+        assert_eq!(
+            calls.last().unwrap(),
+            "Some(9) DELETE /api/v1/orgs/9",
+            "{calls:#?}"
+        );
+        assert!(kit_run(&test, true, None, &mut fake)
+            .unwrap_err()
+            .to_string()
+            .contains("access key"));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 }

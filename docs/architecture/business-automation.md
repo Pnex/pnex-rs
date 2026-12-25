@@ -424,8 +424,8 @@ Ces commandes complètent celles de `hub.md` §6.
 
 | Commande | Effet |
 |---|---|
-| `pnex kit new` | Crée un squelette. Un agent peut le générer depuis une description |
-| `pnex kit test` | Installe le kit sur une instance éphémère, charge les fixtures et lance les tests |
+| `pnex kit new` | **Codé** : crée un squelette (`hub.md` §3.9). Le générer depuis une description attend BA-L10 |
+| `pnex kit test` | **Codé** : installe le kit dans une org jetable avec ses fixtures, relit chaque objet, puis supprime l'org (D1525, `hub.md` §3.9) |
 | `pnex kit publish` | **Codé** : contrôle le kit, puis le copie dans le clone d'un hub, avant la demande de fusion (`hub.md` §3.5) |
 | `pnex kit export`, `pnex kit check` | **Codé** : écrit le kit d'objets de l'org, contrôle qu'il ne nomme rien d'une org (`hub.md` §3.2, §3.3) |
 | `pnex kit install` | **Codé** : lie les slots (`--bind`), règle les paramètres (`--set`), puis applique les manifestes (`hub.md` §3.4) |
@@ -470,7 +470,7 @@ spec:
 | BA-L4 | **Codé** (2026-12-23) : nœuds `api_in` et `api_out`, table `flow_runs`, modes, `GET /runs/{id}`, `Idempotency-Key`, `422`, nœuds permis, droits de l'appelant, `waiting_human` et reprise par `api_in`, callback signé par une clé de flow, flux SSE, `run_as` par un compte de service qui propose seulement, « Exposer cette requête », contrat OpenAPI de l'org. Reste « Exposer ce modèle » et « Exposer cet agent » (BA-L4b). Limites : un run `async` sans réponse reste `running`, et les exigences 7 et 8 ne sont pas codées | BA-L0 |
 | BA-L4b | **En cours** : `agent_run`, `agent_run_finished` et `text_decide` permis dans un flow exposé, droits communs à l'agent et à l'appelant, fin rendue au run (2026-12-23). Bouton « Exposer en API » d'un agent. Périmètre `types` du nœud agent. Les actions du périmètre attendent un outil d'écriture pour un agent exposé. « Exposer ce modèle » attend DM1 (choix de Shan, 2026-12-23) | BA-L4 |
 | BA-L5 | **Codé** (2026-12-20), avant BA-L2 au choix de Shan : vue processus, manifeste `Process`, délai par état (D1480–D1482), puis rappel d'un retard et objets d'un état en un clic (D1483, 2026-12-21) | BA-L1 |
-| BA-L6 | **En cours** : P1 de `hub.md` codé (2026-12-24) : format `kit.yaml` + manifestes (D1514), `pnex kit export`, `check`, `install`. Ontologie commune selon la règle des trois kits (D1515). Reste : P2 (dépôt `Pnex/hub`, D1516), P3 (catalogue, interface, `origin`), `pnex kit new` et `test` | BA-L3 |
+| BA-L6 | **Codé** (2026-12-25) : P1 à P3 de `hub.md` : format `kit.yaml` + manifestes (D1514), `pnex kit new`, `export`, `check`, `test` (D1525), `publish`, `install`, dépôt `Pnex/hub` (D1516), page « Kits » et source du hub (D1517–D1520). Ontologie commune selon la règle des trois kits (D1515). La suite est P4 et P5 de `hub.md` | BA-L3 |
 | BA-L7 | **Codé** (2026-12-24) : un outil MCP par flow exposé, attente du mode `auto`, jeu `?set=flows` (choix de Shan, 2026-12-24) | BA-L4 |
 | BA-L8 | Connecteurs vérifiés prioritaires | — |
 | BA-L9 | SAML, SCIM, export d'audit | — |

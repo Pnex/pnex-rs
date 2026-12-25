@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | P1 codé en partie (2026-12-24) : format, export, contrôle et installation par la CLI. Le reste suit OP12 (D562, `operational-platform.md`). |
+| **Statut** | P1 à P3 codés (2026-12-25) : CLI des kits, dépôt `Pnex/hub`, page « Kits » et source du hub. Le reste suit OP12 (D562, `operational-platform.md`). |
 | **Licence** | MIT (projet), DCO sur les contributions |
 | **Renvois** | `api.md` §3.5 (manifestes, D1350–D1356, D1410), `ontology.md` (D184, D190), `security.md` (R1–R23, coffre D110), `business-automation.md` (kits FDE, ontologie commune, D1429–D1433) |
 
@@ -10,7 +10,7 @@
 
 Le hub permet de partager un kit : un lot d'objets PNeX prêts à l'emploi (flow, règle, tableau de bord, processus…). Un kit est un dossier de manifestes YAML, ceux de `pnex apply`, avec un fichier `kit.yaml` (D1514). Une personne exporte un kit depuis son org et l'installe dans une autre org. Le hub n'a pas de backend : un dépôt Git, une CI et un index statique suffisent.
 
-**État du code** : `crates/pnex-manifests/src/kit.rs` lit, contrôle, exporte et installe un kit. La CLI porte `pnex kit export`, `pnex kit check`, `pnex kit publish` et `pnex kit install`. Le dépôt public `Pnex/hub` existe : sa CI contrôle chaque kit et la signature DCO de chaque commit. L'interface, les taps, le catalogue et `origin` ne sont pas codés.
+**État du code** : `crates/pnex-manifests/src/kit.rs` lit, contrôle, exporte et installe un kit. La CLI porte `pnex kit new`, `export`, `check`, `test`, `publish` et `install`. Le dépôt public `Pnex/hub` existe : sa CI contrôle chaque kit et la signature DCO de chaque commit. La page « Kits » lit le catalogue du hub, installe un kit et enregistre l'installation. Les taps ne sont pas codés.
 
 Hors périmètre de la v1 : notation et commentaires, lien vivant avec la source (un kit installé est une copie), télémétrie et médias lourds, fichiers KiCad. Les kits payants sont admis au lot OP12 (D562).
 
@@ -18,7 +18,9 @@ Hors périmètre de la v1 : notation et commentaires, lien vivant avec la source
 
 | Terme | Définition |
 |---|---|
-| **Kit** | Dossier versionné : `kit.yaml`, un `README.md` et les manifestes de `objects/`. |
+| **Kit** | Dossier versionné : `kit.yaml`, un `README.md`, les manifestes de `objects/` et ceux de `fixtures/`. |
+| **Fixture** | Manifeste de `fixtures/` : un objet que `pnex kit test` crée dans l'org jetable, pour qu'un slot le vise. |
+| **Org jetable** | Org que `pnex kit test` crée pour un essai, puis supprime. |
 | **Manifeste** | Forme YAML d'un objet de configuration (`api.md` §3.5). Il désigne un autre objet par son nom, jamais par son id. |
 | **Slot** | Objet de l'org qui installe le kit, d'un `kind` donné. Un manifeste l'écrit `"${slot:<nom>}"`. |
 | **Liaison** | Nom de l'objet de l'org que la personne donne à un slot, à l'installation. |
@@ -127,7 +129,7 @@ La version de PNeX se compare sans sa pré-version : la plage `>=0.4.0, <0.5.0` 
 - Le kit n'a pas de `README.md`.
 - Le hub contient déjà ce kit à une version égale ou plus haute.
 
-Seuls `kit.yaml`, `README.md`, les manifestes de `objects/` et `media/` sont copiés. Un autre fichier du dossier (`.env`, notes) reste chez l'auteur. La personne crée ensuite la branche, signe le commit (`git commit -s`), pousse et ouvre la demande de fusion. Aucune commande `pnex` ne fait ces étapes Git.
+Seuls `kit.yaml`, `README.md`, les manifestes de `objects/` et de `fixtures/`, et `media/` sont copiés. Un autre fichier du dossier (`.env`, notes) reste chez l'auteur. La personne crée ensuite la branche, signe le commit (`git commit -s`), pousse et ouvre la demande de fusion. Aucune commande `pnex` ne fait ces étapes Git.
 
 `metadata.name` est le nom d'un dossier du hub : des minuscules, des chiffres et `-`.
 
@@ -171,6 +173,34 @@ Avant l'installation, chaque objet de la page s'ouvre sur son manifeste YAML ent
 
 Seule une personne installe un kit. Un agent, un flow ou une clé de service reçoit 403 (D563). Le commit envoyé doit être le commit lu : si le hub a changé entre-temps, le serveur refuse avec `kit-changed`.
 
+### 3.9 Squelette et essai
+
+`pnex kit new <dossier> --name <kit>` ne lit aucun serveur. Il écrit un `kit.yaml` en version `0.1.0`, `draft`, avec la plage de la version mineure de la CLI. Il crée aussi un `README.md`, `objects/` et `fixtures/`.
+
+`pnex kit test <dossier>` essaie le kit dans une org jetable (D1525) :
+
+```mermaid
+sequenceDiagram
+  participant C as pnex kit test
+  participant S as Serveur PNeX
+  C->>C: contrôle du kit et des fixtures, rendu de spec.test
+  C->>S: crée l'org jetable
+  C->>S: installe les packs de spec.packs
+  C->>S: apply des fixtures, puis du kit
+  C->>S: relit chaque objet du kit
+  C->>S: supprime l'org jetable
+  C-->>C: réussi si chaque objet est tel que le kit l'a écrit
+```
+
+- `spec.test.binds` lie chaque slot au nom d'une fixture. `spec.test.sets` règle les paramètres. Un paramètre sans valeur prend sa valeur par défaut.
+- Une fixture suit les règles du contrôle (§3.3) : pas d'org, pas de secret, pas d'id ni d'adresse. Elle ne prend ni slot ni paramètre.
+- Le contrôle et le rendu se font avant la création de l'org. Un kit mal formé ne crée donc rien.
+- L'org est supprimée même si l'essai échoue. Si la suppression échoue, la CLI donne le nom et l'id de l'org à supprimer à la main.
+- Seule une personne connectée lance l'essai : une clé d'accès ne crée pas d'org. La personne devient propriétaire de l'org jetable.
+- Rien n'est déployé. Une écriture marquée dangereuse demande `--yes`, comme `pnex apply`.
+
+Un pack de `spec.packs` s'installe à la version livrée par le serveur. Si elle est hors de la plage du kit, l'essai échoue.
+
 ## 4. Exigences
 
 1. L'export doit convertir en slot chaque objet nommé hors du kit, et en besoin chaque secret.
@@ -187,6 +217,7 @@ Seule une personne installe un kit. Un agent, un flow ou une clé de service re�
 12. Un changement de slots, de paramètres ou de besoins doit monter la version majeure du kit.
 13. Un administrateur de la plateforme doit pouvoir couper le hub, ou changer son URL (D1520).
 14. Un hub coupé ou injoignable ne doit gêner aucune autre fonction de PNeX (D1520).
+15. `pnex kit test` doit supprimer son org jetable, que l'essai réussisse ou non (D1525).
 
 Critères d'acceptation de la v1 : un tableau de bord multi-appareils exporté de l'org A s'installe dans une org B vierge et marche. Un développeur exporte et publie un kit en moins de 2 minutes.
 
@@ -198,6 +229,7 @@ Critères d'acceptation de la v1 : un tableau de bord multi-appareils exporté d
 | **D1518** | Chaque installation d'un kit est enregistrée avec les objets écrits. Cet enregistrement porte l'`origin` (D184) pour tout `kind` (Shan, 2026-12-25). |
 | **D1519** | Une page « Kits » dans le menu, près de Packs : catalogue, installation, installations de l'org (Shan, 2026-12-25). |
 | **D1520** | La source du hub est un réglage de la plateforme : une URL Git, avec un jeton optionnel, ou aucune. Le hub n'est lu qu'à la demande et ne bloque jamais PNeX. Les taps par org restent en P5 (Shan, 2026-12-25). |
+| **D1525** | `pnex kit test` installe le kit dans une org jetable, avec ses fixtures et `spec.test`, puis relit chaque objet. Rien n'est déployé. Les essais qui appellent un flow viennent plus tard (Shan, 2026-12-25). |
 | **D1514** | Un kit est un dossier de manifestes YAML avec un `kit.yaml`. Les classes de sensibilité par champ de `pnex-core` sont abandonnées : `REFS` et `{secret: <nom>}` en tiennent lieu (Shan, 2026-12-24). |
 | **D1515** | L'ontologie commune attend la règle des trois kits (D1431). Un kit nomme les packs dont il a besoin. Aucun type n'est déplacé avant (Shan, 2026-12-24). |
 | **D1516** | Un kit s'installe d'abord depuis un dossier. Le dépôt `Pnex/hub` et sa CI viennent dans un lot suivant (Shan, 2026-12-24). |
@@ -219,6 +251,7 @@ hub/
   kits/<nom>/kit.yaml
   kits/<nom>/README.md
   kits/<nom>/objects/<kind>.<nom>.yaml
+  kits/<nom>/fixtures/<kind>.<nom>.yaml
   kits/<nom>/media/cover.png
   .github/workflows/
 ```
@@ -245,6 +278,9 @@ spec:
     - { name: silent_minutes, default: 10 }
   needs:
     - { secret: erp-password }
+  test:                           # optional, read by pnex kit test
+    binds: { ops: Night desk }    # a slot and the name of a fixture
+    sets: { silent_minutes: 5 }
 ```
 
 Un manifeste du kit :
@@ -263,9 +299,11 @@ spec:
 
 | Commande | Effet |
 |---|---|
+| `pnex kit new <dossier> --name <kit>` | Écrit le squelette d'un kit, sans serveur |
 | `pnex kit export <dossier> --name <kit> <Kind>/<nom>…` | Écrit le kit des objets de l'org |
 | `pnex kit check <dossier>` | Contrôle le kit, sans serveur |
 | `pnex kit publish <dossier> --hub <clone>` | Contrôle le kit, puis le copie dans `kits/<nom>/` du clone d'un hub |
+| `pnex kit test <dossier> [--yes]` | Installe le kit dans une org jetable, relit chaque objet, puis supprime l'org |
 | `pnex kit install <dossier> [--bind <slot>=<nom>]… [--set <param>=<valeur>]… [--reason <texte>] [--yes]` | Lie, règle, puis applique les manifestes |
 
 | Route | Rôle | Effet |
@@ -282,10 +320,10 @@ Codes d'erreur : `kit-hub-off`, `kit-hub-unreachable`, `kit-none`, `kit-changed`
 
 | Phase | Contenu |
 |---|---|
-| P1 | **Codé** (2026-12-24) : format, export, contrôle, installation par la CLI. Reste : `pnex kit new`, `pnex kit test` (`business-automation.md` §6.3) |
+| P1 | **Codé** (2026-12-25) : format, squelette, export, contrôle, essai dans une org jetable (D1525), installation par la CLI |
 | P2 | **Codé** (2026-12-24) : le dépôt `Pnex/hub`, sa CI de contrôle et `pnex kit publish`. Reste : la CI qui prend l'archive d'une release de `pnex` au lieu de compiler la CLI (D1516) |
 | P3 | **Codé** (2026-12-25) : source du hub (D1520), catalogue lu dans le dépôt (D1517), installation et liaison dans l'interface, enregistrement des installations (D1518), page « Kits » (D1519). Reste : les captures du guide |
-| P4 | Install test éphémère, captures en CI, mises à jour de kits (diff, liaisons gardées) |
+| P4 | `pnex kit test` dans la CI d'un tap, essais qui appellent un flow, captures en CI, mises à jour de kits (diff, liaisons gardées) |
 | P5 | Bouton « Partager », taps, signature cosign / sigstore, badge « vérifié » |
 
 Limites de P1 :

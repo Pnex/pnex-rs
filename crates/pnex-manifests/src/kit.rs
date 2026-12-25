@@ -18,6 +18,8 @@ pub use semver;
 pub const FILE: &str = "kit.yaml";
 /// The folder of its manifests.
 pub const OBJECTS: &str = "objects";
+/// The folder of the objects `pnex kit test` creates first, for its slots.
+pub const FIXTURES: &str = "fixtures";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -62,6 +64,19 @@ pub struct KitSpec {
     pub params: Vec<Param>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub needs: Vec<Need>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub test: Option<KitTest>,
+}
+
+/// What `pnex kit test` binds and sets in its throwaway organisation.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KitTest {
+    /// A slot and the name of a fixture.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub binds: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub sets: BTreeMap<String, Value>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -140,12 +155,63 @@ pub fn read(text: &str) -> Result<Kit> {
             pnex_core::manifest::API_VERSION
         );
     }
-    let n = &kit.metadata.name;
+    check_name(&kit.metadata.name)?;
+    // A pack key goes into a route path: no `/` nor `..` may reach another route.
+    let key = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_';
+    if let Some(p) = kit
+        .spec
+        .packs
+        .keys()
+        .find(|p| p.is_empty() || !p.chars().all(key))
+    {
+        bail!("{FILE}: pack `{p}` is no pack key: write lowercase letters, digits and _");
+    }
+    Ok(kit)
+}
+
+fn check_name(n: &str) -> Result<()> {
     let plain = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-';
     if n.is_empty() || n.starts_with('-') || !n.chars().all(plain) {
         bail!("{FILE}: metadata.name `{n}` is a folder of the hub: write lowercase letters, digits and -");
     }
-    Ok(kit)
+    Ok(())
+}
+
+/// The versions of PNeX that share the minor version of `v`: a kit written on it
+/// installs on them.
+pub fn range_of(v: &semver::Version) -> semver::VersionReq {
+    let next = match v.major {
+        0 => format!("<0.{}.0", v.minor + 1),
+        n => format!("<{}.0.0", n + 1),
+    };
+    semver::VersionReq::parse(&format!(">={}.{}.0, {next}", v.major, v.minor))
+        .expect("a range of two versions parses")
+}
+
+/// The `kit.yaml` of a new kit: version 0.1.0, a draft, nothing in it yet.
+pub fn new(name: &str, pnex: semver::VersionReq) -> Result<Kit> {
+    check_name(name)?;
+    Ok(Kit {
+        api_version: pnex_core::manifest::API_VERSION.to_string(),
+        kind: "Kit".to_string(),
+        metadata: KitMeta {
+            name: name.to_string(),
+        },
+        spec: KitSpec {
+            version: semver::Version::new(0, 1, 0),
+            pnex,
+            maturity: Maturity::Draft,
+            sector: None,
+            process: None,
+            license: None,
+            packs: BTreeMap::new(),
+            connectors: Vec::new(),
+            slots: Vec::new(),
+            params: Vec::new(),
+            needs: Vec::new(),
+            test: None,
+        },
+    })
 }
 
 /// The README a hub asks of each kit.
@@ -181,6 +247,7 @@ pub fn publish(kit: &Kit, dir: &Path, hub: &Path) -> Result<PathBuf> {
         (FILE, false),
         (README, false),
         (OBJECTS, true),
+        (FIXTURES, true),
         ("media", false),
     ] {
         copy(&dir.join(part), &to.join(part), yaml)?;
@@ -268,6 +335,47 @@ pub fn check(contract: &Contract, kit: &Kit, docs: &[(String, Doc)]) -> Result<(
     let needed: BTreeSet<String> = s.needs.iter().map(|n| n.secret.clone()).collect();
     if let Some(n) = secrets.symmetric_difference(&needed).next() {
         bail!("{FILE}: secret `{n}` must be both in `needs` and used by an object");
+    }
+    if let Some(t) = &s.test {
+        if let Some(n) = t
+            .binds
+            .keys()
+            .find(|n| !s.slots.iter().any(|x| &x.name == *n))
+        {
+            bail!("{FILE}: test binds `{n}`, which is no slot");
+        }
+        if let Some(n) = t
+            .sets
+            .keys()
+            .find(|n| !s.params.iter().any(|x| &x.name == *n))
+        {
+            bail!("{FILE}: test sets `{n}`, which is no param");
+        }
+    }
+    Ok(())
+}
+
+/// Fixtures are plain objects of the throwaway organisation of `pnex kit test`: no
+/// organisation, no secret value, no id nor address, no slot nor param.
+pub fn check_fixtures(docs: &[(String, Doc)]) -> Result<()> {
+    for (file, doc) in docs {
+        let at = || format!("{file}: {} {}", doc.kind, doc.metadata.name);
+        if doc.metadata.org.is_some() {
+            bail!("{}: a fixture names no organisation, remove `org`", at());
+        }
+        if doc.kind == "Secret" {
+            bail!("{}: a kit holds no secret value", at());
+        }
+        walk(&Value::Object(doc.spec.clone()), &mut |v| match v {
+            Value::String(t) if t.contains("${slot:") || t.contains("${param:") => {
+                bail!("`{t}`: a fixture takes no slot nor param, write the value")
+            }
+            Value::String(t) if local(t) => {
+                bail!("`{t}` holds an id or an address of one organisation")
+            }
+            _ => Ok(()),
+        })
+        .with_context(at)?;
     }
     Ok(())
 }
@@ -422,30 +530,15 @@ pub fn export(
         };
         files.push((file, to_yaml(&doc.kind, &doc.metadata.name, None, &spec)?));
     }
-    let kit = Kit {
-        api_version: pnex_core::manifest::API_VERSION.into(),
-        kind: "Kit".into(),
-        metadata: KitMeta { name: name.into() },
-        spec: KitSpec {
-            version: semver::Version::new(0, 1, 0),
-            pnex,
-            maturity: Maturity::Draft,
-            sector: None,
-            process: None,
-            license: None,
-            packs: BTreeMap::new(),
-            connectors: Vec::new(),
-            slots,
-            params: Vec::new(),
-            needs: needs
-                .into_iter()
-                .map(|secret| Need {
-                    secret,
-                    description: None,
-                })
-                .collect(),
-        },
-    };
+    let mut kit = new(name, pnex)?;
+    kit.spec.slots = slots;
+    kit.spec.needs = needs
+        .into_iter()
+        .map(|secret| Need {
+            secret,
+            description: None,
+        })
+        .collect();
     Ok((kit, files))
 }
 
@@ -581,6 +674,54 @@ spec:
         assert!(out[0].1.contains("enabled: false"), "{}", out[0].1);
         let wrong = BTreeMap::from([("nope".to_string(), Value::from(1))]);
         assert!(render(&kit, &d, &binds, &wrong).is_err());
+    }
+
+    #[test]
+    fn a_new_kit_installs_on_its_minor_version_and_its_test_names_slots() {
+        let req = range_of(&semver::Version::parse("0.4.2").unwrap());
+        assert_eq!(req.to_string(), ">=0.4.0, <0.5.0");
+        assert_eq!(
+            range_of(&semver::Version::new(2, 3, 0)).to_string(),
+            ">=2.3.0, <3.0.0"
+        );
+        let k = new("cold-room", req).unwrap();
+        assert_eq!(read(&serde_saphyr::to_string(&k).unwrap()).unwrap(), k);
+        assert!(new("Cold room", range_of(&semver::Version::new(0, 4, 0))).is_err());
+        let pack = |key: &str| read(&format!("{KIT}  packs: {{ \"{key}\": \"*\" }}\n"));
+        pack("maintenance").unwrap();
+        let e = pack("../../orgs/1/leave").unwrap_err();
+        assert!(e.to_string().contains("no pack key"), "{e}");
+
+        let c = contract();
+        let d = docs(&rule("${slot:ops}", ""));
+        let tested = |test: &str| read(&format!("{KIT}  test: {test}\n")).unwrap();
+        check(
+            &c,
+            &tested("{ binds: { ops: Night desk }, sets: { on: false } }"),
+            &d,
+        )
+        .unwrap();
+        let e = check(&c, &tested("{ binds: { opz: Night desk } }"), &d).unwrap_err();
+        assert!(e.to_string().contains("`opz`, which is no slot"), "{e}");
+        let e = check(&c, &tested("{ sets: { off: 1 } }"), &d).unwrap_err();
+        assert!(e.to_string().contains("`off`, which is no param"), "{e}");
+    }
+
+    #[test]
+    fn a_fixture_is_a_plain_object() {
+        let channel = |value: &str| {
+            docs(&format!(
+                "apiVersion: pnex.io/v1\nkind: NotifyChannel\nmetadata: {{ name: Night desk }}\nspec:\n  kind: email\n  config: {{ to: \"{value}\" }}\n"
+            ))
+        };
+        check_fixtures(&channel("desk@example.com")).unwrap();
+        for (value, why) in [
+            ("${slot:ops}", "no slot nor param"),
+            ("10.0.0.12", "an id or an address"),
+        ] {
+            let e = check_fixtures(&channel(value)).unwrap_err();
+            assert!(format!("{e:#}").contains(why), "{why}: {e:#}");
+        }
     }
 
     #[test]
