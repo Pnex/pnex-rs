@@ -86599,16 +86599,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "description": "Organisation that would install it",
-            "in": "header",
-            "name": "X-Org-Id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
-            }
           }
         ],
         "responses": {
@@ -86697,16 +86687,6 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "description": "Organisation that installs it",
-            "in": "header",
-            "name": "X-Org-Id",
-            "required": true,
-            "schema": {
-              "format": "int64",
-              "type": "integer"
             }
           }
         ],

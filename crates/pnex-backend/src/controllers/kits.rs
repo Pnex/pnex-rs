@@ -125,8 +125,7 @@ async fn list(
     summary = "Read a kit of the hub before installing it",
     description = "The kit, its README, the objects it writes, and what it reads of the org: for each slot the names of the objects of its kind the caller reads, each secret it needs and whether the vault holds it, each pack and the version installed. Read with the caller's rights. 404 `kit-none`, 503 as for the list. Permission: kits:read.",
     params(
-        ("name" = String, Path, description = "`metadata.name` of the kit"),
-        ("X-Org-Id" = i64, Header, description = "Organisation that would install it")
+        ("name" = String, Path, description = "`metadata.name` of the kit")
     ),
     responses(
         (status = 200, body = KitDetail),
@@ -267,8 +266,7 @@ fn unprocessable(code: &str, text: String, args: serde_json::Value) -> Error {
     summary = "Install a kit of the hub",
     description = "Binds each slot to an object of the org, sets the params, then writes the manifests as `pnex apply` does: on the public routes, with the rights of the person. Deploys no flow and acts on no device. A person only: an access key or an agent is refused. The install is recorded with the commit of the hub and the objects written. 409 `kit-changed` when the hub moved past `commit`; 422 `kit-pnex` (server out of the kit's range), `kit-pack` (a pack missing or out of range), `kit-bind` (a slot not bound, or an unknown name); a route that refuses an object answers as it does. Permission: kits:install.",
     params(
-        ("name" = String, Path, description = "`metadata.name` of the kit"),
-        ("X-Org-Id" = i64, Header, description = "Organisation that installs it")
+        ("name" = String, Path, description = "`metadata.name` of the kit")
     ),
     request_body = KitInstallInput,
     responses(
