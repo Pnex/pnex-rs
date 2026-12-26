@@ -248,7 +248,7 @@ Une bougie ou un tick n'est pas un objet : il vit dans une table, l'instrument e
 | `binance_trades` | `trade_tick` | Binance spot, un fichier par jour | `history_trade_symbols`, `history_trade_from` |
 | `dukascopy_quotes` | `quote_tick` | Dukascopy, fichiers horaires LZMA, un jour par transaction | `history_fx_pairs`, `history_fx_from` |
 | `dukascopy_ohlcv_1m` | `ohlcv` | Dukascopy, bid puis ask, un jour UTC par fichier, un fichier toutes les 10 s | `dukascopy_m1_symbols`, `dukascopy_m1_from` |
-| `histdata_m1` | `ohlcv` | HistData, bid, une année close par fichier, puis les mois clos des 12 derniers (D1335), heure de New York avec heure d'été | `histdata_pairs`, `histdata_from` |
+| `histdata_m1` | `ohlcv` | HistData, bid, une année close par fichier, puis les mois clos des 12 derniers (D1335), heure de New York jusqu'en 2018, heure de Londres moins cinq heures depuis 2019 (D1538) | `histdata_pairs`, `histdata_from` |
 | `histdata_quotes` | `quote_tick` | HistData, un mois clos par fichier | `histdata_tick_pairs`, `histdata_tick_from` |
 | `mt5_ohlcv_1m`, `mt5_ticks` | `ohlcv`, `quote_tick` | terminaux MT5 (§3.9) | — |
 

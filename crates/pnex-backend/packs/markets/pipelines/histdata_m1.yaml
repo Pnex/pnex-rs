@@ -3,8 +3,6 @@
 # A year's page carries a download form; the file is the answer to that
 # form. A year before a pair's first shows the form with an empty token:
 # nothing to read, asked again a week later.
-# Times are New York wall clock, daylight saving included (pipelines.md
-# D939): 08:30 in New York is 12:30 UTC in July, 13:30 in January.
 # HistData publishes no license: the table stays inside the org.
 # The year not closed yet comes from `histdata_m1_months`: the key leaves out
 # the bars it already wrote (D1335).
@@ -32,14 +30,14 @@ steps:
   - fetch: { as: zip, for_each: form, method: post, url: "{{action}}", form_from: fields, every: 5s }
   - unpack: { as: csv, from: zip, entries: ["*.csv"] }
   - read:
-      as: bars
+      as: raw
       from: csv
       format: csv
       header: false
       delimiter: ","
       columns:
         - { name: instrument, type: text, value: "{{instrument}}" }
-        - { name: ts, at: [0, 1], type: timestamp, format: "%Y.%m.%d %H:%M", timezone: America/New_York }
+        - { name: ts, at: [0, 1], type: timestamp, format: "%Y.%m.%d %H:%M" }
         - { name: interval, type: text, value: "1m" }
         - { name: open, at: 2, type: decimal, scale: 8 }
         - { name: high, at: 3, type: decimal, scale: 8 }
@@ -49,6 +47,15 @@ steps:
         - { name: quote_volume, type: decimal, scale: 8, value: null }
         - { name: trades, type: integer, value: null }
         - { name: source, type: text, value: histdata }
+  # Until 2018 HistData writes New York time. From 2019 its clock changes on Europe's dates:
+  # five hours behind London (D1538).
+  - sql:
+      as: bars
+      sql: |
+        SELECT * REPLACE (CASE WHEN CAST(ts AS TIMESTAMP) < TIMESTAMP '2019-01-01 00:00:00'
+          THEN local_to_utc(CAST(ts AS TIMESTAMP), 'America/New_York')
+          ELSE local_to_utc(CAST(ts AS TIMESTAMP) + INTERVAL '5 hours', 'Europe/London') END AS ts)
+        FROM raw
   - write: { from: bars, table: { name: histdata_m1, key: [instrument, ts], compact_sort: [instrument, ts] } }
 tests:
   - name: a year with a file, a year before the pair's first
@@ -69,3 +76,15 @@ tests:
           - { instrument: EURUSD, ts: "2024-01-02T13:30:00", open: "1.09401000" }
           - { ts: "2024-07-05T12:30:00" }
           - { ts: "2024-07-05T20:59:00", quote_volume: null }
+  - name: a year before 2019, New York changes the clock
+    today: "2019-02-10"
+    settings: { markets.histdata_pairs: "eurusd", markets.histdata_from: "2018" }
+    given:
+      "https://www.histdata.com/download-free-forex-historical-data/?/metatrader/1-minute-bar-quotes/eurusd/2018": histdata_page_2024.html
+      "https://www.histdata.com/get.php": histdata_eurusd_2018.zip
+    expect:
+      bars:
+        rows: 2
+        contains:
+          - { ts: "2018-03-11T21:00:00", open: "1.23001000" }
+          - { ts: "2018-07-05T12:30:00" }
