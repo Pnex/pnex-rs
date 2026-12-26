@@ -140,6 +140,7 @@ Règles de conversion :
 | Corps JSON, toutes les propriétés obligatoires | Un paramètre par propriété |
 | Corps JSON avec une propriété facultative | Un seul paramètre `body` de type `json`. Une propriété absente partirait sinon en `null` |
 | `page` et `per_page`, `offset` et `limit`, curseur | `paging`, avec `size` et `pages` en paramètres |
+| Liste `null` au chemin des enregistrements | Page vide. listmonk répond ainsi après la dernière page. Un chemin absent reste une erreur |
 | Paramètre obligatoire avec une valeur par défaut | Facultatif : le serveur applique sa valeur. Envoyé, `csvDelimiter` de Meilisearch refuse un corps JSON |
 | Paramètre `since` que la réponse rend (`paging.since` de Gotify) | Curseur. Un curseur `0` marque la fin des pages, car il renverrait au début |
 | Réponse avec un seul tableau | `records` |
@@ -309,6 +310,7 @@ Tableau de migration, première vague. Chaque service couvre une difficulté dif
 | Grafana | officielle | 318 | 97 % | `basic` dans l'en-tête, pagination `page`, écriture puis relecture, mauvais secret | — | `verified` |
 | Vikunja | officielle | 172 | 92 % | Pagination `page`, écriture puis relecture, mauvais secret | — | `verified` |
 | Meilisearch | officielle | 113 | 93 % | Pagination `offset`, écriture asynchrone puis relecture, mauvais secret | — | `verified` |
+| listmonk | officielle | 122 | 90 % | `basic` avec un utilisateur d'API, pagination `page`, écriture puis relecture, mauvais secret | — | `verified` |
 | Keycloak | officielle | 415 | 99 % | OAuth2 de machine, `first` et `max` | TLS local, car `token_url` exige `https` | `absent` |
 | CKAN | aucune, écrite à la main | — | — | Protocole open data, `offset` | — | `absent` |
 | NetBox | servie par l'instance | 1 256 | 100 % | URL suivante dans le corps | D1283 | `absent` |
@@ -316,7 +318,7 @@ Tableau de migration, première vague. Chaque service couvre une difficulté dif
 | Qdrant | officielle | 69 | 86 % | Lecture en `POST`, curseur | D1286 | `absent` |
 | Zulip | officielle | 167 | 47 % | Corps de formulaire | D1285 | `absent` |
 
-Seconde vague, avec une spécification et une image : Metabase, Baserow, OpenProject, authentik, Chatwoot, Airflow, OpenSearch, MISP, Grist, listmonk, STAC. L'inventaire donne leurs mesures.
+Seconde vague, avec une spécification et une image : Metabase, Baserow, OpenProject, authentik, Chatwoot, Airflow, OpenSearch, MISP, Grist, STAC. Grist n'a aucune lecture paginée : le contrôle 2 ne s'applique pas à lui. L'inventaire donne leurs mesures.
 
 ## 7. Reste à faire
 
@@ -331,7 +333,7 @@ Choix de Shan (2026-12-15) : convertir et générer d'abord, tester plus tard.
 | Génération d'un pack par spécification (`scripts/connectors.py`) | Fait le 2026-12-15 : 651 services sur 1860, un pack par spécification lue (2 256 packs, 66 Mo). Les packs sont dans `connectors/packs/` |
 | Taux de conversion par service | 69050 opérations converties sur 86072 (80.2 %). Sur ces requêtes, 3370 listes ne lisent que la première page. Le tableau des refus est au §7.1.1 |
 | Appel d'un vrai service par un pack généré | Fait à la main le 2026-12-18 pour SonarQube 26.12, Dependency-Track 5.2.3, Keycloak 26.8.3 et OpenObserve 1.0.0 : 17 requêtes, toutes en 200. La connexion OAuth2 de Keycloak n'est pas essayée. Aucun test ne le rejoue, donc leur statut reste `generated` |
-| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch | Elles démarrent et se remplissent. Gotify, Forgejo, Grafana, Vikunja et Meilisearch sont `verified` (2026-12-26) : la CI démarre leurs piles et joue les quatre contrôles du §3.5. Qdrant attend D1286 : sa lecture est un `POST` |
+| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch, listmonk | Elles démarrent et se remplissent. Gotify, Forgejo, Grafana, Vikunja, Meilisearch et listmonk sont `verified` (2026-12-26) : la CI démarre leurs piles et joue les quatre contrôles du §3.5. Qdrant attend D1286 : sa lecture est un `POST` |
 | Packs générés dans l'application | Fait le 2026-12-16 (D1324, §3.6) |
 | Écarts E1 à E6 du moteur (§3.2) | Pas fait |
 | Sélection par service, noms français | Pas fait |

@@ -1385,11 +1385,16 @@ async fn an_org_adds_an_api_of_the_catalogue_and_plays_it() {
 
 /// Points the one connector of the org at a server of `connectors/` on this machine.
 async fn point(api: &Api<'_>, port: u16, secret: String) {
+    point_as(api, port, "", secret).await;
+}
+
+/// As `point`, with the user name that a basic sign-in sends with the secret.
+async fn point_as(api: &Api<'_>, port: u16, username: &str, secret: String) {
     let (_, all) = api.call("GET", "/connectors", Value::Null).await;
     let c = all["results"][0].clone();
     let body = json!({
         "name": c["name"], "kind": "rest", "host": "127.0.0.1", "port": port, "tls": false,
-        "collection": c["collection"], "rest": c["rest"],
+        "collection": c["collection"], "rest": c["rest"], "username": username,
         "password": {"value": secret}, "expected_version": c["version"],
     });
     let path = format!("/connectors/{}", c["id"].as_str().unwrap());
@@ -1720,6 +1725,70 @@ async fn the_gotify_of_the_catalogue_plays_a_real_server() {
         // 4: a wrong secret is told, not read as an empty list.
         point(&api, 18104, "Bearer wrong".into()).await;
         let (s, r) = api.test("api.gotify.get_apps", json!({})).await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
+/// The listmonk pack against a real listmonk (connector-catalog.md §3.5), started and filled
+/// by `connectors/listmonk`. CI gives its `user:token` in `PNEX_LIVE_LISTMONK`; without it,
+/// skipped.
+#[tokio::test]
+#[serial]
+async fn the_listmonk_of_the_catalogue_plays_a_real_server() {
+    let Ok(secret) = std::env::var("PNEX_LIVE_LISTMONK") else {
+        eprintln!(
+            "skipped: PNEX_LIVE_LISTMONK holds the secret that connectors/listmonk/seed.sh prints"
+        );
+        return;
+    };
+    let (user, token) = secret.split_once(':').expect("user:token");
+    let (user, token) = (user.to_owned(), token.to_owned());
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api-services/listmonk",
+                json!({"host": "127.0.0.1", "username": user}),
+            )
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point_as(&api, 18109, &user, token).await;
+
+        // 1 and 2: the subscribers of the seed, three a page, each once.
+        let paged = json!({"params": {"size": 3, "pages": 100}});
+        let (s, r) = api.test("api.listmonk.get_subscribers", paged).await;
+        assert_eq!((s, &r["truncated"]), (200, &json!(false)), "{r}");
+        let mut got = ids(&r);
+        let all = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(all >= 7 && got.len() == all, "{r}");
+
+        // 3: a write is read back.
+        let email = format!("check-{}@example.org", std::process::id());
+        let body = json!({"email": email, "name": "Check", "status": "enabled"});
+        let made = json!({"params": {"body": body}, "confirm": true});
+        let (s, r) = api.test("api.listmonk.create_subscriber", made).await;
+        assert_eq!((s, &r["status"]), (200, &json!(200)), "{r}");
+        let id = r["rows"][0]["data"]["id"].to_string();
+        let one = json!({"params": {"subscriber_id": id}});
+        let (_, back) = api.test("api.listmonk.get_subscriber_by_id", one).await;
+        assert_eq!(back["rows"][0]["data"]["email"], json!(email), "{back}");
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point_as(&api, 18109, &user, "wrong".into()).await;
+        let (s, r) = api.test("api.listmonk.get_subscribers", json!({})).await;
         assert_eq!(
             (s, &r["error"]),
             (422, &json!("connector-rest-denied")),

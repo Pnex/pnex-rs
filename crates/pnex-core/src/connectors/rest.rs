@@ -159,7 +159,12 @@ impl RestQuery {
 
     /// The records of a page; `None` when the pointer finds no array.
     pub fn records<'a>(&self, body: &'a Value) -> Option<&'a Vec<Value>> {
-        body.pointer(&self.records).and_then(Value::as_array)
+        static NONE: Vec<Value> = Vec::new();
+        match body.pointer(&self.records)? {
+            // Services such as listmonk give `null` for a page past the last one.
+            Value::Null => Some(&NONE),
+            v => v.as_array(),
+        }
     }
 
     /// The cursor for the next page, if the page carries one.
@@ -352,6 +357,7 @@ mod tests {
         let row: Vec<String> = cols.iter().map(|c| cell(&recs[0], &c.pointer)).collect();
         assert_eq!(csv_line(&row), "true,1,\"Acme, Inc\",\"[\"\"a\"\"]\",\r\n");
         assert!(q.records(&json!({"data": {}})).is_none());
+        assert_eq!(q.records(&json!({"data": null})).map(Vec::len), Some(0));
         let root = RestQuery::default();
         assert_eq!(root.records(&json!([1, 2])).map(Vec::len), Some(2));
         assert_eq!(root.columns_for(Some(&json!(1)))[0].name, "value");

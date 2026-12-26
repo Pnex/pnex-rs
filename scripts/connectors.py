@@ -155,6 +155,9 @@ SIGN_IN = {
     SONARQUBE: ("SonarQube", {"type": "http", "scheme": "bearer"}),
     "https://github.com/openobserve/openobserve/releases/download/v1.2.0/openapi.json":
         ("OpenObserve", {"type": "http", "scheme": "basic"}),
+    # An API user and its token, as `user:token`.
+    "https://raw.githubusercontent.com/knadh/listmonk/master/docs/static/docs/swagger/collections.yaml":
+        ("listmonk", {"type": "http", "scheme": "basic"}),
     # `{host}`: the server of the org (D1324). Its realm may be another one.
     "https://www.keycloak.org/docs-api/latest/rest-api/openapi.json":
         ("Keycloak", {"type": "oauth2", "flows": {"clientCredentials": {
@@ -162,11 +165,20 @@ SIGN_IN = {
 }
 
 
+def load(raw: bytes) -> dict:
+    try:
+        return json.loads(raw)
+    except ValueError:
+        import yaml  # only a YAML document that needs a sign-in needs it
+
+        return yaml.safe_load(raw)
+
+
 def spec_of(url: str) -> bytes:
     if url not in SIGN_IN:
         return get(url)
     title, scheme = SIGN_IN[url]
-    doc = BUILT[url](url) if url in BUILT else json.loads(get(url))
+    doc = BUILT[url](url) if url in BUILT else load(get(url))
     doc.setdefault("components", {})["securitySchemes"] = {"machine": scheme}
     doc["info"]["title"] = title
     return json.dumps(doc).encode()

@@ -906,7 +906,7 @@ linode.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/linode.com/4.145.0
 linqr.app,apis.guru,apis.guru,https://api.apis.guru/v2/specs/linqr.app/2.0/openapi.yaml,1/1,14,13,0,body:file=1,header key,,,generated
 linuxfoundation.org,apis.guru,apis.guru,https://api.apis.guru/v2/specs/linuxfoundation.org/reimbursement/1.0/swagger.yaml,1/1,5,4,0,answer:not_json=1,header key,,,generated
 listennotes.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/listennotes.com/2.0/openapi.yaml,1/1,23,0,0,header=23,undeclared,,,absent
-listmonk,,official,https://raw.githubusercontent.com/knadh/listmonk/master/docs/swagger/collections.yaml,1/1,72,65,0,answer:not_json=1 body:form=6,undeclared,,listmonk/listmonk,generated
+listmonk,,official,https://raw.githubusercontent.com/knadh/listmonk/master/docs/static/docs/swagger/collections.yaml,1/1,122,110,0,answer:not_json=6 body:file=2 body:form=4,basic,,listmonk/listmonk,verified
 Livesession,activepieces,,,,,,,,,,,absent
 ljaero.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/ljaero.com/dflight/V 1.0.0/openapi.yaml,1/1,24,24,0,,undeclared,,,generated
 Llmrails,activepieces,,,,,,,,,,,absent

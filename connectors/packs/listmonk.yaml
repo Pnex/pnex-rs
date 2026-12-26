@@ -9,59 +9,83 @@ connectors:
   tls: false
   rest:
     base_path: /api
-    auth: none
+    auth: basic
 queries:
+- key: get_about_info
+  name: Retrieve version and system information.
+  folder: listmonk/Miscellaneous
+  connector: listmonk
+  kind: http
+  request:
+    method: get
+    path: /about
 - key: reload_app
-  name: reloadApp
-  description: restarts the app
-  folder: Listmonk/Admin
+  name: Restart the application.
+  folder: listmonk/Admin
   connector: listmonk
   kind: http
   mode: write
   request:
     method: post
     path: /admin/reload
+- key: delete_audit_log
+  name: Delete audit log entries.
+  params:
+  - name: before
+    type: timestamp
+    optional: true
+    description: Delete entries before this RFC 3339 timestamp.
+  folder: listmonk/Users
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /audit
+    query:
+      before: "{{before}}"
 - key: get_bounces
-  name: getBounces
-  description: handles retrieval of bounce records.
+  name: Retrieve bounce records.
+  description: >-
+    Retrieve the bounce records. Filter by campaign, source or bounce type. This
+    example retrieves the two most recent records for campaign `1`.
   params:
   - name: campaign_id
     type: integer
     optional: true
-    description: >-
-      Numeric identifier for retrieving bounce records associated with a specific
-      campaign
+    description: Filter by campaign ID.
   - name: source
     type: text
     optional: true
-    description: Filter bounce records by their source of origin
+    description: Filter by the source that reported the bounce.
+  - name: type
+    type: text
+    optional: true
+    description: Filter by bounce type.
   - name: order_by
     type: choice
     values:
     - email
     - campaign_name
     - source
+    - type
     - created_at
     optional: true
-    description: >-
-      Specifies the field by which to sort the bounce records. Available options are
-      'email', 'campaign_name', 'source', and 'created_at'
+    description: Sort by `email`, `campaign_name`, `source`, `type` or `created_at`.
   - name: order
     type: choice
     values:
     - asc
     - desc
     optional: true
-    description: >-
-      Determines the sort order of results. Use 'asc' for ascending or 'desc' for
-      descending order
+    description: Sort in `asc` or `desc` order.
   - name: size
     type: integer
     default: 50
   - name: pages
     type: integer
     default: 5
-  folder: Listmonk/Bounces
+  folder: listmonk/Bounces
   connector: listmonk
   kind: http
   request:
@@ -72,6 +96,7 @@ queries:
       order: "{{order}}"
       order_by: "{{order_by}}"
       source: "{{source}}"
+      type: "{{type}}"
   records: /data/results
   paging:
     paging: page
@@ -80,21 +105,35 @@ queries:
     page_size: "{{size}}"
     max_pages: "{{pages}}"
 - key: delete_bounces
-  name: deleteBounces
-  description: handles deletion of bounce records.
+  name: Delete all or selected bounce records.
+  description: >-
+    Delete all bounces or delete multiple bounce records. Repeat `id` for each
+    record to delete.
   params:
+  - name: campaign_id
+    type: integer
+    optional: true
+    description: Filter by campaign ID.
+  - name: source
+    type: text
+    optional: true
+    description: Filter by the source that reported the bounce.
+  - name: type
+    type: text
+    optional: true
+    description: Filter by bounce type.
   - name: all
     type: choice
     values:
     - "true"
     - "false"
     optional: true
-    description: flag for multiple bounce record deletion
+    description: Set to `true` to confirm deletion of all matching records.
   - name: id
     type: text
     optional: true
-    description: list of bounce ids to delete
-  folder: Listmonk/Bounces
+    description: Bounce record IDs.
+  folder: listmonk/Bounces
   connector: listmonk
   kind: http
   mode: write
@@ -103,66 +142,78 @@ queries:
     path: /bounces
     query:
       all: "{{all}}"
+      campaign_id: "{{campaign_id}}"
       id: "{{id}}"
-- key: get_bounce_by_id
-  name: getBounceById
-  description: handles retrieval of bounce record by id
+      source: "{{source}}"
+      type: "{{type}}"
+- key: blocklist_bounced_subscribers
+  name: Blocklist bounced subscribers.
+  description: Blocklist subscribers matching the selected bounce records or filters.
   params:
   - name: id
+    type: text
+    optional: true
+    description: Bounce record IDs. Repeat `id` for each record.
+  - name: campaign_id
     type: integer
-    description: The id value of the bounce you want to retreive.
-  folder: Listmonk/Bounces
+    optional: true
+    description: Filter by campaign ID.
+  - name: source
+    type: text
+    optional: true
+    description: Filter by the source that reported the bounce.
+  - name: type
+    type: text
+    optional: true
+    description: Filter by bounce type.
+  folder: listmonk/Bounces
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /bounces/blocklist
+    query:
+      campaign_id: "{{campaign_id}}"
+      id: "{{id}}"
+      source: "{{source}}"
+      type: "{{type}}"
+- key: get_bounce_by_id
+  name: Retrieve a specific bounce record.
+  params:
+  - name: bounce_id
+    type: integer
+    description: Bounce ID.
+  folder: listmonk/Bounces
   connector: listmonk
   kind: http
   request:
     method: get
-    path: /bounces/{{id}}
+    path: /bounces/{{bounce_id}}
 - key: delete_bounce_by_id
-  name: deleteBounceById
-  description: handles bounce deletion, either a single one (ID in the URI), or a list.
+  name: Delete specific bounce record.
+  description: Delete a specific bounce record by ID.
   params:
-  - name: id
+  - name: bounce_id
     type: integer
-    description: The id value of the bounce you want to delete.
-  folder: Listmonk/Bounces
+    description: Bounce ID.
+  folder: listmonk/Bounces
   connector: listmonk
   kind: http
   mode: write
   request:
     method: delete
-    path: /bounces/{{id}}
+    path: /bounces/{{bounce_id}}
 - key: get_campaigns
-  name: getCampaigns
-  description: handles retrieval of campaigns
+  name: Retrieve all campaigns.
   params:
-  - name: status
-    type: text
-    optional: true
-    description: >-
-      Filter campaigns by status. Multiple status values can be specified by
-      repeating the parameter
-  - name: no_body
-    type: choice
-    values:
-    - "true"
-    - "false"
-    optional: true
-    description: When set to true, returns response without body content
-  - name: tags
-    type: text
-    optional: true
-    description: >-
-      Filter campaigns by tags. Multiple tags can be specified by repeating the
-      parameter
   - name: order
     type: choice
     values:
-    - ASC
-    - DESC
+    - asc
+    - desc
     optional: true
-    description: >-
-      Determines the sort order of results. ASC for ascending, DESC for descending
-      order
+    description: "`asc` for ascending or `desc` for descending."
   - name: order_by
     type: choice
     values:
@@ -170,21 +221,43 @@ queries:
     - status
     - created_at
     - updated_at
+    - started_at
+    - send_at
     optional: true
-    description: >-
-      Specifies the field by which to sort the campaigns. Available options are
-      'name', 'status', 'created_at', and 'updated_at'
+    description: Sort by `name`, `status`, `created_at`, `updated_at`, `started_at` or `send_at`.
   - name: query
     type: text
     optional: true
-    description: SQL query expression to filter campaigns by custom criteria
+    description: String to filter by campaign name and subject (fulltext and substring).
+  - name: status
+    type: text
+    optional: true
+    description: Status to filter campaigns. Repeat in the query for multiple values.
+  - name: tag
+    type: text
+    optional: true
+    description: Tag to filter campaigns. Repeat in the query for multiple values.
+  - name: no_body
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: When set to `true`, returns response without body content.
+  - name: type
+    type: choice
+    values:
+    - regular
+    - optin
+    optional: true
+    description: Campaign type.
   - name: size
     type: integer
     default: 50
   - name: pages
     type: integer
     default: 5
-  folder: Listmonk/Campaigns
+  folder: listmonk/Campaigns
   connector: listmonk
   kind: http
   request:
@@ -196,7 +269,8 @@ queries:
       order_by: "{{order_by}}"
       query: "{{query}}"
       status: "{{status}}"
-      tags: "{{tags}}"
+      tag: "{{tag}}"
+      type: "{{type}}"
   records: /data/results
   paging:
     paging: page
@@ -205,14 +279,15 @@ queries:
     page_size: "{{size}}"
     max_pages: "{{pages}}"
 - key: create_campaign
-  name: createCampaign
-  description: handles campaign creation
+  name: Create a new campaign.
+  description: >-
+    Create a new campaign. The defaults are `regular` for `type`, `richtext` for
+    `content_type` and `email` for `messenger`.
   params:
   - name: body
     type: json
-    optional: true
-    description: "JSON body. Optional: content_type, from_email, lists, messenger, name, send_at, send_later, subject, tags, type."
-  folder: Listmonk/Campaigns
+    description: "JSON body. Required: lists, name, subject. Optional: altbody, archive, archive_meta, archive_slug, archive_template_id, attribs, body, body_source, content_type, from_email, headers, media, messenger, send_at, tags, template_id, type."
+  folder: listmonk/Campaigns
   connector: listmonk
   kind: http
   mode: write
@@ -220,28 +295,94 @@ queries:
     method: post
     path: /campaigns
     body: "{{body}}"
+- key: delete_campaigns
+  name: Delete multiple campaigns.
+  description: Delete multiple campaigns by IDs or by a search query.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: One or more campaign IDs to delete.
+  - name: query
+    type: text
+    optional: true
+    description: Fulltext search query to filter campaigns for deletion (same as GET query).
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Set to `true` to delete all matching campaigns without a search query.
+  - name: status
+    type: text
+    optional: true
+    description: Status to filter campaigns. Repeat in the query for multiple values.
+  - name: tag
+    type: text
+    optional: true
+    description: Tag to filter campaigns. Repeat in the query for multiple values.
+  - name: type
+    type: choice
+    values:
+    - regular
+    - optin
+    optional: true
+    description: Campaign type.
+  folder: listmonk/Campaigns
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /campaigns
+    query:
+      all: "{{all}}"
+      id: "{{id}}"
+      query: "{{query}}"
+      status: "{{status}}"
+      tag: "{{tag}}"
+      type: "{{type}}"
 - key: get_campaign_analytics
-  name: getCampaignAnalytics
-  description: retrieves view counts for a campaign.
+  name: Retrieve campaign analytics.
+  description: Retrieve stats of specified campaigns.
   params:
   - name: type
     type: choice
     values:
-    - links
     - views
     - clicks
+    - links
     - bounces
-    description: type of stats, either links, view, click or bounce
-  - name: from
-    type: date
-    description: start value of date range
-  - name: to
-    type: text
-    description: end value of date range
+    - total_views
+    - total_clicks
+    description: Analytics type.
   - name: id
     type: text
-    description: campaign id/s to retrive view counts
-  folder: Listmonk/Campaigns
+    description: Campaign IDs to get stats for.
+  - name: from
+    type: text
+    description: Start value of date range.
+  - name: to
+    type: text
+    description: End value of date range.
+  - name: interval
+    type: choice
+    values:
+    - hour
+    - day
+    - week
+    - month
+    optional: true
+    description: Interval for views, clicks, and bounces.
+  - name: unique
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Count unique views or clicks when individual tracking is enabled.
+  folder: listmonk/Campaigns
   connector: listmonk
   kind: http
   request:
@@ -250,213 +391,219 @@ queries:
     query:
       from: "{{from}}"
       id: "{{id}}"
+      interval: "{{interval}}"
       to: "{{to}}"
+      unique: "{{unique}}"
   records: /data
 - key: get_running_campaign_stats
-  name: getRunningCampaignStats
-  description: returns stats of a given set of campaign IDs.
-  params:
-  - name: campaign_id
-    type: number
-    description: Campaign IDs to get stats for.
-  folder: Listmonk/Campaigns
+  name: Retrieve running campaign statistics.
+  description: Retrieve stats for all accessible running campaigns.
+  folder: listmonk/Campaigns
   connector: listmonk
   kind: http
   request:
     method: get
     path: /campaigns/running/stats
-    query:
-      campaign_id: "{{campaign_id}}"
   records: /data
 - key: get_campaign_by_id
-  name: getCampaignById
-  description: handles retrieval of campaigns.
+  name: Retrieve a specific campaign.
   params:
-  - name: id
+  - name: campaign_id
     type: integer
-    description: The id value of the campaign you want to get.
+    description: Campaign ID.
   - name: no_body
     type: choice
     values:
     - "true"
     - "false"
     optional: true
-    description: boolean flag for response with/without body
-  folder: Listmonk/Campaigns
+    description: When set to `true`, returns response without body content.
+  folder: listmonk/Campaigns
   connector: listmonk
   kind: http
   request:
     method: get
-    path: /campaigns/{{id}}
+    path: /campaigns/{{campaign_id}}
     query:
       no_body: "{{no_body}}"
 - key: update_campaign_by_id
-  name: updateCampaignById
-  description: handle updation of campaign
+  name: Update a campaign.
+  description: >-
+    Update a specific campaign. Refer to parameters from [POST
+    /api/campaigns](/docs/apis/campaigns/#post-apicampaigns).
   params:
-  - name: id
+  - name: campaign_id
     type: integer
-    description: the id value of campaign you want to update
+    description: Campaign ID.
   - name: body
     type: json
-    optional: true
-    description: "JSON body. Optional: content_type, from_email, lists, messenger, name, send_at, send_later, subject, tags, type."
-  folder: Listmonk/Campaigns
+    description: "JSON body. Required: lists. Optional: altbody, archive, archive_meta, archive_slug, archive_template_id, attribs, body, body_source, content_type, from_email, headers, media, messenger, name, send_at, subject, tags, template_id, type."
+  folder: listmonk/Campaigns
   connector: listmonk
   kind: http
   mode: write
   request:
     method: put
-    path: /campaigns/{{id}}
+    path: /campaigns/{{campaign_id}}
     body: "{{body}}"
 - key: delete_campaign_by_id
-  name: deleteCampaignById
-  description: deletes specified campaign
+  name: Delete a campaign.
   params:
-  - name: id
+  - name: campaign_id
     type: integer
-    description: The id value of the campaign you want to get.
-  folder: Listmonk/Campaigns
+    description: Campaign ID to delete.
+  folder: listmonk/Campaigns
   connector: listmonk
   kind: http
   mode: write
   request:
     method: delete
-    path: /campaigns/{{id}}
+    path: /campaigns/{{campaign_id}}
 - key: update_campaign_archive_by_id
-  name: updateCampaignArchiveById
-  description: handles campaign status modification
+  name: Publish a campaign in the public archive.
+  description: Publish campaign to public archive.
   params:
-  - name: id
+  - name: campaign_id
     type: integer
-    description: The id value of the campaign you want to get the preview of
+    description: Campaign ID to publish to public archive.
   - name: body
     type: json
-    optional: true
-    description: "JSON body. Optional: archive, archive_meta, archive_template_id."
-  folder: Listmonk/Campaigns
+    description: "JSON body. Required: archive. Optional: archive_meta, archive_slug, archive_template_id."
+  folder: listmonk/Campaigns
   connector: listmonk
   kind: http
   mode: write
   request:
     method: put
-    path: /campaigns/{{id}}/archive
+    path: /campaigns/{{campaign_id}}/archive
     body: "{{body}}"
 - key: create_campaign_content_by_id
-  name: createCampaignContentById
-  description: handles campaign content (body) format conversions.
+  name: Convert campaign content from Markdown to HTML or rich text.
   params:
-  - name: id
+  - name: campaign_id
     type: integer
-    description: ID of campaign that you choose to create content
+    description: Campaign ID.
   - name: body
-    type: json
-    optional: true
-    description: "JSON body. Optional: CampaignID, body, clicks, content_type, created_at, from, from_email, id, lists, messenger, name, send_at, sent, started_at, status, subject, tags, template_id, to, to_send, type, updated_at, uuid, views."
-  folder: Listmonk/Campaigns
+    type: text
+    description: Markdown content.
+  - name: from
+    type: choice
+    values:
+    - markdown
+    description: Source format.
+  - name: to
+    type: choice
+    values:
+    - html
+    - richtext
+    description: Target format.
+  folder: listmonk/Campaigns
   connector: listmonk
   kind: http
   mode: write
   request:
     method: post
-    path: /campaigns/{{id}}/content
-    body: "{{body}}"
+    path: /campaigns/{{campaign_id}}/content
+    body:
+      body: "{{body}}"
+      from: "{{from}}"
+      to: "{{to}}"
 - key: update_campaign_status_by_id
-  name: updateCampaignStatusById
-  description: handles campaign status modification
+  name: Change status of a campaign.
   params:
-  - name: id
+  - name: campaign_id
     type: integer
-    description: The id value of the campaign you want to get the preview of
-  - name: body
-    type: json
-    optional: true
-    description: "JSON body. Optional: status."
-  folder: Listmonk/Campaigns
+    description: Campaign ID to change status.
+  - name: status
+    type: choice
+    values:
+    - draft
+    - scheduled
+    - running
+    - paused
+    - cancelled
+    description: "New status for campaign: `draft`, `scheduled`, `running`, `paused` or `cancelled`."
+  folder: listmonk/Campaigns
   connector: listmonk
   kind: http
   mode: write
   request:
     method: put
-    path: /campaigns/{{id}}/status
-    body: "{{body}}"
+    path: /campaigns/{{campaign_id}}/status
+    body:
+      status: "{{status}}"
 - key: test_campaign_by_id
-  name: testCampaignById
-  description: handles sending of campaign message to arbitrary subscribers for testing
+  name: Send a test to selected subscribers.
+  description: Test a campaign with existing subscribers.
   params:
-  - name: id
+  - name: campaign_id
     type: integer
-    description: ID of campaign that you want to test
+    description: Campaign ID.
   - name: body
     type: json
-    description: "JSON body. Optional: content_type, from_email, lists, messenger, name, send_at, send_later, subject, tags, type."
-  folder: Listmonk/Campaigns
+    description: "JSON body. Required: lists, messenger, name, subject, subscribers. Optional: altbody, archive, archive_meta, archive_slug, archive_template_id, attribs, body, body_source, content_type, from_email, headers, media, send_at, tags, template_id, type."
+  folder: listmonk/Campaigns
   connector: listmonk
   kind: http
   mode: write
   request:
     method: post
-    path: /campaigns/{{id}}/test
+    path: /campaigns/{{campaign_id}}/test
     body: "{{body}}"
 - key: get_server_config
-  name: getServerConfig
-  description: returns general server config.
-  folder: Listmonk/Miscellaneous
+  name: Retrieve the server configuration.
+  folder: listmonk/Miscellaneous
   connector: listmonk
   kind: http
   request:
     method: get
     path: /config
+- key: get_dashboard_campaigns
+  name: Retrieve recent campaigns.
+  folder: listmonk/Miscellaneous
+  connector: listmonk
+  kind: http
+  request:
+    method: get
+    path: /dashboard/campaigns
+  records: /data
 - key: get_dashboard_charts
-  name: getDashboardCharts
-  description: returns chart data points to render on the dashboard.
-  folder: Listmonk/Miscellaneous
+  name: Retrieve dashboard chart data.
+  folder: listmonk/Miscellaneous
   connector: listmonk
   kind: http
   request:
     method: get
     path: /dashboard/charts
 - key: get_dashboard_counts
-  name: getDashboardCounts
-  description: returns stats counts to show on the dashboard
-  folder: Listmonk/Miscellaneous
+  name: Retrieve dashboard counts.
+  folder: listmonk/Miscellaneous
   connector: listmonk
   kind: http
   request:
     method: get
     path: /dashboard/counts
 - key: get_health_check
-  name: getHealthCheck
-  description: healthcheck endpoint
-  folder: Listmonk/Miscellaneous
+  name: Check server health.
+  folder: listmonk/Miscellaneous
   connector: listmonk
   kind: http
   request:
     method: get
     path: /health
 - key: get_import_subscribers
-  name: getImportSubscribers
-  description: returns import status.
-  folder: Listmonk/Import
+  name: Retrieve import statistics.
+  description: Retrieve the status of an ongoing import.
+  folder: listmonk/Import
   connector: listmonk
   kind: http
   request:
     method: get
     path: /import/subscribers
-- key: import_subscribers
-  name: importSubscribers
-  description: handles the uploading and bulk importing of a ZIP file of one or more CSV files.
-  folder: Listmonk/Import
-  connector: listmonk
-  kind: http
-  mode: write
-  request:
-    method: post
-    path: /import/subscribers
 - key: stop_import_subscribers
-  name: stopImportSubscribers
-  description: sends a stop signal to the importer.
-  folder: Listmonk/Import
+  name: Stop and remove an import.
+  description: Stop an ongoing import or clear a finished import.
+  folder: listmonk/Import
   connector: listmonk
   kind: http
   mode: write
@@ -464,37 +611,68 @@ queries:
     method: delete
     path: /import/subscribers
 - key: get_import_subscriber_logs
-  name: getImportSubscriberLogs
-  description: returns import logs from an ongoing import
-  folder: Listmonk/Import
+  name: Retrieve import logs.
+  description: Retrieve logs from an ongoing import.
+  folder: listmonk/Import
   connector: listmonk
   kind: http
   request:
     method: get
     path: /import/subscribers/logs
 - key: get_i18n_lang
-  name: getI18nLang
-  description: returns the JSON language pack given the language code
+  name: Retrieve a JSON language pack.
   params:
   - name: lang
     type: text
     description: JSON language pack required
-  folder: Listmonk/Miscellaneous
+  folder: listmonk/Miscellaneous
   connector: listmonk
   kind: http
   request:
     method: get
     path: /lang/{{lang}}
 - key: get_lists
-  name: getLists
-  description: >-
-    retrieves lists with additional metadata like subscriber counts. This may be
-    slow.
+  name: Retrieve active or archived lists.
+  description: Retrieve lists.
   params:
   - name: query
     type: text
     optional: true
-    description: Optional string to search a list by name.
+    description: String for list name search.
+  - name: status
+    type: choice
+    values:
+    - active
+    - archived
+    optional: true
+    description: Status to filter lists.
+  - name: type
+    type: choice
+    values:
+    - private
+    - public
+    optional: true
+    description: Type of list.
+  - name: optin
+    type: choice
+    values:
+    - single
+    - double
+    optional: true
+    description: Opt-in type.
+  - name: minimal
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If `true`, returns lists without subscriber counts (faster). Only the `status`
+      filter applies.
+  - name: tag
+    type: text
+    optional: true
+    description: Tags to filter lists. Repeat in the query for multiple values.
   - name: order_by
     type: choice
     values:
@@ -502,33 +680,25 @@ queries:
     - status
     - created_at
     - updated_at
+    - subscriber_count
     optional: true
-    description: Field to sort results by. name|status|created_at|updated_at
+    description: Sort by `name`, `status`, `created_at`, `updated_at`, or `subscriber_count`.
   - name: order
     type: choice
     values:
-    - ASC
-    - DESC
+    - asc
+    - desc
     optional: true
-    description: ASC|DESC Sort by ascending or descending order.
-  - name: minimal
-    type: choice
-    values:
-    - "true"
-    - "false"
+    description: "`asc` for ascending or `desc` for descending."
+  - name: page
+    type: integer
     optional: true
-    description: When set to true, returns response without body content
-  - name: tag
+    description: Page number for pagination.
+  - name: per_page
     type: text
     optional: true
-    description: Tags to filter lists. Repeat in the query for multiple values.
-  - name: size
-    type: integer
-    default: 50
-  - name: pages
-    type: integer
-    default: 5
-  folder: Listmonk/Lists
+    description: Results per page. Use `all` for all results.
+  folder: listmonk/Lists
   connector: listmonk
   kind: http
   request:
@@ -536,8 +706,304 @@ queries:
     path: /lists
     query:
       minimal: "{{minimal}}"
+      optin: "{{optin}}"
       order: "{{order}}"
       order_by: "{{order_by}}"
+      page: "{{page}}"
+      per_page: "{{per_page}}"
+      query: "{{query}}"
+      status: "{{status}}"
+      tag: "{{tag}}"
+      type: "{{type}}"
+- key: create_list
+  name: Create a new list.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: description, optin, status, tags, type."
+  folder: listmonk/Lists
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /lists
+    body: "{{body}}"
+- key: delete_lists
+  name: Delete multiple lists.
+  description: Delete multiple lists by IDs or by a search query.
+  params:
+  - name: id
+    type: text
+    optional: true
+    description: One or more list IDs to delete.
+  - name: query
+    type: text
+    optional: true
+    description: Search query to filter lists for deletion (same as the GET query).
+  - name: all
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set to `true` to delete all lists matching the filters without a search query.
+      Without filters, this includes archived lists.
+  - name: type
+    type: choice
+    values:
+    - private
+    - public
+    optional: true
+    description: Type of list.
+  - name: optin
+    type: choice
+    values:
+    - single
+    - double
+    optional: true
+    description: Opt-in type.
+  - name: status
+    type: choice
+    values:
+    - active
+    - archived
+    optional: true
+    description: Status to filter lists.
+  - name: tag
+    type: text
+    optional: true
+    description: Tags to filter lists. Repeat in the query for multiple values.
+  folder: listmonk/Lists
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /lists
+    query:
+      all: "{{all}}"
+      id: "{{id}}"
+      optin: "{{optin}}"
+      query: "{{query}}"
+      status: "{{status}}"
+      tag: "{{tag}}"
+      type: "{{type}}"
+- key: get_list_analytics
+  name: Retrieve list analytics.
+  description: >-
+    Retrieve stats for one or more lists. Campaign metrics also require campaign
+    access and analytics permissions.
+  params:
+  - name: type
+    type: choice
+    values:
+    - subscriptions
+    - unsubscriptions
+    - views
+    - clicks
+    - links
+    - bounces
+    - total_views
+    - total_clicks
+    description: Analytics type.
+  - name: id
+    type: text
+    description: List IDs to get stats for. Repeat `id` for multiple lists.
+  - name: from
+    type: text
+    description: Start value of date range.
+  - name: to
+    type: text
+    description: End value of date range.
+  - name: interval
+    type: choice
+    values:
+    - hour
+    - day
+    - week
+    - month
+    optional: true
+    description: Interval for counts.
+  - name: unique
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Count unique views or clicks when individual tracking is enabled.
+  folder: listmonk/Lists
+  connector: listmonk
+  kind: http
+  request:
+    method: get
+    path: /lists/analytics/{{type}}
+    query:
+      from: "{{from}}"
+      id: "{{id}}"
+      interval: "{{interval}}"
+      to: "{{to}}"
+      unique: "{{unique}}"
+  records: /data
+- key: get_list_by_id
+  name: Retrieve a specific list.
+  params:
+  - name: list_id
+    type: integer
+    description: ID of the list to retrieve.
+  folder: listmonk/Lists
+  connector: listmonk
+  kind: http
+  request:
+    method: get
+    path: /lists/{{list_id}}
+- key: update_list_by_id
+  name: Update a list.
+  params:
+  - name: list_id
+    type: integer
+    description: ID of the list to update.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: description, optin, status, tags, type."
+  folder: listmonk/Lists
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /lists/{{list_id}}
+    body: "{{body}}"
+- key: delete_list_by_id
+  name: Delete a list.
+  description: Delete a specific list.
+  params:
+  - name: list_id
+    type: integer
+    description: ID of the list to delete.
+  folder: listmonk/Lists
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /lists/{{list_id}}
+- key: logout
+  name: End the current session.
+  folder: listmonk/Profile
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /logout
+- key: get_logs
+  name: Retrieve recent log entries.
+  folder: listmonk/Logs
+  connector: listmonk
+  kind: http
+  request:
+    method: get
+    path: /logs
+  records: /data
+- key: delete_campaign_analytics_by_type
+  name: Delete campaign analytics.
+  params:
+  - name: type
+    type: choice
+    values:
+    - all
+    - views
+    - clicks
+    description: Records to delete.
+  - name: before_date
+    type: timestamp
+    description: RFC 3339 cutoff time.
+  folder: listmonk/Maintenance
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /maintenance/analytics/{{type}}
+    query:
+      before_date: "{{before_date}}"
+- key: delete_gcsubscribers
+  name: Delete orphaned or blocklisted subscribers.
+  params:
+  - name: type
+    type: choice
+    values:
+    - orphan
+    - blocklisted
+    description: Records to delete.
+  folder: listmonk/Maintenance
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /maintenance/subscribers/{{type}}
+- key: delete_unconfirmed_subscriptions
+  name: Delete unconfirmed subscriptions.
+  params:
+  - name: before_date
+    type: timestamp
+    description: RFC 3339 cutoff time.
+  folder: listmonk/Maintenance
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /maintenance/subscriptions/unconfirmed
+    query:
+      before_date: "{{before_date}}"
+- key: handle_mcp
+  name: Send a JSON-RPC request to the MCP server.
+  description: >-
+    Available to API users only. See the [MCP guide](/docs/apis/mcp/) for setup and
+    request limits.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: jsonrpc, method. Optional: id, params."
+  folder: listmonk/Miscellaneous
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mcp
+    body: "{{body}}"
+- key: get_media
+  name: Get uploaded media file
+  description: >-
+    Get uploaded media. The optional `query` parameter searches filenames and tags.
+    Repeat the `tag` parameter to filter by exact tags.
+  params:
+  - name: query
+    type: text
+    optional: true
+    description: Search filenames and tags.
+  - name: tag
+    type: text
+    optional: true
+    description: Repeat to filter by multiple tags.
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: listmonk/Media
+  connector: listmonk
+  kind: http
+  request:
+    method: get
+    path: /media
+    query:
       query: "{{query}}"
       tag: "{{tag}}"
   records: /data/results
@@ -547,162 +1013,220 @@ queries:
     size_param: per_page
     page_size: "{{size}}"
     max_pages: "{{pages}}"
-- key: create_list
-  name: createList
-  description: handles list creation
-  params:
-  - name: body
-    type: json
-    optional: true
-    description: "JSON body. Optional: description, name, optin, tags, type."
-  folder: Listmonk/Lists
-  connector: listmonk
-  kind: http
-  mode: write
-  request:
-    method: post
-    path: /lists
-    body: "{{body}}"
-- key: get_list_by_id
-  name: getListById
-  description: >-
-    retrieves lists with additional metadata like subscriber counts. This may be
-    slow.
-  params:
-  - name: list_id
-    type: integer
-    description: The id value of the list you want to retreive.
-  folder: Listmonk/Lists
+- key: get_media_tags
+  name: Get media tags and counts
+  description: Get all tags and item count for each tag for a given provider.
+  folder: listmonk/Media
   connector: listmonk
   kind: http
   request:
     method: get
-    path: /lists/{{list_id}}
-- key: update_list_by_id
-  name: updateListById
-  description: handles list modification
+    path: /media/tags
+  records: /data
+- key: get_media_by_id
+  name: Get specific uploaded media file
+  description: Retrieve a specific media item.
   params:
-  - name: list_id
+  - name: media_id
     type: integer
-    description: The id value of the list you want to update
+    description: Media ID.
+  folder: listmonk/Media
+  connector: listmonk
+  kind: http
+  request:
+    method: get
+    path: /media/{{media_id}}
+- key: update_media
+  name: Update media tags
+  description: Update a media item's tags.
+  params:
+  - name: media_id
+    type: integer
+    description: Media ID.
   - name: body
     type: json
-    optional: true
-    description: "JSON body. Optional: created_at, description, id, name, optin, subscriber_count, tags, type, updated_at, uuid."
-  folder: Listmonk/Lists
+    description: "JSON body. Optional: tags."
+  folder: listmonk/Media
   connector: listmonk
   kind: http
   mode: write
   request:
     method: put
-    path: /lists/{{list_id}}
+    path: /media/{{media_id}}
     body: "{{body}}"
-- key: delete_list_by_id
-  name: deleteListById
-  description: handles list deletion, either a single one (ID in the URI), or a list.
+- key: delete_media_by_id
+  name: Delete uploaded media file
+  description: Delete an uploaded media file.
   params:
-  - name: list_id
+  - name: media_id
     type: integer
-    description: The id value of the lists you want to delete.
-  folder: Listmonk/Lists
+    description: ID of media file to delete.
+  folder: listmonk/Media
   connector: listmonk
   kind: http
   mode: write
   request:
     method: delete
-    path: /lists/{{list_id}}
-- key: get_logs
-  name: getLogs
-  description: returns the log entries stored in the log buffer
-  folder: Listmonk/Logs
+    path: /media/{{media_id}}
+- key: get_user_profile
+  name: Retrieve your profile.
+  folder: listmonk/Profile
   connector: listmonk
   kind: http
   request:
     method: get
-    path: /logs
-  records: /data
-- key: delete_gcsubscribers
-  name: deleteGCSubscribers
-  description: garbage collects (deletes) orphaned or blocklisted subscribers.
+    path: /profile
+- key: update_user_profile
+  name: Update your profile.
   params:
-  - name: type
-    type: text
-    description: type of GC collected subscribers
-  folder: Listmonk/Maintenance
+  - name: body
+    type: json
+    description: "JSON body. Optional: current_password, name, password."
+  folder: listmonk/Profile
   connector: listmonk
   kind: http
   mode: write
   request:
-    method: delete
-    path: /maintenance/subscribers/{{type}}
-- key: get_media
-  name: getMedia
-  description: handles retrieval of uploaded media.
-  folder: Listmonk/Media
-  connector: listmonk
-  kind: http
-  request:
-    method: get
-    path: /media
-  records: /data
-- key: upload_media
-  name: uploadMedia
-  description: handles media file uploads.
-  folder: Listmonk/Media
+    method: put
+    path: /profile
+    body: "{{body}}"
+- key: request_email_change
+  name: Request an email change.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: email, password."
+  folder: listmonk/Profile
   connector: listmonk
   kind: http
   mode: write
   request:
     method: post
-    path: /media
-- key: get_media_by_id
-  name: getMediaById
-  description: handles retrieval of uploaded media.
+    path: /profile/email
+    body: "{{body}}"
+- key: create_passkey
+  name: Finish passkey registration.
   params:
-  - name: id
-    type: integer
-    description: media file id
-  folder: Listmonk/Media
+  - name: body
+    type: json
+    description: JSON body.
+  folder: listmonk/Profile
   connector: listmonk
   kind: http
+  mode: write
   request:
-    method: get
-    path: /media/{{id}}
-- key: delete_media_by_id
-  name: deleteMediaById
-  description: handles deletion of uploaded media.
+    method: post
+    path: /profile/passkeys
+    body: "{{body}}"
+- key: begin_passkey_registration
+  name: Begin passkey registration.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: name, passkey, password."
+  folder: listmonk/Profile
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/passkeys/begin
+    body: "{{body}}"
+- key: begin_passkey_verify
+  name: Begin passkey verification.
+  folder: listmonk/Profile
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /profile/passkeys/verify
+- key: delete_passkey
+  name: Delete a passkey.
   params:
   - name: id
     type: integer
-    description: The id value of the list you want to delete.
-  folder: Listmonk/Media
+    description: Id ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: passkey, password."
+  folder: listmonk/Profile
   connector: listmonk
   kind: http
   mode: write
   request:
     method: delete
-    path: /media/{{id}}
+    path: /profile/passkeys/{{id}}
+    body: "{{body}}"
+- key: delete_profile_sessions
+  name: End all sessions.
+  folder: listmonk/Profile
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /profile/sessions
+- key: delete_profile_session
+  name: End a specific session.
+  params:
+  - name: session
+    type: text
+    description: Session ID.
+  folder: listmonk/Profile
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /profile/sessions/{{session}}
+- key: get_campaign_archives
+  name: Retrieve the public campaign archive.
+  description: >-
+    Retrieve published campaigns when the public archive is enabled. No
+    authentication is required.
+  params:
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: listmonk/Campaigns
+  connector: listmonk
+  kind: http
+  request:
+    method: get
+    path: /public/archive
+  records: /data/results
+  paging:
+    paging: page
+    page_param: page
+    size_param: per_page
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: get_public_lists
-  name: getPublicLists
-  description: returns the list of public lists with minimal fields
-  folder: Listmonk/Public
+  name: Retrieve public lists.
+  description: >-
+    Retrieve public lists with name and UUID to submit a subscription. This is an
+    unauthenticated call to enable scripting to the [subscription
+    form](/docs/apis/subscribers/#post-apipublicsubscription).
+  folder: listmonk/Lists
   connector: listmonk
   kind: http
   request:
     method: get
     path: /public/lists
 - key: handle_public_subscription
-  name: handlePublicSubscription
+  name: Create a public subscription.
   description: >-
-    Requires app.enable_public_subscription_api (disabled by default). Independent
-    of the public subscription page and does not enforce CAPTCHA. Configure rate
-    limits or access restrictions at your reverse proxy as needed.
+    Create a public subscription, accepts either a form-encoded or JSON-encoded
+    body.
   params:
   - name: body
     type: json
-    optional: true
-    description: "JSON body. Optional: email, list_uuids, name."
-  folder: Listmonk/Public
+    description: "JSON body. Required: email, list_uuids. Optional: name."
+  folder: listmonk/Subscribers
   connector: listmonk
   kind: http
   mode: write
@@ -710,24 +1234,155 @@ queries:
     method: post
     path: /public/subscription
     body: "{{body}}"
+- key: get_list_roles
+  name: Retrieve list roles.
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort direction.
+  - name: query
+    type: text
+    optional: true
+    description: Search by role name.
+  folder: listmonk/Roles
+  connector: listmonk
+  kind: http
+  request:
+    method: get
+    path: /roles/lists
+    query:
+      order: "{{order}}"
+      order_by: "{{order_by}}"
+      query: "{{query}}"
+  records: /data
+- key: create_list_role
+  name: Create a list role.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: lists."
+  folder: listmonk/Roles
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /roles/lists
+    body: "{{body}}"
+- key: update_list_role
+  name: Update a list role.
+  params:
+  - name: id
+    type: integer
+    description: Id ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: lists."
+  folder: listmonk/Roles
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /roles/lists/{{id}}
+    body: "{{body}}"
+- key: get_roles
+  name: Retrieve user roles.
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort direction.
+  - name: query
+    type: text
+    optional: true
+    description: Search by role name.
+  folder: listmonk/Roles
+  connector: listmonk
+  kind: http
+  request:
+    method: get
+    path: /roles/users
+    query:
+      order: "{{order}}"
+      order_by: "{{order_by}}"
+      query: "{{query}}"
+  records: /data
+- key: create_role
+  name: Create a user role.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: permissions."
+  folder: listmonk/Roles
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /roles/users
+    body: "{{body}}"
+- key: update_role
+  name: Update a user role.
+  params:
+  - name: id
+    type: integer
+    description: Id ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: name. Optional: permissions."
+  folder: listmonk/Roles
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /roles/users/{{id}}
+    body: "{{body}}"
+- key: delete_role
+  name: Delete a role.
+  params:
+  - name: id
+    type: integer
+    description: Id ID.
+  folder: listmonk/Roles
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /roles/{{id}}
 - key: get_settings
-  name: getSettings
-  description: returns settings from DB
-  folder: Listmonk/Settings
+  name: Retrieve settings.
+  folder: listmonk/Settings
   connector: listmonk
   kind: http
   request:
     method: get
     path: /settings
 - key: update_settings
-  name: updateSettings
-  description: returns updated settings from the DB.
+  name: Update settings.
+  description: The response indicates whether a restart is pending.
   params:
   - name: body
     type: json
-    optional: true
-    description: "JSON body. Optional: app.batch_size, app.check_updates, app.concurrency, app.enable_public_archive, app.enable_public_subscription_api, app.enable_public_subscription_page, app.favicon_url, app.from_email, app.lang, app.logo_url, app.max_send_errors, app.message_rate, app.message_sliding_window, app.message_sliding_window_duration, app.message_sliding_window_rate, app.notify_emails, app.root_url, app.send_optin_confirmation, app.site_name, appearance.admin.custom_css, appearance.admin.custom_js, appearance.public.custom_css, appearance.public.custom_js, bounce.action, bounce.azure, bounce.count, bounce.enabled, bounce.forwardemail, bounce.lettermint, bounce.mailboxes, bounce.postmark, bounce.sendgrid, bounce.ses, bounce.webhooks_enabled, messengers, privacy.allow_blocklist, privacy.allow_export, privacy.allow_preferences, privacy.allow_wipe, privacy.domain_blocklist, privacy.exportable, privacy.individual_tracking, privacy.unsubscribe_header, smtp, upload.filesystem, upload.max_file_s…"
-  folder: Listmonk/Settings
+    description: "JSON body. Optional: app.batch_size, app.cache_slow_queries, app.cache_slow_queries_interval, app.check_updates, app.concurrency, app.enable_public_archive, app.enable_public_archive_rss_content, app.enable_public_subscription_api, app.enable_public_subscription_page, app.favicon_url, app.from_email, app.lang, app.logo_url, app.max_send_errors, app.message_rate, app.message_sliding_window, app.message_sliding_window_duration, app.message_sliding_window_rate, app.notify_emails, app.root_url, app.send_optin_confirmation, app.show_optin_page, app.site_name, appearance.admin.custom_css, appearance.admin.custom_js, appearance.public.custom_css, appearance.public.custom_js, bounce.actions, bounce.azure, bounce.enabled, bounce.forwardemail, bounce.lettermint, bounce.mailboxes, bounce.postmark, bounce.sendgrid, bounce.ses, bounce.webhooks_enabled, maintenance.db, messengers, privacy.allow_blocklist, privacy.allow_export, privacy.allow_preferences, privacy.allow_wipe, privacy.disable_tracking,…"
+  folder: listmonk/Settings
   connector: listmonk
   kind: http
   mode: write
@@ -736,14 +1391,12 @@ queries:
     path: /settings
     body: "{{body}}"
 - key: test_smtpsettings
-  name: testSMTPSettings
-  description: test smtp settings
+  name: Send a test email and return the log entries.
   params:
   - name: body
     type: json
-    optional: true
-    description: "JSON body. Optional: auth_protocol, email, email_headers, enabled, hello_hostname, host, idle_timeout, max_conns, max_msg_retries, password, port, strEmailHeaders, tls_skip_verify, tls_type, username, uuid, wait_timeout."
-  folder: Listmonk/Settings
+    description: "JSON body. Required: email. Optional: auth_protocol, email_headers, enabled, exclude_from_default, from_addresses, hello_hostname, host, idle_timeout, max_conns, max_msg_retries, msg_retry_delay, name, password, port, tls_skip_verify, tls_type, username, uuid, wait_timeout."
+  folder: listmonk/Settings
   connector: listmonk
   kind: http
   mode: write
@@ -751,45 +1404,81 @@ queries:
     method: post
     path: /settings/smtp/test
     body: "{{body}}"
+- key: update_settings_by_key
+  name: Replace one setting with the supplied JSON value.
+  params:
+  - name: key
+    type: text
+    description: Setting key.
+  - name: body
+    type: json
+    description: JSON body.
+  folder: listmonk/Settings
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /settings/{{key}}
+    body: "{{body}}"
 - key: get_subscribers
-  name: getSubscribers
-  description: returns all subscribers.
+  name: Query and retrieve subscribers.
+  description: >-
+    Retrieve all subscribers. Filter by list membership or a [SQL
+    expression](/docs/querying-and-segmentation/).
   params:
   - name: query
     type: text
     optional: true
-    description: query subscribers with an SQL expression.
+    description: Subscriber search by SQL expression. Requires `subscribers:sql_query`.
+  - name: list_id
+    type: text
+    optional: true
+    description: ID of lists to filter by. Repeat in the query for multiple values.
+  - name: subscription_status
+    type: choice
+    values:
+    - confirmed
+    - unconfirmed
+    - unsubscribed
+    optional: true
+    description: Subscription status to filter by if there are one or more `list_id`s.
   - name: order_by
     type: choice
     values:
+    - email
     - name
     - status
     - created_at
     - updated_at
     optional: true
-    description: Result sorting field. Options are name, status, created_at, updated_at
+    description: Sort by `email`, `name`, `status`, `created_at`, or `updated_at`.
   - name: order
     type: choice
     values:
-    - ASC
-    - DESC
+    - asc
+    - desc
     optional: true
-    description: ASC|DESC Sort by ascending or descending order.
-  - name: subscription_status
+    description: "`asc` for ascending or `desc` for descending."
+  - name: search
     type: text
     optional: true
-    description: Subscription status to filter by if there are one or more list_ids.
-  - name: list_id
-    type: text
+    description: Search by name or email.
+  - name: status
+    type: choice
+    values:
+    - enabled
+    - disabled
+    - blocklisted
     optional: true
-    description: ID of lists to filter by. Repeat in the query for multiple values.
+    description: Subscriber status to filter by.
   - name: size
     type: integer
     default: 50
   - name: pages
     type: integer
     default: 5
-  folder: Listmonk/Subscribers
+  folder: listmonk/Subscribers
   connector: listmonk
   kind: http
   request:
@@ -800,6 +1489,8 @@ queries:
       order: "{{order}}"
       order_by: "{{order_by}}"
       query: "{{query}}"
+      search: "{{search}}"
+      status: "{{status}}"
       subscription_status: "{{subscription_status}}"
   records: /data/results
   paging:
@@ -809,14 +1500,12 @@ queries:
     page_size: "{{size}}"
     max_pages: "{{pages}}"
 - key: create_subscriber
-  name: createSubscriber
-  description: handles creation of new subscriber
+  name: Create a new subscriber.
   params:
   - name: body
     type: json
-    optional: true
-    description: "JSON body. Optional: attribs, email, list_uuids, lists, name, preconfirm_subscriptions, status."
-  folder: Listmonk/Subscribers
+    description: "JSON body. Required: email. Optional: attribs, lists, name, preconfirm_subscriptions, status."
+  folder: listmonk/Subscribers
   connector: listmonk
   kind: http
   mode: write
@@ -825,13 +1514,12 @@ queries:
     path: /subscribers
     body: "{{body}}"
 - key: delete_subscriber_by_list
-  name: deleteSubscriberByList
-  description: handles subscribers deletion
+  name: Delete one or more subscribers.
   params:
   - name: id
     type: text
-    description: subscriber id/s to be deleted
-  folder: Listmonk/Subscribers
+    description: Subscriber IDs. Repeat `id` for each subscriber.
+  folder: listmonk/Subscribers
   connector: listmonk
   kind: http
   mode: write
@@ -841,30 +1529,28 @@ queries:
     query:
       id: "{{id}}"
 - key: manage_blocklist_by_subscriber_list
-  name: manageBlocklistBySubscriberList
-  description: handles blocklisting of subscriber list
+  name: Blocklist one or many subscribers.
+  description: Blocklist multiple subscribers.
   params:
-  - name: body
+  - name: ids
     type: json
-    optional: true
-    description: "JSON body. Optional: action, ids, query, status, target_list_ids."
-  folder: Listmonk/Subscribers
+    description: Subscriber IDs.
+  folder: listmonk/Subscribers
   connector: listmonk
   kind: http
   mode: write
   request:
     method: put
     path: /subscribers/blocklist
-    body: "{{body}}"
+    body:
+      ids: "{{ids}}"
 - key: manage_subscriber_lists
-  name: manageSubscriberLists
-  description: handles bulk addition or removal of subscribers
+  name: Modify subscriber list memberships.
   params:
   - name: body
     type: json
-    optional: true
-    description: "JSON body. Optional: action, ids, query, status, target_list_ids."
-  folder: Listmonk/Subscribers
+    description: "JSON body. Required: action, ids, target_list_ids. Optional: status."
+  folder: listmonk/Subscribers
   connector: listmonk
   kind: http
   mode: write
@@ -873,33 +1559,33 @@ queries:
     path: /subscribers/lists
     body: "{{body}}"
 - key: manage_subscriber_list_by_id
-  name: manageSubscriberListById
-  description: handles bulk addition or removal of subscribers for a specified list id
+  name: Modify one subscriber's list memberships.
+  description: >-
+    The path selects the subscriber. Include the same ID in `ids`, which the API
+    also requires.
   params:
-  - name: id
+  - name: subscriber_id
     type: integer
-    description: The id of list you want to update
+    description: Subscriber ID.
   - name: body
     type: json
-    optional: true
-    description: "JSON body. Optional: action, ids, query, status, target_list_ids."
-  folder: Listmonk/Subscribers
+    description: "JSON body. Required: action, ids, target_list_ids. Optional: status."
+  folder: listmonk/Subscribers
   connector: listmonk
   kind: http
   mode: write
   request:
     method: put
-    path: /subscribers/lists/{{id}}
+    path: /subscribers/lists/{{subscriber_id}}
     body: "{{body}}"
 - key: blocklist_subscribers_query
-  name: blocklistSubscribersQuery
-  description: bulk blocklists subscribers based on an arbitrary SQL expression.
+  name: Blocklist subscribers matching a SQL expression.
+  description: Blocklist subscribers by search or SQL expression.
   params:
   - name: body
     type: json
-    optional: true
-    description: "JSON body. Optional: action, ids, query, status, target_list_ids."
-  folder: Listmonk/Subscribers
+    description: "JSON body. Optional: all, list_ids, query, search, subscriber_status, subscription_status."
+  folder: listmonk/Subscribers
   connector: listmonk
   kind: http
   mode: write
@@ -908,14 +1594,15 @@ queries:
     path: /subscribers/query/blocklist
     body: "{{body}}"
 - key: delete_subscriber_by_query
-  name: deleteSubscriberByQuery
-  description: bulk deletes based on an arbitrary SQL expression.
+  name: Delete subscribers matching a SQL expression.
+  description: >-
+    Delete subscribers by search or SQL expression. [Check the
+    matches](/docs/apis/subscribers/#get-apisubscribers) before deleting them.
   params:
   - name: body
     type: json
-    optional: true
-    description: "JSON body. Optional: action, ids, query, status, target_list_ids."
-  folder: Listmonk/Subscribers
+    description: "JSON body. Optional: all, list_ids, query, search, subscriber_status, subscription_status."
+  folder: listmonk/Subscribers
   connector: listmonk
   kind: http
   mode: write
@@ -924,16 +1611,15 @@ queries:
     path: /subscribers/query/delete
     body: "{{body}}"
 - key: manage_subscriber_lists_by_query
-  name: manageSubscriberListsByQuery
+  name: Change list memberships by query.
   description: >-
-    bulk adds/removes/unsubscribes subscribers from one or more lists based on an
-    arbitrary SQL expression.
+    Modify list memberships for multiple subscribers dynamically using a search
+    query and/or SQL expression.
   params:
   - name: body
     type: json
-    optional: true
-    description: "JSON body. Optional: action, ids, query, status, target_list_ids."
-  folder: Listmonk/Subscribers
+    description: "JSON body. Required: action, target_list_ids. Optional: all, list_ids, query, search, status, subscriber_status, subscription_status."
+  folder: listmonk/Subscribers
   connector: listmonk
   kind: http
   mode: write
@@ -942,136 +1628,203 @@ queries:
     path: /subscribers/query/lists
     body: "{{body}}"
 - key: get_subscriber_by_id
-  name: getSubscriberById
-  description: handles the retrieval of a single subscriber by ID.
+  name: Retrieve a specific subscriber.
   params:
-  - name: id
+  - name: subscriber_id
     type: integer
-    description: The id value of the subscriber you want to get.
-  folder: Listmonk/Subscribers
+    description: Subscriber's ID.
+  folder: listmonk/Subscribers
   connector: listmonk
   kind: http
   request:
     method: get
-    path: /subscribers/{{id}}
+    path: /subscribers/{{subscriber_id}}
 - key: update_subscriber_by_id
-  name: updateSubscriberById
-  description: modify subscriber data
+  name: Update a specific subscriber.
+  description: >-
+    Update a specific subscriber. Refer to parameters from [POST
+    /api/subscribers](/docs/apis/subscribers/#post-apisubscribers).
   params:
-  - name: id
+  - name: subscriber_id
     type: integer
-    description: The id of subscriber to update
+    description: Subscriber ID.
   - name: body
     type: json
-    optional: true
-    description: "JSON body. Optional: attribs, email, list_uuids, lists, name, preconfirm_subscriptions, status."
-  folder: Listmonk/Subscribers
+    description: "JSON body. Required: email. Optional: attribs, lists, name, preconfirm_subscriptions, status."
+  folder: listmonk/Subscribers
   connector: listmonk
   kind: http
   mode: write
   request:
     method: put
-    path: /subscribers/{{id}}
+    path: /subscribers/{{subscriber_id}}
+    body: "{{body}}"
+- key: patch_subscriber_by_id
+  name: Partially update a specific subscriber.
+  description: >-
+    Partially update a subscriber. Only fields present in the request body are
+    updated. Unlike PUT, omitting the `lists` field preserves existing list
+    subscriptions. `PUT` treats empty `lists` as a signal to clear all subscriptions.
+  params:
+  - name: subscriber_id
+    type: integer
+    description: Subscriber ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: attribs, email, lists, name, preconfirm_subscriptions, status."
+  folder: listmonk/Subscribers
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /subscribers/{{subscriber_id}}
     body: "{{body}}"
 - key: delete_subscriber_by_id
-  name: deleteSubscriberById
-  description: handles subscriber deletion based on id
+  name: Delete a specific subscriber.
   params:
-  - name: id
+  - name: subscriber_id
     type: integer
-    description: The id value of the subscriber you want to get.
-  folder: Listmonk/Subscribers
+    description: Subscriber's ID.
+  folder: listmonk/Subscribers
   connector: listmonk
   kind: http
   mode: write
   request:
     method: delete
-    path: /subscribers/{{id}}
-- key: manage_blocklist_subscribers_by_id
-  name: manageBlocklistSubscribersById
-  description: handles the blocklisting of one or more subscribers.
+    path: /subscribers/{{subscriber_id}}
+- key: get_subscriber_activity
+  name: Retrieve a subscriber's campaign views and link clicks.
   params:
-  - name: id
+  - name: subscriber_id
     type: integer
-    description: The id value of the subscriber you want to blocklist.
-  - name: body
-    type: json
-    optional: true
-    description: "JSON body. Optional: action, ids, query, status, target_list_ids."
-  folder: Listmonk/Subscribers
+    description: Subscriber ID.
+  folder: listmonk/Subscribers
+  connector: listmonk
+  kind: http
+  request:
+    method: get
+    path: /subscribers/{{subscriber_id}}/activity
+- key: delete_subscriber_activity
+  name: Clear a subscriber's campaign views or link clicks.
+  description: >-
+    Clear a subscriber's activity. `type` must be `campaign_views` or
+    `link_clicks`. Only the selected activity type is deleted. Requires `subscribers:manage` and
+    access to the subscriber.
+  params:
+  - name: subscriber_id
+    type: integer
+    description: Subscriber ID.
+  - name: type
+    type: choice
+    values:
+    - campaign_views
+    - link_clicks
+    description: Activity to clear.
+  folder: listmonk/Subscribers
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /subscribers/{{subscriber_id}}/activity/{{type}}
+- key: manage_blocklist_subscribers_by_id
+  name: Blocklist a specific subscriber.
+  params:
+  - name: subscriber_id
+    type: integer
+    description: Subscriber's ID.
+  folder: listmonk/Subscribers
   connector: listmonk
   kind: http
   mode: write
   request:
     method: put
-    path: /subscribers/{{id}}/blocklist
-    body: "{{body}}"
+    path: /subscribers/{{subscriber_id}}/blocklist
 - key: get_subscriber_bounces_by_id
-  name: getSubscriberBouncesById
-  description: retrieves a subscriber's bounce records
+  name: Retrieve a subscriber's bounce records.
+  description: Get up to 1,000 of a subscriber's most recent bounce records.
   params:
-  - name: id
+  - name: subscriber_id
     type: integer
-    description: subscriber id
-  folder: Listmonk/Subscribers
+    description: Subscriber's ID.
+  folder: listmonk/Subscribers
   connector: listmonk
   kind: http
   request:
     method: get
-    path: /subscribers/{{id}}/bounces
+    path: /subscribers/{{subscriber_id}}/bounces
   records: /data
 - key: delete_subscriber_bounces_by_id
-  name: deleteSubscriberBouncesById
-  description: deletes a subscriber's bounce records
+  name: Delete a specific subscriber's bounce records.
+  description: Delete a subscriber's bounce records.
   params:
-  - name: id
+  - name: subscriber_id
     type: integer
-    description: subscriber id
-  folder: Listmonk/Subscribers
+    description: Subscriber's ID.
+  folder: listmonk/Subscribers
   connector: listmonk
   kind: http
   mode: write
   request:
     method: delete
-    path: /subscribers/{{id}}/bounces
+    path: /subscribers/{{subscriber_id}}/bounces
 - key: export_subscriber_data_by_id
-  name: exportSubscriberDataByID
-  description: retrieves a subscriber's profile
+  name: Export a specific subscriber.
+  description: >-
+    Export a specific subscriber's data that gives profile, list subscriptions,
+    campaign views and link clicks information. Names of private lists are replaced with
+    "Private list".
   params:
-  - name: id
+  - name: subscriber_id
     type: integer
-    description: The id value of subscriber profile you want to export
-  folder: Listmonk/Subscribers
+    description: Subscriber's ID.
+  folder: listmonk/Subscribers
   connector: listmonk
   kind: http
   request:
     method: get
-    path: /subscribers/{{id}}/export
+    path: /subscribers/{{subscriber_id}}/export
 - key: subscriber_send_optin_by_id
-  name: subscriberSendOptinById
-  description: sends an optin confirmation e-mail to a subscriber.
+  name: Send an opt-in confirmation e-mail.
+  description: Send an opt-in confirmation e-mail to a subscriber.
   params:
-  - name: id
+  - name: subscriber_id
     type: integer
-    description: sends an optin confirmation e-mail to a subscriber
-  folder: Listmonk/Subscribers
+    description: Subscriber ID.
+  folder: listmonk/Subscribers
   connector: listmonk
   kind: http
   mode: write
   request:
     method: post
-    path: /subscribers/{{id}}/optin
+    path: /subscribers/{{subscriber_id}}/optin
 - key: get_templates
-  name: getTemplates
-  description: handles retrieval of templates
+  name: Retrieve all templates.
   params:
+  - name: query
+    type: text
+    optional: true
+    description: Search by template name.
+  - name: order_by
+    type: text
+    optional: true
+    description: Sort by `name`, `type`, `created_at`, or `updated_at`.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: "`asc` for ascending or `desc` for descending."
   - name: no_body
     type: choice
     values:
     - "true"
     - "false"
-    description: boolean flag for response with/without body
-  folder: Listmonk/Templates
+    optional: true
+    description: Omit template bodies.
+  folder: listmonk/Templates
   connector: listmonk
   kind: http
   request:
@@ -1079,15 +1832,21 @@ queries:
     path: /templates
     query:
       no_body: "{{no_body}}"
+      order: "{{order}}"
+      order_by: "{{order_by}}"
+      query: "{{query}}"
   records: /data
 - key: create_template
-  name: createTemplate
-  description: handles template creation
+  name: Create a template.
+  description: >-
+    Create a template. For a campaign template, include `{{ template "content" .
+    }}` where the campaign body should appear. For a transactional template, supply a
+    subject.
   params:
   - name: body
     type: json
     description: "JSON body. Required: body, name, type. Optional: body_source, subject."
-  folder: Listmonk/Templates
+  folder: listmonk/Templates
   connector: listmonk
   kind: http
   mode: write
@@ -1096,82 +1855,84 @@ queries:
     path: /templates
     body: "{{body}}"
 - key: get_template_by_id
-  name: getTemplateById
-  description: handles retrieval of templates
+  name: Retrieve a template.
+  description: Retrieve a specific template.
   params:
-  - name: id
+  - name: template_id
     type: integer
-    description: The id value of the template you want to get.
+    description: ID of the template to retrieve.
   - name: no_body
     type: choice
     values:
     - "true"
     - "false"
     optional: true
-    description: boolean flag for response with/without body
-  folder: Listmonk/Templates
+    description: Omit the template body.
+  folder: listmonk/Templates
   connector: listmonk
   kind: http
   request:
     method: get
-    path: /templates/{{id}}
+    path: /templates/{{template_id}}
     query:
       no_body: "{{no_body}}"
 - key: update_template_by_id
-  name: updateTemplateById
-  description: handles template modification
+  name: Update a template.
+  description: >-
+    Update a template. Refer to parameters from [POST
+    /api/templates](/docs/apis/templates/#post-apitemplates).
   params:
-  - name: id
+  - name: template_id
     type: integer
-    description: The id value of the template you want to update.
+    description: Template ID.
   - name: body
     type: json
-    description: "JSON body. Optional: body, body_source, name, subject, type."
-  folder: Listmonk/Templates
+    description: "JSON body. Required: body, name, type. Optional: body_source, subject."
+  folder: listmonk/Templates
   connector: listmonk
   kind: http
   mode: write
   request:
     method: put
-    path: /templates/{{id}}
+    path: /templates/{{template_id}}
     body: "{{body}}"
 - key: delete_template_by_id
-  name: deleteTemplateById
-  description: handles deletion of templates
+  name: Delete a template.
   params:
-  - name: id
+  - name: template_id
     type: integer
-    description: The id value of the template you want to delete.
-  folder: Listmonk/Templates
+    description: ID of the template to delete.
+  folder: listmonk/Templates
   connector: listmonk
   kind: http
   mode: write
   request:
     method: delete
-    path: /templates/{{id}}
+    path: /templates/{{template_id}}
 - key: set_default_template_by_id
-  name: setDefaultTemplateById
-  description: handles template modification.
+  name: Set default template.
+  description: Set a template as the default. Returns the list of templates.
   params:
-  - name: id
+  - name: template_id
     type: integer
-    description: The id value of the template you want to set to the default template.
-  folder: Listmonk/Templates
+    description: ID of the template to set as default.
+  folder: listmonk/Templates
   connector: listmonk
   kind: http
   mode: write
   request:
     method: put
-    path: /templates/{{id}}/default
+    path: /templates/{{template_id}}/default
 - key: transact_with_subscriber
-  name: transactWithSubscriber
-  description: send message to a subscriber
+  name: Send a transactional message.
+  description: >-
+    This example sends template `2` to one subscriber. Use `{{ .Tx.Data.order_id
+    }}` in the template to display the order number.
   params:
   - name: body
     type: json
-    optional: true
-    description: "JSON body. Optional: content_type, data, from_email, headers, messenger, subscriber_email, subscriber_id, template_id."
-  folder: Listmonk/Transactional
+    description: "JSON body. Required: template_id. Optional: altbody, content_type, data, from_email, headers, messenger, subject, subscriber_email, subscriber_emails, subscriber_id, subscriber_ids, subscriber_mode."
+  folder: listmonk/Transactional
   connector: listmonk
   kind: http
   mode: write
@@ -1179,3 +1940,207 @@ queries:
     method: post
     path: /tx
     body: "{{body}}"
+- key: get_users
+  name: Retrieve users.
+  params:
+  - name: order_by
+    type: text
+    optional: true
+    description: Sort field.
+  - name: order
+    type: choice
+    values:
+    - asc
+    - desc
+    optional: true
+    description: Sort direction.
+  folder: listmonk/Users
+  connector: listmonk
+  kind: http
+  request:
+    method: get
+    path: /users
+    query:
+      order: "{{order}}"
+      order_by: "{{order_by}}"
+  records: /data
+- key: create_user
+  name: Create a user.
+  description: Supply an email address for a non-API user.
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: status, type, username. Optional: email, list_role_id, name, password, password_login, user_role_id."
+  folder: listmonk/Users
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    body: "{{body}}"
+- key: delete_users
+  name: Delete multiple users.
+  params:
+  - name: id
+    type: text
+    description: Repeat for multiple users.
+  folder: listmonk/Users
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users
+    query:
+      id: "{{id}}"
+- key: get_user
+  name: Retrieve a user.
+  params:
+  - name: id
+    type: integer
+    description: Id ID.
+  folder: listmonk/Users
+  connector: listmonk
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}
+- key: update_user
+  name: Update a user.
+  description: Supply an email address for a non-API user.
+  params:
+  - name: id
+    type: integer
+    description: Id ID.
+  - name: body
+    type: json
+    description: "JSON body. Required: username. Optional: email, list_role_id, name, password, password_login, status, type, user_role_id."
+  folder: listmonk/Users
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{id}}
+    body: "{{body}}"
+- key: delete_user
+  name: Delete a user.
+  params:
+  - name: id
+    type: integer
+    description: Id ID.
+  folder: listmonk/Users
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id}}
+- key: delete_user_audit_log
+  name: Delete audit log entries. (delete_user_audit_log)
+  params:
+  - name: id
+    type: integer
+    description: Id ID.
+  - name: before
+    type: timestamp
+    optional: true
+    description: Delete entries before this RFC 3339 timestamp.
+  folder: listmonk/Users
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id}}/audit
+    query:
+      before: "{{before}}"
+- key: delete_user_sessions
+  name: End all sessions. (delete_user_sessions)
+  params:
+  - name: id
+    type: integer
+    description: Id ID.
+  folder: listmonk/Users
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id}}/sessions
+- key: delete_user_session
+  name: End a specific session. (delete_user_session)
+  params:
+  - name: id
+    type: integer
+    description: Id ID.
+  - name: session
+    type: text
+    description: Session ID.
+  folder: listmonk/Users
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id}}/sessions/{{session}}
+- key: remove_user_totp
+  name: Remove a user's TOTP configuration.
+  params:
+  - name: id
+    type: integer
+    description: Id ID.
+  folder: listmonk/Users
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id}}/totp
+- key: enable_totp
+  name: Enable TOTP.
+  params:
+  - name: id
+    type: integer
+    description: Id ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: code, passkey, password."
+  folder: listmonk/Profile
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /users/{{id}}/twofa
+    body: "{{body}}"
+- key: disable_totp
+  name: Disable TOTP.
+  params:
+  - name: id
+    type: integer
+    description: Id ID.
+  - name: body
+    type: json
+    description: "JSON body. Optional: passkey, password."
+  folder: listmonk/Profile
+  connector: listmonk
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/{{id}}/twofa
+    body: "{{body}}"
+- key: generate_totpqr
+  name: Generate a TOTP secret and QR code.
+  params:
+  - name: id
+    type: integer
+    description: Id ID.
+  folder: listmonk/Profile
+  connector: listmonk
+  kind: http
+  request:
+    method: get
+    path: /users/{{id}}/twofa/totp
