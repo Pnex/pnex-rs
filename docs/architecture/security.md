@@ -980,7 +980,7 @@ Une ligne du coffre porte aujourd'hui une seule chaîne. Une clé SSH protégée
 |---|---|---|---|
 | `text` (défaut) | une chaîne, comme aujourd'hui | aucun | tous les consommateurs actuels |
 | `ssh_key` | `private_key`, `passphrase` (option) | algorithme, empreinte SHA-256, clé publique | connecteur SFTP (`media.md`, lot ME2) |
-| `tls_client` | `certificate`, `private_key`, `passphrase` (option) | sujet, émetteur, expiration | connecteur `rest` en TLS mutuel, à décider (§11) |
+| `tls_client` | `certificate`, `private_key`, `passphrase` (option) | sujet, émetteur, expiration | connecteur `rest` en TLS mutuel (lot ST3) |
 | `site_session` | l'état de stockage | domaines, nombre de cookies, expiration | navigateur du serveur (`agents.md` §3.20) |
 
 Un nom d'utilisateur n'est pas un secret. Il reste dans la config du consommateur (D110), donc aucun type « utilisateur et mot de passe » n'existe.
@@ -1028,15 +1028,15 @@ Interfaces :
 | `GET /api/v1/secrets` | `kind` et `facts` en plus, filtre `kind` |
 | Manifeste `kind: Secret` | `spec.type` et `spec.fields`, ou `spec.value` |
 | Codes d'erreur | `secret-key-unreadable`, `secret-passphrase-wrong`, `secret-key-mismatch`, `secret-kind-mismatch` |
-| UI | choix du type à la création, un champ par partie, faits dans la liste. L'expiration proche se voit dans la liste |
+| UI | choix du type à la création, un champ par partie, faits dans la liste. La liste marque « expire bientôt », sans notification (Shan, 2026-12-26) |
 
 **Danger :** le type `text` accepte tout texte, un kubeconfig compris. PNeX n'en fait rien, mais il le garde. Ne rangez pas un accès de cluster au coffre.
 
 | Lot | Contenu | Fini quand |
 |---|---|---|
-| **ST1** | `kind`, `facts`, API, manifeste, UI, type `ssh_key`, avec le connecteur SFTP (ME2) | Une clé protégée ouvre un serveur SFTP. Une phrase secrète fausse est refusée à l'enregistrement |
+| **ST1** | `kind`, `facts`, API, manifeste, UI, type `ssh_key`, avec le connecteur SFTP (ME2), après ME1 (Shan, 2026-12-26) | Une clé protégée ouvre un serveur SFTP. Une phrase secrète fausse est refusée à l'enregistrement |
 | **ST2** | Type `site_session`, avec le lot qui construit les sessions de site (D1091) | Une session importée joue une règle connectée |
-| **ST3** | Type `tls_client`, si Shan retient le TLS mutuel sortant | Un connecteur `rest` lit une API qui exige un certificat client |
+| **ST3** | Type `tls_client`, avec le TLS mutuel sortant du connecteur `rest` (Shan, 2026-12-26) | Un connecteur `rest` lit une API qui exige un certificat client |
 
 ## 10. Décisions
 
@@ -1092,9 +1092,6 @@ Interfaces :
   5. Format d'export et de séquestre des clés (EX-E4, D150).
   6. Certification (§8.7) : laquelle, sur quel périmètre, et pour quel client ?
 - **Coffre, lots suivants (§9.8)** : P1 fournisseur `pkcs11` ; essai du fournisseur `openbao` contre un vrai OpenBao (testé contre un faux Transit seulement) ; garde du plancher au boot quand `security_floor` existe (V2) ; rotation des clés de données d'une org.
-- **Secrets typés (§9.9)** : lots ST1 à ST3, pas codés. Questions de Shan :
-  1. Faut-il le TLS mutuel sortant sur le connecteur `rest` (ST3) ? Aucun besoin n'est écrit à ce jour.
-  2. Un secret proche de son expiration doit-il envoyer une notification, ou seulement se voir dans la liste ?
-  3. ST1 passe-t-il avant ME1, ou attend-il son tour dans `media.md` ?
+- **Secrets typés (§9.9)** : lots ST1 à ST3, pas codés. ST1 suit ME1 (`media.md`).
 - **Secrets typés, à vérifier avant de coder** : la bibliothèque qui ouvre une clé OpenSSH ou PKCS#8 protégée, sa licence, sa maintenance et la garde des primitives (D1106).
 - **Coffre, hors périmètre** : chiffrement au repos des clés device et des tokens agent ; jeton d'ingestion O2 par org à la place du mot de passe root dans le runtime ; « révéler une valeur ». Le coffre externe et la clé par org sont décidés par D1103 et D1104.
