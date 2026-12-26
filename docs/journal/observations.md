@@ -2040,9 +2040,9 @@ chargement d'O100 sont vérifiés. `GET /markets/bars` (O96) ne coupe plus l'API
 - **Cause prouvée (2026-12-26)** : le fichier de HistData est incomplet, encore ce jour. Celui
   d'EURUSD pour 2026-11 s'arrête au 13 novembre à 16:58 (14 363 lignes).
 - **Effet** : la fin de novembre manque sans doute jusqu'au fichier annuel.
-- **Correction proposée** : `again_days: 30` sur `histdata_m1_months`, pour relire un mois publié en
-  retard. Elle part avec celle d'O106.
-- **Statut** : ouvert, lié à O106.
+- **Correction** : `again_days: 30` sur `histdata_m1_months` (pack `markets` 1.28.0) relit un mois après
+  30 jours.
+- **Statut** : corrigé. La fin de novembre arrive après le 17 janvier 2027, si HistData l'a publiée.
 
 ### O104 — org 4 : des imports du pack `markets` n'ont jamais eu leur pipeline d'org
 2026-12-24, dev.pnex.io. Après la montée du pack `markets` en 1.26.0, `GET /pipelines` montre
@@ -2121,8 +2121,14 @@ Croissance du nombre d'opérations, lue dans l'historique git du spec :
   29. Les fichiers de ticks ont le même défaut (EURUSD 2024-03), donc `histdata_quotes` aussi.
 - **Attention :** la Table écarte une ligne déjà vue par `[instrument, ts]`. Corriger la lecture sans
   réparer les lignes présentes mêle des minutes justes et des minutes fausses.
-- **Statut** : ouvert. La correction et la réparation des données de l'org 4 partent ensemble, avec
-  l'accord de Shan.
+- **Réparé dans l'org 4 (2026-12-26)**, avec l'accord de Shan : 4 987 068 minutes (27 paires) et
+  15 024 443 ticks (XAUUSD) avancés d'une heure. Le nombre de lignes et les prix n'ont pas changé.
+  Avant 2019, rien n'a bougé.
+- **Preuve par une autre source** : sur ces périodes, l'écart moyen avec Dukascopy passe de 0,05-0,18 à
+  0,00 sur USDJPY, et de 1,15-14,84 à 0,00 sur XAUUSD.
+- **Reste** : comparer avec la copie locale de `pnex-market-advisor-python`, puis supprimer
+  `histdata_m1_before_o106` et `histdata_quotes_before_o106`.
+- **Statut** : corrigé (`pipelines.md` D1538, pack `markets` 1.28.0).
 
 ### O107 — Calendrier de la Fed : une réunion sans décision comptée comme décision, et une date retirée toujours servie
 - **Constat (2026-12-26)** : `fomc:2027-10-27` est une réunion de stratégie, sans décision (page de la Fed,
@@ -2161,3 +2167,14 @@ Croissance du nombre d'opérations, lue dans l'historique git du spec :
 - **Correction** : la conversion supprime une ligne illisible, avec ses runs, ses builds et ses étapes. Ensuite, si l'org a le pack installé, `install_copies` crée la copie du pack, avec la récurrence du pack. La table vide disparaît, comme avec la migration 000173. Test : `an_import_of_an_old_shape_gives_way_to_the_pack_copy` (`dataset_sync`).
 - **Effet attendu au déploiement** : les orgs 1, 2 et 4 reçoivent les pipelines de leurs packs. Ceux qui ont une récurrence collectent de nouveau. Dans l'org 4, `market_sec_companies` et `market_edgar_filings` écrivent les mêmes Tables que « Companies followed (SEC) » et « Filings (SEC EDGAR) ». Shan accepte qu'elles cassent. Elles sont à retirer.
 - **Statut** : corrigé, à vérifier sur dev après le déploiement.
+
+### O110 — `histdata_m1` : une heure en double le dernier dimanche d'octobre
+
+- **Constat (2026-12-26)** : org 4, de 2019 à 2025, 23 à 25 paires ont jusqu'à 60 minutes en double, soit
+  9 998 minutes. Ce sont celles de 00:00 à 00:59 UTC, le lundi qui suit. Les lignes lues (EURUSD 2019) sont
+  des copies identiques. Elles existaient avant la réparation d'O106.
+- **Cause probable** : le fichier de HistData répète cette heure quand son horloge recule. Non vérifié dans
+  un fichier.
+- **Effet** : une lecture directe de la Table compte ces minutes deux fois. Un nouveau chargement écarte la
+  répétition, car il écrit avec `key`.
+- **Statut** : ouvert. Le retrait des lignes déjà chargées attend une décision de Shan.

@@ -39,8 +39,8 @@
 # terminals): their bars and ticks go to `mt5_ohlcv_1m` and `mt5_ticks`.
 # `histdata_pairs` loads HistData.com's free 1-minute bid bars (forex, metals,
 # oil, indices) into `histdata_m1`, a closed year per file, by the pipeline
-# `pipelines/histdata_m1.yaml` (pipelines.md D939: New York time with
-# daylight saving).
+# `pipelines/histdata_m1.yaml` (pipelines.md D1538: New York time until 2018,
+# five hours behind London since).
 # Since 1.19.0 the symbols of `dukascopy_m1_symbols` get Dukascopy's
 # 1-minute bid and ask bars into the table `dukascopy_ohlcv_1m`, a UTC day
 # per file, one file every 10 s (`pipelines/dukascopy_m1.yaml`). Same terms
@@ -87,7 +87,7 @@
 key: markets
 name: Markets
 names: {fr: "Marchés"}
-version: "1.27.0"
+version: "1.28.0"
 history: true
 requires: [companies]
 description: Companies followed by ticker with their filings and reported figures (SEC EDGAR), and macroeconomic series (FRED), each value dated by its publication. An aid to analysis, not investment advice.

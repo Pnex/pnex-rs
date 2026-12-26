@@ -779,6 +779,11 @@ Codé (2026-12-26, O102). Une écriture et la marque « lu » de ses éléments 
 ### D1536 — Un calendrier retire les dates que sa source retire
 Codé (2026-12-26, O107). `write.time_ranges.withdraw` nomme un préfixe d'`external_id`. Après une lecture sans ligne refusée, les plages à venir de ce préfixe, écrites par un import et absentes de la source, sont supprimées. Une date passée reste. Si la source ne nomme aucune date à venir, rien n'est supprimé : la page a sans doute changé de forme. Les calendriers de la Fed, de la BCE, de la Banque d'Angleterre, de la Banque du Japon et du BLS l'emploient.
 
+### D1538 — L'horloge de HistData suit l'Europe depuis 2019
+Accord de Shan (2026-12-26, O106). Jusqu'en 2018, HistData écrit l'heure de New York. Depuis 2019, son horloge a cinq heures de retard sur Londres et change aux dates de l'Europe. Les trois pipelines HistData appliquent cette règle par une étape `sql`. Un mois publié incomplet se relit après 30 jours (`again_days`, O103).
+
+**Attention :** réparez les lignes déjà chargées avant de livrer cette version. La Table écarte une ligne déjà vue par `[instrument, ts]`, donc elle garde l'ancienne heure à côté de la nouvelle.
+
 ## 6. Interfaces
 
 ### 6.1 Document d'un pipeline du moteur

@@ -3,7 +3,8 @@
 # of a past year some time after its yearly file is out, so only the last
 # twelve are asked. The yearly file then brings the same bars: both pipelines
 # leave out a bar the table already holds.
-# Same form, clock and terms as `histdata_m1`.
+# A month can be published before it is complete, so each is asked again after
+# 30 days (O103). Same form, clock and terms as `histdata_m1`.
 key: histdata_m1_months
 name: HistData 1-minute bars, current year
 hosts: [www.histdata.com]
@@ -15,6 +16,7 @@ steps:
       per_run: 1
       empty: retry
       retry_days: 1
+      again_days: 30
       cross:
         - { as: instrument, setting: markets.histdata_pairs, case: upper }
         - { as: month, periods: month, from: "-12m", closed_only: true }
@@ -28,14 +30,14 @@ steps:
   - fetch: { as: zip, for_each: form, method: post, url: "{{action}}", form_from: fields, every: 5s }
   - unpack: { as: csv, from: zip, entries: ["*.csv"] }
   - read:
-      as: bars
+      as: raw
       from: csv
       format: csv
       header: false
       delimiter: ","
       columns:
         - { name: instrument, type: text, value: "{{instrument}}" }
-        - { name: ts, at: [0, 1], type: timestamp, format: "%Y.%m.%d %H:%M", timezone: America/New_York }
+        - { name: ts, at: [0, 1], type: timestamp, format: "%Y.%m.%d %H:%M" }
         - { name: interval, type: text, value: "1m" }
         - { name: open, at: 2, type: decimal, scale: 8 }
         - { name: high, at: 3, type: decimal, scale: 8 }
@@ -45,6 +47,15 @@ steps:
         - { name: quote_volume, type: decimal, scale: 8, value: null }
         - { name: trades, type: integer, value: null }
         - { name: source, type: text, value: histdata }
+  # Until 2018 HistData writes New York time. From 2019 its clock changes on Europe's dates:
+  # five hours behind London (D1538).
+  - sql:
+      as: bars
+      sql: |
+        SELECT * REPLACE (CASE WHEN CAST(ts AS TIMESTAMP) < TIMESTAMP '2019-01-01 00:00:00'
+          THEN local_to_utc(CAST(ts AS TIMESTAMP), 'America/New_York')
+          ELSE local_to_utc(CAST(ts AS TIMESTAMP) + INTERVAL '5 hours', 'Europe/London') END AS ts)
+        FROM raw
   - write: { from: bars, table: { name: histdata_m1, key: [instrument, ts], compact_sort: [instrument, ts] } }
 tests:
   - name: a summer month, the eleven before without a file
@@ -63,3 +74,16 @@ tests:
         contains:
           - { instrument: EURUSD, ts: "2024-07-05T12:30:00", open: "1.08101000" }
           - { ts: "2024-07-05T20:59:00", source: histdata }
+  - name: March, the week opens at 17:00 in New York before and after Europe's change
+    today: "2026-04-10"
+    settings: { markets.histdata_pairs: "eurusd" }
+    given:
+      "https://www.histdata.com/download-free-forex-historical-data/?/metatrader/1-minute-bar-quotes/eurusd/2026/3": histdata_page_2024.html
+      "https://www.histdata.com/get.php": histdata_eurusd_2026-03.zip
+    expect:
+      bars:
+        rows: 3
+        contains:
+          - { ts: "2026-03-06T13:30:00" }
+          - { ts: "2026-03-08T21:00:00", open: "1.08101000" }
+          - { ts: "2026-03-29T21:00:00", open: "1.08201000" }
