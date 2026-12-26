@@ -1383,6 +1383,96 @@ async fn an_org_adds_an_api_of_the_catalogue_and_plays_it() {
     .await;
 }
 
+/// Points the one connector of the org at a server of `connectors/` on this machine.
+async fn point(api: &Api<'_>, port: u16, secret: String) {
+    let (_, all) = api.call("GET", "/connectors", Value::Null).await;
+    let c = all["results"][0].clone();
+    let body = json!({
+        "name": c["name"], "kind": "rest", "host": "127.0.0.1", "port": port, "tls": false,
+        "collection": c["collection"], "rest": c["rest"],
+        "password": {"value": secret}, "expected_version": c["version"],
+    });
+    let path = format!("/connectors/{}", c["id"].as_str().unwrap());
+    let (s, e) = api.call("PUT", &path, body).await;
+    assert_eq!(s, 200, "{e}");
+}
+
+/// The Forgejo pack against a real Forgejo (connector-catalog.md §3.5), started and filled
+/// by `connectors/forgejo`. CI gives its secret in `PNEX_LIVE_FORGEJO`; without it, skipped.
+#[tokio::test]
+#[serial]
+async fn the_forgejo_of_the_catalogue_plays_a_real_server() {
+    let Ok(token) = std::env::var("PNEX_LIVE_FORGEJO") else {
+        eprintln!(
+            "skipped: PNEX_LIVE_FORGEJO holds the secret that connectors/forgejo/seed.sh prints"
+        );
+        return;
+    };
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api-services/forgejo",
+                json!({"host": "127.0.0.1"}),
+            )
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point(&api, 18101, token).await;
+        let repo = json!({"owner": "pnex", "repo": "demo"});
+
+        // 1 and 2: the issues of each seed, three a page, each once.
+        let mut params = repo.clone();
+        params["size"] = json!(3);
+        params["pages"] = json!(100);
+        params["state"] = json!("all");
+        let (s, r) = api
+            .test("api.forgejo.issue_list_issues", json!({"params": params}))
+            .await;
+        assert_eq!((s, &r["truncated"]), (200, &json!(false)), "{r}");
+        let mut got = ids(&r);
+        let all = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(all >= 7 && got.len() == all, "{r}");
+
+        // 3: a write is read back.
+        let title = format!("pnex-check-{}", std::process::id());
+        let mut made = repo.clone();
+        made["body"] = json!({"title": title});
+        let (s, r) = api
+            .test(
+                "api.forgejo.issue_create_issue",
+                json!({"params": made, "confirm": true}),
+            )
+            .await;
+        assert_eq!((s, &r["status"]), (200, &json!(201)), "{r}");
+        let mut one = repo.clone();
+        one["index"] = r["rows"][0]["number"].clone();
+        let (_, back) = api
+            .test("api.forgejo.issue_get_issue", json!({"params": one}))
+            .await;
+        assert_eq!(back["rows"][0]["title"], json!(title), "{back}");
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point(&api, 18101, "token wrong".into()).await;
+        let (s, r) = api
+            .test("api.forgejo.issue_list_issues", json!({"params": repo}))
+            .await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
 /// The Gotify pack against a real Gotify (connector-catalog.md §3.5), started and filled by
 /// `connectors/gotify`. CI gives its client token in `PNEX_LIVE_GOTIFY`; without it, skipped.
 #[tokio::test]
@@ -1403,19 +1493,7 @@ async fn the_gotify_of_the_catalogue_plays_a_real_server() {
             .call("POST", "/api-services/gotify", json!({"host": "127.0.0.1"}))
             .await;
         assert_eq!(s, 201, "{e}");
-        let secret = async |value: String| {
-            let (_, all) = api.call("GET", "/connectors", Value::Null).await;
-            let c = all["results"][0].clone();
-            let body = json!({
-                "name": c["name"], "kind": "rest", "host": "127.0.0.1", "port": 18104, "tls": false,
-                "collection": c["collection"], "rest": c["rest"],
-                "password": {"value": value}, "expected_version": c["version"],
-            });
-            let path = format!("/connectors/{}", c["id"].as_str().unwrap());
-            let (s, e) = api.call("PUT", &path, body).await;
-            assert_eq!(s, 200, "{e}");
-        };
-        secret(format!("Bearer {token}")).await;
+        point(&api, 18104, format!("Bearer {token}")).await;
 
         // 1 and 2: the seven messages of each seed, three a page, each once.
         let (s, r) = api
@@ -1447,7 +1525,7 @@ async fn the_gotify_of_the_catalogue_plays_a_real_server() {
         );
 
         // 4: a wrong secret is told, not read as an empty list.
-        secret("Bearer wrong".into()).await;
+        point(&api, 18104, "Bearer wrong".into()).await;
         let (s, r) = api.test("api.gotify.get_apps", json!({})).await;
         assert_eq!(
             (s, &r["error"]),

@@ -304,7 +304,7 @@ Tableau de migration, première vague. Chaque service couvre une difficulté dif
 | Gotify | officielle | 43 | 88 % | Curseur `since`, écriture puis relecture, mauvais secret | — | `verified` |
 | MySQL | sans objet | sans objet | sans objet | Lecture SQL sous TLS | Test à lancer en CI | `written` |
 | GitLab CE | officielle | 1 970 | 95 % | En-tête secret, en-tête `Link` | 4 Go de mémoire | `simulated` |
-| Forgejo | officielle | 519 | 99 % | `Link`, écriture puis relecture | — | `absent` |
+| Forgejo | officielle | 519 | 99 % | Pagination `page`, écriture puis relecture, mauvais secret | — | `verified` |
 | Grafana | officielle | 318 | 97 % | `basic`, pagination `page` | — | `absent` |
 | Keycloak | officielle | 415 | 99 % | OAuth2 de machine, `first` et `max` | TLS local, car `token_url` exige `https` | `absent` |
 | CKAN | aucune, écrite à la main | — | — | Protocole open data, `offset` | — | `absent` |
@@ -328,7 +328,7 @@ Choix de Shan (2026-12-15) : convertir et générer d'abord, tester plus tard.
 | Génération d'un pack par spécification (`scripts/connectors.py`) | Fait le 2026-12-15 : 651 services sur 1860, un pack par spécification lue (2 256 packs, 66 Mo). Les packs sont dans `connectors/packs/` |
 | Taux de conversion par service | 69050 opérations converties sur 86072 (80.2 %). Sur ces requêtes, 3370 listes ne lisent que la première page. Le tableau des refus est au §7.1.1 |
 | Appel d'un vrai service par un pack généré | Fait à la main le 2026-12-18 pour SonarQube 26.12, Dependency-Track 5.2.3, Keycloak 26.8.3 et OpenObserve 1.0.0 : 17 requêtes, toutes en 200. La connexion OAuth2 de Keycloak n'est pas essayée. Aucun test ne le rejoue, donc leur statut reste `generated` |
-| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch | Elles démarrent et se remplissent. Gotify est `verified` (2026-12-26) : la CI démarre sa pile et joue les quatre contrôles du §3.5. PNeX n'a pas appelé les autres |
+| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch | Elles démarrent et se remplissent. Gotify et Forgejo sont `verified` (2026-12-26) : la CI démarre leurs piles et joue les quatre contrôles du §3.5. PNeX n'a pas appelé les autres |
 | Packs générés dans l'application | Fait le 2026-12-16 (D1324, §3.6) |
 | Écarts E1 à E6 du moteur (§3.2) | Pas fait |
 | Sélection par service, noms français | Pas fait |

@@ -575,7 +575,7 @@ Flowise,activepieces,,,,,,,,,,,absent
 Flowlu,activepieces airbyte,,,,,,,,,,,absent
 Folk,activepieces,,,,,,,,,,,absent
 Foreplay Co,activepieces,,,,,,,,,,,absent
-Forgejo,,official,https://codeberg.org/swagger.v1.json,1/1,519,505,0,answer:not_json=11 body:form=3,basic + header key + query key,,codeberg.org/forgejo/forgejo,generated
+Forgejo,,official,https://codeberg.org/swagger.v1.json,1/1,519,505,0,answer:not_json=11 body:form=3,basic + header key + query key,,codeberg.org/forgejo/forgejo,verified
 formapi.io,apis.guru,apis.guru,https://api.apis.guru/v2/specs/formapi.io/v1/openapi.yaml,1/1,35,30,0,body:file=1 path=4,basic,,,generated
 Formbricks,activepieces airbyte,,,,,,,,,,,absent
 Formio,activepieces n8n,,,,,,,,,,,absent
