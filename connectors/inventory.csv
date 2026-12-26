@@ -686,7 +686,7 @@ google.com,apis.guru,apis.guru,https://github.com/APIs-guru/openapi-directory/tr
 googleapis.com,apis.guru,apis.guru,https://github.com/APIs-guru/openapi-directory/tree/main/APIs/googleapis.com,281/281,5897,5891,44,path=6,oauth2 user + undeclared,oauth2_consent,,generated
 Googlechat,activepieces n8n,,,,,,,,,,,absent
 Gorgias,activepieces airbyte,,,,,,,,,,,absent
-Gotify,activepieces n8n,official,https://raw.githubusercontent.com/gotify/server/master/docs/spec.json,1/1,43,38,0,answer:not_json=2 body:form=3,basic + header key + query key,,gotify/server,generated
+Gotify,activepieces n8n,official,https://raw.githubusercontent.com/gotify/server/master/docs/spec.json,1/1,43,38,0,answer:not_json=2 body:form=3,basic + header key + query key,,gotify/server,verified
 gov.bc.ca,apis.guru,apis.guru,https://github.com/APIs-guru/openapi-directory/tree/main/APIs/gov.bc.ca,9/9,143,143,0,,header key + oauth2 user + undeclared,,,generated
 Gptzero Detect Ai,activepieces,,,,,,,,,,,absent
 Grafana,airbyte n8n,official,https://raw.githubusercontent.com/grafana/grafana/main/public/openapi3.json,1/1,318,312,0,answer:not_json=6,basic + header key,,grafana/grafana,generated

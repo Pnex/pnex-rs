@@ -84,24 +84,26 @@ queries:
   - name: id
     type: integer
     description: the application id
-  - name: limit
+  - name: size
     type: integer
-    optional: true
-    description: the maximal amount of messages to return
-  - name: since
+    default: 50
+  - name: pages
     type: integer
-    optional: true
-    description: return all messages with an ID less than this value
+    default: 5
   folder: Gotify REST-API./message
   connector: gotify
   kind: http
   request:
     method: get
     path: /application/{{id}}/message
-    query:
-      limit: "{{limit}}"
-      since: "{{since}}"
   records: /messages
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /paging/since
+    cursor_param: since
+    max_pages: "{{pages}}"
 - key: delete_app_messages
   name: Delete all messages from a specific application.
   params:
@@ -352,24 +354,26 @@ queries:
 - key: get_messages
   name: Return all messages.
   params:
-  - name: limit
+  - name: size
     type: integer
-    optional: true
-    description: the maximal amount of messages to return
-  - name: since
+    default: 50
+  - name: pages
     type: integer
-    optional: true
-    description: return all messages with an ID less than this value
+    default: 5
   folder: Gotify REST-API./message
   connector: gotify
   kind: http
   request:
     method: get
     path: /message
-    query:
-      limit: "{{limit}}"
-      since: "{{since}}"
   records: /messages
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /paging/since
+    cursor_param: since
+    max_pages: "{{pages}}"
 - key: create_message
   name: Create a message.
   description: "__NOTE__: When authenticating with a client token or basic auth, the request body must include \"appid\" referencing an application owned by the authenticated user. When authenticating with an application token, the application is derived from the token and any \"appid\" in the body is ignored."
