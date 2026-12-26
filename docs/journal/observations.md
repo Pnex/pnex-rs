@@ -2014,7 +2014,8 @@ chargement d'O100 sont vérifiés. `GET /markets/bars` (O96) ne coupe plus l'API
 - **Second défaut, même cause** : `window` (`services/markets/decisions.rs`) lit
   `side` de la même façon. Si seul le filtre est corrigé, `side` vaut `None` et
   les lignes ask se mélangent aux lignes bid de Dukascopy.
-- **Statut** : corrigé dans le code, pas encore déployé. `read_time_range` prend
+- **Statut** : corrigé, vérifié sur dev le 2026-12-26 : XAUUSD (Dukascopy) et JPXJPY
+  (HistData) répondent leurs bougies. `read_time_range` prend
   les types du schéma Parquet et ignore le schéma Arrow du fichier. Le texte
   revient donc en `Utf8` pour le filtre, pour `side` et pour les marchés de
   prédiction, qui passent par la même lecture. Un test compacte une Table
@@ -2030,8 +2031,9 @@ chargement d'O100 sont vérifiés. `GET /markets/bars` (O96) ne coupe plus l'API
   avant la fin, elle laissait ses jours à relire. Les deux séries font 20 et 22 jours, moins qu'une
   exécution entière.
 - **Effet** : une lecture directe de la Table compte ces minutes deux fois.
-- **Statut** : cause corrigée (`pipelines.md` D1535). Les 42 jours en double restent dans la Table de
-  l'org 4 : Shan décide de leur retrait.
+- **Statut** : corrigé. La cause est corrigée (`pipelines.md` D1535) et déployée le 2026-12-26. Les 60 480
+  lignes en double de l'org 4 sont retirées le même jour, avec l'accord de Shan. La Table a 37 820 160
+  lignes. Chaque série a 9 455 040 minutes, sans doublon. L'ancienne version reste lisible 90 jours.
 
 ### O103 — `histdata_m1` : novembre 2026 s'arrête au 13, mais compte comme lu
 
