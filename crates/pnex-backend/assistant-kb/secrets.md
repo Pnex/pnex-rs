@@ -14,6 +14,7 @@ The Secrets page is the organization's vault: tokens, passwords and API keys, en
 - **New secret** (Owner or Admin): give a **Name** (e.g. telegram-oncall), an optional **Description** and the **Value**.
 - **Edit** (Owner or Admin): rename, change the description, or type a **New value** (leave it empty to keep the current one).
 - **Delete** (Owner or Admin): click **Delete** then **Confirm?**. Refused while the secret is still used ("This secret is still in use…"): remove it from its consumers first.
+- **Several lines** and **Import a file**, under the value: a private key, a certificate or a file of several lines keeps its line breaks. Pasting several lines switches to this mode by itself. A file must be UTF-8 text of 16 KB at most.
 - **Search a secret…** filters the list.
 - The **Used by** column links to each consumer: a notification channel, a flow (e.g. a named request node), a Wi-Fi, an LLM provider, a media stream, a geo provider. "Unused" means nothing references it.
 

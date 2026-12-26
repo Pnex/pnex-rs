@@ -18,7 +18,7 @@ use crate::components::crud::pager::{ListPager, PAGE_SIZE};
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
 use crate::components::icons;
-use crate::components::secret_field::can_manage_secrets;
+use crate::components::secret_field::{can_manage_secrets, SecretValueInput};
 use crate::components::ui::{FIELD_LABEL, INPUT};
 use pnex_core::{OrgSecret, OrgSecretInput, SecretConsumerKind, SecretUsage};
 
@@ -287,14 +287,16 @@ pub fn Secrets() -> Element {
                                     {t!("secrets-value")}
                                 }
                             }
-                            input {
+                            SecretValueInput {
                                 id: "secrets-field-3",
-                                class: "{INPUT} w-full font-mono",
-                                r#type: "password",
-                                autocomplete: "new-password",
-                                placeholder: if is_edit { t!("secrets-value-keep") } else { String::new() },
-                                value: "{value}",
-                                oninput: move |e| value.set(e.value()),
+                                value: value(),
+                                placeholder:
+                                if is_edit {
+                                    t!("secrets-value-keep").to_string()
+                                } else {
+                                    String::new()
+                                },
+                                on_change: move |v| value.set(v),
                             }
                             p { class: "text-xs text-gray-500 mt-1", {t!("secrets-value-hint")} }
                         }

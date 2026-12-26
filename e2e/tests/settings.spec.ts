@@ -29,6 +29,44 @@ test.describe('settings', { tag: '@settings' }, () => {
     await expect(row).toHaveCount(0);
   });
 
+  test('secret: a value of several lines keeps its line breaks', async ({ app, page, prefix }) => {
+    const pem = '-----BEGIN KEY-----\nabc\n-----END KEY-----\n';
+    await app.goto('/secrets');
+    await page.getByRole('main').getByRole('button', { name: app.t('secrets-new') }).click();
+    const dlg = dialog(page, app.t('secrets-new-title'));
+    await fieldAfterLabel(dlg, app.t('secrets-name')).fill(`${prefix}-key`);
+    const value = page.locator('#secrets-field-3');
+
+    // Pasted into the one-line input: it becomes the multi-line one.
+    await value.evaluate((el, text) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData('text/plain', text);
+      el.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+    }, pem);
+    await expect(value).toHaveJSProperty('tagName', 'TEXTAREA');
+    await expect(value).toHaveValue(pem);
+    await expect(value).toHaveCSS('-webkit-text-security', 'disc');
+
+    const file = dlg.locator('input[type=file]');
+    await file.setInputFiles({ name: 'big.bin', mimeType: 'text/plain', buffer: Buffer.alloc(20_000, 'a') });
+    await expect(dlg.getByRole('alert')).toHaveText(app.t('secret-value-file-invalid'));
+    await expect(value).toHaveValue(pem);
+    const other = pem.replace('abc', 'def');
+    await file.setInputFiles({ name: 'id.pem', mimeType: 'text/plain', buffer: Buffer.from(other) });
+    await expect(value).toHaveValue(other);
+    await expect(dlg.getByRole('alert')).toHaveCount(0);
+
+    const sent = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/api/v1/secrets'));
+    await dlg.getByRole('button', { name: app.t('secrets-save'), exact: true }).click();
+    expect((await sent).postDataJSON().value).toBe(other);
+    await expect(dlg).toBeHidden();
+
+    const row = page.locator('main tr').filter({ hasText: `${prefix}-key` });
+    await row.getByRole('button', { name: app.t('secrets-delete') }).click();
+    await row.getByRole('button', { name: app.t('secrets-confirm-delete') }).click();
+    await expect(row).toHaveCount(0);
+  });
+
   test('organization: create, manage, delete', async ({ app, page, api, prefix }) => {
     const name = `${prefix} org`;
     await app.goto('/orgs');

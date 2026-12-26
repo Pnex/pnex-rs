@@ -11,7 +11,8 @@ use uuid::Uuid;
 
 use crate::api;
 use crate::components::icons;
-use crate::components::ui::INPUT;
+use crate::components::ui::{BTN_SECONDARY_SM, FIELD_ERROR, INPUT};
+use pnex_core::secrets::SECRET_VALUE_MAX;
 use pnex_core::{SecretFieldInput, SecretFieldView, SecretSlot};
 
 /// Form-side state of a secret field.
@@ -92,6 +93,110 @@ enum Mode {
 
 const TAB: &str = "px-3 py-1 text-xs rounded-md";
 const TAB_ON: &str = "px-3 py-1 text-xs rounded-md bg-white shadow text-gray-900";
+
+/// Several lines, a line break at the very end aside.
+fn is_multiline(text: &str) -> bool {
+    text.trim_end_matches(['\r', '\n']).contains('\n')
+}
+
+/// Secret held by a text file; `None` = empty, too long or not UTF-8. The
+/// line break that ends a one-line file (a token) is not part of the secret;
+/// a PEM key keeps its own.
+fn file_value(bytes: &[u8]) -> Option<String> {
+    let text = std::str::from_utf8(bytes).ok()?;
+    let value = if is_multiline(text) {
+        text
+    } else {
+        text.trim_end_matches(['\r', '\n'])
+    };
+    (!value.is_empty() && value.len() <= SECRET_VALUE_MAX).then(|| value.to_string())
+}
+
+/// Masked input of a secret value: one line, or several for a private key or
+/// a file. One line stays a password input (mobile keyboards do not learn
+/// it), which drops line breaks: pasting several lines switches to the
+/// multi-line input instead.
+#[component]
+pub fn SecretValueInput(
+    id: String,
+    value: String,
+    #[props(default)] placeholder: String,
+    on_change: EventHandler<String>,
+) -> Element {
+    let mut wants_lines = use_signal(|| false);
+    let mut file_error = use_signal(|| false);
+    // Back to one line would drop the line breaks of the value.
+    let has_lines = value.contains('\n');
+    let several = wants_lines() || has_lines;
+    rsx! {
+        if several {
+            textarea {
+                id: "{id}",
+                class: "{INPUT} font-mono [-webkit-text-security:disc]",
+                rows: "6",
+                autocomplete: "off",
+                autocapitalize: "off",
+                spellcheck: "false",
+                placeholder: "{placeholder}",
+                value: "{value}",
+                oninput: move |e| on_change.call(e.value()),
+            }
+        } else {
+            input {
+                id: "{id}",
+                class: "{INPUT} font-mono",
+                r#type: "password",
+                autocomplete: "new-password",
+                placeholder: "{placeholder}",
+                value: "{value}",
+                oninput: move |e| on_change.call(e.value()),
+                onpaste: move |e| {
+                    let text = e.data_transfer().get_as_text().unwrap_or_default();
+                    if is_multiline(&text) {
+                        e.prevent_default();
+                        on_change.call(text);
+                    }
+                },
+            }
+        }
+        div { class: "mt-2 flex flex-wrap gap-2",
+            button {
+                r#type: "button",
+                class: BTN_SECONDARY_SM,
+                aria_pressed: several,
+                disabled: has_lines,
+                onclick: move |_| wants_lines.toggle(),
+                {t!("secret-value-lines")}
+            }
+            label { class: "{BTN_SECONDARY_SM} cursor-pointer focus-within:outline-2 focus-within:outline-signal",
+                {t!("secret-value-import")}
+                input {
+                    r#type: "file",
+                    class: "sr-only",
+                    onchange: move |evt| async move {
+                        let Some(file) = evt.files().first().cloned() else {
+                            return;
+                        };
+                        // Size first: a huge file is never read into memory.
+                        let read = if file.size() <= SECRET_VALUE_MAX as u64 + 2 {
+                            file.read_bytes().await.ok()
+                        } else {
+                            None
+                        };
+                        let value = read.and_then(|bytes| file_value(&bytes));
+                        file_error.set(value.is_none());
+                        if let Some(value) = value {
+                            on_change.call(value);
+                        }
+                    },
+                }
+            }
+        }
+        if file_error() {
+            p { class: FIELD_ERROR, role: "alert", {t!("secret-value-file-invalid")} }
+        }
+    }
+}
 
 #[component]
 pub fn SecretField(
@@ -235,14 +340,11 @@ pub fn SecretField(
                     }
                 }
                 if mode() == Mode::Type {
-                    input {
-                        id: "{control_id}",
-                        class: "{INPUT} w-full font-mono",
-                        r#type: "password",
-                        autocomplete: "new-password",
-                        placeholder: t!("secret-field-type-placeholder"),
-                        value: "{typed}",
-                        oninput: move |e| draft.set(SecretDraft::Value(e.value())),
+                    SecretValueInput {
+                        id: control_id.clone(),
+                        value: typed,
+                        placeholder: t!("secret-field-type-placeholder").to_string(),
+                        on_change: move |v| draft.set(SecretDraft::Value(v)),
                     }
                 } else {
                     select {
@@ -318,5 +420,24 @@ pub fn SecretSlotField(
             can_manage,
             read_only,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_file_keeps_its_lines_and_a_token_loses_its_final_break() {
+        let key = "-----BEGIN KEY-----\nabc\n-----END KEY-----\n";
+        assert_eq!(file_value(key.as_bytes()).as_deref(), Some(key));
+        assert_eq!(file_value(b"token\r\n").as_deref(), Some("token"));
+    }
+
+    #[test]
+    fn an_unusable_file_is_refused() {
+        assert_eq!(file_value(b"\n"), None);
+        assert_eq!(file_value(&[0xff, 0xfe]), None);
+        assert_eq!(file_value(&vec![b'a'; SECRET_VALUE_MAX + 1]), None);
     }
 }

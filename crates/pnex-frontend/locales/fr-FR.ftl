@@ -3890,6 +3890,9 @@ secret-field-type-placeholder = Valeur (stockée chiffrée)
 secret-field-pick-placeholder = — Choisir un secret —
 secret-field-unset = Non défini
 secret-field-managers-only = Non défini — seul un owner ou un admin peut attacher un secret à ce champ.
+secret-value-lines = Plusieurs lignes
+secret-value-import = Importer un fichier
+secret-value-file-invalid = Ce fichier ne convient pas : un secret est un texte UTF-8 de 16 Ko au plus.
 
 ## Org controls (D125–D127)
 err-control-key-taken = Un autre contrôle de l'organisation utilise déjà cette clé.
