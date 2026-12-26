@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Statut** | Codé : packs `markets` 1.22.0, `world_events` 1.4.0, `prediction_markets` 2.0.0, `trading_accounts` 2.0.0, `trade_flows` 1.1.1, `real_estate`, `consumer_prices`, `investment_thesis`, `market_attribution` 1.0.0. Proposé : la suite de l'ingestion de contenus (§3.17). |
-| **Numérotation** | Décisions **D523–D546**, **D734–D743**, **D807–D849**, **D880–D933**, **D986–D993**. Lots **MK0–MK45**, **MT5-1–MT5-4**, **L1–L8** (§6.4). Questions **Q-MK**, **Q-MT**, **Q-F**, **Q-MD**, **Q-PT**, **Q-BT**, **Q-PM**, **Q-TA**, **Q-IN** (§6.5). Le code cite ces numéros. |
+| **Statut** | Codé : packs `markets` 1.22.0, `world_events` 1.4.0, `prediction_markets` 2.0.0, `trading_accounts` 2.0.0, `trade_flows` 1.1.1, `real_estate`, `consumer_prices`, `investment_thesis`, `market_attribution` 1.0.0. Proposé : la suite de l'ingestion de contenus (§3.17), les prix de consommation à grande échelle (§3.18). |
+| **Numérotation** | Décisions **D523–D546**, **D734–D743**, **D807–D849**, **D880–D933**, **D986–D993**, **D1550–D1555**. Lots **MK0–MK49**, **MT5-1–MT5-4**, **L1–L8** (§6.4). Questions **Q-MK**, **Q-MT**, **Q-F**, **Q-MD**, **Q-PT**, **Q-BT**, **Q-PM**, **Q-TA**, **Q-IN** (§6.5). Le code cite ces numéros. |
 | **Repose sur** | `ontology.md` (D176–D191), `pipelines.md` (D934–D953), `cases.md` (D904–D911), `proposals.md` (D371–D377), `iam.md`, `api.md`, `security.md` (§6, R1–R16), `ai-assistant.md`, `due-diligence.md` (D476), `media.md`, `mail.md` |
 
 ## 1. Résumé
@@ -488,6 +488,74 @@ Modèle proposé pour la suite (brouillon du 2026-11-17, non codé) :
 - **ItemAnalysis** : analyse en ajout seul (modèle, `prompt_version`, `schema_version`, résumé, entités, tags). Un retraitement produit de nouvelles analyses et n'écrase rien.
 - **Mode éphémère** : type `Ephemeral<T>` sans `Serialize`, mis à zéro au `Drop`, jamais en file ni en journal. Un test de conformité vérifie qu'un texte marqueur n'est nulle part après exécution.
 
+### 3.18 Prix de consommation à grande échelle (proposé, D1550–D1555)
+
+Le pipeline `open_prices` lit les produits suivis un par un et garde des séries. Une application qui montre des prix sur une carte a besoin de tous les prix, de la position des magasins et des codes. Les packs les chargent dans des Tables. L'application les lit par l'API avec un compte de service. L'application vit hors de PNeX.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  op[Export quotidien Open Prices] --> sp[shelf_prices]
+  op --> sh[price_shops]
+  op --> pr[price_products]
+  ca[Flux officiel des carburants] --> fs[fuel_stations]
+  ca --> fp[fuel_prices]
+  sh --> ln[price_shop_sites]
+  si[sirene_sites] --> ln
+  sp & sh & pr & fs & fp & ln --> f[Fichiers Parquet par l'API]
+  sp & sh & pr & fs & fp & ln --> x[Flow exposé]
+```
+
+**Tables du pack `consumer_prices`** (toutes en `replace: true`, une lecture par jour) :
+
+| Table | Une ligne | Colonnes |
+|---|---|---|
+| `shelf_prices` | un prix relevé | `price_id`, `product_code`, `category_tag` (produit sans code-barres), `shop_id`, `day`, `price`, `currency`, `price_per`, `discounted`, `price_without_discount`, `source`, `updated_at` |
+| `price_shops` | un magasin | `shop_id`, `kind` (`OSM` ou `ONLINE`), `osm_type`, `osm_id`, `name`, `brand` (enseigne), `shop_type`, `postcode`, `city`, `country`, `lat`, `lon`, `website` |
+| `price_products` | un produit | `product_code`, `name`, `brands`, `categories`, `labels`, `quantity`, `quantity_unit`, `image_url`, `nutriscore` |
+
+**Tables du pack `consumer_prices_fr`** (couche pays, `requires: [consumer_prices, companies_fr]`) :
+
+| Table | Une ligne | Colonnes |
+|---|---|---|
+| `fuel_stations` | une station | `station_id`, `address`, `postcode`, `city`, `road_kind`, `lat`, `lon` |
+| `fuel_prices` | un prix d'un carburant à une date (ajout seul, clé `station_id`, `fuel`, `updated_at`) | `station_id`, `fuel`, `price`, `updated_at` |
+| `price_shop_sites` | un magasin relié à un établissement | `shop_id`, `siret`, `siren`, `rule` |
+
+**Codes.** Le produit porte son code-barres, le magasin son identifiant OpenStreetMap et, en France, son SIRET. Un code-barres reste un texte : il peut commencer par zéro. L'enseigne est une colonne du magasin. Le fournisseur du produit est sa marque : aucune des sources ne donne la société qui le vend au magasin.
+
+**Règles de lecture :**
+
+- L'export est un fichier Parquet de 87 Mo. Son adresse renvoie vers un autre hôte. Le pipeline déclare les deux hôtes : `huggingface.co` et `us.aws.cdn.hf.co`.
+- Une ligne avec `duplicate_of`, sans date, sans devise ou sans magasin est écartée.
+- Les colonnes `owner`, `proof_*` et `product_creator` ne sont pas lues : elles désignent un contributeur ou un ticket.
+- Le flux des carburants donne ses coordonnées multipliées par 100 000. Le SQL les divise.
+- Un magasin est relié à un établissement seulement si le code postal et l'enseigne désignent un seul établissement. Sinon, il reste non relié et ses prix restent lisibles.
+- `sirene_sites` contient seulement les établissements avec salariés. Un commerce sans salarié n'est donc pas relié.
+
+**Couverture mesurée le 2026-12-26**, sur l'export et le flux du jour :
+
+| Mesure, en France | Open Prices | Carburants |
+|---|---|---|
+| Points de vente | 2 612 | 9 851 |
+| Prix | 227 971 | 33 401 |
+| Prix récents | 38 496 depuis 6 mois (696 magasins), 4 708 depuis 30 jours (143 magasins) | 24 738 depuis 7 jours |
+| Produits | 81 540 codes-barres, dont 10 vus dans 50 magasins ou plus | 6 carburants |
+
+Le produit le plus répandu est vu dans 104 magasins, toutes dates confondues.
+
+**Lecture par une application.** Deux voies existent déjà :
+
+| Voie | Pour | Droit du compte de service | Limites |
+|---|---|---|---|
+| Fichiers : `GET /datasets/{id}/files`, puis `…/files/{index}` | copier les Tables chaque jour et servir soi-même la carte, les filtres et les calculs par zone | `datasets:read` | aucune sur le nombre de lignes |
+| Flow exposé (D1417) avec un nœud `named_request` | une question précise à la demande | `flows:call`, et `analysis:run` pour le compte de `run_as` | 500 lignes ou 1 Mio, un calcul à la fois par compte |
+
+Une application publique emploie les fichiers. Elle répond ainsi vite et sans charger PNeX. PNeX n'a pas de route anonyme (D1426).
+
 ## 4. Exigences
 
 1. Un chiffre d'un calcul doit venir d'une source primaire. Un article ne doit nourrir aucun calcul.
@@ -850,6 +918,28 @@ Prompt, vecteurs et flow dans pnex-sales. Tient.
 #### D993 — Carte des relations
 Construite dans pnex-sales. PNeX fournit les liens.
 
+### 5.8 Prix de consommation à grande échelle (D1550–D1555)
+
+Proposées le 2026-12-26 à la demande de Shan. Rien n'est codé.
+
+#### D1550 — Les prix en masse sont des Tables, jamais des objets
+Même choix que D889. Les séries des produits suivis (MK21) ne changent pas.
+
+#### D1551 — L'export complet, pas l'API produit par produit
+Un fichier par jour remplace des milliers d'appels.
+
+#### D1552 — La France vit dans `consumer_prices_fr`
+Carburants et lien vers SIRENE. Le pack `consumer_prices` reste sans pays.
+
+#### D1553 — Un magasin se relie à un établissement par règles
+Code postal et enseigne, un seul candidat. Aucune IA. Un cas ambigu reste non relié. C'est un calcul en masse refait en entier, donc un pipeline (à inscrire au tableau des écarts de D998 avec MK48).
+
+#### D1554 — Aucune donnée d'un contributeur
+Ni pseudonyme, ni ticket, ni photo de ticket.
+
+#### D1555 — Une application lit par les routes existantes
+Fichiers des Tables ou flow exposé. Aucune route nouvelle, aucun accès anonyme.
+
 ## 6. Interfaces
 
 ### 6.1 Routes
@@ -941,6 +1031,10 @@ Secrets du coffre : `markets_tiingo_key`, `markets_fred_key`, `markets_eia_key`,
 | MK43 | `account_trades`, import CSV | codé |
 | MK44 | `entry_timing` | codé |
 | MK45 | client API Myfxbook | en attente (Q-TA1) |
+| MK46 | `consumer_prices` 1.2.0 : `shelf_prices`, `price_shops`, `price_products` depuis l'export | proposé |
+| MK47 | `consumer_prices_fr` 1.0.0 : `fuel_stations`, `fuel_prices` | proposé |
+| MK48 | `price_shop_sites` : magasin relié à un établissement, part reliée mesurée | proposé |
+| MK49 | requêtes nommées des deux packs (`product_search`, `prices_near`, `price_zones`, `fuel_near`) et essai de lecture par un compte de service | proposé |
 | MT5-1 | registre, jeton, ingestion, configuration | codé |
 | MT5-2 | EA généré, écran « terminaux MT5 » | codé |
 | MT5-3 | catalogue, profondeur, rattrapage | codé |
@@ -1017,6 +1111,15 @@ Secrets du coffre : `markets_tiingo_key`, `markets_fred_key`, `markets_eia_key`,
 - Q-IN2 : modèle local de référence pour `llm_scope = local_only`.
 - Q-IN3 : brut = HTML d'origine + texte, ou texte seul ?
 - Q-IN4 : propriété `place` sur `news_item`, ou établissement proposé ?
+
+**Prix de consommation (MK46–MK49) :**
+
+- Vérifiable à la fin : un compte de service en lecture seule télécharge `shelf_prices` et retrouve le nombre de prix de l'export du jour. Un second appel, par un flow exposé, rend les prix d'un code-barres autour d'un point.
+- À prouver par un test au lot MK49 : un flow exposé avec `run_as` sur un compte de service joue une requête sur les Tables.
+- À surveiller : l'hôte de téléchargement de l'export peut changer. Le pipeline échoue alors sur l'hôte et la Table garde sa dernière version.
+- Licences : Open Prices est sous ODbL (citer la source, partager la base dérivée). Une source sous contrat va dans une autre Table, jamais jointe à celles-ci. Conditions du flux des carburants à lire avant MK47.
+- Choix de Shan : fréquence des carburants. Proposé : une lecture par heure.
+- Chaque lot met à jour la fiche d'assistant `consumer-prices.md` et le guide utilisateur.
 
 **Essais réels non faits :**
 
