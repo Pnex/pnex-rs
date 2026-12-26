@@ -210,7 +210,7 @@ fn Status(outpost: OutpostView) -> Element {
             }
             Fact { label: t!("outposts-llm").to_string(),
                 if outpost.llm_rows {
-                    {t!("outposts-llm-open")}
+                    span { {t!("outposts-llm-open")} }
                     p { class: "mt-1 text-xs text-slate break-words",
                         if open_reads.is_empty() {
                             {t!("outposts-llm-no-read")}

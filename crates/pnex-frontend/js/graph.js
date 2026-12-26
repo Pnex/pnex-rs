@@ -19,7 +19,6 @@ import Sigma from 'sigma';
 import { animateNodes } from 'sigma/utils';
 import EdgeCurveProgram from '@sigma/edge-curve';
 import { createNodeBorderProgram } from '@sigma/node-border';
-import { createNodeImageProgram } from '@sigma/node-image';
 import { createNodeCompoundProgram } from 'sigma/rendering';
 import { chronoLayout, clusterLayout, forceLayout, hierarchyLayout, orbitLayout } from './graph_layout.js';
 
@@ -143,38 +142,46 @@ function drawHover(ctx, data, settings) {
   ctx.fillText(text, x + 6, y + size + 2);
 }
 
-const DiscProgram = createNodeBorderProgram({
-  borders: [
-    { size: { attribute: 'b1', defaultValue: 0 }, color: { attribute: 'c1' } },
-    { size: { attribute: 'b2', defaultValue: 0 }, color: { attribute: 'c2' } },
-    { size: { fill: true }, color: { attribute: 'color' } },
-  ],
-  drawLabel,
-  drawHover,
-});
-// The type's icon over the disc, tinted by `picto` (D1511).
-const IconProgram = createNodeImageProgram({
-  drawingMode: 'color', colorAttribute: 'picto', keepWithinCircle: true, padding: 0.3,
-  drawLabel, drawHover,
-});
-// The object's main image in its own colours, cropped to the disc (D1511, lot 2); the
-// rings are drawn again over it, with a clear middle.
-const PictureProgram = createNodeImageProgram({
-  drawingMode: 'background', imageAttribute: 'picture', colorAttribute: 'backdrop',
-  keepWithinCircle: true, padding: 0,
-  drawLabel, drawHover,
-});
-const RingProgram = createNodeBorderProgram({
-  borders: [
-    { size: { attribute: 'b1', defaultValue: 0 }, color: { attribute: 'c1' } },
-    { size: { attribute: 'b2', defaultValue: 0 }, color: { attribute: 'c2' } },
-    { size: { fill: true }, color: { transparent: true } },
-  ],
-  drawLabel,
-  drawHover,
-});
-const NodeProgram = createNodeCompoundProgram(
-  [DiscProgram, IconProgram, PictureProgram, RingProgram], drawLabel, drawHover);
+// Built on the first mount: @sigma/node-image reads a WebGL context as soon as it loads,
+// and throws where there is none (the SVG drawing takes over then).
+let nodeProgramClass = null;
+function nodeProgram() {
+  if (nodeProgramClass) return nodeProgramClass;
+  const { createNodeImageProgram } = require('@sigma/node-image');
+  const DiscProgram = createNodeBorderProgram({
+    borders: [
+      { size: { attribute: 'b1', defaultValue: 0 }, color: { attribute: 'c1' } },
+      { size: { attribute: 'b2', defaultValue: 0 }, color: { attribute: 'c2' } },
+      { size: { fill: true }, color: { attribute: 'color' } },
+    ],
+    drawLabel,
+    drawHover,
+  });
+  // The type's icon over the disc, tinted by `picto` (D1511).
+  const IconProgram = createNodeImageProgram({
+    drawingMode: 'color', colorAttribute: 'picto', keepWithinCircle: true, padding: 0.3,
+    drawLabel, drawHover,
+  });
+  // The object's main image in its own colours, cropped to the disc (D1511, lot 2); the
+  // rings are drawn again over it, with a clear middle.
+  const PictureProgram = createNodeImageProgram({
+    drawingMode: 'background', imageAttribute: 'picture', colorAttribute: 'backdrop',
+    keepWithinCircle: true, padding: 0,
+    drawLabel, drawHover,
+  });
+  const RingProgram = createNodeBorderProgram({
+    borders: [
+      { size: { attribute: 'b1', defaultValue: 0 }, color: { attribute: 'c1' } },
+      { size: { attribute: 'b2', defaultValue: 0 }, color: { attribute: 'c2' } },
+      { size: { fill: true }, color: { transparent: true } },
+    ],
+    drawLabel,
+    drawHover,
+  });
+  nodeProgramClass = createNodeCompoundProgram(
+    [DiscProgram, IconProgram, PictureProgram, RingProgram], drawLabel, drawHover);
+  return nodeProgramClass;
+}
 
 // A type's icon (24 × 24 strokes, the UI's set) as an image; drawn on canvas only (R11).
 function iconImage(paths) {
@@ -231,7 +238,7 @@ function mount(hostId, optsRaw) {
     h.renderer = new Sigma(graph, el, {
       allowInvalidContainer: true,
       defaultNodeType: 'pnex',
-      nodeProgramClasses: { pnex: NodeProgram },
+      nodeProgramClasses: { pnex: nodeProgram() },
       edgeProgramClasses: { curve: EdgeCurveProgram },
       renderEdgeLabels: true,
       enableEdgeEvents: true,
