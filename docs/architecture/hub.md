@@ -10,7 +10,7 @@
 
 Le hub permet de partager un kit : un lot d'objets PNeX prêts à l'emploi (flow, règle, tableau de bord, processus…). Un kit est un dossier de manifestes YAML, ceux de `pnex apply`, avec un fichier `kit.yaml` (D1514). Une personne exporte un kit depuis son org et l'installe dans une autre org. Le hub n'a pas de backend : un dépôt Git, une CI et un index statique suffisent.
 
-**État du code** : `crates/pnex-manifests/src/kit.rs` lit, contrôle, exporte et installe un kit. La CLI porte `pnex kit new`, `export`, `check`, `test`, `publish` et `install`. Le dépôt public `Pnex/hub` existe : sa CI contrôle chaque kit et la signature DCO de chaque commit. La page « Kits » lit le catalogue du hub, installe un kit et enregistre l'installation. Les taps ne sont pas codés.
+**État du code** : `crates/pnex-manifests/src/kit.rs` lit, contrôle, exporte et installe un kit. La CLI porte `pnex kit new`, `export`, `check`, `test`, `publish` et `install`. Le dépôt public `Pnex/hub` existe. Sa CI contrôle la signature DCO de chaque commit et contrôle chaque kit. Ensuite, elle lance `pnex kit test` sur chaque kit, dans un PNeX jetable : la pile de pnex-rust démarre depuis ses images publiées, et la CI se connecte comme sa personne d'amorçage. La page « Kits » lit le catalogue du hub, installe un kit et enregistre l'installation. Les taps ne sont pas codés.
 
 Hors périmètre de la v1 : notation et commentaires, lien vivant avec la source (un kit installé est une copie), télémétrie et médias lourds, fichiers KiCad. Les kits payants sont admis au lot OP12 (D562).
 
@@ -356,7 +356,7 @@ Codes d'erreur : `kit-hub-off`, `kit-hub-unreachable`, `kit-none`, `kit-changed`
 | P1 | **Codé** (2026-12-25) : format, squelette, export, contrôle, essai dans une org jetable (D1525), installation par la CLI |
 | P2 | **Codé** (2026-12-24) : le dépôt `Pnex/hub`, sa CI de contrôle et `pnex kit publish`. Reste : la CI qui prend l'archive d'une release de `pnex` au lieu de compiler la CLI (D1516) |
 | P3 | **Codé** (2026-12-25) : source du hub (D1520), catalogue lu dans le dépôt (D1517), installation et liaison dans l'interface, enregistrement des installations (D1518), page « Kits » (D1519). Reste : les captures du guide |
-| P4 | Essais de flow et mises à jour **codés** (2026-12-26, D1534, D1537). Reste : `pnex kit test` dans la CI du hub, sur un serveur PNeX lancé dans la CI, connecté comme sa personne d'amorçage (choix de Shan) ; captures en CI |
+| P4 | **Codé** (2026-12-26) : essais de flow (D1534), mises à jour (D1537), `pnex kit test` dans la CI du hub, sur un PNeX jetable. Reste : les captures en CI |
 | P5 | Bouton « Partager », taps, signature cosign / sigstore, badge « vérifié » |
 
 Limites de P1 :
