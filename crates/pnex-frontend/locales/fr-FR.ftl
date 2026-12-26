@@ -10364,6 +10364,19 @@ kits-slot-help = Un objet de type { $kind } de cette organisation.
 kits-param-help = Par défaut : { $value }
 kits-readonly = Installer un kit demande le rôle membre.
 kits-install = Installer le kit
+kits-update = Mettre à jour le kit
+kits-update-title = Mise à jour depuis la version { $version }
+kits-update-unbound = Liez { $slots } pour voir ce que la mise à jour change.
+kits-update-error = Les changements ne peuvent pas être montrés : { $detail }
+kits-update-overwrites = { $count ->
+    [one] La mise à jour écrit sur un objet modifié dans l'organisation.
+   *[other] La mise à jour écrit sur { $count } objets modifiés dans l'organisation.
+}
+kits-change-create = À créer
+kits-change-update = À modifier
+kits-change-unchanged = Inchangé
+kits-change-left = Plus dans le kit, gardé
+kits-change-conflict = Modifié dans l'organisation depuis l'installation
 system-hub-title = Hub des kits
 system-hub-help = Le dépôt Git que lit la page Kits : le hub public, un dépôt interne, ou aucun. Sans hub, PNeX fonctionne normalement et ne le contacte jamais.
 system-hub-is-off = Le hub est désactivé : la page Kits n’affiche aucun catalogue.

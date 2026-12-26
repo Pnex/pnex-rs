@@ -10366,6 +10366,19 @@ kits-slot-help = An object of kind { $kind } of this organization.
 kits-param-help = Default: { $value }
 kits-readonly = Installing a kit needs the member role.
 kits-install = Install the kit
+kits-update = Update the kit
+kits-update-title = Update from version { $version }
+kits-update-unbound = Bind { $slots } to see what the update changes.
+kits-update-error = The changes cannot be shown: { $detail }
+kits-update-overwrites = { $count ->
+    [one] The update writes over one object changed in the organization.
+   *[other] The update writes over { $count } objects changed in the organization.
+}
+kits-change-create = To create
+kits-change-update = To update
+kits-change-unchanged = Unchanged
+kits-change-left = No longer in the kit, kept
+kits-change-conflict = Changed in the organization since the install
 system-hub-title = Hub of kits
 system-hub-help = The Git repository the Kits page reads: the public hub, an internal repository, or none. Without a hub, PNeX works as usual and never reaches it.
 system-hub-is-off = The hub is off: the Kits page shows no catalogue.

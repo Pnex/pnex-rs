@@ -318,22 +318,49 @@ pub fn hold(url: &str, commit: &str, files: Vec<(String, Vec<u8>)>) {
 }
 
 /// Records an install and what it wrote (D1518).
+/// What an install chose and wrote (D1537), so that an update reuses the choices and
+/// tells what the org changed since.
+pub struct Chosen {
+    pub version: String,
+    pub binds: BTreeMap<String, String>,
+    pub sets: BTreeMap<String, serde_json::Value>,
+    /// The manifests as rendered and applied, objects named by name.
+    pub written: Vec<Doc>,
+}
+
 pub async fn record<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
     user_id: i64,
     c: &Catalogue,
     k: &HubKit,
+    chose: (
+        &BTreeMap<String, String>,
+        &BTreeMap<String, serde_json::Value>,
+    ),
+    written: &[(String, Doc)],
 ) -> Result<i64, DbErr> {
     let objects: Vec<serde_json::Value> = k
         .docs
         .iter()
         .map(|(_, d)| serde_json::json!({ "kind": d.kind, "name": d.metadata.name }))
         .collect();
+    let written: Vec<serde_json::Value> = written
+        .iter()
+        .map(|(_, d)| {
+            serde_json::json!({
+                "apiVersion": d.api_version,
+                "kind": d.kind,
+                "metadata": { "name": d.metadata.name },
+                "spec": d.spec,
+            })
+        })
+        .collect();
     let row = db
         .query_one_raw(stmt(
-            "INSERT INTO kit_installs (org_id, kit, version, source, commit_id, installed_by, objects) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id",
+            "INSERT INTO kit_installs \
+               (org_id, kit, version, source, commit_id, installed_by, objects, binds, sets, written) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id",
             vec![
                 org_id.into(),
                 k.kit.metadata.name.clone().into(),
@@ -342,11 +369,37 @@ pub async fn record<C: ConnectionTrait>(
                 c.commit.clone().into(),
                 user_id.into(),
                 serde_json::Value::Array(objects).into(),
+                serde_json::to_value(chose.0).unwrap_or_default().into(),
+                serde_json::to_value(chose.1).unwrap_or_default().into(),
+                serde_json::Value::Array(written).into(),
             ],
         ))
         .await?
         .ok_or_else(|| DbErr::RecordNotInserted)?;
     row.try_get("", "id")
+}
+
+/// The last install of `kit` in the org, if any.
+pub async fn last_install<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    kit: &str,
+) -> Result<Option<Chosen>, DbErr> {
+    let row = db
+        .query_one_raw(stmt(
+            "SELECT version, binds, sets, written FROM kit_installs \
+             WHERE org_id = $1 AND kit = $2 ORDER BY installed_at DESC, id DESC LIMIT 1",
+            vec![org_id.into(), kit.into()],
+        ))
+        .await?;
+    let Some(r) = row else { return Ok(None) };
+    let get = |c: &str| -> Result<serde_json::Value, DbErr> { r.try_get("", c) };
+    Ok(Some(Chosen {
+        version: r.try_get("", "version")?,
+        binds: serde_json::from_value(get("binds")?).unwrap_or_default(),
+        sets: serde_json::from_value(get("sets")?).unwrap_or_default(),
+        written: serde_json::from_value(get("written")?).unwrap_or_default(),
+    }))
 }
 
 /// The installs of the org, newest first.

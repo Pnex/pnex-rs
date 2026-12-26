@@ -16812,6 +16812,49 @@
         ],
         "type": "string"
       },
+      "KitChange": {
+        "description": "One object of an update.",
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/KitChangeAction"
+          },
+          "conflict": {
+            "description": "The org changed this object since the install: the update writes over that change.",
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "lines": {
+            "description": "One line per field that changes. No line holds the value of a secret.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "action",
+          "lines",
+          "conflict"
+        ],
+        "type": "object"
+      },
+      "KitChangeAction": {
+        "description": "What an update does of one object. `left`: the installed version wrote it and this one does\nnot; an update deletes nothing.",
+        "enum": [
+          "create",
+          "update",
+          "unchanged",
+          "left"
+        ],
+        "type": "string"
+      },
       "KitDetail": {
         "allOf": [
           {
@@ -16858,6 +16901,10 @@
                   "$ref": "#/components/schemas/KitSlot"
                 },
                 "type": "array"
+              },
+              "update": {
+                "$ref": "#/components/schemas/KitUpdate",
+                "description": "When the org holds an install of the kit: what installing this version again does."
               }
             },
             "required": [
@@ -17146,6 +17193,61 @@
           "fits",
           "objects",
           "commit"
+        ],
+        "type": "object"
+      },
+      "KitUpdate": {
+        "description": "What installing a kit again does, with the choices of its last install (hub.md D1537).",
+        "properties": {
+          "binds": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The slot bindings of the install.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "error": {
+            "description": "Why no change is shown, such as a bound object deleted since the install.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "installed": {
+            "description": "The version installed.",
+            "type": "string"
+          },
+          "objects": {
+            "items": {
+              "$ref": "#/components/schemas/KitChange"
+            },
+            "type": "array"
+          },
+          "sets": {
+            "additionalProperties": {},
+            "description": "The params of the install.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "unbound": {
+            "description": "Slots of this version that the install did not bind: no change is shown before they are.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "installed",
+          "binds",
+          "sets",
+          "unbound",
+          "objects"
         ],
         "type": "object"
       },
@@ -86578,7 +86680,7 @@
     },
     "/api/v1/kits/{name}": {
       "get": {
-        "description": "The kit, its README, the objects it writes, and what it reads of the org: for each slot the names of the objects of its kind the caller reads, each secret it needs and whether the vault holds it, each pack and the version installed. Read with the caller's rights. 404 `kit-none`, 503 as for the list. Permission: kits:read.",
+        "description": "The kit, its README, the objects it writes, and what it reads of the org: for each slot the names of the objects of its kind the caller reads, each secret it needs and whether the vault holds it, each pack and the version installed. When the org holds an install of the kit, `update` says what installing it again with the same bindings and params does to each object, and which ones the org changed since the install (D1537). Read with the caller's rights. 404 `kit-none`, 503 as for the list. Permission: kits:read.",
         "operationId": "kits_get",
         "parameters": [
           {

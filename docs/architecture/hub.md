@@ -205,6 +205,28 @@ sequenceDiagram
 
 Un pack de `spec.packs` s'installe à la version livrée par le serveur. Si elle est hors de la plage du kit, l'essai échoue.
 
+### 3.10 Mise à jour
+
+Une org qui a installé un kit l'ouvre de nouveau sur la page « Kits ». Si la version du hub est plus récente, la page montre ce que la mise à jour change (D1537) :
+
+```mermaid
+sequenceDiagram
+  participant P as Personne
+  participant S as Serveur PNeX
+  P->>S: ouvre le kit installé
+  S->>S: rendu de la nouvelle version avec les liaisons et paramètres de l'installation
+  S->>S: compare chaque objet à l'org, et l'org à ce que l'installation a écrit
+  S-->>P: à créer, à modifier, inchangé, plus dans le kit ; retouches de l'org
+  P->>S: Mettre à jour le kit
+  S->>S: apply, puis nouvelle installation enregistrée
+```
+
+- L'installation garde ses liaisons, ses paramètres et les manifestes rendus qu'elle a écrits (`kit_installs.binds`, `sets`, `written`).
+- Une retouche est un objet de l'org qui n'est plus tel que l'installation l'a écrit. La page la montre avant la mise à jour, qui l'écrase.
+- Un objet absent de la nouvelle version reste dans l'org. Une mise à jour ne supprime rien.
+- Un slot nouveau n'a pas de liaison. La page montre les changements quand la personne l'a lié.
+- La mise à jour est une installation : mêmes droits, même accord d'une personne, même contrôle du commit.
+
 ## 4. Exigences
 
 1. L'export doit convertir en slot chaque objet nommé hors du kit, et en besoin chaque secret.
@@ -222,6 +244,7 @@ Un pack de `spec.packs` s'installe à la version livrée par le serveur. Si elle
 13. Un administrateur de la plateforme doit pouvoir couper le hub, ou changer son URL (D1520).
 14. Un hub coupé ou injoignable ne doit gêner aucune autre fonction de PNeX (D1520).
 15. `pnex kit test` doit supprimer son org jetable, que l'essai réussisse ou non (D1525).
+16. Avant une mise à jour, la page d'un kit installé doit montrer chaque objet que l'org a modifié depuis l'installation (D1537).
 
 Critères d'acceptation de la v1 : un tableau de bord multi-appareils exporté de l'org A s'installe dans une org B vierge et marche. Un développeur exporte et publie un kit en moins de 2 minutes.
 
@@ -234,6 +257,7 @@ Critères d'acceptation de la v1 : un tableau de bord multi-appareils exporté d
 | **D1519** | Une page « Kits » dans le menu, près de Packs : catalogue, installation, installations de l'org (Shan, 2026-12-25). |
 | **D1520** | La source du hub est un réglage de la plateforme : une URL Git, avec un jeton optionnel, ou aucune. Le hub n'est lu qu'à la demande et ne bloque jamais PNeX. Les taps par org restent en P5 (Shan, 2026-12-25). |
 | **D1525** | `pnex kit test` installe le kit dans une org jetable, avec ses fixtures et `spec.test`, puis relit chaque objet. Rien n'est déployé. Les essais de flow viennent avec D1534 (Shan, 2026-12-25). |
+| **D1537** | Mise à jour d'un kit : la page rend la nouvelle version avec les liaisons et paramètres de la dernière installation, montre le diff de chaque objet et les retouches de l'org. Une personne applique. Rien n'est supprimé (Shan, 2026-12-26). |
 | **D1534** | `spec.test.flows` : `pnex kit test` essaie chaque flow nommé dans un scénario, lancé par un objet créé dans l'org jetable, et attend sa fin `done`. Rien n'est déployé (Shan, 2026-12-26). |
 | **D1514** | Un kit est un dossier de manifestes YAML avec un `kit.yaml`. Les classes de sensibilité par champ de `pnex-core` sont abandonnées : `REFS` et `{secret: <nom>}` en tiennent lieu (Shan, 2026-12-24). |
 | **D1515** | L'ontologie commune attend la règle des trois kits (D1431). Un kit nomme les packs dont il a besoin. Aucun type n'est déplacé avant (Shan, 2026-12-24). |
@@ -332,7 +356,7 @@ Codes d'erreur : `kit-hub-off`, `kit-hub-unreachable`, `kit-none`, `kit-changed`
 | P1 | **Codé** (2026-12-25) : format, squelette, export, contrôle, essai dans une org jetable (D1525), installation par la CLI |
 | P2 | **Codé** (2026-12-24) : le dépôt `Pnex/hub`, sa CI de contrôle et `pnex kit publish`. Reste : la CI qui prend l'archive d'une release de `pnex` au lieu de compiler la CLI (D1516) |
 | P3 | **Codé** (2026-12-25) : source du hub (D1520), catalogue lu dans le dépôt (D1517), installation et liaison dans l'interface, enregistrement des installations (D1518), page « Kits » (D1519). Reste : les captures du guide |
-| P4 | Essais de flow **codés** (2026-12-26, D1534). Reste : `pnex kit test` dans la CI du hub, sur un serveur PNeX lancé dans la CI, connecté comme sa personne d'amorçage (choix de Shan) ; captures en CI ; mises à jour de kits par diff puis accord d'une personne, liaisons et paramètres gardés, retouches locales montrées en conflit (choix de Shan) |
+| P4 | Essais de flow et mises à jour **codés** (2026-12-26, D1534, D1537). Reste : `pnex kit test` dans la CI du hub, sur un serveur PNeX lancé dans la CI, connecté comme sa personne d'amorçage (choix de Shan) ; captures en CI |
 | P5 | Bouton « Partager », taps, signature cosign / sigstore, badge « vérifié » |
 
 Limites de P1 :

@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
-use pnex_core::kits::{KitDetail, KitInstall, KitInstallInput, KitSummary};
+use pnex_core::kits::{KitChangeAction, KitDetail, KitInstall, KitInstallInput, KitSummary};
 
 use crate::api;
 use crate::app::Route;
@@ -184,13 +184,22 @@ fn Detail(name: String) -> Element {
 
 #[component]
 fn Install(kit: KitDetail) -> Element {
-    let mut binds = use_signal(BTreeMap::<String, String>::new);
-    let defaults: BTreeMap<String, String> = kit
+    // An update starts from the choices of the install (D1537).
+    let held = kit.update.clone();
+    let first = held.as_ref().map(|u| u.binds.clone()).unwrap_or_default();
+    let mut binds = use_signal(move || first);
+    let mut defaults: BTreeMap<String, String> = kit
         .params
         .iter()
         .map(|p| (p.name.clone(), typed(&p.default)))
         .collect();
+    for (k, v) in held.iter().flat_map(|u| u.sets.iter()) {
+        defaults.insert(k.clone(), typed(v));
+    }
     let mut sets = use_signal(move || defaults);
+    let overwritten = held
+        .as_ref()
+        .map_or(0, |u| u.objects.iter().filter(|o| o.conflict).count());
     let mut busy = use_signal(|| false);
     let s = &kit.summary;
     let packs_fit = kit.packs.iter().all(|p| p.fits);
@@ -315,6 +324,9 @@ fn Install(kit: KitDetail) -> Element {
                         }
                     }
                 }
+                if let Some(u) = held.clone() {
+                    Changes { update: u }
+                }
                 section {
                     class: "{PANEL} p-5 space-y-4",
                     "data-testid": "kit-install",
@@ -370,12 +382,71 @@ fn Install(kit: KitDetail) -> Element {
                     if !allowed {
                         p { class: "text-sm text-slate", {t!("kits-readonly")} }
                     }
+                    if overwritten > 0 {
+                        p { class: "text-sm text-warn",
+                            {t!("kits-update-overwrites", count : overwritten)}
+                        }
+                    }
                     button {
                         class: BTN_PRIMARY,
                         "data-testid": "kit-install-button",
                         disabled: !ready,
                         onclick: install,
-                        {t!("kits-install")}
+                        if held.is_some() {
+                            {t!("kits-update")}
+                        } else {
+                            {t!("kits-install")}
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn action(a: KitChangeAction) -> String {
+    match a {
+        KitChangeAction::Create => t!("kits-change-create").to_string(),
+        KitChangeAction::Update => t!("kits-change-update").to_string(),
+        KitChangeAction::Unchanged => t!("kits-change-unchanged").to_string(),
+        KitChangeAction::Left => t!("kits-change-left").to_string(),
+    }
+}
+
+/// What installing the kit again does to each object, and which ones the org changed since.
+#[component]
+fn Changes(update: pnex_core::kits::KitUpdate) -> Element {
+    let unbound = update.unbound.join(", ");
+    rsx! {
+        section { class: "space-y-2", "data-testid": "kit-update",
+            h2 { class: "text-base font-semibold text-ink",
+                {t!("kits-update-title", version : update.installed.clone())}
+            }
+            if !update.unbound.is_empty() {
+                p { class: "text-sm text-slate", {t!("kits-update-unbound", slots : unbound)} }
+            }
+            if let Some(e) = update.error.clone() {
+                p { class: "text-sm text-warn break-words", {t!("kits-update-error", detail : e)} }
+            }
+            ul { class: "{PANEL} divide-y divide-line text-sm",
+                for o in update.objects.iter() {
+                    li {
+                        key: "{o.kind}/{o.name}",
+                        class: "px-3 py-2 space-y-1",
+                        div { class: "flex justify-between gap-3",
+                            span { class: "text-ink break-words", "{o.name}" }
+                            span { class: "text-slate shrink-0", {action(o.action)} }
+                        }
+                        if o.conflict {
+                            p { class: "text-xs text-warn font-medium",
+                                {t!("kits-change-conflict")}
+                            }
+                        }
+                        if !o.lines.is_empty() {
+                            pre { class: "max-h-60 overflow-auto rounded-md bg-gray-50 p-2 text-xs text-ink",
+                                {o.lines.join("\n")}
+                            }
+                        }
                     }
                 }
             }

@@ -9,8 +9,8 @@ use axum::Json;
 use loco_rs::prelude::*;
 use pnex_core::err_codes;
 use pnex_core::kits::{
-    HubSource, HubSourceUpdate, KitDetail, KitInstall, KitInstallInput, KitNeed, KitObject,
-    KitPack, KitParam, KitSlot, KitSummary,
+    HubSource, HubSourceUpdate, KitChange, KitChangeAction, KitDetail, KitInstall, KitInstallInput,
+    KitNeed, KitObject, KitPack, KitParam, KitSlot, KitSummary, KitUpdate,
 };
 use pnex_manifests::kit::semver;
 use pnex_manifests::Shape;
@@ -123,7 +123,7 @@ async fn list(
     tag = "kits",
     operation_id = "kits_get",
     summary = "Read a kit of the hub before installing it",
-    description = "The kit, its README, the objects it writes, and what it reads of the org: for each slot the names of the objects of its kind the caller reads, each secret it needs and whether the vault holds it, each pack and the version installed. Read with the caller's rights. 404 `kit-none`, 503 as for the list. Permission: kits:read.",
+    description = "The kit, its README, the objects it writes, and what it reads of the org: for each slot the names of the objects of its kind the caller reads, each secret it needs and whether the vault holds it, each pack and the version installed. When the org holds an install of the kit, `update` says what installing it again with the same bindings and params does to each object, and which ones the org changed since the install (D1537). Read with the caller's rights. 404 `kit-none`, 503 as for the list. Permission: kits:read.",
     params(
         ("name" = String, Path, description = "`metadata.name` of the kit")
     ),
@@ -146,7 +146,43 @@ async fn one(
     let k = find(&c, &name)?;
     let s = &k.kit.spec;
     let kinds: Vec<String> = s.slots.iter().map(|x| x.kind.clone()).collect();
+    let (mut update, todo) = match hub::last_install(&ctx.db, org.org.id, &name).await? {
+        None => (None, None),
+        Some(ch) => {
+            let binds: std::collections::BTreeMap<String, String> = ch
+                .binds
+                .into_iter()
+                .filter(|(n, _)| s.slots.iter().any(|x| &x.name == n))
+                .collect();
+            let sets: std::collections::BTreeMap<String, serde_json::Value> = ch
+                .sets
+                .into_iter()
+                .filter(|(n, _)| s.params.iter().any(|x| &x.name == n))
+                .collect();
+            let unbound: Vec<String> = s
+                .slots
+                .iter()
+                .filter(|x| !binds.contains_key(&x.name))
+                .map(|x| x.name.clone())
+                .collect();
+            let todo = match unbound.is_empty() {
+                true => Some((rendered(k, &binds, &sets)?, ch.written)),
+                false => None,
+            };
+            let update = KitUpdate {
+                installed: ch.version,
+                binds,
+                sets,
+                unbound,
+                objects: Vec::new(),
+                error: None,
+            };
+            (Some(update), todo)
+        }
+    };
     let read = manifests::with_org(router, Caller::Request(headers), READ, move |o| {
+        let planned = todo.map(|(docs, written)| plan(o, &docs, &written));
+        let planned = planned.map(|r| r.map_err(|e| format!("{e:#}")));
         let mut out = Vec::new();
         for kind in kinds {
             let shape = Shape::new(&o.contract, &kind)?;
@@ -158,15 +194,21 @@ async fn one(
             names.sort();
             out.push(names);
         }
-        Ok(out)
+        Ok((out, planned))
     });
-    let choices = match read.await {
+    let (choices, planned) = match read.await {
         Ok(c) => c,
         Err(e) => {
             tracing::error!("kit slots: {e:#}");
             return Err(Error::InternalServerError);
         }
     };
+    if let (Some(u), Some(p)) = (update.as_mut(), planned) {
+        match p {
+            Ok(objects) => u.objects = objects,
+            Err(e) => u.error = Some(e),
+        }
+    }
     let held = packs::Entity::find()
         .filter(packs::Column::OrgId.eq(org.org.id))
         .all(&ctx.db)
@@ -236,6 +278,7 @@ async fn one(
             })
             .collect(),
         connectors: s.connectors.clone(),
+        update,
     };
     format::json(detail)
 }
@@ -252,6 +295,81 @@ fn find<'a>(c: &'a hub::Catalogue, name: &str) -> Result<&'a HubKit> {
                 None,
             )
         })
+}
+
+/// The manifests of `k` with the slots bound and the params set, each checked.
+fn rendered(
+    k: &HubKit,
+    binds: &std::collections::BTreeMap<String, String>,
+    sets: &std::collections::BTreeMap<String, serde_json::Value>,
+) -> Result<Vec<(String, pnex_manifests::Doc)>> {
+    let bind_error = |e: String| {
+        let args = serde_json::json!({ "detail": e });
+        unprocessable(err_codes::KIT_BIND, e, args)
+    };
+    let texts = pnex_manifests::kit::render(&k.kit, &k.docs, binds, sets)
+        .map_err(|e| bind_error(format!("{e:#}")))?;
+    let contract = manifests::contract();
+    let mut docs = Vec::new();
+    for (file, text) in &texts {
+        let found = pnex_manifests::documents(contract, text).map_err(|e| {
+            tracing::error!("kit {}: rendered {file}: {e:#}", k.kit.metadata.name);
+            Error::InternalServerError
+        })?;
+        for d in found {
+            let shape = Shape::new(contract, &d.kind).map_err(|_| Error::InternalServerError)?;
+            shape
+                .check(&d.spec)
+                .map_err(|e| bind_error(format!("{file}: {e:#}")))?;
+            docs.push((file.clone(), d));
+        }
+    }
+    Ok(docs)
+}
+
+/// What installing the kit again does: each object against the org, and whether the org
+/// changed it since the install wrote it (D1537). Runs in a read of the org.
+fn plan(
+    o: &mut pnex_manifests::Org,
+    docs: &[(String, pnex_manifests::Doc)],
+    written: &[pnex_manifests::Doc],
+) -> anyhow::Result<Vec<KitChange>> {
+    use pnex_manifests::manifest::ManifestAction;
+    let same = |a: &pnex_manifests::Doc, b: &pnex_manifests::Doc| {
+        a.kind == b.kind && a.metadata.name == b.metadata.name
+    };
+    let mut out = Vec::new();
+    for (_, d) in docs {
+        let change = pnex_manifests::change_of(o, d)?;
+        let conflict = match written.iter().find(|w| same(w, d)) {
+            Some(w) => pnex_manifests::change_of(o, w)?.action == ManifestAction::Update,
+            None => false,
+        };
+        out.push(KitChange {
+            kind: change.kind,
+            name: change.name,
+            action: match change.action {
+                ManifestAction::Create => KitChangeAction::Create,
+                ManifestAction::None => KitChangeAction::Unchanged,
+                _ => KitChangeAction::Update,
+            },
+            lines: change.lines,
+            conflict,
+        });
+    }
+    for w in written
+        .iter()
+        .filter(|w| !docs.iter().any(|(_, d)| same(w, d)))
+    {
+        out.push(KitChange {
+            kind: w.kind.clone(),
+            name: w.metadata.name.clone(),
+            action: KitChangeAction::Left,
+            lines: Vec::new(),
+            conflict: false,
+        });
+    }
+    Ok(out)
 }
 
 fn unprocessable(code: &str, text: String, args: serde_json::Value) -> Error {
@@ -336,33 +454,8 @@ async fn install(
             ));
         }
     }
-    let texts =
-        pnex_manifests::kit::render(&k.kit, &k.docs, &body.binds, &body.sets).map_err(|e| {
-            unprocessable(
-                err_codes::KIT_BIND,
-                format!("{e:#}"),
-                serde_json::json!({ "detail": format!("{e:#}") }),
-            )
-        })?;
-    let contract = manifests::contract();
-    let mut docs = Vec::new();
-    for (file, text) in &texts {
-        let found = pnex_manifests::documents(contract, text).map_err(|e| {
-            tracing::error!("kit {name}: rendered {file}: {e:#}");
-            Error::InternalServerError
-        })?;
-        for d in found {
-            let shape = Shape::new(contract, &d.kind).map_err(|_| Error::InternalServerError)?;
-            shape.check(&d.spec).map_err(|e| {
-                unprocessable(
-                    err_codes::KIT_BIND,
-                    format!("{file}: {e:#}"),
-                    serde_json::json!({ "detail": format!("{file}: {e:#}") }),
-                )
-            })?;
-            docs.push((file.clone(), d));
-        }
-    }
+    let docs = rendered(k, &body.binds, &body.sets)?;
+    let written = docs.clone();
     let wrote = manifests::with_org(router, Caller::Request(headers), WRITE, move |o| {
         pnex_manifests::apply(o, &docs, &mut |_| {})
     });
@@ -387,7 +480,17 @@ async fn install(
             serde_json::json!({ "detail": format!("{e:#}") }),
         ));
     }
-    let id = hub::record(&ctx.db, org.org.id, org.auth.user.id, &c, k).await?;
+    let chose = (&body.binds, &body.sets);
+    let id = hub::record(
+        &ctx.db,
+        org.org.id,
+        org.auth.user.id,
+        &c,
+        k,
+        chose,
+        &written,
+    )
+    .await?;
     tracing::info!(
         org = org.org.id,
         by = org.auth.user.id,

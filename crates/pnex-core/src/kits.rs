@@ -94,6 +94,52 @@ pub struct KitDetail {
     pub needs: Vec<KitNeed>,
     pub packs: Vec<KitPack>,
     pub connectors: Vec<String>,
+    /// When the org holds an install of the kit: what installing this version again does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub update: Option<KitUpdate>,
+}
+
+/// What installing a kit again does, with the choices of its last install (hub.md D1537).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct KitUpdate {
+    /// The version installed.
+    pub installed: String,
+    /// The slot bindings of the install.
+    pub binds: std::collections::BTreeMap<String, String>,
+    /// The params of the install.
+    pub sets: std::collections::BTreeMap<String, Value>,
+    /// Slots of this version that the install did not bind: no change is shown before they are.
+    pub unbound: Vec<String>,
+    pub objects: Vec<KitChange>,
+    /// Why no change is shown, such as a bound object deleted since the install.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
+}
+
+/// One object of an update.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct KitChange {
+    pub kind: String,
+    pub name: String,
+    pub action: KitChangeAction,
+    /// One line per field that changes. No line holds the value of a secret.
+    pub lines: Vec<String>,
+    /// The org changed this object since the install: the update writes over that change.
+    pub conflict: bool,
+}
+
+/// What an update does of one object. `left`: the installed version wrote it and this one does
+/// not; an update deletes nothing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum KitChangeAction {
+    Create,
+    Update,
+    Unchanged,
+    Left,
 }
 
 /// Where the server reads the hub (`GET /api/v1/system/hub`).

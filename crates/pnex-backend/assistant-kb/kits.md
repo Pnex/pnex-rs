@@ -17,6 +17,13 @@ A kit is a folder of YAML manifests that another organization can install: flows
 
 The install is kept under **Installed in this organization**, with the version, the commit of the hub, who installed it and the objects written. An agent, a flow or an access key cannot install a kit: only a person can.
 
+## Update an installed kit
+Open the kit again in **Knowledge › Kits**. When the organization already holds an install of it, the page shows **Update from version …**: each object of the kit with **To create**, **To update**, **Unchanged** or **No longer in the kit, kept**. The form starts from the slots and params of the install.
+- **Changed in the organization since the install**: someone edited this object after the install. The update writes over that change: read the lines before you go on.
+- An object that the new version no longer has stays in the organization. An update deletes nothing.
+- A slot that the new version adds has no binding yet: choose an object for it, then the changes show.
+Click **Update the kit**. The update is kept as a new install.
+
 ## Choose the hub, or none (platform admin)
 **System › Platform status**, card **Hub of kits**:
 - **Use the public hub** fills the address of the public repository.
