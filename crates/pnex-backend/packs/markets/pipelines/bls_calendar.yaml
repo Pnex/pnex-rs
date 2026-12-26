@@ -34,7 +34,7 @@ steps:
           'economic_release' AS category,
           'https://www.bls.gov/schedule/news_release/bls.ics' AS source_url
         FROM releases
-  - write: { from: ranges, time_ranges: {} }
+  - write: { from: ranges, time_ranges: { withdraw: "bls:" } }
 tests:
   - name: a release lasts a minute, in New York time
     settings: { markets.calendars: "BLS, ecb", markets.source_contact: "Test test@example.org" }

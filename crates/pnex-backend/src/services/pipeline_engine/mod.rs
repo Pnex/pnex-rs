@@ -148,13 +148,21 @@ pub struct Req {
 pub trait Sink {
     /// Appends the batches to the target's table as one transaction; the
     /// rows written. `replace`: the transaction is the whole table from its
-    /// commit on. `read`: the org tables the rows come from (lineage, D574).
+    /// commit on. `read`: the org tables the rows come from (lineage, D574). `items`: the
+    /// tracked items they hold.
     async fn append(
         &mut self,
         target: &pnex_core::pipeline::doc::TableTarget,
         batches: Vec<Arc<blob::Batches>>,
         read: &std::collections::BTreeSet<String>,
+        items: &[String],
     ) -> Result<u64, Failure>;
+
+    /// Whether the rows of `item` are in the table already: a run appended them and was lost
+    /// before it marked the item (D1535).
+    async fn landed(&mut self, _table: &str, _item: &str) -> Result<bool, Failure> {
+        Ok(false)
+    }
 
     /// Rows and column names of the table's current version, if it has one
     /// (the checks `max_drop_pct` and `same_columns`).
@@ -185,7 +193,11 @@ pub trait Sink {
     }
 
     /// Upserts the org's time ranges by `external_id`; the rows written.
-    async fn ranges(&mut self, rows: Vec<Map<String, Value>>) -> Result<u64, Failure>;
+    async fn ranges(
+        &mut self,
+        target: &pnex_core::pipeline::doc::RangesTarget,
+        rows: Vec<Map<String, Value>>,
+    ) -> Result<u64, Failure>;
 
     /// Keeps documents of the org linked to objects; the documents kept.
     async fn media(
@@ -1468,7 +1480,17 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                         None => self.unseen(t, batches).await?,
                     };
                     self.check(t, &batches).await?;
-                    if batches.iter().any(|b| b.rows > 0) {
+                    // shortcut: a document that appends one item to one table in two steps would
+                    // lose the second when the run dies between them; name the step if one does.
+                    let landed = match &self.item {
+                        Some(item) if t.key.is_empty() && t.by.is_none() && !t.replace => {
+                            self.sink.landed(&t.name, item).await?
+                        }
+                        _ => false,
+                    };
+                    if landed {
+                        *written += batches.iter().map(|b| b.rows).sum::<u64>();
+                    } else if batches.iter().any(|b| b.rows > 0) {
                         let read = self.origins.get(&w.from).cloned().unwrap_or_default();
                         match self.held.as_mut().filter(|_| t.once_per_run) {
                             Some(held) => {
@@ -1479,13 +1501,16 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                                     read,
                                 });
                             }
-                            None => *written += self.sink.append(t, batches, &read).await?,
+                            None => {
+                                let items = Vec::from_iter(self.item.clone());
+                                *written += self.sink.append(t, batches, &read, &items).await?;
+                            }
                         }
                     }
                     self.sink.end_turn().await;
-                } else if w.time_ranges.is_some() {
+                } else if let Some(t) = &w.time_ranges {
                     let rows = blocking(move || records_of(&batches)).await?;
-                    *written += self.sink.ranges(rows).await?;
+                    *written += self.sink.ranges(t, rows).await?;
                 } else if let Some(m) = &w.media {
                     let rows = blocking(move || records_of(&batches)).await?;
                     *written += self.sink.media(m, rows).await?;
@@ -2079,24 +2104,25 @@ pub async fn run<T: Transport, S: Sink, Q: sql::SqlRunner>(
         }
     }
     // One transaction per table for the rows read in full (D1333).
-    let mut tables: std::collections::BTreeMap<String, Held> = Default::default();
+    let mut tables: std::collections::BTreeMap<String, (Held, Vec<String>)> = Default::default();
     let mut waiting = std::collections::HashSet::new();
     for p in passes.iter_mut().filter(|p| p.result.is_ok()) {
         for h in p.held.drain(..) {
             waiting.insert(p.key.clone());
             match tables.get_mut(&h.target.name) {
-                Some(t) => {
+                Some((t, items)) => {
                     t.batches.extend(h.batches);
                     t.read.extend(h.read);
+                    items.push(p.key.clone());
                 }
                 None => {
-                    tables.insert(h.target.name.clone(), h);
+                    tables.insert(h.target.name.clone(), (h, vec![p.key.clone()]));
                 }
             }
         }
     }
-    for t in tables.into_values() {
-        if let Err(f) = sink.append(&t.target, t.batches, &t.read).await {
+    for (t, items) in tables.into_values() {
+        if let Err(f) = sink.append(&t.target, t.batches, &t.read, &items).await {
             // Left unmarked, they are read again by a later run.
             passes.retain(|p| !waiting.contains(&p.key));
             outcome.failure = Some(f);

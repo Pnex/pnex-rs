@@ -170,6 +170,28 @@ async fn a_run_of_small_files_is_one_transaction() {
             .unwrap();
         assert_eq!(r.try_get::<i64>("", "n").unwrap(), 1);
         assert_eq!(r.try_get::<i64>("", "rows").unwrap() as u64, out.written);
+
+        // The server stops after the append and before the marks: the next run marks the days
+        // it reads again and appends none of them twice (D1535, O102).
+        let sql = |q: String| Statement::from_string(sea_orm::DatabaseBackend::Postgres, q);
+        ctx.db
+            .execute_raw(sql(format!(
+                "DELETE FROM pipeline_items WHERE org_id = {org} AND pipeline = 'markets/dukascopy_m1'"
+            )))
+            .await
+            .unwrap();
+        let again = run_for_org(&ctx.db, &store, org, sp, &Days, now, None).await.unwrap();
+        assert!(again.failure.is_none(), "{:?}", again.failure);
+        assert_eq!(again.items.len(), out.items.len());
+        let rows = ctx
+            .db
+            .query_one_raw(sql(format!(
+                "SELECT rows FROM datasets WHERE org_id = {org} AND name = 'dukascopy_ohlcv_1m'"
+            )))
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(rows.try_get::<i64>("", "rows").unwrap() as u64, out.written);
     })
     .await;
 }
@@ -1541,7 +1563,7 @@ async fn a_worker_reads_a_file_in_slices_and_unpacks_an_archive() {
         };
         let target = serde_json::from_value(json!({ "name": "slices", "replace": true })).unwrap();
         let slices = read.len();
-        let written = sink.append(&target, read, &Default::default()).await;
+        let written = sink.append(&target, read, &Default::default(), &[]).await;
         assert_eq!(written.unwrap(), rows as u64 - 1);
         let table = table.parse().unwrap();
         let files = datasets::current_files(&ctx.db, &store, org, table)

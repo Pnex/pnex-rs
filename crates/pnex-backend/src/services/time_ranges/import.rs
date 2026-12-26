@@ -212,6 +212,38 @@ pub async fn run<C: ConnectionTrait>(
     Ok(out)
 }
 
+/// Deletes the coming imported ranges of `scope` whose `external_id` starts with `prefix`
+/// and is not among `named`, the calendar just read whole. A past range stays. When none
+/// of `named` is to come, the page probably lost its dates: nothing is deleted.
+pub async fn withdraw<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    scope: &Scope,
+    prefix: &str,
+    named: Vec<String>,
+) -> Result<u64, sea_orm::DbErr> {
+    let done = db
+        .execute_raw(sea_orm::Statement::from_sql_and_values(
+            sea_orm::DatabaseBackend::Postgres,
+            "WITH calendar AS (SELECT id, external_id FROM time_ranges \
+               WHERE org_id = $1 AND scope_kind = $2 AND scope_id = $3 AND origin = $4 \
+                 AND starts_with(external_id, $5) AND planned_start > now()) \
+             DELETE FROM time_ranges WHERE id IN \
+               (SELECT id FROM calendar WHERE external_id <> ALL($6::text[])) \
+               AND EXISTS (SELECT 1 FROM calendar WHERE external_id = ANY($6::text[]))",
+            [
+                org_id.into(),
+                scope.kind.wire().into(),
+                scope.id.clone().into(),
+                RangeOrigin::Import.wire().into(),
+                prefix.into(),
+                named.into(),
+            ],
+        ))
+        .await?;
+    Ok(done.rows_affected())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

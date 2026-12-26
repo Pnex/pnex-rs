@@ -81,10 +81,13 @@
 # and a Dukascopy run makes one version of its table, not one per file (D1333).
 # Since 1.26.0 `histdata_m1_months` loads the closed months of the current year
 # into `histdata_m1` (D1335).
+# Since 1.27.0 the euro area inflation is the overall index (`TOTAL`), no longer
+# the administered prices (`AP`), an FOMC strategy meeting is not a decision, and
+# a coming date a calendar withdraws leaves the org's calendar.
 key: markets
 name: Markets
 names: {fr: "Marchés"}
-version: "1.26.0"
+version: "1.27.0"
 history: true
 requires: [companies]
 description: Companies followed by ticker with their filings and reported figures (SEC EDGAR), and macroeconomic series (FRED), each value dated by its publication. An aid to analysis, not investment advice.
@@ -168,7 +171,7 @@ settings:
     description: "Comma-separated Eurostat series keys (dataflow.key). By default the euro area HICP (all items, energy, food, services, core) and the house prices of the euro area, France and Germany."
     descriptions: {fr: "Clés de séries Eurostat (flux.clé) séparées par des virgules. Par défaut l'IPCH de la zone euro (ensemble, énergie, alimentation, services, sous-jacent) et les prix des logements de la zone euro, de la France et de l'Allemagne."}
     kind: text
-    default: "prc_hicp_minr.M.RCH_A.AP.EA, prc_hicp_minr.M.RCH_A.NRG.EA, prc_hicp_minr.M.RCH_A.FOOD.EA, prc_hicp_minr.M.RCH_A.SERV.EA, prc_hicp_minr.M.RCH_A.AP_X_NRG_FOOD.EA, prc_hpi_q.Q.TOTAL.RCH_A.EA, prc_hpi_q.Q.TOTAL.RCH_A.FR, prc_hpi_q.Q.TOTAL.RCH_A.DE"
+    default: "prc_hicp_minr.M.RCH_A.TOTAL.EA, prc_hicp_minr.M.RCH_A.NRG.EA, prc_hicp_minr.M.RCH_A.FOOD.EA, prc_hicp_minr.M.RCH_A.SERV.EA, prc_hicp_minr.M.RCH_A.TOT_X_NRG_FOOD.EA, prc_hpi_q.Q.TOTAL.RCH_A.EA, prc_hpi_q.Q.TOTAL.RCH_A.FR, prc_hpi_q.Q.TOTAL.RCH_A.DE"
   - key: chokepoints
     name: Shipping chokepoints (IMF PortWatch)
     names: {fr: "Points de passage maritimes (FMI PortWatch)"}
@@ -1044,6 +1047,10 @@ pipeline_functions:
                   continue
               day = lead.rstrip("*").split("-")[-1]
               if not day.isdigit():
+                  continue
+              # A strategy meeting announces no decision.
+              rest = "<".join(pieces[i + 1:i + 40]).split("fomc-meeting__month")[0]
+              if "Strategy Meeting" in rest:
                   continue
               out.append({
                   "day": pad(year, 4) + "-" + pad(m, 2) + "-" + pad(int(day), 2),

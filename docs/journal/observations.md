@@ -1862,7 +1862,8 @@ décisions ci-dessous.
   de l'org qui déploie) ; B) un runtime par org (D106, sharding) sur un
   même pod ; C) vider les files avant le rechargement (attente bornée).
 - **Contournement e2e** : la spec relance Analyser si le compte stagne.
-- **Statut** : ouvert.
+- **Statut** : corrigé par D1338 (`flow-engine.md` §3.3) : un process par flow. Un déploiement ne
+  recharge que son propre flow.
 
 ## 2026-12-17 — org 4 (recherche de marché) lue par l'API après la migration Iceberg
 
@@ -2024,18 +2025,24 @@ chargement d'O100 sont vérifiés. `GET /markets/bars` (O96) ne coupe plus l'API
 - **Symptôme** : 2 880 lignes par jour au lieu de 1 440, du 2009-04-20 au
   2009-05-09 et du 2009-06-08 au 2009-06-29. Les prix des deux copies sont égaux.
   Les trois autres séries n'ont aucun doublon.
-- **Cause** : non cherchée.
+- **Cause** : lue dans le code (2026-12-26), non prouvée sur le serveur. Avant D1333 (2026-12-17), une
+  exécution ajoutait jusqu'à 24 jours, une transaction par jour, et les marquait lus à sa fin. Arrêtée
+  avant la fin, elle laissait ses jours à relire. Les deux séries font 20 et 22 jours, moins qu'une
+  exécution entière.
 - **Effet** : une lecture directe de la Table compte ces minutes deux fois.
-- **Statut** : ouvert.
+- **Statut** : cause corrigée (`pipelines.md` D1535). Les 42 jours en double restent dans la Table de
+  l'org 4 : Shan décide de leur retrait.
 
 ### O103 — `histdata_m1` : novembre 2026 s'arrête au 13, mais compte comme lu
 
 - **Symptôme** : la dernière minute des 27 paires encore publiées est au
   2026-11-13. `histdata_m1_months` marque le mois `done`.
-- **Hypothèse, non prouvée** : le fichier de HistData était incomplet le
-  2026-12-18, jour de la lecture.
+- **Cause prouvée (2026-12-26)** : le fichier de HistData est incomplet, encore ce jour. Celui
+  d'EURUSD pour 2026-11 s'arrête au 13 novembre à 16:58 (14 363 lignes).
 - **Effet** : la fin de novembre manque sans doute jusqu'au fichier annuel.
-- **Statut** : ouvert.
+- **Correction proposée** : `again_days: 30` sur `histdata_m1_months`, pour relire un mois publié en
+  retard. Elle part avec celle d'O106.
+- **Statut** : ouvert, lié à O106.
 
 ### O104 — org 4 : des imports du pack `markets` n'ont jamais eu leur pipeline d'org
 2026-12-24, dev.pnex.io. Après la montée du pack `markets` en 1.26.0, `GET /pipelines` montre
@@ -2110,7 +2117,32 @@ Croissance du nombre d'opérations, lue dans l'historique git du spec :
   les heures comme celles de New York.
 - **Correction proposée** : à partir de 2019, ajouter une heure les jours où Londres a 4 heures d'avance
   sur New York, puis recharger. Le client Python corrige déjà à la lecture et détecte si c'est réparé.
-- **Statut** : ouvert.
+- **Confirmé à la source (2026-12-26)** : EURUSD 2026-03 ouvre à 16:00 les 8, 15 et 22 mars, à 17:00 le
+  29. Les fichiers de ticks ont le même défaut (EURUSD 2024-03), donc `histdata_quotes` aussi.
+- **Attention :** la Table écarte une ligne déjà vue par `[instrument, ts]`. Corriger la lecture sans
+  réparer les lignes présentes mêle des minutes justes et des minutes fausses.
+- **Statut** : ouvert. La correction et la réparation des données de l'org 4 partent ensemble, avec
+  l'accord de Shan.
+
+### O107 — Calendrier de la Fed : une réunion sans décision comptée comme décision, et une date retirée toujours servie
+- **Constat (2026-12-26)** : `fomc:2027-10-27` est une réunion de stratégie, sans décision (page de la Fed,
+  annonce du 12 novembre 2026). `fomc:2027-12-08` n'existe plus sur la page, mais reste dans la table.
+- **Effet** : un programme qui agit la veille d'une décision agirait pour rien ces jours-là.
+- **Correction proposée** : `packs/markets.yaml`, fonction `fomc_page`, ignorer les réunions marquées
+  « Strategy Meeting », puis supprimer ces deux lignes. Le code exact est dans
+  `../pnex-market-advisor-python/reports/release_dates.txt`, partie 7 (essayé hors de PNEX seulement).
+- **Statut** : corrigé dans le pack `markets` 1.27.0. `fomc_page` ignore les réunions de stratégie. Les
+  calendriers retirent une date que leur source retire (`pipelines.md` D1536).
+
+### O108 — Eurostat : le code `AP` est pris pour « tous les prix »
+- **Constat (2026-12-26)** : le réglage `markets.eurostat_series` demande `prc_hicp_minr.M.RCH_A.AP.EA` comme inflation
+  totale. La liste d'Eurostat dit `AP` = prix administrés et `TOTAL` = ensemble. `AP_X_NRG_FOOD` est à vérifier aussi.
+- **Effet** : l'inflation de la zone euro affichée serait celle des prix administrés.
+- **Correction proposée** : `packs/markets.yaml` et `packs/markets/pipelines/eurostat_series.yaml`, remplacer par `TOTAL`, puis recharger.
+- **Vérifié (2026-12-26)** : l'API d'Eurostat nomme `AP` « Administered prices » (5,2 % en novembre) et
+  `TOTAL` « Total » (3,7 %). `AP_X_NRG_FOOD` est faux aussi : le code juste est `TOT_X_NRG_FOOD`.
+- **Statut** : corrigé dans le pack `markets` 1.27.0. Une org qui a enregistré son propre réglage garde
+  ses anciens codes et doit les changer.
 
 ## 2026-12-26 — Imports d'avant les pipelines : la cause de O104
 

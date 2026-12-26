@@ -178,13 +178,18 @@ impl Sink for Memory {
         t: &pnex_core::pipeline::doc::TableTarget,
         files: Vec<Arc<Batches>>,
         _: &BTreeSet<String>,
+        _: &[String],
     ) -> Result<u64, Failure> {
         let n = files.iter().map(|f| f.rows).sum();
         self.0.entry(t.name.clone()).or_default().extend(files);
         Ok(n)
     }
 
-    async fn ranges(&mut self, rows: Vec<Map<String, Value>>) -> Result<u64, Failure> {
+    async fn ranges(
+        &mut self,
+        _: &pnex_core::pipeline::doc::RangesTarget,
+        rows: Vec<Map<String, Value>>,
+    ) -> Result<u64, Failure> {
         Ok(rows.len() as u64)
     }
 

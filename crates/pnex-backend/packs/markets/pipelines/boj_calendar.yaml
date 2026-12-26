@@ -26,7 +26,7 @@ steps:
           'central_bank_meeting' AS category,
           'https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm' AS source_url
         FROM meetings
-  - write: { from: ranges, time_ranges: {} }
+  - write: { from: ranges, time_ranges: { withdraw: "boj:" } }
 tests:
   - name: the decision day of each meeting of the year
     settings: { markets.calendars: "boj" }

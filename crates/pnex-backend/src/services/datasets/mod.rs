@@ -956,6 +956,8 @@ pub struct Read<'a> {
     pub pack_version: Option<&'a str>,
     /// The run that writes (D1229).
     pub run: Option<Uuid>,
+    /// The tracked items the rows come from (D1535).
+    pub items: &'a [String],
     /// The member who sent the file, when no pipeline writes.
     pub by: Option<i64>,
     /// The subscription of an outpost, with the start and the end of the step (Unix
@@ -1037,13 +1039,14 @@ async fn commit(
     };
     if let Some((pipeline, version)) = writer {
         tx.execute_raw(stmt(
-            "UPDATE dataset_transactions SET pipeline_ref = $2, pipeline_version = $3, run_id = $4 \
-             WHERE id = $1",
+            "UPDATE dataset_transactions SET pipeline_ref = $2, pipeline_version = $3, run_id = $4, \
+             items = NULLIF($5, '{}'::text[]) WHERE id = $1",
             vec![
                 transaction_id.into(),
                 pipeline.into(),
                 version.into(),
                 read.run.into(),
+                read.items.to_vec().into(),
             ],
         ))
         .await?;

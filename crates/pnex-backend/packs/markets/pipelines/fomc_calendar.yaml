@@ -140,7 +140,7 @@ steps:
         FROM (SELECT day, kind, '14:00' AS at FROM meetings
               UNION ALL SELECT split_part(entry, ' ', 1) AS day, split_part(entry, ' ', 3) AS kind,
                 split_part(entry, ' ', 2) AS at FROM history) AS d
-  - write: { from: ranges, time_ranges: {} }
+  - write: { from: ranges, time_ranges: { withdraw: "fomc:" } }
 tests:
   - name: the page's decision days and the history, at New York time
     settings: { markets.calendars: "fomc" }

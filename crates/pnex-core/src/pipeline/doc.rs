@@ -1135,10 +1135,15 @@ pub struct ProposalsTarget {
     pub confidence: Option<f64>,
 }
 
-/// The org's time ranges as a write target; nothing to set yet.
+/// The org's time ranges as a write target.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
-pub struct RangesTarget {}
+pub struct RangesTarget {
+    /// Prefix of the `external_id` of a calendar each run reads whole: a coming range the
+    /// source no longer names is deleted. Nothing is when the run brings no coming range.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub withdraw: Option<String>,
+}
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -2188,6 +2193,11 @@ fn step_violations(
                     at.to_string(),
                     "one_of:table,objects,time_ranges,proposals,media,ask,detections",
                 );
+            }
+            if let Some(p) = w.time_ranges.as_ref().and_then(|t| t.withdraw.as_ref()) {
+                if p.trim().is_empty() || p.len() > 100 {
+                    bad(format!("{at}.time_ranges.withdraw"), "invalid");
+                }
             }
             if let Some(m) = &w.media {
                 if !valid_name(&m.link_type) || !valid_name(&m.source) {

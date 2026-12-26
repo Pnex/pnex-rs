@@ -3000,7 +3000,7 @@ async fn gold_real_sources() {
             "source_contact": contact, "covered_tickers": "",
             "macro_series": "DFII10, T10YIE, DTWEXBGS, FEDFUNDS",
             "bis_series": "WS_CBPOL.D.US, WS_CBPOL.D.XM, WS_CBPOL.D.JP",
-            "cot_markets": "088691", "eurostat_series": "prc_hicp_minr.M.RCH_A.AP.EA",
+            "cot_markets": "088691", "eurostat_series": "prc_hicp_minr.M.RCH_A.TOTAL.EA",
             "calendars": "bls, fomc, ecb", "histdata_pairs": "XAUUSD", "histdata_from": "2025",
         }))
         .await;

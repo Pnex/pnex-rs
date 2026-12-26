@@ -773,6 +773,12 @@ Choix de Shan (2026-12-14), codé. Les pages d'un consommateur passent derrière
 ### D1335 — L'année en cours de HistData vient des fichiers mensuels
 Choix de Shan (2026-12-17). HistData publie le fichier d'une année après sa clôture. Il retire plus tard les fichiers mensuels de cette année. Le pipeline `histdata_m1_months` lit donc les mois clos des 12 derniers mois. Le pipeline `histdata_m1` lit toujours les années closes. Les deux écrivent dans `histdata_m1` avec `key: [instrument, ts]` : une bougie déjà présente n'est pas réécrite. Le fichier annuel ajoute seulement les bougies qui manquent.
 
+### D1535 — Un élément suivi n'entre qu'une fois dans une Table
+Codé (2026-12-26, O102). Une écriture et la marque « lu » de ses éléments sont deux transactions. Un serveur arrêté entre les deux faisait relire et ajouter les mêmes lignes. Une écriture garde donc les éléments qu'elle contient (`dataset_transactions.items`). L'exécution suivante reconnaît un élément déjà ajouté, le marque lu et n'ajoute rien. La règle vaut pour une Table sans `key`, `by` ni `replace`. Limite : un document qui ajoute le même élément à la même Table en deux étapes perd la seconde si le serveur s'arrête entre elles. Aucun pack livré ne le fait.
+
+### D1536 — Un calendrier retire les dates que sa source retire
+Codé (2026-12-26, O107). `write.time_ranges.withdraw` nomme un préfixe d'`external_id`. Après une lecture sans ligne refusée, les plages à venir de ce préfixe, écrites par un import et absentes de la source, sont supprimées. Une date passée reste. Si la source ne nomme aucune date à venir, rien n'est supprimé : la page a sans doute changé de forme. Les calendriers de la Fed, de la BCE, de la Banque d'Angleterre, de la Banque du Japon et du BLS l'emploient.
+
 ## 6. Interfaces
 
 ### 6.1 Document d'un pipeline du moteur
@@ -824,6 +830,7 @@ tests:
 | `write.table.checks` | Contrôles de D576 sur les lignes à écrire. Un contrôle en échec n'écrit rien (`pipeline-check-failed`). `max_drop_pct` exige `replace` |
 | `write.table.retain_days` | Jours de lecture d'une version remplacée par `as_of`, de 1 à 3 650. Le run écrit aussi le lignage des tables lues par ses étapes `sql` (D574) |
 | `write.table.once_per_run` | Un seul commit par exécution pour tous les éléments suivis (D1333). Interdit avec `replace` et `key` |
+| `write.time_ranges.withdraw` | Préfixe d'`external_id`. Une date à venir de ce préfixe que la source ne nomme plus est supprimée (D1536) |
 | `sql.columns` | Colonnes d'une table absente, lue vide |
 
 ### 6.2 Routes

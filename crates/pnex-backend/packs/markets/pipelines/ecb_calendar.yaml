@@ -25,7 +25,7 @@ steps:
           'central_bank_meeting' AS category,
           'https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html' AS source_url
         FROM meetings
-  - write: { from: ranges, time_ranges: {} }
+  - write: { from: ranges, time_ranges: { withdraw: "ecb:" } }
 tests:
   - name: only the decision day of a monetary policy meeting
     settings: { markets.calendars: "ecb" }

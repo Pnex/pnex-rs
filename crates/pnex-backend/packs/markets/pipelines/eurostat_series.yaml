@@ -30,11 +30,11 @@ steps:
   - write: { from: values, table: { name: eurostat_series, replace: true } }
 tests:
   - name: a monthly index
-    settings: { markets.eurostat_series: "prc_hicp_minr.M.RCH_A.AP.EA" }
+    settings: { markets.eurostat_series: "prc_hicp_minr.M.RCH_A.TOTAL.EA" }
     given:
-      "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/PRC_HICP_MINR/M.RCH_A.AP.EA?format=SDMX-CSV&startPeriod=2000": eurostat_hicp.csv
+      "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/PRC_HICP_MINR/M.RCH_A.TOTAL.EA?format=SDMX-CSV&startPeriod=2000": eurostat_hicp.csv
     expect:
       values:
         rows: 2
         contains:
-          - { queried: PRC_HICP_MINR.M.RCH_A.AP.EA, metric: PRC_HICP_MINR.M.RCH_A.AP.EA, end: "2026-02-01", value: "2.4" }
+          - { queried: PRC_HICP_MINR.M.RCH_A.TOTAL.EA, metric: PRC_HICP_MINR.M.RCH_A.TOTAL.EA, end: "2026-02-01", value: "2.4" }

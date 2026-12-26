@@ -726,6 +726,7 @@ impl DatasetSink<'_> {
         target: &pnex_core::pipeline::doc::TableTarget,
         files: Vec<Arc<Batches>>,
         read: &[String],
+        items: &[String],
     ) -> Result<Option<pnex_core::datasets::DatasetTransaction>, DatasetError> {
         let replace = target.replace;
         // An import's table feeds a sync written with its author's rights:
@@ -761,6 +762,7 @@ impl DatasetSink<'_> {
             key: self.own.is_none().then_some(self.pipeline),
             pack_version: self.pack_version,
             run: self.run,
+            items,
             by: None,
             step: None,
             found_step: None,
@@ -954,6 +956,7 @@ impl Sink for DatasetSink<'_> {
         target: &pnex_core::pipeline::doc::TableTarget,
         files: Vec<Arc<Batches>>,
         read: &std::collections::BTreeSet<String>,
+        items: &[String],
     ) -> Result<u64, Failure> {
         let table = target.name.as_str();
         let read: Vec<String> = read.iter().cloned().collect();
@@ -963,7 +966,7 @@ impl Sink for DatasetSink<'_> {
                 Some((t, turn)) if t == table => turn,
                 _ => table_turn(self.db, id).await?,
             };
-            let written = self.write_table(id, target, files, &read).await;
+            let written = self.write_table(id, target, files, &read, items).await;
             turn.release().await;
             written
         }
@@ -971,7 +974,36 @@ impl Sink for DatasetSink<'_> {
         self.table_written(table, out)
     }
 
-    async fn ranges(&mut self, rows: Vec<serde_json::Map<String, Value>>) -> Result<u64, Failure> {
+    async fn landed(&mut self, table: &str, item: &str) -> Result<bool, Failure> {
+        self.db
+            .query_one_raw(stmt(
+                "SELECT 1 AS one FROM dataset_transactions t JOIN datasets d ON d.id = t.dataset_id \
+                 WHERE d.org_id = $1 AND d.name = $2 AND t.state = 'committed' \
+                   AND t.items @> ARRAY[$3::text] AND t.pipeline_ref = $4 \
+                   AND t.run_id IS DISTINCT FROM $5 \
+                   AND t.committed_at > COALESCE((SELECT updated_at FROM pipeline_items \
+                     WHERE org_id = $1 AND pipeline = $6 AND item = $3), '-infinity') LIMIT 1",
+                vec![
+                    self.org.into(),
+                    table.into(),
+                    item.into(),
+                    self.own
+                        .map_or_else(|| self.pipeline.to_string(), |(id, _)| id.to_string())
+                        .into(),
+                    self.run.into(),
+                    self.pipeline.into(),
+                ],
+            ))
+            .await
+            .map(|r| r.is_some())
+            .map_err(|_| fail("storage", json!({ "table": table })))
+    }
+
+    async fn ranges(
+        &mut self,
+        target: &pnex_core::pipeline::doc::RangesTarget,
+        rows: Vec<serde_json::Map<String, Value>>,
+    ) -> Result<u64, Failure> {
         use crate::services::time_ranges::{self, import};
         let failed = || fail("storage", json!({ "what": "time_ranges" }));
         let scope = time_ranges::resolve_scope(self.db, self.org, "org", "")
@@ -1001,12 +1033,23 @@ impl Sink for DatasetSink<'_> {
                     },
                 }
             })
+            .collect::<Vec<_>>();
+        let named: Vec<String> = rows
+            .iter()
+            .filter_map(|r| r.input.external_id.clone())
             .collect();
         let out = import::run(self.db, self.org, &scope, rows)
             .await
             .map_err(|_| failed())?;
         if out.rejected > 0 {
             tracing::info!(org = self.org, rejected = out.rejected, errors = ?out.errors, "pipeline time ranges refused");
+        } else if let Some(prefix) = &target.withdraw {
+            let gone = import::withdraw(self.db, self.org, &scope, prefix, named)
+                .await
+                .map_err(|_| failed())?;
+            if gone > 0 {
+                tracing::info!(org = self.org, %prefix, gone, "time ranges their source withdrew");
+            }
         }
         Ok(u64::from(out.created + out.updated))
     }

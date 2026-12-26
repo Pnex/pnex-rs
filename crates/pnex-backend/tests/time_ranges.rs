@@ -560,6 +560,48 @@ async fn range_upsert_deploy_needs_a_stream_of_the_org() {
     .await;
 }
 
+/// A calendar read whole deletes the coming dates its source no longer names, and only them.
+#[tokio::test]
+#[serial]
+async fn a_withdrawn_date_leaves_the_calendar() {
+    use pnex_backend::services::time_ranges::{import, resolve_scope};
+    with_app(|server, env| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let scope = resolve_scope(&env.db, org, "org", "").await.unwrap();
+        let row = |id: &str, start: &str| import::Row {
+            line: 1,
+            input: pnex_core::time_range::TimeRangeInput {
+                external_id: Some(id.into()),
+                label: Some(id.into()),
+                planned_start: Some(start.into()),
+                planned_end: Some(start.replace("T10", "T11")),
+                ..Default::default()
+            },
+        };
+        let (past, coming) = ("2020-01-01T10:00:00Z", "2099-01-01T10:00:00Z");
+        let rows = vec![
+            row("fomc:past", past),
+            row("fomc:kept", coming),
+            row("fomc:gone", coming),
+            row("ecb:other", coming),
+        ];
+        let out = import::run(&env.db, org, &scope, rows).await.unwrap();
+        assert_eq!((out.created, out.rejected), (4, 0), "{:?}", out.errors);
+        let withdraw = |named: &[&str]| {
+            let named = named.iter().map(|n| n.to_string()).collect();
+            import::withdraw(&env.db, org, &scope, "fomc:", named)
+        };
+        // No coming date read: the page lost them, the calendar stays.
+        assert_eq!(withdraw(&["fomc:past"]).await.unwrap(), 0);
+        assert_eq!(withdraw(&["fomc:kept"]).await.unwrap(), 1);
+        let path = "/api/v1/time-ranges?scope_kind=org&limit=50";
+        let (_, page) = call(&server, "GET", path, &env.alice, org, None).await;
+        assert_eq!(page["count"], 3, "{page}");
+        assert!(!page.to_string().contains("fomc:gone"), "{page}");
+    })
+    .await;
+}
+
 /// `POST /api/v1/telemetry/aggregate/query` (D182) without O2: bucket shapes,
 /// planned / actual basis, the org's ranges only, 400 on invalid input.
 #[tokio::test]

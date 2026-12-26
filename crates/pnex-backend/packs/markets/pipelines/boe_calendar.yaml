@@ -25,7 +25,7 @@ steps:
           'central_bank_meeting' AS category,
           'https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates' AS source_url
         FROM meetings
-  - write: { from: ranges, time_ranges: {} }
+  - write: { from: ranges, time_ranges: { withdraw: "boe:" } }
 tests:
   - name: the decision day of each meeting of the year
     settings: { markets.calendars: "boe" }
