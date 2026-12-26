@@ -2111,3 +2111,21 @@ Croissance du nombre d'opérations, lue dans l'historique git du spec :
 - **Correction proposée** : à partir de 2019, ajouter une heure les jours où Londres a 4 heures d'avance
   sur New York, puis recharger. Le client Python corrige déjà à la lecture et détecte si c'est réparé.
 - **Statut** : ouvert.
+
+## 2026-12-26 — Imports d'avant les pipelines : la cause de O104
+
+### O109 — 41 imports de pack d'une forme abandonnée bloquent leurs pipelines
+
+2026-12-26, dev.pnex.io. La conversion au démarrage écrit 41 fois « import mapping unreadable: not converted ». Lecture de `object_imports` en base :
+
+| Org | Imports | Packs |
+|---|---|---|
+| 1 | 9 | `companies_fr`, `quali_watch`, `prospecting_b2b_fr` |
+| 2 | 8 | `companies_fr`, `quali_watch` |
+| 4 | 24 | `markets`, `world_events` |
+
+- **Cause** : chaque mapping a la forme de l'importeur d'avant les pipelines (`shape:`, `per_object:`, `keyed_source:`, `contact_setting:`). `Mapping` refuse les champs inconnus, donc la conversion ne lit pas la ligne. La ligne reste, et `install_copies` saute l'import du pack (`held`). Aucune de ces orgs n'a le pipeline du pack. C'est la cause de O104.
+- **Choix de Shan** : repartir du système actuel. Ces imports ne se convertissent pas. Les pipelines des packs les remplacent.
+- **Correction** : la conversion supprime une ligne illisible, avec ses runs, ses builds et ses étapes. Ensuite, si l'org a le pack installé, `install_copies` crée la copie du pack, avec la récurrence du pack. La table vide disparaît, comme avec la migration 000173. Test : `an_import_of_an_old_shape_gives_way_to_the_pack_copy` (`dataset_sync`).
+- **Effet attendu au déploiement** : les orgs 1, 2 et 4 reçoivent les pipelines de leurs packs. Ceux qui ont une récurrence collectent de nouveau. Dans l'org 4, `market_sec_companies` et `market_edgar_filings` écrivent les mêmes Tables que « Companies followed (SEC) » et « Filings (SEC EDGAR) ». Shan accepte qu'elles cassent. Elles sont à retirer.
+- **Statut** : corrigé, à vérifier sur dev après le déploiement.

@@ -33,15 +33,84 @@ pub async fn run(db: &DatabaseConnection, store: Option<&S3Store>) -> Result<usi
     .await?;
     let packs = super::super::packs::shipped();
     let mut done = 0;
+    let mut dropped = Vec::new();
     for row in &rows {
         match one(db, store, &packs, &rows, row).await {
-            Ok(true) => done += 1,
-            Ok(false) => {}
+            Ok(Outcome::Converted) => done += 1,
+            Ok(Outcome::Dropped) => dropped.push(row),
+            Ok(Outcome::Left) => {}
             Err(e) => tracing::warn!(org = row.org_id, import = %row.id, error = %e,
                 "import not converted into a pipeline"),
         }
     }
+    drop_if_empty(db).await?;
+    // A pack's import dropped for its old shape: the installed pack's copy replaces it.
+    for row in dropped {
+        let Some(pack) = row
+            .pack_key
+            .as_deref()
+            .and_then(|k| packs.iter().find(|p| p.key == k))
+        else {
+            continue;
+        };
+        if installed(db, row.org_id, &pack.key).await? {
+            super::install_copies(db, row.org_id, pack, &[]).await?;
+        }
+    }
     Ok(done)
+}
+
+/// What the conversion did with one import.
+enum Outcome {
+    Converted,
+    /// Its mapping has a shape no release reads any more: it went with nothing in its place.
+    Dropped,
+    Left,
+}
+
+/// Whether `org_id` has the pack `key` installed.
+async fn installed(db: &DatabaseConnection, org_id: i64, key: &str) -> Result<bool> {
+    Ok(db
+        .query_one_raw(stmt(
+            "SELECT 1 AS one FROM packs WHERE org_id = $1 AND key = $2",
+            vec![org_id.into(), key.into()],
+        ))
+        .await?
+        .is_some())
+}
+
+/// Drops the tables of imports once empty, as migration 000173 does for a base converted
+/// before it ran.
+async fn drop_if_empty(db: &DatabaseConnection) -> Result<()> {
+    db.execute_unprepared(
+        "DO $$ BEGIN \
+           IF to_regclass('object_imports') IS NOT NULL \
+              AND NOT EXISTS (SELECT 1 FROM object_imports) THEN \
+             DROP TABLE object_import_runs; \
+             DROP TABLE object_imports CASCADE; \
+           END IF; \
+         END $$;",
+    )
+    .await?;
+    Ok(())
+}
+
+/// Removes the import `id` and what only an import used: its runs, its builds, its steps.
+async fn release<C: ConnectionTrait>(tx: &C, org_id: i64, id: Uuid) -> Result<()> {
+    for sql in [
+        "UPDATE datasets SET import_id = NULL WHERE import_id = $1",
+        "DELETE FROM data_builds WHERE target_kind = 'import' AND target_id = $1",
+        "DELETE FROM object_import_runs WHERE import_id = $1",
+        "DELETE FROM object_imports WHERE id = $1",
+    ] {
+        tx.execute_raw(stmt(sql, vec![id.into()])).await?;
+    }
+    tx.execute_raw(stmt(
+        "DELETE FROM ingest_steps WHERE org_id = $1 AND node_id = $2",
+        vec![org_id.into(), format!("import:{id}").into()],
+    ))
+    .await?;
+    Ok(())
 }
 
 /// Whether the table of imports is still there.
@@ -129,10 +198,16 @@ async fn one(
     packs: &[Pack],
     all: &[ImportRow],
     row: &ImportRow,
-) -> Result<bool> {
+) -> Result<Outcome> {
     let Some((mut doc, theirs)) = document(packs, all, row) else {
-        tracing::warn!(org = row.org_id, import = %row.id, "import mapping unreadable: not converted");
-        return Ok(false);
+        // Written by the importer before pipelines (O104): nothing reads it, a pack's copy
+        // or the org's own pipeline takes its place.
+        let tx = db.begin().await?;
+        release(&tx, row.org_id, row.id).await?;
+        tx.commit().await?;
+        tracing::warn!(org = row.org_id, import = %row.id, name = %row.name,
+            "import mapping of an old shape: dropped, not converted");
+        return Ok(Outcome::Dropped);
     };
     // A Table import reads the Table it names by id.
     let dataset = match row.source() {
@@ -152,7 +227,7 @@ async fn one(
             .and_then(|r| r.try_get("", "name").ok());
         let Some(name) = name else {
             tracing::warn!(org = row.org_id, import = %row.id, "its Table is gone: not converted");
-            return Ok(false);
+            return Ok(Outcome::Left);
         };
         for s in &mut doc.steps {
             if let Step::Sql(q) = s {
@@ -184,7 +259,7 @@ async fn one(
         .await?
         .is_none()
     {
-        return Ok(false);
+        return Ok(Outcome::Left);
     }
     let taken = tx
         .query_one_raw(stmt(
@@ -244,19 +319,7 @@ async fn one(
         ))
         .await?;
     }
-    for sql in [
-        "UPDATE datasets SET import_id = NULL WHERE import_id = $1",
-        "DELETE FROM data_builds WHERE target_kind = 'import' AND target_id = $1",
-        "DELETE FROM object_import_runs WHERE import_id = $1",
-        "DELETE FROM object_imports WHERE id = $1",
-    ] {
-        tx.execute_raw(stmt(sql, vec![row.id.into()])).await?;
-    }
-    tx.execute_raw(stmt(
-        "DELETE FROM ingest_steps WHERE org_id = $1 AND node_id = $2",
-        vec![row.org_id.into(), format!("import:{}", row.id).into()],
-    ))
-    .await?;
+    release(&tx, row.org_id, row.id).await?;
     tx.commit().await?;
     if let Some((step, mapping, base, skipped)) = seeded {
         let w = RowsWriter {
@@ -271,7 +334,7 @@ async fn one(
         };
         keep_base(db, &w, &mapping, &base, skipped).await?;
     }
-    Ok(true)
+    Ok(Outcome::Converted)
 }
 
 /// The base of the pipeline `id` from the import's last applied run on

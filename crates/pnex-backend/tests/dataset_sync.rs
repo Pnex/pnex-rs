@@ -1069,6 +1069,79 @@ async fn imports_once_dropped_leave_nothing_to_convert() {
     .await;
 }
 
+/// O104: an import of a pack written before pipelines (`shape:`, `per_object:`) has a mapping
+/// no release reads. The boot conversion drops it, then the installed pack's copy appears.
+#[tokio::test]
+#[serial]
+async fn an_import_of_an_old_shape_gives_way_to_the_pack_copy() {
+    with_app(|server, alice, ctx| async move {
+        let db = &ctx.db;
+        let org = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", format!("Bearer {alice}"))
+            .await
+            .json::<Value>()["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api/v1/ontology/packs/consumer_prices/install",
+                None,
+            )
+            .await;
+        assert_eq!(s, 200, "{e}");
+        let name = "Product prices (Open Prices)";
+        // The org installed the pack before D1050: it holds the import, not the pipeline.
+        sql(
+            db,
+            &format!("DELETE FROM pipelines WHERE org_id = {org} AND name = '{name}'"),
+        )
+        .await;
+        db.execute_unprepared(&format!(
+            "CREATE TABLE object_imports (id uuid PRIMARY KEY, org_id bigint NOT NULL, \
+               name varchar(255) NOT NULL, mapping_yaml text NOT NULL, pack_key varchar(64), \
+               source varchar(8) NOT NULL DEFAULT 'api', source_url text, \
+               mode varchar(12) NOT NULL DEFAULT 'incremental', recurrence jsonb, \
+               next_run_at timestamptz, version integer NOT NULL DEFAULT 1, created_by bigint, \
+               pack_written jsonb); \
+             CREATE TABLE object_import_runs (id uuid PRIMARY KEY, import_id uuid NOT NULL); \
+             INSERT INTO object_imports (id, org_id, name, mapping_yaml, pack_key) VALUES \
+               (gen_random_uuid(), {org}, '{name}', \
+                'key: open_prices\nshape: daily_prices\nper_object: {{type: product}}\n', \
+                'consumer_prices');"
+        ))
+        .await
+        .unwrap();
+        let store = pnex_backend::services::datasets::store_of(&ctx.config).unwrap();
+        let n = pnex_backend::services::ontology::imports::migrate_to_pipelines(db, Some(&store))
+            .await
+            .unwrap();
+        assert_eq!(n, 0, "an old shape is not converted");
+        let gone = sql(db, "SELECT to_regclass('object_imports') IS NULL AS gone").await;
+        assert!(
+            gone[0].try_get::<bool>("", "gone").unwrap(),
+            "the emptied table goes"
+        );
+        let copy = sql(
+            db,
+            &format!("SELECT pack FROM pipelines WHERE org_id = {org} AND name = '{name}'"),
+        )
+        .await;
+        assert_eq!(copy.len(), 1, "the pack's copy replaces the import");
+        assert_eq!(
+            copy[0].try_get::<String>("", "pack").unwrap(),
+            "consumer_prices"
+        );
+    })
+    .await;
+}
+
 /// D1452: on a `person_wins` field, a person's edit holds and the new value of the source
 /// waits as a proposal. A value nobody edited follows the source.
 #[tokio::test]
