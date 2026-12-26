@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Statut** | Vue de pilotage, revue le 2026-12-23. Les docs de domaine font foi pour le détail. |
-| **Numérotation** | Entrées **P0.1…P2.64** (§2), registre des décisions produit **#1…#33** (§4). Le code et les docs citent ces numéros. |
+| **Numérotation** | Entrées **P0.1…P2.65** (§2), registre des décisions produit **#1…#33** (§4). Le code et les docs citent ces numéros. |
 
 ## Résumé
 
@@ -121,6 +121,7 @@ OP10 dépend aussi d'OP9, livré.
 | Vision | Caméra (D73–D86), Studio M1–M5 (D192–D210). | `vision.md` §7 | Essais caméra réelle, INT8 sur le serveur de référence, anomalie multi-séries | P2.3, P2.8, P2.15 |
 | Géo | Phase F et phase A livrées. | `geo-layers.md` §7 | Phases B–E, nœuds `geo_geocode` et `geo_route` | P2.16 |
 | Pages | L1, cœur de L2, PDF. | `pages.md` §7 | L3 → L7 | P2.17 |
+| Fichiers bureautiques | PRD proposé (D1540–D1549), rien de codé. | `office-files.md` §7 | OF0 : banc de fidélité sur de vrais fichiers, puis Excel | P2.65 |
 | Recherche documentaire | P1 codée. | `doc-search.md` §7 | P2 (pgvector) → P5 | P2.18 |
 | Dossiers | C0–C7, espace de travail, argent, chaînes causales. | `cases.md` §7 | Enquête média, navigation et argent | P2.19 |
 | Création assistée | D225–D237, C1 livré. | `assisted-creation.md` | C2 → C7 | P2.22 |
@@ -231,6 +232,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.62 | Automatisation d'entreprise (D1411–D1436) | En cours (BA-L4) | `business-automation.md` |
 | P2.63 | Ontologie complète (D1437–D1452) | En cours (ON5) | `ontology-evolution.md` §12 |
 | P2.64 | Règles de détection Sigma (D1453–D1477) | Codé, validations V1 à V8 à faire | `detection-rules.md` |
+| P2.65 | Fichiers bureautiques (D1540–D1549) | Proposé | `office-files.md` §7 |
 
 **P3 — Horizons.** Rien n'y est engagé. Chaque entrée demande une décision explicite :
 

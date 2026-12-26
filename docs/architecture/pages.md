@@ -10,7 +10,7 @@
 
 Une page est un document de l'org que plusieurs membres éditent en même temps. Elle remplace le Word de procédure, l'Excel de relevé et le compte rendu avec captures figées. Un bloc vivant affiche un calcul sur les données, refait à chaque lecture avec les droits du lecteur. Une version nommée fige la page, et l'export PDF part de cette version. Un flow peut aussi écrire une page et l'envoyer en PDF.
 
-Hors périmètre : la parité avec un traitement de texte ou un tableur, le code exécutable dans une page, le HTML brut, la publication sur le web public, la mise en page `.docx` fidèle.
+Hors périmètre : la parité avec un traitement de texte ou un tableur, le code exécutable dans une page, le HTML brut, la publication sur le web public, la mise en page `.docx` fidèle. L'édition des fichiers `.xlsx`, `.docx` et `.pptx` est dans `office-files.md` (D1540).
 
 ## 2. Concepts
 
