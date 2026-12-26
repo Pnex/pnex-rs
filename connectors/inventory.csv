@@ -689,7 +689,7 @@ Gorgias,activepieces airbyte,,,,,,,,,,,absent
 Gotify,activepieces n8n,official,https://raw.githubusercontent.com/gotify/server/master/docs/spec.json,1/1,43,38,0,answer:not_json=2 body:form=3,basic + header key + query key,,gotify/server,verified
 gov.bc.ca,apis.guru,apis.guru,https://github.com/APIs-guru/openapi-directory/tree/main/APIs/gov.bc.ca,9/9,143,143,0,,header key + oauth2 user + undeclared,,,generated
 Gptzero Detect Ai,activepieces,,,,,,,,,,,absent
-Grafana,airbyte n8n,official,https://raw.githubusercontent.com/grafana/grafana/main/public/openapi3.json,1/1,318,312,0,answer:not_json=6,basic + header key,,grafana/grafana,generated
+Grafana,airbyte n8n,official,https://raw.githubusercontent.com/grafana/grafana/main/public/openapi3.json,1/1,318,312,0,answer:not_json=6,basic + header key,,grafana/grafana,verified
 Granola,activepieces airbyte,,,,,,,,,,,absent
 graphhopper.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/graphhopper.com/1.0.0/openapi.yaml,1/1,16,16,0,,query key,key_in_url,,generated
 Gravityforms,activepieces,,,,,,,,,,,absent
@@ -968,7 +968,7 @@ medcorder.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/medcorder.com/1
 Medium,apis.guru n8n,apis.guru,https://api.apis.guru/v2/specs/medium.com/1.0/openapi.yaml,1/1,32,27,0,path=5,header key,,,generated
 Medullar,activepieces,,,,,,,,,,,absent
 Meetgeek Ai,activepieces,,,,,,,,,,,absent
-Meilisearch,apis.guru,official,https://raw.githubusercontent.com/meilisearch/open-api/main/open-api.json,1/1,113,105,2,answer:not_json=1 body:other=6 query=1,bearer,,getmeili/meilisearch,generated
+Meilisearch,apis.guru,official,https://raw.githubusercontent.com/meilisearch/open-api/main/open-api.json,1/1,113,105,2,answer:not_json=1 body:other=6 query=1,bearer,,getmeili/meilisearch,verified
 Meistertask,activepieces,,,,,,,,,,,absent
 Mem,activepieces,,,,,,,,,,,absent
 Mempool Space,activepieces,,,,,,,,,,,absent
@@ -1723,7 +1723,7 @@ victorops.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/victorops.com/0
 Videoask,activepieces,,,,,,,,,,,absent
 Vidlab7,activepieces,,,,,,,,,,,absent
 Vidnoz,activepieces,,,,,,,,,,,absent
-Vikunja,,official,https://try.vikunja.io/api/v1/docs.json,1/1,172,158,0,answer:not_json=5 body:form=9,basic + header key,,vikunja/vikunja,generated
+Vikunja,,official,https://try.vikunja.io/api/v1/docs.json,1/1,172,158,0,answer:not_json=5 body:form=9,basic + header key,,vikunja/vikunja,verified
 Village,activepieces,,,,,,,,,,,absent
 Vimeo,activepieces apis.guru,apis.guru,https://api.apis.guru/v2/specs/vimeo.com/3.4/openapi.yaml,1/1,326,326,0,,bearer + oauth2 client,,,generated
 visagecloud.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/visagecloud.com/1.1/swagger.yaml,1/1,52,47,0,answer:not_json=2 body:form=3,undeclared,,,generated

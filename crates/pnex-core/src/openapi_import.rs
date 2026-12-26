@@ -565,8 +565,11 @@ impl<'a> Spec<'a> {
 
     fn param(&self, p: &Value, schema: &Value, required: bool) -> NamedParam {
         let text = p["description"].as_str().or(schema["description"].as_str());
+        // A value the server defaults may be left out, even if the spec says required: sent,
+        // Meilisearch's `csvDelimiter` refuses a JSON body.
+        let defaulted = schema.get("default").is_some_and(|d| !d.is_null());
         NamedParam {
-            optional: !required,
+            optional: !required || defaulted,
             description: short(text.unwrap_or(""), 300),
             ..scalar(schema)
         }

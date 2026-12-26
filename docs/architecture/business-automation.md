@@ -472,7 +472,7 @@ spec:
 | BA-L5 | **Codé** (2026-12-20), avant BA-L2 au choix de Shan : vue processus, manifeste `Process`, délai par état (D1480–D1482), puis rappel d'un retard et objets d'un état en un clic (D1483, 2026-12-21) | BA-L1 |
 | BA-L6 | **Codé** (2026-12-25) : P1 à P3 de `hub.md` : format `kit.yaml` + manifestes (D1514), `pnex kit new`, `export`, `check`, `test` (D1525), `publish`, `install`, dépôt `Pnex/hub` (D1516), page « Kits » et source du hub (D1517–D1520). Ontologie commune selon la règle des trois kits (D1515). La suite est P4 et P5 de `hub.md` | BA-L3 |
 | BA-L7 | **Codé** (2026-12-24) : un outil MCP par flow exposé, attente du mode `auto`, jeu `?set=flows` (choix de Shan, 2026-12-24) | BA-L4 |
-| BA-L8 | **En cours** (2026-12-26) : Gotify et Forgejo sont `verified` (`connector-catalog.md` §3.5). Suivent les autres services auto-hébergeables, puis les outils courants (§3.8) | — |
+| BA-L8 | **En cours** (2026-12-26) : Gotify, Forgejo, Grafana, Vikunja et Meilisearch sont `verified` (`connector-catalog.md` §3.5). Qdrant attend D1286. Suivent la seconde vague des services auto-hébergeables, puis les outils courants (§3.8) | — |
 | BA-L9 | SAML, SCIM, export d'audit | — |
 | BA-L10 | « Décris ta tâche » | BA-L6 |
 
