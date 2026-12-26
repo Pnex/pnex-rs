@@ -18,7 +18,12 @@ pub struct Model {
     pub description: Option<String>,
     pub mode: String,
     #[sea_orm(unique)]
-    pub share_token: Option<String>,
+    pub share_sha256: Option<String>,
+    #[sea_orm(column_type = "VarBinary(StringLen::None)", nullable)]
+    pub share_ciphertext: Option<Vec<u8>>,
+    #[sea_orm(column_type = "VarBinary(StringLen::None)", nullable)]
+    pub share_nonce: Option<Vec<u8>>,
+    pub share_dek_id: Option<Uuid>,
     pub created_at: DateTimeWithTimeZone,
     pub updated_at: DateTimeWithTimeZone,
     pub published_version_id: Option<Uuid>,

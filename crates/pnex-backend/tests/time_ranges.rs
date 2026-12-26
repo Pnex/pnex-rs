@@ -18,6 +18,7 @@ const TOKEN: &str = "tok-time-ranges";
 struct Env {
     alice: String,
     bob: String,
+    db: sea_orm::DatabaseConnection,
 }
 
 async fn with_app<F, Fut>(f: F)
@@ -37,25 +38,24 @@ where
         )
     };
     let config: RequestConfig = RequestConfigBuilder::new().build();
-    let env = Env {
-        alice: common::valid_token(
-            &base,
-            "00000000-0000-0000-0000-00000000000a",
-            "alice",
-            "alice@example.com",
-        ),
-        bob: common::valid_token(
-            &base,
-            "00000000-0000-0000-0000-00000000000b",
-            "bob",
-            "bob@example.com",
-        ),
-    };
+    let alice = common::valid_token(
+        &base,
+        "00000000-0000-0000-0000-00000000000a",
+        "alice",
+        "alice@example.com",
+    );
+    let bob = common::valid_token(
+        &base,
+        "00000000-0000-0000-0000-00000000000b",
+        "bob",
+        "bob@example.com",
+    );
     loco_rs::testing::request::request_with_config::<App, _, _>(
         config,
         move |server, ctx| async move {
             common::seed_catalogue(&ctx.db).await;
-            f(server, env).await;
+            let db = ctx.db.clone();
+            f(server, Env { alice, bob, db }).await;
         },
     )
     .await;
@@ -421,13 +421,22 @@ async fn internal_endpoint_needs_the_token_and_the_org() {
         let org_b = personal_org(&server, &env.bob).await;
         let s = stream(&server, &env.alice, org_a, "Inter").await;
         let s_b = stream(&server, &env.bob, org_b, "Bob").await;
-        let dbg = json!({ "nodes": [{ "id": "d", "kind": "debug" }] });
-        let flow_a = flow(&server, &env.alice, org_a, dbg.clone()).await;
-        let flow_b = flow(&server, &env.bob, org_b, dbg).await;
-        let body = |org: i64, flow: i64, scope: &str, origin: &str| {
+        let graph = |scope: &str, origin: &str| {
+            json!({ "nodes": [
+                { "id": "r", "kind": "range_upsert",
+                  "config": { "scope_kind": "stream", "scope_id": scope, "origin": origin } },
+                { "id": "d", "kind": "debug" }
+            ]})
+        };
+        let flow_a = flow(&server, &env.alice, org_a, graph(&s, "detected")).await;
+        let flow_b = flow(&server, &env.bob, org_b, graph(&s_b, "detected")).await;
+        // Its node names the stream of another org.
+        let astray = flow(&server, &env.alice, org_a, graph(&s_b, "detected")).await;
+        let body = |org: i64, flow: i64, version: i64, node: &str| {
             json!({
-                "org_id": org, "flow_id": flow, "version": 3, "node_id": "r",
-                "scope_kind": "stream", "scope_id": scope, "origin": origin,
+                "org_id": org, "flow_id": flow, "version": version, "node_id": node,
+                // Ignored: the scope and the origin are the deployed node's (SEC-95).
+                "scope_kind": "stream", "scope_id": s_b, "origin": "manual",
                 "range": {
                     "external_id": "ann-1", "label": "Le journal",
                     "actual_start": "2026-10-12T07:00:20+02:00",
@@ -450,38 +459,45 @@ async fn internal_endpoint_needs_the_token_and_the_org() {
             }
         };
 
-        assert_eq!(post(None, body(org_a, flow_a, &s, "detected")).await.0, 401);
+        let refused = |e: &Value| e["code"] == "flow-node-not-deployed";
+        // Saved but never deployed.
+        let (st, e) = post(Some(TOKEN), body(org_a, flow_a, 1, "r")).await;
+        assert!(st == 403 && refused(&e), "{st} {e}");
+        sea_orm::ConnectionTrait::execute_unprepared(
+            &env.db,
+            "UPDATE flows SET status = 'deployed', deployed_version_id = \
+               (SELECT id FROM flow_versions WHERE flow_id = flows.id)",
+        )
+        .await
+        .unwrap();
+
+        assert_eq!(post(None, body(org_a, flow_a, 1, "r")).await.0, 401);
         assert_eq!(
-            post(Some("wrong"), body(org_a, flow_a, &s, "detected"))
-                .await
-                .0,
+            post(Some("wrong"), body(org_a, flow_a, 1, "r")).await.0,
             401
         );
-        // Foreign scope: bob's stream with alice's org, alice's stream with bob's org.
-        let (st, e) = post(Some(TOKEN), body(org_a, flow_a, &s_b, "detected")).await;
-        assert_eq!(st, 404, "{e}");
-        assert_eq!(e["code"], "time-range-scope-unknown");
-        let (st, e) = post(Some(TOKEN), body(org_b, flow_b, &s, "detected")).await;
-        assert_eq!(st, 404, "{e}");
-        assert_eq!(e["code"], "time-range-scope-unknown");
-        // A flow of another org cannot sign the provenance.
-        let (st, _) = post(Some(TOKEN), body(org_a, flow_b, &s, "detected")).await;
-        assert_eq!(st, 404);
-        // Origins of the UI are refused.
-        let (st, _) = post(Some(TOKEN), body(org_a, flow_a, &s, "manual")).await;
-        assert_eq!(st, 400);
-        // The node id goes into the provenance: empty or free text is refused.
-        for bad in ["", "a b", "x:y", &"n".repeat(65)] {
-            let mut b = body(org_a, flow_a, &s, "detected");
-            b["node_id"] = json!(bad);
-            let (st, e) = post(Some(TOKEN), b).await;
-            assert_eq!((st, e["node_id"].as_str()), (400, Some("invalid")), "{bad}");
+        // A flow of another org, another version, a node of another kind or none: none of
+        // them signs the provenance.
+        for (flow, version, node) in [
+            (flow_b, 1, "r"),
+            (flow_a, 3, "r"),
+            (flow_a, 1, "d"),
+            (flow_a, 1, "x:y"),
+        ] {
+            let (st, e) = post(Some(TOKEN), body(org_a, flow, version, node)).await;
+            assert!(
+                st == 403 && refused(&e),
+                "{flow} {version} {node}: {st} {e}"
+            );
         }
+        let (st, e) = post(Some(TOKEN), body(org_a, astray, 1, "r")).await;
+        assert_eq!(st, 404, "{e}");
+        assert_eq!(e["code"], "time-range-scope-unknown");
 
-        let (st, ack) = post(Some(TOKEN), body(org_a, flow_a, &s, "detected")).await;
+        let (st, ack) = post(Some(TOKEN), body(org_a, flow_a, 1, "r")).await;
         assert_eq!(st, 200, "{ack}");
         assert_eq!(ack["created"], true);
-        let (st, again) = post(Some(TOKEN), body(org_a, flow_a, &s, "detected")).await;
+        let (st, again) = post(Some(TOKEN), body(org_a, flow_a, 1, "r")).await;
         assert_eq!(st, 200);
         assert_eq!(again["created"], false);
         assert_eq!(again["id"], ack["id"]);
@@ -490,8 +506,8 @@ async fn internal_endpoint_needs_the_token_and_the_org() {
         assert_eq!(page["count"], 1, "{page}");
         let r = &page["results"][0];
         assert_eq!(r["origin"], "detected");
-        assert_eq!(r["source_ref"], format!("flow:{flow_a}@3:r"));
-        // The payload's scope is ignored: the range is the node's stream's.
+        assert_eq!(r["source_ref"], format!("flow:{flow_a}@1:r"));
+        // The request's scope is ignored: the range is the node's stream's.
         assert_eq!(r["scope_kind"], "stream");
         assert_eq!(r["scope_id"], s);
     })

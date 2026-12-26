@@ -43715,6 +43715,7 @@
             "type": "boolean"
           },
           "share_token": {
+            "description": "Share secret, only returned to writers.",
             "type": [
               "string",
               "null"
@@ -43965,13 +43966,6 @@
           },
           "share_enabled": {
             "type": "boolean"
-          },
-          "share_token": {
-            "description": "Share secret, only returned to writers.",
-            "type": [
-              "string",
-              "null"
-            ]
           },
           "updated_at": {
             "format": "date-time",
@@ -51445,7 +51439,7 @@
     },
     "/api/v1/analysis/queries/{id}": {
       "get": {
-        "description": "The state of one of the caller's queries; once `done`, its columns and first rows as text (`truncated` when there were more), once `failed`, its code: `analysis-sql-invalid` (args `reason`), `analysis-table-unknown` (args `table`), `marking-required` (args `table`), `analysis-timeout`, `analysis-result-too-large`, `pipeline-memory-exceeded`. The run of a notebook cell has its results in `outputs`, and may also fail with `notebook-plan-invalid` (args `reason`, `output`) or `dataset-version-purged`. Kept a day. Requires `analysis:run`.",
+        "description": "The state of one of the caller's queries; once `done`, its columns and first rows as text (`truncated` when there were more), once `failed`, its code: `analysis-sql-invalid` (args `reason`), `analysis-table-unknown` (args `table`), `marking-required` (args `table`), `analysis-timeout`, `analysis-result-too-large`, `pipeline-memory-exceeded`. The run of a notebook cell has its results in `outputs`, and may also fail with `notebook-plan-invalid` (args `reason`, `output`) or `dataset-version-purged`. Kept a day, and refused with `marking-required` once the caller lost a clearance it was read with. Requires `analysis:run`.",
         "operationId": "analysis_queries_get",
         "parameters": [
           {
@@ -51498,7 +51492,7 @@
                 }
               }
             },
-            "description": "`access-denied` · `access-denied` (`args.permission` = `analysis:run`): the caller's role does not grant it"
+            "description": "`access-denied` or `marking-required` (args `table`) · `access-denied` (`args.permission` = `analysis:run`): the caller's role does not grant it"
           },
           "404": {
             "content": {
@@ -110369,7 +110363,7 @@
                 }
               }
             },
-            "description": "`ontology-path-incomplete`: the search stopped at its cap before finding a path"
+            "description": "`ontology-path-incomplete`: the search stopped at its cap before finding a path; `server-busy`: too many searches at once, retry"
           }
         },
         "security": [
@@ -128924,7 +128918,7 @@
     },
     "/api/v1/tours": {
       "get": {
-        "description": "Studio 3D tours, paginated (`limit`/`offset`), newest first, with latest and published version numbers. Filters: `search`, `mode`, `label`. `share_token` is only returned to writers.",
+        "description": "Studio 3D tours, paginated (`limit`/`offset`), newest first, with latest and published version numbers. Filters: `search`, `mode`, `label`.",
         "operationId": "tours_list",
         "parameters": [
           {

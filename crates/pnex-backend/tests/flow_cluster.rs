@@ -338,11 +338,12 @@ async fn crashed_worker_orgs_fail_over_and_its_writes_are_fenced() {
         // Fencing: a write stamped by the dead pod-b is refused; the same
         // write stamped by the owner goes through the fence (404: no such
         // device, i.e. the route went on).
+        use pnex_backend::auth::service_token::runtime_token;
         let org = b_orgs[0];
         let write = |fence: String| {
             server
                 .post("/internal/flow/device-write")
-                .add_header("x-pnex-flow-token", RUNTIME_TOKEN)
+                .add_header("x-pnex-flow-token", runtime_token(RUNTIME_TOKEN, Some(&fence)))
                 .add_header(pnex_core::FLOW_WORKER_HEADER, fence)
                 .json(&serde_json::json!({ "org_id": org, "device_id": "nope", "values": {"r": true} }))
         };
@@ -354,11 +355,25 @@ async fn crashed_worker_orgs_fail_over_and_its_writes_are_fenced() {
         // Same for events and notify deliveries.
         let ev = server
             .post("/internal/flow/event")
-            .add_header("x-pnex-flow-token", RUNTIME_TOKEN)
-            .add_header(pnex_core::FLOW_WORKER_HEADER, old_fence)
+            .add_header("x-pnex-flow-token", runtime_token(RUNTIME_TOKEN, Some(&old_fence)))
+            .add_header(pnex_core::FLOW_WORKER_HEADER, old_fence.clone())
             .json(&serde_json::json!({ "org_id": org, "stream": "ev_s", "level": "info" }))
             .await;
         assert_eq!(ev.status_code(), 409, "{}", ev.text());
+        // The token of a worker does not speak for another one, nor does the shared secret
+        // (SEC-107).
+        for token in [
+            runtime_token(RUNTIME_TOKEN, Some(&old_fence)),
+            RUNTIME_TOKEN.to_string(),
+        ] {
+            let forged = server
+                .post("/internal/flow/event")
+                .add_header("x-pnex-flow-token", token)
+                .add_header(pnex_core::FLOW_WORKER_HEADER, wa.fence())
+                .json(&serde_json::json!({ "org_id": org, "stream": "ev_s", "level": "info" }))
+                .await;
+            assert_eq!(forged.status_code(), 401, "{}", forged.text());
+        }
         // Workers exist: an unstamped call does not prove its org (R7).
         let unstamped = server
             .post("/internal/flow/event")

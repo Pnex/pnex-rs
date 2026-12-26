@@ -89,7 +89,6 @@ fn summary_dto(
     t: tours::Model,
     latest: i64,
     published_number: Option<i64>,
-    can_write: bool,
 ) -> pnex_core::TourSummary {
     pnex_core::TourSummary {
         id: t.id.to_string(),
@@ -100,12 +99,28 @@ fn summary_dto(
         mode: t.mode,
         latest_version_number: latest,
         published_version_number: published_number,
-        share_enabled: t.share_token.is_some(),
-        // Publication secret: writers only.
-        share_token: can_write.then_some(t.share_token).flatten(),
+        share_enabled: t.share_sha256.is_some(),
         created_at: t.created_at.to_rfc3339(),
         updated_at: t.updated_at.to_rfc3339(),
     }
+}
+
+/// The public link of a tour, for its writers only. One shared before it was sealed cannot be
+/// read back.
+async fn link_of(ctx: &AppContext, org: &OrgContext, t: &tours::Model) -> Option<String> {
+    let sealed = crate::services::secrets::crypto::Sealed {
+        ciphertext: t.share_ciphertext.clone()?,
+        nonce: t.share_nonce.clone()?,
+        dek_id: t.share_dek_id?,
+    };
+    if !org.can("tours:write") {
+        return None;
+    }
+    let ring = crate::controllers::secrets::keyring(ctx).ok()?;
+    ring.open(&ctx.db, Some(t.org_id), t.id, &sealed)
+        .await
+        .inspect_err(|e| tracing::error!(tour_id = %t.id, error = %e, "public link not opened"))
+        .ok()
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -115,7 +130,7 @@ fn detail_dto(
     doc_version_number: i64,
     latest: i64,
     published_number: Option<i64>,
-    can_write: bool,
+    share_token: Option<String>,
 ) -> pnex_core::TourDetail {
     pnex_core::TourDetail {
         id: t.id.to_string(),
@@ -128,8 +143,8 @@ fn detail_dto(
         doc_version_number,
         latest_version_number: latest,
         published_version_number: published_number,
-        share_enabled: t.share_token.is_some(),
-        share_token: can_write.then_some(t.share_token).flatten(),
+        share_enabled: t.share_sha256.is_some(),
+        share_token,
         created_at: t.created_at.to_rfc3339(),
         updated_at: t.updated_at.to_rfc3339(),
     }
@@ -231,7 +246,7 @@ async fn create(
             version,
             version,
             None,
-            org.can("tours:write"),
+            None,
         )),
     )
         .into_response())
@@ -262,7 +277,7 @@ struct ListToursQuery {
     tag = "tours",
     operation_id = "tours_list",
     summary = "List the tours of the organisation",
-    description = "Studio 3D tours, paginated (`limit`/`offset`), newest first, with latest and published version numbers. Filters: `search`, `mode`, `label`. `share_token` is only returned to writers.",
+    description = "Studio 3D tours, paginated (`limit`/`offset`), newest first, with latest and published version numbers. Filters: `search`, `mode`, `label`.",
     params(ListToursQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<pnex_core::TourSummary>),
@@ -354,7 +369,7 @@ async fn list(
             let published_n = t
                 .published_version_id
                 .and_then(|id| published_numbers.get(&id).copied());
-            summary_dto(t, latest_n, published_n, org.can("tours:write"))
+            summary_dto(t, latest_n, published_n)
         })
         .collect();
 
@@ -440,13 +455,14 @@ async fn detail(
         .map(|v| v.version_number)
         .unwrap_or(0);
     let published_number = published_number_of(&ctx.db, tour.published_version_id).await?;
+    let link = link_of(&ctx, &org, &tour).await;
     Ok(format::json(detail_dto(
         tour,
         doc,
         doc_number,
         latest_number,
         published_number,
-        org.can("tours:write"),
+        link,
     ))
     .into_response())
 }
@@ -496,13 +512,14 @@ async fn update(
         Err(e) => return Ok(tour_write_error_response(e)),
     };
     let published_number = published_number_of(&ctx.db, tour.published_version_id).await?;
+    let link = link_of(&ctx, &org, &tour).await;
     Ok(format::json(detail_dto(
         tour,
         params.doc,
         version,
         version,
         published_number,
-        org.can("tours:write"),
+        link,
     ))
     .into_response())
 }
@@ -733,13 +750,14 @@ async fn publish(
         .await?
         .map(|v| v.version_number)
         .unwrap_or(0);
+    let link = link_of(&ctx, &org, &tour).await;
     Ok(format::json(detail_dto(
         tour,
         doc,
         version_number,
         latest_number,
         Some(version_number),
-        org.can("tours:write"),
+        link,
     ))
     .into_response())
 }
@@ -770,7 +788,7 @@ async fn unpublish(
     };
     let mut active: tours::ActiveModel = tour.clone().into();
     active.published_version_id = Set(None);
-    active.share_token = Set(None);
+    drop_link(&mut active);
     let tour = active
         .update(&ctx.db)
         .await
@@ -782,13 +800,14 @@ async fn unpublish(
         .map(|v| serde_json::from_value(v.doc).map_err(|_| Error::InternalServerError))
         .transpose()?
         .unwrap_or_default();
+    let link = link_of(&ctx, &org, &tour).await;
     Ok(format::json(detail_dto(
         tour,
         doc,
         latest_number,
         latest_number,
         None,
-        org.can("tours:write"),
+        link,
     ))
     .into_response())
 }
@@ -827,8 +846,19 @@ async fn create_share(
         ));
     }
     let token = Uuid::new_v4().simple().to_string(); // 32 hex, 122 bits
+    let sealed = crate::controllers::secrets::keyring(&ctx)
+        .map_err(|_| Error::InternalServerError)?
+        .seal(&ctx.db, Some(tour.org_id), tour.id, &token)
+        .await
+        .map_err(|e| {
+            tracing::error!(tour_id = %tour.id, error = %e, "public link not sealed");
+            Error::InternalServerError
+        })?;
     let mut active: tours::ActiveModel = tour.clone().into();
-    active.share_token = Set(Some(token.clone()));
+    active.share_sha256 = Set(Some(crate::services::media::sha256_hex(token.as_bytes())));
+    active.share_ciphertext = Set(Some(sealed.ciphertext));
+    active.share_nonce = Set(Some(sealed.nonce));
+    active.share_dek_id = Set(Some(sealed.dek_id));
     active
         .update(&ctx.db)
         .await
@@ -842,6 +872,13 @@ async fn create_share(
         share_enabled: true,
     })
     .into_response())
+}
+
+fn drop_link(tour: &mut tours::ActiveModel) {
+    tour.share_sha256 = Set(None);
+    tour.share_ciphertext = Set(None);
+    tour.share_nonce = Set(None);
+    tour.share_dek_id = Set(None);
 }
 
 /// Public share link of a tour (secret: writers only).
@@ -877,7 +914,7 @@ async fn delete_share(
         return Err(Error::NotFound);
     };
     let mut active: tours::ActiveModel = tour.into();
-    active.share_token = Set(None);
+    drop_link(&mut active);
     active
         .update(&ctx.db)
         .await

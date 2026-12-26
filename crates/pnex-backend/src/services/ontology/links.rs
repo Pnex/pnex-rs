@@ -1212,9 +1212,12 @@ async fn check_member_only<C: ConnectionTrait>(
 }
 
 /// A member acting by hand: not an import, a flow, a service or the
-/// assistant (their `source_ref` is `import:`, `flow:`, `assistant:`…).
+/// assistant (their `source_ref` is `import:`, `flow:`, `assistant:`…), nor
+/// an AI client that holds the member's token (SEC-128).
 fn by_member(actor: &Actor) -> bool {
-    actor.user_id.is_some() && actor.source_ref.starts_with("manual:")
+    actor.user_id.is_some()
+        && actor.source_ref.starts_with("manual:")
+        && actor.performer == Some(pnex_core::ontology::schema::Performer::Human)
 }
 
 /// A person's own decision: written by hand, or a proposal that person accepted. Neither the

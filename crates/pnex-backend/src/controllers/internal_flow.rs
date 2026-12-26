@@ -140,10 +140,11 @@ pub(crate) fn flow_token_ok(ctx: &AppContext, headers: &HeaderMap) -> bool {
     else {
         return false;
     };
+    let fence = crate::services::flow_cluster::fence_header(headers);
     headers
         .get(FLOW_TOKEN_HEADER)
         .and_then(|v| v.to_str().ok())
-        .is_some_and(|v| crate::auth::service_token::matches(v, &expected))
+        .is_some_and(|v| crate::auth::service_token::matches_runtime(v, &expected, fence))
 }
 
 /// Fencing (D106): a write stamped by a worker that no longer owns the org
@@ -451,19 +452,7 @@ async fn device_write(
     headers: HeaderMap,
     body: axum::Json<DeviceWriteInput>,
 ) -> Result<Response> {
-    // Fail-closed: no configured token ⇒ no external write.
-    let Some(expected) = FlowSettings::from_config(&ctx.config)
-        .device_write
-        .map(|(_, t)| t)
-        .filter(|t| !t.is_empty())
-    else {
-        return Ok(StatusCode::UNAUTHORIZED.into_response());
-    };
-    let supplied = headers
-        .get(FLOW_TOKEN_HEADER)
-        .and_then(|v| v.to_str().ok())
-        .unwrap_or_default();
-    if !crate::auth::service_token::matches(supplied, &expected) {
+    if !flow_token_ok(&ctx, &headers) {
         return Ok(StatusCode::UNAUTHORIZED.into_response());
     }
     if let Some(r) = fenced(&ctx, &headers, body.org_id).await {
@@ -1738,15 +1727,16 @@ async fn flow_ai_decide(
 }
 
 /// Time range written by a `range-upsert` node (D169). The runtime is
-/// untrusted: the flow must be one of `org_id`, the scope is resolved in
-/// that org (a foreign stream answers 404 `time-range-scope-unknown`), the
-/// origin is one a flow may write, and the fields go through the same
-/// check as the HTTP API. Provenance `flow:<id>@<version>:<node>` is built here.
+/// untrusted: the node must be one of the deployed version of the flow, and its
+/// scope and origin are read there, never in the request (SEC-95). The scope is
+/// resolved in the org (404 `time-range-scope-unknown`) and the fields go through
+/// the same check as the HTTP API. Provenance `flow:<id>@<version>:<node>` is built here.
 async fn flow_time_range(
     State(ctx): State<AppContext>,
     headers: HeaderMap,
     axum::Json(req): axum::Json<pnex_core::time_range::RangeUpsertRequest>,
 ) -> Result<Response> {
+    use crate::services::ontology::flow_nodes::{deployed, NodeError};
     use crate::services::time_ranges::{self, RangeError, Writer};
     use pnex_core::flow::flow_source_ref;
     use pnex_core::time_range::{RangeOrigin, RangeUpsertAck};
@@ -1759,15 +1749,20 @@ async fn flow_time_range(
     let coded = |status: StatusCode, code: &str| {
         (status, axum::Json(serde_json::json!({ "code": code }))).into_response()
     };
-    let flow = crate::models::_entities::flows::Entity::find_by_id(req.flow_id)
-        .filter(crate::models::_entities::flows::Column::OrgId.eq(req.org_id))
-        .one(&ctx.db)
-        .await
-        .map_err(|_| Error::InternalServerError)?;
-    if flow.is_none() {
-        return Ok(coded(StatusCode::NOT_FOUND, "flow-not-found"));
-    }
-    let origin = RangeOrigin::from_wire(&req.origin).filter(|o| RangeOrigin::FLOW.contains(o));
+    let node = pnex_core::ontology::flow::FlowNodeRef {
+        org_id: req.org_id,
+        flow_id: req.flow_id,
+        version: req.version,
+        node_id: req.node_id,
+        run_id: None,
+        trial_id: None,
+    };
+    let config = match deployed(&ctx.db, &node).await {
+        Ok(pnex_core::flow::FlowNodeKind::RangeUpsert { config }) => config,
+        Ok(_) => return ontology_reply::<()>(req.org_id, Err(NodeError::NotDeployed)),
+        Err(e) => return ontology_reply::<()>(req.org_id, Err(e)),
+    };
+    let origin = RangeOrigin::from_wire(&config.origin).filter(|o| RangeOrigin::FLOW.contains(o));
     let Some(origin) = origin else {
         return Ok(coded(
             StatusCode::BAD_REQUEST,
@@ -1789,32 +1784,23 @@ async fn flow_time_range(
         )
             .into_response());
     }
-    // The node id goes into the provenance: bounded, never free text.
-    if req.node_id.is_empty()
-        || req.node_id.len() > 64
-        || !req
-            .node_id
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.'))
+    let result = match time_ranges::resolve_scope(
+        &ctx.db,
+        req.org_id,
+        &config.scope_kind,
+        config.scope_id.trim(),
+    )
+    .await
     {
-        return Ok((
-            StatusCode::BAD_REQUEST,
-            axum::Json(serde_json::json!({ "node_id": pnex_core::err_codes::FIELD_INVALID })),
-        )
-            .into_response());
-    }
-    let result =
-        match time_ranges::resolve_scope(&ctx.db, req.org_id, &req.scope_kind, &req.scope_id).await
-        {
-            Ok(scope) => {
-                let writer = Writer {
-                    origin,
-                    source_ref: Some(flow_source_ref(req.flow_id, req.version, &req.node_id)),
-                };
-                time_ranges::upsert(&ctx.db, req.org_id, &scope, &input, &writer).await
-            }
-            Err(e) => Err(e),
-        };
+        Ok(scope) => {
+            let writer = Writer {
+                origin,
+                source_ref: Some(flow_source_ref(node.flow_id, node.version, &node.node_id)),
+            };
+            time_ranges::upsert(&ctx.db, req.org_id, &scope, &input, &writer).await
+        }
+        Err(e) => Err(e),
+    };
     match result {
         Ok((row, created)) => Ok(axum::Json(RangeUpsertAck {
             id: row.id.to_string(),

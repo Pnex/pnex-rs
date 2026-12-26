@@ -515,7 +515,7 @@ Contrats manuels : `docs/contracts/viz.http`, `docs/contracts/tours.http`. Le co
 | `viz_widget_library` | modèles de widgets de l'org |
 | `charts`, `chart_versions` | `key`, `doc` (texte YAML), `current_version_number` |
 | `controls` | `key`, `label`, `kind`, `spec`, `origin` |
-| `tours`, `tour_versions` | `mode`, `share_token`, `published_version_id`, `doc` (`TourDoc`) |
+| `tours`, `tour_versions` | `mode`, `share_sha256` et la copie chiffrée du lien, `published_version_id`, `doc` (`TourDoc`) |
 
 Clé Valkey d'un contrôle : `pnex:ctl:v1:{org}:{control_id}`, canal `pnex:ctl:v1:{org}`. Types partagés : `pnex_core::viz`, `pnex_core::ui_control`, `pnex_core::home`, `pnex_core::weather`, `pnex_core::tour`, `pnex_core::ontology::aggregate`.
 

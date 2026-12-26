@@ -641,7 +641,7 @@ pub async fn get(
     id: Uuid,
 ) -> Result<AnalysisQuery, AnalysisError> {
     let sql = format!(
-        "SELECT id, state, sql, result, code, args, job, \
+        "SELECT id, state, sql, result, code, args, job, tables, objects, \
            to_char(created_at AT TIME ZONE 'UTC', {TS}) AS created_at, \
            to_char(finished_at AT TIME ZONE 'UTC', {TS}) AS finished_at \
          FROM analysis_queries WHERE org_id = $1 AND user_id = $2 AND id = $3"
@@ -650,7 +650,78 @@ pub async fn get(
         .query_one_raw(stmt(&sql, vec![org_id.into(), user.into(), id.into()]))
         .await?
         .ok_or(AnalysisError::NotFound)?;
-    Ok(view(&row)?)
+    let q = view(&row)?;
+    if q.state == AnalysisState::Done {
+        still_cleared(db, org_id, user, &row).await?;
+    }
+    Ok(q)
+}
+
+/// SEC-119: a result kept a day is not read past a clearance. A table it read carries a
+/// marking the author lacks now, or a clearance ended since the run while objects of a type
+/// it read carry its marking. Objects hidden during the run are not in the result.
+// shortcut: a marking put on an object after the run is not seen, `object_markings` keeps no
+// date; add one if results come to live longer than a day.
+async fn still_cleared(
+    db: &DatabaseConnection,
+    org_id: i64,
+    user: i64,
+    row: &QueryResult,
+) -> Result<(), AnalysisError> {
+    let unread = |e: serde_json::Error| AnalysisError::Db(DbErr::Json(e.to_string()));
+    let job: Option<Job> = row
+        .try_get::<Option<Value>>("", "job")?
+        .map(serde_json::from_value)
+        .transpose()
+        .map_err(unread)?;
+    let sql: String = row.try_get("", "sql")?;
+    let reads = reads_of(&sql, job.as_ref().map(|j| &j.outputs[..]))?;
+    let tables: std::collections::BTreeMap<String, Uuid> =
+        serde_json::from_value(row.try_get("", "tables")?).map_err(unread)?;
+    let named = named_by(&reads);
+    let (names, ids): (Vec<String>, Vec<Uuid>) =
+        tables.into_iter().filter(|(t, _)| named(t)).unzip();
+    let types: Vec<String> = row
+        .try_get::<Value>("", "objects")?
+        .as_object()
+        .map(|o| o.keys().cloned().collect())
+        .unwrap_or_default();
+    let lost = db
+        .query_one_raw(stmt(
+            "WITH lacking AS (SELECT m.id FROM markings m WHERE m.org_id = $1 AND NOT EXISTS ( \
+               SELECT 1 FROM clearances c WHERE c.marking_id = m.id AND c.user_id = $2 \
+                 AND c.revoked_at IS NULL AND c.expires_at > now())), \
+             ended AS (SELECT c.marking_id FROM clearances c JOIN lacking l ON l.id = c.marking_id \
+               JOIN analysis_queries q ON q.id = $3 \
+               WHERE c.user_id = $2 AND c.created_at <= q.finished_at \
+                 AND least(c.revoked_at, c.expires_at) >= q.created_at) \
+             SELECT t.name FROM unnest($4::text[], $5::uuid[]) t(name, id) \
+               JOIN dataset_markings dm ON dm.dataset_id = t.id JOIN lacking l ON l.id = dm.marking_id \
+             UNION ALL \
+             SELECT 'objects.' || o.type_key FROM objects o JOIN ( \
+                 SELECT object_id, marking_id FROM object_markings \
+                 UNION ALL SELECT d.object_id, dm.marking_id FROM dataset_markings dm \
+                   JOIN datasets d ON d.id = dm.dataset_id) om ON om.object_id = o.id \
+               JOIN ended e ON e.marking_id = om.marking_id \
+               WHERE o.org_id = $1 AND o.type_key = ANY($6::text[]) \
+             LIMIT 1",
+            vec![
+                org_id.into(),
+                user.into(),
+                row.try_get::<Uuid>("", "id")?.into(),
+                names.into(),
+                ids.into(),
+                types.into(),
+            ],
+        ))
+        .await?;
+    match lost {
+        None => Ok(()),
+        Some(r) => Err(AnalysisError::Coded(
+            err_codes::MARKING_REQUIRED,
+            json!({ "table": r.try_get::<String>("", "name")? }),
+        )),
+    }
 }
 
 /// The queries a person asked for, the latest first, and their count. Those of their

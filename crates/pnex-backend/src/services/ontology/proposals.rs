@@ -1059,6 +1059,63 @@ pub(super) async fn accept_open<C: ConnectionTrait>(
     }
 }
 
+/// Erases what the proposals keep of the object `id` (SEC-127): those about it, the one
+/// that created it, and those whose values or evidence hold one of its `contacts`. An
+/// update keeps the properties of `kept`; an open proposal without its values cannot be
+/// accepted, so it closes. An erasure proposal holds only ids and stays open: accepting it
+/// is what runs this. The fingerprint, a digest, stays: a machine never proposes it again.
+// shortcut: an agent's tool call still open keeps its arguments, the run resumes on them;
+// close it with its run if such calls come to wait for months.
+pub(super) async fn forget(
+    db: &impl ConnectionTrait,
+    org_id: i64,
+    id: Uuid,
+    kept: &[String],
+    title_personal: bool,
+    contacts: Vec<String>,
+) -> Result<()> {
+    let clean = |column: &str| {
+        format!(
+            "CASE WHEN {column} IS NULL OR kind = 'object_erase' THEN {column} \
+               WHEN (kind = 'object_update' AND target_id = $2::text) OR applied = $2::text \
+                 THEN COALESCE((SELECT jsonb_object_agg(e.key, e.value) \
+                   FROM jsonb_each({column}) e WHERE e.key = ANY($3::text[])), '{{}}'::jsonb) \
+               WHEN kind = 'case_event' THEN jsonb_strip_nulls(jsonb_build_object( \
+                 'detector', {column} -> 'detector', 'key', {column} -> 'key', \
+                 'payload', jsonb_build_object('rules', {column} -> 'payload' -> 'rules'))) \
+               WHEN kind = 'tool_call' THEN jsonb_strip_nulls(jsonb_build_object( \
+                 'tool', {column} -> 'tool', 'run_id', {column} -> 'run_id')) \
+               ELSE '{{}}'::jsonb END"
+        )
+    };
+    let sql = format!(
+        "UPDATE proposals SET vals = {}, correction = {}, before = {}, \
+           evidence = 'null'::jsonb, title = CASE WHEN $4 THEN NULL ELSE title END, \
+           slot = CASE WHEN kind = 'object_erase' THEN slot ELSE id::text END, \
+           status = CASE WHEN status = 'proposed' AND kind <> 'object_erase' \
+             THEN 'superseded' ELSE status END \
+         WHERE org_id = $1 AND (refs @> ARRAY[$2::uuid] OR applied = $2::text \
+           OR ((kind = 'object_create' OR (kind = 'tool_call' AND status <> 'proposed')) \
+             AND EXISTS (SELECT 1 FROM unnest($5::text[]) v WHERE v <> '' AND strpos(lower(vals::text \
+               || coalesce(correction::text, '') || evidence::text), lower(v)) > 0)))",
+        clean("vals"),
+        clean("correction"),
+        clean("before"),
+    );
+    db.execute_raw(stmt(
+        &sql,
+        vec![
+            org_id.into(),
+            id.into(),
+            kept.to_vec().into(),
+            title_personal.into(),
+            contacts.into(),
+        ],
+    ))
+    .await?;
+    Ok(())
+}
+
 /// Marks an open proposal accepted once its write was made elsewhere
 /// (`erase::decide`); refused when decided or superseded meanwhile.
 pub async fn mark_accepted<C: ConnectionTrait>(

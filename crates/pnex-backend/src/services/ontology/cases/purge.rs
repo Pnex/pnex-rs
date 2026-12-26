@@ -129,7 +129,7 @@ pub async fn purge(
                 .await?;
             }
             super::snapshots::forget(&txn, org_id, id).await?;
-            super::super::matching::forget(&txn, org_id, id).await?;
+            super::super::proposals::forget(&txn, org_id, id, &[], true, Vec::new()).await?;
             // The journal records the purge, never the purged data again.
             changes::write(
                 &txn,

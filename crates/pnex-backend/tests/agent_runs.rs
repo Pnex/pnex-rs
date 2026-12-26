@@ -2085,7 +2085,7 @@ async fn an_agent_run_node_starts_runs_within_its_deployer_rights() {
         // A worker that does not own the org starts nothing (fencing, SEC-76).
         let res = server
             .post("/internal/flow/agent-run")
-            .add_header("x-pnex-flow-token", "tok-agent-run-1")
+            .add_header("x-pnex-flow-token", pnex_backend::auth::service_token::runtime_token("tok-agent-run-1", Some("ghost-worker:1")))
             .add_header(pnex_core::FLOW_WORKER_HEADER, "ghost-worker:1")
             .json(&json!({ "node": me(flow, "a"), "inputs": { "ticket": ticket }, "subject": "repo#11" }))
             .await;

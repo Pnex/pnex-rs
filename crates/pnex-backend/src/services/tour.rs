@@ -169,7 +169,6 @@ pub async fn create_tour(
         key: super::object_keys::value(key),
         description: Set(description),
         mode: Set("panorama".to_string()),
-        share_token: Set(None),
         published_version_id: Set(None),
         ..Default::default()
     }

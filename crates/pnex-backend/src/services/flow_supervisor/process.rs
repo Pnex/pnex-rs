@@ -38,9 +38,13 @@ pub(crate) fn apply_runtime_env(cmd: &mut tokio::process::Command, settings: &Fl
     if let Some(fence) = &settings.worker_fence {
         cmd.env(pnex_core::FLOW_WORKER_ENV, fence.clone());
     }
+    // Never the shared secret: a token of this worker only (SEC-107).
+    let own = |secret: &str| {
+        crate::auth::service_token::runtime_token(secret, settings.worker_fence.as_deref())
+    };
     if let Some((url, token)) = &settings.notify_deliver {
         cmd.env("PNEX_NOTIFY_DELIVER_URL", url.clone())
-            .env("PNEX_NOTIFY_DELIVER_TOKEN", token.clone())
+            .env("PNEX_NOTIFY_DELIVER_TOKEN", own(token))
             // Delivery journal of the other channel kinds (D86): same host
             // and token as the websocket deliver endpoint.
             .env(
@@ -50,7 +54,7 @@ pub(crate) fn apply_runtime_env(cmd: &mut tokio::process::Command, settings: &Fl
     }
     if let Some((url, token)) = &settings.device_write {
         cmd.env("PNEX_FLOW_WRITE_URL", url.clone())
-            .env("PNEX_FLOW_WRITE_TOKEN", token.clone())
+            .env("PNEX_FLOW_WRITE_TOKEN", own(token))
             // Recorded video segments (video-record node, D78): same host
             // and service token as the device write endpoint.
             .env(

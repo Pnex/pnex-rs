@@ -14,6 +14,7 @@
 //! | Large uploads (media, versions, stitch frames, video segments) | `PNEX_UPLOAD_MAX_CONCURRENT` | 4 | `PNEX_UPLOAD_WAIT_MS` | 30000 |
 //! | YAML manifests (every page of the lists an object refers to) | `PNEX_MANIFEST_MAX_CONCURRENT` | 2 | `PNEX_MANIFEST_WAIT_MS` | 5000 |
 //! | Applying the manifests of a machine (up to a minute of writes) | `PNEX_MANIFEST_APPLY_MAX_CONCURRENT` | 2 | `PNEX_MANIFEST_APPLY_WAIT_MS` | 10000 |
+//! | Path searches between objects (up to 200,000 links in memory) | `PNEX_PATH_SEARCH_MAX_CONCURRENT` | 2 | `PNEX_PATH_SEARCH_WAIT_MS` | 10000 |
 //!
 //! CoolProp is serialized by a global FFI mutex anyway: its pool only
 //! bounds the queue so a burst of diagram requests does not park every
@@ -197,6 +198,18 @@ pub fn manifest() -> &'static Pool {
             "manifest",
             env_usize("PNEX_MANIFEST_MAX_CONCURRENT", 2),
             env_wait("PNEX_MANIFEST_WAIT_MS", 5_000),
+        )
+    })
+}
+
+/// Path searches: each may hold 200,000 links in memory (SEC-62).
+pub fn path_search() -> &'static Pool {
+    static P: OnceLock<Pool> = OnceLock::new();
+    P.get_or_init(|| {
+        Pool::new(
+            "path-search",
+            env_usize("PNEX_PATH_SEARCH_MAX_CONCURRENT", 2),
+            env_wait("PNEX_PATH_SEARCH_WAIT_MS", 10_000),
         )
     })
 }

@@ -1932,7 +1932,7 @@ struct PathQuery {
         (status = 200, body = pnex_core::ontology::api::ObjectPath),
         (status = 400, description = "Missing `from` (or `from_links`) or `to`, or more than 20 `links` (`field-invalid`)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ontology-not-found` (malformed or unknown id, or no path)", body = crate::openapi::ErrorDetail),
-        (status = 503, description = "`ontology-path-incomplete`: the search stopped at its cap before finding a path", body = crate::openapi::ErrorDetail)
+        (status = 503, description = "`ontology-path-incomplete`: the search stopped at its cap before finding a path; `server-busy`: too many searches at once, retry", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -1966,6 +1966,9 @@ async fn path(
         Ok(rules) => rules,
         Err(e) => return onto_error(e),
     };
+    let _slot = crate::services::compute_limits::path_search()
+        .acquire()
+        .await?;
     let r = match (q.from, from_links.is_empty()) {
         (Some(from), _) => {
             if let Err(e) = in_rows(&ctx, &org, parse_uuid(&from)?).await {

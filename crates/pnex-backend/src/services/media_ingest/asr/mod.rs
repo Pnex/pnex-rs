@@ -6,6 +6,8 @@
 //! - `PNEX_ASR_BIN` (`pnex-asr`): the runtime build chosen for the host
 //!   (sherpa CPU, whisper.cpp Vulkan…);
 //! - `PNEX_ASR_MODELS_DIR` (temp dir): extracted models, rebuilt on demand;
+//! - `PNEX_ASR_CACHE_MAX_MB` (20480, 0 = none): size of that directory; the models unused for
+//!   longest leave it first, an organisation cannot fill the disk (SEC-24);
 //! - `PNEX_ASR_THREADS` (4), `PNEX_ASR_PROVIDER` (`cpu` | `cuda`);
 //! - `PNEX_ASR_MAX_MEMORY_MB` (8192, 0 = none): address-space cap of a
 //!   runtime process. Measured: Parakeet TDT 0.6B int8 hangs silently at
@@ -42,6 +44,8 @@ pub struct AsrSettings {
     pub sandbox: SandboxMode,
     /// Bytes, 0 = none.
     pub max_memory: u64,
+    /// Bytes of extracted models kept, 0 = none.
+    pub max_cache: u64,
 }
 
 impl AsrSettings {
@@ -60,6 +64,11 @@ impl AsrSettings {
             max_memory: var("PNEX_ASR_MAX_MEMORY_MB")
                 .and_then(|v| v.parse::<u64>().ok())
                 .unwrap_or(8192)
+                * 1024
+                * 1024,
+            max_cache: var("PNEX_ASR_CACHE_MAX_MB")
+                .and_then(|v| v.parse::<u64>().ok())
+                .unwrap_or(20480)
                 * 1024
                 * 1024,
             sandbox: match var("PNEX_ASR_SANDBOX").as_deref() {
@@ -140,9 +149,55 @@ pub async fn local_model(
         })
         .await
         .map_err(|e| AsrError::Internal(e.to_string()))??;
+        let (root, kept, max) = (settings.models_dir.clone(), dir.clone(), settings.max_cache);
+        let _ = tokio::task::spawn_blocking(move || {
+            evict(&root, max, |d| d == kept || process::serves(d));
+        })
+        .await;
+    } else if let Ok(f) = std::fs::File::options().write(true).open(&ready) {
+        // Its date is the model's last use, read by `evict`.
+        let _ = f.set_modified(std::time::SystemTime::now());
     }
     let inspection = protocol::inspect(&dir).map_err(AsrError::Unsupported)?;
     Ok(LocalModel { dir, inspection })
+}
+
+/// Removes the models unused for longest until the cache holds `max` bytes (0: no limit).
+/// `keep` spares the models in use; one removed is extracted again at its next use.
+fn evict(root: &std::path::Path, max: u64, keep: impl Fn(&std::path::Path) -> bool) {
+    if max == 0 {
+        return;
+    }
+    let mut models: Vec<_> = std::fs::read_dir(root)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|d| {
+            let used = d.path().join(".ready").metadata().ok()?.modified().ok()?;
+            // `archive::extract` writes flat files.
+            let bytes = std::fs::read_dir(d.path())
+                .ok()?
+                .flatten()
+                .filter_map(|f| f.metadata().ok())
+                .map(|m| m.len())
+                .sum::<u64>();
+            Some((used, d.path(), bytes))
+        })
+        .collect();
+    models.sort();
+    let mut total: u64 = models.iter().map(|(_, _, b)| b).sum();
+    for (_, dir, bytes) in models {
+        if total <= max {
+            break;
+        }
+        if keep(&dir) {
+            continue;
+        }
+        match std::fs::remove_dir_all(&dir) {
+            Ok(()) => total -= bytes,
+            Err(e) => tracing::warn!(error = %e, dir = %dir.display(), "audio model not evicted"),
+        }
+    }
 }
 
 /// Runtimes compiled into this host's `pnex-asr` build, asked once per
@@ -327,4 +382,33 @@ pub async fn test_clip(
         infer_ms: resp.ms,
         truncated,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_models_unused_for_longest_leave_the_cache_first() {
+        let root = std::env::temp_dir().join(format!("pnex-asr-evict-{}", uuid::Uuid::new_v4()));
+        for (name, age) in [("old", 30), ("served", 20), ("recent", 10)] {
+            let dir = root.join(name);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("model.onnx"), vec![0u8; 100]).unwrap();
+            let ready = std::fs::File::create(dir.join(".ready")).unwrap();
+            let used = std::time::SystemTime::now() - std::time::Duration::from_secs(age);
+            ready.set_modified(used).unwrap();
+        }
+        let left = |max| {
+            super::evict(&root, max, |d| d.ends_with("served"));
+            let mut names: Vec<_> = std::fs::read_dir(&root)
+                .unwrap()
+                .map(|d| d.unwrap().file_name().into_string().unwrap())
+                .collect();
+            names.sort();
+            names
+        };
+        assert_eq!(left(0).len(), 3, "no limit");
+        assert_eq!(left(200), ["recent", "served"]);
+        assert_eq!(left(50), ["served"], "a model in use stays");
+        std::fs::remove_dir_all(&root).unwrap();
+    }
 }

@@ -34,7 +34,7 @@ async fn find_published_by_token(
     token: &str,
 ) -> Result<Option<(tours::Model, tour_versions::Model)>> {
     let Some(tour) = tours::Entity::find()
-        .filter(tours::Column::ShareToken.eq(token))
+        .filter(tours::Column::ShareSha256.eq(crate::services::media::sha256_hex(token.as_bytes())))
         .one(db)
         .await
         .map_err(|_| not_found())?

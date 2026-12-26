@@ -101,7 +101,9 @@ pub mod as_of;
 /// becomes `instruction_version`, revisions name `instruction_id`.
 /// 22 (2026-12-18, viz.md D1184): the dashboard widget types `line` and
 /// `range_bars` and their option `aggregate` are gone, `chart` draws both.
-pub const CONTRACT: u32 = 22;
+/// 23 (2026-12-26, security.md SEC-47): the list of tours no longer carries `share_token`; the
+/// detail gives it to a writer.
+pub const CONTRACT: u32 = 23;
 
 /// Routes under this prefix act on the org of their `{id}`, which must also be
 /// the `X-Org-Id` (SEC-75): generated clients send the path org there instead

@@ -367,9 +367,6 @@ pub struct TourSummary {
     /// Published version number (resolved from `published_version_id`).
     pub published_version_number: Option<i64>,
     pub share_enabled: bool,
-    /// Share secret, only returned to writers.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub share_token: Option<String>,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub created_at: String,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
@@ -394,6 +391,7 @@ pub struct TourDetail {
     pub latest_version_number: i64,
     pub published_version_number: Option<i64>,
     pub share_enabled: bool,
+    /// Share secret, only returned to writers.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub share_token: Option<String>,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]

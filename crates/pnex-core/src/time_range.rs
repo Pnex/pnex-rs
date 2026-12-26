@@ -278,7 +278,7 @@ impl RangeUpsertConfig {
 }
 
 /// Body of `POST /internal/flow/time-range` (flow runtime → backend). The
-/// backend re-checks everything: scope in the org, origin, fields.
+/// backend reads the scope and the origin from the deployed node.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RangeUpsertRequest {
     pub org_id: i64,
@@ -286,10 +286,6 @@ pub struct RangeUpsertRequest {
     pub version: i64,
     #[serde(default)]
     pub node_id: String,
-    pub scope_kind: String,
-    #[serde(default)]
-    pub scope_id: String,
-    pub origin: String,
     pub range: TimeRangeInput,
 }
 

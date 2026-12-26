@@ -32,7 +32,6 @@ use crate::auth::OrgContext;
 use crate::controllers::pagination;
 use crate::models::_entities::{device_cameras, media_assets, ml_models};
 use crate::services::camera;
-use crate::services::flow::FlowSettings;
 use crate::services::vision;
 use pnex_core::vision::{
     LiveCameraState, LiveTestResult, ModelCheckStatus, ModelSpec, DETECT_FLOOR,
@@ -791,20 +790,6 @@ pub struct InternalQuery {
     org_id: i64,
 }
 
-fn flow_token_ok(ctx: &AppContext, headers: &HeaderMap) -> bool {
-    let Some(expected) = FlowSettings::from_config(&ctx.config)
-        .device_write
-        .map(|(_, t)| t)
-        .filter(|t| !t.is_empty())
-    else {
-        return false;
-    };
-    headers
-        .get(pnex_core::flow::FLOW_TOKEN_HEADER)
-        .and_then(|v| v.to_str().ok())
-        .is_some_and(|v| crate::auth::service_token::matches(v, &expected))
-}
-
 async fn internal_find(
     ctx: &AppContext,
     id: Uuid,
@@ -824,7 +809,7 @@ async fn internal_spec(
     Path(id): Path<Uuid>,
     Query(q): Query<InternalQuery>,
 ) -> Result<Response> {
-    if !flow_token_ok(&ctx, &headers) {
+    if !crate::controllers::internal_flow::flow_token_ok(&ctx, &headers) {
         return Ok(StatusCode::UNAUTHORIZED.into_response());
     }
     let fence = crate::services::flow_cluster::fence_header(&headers);
@@ -846,7 +831,7 @@ async fn internal_content(
     Path(id): Path<Uuid>,
     Query(q): Query<InternalQuery>,
 ) -> Result<Response> {
-    if !flow_token_ok(&ctx, &headers) {
+    if !crate::controllers::internal_flow::flow_token_ok(&ctx, &headers) {
         return Ok(StatusCode::UNAUTHORIZED.into_response());
     }
     let fence = crate::services::flow_cluster::fence_header(&headers);

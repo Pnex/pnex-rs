@@ -1033,6 +1033,34 @@ async fn abnormal_sessions_and_their_window() {
             )
             .await;
         assert_eq!(st, 200, "{w}");
+        // The member's AI client holds their token, not their judgement (SEC-128).
+        let client = Api {
+            server: &server,
+            token: common::mint_token(&common::TokenSpec {
+                sub: "00000000-0000-0000-0000-00000000000a".into(),
+                issuer: format!("{}/auth/v1/", std::env::var("RAUTHY_URL").unwrap()),
+                audience: json!(["pnex", "https://pnex.example.com/api/v1/mcp"]),
+                ..Default::default()
+            }),
+            org,
+        };
+        let (st, r) = client
+            .call(
+                "POST",
+                "/api/v1/ontology/links",
+                Some(json!({
+                    "link_type": "attributed_to",
+                    "source_id": new,
+                    "target_id": strike,
+                    "attributes": { "justification": "Same day", "source": "https://example.com/a" }
+                })),
+            )
+            .await;
+        assert_eq!(
+            (st, r["error"].as_str()),
+            (409, Some("ontology-link-member-only")),
+            "{r}"
+        );
         let (st, r) = api
             .call(
                 "POST",

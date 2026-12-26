@@ -74,9 +74,6 @@ fn request_of(payload: serde_json::Value, c: &NodeConfig) -> Option<RangeUpsertR
         flow_id: c.pnex_flow_id,
         version: c.pnex_version,
         node_id: c.pnex_node_id.clone(),
-        scope_kind: c.scope_kind.clone(),
-        scope_id: c.scope_id.trim().to_string(),
-        origin: c.origin.clone(),
         range,
     })
 }
@@ -235,8 +232,6 @@ mod tests {
         });
         let r = request_of(p, &c).expect("request");
         assert_eq!((r.org_id, r.flow_id, r.version), (9, 4, 2));
-        assert_eq!(r.scope_kind, "stream");
-        assert_eq!(r.scope_id, "s-1");
         assert_eq!(r.range.scope_kind, None);
         assert_eq!(r.range.scope_id, None);
         assert_eq!(r.range.external_id.as_deref(), Some("7-9"));

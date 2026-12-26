@@ -164,11 +164,11 @@ async fn submit(
     tag = "analysis",
     operation_id = "analysis_queries_get",
     summary = "Read a query and its rows",
-    description = "The state of one of the caller's queries; once `done`, its columns and first rows as text (`truncated` when there were more), once `failed`, its code: `analysis-sql-invalid` (args `reason`), `analysis-table-unknown` (args `table`), `marking-required` (args `table`), `analysis-timeout`, `analysis-result-too-large`, `pipeline-memory-exceeded`. The run of a notebook cell has its results in `outputs`, and may also fail with `notebook-plan-invalid` (args `reason`, `output`) or `dataset-version-purged`. Kept a day. Requires `analysis:run`.",
+    description = "The state of one of the caller's queries; once `done`, its columns and first rows as text (`truncated` when there were more), once `failed`, its code: `analysis-sql-invalid` (args `reason`), `analysis-table-unknown` (args `table`), `marking-required` (args `table`), `analysis-timeout`, `analysis-result-too-large`, `pipeline-memory-exceeded`. The run of a notebook cell has its results in `outputs`, and may also fail with `notebook-plan-invalid` (args `reason`, `output`) or `dataset-version-purged`. Kept a day, and refused with `marking-required` once the caller lost a clearance it was read with. Requires `analysis:run`.",
     params(("id" = String, Path, format = "uuid", description = "Query id (UUID)")),
     responses(
         (status = 200, body = pnex_core::analysis::AnalysisQuery),
-        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied` or `marking-required` (args `table`)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`analysis-not-found`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))

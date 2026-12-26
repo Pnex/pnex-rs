@@ -92,7 +92,8 @@ fn unauthorized(ctx: &AppContext, headers: &HeaderMap) -> Option<Response> {
                 .and_then(|v| v.strip_prefix("Bearer "))
         })
         .unwrap_or_default();
-    if !crate::auth::service_token::matches(supplied, expected) {
+    let fence = crate::services::flow_cluster::fence_header(headers);
+    if !crate::auth::service_token::matches_runtime(supplied, expected, fence) {
         return Some(StatusCode::UNAUTHORIZED.into_response());
     }
     None

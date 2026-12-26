@@ -225,7 +225,7 @@ Ces principaux gardent leur mécanisme. Le registre les marque `Machine`.
 | Device (jeton, X.509) | `device_link`, `device_pki` | son device |
 | Agent edge, agent navigateur | enrôlement, ticket Noise | son agent |
 | Runtime de flows | jeton de service `/internal/*`, `org_id` du corps | le flow déployé |
-| Tour public | `share_token` en clair | le tour (SEC-47) |
+| Tour public | jeton du lien, SHA-256 et copie chiffrée en base | le tour (SEC-47) |
 
 ## 6. Ontologie : accès fins (lot I5)
 
@@ -446,7 +446,7 @@ recharge à chaque changement d'org, à partir de `me/permissions`.
 - **R22** : aucune permission `iam:*` ni plateforme n'est attribuable à un compte de service.
 - **R23** : secret de clé d'accès en CSPRNG, hash seul en base, montré une fois, expiration
   obligatoire.
-- Registre `security.md` §7 : SEC-47 (`share_token` en clair), SEC-48 (auteur fourni par le client),
+- Registre `security.md` §7 : SEC-47 (jeton des tours, corrigé), SEC-48 (auteur fourni par le client),
   SEC-53 (page générée), SEC-74 (sockets, corrigé).
 
 **Danger :** ne mettez jamais une route d'org sous `/_*`, `/ws/*` ou `/internal/*` sans contrôle

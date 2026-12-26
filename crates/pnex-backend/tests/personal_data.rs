@@ -9,7 +9,7 @@ mod common;
 use loco_rs::testing::request::{RequestConfig, RequestConfigBuilder};
 use pnex_backend::app::App;
 use pnex_backend::services::profiles::propose_erasures_in;
-use sea_orm::{ConnectionTrait, DatabaseConnection};
+use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, Statement};
 use serde_json::{json, Value};
 use serial_test::serial;
 
@@ -627,6 +627,67 @@ async fn an_objection_dates_the_person_and_blocks_its_account() {
         let twin = object(&server, &env.alice, org, "person", "Ann Smith", json!({})).await;
         let (st, _) = employs(&server, &env.alice, org, &acme, &twin).await;
         assert_eq!(st, 409);
+    })
+    .await;
+}
+
+/// SEC-127: no proposal, open or decided, keeps the data of an erased person.
+#[tokio::test]
+#[serial]
+async fn an_erasure_reaches_every_proposal_about_the_person() {
+    with_app(|server, env| async move {
+        let org = org(&server, &env).await;
+        let ann = object(&server, &env.alice, org, "person", "Ann Smith", json!({})).await;
+        let acme = object(&server, &env.alice, org, "organization", "Acme", json!({})).await;
+        let insert = |kind: &str, status: &str, target: &str, refs: &str, applied: &str, vals: Value| {
+            format!(
+                "INSERT INTO proposals (id, org_id, kind, type_key, target_id, title, vals, correction, \
+                   before, evidence, refs, applied, origin, slot, fingerprint, status) \
+                 VALUES (gen_random_uuid(), {org}, '{kind}', 'person', {target}, 'Ann Smith', '{vals}', '{vals}', \
+                   '{vals}', '{{\"quote\":\"SECRET\"}}', {refs}, {applied}, 'test:{kind}', 'x|Ann Smith', \
+                   gen_random_uuid()::text, '{status}')"
+            )
+        };
+        let (own, none) = (format!("ARRAY['{ann}'::uuid]"), "'{}'::uuid[]");
+        let ann_id = format!("'{ann}'");
+        let person = json!({"notes": "SECRET", "wikidata": "Q1"});
+        for sql in [
+            insert("object_update", "accepted", &ann_id, &own, &ann_id, person.clone()),
+            insert("object_update", "proposed", &ann_id, &own, "NULL", person.clone()),
+            insert("object_create", "accepted", "NULL", none, &ann_id, person),
+            insert("link_create", "rejected", "NULL", &own, "NULL", json!({"role": "SECRET"})),
+            insert("case_event", "rejected", "NULL", &own, "NULL",
+                json!({"detector": "d", "key": "k", "label": "SECRET", "payload": {"rules": [1], "who": "SECRET"}})),
+        ] {
+            env.db.execute_unprepared(&sql).await.unwrap();
+        }
+        // About someone else: untouched.
+        env.db
+            .execute_unprepared(&insert("object_update", "proposed", &format!("'{acme}'"),
+                &format!("ARRAY['{acme}'::uuid]"), "NULL", json!({"notes": "KEPT"})).replace("Ann Smith", "Acme"))
+            .await
+            .unwrap();
+
+        let (st, o) = call(&server, "POST", &format!("/api/v1/ontology/objects/{ann}/erase"), &env.alice, org, None).await;
+        assert_eq!(st, 200, "{o}");
+        let rows = env.db
+            .query_all_raw(Statement::from_string(DatabaseBackend::Postgres, format!(
+                "SELECT kind, status, vals, to_jsonb(p)::text AS all_of_it FROM proposals p \
+                 WHERE org_id = {org} AND origin LIKE 'test:%' ORDER BY created_at")))
+            .await
+            .unwrap();
+        assert_eq!(rows.len(), 6);
+        for r in &rows[..5] {
+            let text: String = r.try_get("", "all_of_it").unwrap();
+            assert!(!text.contains("SECRET") && !text.contains("Ann Smith"), "{text}");
+            assert_ne!(r.try_get::<String>("", "status").unwrap(), "proposed", "{text}");
+        }
+        let vals = |i: usize| rows[i].try_get::<Value>("", "vals").unwrap();
+        assert_eq!(vals(0), json!({"wikidata": "Q1"}), "what is not personal stays");
+        assert_eq!(vals(4), json!({"detector": "d", "key": "k", "payload": {"rules": [1]}}));
+        assert_eq!(rows[3].try_get::<String>("", "status").unwrap(), "rejected");
+        let text: String = rows[5].try_get("", "all_of_it").unwrap();
+        assert!(text.contains("KEPT") && text.contains("\"status\": \"proposed\""), "{text}");
     })
     .await;
 }

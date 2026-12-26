@@ -839,6 +839,7 @@ Média externe (proposé) : aucune route nouvelle pour l'ouverture. `GET …/con
 | `PNEX_FFMPEG` | binaire ffmpeg |
 | `PNEX_ASR_BIN`, `PNEX_ASR_MODELS_DIR`, `PNEX_ASR_PROVIDER`, `PNEX_ASR_THREADS` | runtime ASR |
 | `PNEX_ASR_SANDBOX`, `PNEX_ASR_MAX_MEMORY_MB` | confinement ASR |
+| `PNEX_ASR_CACHE_MAX_MB` | taille du cache des modèles extraits, 20480 par défaut, 0 sans limite (SEC-24) |
 | `PNEX_ASR_QUEUE_TAG`, `PNEX_ASR_CARRIER`, `PNEX_ASR_MAX_PER_ORG`, `PNEX_ASR_MAX_LAG_SECS` | file et porteur ASR |
 | `PNEX_RECORDER_MIC`, `PNEX_RECORDER_OUTPUT` | périphériques de l'enregistreur |
 

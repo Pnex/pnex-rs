@@ -418,23 +418,6 @@ async fn withdraw(db: &DatabaseConnection, org_id: i64, id: Uuid, reason: &str) 
     Ok(done.rows_affected() > 0)
 }
 
-/// Takes an object that is erased or purged out of its proposals: their reason holds its names
-/// and papers. The refused ones stay without it, they say not to propose the pair again.
-pub(in crate::services::ontology) async fn forget(
-    db: &impl ConnectionTrait,
-    org_id: i64,
-    id: Uuid,
-) -> Result<()> {
-    db.execute_raw(stmt(
-        "UPDATE proposals SET vals = vals - 'reason', \
-           status = CASE WHEN status = 'proposed' THEN 'superseded' ELSE status END \
-         WHERE org_id = $1 AND type_key = $2 AND refs @> ARRAY[$3::uuid]",
-        vec![org_id.into(), REL_SAME_AS.into(), id.into()],
-    ))
-    .await?;
-    Ok(())
-}
-
 /// Whether a person already judged two entities, or another pair of their records waits.
 async fn settled(
     db: &DatabaseConnection,

@@ -438,7 +438,7 @@ pub async fn list_tours(deps: &ToolDeps<'_>) -> Result<ToolOutcome, ToolError> {
                 "description": t.description,
                 "mode": t.mode,
                 "published": t.published_version_id.is_some(),
-                "public_link": t.share_token.is_some(),
+                "public_link": t.share_sha256.is_some(),
             })
         })
         .collect();

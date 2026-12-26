@@ -224,6 +224,12 @@ fn evict_idle(map: &mut HashMap<Launch, Slot>) {
     });
 }
 
+/// Whether a process of the pool serves this model directory.
+pub fn serves(dir: &Path) -> bool {
+    let map = pool().lock().unwrap_or_else(|e| e.into_inner());
+    map.keys().any(|k| k.dir == dir)
+}
+
 /// Stops the processes of a model directory (model deleted or replaced).
 pub fn forget(dir: &Path) {
     let mut map = pool().lock().unwrap_or_else(|e| e.into_inner());

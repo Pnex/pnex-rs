@@ -187,6 +187,82 @@ async fn a_query_fixes_what_its_author_may_read() {
     .await;
 }
 
+/// SEC-119: a kept result is refused once its author lost a clearance it was read with.
+#[tokio::test]
+#[serial]
+async fn a_kept_result_is_not_read_past_a_clearance() {
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let a = env.alice.as_str();
+        let me = server
+            .get("/api/v1/user-info")
+            .add_header("Authorization", format!("Bearer {a}"))
+            .await
+            .json::<Value>()["id"]
+            .as_i64()
+            .unwrap();
+        sql(&ctx.db, "DELETE FROM analysis_queries").await;
+        table(&server, a, org, "staff").await;
+        let secret = table(&server, a, org, "secret").await;
+        let post = |path: String, body: Value| {
+            let server = &server;
+            async move { call(server, a, org, "POST", &path, Some(body)).await }
+        };
+        post("/api/v1/governance/markings".into(), json!({ "key": "hr", "name": "HR" })).await;
+        post(format!("/api/v1/datasets/{secret}/markings"), json!({ "markings": ["hr"] })).await;
+        let (s, t) = post("/api/v1/ontology/types".into(),
+            json!({ "def": { "key": "employee", "name": "Employee", "properties": [] } })).await;
+        assert_eq!(s, 201, "{t}");
+        let (_, cy) = post("/api/v1/ontology/objects".into(),
+            json!({ "type_key": "employee", "title": "Cy", "properties": {} })).await;
+        post(format!("/api/v1/ontology/objects/{}/markings", cy["id"].as_str().unwrap()),
+            json!({ "markings": ["hr"] })).await;
+        let grant = |id: &str| format!(
+            "INSERT INTO clearances (id, org_id, user_id, marking_id, purpose, expires_at) \
+             SELECT '{id}', {org}, {me}, id, 'audit', now() + interval '1 day' FROM markings WHERE org_id = {org}");
+        let first = "00000000-0000-0000-0000-0000000000c1";
+        sql(&ctx.db, &grant(first)).await;
+
+        let mut ids = Vec::new();
+        for text in ["SELECT * FROM secret", "SELECT * FROM objects.employee", "SELECT * FROM staff"] {
+            let (s, q) = post("/api/v1/analysis/queries".into(), json!({ "sql": text })).await;
+            assert_eq!(s, 202, "{q}");
+            let id = q["id"].as_str().unwrap().to_string();
+            sql(&ctx.db, &format!("UPDATE analysis_queries SET state = 'done', finished_at = now(), \
+                result = '{{\"columns\":[\"a\"],\"rows\":[[\"1\"]]}}' WHERE id = '{id}'")).await;
+            ids.push(id);
+        }
+        let read = |id: String, tail: &'static str| {
+            let server = &server;
+            async move {
+                let (s, v) = call(server, a, org, "GET", &format!("/api/v1/analysis/queries/{id}{tail}"), None).await;
+                (s, v["errors"]["table"].as_str().map(str::to_string), v)
+            }
+        };
+        for id in &ids {
+            let (s, _, v) = read(id.clone(), "").await;
+            assert_eq!(s, 200, "cleared: {v}");
+        }
+        sql(&ctx.db, "UPDATE clearances SET revoked_at = now()").await;
+        for (id, table) in ids.iter().zip(["secret", "objects.employee"]) {
+            for tail in ["", "/export"] {
+                let (s, t, v) = read(id.clone(), tail).await;
+                assert_eq!((s, v["error"].as_str()), (403, Some("marking-required")), "{table}{tail}: {v}");
+                assert!(v.to_string().contains(table), "{t:?} {v}");
+            }
+        }
+        assert_eq!(read(ids[2].clone(), "").await.0, 200, "no marked table read");
+        // Cleared again: readable again.
+        sql(&ctx.db, &grant("00000000-0000-0000-0000-0000000000c2")).await;
+        assert_eq!(read(ids[1].clone(), "").await.0, 200);
+        // Objects hidden during the run are not in the result: nothing to refuse.
+        sql(&ctx.db, "DELETE FROM clearances").await;
+        assert_eq!(read(ids[1].clone(), "").await.0, 200);
+        sql(&ctx.db, "DELETE FROM analysis_queries").await;
+    })
+    .await;
+}
+
 /// D948: a named query of an installed pack runs as the caller's analysis
 /// query, each value a literal of its type.
 #[tokio::test]
