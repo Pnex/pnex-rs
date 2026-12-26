@@ -242,7 +242,75 @@ fn test_in(
             drift.join("\n")
         );
     }
+    let flow = Shape::new(contract, "Flow")?;
+    let mut tries = Vec::new();
+    for f in k.spec.test.iter().flat_map(|t| &t.flows) {
+        let found = org.find(&flow, &f.flow)?;
+        let found = found.with_context(|| format!("flow {}: not found", f.flow))?;
+        tries.push((f, found["id"].clone()));
+    }
+    drop(org);
+    if !tries.is_empty() {
+        let body = serde_json::json!({ "name": format!("kit test {}", k.metadata.name) });
+        let scenario = send(
+            Some(id),
+            Method::POST,
+            "/api/v1/ontology/scenarios",
+            Some(&body),
+        )?;
+        let path = format!(
+            "/api/v1/ontology/scenarios/{}/flow-trials",
+            str_of(&scenario["id"])
+        );
+        for (f, flow_id) in tries {
+            try_flow(f, flow_id, &path, id, &mut *send)
+                .with_context(|| format!("flow {}", f.flow))?;
+        }
+    }
     Ok(docs.len())
+}
+
+/// Tries one flow in the scenario of `path`, started by a new object, and waits for its end.
+fn try_flow(f: &kit::FlowTry, flow_id: Value, path: &str, id: i64, send: Send) -> Result<()> {
+    let o = &f.object;
+    let title = if o.title.is_empty() {
+        &o.type_key
+    } else {
+        &o.title
+    };
+    let body =
+        serde_json::json!({ "type_key": o.type_key, "title": title, "properties": o.properties });
+    let object = send(
+        Some(id),
+        Method::POST,
+        "/api/v1/ontology/objects",
+        Some(&body),
+    )?;
+    let body =
+        serde_json::json!({ "flow_id": flow_id, "trigger": f.trigger, "object_id": object["id"] });
+    let mut trial = send(Some(id), Method::POST, path, Some(&body))?;
+    // shortcut: 60 polls of 1 s, raise it if a kit's flow needs more.
+    for _ in 0..60 {
+        if trial["status"] != "running" {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_secs(1));
+        let page = send(Some(id), Method::GET, &format!("{path}?limit=100"), None)?;
+        let rows = page["results"].as_array().cloned().unwrap_or_default();
+        let now = rows.into_iter().find(|r| r["id"] == trial["id"]);
+        trial = now.context("the trial is gone from its scenario")?;
+    }
+    let blocked = trial["blocked"].as_array().map_or(0, Vec::len);
+    match str_of(&trial["status"]).as_str() {
+        "done" => println!("flow {}: tried, {blocked} node(s) left out", f.flow),
+        "running" => bail!("still running after 60 s"),
+        other => bail!("the trial ended `{other}`: read it on the scenario page"),
+    }
+    Ok(())
+}
+
+fn str_of(v: &Value) -> String {
+    v.as_str().unwrap_or_default().to_string()
 }
 
 fn pairs(args: &ArgMatches, id: &str) -> Result<BTreeMap<String, String>> {
@@ -771,5 +839,34 @@ mod tests {
             .to_string()
             .contains("access key"));
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_kit_test_waits_for_each_flow_trial_to_end() {
+        let f: kit::FlowTry = serde_json::from_value(serde_json::json!({
+            "flow": "Pump watch", "trigger": "t1",
+            "object": { "type_key": "pump", "properties": { "code": "P1" } }
+        }))
+        .unwrap();
+        let path = "/api/v1/ontology/scenarios/s1/flow-trials";
+        for (end, ok) in [("done", true), ("failed", false)] {
+            let mut fake = |_: Option<i64>, m: Method, p: &str, b: Option<&Value>| {
+                Ok(match (m.as_str(), p) {
+                    ("POST", "/api/v1/ontology/objects") => {
+                        assert_eq!(b.unwrap()["properties"]["code"], "P1");
+                        serde_json::json!({ "id": "o1" })
+                    }
+                    ("POST", _) => {
+                        assert_eq!(b.unwrap()["object_id"], "o1");
+                        serde_json::json!({ "id": "t1", "status": "running", "blocked": [] })
+                    }
+                    _ => serde_json::json!({ "results": [
+                        { "id": "t1", "status": end, "blocked": [{ "node": "mail" }] }
+                    ] }),
+                })
+            };
+            let r = try_flow(&f, serde_json::json!(5), path, 9, &mut fake);
+            assert_eq!(r.is_ok(), ok, "{r:?}");
+        }
     }
 }

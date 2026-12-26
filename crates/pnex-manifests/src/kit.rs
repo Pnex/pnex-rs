@@ -77,6 +77,31 @@ pub struct KitTest {
     pub binds: BTreeMap<String, String>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub sets: BTreeMap<String, Value>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub flows: Vec<FlowTry>,
+}
+
+/// A flow that `pnex kit test` tries once in a scenario: it writes nothing real and
+/// deploys nothing.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FlowTry {
+    /// The name of a Flow of the kit.
+    pub flow: String,
+    /// The id of its ontology trigger node.
+    pub trigger: String,
+    /// The object that starts it, created in the throwaway organisation.
+    pub object: TryObject,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TryObject {
+    pub type_key: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub title: String,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub properties: BTreeMap<String, Value>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -350,6 +375,15 @@ pub fn check(contract: &Contract, kit: &Kit, docs: &[(String, Doc)]) -> Result<(
             .find(|n| !s.params.iter().any(|x| &x.name == *n))
         {
             bail!("{FILE}: test sets `{n}`, which is no param");
+        }
+        for f in &t.flows {
+            let named = |(_, d): &&(String, Doc)| d.kind == "Flow" && d.metadata.name == f.flow;
+            if !docs.iter().any(|d| named(&d)) {
+                bail!(
+                    "{FILE}: test tries `{}`, which is no Flow of the kit",
+                    f.flow
+                );
+            }
         }
     }
     Ok(())
@@ -705,6 +739,9 @@ spec:
         assert!(e.to_string().contains("`opz`, which is no slot"), "{e}");
         let e = check(&c, &tested("{ sets: { off: 1 } }"), &d).unwrap_err();
         assert!(e.to_string().contains("`off`, which is no param"), "{e}");
+        let tries = "{ flows: [{ flow: Pump silent, trigger: t1, object: { type_key: pump } }] }";
+        let e = check(&c, &tested(tries), &d).unwrap_err();
+        assert!(e.to_string().contains("no Flow of the kit"), "{e}");
     }
 
     #[test]

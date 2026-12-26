@@ -328,20 +328,24 @@ pub fn files_under(
         return Ok((String::new(), Vec::new()));
     };
     let (mut files, mut held) = (Vec::new(), 0u64);
-    each_file(&mut repo, &[first.clone()], &mut |at, content| {
-        let Content::Bytes(b) = content else {
-            return Ok(());
-        };
-        if !at.path.starts_with(prefix) {
-            return Ok(());
-        }
-        held += b.len() as u64;
-        if held > max {
-            return Err(fail("too_large", json!({ "max": max })));
-        }
-        files.push((at.path.to_string(), b));
-        Ok(())
-    })?;
+    each_file(
+        &mut repo,
+        std::slice::from_ref(&first),
+        &mut |at, content| {
+            let Content::Bytes(b) = content else {
+                return Ok(());
+            };
+            if !at.path.starts_with(prefix) {
+                return Ok(());
+            }
+            held += b.len() as u64;
+            if held > max {
+                return Err(fail("too_large", json!({ "max": max })));
+            }
+            files.push((at.path.to_string(), b));
+            Ok(())
+        },
+    )?;
     Ok((first.1.to_string(), files))
 }
 

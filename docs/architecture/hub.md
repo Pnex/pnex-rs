@@ -188,8 +188,9 @@ sequenceDiagram
   C->>S: installe les packs de spec.packs
   C->>S: apply des fixtures, puis du kit
   C->>S: relit chaque objet du kit
+  C->>S: essaie chaque flow de spec.test.flows dans un scénario
   C->>S: supprime l'org jetable
-  C-->>C: réussi si chaque objet est tel que le kit l'a écrit
+  C-->>C: réussi si chaque objet est relu tel quel et chaque essai finit done
 ```
 
 - `spec.test.binds` lie chaque slot au nom d'une fixture. `spec.test.sets` règle les paramètres. Un paramètre sans valeur prend sa valeur par défaut.
@@ -198,6 +199,9 @@ sequenceDiagram
 - L'org est supprimée même si l'essai échoue. Si la suppression échoue, la CLI donne le nom et l'id de l'org à supprimer à la main.
 - Seule une personne connectée lance l'essai : une clé d'accès ne crée pas d'org. La personne devient propriétaire de l'org jetable.
 - Rien n'est déployé. Une écriture marquée dangereuse demande `--yes`, comme `pnex apply`.
+- `spec.test.flows` donne les flows du kit à essayer (D1534). Chaque entrée nomme le flow, l'id de son nœud de déclencheur d'ontologie et l'objet qui le lance.
+- La CLI crée cet objet dans l'org jetable, puis lance un essai de flow (D1449) dans un scénario. L'essai n'écrit rien de réel. Un nœud hors de la liste des essais (mail, appareil, appel externe) ne tourne pas.
+- La CLI attend la fin de chaque essai, 60 s au plus. L'essai réussit s'il finit `done`.
 
 Un pack de `spec.packs` s'installe à la version livrée par le serveur. Si elle est hors de la plage du kit, l'essai échoue.
 
@@ -229,7 +233,8 @@ Critères d'acceptation de la v1 : un tableau de bord multi-appareils exporté d
 | **D1518** | Chaque installation d'un kit est enregistrée avec les objets écrits. Cet enregistrement porte l'`origin` (D184) pour tout `kind` (Shan, 2026-12-25). |
 | **D1519** | Une page « Kits » dans le menu, près de Packs : catalogue, installation, installations de l'org (Shan, 2026-12-25). |
 | **D1520** | La source du hub est un réglage de la plateforme : une URL Git, avec un jeton optionnel, ou aucune. Le hub n'est lu qu'à la demande et ne bloque jamais PNeX. Les taps par org restent en P5 (Shan, 2026-12-25). |
-| **D1525** | `pnex kit test` installe le kit dans une org jetable, avec ses fixtures et `spec.test`, puis relit chaque objet. Rien n'est déployé. Les essais qui appellent un flow viennent plus tard (Shan, 2026-12-25). |
+| **D1525** | `pnex kit test` installe le kit dans une org jetable, avec ses fixtures et `spec.test`, puis relit chaque objet. Rien n'est déployé. Les essais de flow viennent avec D1534 (Shan, 2026-12-25). |
+| **D1534** | `spec.test.flows` : `pnex kit test` essaie chaque flow nommé dans un scénario, lancé par un objet créé dans l'org jetable, et attend sa fin `done`. Rien n'est déployé (Shan, 2026-12-26). |
 | **D1514** | Un kit est un dossier de manifestes YAML avec un `kit.yaml`. Les classes de sensibilité par champ de `pnex-core` sont abandonnées : `REFS` et `{secret: <nom>}` en tiennent lieu (Shan, 2026-12-24). |
 | **D1515** | L'ontologie commune attend la règle des trois kits (D1431). Un kit nomme les packs dont il a besoin. Aucun type n'est déplacé avant (Shan, 2026-12-24). |
 | **D1516** | Un kit s'installe d'abord depuis un dossier. Le dépôt `Pnex/hub` et sa CI viennent dans un lot suivant (Shan, 2026-12-24). |
@@ -281,6 +286,10 @@ spec:
   test:                           # optional, read by pnex kit test
     binds: { ops: Night desk }    # a slot and the name of a fixture
     sets: { silent_minutes: 5 }
+    flows:                        # tried once in a scenario, nothing deployed
+      - flow: Pump alert
+        trigger: on_pump          # id of its ontology trigger node
+        object: { type_key: pump, title: Pump 1, properties: { code: P1 } }
 ```
 
 Un manifeste du kit :
@@ -323,7 +332,7 @@ Codes d'erreur : `kit-hub-off`, `kit-hub-unreachable`, `kit-none`, `kit-changed`
 | P1 | **Codé** (2026-12-25) : format, squelette, export, contrôle, essai dans une org jetable (D1525), installation par la CLI |
 | P2 | **Codé** (2026-12-24) : le dépôt `Pnex/hub`, sa CI de contrôle et `pnex kit publish`. Reste : la CI qui prend l'archive d'une release de `pnex` au lieu de compiler la CLI (D1516) |
 | P3 | **Codé** (2026-12-25) : source du hub (D1520), catalogue lu dans le dépôt (D1517), installation et liaison dans l'interface, enregistrement des installations (D1518), page « Kits » (D1519). Reste : les captures du guide |
-| P4 | `pnex kit test` dans la CI d'un tap, essais qui appellent un flow, captures en CI, mises à jour de kits (diff, liaisons gardées) |
+| P4 | Essais de flow **codés** (2026-12-26, D1534). Reste : `pnex kit test` dans la CI du hub, sur un serveur PNeX lancé dans la CI, connecté comme sa personne d'amorçage (choix de Shan) ; captures en CI ; mises à jour de kits par diff puis accord d'une personne, liaisons et paramètres gardés, retouches locales montrées en conflit (choix de Shan) |
 | P5 | Bouton « Partager », taps, signature cosign / sigstore, badge « vérifié » |
 
 Limites de P1 :
