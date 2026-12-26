@@ -332,6 +332,7 @@ queries:
     description: JSON body.
   - name: csv_delimiter
     type: text
+    optional: true
     description: Customize the csv delimiter when importing CSV documents.
   - name: primary_key
     type: text
@@ -370,6 +371,7 @@ queries:
     description: JSON body.
   - name: csv_delimiter
     type: text
+    optional: true
     description: Customize the csv delimiter when importing CSV documents.
   - name: primary_key
     type: text
@@ -1611,8 +1613,10 @@ queries:
   params:
   - name: offset
     type: integer
+    optional: true
   - name: limit
     type: integer
+    optional: true
   folder: meilisearch/Keys
   connector: meilisearch
   kind: http

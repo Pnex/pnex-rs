@@ -151,6 +151,12 @@ jobs:
           echo "PNEX_LIVE_GOTIFY=$(bash connectors/gotify/seed.sh | tail -1)" >> "$GITHUB_ENV"
           docker compose -f connectors/forgejo/compose.yaml up -d --wait
           echo "PNEX_LIVE_FORGEJO=$(bash connectors/forgejo/seed.sh | tail -1)" >> "$GITHUB_ENV"
+          docker compose -f connectors/grafana/compose.yaml up -d --wait
+          echo "PNEX_LIVE_GRAFANA=$(bash connectors/grafana/seed.sh | tail -1)" >> "$GITHUB_ENV"
+          docker compose -f connectors/vikunja/compose.yaml up -d
+          echo "PNEX_LIVE_VIKUNJA=Bearer $(bash connectors/vikunja/seed.sh | tail -1)" >> "$GITHUB_ENV"
+          docker compose -f connectors/meilisearch/compose.yaml up -d
+          echo "PNEX_LIVE_MEILISEARCH=$(bash connectors/meilisearch/seed.sh | tail -1)" >> "$GITHUB_ENV"
       # One red binary must not hide the verdict of the ones after it.
       - run: cargo test --workspace --exclude pnex-recorder --no-fail-fast
       # They drive the real binaries, built by the step above.

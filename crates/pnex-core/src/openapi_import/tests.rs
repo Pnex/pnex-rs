@@ -158,6 +158,22 @@ fn a_since_echoed_by_the_answer_is_a_cursor() {
 }
 
 #[test]
+fn a_required_value_with_a_default_may_be_left_out() {
+    let c = one(json!({"/docs": {"get": {
+        "parameters": [{"name": "csvDelimiter", "in": "query", "required": true,
+                        "schema": {"type": "string", "default": ","}}],
+        "responses": list()
+    }}}));
+    let p = c
+        .query
+        .params
+        .iter()
+        .find(|p| p.name == "csv_delimiter")
+        .unwrap();
+    assert_eq!((p.optional, &p.default), (true, &None));
+}
+
+#[test]
 fn pages_counted_from_zero_are_not_guessed() {
     let c = one(json!({"/things": {"get": {
         "parameters": [q("page", json!({"type": "integer", "default": 0}))], "responses": list()

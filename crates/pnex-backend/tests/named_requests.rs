@@ -1473,6 +1473,199 @@ async fn the_forgejo_of_the_catalogue_plays_a_real_server() {
     .await;
 }
 
+/// The Grafana pack against a real Grafana (connector-catalog.md §3.5), started and filled
+/// by `connectors/grafana`. CI gives its secret in `PNEX_LIVE_GRAFANA`; without it, skipped.
+#[tokio::test]
+#[serial]
+async fn the_grafana_of_the_catalogue_plays_a_real_server() {
+    let Ok(secret) = std::env::var("PNEX_LIVE_GRAFANA") else {
+        eprintln!(
+            "skipped: PNEX_LIVE_GRAFANA holds the secret that connectors/grafana/seed.sh prints"
+        );
+        return;
+    };
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api-services/grafana",
+                json!({"host": "127.0.0.1"}),
+            )
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point(&api, 18102, secret).await;
+
+        // 1 and 2: the teams of each seed, three a page, each once.
+        let paged = json!({"params": {"size": 3, "pages": 100}});
+        let (s, r) = api.test("api.grafana.search_teams", paged).await;
+        assert_eq!((s, &r["truncated"]), (200, &json!(false)), "{r}");
+        let mut got = ids(&r);
+        let all = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(all >= 7 && got.len() == all, "{r}");
+
+        // 3: a write is read back.
+        let name = format!("pnex-check-{}", std::process::id());
+        let made = json!({"params": {"body": {"name": name}}, "confirm": true});
+        let (s, r) = api.test("api.grafana.create_team", made).await;
+        assert_eq!((s, &r["status"]), (200, &json!(200)), "{r}");
+        let one = json!({"params": {"team_id": r["rows"][0]["teamId"].to_string()}});
+        let (_, back) = api.test("api.grafana.get_team_by_id", one).await;
+        assert_eq!(back["rows"][0]["name"], json!(name), "{back}");
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point(&api, 18102, "Basic d3Jvbmc6d3Jvbmc=".into()).await;
+        let (s, r) = api.test("api.grafana.search_teams", json!({})).await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
+/// The Vikunja pack against a real Vikunja (connector-catalog.md §3.5), started and filled
+/// by `connectors/vikunja`. CI gives its secret in `PNEX_LIVE_VIKUNJA`; without it, skipped.
+#[tokio::test]
+#[serial]
+async fn the_vikunja_of_the_catalogue_plays_a_real_server() {
+    let Ok(secret) = std::env::var("PNEX_LIVE_VIKUNJA") else {
+        eprintln!(
+            "skipped: PNEX_LIVE_VIKUNJA holds the secret that connectors/vikunja/seed.sh prints"
+        );
+        return;
+    };
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api-services/vikunja",
+                json!({"host": "127.0.0.1"}),
+            )
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point(&api, 18103, secret).await;
+
+        // 1 and 2: the tasks of each seed, three a page, each once.
+        let paged = json!({"params": {"size": 3, "pages": 100}});
+        let (s, r) = api.test("api.vikunja.get_tasks", paged).await;
+        assert_eq!((s, &r["truncated"]), (200, &json!(false)), "{r}");
+        let mut got = ids(&r);
+        let all = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(all >= 7 && got.len() == all, "{r}");
+
+        // 3: a write is read back.
+        let title = format!("pnex-check-{}", std::process::id());
+        let project = r["rows"][0]["project_id"].clone();
+        let made = json!({"params": {"id": project, "body": {"title": title}}, "confirm": true});
+        let (s, r) = api.test("api.vikunja.put_projects_id_tasks", made).await;
+        assert_eq!((s, &r["status"]), (200, &json!(201)), "{r}");
+        let one = json!({"params": {"id": r["rows"][0]["id"]}});
+        let (_, back) = api.test("api.vikunja.get_tasks_id", one).await;
+        assert_eq!(back["rows"][0]["title"], json!(title), "{back}");
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point(&api, 18103, "Bearer wrong".into()).await;
+        let (s, r) = api.test("api.vikunja.get_tasks", json!({})).await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
+/// The Meilisearch pack against a real Meilisearch (connector-catalog.md §3.5), started and
+/// filled by `connectors/meilisearch`. CI gives its key in `PNEX_LIVE_MEILISEARCH`; without
+/// it, skipped.
+#[tokio::test]
+#[serial]
+async fn the_meilisearch_of_the_catalogue_plays_a_real_server() {
+    let Ok(secret) = std::env::var("PNEX_LIVE_MEILISEARCH") else {
+        eprintln!("skipped: PNEX_LIVE_MEILISEARCH holds the key that connectors/meilisearch/seed.sh prints");
+        return;
+    };
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api-services/meilisearch",
+                json!({"host": "127.0.0.1"}),
+            )
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point(&api, 18106, secret).await;
+
+        // 1 and 2: the films of the seed, three a page, each once.
+        let paged = json!({"params": {"index_uid": "films", "size": 3, "pages": 100}});
+        let (s, r) = api.test("api.meilisearch.get_documents", paged).await;
+        assert_eq!((s, &r["truncated"]), (200, &json!(false)), "{r}");
+        let mut got = ids(&r);
+        let all = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(all >= 7 && got.len() == all, "{r}");
+
+        // 3: a write is read back, once its task is done.
+        let id = 1_000 + std::process::id();
+        let body = json!([{"id": id, "title": "pnex-check"}]);
+        let made = json!({"params": {"index_uid": "films", "body": body}, "confirm": true});
+        let (s, r) = api.test("api.meilisearch.replace_documents", made).await;
+        assert_eq!((s, &r["status"]), (200, &json!(202)), "{r}");
+        let one = json!({"params": {"index_uid": "films", "document_id": id.to_string()}});
+        let mut back = Value::Null;
+        for _ in 0..40 {
+            back = api
+                .test("api.meilisearch.get_document", one.clone())
+                .await
+                .1;
+            if back["rows"][0]["title"] == "pnex-check" {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+        }
+        assert_eq!(back["rows"][0]["title"], json!("pnex-check"), "{back}");
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point(&api, 18106, "wrong".into()).await;
+        let (s, r) = api
+            .test(
+                "api.meilisearch.get_documents",
+                json!({"params": {"index_uid": "films"}}),
+            )
+            .await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
 /// The Gotify pack against a real Gotify (connector-catalog.md §3.5), started and filled by
 /// `connectors/gotify`. CI gives its client token in `PNEX_LIVE_GOTIFY`; without it, skipped.
 #[tokio::test]
