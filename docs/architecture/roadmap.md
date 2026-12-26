@@ -107,7 +107,7 @@ OP10 dépend aussi d'OP9, livré.
 | Pipelines, Tables, connecteurs | Moteur codé (D934–D953), lots PE0–PE9 livrés, connecteurs OP2 livrés. Grand volume : GV1 à GV5 codés. Compaction codée (D1116–D1118). | `pipelines.md`, `connectors.md`, `large-volume.md`, `pipeline-observation.md` (§7 de chacun) | Banc GV0 à 750 Go, puis GV6. Écarts connus du moteur | P2.53 |
 | Gouvernance | G1–G7 livrés (D798–D806), D801 et marquages livrés. | `governance.md` §7 | SAML à la demande | — |
 | IAM | I0, I1, I3 livrés, I2, I5, I6 et I7 partiels. | `iam.md` §16 | I4, reste d'I5, `allowed` dans les DTO (I2), simulateur d'accès (I7) | P2.25 |
-| Sécurité | Coffre (D110–D119), profil V1 (D153–D158), audit du 2026-11-06 corrigé. | `security.md` §11 | Clé APK release (SEC-10), V2 profil `industrial` | P0.2, P2.37 |
+| Sécurité | Coffre (D110–D119), profil V1 (D153–D158), audit du 2026-11-06 corrigé. | `security.md` §11 | Clé APK release (SEC-10), V2 profil `industrial`, secrets typés (§9.9, D1556–D1562) | P0.2, P2.37 |
 | API, SDK, MCP, CLI | Contrat OpenAPI, MCP, CLI `pnex`, SDK d'applications livrés. | `api.md`, `external-apps.md` | Code Mode du MCP (D1526–D1533 proposées, `api.md` §8), essai du MCP avec un vrai client du marché (D1156–D1158 codées), flux SSE des changements, D440 | P2.45 |
 | Runtime, cluster | Cluster D106–D108 validé sur dev.pnex.io, PostgreSQL seul (#19), S3 seul (#25). | `runtime.md` | Digests d'images, purge O2 durable, histoire du graphe, PG 19 (M0–M5) | P0.3 |
 | Moteur de flows | Codé, palette par catégories (D109). | `flow-engine.md` §7 | Mise en sommeil des flows, `LAST_VALUES` en Valkey, suite de l'éditeur lisible, fonctions VRL et Luau | P1.7, P2.11, P2.21 |

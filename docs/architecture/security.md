@@ -769,6 +769,7 @@ classDiagram
 
 Consommateurs actuels (`services/secrets/`) : canaux de notification, nœud `named_request`, WiFi, fournisseurs LLM, connecteurs, boîtes mail, flux média, fournisseurs géo, recherche web, points d'accès navigateur, registres d'images.
 Consommateur proposé : sessions de site du navigateur du serveur (`agents.md` §3.20, D1091–D1099). Le coffre ne garde jamais un moyen de paiement (D1098).
+Forme de secret proposée pour les clés SSH, les certificats client et les sessions de site : §9.9.
 
 ### 9.2 Saisie et choix d'un secret
 
@@ -789,6 +790,7 @@ sequenceDiagram
 ```
 
 Le composant `SecretField` sert tous les formulaires. Il montre « défini · nom du secret » et les actions selon les droits.
+La saisie d'une valeur (`SecretValueInput`) est la même dans `SecretField` et dans la page `/secrets`. Elle prend une ligne, plusieurs lignes ou un fichier texte de 16 Kio au plus. Un collage de plusieurs lignes garde ses retours à la ligne.
 La validation propre au consommateur (URL Slack, token Telegram) porte sur la valeur résolue côté serveur. Un test d'envoi résout en mémoire et n'écrit rien au coffre.
 
 Règles par consommateur :
@@ -966,11 +968,81 @@ Le chiffrement du coffre ne couvre pas les copies en clair hors du coffre : imag
 
 Une demande de compatibilité externe des valeurs (valeurs gardées hors de Postgres, dans un coffre du client) reste hors du périmètre. Elle se traite seulement sur la demande écrite d'un client.
 
+### 9.9 Secrets typés (proposition non construite, D1556–D1562)
+
+Une ligne du coffre porte aujourd'hui une seule chaîne. Une clé SSH protégée demande deux valeurs liées : la clé et sa phrase secrète. Deux secrets séparés se désaccordent au premier remplacement. Un secret typé garde ces valeurs ensemble.
+
+- **Type de secret** : la forme d'une valeur du coffre (`kind`). Il ne donne aucun droit et ne fixe aucune portée (D111).
+- **Champ** : une partie secrète d'un secret typé, par exemple `passphrase`.
+- **Fait** : une donnée non secrète que le serveur calcule depuis la valeur, par exemple une empreinte ou une date d'expiration.
+
+| Type | Champs | Faits montrés | Premier consommateur |
+|---|---|---|---|
+| `text` (défaut) | une chaîne, comme aujourd'hui | aucun | tous les consommateurs actuels |
+| `ssh_key` | `private_key`, `passphrase` (option) | algorithme, empreinte SHA-256, clé publique | connecteur SFTP (`media.md`, lot ME2) |
+| `tls_client` | `certificate`, `private_key`, `passphrase` (option) | sujet, émetteur, expiration | connecteur `rest` en TLS mutuel, à décider (§11) |
+| `site_session` | l'état de stockage | domaines, nombre de cookies, expiration | navigateur du serveur (`agents.md` §3.20) |
+
+Un nom d'utilisateur n'est pas un secret. Il reste dans la config du consommateur (D110), donc aucun type « utilisateur et mot de passe » n'existe.
+
+```mermaid
+sequenceDiagram
+  participant U as Formulaire
+  participant B as Backend
+  participant V as Coffre
+  participant C as Consommateur (serveur)
+  U->>B: type et champs (secrets:write)
+  B->>B: valide la forme, ouvre la clé
+  alt forme refusée
+    B-->>U: 400, code et champ, jamais la valeur
+  else forme valide
+    B->>V: chiffre les champs ensemble, range les faits
+    B-->>U: type et faits
+  end
+  C->>B: secret_id
+  B->>B: type admis par le champ ?
+  B->>V: déchiffre
+  V-->>C: champs, en mémoire
+```
+
+Exigences :
+
+1. Le serveur doit chiffrer tous les champs d'un secret dans une seule valeur, sous le format du §9.8.
+2. L'AAD doit porter le type : une ligne dont le type change en base ne doit plus se déchiffrer.
+3. Le type doit rester fixe après la création. Un remplacement doit porter tous les champs, car personne ne relit les anciens (D117).
+4. Le serveur doit refuser une clé illisible, une phrase secrète fausse, et un certificat qui ne correspond pas à sa clé.
+5. Un message d'erreur ou un journal ne doit contenir aucun extrait de la valeur (R16).
+6. Le champ secret d'un consommateur doit déclarer les types qu'il admet. Le choix ne doit proposer que ces types, et le serveur doit refuser les autres.
+7. Un secret typé autre que `text` ne doit jamais aller au runtime de flows. `GET /internal/flow/secret/{id}` doit répondre 404.
+8. Un secret typé doit rester lié à sa destination (R9).
+9. Un type doit arriver dans le même lot que son premier consommateur.
+10. Aucun type `kubeconfig` ne doit exister. PNeX ne détient aucun accès à un cluster (D386), et l'outpost lit le cluster (`it-operations.md`).
+
+Interfaces :
+
+| Objet | Changement |
+|---|---|
+| `org_secrets` | `kind` (`text` par défaut) et `facts` (JSON, option). Les lignes actuelles gardent leur AAD et leur valeur |
+| `POST /api/v1/secrets` | `kind` et `fields`, ou `value` pour `text` |
+| `PATCH /api/v1/secrets/{id}` | `fields` complet, ou `value` pour `text` ; `kind` refusé |
+| `GET /api/v1/secrets` | `kind` et `facts` en plus, filtre `kind` |
+| Manifeste `kind: Secret` | `spec.type` et `spec.fields`, ou `spec.value` |
+| Codes d'erreur | `secret-key-unreadable`, `secret-passphrase-wrong`, `secret-key-mismatch`, `secret-kind-mismatch` |
+| UI | choix du type à la création, un champ par partie, faits dans la liste. L'expiration proche se voit dans la liste |
+
+**Danger :** le type `text` accepte tout texte, un kubeconfig compris. PNeX n'en fait rien, mais il le garde. Ne rangez pas un accès de cluster au coffre.
+
+| Lot | Contenu | Fini quand |
+|---|---|---|
+| **ST1** | `kind`, `facts`, API, manifeste, UI, type `ssh_key`, avec le connecteur SFTP (ME2) | Une clé protégée ouvre un serveur SFTP. Une phrase secrète fausse est refusée à l'enregistrement |
+| **ST2** | Type `site_session`, avec le lot qui construit les sessions de site (D1091) | Une session importée joue une règle connectée |
+| **ST3** | Type `tls_client`, si Shan retient le TLS mutuel sortant | Un connecteur `rest` lit une API qui exige un certificat client |
+
 ## 10. Décisions
 
 | # | Décision |
 |---|---|
-| D110 | Coffre unique `org_secrets` : une ligne = une valeur secrète, parties non secrètes dans la config du consommateur |
+| D110 | Coffre unique `org_secrets` : une ligne = une valeur secrète, parties non secrètes dans la config du consommateur. D1557 propose plusieurs champs dans cette valeur |
 | D111 | Pas de portée ni de catégorie : la frontière est l'usage par un flow déployé de l'org |
 | D112 | AAD lié au propriétaire et à la ligne, trousseau en env obligatoire au boot. Le chiffrement XChaCha20-Poly1305 est remplacé par AES-256-GCM (D1103) |
 | D113 | Références typées `{"secret_id"}`, jamais de templating ; composant unique `SecretField` |
@@ -997,6 +1069,13 @@ Une demande de compatibilité externe des valeurs (valeurs gardées hors de Post
 | D1105 | Pas de conversion de l'ancien format XChaCha20-Poly1305 : la migration efface les secrets et remet les profils vocaux entraînés en brouillon ; ressaisie depuis l'UI |
 | D1106 | Garde des primitives crypto par les `bans` de `deny.toml`, sans inventaire à part |
 | D1102 | Provider TLS rustls = aws-lc-rs (échange post-quantique) ; FIPS, CSPN et Critères Communs seulement sur demande écrite d'un client, en lot dédié (§8.7) |
+| D1556 | ⬜ proposée : un secret a un type (`text`, `ssh_key`, `tls_client`, `site_session`), qui décrit sa forme et ne donne aucun droit (§9.9) |
+| D1557 | ⬜ proposée : les champs d'un secret typé sont chiffrés ensemble dans une ligne ; les faits calculés restent en clair |
+| D1558 | ⬜ proposée : le serveur valide la forme à l'écriture, phrase secrète et couple certificat-clé compris |
+| D1559 | ⬜ proposée : un champ de consommateur déclare les types admis ; un secret typé ne va jamais au runtime de flows |
+| D1560 | ⬜ proposée : type fixe après la création, remplacement de tous les champs à la fois |
+| D1561 | Un type de secret arrive avec son premier consommateur, jamais avant (Shan, 2026-12-26) |
+| D1562 | Aucun kubeconfig au coffre : D386 reste en vigueur, l'outpost lit le cluster (Shan, 2026-12-26) |
 | D1343 | `images.yml` signe chaque image publiée. Depuis `main` : sans clé ni accord, GitHub atteste le dépôt et le pipeline. Sur un tag `v*` : avec la clé, après l'accord d'une personne, pour toutes les images (Shan, 2026-12-17, `it-operations.md` D1030) |
 
 ## 11. Reste à faire
@@ -1013,4 +1092,9 @@ Une demande de compatibilité externe des valeurs (valeurs gardées hors de Post
   5. Format d'export et de séquestre des clés (EX-E4, D150).
   6. Certification (§8.7) : laquelle, sur quel périmètre, et pour quel client ?
 - **Coffre, lots suivants (§9.8)** : P1 fournisseur `pkcs11` ; essai du fournisseur `openbao` contre un vrai OpenBao (testé contre un faux Transit seulement) ; garde du plancher au boot quand `security_floor` existe (V2) ; rotation des clés de données d'une org.
+- **Secrets typés (§9.9)** : lots ST1 à ST3, pas codés. Questions de Shan :
+  1. Faut-il le TLS mutuel sortant sur le connecteur `rest` (ST3) ? Aucun besoin n'est écrit à ce jour.
+  2. Un secret proche de son expiration doit-il envoyer une notification, ou seulement se voir dans la liste ?
+  3. ST1 passe-t-il avant ME1, ou attend-il son tour dans `media.md` ?
+- **Secrets typés, à vérifier avant de coder** : la bibliothèque qui ouvre une clé OpenSSH ou PKCS#8 protégée, sa licence, sa maintenance et la garde des primitives (D1106).
 - **Coffre, hors périmètre** : chiffrement au repos des clés device et des tokens agent ; jeton d'ingestion O2 par org à la place du mot de passe root dans le runtime ; « révéler une valeur ». Le coffre externe et la clé par org sont décidés par D1103 et D1104.

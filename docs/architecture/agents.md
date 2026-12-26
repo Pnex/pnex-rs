@@ -774,7 +774,7 @@ PNeX ne lit jamais la base de cookies d'un navigateur sur le disque. Chrome la c
 
 #### Stockage (D1091, D1093)
 
-Une session de site est une ligne `site_sessions` de l'org : nom, site, propriétaire, `secret_id`, source (`takeover`, `extension` ou `file`), dates d'import, de dernier usage et d'expiration. La valeur est un `storageState` normalisé, rangé au coffre sous le secret dédié `site-session/<nom>/state`.
+Une session de site est une ligne `site_sessions` de l'org : nom, site, propriétaire, `secret_id`, source (`takeover`, `extension` ou `file`), dates d'import, de dernier usage et d'expiration. La valeur est un `storageState` normalisé, rangé au coffre sous le secret dédié `site-session/<nom>/state`, de type `site_session` (`security.md` §9.9).
 
 - Le serveur garde seulement les cookies dont le domaine couvre le site ou un de ses `allow_hosts`. Il écarte les autres et dit combien.
 - Un SSO demande l'hôte de l'IdP dans `allow_hosts`. Les cookies de l'IdP sont alors gardés, et la redirection SSO revient connectée sans formulaire.

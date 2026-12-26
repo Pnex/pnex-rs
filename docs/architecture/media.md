@@ -888,6 +888,7 @@ Avant le lot OCR, un PDF scanné a une référence, mais aucun texte.
 
 À vérifier avant de coder :
 
+- Clé SSH et phrase secrète : le type `ssh_key` du coffre arrive avec ME2 (`security.md` §9.9, lot ST1).
 - SFTP dans OpenDAL 0.58, la version du dépôt : client SSH employé, mot de passe, clé du serveur. La version 0.60 documente un client intégré.
 - OpenDAL lit seulement OneDrive personnel. SharePoint demande donc un accès propre à Microsoft Graph.
 - Google : la vérification d'une application publique qui lit tout un Drive, et la règle pour une application interne au client.
