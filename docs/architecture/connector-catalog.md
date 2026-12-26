@@ -140,6 +140,7 @@ Règles de conversion :
 | Corps JSON, toutes les propriétés obligatoires | Un paramètre par propriété |
 | Corps JSON avec une propriété facultative | Un seul paramètre `body` de type `json`. Une propriété absente partirait sinon en `null` |
 | `page` et `per_page`, `offset` et `limit`, curseur | `paging`, avec `size` et `pages` en paramètres |
+| Paramètre `since` que la réponse rend (`paging.since` de Gotify) | Curseur. Un curseur `0` marque la fin des pages, car il renverrait au début |
 | Réponse avec un seul tableau | `records` |
 | Réponse avec plusieurs tableaux, sans nom connu | Une seule ligne, le corps entier |
 | Page qui commence à 0 | Pas de pagination : PNeX compte depuis 1 et perdrait la première page |
@@ -300,6 +301,7 @@ Tableau de migration, première vague. Chaque service couvre une difficulté dif
 | Service | Spécification | Opérations | Forme acceptée | Ce que le test prouve | Dépend de | Statut |
 |---|---|---|---|---|---|---|
 | PostgreSQL | sans objet | sans objet | sans objet | Lecture SQL | — | `verified` |
+| Gotify | officielle | 43 | 88 % | Curseur `since`, écriture puis relecture, mauvais secret | — | `verified` |
 | MySQL | sans objet | sans objet | sans objet | Lecture SQL sous TLS | Test à lancer en CI | `written` |
 | GitLab CE | officielle | 1 970 | 95 % | En-tête secret, en-tête `Link` | 4 Go de mémoire | `simulated` |
 | Forgejo | officielle | 519 | 99 % | `Link`, écriture puis relecture | — | `absent` |
@@ -326,7 +328,7 @@ Choix de Shan (2026-12-15) : convertir et générer d'abord, tester plus tard.
 | Génération d'un pack par spécification (`scripts/connectors.py`) | Fait le 2026-12-15 : 651 services sur 1860, un pack par spécification lue (2 256 packs, 66 Mo). Les packs sont dans `connectors/packs/` |
 | Taux de conversion par service | 69050 opérations converties sur 86072 (80.2 %). Sur ces requêtes, 3370 listes ne lisent que la première page. Le tableau des refus est au §7.1.1 |
 | Appel d'un vrai service par un pack généré | Fait à la main le 2026-12-18 pour SonarQube 26.12, Dependency-Track 5.2.3, Keycloak 26.8.3 et OpenObserve 1.0.0 : 17 requêtes, toutes en 200. La connexion OAuth2 de Keycloak n'est pas essayée. Aucun test ne le rejoue, donc leur statut reste `generated` |
-| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch | Elles démarrent et se remplissent. PNeX ne les a pas appelées |
+| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch | Elles démarrent et se remplissent. Gotify est `verified` (2026-12-26) : la CI démarre sa pile et joue les quatre contrôles du §3.5. PNeX n'a pas appelé les autres |
 | Packs générés dans l'application | Fait le 2026-12-16 (D1324, §3.6) |
 | Écarts E1 à E6 du moteur (§3.2) | Pas fait |
 | Sélection par service, noms français | Pas fait |

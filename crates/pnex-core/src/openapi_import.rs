@@ -50,7 +50,7 @@ const PAGE_NAMES: [&str; 4] = ["page", "page_number", "page_no", "pagenumber"];
 /// A page only when the document says it counts from 1.
 const PAGE_FROM_ONE_NAMES: [&str; 2] = ["page_index", "p"];
 const OFFSET_NAMES: [&str; 5] = ["offset", "skip", "start_at", "start", "first"];
-const CURSOR_NAMES: [&str; 11] = [
+const CURSOR_NAMES: [&str; 12] = [
     "cursor",
     "page_token",
     "next_token",
@@ -62,8 +62,9 @@ const CURSOR_NAMES: [&str; 11] = [
     "page_cursor",
     "next_page_token",
     "continue",
+    "since",
 ];
-const NEXT_NAMES: [&str; 9] = [
+const NEXT_NAMES: [&str; 10] = [
     "next_cursor",
     "next_page_token",
     "next_token",
@@ -73,6 +74,7 @@ const NEXT_NAMES: [&str; 9] = [
     "next_page_cursor",
     "cursor",
     "continue",
+    "since",
 ];
 /// Ends of a path that name no list: `/issues/search` gives issues.
 const VERBS: [&str; 2] = ["search", "list"];

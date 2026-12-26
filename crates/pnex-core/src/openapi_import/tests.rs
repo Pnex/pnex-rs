@@ -139,6 +139,24 @@ fn a_cursor_and_its_rows_are_found_through_references() {
     assert_eq!(c.query.key, "get_things");
 }
 
+/// Gotify: `since` asks for the rows before an id, and the answer gives the next one.
+#[test]
+fn a_since_echoed_by_the_answer_is_a_cursor() {
+    let page = json!({"type": "object", "properties": {
+        "paging": {"type": "object", "properties": {"since": {"type": "integer"}}},
+        "messages": {"type": "array", "items": {}}
+    }});
+    let c = one(json!({"/message": {"get": {
+        "parameters": [q("since", json!({"type": "integer"})), q("limit", json!({"type": "integer"}))],
+        "responses": {"200": {"content": {"application/json": {"schema": page}}}}
+    }}}));
+    let p = c.query.paging.as_ref().unwrap();
+    assert_eq!(
+        (p.paging, p.cursor_param.as_str(), p.cursor_pointer.as_str()),
+        (Paging::Cursor, "since", "/paging/since")
+    );
+}
+
 #[test]
 fn pages_counted_from_zero_are_not_guessed() {
     let c = one(json!({"/things": {"get": {

@@ -143,6 +143,12 @@ jobs:
       # The media tests return early without it, and pass without checking anything.
       - name: ffmpeg
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      # Real servers of the verified connectors (connector-catalog.md §3.5): their tests
+      # return early without the token.
+      - name: Connector servers
+        run: |
+          docker compose -f connectors/gotify/compose.yaml up -d
+          echo "PNEX_LIVE_GOTIFY=$(bash connectors/gotify/seed.sh | tail -1)" >> "$GITHUB_ENV"
       # One red binary must not hide the verdict of the ones after it.
       - run: cargo test --workspace --exclude pnex-recorder --no-fail-fast
       # They drive the real binaries, built by the step above.

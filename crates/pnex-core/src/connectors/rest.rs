@@ -166,7 +166,8 @@ impl RestQuery {
     pub fn next_cursor(&self, body: &Value) -> Option<String> {
         match body.pointer(&self.cursor_pointer)? {
             Value::String(s) if !s.is_empty() => Some(s.clone()),
-            Value::Number(n) => Some(n.to_string()),
+            // A cursor of 0 points back to the start: services such as Gotify say the end so.
+            Value::Number(n) if n.as_f64() != Some(0.0) => Some(n.to_string()),
             _ => None,
         }
     }
@@ -335,6 +336,7 @@ mod tests {
         );
         assert_eq!(cursor.next_cursor(&json!({"next": null})), None);
         assert_eq!(cursor.next_cursor(&json!({"next": ""})), None);
+        assert_eq!(cursor.next_cursor(&json!({"next": 0})), None);
     }
 
     #[test]
