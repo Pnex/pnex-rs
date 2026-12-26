@@ -714,11 +714,15 @@ fn run() -> Result<()> {
             .map(drop)
         }
         (verb, m) if manifests::VERBS.contains(&verb) => {
-            let mut session = Session::load()?;
-            let org = org.or(session.org);
-            let key = session.is_key();
+            // `kit check|new|publish` read no server: only a call to one needs a session.
+            let mut session = Session::load();
+            let (key, org) = match &session {
+                Ok(s) => (s.is_key(), org.or(s.org)),
+                Err(_) => (false, org),
+            };
             manifests::run(verb, m, key, org, &mut |org, method, path, body| {
-                request_json(&http, &mut session, org, method, path, body)
+                let session = session.as_mut().map_err(|e| anyhow::anyhow!("{e}"))?;
+                request_json(&http, session, org, method, path, body)
             })
         }
         (tag, m) => {
