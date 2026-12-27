@@ -35,7 +35,10 @@ const PRELUDE: &str = r#"
     call: async (operation, args) => {
       const answer = parse(call(String(operation), stringify(args ?? {})));
       if (!("error" in answer)) return answer.ok;
-      const e = new Error(text(answer.error.description ?? answer.error));
+      // An error nobody caught shows its message only: it names the wrong fields too.
+      const why = answer.error.errors ?? answer.error.args;
+      const more = why && Object.keys(why).length ? ` ${stringify(why)}` : "";
+      const e = new Error(text(answer.error.description ?? answer.error) + more);
       throw Object.assign(e, { name: "PnexError" }, answer.error);
     },
   });
@@ -189,7 +192,11 @@ mod tests {
             let args: Value = serde_json::from_str(&args).unwrap();
             let answer = match operation.as_str() {
                 "double" => Answer::Ok(json!(args["n"].as_i64().unwrap() * 2)),
-                _ => Answer::Error(json!({ "code": "nope", "description": "unknown" })),
+                "wrong" => Answer::Error(
+                    json!({ "code": "invalid", "description": "a field is invalid",
+                    "errors": { "fields": { "limit": "invalid" } } }),
+                ),
+                _ => Answer::Error(json!({ "code": "nope", "description": "unknown", "args": {} })),
             };
             serde_json::to_string(&answer).unwrap()
         };
@@ -220,6 +227,9 @@ mod tests {
         assert_eq!((out.as_str(), error), ("nope unknown\n", None));
         let (_, error, _) = script("await pnex.call('x')");
         assert!(error.unwrap().contains("unknown"));
+        let (_, error, _) = script("await pnex.call('wrong')");
+        let named = r#"a field is invalid {"fields":{"limit":"invalid"}}"#;
+        assert!(error.as_ref().unwrap().contains(named), "{error:?}");
         assert!(script("const = 1").1.unwrap().contains("SyntaxError"));
     }
 
