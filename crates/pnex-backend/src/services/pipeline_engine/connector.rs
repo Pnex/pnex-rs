@@ -776,7 +776,16 @@ async fn rest(
             }
             None => t.get(url.clone(), &params).await,
         };
-        let mut res = res.map_err(refused)?;
+        let mut res = match res {
+            // Past the last page, a server may answer 404, as Django REST framework does (D1567).
+            Err(err_codes::CONNECTOR_REST_NOT_FOUND)
+                if n > 0 && matches!(q.paging, Paging::Page | Paging::Offset) =>
+            {
+                done = true;
+                break;
+            }
+            res => res.map_err(refused)?,
+        };
         // The budget bounds what is kept: here one page only.
         let mut received = 0u64;
         let next = res

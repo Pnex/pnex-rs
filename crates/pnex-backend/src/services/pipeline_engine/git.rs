@@ -134,7 +134,9 @@ async fn ask<'a>(t: &mut RestTarget, path: &'a str, body: String) -> Result<Pack
 /// A status that is not about the credentials is about this repository.
 fn refused(path: &str, code: &'static str) -> Failure {
     match code {
-        err_codes::CONNECTOR_REST_STATUS => unreadable(path, "status"),
+        err_codes::CONNECTOR_REST_STATUS | err_codes::CONNECTOR_REST_NOT_FOUND => {
+            unreadable(path, "status")
+        }
         code => fail(code, Value::Null),
     }
 }

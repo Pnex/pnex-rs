@@ -1,0 +1,35 @@
+# The real server behind the `authentik` checks (connector-catalog.md §3.5). Throwaway data.
+name: pnex-connector-authentik
+x-authentik: &authentik
+  image: ghcr.io/goauthentik/server@sha256:4b4f9ae106dbda902b836aa7a79d2f456b8302f090b862f7ad1bf268402730b2
+  environment:
+    AUTHENTIK_SECRET_KEY: pnex-throwaway-check-server-secret-key-0123456789
+    AUTHENTIK_POSTGRESQL__HOST: postgres
+    AUTHENTIK_POSTGRESQL__USER: authentik
+    AUTHENTIK_POSTGRESQL__PASSWORD: authentik
+    AUTHENTIK_POSTGRESQL__NAME: authentik
+    AUTHENTIK_DISABLE_UPDATE_CHECK: "true"
+    AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
+    # The token of akadmin, made at the first start: the secret of the checks.
+    AUTHENTIK_BOOTSTRAP_TOKEN: pnex-check-token
+    AUTHENTIK_BOOTSTRAP_PASSWORD: pnex-Check-2026
+  depends_on:
+    postgres: {condition: service_healthy}
+services:
+  server:
+    <<: *authentik
+    command: server
+    ports: ["127.0.0.1:18114:9000"]
+  worker:
+    <<: *authentik
+    command: worker
+  postgres:
+    image: postgres@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    environment:
+      POSTGRES_USER: authentik
+      POSTGRES_PASSWORD: authentik
+      POSTGRES_DB: authentik
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "authentik"]
+      interval: 2s
+      retries: 30

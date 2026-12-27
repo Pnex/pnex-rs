@@ -178,6 +178,19 @@ async fn spawn_forge() -> u16 {
                     axum::Json(json!({"data": part(&q, "limit", from).0}))
                 }),
             )
+            // Two full pages, then 404, as Django REST framework answers past the last.
+            .route(
+                "/api/v4/numbered",
+                get(|Query(q): Query<HashMap<String, String>>| async move {
+                    let page: usize = q.get("page").and_then(|v| v.parse().ok()).unwrap_or(1);
+                    if page > 2 {
+                        return StatusCode::NOT_FOUND.into_response();
+                    }
+                    let rows: Vec<Value> =
+                        (0..3).map(|i| json!({"id": (page - 1) * 3 + i})).collect();
+                    axum::Json(json!({"results": rows})).into_response()
+                }),
+            )
             .route(
                 "/api/v4/big",
                 get(|| async { axum::Json((0..501).collect::<Vec<u32>>()) }),
@@ -292,6 +305,23 @@ async fn a_paged_read_stops_says_so_and_goes_on() {
         let (_, all) = api.test(&offsets, json!({})).await;
         assert_eq!(ids(&all), [0, 1, 2, 3, 4, 5, 6], "{all}");
         assert_eq!(all["truncated"], false);
+
+        // A 404 past the first page ends the pages; on the first, it stays an error (D1567).
+        let numbered = |path: &str| {
+            json!({
+                "name": format!("Numbered {path}"), "connector": "forge", "kind": "http",
+                "records": "/results", "request": {"path": path},
+                "paging": {"paging": "page", "page_param": "page", "size_param": "size", "page_size": 3}
+            })
+        };
+        let pages = api.save(numbered("/v4/numbered")).await;
+        let (s, all) = api.test(&pages, json!({})).await;
+        assert_eq!(s, 200, "{all}");
+        assert_eq!(ids(&all), [0, 1, 2, 3, 4, 5], "{all}");
+        assert_eq!(all["truncated"], false);
+        let gone = api.save(numbered("/v4/gone")).await;
+        let (s, e) = api.test(&gone, json!({})).await;
+        assert_eq!((s, &e["error"]), (422, &json!("connector-rest-not-found")), "{e}");
 
         let big = api
             .save(json!({"name": "Big", "connector": "forge", "kind": "http", "request": {"path": "/v4/big"}}))
@@ -1856,6 +1886,65 @@ async fn the_qdrant_of_the_catalogue_plays_a_real_server() {
                 json!({"params": {"collection_name": "demo"}}),
             )
             .await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
+/// The token of akadmin in `PNEX_LIVE_AUTHENTIK`; without it, skipped.
+#[tokio::test]
+#[serial]
+async fn the_authentik_of_the_catalogue_plays_a_real_server() {
+    let Ok(key) = std::env::var("PNEX_LIVE_AUTHENTIK") else {
+        eprintln!("skipped: PNEX_LIVE_AUTHENTIK holds what connectors/authentik/seed.sh prints");
+        return;
+    };
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api-services/authentik",
+                json!({"host": "127.0.0.1"}),
+            )
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point(&api, 18114, key).await;
+
+        // 1 and 2: the groups of the seed, three a page, each once.
+        let paged = json!({"params": {"size": 3, "pages": 100}});
+        let (s, r) = api
+            .test("api.authentik.core_groups_list", paged.clone())
+            .await;
+        assert_eq!((s, &r["truncated"]), (200, &json!(false)), "{r}");
+        let rows = r["rows"].as_array().unwrap_or_else(|| panic!("{r}"));
+        let mut got: Vec<&str> = rows.iter().map(|g| g["pk"].as_str().unwrap()).collect();
+        let all = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(all >= 7 && got.len() == all, "{r}");
+
+        // 3: a write is read back.
+        let name = format!("pnex-check-{}", std::process::id());
+        let made = json!({"params": {"body": {"name": name}}, "confirm": true});
+        let (s, r) = api.test("api.authentik.core_groups_create", made).await;
+        assert_eq!((s, &r["status"]), (200, &json!(201)), "{r}");
+        let one = json!({"params": {"group_uuid": r["rows"][0]["pk"]}});
+        let (_, back) = api.test("api.authentik.core_groups_retrieve", one).await;
+        assert_eq!(back["rows"][0]["name"], json!(name), "{back}");
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point(&api, 18114, "wrong".into()).await;
+        let (s, r) = api.test("api.authentik.core_groups_list", paged).await;
         assert_eq!(
             (s, &r["error"]),
             (422, &json!("connector-rest-denied")),

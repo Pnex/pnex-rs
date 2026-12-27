@@ -4905,6 +4905,7 @@ err-connector-host-refused = Cette adresse n'est pas joignable d'ici. Pour une a
 err-connector-query-invalid = La base a refusé cette requête.
 err-connector-rest-denied = L'API a refusé les identifiants de ce connecteur : vérifiez le jeton, la clé ou le secret client.
 err-connector-rest-status = L'API a répondu par une erreur.
+err-connector-rest-not-found = L'API n'a rien trouvé à cette adresse.
 err-connector-git-repository = Impossible de lire le dépôt { $repository } : vérifiez son chemin et les droits du jeton.
 err-connector-git-branch = Le dépôt { $repository } n'a pas de branche { $branch }.
 err-connector-git-tag = Le dépôt { $repository } n'a pas de tag qui correspond à { $tag }.

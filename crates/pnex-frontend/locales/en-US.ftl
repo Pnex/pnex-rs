@@ -4906,6 +4906,7 @@ err-connector-host-refused = This address cannot be reached from here. For a pri
 err-connector-query-invalid = The database refused this query.
 err-connector-rest-denied = The API refused this connector's credentials: check the token, key or client secret.
 err-connector-rest-status = The API answered with an error.
+err-connector-rest-not-found = The API found nothing at this address.
 err-connector-git-repository = The repository { $repository } cannot be read: check its path and what the token may read.
 err-connector-git-branch = The repository { $repository } has no branch { $branch }.
 err-connector-git-tag = The repository { $repository } has no tag that matches { $tag }.

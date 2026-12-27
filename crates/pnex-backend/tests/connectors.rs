@@ -676,7 +676,7 @@ async fn a_pipeline_reads_a_paged_rest_api_into_a_table() {
                 "connector-rest-host-changed",
             ),
             ("/html", json!({}), "connector-rest-not-json"),
-            ("/", json!({}), "connector-rest-status"),
+            ("/", json!({}), "connector-rest-not-found"),
             (
                 "/items",
                 json!({ "paging": "page", "page_param": "page", "max_pages": 1 }),

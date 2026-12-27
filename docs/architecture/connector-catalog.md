@@ -147,6 +147,7 @@ Règles de conversion :
 | Réponse avec plusieurs tableaux, sans nom connu | Une seule ligne, le corps entier |
 | Page qui commence à 0 | Pas de pagination : PNeX compte depuis 1 et perdrait la première page |
 | `offset` qui vaut 1 par défaut ou au minimum | Numéro de page, pas nombre de lignes. OpenProject compte ainsi |
+| `404` sur une page après la première | Fin des pages (D1567). Django REST framework répond ainsi, chez authentik |
 | Étiquette de l'opération (`tags`) | `folder` |
 
 Une spécification ment parfois : celle de GitHub annonce l'en-tête `Link`, celle de GitLab ne l'annonce pas, alors que GitLab l'envoie. La sélection peut donc corriger `paging` et `records`, et seul le test contre un vrai serveur fait foi.
@@ -271,6 +272,9 @@ Choix de Shan, 2026-12-27. Si aucune requête du pack ne pagine, le point 2 du �
 ### D1564 — Pagination d'un `GET` déclarée par la sélection
 Choix de Shan, 2026-12-27. Une spécification peut taire la pagination d'un `GET`, alors que son serveur pagine. La table `READS` de `scripts/connectors.py` peut alors la déclarer, comme pour un `POST` (D1286) : `x-pnex-read` donne le chemin des enregistrements et la pagination. Les points 1 à 4 du §3.5 s'appliquent. Metabase est le premier (`limit` et `offset` sur `GET /api/user`).
 
+### D1567 — Un `404` après la première page termine la lecture
+Appliquée le 2026-12-27. Un `404` a son code propre, `connector-rest-not-found`. Sur la première page, il reste une erreur. Sur une page suivante d'une pagination `page` ou `offset`, il termine la lecture : Django REST framework répond ainsi après la dernière page. Tout autre statut reste une erreur, pour ne jamais prendre une panne pour une fin. Les requêtes nommées et les pipelines suivent la même règle.
+
 ## 6. Interfaces
 
 | Route | Effet | Permission |
@@ -329,9 +333,10 @@ Tableau de migration, première vague. Chaque service couvre une difficulté dif
 | Metabase | officielle | 730 | 99 % | Clé d'administrateur en en-tête, pagination `offset` déclarée (D1564), écriture puis relecture, mauvais secret | — | `verified` |
 | Baserow | officielle | 547 | 99 % | Jeton de base dans `Authorization`, le secret vaut `Token <clé>`, pagination `page`, écriture puis relecture, mauvais secret | — | `verified` |
 | OpenProject | officielle | 350 | 99 % | `basic` avec l'utilisateur `apikey` et un jeton, `offset` numéro de page, écriture puis relecture, mauvais secret | — | `verified` |
+| authentik | officielle | 1 212 | 100 % | Jeton de démarrage `AUTHENTIK_BOOTSTRAP_TOKEN`, pagination `page` jusqu'au `404` (D1567), écriture puis relecture, mauvais secret | — | `verified` |
 | Zulip | officielle | 167 | 47 % | Corps de formulaire | D1285 | `absent` |
 
-Seconde vague, avec une spécification et une image : authentik, Chatwoot, Airflow, OpenSearch, MISP, STAC. L'inventaire donne leurs mesures.
+Seconde vague, avec une spécification et une image : Chatwoot, Airflow, OpenSearch, MISP, STAC. L'inventaire donne leurs mesures.
 
 ## 7. Reste à faire
 
@@ -346,7 +351,7 @@ Choix de Shan (2026-12-15) : convertir et générer d'abord, tester plus tard.
 | Génération d'un pack par spécification (`scripts/connectors.py`) | Fait le 2026-12-15 : 651 services sur 1860, un pack par spécification lue (2 256 packs, 66 Mo). Les packs sont dans `connectors/packs/` |
 | Taux de conversion par service | 69050 opérations converties sur 86072 (80.2 %). Sur ces requêtes, 3370 listes ne lisent que la première page. Le tableau des refus est au §7.1.1 |
 | Appel d'un vrai service par un pack généré | Fait à la main le 2026-12-18 pour SonarQube 26.12, Dependency-Track 5.2.3, Keycloak 26.8.3 et OpenObserve 1.0.0 : 17 requêtes, toutes en 200. La connexion OAuth2 de Keycloak n'est pas essayée. Aucun test ne le rejoue, donc leur statut reste `generated` |
-| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch, listmonk, Grist, Metabase, Baserow, OpenProject | Elles démarrent et se remplissent. Gotify, Forgejo, Grafana, Vikunja, Meilisearch, listmonk, Qdrant, Grist, Metabase, Baserow et OpenProject sont `verified` (2026-12-27) : la CI démarre leurs piles et joue les quatre contrôles du §3.5 |
+| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch, listmonk, Grist, Metabase, Baserow, OpenProject, authentik | Elles démarrent et se remplissent. Gotify, Forgejo, Grafana, Vikunja, Meilisearch, listmonk, Qdrant, Grist, Metabase, Baserow, OpenProject et authentik sont `verified` (2026-12-27) : la CI démarre leurs piles et joue les quatre contrôles du §3.5 |
 | Packs générés dans l'application | Fait le 2026-12-16 (D1324, §3.6) |
 | Écarts E1 à E6 du moteur (§3.2) | Pas fait |
 | Sélection par service, noms français | Pas fait |

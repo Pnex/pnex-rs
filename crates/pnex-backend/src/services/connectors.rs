@@ -1084,6 +1084,7 @@ impl RestTarget {
                     tracing::info!(status = %res.status(), "connector write refused");
                     return Err(match res.status().as_u16() {
                         401 | 403 => err_codes::CONNECTOR_REST_DENIED,
+                        404 => err_codes::CONNECTOR_REST_NOT_FOUND,
                         _ => err_codes::CONNECTOR_REST_STATUS,
                     });
                 }
@@ -1121,6 +1122,7 @@ impl RestTarget {
                         tracing::info!(%status, "connector request refused");
                         return Err(match status.as_u16() {
                             401 | 403 => err_codes::CONNECTOR_REST_DENIED,
+                            404 => err_codes::CONNECTOR_REST_NOT_FOUND,
                             _ => err_codes::CONNECTOR_REST_STATUS,
                         });
                     }
@@ -1208,7 +1210,9 @@ pub async fn test(
                 target.timeout = REST_TIMEOUT;
                 let base = target.url("");
                 match target.get(base, &[]).await {
-                    Ok(_) | Err(err_codes::CONNECTOR_REST_STATUS) => {}
+                    Ok(_)
+                    | Err(err_codes::CONNECTOR_REST_STATUS | err_codes::CONNECTOR_REST_NOT_FOUND) =>
+                        {}
                     Err(code) => return Err(code),
                 }
             }

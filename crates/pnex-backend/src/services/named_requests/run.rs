@@ -452,14 +452,24 @@ async fn read(
                     params.retain(|(k, _)| k != &q.page_param);
                     params.push((q.page_param.clone(), at.offset.to_string()));
                 }
-                if call.method == HttpMethod::Get {
-                    t.get(url.clone(), &params).await?
+                let sent = if call.method == HttpMethod::Get {
+                    t.get(url.clone(), &params).await
                 } else {
                     // A `POST` declared a read (D1286): the page goes into fields of its body.
                     let mut body = body.clone().unwrap_or(Value::Null);
                     q.page_into_body(&mut params, &mut body);
                     t.call(method(call.method), url.clone(), &params, Some(&body))
-                        .await?
+                        .await
+                };
+                match sent {
+                    // Past the last page, a server may answer 404, as Django REST framework
+                    // does (D1567).
+                    Err(err_codes::CONNECTOR_REST_NOT_FOUND)
+                        if read > 0 && matches!(q.paging, Paging::Page | Paging::Offset) =>
+                    {
+                        return Ok(out);
+                    }
+                    sent => sent?,
                 }
             }
         };
