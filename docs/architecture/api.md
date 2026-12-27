@@ -457,7 +457,7 @@ Shan a tranché ces décisions le 2026-12-27.
 | D1527 | `execute` lance un script JavaScript, et aucun autre langage, dans un processus isolé, avec `pnex.call` pour seule sortie. |
 | D1528 | La surface du script est `EXPOSED`. `EXCLUDED` reste inaccessible, et `REDACTED` masque chaque réponse interne. |
 | D1529 | Chaque appel interne est journalisé, et la trace revient avec la sortie du script. |
-| D1530 | La table d'exposition marque les opérations qui rendent un contenu externe. Une écriture se fait tout de suite, sauf après une telle lecture : elle devient alors une proposition, une par écriture. |
+| D1530 | La table d'exposition marque les opérations qui rendent un contenu externe. Une écriture se fait tout de suite, sauf après une telle lecture : elle devient alors une proposition, une par écriture. La règle vaut pour un script, pas pour les suivants (choix de Shan) : un client qui lit un mail puis écrit garde son rythme. |
 | D1531 | Acceptée, à coder : l'assistant intégré utilise le même `search` et le même `execute`. Ses outils écrits à la main deviennent des opérations du spec. |
 | D1532 | `search` cherche dans le texte des signatures (nom, résumé, description), sans script. |
 | D1533 | Le Code Mode remplace D1156 (`?set=`), `?tags=` et la liste d'un outil par opération, sans période de transition. |
@@ -483,6 +483,5 @@ Une URL de connecteur avec un ancien `?set=` ou `?tags=` marche encore : le serv
 
 1. D1531, l'assistant intégré. Faire l'inventaire de ses outils (`services/ai/*_tools.rs`) : opération du spec équivalente, ou route à créer. Exemples sans route probable : `validate_flow_graph`, `search_knowledge`, `describe_node_types`. L'assistant et les agents n'ont pas de jeton HTTP à rejouer : ce point est à concevoir d'abord.
 2. Donner une version aux 36 opérations `PATCH` et `PUT` exposées qui n'en ont pas (`pois_update`, `media_update`, `ontology_links_update`, `taxonomies_update`, `viz_widgets_update`…). Aujourd'hui, la dernière écriture gagne, par l'UI comme par un script.
-3. Étendre la règle D1530 entre deux scripts. Un script qui imprime un mail le donne au modèle, et le script suivant n'est pas contaminé. Le MCP est sans session : il faut d'abord choisir ce qui relie deux scripts (à trancher par Shan).
-4. Donner à chaque ligne de trace le lien de l'objet dans l'UI. Aujourd'hui, elle donne son id.
-5. Écrire une description pour `agents_get`, `devices_get`, `devices_update_peripherals`, `time_ranges_get` et `viz_widgets_get` : `search` n'a que leur résumé.
+3. Donner à chaque ligne de trace le lien de l'objet dans l'UI. Aujourd'hui, elle donne son id.
+4. Écrire une description pour `agents_get`, `devices_get`, `devices_update_peripherals`, `time_ranges_get` et `viz_widgets_get` : `search` n'a que leur résumé.
