@@ -499,6 +499,22 @@ queries:
     type: integer
     optional: true
     description: The level of hierarchy depth
+  - name: project
+    type: integer
+    optional: true
+    description: >-
+      The identifier of a project. Only the items available in that project are
+      returned. Without it, the items available in any project the user can view work
+      packages in are returned.
+  - name: include_subprojects
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Together with `project`, also returns the items available in the subprojects of
+      that project the user can view work packages in.
   folder: OpenProject API V3 (Stable)/Custom fields
   connector: openproject
   kind: http
@@ -507,7 +523,9 @@ queries:
     path: /api/v3/custom_fields/{{id}}/items
     query:
       depth: "{{depth}}"
+      include_subprojects: "{{include_subprojects}}"
       parent: "{{parent}}"
+      project: "{{project}}"
   records: /_embedded/elements
 - key: get_custom_option
   name: View Custom Option
@@ -782,7 +800,7 @@ queries:
       filters: "{{filters}}"
   records: /_embedded/elements
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: pageSize
     page_size: "{{size}}"
@@ -1885,6 +1903,16 @@ queries:
     path: /api/v3/notifications/read_ian
     query:
       filters: "{{filters}}"
+- key: get_notification_summary
+  name: Get the unread notification summary
+  description: "> **Feature flag:** This endpoint belongs to a feature that is not released yet. It is only available when the > feature flag `progressive_web_app` is active."
+  folder: OpenProject API V3 (Stable)/Notifications
+  connector: openproject
+  kind: http
+  request:
+    method: get
+    path: /api/v3/notifications/summary
+  records: /groups
 - key: unread_notifications
   name: Unread all notifications
   description: >-
@@ -3066,7 +3094,7 @@ queries:
       filters: "{{filters}}"
   records: /_embedded/elements
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: pageSize
     page_size: "{{size}}"
@@ -3163,7 +3191,7 @@ queries:
       sortBy: "{{sort_by}}"
   records: /_embedded/elements
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: pageSize
     page_size: "{{size}}"
@@ -4082,7 +4110,7 @@ queries:
     path: /api/v3/repository_merge_requests/{{id}}/repository_pipelines
   records: /_embedded/elements
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: pageSize
     page_size: "{{size}}"
@@ -4178,7 +4206,7 @@ queries:
       filters: "{{filters}}"
   records: /_embedded/elements
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: pageSize
     page_size: "{{size}}"
@@ -4462,7 +4490,7 @@ queries:
       sortBy: "{{sort_by}}"
   records: /_embedded/elements
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: pageSize
     page_size: "{{size}}"
@@ -4645,7 +4673,7 @@ queries:
       sortBy: "{{sort_by}}"
   records: /_embedded/elements
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: pageSize
     page_size: "{{size}}"
@@ -5307,7 +5335,7 @@ queries:
       timestamps: "{{timestamps}}"
   records: /_embedded/elements
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: pageSize
     page_size: "{{size}}"
@@ -5809,7 +5837,7 @@ queries:
     path: /api/v3/work_packages/{{id}}/repository_branches
   records: /_embedded/elements
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: pageSize
     page_size: "{{size}}"
@@ -5837,7 +5865,7 @@ queries:
     path: /api/v3/work_packages/{{id}}/repository_commits
   records: /_embedded/elements
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: pageSize
     page_size: "{{size}}"
@@ -5865,7 +5893,7 @@ queries:
     path: /api/v3/work_packages/{{id}}/repository_issues
   records: /_embedded/elements
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: pageSize
     page_size: "{{size}}"
@@ -5893,7 +5921,7 @@ queries:
     path: /api/v3/work_packages/{{id}}/repository_merge_requests
   records: /_embedded/elements
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: pageSize
     page_size: "{{size}}"
@@ -6331,7 +6359,7 @@ queries:
       sortBy: "{{sort_by}}"
   records: /_embedded/elements
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: pageSize
     page_size: "{{size}}"

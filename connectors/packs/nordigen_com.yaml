@@ -117,7 +117,7 @@ queries:
     path: /api/v2/agreements/enduser/
   records: /results
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: limit
     page_size: "{{size}}"
@@ -238,7 +238,7 @@ queries:
     path: /api/v2/payments/
   records: /results
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: limit
     page_size: "{{size}}"
@@ -310,7 +310,7 @@ queries:
       type: "{{type}}"
   records: /results
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: limit
     page_size: "{{size}}"
@@ -414,7 +414,7 @@ queries:
     path: /api/v2/requisitions/
   records: /results
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: limit
     page_size: "{{size}}"

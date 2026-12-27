@@ -822,8 +822,10 @@ impl<'a> Spec<'a> {
             let s = schema_of(n);
             s["default"] == 1 || s["minimum"] == 1
         };
+        // A count of rows never starts at 1: an `offset` from 1 numbers pages.
         let page = find(&PAGE_NAMES)
             .or_else(|| find(&PAGE_FROM_ONE_NAMES).filter(from_one))
+            .or_else(|| find(&OFFSET_NAMES).filter(from_one))
             .filter(|n| ok(n) && number(n));
         let cursor = find(&CURSOR_NAMES).filter(ok);
         let offset = find(&OFFSET_NAMES).filter(|n| ok(n) && number(n));

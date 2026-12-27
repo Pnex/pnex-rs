@@ -347,6 +347,9 @@ fn pages_of_other_names() {
         ask("first", json!({"type": "integer"}), "max"),
         Some(Paging::Offset)
     );
+    // An offset from 1 numbers pages, as OpenProject's does.
+    let from_one = json!({"type": "integer", "default": 1});
+    assert_eq!(ask("offset", from_one, "pageSize"), Some(Paging::Page));
 }
 
 #[test]

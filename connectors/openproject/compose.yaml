@@ -1,0 +1,12 @@
+# The real server behind the `openproject` checks (connector-catalog.md §3.5). Throwaway data.
+name: pnex-connector-openproject
+services:
+  server:
+    image: openproject/openproject@sha256:eb08fa636184f737af2cd31b2ef1706cb9b35bf7bc2cfe2c4e065e1dd461a74e
+    ports: ["127.0.0.1:18113:80"]
+    environment:
+      OPENPROJECT_SECRET_KEY_BASE: pnex-throwaway-check-server
+      OPENPROJECT_HOST__NAME: 127.0.0.1:18113
+      OPENPROJECT_HTTPS: "false"
+      OPENPROJECT_DEFAULT__LANGUAGE: en
+      OPENPROJECT_SEED_ADMIN_USER_PASSWORD_RESET: "false"

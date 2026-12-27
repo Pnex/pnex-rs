@@ -1865,6 +1865,74 @@ async fn the_qdrant_of_the_catalogue_plays_a_real_server() {
     .await;
 }
 
+/// `project:token` in `PNEX_LIVE_OPENPROJECT`; without it, skipped. Its `offset` numbers
+/// pages from 1.
+#[tokio::test]
+#[serial]
+async fn the_openproject_of_the_catalogue_plays_a_real_server() {
+    let Ok(secret) = std::env::var("PNEX_LIVE_OPENPROJECT") else {
+        eprintln!(
+            "skipped: PNEX_LIVE_OPENPROJECT holds what connectors/openproject/seed.sh prints"
+        );
+        return;
+    };
+    let (project, key) = secret.split_once(':').expect("project:token");
+    let (project, key) = (project.to_owned(), key.to_owned());
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api-services/openproject",
+                json!({"host": "127.0.0.1", "username": "apikey"}),
+            )
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point_as(&api, 18113, "apikey", key).await;
+
+        // 1 and 2: the work packages of the seed, three a page, each once.
+        let paged = json!({"params": {"size": 3, "pages": 100}});
+        let (s, r) = api
+            .test("api.openproject.list_work_packages", paged.clone())
+            .await;
+        assert_eq!((s, &r["truncated"]), (200, &json!(false)), "{r}");
+        let mut got = ids(&r);
+        let all = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(all >= 7 && got.len() == all, "{r}");
+
+        // 3: a write is read back.
+        let subject = format!("pnex-check-{}", std::process::id());
+        let made = json!({
+            "params": {"id": project, "body": {"subject": subject}},
+            "confirm": true
+        });
+        let (s, r) = api
+            .test("api.openproject.create_project_work_package", made)
+            .await;
+        assert_eq!((s, &r["status"]), (200, &json!(201)), "{r}");
+        let one = json!({"params": {"id": r["rows"][0]["id"].to_string()}});
+        let (_, back) = api.test("api.openproject.get_work_package", one).await;
+        assert_eq!(back["rows"][0]["subject"], json!(subject), "{back}");
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point_as(&api, 18113, "apikey", "wrong".into()).await;
+        let (s, r) = api.test("api.openproject.list_work_packages", paged).await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
 /// `table:key` in `PNEX_LIVE_BASEROW`, a table and a database token; without it, skipped.
 #[tokio::test]
 #[serial]

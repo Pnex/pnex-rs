@@ -63,7 +63,7 @@ queries:
       docType: "{{doc_type}}"
       namespace: "{{namespace}}"
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: limit
     page_size: "{{size}}"
@@ -93,7 +93,7 @@ queries:
     query:
       docType: "{{doc_type}}"
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: limit
     page_size: "{{size}}"
@@ -106,6 +106,7 @@ queries:
   params:
   - name: author_id
     type: text
+    optional: true
     description: >-
       The author ID to search for. Accepted ID formats are WeGA, e.g. A002068 or
       http://weber-gesamtausgabe.de/A002068, VIAF, e.g. http://viaf.org/viaf/14959938, or
@@ -129,7 +130,7 @@ queries:
     query:
       docType: "{{doc_type}}"
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: limit
     page_size: "{{size}}"
@@ -142,6 +143,7 @@ queries:
   params:
   - name: from_date
     type: date
+    optional: true
     description: The min date to search for
   - name: to_date
     type: date
@@ -168,7 +170,7 @@ queries:
       fromDate: "{{from_date}}"
       toDate: "{{to_date}}"
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: limit
     page_size: "{{size}}"
@@ -181,6 +183,7 @@ queries:
   params:
   - name: doc_id
     type: text
+    optional: true
     description: >-
       The document ID that is to be mentioned. Accepted ID formats are WeGA, e.g.
       A002068 or http://weber-gesamtausgabe.de/A002068, VIAF, e.g.
@@ -204,7 +207,7 @@ queries:
     query:
       docType: "{{doc_type}}"
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: limit
     page_size: "{{size}}"
@@ -218,6 +221,7 @@ queries:
   params:
   - name: doc_id
     type: text
+    optional: true
     description: The document identifier to search for
   folder: WeGA API/Documents
   connector: weber_gesamtausgabe_de
@@ -261,7 +265,7 @@ queries:
       scope: "{{scope}}"
       term: "{{term}}"
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: limit
     page_size: "{{size}}"
@@ -294,7 +298,7 @@ queries:
       docType: "{{doc_type}}"
       q: "{{q}}"
   paging:
-    paging: offset
+    paging: page
     page_param: offset
     size_param: limit
     page_size: "{{size}}"
