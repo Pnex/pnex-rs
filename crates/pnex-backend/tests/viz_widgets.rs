@@ -154,7 +154,16 @@ async fn crud_cycle_uniqueness_and_validation() {
         let mut cfg2 = gauge_config();
         cfg2["options"]["max"] = serde_json::json!(80.0);
         let updated = server
-            .patch(&format!("/api/v1/viz/widgets/{id}"))
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/viz/widgets/{id}"),
+                    bearer(&env.alice),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org.to_string())
@@ -181,10 +190,16 @@ async fn crud_cycle_uniqueness_and_validation() {
             .await
             .json::<serde_json::Value>();
         let clash = server
-            .patch(&format!(
-                "/api/v1/viz/widgets/{}",
-                other["id"].as_str().unwrap()
-            ))
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/viz/widgets/{}", other["id"].as_str().unwrap()),
+                    bearer(&env.alice),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org.to_string())

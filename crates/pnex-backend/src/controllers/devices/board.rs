@@ -16,13 +16,14 @@ use super::*;
     operation_id = "devices_update_board",
     summary = "Move the device to another board variant of the same chip",
     description = "Takes effect at the next build. Pin instances are kept; the builtin screen follows the board.",
-    params(("id" = i64, Path, description = "Device registry id")),
+    params(("id" = i64, Path, description = "Device registry id"), crate::services::item_revision::Expected),
     request_body = pnex_core::UpdateDeviceBoard,
     responses(
         (status = 200, body = pnex_core::DeviceBoardUpdated),
         (status = 403, body = crate::openapi::ErrorDetail),
         (status = 404, body = crate::openapi::ErrorDetail),
-        (status = 422, description = "Unknown board or other chip", body = crate::openapi::ErrorDetail)
+        (status = 422, description = "Unknown board or other chip", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -30,11 +31,14 @@ pub(super) async fn update_board(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<i64>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(body): Json<pnex_core::UpdateDeviceBoard>,
 ) -> Result<Response> {
+    let held = expected.hold(&ctx.db, &format!("device:{id}")).await?;
     let Some(device) = find_device(&ctx.db, &org, id).await? else {
         return Err(Error::NotFound);
     };
+    held.check(&dto::device_revision(&device))?;
     let Some(target) = mcu_boards::Entity::find_by_id(body.board_id)
         .one(&ctx.db)
         .await
@@ -51,6 +55,7 @@ pub(super) async fn update_board(
     let current = crate::services::provisioning::device_board(&ctx.db, &device).await?;
     if current.id == target.id {
         return format::json(pnex_core::DeviceBoardUpdated {
+            revision: dto::device_revision(&device),
             board_id: target.id,
             rebuild_required: false,
         });
@@ -101,7 +106,8 @@ pub(super) async fn update_board(
     let mut am: device_registries::ActiveModel = device.into();
     am.board_id = Set(Some(target.id));
     am.peripherals = Set(peripherals);
-    am.update(&ctx.db)
+    let device = am
+        .update(&ctx.db)
         .await
         .map_err(|_| Error::InternalServerError)?;
     tracing::info!(
@@ -112,6 +118,7 @@ pub(super) async fn update_board(
         "device board changed"
     );
     format::json(pnex_core::DeviceBoardUpdated {
+        revision: dto::device_revision(&device),
         board_id: target.id,
         rebuild_required: true,
     })

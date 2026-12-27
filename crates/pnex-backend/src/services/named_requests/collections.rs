@@ -122,12 +122,15 @@ pub async fn list(
     let mut out = own
         .iter()
         .map(|r| {
+            let (name, description): (String, String) =
+                (r.try_get("", "name")?, r.try_get("", "description")?);
             Ok(fill(NamedRequestCollection {
+                revision: crate::services::item_revision::of(&(&name, &description)),
                 id: r.try_get::<Uuid>("", "id")?.to_string(),
                 pack: None,
-                name: r.try_get("", "name")?,
+                name,
                 names: Default::default(),
-                description: r.try_get("", "description")?,
+                description,
                 requests: 0,
                 connectors: Vec::new(),
                 flows: 0,
@@ -145,6 +148,7 @@ pub async fn list(
                 name: p.name,
                 names: p.names,
                 description: String::new(),
+                revision: String::new(),
                 requests: 0,
                 connectors: Vec::new(),
                 flows: 0,
@@ -164,6 +168,7 @@ pub async fn list(
                     name: s.name,
                     names: Default::default(),
                     description: String::new(),
+                    revision: String::new(),
                     requests: 0,
                     connectors: Vec::new(),
                     flows: 0,
@@ -187,7 +192,7 @@ fn violations(input: &NamedRequestCollectionInput) -> Vec<String> {
     out
 }
 
-async fn one(
+pub async fn one(
     db: &DatabaseConnection,
     org_id: i64,
     id: Uuid,

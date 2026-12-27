@@ -282,10 +282,16 @@ async fn agent_free_form_batch_is_discovered_routed_and_deduplicated() {
 
         // Per-key O2 toggle, applied by the next session.
         let res = server
-            .patch(&format!(
-                "/api/v1/devices/{}/agent-keys/{}",
-                a.id, temp_key.id
-            ))
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/devices/{}/agent-keys/{}", a.id, temp_key.id),
+                    format!("Bearer {alice}"),
+                    a.org.to_string(),
+                )
+                .await,
+            )
             .add_header("Authorization", format!("Bearer {alice}"))
             .add_header("X-Org-Id", a.org.to_string())
             .json(&serde_json::json!({"record_o2": true}))

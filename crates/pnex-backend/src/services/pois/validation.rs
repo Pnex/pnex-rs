@@ -10,6 +10,7 @@ use super::*;
 pub struct PlacementConflict {
     pub device_id: String,
     pub current_placement_id: i64,
+    pub current_placement_revision: String,
     pub current_pin_id: Uuid,
     pub current_pin_label: String,
 }

@@ -283,13 +283,13 @@ fn ProfileCard(profile: VoiceProfileView, can_admin: bool, on_change: Callback<(
     let models = use_resource(embedding_models);
     let model_list = models.read().clone().unwrap_or_default();
     let current_model = profile.model_id.clone().unwrap_or_default();
-    let pid = profile.id.clone();
+    let (pid, revision) = (profile.id.clone(), profile.revision.clone());
     // Another model sends the profile back to draft (vectors never mix).
     let change_model = move |e: Event<FormData>| {
-        let id = pid.clone();
+        let (id, revision) = (pid.clone(), revision.clone());
         let model = e.value();
         spawn(async move {
-            if let Err(err) = api::voice_id::set_model(&id, &model).await {
+            if let Err(err) = api::voice_id::set_model(&id, &revision, &model).await {
                 toasts::error(err);
             }
             on_change.call(());

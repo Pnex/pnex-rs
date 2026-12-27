@@ -180,6 +180,7 @@ fn runs_on(agent: &str) -> String {
 impl AgentRow {
     fn view(&self, online: bool, viewer: i64) -> BrowserAgent {
         BrowserAgent {
+            revision: crate::services::item_revision::of(&(&self.name, &self.mode, self.common)),
             id: self.device_registry_id,
             device_id: self.device_id.clone(),
             name: self.name.clone(),
@@ -409,6 +410,18 @@ pub async fn list_agents(
 /// Its owner's, or an admin's when it is common: an admin never reconfigures
 /// a colleague's personal browser. Only an admin shares their own browser;
 /// the owner may always take it back.
+/// Revision of a browser agent, whoever reads it.
+pub async fn agent_revision(
+    db: &DatabaseConnection,
+    org_id: i64,
+    id: i64,
+) -> Result<String, ExtensionError> {
+    let row = agent_row(db, org_id, id)
+        .await?
+        .ok_or(ExtensionError::AgentNotFound)?;
+    Ok(row.view(false, 0).revision)
+}
+
 pub async fn update_agent(
     db: &DatabaseConnection,
     org_id: i64,

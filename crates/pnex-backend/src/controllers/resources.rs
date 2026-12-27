@@ -183,10 +183,13 @@ struct LabelsDto {
     /// Own labels: name -> value (`null` = bare tag).
     #[schema(value_type = BTreeMap<String, Option<String>>)]
     labels: pnex_core::resources::LabelSet,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    revision: String,
 }
 
 fn labels_dto(kind: &str, id: &str, labels: &pnex_core::resources::LabelSet) -> LabelsDto {
     LabelsDto {
+        revision: crate::services::item_revision::of(labels),
         kind: kind.to_string(),
         id: id.to_string(),
         labels: labels.clone(),
@@ -231,13 +234,14 @@ async fn get_labels(
     operation_id = "resources_labels_set",
     summary = "Replace the labels of a resource",
     description = "Replaces the whole label set of the resource with `{\"labels\": {name: value|null}}` (`null` = bare tag). Requires owner, admin or member role.",
-    params(("kind" = String, Path, description = "Resource kind (e.g. `device`, `map_pin`, `media_asset`, `folder`)"), ("id" = String, Path, description = "Resource id within its kind")),
+    params(("kind" = String, Path, description = "Resource kind (e.g. `device`, `map_pin`, `media_asset`, `folder`)"), ("id" = String, Path, description = "Resource id within its kind"), crate::services::item_revision::Expected),
     request_body = serde_json::Value,
     responses(
         (status = 200, body = LabelsDto),
         (status = 400, description = "`field-invalid` on `labels` (`required`, `invalid`: not an object, bad name or value, too many) or `resource-kind-unknown`", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`: a label-only kind (a function, a pipeline, an agent) the caller cannot read", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "Unknown resource or resource of another org", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "Unknown resource or resource of another org", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -245,9 +249,18 @@ async fn put_labels(
     ctx: State<AppContext>,
     org: OrgContext,
     Path((kind, id)): Path<(String, String)>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(body): Json<Value>,
 ) -> Result<Response> {
+    let held = expected
+        .hold(&ctx.db, &format!("labels:{}:{kind}:{id}", org.org.id))
+        .await?;
     require_label_target(&ctx, &org, &kind, &id, true).await?;
+    let now = svc::labels::get_labels(&ctx.db, org.org.id, &kind, &id)
+        .await
+        .map_err(super::db_error)?
+        .unwrap_or_default();
+    held.check(&crate::services::item_revision::of(&now))?;
     let Some(doc) = body.get("labels") else {
         return Ok(field_status("labels", err_codes::FIELD_REQUIRED));
     };
@@ -439,6 +452,8 @@ struct ContainmentDto {
     path: Vec<RefDto>,
     /// Direct children (`sort_key` order).
     children: Vec<RefDto>,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    revision: String,
 }
 
 #[derive(Serialize, utoipa::ToSchema)]
@@ -570,6 +585,7 @@ async fn get_containment(
         }
     });
     format::json(ContainmentDto {
+        revision: crate::services::item_revision::of(&parent),
         kind: kind.clone(),
         id: id.clone(),
         parent: parent.map(|(pk, pi)| {
@@ -622,12 +638,13 @@ fn ref_name(
     operation_id = "resources_containment_set",
     summary = "Move a resource in the organisation tree",
     description = "Sets the parent (and optional `sort_key`) of the resource; `parent: null` detaches it. Its subtree follows, nothing is deleted. A cycle is refused. Requires owner, admin or member role.",
-    params(("kind" = String, Path, description = "Resource kind (e.g. `device`, `map_pin`, `media_asset`, `folder`)"), ("id" = String, Path, description = "Resource id within its kind")),
+    params(("kind" = String, Path, description = "Resource kind (e.g. `device`, `map_pin`, `media_asset`, `folder`)"), ("id" = String, Path, description = "Resource id within its kind"), crate::services::item_revision::Expected),
     request_body = ContainmentPut,
     responses(
         (status = 200, body = ContainmentDto),
         (status = 400, description = "`resource-kind-unknown`, or `resource-cycle` (the move would make the resource its own ancestor)", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "Unknown resource or resource of another org", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "Unknown resource or resource of another org", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -635,9 +652,17 @@ async fn put_containment(
     ctx: State<AppContext>,
     org: OrgContext,
     Path((kind, id)): Path<(String, String)>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(p): Json<ContainmentPut>,
 ) -> Result<Response> {
+    let held = expected
+        .hold(&ctx.db, &format!("containment:{}:{kind}:{id}", org.org.id))
+        .await?;
     require_resource(&ctx, &org, &kind, &id).await?;
+    let now = svc::containment::parent_of(&ctx.db, org.org.id, &kind, &id)
+        .await
+        .map_err(super::db_error)?;
+    held.check(&crate::services::item_revision::of(&now))?;
     let parent = p.parent.map(|r| (r.kind, r.id));
     let parent = parent.as_ref().map(|(k, i)| (k.as_str(), i.as_str()));
     match svc::containment::set_parent(
@@ -699,10 +724,13 @@ struct EdgeDto {
     placement: Option<Value>,
     #[schema(format = DateTime)]
     created_at: String,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    revision: String,
 }
 
 fn edge_dto(e: &crate::models::_entities::resource_edges::Model) -> EdgeDto {
     EdgeDto {
+        revision: crate::services::item_revision::of(&e.placement),
         id: e.id,
         relation: e.relation.clone(),
         source_kind: e.source_kind.clone(),
@@ -876,12 +904,13 @@ struct EdgePlacementPatch {
     operation_id = "resources_edges_update",
     summary = "Update the placement of an edge",
     description = "Replaces the edge `placement` metadata (hotspot position, overrides). Requires owner, admin or member role.",
-    params(("id" = i64, Path, description = "Edge id")),
+    params(("id" = i64, Path, description = "Edge id"), crate::services::item_revision::Expected),
     request_body = EdgePlacementPatch,
     responses(
         (status = 200, body = EdgeDto),
         (status = 400, description = "`field-invalid`: `placement` (`invalid`)", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "Unknown edge or edge of another org", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "Unknown edge or edge of another org", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -889,11 +918,18 @@ async fn patch_edge(
     ctx: State<AppContext>,
     org: OrgContext,
     Path(id): Path<i64>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(p): Json<EdgePlacementPatch>,
 ) -> Result<Response> {
+    let held = expected.hold(&ctx.db, &format!("edge:{id}")).await?;
     super::ontology::link_in_rows(&ctx, &org, id)
         .await
         .map_err(|_| Error::NotFound)?;
+    let now = svc::edges::find_edge(&ctx.db, org.org.id, id)
+        .await
+        .map_err(super::db_error)?
+        .ok_or(Error::NotFound)?;
+    held.check(&edge_dto(&now).revision)?;
     match svc::edges::update_placement(&ctx.db, org.org.id, id, &p.placement).await {
         Ok(Some(edge)) => format::json(edge_dto(&edge)),
         Ok(None) => Err(Error::NotFound),
@@ -946,10 +982,13 @@ struct FolderDto {
     created_at: String,
     #[schema(format = DateTime)]
     updated_at: String,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    revision: String,
 }
 
 fn folder_dto(f: &crate::models::_entities::resource_folders::Model) -> FolderDto {
     FolderDto {
+        revision: crate::services::item_revision::of(&(&f.name, &f.emoji)),
         id: f.id,
         key: f.key.clone(),
         name: f.name.clone(),
@@ -1067,12 +1106,13 @@ where
     operation_id = "resources_folders_update",
     summary = "Rename a folder",
     description = "Updates the folder name and/or emoji (`null` clears the emoji). Requires owner, admin or member role.",
-    params(("id" = i64, Path, description = "Folder id")),
+    params(("id" = i64, Path, description = "Folder id"), crate::services::item_revision::Expected),
     request_body = FolderPatch,
     responses(
         (status = 200, body = FolderDto),
         (status = 400, description = "`field-invalid`: `name` (`required`, `max_length:255`)", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "Unknown folder or folder of another org", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "Unknown folder or folder of another org", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -1080,8 +1120,17 @@ async fn patch_folder(
     ctx: State<AppContext>,
     org: OrgContext,
     Path(id): Path<i64>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(p): Json<FolderPatch>,
 ) -> Result<Response> {
+    let held = expected.hold(&ctx.db, &format!("folder:{id}")).await?;
+    let now = crate::models::_entities::resource_folders::Entity::find_by_id(id)
+        .filter(crate::models::_entities::resource_folders::Column::OrgId.eq(org.org.id))
+        .one(&ctx.db)
+        .await
+        .map_err(super::db_error)?
+        .ok_or(Error::NotFound)?;
+    held.check(&folder_dto(&now).revision)?;
     match svc::folders::update_folder(
         &ctx.db,
         org.org.id,

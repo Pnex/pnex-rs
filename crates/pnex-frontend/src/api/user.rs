@@ -12,10 +12,10 @@ pub async fn get_user_info() -> Result<UserInfo, ApiError> {
 }
 
 /// `PATCH /api/v1/profile` — preferences (provided fields only).
-pub async fn patch_profile(patch: &ProfilePatch) -> Result<UserProfile, ApiError> {
+pub async fn patch_profile(revision: &str, patch: &ProfilePatch) -> Result<UserProfile, ApiError> {
     client::request(
         reqwest::Method::PATCH,
-        "/api/v1/profile",
+        &client::expecting("/api/v1/profile", revision),
         Some(serde_json::to_value(patch).unwrap_or_default()),
     )
     .await

@@ -176,6 +176,9 @@ pub struct UserProfile {
     /// Personal notices also go to the account e-mail (proposals.md D1063).
     #[serde(default = "notice_email_default")]
     pub notice_email: bool,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 fn notice_email_default() -> bool {
@@ -199,6 +202,9 @@ pub struct OrgMembership {
     /// receives what they share there.
     #[serde(default)]
     pub personal: bool,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 /// Subscription tier of an org (quotas).
@@ -246,6 +252,9 @@ pub struct OrgSummary {
     #[serde(default)]
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub created_at: Option<String>,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 /// `GET /api/v1/orgs/{id}`: detail with members.
@@ -263,6 +272,9 @@ pub struct OrgDetail {
     /// Role of the caller in this org.
     pub role: OrgRole,
     pub members: Vec<OrgMember>,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 /// Member of an organisation.
@@ -734,6 +746,9 @@ pub struct AiConversation {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub frozen_at: Option<String>,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 /// One stored message of a conversation.
@@ -851,6 +866,12 @@ pub struct AiRetention {
     /// The caller may change the platform value (platform admin).
     #[serde(default)]
     pub platform_editable: bool,
+    /// To send back as `expected_revision` to change the org value (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
+    /// To send back as `expected_revision` to change the platform value (api.md D1569).
+    #[serde(default)]
+    pub platform_revision: String,
 }
 
 /// `GET /api/v1/ai/conversations/export` — portability export.

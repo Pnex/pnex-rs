@@ -15,6 +15,7 @@ pub(super) fn BoardChangeModal(
     device_pk: i64,
     current_id: i64,
     soc: String,
+    revision: String,
     on_close: Callback<()>,
     on_changed: Callback<()>,
 ) -> Element {
@@ -32,8 +33,9 @@ pub(super) fn BoardChangeModal(
             return;
         }
         busy.set(true);
+        let revision = revision.clone();
         spawn(async move {
-            match api::devices::set_board(device_pk, board_id).await {
+            match api::devices::set_board(device_pk, &revision, board_id).await {
                 Ok(_) => {
                     toasts::info(t!("board-change-done").to_string());
                     on_changed.call(());

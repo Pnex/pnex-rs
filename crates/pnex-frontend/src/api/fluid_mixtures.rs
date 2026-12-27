@@ -40,12 +40,13 @@ pub async fn create_fluid_mixture(body: &FluidMixtureInput) -> Result<FluidMixtu
 /// `PUT /api/v1/fluid-mixtures/{id}` — full replacement.
 pub async fn update_fluid_mixture(
     id: &str,
+    revision: &str,
     body: &FluidMixtureInput,
 ) -> Result<FluidMixture, ApiError> {
     let value = serde_json::to_value(body).map_err(|e| ApiError::new(e.to_string()))?;
     client::request(
         reqwest::Method::PUT,
-        &format!("/api/v1/fluid-mixtures/{id}"),
+        &client::expecting(&format!("/api/v1/fluid-mixtures/{id}"), revision),
         Some(value),
     )
     .await

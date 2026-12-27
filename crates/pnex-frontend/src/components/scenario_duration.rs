@@ -37,8 +37,9 @@ pub fn ScenarioDurationCard() -> Element {
             },
         };
         saving.set(true);
+        let revision = current.revision.clone();
         spawn(async move {
-            match api::ontology::set_scenario_duration(days).await {
+            match api::ontology::set_scenario_duration(&revision, days).await {
                 Ok(_) => {
                     input.set(String::new());
                     reload.with_mut(|r| *r += 1);
@@ -48,6 +49,7 @@ pub fn ScenarioDurationCard() -> Element {
             saving.set(false);
         });
     };
+    let mut reset = save.clone();
     rsx! {
         section {
             class: "rounded-lg border border-line bg-surface p-6 space-y-3",
@@ -79,7 +81,7 @@ pub fn ScenarioDurationCard() -> Element {
                         button {
                             class: BTN_SECONDARY_SM,
                             disabled: saving(),
-                            onclick: move |_| save(String::new()),
+                            onclick: move |_| reset(String::new()),
                             {t!("ai-retention-reset-platform")}
                         }
                     }

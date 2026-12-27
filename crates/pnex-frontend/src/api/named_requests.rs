@@ -53,12 +53,17 @@ pub async fn collections() -> Result<Vec<NamedRequestCollection>, ApiError> {
 
 /// `id`: the collection to rename, absent to make one.
 pub async fn save_collection(
-    id: Option<&str>,
+    read: Option<(&str, &str)>,
     input: &NamedRequestCollectionInput,
 ) -> Result<NamedRequestCollection, ApiError> {
-    match id {
-        Some(id) => {
-            client::request(Method::PATCH, &format!("{COLLECTIONS}/{id}"), body(input)).await
+    match read {
+        Some((id, revision)) => {
+            client::request(
+                Method::PATCH,
+                &client::expecting(&format!("{COLLECTIONS}/{id}"), revision),
+                body(input),
+            )
+            .await
         }
         None => client::request(Method::POST, COLLECTIONS, body(input)).await,
     }

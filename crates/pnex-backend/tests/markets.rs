@@ -55,6 +55,8 @@ struct Api<'a> {
 
 impl Api<'_> {
     async fn call(&self, method: &str, path: &str, body: Option<Value>) -> (u16, Value) {
+        let auth = format!("Bearer {}", self.token);
+        let path = &common::fresh(&self.server, method, path, auth, self.org.to_string()).await;
         let req = match method {
             "GET" => self.server.get(path),
             "POST" => self.server.post(path),

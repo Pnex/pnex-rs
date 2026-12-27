@@ -437,6 +437,7 @@ async fn delete_wifi(
 
 fn host_dto(m: &pnex_hosts::Model) -> PnexHost {
     PnexHost {
+        revision: crate::services::item_revision::of(&m.host),
         id: m.id,
         org_id: m.org_id,
         host: m.host.clone(),
@@ -591,7 +592,7 @@ async fn create_host(
     operation_id = "edge_hosts_update",
     summary = "Rename a PNeX server host",
     description = "In-place edit, id kept. Owner, admin or member.",
-    params(("id" = i64, Path, description = "Host id")),
+    params(("id" = i64, Path, description = "Host id"), crate::services::item_revision::Expected),
     request_body = pnex_core::PnexHostInput,
     responses(
         (status = 200, body = pnex_core::PnexHost),
@@ -605,8 +606,10 @@ async fn update_host(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<i64>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(input): Json<PnexHostInput>,
 ) -> Result<Response> {
+    let held = expected.hold(&ctx.db, &format!("host:{id}")).await?;
     if let Some(err) = validate_host(&input) {
         return Ok(err);
     }
@@ -619,6 +622,7 @@ async fn update_host(
     else {
         return Err(Error::NotFound);
     };
+    held.check(&host_dto(&m).revision)?;
     let host = input.host.trim();
     let dup = PnexHosts::find()
         .filter(pnex_hosts::Column::OrgId.eq(org.org.id))

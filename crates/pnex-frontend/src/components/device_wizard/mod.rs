@@ -209,6 +209,7 @@ pub fn DeviceWizard(on_close: Callback<()>, on_changed: Callback<()>) -> Element
                     match serde_json::from_value::<pnex_core::Device>(body) {
                         Ok(device) if device.device_token.is_some() => {
                             let device_pk = device.id;
+                            let revision = device.revision.clone();
                             write_initial_labels(device_pk, &initial_labels).await;
                             created.set(Some(device));
                             on_changed.call(());
@@ -224,7 +225,7 @@ pub fn DeviceWizard(on_close: Callback<()>, on_changed: Callback<()>) -> Element
                                     screen_pick().filter(|_| firmware_pick().is_none())
                                 {
                                     if let Err(msg) =
-                                        board_pinout::set_screen(device_pk, pick).await
+                                        board_pinout::set_screen(device_pk, &revision, pick).await
                                     {
                                         step.set(Step::BuildProgress);
                                         build_launch_error.set(Some(msg));
@@ -952,13 +953,12 @@ async fn write_initial_labels(device_pk: i64, labels: &pnex_core::resources::Lab
     if labels.is_empty() {
         return;
     }
-    if let Err(err) = api::resources::put_labels(
-        pnex_core::resources::KIND_DEVICE,
-        &device_pk.to_string(),
-        labels,
-    )
-    .await
-    {
+    let (kind, id) = (pnex_core::resources::KIND_DEVICE, device_pk.to_string());
+    let written = async {
+        let read = api::resources::get_labels(kind, &id).await?;
+        api::resources::put_labels(kind, &id, &read.revision, labels).await
+    };
+    if let Err(err) = written.await {
         toasts::error(format!("{err}"));
     }
 }

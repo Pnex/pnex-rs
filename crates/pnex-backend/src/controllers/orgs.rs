@@ -120,6 +120,8 @@ struct OrgCreated {
     name: String,
     /// Always `owner`.
     role: OrgRole,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    revision: String,
 }
 
 /// Answer of `PATCH /api/v1/orgs/{id}`.
@@ -127,6 +129,8 @@ struct OrgCreated {
 struct OrgRenamed {
     id: i64,
     name: String,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    revision: String,
 }
 
 /// Answer of `PATCH /api/v1/orgs/{id}/members/{user_id}`.
@@ -214,6 +218,7 @@ async fn list(
             serde_json::json!({
                 "id": o.id,
                 "name": o.name,
+                "revision": crate::services::item_revision::of(&o.name),
                 "role": api_role(m.role),
                 "subscription_tier": o.subscription_tier_id
                     .and_then(|id| tiers.get(&id).cloned()),
@@ -306,6 +311,7 @@ async fn create(
         StatusCode::CREATED,
         // Shaped like `OrgSummary`: the UI decodes it and activates the new org.
         format::json(OrgCreated {
+            revision: crate::services::item_revision::of(&org.name),
             id: org.id,
             name: org.name,
             role: api_role(OrgMemberRole::Owner),
@@ -339,6 +345,7 @@ async fn detail(
     format::json(serde_json::json!({
         "id": org.org.id,
         "name": org.org.name,
+        "revision": crate::services::item_revision::of(&org.org.name),
         "subscription_tier_id": org.org.subscription_tier_id,
         "role": api_role(org.role),
         "members": members,
@@ -358,7 +365,7 @@ struct UpdateOrgParams {
     operation_id = "orgs_update",
     summary = "Rename an organisation",
     description = "Renames the org. Needs `orgs:write` (owner or admin); `X-Org-Id` must be the path org. Names are globally unique.",
-    params(("id" = i64, Path, description = "Org id")),
+    params(("id" = i64, Path, description = "Org id"), crate::services::item_revision::Expected),
     request_body = pnex_core::UpdateOrg,
     responses(
         (status = 200, body = OrgRenamed),
@@ -372,9 +379,12 @@ async fn update(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(org_id): Path<i64>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(params): Json<UpdateOrgParams>,
 ) -> Result<Response> {
+    let held = expected.hold(&ctx.db, &format!("org:{org_id}")).await?;
     same_org(&org, org_id)?;
+    held.check(&crate::services::item_revision::of(&org.org.name))?;
     let name = params.name.trim().to_string();
     if name.is_empty() {
         return Ok(crate::controllers::field_error(
@@ -386,6 +396,7 @@ async fn update(
     active.name = Set(name);
     let org = active.update(&ctx.db).await.map_err(name_refused)?;
     format::json(OrgRenamed {
+        revision: crate::services::item_revision::of(&org.name),
         id: org.id,
         name: org.name,
     })
@@ -1116,6 +1127,7 @@ async fn accept_invitation(
     };
     txn.commit().await.map_err(db_error)?;
     format::json(OrgCreated {
+        revision: crate::services::item_revision::of(&org.name),
         id: org.id,
         name: org.name,
         role,

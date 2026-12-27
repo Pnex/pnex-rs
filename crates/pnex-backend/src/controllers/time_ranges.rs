@@ -278,13 +278,14 @@ async fn get_one(
     operation_id = "time_ranges_update",
     summary = "Update a time range",
     description = "Partial update: absent fields keep their value, an empty string clears it; scope, origin and provenance are kept. Completing an occurrence of a recurring series restarts the series. Requires a writer role (and the object type's write role for an `object` scope).",
-    params(("id" = String, Path, format = "uuid", description = "Time range id (UUID)")),
+    params(("id" = String, Path, format = "uuid", description = "Time range id (UUID)"), crate::services::item_revision::Expected),
     request_body = pnex_core::time_range::TimeRangeInput,
     responses(
         (status = 200, body = pnex_core::time_range::TimeRange),
         (status = 400, description = "`field-invalid`: `errors.fields` maps the field to a token", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`ontology-write-forbidden`: the type of the scope requires a higher role", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`time-range-not-found`", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "`time-range-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -292,9 +293,15 @@ async fn update(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<Uuid>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(input): Json<TimeRangeInput>,
 ) -> Result<Response> {
+    let held = expected.hold(&ctx.db, &format!("time-range:{id}")).await?;
     require_range_role(&ctx, &org, id).await?;
+    match time_ranges::find(&ctx.db, org.org.id, id).await {
+        Ok(now) => held.check(&time_ranges::view(&now).revision)?,
+        Err(e) => return range_error(e),
+    }
     match time_ranges::update(&ctx.db, org.org.id, id, &input).await {
         Ok(row) => {
             // A completed occurrence restarts a floating series.

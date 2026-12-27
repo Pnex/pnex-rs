@@ -98,7 +98,11 @@ pub async fn conversation(id: Uuid) -> Result<AiConversationDetail, ApiError> {
 }
 
 /// `PATCH …/conversations/{id}` — rename.
-pub async fn rename_conversation(id: Uuid, title: String) -> Result<AiConversation, ApiError> {
+pub async fn rename_conversation(
+    id: Uuid,
+    revision: &str,
+    title: String,
+) -> Result<AiConversation, ApiError> {
     let body = serde_json::to_value(AiConversationWrite {
         title: Some(title),
         frozen_at: None,
@@ -106,7 +110,7 @@ pub async fn rename_conversation(id: Uuid, title: String) -> Result<AiConversati
     .unwrap_or_default();
     client::request(
         reqwest::Method::PATCH,
-        &format!("{CONVERSATIONS}/{id}"),
+        &client::expecting(&format!("{CONVERSATIONS}/{id}"), revision),
         Some(body),
     )
     .await
@@ -157,10 +161,10 @@ pub async fn retention() -> Result<AiRetention, ApiError> {
 
 /// `PUT /api/v1/ai/retention` — org value (owner/admin), `None` = follow
 /// the platform.
-pub async fn set_retention(days: Option<u32>) -> Result<AiRetention, ApiError> {
+pub async fn set_retention(revision: &str, days: Option<u32>) -> Result<AiRetention, ApiError> {
     client::request(
         reqwest::Method::PUT,
-        "/api/v1/ai/retention",
+        &client::expecting("/api/v1/ai/retention", revision),
         Some(serde_json::json!({ "days": days })),
     )
     .await
@@ -168,10 +172,13 @@ pub async fn set_retention(days: Option<u32>) -> Result<AiRetention, ApiError> {
 
 /// `PUT /api/v1/ai/retention/default` — platform value (platform admin),
 /// `None` = built-in default.
-pub async fn set_platform_retention(days: Option<u32>) -> Result<serde_json::Value, ApiError> {
+pub async fn set_platform_retention(
+    revision: &str,
+    days: Option<u32>,
+) -> Result<serde_json::Value, ApiError> {
     client::request(
         reqwest::Method::PUT,
-        "/api/v1/ai/retention/default",
+        &client::expecting("/api/v1/ai/retention/default", revision),
         Some(serde_json::json!({ "days": days })),
     )
     .await

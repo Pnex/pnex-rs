@@ -105,6 +105,34 @@ fn exposed_operations_are_safe_and_json() {
     }
 }
 
+/// An exposed update says which state it was made on (D1569): a script or a second
+/// tab never overwrites what it has not read.
+#[test]
+fn exposed_updates_say_what_they_read() {
+    let spec: Value = serde_json::from_str(&pnex_backend::openapi::spec_json()).unwrap();
+    let says = |name: &str| name.starts_with("expected_") || name == "base_version";
+    let ops = operations();
+    let blind: Vec<_> = EXPOSED
+        .iter()
+        .filter(|id| {
+            let (method, op) = &ops[**id];
+            let query = op["parameters"].as_array().into_iter().flatten();
+            let schema = &op["requestBody"]["content"]["application/json"]["schema"]["$ref"];
+            let body = schema
+                .as_str()
+                .and_then(|r| spec.pointer(r.trim_start_matches('#')))
+                .and_then(|s| s["properties"].as_object());
+            (method == "put" || method == "patch")
+                && !query.filter_map(|p| p["name"].as_str()).any(says)
+                && !body.is_some_and(|b| b.keys().any(|k| says(k)))
+        })
+        .collect();
+    assert!(
+        blind.is_empty(),
+        "updates that overwrite blindly (take `item_revision::Expected`): {blind:?}"
+    );
+}
+
 /// A script that read one of them writes nothing more by itself (D1530).
 #[test]
 fn outside_content_is_marked() {
@@ -287,10 +315,10 @@ async fn scripts_run_with_the_callers_rights() {
         // An excluded operation does not exist; an update tells the version it read.
         let (codes, _) = execute(&server, &env.alice, Some(org),
             "const codes = [];
-             for (const [op, args] of [['devices_delete', { id: 1 }], ['ontology_objects_update', { id: 'x', body: {} }]])
+             for (const [op, args] of [['devices_delete', { id: 1 }], ['ontology_objects_update', { id: 'x', body: {} }], ['pois_update', { id: 'x', body: {} }]])
                try { await pnex.call(op, args) } catch (e) { codes.push(e.code) }
              return codes.join(' ')").await;
-        assert_eq!(codes, "mcp-operation-unknown mcp-version-required");
+        assert_eq!(codes, "mcp-operation-unknown mcp-version-required mcp-version-required");
         // The former tools are gone.
         let msg = json!({"jsonrpc": "2.0", "id": 9, "method": "tools/call",
                          "params": {"name": "viz_widgets_list", "arguments": {}}});
@@ -318,7 +346,7 @@ async fn scripts_run_with_the_callers_rights() {
             "await pnex.call('docs_get', {{ id: '{}' }});
              const held = [];
              for (const name of ['A', 'B']) held.push(await pnex.call('viz_widgets_create', {{ body: {{ ...{widget}, name }} }}));
-             try {{ await pnex.call('profile_update', {{ body: {{}} }}) }} catch (e) {{ held.push(e.code) }}
+             try {{ await pnex.call('profile_update', {{ expected_revision: 'x', body: {{}} }}) }} catch (e) {{ held.push(e.code) }}
              return held;", doc["id"].as_str().unwrap())).await;
         let held: Value = serde_json::from_str(&held).unwrap();
         assert!(held[0]["held"] == true && held[1]["held"] == true, "{held}");

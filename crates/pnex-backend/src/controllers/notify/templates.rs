@@ -145,7 +145,7 @@ pub(super) async fn create_template(
     operation_id = "notify_templates_update",
     summary = "Replace a notification template",
     description = "Edits the template in place. Deployed flows keep the snapshot taken at deploy: redeploy them to use the change. Requires owner, admin or member role.",
-    params(("id" = String, Path, format = "uuid", description = "Template id")),
+    params(("id" = String, Path, format = "uuid", description = "Template id"), crate::services::item_revision::Expected),
     request_body = crate::services::notify_templates::TemplateInput,
     responses(
         (status = 200, body = pnex_core::NotifyTemplate),
@@ -159,11 +159,16 @@ pub(super) async fn update_template(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<Uuid>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(params): Json<TemplateInput>,
 ) -> Result<Response> {
+    let held = expected
+        .hold(&ctx.db, &format!("notify-template:{id}"))
+        .await?;
     let Some(m) = find_template(&ctx.db, &org, id).await? else {
         return Err(Error::NotFound);
     };
+    held.check(&template_dto(m.clone()).revision)?;
     let updated = match tpl_service::update(&ctx.db, m, &params).await {
         Ok(m) => m,
         Err(e) => return template_write_response(e),

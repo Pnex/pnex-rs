@@ -71,6 +71,7 @@ fn dto(
 ) -> Result<UiControl> {
     let spec = spec_of(&m)?;
     Ok(UiControl {
+        revision: crate::services::item_revision::of(&(&m.key, &m.label, &m.spec)),
         id: m.id,
         org_id: m.org_id,
         key: m.key,
@@ -342,7 +343,7 @@ async fn create(
     operation_id = "controls_update",
     summary = "Update a control",
     description = "Changes the key, label and/or spec (absent fields keep their value). Changing the kind is allowed: flows reference the id, the new domain applies to the next values only. Requires a writer role.",
-    params(("id" = String, Path, format = "uuid", description = "Control id (UUID)")),
+    params(("id" = String, Path, format = "uuid", description = "Control id (UUID)"), crate::services::item_revision::Expected),
     request_body = pnex_core::ui_control::UpdateUiControl,
     responses(
         (status = 200, body = pnex_core::ui_control::UiControl),
@@ -356,11 +357,16 @@ async fn update(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<Uuid>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(params): Json<UpdateUiControl>,
 ) -> Result<Response> {
+    let held = expected.hold(&ctx.db, &format!("control:{id}")).await?;
     let Some(m) = find_control(&ctx.db, &org, id).await? else {
         return Err(Error::NotFound);
     };
+    held.check(&crate::services::item_revision::of(&(
+        &m.key, &m.label, &m.spec,
+    )))?;
     let key = params
         .key
         .as_deref()

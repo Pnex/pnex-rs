@@ -67,6 +67,14 @@ async fn call(
     org: i64,
     body: Option<Value>,
 ) -> (u16, Value) {
+    let path = &common::fresh(
+        server,
+        method,
+        path,
+        format!("Bearer {token}"),
+        org.to_string(),
+    )
+    .await;
     let req = match method {
         "GET" => server.get(path),
         "POST" => server.post(path),
@@ -290,7 +298,11 @@ async fn a_role_without_personal_read_sees_masked_people() {
         let (st, e) = call(
             &server,
             "PUT",
-            &format!("/api/v1/ontology/links/{}", l["id"]),
+            &format!(
+                "/api/v1/ontology/links/{}?expected_revision={}",
+                l["id"],
+                l["revision"].as_str().unwrap()
+            ),
             &env.bob,
             org,
             Some(json!({"attributes": {"source": "registry", "position": "overwritten"}})),

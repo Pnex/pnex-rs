@@ -13,6 +13,7 @@ use crate::app::Route;
 use crate::components::icons;
 use crate::components::ui::BTN_PRIMARY_SM;
 use crate::doc_editor::{self, DocState};
+use crate::state::toasts;
 
 /// Entries of the "/" menu (doc.js `BLOCK_ITEMS`): (command, label key).
 const BLOCKS: &[(&str, &str)] = &[
@@ -203,10 +204,12 @@ pub fn DocEditor(id: Uuid) -> Element {
         serde_json::Value::Object(map)
     });
 
+    let mut saved = use_signal(|| (String::new(), String::new()));
     let detail = use_resource(move || async move { api::docs::detail(id).await });
     use_effect(move || {
         if let Some(Ok(d)) = &*detail.read() {
             title.set(d.title.clone());
+            saved.set((d.title.clone(), d.revision.clone()));
         }
     });
 
@@ -514,7 +517,12 @@ pub fn DocEditor(id: Uuid) -> Element {
                         if let Some(href) = link_href() {
                             LinkBar { host: host.clone(), href, link_href }
                         }
-                        TitleField { id, title, can_write }
+                        TitleField {
+                            id,
+                            title,
+                            saved,
+                            can_write,
+                        }
                         if mounted() == Some(false) {
                             div { class: "rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700",
                                 {t!("docs-editor-unavailable")}
@@ -566,7 +574,13 @@ pub fn DocEditor(id: Uuid) -> Element {
 
 /// Inline title, renamed on blur / Enter (writers only).
 #[component]
-fn TitleField(id: Uuid, title: Signal<String>, can_write: bool) -> Element {
+fn TitleField(
+    id: Uuid,
+    title: Signal<String>,
+    /// Title and revision the server holds.
+    saved: Signal<(String, String)>,
+    can_write: bool,
+) -> Element {
     let mut error = use_signal(|| false);
     let mut save = move || {
         let name = title().trim().to_string();
@@ -574,8 +588,24 @@ fn TitleField(id: Uuid, title: Signal<String>, can_write: bool) -> Element {
             error.set(true);
             return;
         }
+        let (held, revision) = saved.peek().clone();
+        // Enter then blur asks twice for the same title.
+        if name == held {
+            return;
+        }
+        saved.set((name.clone(), revision.clone()));
         spawn(async move {
-            error.set(api::docs::rename(id, name).await.is_err());
+            match api::docs::rename(id, &revision, name).await {
+                Ok(d) => {
+                    saved.set((d.title, d.revision));
+                    error.set(false);
+                }
+                Err(e) => {
+                    saved.set((held, revision));
+                    error.set(true);
+                    toasts::error(e);
+                }
+            }
         });
     };
     if !can_write {

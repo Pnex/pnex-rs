@@ -61,15 +61,17 @@ fn check_types(field: &'static str, types: &[String]) -> Result<Vec<String>, Out
 }
 
 fn view(r: &QueryResult) -> Result<OutboxConsumer, DbErr> {
+    let (objects, links): (Vec<String>, Vec<String>) =
+        (r.try_get("", "object_types")?, r.try_get("", "link_types")?);
+    let write_back: Option<serde_json::Value> = r.try_get("", "write_back")?;
     Ok(OutboxConsumer {
+        revision: crate::services::item_revision::of(&(&objects, &links, &write_back)),
         key: r.try_get("", "key")?,
-        object_types: r.try_get("", "object_types")?,
-        link_types: r.try_get("", "link_types")?,
+        object_types: objects,
+        link_types: links,
         cursor: r.try_get("", "cursor")?,
         pending: 0,
-        write_back: r
-            .try_get::<Option<serde_json::Value>>("", "write_back")?
-            .and_then(|v| serde_json::from_value(v).ok()),
+        write_back: write_back.and_then(|v| serde_json::from_value(v).ok()),
         updated_at: r
             .try_get::<chrono::DateTime<chrono::FixedOffset>>("", "updated_at")?
             .to_rfc3339(),

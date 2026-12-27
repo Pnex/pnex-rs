@@ -40,6 +40,7 @@ pub(super) fn write_error_response(e: svc::VizWriteError) -> Response {
             Some(serde_json::json!({
                 "device_id": c.device_id,
                 "current_placement_id": c.current_placement_id.to_string(),
+                "current_placement_revision": c.current_placement_revision,
                 "current_pin_id": c.current_pin_id.to_string(),
                 "current_pin_label": c.current_pin_label,
             })),

@@ -69,18 +69,28 @@ async fn insert_board(
     am.insert(db).await.expect("board").id
 }
 
-fn put_board(
+async fn put_board(
     server: &axum_test::TestServer,
     token: &str,
     org: i64,
     device: i64,
     board: i64,
-) -> axum_test::TestRequest {
+) -> axum_test::TestResponse {
     server
-        .put(&format!("/api/v1/devices/{device}/board"))
+        .put(
+            &common::fresh(
+                server,
+                "PUT",
+                &format!("/api/v1/devices/{device}/board"),
+                format!("Bearer {token}"),
+                org.to_string(),
+            )
+            .await,
+        )
         .add_header("Authorization", format!("Bearer {token}"))
         .add_header("X-Org-Id", org.to_string())
         .json(&serde_json::json!({ "board_id": board }))
+        .await
 }
 
 #[tokio::test]

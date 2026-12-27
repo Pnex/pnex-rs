@@ -98,6 +98,14 @@ pub(super) struct MediaAssetDto {
     created_at: String,
     #[schema(format = DateTime)]
     updated_at: String,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    revision: String,
+}
+
+impl MediaAssetDto {
+    pub(super) fn revision(&self) -> &str {
+        &self.revision
+    }
 }
 
 /// Summary DTO of an asset from its versions (count, total size, current).
@@ -108,6 +116,7 @@ pub(super) fn asset_dto(
     let latest = versions.iter().map(|v| v.version_number).max();
     let total: i64 = versions.iter().map(|v| v.size_bytes).sum();
     MediaAssetDto {
+        revision: crate::services::item_revision::of(&(&a.name, &a.description)),
         id: a.id,
         // Only validated kinds are ever written (upload, sniff, internal
         // producers); an unknown row would be a bug, shown as a photo.

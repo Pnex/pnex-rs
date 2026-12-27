@@ -91,6 +91,10 @@ fn changed(ctx: &AppContext, doc_id: Uuid) {
     pages::room::comments_changed(pages::valkey_url(&ctx.config), doc_id);
 }
 
+fn comment_revision(c: &doc_comments::Model) -> String {
+    crate::services::item_revision::of(&(&c.body, c.resolved))
+}
+
 #[utoipa::path(
     get,
     path = "/api/v1/docs/{id}/comments",
@@ -128,6 +132,7 @@ async fn list(
     let results: Vec<DocComment> = rows
         .into_iter()
         .map(|c| DocComment {
+            revision: comment_revision(&c),
             id: c.id,
             parent_id: c.parent_id,
             anchor: c.anchor,
@@ -240,13 +245,14 @@ async fn create(
     operation_id = "docs_comments_update",
     summary = "Edit or resolve a comment",
     description = "Changes the body (author only) and/or resolves or reopens a thread root (any writer). Owner, admin or member.",
-    params(("id" = String, Path, format = "uuid", description = "Page id"), ("cid" = i64, Path, description = "Comment id")),
+    params(("id" = String, Path, format = "uuid", description = "Page id"), ("cid" = i64, Path, description = "Comment id"), crate::services::item_revision::Expected),
     request_body = pnex_core::pages::PatchDocComment,
     responses(
         (status = 204, description = "Updated"),
         (status = 400, description = "`field-invalid`: `body`, or `resolved` on a reply (`invalid`)", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`doc-comment-not-author`", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "Page or comment not found", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "Page or comment not found", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -256,10 +262,15 @@ async fn update(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path((id, cid)): Path<(Uuid, i64)>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(input): Json<PatchDocComment>,
 ) -> Result<Response> {
+    let held = expected
+        .hold(&ctx.db, &format!("doc-comment:{cid}"))
+        .await?;
     let d = find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
     let c = find_comment(&ctx.db, d.id, cid).await?;
+    held.check(&comment_revision(&c))?;
     let mut active: doc_comments::ActiveModel = c.clone().into();
     if let Some(raw) = input.body.as_deref() {
         if c.author_id != Some(org.auth.user.id) {

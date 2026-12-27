@@ -1,4 +1,4 @@
-# API HTTP : contrat OpenAPI, serveur MCP et CLI `pnex` (D238–D253, D1350–D1356, D1410, D1526–D1533)
+# API HTTP : contrat OpenAPI, serveur MCP et CLI `pnex` (D238–D253, D1350–D1356, D1410, D1526–D1533, D1569)
 
 ## 1. Résumé
 
@@ -248,6 +248,8 @@ flowchart TD
 22. Le même fichier appliqué deux fois ne doit rien écrire la seconde fois. Seule la valeur d'un `Secret` est renvoyée.
 23. Tout champ qu'un manifeste écrit doit être relu par l'API, sauf la valeur d'un `Secret`. Sinon `apply` écrirait à chaque passage.
 24. Un `kind` dont une route a un motif dangereux doit exiger `--yes`.
+25. Une opération `PATCH` ou `PUT` de `EXPOSED` doit exiger la version lue : un champ `expected_*` du corps, ou le paramètre `expected_revision` (`services/item_revision.rs`). Un test le vérifie (`tests/mcp.rs`).
+26. Un écran qui modifie un objet doit renvoyer la révision lue à l'ouverture du formulaire, pas une révision relue au moment d'enregistrer.
 
 ## 5. Décisions
 
@@ -281,6 +283,7 @@ flowchart TD
 | D1355 | Un `apply` lancé par une machine suit les quatre modes de D563, réglés par compte de service (Shan, 2026-12-18). Sans réglage, il dépose une proposition dans « À valider ». Un lancement donne une seule demande, acceptée ou refusée en entier. Le coffre chiffre les valeurs `kind: Secret` de la demande, et PNeX les supprime après la décision. Une personne qui accepte applique avec ses propres droits. En mode automatique ou validé par un agent, le compte de service écrit avec ses rôles, par `apply` seul, jamais sur les accès ni les rôles. Un appel direct à l'API reste refusé à un compte de service (Shan, 2026-12-18). Livré (§3.5). |
 | D1356 | L'interface montre le manifeste d'un objet et permet de le copier. L'écriture d'un manifeste reste dans la CLI (Shan, 2026-12-18). Route `GET /api/v1/manifests/{kind}/{name}`. |
 | D1410 | `metadata.org` nomme l'org d'un objet, par son nom. Le fichier l'emporte sur `--org`. `get` et l'interface l'écrivent toujours (Shan, 2026-12-19). |
+| D1569 | Un objet sans numéro de version a une `revision` : l'empreinte des valeurs que sa mise à jour peut changer. La lecture la donne, la mise à jour la renvoie dans `expected_revision`. Absente : 400 `item-revision-required`. Dépassée : 409 `item-version-conflict`, et rien n'est écrit. Une machine qui change une autre colonne ne crée pas de conflit. Vaut pour l'interface, l'API, la CLI et les scripts (choix de Shan, 2026-12-27). |
 
 ## 6. Interfaces
 
@@ -442,7 +445,7 @@ Le bac à sable est un processus `pnex-flow-runtime --mcp-script`, confiné par 
 7. Un script doit avoir des limites : durée, calcul, mémoire, nombre d'appels internes, taille de sortie. Une limite atteinte arrête le script avec un code.
 8. Chaque appel interne doit être journalisé, et la trace doit revenir au client avec l'`operationId`, le statut et l'id de l'objet écrit.
 9. Après une lecture de contenu externe, un script doit déposer une proposition par écriture.
-10. Une mise à jour doit porter la version lue, si l'opération a un champ `expected_version`.
+10. Une mise à jour doit porter ce que l'appelant a lu : `expected_version`, ou `expected_revision` (D1569). Sans lui, l'appel est refusé avec `mcp-version-required`.
 11. Une écriture d'un script doit passer par la porte de D563, une écriture à la fois.
 12. Aucune action physique, ni deploy, stop ou suppression ne doit être accessible au script. La table d'exposition reste la frontière.
 13. Le Code Mode doit marcher avec tout fournisseur LLM (D119), sans fonction propre à un fournisseur.
@@ -481,6 +484,5 @@ Une URL de connecteur avec un ancien `?set=` ou `?tags=` marche encore : le serv
 
 ### 8.7 Reste à faire
 
-1. D1531, l'assistant intégré. Faire l'inventaire de ses outils (`services/ai/*_tools.rs`) : opération du spec équivalente, ou route à créer. Exemples sans route probable : `validate_flow_graph`, `search_knowledge`, `describe_node_types`. L'assistant et les agents n'ont pas de jeton HTTP à rejouer : ce point est à concevoir d'abord.
-2. Donner une version aux 36 opérations `PATCH` et `PUT` exposées qui n'en ont pas (`pois_update`, `media_update`, `ontology_links_update`, `taxonomies_update`, `viz_widgets_update`…). Aujourd'hui, la dernière écriture gagne, par l'UI comme par un script.
-3. Donner à chaque ligne de trace le lien de l'objet dans l'UI. Aujourd'hui, elle donne son id.
+1. D1531, l'assistant intégré. Faire l'inventaire de ses outils (`services/ai/*_tools.rs`) : opération du spec équivalente, ou route à créer. Exemples sans route probable : `validate_flow_graph`, `search_knowledge`, `describe_node_types`. L'assistant et les agents n'ont pas de jeton HTTP à rejouer : ce point est à concevoir d'abord. Avant de coder, mesurer : les mêmes questions avec les outils actuels, puis avec `search` et `execute`, sur le modèle de l'org. Shan décide avec les résultats (2026-12-27).
+2. Donner à chaque ligne de trace le lien de l'objet dans l'UI. Aujourd'hui, elle donne son id.

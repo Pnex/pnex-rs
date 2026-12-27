@@ -95,7 +95,10 @@ impl Change {
     /// The two entries of a link change, one per end.
     pub fn link(org_id: i64, action: &str, source_ref: &str, link: &LinkView) -> [Self; 2] {
         // Both ends share one document.
-        let (before, after) = (Doc::from(Value::Null), Doc::of(link));
+        let (before, after) = (
+            Doc::from(Value::Null),
+            Doc::from(super::links::document(link.clone())),
+        );
         [&link.source, &link.target].map(|end| Self {
             org_id,
             action: action.into(),

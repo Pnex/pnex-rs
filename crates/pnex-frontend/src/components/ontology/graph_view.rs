@@ -228,6 +228,7 @@ mod tests {
 
     fn l(id: i64, a: &str, b: &str) -> LinkView {
         LinkView {
+            revision: String::new(),
             id,
             link_type: "feeds".into(),
             source: r(a),

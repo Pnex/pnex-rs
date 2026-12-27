@@ -642,6 +642,7 @@ pub fn LabProjectPage(id: String) -> Element {
                                             return;
                                         };
                                         let (pid, at) = (pid.clone(), p.classes.len() as u32);
+                                        let revision = p.revision.clone();
                                         let mut classes = p.classes.clone();
                                         classes.push(name);
                                         let input = pnex_core::lab::LabProjectInput {
@@ -651,7 +652,7 @@ pub fn LabProjectPage(id: String) -> Element {
                                             classes,
                                         };
                                         spawn(async move {
-                                            match api::lab::update(&pid, &input).await {
+                                            match api::lab::update(&pid, &revision, &input).await {
                                                 Ok(_) => {
                                                     class.set(at);
                                                     reload.with_mut(|r| *r += 1);

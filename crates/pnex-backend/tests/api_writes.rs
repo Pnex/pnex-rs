@@ -66,6 +66,14 @@ async fn call(
     org: i64,
     body: Option<Value>,
 ) -> (u16, Value) {
+    let path = &common::fresh(
+        server,
+        method,
+        path,
+        format!("Bearer {token}"),
+        org.to_string(),
+    )
+    .await;
     let req = match method {
         "GET" => server.get(path),
         "POST" => server.post(path),
@@ -472,6 +480,46 @@ async fn the_default_web_search_provider_moves() {
             .map(|r| r["name"].as_str().unwrap())
             .collect();
         assert_eq!(defaults, ["Two"], "{list}");
+    })
+    .await;
+}
+
+/// An update without its revision, or on a state someone changed since, writes
+/// nothing; of two at the same moment, one wins (D1569).
+#[tokio::test]
+#[serial]
+async fn an_update_never_overwrites_what_it_has_not_read() {
+    with_app(|server, env| async move {
+        let org = org_of(&server, &env.alice).await;
+        let body = json!({"label": "Site", "latitude": 45.0, "longitude": 4.0});
+        let (st, poi) = call(&server, "POST", "/api/v1/pois", &env.alice, org, Some(body)).await;
+        assert_eq!(st, 201, "{poi}");
+        let path = format!("/api/v1/pois/{}", poi["id"].as_str().unwrap());
+        let read = poi["revision"].as_str().unwrap();
+        let rename = |name: &str| Some(json!({ "label": name }));
+        let on = |revision: &str| format!("{path}?expected_revision={revision}");
+
+        let (st, e) = call(&server, "PATCH", &on(""), &env.alice, org, rename("A")).await;
+        assert_eq!((st, &e["error"]), (400, &json!("item-revision-required")));
+
+        let first = on(read);
+        let (one, two) = tokio::join!(
+            call(&server, "PATCH", &first, &env.alice, org, rename("One")),
+            call(&server, "PATCH", &first, &env.alice, org, rename("Two")),
+        );
+        let (won, lost) = if one.0 == 200 { (one, two) } else { (two, one) };
+        assert_eq!(won.0, 200, "{}", won.1);
+        assert_eq!(
+            (lost.0, &lost.1["error"]),
+            (409, &json!("item-version-conflict"))
+        );
+        let (_, now) = call(&server, "GET", &path, &env.alice, org, None).await;
+        assert_eq!(now["label"], won.1["label"]);
+
+        // The answer carries the revision of the next update.
+        let next = on(won.1["revision"].as_str().unwrap());
+        let (st, e) = call(&server, "PATCH", &next, &env.alice, org, rename("Three")).await;
+        assert_eq!(st, 200, "{e}");
     })
     .await;
 }

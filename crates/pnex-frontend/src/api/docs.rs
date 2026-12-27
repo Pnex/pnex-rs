@@ -55,10 +55,10 @@ pub async fn detail(id: Uuid) -> Result<DocSummary, ApiError> {
     client::request(reqwest::Method::GET, &format!("/api/v1/docs/{id}"), None).await
 }
 
-pub async fn rename(id: Uuid, title: String) -> Result<DocSummary, ApiError> {
+pub async fn rename(id: Uuid, revision: &str, title: String) -> Result<DocSummary, ApiError> {
     client::request(
         reqwest::Method::PATCH,
-        &format!("/api/v1/docs/{id}"),
+        &client::expecting(&format!("/api/v1/docs/{id}"), revision),
         Some(serde_json::to_value(PatchDoc { title }).unwrap_or_default()),
     )
     .await
@@ -159,10 +159,15 @@ pub async fn create_comment(id: Uuid, input: CreateDocComment) -> Result<(), Api
     .map(|_| ())
 }
 
-pub async fn update_comment(id: Uuid, cid: i64, input: PatchDocComment) -> Result<(), ApiError> {
+pub async fn update_comment(
+    id: Uuid,
+    cid: i64,
+    revision: &str,
+    input: PatchDocComment,
+) -> Result<(), ApiError> {
     client::request_opt::<serde_json::Value>(
         reqwest::Method::PATCH,
-        &format!("/api/v1/docs/{id}/comments/{cid}"),
+        &client::expecting(&format!("/api/v1/docs/{id}/comments/{cid}"), revision),
         Some(serde_json::to_value(input).unwrap_or_default()),
     )
     .await

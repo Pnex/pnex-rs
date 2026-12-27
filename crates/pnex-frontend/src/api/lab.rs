@@ -35,10 +35,14 @@ pub async fn create(input: &LabProjectInput) -> Result<LabProject, ApiError> {
 
 /// `PUT /api/v1/lab/projects/{id}` — 409 `lab-class-in-use` when a removed
 /// class still has boxes.
-pub async fn update(id: &str, input: &LabProjectInput) -> Result<LabProject, ApiError> {
+pub async fn update(
+    id: &str,
+    revision: &str,
+    input: &LabProjectInput,
+) -> Result<LabProject, ApiError> {
     client::request(
         reqwest::Method::PUT,
-        &format!("/api/v1/lab/projects/{id}"),
+        &client::expecting(&format!("/api/v1/lab/projects/{id}"), revision),
         body(input),
     )
     .await

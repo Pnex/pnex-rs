@@ -135,6 +135,9 @@ pub struct TimeRange {
     pub created_at: String,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub updated_at: String,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 /// Lifecycle of an occurrence (gmao.md annex B), computed, never
@@ -368,6 +371,7 @@ mod tests {
             .unwrap()
             .to_utc();
         let r = |start: &str, end: &str, attrs: serde_json::Value| TimeRange {
+            revision: String::new(),
             id: String::new(),
             scope_kind: ScopeKind::Object,
             scope_id: String::new(),

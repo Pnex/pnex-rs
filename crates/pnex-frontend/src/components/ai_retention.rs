@@ -37,11 +37,18 @@ pub fn AiRetentionCard(platform: bool) -> Element {
             return;
         };
         saving.set(true);
+        let revision = if platform {
+            current.platform_revision.clone()
+        } else {
+            current.revision.clone()
+        };
         spawn(async move {
             let res = if platform {
-                api::ai::set_platform_retention(days).await.map(|_| ())
+                api::ai::set_platform_retention(&revision, days)
+                    .await
+                    .map(|_| ())
             } else {
-                api::ai::set_retention(days).await.map(|_| ())
+                api::ai::set_retention(&revision, days).await.map(|_| ())
             };
             match res {
                 Ok(()) => {
@@ -53,6 +60,7 @@ pub fn AiRetentionCard(platform: bool) -> Element {
             saving.set(false);
         });
     };
+    let mut reset = save.clone();
 
     rsx! {
         section { class: "rounded-lg border border-line bg-surface p-6 space-y-3",
@@ -98,7 +106,7 @@ pub fn AiRetentionCard(platform: bool) -> Element {
                     button {
                         class: BTN_SECONDARY_SM,
                         disabled: saving(),
-                        onclick: move |_| save(String::new()),
+                        onclick: move |_| reset(String::new()),
                         if platform {
                             {t!("ai-retention-reset-platform")}
                         } else {

@@ -171,6 +171,9 @@ pub(super) struct Ws {
     pub layout: Signal<Option<CaseLayout>>,
     /// The saved layout was read: a save sends all of it, so never before.
     pub layout_read: Signal<bool>,
+    /// A save is running; `layout_dirty`: a change came meanwhile, saved after it.
+    pub layout_saving: Signal<bool>,
+    pub layout_dirty: Signal<bool>,
     pub can_write: bool,
 }
 
@@ -201,11 +204,33 @@ impl Ws {
             toasts::error("cw-layout-unread");
             return;
         }
+        let (mut saving, mut dirty) = (self.layout_saving, self.layout_dirty);
+        dirty.set(true);
+        if *saving.peek() {
+            return;
+        }
+        saving.set(true);
         let id = self.id();
         self.spawn(async move {
-            if let Err(e) = api::cases::save_layout(&id, &next).await {
-                toasts::error(e);
+            while *dirty.peek() {
+                dirty.set(false);
+                let now = layout.peek().clone().unwrap_or_default();
+                match api::cases::save_layout(&id, &now.revision, &now).await {
+                    Ok(saved) => layout.with_mut(|l| {
+                        l.get_or_insert_default().revision = saved.revision;
+                    }),
+                    // A teammate arranged it meanwhile: theirs is shown.
+                    Err(e) if e.is_version_conflict() => {
+                        toasts::error(e);
+                        if let Ok(theirs) = api::cases::layout(&id).await {
+                            layout.set(Some(theirs));
+                        }
+                        dirty.set(false);
+                    }
+                    Err(e) => toasts::error(e),
+                }
             }
+            saving.set(false);
         });
     }
 
@@ -504,6 +529,8 @@ fn CaseWorkspaceOf(id: String) -> Element {
         map_list: use_signal(|| true),
         layout: use_signal(|| None),
         layout_read: use_signal(|| false),
+        layout_saving: use_signal(|| false),
+        layout_dirty: use_signal(|| false),
         can_write: crate::state::access::can("cases:write"),
         reads: use_signal(Vec::new),
         read_open: use_signal(|| None),

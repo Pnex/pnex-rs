@@ -64,6 +64,7 @@ pub fn FluidMixtures() -> Element {
     // Form: `None` = closed; `Some(id)` = edit, `Some(String::new())`
     // vs creation told apart via `editing_id.is_empty()`.
     let mut editing_id = use_signal(|| Option::<String>::None);
+    let mut revision = use_signal(String::new);
     let mut name = use_signal(String::new);
     let mut description = use_signal(String::new);
     let mut basis = use_signal(|| MixtureBasis::Mole);
@@ -193,7 +194,7 @@ pub fn FluidMixtures() -> Element {
                                 let m_edit = m.clone();
                                 move |_| {
                                     open_edit(
-                                        &m_edit, &mut editing_id, &mut name, &mut description,
+                                        &m_edit, &mut editing_id, &mut revision, &mut name, &mut description,
                                         &mut basis, &mut rows, &mut error,
                                     )
                                 }
@@ -256,7 +257,9 @@ pub fn FluidMixtures() -> Element {
                     },
                     submit_label: t!("mixtures-save").to_string(),
                     on_close: move |_| editing_id.set(None),
-                    on_submit: move |_| { save_mixture(editing_id, name, description, basis, rows, error, reload) },
+                    on_submit: move |_| {
+                        save_mixture(editing_id, revision, name, description, basis, rows, error, reload)
+                    },
                     busy: false,
                     valid: sum_ok && !name().trim().is_empty(),
                     div { class: "grid grid-cols-1 md:grid-cols-2 gap-4",
@@ -450,12 +453,14 @@ fn open_form(
 fn open_edit(
     m: &pnex_core::FluidMixture,
     editing_id: &mut Signal<Option<String>>,
+    revision: &mut Signal<String>,
     name: &mut Signal<String>,
     description: &mut Signal<String>,
     basis: &mut Signal<MixtureBasis>,
     rows: &mut Signal<Vec<DraftRow>>,
     error: &mut Signal<Option<FluidError>>,
 ) {
+    revision.set(m.revision.clone());
     editing_id.set(Some(m.id.to_string()));
     name.set(m.name.clone());
     description.set(m.description.clone().unwrap_or_default());
@@ -504,6 +509,7 @@ fn draft_composition(
 #[allow(clippy::too_many_arguments)]
 fn save_mixture(
     mut editing_id: Signal<Option<String>>,
+    revision: Signal<String>,
     name: Signal<String>,
     description: Signal<String>,
     basis: Signal<MixtureBasis>,
@@ -530,7 +536,7 @@ fn save_mixture(
         let id = editing_id();
         let result = match id.as_deref() {
             Some(id) if !id.is_empty() => {
-                api::fluid_mixtures::update_fluid_mixture(id, &input).await
+                api::fluid_mixtures::update_fluid_mixture(id, &revision(), &input).await
             }
             _ => api::fluid_mixtures::create_fluid_mixture(&input).await,
         };

@@ -143,6 +143,7 @@ async fn counts<C: ConnectionTrait>(db: &C, org_id: i64) -> Res<Vec<Counts>> {
 
 fn project_view(p: &lab_projects::Model, c: Option<&Counts>) -> LabProject {
     LabProject {
+        revision: crate::services::item_revision::of(&(&p.name, &p.description, &p.classes)),
         id: p.id.to_string(),
         name: p.name.clone(),
         key: p.key.clone(),
@@ -230,6 +231,11 @@ pub async fn create_project(
 /// Classes are positional (a box stores an index): they can be renamed in
 /// place or appended; only trailing classes can be removed, and only when
 /// no box uses them (409 `lab-class-in-use`).
+pub async fn project_revision(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Res<String> {
+    let p = find_project(db, org_id, id).await?;
+    Ok(project_view(&p, None).revision)
+}
+
 pub async fn update_project(
     db: &DatabaseConnection,
     org_id: i64,

@@ -165,8 +165,17 @@ pub async fn layout(id: &str) -> Result<CaseLayout, ApiError> {
 }
 
 /// Saves the arrangement; empty positions bring the automatic layout back.
-pub async fn save_layout(id: &str, input: &CaseLayout) -> Result<CaseLayout, ApiError> {
-    client::request(Method::PUT, &path(id, "layout"), body(input)).await
+pub async fn save_layout(
+    id: &str,
+    revision: &str,
+    input: &CaseLayout,
+) -> Result<CaseLayout, ApiError> {
+    client::request(
+        Method::PUT,
+        &client::expecting(&path(id, "layout"), revision),
+        body(input),
+    )
+    .await
 }
 
 /// The last logged reads of persons' tracks (K38), newest first; a 503

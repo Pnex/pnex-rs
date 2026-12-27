@@ -46,6 +46,9 @@ pub struct NoticeTemplate {
     pub body: String,
     /// `true` when the org edited it; `false` = the default, in the asked language.
     pub overridden: bool,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 /// An org's text for one notice kind (minijinja: `title`, `due`, `link`, `org`; `count` and

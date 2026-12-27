@@ -32,10 +32,18 @@ pub async fn keys(id: i64) -> Result<Vec<AgentKey>, ApiError> {
 }
 
 /// `PATCH /api/v1/devices/{id}/agent-keys/{key_id}` — OpenObserve history.
-pub async fn set_record(id: i64, key_id: i64, record_o2: bool) -> Result<AgentKey, ApiError> {
+pub async fn set_record(
+    id: i64,
+    key_id: i64,
+    revision: &str,
+    record_o2: bool,
+) -> Result<AgentKey, ApiError> {
     client::request(
         reqwest::Method::PATCH,
-        &format!("/api/v1/devices/{id}/agent-keys/{key_id}"),
+        &client::expecting(
+            &format!("/api/v1/devices/{id}/agent-keys/{key_id}"),
+            revision,
+        ),
         Some(serde_json::json!({ "record_o2": record_o2 })),
     )
     .await

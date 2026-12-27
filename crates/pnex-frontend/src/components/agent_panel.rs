@@ -422,9 +422,11 @@ fn KeyRow(
 ) -> Element {
     let key_id = row.id;
     let recorded = row.record_o2;
+    let revision = row.revision.clone();
     let toggle = move |_| {
+        let revision = revision.clone();
         spawn(async move {
-            match api::agents::set_record(device_pk, key_id, !recorded).await {
+            match api::agents::set_record(device_pk, key_id, &revision, !recorded).await {
                 Ok(_) => toasts::success("toast-saved"),
                 Err(err) => toasts::error(err),
             }

@@ -30,8 +30,19 @@ fn api_theme(theme: UiTheme) -> pnex_core::UiTheme {
     }
 }
 
+fn profile_revision(profile: &user_profiles::Model) -> String {
+    crate::services::item_revision::of(&(
+        &profile.language,
+        &profile.timezone,
+        &profile.date_format,
+        api_theme(profile.theme),
+        profile.notice_email,
+    ))
+}
+
 fn profile_json(profile: &user_profiles::Model) -> serde_json::Value {
     serde_json::json!({
+        "revision": profile_revision(profile),
         "language": profile.language,
         "timezone": profile.timezone,
         "date_format": profile.date_format,
@@ -102,6 +113,7 @@ pub async fn user_info(State(ctx): State<AppContext>, auth: AuthUser) -> Result<
         orgs.push(serde_json::json!({
             "id": org.id,
             "name": org.name,
+            "revision": crate::services::item_revision::of(&org.name),
             "role": crate::controllers::orgs::api_role(membership.role),
             "subscription_tier": tier,
             "personal": org.personal_of == Some(user.id),
@@ -209,18 +221,24 @@ fn parse_theme(input: &str) -> Option<UiTheme> {
     operation_id = "profile_update",
     summary = "Update the caller's profile preferences",
     description = "Partial update of the authenticated user's preferences: `language` (en | fr, en-US/fr-FR accepted), `timezone` (max 50 chars), `date_format` (max 20 chars), `theme` (light | dark | auto), `notice_email` (personal notices also by e-mail). At least one field is required. Creates the profile with defaults if missing. Returns the updated profile block.",
+    params(crate::services::item_revision::Expected),
     request_body = pnex_core::ProfilePatch,
     responses(
         (status = 200, body = pnex_core::UserProfile),
-        (status = 400, description = "`profile-patch-empty` (no field), or `field-invalid` with `errors.fields` (`required`, `invalid`)", body = crate::openapi::ErrorDetail)
+        (status = 400, description = "`profile-patch-empty` (no field), or `field-invalid` with `errors.fields` (`required`, `invalid`)", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = []))
 )]
 async fn update_profile(
     State(ctx): State<AppContext>,
     auth: AuthUser,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(patch): Json<ProfilePatch>,
 ) -> Result<Response> {
+    let held = expected
+        .hold(&ctx.db, &format!("profile:{}", auth.user.id))
+        .await?;
     if patch.language.is_none()
         && patch.timezone.is_none()
         && patch.date_format.is_none()
@@ -300,6 +318,7 @@ async fn update_profile(
         .await
         .map_err(|_| Error::InternalServerError)?,
     };
+    held.check(&profile_revision(&profile))?;
 
     let mut active: user_profiles::ActiveModel = profile.into();
     if let Some(language) = language {

@@ -237,12 +237,13 @@ pub(super) async fn detail(
     operation_id = "pois_update",
     summary = "Update a POI",
     description = "Partial update (move, rename, emoji, metadata, pinned preview). For nullable fields: absent = unchanged, `null` = cleared. Requires owner, admin or member role.",
-    params(("id" = String, Path, format = "uuid", description = "POI id (UUID)")),
+    params(("id" = String, Path, format = "uuid", description = "POI id (UUID)"), crate::services::item_revision::Expected),
     request_body = PoiPatchPayload,
     responses(
         (status = 200, body = PoiDto),
         (status = 400, description = "`field-invalid`: `errors.fields` maps `label`, `coordinates`, `latitude`, `longitude`, `emoji`, `location_detail`, `preview_kind` to a token", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "Unknown POI or POI of another org", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "Unknown POI or POI of another org", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -250,12 +251,15 @@ pub(super) async fn update(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<Uuid>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(p): Json<PoiPatchPayload>,
 ) -> Result<Response> {
+    let held = expected.hold(&ctx.db, &format!("poi:{id}")).await?;
     let pin = svc::find_pin(&ctx.db, org.org.id, id)
         .await
         .map_err(|_| Error::InternalServerError)?;
     let pin = or_not_found(pin)?;
+    held.check(poi_dto(&pin, &[], &[], None).revision())?;
     match svc::update_pin(
         &ctx.db,
         pin,

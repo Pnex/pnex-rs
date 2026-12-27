@@ -35,13 +35,17 @@ pub async fn create(input: &VoiceProfileInput) -> Result<VoiceProfileView, ApiEr
 }
 
 /// `PATCH /api/v1/voice-id/profiles/{id}` — other embedding model.
-pub async fn set_model(id: &str, model_id: &str) -> Result<VoiceProfileView, ApiError> {
+pub async fn set_model(
+    id: &str,
+    revision: &str,
+    model_id: &str,
+) -> Result<VoiceProfileView, ApiError> {
     let patch = VoiceProfilePatch {
         model_id: model_id.to_string(),
     };
     client::request(
         reqwest::Method::PATCH,
-        &format!("/api/v1/voice-id/profiles/{id}"),
+        &client::expecting(&format!("/api/v1/voice-id/profiles/{id}"), revision),
         serde_json::to_value(&patch).ok(),
     )
     .await

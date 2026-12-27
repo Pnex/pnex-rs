@@ -52,8 +52,9 @@ async fn find_mixture(
 /// `mole_fractions`) + ready-to-use inline CoolProp spec.
 fn dto(m: fluid_mixtures::Model) -> Result<pnex_core::FluidMixture> {
     let composition: FluidMixtureComposition =
-        serde_json::from_value(m.composition).map_err(|_| Error::InternalServerError)?;
+        serde_json::from_value(m.composition.clone()).map_err(|_| Error::InternalServerError)?;
     Ok(pnex_core::FluidMixture {
+        revision: crate::services::item_revision::of(&(&m.name, &m.description, &m.composition)),
         id: m.id,
         name: m.name,
         description: m.description,
@@ -324,13 +325,14 @@ async fn create(
     operation_id = "fluid_mixtures_update",
     summary = "Replace a fluid mixture",
     description = "Full replacement of name, description and composition (revalidated and reconverted like on create). Flows and widgets that froze the former spec are not changed. Requires owner, admin or member role.",
-    params(("id" = i64, Path, description = "Mixture id")),
+    params(("id" = i64, Path, description = "Mixture id"), crate::services::item_revision::Expected),
     request_body = MixtureBody,
     responses(
         (status = 200, body = pnex_core::FluidMixture),
         (status = 400, description = "`field-invalid` (`name`: `required`, `max_length:255`, `unique`; `composition`: `invalid`), `mixture-invalid` (`errors.violations`) or `coolprop-error` (CoolProp rejected the mixture, `args.detail`)", body = crate::openapi::ErrorDetail),
         (status = 404, description = "Unknown mixture or mixture of another org", body = crate::openapi::ErrorDetail),
-        (status = 503, description = "CoolProp compute pool saturated", body = crate::openapi::ErrorDetail)
+        (status = 503, description = "CoolProp compute pool saturated", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -338,11 +340,20 @@ async fn update(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<i64>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(body): Json<MixtureBody>,
 ) -> Result<Response> {
+    let held = expected
+        .hold(&ctx.db, &format!("fluid-mixture:{id}"))
+        .await?;
     let Some(m) = find_mixture(&ctx.db, &org, id).await? else {
         return Err(Error::NotFound);
     };
+    held.check(&crate::services::item_revision::of(&(
+        &m.name,
+        &m.description,
+        &m.composition,
+    )))?;
     let name = body.name.trim().to_string();
     if name.is_empty() {
         return Ok(field_status("name", err_codes::FIELD_REQUIRED));

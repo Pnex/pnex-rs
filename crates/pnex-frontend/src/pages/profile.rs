@@ -49,6 +49,7 @@ pub fn Profile() -> Element {
     let mut date_format = use_signal(|| profile.date_format.clone().unwrap_or_default());
     let mut theme = use_signal(|| normalize_theme(profile.theme.as_str()));
     let mut notice_email = use_signal(|| profile.notice_email);
+    let mut revision = use_signal(|| profile.revision.clone());
 
     rsx! {
         crate::components::crud::layout::ListLayout {
@@ -121,8 +122,9 @@ pub fn Profile() -> Element {
                                 notice_email: Some(notice_email()),
                             };
                             spawn(async move {
-                                match api::user::patch_profile(&patch).await {
-                                    Ok(_) => {
+                                match api::user::patch_profile(&revision(), &patch).await {
+                                    Ok(saved) => {
+                                        revision.set(saved.revision);
                                         toasts::success("toast-saved");
                                         // resyncs the session (up-to-date profile)
                                         if let Ok(fresh) = api::user::get_user_info().await {

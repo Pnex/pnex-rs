@@ -51,10 +51,10 @@ test.describe('organisation', { tag: '@sites' }, () => {
     const poi = await api.post('/pois', { label: `${prefix} plant`, emoji: '🔥', latitude: 46.6, longitude: 2.4 });
     try {
       const folder = await api.post('/resources/folders', { name: `${prefix} boiler room` });
-      await api.put(`/resources/folder/${folder.id}/containment`, { parent: { kind: 'map_pin', id: poi.id } });
+      await api.put(await api.fresh(`/resources/folder/${folder.id}/containment`), { parent: { kind: 'map_pin', id: poi.id } });
       // Same path as the UI: attached to the site first, then stored in the folder.
       await api.post(`/pois/${poi.id}/devices`, { device_id: id });
-      await api.put(`/resources/device/${pk}/containment`, { parent: { kind: 'folder', id: String(folder.id) } });
+      await api.put(await api.fresh(`/resources/device/${pk}/containment`), { parent: { kind: 'folder', id: String(folder.id) } });
 
       const devices = new DevicesPage(app);
       await devices.open();

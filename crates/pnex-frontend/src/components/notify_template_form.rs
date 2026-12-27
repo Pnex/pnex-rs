@@ -32,6 +32,12 @@ pub fn NotifyTemplateForm(
     // Template id as known by the server: the existing one's, or
     // the draft's created on the first Preview/Test (auto-save).
     let saved_id = use_signal(|| existing.as_ref().map(|c| c.id.to_string()));
+    let revision = use_signal(|| {
+        existing
+            .as_ref()
+            .map(|c| c.revision.clone())
+            .unwrap_or_default()
+    });
 
     let mut name = use_signal(|| {
         existing
@@ -83,7 +89,8 @@ pub fn NotifyTemplateForm(
         let vars_map = collect_vars(vars.cloned());
         spawn(async move {
             let template_id =
-                match ensure_saved(saved_id, name, subject, body, vars, on_changed).await {
+                match ensure_saved(saved_id, revision, name, subject, body, vars, on_changed).await
+                {
                     Ok(id) => id,
                     Err(err) => {
                         preview_error.set(Some(err));
@@ -132,7 +139,7 @@ pub fn NotifyTemplateForm(
         spawn(async move {
             let result = match current_id.as_deref() {
                 None => api::notify::create_template(input).await,
-                Some(id) => api::notify::update_template(id, input).await,
+                Some(id) => api::notify::update_template(id, &revision(), input).await,
             };
             match result {
                 Ok(_) => {
@@ -194,7 +201,7 @@ pub fn NotifyTemplateForm(
         busy.set(true);
         let vars_map = collect_vars(vars.cloned());
         spawn(async move {
-            match ensure_saved(saved_id, name, subject, body, vars, on_changed).await {
+            match ensure_saved(saved_id, revision, name, subject, body, vars, on_changed).await {
                 Err(err) => toasts::error(err),
                 Ok(template_id) => {
                     match api::notify::test_channel(&channel_id, Some(&template_id), vars_map).await
@@ -415,6 +422,7 @@ pub fn NotifyTemplateForm(
 /// update mode. `on_changed` refreshes the list behind the modal.
 async fn ensure_saved(
     mut saved_id: Signal<Option<String>>,
+    mut revision: Signal<String>,
     mut name: Signal<String>,
     subject: Signal<String>,
     body: Signal<String>,
@@ -461,6 +469,7 @@ async fn ensure_saved(
             Ok(created) => {
                 name.set(attempt);
                 saved_id.set(Some(created.id.to_string()));
+                revision.set(created.revision);
                 on_changed.call(());
                 return Ok(created.id.to_string());
             }

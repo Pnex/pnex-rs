@@ -430,6 +430,9 @@ pub struct LinkView {
     /// (`id` 0), valid now.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub composed: bool,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub revision: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -1462,6 +1465,9 @@ pub struct PackView {
     /// removed (D1510).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub locked: Vec<super::type_plan::LockedType>,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 /// `POST /ontology/packs/{key}/take`: the pack's version of functions,
@@ -2053,6 +2059,9 @@ pub struct CaseLayout {
     /// Display choices of the Story view, shared by the team (cases.md D1134).
     #[serde(default)]
     pub story: StoryLayout,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 /// Display choices of the Story view of a case (cases.md D1130–D1134).
@@ -2257,6 +2266,9 @@ pub struct OutboxConsumer {
     pub write_back: Option<super::write_back::WriteBack>,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub updated_at: String,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 /// Declares or changes a consumer: the types it follows.

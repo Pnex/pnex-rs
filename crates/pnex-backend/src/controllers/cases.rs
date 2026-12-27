@@ -955,13 +955,14 @@ async fn layout(
     operation_id = "cases_layout_save",
     summary = "Save the layout of the case graph",
     description = "Replaces the node positions of the case graph (empty map = back to the automatic layout) and the display choices of the Story view. Needs a writer role.",
-    params(("id" = String, Path, format = "uuid", description = "Case object id (UUID)")),
+    params(("id" = String, Path, format = "uuid", description = "Case object id (UUID)"), crate::services::item_revision::Expected),
     request_body = pnex_core::ontology::api::CaseLayout,
     responses(
         (status = 200, body = pnex_core::ontology::api::CaseLayout),
         (status = 400, description = "Invalid `positions` or `story` (field → token)", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`ontology-write-forbidden`", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -969,9 +970,15 @@ async fn save_layout(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<String>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(input): Json<CaseLayout>,
 ) -> Result<Response> {
+    let held = expected.hold(&ctx.db, &format!("case-layout:{id}")).await?;
     let id = parse_uuid(&id)?;
+    match cases::layout(&ctx.db, org.org.id, id).await {
+        Ok(now) => held.check(&now.revision)?,
+        Err(e) => return super::ontology::onto_error(e),
+    }
     reply(
         &ctx,
         &org,

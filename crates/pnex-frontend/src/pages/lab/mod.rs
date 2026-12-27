@@ -201,7 +201,7 @@ pub(crate) fn ProjectForm(
     on_close: EventHandler<()>,
     on_saved: EventHandler<()>,
 ) -> Element {
-    let editing_id = initial.as_ref().map(|p| p.id.clone());
+    let edited = initial.as_ref().map(|p| (p.id.clone(), p.revision.clone()));
     let init = initial.clone();
     let mut name = use_signal(|| init.as_ref().map(|p| p.name.clone()).unwrap_or_default());
     let mut description = use_signal(|| {
@@ -222,7 +222,7 @@ pub(crate) fn ProjectForm(
         classes: parse_classes(&classes()),
     };
     let ok = input.check().is_ok() && !busy();
-    let title = if editing_id.is_some() {
+    let title = if edited.is_some() {
         t!("lab-edit").to_string()
     } else {
         t!("lab-new").to_string()
@@ -235,12 +235,12 @@ pub(crate) fn ProjectForm(
             description: description.peek().clone(),
             classes: parse_classes(&classes.peek()),
         };
-        let id = editing_id.clone();
+        let edited = edited.clone();
         busy.set(true);
         let saved = t!("lab-saved").to_string();
         spawn(async move {
-            let res = match id {
-                Some(id) => api::lab::update(&id, &input).await,
+            let res = match edited {
+                Some((id, revision)) => api::lab::update(&id, &revision, &input).await,
                 None => api::lab::create(&input).await,
             };
             busy.set(false);

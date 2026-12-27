@@ -103,7 +103,10 @@ pub mod as_of;
 /// `range_bars` and their option `aggregate` are gone, `chart` draws both.
 /// 23 (2026-12-26, security.md SEC-47): the list of tours no longer carries `share_token`; the
 /// detail gives it to a writer.
-pub const CONTRACT: u32 = 23;
+/// 24 (2026-12-27, api.md D1569): an update of an item without a version number requires
+/// `expected_revision`, the `revision` its read gives. Missing: 400
+/// `item-revision-required`. Changed since: 409 `item-version-conflict`.
+pub const CONTRACT: u32 = 24;
 
 /// Routes under this prefix act on the org of their `{id}`, which must also be
 /// the `X-Org-Id` (SEC-75): generated clients send the path org there instead

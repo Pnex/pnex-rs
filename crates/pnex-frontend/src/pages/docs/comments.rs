@@ -191,6 +191,7 @@ fn Thread(
     let mut gone = use_signal(|| false);
     let cid = root.id;
     let resolved = root.resolved;
+    let revision = root.revision.clone();
 
     let anchor = root.anchor.clone();
     let focus = move |_| {
@@ -226,8 +227,9 @@ fn Thread(
             body: None,
             resolved: Some(!resolved),
         };
+        let revision = revision.clone();
         spawn(async move {
-            match api::docs::update_comment(id, cid, input).await {
+            match api::docs::update_comment(id, cid, &revision, input).await {
                 Ok(()) => reload.with_mut(|r| *r += 1),
                 Err(e) => error.set(Some(e)),
             }

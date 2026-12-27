@@ -330,6 +330,7 @@ mod tests {
 
     fn link(kind: &str, from: &str, to: &str, since: &str, until: Option<&str>) -> LinkView {
         LinkView {
+            revision: String::new(),
             id: 0,
             link_type: kind.into(),
             source: obj(from),

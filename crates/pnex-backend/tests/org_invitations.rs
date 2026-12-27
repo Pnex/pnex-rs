@@ -71,6 +71,14 @@ async fn call(
     org: Option<i64>,
     body: Option<Value>,
 ) -> (u16, Value) {
+    let path = &common::fresh(
+        server,
+        method,
+        path,
+        format!("Bearer {token}"),
+        org.unwrap_or_default().to_string(),
+    )
+    .await;
     let mut req = match method {
         "GET" => server.get(path),
         "POST" => server.post(path),

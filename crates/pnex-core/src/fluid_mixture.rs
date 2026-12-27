@@ -105,6 +105,9 @@ pub struct FluidMixture {
     pub created_at: String,
     #[cfg_attr(feature = "openapi", schema(format = DateTime))]
     pub updated_at: String,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 /// Create/replace body of a mixture (the server fills

@@ -93,6 +93,11 @@ impl Operation {
         if !matches!(self.method, Method::PUT | Method::PATCH) {
             return false;
         }
+        const REVISION: &str = "expected_revision";
+        let mut params = self.op["parameters"].as_array().into_iter().flatten();
+        if params.any(|p| p["name"] == REVISION) {
+            return args[REVISION].is_null();
+        }
         let body = &self.op["requestBody"]["content"]["application/json"]["schema"];
         let named = body["$ref"].as_str().and_then(|r| r.rsplit('/').next());
         let body = named.map_or(body, |name| &self.schemas[name]);
@@ -230,7 +235,7 @@ const ORG_ARGUMENT: &str =
 const EXECUTE: &str = "\
 Runs a JavaScript script that calls the PneX API with your own account and rights. The script is the body of an async function: `const page = await pnex.call(\"ontology_query\", { body: { type_key: \"case\", limit: 200 } }); console.log(page.results.length)`. Find the operations and their arguments with `search` first.
 You see only what the script prints with `console.log` or returns: filter and count in the script, print little. Chain and loop in one script rather than in many.
-A refused call throws an error with `code`, `status`, `description` and `args`. An update needs the version you read, in `body.expected_version`.
+A refused call throws an error with `code`, `status`, `description` and `args`. An update needs the version you read: `version` in `body.expected_version`, or `revision` in `expected_revision`, as its signature says.
 Once a script has read content from outside (mail, web page, document, transcript, answer of a flow), its writes are not done: each becomes a proposal a person decides, and the call answers `{ held: true, proposal }` with no `id`.
 Limits: 55 seconds, 200 calls, 64 KB printed. There is no network, file, timer or module. The answer is what was printed, then a JSON `trace` of the calls.";
 

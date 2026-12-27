@@ -110,6 +110,7 @@ pub(crate) fn unsupported_action() -> Error {
 
 fn key_dto(r: agent_keys::Model) -> AgentKey {
     AgentKey {
+        revision: crate::services::item_revision::of(&r.record_o2),
         id: r.id,
         key: r.key,
         unit: r.unit,
@@ -276,12 +277,13 @@ async fn find_key(
     operation_id = "devices_agent_keys_update",
     summary = "Toggle OpenObserve recording of an agent key",
     description = "Turns the OpenObserve history of one key on or off (the live cache stays on). Owner, admin or member.",
-    params(("id" = i64, Path, description = "Device registry id of the edge agent"), ("key_id" = i64, Path, description = "Agent key id")),
+    params(("id" = i64, Path, description = "Device registry id of the edge agent"), ("key_id" = i64, Path, description = "Agent key id"), crate::services::item_revision::Expected),
     request_body = pnex_core::agent::AgentKeyPatch,
     responses(
         (status = 200, body = pnex_core::agent::AgentKey),
         (status = 400, description = "Device is not an edge agent (`agent-not-an-agent`)", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "Unknown device or key", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "Unknown device or key", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -289,10 +291,15 @@ async fn patch_key(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path((id, key_id)): Path<(i64, i64)>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(body): Json<AgentKeyPatch>,
 ) -> Result<Response> {
+    let held = expected
+        .hold(&ctx.db, &format!("agent-key:{key_id}"))
+        .await?;
     let device = find_agent(&ctx.db, &org, id).await?;
     let row = find_key(&ctx.db, device.id, key_id).await?;
+    held.check(&crate::services::item_revision::of(&row.record_o2))?;
     let mut active: agent_keys::ActiveModel = row.into();
     active.record_o2 = Set(body.record_o2);
     active.updated_at = Set(chrono::Utc::now().fixed_offset());

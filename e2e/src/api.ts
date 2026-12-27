@@ -65,6 +65,12 @@ export class Api {
     return res.status() === 204 ? (undefined as T) : res.json();
   }
 
+  /** Path of an update with the revision of the item now (api.md D1569). */
+  async fresh(path: string): Promise<string> {
+    const item = path === '/profile' ? (await this.get('/user-info')).profile : await this.get(path);
+    return `${path}?expected_revision=${item.revision}`;
+  }
+
   async patch<T = any>(path: string, data?: unknown): Promise<T> {
     const res = await this.send('PATCH', path, data);
     return res.status() === 204 ? (undefined as T) : res.json();

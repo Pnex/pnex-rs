@@ -55,6 +55,14 @@ async fn call(
     org: i64,
     body: Option<Value>,
 ) -> (u16, Value) {
+    let path = &common::fresh(
+        server,
+        method,
+        path,
+        format!("Bearer {token}"),
+        org.to_string(),
+    )
+    .await;
     let (status, text) = raw(server, method, path, token, org, body).await;
     (status, serde_json::from_str(&text).unwrap_or(Value::Null))
 }

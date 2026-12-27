@@ -228,6 +228,9 @@ pub struct LiveTestResult {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct MlModel {
+    /// Send it back as `expected_revision` to change the model.
+    #[serde(default)]
+    pub revision: String,
     pub id: String,
     pub name: String,
     #[serde(default)]

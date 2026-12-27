@@ -327,6 +327,14 @@ async fn send_json(
     org: i64,
     body: Option<serde_json::Value>,
 ) -> axum_test::TestResponse {
+    let path = &common::fresh(
+        server,
+        method,
+        path,
+        format!("Bearer {token}"),
+        org.to_string(),
+    )
+    .await;
     let req = match method {
         "POST" => server.post(path),
         "PUT" => server.put(path),

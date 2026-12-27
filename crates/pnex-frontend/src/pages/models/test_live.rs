@@ -107,10 +107,10 @@ pub(super) fn TestLiveModal(
     };
 
     let apply_threshold = {
-        let id = model.id.clone();
+        let (id, revision) = (model.id.clone(), model.revision.clone());
         let spec = model.spec.clone();
         move |_| {
-            let id = id.clone();
+            let (id, revision) = (id.clone(), revision.clone());
             let mut spec = spec.clone();
             spec.score_threshold = (threshold() * 100.0).round() / 100.0;
             let done = t!("models-live-threshold-saved").to_string();
@@ -120,7 +120,7 @@ pub(super) fn TestLiveModal(
                     spec: Some(spec),
                     ..Default::default()
                 };
-                match api::ml_models::update(&id, &input).await {
+                match api::ml_models::update(&id, &revision, &input).await {
                     Ok(_) => {
                         toasts::success(done);
                         on_threshold_saved.call(());

@@ -304,7 +304,7 @@ pub(super) async fn links_of<C: ConnectionTrait>(
         let was: std::collections::HashMap<i64, Value> = super::links::views(db, org_id, &before)
             .await?
             .into_iter()
-            .map(|v| (v.id, serde_json::to_value(&v).unwrap_or_default()))
+            .map(|v| (v.id, super::links::document(v)))
             .collect();
         let mut journal = Vec::with_capacity(after.len() * 2);
         for v in super::links::views(db, org_id, &after).await? {

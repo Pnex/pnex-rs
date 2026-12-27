@@ -47,6 +47,10 @@ pub(super) fn PoiDetail(
     });
 
     let poi = poi_resource.read().clone().and_then(Result::ok);
+    let poi_revision = move || {
+        let read = poi_resource.peek().clone().and_then(Result::ok);
+        read.map(|p| p.revision).unwrap_or_default()
+    };
     let devices = devices_resource
         .read()
         .clone()
@@ -96,6 +100,10 @@ pub(super) fn PoiDetail(
                 .as_str()
                 .and_then(|v| v.parse::<i64>().ok())
                 .unwrap_or_default(),
+            body["current_placement_revision"]
+                .as_str()
+                .unwrap_or_default()
+                .to_string(),
         )
     });
     // Device index (pk, slug, type) for the tree — the device containment id
@@ -155,6 +163,7 @@ pub(super) fn PoiDetail(
             .cloned()
             .is_some_and(|p| p.kind == t.kind && p.id == t.id);
         let poi = poi_id.clone();
+        let revision = poi_revision();
         let name = t.name.clone();
         spawn(async move {
             let body = if unpin {
@@ -162,7 +171,7 @@ pub(super) fn PoiDetail(
             } else {
                 serde_json::json!({ "preview_kind": t.kind, "preview_id": t.id })
             };
-            match viz::update_poi(&poi, body).await {
+            match viz::update_poi(&poi, &revision, body).await {
                 Ok(p) => {
                     pinned.set(match (p.preview_kind, p.preview_id) {
                         (Some(k), Some(i)) => Some(PreviewTarget {
@@ -418,10 +427,12 @@ pub(super) fn PoiDetail(
                                         .map(|p| p.preview_kind.is_some())
                                         .unwrap_or(false);
                                     if !already {
+                                        let revision = poi_revision();
                                         let body = serde_json::json!(
                                             { "preview_kind" : kind.clone(), "preview_id" : target, }
                                         );
-                                        if let Err(err) = viz::update_poi(&id, body).await {
+                                        let saved = viz::update_poi(&id, &revision, body).await;
+                                        if let Err(err) = saved {
                                             toasts::error(format!("{err}"));
                                         } else {
                                             pinned
@@ -483,7 +494,7 @@ pub(super) fn PoiDetail(
         }
         // D43: move confirmation of a device already placed elsewhere
         // (the 409 was silent — this is where the move is decided).
-        if let Some((slug, label, placement_id)) = move_conflict_data {
+        if let Some((slug, label, placement_id, revision)) = move_conflict_data {
             ConfirmDialog {
                 title: t!("poi-device-move-title").to_string(),
                 message: t!("poi-device-move-confirm", slug : slug.clone(), label : label.clone())
@@ -491,10 +502,11 @@ pub(super) fn PoiDetail(
                 confirm_label: t!("poi-device-move-here").to_string(),
                 on_confirm: move |_| {
                     move_conflict.set(None);
-                    let target = poi_id_move.clone();
+                    let (target, revision) = (poi_id_move.clone(), revision.clone());
                     spawn(async move {
                         match viz::update_poi_placement(
                                 placement_id,
+                                &revision,
                                 serde_json::json!({ "pin_id" : target }),
                             )
                             .await

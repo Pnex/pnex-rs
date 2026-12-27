@@ -39,8 +39,9 @@ async fn find_template(
 
 fn dto(m: viz_widget_library::Model) -> Result<pnex_core::VizWidget> {
     let config: pnex_core::WidgetTemplate =
-        serde_json::from_value(m.config).map_err(|_| Error::InternalServerError)?;
+        serde_json::from_value(m.config.clone()).map_err(|_| Error::InternalServerError)?;
     Ok(pnex_core::VizWidget {
+        revision: crate::services::item_revision::of(&(&m.name, &m.config)),
         id: m.id.to_string(),
         org_id: m.org_id,
         name: m.name,
@@ -266,12 +267,13 @@ async fn create(
     operation_id = "viz_widgets_update",
     summary = "Rename a widget template or replace its config",
     description = "Absent fields keep their value; the kind cannot change. Not versioned: the template is overwritten, existing dashboards keep their copy. Requires a writer role.",
-    params(("id" = String, Path, format = "uuid", description = "Widget template id (UUID)")),
+    params(("id" = String, Path, format = "uuid", description = "Widget template id (UUID)"), crate::services::item_revision::Expected),
     request_body = pnex_core::UpdateVizWidget,
     responses(
         (status = 200, body = pnex_core::VizWidget),
         (status = 400, description = "`field-invalid` (`errors.fields`: `name` `required`/`max_length:255`/`unique`, `kind` `invalid`) or `widget-invalid` (`errors.violations`: config violations)", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "Unknown template (or another org's)", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "Unknown template (or another org's)", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -279,11 +281,14 @@ async fn update(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<Uuid>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(params): Json<pnex_core::UpdateVizWidget>,
 ) -> Result<Response> {
+    let held = expected.hold(&ctx.db, &format!("viz-widget:{id}")).await?;
     let Some(m) = find_template(&ctx.db, &org, id).await? else {
         return Err(Error::NotFound);
     };
+    held.check(&crate::services::item_revision::of(&(&m.name, &m.config)))?;
     let name = params.name.unwrap_or_else(|| m.name.clone());
     let config = match params.config {
         Some(c) => c,

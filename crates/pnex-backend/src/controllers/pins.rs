@@ -106,7 +106,7 @@ fn display_enrichment(soc: Option<pnex_core::Soc>, gpio: i32) -> serde_json::Val
     tag = "devices",
     operation_id = "devices_pinout",
     summary = "Readable pinout of a device",
-    description = "Pinout for the flow editor and the SVG pin editor: `{device_id, connected, board, pins, commands}`. `pins` merges configured instances (`source: instance`, real mode, `subscribed_ms`, `last_value`) with board-profile pins not configured yet (`source: overlay`, default mode) and power/ground pins (`gpio: null`); each pin carries `gpio, label, mode, pos, kind, reserved`, server-computed `fn, flags, available_modes, warnings`, and `reserved_by` (`[{flow_id, flow_name}]`) when a deployed flow owns its writes. `board` is the board profile (`id, name, soc, pretty_name, chip_label, profile_id, pio_board, layout, peripherals, peripherals_state`) or null for a bare board. `commands` lists commands announced by a custom firmware. Works offline. Any org member.",
+    description = "Pinout for the flow editor and the SVG pin editor: `{device_id, revision, connected, board, pins, commands}`. `pins` merges configured instances (`source: instance`, real mode, `subscribed_ms`, `last_value`) with board-profile pins not configured yet (`source: overlay`, default mode) and power/ground pins (`gpio: null`); each pin carries `gpio, label, mode, pos, kind, reserved`, server-computed `fn, flags, available_modes, warnings`, and `reserved_by` (`[{flow_id, flow_name}]`) when a deployed flow owns its writes. `board` is the board profile (`id, name, soc, pretty_name, chip_label, profile_id, pio_board, layout, peripherals, peripherals_state`) or null for a bare board. `commands` lists commands announced by a custom firmware. Works offline. Any org member.",
     params(("id" = i64, Path, description = "Device registry id")),
     responses(
         (status = 200, description = "Pinout object (see description)", body = serde_json::Value),
@@ -323,6 +323,7 @@ async fn pinout(
     };
     format::json(serde_json::json!({
         "device_id": device.device_id,
+        "revision": super::devices::device_revision(&device),
         "connected": ws_device::is_connected(device.id).await,
         "board": board_json,
         "pins": pins.into_iter().map(|(_, obj)| obj).collect::<Vec<_>>(),

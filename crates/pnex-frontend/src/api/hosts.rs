@@ -23,10 +23,10 @@ pub async fn create(input: PnexHostInput) -> Result<PnexHost, ApiError> {
 /// `PUT /api/v1/edge/hosts/{id}` — in-place edit (id kept):
 /// host rename (always wss since D70). 409 `edge-host-taken` when the target
 /// host is already used by another entry of the org.
-pub async fn update(id: i64, input: PnexHostInput) -> Result<PnexHost, ApiError> {
+pub async fn update(id: i64, revision: &str, input: PnexHostInput) -> Result<PnexHost, ApiError> {
     client::request(
         reqwest::Method::PUT,
-        &format!("/api/v1/edge/hosts/{id}"),
+        &client::expecting(&format!("/api/v1/edge/hosts/{id}"), revision),
         Some(serde_json::to_value(input).unwrap_or_default()),
     )
     .await
@@ -85,6 +85,7 @@ pub async fn list_with_default() -> Result<Vec<PnexHost>, ApiError> {
                 host,
                 created_at: String::new(),
                 updated_at: String::new(),
+                revision: String::new(),
             },
         );
     }

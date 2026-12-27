@@ -300,6 +300,9 @@ pub struct ScenarioDuration {
     /// The caller may change it.
     #[serde(default)]
     pub editable: bool,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 /// Who decides the merge of a scenario of the org (`GET …/scenarios/merge-rule`, D1448): no

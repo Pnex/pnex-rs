@@ -63,12 +63,13 @@ pub(super) async fn attach_device(
     operation_id = "pois_placements_update",
     summary = "Edit or move a device placement",
     description = "Changes the placement `location_detail` and/or moves the device to another POI (`pin_id`). Requires owner, admin or member role.",
-    params(("id" = i64, Path, description = "Placement id")),
+    params(("id" = i64, Path, description = "Placement id"), crate::services::item_revision::Expected),
     request_body = PlacementPatchPayload,
     responses(
         (status = 200, body = DevicePlacementDto),
         (status = 400, description = "`field-invalid`: `pin_id` not found in the org, `location_detail` too long", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "Unknown placement or placement of another org", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "Unknown placement or placement of another org", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -76,8 +77,17 @@ pub(super) async fn update_placement(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<i64>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(p): Json<PlacementPatchPayload>,
 ) -> Result<Response> {
+    let held = expected.hold(&ctx.db, &format!("placement:{id}")).await?;
+    let now = device_placements::Entity::find_by_id(id)
+        .filter(device_placements::Column::OrgId.eq(org.org.id))
+        .one(&ctx.db)
+        .await
+        .map_err(crate::controllers::db_error)?
+        .ok_or(Error::NotFound)?;
+    held.check(placement_dto(&now).revision())?;
     match svc::update_placement(
         &ctx.db,
         org.org.id,

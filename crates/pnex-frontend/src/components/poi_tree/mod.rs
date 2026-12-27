@@ -77,17 +77,21 @@ async fn walk_containment(poi_id: String) -> Result<TreeModel, ApiError> {
 /// Runs a drag & drop drop. `Ok(true)` = filed (toast "in"),
 /// `Ok(false)` = moved back to the root (toast "out").
 async fn move_item(item: &DragItem, target: &DropId, poi_id: &str) -> Result<bool, ApiError> {
+    let from = match &item.from {
+        DropId::Folder(f) => Some(f.as_str()),
+        DropId::Root => None,
+    };
     match target {
         DropId::Folder(fid) => {
             if item.kind == "folder" {
-                resources::set_parent("folder", &item.id, Some(("folder", fid))).await?;
+                resources::set_parent("folder", &item.id, Some(("folder", fid)), from).await?;
             } else if item.kind == "device" {
                 // The device containment id = PK (registry), not the slug.
-                resources::set_parent("device", &item.id, Some(("folder", fid))).await?;
+                resources::set_parent("device", &item.id, Some(("folder", fid)), from).await?;
             } else {
                 // Root object filed: containment first, then the `placed_on`
                 // edge goes (the order loses nothing on failure).
-                resources::set_parent(&item.kind, &item.id, Some(("folder", fid))).await?;
+                resources::set_parent(&item.kind, &item.id, Some(("folder", fid)), from).await?;
                 if let Some(edge_id) = item.edge_id {
                     delete_edge_lenient(edge_id).await;
                 }
@@ -96,9 +100,9 @@ async fn move_item(item: &DragItem, target: &DropId, poi_id: &str) -> Result<boo
         }
         DropId::Root => {
             if item.kind == "folder" {
-                resources::set_parent("folder", &item.id, Some(("map_pin", poi_id))).await?;
+                resources::set_parent("folder", &item.id, Some(("map_pin", poi_id)), from).await?;
             } else if item.kind == "device" {
-                resources::set_parent("device", &item.id, None).await?;
+                resources::set_parent("device", &item.id, None, from).await?;
             } else {
                 // Filed object moved back: `placed_on` edge recreated FIRST
                 // (409 = already there, success — idempotent path), then containment
@@ -113,7 +117,7 @@ async fn move_item(item: &DragItem, target: &DropId, poi_id: &str) -> Result<boo
                     Some(serde_json::json!({ "label": item.label })),
                 )
                 .await?;
-                resources::set_parent(&item.kind, &item.id, None).await?;
+                resources::set_parent(&item.kind, &item.id, None, from).await?;
             }
             Ok(false)
         }
@@ -161,7 +165,7 @@ async fn eject_object(
         let placement = name.map(|label| serde_json::json!({ "label": label }));
         create_edge_lenient(("map_pin", poi_id), (kind, id), placement).await?;
     }
-    resources::set_parent(kind, id, None).await?;
+    resources::set_parent(kind, id, None, None).await?;
     Ok(())
 }
 
@@ -370,7 +374,7 @@ pub fn PoiTreeSection(
             }
             for sub in &subfolders {
                 if let Err(err) =
-                    resources::set_parent("folder", sub, Some(("map_pin", &poi))).await
+                    resources::set_parent("folder", sub, Some(("map_pin", &poi)), None).await
                 {
                     toasts::error(format!("{err}"));
                 }
@@ -385,7 +389,7 @@ pub fn PoiTreeSection(
                     }
                     if c.kind == "device" {
                         // Device: containment detached, placement intact.
-                        if let Err(err) = resources::set_parent("device", &c.id, None).await {
+                        if let Err(err) = resources::set_parent("device", &c.id, None, None).await {
                             toasts::error(format!("{err}"));
                         }
                     } else if let Err(err) =
@@ -418,7 +422,8 @@ pub fn PoiTreeSection(
                 Ok(folder) => {
                     let new_id = folder.id.to_string();
                     if let Err(err) =
-                        resources::set_parent("folder", &new_id, Some(("map_pin", &poi))).await
+                        resources::set_parent("folder", &new_id, Some(("map_pin", &poi)), None)
+                            .await
                     {
                         toasts::error(format!("{err}"));
                     } else {
@@ -457,7 +462,8 @@ pub fn PoiTreeSection(
                         if kind == "device" {
                             // Filed device: only containment goes, the placement
                             // stays (the device becomes a root device again).
-                            if let Err(err) = resources::set_parent("device", &id, None).await {
+                            if let Err(err) = resources::set_parent("device", &id, None, None).await
+                            {
                                 toasts::error(format!("{err}"));
                             }
                         } else if let Err(err) = eject_object(&poi, &id, &kind, Some(&name)).await {
@@ -582,14 +588,18 @@ pub fn PoiTreeSection(
                                     placement: placement.clone(),
                                     device_type: row.subtitle.clone(),
                                     on_save_location: move |(placement_id, value): (i64, String)| {
+                                        let revision = row
+                                            .placement // Empty string = clear (null).
+                                            .as_ref()
+                                            .map(|p| p.revision.clone())
+                                            .unwrap_or_default();
                                         spawn(async move {
-                                            // Empty string = clear (null).
                                             let body = serde_json::json!(
                                                 { "location_detail" : if value.trim().is_empty() {
                                                 serde_json::Value::Null } else { serde_json::json!(value.trim()) }, }
                                             );
-                                            if let Err(err) =
-                                                viz::update_poi_placement(placement_id, body).await
+                                            if let Err(err) = viz::update_poi_placement(placement_id, &revision, body)
+                                                .await
                                             {
                                                 toasts::error(format!("{err}"));
                                             }

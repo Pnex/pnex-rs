@@ -321,13 +321,14 @@ async fn pair(
     operation_id = "extension_agents_update",
     summary = "Rename a browser agent, change its mode or share it",
     description = "Renames a browser agent and/or sets its mode: `shared` (every platform but the exclusive ones) or `dedicated:<platform>` (that platform only, D269); and/or `common`: a common browser runs the missions of every member without their own, a personal one only its owner's. Absent fields unchanged, the mode applies at the agent's next connection. Allowed on one's own browser, or on a common one with `extension:share`; sharing needs `extension:share`, taking one's own back does not. Remove an agent with `DELETE /api/v1/devices/{id}`. Requires owner, admin or member role.",
-    params(("id" = i64, Path, description = "Agent id (device registry id)")),
+    params(("id" = i64, Path, description = "Agent id (device registry id)"), crate::services::item_revision::Expected),
     request_body = BrowserAgentPatch,
     responses(
         (status = 200, body = pnex_core::browser_agent::BrowserAgent),
         (status = 400, description = "`field-invalid`: `errors.fields.name` `required` or `max_length:N`, `errors.fields.mode` `invalid`", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`: someone else's browser, or sharing without `extension:share`", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`extension-agent-not-found`", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "`extension-agent-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -335,8 +336,16 @@ async fn update_agent(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<i64>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(input): Json<BrowserAgentPatch>,
 ) -> Result<Response> {
+    let held = expected
+        .hold(&ctx.db, &format!("browser-agent:{id}"))
+        .await?;
+    match extension::agent_revision(&ctx.db, org.org.id, id).await {
+        Ok(now) => held.check(&now)?,
+        Err(e) => return extension_error(e),
+    }
     let can_share = org.can("extension:share");
     match extension::update_agent(&ctx.db, org.org.id, id, org.auth.user.id, can_share, &input)
         .await

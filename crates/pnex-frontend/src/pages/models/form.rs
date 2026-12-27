@@ -55,7 +55,9 @@ pub(super) fn ModelFormModal(
     on_saved: Callback<()>,
 ) -> Element {
     let is_edit = existing.is_some();
-    let edit_id = existing.as_ref().map(|m| m.id.clone());
+    let edited = existing
+        .as_ref()
+        .map(|m| (m.id.clone(), m.revision.clone()));
     let spec0 = existing
         .as_ref()
         .map(|m| m.spec.clone())
@@ -206,7 +208,7 @@ pub(super) fn ModelFormModal(
         }
         let name_v = name.peek().trim().to_string();
         let desc_v = description.peek().trim().to_string();
-        let edit_id = edit_id.clone();
+        let edited = edited.clone();
         let src = *source.peek();
         let picked_asset = asset_id.peek().clone();
         let upload_name = onnx_filename(&file_name.peek());
@@ -215,14 +217,16 @@ pub(super) fn ModelFormModal(
             saving.set(true);
             field_errors.set(Vec::new());
             save_error.set(None);
-            let result = match edit_id {
-                Some(id) => {
+            let result = match edited {
+                Some((id, revision)) => {
                     let input = api::ml_models::UpdateModel {
                         name: Some(name_v),
                         description: Some(desc_v),
                         spec: Some(spec),
                     };
-                    api::ml_models::update(&id, &input).await.map(|_| ())
+                    api::ml_models::update(&id, &revision, &input)
+                        .await
+                        .map(|_| ())
                 }
                 None => {
                     // Resolve the ONNX asset: picked, or uploaded now.

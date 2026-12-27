@@ -203,6 +203,7 @@ fn ConsumerForm(
     });
     // The write mapping is set through the API (ontology.md D1069): kept as it is.
     let write_back = initial.as_ref().and_then(|c| c.write_back.clone());
+    let revision = initial.map(|c| c.revision).unwrap_or_default();
     let mut busy = use_signal(|| false);
     let mut errors = use_signal(Map::<String, Value>::new);
     let err = move |f: &str| {
@@ -234,9 +235,10 @@ fn ConsumerForm(
             write_back: write_back.clone(),
         };
         busy.set(true);
+        let revision = revision.clone();
         spawn(async move {
             let res = if editing {
-                api::ontology::update_outbox_consumer(&input.key, &input).await
+                api::ontology::update_outbox_consumer(&input.key, &revision, &input).await
             } else {
                 api::ontology::create_outbox_consumer(&input).await
             };

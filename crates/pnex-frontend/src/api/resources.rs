@@ -92,29 +92,31 @@ fn labels_path(kind: &str, id: &str) -> String {
     )
 }
 
+/// Labels of a resource and the revision its next write sends back.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Labels {
+    pub labels: LabelSet,
+    pub revision: String,
+}
+
 /// `GET /api/v1/resources/{kind}/{id}/labels`.
-pub async fn get_labels(kind: &str, id: &str) -> Result<LabelSet, ApiError> {
-    #[derive(Deserialize)]
-    struct Dto {
-        labels: LabelSet,
-    }
-    let dto: Dto = client::request(reqwest::Method::GET, &labels_path(kind, id), None).await?;
-    Ok(dto.labels)
+pub async fn get_labels(kind: &str, id: &str) -> Result<Labels, ApiError> {
+    client::request(reqwest::Method::GET, &labels_path(kind, id), None).await
 }
 
 /// `PUT /api/v1/resources/{kind}/{id}/labels` — replaces the whole doc.
-pub async fn put_labels(kind: &str, id: &str, labels: &LabelSet) -> Result<LabelSet, ApiError> {
-    #[derive(Deserialize)]
-    struct Dto {
-        labels: LabelSet,
-    }
-    let dto: Dto = client::request(
+pub async fn put_labels(
+    kind: &str,
+    id: &str,
+    revision: &str,
+    labels: &LabelSet,
+) -> Result<Labels, ApiError> {
+    client::request(
         reqwest::Method::PUT,
-        &labels_path(kind, id),
+        &client::expecting(&labels_path(kind, id), revision),
         Some(serde_json::json!({ "labels": labels })),
     )
-    .await?;
-    Ok(dto.labels)
+    .await
 }
 
 // ─────────────────────────── containment ───────────────────────────
@@ -132,6 +134,7 @@ pub struct RefNode {
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Containment {
+    pub revision: String,
     pub parent: Option<RefNode>,
     /// Path leaf → root (parent excluded).
     pub path: Vec<RefNode>,
@@ -148,19 +151,40 @@ pub async fn get_containment(kind: &str, id: &str) -> Result<Containment, ApiErr
     .await
 }
 
-/// `PUT …/containment` — (re)parents; `None` = detaches.
+/// `PUT …/containment` — (re)parents; `None` = detaches. `from` = the folder the user
+/// saw it in, if any: moved elsewhere since, nothing is written.
 pub async fn set_parent(
     kind: &str,
     id: &str,
     parent: Option<(&str, &str)>,
+    from: Option<&str>,
 ) -> Result<Containment, ApiError> {
+    let now = get_containment(kind, id).await?;
+    let moved = |folder: &str| {
+        !now.parent
+            .as_ref()
+            .is_some_and(|p| p.kind == "folder" && p.id == folder)
+    };
+    if from.is_some_and(moved) {
+        return Err(ApiError {
+            status: Some(409),
+            ..ApiError::local(
+                pnex_core::err_codes::ITEM_VERSION_CONFLICT,
+                "moved elsewhere since it was read",
+                None,
+            )
+        });
+    }
     let body = match parent {
         Some((pk, pi)) => serde_json::json!({"parent": {"kind": pk, "id": pi}}),
         None => serde_json::json!({"parent": null}),
     };
     client::request(
         reqwest::Method::PUT,
-        &format!("/api/v1/resources/{kind}/{id}/containment"),
+        &client::expecting(
+            &format!("/api/v1/resources/{kind}/{id}/containment"),
+            &now.revision,
+        ),
         Some(body),
     )
     .await

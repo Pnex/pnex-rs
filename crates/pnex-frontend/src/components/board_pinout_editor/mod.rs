@@ -59,6 +59,7 @@ fn BoardHeader(
         .or(board.name.clone())
         .unwrap_or_default();
     let connected = pinout.as_ref().is_some_and(|p| p.connected);
+    let revision = pinout.map(|p| p.revision).unwrap_or_default();
     let mut changing_board = use_signal(|| false);
     // Board change (O39): same chip only, so both the id and the SoC are needed.
     let change_target = board.id.zip(board.soc.clone()).filter(|_| can_write);
@@ -68,6 +69,7 @@ fn BoardHeader(
                 device_pk,
                 current_id,
                 soc,
+                revision: revision.clone(),
                 on_close: move |_| changing_board.set(false),
                 on_changed,
             }
@@ -99,7 +101,7 @@ fn BoardHeader(
             if !screens.is_empty() {
                 div { class: "flex flex-wrap items-center gap-1",
                     span { class: "text-xs text-gray-500 mr-1", {t!("board-screen-toggle")} }
-                    for opt in options {
+                    for (opt, revision) in options.into_iter().map(|o| (o, revision.clone())) {
                         button {
                             key: "{opt.label}",
                             class:
@@ -120,12 +122,13 @@ fn BoardHeader(
                                     return;
                                 }
                                 let kind = opt.kind.clone();
+                                let revision = revision.clone();
                                 let label = opt.label.clone();
                                 let is_none = opt.kind.is_none();
                                 let on_changed = on_changed;
                                 screen_busy.set(true);
                                 spawn(async move {
-                                    match set_screen(device_pk, kind).await {
+                                    match set_screen(device_pk, &revision, kind).await {
                                         Ok(()) => {
                                             let state_label = if is_none {
                                                 t!("board-screen-off").to_string()

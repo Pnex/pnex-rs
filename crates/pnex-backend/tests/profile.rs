@@ -71,7 +71,16 @@ async fn patch_profile_partial_update_then_user_info_reflects() {
 
         // Partial patch: language + theme. The default timezone (UTC) stays.
         let res = server
-            .patch("/api/v1/profile")
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    "/api/v1/profile",
+                    bearer(&token),
+                    String::new(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&token))
             .json(&serde_json::json!({ "language": "fr-FR", "theme": "dark" }))
@@ -96,7 +105,16 @@ async fn patch_profile_partial_update_then_user_info_reflects() {
 
         // Second patch: timezone only, the rest holds.
         let res = server
-            .patch("/api/v1/profile")
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    "/api/v1/profile",
+                    bearer(&token),
+                    String::new(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&token))
             .json(&serde_json::json!({ "timezone": "Europe/Paris" }))
@@ -120,7 +138,16 @@ async fn patch_profile_rejects_invalid_values_and_empty_bodies() {
 
         // Unsupported language.
         let res = server
-            .patch("/api/v1/profile")
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    "/api/v1/profile",
+                    bearer(&token),
+                    String::new(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&token))
             .json(&serde_json::json!({ "language": "klingon" }))
@@ -132,7 +159,16 @@ async fn patch_profile_rejects_invalid_values_and_empty_bodies() {
 
         // Unknown theme.
         let res = server
-            .patch("/api/v1/profile")
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    "/api/v1/profile",
+                    bearer(&token),
+                    String::new(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&token))
             .json(&serde_json::json!({ "theme": "neon" }))
@@ -145,7 +181,16 @@ async fn patch_profile_rejects_invalid_values_and_empty_bodies() {
 
         // No field.
         let res = server
-            .patch("/api/v1/profile")
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    "/api/v1/profile",
+                    bearer(&token),
+                    String::new(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&token))
             .json(&serde_json::json!({}))

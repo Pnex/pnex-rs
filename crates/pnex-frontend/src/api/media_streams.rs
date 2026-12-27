@@ -92,10 +92,14 @@ pub async fn create_profile(input: &AsrProfileInput) -> Result<AsrProfile, ApiEr
 }
 
 /// `PATCH /api/v1/asr/profiles/{id}`.
-pub async fn update_profile(id: &str, input: &AsrProfileInput) -> Result<AsrProfile, ApiError> {
+pub async fn update_profile(
+    id: &str,
+    revision: &str,
+    input: &AsrProfileInput,
+) -> Result<AsrProfile, ApiError> {
     client::request(
         reqwest::Method::PATCH,
-        &format!("/api/v1/asr/profiles/{id}"),
+        &client::expecting(&format!("/api/v1/asr/profiles/{id}"), revision),
         Some(serde_json::to_value(input).unwrap_or_default()),
     )
     .await

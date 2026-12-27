@@ -385,7 +385,7 @@ async fn model_import_check_and_transcription_chain() {
             let doomed_id = doomed["id"].as_str().unwrap().to_string();
             // Making another profile the default unsets the previous one.
             let res = server
-                .patch(&format!("/api/v1/asr/profiles/{doomed_id}"))
+                .patch(&common::fresh(&server, "PATCH", &format!("/api/v1/asr/profiles/{doomed_id}"), auth.clone(), org.to_string()).await)
                 .add_header("Authorization", auth.clone())
                 .add_header("X-Org-Id", org.to_string())
                 .json(&json!({ "is_default": true }))

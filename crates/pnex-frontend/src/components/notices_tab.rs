@@ -185,15 +185,15 @@ fn NoticeTextDialog(
     let mut subject = use_signal(|| template.subject.clone().unwrap_or_default());
     let mut body = use_signal(|| template.body.clone());
     let mut saving = use_signal(|| false);
-    let purpose = template.purpose.clone();
+    let (purpose, revision) = (template.purpose.clone(), template.revision.clone());
     let save = move |_| {
         if saving() {
             return;
         }
         saving.set(true);
-        let purpose = purpose.clone();
+        let (purpose, revision) = (purpose.clone(), revision.clone());
         spawn(async move {
-            match api::notify::set_notice_template(&purpose, &subject(), &body()).await {
+            match api::notify::set_notice_template(&purpose, &revision, &subject(), &body()).await {
                 Ok(_) => {
                     toasts::success("toast-notice-text-saved");
                     on_saved.call(());

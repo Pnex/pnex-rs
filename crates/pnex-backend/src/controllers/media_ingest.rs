@@ -1118,7 +1118,7 @@ async fn profile_create(
     operation_id = "asr_profiles_update",
     summary = "Update an ASR profile",
     description = "Absent fields keep their value; an empty string clears an optional model. Applies to the next transcribed segments of the streams using it. Writer role required.",
-    params(("id" = String, Path, format = "uuid", description = "ASR profile UUID")),
+    params(("id" = String, Path, format = "uuid", description = "ASR profile UUID"), crate::services::item_revision::Expected),
     request_body = pnex_core::media_ingest::AsrProfileInput,
     responses(
         (status = 200, body = pnex_core::media_ingest::AsrProfile),
@@ -1132,8 +1132,14 @@ async fn profile_update(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<Uuid>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(input): Json<AsrProfileInput>,
 ) -> Result<Response> {
+    let held = expected.hold(&ctx.db, &format!("asr-profile:{id}")).await?;
+    match profiles::find(&ctx.db, org.org.id, id).await {
+        Ok(row) => held.check(&profiles::view(&row).revision)?,
+        Err(e) => return profile_error(e),
+    }
     match profiles::update(&ctx.db, org.org.id, id, &input).await {
         Ok(row) => format::json(profiles::view(&row)),
         Err(e) => profile_error(e),
@@ -1321,13 +1327,13 @@ async fn model_create(
     operation_id = "asr_models_update",
     summary = "Update an audio model",
     description = "Name, description and license only; the model file never changes. Writer role required.",
-    params(("id" = String, Path, format = "uuid", description = "Audio model UUID")),
+    params(("id" = String, Path, format = "uuid", description = "Audio model UUID"), crate::services::item_revision::Expected),
     request_body = pnex_core::media_ingest::AsrModelInput,
     responses(
         (status = 200, body = pnex_core::media_ingest::AsrModel),
         (status = 400, description = "`field-invalid` with machine tokens in `errors.fields`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "Unknown audio model (`asr-model-not-found`)", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "Name already used (`asr-model-name-taken`)", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "Name already used (`asr-model-name-taken`), or changed since it was read (`item-version-conflict`)", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -1335,8 +1341,14 @@ async fn model_update(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<Uuid>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(input): Json<AsrModelInput>,
 ) -> Result<Response> {
+    let held = expected.hold(&ctx.db, &format!("asr-model:{id}")).await?;
+    match models::find(&ctx.db, org.org.id, id).await {
+        Ok(now) => held.check(&models::view(&now).revision)?,
+        Err(e) => return model_error(e),
+    }
     match models::update(
         &ctx,
         org.org.id,

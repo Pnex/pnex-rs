@@ -133,6 +133,8 @@ pub struct BoardSummary {
 /// `GET /devices/{id}/pinout` response — pins + WS connection of the device.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Pinout {
+    /// To send back to change the board or the screen (api.md D1569).
+    pub revision: String,
     /// Is the generic device connected to the server? `false` = offline
     /// (not reconnected yet after a restart, for instance).
     pub connected: bool,
@@ -199,6 +201,7 @@ pub async fn pinout(device_pk: i64) -> Result<Pinout, ApiError> {
         }
     }
     Ok(Pinout {
+        revision: body["revision"].as_str().unwrap_or_default().to_string(),
         connected: body["connected"].as_bool().unwrap_or(false),
         board,
         pins,

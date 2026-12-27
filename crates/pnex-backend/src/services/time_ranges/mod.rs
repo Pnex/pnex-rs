@@ -109,6 +109,11 @@ pub async fn resolve_scope<C: ConnectionTrait>(
 pub fn view(r: &time_ranges::Model) -> TimeRange {
     let ts = |t: &Option<DateTime<FixedOffset>>| t.map(|t| t.to_rfc3339());
     TimeRange {
+        revision: crate::services::item_revision::of(&(
+            (&r.label, &r.external_id, &r.category, r.confidence),
+            (r.planned_start, r.planned_end, r.actual_start, r.actual_end),
+            (&r.source_url, &r.attrs),
+        )),
         id: r.id.to_string(),
         scope_kind: ScopeKind::from_wire(&r.scope_kind).unwrap_or(ScopeKind::Org),
         scope_id: r.scope_id.clone(),

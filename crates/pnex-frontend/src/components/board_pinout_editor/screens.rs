@@ -127,11 +127,18 @@ pub(crate) fn screen_options(board: &api::pins::BoardSummary) -> Vec<ScreenOptio
 /// Chosen screen (generics with a screen) — PUT /peripherals `{"screen": kind|null}`.
 /// Screen choice of a device — `PUT /peripherals` `{"screen": kind|null}`,
 /// shared with the build modal (applied right before the build).
-pub(crate) async fn set_screen(device_pk: i64, screen: Option<String>) -> Result<(), String> {
+pub(crate) async fn set_screen(
+    device_pk: i64,
+    revision: &str,
+    screen: Option<String>,
+) -> Result<(), String> {
     let body = serde_json::json!({ "screen": screen });
     crate::api::client::request::<serde_json::Value>(
         reqwest::Method::PUT,
-        &format!("/api/v1/devices/{device_pk}/peripherals"),
+        &crate::api::client::expecting(
+            &format!("/api/v1/devices/{device_pk}/peripherals"),
+            revision,
+        ),
         Some(body),
     )
     .await

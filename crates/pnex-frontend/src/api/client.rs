@@ -146,6 +146,14 @@ pub fn filter_query(pairs: &[(&str, Option<&str>)]) -> String {
     }
 }
 
+/// `path` of an update, with the revision of the item as it was read (api.md D1569).
+pub fn expecting(path: &str, revision: &str) -> String {
+    format!(
+        "{path}?expected_revision={}",
+        crate::api::tours::urlencode(revision)
+    )
+}
+
 /// Every row of a paginated list (D14 envelope), page after page at the
 /// server maximum: for pickers and client-paged lists. A bare `limit=200`
 /// is silently clamped to 100 by the server (O64).

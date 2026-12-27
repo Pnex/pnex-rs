@@ -288,6 +288,7 @@ mod tests {
 
     fn link(t: &str, from: ObjectRef, to: ObjectRef, attrs: Value) -> LinkView {
         LinkView {
+            revision: String::new(),
             id: 1,
             link_type: t.into(),
             source: from,

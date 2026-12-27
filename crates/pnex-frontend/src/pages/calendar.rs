@@ -253,7 +253,7 @@ pub fn OccurrenceDialog(
     };
     let input = change_input(&change(), &date(), &hours(), days);
     let valid = can_write && open && input.is_some();
-    let id = range.id.clone();
+    let (id, revision) = (range.id.clone(), range.revision.clone());
     let object = (range.scope_kind.wire() == "object").then(|| range.scope_id.clone());
     rsx! {
         FormDialog {
@@ -264,10 +264,10 @@ pub fn OccurrenceDialog(
             on_close: move |_| on_close.call(()),
             on_submit: move |_| {
                 if let Some(input) = input.clone() {
-                    let id = id.clone();
+                    let (id, revision) = (id.clone(), revision.clone());
                     busy.set(true);
                     spawn(async move {
-                        match api::time_ranges::update(&id, &input).await {
+                        match api::time_ranges::update(&id, &revision, &input).await {
                             Ok(_) => {
                                 toasts::success(t!("calendar-saved"));
                                 on_done.call(());

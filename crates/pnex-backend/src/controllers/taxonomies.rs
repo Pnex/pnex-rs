@@ -152,7 +152,7 @@ async fn create(
     operation_id = "taxonomies_update",
     summary = "Rename or describe a topic taxonomy",
     description = "Updates name and/or description (absent fields unchanged); topics are changed by appending a version. Requires owner, admin or member role.",
-    params(("id" = String, Path, format = "uuid", description = "Taxonomy id (UUID)")),
+    params(("id" = String, Path, format = "uuid", description = "Taxonomy id (UUID)"), crate::services::item_revision::Expected),
     request_body = pnex_core::taxonomy::TaxonomyInput,
     responses(
         (status = 200, body = pnex_core::taxonomy::Taxonomy),
@@ -166,8 +166,14 @@ async fn update(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<Uuid>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(input): Json<TaxonomyInput>,
 ) -> Result<Response> {
+    let held = expected.hold(&ctx.db, &format!("taxonomy:{id}")).await?;
+    match taxonomies::get(&ctx.db, org.org.id, id).await {
+        Ok(now) => held.check(&now.revision)?,
+        Err(e) => return taxonomy_error(e),
+    }
     if let Err(e) = taxonomies::update(&ctx.db, org.org.id, id, &input).await {
         return taxonomy_error(e);
     }

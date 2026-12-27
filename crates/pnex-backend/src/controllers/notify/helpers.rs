@@ -68,6 +68,7 @@ pub(super) fn vault_error(e: secrets::store::StoreError) -> Result<Response> {
 pub(super) fn template_dto(m: notify_templates::Model) -> NotifyTemplate {
     let vars: Vec<TemplateVar> = serde_json::from_value(m.vars).unwrap_or_default();
     NotifyTemplate {
+        revision: crate::services::item_revision::of(&(&m.name, &m.subject, &m.body, &vars)),
         id: m.id,
         org_id: m.org_id,
         name: m.name,

@@ -89,6 +89,7 @@ pub fn title_of(content: &str) -> String {
 
 pub fn dto(m: &ai_conversations::Model) -> AiConversation {
     AiConversation {
+        revision: crate::services::item_revision::of(&m.title),
         id: m.id,
         title: m.title.clone(),
         created_at: m.created_at.to_rfc3339(),

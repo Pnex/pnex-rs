@@ -93,6 +93,11 @@ pub(super) struct LangQuery {
     lang: Option<String>,
 }
 
+/// The default text of a notice has one revision, whatever its language.
+fn notice_revision(own: Option<&notify_templates::Model>) -> String {
+    crate::services::item_revision::of(&own.map(|t| (&t.subject, &t.body)))
+}
+
 /// `GET /api/v1/notify/notice-templates`.
 #[utoipa::path(
     get,
@@ -122,6 +127,7 @@ pub(super) async fn notice_templates(
         .filter_map(|purpose| {
             if let Some(t) = rows.iter().find(|t| t.purpose.as_deref() == Some(&purpose)) {
                 return Some(NoticeTemplate {
+                    revision: notice_revision(Some(t)),
                     purpose,
                     subject: t.subject.clone(),
                     body: t.body.clone(),
@@ -130,6 +136,7 @@ pub(super) async fn notice_templates(
             }
             let (subject, body) = notice_sends::default_template(&purpose, &lang)?;
             Some(NoticeTemplate {
+                revision: notice_revision(None),
                 purpose,
                 subject: Some(subject),
                 body,
@@ -168,11 +175,12 @@ fn known_purpose(purpose: &str) -> Option<Response> {
     operation_id = "notify_notice_templates_set",
     summary = "Edit the text of a notice kind",
     description = "Saves the org's own text for a notice kind, used in every language instead of the default. Variables: `title`, `due`, `link`, `org`; for `process_late` also `count` and `state`.",
-    params(("purpose" = String, Path, description = "Notice kind, e.g. `proposal_request`")),
+    params(("purpose" = String, Path, description = "Notice kind, e.g. `proposal_request`"), crate::services::item_revision::Expected),
     request_body = NoticeTemplateInput,
     responses(
         (status = 200, body = NoticeTemplate),
-        (status = 400, description = "`field-invalid` (unknown `purpose`), `required` `body`, or `notify-template-render` (`args.detail`)", body = crate::openapi::ErrorDetail)
+        (status = 400, description = "`field-invalid` (unknown `purpose`), `required` `body`, or `notify-template-render` (`args.detail`)", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -180,8 +188,19 @@ pub(super) async fn set_notice_template(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(purpose): Path<String>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(body): Json<NoticeTemplateInput>,
 ) -> Result<Response> {
+    let held = expected
+        .hold(&ctx.db, &format!("notice:{}:{purpose}", org.org.id))
+        .await?;
+    let own = notify_templates::Entity::find()
+        .filter(notify_templates::Column::OrgId.eq(org.org.id))
+        .filter(notify_templates::Column::Purpose.eq(&purpose))
+        .one(&ctx.db)
+        .await
+        .map_err(crate::controllers::db_error)?;
+    held.check(&notice_revision(own.as_ref()))?;
     if let Some(resp) = known_purpose(&purpose) {
         return Ok(resp);
     }
@@ -225,6 +244,7 @@ pub(super) async fn set_notice_template(
         .await
         .map_err(|_| Error::InternalServerError)?;
     format::json(NoticeTemplate {
+        revision: crate::services::item_revision::of(&Some((&subject, &body.body))),
         purpose,
         subject,
         body: body.body,

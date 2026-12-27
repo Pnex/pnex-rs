@@ -1788,6 +1788,7 @@ mod tests {
             a.object.type_key = "claim".into();
         }
         let rel = LinkView {
+            revision: String::new(),
             id: 9,
             link_type: "about".into(),
             source: ObjectRef {
@@ -1827,6 +1828,7 @@ mod tests {
             &["memo"],
         );
         let rel = LinkView {
+            revision: String::new(),
             id: 9,
             link_type: "knows".into(),
             source: obj("ann"),
@@ -1907,6 +1909,7 @@ mod tests {
         );
         w.events[0].attachments[0].object.type_key = "organization".into();
         let rel = LinkView {
+            revision: String::new(),
             id: 9,
             link_type: "member_of".into(),
             source: obj("ann"),
@@ -2008,6 +2011,7 @@ mod tests {
             });
         }
         let link = LinkView {
+            revision: String::new(),
             id: 1,
             link_type: "employs".into(),
             source: obj("globex"),

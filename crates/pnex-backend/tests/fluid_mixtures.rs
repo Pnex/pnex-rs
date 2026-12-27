@@ -141,7 +141,16 @@ async fn crud_and_org_isolation() {
         // Update: switch to a 50/50 water/ethanol mass basis — the
         // response carries the converted molar fractions.
         let resp = server
-            .put(&format!("/api/v1/fluid-mixtures/{id}"))
+            .put(
+                &common::fresh(
+                    &server,
+                    "PUT",
+                    &format!("/api/v1/fluid-mixtures/{id}"),
+                    bearer(&env.alice),
+                    org_a.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org_a.to_string())

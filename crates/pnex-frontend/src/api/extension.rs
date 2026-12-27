@@ -18,10 +18,14 @@ pub async fn agents() -> Result<Vec<BrowserAgent>, ApiError> {
 }
 
 /// `PATCH /api/v1/extension/agents/{id}` — name and mode (D269).
-pub async fn update_agent(id: i64, patch: &BrowserAgentPatch) -> Result<BrowserAgent, ApiError> {
+pub async fn update_agent(
+    id: i64,
+    revision: &str,
+    patch: &BrowserAgentPatch,
+) -> Result<BrowserAgent, ApiError> {
     client::request(
         reqwest::Method::PATCH,
-        &format!("/api/v1/extension/agents/{id}"),
+        &client::expecting(&format!("/api/v1/extension/agents/{id}"), revision),
         body(patch),
     )
     .await

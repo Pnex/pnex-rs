@@ -198,7 +198,16 @@ async fn full_poi_cycle() {
 
         // PATCH: move + custom emoji + location_detail → null.
         let res = server
-            .patch(&format!("/api/v1/pois/{poi_id}"))
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/pois/{poi_id}"),
+                    bearer(&env.alice),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org.to_string())
@@ -217,7 +226,16 @@ async fn full_poi_cycle() {
 
         // PATCH reset emoji ("" → default) + cross-org 404 further down.
         let res = server
-            .patch(&format!("/api/v1/pois/{poi_id}"))
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/pois/{poi_id}"),
+                    bearer(&env.alice),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org.to_string())
@@ -276,7 +294,16 @@ async fn poi_preview_pin() {
 
         // Setting the pin (kind+id pair) → 200 + fields echoed.
         let res = server
-            .patch(&format!("/api/v1/pois/{poi_id}"))
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/pois/{poi_id}"),
+                    bearer(&env.alice),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org.to_string())
@@ -298,7 +325,16 @@ async fn poi_preview_pin() {
 
         // Kind outside the list → 400 preview_kind.
         let res = server
-            .patch(&format!("/api/v1/pois/{poi_id}"))
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/pois/{poi_id}"),
+                    bearer(&env.alice),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org.to_string())
@@ -319,7 +355,16 @@ async fn poi_preview_pin() {
 
         // Pose without an id → 400 (the pair lives together).
         let res = server
-            .patch(&format!("/api/v1/pois/{poi_id}"))
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/pois/{poi_id}"),
+                    bearer(&env.alice),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org.to_string())
@@ -329,7 +374,16 @@ async fn poi_preview_pin() {
 
         // Unpinning: null on either field → both cleared.
         let res = server
-            .patch(&format!("/api/v1/pois/{poi_id}"))
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/pois/{poi_id}"),
+                    bearer(&env.alice),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org.to_string())
@@ -342,10 +396,21 @@ async fn poi_preview_pin() {
 
         // Deleting the pinned resource drops the pin (no viewer on a dead id).
         let gone = "22222222-3333-4444-5555-666666666666";
-        let res = headers(server.patch(&format!("/api/v1/pois/{poi_id}")))
-            .add_header("Content-Type", "application/json")
-            .json(&serde_json::json!({ "preview_kind": "tour", "preview_id": gone }))
-            .await;
+        let res = headers(
+            server.patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/pois/{poi_id}"),
+                    bearer(&env.alice),
+                    org.to_string(),
+                )
+                .await,
+            ),
+        )
+        .add_header("Content-Type", "application/json")
+        .json(&serde_json::json!({ "preview_kind": "tour", "preview_id": gone }))
+        .await;
         assert_eq!(res.status_code(), 200, "pin tour : {}", res.text());
         pnex_backend::services::resources::purge_for(&db, org, "tour", gone)
             .await
@@ -452,7 +517,16 @@ async fn multiple_placements_and_move() {
 
         // location_detail per placement: set then clear (null double-Option).
         let res = server
-            .patch(&format!("/api/v1/pois/placements/{placement_id}"))
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/pois/placements/{placement_id}"),
+                    bearer(&env.alice),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org.to_string())
@@ -464,7 +538,16 @@ async fn multiple_placements_and_move() {
             "Rack 3 — Allée B"
         );
         let res = server
-            .patch(&format!("/api/v1/pois/placements/{placement_id}"))
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/pois/placements/{placement_id}"),
+                    bearer(&env.alice),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org.to_string())
@@ -476,7 +559,16 @@ async fn multiple_placements_and_move() {
         // Moving soil-01 to B (one removal out of two now —
         // detaching exists too, D43 amendment).
         let res = server
-            .patch(&format!("/api/v1/pois/placements/{placement_id}"))
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/pois/placements/{placement_id}"),
+                    bearer(&env.alice),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org.to_string())
@@ -508,7 +600,16 @@ async fn multiple_placements_and_move() {
 
         // Unknown target POI → 400 pin_id field; unknown placement → 404.
         let res = server
-            .patch(&format!("/api/v1/pois/placements/{placement_id}"))
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/pois/placements/{placement_id}"),
+                    bearer(&env.alice),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org.to_string())
@@ -519,7 +620,16 @@ async fn multiple_placements_and_move() {
         assert_eq!(res.status_code(), 400, "unknown target: {}", res.text());
         assert!(res.text().contains("pin_id"));
         let res = server
-            .patch("/api/v1/pois/placements/999999")
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    "/api/v1/pois/placements/999999",
+                    bearer(&env.alice),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org.to_string())
@@ -580,7 +690,16 @@ async fn multiple_placements_and_move() {
         // Hardening taken from the D36 test: location_detail > 255, latitude
         // outside WGS84, emoji too long.
         let res = server
-            .patch(&format!("/api/v1/pois/placements/{placement_id}"))
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/pois/placements/{placement_id}"),
+                    bearer(&env.alice),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org.to_string())
@@ -881,7 +1000,16 @@ async fn org_isolation_and_viewer_roles() {
             .await;
         assert_eq!(res.status_code(), 404, "cross-org masked");
         let res = server
-            .patch(&format!("/api/v1/pois/{poi_id}"))
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/pois/{poi_id}"),
+                    bearer(&env.bob),
+                    bob_org.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.bob))
             .add_header("X-Org-Id", bob_org.to_string())

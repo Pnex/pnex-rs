@@ -72,10 +72,10 @@ pub struct UpdateModel {
 }
 
 /// `PATCH /api/v1/ml/models/{id}`.
-pub async fn update(id: &str, input: &UpdateModel) -> Result<MlModel, ApiError> {
+pub async fn update(id: &str, revision: &str, input: &UpdateModel) -> Result<MlModel, ApiError> {
     client::request(
         reqwest::Method::PATCH,
-        &format!("/api/v1/ml/models/{id}"),
+        &client::expecting(&format!("/api/v1/ml/models/{id}"), revision),
         Some(serde_json::to_value(input).unwrap_or_default()),
     )
     .await

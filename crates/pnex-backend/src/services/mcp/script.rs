@@ -224,7 +224,8 @@ impl Session<'_> {
         self.tainted |= op.external;
         if op.unversioned(&args) {
             self.log(name, "refused", None);
-            let why = "give in `body.expected_version` the version you read";
+            let why = "give the version you read in `body.expected_version`, or the `revision` you read in \
+                       `expected_revision`";
             let args = json!({ "operation": name });
             return Err(refusal(err_codes::MCP_VERSION_REQUIRED, why, args));
         }

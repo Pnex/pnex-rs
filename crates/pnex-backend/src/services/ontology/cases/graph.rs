@@ -72,6 +72,7 @@ pub async fn relations(
                     continue;
                 }
                 out.push(LinkView {
+                    revision: String::new(),
                     id: 0,
                     link_type: c.link_type.clone(),
                     source: from.clone(),

@@ -122,7 +122,7 @@ async fn a_run_of_small_files_is_one_transaction() {
             .await;
         assert!(res.status_code().is_success(), "{}", res.text());
         let res = server
-            .patch("/api/v1/ontology/packs/markets/settings")
+            .patch(&common::fresh(&server, "PATCH", "/api/v1/ontology/packs/markets/settings", auth.clone(), org.to_string()).await)
             .add_header("Authorization", auth.clone())
             .add_header("X-Org-Id", org.to_string())
             .json(&json!({ "values": { "dukascopy_m1_symbols": "xauusd", "dukascopy_m1_from": "2024-03-04" } }))
@@ -242,7 +242,16 @@ async fn a_yearly_file_adds_only_the_bars_its_months_lacked() {
             .await;
         assert!(res.status_code().is_success(), "{}", res.text());
         let res = server
-            .patch("/api/v1/ontology/packs/markets/settings")
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    "/api/v1/ontology/packs/markets/settings",
+                    auth.clone(),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Authorization", auth.clone())
             .add_header("X-Org-Id", org.to_string())
             .json(&json!({ "values": { "histdata_pairs": "eurusd", "histdata_from": "2024" } }))
@@ -308,6 +317,7 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
             let auth = auth.clone();
             let server = &server;
             async move {
+                let path = common::fresh(server, method, &path, auth.clone(), org.to_string()).await;
                 let req = match method {
                     "POST" => server.post(&path),
                     _ => server.patch(&path),
@@ -623,8 +633,9 @@ async fn rows_done_are_kept_and_empty_ones_wait_their_days() {
         assert_eq!(get("/api/v1/pipelines/packs/markets/nope".into()).await.status_code(), 404);
         // D218: a pack pipeline carries the org's labels by its ref, and the list filters on them.
         let labels = "/api/v1/resources/pipeline/markets%2Fhistdata_m1/labels";
+        let fresh = common::fresh(&server, "PUT", labels, auth.clone(), org.to_string()).await;
         let res = server
-            .put(labels)
+            .put(&fresh)
             .add_header("Authorization", auth.clone())
             .add_header("X-Org-Id", org.to_string())
             .json(&json!({ "labels": { "fx": null } }))

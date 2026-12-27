@@ -398,6 +398,7 @@ pub async fn list(db: &DatabaseConnection, org_id: i64) -> Result<Vec<PackView>>
             None => (Vec::new(), Default::default(), Vec::new()),
         };
         out.push(PackView {
+            revision: settings_revision(&settings),
             descriptions: p.descriptions.clone(),
             names: p.names.clone(),
             installed_version,
@@ -561,6 +562,16 @@ async fn layers(db: &DatabaseConnection, org_id: i64) -> Result<Map<String, Valu
 }
 
 /// The pack's settings with the value in force: the org's, else the pack's.
+/// Digest of the values the org set.
+fn settings_revision(settings: &[PackSettingView]) -> String {
+    let own: Vec<_> = settings
+        .iter()
+        .filter(|s| s.overridden)
+        .map(|s| (&s.def.key, &s.value))
+        .collect();
+    crate::services::item_revision::of(&own)
+}
+
 pub fn settings_view(pack: &Pack, layer: &Value) -> Vec<PackSettingView> {
     pack.settings
         .iter()
@@ -894,6 +905,18 @@ async fn display_layer(db: &DatabaseConnection, org_id: i64, pack_key: &str) -> 
 
 /// Sets the org's values for settings of an installed pack; `null` returns
 /// one to the pack's default. Unknown keys and wrong values are refused.
+/// Revision of the settings of an installed pack, as `list` gives it.
+pub async fn revision(db: &DatabaseConnection, org_id: i64, key: &str) -> Result<String> {
+    let pack = in_force(db, org_id, key)
+        .await?
+        .ok_or(OntologyError::NotFound)?;
+    let layer = layers(db, org_id)
+        .await?
+        .remove(key)
+        .ok_or(OntologyError::NotFound)?;
+    Ok(settings_revision(&settings_view(&pack, &layer)))
+}
+
 pub async fn set_settings(
     db: &DatabaseConnection,
     org_id: i64,
@@ -1145,6 +1168,7 @@ async fn install_locked(
             description: pack.description.clone(),
             installed_version: Some(pack.version.clone()),
             settings: Vec::new(),
+            revision: String::new(),
             kept: Vec::new(),
             differs: Default::default(),
             causal_stats: Vec::new(),
@@ -1331,6 +1355,7 @@ async fn install_locked(
         description: pack.description.clone(),
         installed_version: Some(pack.version.clone()),
         settings: Vec::new(),
+        revision: String::new(),
         kept,
         differs,
         causal_stats: Vec::new(),

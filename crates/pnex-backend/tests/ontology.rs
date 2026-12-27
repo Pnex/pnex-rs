@@ -78,6 +78,14 @@ async fn call(
     org: i64,
     body: Option<Value>,
 ) -> (u16, Value) {
+    let path = &common::fresh(
+        server,
+        method,
+        path,
+        format!("Bearer {token}"),
+        org.to_string(),
+    )
+    .await;
     let req = match method {
         "GET" => server.get(path),
         "POST" => server.post(path),
@@ -2407,12 +2415,18 @@ async fn link_attributes_update_in_place() {
         )
         .await;
         assert!(st < 300, "{l}");
-        let url = format!("/api/v1/ontology/links/{}", l["id"]);
+        let url = |l: &Value| {
+            let revision = l["revision"].as_str().unwrap();
+            format!(
+                "/api/v1/ontology/links/{}?expected_revision={revision}",
+                l["id"]
+            )
+        };
         let attrs = json!({"position": "host", "note": "also https://example.org/2"});
         let (st, u) = call(
             &server,
             "PUT",
-            &url,
+            &url(&l),
             &env.alice,
             org,
             Some(json!({"attributes": attrs})),
@@ -2424,7 +2438,7 @@ async fn link_attributes_update_in_place() {
         let (st, e) = call(
             &server,
             "PUT",
-            &url,
+            &url(&u),
             &env.alice,
             org,
             Some(json!({"attributes": {"nope": 1}})),
@@ -2434,7 +2448,7 @@ async fn link_attributes_update_in_place() {
         let (st, _) = call(
             &server,
             "PUT",
-            &url,
+            &url(&u),
             &env.bob,
             org,
             Some(json!({"attributes": {}})),
@@ -2859,9 +2873,10 @@ async fn gallery_main_image_is_one_per_object_and_masked() {
         assert_eq!(main_of(&by_id(&side["id"])), Some(json!(true)), "{links}");
         // Only `main` changes in place on a picture.
         let fid = front["id"].as_i64().unwrap();
-        let (st, e) = call(&server, "PUT", &format!("/api/v1/ontology/links/{fid}"), &env.alice, org, Some(json!({"attributes": {"role": "render"}}))).await;
+        let read = by_id(&front["id"])["revision"].as_str().unwrap().to_string();
+        let (st, e) = call(&server, "PUT", &format!("/api/v1/ontology/links/{fid}?expected_revision={read}"), &env.alice, org, Some(json!({"attributes": {"role": "render"}}))).await;
         assert_eq!(st, 400, "{e}");
-        let (st, l) = call(&server, "PUT", &format!("/api/v1/ontology/links/{fid}"), &env.alice, org, Some(json!({"attributes": {"role": "reference", "main": true}}))).await;
+        let (st, l) = call(&server, "PUT", &format!("/api/v1/ontology/links/{fid}?expected_revision={read}"), &env.alice, org, Some(json!({"attributes": {"role": "reference", "main": true}}))).await;
         assert_eq!((st, main_of(&l)), (200, Some(json!(true))), "{l}");
         assert_eq!(pictures(&env.alice).await, vec![medias[0].0.clone()]);
         // A marked picture is not shown to a reader without the clearance (D801).
@@ -3832,7 +3847,7 @@ async fn case_graph_relations_and_expansion() {
         let (st, _) = call(&server, "PUT", &lay, &env.alice, org, Some(mine.clone())).await;
         assert_eq!(st, 200);
         let (_, l) = call(&server, "GET", &lay, &env.alice, org, None).await;
-        assert_eq!(l, mine);
+        assert_eq!((&l["positions"], &l["story"]), (&mine["positions"], &mine["story"]));
         let (st, e) = call(&server, "PUT", &lay, &env.alice, org, Some(json!({"positions": {"x": [1e9, 0.0]}}))).await;
         assert_eq!((st, e["errors"]["fields"]["positions"].as_str()), (400, Some("invalid")), "{e}");
         let bad = json!({"positions": {}, "story": {"hidden": ["Not A Key"]}});
@@ -3852,7 +3867,7 @@ async fn case_graph_relations_and_expansion() {
         let (st, _) = call(&server, "PUT", &lay, &env.bob, org, Some(json!({"positions": {}}))).await;
         assert_eq!(st, 403);
         let (st, l) = call(&server, "GET", &lay, &env.bob, org, None).await;
-        assert_eq!((st, l), (200, mine));
+        assert_eq!((st, &l["positions"], &l["story"]), (200, &mine["positions"], &mine["story"]));
         // Re-layout: empty positions clear the arrangement, the Story
         // choices sent back with them stay (D1134).
         let (st, _) = call(&server, "PUT", &lay, &env.alice, org, Some(json!({"positions": {}, "story": story}))).await;

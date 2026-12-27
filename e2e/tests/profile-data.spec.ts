@@ -46,7 +46,7 @@ test.describe('profile', { tag: '@profile' }, () => {
       await save.click();
       await expect(html).toHaveAttribute('data-theme', 'light');
     } finally {
-      await api.patch('/profile', { theme: before });
+      await api.patch(await api.fresh('/profile'), { theme: before });
     }
   });
 });

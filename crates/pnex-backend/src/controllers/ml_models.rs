@@ -378,12 +378,13 @@ where
     operation_id = "ml_models_update",
     summary = "Update a vision model",
     description = "Partial update. A new `spec` or `asset_version` (`null` unpins, a number pins a file version) is re-checked against the file before saving; a failure leaves the stored model untouched. Owner, admin or member.",
-    params(("id" = String, Path, format = "uuid", description = "Model id")),
+    params(("id" = String, Path, format = "uuid", description = "Model id"), crate::services::item_revision::Expected),
     request_body = UpdateInput,
     responses(
         (status = 200, body = pnex_core::vision::MlModel),
         (status = 400, description = "Field errors", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`ml-model-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail),
         (status = 422, description = "`ml-model-invalid` (args.detail = loader diagnostic) or `ml-model-missing-bytes`", body = crate::openapi::ErrorDetail),
         (status = 503, description = "`server-busy`: inference pool saturated", body = crate::openapi::ErrorDetail)
     ),
@@ -393,6 +394,7 @@ async fn update(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<Uuid>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     axum::Json(input): axum::Json<UpdateInput>,
 ) -> Result<Response> {
     let Some(m) = find(&ctx.db, &org, id).await? else {
@@ -429,6 +431,12 @@ async fn update(
             Err(p) => return Ok(spec_problem(p)),
         }
     }
+    // Held after the check, which takes seconds: the holders are few.
+    let held = expected.hold(&ctx.db, &format!("ml-model:{id}")).await?;
+    let Some(m) = find(&ctx.db, &org, id).await? else {
+        return Err(not_found());
+    };
+    held.check(&vision::dto(&m).revision)?;
     let mut upd: ml_models::ActiveModel = m.into();
     if let Some(name) = input.name {
         upd.name = Set(name.trim().to_string());

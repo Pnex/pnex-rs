@@ -263,6 +263,7 @@ async fn views(
     Ok(rows
         .into_iter()
         .map(|r| VoiceProfileView {
+            revision: crate::services::item_revision::of(&r.model_id),
             id: r.id.to_string(),
             object_id: r.object_id.to_string(),
             person: titles.get(&r.object_id).cloned().unwrap_or_default(),

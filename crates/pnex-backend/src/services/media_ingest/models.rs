@@ -66,6 +66,11 @@ fn meta_f64(m: &ml_models::Model, key: &str) -> Option<f64> {
 
 pub fn view(m: &ml_models::Model) -> AsrModel {
     AsrModel {
+        revision: crate::services::item_revision::of(&(
+            &m.name,
+            &m.description,
+            meta_str(m, "license"),
+        )),
         id: m.id.to_string(),
         name: m.name.clone(),
         description: m.description.clone().unwrap_or_default(),

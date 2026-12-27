@@ -894,6 +894,10 @@
             "description": "OpenObserve history on/off (Valkey live cache is always on).",
             "type": "boolean"
           },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
+          },
           "unit": {
             "type": [
               "string",
@@ -1841,6 +1845,10 @@
             "format": "date-time",
             "type": "string"
           },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
+          },
           "title": {
             "type": "string"
           }
@@ -2047,6 +2055,14 @@
           "platform_editable": {
             "description": "The caller may change the platform value (platform admin).",
             "type": "boolean"
+          },
+          "platform_revision": {
+            "description": "To send back as `expected_revision` to change the platform value (api.md D1569).",
+            "type": "string"
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change the org value (api.md D1569).",
+            "type": "string"
           }
         },
         "required": [
@@ -2062,10 +2078,15 @@
             "format": "int32",
             "minimum": 0,
             "type": "integer"
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
           }
         },
         "required": [
-          "days"
+          "days",
+          "revision"
         ],
         "type": "object"
       },
@@ -3489,6 +3510,10 @@
           "name": {
             "type": "string"
           },
+          "revision": {
+            "description": "Send it back as `expected_revision` to change the model.",
+            "type": "string"
+          },
           "task": {
             "$ref": "#/components/schemas/AsrTask",
             "description": "Read from the files like the family."
@@ -3656,6 +3681,10 @@
             "type": "string"
           },
           "name": {
+            "type": "string"
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
             "type": "string"
           },
           "updated_at": {
@@ -4756,6 +4785,10 @@
               "string",
               "null"
             ]
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
           },
           "updated_at": {
             "format": "date-time",
@@ -5926,6 +5959,10 @@
               "type": "string"
             },
             "type": "object"
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
           },
           "story": {
             "$ref": "#/components/schemas/StoryLayout",
@@ -8025,13 +8062,18 @@
               "$ref": "#/components/schemas/RefDto"
             },
             "type": "array"
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
           }
         },
         "required": [
           "kind",
           "id",
           "path",
-          "children"
+          "children",
+          "revision"
         ],
         "type": "object"
       },
@@ -10916,6 +10958,10 @@
           },
           "predefined_device_name": {
             "type": "string"
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
           }
         },
         "required": [
@@ -10959,6 +11005,10 @@
           "rebuild_required": {
             "description": "False when the device already ran on that board.",
             "type": "boolean"
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
           }
         },
         "required": [
@@ -11062,6 +11112,10 @@
           "rebuild_required": {
             "type": "boolean"
           },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
+          },
           "screen": {
             "description": "Stored screen kind, `null` = none.",
             "type": [
@@ -11096,11 +11150,16 @@
               "string",
               "null"
             ]
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "device_id"
+          "device_id",
+          "revision"
         ],
         "type": "object"
       },
@@ -11334,6 +11393,10 @@
           "resolved": {
             "type": "boolean"
           },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
+          },
           "version_number": {
             "description": "Named version current when the comment was posted.",
             "format": "int64",
@@ -11424,6 +11487,10 @@
           },
           "id": {
             "format": "uuid",
+            "type": "string"
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
             "type": "string"
           },
           "title": {
@@ -11612,6 +11679,10 @@
           "relation": {
             "type": "string"
           },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
+          },
           "source_id": {
             "type": "string"
           },
@@ -11632,7 +11703,8 @@
           "source_id",
           "target_kind",
           "target_id",
-          "created_at"
+          "created_at",
+          "revision"
         ],
         "type": "object"
       },
@@ -13846,6 +13918,10 @@
           "name": {
             "type": "string"
           },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
+          },
           "spec": {
             "type": [
               "string",
@@ -13948,6 +14024,10 @@
           "name": {
             "type": "string"
           },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
+          },
           "updated_at": {
             "format": "date-time",
             "type": "string"
@@ -13958,7 +14038,8 @@
           "key",
           "name",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "revision"
         ],
         "type": "object"
       },
@@ -17477,6 +17558,10 @@
           "name": {
             "type": "string"
           },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
+          },
           "updated_at": {
             "format": "date-time",
             "type": "string"
@@ -17950,12 +18035,17 @@
               "type": "string"
             },
             "type": "object"
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
           }
         },
         "required": [
           "kind",
           "id",
-          "labels"
+          "labels",
+          "revision"
         ],
         "type": "object"
       },
@@ -18691,6 +18781,10 @@
             "type": "integer"
           },
           "link_type": {
+            "type": "string"
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
             "type": "string"
           },
           "source": {
@@ -20380,6 +20474,10 @@
           "name": {
             "type": "string"
           },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
+          },
           "size_bytes": {
             "format": "int64",
             "type": "integer"
@@ -20409,7 +20507,8 @@
           "size_bytes",
           "versions_count",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "revision"
         ],
         "type": "object"
       },
@@ -21716,6 +21815,10 @@
           "name": {
             "type": "string"
           },
+          "revision": {
+            "description": "Send it back as `expected_revision` to change the model.",
+            "type": "string"
+          },
           "spec": {
             "$ref": "#/components/schemas/ModelSpec"
           },
@@ -22475,6 +22578,10 @@
           "requests": {
             "format": "int64",
             "type": "integer"
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
           }
         },
         "required": [
@@ -23084,6 +23191,10 @@
             "description": "The notice kind, e.g. `proposal_request`.",
             "type": "string"
           },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
+          },
           "subject": {
             "type": [
               "string",
@@ -23359,6 +23470,10 @@
           "org_id": {
             "format": "int64",
             "type": "integer"
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
           },
           "subject": {
             "type": [
@@ -24481,6 +24596,10 @@
           "name": {
             "type": "string"
           },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
+          },
           "role": {
             "$ref": "#/components/schemas/OrgRole",
             "description": "Always `owner`."
@@ -24489,7 +24608,8 @@
         "required": [
           "id",
           "name",
-          "role"
+          "role",
+          "revision"
         ],
         "type": "object"
       },
@@ -24507,6 +24627,10 @@
             "type": "array"
           },
           "name": {
+            "type": "string"
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
             "type": "string"
           },
           "role": {
@@ -24611,6 +24735,10 @@
             "description": "The user's personal org, made for them at sign-up: nobody else\nreceives what they share there.",
             "type": "boolean"
           },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
+          },
           "role": {
             "$ref": "#/components/schemas/OrgRole"
           },
@@ -24634,11 +24762,16 @@
           },
           "name": {
             "type": "string"
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "revision"
         ],
         "type": "object"
       },
@@ -24739,6 +24872,10 @@
             "type": "integer"
           },
           "name": {
+            "type": "string"
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
             "type": "string"
           },
           "role": {
@@ -25042,6 +25179,10 @@
             "description": "Changes waiting after the cursor, counted up to 10000.",
             "format": "int64",
             "type": "integer"
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
           },
           "updated_at": {
             "format": "date-time",
@@ -26442,6 +26583,10 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
           },
           "settings": {
             "description": "Settings of an installed pack (D368), empty otherwise.",
@@ -34693,6 +34838,10 @@
             "format": "int64",
             "type": "integer"
           },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
+          },
           "updated_at": {
             "description": "RFC 3339.",
             "format": "date-time",
@@ -34789,6 +34938,10 @@
             "$ref": "#/components/schemas/PoiPreviewKind",
             "description": "Pinned preview: attached object shown first when the POI opens\n(kind ∈ media_asset | dashboard | tour)."
           },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
+          },
           "updated_at": {
             "format": "date-time",
             "type": "string"
@@ -34803,7 +34956,8 @@
           "emoji",
           "links",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "revision"
         ],
         "type": "object"
       },
@@ -39858,6 +40012,10 @@
               "integer",
               "null"
             ]
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
           }
         },
         "required": [
@@ -42622,6 +42780,10 @@
           "name": {
             "type": "string"
           },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
+          },
           "updated_at": {
             "format": "date-time",
             "type": "string"
@@ -43545,6 +43707,10 @@
               "string",
               "null"
             ]
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
           },
           "scope_id": {
             "type": "string"
@@ -44693,6 +44859,10 @@
             "$ref": "#/components/schemas/ControlOrigin",
             "description": "Surface item that declared it (D131); `None` = standalone control\n(created from the Controls page or a flow)."
           },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
+          },
           "spec": {
             "$ref": "#/components/schemas/ControlSpec"
           },
@@ -45069,6 +45239,10 @@
             "type": "boolean"
           },
           "preferences": {},
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
+          },
           "theme": {
             "$ref": "#/components/schemas/UiTheme"
           },
@@ -45474,6 +45648,10 @@
             "format": "int64",
             "type": "integer"
           },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
+            "type": "string"
+          },
           "updated_at": {
             "format": "date-time",
             "type": "string"
@@ -45650,6 +45828,10 @@
             "type": "string"
           },
           "person": {
+            "type": "string"
+          },
+          "revision": {
+            "description": "To send back as `expected_revision` to change it (api.md D1569).",
             "type": "string"
           },
           "samples": {
@@ -49979,6 +50161,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -50041,6 +50232,16 @@
               }
             },
             "description": "`ai-conversation-not-found`: not one of the caller's conversations in this org"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -50678,6 +50879,15 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -50721,6 +50931,16 @@
             },
             "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `ai.settings:write`): the caller's role does not grant it"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -50747,6 +50967,17 @@
       "put": {
         "description": "Platform admin only. Sets the platform retention of assistant conversations (1..=3650 days, `null` = built-in default) and returns the effective platform value.",
         "operationId": "ai_retention_default_update",
+        "parameters": [
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -50787,6 +51018,16 @@
               }
             },
             "description": "Not a platform admin"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           },
           "422": {
             "content": {
@@ -54474,6 +54715,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -54545,7 +54795,7 @@
                 }
               }
             },
-            "description": "Name already used (`asr-model-name-taken`)"
+            "description": "Name already used (`asr-model-name-taken`), or changed since it was read (`item-version-conflict`)"
           }
         },
         "security": [
@@ -55143,6 +55393,15 @@
             "required": true,
             "schema": {
               "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
               "type": "string"
             }
           }
@@ -58266,6 +58525,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -58328,6 +58596,16 @@
               }
             },
             "description": "`ontology-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -61861,6 +62139,15 @@
             "required": true,
             "schema": {
               "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
               "type": "string"
             }
           }
@@ -67571,6 +67858,15 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -67633,6 +67929,16 @@
               }
             },
             "description": "Unknown device or key"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -67669,6 +67975,15 @@
             "schema": {
               "format": "int64",
               "type": "integer"
+            }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -67722,6 +68037,16 @@
               }
             },
             "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           },
           "422": {
             "content": {
@@ -68261,6 +68586,15 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -68323,6 +68657,16 @@
               }
             },
             "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -68338,7 +68682,7 @@
     },
     "/api/v1/devices/{id}/pinout": {
       "get": {
-        "description": "Pinout for the flow editor and the SVG pin editor: `{device_id, connected, board, pins, commands}`. `pins` merges configured instances (`source: instance`, real mode, `subscribed_ms`, `last_value`) with board-profile pins not configured yet (`source: overlay`, default mode) and power/ground pins (`gpio: null`); each pin carries `gpio, label, mode, pos, kind, reserved`, server-computed `fn, flags, available_modes, warnings`, and `reserved_by` (`[{flow_id, flow_name}]`) when a deployed flow owns its writes. `board` is the board profile (`id, name, soc, pretty_name, chip_label, profile_id, pio_board, layout, peripherals, peripherals_state`) or null for a bare board. `commands` lists commands announced by a custom firmware. Works offline. Any org member.",
+        "description": "Pinout for the flow editor and the SVG pin editor: `{device_id, revision, connected, board, pins, commands}`. `pins` merges configured instances (`source: instance`, real mode, `subscribed_ms`, `last_value`) with board-profile pins not configured yet (`source: overlay`, default mode) and power/ground pins (`gpio: null`); each pin carries `gpio, label, mode, pos, kind, reserved`, server-computed `fn, flags, available_modes, warnings`, and `reserved_by` (`[{flow_id, flow_name}]`) when a deployed flow owns its writes. `board` is the board profile (`id, name, soc, pretty_name, chip_label, profile_id, pio_board, layout, peripherals, peripherals_state`) or null for a bare board. `commands` lists commands announced by a custom firmware. Works offline. Any org member.",
         "operationId": "devices_pinout",
         "parameters": [
           {
@@ -68947,6 +69291,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -69009,6 +69362,16 @@
               }
             },
             "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -69429,6 +69792,15 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -69484,6 +69856,16 @@
               }
             },
             "description": "Page or comment not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -70733,6 +71115,15 @@
             "schema": {
               "format": "int64",
               "type": "integer"
+            }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -73494,6 +73885,15 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -73556,6 +73956,16 @@
               }
             },
             "description": "`extension-agent-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -79422,6 +79832,15 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -79484,6 +79903,16 @@
               }
             },
             "description": "Unknown mixture or mixture of another org"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           },
           "503": {
             "content": {
@@ -88184,6 +88613,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -95195,6 +95633,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -95257,6 +95704,16 @@
               }
             },
             "description": "Unknown asset or asset of another organisation"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -97791,6 +98248,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -97853,6 +98319,16 @@
               }
             },
             "description": "`ml-model-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           },
           "422": {
             "content": {
@@ -99361,6 +99837,15 @@
             "required": true,
             "schema": {
               "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
               "type": "string"
             }
           }
@@ -103111,6 +103596,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -103163,6 +103657,16 @@
               }
             },
             "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `notify:write`): the caller's role does not grant it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -103539,6 +104043,15 @@
             "required": true,
             "schema": {
               "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
               "type": "string"
             }
           }
@@ -106118,6 +106631,15 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -106180,6 +106702,16 @@
               }
             },
             "description": "`ontology-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -110079,6 +110611,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -110141,6 +110682,16 @@
               }
             },
             "description": "`outbox-consumer-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -110540,6 +111091,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -110602,6 +111162,16 @@
               }
             },
             "description": "`ontology-not-found` (unknown or not installed pack)"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -111829,6 +112399,15 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -111881,6 +112460,16 @@
               }
             },
             "description": "`access-denied` · `access-denied` (`args.permission` = `ontology.schema:write`): the caller's role does not grant it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -114276,6 +114865,15 @@
             "schema": {
               "format": "int64",
               "type": "integer"
+            }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -119740,6 +120338,15 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -119802,6 +120409,16 @@
               }
             },
             "description": "Unknown placement or placement of another org"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -119987,6 +120604,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -120049,6 +120675,16 @@
               }
             },
             "description": "Unknown POI or POI of another org"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -120296,6 +120932,17 @@
       "patch": {
         "description": "Partial update of the authenticated user's preferences: `language` (en | fr, en-US/fr-FR accepted), `timezone` (max 50 chars), `date_format` (max 20 chars), `theme` (light | dark | auto), `notice_email` (personal notices also by e-mail). At least one field is required. Creates the profile with defaults if missing. Returns the updated profile block.",
         "operationId": "profile_update",
+        "parameters": [
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -120336,6 +120983,16 @@
               }
             },
             "description": "Missing, invalid or expired bearer token"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -121944,6 +122601,15 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -122006,6 +122672,16 @@
               }
             },
             "description": "Unknown edge or edge of another org"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -122268,6 +122944,15 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -122330,6 +123015,16 @@
               }
             },
             "description": "Unknown folder or folder of another org"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -122823,6 +123518,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -122885,6 +123589,16 @@
               }
             },
             "description": "Unknown resource or resource of another org"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -123026,6 +123740,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -123086,6 +123809,16 @@
               }
             },
             "description": "Unknown resource or resource of another org"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -127936,6 +128669,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -129311,6 +130053,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -129373,6 +130124,16 @@
               }
             },
             "description": "`time-range-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -130742,6 +131503,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -130804,6 +131574,16 @@
               }
             },
             "description": "Unknown template (or another org's)"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [
@@ -131224,6 +132004,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "description": "`revision` of the item as it was read. 409 `item-version-conflict` when someone\nchanged it since: read it again.",
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -131286,6 +132075,16 @@
               }
             },
             "description": "Unknown voice profile (`voice-id-profile-not-found`)"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`item-version-conflict`: changed since it was read"
           }
         },
         "security": [

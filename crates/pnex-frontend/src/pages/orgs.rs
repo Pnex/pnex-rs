@@ -389,7 +389,7 @@ fn OrgDetail(org_id: i64, on_back: Callback<()>, on_changed: Callback<()>) -> El
                 &detail.members,
                 page().clamp(0, (count - 1).max(0) / PAGE_SIZE),
             );
-            let name = detail.name.clone();
+            let (name, revision) = (detail.name.clone(), detail.revision.clone());
             rsx! {
                 div { class: "bg-white rounded-lg border border-line",
                     // Header
@@ -431,9 +431,9 @@ fn OrgDetail(org_id: i64, on_back: Callback<()>, on_changed: Callback<()>) -> El
                                     return;
                                 }
                                 rename.set(String::new());
-                                let org_id = org_id;
+                                let revision = revision.clone();
                                 spawn(async move {
-                                    match api::orgs::rename(org_id, &value).await {
+                                    match api::orgs::rename(org_id, &revision, &value).await {
                                         Ok(()) => toasts::success("toast-saved"),
                                         Err(err) => toasts::error(err),
                                     }

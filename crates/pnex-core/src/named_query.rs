@@ -232,6 +232,9 @@ pub struct NamedRequestCollection {
     pub connectors: Vec<String>,
     /// Flows whose latest version plays one of its requests.
     pub flows: i64,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 /// An API of the catalogue (connector-catalog.md D1324): requests written from its OpenAPI

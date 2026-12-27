@@ -52,6 +52,8 @@ pub struct Operation {
     pub path: String,
     /// Fields of its JSON body, with their schema.
     fields: BTreeMap<String, Value>,
+    /// Takes `expected_revision`: the `revision` of the object as it was read (D1569).
+    revised: bool,
 }
 
 #[derive(Clone)]
@@ -116,6 +118,9 @@ impl Contract {
             method: method.clone(),
             path: path.clone(),
             fields,
+            revised: op["parameters"]
+                .as_array()
+                .is_some_and(|p| p.iter().any(|p| p["name"] == "expected_revision")),
         }
     }
 }
@@ -1213,7 +1218,11 @@ fn apply_one(
         return Ok(());
     }
     let body = shape.update_body(&live, &spec)?;
-    let path = shape.item_path(&shape.update.path, &live);
+    let mut path = shape.item_path(&shape.update.path, &live);
+    if shape.update.revised {
+        let revision = live["revision"].as_str().context("no revision read")?;
+        path = format!("{path}?expected_revision={}", encode(revision));
+    }
     (org.call)(
         shape.update.method.clone(),
         &path,

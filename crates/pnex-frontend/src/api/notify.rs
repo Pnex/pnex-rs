@@ -212,11 +212,12 @@ pub async fn create_template(input: NotifyTemplateInput) -> Result<NotifyTemplat
 /// `PUT /api/v1/notify/templates/{id}`.
 pub async fn update_template(
     id: &str,
+    revision: &str,
     input: NotifyTemplateInput,
 ) -> Result<NotifyTemplate, ApiError> {
     client::request(
         reqwest::Method::PUT,
-        &format!("/api/v1/notify/templates/{id}"),
+        &client::expecting(&format!("/api/v1/notify/templates/{id}"), revision),
         Some(serde_json::to_value(input).unwrap_or_default()),
     )
     .await
@@ -285,12 +286,16 @@ pub async fn notice_templates(
 /// `PUT /api/v1/notify/notice-templates/{purpose}` — the org's own text.
 pub async fn set_notice_template(
     purpose: &str,
+    revision: &str,
     subject: &str,
     body: &str,
 ) -> Result<pnex_core::notice::NoticeTemplate, ApiError> {
     client::request(
         reqwest::Method::PUT,
-        &format!("/api/v1/notify/notice-templates/{purpose}"),
+        &client::expecting(
+            &format!("/api/v1/notify/notice-templates/{purpose}"),
+            revision,
+        ),
         Some(serde_json::json!({ "subject": subject, "body": body })),
     )
     .await

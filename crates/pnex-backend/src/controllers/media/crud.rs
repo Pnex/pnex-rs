@@ -326,12 +326,13 @@ pub(super) struct PatchAsset {
     operation_id = "media_update",
     summary = "Rename a media asset or change its description",
     description = "Absent fields are left unchanged. Owner, admin or member.",
-    params(("id" = String, Path, format = "uuid", description = "Media asset UUID")),
+    params(("id" = String, Path, format = "uuid", description = "Media asset UUID"), crate::services::item_revision::Expected),
     request_body = PatchAsset,
     responses(
         (status = 200, body = MediaAssetDto),
         (status = 400, description = "Empty name (`field-invalid`, `name`: `required`)", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "Unknown asset or asset of another organisation", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "Unknown asset or asset of another organisation", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -339,11 +340,14 @@ pub(super) async fn update(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<Uuid>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(patch): Json<PatchAsset>,
 ) -> Result<Response> {
+    let held = expected.hold(&ctx.db, &format!("media:{id}")).await?;
     let Some(asset) = find_asset(&ctx.db, &org, id).await? else {
         return Err(Error::NotFound);
     };
+    held.check(&asset_dto(&asset, &[]).revision())?;
     let mut asset: media_assets::ActiveModel = asset.into();
     if let Some(name) = patch.name.map(|n| n.trim().to_string()) {
         if name.is_empty() {

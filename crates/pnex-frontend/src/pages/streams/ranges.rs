@@ -548,7 +548,9 @@ fn RangeForm(
     let mut actual_end = use_signal(move || ae0);
     let mut source_url = use_signal(move || url0);
     let mut busy = use_signal(|| false);
-    let edit_id = existing.as_ref().map(|r| r.id.clone());
+    let edited = existing
+        .as_ref()
+        .map(|r| (r.id.clone(), r.revision.clone()));
 
     let save = move |_| {
         let time = |raw: String| local_input_to_rfc3339(&raw).unwrap_or(raw);
@@ -564,15 +566,17 @@ fn RangeForm(
             source_url: Some(source_url()),
             ..Default::default()
         };
-        if edit_id.is_none() {
+        if edited.is_none() {
             input.scope_kind = Some(kind.to_string());
             input.scope_id = Some(id);
         }
-        let edit_id = edit_id.clone();
+        let edited = edited.clone();
         busy.set(true);
         spawn(async move {
-            let res = match edit_id {
-                Some(id) => api::time_ranges::update(&id, &input).await.map(|_| ()),
+            let res = match edited {
+                Some((id, revision)) => api::time_ranges::update(&id, &revision, &input)
+                    .await
+                    .map(|_| ()),
                 None => api::time_ranges::create(&input).await.map(|_| ()),
             };
             busy.set(false);

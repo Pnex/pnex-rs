@@ -74,6 +74,10 @@ pub(super) fn PoiFormModal(
     // Light copy (no double move of `initial` into the closures).
     let is_edit = initial.is_some();
     let edit_id = initial.as_ref().map(|p| p.id.clone());
+    let revision = initial
+        .as_ref()
+        .map(|p| p.revision.clone())
+        .unwrap_or_default();
 
     rsx! {
         Modal {
@@ -181,9 +185,12 @@ pub(super) fn PoiFormModal(
                             );
                             saving.set(true);
                             let edit_id = edit_id.clone();
+                            let revision = revision.clone();
                             spawn(async move {
                                 let result = if is_edit {
-                                    viz::update_poi(edit_id.as_deref().unwrap_or(""), body).await.map(|_| ())
+                                    viz::update_poi(edit_id.as_deref().unwrap_or(""), &revision, body)
+                                        .await
+                                        .map(|_| ())
                                 } else {
                                     viz::create_poi(body).await.map(|_| ())
                                 };

@@ -613,7 +613,7 @@ pub async fn load_table(
         token,
         org,
         "GET",
-        "/api/v1/datasets?limit=200",
+        "/api/v1/datasets?limit=100",
         None,
     )
     .await;
@@ -671,7 +671,7 @@ pub async fn pack_pipeline(
         token,
         org,
         "GET",
-        "/api/v1/pipelines?limit=200",
+        "/api/v1/pipelines?limit=100",
         None,
     )
     .await;
@@ -814,4 +814,94 @@ pub fn mcp_call(operation: &str, args: serde_json::Value) -> serde_json::Value {
     );
     serde_json::json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
         "params": {"name": "execute", "arguments": {"script": script}}})
+}
+
+/// `path` of an update with the revision the item has now (api.md D1569); any other
+/// path as it is. An item that this caller cannot read gets a revision that never
+/// matches: the refusals of the route stay visible.
+#[allow(dead_code)]
+pub async fn fresh(
+    server: &axum_test::TestServer,
+    method: &str,
+    path: &str,
+    auth: String,
+    org: String,
+) -> String {
+    let spec: serde_json::Value =
+        serde_json::from_str(&pnex_backend::openapi::spec_json()).unwrap();
+    let parts: Vec<&str> = path.split('?').next().unwrap().split('/').collect();
+    let same = |template: &str| {
+        let t: Vec<&str> = template.split('/').collect();
+        t.len() == parts.len()
+            && t.iter()
+                .zip(&parts)
+                .all(|(a, b)| a.starts_with('{') || a == b)
+    };
+    let versioned = !path.contains("expected_revision")
+        && spec["paths"]
+            .as_object()
+            .unwrap()
+            .iter()
+            .any(|(template, item)| {
+                same(template)
+                    && item[method.to_lowercase()]["parameters"]
+                        .as_array()
+                        .is_some_and(|p| p.iter().any(|p| p["name"] == "expected_revision"))
+            });
+    if !versioned {
+        return path.to_string();
+    }
+    let (parent, last) = path.rsplit_once('/').unwrap();
+    // Where the item is read, and what names it there.
+    let (read, name) = match path {
+        "/api/v1/profile" => ("/api/v1/user-info".to_string(), None),
+        "/api/v1/ai/retention/default" => ("/api/v1/ai/retention".to_string(), None),
+        _ if last == "settings" => {
+            let key = parent.rsplit('/').next().unwrap();
+            ("/api/v1/ontology/packs?limit=100".to_string(), Some(key))
+        }
+        _ if last == "board" || last == "peripherals" => (parent.to_string(), None),
+        _ if path.contains("/pois/placements/") => {
+            ("/api/v1/pois?limit=100".to_string(), Some(last))
+        }
+        _ => (path.to_string(), None),
+    };
+    fn find<'a>(v: &'a serde_json::Value, name: Option<&str>) -> Option<&'a str> {
+        let named = |v: &serde_json::Value| match name {
+            None => true,
+            Some(n) => ["id", "key", "purpose"].iter().any(|k| match &v[*k] {
+                serde_json::Value::String(s) => s == n,
+                other => other.to_string() == n,
+            }),
+        };
+        match v {
+            serde_json::Value::Object(o) => o
+                .get("revision")
+                .and_then(|r| r.as_str())
+                .filter(|_| named(v))
+                .or_else(|| o.values().find_map(|v| find(v, name))),
+            serde_json::Value::Array(a) => a.iter().find_map(|v| find(v, name)),
+            _ => None,
+        }
+    }
+    let get = |url: String| {
+        let req = server
+            .get(&url)
+            .add_header("Authorization", auth.clone())
+            .add_header("X-Org-Id", org.clone());
+        async move { serde_json::from_str::<serde_json::Value>(&req.await.text()).unwrap_or_default() }
+    };
+    let mut body = get(read).await;
+    let mut name = name;
+    // No route reads it alone: its list does.
+    if name.is_none() && find(&body, None).is_none() {
+        body = get(format!("{parent}?limit=100")).await;
+        name = Some(last);
+    }
+    let revision = match path {
+        "/api/v1/profile" => body["profile"]["revision"].as_str(),
+        "/api/v1/ai/retention/default" => body["platform_revision"].as_str(),
+        _ => find(&body, name),
+    };
+    format!("{path}?expected_revision={}", revision.unwrap_or("unread"))
 }

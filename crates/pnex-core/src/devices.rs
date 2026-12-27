@@ -248,6 +248,9 @@ pub struct Device {
     /// `None` = generic preset firmware.
     #[serde(default)]
     pub firmware_project_id: Option<i64>,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 /// Body of `POST /api/v1/devices`.
@@ -305,6 +308,9 @@ pub struct DeviceBoardUpdated {
     pub board_id: i64,
     /// False when the device already ran on that board.
     pub rebuild_required: bool,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 /// Answer of `PUT /api/v1/devices/{id}/peripherals`; takes effect at the
@@ -316,6 +322,9 @@ pub struct DevicePeripheralsUpdated {
     pub screen: Option<String>,
     pub screen_kind: Option<String>,
     pub rebuild_required: bool,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 #[cfg(test)]

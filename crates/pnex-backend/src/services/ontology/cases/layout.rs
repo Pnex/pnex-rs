@@ -35,13 +35,16 @@ pub async fn layout(db: &DatabaseConnection, org_id: i64, case_id: Uuid) -> Resu
         row.as_ref()
             .and_then(|r| r.try_get::<serde_json::Value>("", name).ok())
     };
+    let positions: std::collections::BTreeMap<String, (f64, f64)> = column("positions")
+        .and_then(|v| serde_json::from_value(v).ok())
+        .unwrap_or_default();
+    let story: StoryLayout = column("story")
+        .and_then(|v| serde_json::from_value(v).ok())
+        .unwrap_or_default();
     Ok(CaseLayout {
-        positions: column("positions")
-            .and_then(|v| serde_json::from_value(v).ok())
-            .unwrap_or_default(),
-        story: column("story")
-            .and_then(|v| serde_json::from_value(v).ok())
-            .unwrap_or_default(),
+        revision: crate::services::item_revision::of(&(&positions, &story)),
+        positions,
+        story,
     })
 }
 
@@ -89,7 +92,7 @@ pub async fn save_layout(
             [org_id.into(), case_id.into()],
         ))
         .await?;
-        return Ok(CaseLayout::default());
+        return layout(db, org_id, case_id).await;
     }
     let json = serde_json::to_value(&input.positions).unwrap_or_default();
     let story = serde_json::to_value(&input.story).unwrap_or_default();
@@ -100,5 +103,5 @@ pub async fn save_layout(
         [case_id.into(), org_id.into(), json.into(), story.into(), actor.user_id.into()],
     ))
     .await?;
-    Ok(input.clone())
+    layout(db, org_id, case_id).await
 }

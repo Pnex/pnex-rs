@@ -123,6 +123,11 @@ async fn active_ota_for(
         .map(ota_state_dto))
 }
 
+/// Digest of what the board and peripherals routes change.
+pub(crate) fn device_revision(device: &device_registries::Model) -> String {
+    crate::services::item_revision::of(&(device.board_id, &device.peripherals))
+}
+
 /// Assembles the `Device` DTO (pnex-core) from the registry + its context.
 #[allow(clippy::too_many_arguments)] // same school as handle_announce
 pub(super) fn device_dto(
@@ -137,6 +142,7 @@ pub(super) fn device_dto(
     ota_state: Option<pnex_core::OtaAssignmentState>,
 ) -> pnex_core::Device {
     pnex_core::Device {
+        revision: device_revision(&device),
         id: device.id,
         org_id: device.org_id,
         device_id: device.device_id,

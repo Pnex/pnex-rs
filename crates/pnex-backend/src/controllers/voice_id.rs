@@ -317,12 +317,13 @@ async fn create(
     operation_id = "voice_id_profiles_update",
     summary = "Change the embedding model of a voice profile",
     description = "Sets another speaker embedding model; the profile goes back to `draft` and must be generated again. Owner/admin only.",
-    params(("id" = String, Path, format = "uuid", description = "Voice profile UUID")),
+    params(("id" = String, Path, format = "uuid", description = "Voice profile UUID"), crate::services::item_revision::Expected),
     request_body = pnex_core::voice_id::VoiceProfilePatch,
     responses(
         (status = 200, body = pnex_core::voice_id::VoiceProfileView),
         (status = 400, description = "`field-invalid` on `model_id`", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "Unknown voice profile (`voice-id-profile-not-found`)", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "Unknown voice profile (`voice-id-profile-not-found`)", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -330,8 +331,16 @@ async fn update(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<Uuid>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(patch): Json<VoiceProfilePatch>,
 ) -> Result<Response> {
+    let held = expected
+        .hold(&ctx.db, &format!("voice-profile:{id}"))
+        .await?;
+    match profiles::find(&ctx.db, org.org.id, id).await {
+        Ok(now) => held.check(&crate::services::item_revision::of(&now.model_id))?,
+        Err(e) => return fail(e),
+    }
     match profiles::set_model(&ctx.db, org.org.id, id, &patch.model_id).await {
         Ok(row) => respond(&ctx, &org, StatusCode::OK, row).await,
         Err(e) => fail(e),

@@ -207,7 +207,7 @@ async fn create(
     operation_id = "lab_projects_update",
     summary = "Update a Vision Lab project",
     description = "Replaces name, description and classes; a class still used by a box cannot be removed. Owner, admin or member.",
-    params(("id" = String, Path, format = "uuid", description = "Project id")),
+    params(("id" = String, Path, format = "uuid", description = "Project id"), crate::services::item_revision::Expected),
     request_body = pnex_core::lab::LabProjectInput,
     responses(
         (status = 200, body = pnex_core::lab::LabProject),
@@ -221,8 +221,14 @@ async fn update(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<Uuid>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(input): Json<LabProjectInput>,
 ) -> Result<Response> {
+    let held = expected.hold(&ctx.db, &format!("lab-project:{id}")).await?;
+    match lab::project_revision(&ctx.db, org.org.id, id).await {
+        Ok(now) => held.check(&now)?,
+        Err(e) => return reply::<()>(Err(e)),
+    }
     reply(lab::update_project(&ctx.db, org.org.id, id, &input).await)
 }
 

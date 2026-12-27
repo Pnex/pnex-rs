@@ -88,6 +88,9 @@ pub struct MediaAsset {
     pub analysis_state: Option<pnex_core::media_analysis::AnalysisState>,
     pub created_at: String,
     pub updated_at: String,
+    /// To send back to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 impl MediaAsset {
@@ -491,10 +494,10 @@ pub async fn delete(id: &str) -> Result<Option<()>, ApiError> {
 }
 
 /// `PATCH /api/v1/media/{id}`: renames the asset.
-pub async fn rename(id: &str, name: &str) -> Result<MediaAsset, ApiError> {
+pub async fn rename(id: &str, revision: &str, name: &str) -> Result<MediaAsset, ApiError> {
     client::request(
         reqwest::Method::PATCH,
-        &format!("/api/v1/media/{}", urlencode(id)),
+        &client::expecting(&format!("/api/v1/media/{}", urlencode(id)), revision),
         Some(serde_json::json!({ "name": name })),
     )
     .await

@@ -284,7 +284,7 @@ fn SettingsDialog(pack: PackView, on_close: EventHandler<bool>) -> Element {
     let mut values = use_signal(move || initial.clone());
     let mut busy = use_signal(|| false);
     let defs = pack.settings.clone();
-    let key = pack.key.clone();
+    let (key, revision) = (pack.key.clone(), pack.revision.clone());
     // How each causal pair fared (D911): shown, never acted on.
     let stats: Vec<(String, bool)> = pack
         .causal_stats
@@ -314,11 +314,15 @@ fn SettingsDialog(pack: PackView, on_close: EventHandler<bool>) -> Element {
                 (s.def.key.clone(), v)
             })
             .collect();
-        let key = key.clone();
+        let (key, revision) = (key.clone(), revision.clone());
         busy.set(true);
         spawn(async move {
-            match api::ontology::update_pack_settings(&key, &PackSettingsInput { values: sent })
-                .await
+            match api::ontology::update_pack_settings(
+                &key,
+                &revision,
+                &PackSettingsInput { values: sent },
+            )
+            .await
             {
                 Ok(_) => on_close.call(true),
                 Err(e) => toasts::error(e),

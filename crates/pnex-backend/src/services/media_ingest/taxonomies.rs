@@ -58,6 +58,7 @@ pub fn version_view(v: &taxonomy_versions::Model) -> TaxonomyVersion {
 
 pub fn view(t: &taxonomies::Model, current: Option<&taxonomy_versions::Model>) -> Taxonomy {
     Taxonomy {
+        revision: crate::services::item_revision::of(&(&t.name, &t.description)),
         id: t.id.to_string(),
         name: t.name.clone(),
         description: t.description.clone().unwrap_or_default(),

@@ -310,7 +310,16 @@ async fn a_tenant_does_not_see_the_other_tenants_orgs() {
             .await;
         assert_eq!(res.status_code(), 403, "alice's org invisible to bob");
         let res = server
-            .patch(&format!("/api/v1/orgs/{alice_org_id}"))
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/orgs/{alice_org_id}"),
+                    bearer(&env.bob),
+                    org.clone(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.bob))
             .add_header("X-Org-Id", org.clone())
@@ -405,7 +414,16 @@ async fn viewer_owner_roles_and_safeguards() {
         assert_eq!(detail["members"].as_array().unwrap().len(), 2);
 
         let res = server
-            .patch(&format!("/api/v1/orgs/{org_id}"))
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/orgs/{org_id}"),
+                    bearer(&env.bob),
+                    org_id.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.bob))
             .add_header("X-Org-Id", org_id.to_string())

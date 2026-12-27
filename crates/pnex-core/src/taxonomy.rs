@@ -70,6 +70,9 @@ pub struct Taxonomy {
     pub updated_at: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub current: Option<TaxonomyVersion>,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 /// Create / update body of a taxonomy; absent fields keep their value.

@@ -29,6 +29,9 @@ pub fn LabelsEditor(
 ) -> Element {
     let mut labels: Signal<BTreeMap<String, Option<String>>> = use_signal(BTreeMap::new);
     let mut error = use_signal(String::new);
+    let mut revision = use_signal(String::new);
+    // An edit made while another is saved waits for it: it needs its revision.
+    let (mut busy, mut dirty) = (use_signal(|| false), use_signal(|| false));
 
     // Loads the labels on open (and when (kind, id) changes).
     let kind_for_load = kind.clone();
@@ -37,8 +40,9 @@ pub fn LabelsEditor(
         let (kind, id) = (kind_for_load.clone(), id_for_load.clone());
         async move {
             match api::resources::get_labels(&kind, &id).await {
-                Ok(set) => {
-                    labels.set(set);
+                Ok(read) => {
+                    labels.set(read.labels);
+                    revision.set(read.revision);
                     error.set(String::new());
                 }
                 Err(err) => error.set(err.message),
@@ -53,18 +57,29 @@ pub fn LabelsEditor(
                 labels,
                 can_write,
                 on_edit: move |_| {
-                    let snapshot = labels.read().clone();
+                    dirty.set(true);
+                    if busy() {
+                        return;
+                    }
+                    busy.set(true);
                     let (kind, id) = (kind.clone(), id.clone());
                     spawn(async move {
-                        match api::resources::put_labels(&kind, &id, &snapshot).await {
-                            Ok(_) => {
-                                error.set(String::new());
-                                if let Some(cb) = on_changed {
-                                    cb.call(());
+                        while dirty() {
+                            dirty.set(false);
+                            let snapshot = labels.peek().clone();
+                            let read = revision.peek().clone();
+                            match api::resources::put_labels(&kind, &id, &read, &snapshot).await {
+                                Ok(saved) => {
+                                    revision.set(saved.revision);
+                                    error.set(String::new());
+                                    if let Some(cb) = on_changed {
+                                        cb.call(());
+                                    }
                                 }
+                                Err(err) => error.set(crate::api::error_i18n::localize(&err)),
                             }
-                            Err(err) => error.set(err.message),
                         }
+                        busy.set(false);
                     });
                 },
             }

@@ -150,8 +150,8 @@ pub fn ModelsTab(can_write: bool, reload: Signal<u32>, importing: Signal<bool>) 
                                         r#type: "button",
                                         title: t!("asr-profiles-make-default-help"),
                                         onclick: {
-                                            let id = p.id.clone();
-                                            move |_| make_default(id.clone(), reload)
+                                            let (id, revision) = (p.id.clone(), p.revision.clone());
+                                            move |_| make_default(id.clone(), revision.clone(), reload)
                                         },
                                         {t!("asr-profiles-make-default")}
                                     }
@@ -359,13 +359,13 @@ fn ModelRow(
 }
 
 /// Makes `id` the org's default profile, then reloads the lists.
-fn make_default(id: String, mut reload: Signal<u32>) {
+fn make_default(id: String, revision: String, mut reload: Signal<u32>) {
     spawn(async move {
         let input = AsrProfileInput {
             is_default: Some(true),
             ..Default::default()
         };
-        match api::media_streams::update_profile(&id, &input).await {
+        match api::media_streams::update_profile(&id, &revision, &input).await {
             Ok(_) => reload.with_mut(|r| *r += 1),
             Err(err) => toasts::error(err),
         }

@@ -366,23 +366,9 @@ impl Session {
         asset: &str,
         app: &str,
     ) -> Result<(), ApiError> {
-        let bearer = self.bearer().await?;
-        let res = self
-            .http()
-            .put(format!(
-                "{}/api/v1/resources/media_asset/{asset}/labels",
-                self.url
-            ))
-            .bearer_auth(bearer)
-            .header("X-Org-Id", org.to_string())
-            .json(&json!({"labels": {"source": "recorder", "app": app.to_lowercase()}}))
-            .send()
+        let labels = json!({"source": "recorder", "app": app.to_lowercase()});
+        self.set_labels(org, &format!("media_asset/{asset}"), labels)
             .await
-            .map_err(|_| ApiError::Unreachable)?;
-        if !res.status().is_success() {
-            return Err(error_of(res).await);
-        }
-        Ok(())
     }
 
     /// Files a sent call in the user's case ("Calls of <email>", created on
@@ -423,6 +409,26 @@ impl Session {
         Ok(())
     }
 
+    /// Replaces the labels of `resource` (`kind/id`), on the revision just read.
+    async fn set_labels(
+        &mut self,
+        org: i64,
+        resource: &str,
+        labels: serde_json::Value,
+    ) -> Result<(), ApiError> {
+        let path = format!("/api/v1/resources/{resource}/labels");
+        let now: serde_json::Value = self
+            .org_json(org, |h, u| h.get(format!("{u}{path}")))
+            .await?;
+        self.org_send(org, |h, u| {
+            h.put(format!("{u}{path}"))
+                .query(&[("expected_revision", now["revision"].as_str())])
+                .json(&json!({ "labels": labels }))
+        })
+        .await?;
+        Ok(())
+    }
+
     /// The user's own case in `org`: labelled `recorder-owner: <email>`.
     async fn own_case(&mut self, org: i64, title: &str) -> Result<String, ApiError> {
         let label = format!("recorder-owner:{}", self.email);
@@ -441,13 +447,9 @@ impl Session {
                     .json(&json!({"title": title}))
             })
             .await?;
-        let labels = json!({"labels": {"source": "recorder", "recorder-owner": self.email}});
-        let native = case.native_id.clone();
-        self.org_send(org, |h, u| {
-            h.put(format!("{u}/api/v1/resources/case/{native}/labels"))
-                .json(&labels)
-        })
-        .await?;
+        let labels = json!({"source": "recorder", "recorder-owner": self.email});
+        self.set_labels(org, &format!("case/{}", case.native_id), labels)
+            .await?;
         Ok(case.id)
     }
 

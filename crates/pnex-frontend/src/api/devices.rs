@@ -96,10 +96,14 @@ pub async fn detail(id: i64) -> Result<Device, ApiError> {
 
 /// `PUT /api/v1/devices/{id}/board` — another board variant of the same
 /// chip (O39); takes effect at the next build.
-pub async fn set_board(id: i64, board_id: i64) -> Result<serde_json::Value, ApiError> {
+pub async fn set_board(
+    id: i64,
+    revision: &str,
+    board_id: i64,
+) -> Result<serde_json::Value, ApiError> {
     client::request(
         reqwest::Method::PUT,
-        &format!("/api/v1/devices/{id}/board"),
+        &client::expecting(&format!("/api/v1/devices/{id}/board"), revision),
         Some(serde_json::json!({ "board_id": board_id })),
     )
     .await

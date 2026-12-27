@@ -72,6 +72,7 @@ pub async fn add_page(
         &in_case(case_id, page.id)
     ))?;
     Ok(DocSummary {
+        revision: crate::services::item_revision::of(&row.title),
         id: row.id,
         title: row.title,
         created_at: row.created_at.to_rfc3339(),
@@ -230,6 +231,7 @@ pub async fn from_object(
         ))?;
     }
     Ok(DocSummary {
+        revision: crate::services::item_revision::of(&row.title),
         id: row.id,
         title: row.title,
         created_at: row.created_at.to_rfc3339(),

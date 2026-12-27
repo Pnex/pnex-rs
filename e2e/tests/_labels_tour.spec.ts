@@ -30,9 +30,9 @@ test('labels tour', async ({ app, page, api, t }) => {
     body: 'b',
     vars: [],
   });
-  await api.put(`/resources/notify_template/${tpl.id}/labels`, { labels: { site: tag } });
+  await api.put(await api.fresh(`/resources/notify_template/${tpl.id}/labels`), { labels: { site: tag } });
   const doc = await api.post<{ id: string }>('/docs', { title: `Tour page ${tag}` });
-  await api.put(`/resources/doc/${doc.id}/labels`, { labels: { site: tag, critique: null } });
+  await api.put(await api.fresh(`/resources/doc/${doc.id}/labels`), { labels: { site: tag, critique: null } });
 
   const filter = t('resources-label-filter-placeholder');
   const missing: string[] = [];

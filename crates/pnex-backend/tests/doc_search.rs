@@ -222,7 +222,16 @@ async fn upload_index_search_and_read() {
         // A label narrows the text search like the list, and the list says
         // where each file comes from and how far its analyses are.
         let labelled = server
-            .put(&format!("/api/v1/resources/media_asset/{id}/labels"))
+            .put(
+                &common::fresh(
+                    &server,
+                    "PUT",
+                    &format!("/api/v1/resources/media_asset/{id}/labels"),
+                    bearer(&env.alice),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org.to_string())
             .json(&serde_json::json!({ "labels": {"line": "a"} }))

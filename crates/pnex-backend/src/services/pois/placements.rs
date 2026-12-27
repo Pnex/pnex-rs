@@ -66,6 +66,10 @@ pub async fn attach_device(
             .await
             .map_err(|_| VizWriteError::Db)?;
         return Err(VizWriteError::DeviceAlreadyPlaced(PlacementConflict {
+            current_placement_revision: crate::services::item_revision::of(&(
+                existing.pin_id,
+                &existing.location_detail,
+            )),
             device_id: existing.device_id,
             current_placement_id: existing.id,
             current_pin_id: existing.pin_id,

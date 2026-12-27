@@ -32,11 +32,11 @@ pub async fn detail(id: i64) -> Result<OrgDetail, ApiError> {
 }
 
 /// `PATCH /api/v1/orgs/{id}` — rename (owner/admin).
-pub async fn rename(id: i64, name: &str) -> Result<(), ApiError> {
+pub async fn rename(id: i64, revision: &str, name: &str) -> Result<(), ApiError> {
     client::request_in(
         id,
         Method::PATCH,
-        &format!("/api/v1/orgs/{id}"),
+        &client::expecting(&format!("/api/v1/orgs/{id}"), revision),
         Some(serde_json::to_value(UpdateOrg { name: name.into() }).unwrap_or_default()),
     )
     .await

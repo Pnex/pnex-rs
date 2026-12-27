@@ -76,6 +76,7 @@ async fn jput(
     url: &str,
     body: serde_json::Value,
 ) -> axum_test::TestResponse {
+    let url = &common::fresh(server, "PUT", url, bearer(token), org.to_string()).await;
     server
         .put(url)
         .add_header("Content-Type", "application/json")
@@ -153,7 +154,16 @@ async fn labels_roundtrip_validation_and_isolation() {
 
         // PUT labels
         let res = server
-            .put(&format!("/api/v1/resources/media_asset/{media}/labels"))
+            .put(
+                &common::fresh(
+                    &server,
+                    "PUT",
+                    &format!("/api/v1/resources/media_asset/{media}/labels"),
+                    bearer(&env.alice),
+                    org_a.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org_a.to_string())
@@ -166,7 +176,16 @@ async fn labels_roundtrip_validation_and_isolation() {
         assert_eq!(body["labels"]["site"], "serre");
         // Validation: non-normalized name -> 400
         let res = server
-            .put(&format!("/api/v1/resources/media_asset/{media}/labels"))
+            .put(
+                &common::fresh(
+                    &server,
+                    "PUT",
+                    &format!("/api/v1/resources/media_asset/{media}/labels"),
+                    bearer(&env.alice),
+                    org_a.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org_a.to_string())

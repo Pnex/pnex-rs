@@ -126,12 +126,13 @@ pub async fn scenario_duration() -> Result<pnex_core::ontology::scenario::Scenar
 }
 
 pub async fn set_scenario_duration(
+    revision: &str,
     days: Option<u32>,
 ) -> Result<pnex_core::ontology::scenario::ScenarioDuration, ApiError> {
     let input = pnex_core::ontology::scenario::ScenarioDurationUpdate { days };
     client::request(
         Method::PUT,
-        &format!("{BASE}/scenarios/duration"),
+        &client::expecting(&format!("{BASE}/scenarios/duration"), revision),
         body(&input),
     )
     .await
@@ -307,11 +308,15 @@ pub async fn create_outbox_consumer(
 
 pub async fn update_outbox_consumer(
     key: &str,
+    revision: &str,
     input: &pnex_core::ontology::api::OutboxConsumerInput,
 ) -> Result<pnex_core::ontology::api::OutboxConsumer, ApiError> {
     client::request(
         Method::PUT,
-        &format!("{BASE}/outbox-consumers/{}", urlencode(key)),
+        &client::expecting(
+            &format!("{BASE}/outbox-consumers/{}", urlencode(key)),
+            revision,
+        ),
         body(input),
     )
     .await
@@ -758,11 +763,15 @@ pub async fn packs() -> Result<Vec<PackView>, ApiError> {
 /// The org's values of a pack's settings (D368); `null` = the pack's default.
 pub async fn update_pack_settings(
     key: &str,
+    revision: &str,
     input: &pnex_core::ontology::api::PackSettingsInput,
 ) -> Result<PackView, ApiError> {
     client::request(
         Method::PATCH,
-        &format!("{BASE}/packs/{}/settings", urlencode(key)),
+        &client::expecting(
+            &format!("{BASE}/packs/{}/settings", urlencode(key)),
+            revision,
+        ),
         Some(serde_json::to_value(input).unwrap_or_default()),
     )
     .await

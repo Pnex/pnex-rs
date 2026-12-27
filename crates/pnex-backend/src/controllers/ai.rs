@@ -563,12 +563,13 @@ async fn conversation_detail(
     operation_id = "ai_conversations_rename",
     summary = "Rename an assistant conversation",
     description = "Sets the title of one of the caller's conversations. Any member.",
-    params(("id" = String, Path, format = "uuid", description = "Conversation id")),
+    params(("id" = String, Path, format = "uuid", description = "Conversation id"), crate::services::item_revision::Expected),
     request_body = pnex_core::AiConversationWrite,
     responses(
         (status = 200, body = pnex_core::AiConversation),
         (status = 400, description = "`field-invalid` (`title`: `required`)", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`ai-conversation-not-found`: not one of the caller's conversations in this org", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "`ai-conversation-not-found`: not one of the caller's conversations in this org", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -576,12 +577,17 @@ async fn conversation_rename(
     org: OrgContext,
     State(ctx): State<AppContext>,
     Path(id): Path<Uuid>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(body): Json<pnex_core::AiConversationWrite>,
 ) -> Result<Response> {
+    let held = expected
+        .hold(&ctx.db, &format!("conversation:{id}"))
+        .await?;
     let Some(title) = body.title.as_deref().filter(|t| !t.trim().is_empty()) else {
         return Ok(super::field_error("title", err_codes::FIELD_REQUIRED));
     };
     let conv = owned_or_404(&ctx, &org, id).await?;
+    held.check(&conversations::dto(&conv).revision)?;
     let conv = conversations::rename(&ctx.db, conv, title)
         .await
         .map_err(crate::controllers::db_error)?;
@@ -625,6 +631,8 @@ struct AiDeletedCount {
 #[derive(serde::Serialize, utoipa::ToSchema)]
 struct AiRetentionDays {
     days: u32,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    revision: String,
 }
 
 /// `DELETE /api/v1/ai/conversations` — erase all my conversations of
@@ -1008,9 +1016,15 @@ async fn run_conversation_turn(
 
 // ─────────────────────── Retention (D145) ───────────────────────
 
+fn retention_revision(org_days: Option<i32>) -> String {
+    crate::services::item_revision::of(&org_days)
+}
+
 async fn retention_dto(ctx: &AppContext, org: &OrgContext) -> Result<pnex_core::AiRetention> {
     let platform = conversations::retention_days(&ctx.db).await;
     Ok(pnex_core::AiRetention {
+        revision: retention_revision(org.org.ai_retention_days),
+        platform_revision: crate::services::item_revision::of(&platform),
         days: conversations::effective_retention(platform, org.org.ai_retention_days),
         platform_days: platform,
         org_days: org
@@ -1048,18 +1062,30 @@ async fn retention_get(org: OrgContext, State(ctx): State<AppContext>) -> Result
     operation_id = "ai_retention_update",
     summary = "Set the org conversation retention",
     description = "Shortens the retention of the org (1 to the platform value, in days); `null` follows the platform value. Owner or admin only.",
+    params(crate::services::item_revision::Expected),
     request_body = pnex_core::RetentionUpdate,
     responses(
         (status = 200, body = pnex_core::AiRetention),
-        (status = 422, description = "`ai-retention-above-platform` (args.max)", body = crate::openapi::ErrorDetail)
+        (status = 422, description = "`ai-retention-above-platform` (args.max)", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
 async fn retention_put(
     org: OrgContext,
     State(ctx): State<AppContext>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(body): Json<pnex_core::RetentionUpdate>,
 ) -> Result<Response> {
+    let held = expected
+        .hold(&ctx.db, &format!("ai-retention:{}", org.org.id))
+        .await?;
+    let fresh = crate::models::_entities::organizations::Entity::find_by_id(org.org.id)
+        .one(&ctx.db)
+        .await
+        .map_err(crate::controllers::db_error)?
+        .ok_or(Error::NotFound)?;
+    held.check(&retention_revision(fresh.ai_retention_days))?;
     let platform = conversations::retention_days(&ctx.db).await;
     if let Some(days) = body.days {
         if days < 1 || days > platform {
@@ -1097,19 +1123,28 @@ async fn retention_put(
     operation_id = "ai_retention_default_update",
     summary = "Set the platform conversation retention",
     description = "Platform admin only. Sets the platform retention of assistant conversations (1..=3650 days, `null` = built-in default) and returns the effective platform value.",
+    params(crate::services::item_revision::Expected),
     request_body = pnex_core::RetentionUpdate,
     responses(
         (status = 200, body = AiRetentionDays),
         (status = 403, description = "Not a platform admin", body = crate::openapi::ErrorDetail),
-        (status = 422, description = "`retention-out-of-range`", body = crate::openapi::ErrorDetail)
+        (status = 422, description = "`retention-out-of-range`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = []))
 )]
 async fn retention_default_put(
     admin: crate::auth::PlatformAdmin,
     State(ctx): State<AppContext>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(body): Json<pnex_core::RetentionUpdate>,
 ) -> Result<Response> {
+    let held = expected
+        .hold(&ctx.db, &format!("ai-retention-default"))
+        .await?;
+    held.check(&crate::services::item_revision::of(
+        &conversations::retention_days(&ctx.db).await,
+    ))?;
     if let Some(days) = body.days {
         if !(1..=3650).contains(&days) {
             return Err(Error::CustomError(
@@ -1125,7 +1160,9 @@ async fn retention_default_put(
         .await
         .map_err(crate::controllers::db_error)?;
     tracing::info!(days = ?body.days, by = admin.0.user.id, "platform conversation retention updated");
+    let days = conversations::retention_days(&ctx.db).await;
     format::json(AiRetentionDays {
-        days: conversations::retention_days(&ctx.db).await,
+        revision: crate::services::item_revision::of(&days),
+        days,
     })
 }

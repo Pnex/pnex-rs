@@ -75,6 +75,7 @@ pub mod image_registries;
 pub mod ingest;
 pub mod instruction_replay;
 pub mod internal_agents;
+pub mod item_revision;
 pub mod job_logs;
 /// Live last-value telemetry cache (Valkey) — write side (pnex-device-read
 /// acceleration).

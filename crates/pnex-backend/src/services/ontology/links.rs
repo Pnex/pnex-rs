@@ -118,6 +118,12 @@ pub async fn views<C: ConnectionTrait>(
     Ok(views_from(edges, &by_id))
 }
 
+/// A link as the journal keeps it: its revision is for the next write only.
+pub fn document(mut link: LinkView) -> Value {
+    link.revision.clear();
+    serde_json::to_value(link).unwrap_or_default()
+}
+
 /// `views` with the ends already loaded.
 fn views_from(
     edges: &[resource_edges::Model],
@@ -126,6 +132,8 @@ fn views_from(
     edges
         .iter()
         .map(|e| LinkView {
+            // The date, not the attributes: some may be hidden from the reader.
+            revision: crate::services::item_revision::of(&e.updated_at),
             id: e.id,
             link_type: e.relation.clone(),
             source: end_ref(e.source_object_id, &e.source_kind, &e.source_id, by_id),
@@ -579,6 +587,16 @@ pub async fn create_with<C: ConnectionTrait>(
 
 /// Replaces the attributes of a link, open or closed (a source added, a note
 /// corrected). The ends, the type and the validity stay: those are a new link.
+/// Revision of a link of the org, as its views give it.
+pub async fn revision<C: ConnectionTrait>(db: &C, org_id: i64, id: i64) -> Result<String> {
+    let row = resource_edges::Entity::find_by_id(id)
+        .filter(resource_edges::Column::OrgId.eq(org_id))
+        .one(db)
+        .await?
+        .ok_or(OntologyError::NotFound)?;
+    Ok(crate::services::item_revision::of(&row.updated_at))
+}
+
 pub async fn update<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
@@ -650,8 +668,7 @@ pub async fn update_with<C: ConnectionTrait>(
             ));
         }
     }
-    let before =
-        serde_json::to_value(views(db, org_id, &[row]).await?.remove(0)).unwrap_or_default();
+    let before = document(views(db, org_id, &[row]).await?.remove(0));
     let now: DateTimeWithTimeZone = chrono::Utc::now().into();
     resource_edges::Entity::update_many()
         .col_expr(
@@ -716,12 +733,11 @@ async fn clear_main<C: ConnectionTrait>(
         .await?;
     let now: DateTimeWithTimeZone = chrono::Utc::now().into();
     for row in rows.into_iter().filter(|r| is_main(&r.attributes)) {
-        let before = serde_json::to_value(
+        let before = document(
             views(db, org_id, std::slice::from_ref(&row))
                 .await?
                 .remove(0),
-        )
-        .unwrap_or_default();
+        );
         let mut attrs = row.attributes.as_object().cloned().unwrap_or_default();
         attrs.remove(DEPICTS_MAIN);
         resource_edges::Entity::update_many()
@@ -1089,7 +1105,7 @@ pub async fn update_many_with<C: ConnectionTrait>(
         let before: HashMap<i64, Value> = views(db, org_id, &before_rows)
             .await?
             .into_iter()
-            .map(|v| (v.id, serde_json::to_value(&v).unwrap_or_default()))
+            .map(|v| (v.id, document(v)))
             .collect();
         let updated = resource_edges::Entity::find()
             .from_raw_sql(bulk_stmt(

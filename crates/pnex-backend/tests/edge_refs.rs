@@ -273,7 +273,16 @@ async fn hosts_cycle_upsert_and_validation() {
         // Rename onto a host used by another entry → 409 edge-host-taken.
         let (_, other) = post_host(&server, &env.alice, org, json!({ "host": "10.0.0.2" })).await;
         let res = server
-            .put(&format!("/api/v1/edge/hosts/{}", other["id"]))
+            .put(
+                &common::fresh(
+                    &server,
+                    "PUT",
+                    &format!("/api/v1/edge/hosts/{}", other["id"]),
+                    bearer(&env.alice),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Content-Type", "application/json")
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org.to_string())
@@ -308,7 +317,16 @@ async fn default_host_does_not_lock_the_referential() {
             post_host(&server, &env.alice, org, json!({ "host": "192.168.1.16" })).await;
         assert_eq!(status, 201, "{body}");
         let res = server
-            .put(&format!("/api/v1/edge/hosts/{}", body["id"]))
+            .put(
+                &common::fresh(
+                    &server,
+                    "PUT",
+                    &format!("/api/v1/edge/hosts/{}", body["id"]),
+                    bearer(&env.alice),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Authorization", bearer(&env.alice))
             .add_header("X-Org-Id", org.to_string())
             .json(&json!({ "host": "192.168.1.17" }))

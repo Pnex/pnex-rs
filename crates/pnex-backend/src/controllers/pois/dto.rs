@@ -57,10 +57,19 @@ pub(super) struct DevicePlacementDto {
     id: i64,
     device_id: String,
     location_detail: Option<String>,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    revision: String,
+}
+
+impl DevicePlacementDto {
+    pub(super) fn revision(&self) -> &str {
+        &self.revision
+    }
 }
 
 pub(super) fn placement_dto(pl: &device_placements::Model) -> DevicePlacementDto {
     DevicePlacementDto {
+        revision: crate::services::item_revision::of(&(pl.pin_id, &pl.location_detail)),
         id: pl.id,
         device_id: pl.device_id.clone(),
         location_detail: pl.location_detail.clone(),
@@ -127,6 +136,14 @@ pub(super) struct PoiDto {
     created_at: String,
     #[schema(format = DateTime)]
     updated_at: String,
+    /// To send back as `expected_revision` to change it (api.md D1569).
+    revision: String,
+}
+
+impl PoiDto {
+    pub(super) fn revision(&self) -> &str {
+        &self.revision
+    }
 }
 
 pub(super) fn poi_dto(
@@ -136,6 +153,15 @@ pub(super) fn poi_dto(
     labels: Option<&TargetLabels>,
 ) -> PoiDto {
     PoiDto {
+        revision: crate::services::item_revision::of(&(
+            (p.latitude, p.longitude, &p.label, &p.emoji),
+            (
+                &p.location_detail,
+                &p.preview_kind,
+                &p.preview_id,
+                &p.metadata,
+            ),
+        )),
         id: p.id,
         key: p.key.clone(),
         // `map_pins.mode` only ever holds `geo` (V1).

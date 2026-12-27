@@ -332,16 +332,16 @@ pub(super) fn MediaDetail(
     let kind = kind_label(&asset);
 
     if sheet {
-        let id_for_rename = asset_id.clone();
+        let (id_for_rename, revision) = (asset_id.clone(), asset.revision.clone());
         return rsx! {
             EditorShell {
                 on_back: on_close,
                 title: asset.name.clone(),
                 on_rename: can_write
                     .then(|| Callback::new(move |name: String| {
-                        let id = id_for_rename.clone();
+                        let (id, revision) = (id_for_rename.clone(), revision.clone());
                         spawn(async move {
-                            match api::media::rename(&id, &name).await {
+                            match api::media::rename(&id, &revision, &name).await {
                                 Ok(_) => reload.with_mut(|r| *r += 1),
                                 Err(err) => toasts::error(err),
                             }

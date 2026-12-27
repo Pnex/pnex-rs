@@ -86,6 +86,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
 fn duration_of(org: &OrgContext) -> ScenarioDuration {
     let own = org.org.scenario_days.and_then(|d| u32::try_from(d).ok());
     ScenarioDuration {
+        revision: crate::services::item_revision::of(&own),
         days: own.unwrap_or(SCENARIO_DAYS as u32),
         org_days: own,
         editable: org.can("ontology.schema:write"),
@@ -116,19 +117,26 @@ async fn duration(org: OrgContext) -> Result<Response> {
     operation_id = "ontology_scenarios_duration_update",
     summary = "Set the scenario duration",
     description = "Sets how many days a new open scenario of the organization lives (1 to 365); `null` keeps the default of 31 days. A scenario already open keeps its date. Permission: ontology.schema:write.",
+    params(crate::services::item_revision::Expected),
     request_body = ScenarioDurationUpdate,
     responses(
         (status = 200, body = ScenarioDuration),
         (status = 400, description = "Invalid field (field → token)", body = crate::openapi::ErrorDetail),
-        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
 async fn set_duration(
     State(ctx): State<AppContext>,
     mut org: OrgContext,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(body): Json<ScenarioDurationUpdate>,
 ) -> Result<Response> {
+    let held = expected
+        .hold(&ctx.db, &format!("scenario-duration:{}", org.org.id))
+        .await?;
+    held.check(&duration_of(&org).revision)?;
     match scenarios::set_duration(&ctx.db, &org.org, body.days).await {
         Ok(updated) => {
             tracing::info!(org_id = updated.id, days = ?body.days, "scenario duration updated");

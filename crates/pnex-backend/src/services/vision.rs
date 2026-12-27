@@ -81,6 +81,12 @@ pub const VISION_TASK: &str = "detection";
 
 pub fn dto(m: &ml_models::Model) -> MlModel {
     MlModel {
+        revision: crate::services::item_revision::of(&(
+            &m.name,
+            &m.description,
+            m.asset_version,
+            spec_of(m),
+        )),
         id: m.id.to_string(),
         name: m.name.clone(),
         description: m.description.clone().unwrap_or_default(),

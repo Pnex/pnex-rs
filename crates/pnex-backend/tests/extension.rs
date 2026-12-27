@@ -91,6 +91,14 @@ async fn call(
     org: i64,
     body: Option<Value>,
 ) -> (u16, Value) {
+    let path = &common::fresh(
+        server,
+        method,
+        path,
+        format!("Bearer {token}"),
+        org.to_string(),
+    )
+    .await;
     let req = match method {
         "GET" => server.get(path),
         "POST" => server.post(path),
@@ -1673,7 +1681,10 @@ async fn a_personal_browser_runs_only_its_owners_missions() {
         assert_eq!((s, e["error"].as_str()), (403, Some("access-denied")), "{e}");
         let (s, _) = call(&server, "PATCH", &format!("/api/v1/extension/agents/{}", bob_agent.id), &env.alice, org, Some(share.clone())).await;
         assert_eq!(s, 403, "an admin does not share a colleague's browser");
-        let (s, _) = call(&server, "PATCH", &format!("/api/v1/extension/agents/{}", alice_agent.id), &env.bob, org, Some(json!({ "name": "x" }))).await;
+        // With the revision that Alice reads: Bob does not see her browser.
+        let hers = format!("/api/v1/extension/agents/{}", alice_agent.id);
+        let hers = common::fresh(&server, "PATCH", &hers, format!("Bearer {}", env.alice), org.to_string()).await;
+        let (s, _) = call(&server, "PATCH", &hers, &env.bob, org, Some(json!({ "name": "x" }))).await;
         assert_eq!(s, 403);
         let (s, _) = call(&server, "DELETE", &format!("/api/v1/devices/{}", alice_agent.id), &env.bob, org, None).await;
         assert_eq!(s, 403, "a member does not disconnect a colleague");

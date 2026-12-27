@@ -141,13 +141,14 @@ async fn create(
     operation_id = "ontology_outbox_consumers_update",
     summary = "Change the types an outbox consumer follows",
     description = "Replaces the object and link types the consumer follows and its write mapping (`write_back`, ontology.md D1069); its cursor stays. Members who may write the ontology; setting, changing or removing `write_back` also needs `connectors:use` (Admin).",
-    params(("key" = String, Path, description = "Consumer key")),
+    params(("key" = String, Path, description = "Consumer key"), crate::services::item_revision::Expected),
     request_body = OutboxConsumerInput,
     responses(
         (status = 200, body = OutboxConsumer),
         (status = 400, description = "`field-invalid` on `object_types`, `link_types` or `write_back.*`", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`: `write_back` needs `connectors:use`", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`outbox-consumer-not-found`", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "`outbox-consumer-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -155,11 +156,18 @@ async fn update(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(key): Path<String>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(input): Json<OutboxConsumerInput>,
 ) -> Result<Response> {
+    let held = expected
+        .hold(&ctx.db, &format!("outbox:{}:{key}", org.org.id))
+        .await?;
     // Setting, changing or removing a mapping decides what PneX writes to a tool.
     let had = match outbox::get(&ctx.db, org.org.id, &key).await {
-        Ok(c) => c.write_back,
+        Ok(c) => {
+            held.check(&c.revision)?;
+            c.write_back
+        }
         Err(e) => return outbox_error(e),
     };
     if had != input.write_back {

@@ -773,17 +773,19 @@ fn RebuildModal(
         spawn(async move {
             // 1. Screen — applied BEFORE the build if the choice changed (the
             // pins/reservations + the define depend on it). Failure = no build.
-            if let Some(b) = pinout_res
+            if let Some((b, revision)) = pinout_res
                 .value()
                 .read()
                 .as_ref()
                 .and_then(|r| r.as_ref().ok())
-                .and_then(|p| p.board.clone())
+                .and_then(|p| Some((p.board.clone()?, p.revision.clone())))
             {
                 let current = board_pinout::screen_state_kind(&b);
                 let effective = screen_pick().unwrap_or_else(|| current.clone());
                 if effective != current {
-                    if let Err(msg) = board_pinout::set_screen(device_pk, effective).await {
+                    if let Err(msg) =
+                        board_pinout::set_screen(device_pk, &revision, effective).await
+                    {
                         launching.set(false);
                         toasts::error(msg);
                         return;

@@ -648,6 +648,10 @@ pub const VOICE_ID_NOT_READY: &str = "voice-id-not-ready";
 pub const VOICE_ID_FAILED: &str = "voice-id-failed";
 /// Transcription search failed on OpenObserve.
 pub const MEDIA_TRANSCRIPTS_UNAVAILABLE: &str = "media-transcripts-unavailable";
+/// An update without the `expected_revision` of the item it changes (D1569).
+pub const ITEM_REVISION_REQUIRED: &str = "item-revision-required";
+/// An update on a stale `expected_revision`: someone changed the item since.
+pub const ITEM_VERSION_CONFLICT: &str = "item-version-conflict";
 /// Taxonomy not found (or not in the org).
 pub const TAXONOMY_NOT_FOUND: &str = "taxonomy-not-found";
 /// A taxonomy of the org already has this name.
@@ -2286,6 +2290,8 @@ pub const ALL: &[&str] = &[
     TAXONOMY_NOT_FOUND,
     TAXONOMY_NAME_TAKEN,
     TAXONOMY_VERSION_CONFLICT,
+    ITEM_REVISION_REQUIRED,
+    ITEM_VERSION_CONFLICT,
     EXTENSION_AGENT_NOT_FOUND,
     EXTENSION_MISSION_NOT_FOUND,
     EXTENSION_MISSION_VERSION_CONFLICT,

@@ -456,6 +456,8 @@ fn ConversationList(on_open: Callback<Uuid>, on_cleared: Callback<()>) -> Elemen
         async move { api::ai::conversations().await }
     });
     let mut renaming = use_signal(|| Option::<(Uuid, String)>::None);
+    // Revision of the conversation being renamed.
+    let mut renamed_from = use_signal(String::new);
     let mut to_delete = use_signal(|| Option::<Uuid>::None);
     let mut confirm_all = use_signal(|| false);
 
@@ -494,7 +496,13 @@ fn ConversationList(on_open: Callback<Uuid>, on_cleared: Callback<()>) -> Elemen
                     conv: conv.clone(),
                     editing: renaming().filter(|(id, _)| *id == conv.id).map(|(_, t)| t),
                     on_open,
-                    on_edit: move |(id, title): (Uuid, String)| renaming.set(Some((id, title))),
+                    on_edit: {
+                        let revision = conv.revision.clone();
+                        move |(id, title): (Uuid, String)| {
+                            renamed_from.set(revision.clone());
+                            renaming.set(Some((id, title)));
+                        }
+                    },
                     on_edit_input: move |text: String| {
                         renaming
                             .with_mut(|r| {
@@ -508,8 +516,9 @@ fn ConversationList(on_open: Callback<Uuid>, on_cleared: Callback<()>) -> Elemen
                             return;
                         };
                         renaming.set(None);
+                        let revision = renamed_from();
                         spawn(async move {
-                            if let Err(err) = api::ai::rename_conversation(id, title).await {
+                            if let Err(err) = api::ai::rename_conversation(id, &revision, title).await {
                                 toasts::error(err);
                             }
                             version += 1;

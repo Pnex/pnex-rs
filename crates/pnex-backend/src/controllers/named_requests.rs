@@ -791,7 +791,7 @@ fn collection_id(id: &str) -> Result<Uuid> {
     operation_id = "named_request_collections_update",
     summary = "Rename a collection of named requests",
     description = "Changes the name and the description of a collection of the org. Its requests keep their versions, so no flow changes (D1290). A pack's collection cannot change. Requires `named-requests:write`.",
-    params(("collection" = String, Path, description = "Collection id (UUID)", format = "uuid")),
+    params(("collection" = String, Path, description = "Collection id (UUID)", format = "uuid"), crate::services::item_revision::Expected),
     request_body = NamedRequestCollectionInput,
     responses(
         (status = 200, body = pnex_core::named_query::NamedRequestCollection),
@@ -806,9 +806,17 @@ async fn collections_update(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<String>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(input): Json<NamedRequestCollectionInput>,
 ) -> Result<Response> {
+    let held = expected
+        .hold(&ctx.db, &format!("request-collection:{id}"))
+        .await?;
     let id = collection_id(&id)?;
+    match collections::one(&ctx.db, org.org.id, id).await {
+        Ok(now) => held.check(&now.revision)?,
+        Err(e) => return collection_error(e),
+    }
     match collections::update(&ctx.db, org.org.id, id, &input).await {
         Ok(c) => format::json(c),
         Err(e) => collection_error(e),

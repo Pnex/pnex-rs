@@ -2354,13 +2354,14 @@ async fn create_link(
     operation_id = "ontology_links_update",
     summary = "Update a link's attributes",
     description = "Replaces the attributes of a link, open or closed, validated against its link type (a source added, a note corrected). Ends, type and validity do not change: close the link and create another. Not for `measures` bindings. On a `depicts` link only `main` may change (the object's main image, a picture of an open link): the server takes it from the object's other pictures. Attributes the caller may not read stay as stored. Journaled as `link.update` with the previous version. Needs a writer role.",
-    params(("id" = i64, Path, description = "Link id")),
+    params(("id" = i64, Path, description = "Link id"), crate::services::item_revision::Expected),
     request_body = pnex_core::ontology::api::LinkUpdate,
     responses(
         (status = 200, body = pnex_core::ontology::api::LinkView),
         (status = 400, description = "Invalid attribute (field → token)", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`ontology-write-forbidden`", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "`ontology-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -2368,10 +2369,16 @@ async fn update_link(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<i64>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(mut input): Json<LinkUpdate>,
 ) -> Result<Response> {
+    let held = expected.hold(&ctx.db, &format!("link:{id}")).await?;
     if let Err(e) = link_in_rows(&ctx, &org, id).await {
         return onto_error(e);
+    }
+    match links::revision(&ctx.db, org.org.id, id).await {
+        Ok(now) => held.check(&now)?,
+        Err(e) => return onto_error(e),
     }
     let r: onto::Result<_> = changes::deferred(async {
         let txn = ctx.db.begin().await?;
@@ -2699,12 +2706,13 @@ async fn take_pack_version(
     operation_id = "ontology_packs_settings_update",
     summary = "Set the org's values of a pack's settings",
     description = "Overrides settings an installed pack declares (thresholds, weights) in the org's own layer, kept across pack upgrades; `null` returns a setting to the pack's default. Pack functions read the values in force at the next deploy of their flow. Org owner or admin only.",
-    params(("key" = String, Path, description = "Pack key")),
+    params(("key" = String, Path, description = "Pack key"), crate::services::item_revision::Expected),
     request_body = pnex_core::ontology::api::PackSettingsInput,
     responses(
         (status = 200, body = pnex_core::ontology::api::PackView),
         (status = 400, description = "A key the pack does not declare, or a value of the wrong kind or out of bounds (`field-invalid`, `field-max-length`)", body = crate::openapi::ErrorDetail),
-        (status = 404, description = "`ontology-not-found` (unknown or not installed pack)", body = crate::openapi::ErrorDetail)
+        (status = 404, description = "`ontology-not-found` (unknown or not installed pack)", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -2712,8 +2720,16 @@ async fn update_pack_settings(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(key): Path<String>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(input): Json<pnex_core::ontology::api::PackSettingsInput>,
 ) -> Result<Response> {
+    let held = expected
+        .hold(&ctx.db, &format!("pack-settings:{}:{key}", org.org.id))
+        .await?;
+    match packs::revision(&ctx.db, org.org.id, &key).await {
+        Ok(now) => held.check(&now)?,
+        Err(e) => return onto_error(e),
+    }
     reply(packs::set_settings(&ctx.db, org.org.id, &key, &input).await)
 }
 

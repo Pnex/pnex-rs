@@ -481,7 +481,7 @@ fn WifiForm(
 #[component]
 fn HostForm(existing: Option<PnexHost>, on_close: Callback<()>, on_saved: Callback<()>) -> Element {
     let is_edit = existing.is_some();
-    let edit_id = existing.as_ref().map(|h| h.id);
+    let edited = existing.as_ref().map(|h| (h.id, h.revision.clone()));
     // New entry: prefilled with the page's host — behind the TLS edge it is
     // exactly what devices must reach over wss (same default as the wizard).
     let mut host = use_signal(|| {
@@ -501,12 +501,13 @@ fn HostForm(existing: Option<PnexHost>, on_close: Callback<()>, on_saved: Callba
             return;
         }
         busy.set(true);
+        let edited = edited.clone();
         spawn(async move {
             let input = pnex_core::PnexHostInput { host: host_value };
             // Editing = in-place PUT (id kept, rename possible, 409
             // if the targeted host exists elsewhere); creation = upsert POST.
-            let outcome = match edit_id {
-                Some(id) => api::hosts::update(id, input).await,
+            let outcome = match edited {
+                Some((id, revision)) => api::hosts::update(id, &revision, input).await,
                 None => api::hosts::create(input).await,
             };
             match outcome {

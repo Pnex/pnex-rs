@@ -263,6 +263,10 @@ fn ControlForm(
     on_saved: EventHandler<()>,
 ) -> Element {
     let editing_id = initial.as_ref().map(|c| c.id);
+    let revision = initial
+        .as_ref()
+        .map(|c| c.revision.clone())
+        .unwrap_or_default();
     let init = initial.clone();
     let spec0 = init
         .as_ref()
@@ -290,6 +294,7 @@ fn ControlForm(
     let submit = move |_| {
         let spec = spec.peek().clone();
         busy.set(true);
+        let revision = revision.clone();
         let key_v = key.peek().trim().to_string();
         let label_v = label.peek().trim().to_string();
         let saved = t!("controls-saved").to_string();
@@ -297,6 +302,7 @@ fn ControlForm(
             let res = match editing_id {
                 Some(id) => api::controls::update(
                     id,
+                    &revision,
                     UpdateUiControl {
                         key: Some(key_v),
                         label: Some(label_v),

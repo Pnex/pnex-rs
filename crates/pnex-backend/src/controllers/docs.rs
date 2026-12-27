@@ -111,6 +111,7 @@ fn heads() -> sea_orm::Select<docs::Entity> {
 
 fn summary(d: &DocHead) -> DocSummary {
     DocSummary {
+        revision: crate::services::item_revision::of(&d.title),
         id: d.id,
         title: d.title.clone(),
         created_at: d.created_at.to_rfc3339(),
@@ -585,12 +586,13 @@ async fn link_mentions(
     operation_id = "docs_rename",
     summary = "Rename a page",
     description = "Sets the title of a page. Owner, admin or member.",
-    params(("id" = String, Path, format = "uuid", description = "Page id")),
+    params(("id" = String, Path, format = "uuid", description = "Page id"), crate::services::item_revision::Expected),
     request_body = pnex_core::pages::PatchDoc,
     responses(
         (status = 200, body = pnex_core::pages::DocSummary),
         (status = 400, description = "`field-invalid`: `title` (`required`, `max_length:<n>`)", body = crate::openapi::ErrorDetail),
-        (status = 404, body = crate::openapi::ErrorDetail)
+        (status = 404, body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`item-version-conflict`: changed since it was read", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -598,9 +600,12 @@ async fn rename(
     State(ctx): State<AppContext>,
     org: OrgContext,
     Path(id): Path<Uuid>,
+    Query(expected): Query<crate::services::item_revision::Expected>,
     Json(input): Json<PatchDoc>,
 ) -> Result<Response> {
+    let held = expected.hold(&ctx.db, &format!("doc:{id}")).await?;
     let d = find_doc(&ctx.db, org.org.id, org.auth.user.id, id).await?;
+    held.check(&summary(&d).revision)?;
     let title = match checked_text("title", &input.title, MAX_TITLE_CHARS) {
         Ok(t) => t,
         Err(resp) => return Ok(*resp),

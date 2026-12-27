@@ -52,10 +52,14 @@ pub async fn create(params: CreateUiControl) -> Result<UiControl, ApiError> {
 }
 
 /// `PATCH /api/v1/controls/{id}`.
-pub async fn update(id: Uuid, params: UpdateUiControl) -> Result<UiControl, ApiError> {
+pub async fn update(
+    id: Uuid,
+    revision: &str,
+    params: UpdateUiControl,
+) -> Result<UiControl, ApiError> {
     client::request(
         reqwest::Method::PATCH,
-        &format!("/api/v1/controls/{id}"),
+        &client::expecting(&format!("/api/v1/controls/{id}"), revision),
         Some(serde_json::to_value(params).unwrap_or_default()),
     )
     .await

@@ -292,7 +292,7 @@ fn RenameAgent(agent: BrowserAgent, on_close: Callback<()>, on_saved: Callback<(
         agent.mine && (agent.common || crate::state::access::can("extension:share"));
     let mut busy = use_signal(|| false);
     let save = move |_| {
-        let id = agent.id;
+        let (id, revision) = (agent.id, agent.revision.clone());
         let patch = BrowserAgentPatch {
             name: Some(name()),
             mode: Some(mode()),
@@ -300,7 +300,7 @@ fn RenameAgent(agent: BrowserAgent, on_close: Callback<()>, on_saved: Callback<(
         };
         busy.set(true);
         spawn(async move {
-            let res = api::extension::update_agent(id, &patch).await;
+            let res = api::extension::update_agent(id, &revision, &patch).await;
             busy.set(false);
             match res {
                 Ok(_) => on_saved.call(()),

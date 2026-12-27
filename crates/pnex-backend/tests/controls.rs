@@ -139,7 +139,16 @@ async fn list_links_keep_the_label_filter() {
             )
             .await;
             let res = server
-                .put(&format!("/api/v1/resources/control/{id}/labels"))
+                .put(
+                    &common::fresh(
+                        &server,
+                        "PUT",
+                        &format!("/api/v1/resources/control/{id}/labels"),
+                        format!("Bearer {}", env.alice),
+                        org.to_string(),
+                    )
+                    .await,
+                )
                 .add_header("Content-Type", "application/json")
                 .add_header("Authorization", format!("Bearer {}", env.alice))
                 .add_header("X-Org-Id", org.to_string())
@@ -261,7 +270,16 @@ async fn crud_key_uniqueness_and_validation() {
 
         // Patch: label + kind change.
         let patched = server
-            .patch(&format!("/api/v1/controls/{id}"))
+            .patch(
+                &common::fresh(
+                    &server,
+                    "PATCH",
+                    &format!("/api/v1/controls/{id}"),
+                    format!("Bearer {}", env.alice),
+                    org.to_string(),
+                )
+                .await,
+            )
             .add_header("Authorization", format!("Bearer {}", env.alice))
             .add_header("X-Org-Id", org.to_string())
             .json(&serde_json::json!({"label": "Room light", "spec": {"kind": "slider"}}))

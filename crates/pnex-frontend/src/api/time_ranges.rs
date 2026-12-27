@@ -72,10 +72,14 @@ pub async fn get(id: &str) -> Result<TimeRange, ApiError> {
 }
 
 /// `PATCH /api/v1/time-ranges/{id}` — absent fields kept, empty cleared.
-pub async fn update(id: &str, input: &TimeRangeInput) -> Result<TimeRange, ApiError> {
+pub async fn update(
+    id: &str,
+    revision: &str,
+    input: &TimeRangeInput,
+) -> Result<TimeRange, ApiError> {
     client::request(
         reqwest::Method::PATCH,
-        &format!("/api/v1/time-ranges/{id}"),
+        &client::expecting(&format!("/api/v1/time-ranges/{id}"), revision),
         Some(serde_json::to_value(input).unwrap_or_default()),
     )
     .await

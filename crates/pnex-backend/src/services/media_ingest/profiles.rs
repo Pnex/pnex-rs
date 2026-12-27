@@ -40,6 +40,21 @@ fn invalid(field: &'static str, token: impl Into<String>) -> ProfileError {
 
 pub fn view(r: &asr_profiles::Model) -> AsrProfile {
     AsrProfile {
+        revision: crate::services::item_revision::of(&(
+            (
+                &r.name,
+                r.asr_model_id,
+                r.vad_model_id,
+                r.diarization_model_id,
+            ),
+            (
+                r.diarization_embedding_model_id,
+                &r.language,
+                r.beam,
+                r.word_timestamps,
+            ),
+            (r.is_default, r.fallback_asr_model_id, r.cluster_threshold),
+        )),
         id: r.id.to_string(),
         name: r.name.clone(),
         asr_model_id: r.asr_model_id.to_string(),

@@ -38,6 +38,9 @@ pub struct DevicePlacement {
     pub device_id: String,
     /// Fine location within the site ("Rack 3 — Aisle B").
     pub location_detail: Option<String>,
+    /// To send back to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 /// The POI (primary object of the map — D35).
@@ -62,6 +65,9 @@ pub struct Poi {
     pub links: Vec<VizLink>,
     pub created_at: String,
     pub updated_at: String,
+    /// To send back to change it (api.md D1569).
+    #[serde(default)]
+    pub revision: String,
 }
 
 /// Live GPS position of a device (D38 — last known, source
@@ -187,10 +193,14 @@ pub async fn poi_detail(id: &str) -> Result<Poi, ApiError> {
 
 /// `PATCH /api/v1/pois/{id}` — edit/move (`null` clears: emoji,
 /// location_detail; 1 PATCH on pointer-up, D34).
-pub async fn update_poi(id: &str, body: serde_json::Value) -> Result<Poi, ApiError> {
+pub async fn update_poi(
+    id: &str,
+    revision: &str,
+    body: serde_json::Value,
+) -> Result<Poi, ApiError> {
     client::request(
         reqwest::Method::PATCH,
-        &format!("/api/v1/pois/{id}"),
+        &client::expecting(&format!("/api/v1/pois/{id}"), revision),
         Some(body),
     )
     .await
@@ -221,11 +231,12 @@ pub async fn attach_poi_device(
 /// [`delete_poi_placement`] (D43 amendment, 2026-09-13).
 pub async fn update_poi_placement(
     placement_id: i64,
+    revision: &str,
     body: serde_json::Value,
 ) -> Result<DevicePlacement, ApiError> {
     client::request(
         reqwest::Method::PATCH,
-        &format!("/api/v1/pois/placements/{placement_id}"),
+        &client::expecting(&format!("/api/v1/pois/placements/{placement_id}"), revision),
         Some(body),
     )
     .await

@@ -16,7 +16,7 @@ pub(super) fn CollectionForm(
     on_close: EventHandler<()>,
     on_saved: EventHandler<NamedRequestCollection>,
 ) -> Element {
-    let id = initial.as_ref().map(|c| c.id.clone());
+    let read = initial.as_ref().map(|c| (c.id.clone(), c.revision.clone()));
     let mut name = use_signal(|| initial.as_ref().map(|c| c.name.clone()).unwrap_or_default());
     let mut description = use_signal(|| {
         initial
@@ -26,17 +26,23 @@ pub(super) fn CollectionForm(
     });
     let mut busy = use_signal(|| false);
     let mut error = use_signal(|| None::<String>);
-    let editing = id.is_some();
+    let editing = read.is_some();
     let submit = move |_| {
         let input = NamedRequestCollectionInput {
             name: name.peek().trim().to_string(),
             description: description.peek().trim().to_string(),
         };
-        let id = id.clone();
+        let read = read.clone();
         busy.set(true);
         error.set(None);
         spawn(async move {
-            match api::named_requests::save_collection(id.as_deref(), &input).await {
+            match api::named_requests::save_collection(
+                read.as_ref()
+                    .map(|(id, revision)| (id.as_str(), revision.as_str())),
+                &input,
+            )
+            .await
+            {
                 Ok(c) => on_saved.call(c),
                 Err(e) => error.set(Some(localize(&e))),
             }

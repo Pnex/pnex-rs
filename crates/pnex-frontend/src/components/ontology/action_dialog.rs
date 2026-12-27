@@ -533,6 +533,7 @@ mod tests {
 
     fn link(from: ObjectRef, to: ObjectRef, closed: bool) -> LinkView {
         LinkView {
+            revision: String::new(),
             id: 0,
             link_type: "l".into(),
             source: from,
