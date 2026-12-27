@@ -10442,3 +10442,5 @@ refs-kind-prompt = Prompt
 refs-kind-agent = Agent
 refs-kind-device = Device
 refs-kind-function = Function
+pack-gate-missing = This page comes with the { $pack } pack. Install it to use the page.
+pack-gate-open = Open packs

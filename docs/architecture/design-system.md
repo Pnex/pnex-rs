@@ -587,6 +587,10 @@ Choix de Shan (2026-12-27), page par page :
 | Studio de visites | nouveau pack visites, à créer |
 | Firmware custom | socle, aucun pack |
 
+Choix de Shan (2026-12-27) : le front tient la clé du pack de chaque page. Le composant `components/pack_gate.rs` (`PackGate`) lit la liste des packs de l'org (`ontology_packs_list`). Si le pack existe sans être installé, il montre l'état vide. Si la liste est illisible ou si le serveur n'offre pas le pack, la page s'affiche. Un nouveau pack porte les types d'ontologie de son métier, jamais une simple bascule de page.
+
+État : Terminaux MT5 est livré, derrière `trading_accounts`. Le détail d'un terminal n'est pas gardé.
+
 ## 8. Coquille d'éditeur (`EditorShell`)
 
 `EditorShell` (`components/editor_shell/`) porte le chrome des éditeurs plein écran. Chaque éditeur garde sa page, son état (`EditorCx`) et son canevas. Utilisateurs actuels : flows, tableaux de bord, visites, espace d'un dossier, compétences d'agent, studio de pipelines, studio de sites web, fonctions, firmware personnalisé, agents, environnements d'agent.
@@ -781,6 +785,6 @@ Dioxus 0.8.0-alpha.4 panique quand un `if` disparaît dans le même rendu où de
 - Choix de Shan : une caméra-appareil apparaîtrait aussi comme source dans « Flux », et « Caméras » garderait seulement la configuration du matériel (lié à D223).
 - Panic de placement Dioxus (§9) : quand une version de Dioxus contient la PR #6201, retirez le `div` `contents` de `ListLayout`, puis relancez la suite e2e. Le panic vu à l'ouverture d'un flow sur dev.pnex.io n'est pas tracé : vérifiez-le après cette montée de version.
 - D1565 : un appareil renommé n'est plus cité par les documents qui gardent son ancien identifiant. Le panneau ne les montre pas.
-- D1566 : aucun pack ne porte une page aujourd'hui. Il faut décider où une page déclare son pack, et ce que contiennent les quatre nouveaux packs (types d'ontologie, ou seulement l'accès à la page), avant de coder. MT5 avec `trading_accounts` peut venir en premier.
+- D1566 : écrire les packs thermodynamique, vision, voix et visites. Lister d'abord ce que ces pages écrivent déjà, puis proposer leurs types à Shan avant de coder.
 - Noms proches dans le menu, à trancher par Shan : Sites et Sites web. Agents, Agents navigateur et Appareils et agents. Règles et Règles de détection. Modèles et Décisions de modèles. Scanner et Étiquettes QR mènent au même geste.
 - Choix de Shan : une liste empilée sur téléphone (un bloc par ligne) au lieu d'une table, si la règle 8 ne suffit pas sur un écran.

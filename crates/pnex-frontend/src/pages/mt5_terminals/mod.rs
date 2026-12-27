@@ -55,6 +55,13 @@ pub(crate) fn PresenceDot(presence: Presence) -> Element {
 
 #[component]
 pub fn Mt5Terminals() -> Element {
+    rsx! {
+        crate::components::pack_gate::PackGate { pack: "trading_accounts", Mt5TerminalList {} }
+    }
+}
+
+#[component]
+fn Mt5TerminalList() -> Element {
     let mut reload = use_signal(|| 0u32);
     let mut adding = use_signal(|| false);
     let page = use_signal(|| 0i64);
