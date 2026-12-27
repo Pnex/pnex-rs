@@ -461,7 +461,7 @@ Shan a tranché ces décisions le 2026-12-27.
 | D1528 | La surface du script est `EXPOSED`. `EXCLUDED` reste inaccessible, et `REDACTED` masque chaque réponse interne. |
 | D1529 | Chaque appel interne est journalisé, et la trace revient avec la sortie du script. |
 | D1530 | La table d'exposition marque les opérations qui rendent un contenu externe. Une écriture se fait tout de suite, sauf après une telle lecture : elle devient alors une proposition, une par écriture. La règle vaut pour un script, pas pour les suivants (choix de Shan) : un client qui lit un mail puis écrit garde son rythme. |
-| D1531 | Acceptée, à coder : l'assistant intégré utilise le même `search` et le même `execute`. Ses outils écrits à la main deviennent des opérations du spec. |
+| D1531 | Abandonnée le 2026-12-27, après mesure (`docs/journal/assistant-scripts-bench-2026-12-27.md`) : l'assistant intégré garde ses outils. Avec le modèle le plus fort, les deux côtés se valent. Avec les trois autres, les outils répondent mieux. |
 | D1532 | `search` cherche dans le texte des signatures (nom, résumé, description), sans script. |
 | D1533 | Le Code Mode remplace D1156 (`?set=`), `?tags=` et la liste d'un outil par opération, sans période de transition. |
 
@@ -484,5 +484,4 @@ Une URL de connecteur avec un ancien `?set=` ou `?tags=` marche encore : le serv
 
 ### 8.7 Reste à faire
 
-1. D1531, l'assistant intégré. Faire l'inventaire de ses outils (`services/ai/*_tools.rs`) : opération du spec équivalente, ou route à créer. Exemples sans route probable : `validate_flow_graph`, `search_knowledge`, `describe_node_types`. L'assistant et les agents n'ont pas de jeton HTTP à rejouer : ce point est à concevoir d'abord. La mesure est faite (`docs/journal/assistant-scripts-bench-2026-12-27.md`) : les deux côtés se valent avec le modèle le plus fort, et les outils actuels répondent mieux avec les trois autres. Shan décide de coder ou d'abandonner D1531.
-2. Donner à chaque ligne de trace le lien de l'objet dans l'UI. Aujourd'hui, elle donne son id.
+1. Donner à chaque ligne de trace le lien de l'objet dans l'UI. Aujourd'hui, elle donne son id.
