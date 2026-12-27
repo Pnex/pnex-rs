@@ -143,8 +143,88 @@ jobs:
       # The media tests return early without it, and pass without checking anything.
       - name: ffmpeg
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      # One red binary must not hide the verdict of the ones after it.
+      - run: cargo test --workspace --exclude pnex-recorder --no-fail-fast
+      # They drive the real binaries, built by the step above.
+      - name: Tests that need a binary
+        env:
+          PNEX_CLI: ${{ github.workspace }}/target/debug/pnex
+          PNEX_WORKER_BIN: ${{ github.workspace }}/target/debug/pnex-pipeline-worker
+          PNEX_SERVER_BIN: ${{ github.workspace }}/target/debug/pnex-server
+          PNEX_S3_ACCESS_KEY: rustfsadmin
+          PNEX_S3_SECRET_KEY: rustfsadmin
+        # The skipped test reads files that only a developer has (OP1_FC_DIR).
+        run: |
+          cargo build -p pnex-cli -p pnex-pipeline-worker -p pnex-backend --bins
+          cargo test -p pnex-backend --no-fail-fast --test manifests_cli --test dataset_sync --test server_kill -- --ignored --skip all_of_the_france_competences_partners
+      - name: Disk left
+        if: always()
+        run: df -h /
+
+  connectors:
+    name: connectors (real servers)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:18-3.6-alpine
+        env:
+          POSTGRES_USER: pnex
+          POSTGRES_PASSWORD: pnex
+          POSTGRES_DB: pnex_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pnex -d pnex_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      # Valkey is mandatory (device liveness, D108).
+      valkey:
+        image: valkey/valkey:9-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      # Object storage of every stored byte (config/test.yaml: bucket
+      # pnex-test, created below).
+      rustfs:
+        image: rustfs/rustfs:1.0.0-rc.2
+        env:
+          RUSTFS_ACCESS_KEY: rustfsadmin
+          RUSTFS_SECRET_KEY: rustfsadmin
+        ports:
+          - 9000:9000
+    env:
+      TEST_DATABASE_URL: postgres://pnex:pnex@localhost:5432/pnex_test
+      PNEX_TEST_APP_VALKEY_URL: redis://localhost:6379/0
+      # Without it the Valkey-backed tests return early and pass without checking anything.
+      PNEX_TEST_VALKEY_URL: redis://localhost:6379/0
+      CARGO_PROFILE_DEV_STRIP: symbols
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Create the test bucket
+        env:
+          AWS_ACCESS_KEY_ID: rustfsadmin
+          AWS_SECRET_ACCESS_KEY: rustfsadmin
+          AWS_DEFAULT_REGION: us-east-1
+        run: |
+          timeout 120 bash -c "until aws --endpoint-url http://localhost:9000 s3 ls >/dev/null 2>&1; do sleep 1; done"
+          aws --endpoint-url http://localhost:9000 s3api create-bucket --bucket pnex-test
       # Real servers of the verified connectors (connector-catalog.md §3.5): their tests
-      # return early without the token.
+      # return early without the token. Beside the workspace build they filled the runner.
       - name: Connector servers
         run: |
           docker compose -f connectors/gotify/compose.yaml up -d
@@ -169,20 +249,7 @@ jobs:
           echo "PNEX_LIVE_BASEROW=$(bash connectors/baserow/seed.sh | tail -1)" >> "$GITHUB_ENV"
           docker compose -f connectors/openproject/compose.yaml up -d
           echo "PNEX_LIVE_OPENPROJECT=$(bash connectors/openproject/seed.sh | tail -1)" >> "$GITHUB_ENV"
-      # One red binary must not hide the verdict of the ones after it.
-      - run: cargo test --workspace --exclude pnex-recorder --no-fail-fast
-      # They drive the real binaries, built by the step above.
-      - name: Tests that need a binary
-        env:
-          PNEX_CLI: ${{ github.workspace }}/target/debug/pnex
-          PNEX_WORKER_BIN: ${{ github.workspace }}/target/debug/pnex-pipeline-worker
-          PNEX_SERVER_BIN: ${{ github.workspace }}/target/debug/pnex-server
-          PNEX_S3_ACCESS_KEY: rustfsadmin
-          PNEX_S3_SECRET_KEY: rustfsadmin
-        # The skipped test reads files that only a developer has (OP1_FC_DIR).
-        run: |
-          cargo build -p pnex-cli -p pnex-pipeline-worker -p pnex-backend --bins
-          cargo test -p pnex-backend --no-fail-fast --test manifests_cli --test dataset_sync --test server_kill -- --ignored --skip all_of_the_france_competences_partners
+      - run: cargo test -p pnex-backend --test named_requests -- _of_the_catalogue_plays_a_real_server
       - name: Disk left
         if: always()
         run: df -h /
