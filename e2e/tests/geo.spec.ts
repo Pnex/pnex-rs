@@ -222,9 +222,31 @@ test.describe('geo providers', { tag: '@geo' }, () => {
       await app.clearToasts();
     }
 
-    // Map: address search → « + POI » → form prefilled with the address.
+    // Map: route between two addresses, drawn, then erased with the panel.
     const map = new MapPage(app);
     await map.open();
+    const routeButton = app.page.getByRole('button', { name: app.t('map-route'), exact: true });
+    await routeButton.click();
+    for (const [field, address] of [
+      ['map-route-from', 'place bellecour lyon'],
+      ['map-route-to', 'gare de lyon part-dieu'],
+    ] as const) {
+      const box = app.page.getByRole('searchbox', { name: app.t(field) });
+      await box.fill(address);
+      await app.page.getByRole('button', { name: /Lyon/ }).first().click();
+      await expect(box).toHaveValue(/Lyon/);
+    }
+    await expect(app.page.getByTestId('map-route-result')).toHaveText(/^\d+ km · \d+ min$/);
+    const drawn = () =>
+      app.page.evaluate(
+        () => (document.getElementById('pnex-map-host') as any)._pnexTracks?.tracks?.[0]?.segments[0].length ?? 0,
+      );
+    expect(await drawn()).toBeGreaterThan(10);
+    await capture('map-route', { caption: 'A route between two addresses' });
+    await routeButton.click();
+    await expect.poll(drawn).toBe(0);
+
+    // Address search → « + POI » → form prefilled with the address.
     const search = app.page.getByRole('searchbox', { name: app.t('geo-search-placeholder') });
     await search.fill('place bellecour lyon');
     await search.press('Enter');

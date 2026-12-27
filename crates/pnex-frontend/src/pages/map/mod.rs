@@ -118,6 +118,7 @@ pub fn Map() -> Element {
             deep_link_done.set(true);
         }
     });
+    let mut route_open = use_signal(|| false);
     // "Add" mode: the next map click opens the form.
     let mut add_mode = use_signal(|| false);
     // Coords captured by the map click (creation form open).
@@ -428,7 +429,21 @@ pub fn Map() -> Element {
                     if !sidebar_open() {
                         MapPanelToggle { onclick: move |_| sidebar_open.set(true) }
                     }
-                    AddressSearch { pending_add, suggested }
+                    button {
+                        r#type: "button",
+                        class: crate::components::ui::BTN_FAB_LIGHT,
+                        title: t!("map-route"),
+                        aria_label: t!("map-route"),
+                        "aria-pressed": route_open(),
+                        onclick: move |_| route_open.toggle(),
+                        icons::Itinerary { class: "h-5 w-5" }
+                    }
+                    if !route_open() {
+                        AddressSearch { pending_add, suggested }
+                    }
+                }
+                if route_open() {
+                    RoutePanel {}
                 }
                 // Points status pill (top centre): spinner while loading,
                 // amber while failing (retried automatically).
@@ -500,6 +515,7 @@ pub fn Map() -> Element {
 mod detail;
 mod filters;
 mod form;
+mod route;
 mod search;
 mod sites;
 
@@ -509,6 +525,7 @@ use crate::components::gerbe::Gerbe;
 use detail::PoiDetail;
 use filters::{current_filters, handle_click, redraw_with, PoiRow};
 use form::PoiFormModal;
+use route::RoutePanel;
 use search::AddressSearch;
 // ───────────────────── attached media viewer (modal) ─────────────────────
 

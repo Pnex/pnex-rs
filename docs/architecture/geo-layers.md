@@ -140,7 +140,7 @@ Un fond de carte est l'exception. Sa clé est une clé navigateur, présente dan
 
 Le bouton « Tester » fait un vrai appel sans cache et rend la latence. Pour un fond, il vérifie `version: 8` du style. Pour un géocodeur, il fait un géocodage inverse connu. Pour un routeur, il calcule une route connue.
 
-Sur `/map`, la barre de recherche géocode une adresse. La création d'un site propose l'adresse du point par géocodage inverse. La route est disponible par l'API et le MCP, pas encore dessinée sur la carte.
+Sur `/map`, la barre de recherche géocode une adresse. La création d'un site propose l'adresse du point par géocodage inverse. Le bouton « Itinéraire » dessine la route entre deux adresses, avec sa distance et sa durée. Rien n'est gardé. La route est aussi disponible par l'API et le MCP.
 
 ### 3.5 Globe 3D et relief
 
@@ -305,7 +305,7 @@ Chaque licence doit être vérifiée dans `deny.toml` avant l'ajout.
 - `pnex-deploy` : poser `CREATE EXTENSION postgis` dans `postInitApplicationSQL` avant de déployer. Sur une base existante, un superuser crée l'extension une fois. Non vérifié depuis ce dépôt.
 - Image commune PostGIS et pgvector (`doc-search.md`) : à valider ensemble.
 - Fournisseurs : adaptateurs Pelias, OSRM et `generic-http`. Routes `autocomplete` et `isochrone`. Fond par gabarit de tuiles ou archive PMTiles. Contrôles de L28 au-delà de `version: 8`.
-- Itinéraire dessiné sur la carte. Colonne adresse à l'import (géocodage par lots).
+- Colonne adresse à l'import (géocodage par lots).
 - Nœud de flow `geo_route` avec son `NodeDoc`, et outils de l'assistant, par le même service.
 - Mode `proxied` d'un fond (le backend relaie style et tuiles).
 - Webview Android : tuiles cross-origin par `addProtocol` et le pont Rust.

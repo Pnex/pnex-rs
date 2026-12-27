@@ -1038,7 +1038,8 @@ Autres écarts fiche ↔ app :
   (média `fs`), `compose.app.yaml:34` ; côté pnex-deploy, `install.sh`
   (l. 63, 378) et `compose.yaml` (l. 65-66). Le site décrit `fs` comme « en
   cours de retrait » en attendant.
-- **Statut** : ouvert.
+- **Statut** : corrigé le 2026-12-27. L'itinéraire se dessine sur la carte (`geo-layers.md` §3.4). Le
+  serveur ne connaît que S3 depuis la 0.3. L'installeur de `pnex-deploy` suit enfin (voir O111).
 
 ### O49 — Relecture des tutos sur la nouvelle UI
 
@@ -1647,7 +1648,11 @@ pagination, types, verbes, langue) sont traités par les lots H1–H5 de
 - **À faire sur dev.pnex.io** : la liste de `media.md` §7 (vieux
   fichier, deux voix enrôlées, vraie vidéo + détecteur, flux à rétention,
   sous-titres plateforme).
-- **Statut** : ⏳ à vérifier.
+- **Vérifié le 2026-12-27** dans l'org de démo de dev.pnex.io : la transcription d'un appel (93 mots
+  horodatés), la séparation de deux locuteurs, et la détection sur deux vraies vidéos MP4 (59 et 28 images
+  gardées).
+- **Statut** : ouvert en partie. Restent la reconnaissance de deux voix enrôlées, un flux à rétention et les
+  sous-titres d'une plateforme.
 
 ## 2026-10-18 — premier cas d'usage réel : ontologie politique × médias (org 3)
 
@@ -1736,7 +1741,8 @@ dev.pnex.io, par la CLI et l'API (projet `pnex-france-overview`,
   pluralisme), chaque chiffre ouvrable à sa source.
 - **MCP** : l'utilisateur doit s'authentifier (`/mcp`) ; la découverte OAuth
   répond bien côté serveur.
-- **Statut** : ⏳ ouvert.
+- **Statut** : fermé le 2026-12-27. L'org 3 n'existe plus sur dev.pnex.io. Les idées de collecte en direct
+  et de temps d'antenne restent dans `media.md` §7.
 
 ## 2026-10-18 — agents navigateur : fin du lot, points à trancher
 
@@ -2106,7 +2112,11 @@ Croissance du nombre d'opérations, lue dans l'historique git du spec :
   - La feuille de route MCP du 2026-08-22 met la découverte progressive en priorité, sans
     standard à cette date.
 - **Correction proposée** : un Code Mode côté serveur, `api.md` §8 (D1526–D1533).
-- **Statut** : ouvert. La première étape est la mesure de pnex-sales (`api.md` §8.7).
+- **Mesure du 2026-12-27** : dans les trois sessions enregistrées de pnex-sales qui appellent PNeX, les
+  réponses de PNeX font 4 à 10 % du volume lu par les outils (35 à 89 Ko par session). La plus grosse réponse
+  est `ontology_link_types_list`, 38 Ko. Ces sessions chargent les définitions d'outils à la demande. Elles
+  ne montrent donc pas le coût d'un client qui charge toute la liste (340 Ko).
+- **Statut** : en cours. Shan choisit le Code Mode le 2026-12-27 (`api.md` §8).
 
 ### O106 — HistData : minutes en avance d'une heure en mars et fin octobre depuis 2019
 
@@ -2182,3 +2192,32 @@ Croissance du nombre d'opérations, lue dans l'historique git du spec :
 - **Statut** : corrigé. Les 9 998 copies sont retirées le 2026-12-27, avec l'accord de Shan. Toutes étaient
   identiques à la ligne gardée. La Table a 184 734 886 lignes, sans doublon. L'ancienne version reste
   lisible 90 jours.
+
+## 2026-12-27 — Relecture des constats encore ouverts
+
+Chaque constat ouvert est relu dans le code et sur dev.pnex.io. État des restes de la section
+« 2026-10-13 (soir) » :
+
+- **O54** : corrigé. La recherche globale lit le contenu des documents et des pages (`global_search.rs`).
+- **O56** : corrigé. Whisper et Canary ne donnent pas l'heure des mots. PNeX répartit maintenant les mots sur
+  la parole détectée, dans tous les cas et plus seulement dans la garde de langue. Les mots reçoivent donc un
+  locuteur. `word_timestamps` est lu à l'écriture du texte.
+- **O99** : les deux anciennes Tables existent toujours dans l'org 4. Elles attendent la comparaison avec la
+  copie locale (O106).
+
+### O111 — L'installeur choisit un stockage que le serveur ne connaît plus
+
+- **Constat** : sans option, `install.sh` de `pnex-deploy` pose `PNEX_STORAGE=fs` et laisse
+  `PNEX_S3_ENDPOINT` vide. Depuis la 0.3, le serveur range chaque fichier dans S3 seul.
+- **Effet** : une installation neuve démarre, mais chaque build de firmware et chaque envoi de média échoue
+  (« S3: endpoint required »). Lu dans le code, pas reproduit sur une installation.
+- **Statut** : corrigé (`pnex-deploy` 6d126de). S3 est le seul choix. Une ancienne installation `fs`
+  s'arrête avec un message et demande `--force`. Essayé à blanc, pas sur une vraie machine.
+
+### O112 — Une vidéo muette annonce un audio illisible
+
+- **Constat** : dans l'org de démo, la transcription d'une vidéo de surveillance finit en
+  `media-analysis-capture-failed`, « L'audio du fichier n'a pas pu être lu ». Le fichier n'a aucune piste
+  audio.
+- **Statut** : corrigé. Le message dit les deux causes possibles. La fiche de l'assistant dit de lancer
+  seulement la détection.

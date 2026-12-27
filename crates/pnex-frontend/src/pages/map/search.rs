@@ -12,6 +12,27 @@ pub(super) fn AddressSearch(
     pending_add: Signal<Option<(f64, f64)>>,
     suggested: Signal<Option<pnex_core::geo::GeocodeResult>>,
 ) -> Element {
+    rsx! {
+        AddressBox {
+            label: t!("geo-search-placeholder").to_string(),
+            on_pick: move |h: pnex_core::geo::GeocodeResult| fly_to_hit(&h),
+            on_add: move |h: pnex_core::geo::GeocodeResult| {
+                fly_to_hit(&h);
+                suggested.set(Some(h.clone()));
+                pending_add.set(Some((h.lat, h.lon)));
+            },
+        }
+    }
+}
+
+/// Address field with its results. Without `on_add` it holds a choice: the
+/// picked address stays written in the field.
+#[component]
+pub(super) fn AddressBox(
+    label: String,
+    on_pick: EventHandler<pnex_core::geo::GeocodeResult>,
+    on_add: Option<EventHandler<pnex_core::geo::GeocodeResult>>,
+) -> Element {
     const DEBOUNCE_MS: u64 = 300;
     const MIN_CHARS: usize = 3;
 
@@ -53,8 +74,8 @@ pub(super) fn AddressSearch(
             input {
                 r#type: "search",
                 class: "{INPUT} w-full",
-                placeholder: t!("geo-search-placeholder"),
-                aria_label: t!("geo-search-placeholder"),
+                placeholder: "{label}",
+                aria_label: "{label}",
                 value: "{query}",
                 oninput: move |e| {
                     let value = e.value();
@@ -90,14 +111,16 @@ pub(super) fn AddressSearch(
                             hit,
                             on_pick: move |h: pnex_core::geo::GeocodeResult| {
                                 searched.set(false);
-                                fly_to_hit(&h);
+                                if on_add.is_none() {
+                                    query.set(h.label.clone());
+                                }
+                                on_pick.call(h);
                             },
-                            on_add: move |h: pnex_core::geo::GeocodeResult| {
-                                searched.set(false);
-                                fly_to_hit(&h);
-                                suggested.set(Some(h.clone()));
-                                pending_add.set(Some((h.lat, h.lon)));
-                            },
+                            on_add: on_add
+                                .map(|add| EventHandler::new(move |h: pnex_core::geo::GeocodeResult| {
+                                    searched.set(false);
+                                    add.call(h);
+                                })),
                         }
                     }
                 }
@@ -110,7 +133,7 @@ pub(super) fn AddressSearch(
 fn AddressHit(
     hit: pnex_core::geo::GeocodeResult,
     on_pick: EventHandler<pnex_core::geo::GeocodeResult>,
-    on_add: EventHandler<pnex_core::geo::GeocodeResult>,
+    on_add: Option<EventHandler<pnex_core::geo::GeocodeResult>>,
 ) -> Element {
     let for_add = hit.clone();
     let for_pick = hit.clone();
@@ -122,11 +145,13 @@ fn AddressHit(
                 onclick: move |_| on_pick.call(for_pick.clone()),
                 {hit.label.clone()}
             }
-            button {
-                r#type: "button",
-                class: "shrink-0 px-2 py-1 text-xs text-signal-700 border border-signal-200 rounded-lg hover:bg-signal-50",
-                onclick: move |_| on_add.call(for_add.clone()),
-                {t!("geo-search-add-poi")}
+            if let Some(on_add) = on_add {
+                button {
+                    r#type: "button",
+                    class: "shrink-0 px-2 py-1 text-xs text-signal-700 border border-signal-200 rounded-lg hover:bg-signal-50",
+                    onclick: move |_| on_add.call(for_add.clone()),
+                    {t!("geo-search-add-poi")}
+                }
             }
         }
     }
