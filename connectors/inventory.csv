@@ -1150,7 +1150,7 @@ Openmic Ai,activepieces,,,,,,,,,,,absent
 OpenObserve,,official,https://github.com/openobserve/openobserve/releases/download/v1.2.0/openapi.json,1/1,554,533,4,answer:not_json=5 body:file=2 body:form=6 body:on_get=2 body:other=6,basic + header key + query key,,openobserve/openobserve,generated
 openpolicy.local,apis.guru,apis.guru,https://api.apis.guru/v2/specs/openpolicy.local/0.28.0/openapi.yaml,1/1,16,12,0,body:other=4,undeclared,,,generated
 OpenProject,,official,https://community.openproject.org/api/v3/spec.json,1/1,350,348,60,answer:not_json=2,basic (user apikey),,openproject/openproject,verified
-OpenSearch,,official,https://github.com/opensearch-project/opensearch-api-specification/releases/download/main-latest/opensearch-openapi.yaml,1/1,804,775,0,answer:not_json=15 body:on_get=14,undeclared,,opensearchproject/opensearch,generated
+OpenSearch,,official,https://github.com/opensearch-project/opensearch-api-specification/releases/download/main-latest/opensearch-openapi.yaml,1/1,804,775,0,answer:not_json=15 body:on_get=14,basic,,opensearchproject/opensearch,verified
 openstates.org,apis.guru,apis.guru,https://api.apis.guru/v2/specs/openstates.org/2021.11.12/openapi.yaml,1/1,12,12,0,,undeclared,,,generated
 openstf.io,apis.guru,apis.guru,https://api.apis.guru/v2/specs/openstf.io/2.3.0/swagger.yaml,1/1,10,10,0,,header key,,,generated
 opensuse.org,apis.guru,apis.guru,https://api.apis.guru/v2/specs/opensuse.org/obs/2.10.50/openapi.yaml,1/1,81,19,0,answer:not_json=44 body:other=12 path=6,basic,,,generated

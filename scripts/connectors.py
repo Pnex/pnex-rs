@@ -148,6 +148,9 @@ def sonarqube(url: str) -> dict:
 # A service that describes its API elsewhere than in one OpenAPI document.
 BUILT = {DEPENDENCY_TRACK: dependency_track, SONARQUBE: sonarqube}
 
+OPENSEARCH = ("https://github.com/opensearch-project/opensearch-api-specification/releases/"
+              "download/main-latest/opensearch-openapi.yaml")
+
 # The title of the folders, and how a machine signs in, where the document says nothing or
 # puts a person's way first.
 SIGN_IN = {
@@ -158,6 +161,8 @@ SIGN_IN = {
     # A database token goes as `Authorization: Token <key>`: the secret holds both words.
     "https://api.baserow.io/api/schema.json":
         ("Baserow", {"type": "apiKey", "in": "header", "name": "Authorization"}),
+    # The security plugin signs a person in, through `basic`.
+    OPENSEARCH: ("OpenSearch", {"type": "http", "scheme": "basic"}),
     # An API user and its token, as `user:token`.
     "https://raw.githubusercontent.com/knadh/listmonk/master/docs/static/docs/swagger/collections.yaml":
         ("listmonk", {"type": "http", "scheme": "basic"}),
@@ -174,6 +179,9 @@ READS = {
     QDRANT: {"scroll_points": {"records": "/result/points", "paging": {
         "paging": "cursor", "cursor_pointer": "/result/next_page_offset",
         "cursor_param": "offset", "size_param": "limit", "page_size": 10}}},
+    # The hits of a search: the spec gives `from` and `size`, not where the list is.
+    OPENSEARCH: {"search.2": {"records": "/hits/hits", "paging": {
+        "paging": "offset", "page_param": "from", "size_param": "size", "page_size": 10}}},
     # Its server pages every list with `limit` and `offset`, the spec says nothing of it.
     "https://www.metabase.com/docs/latest/api.json": {"get-api-user": {"records": "/data",
         "paging": {"paging": "offset", "page_param": "offset", "size_param": "limit",

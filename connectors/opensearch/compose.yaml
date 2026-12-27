@@ -1,0 +1,14 @@
+# The real server behind the `opensearch` checks (connector-catalog.md §3.5). Throwaway data.
+name: pnex-connector-opensearch
+services:
+  server:
+    image: opensearchproject/opensearch@sha256:e4376b22e50c281676aba06a35eefcb28c6481d956ac751c71f2a4551eb4a108
+    ports: ["127.0.0.1:18116:9200"]
+    environment:
+      discovery.type: single-node
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+      OPENSEARCH_INITIAL_ADMIN_PASSWORD: pnex-Check-2026!
+      # Sign-in stays on, plain HTTP: the checks need a refused secret, not a certificate.
+      plugins.security.ssl.http.enabled: "false"
+      # A full disk of the host would make the index read-only.
+      cluster.routing.allocation.disk.threshold_enabled: "false"

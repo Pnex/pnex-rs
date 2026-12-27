@@ -1895,6 +1895,66 @@ async fn the_qdrant_of_the_catalogue_plays_a_real_server() {
     .await;
 }
 
+/// `user:password` in `PNEX_LIVE_OPENSEARCH`; without it, skipped. Its search pages by
+/// `from` and `size`, declared by the selection (D1564).
+#[tokio::test]
+#[serial]
+async fn the_opensearch_of_the_catalogue_plays_a_real_server() {
+    let Ok(secret) = std::env::var("PNEX_LIVE_OPENSEARCH") else {
+        eprintln!("skipped: PNEX_LIVE_OPENSEARCH holds what connectors/opensearch/seed.sh prints");
+        return;
+    };
+    let (user, password) = secret.split_once(':').expect("user:password");
+    let (user, password) = (user.to_owned(), password.to_owned());
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api-services/opensearch",
+                json!({"host": "127.0.0.1", "username": user}),
+            )
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point_as(&api, 18116, &user, password).await;
+
+        // 1 and 2: the documents of the seed, three a page, each once.
+        let paged = json!({"params": {"index": "items", "size": 3, "pages": 100}});
+        let (s, r) = api.test("api.opensearch.search_2", paged.clone()).await;
+        assert_eq!((s, &r["truncated"]), (200, &json!(false)), "{r}");
+        let rows = r["rows"].as_array().unwrap_or_else(|| panic!("{r}"));
+        let mut got: Vec<&str> = rows.iter().map(|h| h["_id"].as_str().unwrap()).collect();
+        let all = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(all >= 12 && got.len() == all, "{r}");
+
+        // 3: a write is read back.
+        let n = i64::from(std::process::id());
+        let made = json!({"params": {"index": "items", "body": {"n": n}}, "confirm": true});
+        let (s, r) = api.test("api.opensearch.index_0", made).await;
+        assert_eq!((s, &r["status"]), (200, &json!(201)), "{r}");
+        let one = json!({"params": {"index": "items", "id": r["rows"][0]["_id"]}});
+        let (_, back) = api.test("api.opensearch.get_0", one).await;
+        assert_eq!(back["rows"][0]["_source"]["n"], json!(n), "{back}");
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point_as(&api, 18116, &user, "wrong".into()).await;
+        let (s, r) = api.test("api.opensearch.search_2", paged).await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
 /// `account:token` in `PNEX_LIVE_CHATWOOT`; without it, skipped. Contacts come 15 a page.
 #[tokio::test]
 #[serial]
