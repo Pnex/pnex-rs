@@ -50,6 +50,9 @@ fn onto_error(e: OntologyError) -> ToolError {
         args,
     };
     match e {
+        OntologyError::Invalid { field, .. } if field == "within" => {
+            "invalid within: it takes the id (UUID) of one object, never a type or a name — leave `within` out to search everywhere".into()
+        }
         OntologyError::Invalid { field, token } => {
             format!("invalid {field}: {token} — fix this field and retry").into()
         }
@@ -363,7 +366,20 @@ pub async fn aggregate_objects(
     let hide = redaction(deps).await?;
     let r = onto::aggregate::run(deps.db, deps.org_id, &req, hide)
         .await
-        .map_err(onto_error)?;
+        .map_err(|e| {
+            let shape = match &e {
+                OntologyError::Invalid { field, .. } if field.starts_with("metrics") => {
+                    r#" — at least one metric: {"key": "n", "op": "count"} counts the objects; sum, avg, min, max and count_distinct also take a "property""#
+                }
+                OntologyError::Invalid { field, .. } if field.starts_with("group_by") => {
+                    r#" — each is {"property": "status"} or {"hops": [{"link_type": "employs", "direction": "in"}]}, never both"#
+                }
+                _ => "",
+            };
+            let mut e = onto_error(e);
+            e.message.push_str(shape);
+            e
+        })?;
     outcome(serde_json::to_value(r).unwrap_or_default())
 }
 
@@ -755,7 +771,7 @@ pub(super) fn tools() -> Vec<ToolDef> {
             spec: ToolSpec {
                 name: "query_ontology",
                 description: "Declarative ontology query: start set (type_key, object_set = key of an object set of the organization, ids, text in titles, property filters {key, op: eq|ne|lt|lte|gt|gte|contains|exists, value} (a link type as key: eq|ne|in an object id, exists|missing, either direction), label 'name' or 'name:value', within = descendants of an object) then up to 4 traversals [{link_type, direction: out (source to target)|in}]: the rows are the objects at the end of the last link, never the start set, so find an object by name without traverse; resolve_identity: true also takes, at the start and at each traversal, the other records of the same real entity (same_as links), rows with the same `identity` being one entity: use it to say everything known of a person or a company; evaluated as_of an RFC 3339 instant (default now); latest = series properties whose last value is joined; order_by = one property key as a plain string (title when absent), descending: true for highest first; offset to page. At most 50 rows. Read-only.",
-                input_schema: serde_json::from_str(r#"{"type":"object","properties":{"query":{"type":"object","properties":{"type_key":{"type":"string"},"object_set":{"type":"string"},"ids":{"type":"array","items":{"type":"string"}},"text":{"type":"string"},"filters":{"type":"array","items":{"type":"object","properties":{"key":{"type":"string"},"op":{"type":"string"},"value":{}},"required":["key","op"]}},"label":{"type":"string"},"within":{"type":"string"},"traverse":{"type":"array","items":{"type":"object","properties":{"link_type":{"type":"string"},"direction":{"type":"string"}},"required":["link_type"]}},"as_of":{"type":"string"},"resolve_identity":{"type":"boolean"},"latest":{"type":"array","items":{"type":"string"}},"order_by":{"type":"string"},"descending":{"type":"boolean"},"limit":{"type":"integer"},"offset":{"type":"integer"}}}},"required":["query"]}"#).expect("static schema"),
+                input_schema: serde_json::from_str(r#"{"type":"object","properties":{"query":{"type":"object","properties":{"type_key":{"type":"string"},"object_set":{"type":"string"},"ids":{"type":"array","items":{"type":"string"}},"text":{"type":"string"},"filters":{"type":"array","items":{"type":"object","properties":{"key":{"type":"string"},"op":{"type":"string"},"value":{}},"required":["key","op"]}},"label":{"type":"string"},"within":{"type":"string","description":"Id (UUID) of the containing object, never a type; leave out otherwise"},"traverse":{"type":"array","items":{"type":"object","properties":{"link_type":{"type":"string"},"direction":{"type":"string"}},"required":["link_type"]}},"as_of":{"type":"string"},"resolve_identity":{"type":"boolean"},"latest":{"type":"array","items":{"type":"string"}},"order_by":{"type":"string"},"descending":{"type":"boolean"},"limit":{"type":"integer"},"offset":{"type":"integer"}}}},"required":["query"]}"#).expect("static schema"),
             },
             summary: |v| {
             let n = shown(&v["count"]);
@@ -770,7 +786,7 @@ pub(super) fn tools() -> Vec<ToolDef> {
             spec: ToolSpec {
                 name: "aggregate_objects",
                 description: "Numbers over the objects of an ontology query, without reading them one by one. metrics: {key, op: count|count_distinct|sum|avg|min|max, property, weight (with sum: a number property as a percentage, an object without it is left out), where: {key, op, value}} or a ratio {key, ratio: [a, b], percent}. group_by, two at most: {property}, {property, bucket: day|week|month|quarter|year} or {hops: [{link_type, direction}]}, two hops at most. Filters accept $today-30 and $today+7. A money property answers by_currency: never add currencies. An object linked to two targets counts in both groups. Refused on what the user may not read.",
-                input_schema: serde_json::from_str(r#"{"type":"object","properties":{"query":{"type":"object"},"group_by":{"type":"array"},"metrics":{"type":"array"},"limit":{"type":"integer"}},"required":["metrics"]}"#).expect("static schema"),
+                input_schema: serde_json::from_str(r#"{"type":"object","properties":{"query":{"type":"object"},"group_by":{"type":"array","maxItems":2,"items":{"type":"object","properties":{"property":{"type":"string"},"bucket":{"type":"string","enum":["day","week","month","quarter","year"]},"hops":{"type":"array","items":{"type":"object","properties":{"link_type":{"type":"string"},"direction":{"type":"string","enum":["out","in"]}},"required":["link_type"]}}}}},"metrics":{"type":"array","minItems":1,"description":"To count: [{\"key\": \"n\", \"op\": \"count\"}]","items":{"type":"object","properties":{"key":{"type":"string","description":"Name you give to the number"},"op":{"type":"string","enum":["count","count_distinct","sum","avg","min","max"]},"property":{"type":"string"},"weight":{"type":"string"},"where":{"type":"object"},"ratio":{"type":"array","items":{"type":"string"}},"percent":{"type":"boolean"}},"required":["key"]}},"limit":{"type":"integer"}},"required":["metrics"]}"#).expect("static schema"),
             },
             summary: |v| {
             let n = v["groups"].as_array().map_or(0, Vec::len).to_string();

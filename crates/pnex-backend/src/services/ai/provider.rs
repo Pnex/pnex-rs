@@ -681,8 +681,13 @@ async fn openai_chat(
             let (Some(name), Some(arguments)) = (function.name, function.arguments) else {
                 continue;
             };
-            let arguments: Value = serde_json::from_str(&arguments)
-                .map_err(|e| AiError::Deserialize(format!("unreadable tool arguments: {e}")))?;
+            let Ok(arguments) = serde_json::from_str(&arguments) else {
+                // Left in the text, as some servers do: the loop asks for the call
+                // again. None of the turn runs, its order would be lost.
+                turn.text = Some(format!("<tool_call>{name} {arguments}</tool_call>"));
+                turn.tool_calls.clear();
+                break;
+            };
             turn.tool_calls.push(ToolCall {
                 id,
                 name,

@@ -950,6 +950,41 @@ async fn an_empty_answer_is_asked_again() {
     .await;
 }
 
+/// A tool call cut in the middle of its JSON does not end the turn: it is asked again.
+#[tokio::test]
+#[serial]
+async fn a_malformed_tool_call_is_asked_again() {
+    with_app_ai(true, true, |server, env, _ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        reset_mock();
+        let args = serde_json::json!({"expression": "x * 2"});
+        let mut cut = reply_tool_call("t0", "validate_calc_expression", args.clone());
+        cut["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"] =
+            "{\"expression\": \"x".into();
+        push_reply(MockReply::Ok(cut));
+        push_reply(MockReply::Ok(reply_tool_call(
+            "t1",
+            "validate_calc_expression",
+            args,
+        )));
+        push_reply(MockReply::Ok(reply_text("It is valid.")));
+
+        let resp = chat_send(&server, &env.alice, org, "is x * 2 valid?").await;
+        assert_eq!(resp.status_code(), 200, "{}", resp.text());
+        let body = resp.json::<serde_json::Value>();
+        assert_eq!(body["answer"], "It is valid.", "{body}");
+        assert_eq!(
+            body["tool_trace"].as_array().map(Vec::len),
+            Some(1),
+            "{body}"
+        );
+        assert!(mock_requests()[1]
+            .to_string()
+            .contains("was not valid JSON"));
+    })
+    .await;
+}
+
 // ─────────────────────── Conversations (D145) ───────────────────────
 
 /// Adds bob to `org` with `role` (bob logs in once first: JIT user).
@@ -1986,9 +2021,15 @@ async fn assistant_works_the_ontology_through_the_ui_services() {
             ("create_object", serde_json::json!({"type_key": "pump", "title": "x", "properties": {"serial": "1"}})),
             ("query_ontology", serde_json::json!({"query": {}})),
             ("aggregate_objects", serde_json::json!({"query": {"type_key": "pump"}, "metrics": [{"key": "n", "op": "count"}]})),
+            ("aggregate_objects", serde_json::json!({"query": {"type_key": "pump"}, "metrics": []})),
+            ("query_ontology", serde_json::json!({"query": {"type_key": "pump", "within": "pump"}})),
         ])
         .await;
         assert_eq!(trace[2]["ok"], true, "a viewer reads numbers: {trace:?}");
+        let shape = trace[3]["summary"].as_str().unwrap();
+        assert!(shape.contains(r#""op": "count""#), "the refusal shows a metric: {shape}");
+        let within = trace[4]["summary"].as_str().unwrap();
+        assert!(within.contains("leave `within` out"), "{within}");
         assert_eq!(trace[0]["code"], pnex_core::err_codes::ACCESS_DENIED, "{trace:?}");
         assert_eq!(trace[1]["ok"], true, "a viewer reads");
     })
