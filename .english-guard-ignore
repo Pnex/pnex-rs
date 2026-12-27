@@ -21,3 +21,4 @@ crates/pnex-frontend/src/pages/showcase.rs # documented verbatim exception
 crates/pnex-core/src/fold.rs   # accent folding table
 scripts/english_guard.py       # detector data
 .vale/styles/FR/*              # French prose linter rules: French patterns and notes on purpose
+crates/pnex-backend/tests/assistant_bench.rs  # questions a French user asks (bench data)
