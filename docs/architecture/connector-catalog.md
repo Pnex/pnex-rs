@@ -339,7 +339,7 @@ Tableau de migration, première vague. Chaque service couvre une difficulté dif
 | OpenSearch | officielle | 804 | 96 % | `basic` du greffon de sécurité, pagination `from` et `size` de la recherche déclarée (D1564), écriture puis relecture, mauvais secret | — | `verified` |
 | Zulip | officielle | 167 | 47 % | Corps de formulaire | D1285 | `absent` |
 
-Seconde vague, avec une spécification et une image : STAC. L'inventaire donne leurs mesures. Airflow 3 attend un mode de connexion : il n'a pas de clé fixe, un client échange un mot de passe contre un jeton de 24 h (`/auth/token`). Choix de Shan, 2026-12-27 : Airflow attend.
+La seconde vague est finie. STAC reste `generated` : son pack vient d'un catalogue public, sans connexion ni écriture, et il pagine par un lien `next` dans la réponse. Les contrôles 3 et 4 ne s'appliquent pas. Choix de Shan, 2026-12-27 : STAC attend. Airflow 3 attend un mode de connexion : il n'a pas de clé fixe, un client échange un mot de passe contre un jeton de 24 h (`/auth/token`). Choix de Shan, 2026-12-27 : Airflow attend.
 
 ## 7. Reste à faire
 
