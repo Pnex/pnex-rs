@@ -580,14 +580,12 @@ Choix de Shan (2026-12-27), page par page :
 
 | Page | Pack qui la porte |
 |---|---|
-| Terminaux MT5 | `trading_accounts` (existe) |
-| Mélanges fluides | nouveau pack thermodynamique, à créer |
-| Vision Lab | nouveau pack vision, à créer |
-| Empreintes vocales | nouveau pack voix, à créer |
-| Studio de visites | nouveau pack visites, à créer |
-| Firmware custom | socle, aucun pack |
+| Terminaux MT5 | `trading_accounts` |
+| Mélanges fluides, Vision Lab, Empreintes vocales, Studio de visites, Firmware custom | socle, aucun pack |
 
-Choix de Shan (2026-12-27) : le front tient la clé du pack de chaque page. Le composant `components/pack_gate.rs` (`PackGate`) lit la liste des packs de l'org (`ontology_packs_list`). Si le pack existe sans être installé, il montre l'état vide. Si la liste est illisible ou si le serveur n'offre pas le pack, la page s'affiche. Un nouveau pack porte les types d'ontologie de son métier, jamais une simple bascule de page.
+Les quatre pages du socle gardent leurs données dans leurs propres tables, pas dans l'ontologie. Un pack pour elles dupliquerait ces données ou forcerait une réécriture, sans gain (Shan, 2026-12-28). Si une de ces pages passe un jour sur l'ontologie, son pack arrive avec elle.
+
+Choix de Shan (2026-12-27) : le front tient la clé du pack de chaque page. Le composant `components/pack_gate.rs` (`PackGate`) lit la liste des packs de l'org (`ontology_packs_list`). Si le pack existe sans être installé, il montre l'état vide. Si la liste est illisible ou si le serveur n'offre pas le pack, la page s'affiche.
 
 État : Terminaux MT5 est livré, derrière `trading_accounts`. Le détail d'un terminal n'est pas gardé.
 
@@ -785,6 +783,5 @@ Dioxus 0.8.0-alpha.4 panique quand un `if` disparaît dans le même rendu où de
 - Choix de Shan : une caméra-appareil apparaîtrait aussi comme source dans « Flux », et « Caméras » garderait seulement la configuration du matériel (lié à D223).
 - Panic de placement Dioxus (§9) : quand une version de Dioxus contient la PR #6201, retirez le `div` `contents` de `ListLayout`, puis relancez la suite e2e. Le panic vu à l'ouverture d'un flow sur dev.pnex.io n'est pas tracé : vérifiez-le après cette montée de version.
 - D1565 : un appareil renommé n'est plus cité par les documents qui gardent son ancien identifiant. Le panneau ne les montre pas.
-- D1566 : écrire les packs thermodynamique, vision, voix et visites. Lister d'abord ce que ces pages écrivent déjà, puis proposer leurs types à Shan avant de coder.
 - Noms proches dans le menu, à trancher par Shan : Sites et Sites web. Agents, Agents navigateur et Appareils et agents. Règles et Règles de détection. Modèles et Décisions de modèles. Scanner et Étiquettes QR mènent au même geste.
 - Choix de Shan : une liste empilée sur téléphone (un bloc par ligne) au lieu d'une table, si la règle 8 ne suffit pas sur un écran.
