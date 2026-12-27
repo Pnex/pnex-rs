@@ -1,7 +1,7 @@
 //! References of a thing (design-system.md D1565): what it uses and what uses it, each
 //! kind shown only to who may read it.
 
-use pnex_core::references::{names_device, Reference, ReferenceDirection, ReferenceKind};
+use pnex_core::references::{cites, Reference, ReferenceDirection, ReferenceKind};
 use sea_orm::{ConnectionTrait, DatabaseBackend, DbErr, QueryResult, Statement};
 use serde_json::Value;
 
@@ -83,7 +83,7 @@ pub async fn of_device(
 
     let used_by = ReferenceDirection::UsedBy;
     // A document cites the device by its slug: `position` keeps the rows to parse few, then
-    // `names_device` reads only the `device_id` keys.
+    // `cites` reads only the `device_id` keys.
     let cited = async |kind, permission: &str, sql: &str, out: &mut Vec<Reference>| {
         if !(reader.can)(permission) {
             return Ok::<(), DbErr>(());
@@ -95,7 +95,7 @@ pub async fn of_device(
         for r in rows(sql, values).await? {
             let doc: Option<Value> = r.try_get("", "doc")?;
             let attached: bool = r.try_get("", "attached")?;
-            if attached || doc.is_some_and(|d| names_device(&d, &slug)) {
+            if attached || doc.is_some_and(|d| cites(&d, "device_id", &slug)) {
                 out.push(reference(used_by, kind, &r)?);
             }
         }
@@ -190,6 +190,111 @@ pub async fn of_device(
             let id: String = r.try_get("", "id")?;
             if !hidden.contains(&id) {
                 out.push(reference(used_by, ReferenceKind::Object, &r)?);
+            }
+        }
+    }
+    out.sort();
+    Ok(out)
+}
+
+/// The references of an agent: its environment, LLM provider, skills, prompts and validator,
+/// then the deployed flows that run it and the agents it validates for. Sorted like
+/// [`of_device`].
+pub async fn of_agent(
+    db: &impl ConnectionTrait,
+    org: i64,
+    agent: &pnex_core::agents::Agent,
+    reader: &Reader<'_>,
+) -> Result<Vec<Reference>, DbErr> {
+    use ReferenceDirection::{UsedBy, Uses};
+    let spec = &agent.spec;
+    let mut out = Vec::new();
+    let mut add = async |direction, kind, permission: &str, sql: &str, ids: Vec<String>| {
+        if ids.is_empty() || !(reader.can)(permission) {
+            return Ok::<(), DbErr>(());
+        }
+        for r in db
+            .query_all_raw(stmt(sql, vec![org.into(), ids.into()]))
+            .await?
+        {
+            out.push(reference(direction, kind, &r)?);
+        }
+        Ok(())
+    };
+    let named = |table: &str, extra: &str| {
+        format!(
+            "SELECT id::text AS id, name FROM {table} \
+             WHERE org_id = $1 AND id::text = ANY($2){extra}"
+        )
+    };
+    add(
+        Uses,
+        ReferenceKind::Environment,
+        "environments:read",
+        &named("environments", ""),
+        spec.environment_id.iter().cloned().collect(),
+    )
+    .await?;
+    add(
+        Uses,
+        ReferenceKind::LlmProvider,
+        "ai.providers:read",
+        &named("llm_providers", ""),
+        spec.provider_id.iter().cloned().collect(),
+    )
+    .await?;
+    add(
+        Uses,
+        ReferenceKind::Skill,
+        "instructions:read",
+        &named("ai_instructions", " AND kind = 'skill'"),
+        spec.skills.iter().map(|p| p.skill_id.clone()).collect(),
+    )
+    .await?;
+    add(
+        Uses,
+        ReferenceKind::Prompt,
+        "instructions:read",
+        &named("ai_instructions", " AND kind = 'prompt'"),
+        spec.prompts.iter().map(|p| p.prompt_id.clone()).collect(),
+    )
+    .await?;
+    add(
+        Uses,
+        ReferenceKind::Agent,
+        "agents:read",
+        &named("agents", ""),
+        spec.validator_id.iter().cloned().collect(),
+    )
+    .await?;
+    // `ids` is only the agent here: the agents whose validator it is.
+    add(
+        UsedBy,
+        ReferenceKind::Agent,
+        "agents:read",
+        "SELECT id::text AS id, name FROM agents \
+         WHERE org_id = $1 AND spec->>'validator_id' = ANY($2)",
+        vec![agent.id.clone()],
+    )
+    .await?;
+
+    if (reader.can)("flows:read") {
+        for r in db
+            .query_all_raw(stmt(
+                &format!(
+                    "SELECT f.id::text AS id, f.name, v.graph AS doc FROM flows f \
+                     JOIN flow_versions v ON v.id = f.deployed_version_id \
+                     WHERE f.org_id = $1 AND f.status = '{}' \
+                       AND position($2 in v.graph::text) > 0",
+                    pnex_core::FLOW_STATUS_DEPLOYED
+                ),
+                vec![org.into(), agent.id.clone().into()],
+            ))
+            .await?
+        {
+            let doc: Value = r.try_get("", "doc")?;
+            if cites(&doc, "agent_id", &agent.id) {
+                out.push(reference(UsedBy, ReferenceKind::Flow, &r)?);
             }
         }
     }

@@ -337,6 +337,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("agents_tools", Access::Org("agents:read")),
     ("agents_get", Access::Org("agents:read")),
     ("agents_versions", Access::Org("agents:read")),
+    ("agents_references_list", Access::Org("agents:read")),
     ("agents_create", Access::Org("agents:write")),
     ("agents_update", Access::Org("agents:write")),
     ("agents_delete", Access::Org("agents:delete")),

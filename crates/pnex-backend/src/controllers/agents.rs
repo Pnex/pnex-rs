@@ -26,6 +26,7 @@ pub fn routes() -> Routes {
         .add("/agents/{id}/versions", get(versions))
         .add("/agents/{id}/runs", post(start_run))
         .add("/agents/{id}/readiness", get(readiness))
+        .add("/agents/{id}/references", get(references))
         .add("/agents/{id}/validator/rearm", post(rearm))
 }
 
@@ -33,7 +34,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
     #[openapi(
         paths(
-            list, tools, create, one, update, remove, versions, start_run, readiness, rearm
+            list, tools, create, one, update, remove, versions, start_run, readiness, rearm,
+            references
         ),
         components(schemas(
             Agent,
@@ -246,6 +248,48 @@ async fn one(
         Ok(a) => format::json(a),
         Err(e) => agent_error(e),
     }
+}
+
+/// `GET /api/v1/agents/{id}/references` (design-system.md D1565)
+#[utoipa::path(
+    get,
+    path = "/api/v1/agents/{id}/references",
+    tag = "agents",
+    operation_id = "agents_references_list",
+    summary = "List the references of an agent",
+    description = "What the agent uses (environment, LLM provider, skills, prompts, validator agent) and what uses it (deployed flows that run it, agents it validates for), uses first, then by kind and name, paginated (`limit`/`offset`). A kind the caller may not read is left out. Requires `agents:read`.",
+    params(("id" = String, Path, format = "uuid", description = "Agent id (UUID)"), PageQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<pnex_core::references::Reference>),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`agent-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn references(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+    Query(q): Query<PageQuery>,
+) -> Result<Response> {
+    let agent = match agents::get(&ctx.db, org.org.id, id).await {
+        Ok(a) => a,
+        Err(e) => return agent_error(e),
+    };
+    let can = |p: &str| org.can(p);
+    let reader = crate::services::references::Reader {
+        user_id: org.auth.user.id,
+        can: &can,
+    };
+    let all = crate::services::references::of_agent(&ctx.db, org.org.id, &agent, &reader)
+        .await
+        .map_err(|_| Error::InternalServerError)?;
+    pagination::paged(
+        &format!("/api/v1/agents/{id}/references"),
+        &[],
+        PageParams::from(q.limit.as_deref(), q.offset.as_deref()),
+        all,
+    )
 }
 
 /// `PUT /api/v1/agents/{id}`

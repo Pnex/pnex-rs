@@ -9,6 +9,8 @@ use crate::api;
 use crate::api::error::ApiError;
 use crate::components::editor_shell::{ConflictDialog, EditorShell, EditorStatus, StatusTone};
 use crate::components::icons;
+use crate::components::references::ReferencesPanel;
+use crate::components::side_drawer::SideDrawer;
 use crate::components::ui::{BTN_PRIMARY_SM, BTN_SECONDARY_SM, FIELD_LABEL, INPUT};
 use crate::components::versions_drawer::{VersionRow, VersionsDrawer};
 use crate::state::access;
@@ -288,6 +290,7 @@ pub(super) enum Panel {
     Repo(usize),
     Service(usize),
     History,
+    References,
 }
 
 #[component]
@@ -494,6 +497,16 @@ pub(super) fn AgentEditor(agent_id: String, on_back: Callback<()>) -> Element {
                     icons::History { class: "h-4 w-4" }
                     {t!("agents-edit-history")}
                 }
+                button {
+                    class: BTN_SECONDARY_SM,
+                    aria_pressed: panel() == Some(Panel::References),
+                    onclick: move |_| {
+                        let next = Some(Panel::References).filter(|p| *panel.peek() != Some(*p));
+                        panel.set(next);
+                    },
+                    icons::Link { class: "h-4 w-4" }
+                    {t!("refs-title")}
+                }
                 if can_write {
                     button {
                         class: BTN_PRIMARY_SM,
@@ -658,6 +671,13 @@ pub(super) fn AgentEditor(agent_id: String, on_back: Callback<()>) -> Element {
                             save(v.spec.clone(), false);
                         }
                     },
+                }
+            },
+            Some(Panel::References) => rsx! {
+                SideDrawer { title: t!("refs-title").to_string(), on_close: move |_| panel.set(None),
+                    div { class: "p-4",
+                        ReferencesPanel { path: format!("/api/v1/agents/{agent_id}/references") }
+                    }
                 }
             },
             None => rsx! {},

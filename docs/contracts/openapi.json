@@ -37180,7 +37180,12 @@
           "annotation_layer",
           "map_pin",
           "stream",
-          "object"
+          "object",
+          "environment",
+          "llm_provider",
+          "skill",
+          "prompt",
+          "agent"
         ],
         "type": "string"
       },
@@ -49134,6 +49139,104 @@
           }
         ],
         "summary": "Say what a run of an agent needs",
+        "tags": [
+          "agents"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/agents/{id}/references": {
+      "get": {
+        "description": "What the agent uses (environment, LLM provider, skills, prompts, validator agent) and what uses it (deployed flows that run it, agents it validates for), uses first, then by kind and name, paginated (`limit`/`offset`). A kind the caller may not read is left out. Requires `agents:read`.",
+        "operationId": "agents_references_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Agent id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_Reference"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `agents:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`agent-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the references of an agent",
         "tags": [
           "agents"
         ],

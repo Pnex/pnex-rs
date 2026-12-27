@@ -21,6 +21,11 @@ fn kind_label(kind: ReferenceKind) -> String {
         ReferenceKind::MapPin => t!("refs-kind-map-pin"),
         ReferenceKind::Stream => t!("refs-kind-stream"),
         ReferenceKind::Object => t!("refs-kind-object"),
+        ReferenceKind::Environment => t!("refs-kind-environment"),
+        ReferenceKind::LlmProvider => t!("refs-kind-llm-provider"),
+        ReferenceKind::Skill => t!("refs-kind-skill"),
+        ReferenceKind::Prompt => t!("refs-kind-prompt"),
+        ReferenceKind::Agent => t!("refs-kind-agent"),
     }
     .to_string()
 }
@@ -41,6 +46,13 @@ fn route(r: &Reference) -> Route {
         ReferenceKind::MapPin => Route::Map {},
         ReferenceKind::Stream => Route::Streams {},
         ReferenceKind::Object => Route::OntologyObject { id },
+        ReferenceKind::Environment => Route::AgentTooling {
+            tab: "environments".into(),
+        },
+        ReferenceKind::LlmProvider => Route::OrgsCurrent {},
+        ReferenceKind::Skill => Route::Skills { id },
+        ReferenceKind::Prompt => Route::Prompts { id },
+        ReferenceKind::Agent => Route::HostedAgents {},
     }
 }
 

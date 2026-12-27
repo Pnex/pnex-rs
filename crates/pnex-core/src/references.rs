@@ -30,6 +30,11 @@ pub enum ReferenceKind {
     MapPin,
     Stream,
     Object,
+    Environment,
+    LlmProvider,
+    Skill,
+    Prompt,
+    Agent,
 }
 
 /// One thing at the other end of a reference.
@@ -43,15 +48,15 @@ pub struct Reference {
     pub name: String,
 }
 
-/// Does `value` cite the device `slug` under a `device_id` key, at any depth? Flow node
-/// configs, dashboard sources, rule conditions and annotation targets all name a device so.
-pub fn names_device(value: &Value, slug: &str) -> bool {
+/// Does `value` hold `id` under the key `key`, at any depth? Flow node configs, dashboard
+/// sources, rule conditions and annotation targets name a device by `device_id`, an agent
+/// by `agent_id`.
+pub fn cites(value: &Value, key: &str, id: &str) -> bool {
     match value {
         Value::Object(map) => map.iter().any(|(k, v)| {
-            (k == "device_id" && v.as_str().is_some_and(|s| s.trim() == slug))
-                || names_device(v, slug)
+            (k == key && v.as_str().is_some_and(|s| s.trim() == id)) || cites(v, key, id)
         }),
-        Value::Array(items) => items.iter().any(|v| names_device(v, slug)),
+        Value::Array(items) => items.iter().any(|v| cites(v, key, id)),
         _ => false,
     }
 }
@@ -64,11 +69,17 @@ mod tests {
     #[test]
     fn finds_a_device_id_at_any_depth_and_only_that_key() {
         let graph = json!({ "nodes": [ { "config": { "device_id": " boiler-1 ", "pins": [] } } ] });
-        assert!(names_device(&graph, "boiler-1"));
-        assert!(!names_device(&graph, "boiler"));
+        let d = |v: &Value, id: &str| cites(v, "device_id", id);
+        assert!(d(&graph, "boiler-1"));
+        assert!(!d(&graph, "boiler"));
         // Another key holding the slug is not a reference to the device.
-        assert!(!names_device(&json!({ "label": "boiler-1" }), "boiler-1"));
-        assert!(!names_device(&json!({ "device_id": 7 }), "7"));
-        assert!(names_device(&json!([[{ "w": { "device_id": "a" } }]]), "a"));
+        assert!(!d(&json!({ "label": "boiler-1" }), "boiler-1"));
+        assert!(!d(&json!({ "device_id": 7 }), "7"));
+        assert!(d(&json!([[{ "w": { "device_id": "a" } }]]), "a"));
+        assert!(cites(
+            &json!({ "config": { "agent_id": "u1" } }),
+            "agent_id",
+            "u1"
+        ));
     }
 }

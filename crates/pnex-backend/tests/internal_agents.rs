@@ -1374,3 +1374,71 @@ async fn a_run_reads_only_the_types_of_its_scope() {
     })
     .await;
 }
+
+#[tokio::test]
+#[serial]
+async fn references_list_what_an_agent_uses_and_what_uses_it() {
+    with_db(|server, env, ctx| async move {
+        let (model, _script) = fake_model().await;
+        let org = personal_org(&server, &env.alice).await;
+        let a = env.alice.as_str();
+        let (s, p) = call(&server, a, org, "POST", "/api/v1/ai/providers", Some(json!({
+            "name": "agents", "kind": "anthropic", "base_url": model, "model": "m",
+            "api_key": { "value": "sk-test-key-value" }, "usages": ["agent"] }))).await;
+        assert_eq!(s, 201, "{p}");
+        let pid = p["id"].as_str().unwrap().to_string();
+        let checker = json!({ "level": "internal", "timeout_secs": 120, "tools": ["list_flows"],
+                              "provider_id": pid });
+        let (s, v) = agent(&server, a, org, "checker", "viewer", checker).await;
+        assert_eq!(s, 201, "{v}");
+        let vid = v["id"].as_str().unwrap().to_string();
+        let writer = json!({ "level": "internal", "timeout_secs": 120,
+                             "tools": ["list_flows", "create_flow"],
+                             "gate": { "create_flow": "validator" }, "validator_id": vid });
+        let (s, w) = agent(&server, a, org, "writer", "member", writer).await;
+        assert_eq!(s, 201, "{w}");
+        // A deployed flow runs the checker; another flow only names it in a text.
+        for (name, key) in [("Triage", "agent_id"), ("Note", "label")] {
+            ctx.db
+                .execute_unprepared(&format!(
+                    "WITH f AS (INSERT INTO flows (name, org_id, status) VALUES ('{name}', {org}, 'deployed') RETURNING id) \
+                     INSERT INTO flow_versions (flow_id, version_number, source_ref, graph) SELECT id, 1, 'test', \
+                       '{{\"nodes\":[{{\"config\":{{\"{key}\":\"{vid}\"}}}}]}}' FROM f"
+                ))
+                .await
+                .expect("flow");
+            ctx.db
+                .execute_unprepared(&format!(
+                    "UPDATE flows SET deployed_version_id = v.id FROM flow_versions v \
+                     WHERE v.flow_id = flows.id AND flows.name = '{name}'"
+                ))
+                .await
+                .expect("flow");
+        }
+
+        let (s, refs) =
+            call(&server, a, org, "GET", &format!("/api/v1/agents/{vid}/references"), None).await;
+        assert_eq!(s, 200, "{refs}");
+        let lines: Vec<(String, String, String)> = refs["results"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| {
+                let f = |k: &str| r[k].as_str().unwrap().to_string();
+                (f("direction"), f("kind"), f("name"))
+            })
+            .collect();
+        let has = |d: &str, k: &str, n: &str| lines.contains(&(d.into(), k.into(), n.into()));
+        assert!(has("uses", "llm_provider", "agents"), "{lines:?}");
+        assert!(has("used_by", "agent", "writer"), "{lines:?}");
+        assert!(has("used_by", "flow", "Triage"), "{lines:?}");
+        assert!(!lines.iter().any(|l| l.2 == "Note"), "{lines:?}");
+        assert_eq!(refs["count"].as_i64(), Some(lines.len() as i64));
+
+        let bob_org = personal_org(&server, &env.bob).await;
+        let (s, _) = call(&server, &env.bob, bob_org, "GET",
+            &format!("/api/v1/agents/{vid}/references"), None).await;
+        assert_eq!(s, 404);
+    })
+    .await;
+}

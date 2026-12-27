@@ -544,10 +544,12 @@ Constat : `../journal/ui-information-architecture-2026-12-27.md`. Un objet est b
 
 État : livré pour « Appareils et agents ».
 
-- Route : `GET /api/v1/devices/{id}/references` (`devices_references_list`, droit `devices:read`), réponse `Paginated<Reference>`.
+- Routes : `GET /api/v1/devices/{id}/references` (`devices_references_list`, droit `devices:read`) et `GET /api/v1/agents/{id}/references` (`agents_references_list`, droit `agents:read`). Réponse `Paginated<Reference>`.
+- Fiche d'un appareil : onglet « Références ». Éditeur d'un agent : bouton « Références », qui ouvre le tiroir de droite.
 - Type commun : `pnex_core::references` (`Reference`, `ReferenceKind`, `ReferenceDirection`). Composant commun : `components/references.rs` (`ReferencesPanel`).
-- Service : `services/references.rs`. Un flow, un tableau de bord, une règle ou un calque d'annotations cite un appareil par la clé `device_id` de son JSON (`names_device`). Seule la version déployée ou publiée compte.
-- Chaque genre demande son droit de lecture (`flows:read`, `dashboards:read`, `rules:read`, `annotation-layers:read`, `pois:read`, `media:read`, `ontology:read`, `firmware-projects:read`). Un objet marqué ou hors des règles de visibilité du lecteur n'apparaît pas.
+- Service : `services/references.rs` (`of_device`, `of_agent`). Un flow, un tableau de bord, une règle ou un calque d'annotations cite un appareil par la clé `device_id` de son JSON. Un flow cite un agent par la clé `agent_id`. La fonction `cites` lit seulement cette clé. Seule la version déployée ou publiée compte.
+- Un agent utilise son environnement, son fournisseur LLM, ses compétences, ses prompts et son agent validateur. Il est utilisé par les flows déployés qui le lancent et par les agents dont il est le validateur.
+- Chaque genre demande son droit de lecture (`flows:read`, `dashboards:read`, `rules:read`, `annotation-layers:read`, `pois:read`, `media:read`, `ontology:read`, `firmware-projects:read`, `environments:read`, `ai.providers:read`, `instructions:read`, `agents:read`). Un objet marqué ou hors des règles de visibilité du lecteur n'apparaît pas.
 
 ```mermaid
 ---
