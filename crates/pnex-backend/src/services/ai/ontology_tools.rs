@@ -372,7 +372,7 @@ pub async fn aggregate_objects(
                     r#" — at least one metric: {"key": "n", "op": "count"} counts the objects; sum, avg, min, max and count_distinct also take a "property""#
                 }
                 OntologyError::Invalid { field, .. } if field.starts_with("group_by") => {
-                    r#" — each is {"property": "status"} or {"hops": [{"link_type": "employs", "direction": "in"}]}, never both"#
+                    r#" — each is {"property": "status"} or {"hops": [{"link_type": "<key of a link type>", "direction": "in"}]}, never both"#
                 }
                 _ => "",
             };
