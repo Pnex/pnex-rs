@@ -68,6 +68,11 @@ const COUPLED: &[(&str, &[&str], &str)] = &[
         "the tool asks the named requests of this pack (code-map.md D1373)",
     ),
     (
+        "pnex-frontend/src/pages/mt5_terminals/mod.rs",
+        &["trading_accounts"],
+        "the page asks for the pack that carries it (design-system.md D1566)",
+    ),
+    (
         "pnex-core/src/analysis.rs",
         &["lead"],
         "SQL window function of a query",
