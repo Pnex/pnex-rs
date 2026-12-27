@@ -77,6 +77,24 @@ pub async fn geocode(query: &str) -> Result<Vec<GeocodeResult>, ApiError> {
     Ok(hits.results)
 }
 
+/// `GET …/route` between two `(lat, lon)` points through the org's default
+/// routing provider.
+pub async fn route(
+    from: (f64, f64),
+    to: (f64, f64),
+    profile: &str,
+) -> Result<pnex_core::geo::Route, ApiError> {
+    client::request(
+        reqwest::Method::GET,
+        &format!(
+            "/api/v1/geo/route?points={},{};{},{}&profile={profile}",
+            from.0, from.1, to.0, to.1
+        ),
+        None,
+    )
+    .await
+}
+
 /// `GET …/reverse?lat=&lon=` through the org's default reverse geocoder.
 pub async fn reverse(lat: f64, lon: f64) -> Result<Vec<GeocodeResult>, ApiError> {
     let hits: Hits = client::request(

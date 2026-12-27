@@ -86,8 +86,8 @@ const UTTERANCE_GAP: usize = 2 * SAMPLE_RATE as usize;
 
 /// Transcribes the segment in parts cut in the middle of every long
 /// silence ([`UTTERANCE_GAP`]); the parts cover the whole segment, so
-/// nothing the VAD missed is dropped. Without a long silence it is one
-/// plain transcription. A window holding utterances separated by silence
+/// nothing the VAD missed is dropped. Without a long silence, or without a
+/// VAD (`spans` empty), it is one plain transcription. A window holding utterances separated by silence
 /// otherwise loses one of them: measured on Canary and Parakeet
 /// (media.md §3.13). Word times stay on the segment clock.
 pub fn transcribe_spans(
@@ -102,9 +102,6 @@ pub fn transcribe_spans(
             .filter(|w| w[1].0.saturating_sub(w[0].1) >= UTTERANCE_GAP)
             .map(|w| (w[0].1 + w[1].0) / 2),
     );
-    if cuts.len() == 1 {
-        return asr.transcribe(samples);
-    }
     cuts.push(samples.len());
     let mut out = Transcript::default();
     for part in cuts.windows(2) {
@@ -112,7 +109,20 @@ pub fn transcribe_spans(
         if s >= e {
             continue;
         }
-        let t = asr.transcribe(&samples[s..e])?;
+        let mut t = asr.transcribe(&samples[s..e])?;
+        if t.words.is_empty() {
+            // Whisper and Canary time no word: without words, no speaker and
+            // no jump from the text. Estimated on the speech of this part.
+            let speech = spans.iter().filter(|(a, b)| *a < e && *b > s);
+            let from = speech.clone().map(|p| p.0).min().unwrap_or(s).max(s);
+            let to = speech.map(|p| p.1).max().unwrap_or(e).min(e);
+            let lead = ((from - s) as u64 * 1000 / u64::from(SAMPLE_RATE)) as u32;
+            t.words = language::spread_words(&t.text, to - from);
+            for w in &mut t.words {
+                w.start_ms += lead;
+                w.end_ms += lead;
+            }
+        }
         let offset = (s as u64 * 1000 / u64::from(SAMPLE_RATE)) as u32;
         let text = t.text.trim();
         if !text.is_empty() {
@@ -334,6 +344,47 @@ mod tests {
         assert_eq!(asr.0, [480_000]);
         assert_eq!(t.text, "w1");
         assert_eq!(speech_ms_of(&[(0, 16_000), (32_000, 40_000)]), 1500);
+    }
+
+    /// Text without word times, as Whisper gives.
+    struct Untimed;
+
+    impl Transcriber for Untimed {
+        fn name(&self) -> &str {
+            "untimed"
+        }
+        fn transcribe(&mut self, _: &[f32]) -> Result<Transcript, AsrError> {
+            Ok(Transcript {
+                text: "aa bb".into(),
+                words: Vec::new(),
+            })
+        }
+    }
+
+    #[test]
+    fn a_model_without_word_times_gets_them_on_the_speech() {
+        let samples = vec![0.0f32; 30 * 16_000];
+        let times = |spans: &[(usize, usize)]| -> Vec<(u32, u32)> {
+            let t = transcribe_spans(&mut Untimed, &samples, spans).unwrap();
+            t.words.iter().map(|w| (w.start_ms, w.end_ms)).collect()
+        };
+        // Speech from 10 to 14 s only.
+        assert_eq!(
+            times(&[(160_000, 224_000)]),
+            [(10_000, 12_000), (12_000, 14_000)]
+        );
+        // No VAD: over the whole segment.
+        assert_eq!(times(&[]), [(0, 15_000), (15_000, 30_000)]);
+        // Two utterances: each on its own speech.
+        assert_eq!(
+            times(&[(16_000, 48_000), (160_000, 192_000)]),
+            [
+                (1000, 2000),
+                (2000, 3000),
+                (10_000, 11_000),
+                (11_000, 12_000)
+            ]
+        );
     }
 
     #[test]

@@ -239,10 +239,11 @@ impl Pipeline {
         if let Some(asr) = self.asr.as_mut() {
             // Utterances apart by a long silence are transcribed alone: in one
             // window the model loses one of them.
-            let t = match spans.as_deref() {
-                Some(s) if s.len() > 1 => pnex_asr::transcribe_spans(asr.as_mut(), samples, s),
-                _ => asr.transcribe(samples),
-            }
+            let t = pnex_asr::transcribe_spans(
+                asr.as_mut(),
+                samples,
+                spans.as_deref().unwrap_or_default(),
+            )
             .map_err(|e| e.to_string())?;
             let t = pnex_asr::collapse_repeats(t);
             resp.text = Some(t.text);

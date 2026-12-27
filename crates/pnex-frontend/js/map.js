@@ -522,7 +522,8 @@ maplibreGl.setWorkerUrl(
 
     /**
      * Tracks of a window, sent once: {recentMs, tracks: [{id, color,
-     * segments: [[[lon, lat, t_ms], ...], ...]}]}. Survives a remount.
+     * segments: [[[lon, lat, t_ms], ...], ...]}], fit}. Survives a remount.
+     * `fit` frames these tracks even if others were framed before.
      */
     setTracks: function (hostId, data) {
       if (typeof data === 'string') {
@@ -532,6 +533,7 @@ maplibreGl.setWorkerUrl(
       if (!host) return false;
       host._pnexTracks = data;
       host._pnexTracksDrawn = false;
+      if (data.fit) host._pnexTracksFitted = false;
       drawTracks(host);
       return true;
     },

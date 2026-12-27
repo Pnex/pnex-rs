@@ -335,7 +335,9 @@ Un profil choisit `vad_model_id`, `asr_model_id`, la diarisation (segmentation +
 
 La VAD Silero passe d'abord. Un segment sans parole devient `skipped_silence`, sans appel ASR. Quand un silence d'au moins 2 s sépare deux zones de parole, le segment est transcrit en morceaux recollés. Sans cela, Canary et Parakeet perdaient un énoncé sur deux.
 
-La **garde de langue** (`pnex_asr::language::LanguageGuard`) corrige Parakeet, qui choisit seul sa langue. Si un morceau d'au moins 5 mots n'est pas dans la langue du profil, `fallback_asr_model_id` le refait par morceaux de 29,5 s. Mesure sur un débat de France Inter : 1 fenêtre sur 20 en français sans garde, 20 sur 20 avec Whisper large-v3-turbo. Les exports sherpa de Whisper et Canary n'ont pas d'horodatage par mot : les mots sont répartis au prorata des caractères.
+La **garde de langue** (`pnex_asr::language::LanguageGuard`) corrige Parakeet, qui choisit seul sa langue. Si un morceau d'au moins 5 mots n'est pas dans la langue du profil, `fallback_asr_model_id` le refait par morceaux de 29,5 s. Mesure sur un débat de France Inter : 1 fenêtre sur 20 en français sans garde, 20 sur 20 avec Whisper large-v3-turbo. 
+
+Les exports sherpa de Whisper et Canary n'ont pas d'horodatage par mot. `transcribe_spans` répartit alors les mots sur la parole détectée, au prorata des caractères. Ces heures sont estimées.
 
 #### Registre des modèles audio (D167)
 
@@ -848,7 +850,6 @@ Média externe (proposé) : aucune route nouvelle pour l'ouverture. `GET …/con
 Vérifications en conditions réelles (O81) :
 
 - Reconnaissance vocale de bout en bout : deux voix enrôlées dans un débat, deux propositions justes.
-- Détection d'objets sur une vraie vidéo MP4 avec un vrai détecteur.
 - Relecture d'un flux à rétention `days:N` et passe `platform` des agents navigateur.
 - Image ffmpeg avec décodeurs vidéo construite et mesurée, RTSP contre une vraie caméra.
 - Boîtier : 24 h sur un vrai boîtier arm64 avec tuner TNT, build croisé `aarch64`.
