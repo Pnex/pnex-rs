@@ -345,6 +345,7 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
             | Route::CaseWorkspace { .. }
             | Route::Calendar {}
             | Route::Parts {}
+            | Route::FluidMixtures {}
             | Route::QrTags {}
             | Route::QrScan { .. }
             | Route::Scan {}
@@ -392,9 +393,10 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
             | Route::AgentTooling { .. }
             | Route::Prompts { .. }
             | Route::Skills { .. }
+            | Route::Events {}
+            | Route::Models {}
     );
     let automation = matches!(route, Route::Flows { .. } | Route::NamedRequests { .. })
-        || at(Route::Events {})
         || matches!(
             route,
             Route::Functions { .. } | Route::Processes { .. } | Route::Scenarios { .. }
@@ -403,9 +405,7 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
         || at(Route::Notifications {})
         || at(Route::Rules {})
         || matches!(route, Route::DetectionRules { .. })
-        || at(Route::DetectionCoveragePage {})
-        || at(Route::Models {})
-        || at(Route::FluidMixtures {});
+        || at(Route::DetectionCoveragePage {});
     let settings = matches!(route, Route::Orgs {} | Route::OrgsCurrent {})
         || matches!(route, Route::Access { .. })
         || at(Route::Secrets {})
@@ -475,6 +475,12 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                     to: Route::Parts {},
                     label: t!("nav-parts"),
                     active: at(Route::Parts {}),
+                    on_navigate,
+                }
+                NavItem {
+                    to: Route::FluidMixtures {},
+                    label: t!("nav-mixtures"),
+                    active: at(Route::FluidMixtures {}),
                     on_navigate,
                 }
                 NavItem {
@@ -731,6 +737,18 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                         on_navigate,
                     }
                 }
+                NavItem {
+                    to: Route::Events {},
+                    label: t!("nav-events"),
+                    active: at(Route::Events {}),
+                    on_navigate,
+                }
+                NavItem {
+                    to: Route::Models {},
+                    label: t!("nav-models"),
+                    active: at(Route::Models {}),
+                    on_navigate,
+                }
             }
             NavGroup {
                 label: t!("nav-automation"),
@@ -810,24 +828,6 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                         active: matches!(route, Route::DetectionRules { .. } | Route::DetectionCoveragePage {}),
                         on_navigate,
                     }
-                }
-                NavItem {
-                    to: Route::Events {},
-                    label: t!("nav-events"),
-                    active: at(Route::Events {}),
-                    on_navigate,
-                }
-                NavItem {
-                    to: Route::Models {},
-                    label: t!("nav-models"),
-                    active: at(Route::Models {}),
-                    on_navigate,
-                }
-                NavItem {
-                    to: Route::FluidMixtures {},
-                    label: t!("nav-mixtures"),
-                    active: at(Route::FluidMixtures {}),
-                    on_navigate,
                 }
             }
             div { class: "my-3 border-t border-line" }

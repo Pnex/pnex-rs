@@ -165,12 +165,12 @@ Le menu regroupe les pages par tâche. Les URL ne dépendent pas des groupes.
 | Groupe | Entrées |
 |---|---|
 | (tête) | Accueil |
-| Opérer | Applications, Tableaux de bord, Graphiques, Carte, Dossiers d'enquête, Calendrier, Pièces détachées, Scanner, Étiquettes QR |
+| Opérer | Applications, Tableaux de bord, Graphiques, Carte, Dossiers d'enquête, Calendrier, Pièces détachées, Mélanges fluides, Scanner, Étiquettes QR |
 | Connaissance | Pages, Ontologie, Kits, Branches, À valider, Décisions de modèles, Sites |
 | Médias | Bibliothèque, Caméras, Flux, Empreintes vocales, Vision Lab, Studio de visites, Annotations |
 | Sources | Appareils et agents, Catalogue d'appareils, Firmware custom, Référentiels, Agents navigateur, Sites web, Pipelines, Carnets, Terminaux MT5, Outposts, Boîtes mail |
-| IA | Agents, Outillage, Prompts, Compétences |
-| Automatisation | Processus, Scénarios, Flows, Fonctions, Requêtes nommées, Contrôles, Notifications, Règles, Règles de détection, Événements, Modèles, Mélanges fluides |
+| IA | Agents, Outillage, Prompts, Compétences, Modèles, Événements |
+| Automatisation | Processus, Scénarios, Flows, Fonctions, Requêtes nommées, Contrôles, Notifications, Règles, Règles de détection |
 | Réglages (sous un filet) | Organisations, Accès, Secrets, Système, Statut plateforme (admin) |
 | Pied de barre | Assistant IA, sélecteur d'org, identité (ouvre le profil), rail, déconnexion |
 
@@ -528,12 +528,13 @@ Choix de Shan (2026-12-06). Le graphe d'un flow, le graphe d'étapes d'un pipeli
 
 Les six familles sont des jetons `family-*` du bloc `@theme`, avec leur fond de tuile (`-soft`) et leur valeur en mode sombre (`dark.css`). `components/graph_style.rs` les expose au rendu.
 
-### D1565 — Un panneau « Références » sur toute fiche (proposée)
+### D1565 — Un panneau « Références » sur toute fiche
 
 Constat : `../journal/ui-information-architecture-2026-12-27.md`. Un objet est bien relié vers l'avant, mais rarement vers l'arrière. Treize pages n'ont aucun lien vers une autre page. Cinq pages ont chacune leur propre « Utilisé par ».
 
 - **Références** : les autres choses qu'une chose cite (« Utilise ») et les choses qui la citent (« Utilisé par »). Une chose est un objet, un appareil, une Table, un flow, une fonction, un secret, une page, un dossier d'enquête ou un média.
-- Toute fiche et tout éditeur doivent montrer le panneau « Références », dans une section ou dans le tiroir de droite (D223).
+- Choix de Shan (2026-12-27) : une fiche montre le panneau dans un onglet « Références ». Un éditeur le montre dans le tiroir de droite (D223).
+- Choix de Shan (2026-12-27) : « Appareils et agents » reçoit le panneau en premier.
 - Chaque ligne du panneau doit ouvrir la chose citée à sa place (D223).
 - Le panneau doit montrer seulement ce que l'utilisateur peut lire. Une ligne cachée ne se compte pas.
 - Un seul service backend doit calculer les références. Il étend `services/ontology/type_plan.rs`, qui le fait déjà pour un type.
@@ -552,14 +553,16 @@ flowchart LR
   panneau --> fiche["Fiche ou éditeur<br/>de la chose citée"]
 ```
 
-### D1566 — Le menu suit les packs et les kits installés (proposée)
+### D1566 — Une page sans son pack dit quel pack installer
 
 Constat : `../journal/ui-information-architecture-2026-12-27.md` §5. Des entrées propres à un métier (Terminaux MT5, Mélanges fluides, Firmware custom) sont visibles dans toute org.
 
-- Une entrée du menu peut déclarer le pack ou le kit qui la porte.
-- Sans ce pack ou ce kit installé dans l'org, l'entrée ne doit pas apparaître. Sa route reste ouverte.
-- Une entrée du socle ne déclare aucun pack. Elle reste toujours visible, sous ses droits.
-- La garde de droit (`state::access::can`) reste en plus. Elle ne remplace pas le pack.
+Choix de Shan (2026-12-27) : le menu garde toutes ses entrées.
+
+- Une page peut déclarer le pack ou le kit qui la porte.
+- Sans ce pack ou ce kit dans l'org, la page doit montrer un état vide. Il nomme le pack et il ouvre la page « Packs » pour l'installer.
+- Une page du socle ne déclare aucun pack.
+- La garde de droit (`state::access::can`) reste en plus.
 
 ## 8. Coquille d'éditeur (`EditorShell`)
 
@@ -754,8 +757,7 @@ Dioxus 0.8.0-alpha.4 panique quand un `if` disparaît dans le même rendu où de
 - Captures de la documentation et du site à refaire.
 - Choix de Shan : une caméra-appareil apparaîtrait aussi comme source dans « Flux », et « Caméras » garderait seulement la configuration du matériel (lié à D223).
 - Panic de placement Dioxus (§9) : quand une version de Dioxus contient la PR #6201, retirez le `div` `contents` de `ListLayout`, puis relancez la suite e2e. Le panic vu à l'ouverture d'un flow sur dev.pnex.io n'est pas tracé : vérifiez-le après cette montée de version.
-- D1565 : Shan doit choisir la place du panneau « Références » (section de la fiche, onglet ou tiroir). Shan doit aussi choisir la première chose à le recevoir. Le constat propose « Appareils et agents ».
 - D1565 : vérifier si `type_plan` peut citer autre chose qu'un type (clé d'appareil, nom de Table, id d'objet). Le terme « Références » va au lexique (§7) et dans `lexicon_guard.rs` à la livraison.
-- D1566 : Shan doit dire quelles entrées sont du socle et quel pack porte chaque autre entrée.
-- Menu (§5) : Shan doit trancher les groupes et les noms proches. « Sources » a 11 entrées, « Automatisation » en a 12. Noms proches : Sites et Sites web. Agents, Agents navigateur et Appareils et agents. Règles et Règles de détection. Modèles et Décisions de modèles. Scanner et Étiquettes QR mènent au même geste.
+- D1566 : Shan doit dire quel pack porte chaque page qui n'est pas du socle.
+- Noms proches dans le menu, à trancher par Shan : Sites et Sites web. Agents, Agents navigateur et Appareils et agents. Règles et Règles de détection. Modèles et Décisions de modèles. Scanner et Étiquettes QR mènent au même geste.
 - Choix de Shan : une liste empilée sur téléphone (un bloc par ligne) au lieu d'une table, si la règle 8 ne suffit pas sur un écran.
