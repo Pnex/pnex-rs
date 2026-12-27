@@ -1,7 +1,7 @@
 //! References of a thing (design-system.md D1565): what it uses and what uses it, each
 //! kind shown only to who may read it.
 
-use pnex_core::references::{cites, Reference, ReferenceDirection, ReferenceKind};
+use pnex_core::references::{cites, cites_number, Reference, ReferenceDirection, ReferenceKind};
 use sea_orm::{ConnectionTrait, DatabaseBackend, DbErr, QueryResult, Statement};
 use serde_json::Value;
 
@@ -296,6 +296,43 @@ pub async fn of_agent(
             if cites(&doc, "agent_id", &agent.id) {
                 out.push(reference(UsedBy, ReferenceKind::Flow, &r)?);
             }
+        }
+    }
+    out.sort();
+    Ok(out)
+}
+
+/// The references of a function: the deployed flows whose function node runs it.
+pub async fn of_function(
+    db: &impl ConnectionTrait,
+    org: i64,
+    function_id: i64,
+    reader: &Reader<'_>,
+) -> Result<Vec<Reference>, DbErr> {
+    let mut out = Vec::new();
+    if !(reader.can)("flows:read") {
+        return Ok(out);
+    }
+    for r in db
+        .query_all_raw(stmt(
+            &format!(
+                "SELECT f.id::text AS id, f.name, v.graph AS doc FROM flows f \
+                 JOIN flow_versions v ON v.id = f.deployed_version_id \
+                 WHERE f.org_id = $1 AND f.status = '{}' \
+                   AND position('function_id' in v.graph::text) > 0",
+                pnex_core::FLOW_STATUS_DEPLOYED
+            ),
+            vec![org.into()],
+        ))
+        .await?
+    {
+        let doc: Value = r.try_get("", "doc")?;
+        if cites_number(&doc, "function_id", function_id) {
+            out.push(reference(
+                ReferenceDirection::UsedBy,
+                ReferenceKind::Flow,
+                &r,
+            )?);
         }
     }
     out.sort();

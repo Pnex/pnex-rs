@@ -257,6 +257,7 @@ pub const EXPOSED: &[&str] = &[
     "functions_test",
     "functions_validate",
     "functions_versions",
+    "functions_references_list",
     "geo_basemaps_list",
     "geo_geocode",
     "geo_layers_create",

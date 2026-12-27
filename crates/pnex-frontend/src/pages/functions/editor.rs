@@ -12,6 +12,7 @@ enum Panel {
     Reference,
     Test,
     History,
+    References,
 }
 
 /// Editor of a function in the common shell: the code fills the screen, the
@@ -348,6 +349,13 @@ pub(super) fn FunctionEditor(fn_id: i64, can_write: bool, on_back: Callback<()>)
                     icons::History { class: "h-4 w-4" }
                     {t!("functions-history")}
                 }
+                button {
+                    class: BTN_SECONDARY_SM,
+                    aria_pressed: panel() == Some(Panel::References),
+                    onclick: move |_| toggle(Panel::References),
+                    icons::Link { class: "h-4 w-4" }
+                    {t!("refs-title")}
+                }
                 if can_write {
                     button {
                         class: BTN_PRIMARY_SM,
@@ -484,6 +492,13 @@ pub(super) fn FunctionEditor(fn_id: i64, can_write: bool, on_back: Callback<()>)
                     test_result,
                     test_running,
                     run_test,
+                }
+            },
+            Some(Panel::References) => rsx! {
+                SideDrawer { title: t!("refs-title").to_string(), on_close: move |_| panel.set(None),
+                    div { class: "p-4",
+                        crate::components::references::ReferencesPanel { path: format!("/api/v1/functions/{fn_id}/references") }
+                    }
                 }
             },
             Some(Panel::History) => rsx! {

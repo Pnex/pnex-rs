@@ -1040,6 +1040,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("functions_test", Access::Org("functions:read")),
     ("functions_validate", Access::Org("functions:read")),
     ("functions_versions", Access::Org("functions:read")),
+    ("functions_references_list", Access::Org("functions:read")),
     ("geo_basemaps_list", Access::Org("geo:read")),
     ("geo_geocode", Access::Org("geo:read")),
     ("geo_layers_create", Access::Org("geo:write")),

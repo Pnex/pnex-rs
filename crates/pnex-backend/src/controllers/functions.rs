@@ -58,6 +58,7 @@ pub fn routes() -> Routes {
         .add("", get(list).post(create))
         .add("/{id}", get(detail).patch(save_version).delete(delete))
         .add("/{id}/versions", get(versions))
+        .add("/{id}/references", get(references))
         .add("/{id}/test", post(test))
         .add("/validate", post(validate))
 }
@@ -65,7 +66,17 @@ pub fn routes() -> Routes {
 /// OpenAPI paths of this controller (merged by `crate::openapi::spec`).
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
-    #[openapi(paths(list, create, detail, save_version, versions, test, validate, delete))]
+    #[openapi(paths(
+        list,
+        create,
+        detail,
+        save_version,
+        versions,
+        references,
+        test,
+        validate,
+        delete
+    ))]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()
 }
@@ -310,6 +321,46 @@ async fn detail(
         return Err(Error::NotFound);
     };
     Ok(format::json(detail_dto(&f, &version)).into_response())
+}
+
+/// `GET /api/v1/functions/{id}/references` (design-system.md D1565)
+#[utoipa::path(
+    get,
+    path = "/api/v1/functions/{id}/references",
+    tag = "functions",
+    operation_id = "functions_references_list",
+    summary = "List the references of a function",
+    description = "What uses the function: the deployed flows whose function node runs it, by name, paginated (`limit`/`offset`). Left out when the caller may not read flows. 404 when it does not exist or belongs to another organisation.",
+    params(("id" = i64, Path, description = "Function id"), PageQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<pnex_core::references::Reference>),
+        (status = 404, body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn references(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<i64>,
+    Query(q): Query<PageQuery>,
+) -> Result<Response> {
+    let Some(f) = find_function(&ctx.db, &org, id).await? else {
+        return Err(Error::NotFound);
+    };
+    let can = |p: &str| org.can(p);
+    let reader = crate::services::references::Reader {
+        user_id: org.auth.user.id,
+        can: &can,
+    };
+    let all = crate::services::references::of_function(&ctx.db, org.org.id, f.id, &reader)
+        .await
+        .map_err(|_| Error::InternalServerError)?;
+    pagination::paged(
+        &format!("/api/v1/functions/{id}/references"),
+        &[],
+        pagination::PageParams::from(q.limit.as_deref(), q.offset.as_deref()),
+        all,
+    )
 }
 
 /// `PATCH /api/v1/functions/{id}` — new version (append-only) and/or

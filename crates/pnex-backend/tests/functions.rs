@@ -474,6 +474,18 @@ async fn delete_409_if_a_deployed_flow_references_it() {
         link.deployed_version_id = sea_orm::Set(Some(version.id));
         link.update(&ctx.db).await.expect("flow marked deployed");
 
+        // The References drawer lists the flow that runs the function.
+        let refs = server
+            .get(&format!("/api/v1/functions/{fn_id}/references"))
+            .add_header("Authorization", bearer(&env.alice))
+            .add_header("X-Org-Id", org.to_string())
+            .await
+            .json::<serde_json::Value>();
+        assert_eq!(refs["count"], 1, "{refs}");
+        assert_eq!(refs["results"][0]["kind"], "flow", "{refs}");
+        assert_eq!(refs["results"][0]["name"], "flow ref", "{refs}");
+        assert_eq!(refs["results"][0]["direction"], "used_by", "{refs}");
+
         // Delete: 409 function-in-use, the referencing flows in `args.flows`.
         let resp = server
             .delete(&format!("/api/v1/functions/{fn_id}"))

@@ -61,6 +61,18 @@ pub fn cites(value: &Value, key: &str, id: &str) -> bool {
     }
 }
 
+/// Does `value` hold the number `id` under the key `key`, at any depth? A flow's function
+/// node names its function so (`function_id`).
+pub fn cites_number(value: &Value, key: &str, id: i64) -> bool {
+    match value {
+        Value::Object(map) => map
+            .iter()
+            .any(|(k, v)| (k == key && v.as_i64() == Some(id)) || cites_number(v, key, id)),
+        Value::Array(items) => items.iter().any(|v| cites_number(v, key, id)),
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
