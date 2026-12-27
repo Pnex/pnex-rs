@@ -531,10 +531,9 @@ test.describe('crm flows on the runtime', { tag: '@crm' }, () => {
       ]);
 
       await expect.poll(async () => (await query(crm, 'activity')).length, POLL).toBe(2);
-      await expect.poll(async () => (await proposals(crm, 'activity_on')).length, POLL).toBeGreaterThanOrEqual(2);
-      const text = (await proposals(crm, 'activity_on')).join();
-      expect(text).toContain(ann.id);
-      expect(text).toContain(account.id);
+      // The forged mail alone gives two proposals (person, opportunity): wait for the account one.
+      await expect.poll(async () => (await proposals(crm, 'activity_on')).join(), POLL).toContain(account.id);
+      expect((await proposals(crm, 'activity_on')).join()).toContain(ann.id);
       // Nothing linked without a person's decision.
       expect(await linked(crm, ann.id, 'activity_on')).toEqual([]);
       expect(await linked(crm, account.id, 'activity_on')).toEqual([]);
