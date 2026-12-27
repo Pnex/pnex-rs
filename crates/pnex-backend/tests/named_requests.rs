@@ -1899,8 +1899,8 @@ async fn the_qdrant_of_the_catalogue_plays_a_real_server() {
     .await;
 }
 
-/// The API key in `PNEX_LIVE_MISP`; without it, skipped. MISP pages only in a body or in
-/// the path, and the pack declares no paged read: three checks (D1563).
+/// The API key in `PNEX_LIVE_MISP`; without it, skipped. Its `restSearch` changes nothing
+/// and pages in its body (D1286).
 #[tokio::test]
 #[serial]
 async fn the_misp_of_the_catalogue_plays_a_real_server() {
@@ -1921,11 +1921,15 @@ async fn the_misp_of_the_catalogue_plays_a_real_server() {
         assert_eq!(s, 201, "{e}");
         point(&api, 18118, key).await;
 
-        // 1: the events of the seed, each once.
-        let (s, r) = api.test("api.misp.get_events", json!({})).await;
-        assert_eq!(s, 200, "{r}");
+        // 1 and 2: the events of the seed, three a page, each once.
+        let paged = json!({"params": {"body": {"returnFormat": "json"}, "size": 3, "pages": 100}});
+        let (s, r) = api.test("api.misp.rest_search_events", paged.clone()).await;
+        assert_eq!((s, &r["truncated"]), (200, &json!(false)), "{r}");
         let rows = r["rows"].as_array().unwrap_or_else(|| panic!("{r}"));
-        let mut got: Vec<&str> = rows.iter().map(|e| e["id"].as_str().unwrap()).collect();
+        let mut got: Vec<&str> = rows
+            .iter()
+            .map(|e| e["Event"]["id"].as_str().unwrap())
+            .collect();
         let count = got.len();
         got.sort_unstable();
         got.dedup();
@@ -1942,7 +1946,7 @@ async fn the_misp_of_the_catalogue_plays_a_real_server() {
 
         // 4: a wrong secret is told, not read as an empty list.
         point(&api, 18118, "wrong".into()).await;
-        let (s, r) = api.test("api.misp.get_events", json!({})).await;
+        let (s, r) = api.test("api.misp.rest_search_events", paged).await;
         assert_eq!(
             (s, &r["error"]),
             (422, &json!("connector-rest-denied")),
@@ -2157,10 +2161,13 @@ async fn the_openproject_of_the_catalogue_plays_a_real_server() {
             .call(
                 "POST",
                 "/api-services/openproject",
-                json!({"host": "127.0.0.1", "username": "apikey"}),
+                json!({"host": "127.0.0.1"}),
             )
             .await;
         assert_eq!(s, 201, "{e}");
+        // The pack gives the user, the person pastes the key alone (D1568).
+        let (_, all) = api.call("GET", "/connectors", Value::Null).await;
+        assert_eq!(all["results"][0]["username"], json!("apikey"), "{all}");
         point_as(&api, 18113, "apikey", key).await;
 
         // 1 and 2: the work packages of the seed, three a page, each once.
@@ -2210,7 +2217,7 @@ async fn the_baserow_of_the_catalogue_plays_a_real_server() {
         return;
     };
     let (table, key) = secret.split_once(':').expect("table:key");
-    let (table, key) = (table.to_owned(), format!("Token {key}"));
+    let (table, key) = (table.to_owned(), key.to_owned());
     with_app(|server, [alice, _], _ctx| async move {
         let org = personal_org(&server, &alice).await;
         let api = Api {
@@ -2257,7 +2264,7 @@ async fn the_baserow_of_the_catalogue_plays_a_real_server() {
         assert_eq!(back["rows"][0]["Name"], json!(name), "{back}");
 
         // 4: a wrong secret is told, not read as an empty list.
-        point(&api, 18112, "Token wrong".into()).await;
+        point(&api, 18112, "wrong".into()).await;
         let (s, r) = api
             .test("api.baserow.list_database_table_rows", paged)
             .await;

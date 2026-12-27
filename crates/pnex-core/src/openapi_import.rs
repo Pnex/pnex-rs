@@ -119,9 +119,9 @@ pub fn import(doc: &Value, connector: &str) -> Option<Imported> {
         doc,
         v2: doc.get("swagger").is_some(),
     };
-    let (auth, auth_missing, auth_headers) = spec.auth();
+    let (auth, user, auth_missing, auth_headers) = spec.auth();
     let mut out = Imported {
-        connector: spec.connector(connector, auth),
+        connector: spec.connector(connector, auth, user),
         auth_missing,
         requests: Vec::new(),
         refused: Vec::new(),
@@ -241,14 +241,14 @@ impl<'a> Spec<'a> {
         kind_of(s) == "array" || s.get("items").is_some()
     }
 
-    fn connector(&self, name: &str, auth: RestSettings) -> PackConnector {
+    fn connector(&self, name: &str, auth: RestSettings, username: String) -> PackConnector {
         let mut out = PackConnector {
             name: name.into(),
             kind: ConnectorKind::Rest,
             host: String::new(),
             port: 443,
             database: String::new(),
-            username: String::new(),
+            username,
             tls: true,
             rest: None,
             webhook: None,
@@ -295,9 +295,10 @@ impl<'a> Spec<'a> {
         url
     }
 
-    /// The first way to sign in PNeX has, what is missing otherwise, and the headers the
-    /// schemes of the document use.
-    fn auth(&self) -> (RestSettings, Option<String>, BTreeSet<String>) {
+    /// The first way to sign in PNeX has, its fixed user, what is missing otherwise, and the
+    /// headers the schemes of the document use. `x-pnex-prefix` and `x-pnex-username` on a
+    /// scheme come from the selection, never from a guess (D1568).
+    fn auth(&self) -> (RestSettings, String, Option<String>, BTreeSet<String>) {
         let declared = match self.v2 {
             true => &self.doc["securityDefinitions"],
             false => &self.doc["components"]["securitySchemes"],
@@ -315,7 +316,7 @@ impl<'a> Spec<'a> {
             .map(str::to_ascii_lowercase)
             .collect();
         let mut missing = None;
-        let mut best: Option<(u8, RestSettings)> = None;
+        let mut best: Option<(u8, RestSettings, String)> = None;
         for s in &schemes {
             let word = |k: &str| s[k].as_str().unwrap_or_default().to_ascii_lowercase();
             let mut set = RestSettings::default();
@@ -323,6 +324,7 @@ impl<'a> Spec<'a> {
                 ("apikey", "header") => {
                     set.auth = RestAuth::Header;
                     set.header_name = s["name"].as_str().unwrap_or_default().into();
+                    set.header_prefix = s["x-pnex-prefix"].as_str().unwrap_or_default().into();
                     1
                 }
                 ("http", _) if word("scheme") == "bearer" => {
@@ -357,14 +359,16 @@ impl<'a> Spec<'a> {
                     continue;
                 }
             };
-            if best.as_ref().is_none_or(|(r, _)| rank < *r) {
-                best = Some((rank, set));
+            if best.as_ref().is_none_or(|(r, _, _)| rank < *r) {
+                let user = s["x-pnex-username"].as_str().unwrap_or_default().into();
+                best = Some((rank, set, user));
             }
         }
         match best {
-            Some((_, set)) => (set, None, headers),
+            Some((_, set, user)) => (set, user, None, headers),
             None => (
                 RestSettings::default(),
+                String::new(),
                 missing.map(str::to_string),
                 headers,
             ),

@@ -8057,6 +8057,7 @@ pipe-connector-auth-header = Key in a header
 pipe-connector-auth-basic = User and password
 pipe-connector-auth-oauth2 = OAuth2 client
 pipe-connector-header-name = Header name
+pipe-connector-header-prefix = Text before the key (optional)
 pipe-connector-client-id = Client id
 pipe-connector-token-url = Token address (https)
 pipe-connector-scope = Scope

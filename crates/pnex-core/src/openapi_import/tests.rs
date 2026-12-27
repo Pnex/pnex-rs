@@ -63,6 +63,17 @@ fn the_connector_takes_the_host_and_the_way_to_sign_in() {
     assert_eq!(out.connector.host, "a.example.org");
     assert_eq!(out.auth_missing.as_deref(), Some("key_in_url"));
     assert!(import(&json!({"paths": {}}), "x").is_none());
+
+    // What the selection adds to a scheme (D1568): the word before a key, a fixed user.
+    let mut prefixed = doc(json!({}));
+    prefixed["components"]["securitySchemes"]["token"]["x-pnex-prefix"] = json!("Token ");
+    let out = import(&prefixed, "forge").unwrap();
+    assert_eq!(out.connector.rest.unwrap().header_prefix, "Token ");
+    let mut user = doc(json!({}));
+    user["components"]["securitySchemes"] =
+        json!({"key": {"type": "http", "scheme": "basic", "x-pnex-username": "apikey"}});
+    let out = import(&user, "forge").unwrap();
+    assert_eq!(out.connector.username, "apikey");
 }
 
 #[test]

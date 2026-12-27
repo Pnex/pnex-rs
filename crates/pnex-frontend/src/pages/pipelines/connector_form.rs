@@ -146,6 +146,7 @@ pub(crate) fn ConnectorForm(
     let base_path = use_signal(|| rest0.base_path.clone());
     let auth = use_signal(|| rest0.auth);
     let header_name = use_signal(|| rest0.header_name.clone());
+    let header_prefix = use_signal(|| rest0.header_prefix.clone());
     let token_url = use_signal(|| rest0.token_url.clone());
     let scope = use_signal(|| rest0.scope.clone());
     // One `Name: value` per line.
@@ -196,6 +197,8 @@ pub(crate) fn ConnectorForm(
                 base_path: base_path().trim().to_string(),
                 auth: auth(),
                 header_name: header_name().trim().to_string(),
+                // Kept as typed: its trailing space separates it from the secret.
+                header_prefix: header_prefix(),
                 token_url: token_url().trim().to_string(),
                 scope: scope().trim().to_string(),
                 headers: headers()
@@ -287,6 +290,7 @@ pub(crate) fn ConnectorForm(
                         base_path,
                         auth,
                         header_name,
+                        header_prefix,
                         token_url,
                         scope,
                         headers,
@@ -406,6 +410,7 @@ fn RestFields(
     base_path: Signal<String>,
     auth: Signal<RestAuth>,
     header_name: Signal<String>,
+    header_prefix: Signal<String>,
     token_url: Signal<String>,
     scope: Signal<String>,
     headers: Signal<String>,
@@ -440,6 +445,11 @@ fn RestFields(
                 id: "conn-header",
                 label: t!("pipe-connector-header-name").to_string(),
                 value: header_name,
+            }
+            TextField {
+                id: "conn-header-prefix",
+                label: t!("pipe-connector-header-prefix").to_string(),
+                value: header_prefix,
             }
         }
         if current == RestAuth::Oauth2ClientCredentials {

@@ -313,6 +313,7 @@ queries:
     values:
     - "0"
     - "1"
+    optional: true
     description: >-
       Whether to add tag as local tag (1) or global tag (0). Leave the other path
       params empty if you want to add local tags using the json request body params
@@ -336,6 +337,7 @@ queries:
     values:
     - type
     - category
+    optional: true
     description: Context of the statistics.
   - name: percentage
     type: integer
@@ -442,7 +444,7 @@ queries:
   params:
   - name: body
     type: json
-    description: "JSON body. Optional: attackGalaxy, attribute_timestamp, category, decayingModel, deleted, enforceWarninglist, event_timestamp, eventid, eventinfo, excludeDecayed, first_seen, from, headerless, includeContext, includeCorrelations, includeDecayScore, includeEventTags, includeEventUuid, includeFullModel, includeProposals, includeSightings, includeWarninglistHits, last, last_seen, limit, modelOverrides, object_relation, org, page, publish_timestamp, published, requested_attributes, returnFormat, score, searchall, sharinggroup, tags, threat_level_id, timestamp, to, to_ids, type, uuid, value, value1, value2, withAttachments."
+    description: "JSON body. Optional: attackGalaxy, attribute_timestamp, category, decayingModel, deleted, enforceWarninglist, event_timestamp, eventid, eventinfo, excludeDecayed, exclude_crafted, first_seen, from, headerless, includeContext, includeCorrelations, includeDecayScore, includeEventTags, includeEventUuid, includeFullModel, includeProposals, includeSightings, includeWarninglistHits, last, last_seen, limit, modelOverrides, object_relation, org, page, publish_timestamp, published, requested_attributes, returnFormat, score, searchall, sharinggroup, tags, threat_level_id, timestamp, to, to_ids, type, uuid, value, value1, value2, withAttachments."
   folder: MISP Automation API/Attributes
   connector: misp
   kind: http
@@ -889,15 +891,27 @@ queries:
   params:
   - name: body
     type: json
-    description: "JSON body. Optional: attackGalaxy, category, date, deleted, enforceWarninglist, event_tags, eventid, excludeLocalTags, extended, extending, from, headerless, includeContext, includeSightingdb, includeWarninglistHits, last, limit, metadata, object_relation, org, page, publish_timestamp, published, requested_attributes, returnFormat, searchall, sgReferenceOnly, sharinggroup, tag, tags, threat_level_id, timestamp, to, to_ids, type, uuid, value, withAttachments."
+    description: "JSON body. Optional: attackGalaxy, category, date, deleted, enforceWarninglist, event_tags, eventid, excludeLocalTags, exclude_crafted, extended, extending, from, headerless, includeContext, includeSightingdb, includeWarninglistHits, last, limit, metadata, object_relation, org, page, publish_timestamp, published, requested_attributes, returnFormat, searchall, sgReferenceOnly, sharinggroup, tag, tags, threat_level_id, timestamp, to, to_ids, type, uuid, value, withAttachments."
+  - name: size
+    type: integer
+    default: 10
+  - name: pages
+    type: integer
+    default: 5
   folder: MISP Automation API/Events
   connector: misp
   kind: http
-  mode: write
   request:
     method: post
     path: /events/restSearch
     body: "{{body}}"
+  records: /response
+  paging:
+    paging: page
+    page_param: page
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: unpublish_event
   name: Unpublish an event
   params:

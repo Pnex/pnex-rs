@@ -99,7 +99,7 @@ A **Table consumer** node gives the rows themselves: choose the table and the **
 - ***dataset-unchanged*.** The file is identical to the current version: nothing new was kept.
 - ***dataset-schema-mismatch*.** The columns of the file differ from those of the table: create another table, or fix the file.
 
-A REST connector may send **Fixed headers**, one `Name: value` per line (a database name, an account). Never put a secret there: the secret goes through the authentication and stays in the vault.
+A REST connector may send **Fixed headers**, one `Name: value` per line (a database name, an account). Never put a secret there: the secret goes through the authentication and stays in the vault. With a key in a header, **Text before the key** is sent before the secret (`Token ` for Baserow): paste the key alone. A connector from the API catalog may come with it, or with its user filled (`apikey` for OpenProject).
 
 - **A Table consumer shows that the next rows have left the retention period** (*table-cursor-purged*): the flow was stopped longer than the table keeps its versions. Open the node, choose the **Start**, then deploy the flow again.
 - **A Table consumer shows that the engine stopped 5 times on the same page** (*table-page-stuck*): a node after it stops the engine. Fix the flow, then deploy it again: the same page is tried again.

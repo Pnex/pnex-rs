@@ -996,7 +996,10 @@ impl RestTarget {
         match (self.settings.auth, bearer, &self.secret) {
             (RestAuth::Oauth2ClientCredentials, Some(t), _) => req.bearer_auth(t),
             (RestAuth::Bearer, _, Some(s)) => req.bearer_auth(s),
-            (RestAuth::Header, _, Some(s)) => req.header(self.settings.header_name.as_str(), s),
+            (RestAuth::Header, _, Some(s)) => req.header(
+                self.settings.header_name.as_str(),
+                format!("{}{s}", self.settings.header_prefix),
+            ),
             (RestAuth::Basic, _, s) => req.basic_auth(&self.username, s.as_deref()),
             _ => req,
         }

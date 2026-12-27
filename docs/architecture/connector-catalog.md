@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Roadmap** | P2.55 |
-| **Statut** | Inventaire, import et génération faits le 2026-12-15. Rien n'est testé contre un vrai service (§7.1). D1280–D1282 et D1324 sont codées. D1283–D1288 sont proposées. |
+| **Statut** | Inventaire, import et génération faits le 2026-12-15. 15 services sont `verified` contre un vrai serveur (§3.5, §7.1). D1280–D1282, D1286, D1324 et D1563–D1568 sont codées. D1283–D1285, D1287 et D1288 sont proposées. |
 | **Repose sur** | `connectors.md` §3.10 (connecteurs, requêtes nommées, D1160–D1170, D1232–D1239), `catalog.md` D1199 (OAuth2, stockages) |
 | **Inventaire** | `connectors/inventory.csv` |
 
@@ -148,6 +148,7 @@ Règles de conversion :
 | Page qui commence à 0 | Pas de pagination : PNeX compte depuis 1 et perdrait la première page |
 | `offset` qui vaut 1 par défaut ou au minimum | Numéro de page, pas nombre de lignes. OpenProject compte ainsi |
 | `404` sur une page après la première | Fin des pages (D1567). Django REST framework répond ainsi, chez authentik |
+| `x-pnex-prefix`, `x-pnex-username` sur un schéma | Texte avant le secret, utilisateur fixe de `basic` (D1568). Posés par la sélection |
 | Étiquette de l'opération (`tags`) | `folder` |
 
 Une spécification ment parfois : celle de GitHub annonce l'en-tête `Link`, celle de GitLab ne l'annonce pas, alors que GitLab l'envoie. La sélection peut donc corriger `paging` et `records`, et seul le test contre un vrai serveur fait foi.
@@ -275,6 +276,9 @@ Choix de Shan, 2026-12-27. Une spécification peut taire la pagination d'un `GET
 ### D1567 — Un `404` après la première page termine la lecture
 Appliquée le 2026-12-27. Un `404` a son code propre, `connector-rest-not-found`. Sur la première page, il reste une erreur. Sur une page suivante d'une pagination `page` ou `offset`, il termine la lecture : Django REST framework répond ainsi après la dernière page. Tout autre statut reste une erreur, pour ne jamais prendre une panne pour une fin. Les requêtes nommées et les pipelines suivent la même règle.
 
+### D1568 — Le pack donne la forme du secret
+Appliquée le 2026-12-27, choix de Shan. Un connecteur REST porte `header_prefix`, un texte envoyé avant le secret dans `header_name` (`Token ` pour Baserow). Un pack peut aussi donner l'utilisateur fixe d'une connexion `basic` (`apikey` pour OpenProject). La personne colle alors la clé seule. La sélection les déclare par `x-pnex-prefix` et `x-pnex-username` sur un schéma de connexion. L'import ne les devine jamais.
+
 ## 6. Interfaces
 
 | Route | Effet | Permission |
@@ -331,11 +335,11 @@ Tableau de migration, première vague. Chaque service couvre une difficulté dif
 | Grist | officielle | 120 | 93 % | Sans lecture paginée (D1563), écriture puis relecture par un filtre, mauvais secret | — | `verified` |
 | Qdrant | officielle | 71 | 89 % | Lecture en `POST` déclarée, curseur dans le corps, écriture puis relecture, mauvais secret | — | `verified` |
 | Metabase | officielle | 730 | 99 % | Clé d'administrateur en en-tête, pagination `offset` déclarée (D1564), écriture puis relecture, mauvais secret | — | `verified` |
-| Baserow | officielle | 547 | 99 % | Jeton de base dans `Authorization`, le secret vaut `Token <clé>`, pagination `page`, écriture puis relecture, mauvais secret | — | `verified` |
-| OpenProject | officielle | 350 | 99 % | `basic` avec l'utilisateur `apikey` et un jeton, `offset` numéro de page, écriture puis relecture, mauvais secret | — | `verified` |
+| Baserow | officielle | 547 | 99 % | Jeton de base dans `Authorization`, précédé de `Token ` par le pack (D1568), pagination `page`, écriture puis relecture, mauvais secret | — | `verified` |
+| OpenProject | officielle | 350 | 99 % | `basic` avec l'utilisateur `apikey` donné par le pack (D1568) et un jeton, `offset` numéro de page, écriture puis relecture, mauvais secret | — | `verified` |
 | authentik | officielle | 1 212 | 100 % | Jeton de démarrage `AUTHENTIK_BOOTSTRAP_TOKEN`, pagination `page` jusqu'au `404` (D1567), écriture puis relecture, mauvais secret | — | `verified` |
 | Chatwoot | officielle | 166 | 99 % | Jeton d'API en `Bearer` (depuis la 4.19), pagination `page` de 15 contacts, écriture puis relecture, mauvais secret | — | `verified` |
-| MISP | officielle | 166 | 100 % | clé en en-tête, trois contrôles (D1563) : MISP pagine dans le corps de `restSearch` ou dans le chemin, le pack ne déclare pas de lecture paginée | — | `verified` |
+| MISP | officielle | 166 | 100 % | clé en en-tête, `restSearch` déclaré en lecture et paginé par `page` et `limit` de son corps (D1286), écriture puis relecture, mauvais secret | — | `verified` |
 | OpenSearch | officielle | 804 | 96 % | `basic` du greffon de sécurité, pagination `from` et `size` de la recherche déclarée (D1564), écriture puis relecture, mauvais secret | — | `verified` |
 | Zulip | officielle | 167 | 47 % | Corps de formulaire | D1285 | `absent` |
 
@@ -356,7 +360,6 @@ Choix de Shan (2026-12-15) : convertir et générer d'abord, tester plus tard.
 | Appel d'un vrai service par un pack généré | Fait à la main le 2026-12-18 pour SonarQube 26.12, Dependency-Track 5.2.3, Keycloak 26.8.3 et OpenObserve 1.0.0 : 17 requêtes, toutes en 200. La connexion OAuth2 de Keycloak n'est pas essayée. Aucun test ne le rejoue, donc leur statut reste `generated` |
 | Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch, listmonk, Grist, Metabase, Baserow, OpenProject, authentik, Chatwoot, OpenSearch, MISP | Elles démarrent et se remplissent. Gotify, Forgejo, Grafana, Vikunja, Meilisearch, listmonk, Qdrant, Grist, Metabase, Baserow, OpenProject, authentik, Chatwoot, OpenSearch et MISP sont `verified` (2026-12-27) : la CI démarre leurs piles et joue les quatre contrôles du §3.5 |
 | Packs générés dans l'application | Fait le 2026-12-16 (D1324, §3.6) |
-| Pagination dans le corps d'une requête | Pas faite. Un connecteur REST pagine seulement par la requête (`page_param`, `size_param`). MISP pagine dans le corps JSON de `restSearch`. Choix de Shan, 2026-12-27 : MISP passe avec trois contrôles, la pagination dans le corps attend |
 | En-tête `Accept` | Fait le 2026-12-27. Un connecteur REST envoie `Accept: application/json, */*;q=0.5`. Sans lui, MISP répond par une redirection |
 | Écarts E1 à E6 du moteur (§3.2) | Pas fait |
 | Sélection par service, noms français | Pas fait |
@@ -382,10 +385,9 @@ Spécifications non lues : 9 sur 2 487 (6 ne sont pas de l'OpenAPI, 1 n'est pas 
 ### 7.2 Suite
 
 1. Vérifier la licence des descriptions des packs générés. Les packs copient les descriptions des éditeurs. Si une licence l'exige, reformuler la description. La structure (routes, paramètres, types, pagination) sert l'interopérabilité et ne demande pas cette passe.
-2. Lancer les tests unitaires de l'import.
-3. Coder D1283 et D1284 (page suivante par URL, `$` dans un paramètre).
-4. Jouer les six piles locales, puis passer leurs services à `verified`.
-5. Coder D1285 et D1287.
+2. Coder D1283 et D1284 (page suivante par URL, `$` dans un paramètre).
+3. Coder D1285 et D1287.
+4. Vérifier les outils courants (`business-automation.md` §3.8) : comptabilité, banque, CRM, messagerie, suite bureautique, ERP.
 
 ### 7.3 Questions ouvertes
 

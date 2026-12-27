@@ -10,6 +10,7 @@ connectors:
     base_path: ""
     auth: header
     header_name: Authorization
+    header_prefix: "Token "
 queries:
 - key: celery_queue_size_check
   name: celery_queue_size_check

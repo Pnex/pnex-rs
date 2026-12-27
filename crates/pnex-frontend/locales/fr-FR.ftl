@@ -8053,6 +8053,7 @@ pipe-connector-auth-header = Clé dans un en-tête
 pipe-connector-auth-basic = Utilisateur et mot de passe
 pipe-connector-auth-oauth2 = Client OAuth2
 pipe-connector-header-name = Nom de l'en-tête
+pipe-connector-header-prefix = Texte avant la clé (facultatif)
 pipe-connector-client-id = Identifiant client
 pipe-connector-token-url = Adresse du jeton (https)
 pipe-connector-scope = Portée

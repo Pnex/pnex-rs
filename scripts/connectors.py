@@ -158,9 +158,10 @@ SIGN_IN = {
     SONARQUBE: ("SonarQube", {"type": "http", "scheme": "bearer"}),
     "https://github.com/openobserve/openobserve/releases/download/v1.2.0/openapi.json":
         ("OpenObserve", {"type": "http", "scheme": "basic"}),
-    # A database token goes as `Authorization: Token <key>`: the secret holds both words.
+    # A database token goes as `Authorization: Token <key>`: PNeX writes the word (D1568).
     "https://api.baserow.io/api/schema.json":
-        ("Baserow", {"type": "apiKey", "in": "header", "name": "Authorization"}),
+        ("Baserow", {"type": "apiKey", "in": "header", "name": "Authorization",
+                     "x-pnex-prefix": "Token "}),
     # The security plugin signs a person in, through `basic`.
     OPENSEARCH: ("OpenSearch", {"type": "http", "scheme": "basic"}),
     # An API user and its token, as `user:token`.
@@ -172,13 +173,20 @@ SIGN_IN = {
             "tokenUrl": "https://{host}/realms/master/protocol/openid-connect/token"}}}),
 }
 
+# The fixed user of a `basic` sign-in, the secret being a key (D1568).
+USERS = {"https://community.openproject.org/api/v3/spec.json": "apikey"}
+
 # The `POST` that a person has read and found to change nothing, with its records and paging
 # (D1286), and the paging a `GET` spec leaves out (D1564). The import never guesses it.
+MISP = "https://raw.githubusercontent.com/MISP/MISP/2.5/app/webroot/doc/openapi.yaml"
 QDRANT = "https://raw.githubusercontent.com/qdrant/qdrant/master/docs/redoc/master/openapi.json"
 READS = {
     QDRANT: {"scroll_points": {"records": "/result/points", "paging": {
         "paging": "cursor", "cursor_pointer": "/result/next_page_offset",
         "cursor_param": "offset", "size_param": "limit", "page_size": 10}}},
+    # restSearch changes nothing: it pages by `page` and `limit` of its body.
+    MISP: {"restSearchEvents": {"records": "/response", "paging": {
+        "paging": "page", "page_param": "page", "size_param": "limit", "page_size": 10}}},
     # The hits of a search: the spec gives `from` and `size`, not where the list is.
     OPENSEARCH: {"search.2": {"records": "/hits/hits", "paging": {
         "paging": "offset", "page_param": "from", "size_param": "size", "page_size": 10}}},
@@ -199,13 +207,16 @@ def load(raw: bytes) -> dict:
 
 
 def spec_of(url: str) -> bytes:
-    if url not in SIGN_IN and url not in READS:
+    if url not in SIGN_IN and url not in READS and url not in USERS:
         return get(url)
     doc = BUILT[url](url) if url in BUILT else load(get(url))
     if url in SIGN_IN:
         title, scheme = SIGN_IN[url]
         doc.setdefault("components", {})["securitySchemes"] = {"machine": scheme}
         doc["info"]["title"] = title
+    for scheme in doc.get("components", {}).get("securitySchemes", {}).values():
+        if url in USERS and scheme.get("scheme") == "basic":
+            scheme["x-pnex-username"] = USERS[url]
     reads = READS.get(url, {})
     for item in doc["paths"].values():
         for op in (item.get("get"), item.get("post")):

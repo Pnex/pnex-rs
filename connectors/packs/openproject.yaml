@@ -6,6 +6,7 @@ connectors:
   kind: rest
   host: community.openproject.org
   port: 443
+  username: apikey
   tls: true
   rest:
     base_path: ""

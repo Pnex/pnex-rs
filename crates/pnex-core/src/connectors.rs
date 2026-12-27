@@ -83,6 +83,10 @@ pub struct RestSettings {
     pub auth: RestAuth,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub header_name: String,
+    /// Text sent before the secret in `header_name` (`Token `), so a person pastes the
+    /// key alone (D1568).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub header_prefix: String,
     /// OAuth2 token endpoint, absolute.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub token_url: String,
@@ -346,7 +350,14 @@ impl RestSettings {
         if self.paging.as_ref().is_some_and(|p| p.check().is_some()) {
             return invalid("rest.paging");
         }
+        // A prefix is text before a secret, never a line break that would add a header.
+        let prefix_ok = self.header_prefix.len() <= 32
+            && self
+                .header_prefix
+                .chars()
+                .all(|c| c == ' ' || c.is_ascii_graphic());
         match self.auth {
+            _ if !prefix_ok => invalid("rest.header_prefix"),
             RestAuth::Header if self.header_name.trim().is_empty() => required("rest.header_name"),
             RestAuth::Header if !header_name_ok(&self.header_name) => invalid("rest.header_name"),
             RestAuth::Basic | RestAuth::Oauth2ClientCredentials if username.trim().is_empty() => {
@@ -711,6 +722,13 @@ mod tests {
             ..Default::default()
         });
         assert_eq!(header.violation().unwrap().0, "rest.header_name");
+        let prefix = rest(RestSettings {
+            auth: RestAuth::Header,
+            header_name: "Authorization".into(),
+            header_prefix: "Token\r\nHost: x".into(),
+            ..Default::default()
+        });
+        assert_eq!(prefix.violation().unwrap().0, "rest.header_prefix");
         let basic = rest(RestSettings {
             auth: RestAuth::Basic,
             ..Default::default()

@@ -37428,6 +37428,10 @@
           "header_name": {
             "type": "string"
           },
+          "header_prefix": {
+            "description": "Text sent before the secret in `header_name` (`Token `), so a person pastes the\nkey alone (D1568).",
+            "type": "string"
+          },
           "headers": {
             "additionalProperties": {
               "type": "string"
