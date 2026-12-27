@@ -1797,3 +1797,70 @@ async fn the_listmonk_of_the_catalogue_plays_a_real_server() {
     })
     .await;
 }
+
+/// The Qdrant pack against a real Qdrant (connector-catalog.md §3.5), started and filled by
+/// `connectors/qdrant`: its scroll is a `POST` declared a read, paged in its body (D1286).
+/// CI gives its key in `PNEX_LIVE_QDRANT`; without it, skipped.
+#[tokio::test]
+#[serial]
+async fn the_qdrant_of_the_catalogue_plays_a_real_server() {
+    let Ok(secret) = std::env::var("PNEX_LIVE_QDRANT") else {
+        eprintln!("skipped: PNEX_LIVE_QDRANT holds the key that connectors/qdrant/seed.sh prints");
+        return;
+    };
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call("POST", "/api-services/qdrant", json!({"host": "127.0.0.1"}))
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point(&api, 18105, secret).await;
+
+        // 1 and 2: the points of the seed, three a page, each once.
+        let paged = json!({"params": {"collection_name": "demo", "size": 3, "pages": 100}});
+        let (s, r) = api.test("api.qdrant.scroll_points", paged).await;
+        assert_eq!((s, &r["truncated"]), (200, &json!(false)), "{r}");
+        let mut got = ids(&r);
+        let all = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(all >= 7 && got.len() == all, "{r}");
+
+        // 3: a write is read back.
+        let id = 1000 + i64::from(std::process::id() % 1000);
+        let body = json!({"points": [{"id": id, "vector": [1, 1], "payload": {"n": id}}]});
+        let made = json!({
+            "params": {"collection_name": "demo", "wait": "true", "body": body},
+            "confirm": true
+        });
+        let (s, r) = api.test("api.qdrant.upsert_points", made).await;
+        assert_eq!((s, &r["status"]), (200, &json!(200)), "{r}");
+        let one = json!({"params": {"collection_name": "demo", "id": id.to_string()}});
+        let (_, back) = api.test("api.qdrant.get_point", one).await;
+        assert_eq!(
+            back["rows"][0]["result"]["payload"]["n"],
+            json!(id),
+            "{back}"
+        );
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point(&api, 18105, "wrong".into()).await;
+        let (s, r) = api
+            .test(
+                "api.qdrant.scroll_points",
+                json!({"params": {"collection_name": "demo"}}),
+            )
+            .await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}

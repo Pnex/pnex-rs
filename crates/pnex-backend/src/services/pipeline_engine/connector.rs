@@ -129,8 +129,10 @@ struct Read {
 #[derive(Default)]
 struct Sent {
     headers: std::collections::BTreeMap<String, String>,
-    /// GraphQL: the body, the same for each page but its cursor.
+    /// GraphQL, or a `POST` declared a read (D1286): the body, the same for each page but
+    /// its page fields.
     body: Option<Value>,
+    graphql: bool,
     /// Collection of the cited request, for the journal (D1290).
     collection: String,
 }
@@ -188,6 +190,7 @@ async fn cited(
             c.rest = Some(call.read);
             sent.headers = call.headers;
             sent.body = call.body;
+            sent.graphql = q.kind == QueryKind::Graphql;
         }
         _ => return Err(refused(err_codes::CONNECTOR_QUERY_INVALID)),
     }
@@ -275,7 +278,9 @@ pub async fn read(
         Target::Rest(mut t) => {
             t.with_headers(&sent.headers);
             t.pace(pace);
-            rest(c, &mut t, read, sent.body, zone).await.map(alone)
+            rest(c, &mut t, read, sent.body, sent.graphql, zone)
+                .await
+                .map(alone)
         }
         Target::Git(mut t) => match &c.git {
             Some(q) => {
@@ -723,6 +728,7 @@ async fn rest(
     t: &mut connectors::RestTarget,
     read: Option<Read>,
     mut body: Option<Value>,
+    graphql: bool,
     zone: &Zone,
 ) -> Result<(Blob, Option<Next>), Failure> {
     let Some(q) = c.rest.as_ref().filter(|q| q.check().is_none()) else {
@@ -754,11 +760,18 @@ async fn rest(
             }
         };
         let res = match &mut body {
-            Some(body) => {
+            Some(body) if graphql => {
                 if let Some(after) = &cursor {
                     body["variables"][&q.cursor_param] = json!(after);
                 }
                 t.call(reqwest::Method::POST, url.clone(), &[], Some(body))
+                    .await
+            }
+            // A `POST` declared a read (D1286): the page goes into fields of its body.
+            Some(body) => {
+                let (mut params, mut body) = (params, body.clone());
+                q.page_into_body(&mut params, &mut body);
+                t.call(reqwest::Method::POST, url.clone(), &params, Some(&body))
                     .await
             }
             None => t.get(url.clone(), &params).await,

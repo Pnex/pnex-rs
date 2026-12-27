@@ -164,6 +164,15 @@ SIGN_IN = {
             "tokenUrl": "https://{host}/realms/master/protocol/openid-connect/token"}}}),
 }
 
+# The `POST` that a person has read and found to change nothing, with its records and paging
+# (D1286). The import never guesses it.
+QDRANT = "https://raw.githubusercontent.com/qdrant/qdrant/master/docs/redoc/master/openapi.json"
+READS = {
+    QDRANT: {"scroll_points": {"records": "/result/points", "paging": {
+        "paging": "cursor", "cursor_pointer": "/result/next_page_offset",
+        "cursor_param": "offset", "size_param": "limit", "page_size": 10}}},
+}
+
 
 def load(raw: bytes) -> dict:
     try:
@@ -175,12 +184,18 @@ def load(raw: bytes) -> dict:
 
 
 def spec_of(url: str) -> bytes:
-    if url not in SIGN_IN:
+    if url not in SIGN_IN and url not in READS:
         return get(url)
-    title, scheme = SIGN_IN[url]
     doc = BUILT[url](url) if url in BUILT else load(get(url))
-    doc.setdefault("components", {})["securitySchemes"] = {"machine": scheme}
-    doc["info"]["title"] = title
+    if url in SIGN_IN:
+        title, scheme = SIGN_IN[url]
+        doc.setdefault("components", {})["securitySchemes"] = {"machine": scheme}
+        doc["info"]["title"] = title
+    reads = READS.get(url, {})
+    for item in doc["paths"].values():
+        op = item.get("post")
+        if isinstance(op, dict) and op.get("operationId") in reads:
+            op["x-pnex-read"] = reads[op["operationId"]]
     return json.dumps(doc).encode()
 
 

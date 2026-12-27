@@ -368,7 +368,10 @@ impl NamedQuery {
         }
         if let Some(r) = &self.request {
             let reads = r.method == HttpMethod::Get;
-            if reads != (self.mode == QueryMode::Read) {
+            // A `POST` may be declared a read by its author: a search that changes nothing
+            // (D1286). The import never declares it.
+            let declared = r.method == HttpMethod::Post && self.mode == QueryMode::Read;
+            if !declared && reads != (self.mode == QueryMode::Read) {
                 out.push("mode mismatch".into());
             }
             // A value is encoded later: checked here with a plain one in its place.
@@ -538,10 +541,28 @@ impl NamedQuery {
                     let v = substitute(v, &text)?;
                     read.params.insert(k.clone(), v);
                 }
-                if self.mode == QueryMode::Read {
+                // The connector's paging is for `GET`: a declared read sets its own.
+                if self.mode == QueryMode::Read && r.method == HttpMethod::Get {
                     paging = paging.or(default_paging);
                 }
-                let body = r.body.as_ref().map(|b| filled_json(b, &json));
+                let mut body = r.body.as_ref().map(|b| filled_json(b, &json));
+                // A declared read always sends a body: its page fields go there.
+                if r.method == HttpMethod::Post && self.mode == QueryMode::Read {
+                    body = Some(
+                        body.filter(|b| !b.is_null())
+                            .unwrap_or_else(|| serde_json::json!({})),
+                    );
+                }
+                // A declared read pages through fields of its body (D1286).
+                let paged = paging.is_some() && r.method == HttpMethod::Post;
+                if paged
+                    && body
+                        .as_ref()
+                        .is_some_and(|b| !b.is_object() && !b.is_null())
+                {
+                    let name = r.body.as_ref().and_then(token).unwrap_or("body");
+                    return Err((name.to_string(), "not_object".into()));
+                }
                 (r.method, r.headers.clone(), body)
             }
             (None, Some(g)) => {

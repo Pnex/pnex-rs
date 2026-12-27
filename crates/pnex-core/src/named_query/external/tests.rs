@@ -217,6 +217,28 @@ fn a_body_takes_typed_values_and_refuses_a_token_in_a_string() {
 }
 
 #[test]
+fn a_post_declared_a_read_pages_with_its_body() {
+    // A search that changes nothing (D1286), paged by a cursor in its body.
+    let mut q = query(json!({
+        "key": "scroll", "name": "Scroll points", "connector": "qdrant", "kind": "http",
+        "params": [{"name": "size", "type": "integer", "default": 10}],
+        "request": {"method": "post", "path": "/collections/c/points/scroll",
+                    "body": {"with_payload": true}},
+        "records": "/result/points",
+        "paging": {"paging": "cursor", "cursor_pointer": "/result/next_page_offset",
+                   "cursor_param": "offset", "size_param": "limit", "page_size": "{{size}}"}
+    }));
+    assert!(q.violations().is_empty(), "{:?}", q.violations());
+    let call = q.call(&given(json!({})), None).unwrap();
+    assert_eq!(call.body, Some(json!({"with_payload": true})));
+    q.request.as_mut().unwrap().body = Some(json!([1]));
+    let refused = q.call(&given(json!({})), None).unwrap_err();
+    assert_eq!(refused, ("body".to_string(), "not_object".to_string()));
+    q.request.as_mut().unwrap().method = HttpMethod::Put;
+    assert!(q.violations().contains(&"mode mismatch".into()));
+}
+
+#[test]
 fn the_mode_says_what_the_call_does() {
     let mut q = pipelines();
     q.mode = QueryMode::Write;

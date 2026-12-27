@@ -158,6 +158,33 @@ fn a_since_echoed_by_the_answer_is_a_cursor() {
 }
 
 #[test]
+fn a_post_is_a_read_only_when_the_selection_says_so() {
+    let body = json!({"content": {"application/json": {"schema": {"type": "object"}}}});
+    let op = |read: Value| {
+        json!({"/points/scroll": {"post": {
+            "requestBody": body, "responses": list(), "x-pnex-read": read
+        }}})
+    };
+    let paging = json!({"paging": "cursor", "cursor_pointer": "/result/next_page_offset",
+                        "cursor_param": "offset", "size_param": "limit", "page_size": 10});
+    let c = one(op(json!({"records": "/result/points", "paging": paging})));
+    assert_eq!(c.query.mode, QueryMode::Read);
+    assert_eq!(c.query.records, "/result/points");
+    assert!(
+        c.query.violations().is_empty(),
+        "{:?}",
+        c.query.violations()
+    );
+    let p = c.query.paging.as_ref().unwrap();
+    assert_eq!(
+        (p.paging, p.cursor_param.as_str()),
+        (Paging::Cursor, "offset")
+    );
+    // Without the declaration, a POST stays a write.
+    assert_eq!(one(op(Value::Null)).query.mode, QueryMode::Write);
+}
+
+#[test]
 fn a_required_value_with_a_default_may_be_left_out() {
     let c = one(json!({"/docs": {"get": {
         "parameters": [{"name": "csvDelimiter", "in": "query", "required": true,

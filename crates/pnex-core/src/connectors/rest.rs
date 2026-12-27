@@ -157,6 +157,26 @@ impl RestQuery {
         out
     }
 
+    /// Moves the page fields of `params` into the JSON body of a `POST` declared a read
+    /// (D1286). A `null` body becomes an object.
+    pub fn page_into_body(&self, params: &mut Vec<(String, String)>, body: &mut Value) {
+        if body.is_null() {
+            *body = Value::Object(Default::default());
+        }
+        let fields = [&self.size_param, &self.page_param, &self.cursor_param];
+        params.retain(|(k, v)| {
+            let field = !k.is_empty() && fields.contains(&k) && body.is_object();
+            if field {
+                // shortcut: a text cursor made only of digits goes as a number, keep the
+                // cursor's JSON type if a service refuses it.
+                body[k] = v
+                    .parse::<i64>()
+                    .map_or_else(|_| v.as_str().into(), Value::from);
+            }
+            !field
+        });
+    }
+
     /// The records of a page; `None` when the pointer finds no array.
     pub fn records<'a>(&self, body: &'a Value) -> Option<&'a Vec<Value>> {
         static NONE: Vec<Value> = Vec::new();

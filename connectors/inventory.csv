@@ -1309,7 +1309,7 @@ pygeoapi (OGC API),,official,https://demo.pygeoapi.io/master/openapi?f=json,1/1,
 Pylon,activepieces airbyte,,,,,,,,,,,absent
 PyPI,airbyte,,,,,,,,,,,absent
 Qawafel,activepieces,,,,,,,,,,,absent
-Qdrant,activepieces,official,https://raw.githubusercontent.com/qdrant/qdrant/master/docs/redoc/master/openapi.json,1/1,69,61,0,answer:not_json=8,bearer + header key,,qdrant/qdrant,generated
+Qdrant,activepieces,official,https://raw.githubusercontent.com/qdrant/qdrant/master/docs/redoc/master/openapi.json,1/1,71,63,0,answer:not_json=8,bearer + header key,,qdrant/qdrant,verified
 Qonto My,airbyte,,,,,,,,,,,absent
 Quaderno,activepieces,,,,,,,,,,,absent
 Qualaroo,airbyte,,,,,,,,,,,absent

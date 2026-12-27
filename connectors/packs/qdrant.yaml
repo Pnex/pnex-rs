@@ -80,6 +80,47 @@ queries:
   request:
     method: post
     path: /cluster/recover
+- key: get_shared_indexing
+  name: Get shared indexing switch
+  description: >-
+    Get whether new index builds may go to the shared indexing service. The switch
+    is the same on every peer; `configured` tells whether the peer serving this
+    request has a usable indexing service configured.
+  folder: Qdrant API/Distributed
+  connector: qdrant
+  kind: http
+  request:
+    method: get
+    path: /cluster/settings/shared_indexing
+- key: update_shared_indexing
+  name: Enable or disable shared indexing
+  description: "Let new index builds go to the shared indexing service, or keep them local, on every peer of the cluster. The switch is propagated through consensus and persisted, so it survives restarts. Only the switch can be changed: the indexing service and its parameters come from the configuration, and the request fails if it is not configured on the peer serving it. Index builds already running on the shared indexing service are not affected."
+  params:
+  - name: enabled
+    type: json
+    description: >-
+      Let new index builds go to the shared indexing service, or keep them local.
+      Builds already running on the service are not affected.
+  - name: wait
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If true, wait until the switch is confirmed by consensus on this peer. If false
+      - the request returns as soon as the change is proposed.
+  folder: Qdrant API/Distributed
+  connector: qdrant
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /cluster/settings/shared_indexing
+    query:
+      wait: "{{wait}}"
+    body:
+      enabled: "{{enabled}}"
 - key: cluster_telemetry
   name: Collect cluster telemetry data
   description: >-
@@ -158,7 +199,7 @@ queries:
   - name: body
     type: json
     optional: true
-    description: "JSON body. Optional: hnsw_config, id_tracker, metadata, on_disk_payload, optimizers_config, payload, quantization_config, replication_factor, shard_number, sharding_method, sparse_vectors, strict_mode_config, vectors, wal_config, write_consistency_factor."
+    description: "JSON body. Optional: hnsw_config, id_tracker, metadata, on_disk_payload, optimizers_config, payload, quantization_config, replication_factor, rescoring_strategy, shard_number, sharding_method, sparse_vectors, strict_mode_config, vectors, wal_config, write_consistency_factor."
   - name: timeout
     type: integer
     optional: true
@@ -185,7 +226,7 @@ queries:
   - name: body
     type: json
     optional: true
-    description: "JSON body. Optional: hnsw_config, metadata, optimizers_config, params, quantization_config, sparse_vectors, strict_mode_config, vectors."
+    description: "JSON body. Optional: hnsw_config, metadata, optimizers_config, params, quantization_config, rescoring_strategy, sparse_vectors, strict_mode_config, vectors."
   - name: timeout
     type: integer
     optional: true
@@ -797,7 +838,7 @@ queries:
   - name: body
     type: json
     optional: true
-    description: "JSON body. Optional: filter, limit, lookup_from, offset, params, prefetch, query, score_threshold, shard_key, using, with_payload, with_vector."
+    description: "JSON body. Optional: filter, limit, lookup_from, offset, params, prefetch, query, score_threshold, shard_key, using, with_payload, with_prefetch_scores, with_vector."
   - name: consistency
     type: text
     optional: true
@@ -901,10 +942,15 @@ queries:
     type: integer
     optional: true
     description: If set, overrides global timeout for this request. Unit is seconds.
+  - name: size
+    type: integer
+    default: 10
+  - name: pages
+    type: integer
+    default: 5
   folder: Qdrant API/Points
   connector: qdrant
   kind: http
-  mode: write
   request:
     method: post
     path: /collections/{{collection_name}}/points/scroll
@@ -912,6 +958,14 @@ queries:
       consistency: "{{consistency}}"
       timeout: "{{timeout}}"
     body: "{{body}}"
+  records: /result/points
+  paging:
+    paging: cursor
+    size_param: limit
+    page_size: "{{size}}"
+    cursor_pointer: /result/next_page_offset
+    cursor_param: offset
+    max_pages: "{{pages}}"
 - key: search_matrix_offsets
   name: Search points matrix distance offsets
   description: Compute distance matrix for sampled points with an offset based output format

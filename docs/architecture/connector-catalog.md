@@ -251,7 +251,7 @@ Proposée. Le nom est encodé comme la valeur.
 Proposée. `request.form` remplace `request.body` pour un service qui refuse le JSON. Un champ porte un texte ou un paramètre entier.
 
 ### D1286 — Lecture en `POST`, déclarée
-Proposée, amende D1164. L'auteur d'une requête déclare qu'un `POST` ne modifie rien. Un membre peut alors la jouer, et elle peut paginer. Le curseur va alors dans un champ du corps, comme chez Qdrant. La sélection le déclare, l'import ne le devine jamais.
+Choix de Shan, 2026-12-27, amende D1164. L'auteur d'une requête déclare qu'un `POST` ne modifie rien : `mode: read` sur un `POST`, ou la case « Ce POST ne modifie rien » de l'éditeur. Tout membre peut alors la jouer, et elle peut paginer. Les champs de page (taille, page, curseur) vont alors dans le corps JSON, comme chez Qdrant. Le risque est accepté : une déclaration fausse donne une écriture aux membres. Seul qui écrit les requêtes nommées peut déclarer. Pour un pack généré, la table `READS` de `scripts/connectors.py` le déclare : elle pose `x-pnex-read` (chemin des enregistrements et pagination) sur l'opération. L'import ne le devine jamais. Cette décision répond à Q-CO2.
 
 ### D1287 — Clé d'API dans l'URL
 Proposée. `auth: query` et `query_name`. La clé reste au coffre. Elle ne paraît ni dans le journal, ni dans une erreur, ni dans un log.
@@ -315,7 +315,7 @@ Tableau de migration, première vague. Chaque service couvre une difficulté dif
 | CKAN | aucune, écrite à la main | — | — | Protocole open data, `offset` | — | `absent` |
 | NetBox | servie par l'instance | 1 256 | 100 % | URL suivante dans le corps | D1283 | `absent` |
 | pygeoapi | servie par l'instance | 115 | 99 % | Tableau `links`, sans authentification | D1283 | `absent` |
-| Qdrant | officielle | 69 | 86 % | Lecture en `POST`, curseur | D1286 | `absent` |
+| Qdrant | officielle | 71 | 89 % | Lecture en `POST` déclarée, curseur dans le corps, écriture puis relecture, mauvais secret | — | `verified` |
 | Zulip | officielle | 167 | 47 % | Corps de formulaire | D1285 | `absent` |
 
 Seconde vague, avec une spécification et une image : Metabase, Baserow, OpenProject, authentik, Chatwoot, Airflow, OpenSearch, MISP, Grist, STAC. Grist n'a aucune lecture paginée : le contrôle 2 ne s'applique pas à lui. L'inventaire donne leurs mesures.
@@ -333,7 +333,7 @@ Choix de Shan (2026-12-15) : convertir et générer d'abord, tester plus tard.
 | Génération d'un pack par spécification (`scripts/connectors.py`) | Fait le 2026-12-15 : 651 services sur 1860, un pack par spécification lue (2 256 packs, 66 Mo). Les packs sont dans `connectors/packs/` |
 | Taux de conversion par service | 69050 opérations converties sur 86072 (80.2 %). Sur ces requêtes, 3370 listes ne lisent que la première page. Le tableau des refus est au §7.1.1 |
 | Appel d'un vrai service par un pack généré | Fait à la main le 2026-12-18 pour SonarQube 26.12, Dependency-Track 5.2.3, Keycloak 26.8.3 et OpenObserve 1.0.0 : 17 requêtes, toutes en 200. La connexion OAuth2 de Keycloak n'est pas essayée. Aucun test ne le rejoue, donc leur statut reste `generated` |
-| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch, listmonk | Elles démarrent et se remplissent. Gotify, Forgejo, Grafana, Vikunja, Meilisearch et listmonk sont `verified` (2026-12-26) : la CI démarre leurs piles et joue les quatre contrôles du §3.5. Qdrant attend D1286 : sa lecture est un `POST` |
+| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch, listmonk | Elles démarrent et se remplissent. Gotify, Forgejo, Grafana, Vikunja, Meilisearch, listmonk et Qdrant sont `verified` (2026-12-27) : la CI démarre leurs piles et joue les quatre contrôles du §3.5 |
 | Packs générés dans l'application | Fait le 2026-12-16 (D1324, §3.6) |
 | Écarts E1 à E6 du moteur (§3.2) | Pas fait |
 | Sélection par service, noms français | Pas fait |
@@ -362,11 +362,10 @@ Spécifications non lues : 9 sur 2 487 (6 ne sont pas de l'OpenAPI, 1 n'est pas 
 2. Lancer les tests unitaires de l'import.
 3. Coder D1283 et D1284 (page suivante par URL, `$` dans un paramètre).
 4. Jouer les six piles locales, puis passer leurs services à `verified`.
-5. Coder D1285, D1286 et D1287.
+5. Coder D1285 et D1287.
 
 ### 7.3 Questions ouvertes
 
-- **Q-CO2** : un membre peut-il jouer un `POST` déclaré en lecture (D1286) ? Une déclaration fausse lui donne une écriture.
 - **Q-CO3** : faut-il avancer OAuth2 avec consentement (E6) ? Sans lui, Google et Microsoft restent fermés.
 
 Une page suivante donnée par un lien porte l'adresse que le serveur se connaît. Un serveur mal configuré donne un autre hôte, et PNeX refuse ce lien. Constaté sur Forgejo (`ROOT_URL`).

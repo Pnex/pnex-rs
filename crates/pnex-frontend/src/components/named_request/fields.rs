@@ -150,6 +150,7 @@ pub fn RequestFields(
                 QueryKind::Http => rsx! {
                     HttpFields {
                         request: query.request.clone().unwrap_or_default(),
+                        reads: query.mode == QueryMode::Read,
                         can_write,
                         edit,
                     }
@@ -283,7 +284,7 @@ fn SqlFields(query: NamedQuery, can_write: bool, edit: Edit) -> Element {
 }
 
 #[component]
-fn HttpFields(request: HttpRequest, can_write: bool, edit: Edit) -> Element {
+fn HttpFields(request: HttpRequest, reads: bool, can_write: bool, edit: Edit) -> Element {
     let method = request.method;
     rsx! {
         div { class: "grid grid-cols-[7rem_1fr] gap-3",
@@ -354,6 +355,22 @@ fn HttpFields(request: HttpRequest, can_write: bool, edit: Edit) -> Element {
                 on_change: move |v| edit.call(Box::new(move |q| http(q).body = v)),
             }
         }
+        // A search that changes nothing may be declared a read (D1286).
+        if method == HttpMethod::Post {
+            label { class: "flex items-center gap-2 text-sm text-ink",
+                input {
+                    r#type: "checkbox",
+                    disabled: !can_write,
+                    checked: reads,
+                    onchange: move |e| {
+                        let read = e.checked();
+                        edit.call(Box::new(move |q| set_post_read(q, read)));
+                    },
+                }
+                {t!("nr-post-reads")}
+            }
+            p { class: FIELD_HELP, {t!("nr-post-reads-help")} }
+        }
         LinesField {
             id: "nr-headers",
             label: t!("nr-headers").to_string(),
@@ -362,6 +379,18 @@ fn HttpFields(request: HttpRequest, can_write: bool, edit: Edit) -> Element {
             can_write,
             on_change: move |v| edit.call(Box::new(move |q| http(q).headers = v)),
         }
+    }
+}
+
+/// A `POST` declared a read may page; a write never does.
+fn set_post_read(q: &mut NamedQuery, read: bool) {
+    q.mode = if read {
+        QueryMode::Read
+    } else {
+        QueryMode::Write
+    };
+    if !read {
+        q.paging = None;
     }
 }
 

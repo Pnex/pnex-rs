@@ -388,7 +388,12 @@ impl<'a> Spec<'a> {
         method: HttpMethod,
         auth_headers: &BTreeSet<String>,
     ) -> Result<(NamedQuery, Vec<String>, bool), Reason> {
-        let reads = method == HttpMethod::Get;
+        // The selection may declare that a `POST` changes nothing, with its records and paging
+        // (D1286): the import never guesses it.
+        let declared_read =
+            Some(&op["x-pnex-read"]).filter(|d| method == HttpMethod::Post && d.is_object());
+        let get = method == HttpMethod::Get;
+        let reads = get || declared_read.is_some();
         // The operation's own declaration of a parameter wins over the path's.
         let mut declared: BTreeMap<(&str, &str), &Value> = BTreeMap::new();
         let mut order = Vec::new();
@@ -421,7 +426,7 @@ impl<'a> Spec<'a> {
             let fixed = self.fixed(p).ok_or_else(|| format!("header:{name}"))?;
             request.headers.insert(name.to_string(), fixed);
         }
-        self.body(op, &declared, reads, &mut params, &mut request)?;
+        self.body(op, &declared, get, &mut params, &mut request)?;
         let answer = self.answer(op, reads)?;
 
         let query: Vec<&str> = order
@@ -443,6 +448,17 @@ impl<'a> Spec<'a> {
                     (paging, paged) = (Some(p), used);
                 }
             }
+        }
+
+        if let Some(d) = declared_read {
+            records = d["records"].as_str().unwrap_or_default().to_string();
+            paging = match d.get("paging") {
+                Some(p) => {
+                    Some(serde_json::from_value(p.clone()).map_err(|_| "x-pnex-read".to_string())?)
+                }
+                None => None,
+            };
+            first_page_only = false;
         }
 
         // Room for the two parameters of the paging.

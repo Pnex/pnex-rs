@@ -437,7 +437,7 @@ async fn read(
             None => first.clone(),
         };
         let res = match &call.body {
-            Some(body) => {
+            Some(body) if query.kind == QueryKind::Graphql => {
                 let mut body = body.clone();
                 if let Some(c) = &at.cursor {
                     body["variables"][&q.cursor_param] = json!(c);
@@ -446,13 +446,21 @@ async fn read(
                     .await?
             }
             None if at.link.is_some() => t.get(url.clone(), &[]).await?,
-            None => {
+            body => {
                 let mut params = q.page_params(at.page, at.cursor.as_deref());
                 if q.paging == Paging::Offset {
                     params.retain(|(k, _)| k != &q.page_param);
                     params.push((q.page_param.clone(), at.offset.to_string()));
                 }
-                t.get(url.clone(), &params).await?
+                if call.method == HttpMethod::Get {
+                    t.get(url.clone(), &params).await?
+                } else {
+                    // A `POST` declared a read (D1286): the page goes into fields of its body.
+                    let mut body = body.clone().unwrap_or(Value::Null);
+                    q.page_into_body(&mut params, &mut body);
+                    t.call(method(call.method), url.clone(), &params, Some(&body))
+                        .await?
+                }
             }
         };
         out.status = Some(res.status().as_u16());
