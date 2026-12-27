@@ -99,7 +99,7 @@ pub(super) fn AddressBox(
                 Gerbe { size: 18 }
             }
             if searched() {
-                div { class: "absolute mt-1 w-full bg-white rounded-lg shadow border border-gray-200 text-sm max-h-72 overflow-y-auto",
+                div { class: "absolute z-10 mt-1 w-full bg-white rounded-lg shadow border border-gray-200 text-sm max-h-72 overflow-y-auto",
                     if let Some(msg) = error() {
                         p { class: "px-3 py-2 text-red-700", {msg} }
                     } else if hits().is_empty() {
