@@ -147,7 +147,7 @@ Barcode Lookup,activepieces,,,,,,,,,,,absent
 Baremetrics,activepieces,,,,,,,,,,,absent
 Base44,activepieces,,,,,,,,,,,absent
 Basecamp,airbyte,,,,,,,,,,,absent
-Baserow,activepieces n8n,official,https://api.baserow.io/api/schema.json,1/1,546,539,3,answer:not_json=5 header=2,bearer,,baserow/baserow,generated
+Baserow,activepieces n8n,official,https://api.baserow.io/api/schema.json,1/1,547,540,3,answer:not_json=5 header=2,header key (Token),,baserow/baserow,verified
 bbc.co.uk,apis.guru,apis.guru,https://github.com/APIs-guru/openapi-directory/tree/main/APIs/bbc.co.uk,1/1,75,0,0,header=75,query key + undeclared,,,absent
 bbci.co.uk,apis.guru,apis.guru,https://api.apis.guru/v2/specs/bbci.co.uk/1.0/openapi.yaml,1/1,30,30,0,,basic + query key,,,generated
 bclaws.ca,apis.guru,apis.guru,https://api.apis.guru/v2/specs/bclaws.ca/bclaws/1.0.0/openapi.yaml,1/1,7,7,0,,undeclared,,,generated

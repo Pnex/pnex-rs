@@ -8,7 +8,8 @@ connectors:
   tls: true
   rest:
     base_path: ""
-    auth: bearer
+    auth: header
+    header_name: Authorization
 queries:
 - key: celery_queue_size_check
   name: celery_queue_size_check
@@ -23,7 +24,7 @@ queries:
     description: >-
       The name of the queues to check. Can be provided multiple times. Accepts
       `celery`, `export` or `chat_run`.
-  folder: Baserow API spec/Health
+  folder: Baserow/Health
   connector: baserow
   kind: http
   request:
@@ -39,7 +40,7 @@ queries:
   params:
   - name: target_email
     type: text
-  folder: Baserow API spec/Health
+  folder: Baserow/Health
   connector: baserow
   kind: http
   mode: write
@@ -53,7 +54,7 @@ queries:
   description: >-
     Runs a full health check testing as many services and systems as possible.
     These health checks can be expensive operations such as writing files to storage etc.
-  folder: Baserow API spec/Health
+  folder: Baserow/Health
   connector: baserow
   kind: http
   request:
@@ -68,7 +69,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: description, email, identifier, name, resource_type. Optional: captcha_token."
-  folder: Baserow API spec/Abuse reports
+  folder: Baserow/Abuse reports
   connector: baserow
   kind: http
   mode: write
@@ -126,7 +127,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Audit log
+  folder: Baserow/Audit log
   connector: baserow
   kind: http
   request:
@@ -161,7 +162,7 @@ queries:
     type: integer
     optional: true
     description: Return action types related to the workspace.
-  folder: Baserow API spec/Audit log
+  folder: Baserow/Audit log
   connector: baserow
   kind: http
   request:
@@ -178,7 +179,7 @@ queries:
     type: integer
     optional: true
     description: Only return actors belonging to the workspace.
-  folder: Baserow API spec/Audit log
+  folder: Baserow/Audit log
   connector: baserow
   kind: http
   request:
@@ -194,7 +195,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Required: url. Optional: csv_column_separator, csv_first_row_header, exclude_columns, export_charset, filter_action_type, filter_actor_id, filter_actor_type, filter_from_timestamp, filter_to_timestamp, filter_user_id, filter_workspace_id."
-  folder: Baserow API spec/Audit log
+  folder: Baserow/Audit log
   connector: baserow
   kind: http
   mode: write
@@ -205,7 +206,7 @@ queries:
 - key: list_auth_providers
   name: list_auth_providers
   description: List all the available authentication providers.
-  folder: Baserow API spec/Auth
+  folder: Baserow/Auth
   connector: baserow
   kind: http
   request:
@@ -216,7 +217,7 @@ queries:
   description: >-
     Creates a new authentication provider. This can be used to enable
     authentication with a third party service like Google or Facebook.
-  folder: Baserow API spec/Auth
+  folder: Baserow/Auth
   connector: baserow
   kind: http
   mode: write
@@ -230,7 +231,7 @@ queries:
   - name: auth_provider_id
     type: integer
     description: The authentication provider id to fetch.
-  folder: Baserow API spec/Auth
+  folder: Baserow/Auth
   connector: baserow
   kind: http
   request:
@@ -245,7 +246,7 @@ queries:
   - name: auth_provider_id
     type: integer
     description: The authentication provider id to update.
-  folder: Baserow API spec/Auth
+  folder: Baserow/Auth
   connector: baserow
   kind: http
   mode: write
@@ -259,7 +260,7 @@ queries:
   - name: auth_provider_id
     type: integer
     description: The authentication provider id to delete.
-  folder: Baserow API spec/Auth
+  folder: Baserow/Auth
   connector: baserow
   kind: http
   mode: write
@@ -275,7 +276,7 @@ queries:
     ago. It can be used to calculate an increase or decrease in the amount of signups.
     A list of the new and active users for every day for the last 30 days is also
     included.
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   request:
@@ -310,7 +311,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Admin data scanner
+  folder: Baserow/Admin data scanner
   connector: baserow
   kind: http
   request:
@@ -338,7 +339,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Required: url. Optional: csv_column_separator, csv_first_row_header, export_charset, filter_scan_id."
-  folder: Baserow API spec/Admin data scanner
+  folder: Baserow/Admin data scanner
   connector: baserow
   kind: http
   mode: write
@@ -354,7 +355,7 @@ queries:
   params:
   - name: result_id
     type: text
-  folder: Baserow API spec/Admin data scanner
+  folder: Baserow/Admin data scanner
   connector: baserow
   kind: http
   mode: write
@@ -389,7 +390,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Admin data scanner
+  folder: Baserow/Admin data scanner
   connector: baserow
   kind: http
   request:
@@ -416,7 +417,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: name, scan_type. Optional: frequency, list_items, pattern, scan_all_workspaces, source_field_id, source_table_id, whole_words, workspace_ids."
-  folder: Baserow API spec/Admin data scanner
+  folder: Baserow/Admin data scanner
   connector: baserow
   kind: http
   mode: write
@@ -430,7 +431,7 @@ queries:
   params:
   - name: scan_id
     type: text
-  folder: Baserow API spec/Admin data scanner
+  folder: Baserow/Admin data scanner
   connector: baserow
   kind: http
   request:
@@ -448,7 +449,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: frequency, list_items, name, pattern, scan_all_workspaces, scan_type, source_field_id, source_table_id, whole_words, workspace_ids."
-  folder: Baserow API spec/Admin data scanner
+  folder: Baserow/Admin data scanner
   connector: baserow
   kind: http
   mode: write
@@ -462,7 +463,7 @@ queries:
   params:
   - name: scan_id
     type: text
-  folder: Baserow API spec/Admin data scanner
+  folder: Baserow/Admin data scanner
   connector: baserow
   kind: http
   mode: write
@@ -477,7 +478,7 @@ queries:
   params:
   - name: scan_id
     type: text
-  folder: Baserow API spec/Admin data scanner
+  folder: Baserow/Admin data scanner
   connector: baserow
   kind: http
   mode: write
@@ -492,7 +493,7 @@ queries:
   params:
   - name: workspace_id
     type: text
-  folder: Baserow API spec/Admin data scanner
+  folder: Baserow/Admin data scanner
   connector: baserow
   kind: http
   request:
@@ -533,7 +534,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   request:
@@ -556,7 +557,7 @@ queries:
   description: >-
     Returns how many user templates are in review, public, rejected, blocked and
     private, if the requesting user is staff.
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   request:
@@ -585,7 +586,7 @@ queries:
   - name: state
     type: json
     description: The state of the template the admin reviewed, which must still be its state.
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   mode: write
@@ -619,7 +620,7 @@ queries:
     description: >-
       The id of the revision the admin saw. For a blocked template it must still be
       its latest revision.
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   mode: write
@@ -655,7 +656,7 @@ queries:
   - name: state
     type: json
     description: The state of the template the admin reviewed, which must still be its state.
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   mode: write
@@ -686,7 +687,7 @@ queries:
     description: >-
       The id of the revision the admin saw. For a blocked template it must still be
       its latest revision.
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   mode: write
@@ -723,7 +724,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   request:
@@ -749,7 +750,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: name, password, username. Optional: is_active, is_staff."
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   mode: write
@@ -766,7 +767,7 @@ queries:
   params:
   - name: user
     type: integer
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   mode: write
@@ -788,7 +789,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: is_active, is_staff, name, password, username."
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   mode: write
@@ -805,7 +806,7 @@ queries:
   - name: user_id
     type: integer
     description: The id of the user to delete
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   mode: write
@@ -823,7 +824,7 @@ queries:
   - name: user_id
     type: integer
     description: The id of the user whose two-factor authentication must be removed.
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   mode: write
@@ -858,7 +859,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   request:
@@ -899,7 +900,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   request:
@@ -924,7 +925,7 @@ queries:
   - name: workspace_id
     type: integer
     description: The id of the workspace to delete
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   mode: write
@@ -938,7 +939,7 @@ queries:
   - name: slug
     type: text
     description: The link of the public chat.
-  folder: Baserow API spec/Agent public chat
+  folder: Baserow/Agent public chat
   connector: baserow
   kind: http
   request:
@@ -956,7 +957,7 @@ queries:
     description: The link of the public chat.
   - name: password
     type: text
-  folder: Baserow API spec/Agent public chat
+  folder: Baserow/Agent public chat
   connector: baserow
   kind: http
   mode: write
@@ -974,7 +975,7 @@ queries:
   - name: slug
     type: text
     description: The link of the public chat.
-  folder: Baserow API spec/Agent public chat
+  folder: Baserow/Agent public chat
   connector: baserow
   kind: http
   request:
@@ -994,7 +995,7 @@ queries:
     type: text
   - name: uuid
     type: uuid
-  folder: Baserow API spec/Agent public chat
+  folder: Baserow/Agent public chat
   connector: baserow
   kind: http
   mode: write
@@ -1011,7 +1012,7 @@ queries:
   - name: slug
     type: text
     description: The link of the public chat.
-  folder: Baserow API spec/Agent public chat
+  folder: Baserow/Agent public chat
   connector: baserow
   kind: http
   mode: write
@@ -1036,7 +1037,7 @@ queries:
       A secret the page generates for this first message, 32 to 128 lowercase
       hexadecimal digits or hyphens. Sending it again with the same content returns the
       conversation it started.
-  folder: Baserow API spec/Agent public chat
+  folder: Baserow/Agent public chat
   connector: baserow
   kind: http
   mode: write
@@ -1055,7 +1056,7 @@ queries:
   - name: workspace_id
     type: integer
     description: The id of the workspace the agent is created in.
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   request:
@@ -1068,7 +1069,7 @@ queries:
   - name: agent_id
     type: integer
     description: The id of the agent.
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   request:
@@ -1081,7 +1082,7 @@ queries:
   - name: agent_id
     type: integer
     description: The id of the agent.
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1098,7 +1099,7 @@ queries:
   - name: agent_id
     type: integer
     description: The id of the agent.
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   request:
@@ -1111,7 +1112,7 @@ queries:
   - name: agent_id
     type: integer
     description: The id of the agent.
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   request:
@@ -1127,7 +1128,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: type. Optional: ask_first, description, enabled, inputs, name, service."
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1144,7 +1145,7 @@ queries:
   - name: action_id
     type: integer
     description: The id of the configured agent action.
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   request:
@@ -1163,7 +1164,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: ask_first, description, enabled, inputs, name, service."
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1180,7 +1181,7 @@ queries:
   - name: action_id
     type: integer
     description: The id of the configured agent action.
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1196,7 +1197,7 @@ queries:
   - name: agent_id
     type: integer
     description: The id of the agent.
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   request:
@@ -1215,7 +1216,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1240,7 +1241,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1260,7 +1261,7 @@ queries:
   - name: channel_id
     type: integer
     description: The id of the channel.
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1277,7 +1278,7 @@ queries:
   - name: agent_id
     type: integer
     description: The id of the agent.
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   request:
@@ -1296,7 +1297,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: allowed_tools, ask_first_tools, instructions, model_identifier, provider_type, reasoning_effort, run_as_subject_id, run_as_subject_type, suggested_messages, web_fetch_enabled, web_search_enabled."
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1363,7 +1364,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   request:
@@ -1399,7 +1400,7 @@ queries:
     type: uuid
   - name: uuid
     type: uuid
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1425,7 +1426,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: pinned, title."
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1444,7 +1445,7 @@ queries:
     description: The id of the agent.
   - name: conversation_uuid
     type: uuid
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1467,7 +1468,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: decisions. Optional: always_allow."
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1493,7 +1494,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   request:
@@ -1523,7 +1524,7 @@ queries:
   - name: user_ids
     type: json
     description: The workspace members to add, who may approve tool calls.
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1544,7 +1545,7 @@ queries:
     description: The id of the agent.
   - name: conversation_uuid
     type: uuid
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1569,7 +1570,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   request:
@@ -1597,7 +1598,7 @@ queries:
     type: text
   - name: uuid
     type: uuid
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1618,7 +1619,7 @@ queries:
     description: The id of the agent.
   - name: conversation_uuid
     type: uuid
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1640,7 +1641,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   request:
@@ -1662,7 +1663,7 @@ queries:
   - name: agent_id
     type: integer
     description: The id of the agent.
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   request:
@@ -1690,7 +1691,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   request:
@@ -1719,7 +1720,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: role. Optional: subjects."
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1745,7 +1746,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   request:
@@ -1771,7 +1772,7 @@ queries:
   - name: agent_id
     type: integer
     description: The id of the agent.
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   request:
@@ -1787,7 +1788,7 @@ queries:
   - name: agent_id
     type: integer
     description: The id of the agent.
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   request:
@@ -1807,7 +1808,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: type. Optional: batch_size, enabled, may_ask_person, message, name, on_overlap, service."
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1829,7 +1830,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: batch_size, enabled, may_ask_person, message, name, on_overlap, service, type."
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1849,7 +1850,7 @@ queries:
   - name: trigger_id
     type: integer
     description: The id of the trigger.
-  folder: Baserow API spec/Agent applications
+  folder: Baserow/Agent applications
   connector: baserow
   kind: http
   mode: write
@@ -1863,7 +1864,7 @@ queries:
   - name: workspace_id
     type: integer
     optional: true
-  folder: Baserow API spec/AI providers
+  folder: Baserow/AI providers
   connector: baserow
   kind: http
   request:
@@ -1881,7 +1882,7 @@ queries:
   - name: workspace_id
     type: integer
     optional: true
-  folder: Baserow API spec/AI providers
+  folder: Baserow/AI providers
   connector: baserow
   kind: http
   mode: write
@@ -1898,7 +1899,7 @@ queries:
   - name: workspace_id
     type: integer
     optional: true
-  folder: Baserow API spec/AI providers
+  folder: Baserow/AI providers
   connector: baserow
   kind: http
   request:
@@ -1917,7 +1918,7 @@ queries:
   - name: workspace_id
     type: integer
     optional: true
-  folder: Baserow API spec/AI providers
+  folder: Baserow/AI providers
   connector: baserow
   kind: http
   mode: write
@@ -1935,7 +1936,7 @@ queries:
   - name: workspace_id
     type: integer
     optional: true
-  folder: Baserow API spec/AI providers
+  folder: Baserow/AI providers
   connector: baserow
   kind: http
   request:
@@ -1953,7 +1954,7 @@ queries:
   - name: workspace_id
     type: integer
     optional: true
-  folder: Baserow API spec/AI providers
+  folder: Baserow/AI providers
   connector: baserow
   kind: http
   mode: write
@@ -1976,7 +1977,7 @@ queries:
   - name: workspace_id
     type: integer
     optional: true
-  folder: Baserow API spec/AI providers
+  folder: Baserow/AI providers
   connector: baserow
   kind: http
   mode: write
@@ -1994,7 +1995,7 @@ queries:
   - name: workspace_id
     type: integer
     optional: true
-  folder: Baserow API spec/AI providers
+  folder: Baserow/AI providers
   connector: baserow
   kind: http
   mode: write
@@ -2011,7 +2012,7 @@ queries:
   - name: workspace_id
     type: integer
     optional: true
-  folder: Baserow API spec/AI providers
+  folder: Baserow/AI providers
   connector: baserow
   kind: http
   request:
@@ -2026,7 +2027,7 @@ queries:
   - name: workspace_id
     type: integer
     optional: true
-  folder: Baserow API spec/AI providers
+  folder: Baserow/AI providers
   connector: baserow
   kind: http
   request:
@@ -2046,7 +2047,7 @@ queries:
   - name: workspace_id
     type: integer
     optional: true
-  folder: Baserow API spec/AI providers
+  folder: Baserow/AI providers
   connector: baserow
   kind: http
   mode: write
@@ -2064,7 +2065,7 @@ queries:
   - name: workspace_id
     type: integer
     optional: true
-  folder: Baserow API spec/AI providers
+  folder: Baserow/AI providers
   connector: baserow
   kind: http
   mode: write
@@ -2084,7 +2085,7 @@ queries:
   - name: workspace_id
     type: integer
     optional: true
-  folder: Baserow API spec/AI providers
+  folder: Baserow/AI providers
   connector: baserow
   kind: http
   mode: write
@@ -2104,7 +2105,7 @@ queries:
   - name: application_id
     type: integer
     description: Returns only the integrations of the application related to the provided Id.
-  folder: Baserow API spec/Integrations
+  folder: Baserow/Integrations
   connector: baserow
   kind: http
   request:
@@ -2121,7 +2122,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Integrations
+  folder: Baserow/Integrations
   connector: baserow
   kind: http
   mode: write
@@ -2136,7 +2137,7 @@ queries:
   - name: application_id
     type: integer
     description: The application we want the users for.
-  folder: Baserow API spec/User sources
+  folder: Baserow/User sources
   connector: baserow
   kind: http
   request:
@@ -2152,7 +2153,7 @@ queries:
   - name: application_id
     type: integer
     description: Returns only the user_sources of the application related to the provided Id.
-  folder: Baserow API spec/User sources
+  folder: Baserow/User sources
   connector: baserow
   kind: http
   request:
@@ -2169,7 +2170,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/User sources
+  folder: Baserow/User sources
   connector: baserow
   kind: http
   mode: write
@@ -2187,7 +2188,7 @@ queries:
   - name: application_id
     type: integer
     description: Returns only the roles of the application related to the provided Id.
-  folder: Baserow API spec/User source roles
+  folder: Baserow/User source roles
   connector: baserow
   kind: http
   request:
@@ -2205,7 +2206,7 @@ queries:
   - name: application_id
     type: integer
     description: The application the workspace integrations are used from.
-  folder: Baserow API spec/Integrations
+  folder: Baserow/Integrations
   connector: baserow
   kind: http
   request:
@@ -2218,7 +2219,7 @@ queries:
     belong to the application can differ per type. An application always belongs to a
     single workspace. All the applications of the workspaces that the user has access
     to are going to be listed here.
-  folder: Baserow API spec/Applications
+  folder: Baserow/Applications
   connector: baserow
   kind: http
   request:
@@ -2238,7 +2239,7 @@ queries:
     description: >-
       Returns only applications that are in the workspace related to the provided
       value.
-  folder: Baserow API spec/Applications
+  folder: Baserow/Applications
   connector: baserow
   kind: http
   request:
@@ -2259,7 +2260,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Applications
+  folder: Baserow/Applications
   connector: baserow
   kind: http
   mode: write
@@ -2282,7 +2283,7 @@ queries:
   - name: application_ids
     type: json
     description: Application ids in the desired order.
-  folder: Baserow API spec/Applications
+  folder: Baserow/Applications
   connector: baserow
   kind: http
   mode: write
@@ -2300,7 +2301,7 @@ queries:
   - name: application_id
     type: integer
     description: Returns the application related to the provided value.
-  folder: Baserow API spec/Applications
+  folder: Baserow/Applications
   connector: baserow
   kind: http
   request:
@@ -2320,7 +2321,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Applications
+  folder: Baserow/Applications
   connector: baserow
   kind: http
   mode: write
@@ -2339,7 +2340,7 @@ queries:
   - name: application_id
     type: integer
     description: Deletes the application related to the provided value.
-  folder: Baserow API spec/Applications
+  folder: Baserow/Applications
   connector: baserow
   kind: http
   mode: write
@@ -2357,7 +2358,7 @@ queries:
   - name: application_id
     type: integer
     description: The id of the application to duplicate.
-  folder: Baserow API spec/Applications
+  folder: Baserow/Applications
   connector: baserow
   kind: http
   mode: write
@@ -2414,7 +2415,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Audit log
+  folder: Baserow/Audit log
   connector: baserow
   kind: http
   request:
@@ -2449,7 +2450,7 @@ queries:
     type: integer
     optional: true
     description: Return action types related to the workspace.
-  folder: Baserow API spec/Audit log
+  folder: Baserow/Audit log
   connector: baserow
   kind: http
   request:
@@ -2466,7 +2467,7 @@ queries:
     type: integer
     optional: true
     description: Only return actors belonging to the workspace.
-  folder: Baserow API spec/Audit log
+  folder: Baserow/Audit log
   connector: baserow
   kind: http
   request:
@@ -2482,7 +2483,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Required: url. Optional: csv_column_separator, csv_first_row_header, exclude_columns, export_charset, filter_action_type, filter_actor_id, filter_actor_type, filter_from_timestamp, filter_to_timestamp, filter_user_id, filter_workspace_id."
-  folder: Baserow API spec/Audit log
+  folder: Baserow/Audit log
   connector: baserow
   kind: http
   mode: write
@@ -2493,7 +2494,7 @@ queries:
 - key: list_auth_providers_login_options
   name: list_auth_providers_login_options
   description: Lists the available login options for the configured authentication providers.
-  folder: Baserow API spec/Auth
+  folder: Baserow/Auth
   connector: baserow
   kind: http
   request:
@@ -2506,7 +2507,7 @@ queries:
   - name: application_id
     type: integer
     description: The id of the application.
-  folder: Baserow API spec/Automatic snapshots
+  folder: Baserow/Automatic snapshots
   connector: baserow
   kind: http
   request:
@@ -2524,7 +2525,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: interval. Optional: day_of_month, day_of_week, enabled, hour, minute, timezone."
-  folder: Baserow API spec/Automatic snapshots
+  folder: Baserow/Automatic snapshots
   connector: baserow
   kind: http
   mode: write
@@ -2543,7 +2544,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: day_of_month, day_of_week, enabled, hour, interval, minute, timezone."
-  folder: Baserow API spec/Automatic snapshots
+  folder: Baserow/Automatic snapshots
   connector: baserow
   kind: http
   mode: write
@@ -2560,7 +2561,7 @@ queries:
   - name: application_id
     type: integer
     description: The id of the application.
-  folder: Baserow API spec/Automatic snapshots
+  folder: Baserow/Automatic snapshots
   connector: baserow
   kind: http
   mode: write
@@ -2577,7 +2578,7 @@ queries:
   - name: workspace_id
     type: integer
     description: The id of the workspace.
-  folder: Baserow API spec/Automatic snapshots
+  folder: Baserow/Automatic snapshots
   connector: baserow
   kind: http
   request:
@@ -2596,7 +2597,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: interval. Optional: day_of_month, day_of_week, enabled, hour, minute, timezone."
-  folder: Baserow API spec/Automatic snapshots
+  folder: Baserow/Automatic snapshots
   connector: baserow
   kind: http
   mode: write
@@ -2615,7 +2616,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: day_of_month, day_of_week, enabled, hour, interval, minute, timezone."
-  folder: Baserow API spec/Automatic snapshots
+  folder: Baserow/Automatic snapshots
   connector: baserow
   kind: http
   mode: write
@@ -2632,7 +2633,7 @@ queries:
   - name: workspace_id
     type: integer
     description: The id of the workspace.
-  folder: Baserow API spec/Automatic snapshots
+  folder: Baserow/Automatic snapshots
   connector: baserow
   kind: http
   mode: write
@@ -2653,7 +2654,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: action, application_ids. Optional: schedule."
-  folder: Baserow API spec/Automatic snapshots
+  folder: Baserow/Automatic snapshots
   connector: baserow
   kind: http
   mode: write
@@ -2672,7 +2673,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Automation nodes
+  folder: Baserow/Automation nodes
   connector: baserow
   kind: http
   mode: write
@@ -2687,7 +2688,7 @@ queries:
   - name: node_id
     type: integer
     description: The id of the node to delete.
-  folder: Baserow API spec/Automation nodes
+  folder: Baserow/Automation nodes
   connector: baserow
   kind: http
   mode: write
@@ -2701,7 +2702,7 @@ queries:
   - name: node_id
     type: integer
     description: The node that is to be duplicated.
-  folder: Baserow API spec/Automation nodes
+  folder: Baserow/Automation nodes
   connector: baserow
   kind: http
   mode: write
@@ -2719,7 +2720,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: output, position, reference_node_id."
-  folder: Baserow API spec/Automation nodes
+  folder: Baserow/Automation nodes
   connector: baserow
   kind: http
   mode: write
@@ -2737,7 +2738,7 @@ queries:
   - name: new_type
     type: json
     description: The type of the new automation node
-  folder: Baserow API spec/Automation nodes
+  folder: Baserow/Automation nodes
   connector: baserow
   kind: http
   mode: write
@@ -2753,7 +2754,7 @@ queries:
   - name: node_id
     type: integer
     description: The node to simulate the dispatch for.
-  folder: Baserow API spec/Automation nodes
+  folder: Baserow/Automation nodes
   connector: baserow
   kind: http
   mode: write
@@ -2767,7 +2768,7 @@ queries:
   - name: node_history_id
     type: integer
     description: The id of the node history.
-  folder: Baserow API spec/Automation history
+  folder: Baserow/Automation history
   connector: baserow
   kind: http
   request:
@@ -2783,7 +2784,7 @@ queries:
   - name: workflow_id
     type: integer
     description: Returns the nodes related to a specific workflow.
-  folder: Baserow API spec/Automation nodes
+  folder: Baserow/Automation nodes
   connector: baserow
   kind: http
   request:
@@ -2800,7 +2801,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Automation nodes
+  folder: Baserow/Automation nodes
   connector: baserow
   kind: http
   mode: write
@@ -2815,7 +2816,7 @@ queries:
   - name: workflow_history_id
     type: integer
     description: The id of the workflow history to cancel.
-  folder: Baserow API spec/Automation history
+  folder: Baserow/Automation history
   connector: baserow
   kind: http
   mode: write
@@ -2829,7 +2830,7 @@ queries:
   - name: workflow_history_id
     type: integer
     description: The id of the workflow history.
-  folder: Baserow API spec/Automation history
+  folder: Baserow/Automation history
   connector: baserow
   kind: http
   request:
@@ -2842,7 +2843,7 @@ queries:
   - name: workflow_id
     type: integer
     description: The id of the workflow.
-  folder: Baserow API spec/Automation workflows
+  folder: Baserow/Automation workflows
   connector: baserow
   kind: http
   request:
@@ -2859,7 +2860,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: allow_test_run, description, name, notification_recipient_ids, state, untrusted_content."
-  folder: Baserow API spec/Automation workflows
+  folder: Baserow/Automation workflows
   connector: baserow
   kind: http
   mode: write
@@ -2874,7 +2875,7 @@ queries:
   - name: workflow_id
     type: integer
     description: The id of the workflow.
-  folder: Baserow API spec/Automation workflows
+  folder: Baserow/Automation workflows
   connector: baserow
   kind: http
   mode: write
@@ -2890,7 +2891,7 @@ queries:
   - name: workflow_id
     type: integer
     description: The workflow to duplicate.
-  folder: Baserow API spec/Automation workflows
+  folder: Baserow/Automation workflows
   connector: baserow
   kind: http
   mode: write
@@ -2904,7 +2905,7 @@ queries:
   - name: workflow_id
     type: integer
     description: The id of the workflow.
-  folder: Baserow API spec/Automation workflows
+  folder: Baserow/Automation workflows
   connector: baserow
   kind: http
   request:
@@ -2921,7 +2922,7 @@ queries:
   - name: workflow_id
     type: integer
     description: The workflow id the user wants to publish.
-  folder: Baserow API spec/Automation workflows
+  folder: Baserow/Automation workflows
   connector: baserow
   kind: http
   mode: write
@@ -2935,7 +2936,7 @@ queries:
   - name: workflow_id
     type: integer
     description: The workflow id the user wants to test.
-  folder: Baserow API spec/Automation workflows
+  folder: Baserow/Automation workflows
   connector: baserow
   kind: http
   mode: write
@@ -2951,7 +2952,7 @@ queries:
     description: Creates a new Automation Workflow.
   - name: name
     type: text
-  folder: Baserow API spec/Automation workflows
+  folder: Baserow/Automation workflows
   connector: baserow
   kind: http
   mode: write
@@ -2970,7 +2971,7 @@ queries:
   - name: workflow_ids
     type: json
     description: The ids of the workflows in the order they are supposed to be set in.
-  folder: Baserow API spec/Automation workflows
+  folder: Baserow/Automation workflows
   connector: baserow
   kind: http
   mode: write
@@ -2990,7 +2991,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Builder data sources
+  folder: Baserow/Builder data sources
   connector: baserow
   kind: http
   mode: write
@@ -3005,7 +3006,7 @@ queries:
   - name: data_source_id
     type: integer
     description: The id of the data_source
-  folder: Baserow API spec/Builder data sources
+  folder: Baserow/Builder data sources
   connector: baserow
   kind: http
   mode: write
@@ -3023,7 +3024,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: metadata."
-  folder: Baserow API spec/Builder data sources
+  folder: Baserow/Builder data sources
   connector: baserow
   kind: http
   mode: write
@@ -3045,7 +3046,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: before_id."
-  folder: Baserow API spec/Builder data sources
+  folder: Baserow/Builder data sources
   connector: baserow
   kind: http
   mode: write
@@ -3064,7 +3065,7 @@ queries:
     type: text
     optional: true
     description: A comma separated list of the record ids to search for.
-  folder: Baserow API spec/Builder data sources
+  folder: Baserow/Builder data sources
   connector: baserow
   kind: http
   request:
@@ -3085,7 +3086,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: metadata."
-  folder: Baserow API spec/Builder data sources
+  folder: Baserow/Builder data sources
   connector: baserow
   kind: http
   mode: write
@@ -3101,7 +3102,7 @@ queries:
     type: integer
     optional: true
     description: The domain name for which
-  folder: Baserow API spec/Builder domains
+  folder: Baserow/Builder domains
   connector: baserow
   kind: http
   request:
@@ -3118,7 +3119,7 @@ queries:
   - name: builder_id
     type: integer
     description: Returns the builder related to the provided Id and its pages.
-  folder: Baserow API spec/Builder public
+  folder: Baserow/Builder public
   connector: baserow
   kind: http
   request:
@@ -3133,7 +3134,7 @@ queries:
   - name: domain_name
     type: text
     description: Returns the builder published for the given domain name.
-  folder: Baserow API spec/Builder public
+  folder: Baserow/Builder public
   connector: baserow
   kind: http
   request:
@@ -3150,7 +3151,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: metadata."
-  folder: Baserow API spec/Builder data sources
+  folder: Baserow/Builder data sources
   connector: baserow
   kind: http
   mode: write
@@ -3169,7 +3170,7 @@ queries:
     description: >-
       Returns only the data_sources of the page related to the provided Id if the
       related builder is public.
-  folder: Baserow API spec/Builder data sources
+  folder: Baserow/Builder data sources
   connector: baserow
   kind: http
   request:
@@ -3182,7 +3183,7 @@ queries:
   - name: page_id
     type: integer
     description: The page we want to dispatch the data source for.
-  folder: Baserow API spec/Builder data sources
+  folder: Baserow/Builder data sources
   connector: baserow
   kind: http
   mode: write
@@ -3199,7 +3200,7 @@ queries:
   - name: page_id
     type: integer
     description: Returns the elements of the page related to the provided Id.
-  folder: Baserow API spec/Builder elements
+  folder: Baserow/Builder elements
   connector: baserow
   kind: http
   request:
@@ -3214,7 +3215,7 @@ queries:
   - name: page_id
     type: integer
     description: Returns only the public workflow actions of the page related to the provided Id.
-  folder: Baserow API spec/Builder workflow actions
+  folder: Baserow/Builder workflow actions
   connector: baserow
   kind: http
   request:
@@ -3231,7 +3232,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: domain_name, type."
-  folder: Baserow API spec/Builder domains
+  folder: Baserow/Builder domains
   connector: baserow
   kind: http
   mode: write
@@ -3246,7 +3247,7 @@ queries:
   - name: domain_id
     type: integer
     description: The id of the domain
-  folder: Baserow API spec/Builder domains
+  folder: Baserow/Builder domains
   connector: baserow
   kind: http
   mode: write
@@ -3262,7 +3263,7 @@ queries:
   - name: domain_id
     type: integer
     description: The builder application id the user wants to publish.
-  folder: Baserow API spec/Builder domains
+  folder: Baserow/Builder domains
   connector: baserow
   kind: http
   mode: write
@@ -3280,7 +3281,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Builder elements
+  folder: Baserow/Builder elements
   connector: baserow
   kind: http
   mode: write
@@ -3295,7 +3296,7 @@ queries:
   - name: element_id
     type: integer
     description: The id of the element
-  folder: Baserow API spec/Builder elements
+  folder: Baserow/Builder elements
   connector: baserow
   kind: http
   mode: write
@@ -3311,7 +3312,7 @@ queries:
   - name: element_id
     type: integer
     description: The id of the element to duplicate
-  folder: Baserow API spec/Builder elements
+  folder: Baserow/Builder elements
   connector: baserow
   kind: http
   mode: write
@@ -3331,7 +3332,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: place_in_container, position, reference_element_id, target_page_id."
-  folder: Baserow API spec/Builder elements
+  folder: Baserow/Builder elements
   connector: baserow
   kind: http
   mode: write
@@ -3349,7 +3350,7 @@ queries:
   - name: page_id
     type: integer
     description: Returns only the data_sources of the page related to the provided Id.
-  folder: Baserow API spec/Builder data sources
+  folder: Baserow/Builder data sources
   connector: baserow
   kind: http
   request:
@@ -3366,7 +3367,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Builder data sources
+  folder: Baserow/Builder data sources
   connector: baserow
   kind: http
   mode: write
@@ -3385,7 +3386,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: metadata."
-  folder: Baserow API spec/Builder data sources
+  folder: Baserow/Builder data sources
   connector: baserow
   kind: http
   mode: write
@@ -3403,7 +3404,7 @@ queries:
   - name: page_id
     type: integer
     description: Returns only the elements of the page related to the provided Id.
-  folder: Baserow API spec/Builder elements
+  folder: Baserow/Builder elements
   connector: baserow
   kind: http
   request:
@@ -3420,7 +3421,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Builder elements
+  folder: Baserow/Builder elements
   connector: baserow
   kind: http
   mode: write
@@ -3438,7 +3439,7 @@ queries:
   - name: page_id
     type: integer
     description: Returns only the workflow actions of the page related to the provided Id.
-  folder: Baserow API spec/Builder workflow actions
+  folder: Baserow/Builder workflow actions
   connector: baserow
   kind: http
   request:
@@ -3455,7 +3456,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Builder workflow actions
+  folder: Baserow/Builder workflow actions
   connector: baserow
   kind: http
   mode: write
@@ -3473,7 +3474,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: workflow_action_ids. Optional: element_id."
-  folder: Baserow API spec/Builder workflow actions
+  folder: Baserow/Builder workflow actions
   connector: baserow
   kind: http
   mode: write
@@ -3492,7 +3493,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: name, path, path_params, query_params, role_type, roles, visibility."
-  folder: Baserow API spec/Builder pages
+  folder: Baserow/Builder pages
   connector: baserow
   kind: http
   mode: write
@@ -3507,7 +3508,7 @@ queries:
   - name: page_id
     type: integer
     description: The id of the page
-  folder: Baserow API spec/Builder pages
+  folder: Baserow/Builder pages
   connector: baserow
   kind: http
   mode: write
@@ -3523,7 +3524,7 @@ queries:
   - name: page_id
     type: integer
     description: The page to duplicate.
-  folder: Baserow API spec/Builder pages
+  folder: Baserow/Builder pages
   connector: baserow
   kind: http
   mode: write
@@ -3541,7 +3542,7 @@ queries:
     type: text
     optional: true
     description: The clean frontend preview URL to redirect to.
-  folder: Baserow API spec/Builder preview
+  folder: Baserow/Builder preview
   connector: baserow
   kind: http
   request:
@@ -3557,7 +3558,7 @@ queries:
     type: integer
   - name: preview_handoff
     type: text
-  folder: Baserow API spec/Builder preview
+  folder: Baserow/Builder preview
   connector: baserow
   kind: http
   mode: write
@@ -3574,7 +3575,7 @@ queries:
   - name: builder_id
     type: integer
     description: The builder Id we want the custom code for.
-  folder: Baserow API spec/Builder public
+  folder: Baserow/Builder public
   connector: baserow
   kind: http
   request:
@@ -3587,7 +3588,7 @@ queries:
   - name: builder_id
     type: integer
     description: The builder Id we want the custom code for.
-  folder: Baserow API spec/Builder public
+  folder: Baserow/Builder public
   connector: baserow
   kind: http
   request:
@@ -3600,7 +3601,7 @@ queries:
   - name: builder_id
     type: integer
     description: The builder Id we want the custom code for.
-  folder: Baserow API spec/Builder public
+  folder: Baserow/Builder public
   connector: baserow
   kind: http
   request:
@@ -3616,7 +3617,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: path."
-  folder: Baserow API spec/Builder preview
+  folder: Baserow/Builder preview
   connector: baserow
   kind: http
   mode: write
@@ -3635,7 +3636,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Builder workflow actions
+  folder: Baserow/Builder workflow actions
   connector: baserow
   kind: http
   mode: write
@@ -3650,7 +3651,7 @@ queries:
   - name: workflow_action_id
     type: integer
     description: The id of the workflow action
-  folder: Baserow API spec/Builder workflow actions
+  folder: Baserow/Builder workflow actions
   connector: baserow
   kind: http
   mode: write
@@ -3664,7 +3665,7 @@ queries:
   - name: workflow_action_id
     type: integer
     description: The id of the workflow_action you want to call the dispatch for.
-  folder: Baserow API spec/Builder workflow actions
+  folder: Baserow/Builder workflow actions
   connector: baserow
   kind: http
   mode: write
@@ -3678,7 +3679,7 @@ queries:
   - name: builder_id
     type: integer
     description: Gets all the domains for the specified builder
-  folder: Baserow API spec/Builder domains
+  folder: Baserow/Builder domains
   connector: baserow
   kind: http
   request:
@@ -3695,7 +3696,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Builder domains
+  folder: Baserow/Builder domains
   connector: baserow
   kind: http
   mode: write
@@ -3713,7 +3714,7 @@ queries:
   - name: domain_ids
     type: json
     description: The ids of the domains in the order they are supposed to be set in
-  folder: Baserow API spec/Builder domains
+  folder: Baserow/Builder domains
   connector: baserow
   kind: http
   mode: write
@@ -3732,7 +3733,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: name, path. Optional: path_params, query_params."
-  folder: Baserow API spec/Builder pages
+  folder: Baserow/Builder pages
   connector: baserow
   kind: http
   mode: write
@@ -3750,7 +3751,7 @@ queries:
   - name: page_ids
     type: json
     description: The ids of the pages in the order they are supposed to be set in
-  folder: Baserow API spec/Builder pages
+  folder: Baserow/Builder pages
   connector: baserow
   kind: http
   mode: write
@@ -3770,7 +3771,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: body_font_family, body_font_size, body_font_weight, body_text_alignment, body_text_color, border_color, button_active_background_color, button_active_border_color, button_active_text_color, button_alignment, button_background_color, button_border_color, button_border_radius, button_border_size, button_font_family, button_font_size, button_font_weight, button_horizontal_padding, button_hover_background_color, button_hover_border_color, button_hover_text_color, button_text_alignment, button_text_color, button_vertical_padding, button_width, custom_colors, heading_1_font_family, heading_1_font_size, heading_1_font_weight, heading_1_text_alignment, heading_1_text_color, heading_1_text_decoration, heading_2_font_family, heading_2_font_size, heading_2_font_weight, heading_2_text_alignment, heading_2_text_color, heading_2_text_decoration, heading_3_font_family, heading_3_font_size, heading_3_font_weight, heading_3_text_alignment, heading_3_text_color, heading_3_text_deco…"
-  folder: Baserow API spec/Builder theme
+  folder: Baserow/Builder theme
   connector: baserow
   kind: http
   mode: write
@@ -3784,7 +3785,7 @@ queries:
   params:
   - name: run_id
     type: uuid
-  folder: Baserow API spec/Chat runs
+  folder: Baserow/Chat runs
   connector: baserow
   kind: http
   request:
@@ -3796,7 +3797,7 @@ queries:
   params:
   - name: run_id
     type: uuid
-  folder: Baserow API spec/Chat runs
+  folder: Baserow/Chat runs
   connector: baserow
   kind: http
   mode: write
@@ -3810,7 +3811,7 @@ queries:
   - name: builder_id
     type: integer
     description: The builder Id we want the custom code for.
-  folder: Baserow API spec/Builder public
+  folder: Baserow/Builder public
   connector: baserow
   kind: http
   request:
@@ -3823,7 +3824,7 @@ queries:
   - name: builder_id
     type: integer
     description: The builder Id we want the custom code for.
-  folder: Baserow API spec/Builder public
+  folder: Baserow/Builder public
   connector: baserow
   kind: http
   request:
@@ -3836,7 +3837,7 @@ queries:
   - name: builder_id
     type: integer
     description: The builder Id we want the custom code for.
-  folder: Baserow API spec/Builder public
+  folder: Baserow/Builder public
   connector: baserow
   kind: http
   request:
@@ -3853,7 +3854,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Dashboard data sources
+  folder: Baserow/Dashboard data sources
   connector: baserow
   kind: http
   mode: write
@@ -3872,7 +3873,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: timezone, widget_data."
-  folder: Baserow API spec/Dashboard data sources
+  folder: Baserow/Dashboard data sources
   connector: baserow
   kind: http
   mode: write
@@ -3890,7 +3891,7 @@ queries:
   - name: slug
     type: text
     description: The slug of the publicly shared dashboard.
-  folder: Baserow API spec/Dashboard public
+  folder: Baserow/Dashboard public
   connector: baserow
   kind: http
   request:
@@ -3906,7 +3907,7 @@ queries:
   - name: slug
     type: text
     description: The slug of the publicly shared dashboard.
-  folder: Baserow API spec/Dashboard public
+  folder: Baserow/Dashboard public
   connector: baserow
   kind: http
   request:
@@ -3923,7 +3924,7 @@ queries:
     description: The slug of the publicly shared dashboard.
   - name: password
     type: text
-  folder: Baserow API spec/Dashboard public
+  folder: Baserow/Dashboard public
   connector: baserow
   kind: http
   mode: write
@@ -3948,7 +3949,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: timezone, widget_data."
-  folder: Baserow API spec/Dashboard public
+  folder: Baserow/Dashboard public
   connector: baserow
   kind: http
   mode: write
@@ -3967,7 +3968,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Dashboard widgets
+  folder: Baserow/Dashboard widgets
   connector: baserow
   kind: http
   mode: write
@@ -3982,7 +3983,7 @@ queries:
   - name: widget_id
     type: integer
     description: The id of the widget
-  folder: Baserow API spec/Dashboard widgets
+  folder: Baserow/Dashboard widgets
   connector: baserow
   kind: http
   mode: write
@@ -3999,7 +4000,7 @@ queries:
   - name: dashboard_id
     type: integer
     description: Returns only the data sources of the dashboard related to the provided Id.
-  folder: Baserow API spec/Dashboard data sources
+  folder: Baserow/Dashboard data sources
   connector: baserow
   kind: http
   request:
@@ -4016,7 +4017,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: show_logo."
-  folder: Baserow API spec/Dashboard
+  folder: Baserow/Dashboard
   connector: baserow
   kind: http
   mode: write
@@ -4034,7 +4035,7 @@ queries:
   - name: dashboard_id
     type: integer
     description: Rotates the slug of the dashboard related to the provided value.
-  folder: Baserow API spec/Dashboard
+  folder: Baserow/Dashboard
   connector: baserow
   kind: http
   mode: write
@@ -4055,7 +4056,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: public, public_password."
-  folder: Baserow API spec/Dashboard
+  folder: Baserow/Dashboard
   connector: baserow
   kind: http
   mode: write
@@ -4073,7 +4074,7 @@ queries:
   - name: dashboard_id
     type: integer
     description: Returns only the widgets of the dashboard related to the provided Id.
-  folder: Baserow API spec/Dashboard widgets
+  folder: Baserow/Dashboard widgets
   connector: baserow
   kind: http
   request:
@@ -4090,7 +4091,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Dashboard widgets
+  folder: Baserow/Dashboard widgets
   connector: baserow
   kind: http
   mode: write
@@ -4111,7 +4112,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: widgets."
-  folder: Baserow API spec/Dashboard widgets
+  folder: Baserow/Dashboard widgets
   connector: baserow
   kind: http
   mode: write
@@ -4128,7 +4129,7 @@ queries:
   - name: data_sync_id
     type: integer
     description: The data sync where to fetch the periodic settings for.
-  folder: Baserow API spec/Database tables
+  folder: Baserow/Database tables
   connector: baserow
   kind: http
   request:
@@ -4147,7 +4148,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: automatically_deactivated, interval, when."
-  folder: Baserow API spec/Database tables
+  folder: Baserow/Database tables
   connector: baserow
   kind: http
   mode: write
@@ -4197,7 +4198,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   request:
@@ -4231,7 +4232,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: public."
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   mode: write
@@ -4249,7 +4250,7 @@ queries:
   - name: view_id
     type: integer
     description: The id of the view whose slug must be rotated.
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   mode: write
@@ -4271,7 +4272,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Database tables
+  folder: Baserow/Database tables
   connector: baserow
   kind: http
   mode: write
@@ -4294,7 +4295,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Database tables
+  folder: Baserow/Database tables
   connector: baserow
   kind: http
   mode: write
@@ -4311,7 +4312,7 @@ queries:
   - name: data_sync_id
     type: integer
     description: The data sync that must be fetched.
-  folder: Baserow API spec/Database tables
+  folder: Baserow/Database tables
   connector: baserow
   kind: http
   request:
@@ -4331,7 +4332,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Database tables
+  folder: Baserow/Database tables
   connector: baserow
   kind: http
   mode: write
@@ -4346,7 +4347,7 @@ queries:
   - name: data_sync_id
     type: integer
     description: Lists properties related to the provided ID.
-  folder: Baserow API spec/Database tables
+  folder: Baserow/Database tables
   connector: baserow
   kind: http
   request:
@@ -4361,7 +4362,7 @@ queries:
   - name: data_sync_id
     type: integer
     description: Starts a job to sync the data sync table related to the provided value.
-  folder: Baserow API spec/Database tables
+  folder: Baserow/Database tables
   connector: baserow
   kind: http
   mode: write
@@ -4381,7 +4382,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Database table export
+  folder: Baserow/Database table export
   connector: baserow
   kind: http
   mode: write
@@ -4398,7 +4399,7 @@ queries:
   - name: job_id
     type: integer
     description: The job id to lookup information about.
-  folder: Baserow API spec/Database table export
+  folder: Baserow/Database table export
   connector: baserow
   kind: http
   request:
@@ -4411,7 +4412,7 @@ queries:
   - name: table_id
     type: integer
     description: The ID of the table to get field rules.
-  folder: Baserow API spec/Field rules
+  folder: Baserow/Field rules
   connector: baserow
   kind: http
   request:
@@ -4428,7 +4429,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Field rules
+  folder: Baserow/Field rules
   connector: baserow
   kind: http
   mode: write
@@ -4443,7 +4444,7 @@ queries:
   - name: table_id
     type: integer
     description: The ID of the table to get a list of invalid row ids.
-  folder: Baserow API spec/Field rules
+  folder: Baserow/Field rules
   connector: baserow
   kind: http
   request:
@@ -4464,7 +4465,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Field rules
+  folder: Baserow/Field rules
   connector: baserow
   kind: http
   mode: write
@@ -4482,7 +4483,7 @@ queries:
   - name: rule_id
     type: integer
     description: The ID of the rule to delete.
-  folder: Baserow API spec/Field rules
+  folder: Baserow/Field rules
   connector: baserow
   kind: http
   mode: write
@@ -4500,7 +4501,7 @@ queries:
     description: >-
       Returns only the workflow actions of the button field related to the provided
       Id.
-  folder: Baserow API spec/Database table fields
+  folder: Baserow/Database table fields
   connector: baserow
   kind: http
   request:
@@ -4517,7 +4518,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Database table fields
+  folder: Baserow/Database table fields
   connector: baserow
   kind: http
   mode: write
@@ -4538,7 +4539,7 @@ queries:
   - name: row_id
     type: integer
     description: The id of the row the button was clicked on.
-  folder: Baserow API spec/Database table fields
+  folder: Baserow/Database table fields
   connector: baserow
   kind: http
   mode: write
@@ -4557,7 +4558,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: workflow_action_ids. Optional: element_id."
-  folder: Baserow API spec/Database table fields
+  folder: Baserow/Database table fields
   connector: baserow
   kind: http
   mode: write
@@ -4580,7 +4581,7 @@ queries:
   - name: row_id
     type: integer
     description: The row where to check the password for.
-  folder: Baserow API spec/Database table fields
+  folder: Baserow/Database table fields
   connector: baserow
   kind: http
   mode: write
@@ -4603,7 +4604,7 @@ queries:
   - name: table_id
     type: integer
     description: Returns only the fields of the table related to the provided value.
-  folder: Baserow API spec/Database table fields
+  folder: Baserow/Database table fields
   connector: baserow
   kind: http
   request:
@@ -4625,7 +4626,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Database table fields
+  folder: Baserow/Database table fields
   connector: baserow
   kind: http
   mode: write
@@ -4643,7 +4644,7 @@ queries:
   - name: new_primary_field_id
     type: integer
     description: The ID of the new primary field.
-  folder: Baserow API spec/Database table fields
+  folder: Baserow/Database table fields
   connector: baserow
   kind: http
   mode: write
@@ -4665,7 +4666,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: ai_model, ai_prompt, ai_type. Optional: ai_temperature."
-  folder: Baserow API spec/Database table fields
+  folder: Baserow/Database table fields
   connector: baserow
   kind: http
   mode: write
@@ -4682,7 +4683,7 @@ queries:
   - name: field_id
     type: integer
     description: Returns the field related to the provided value.
-  folder: Baserow API spec/Database table fields
+  folder: Baserow/Database table fields
   connector: baserow
   kind: http
   request:
@@ -4706,7 +4707,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Database table fields
+  folder: Baserow/Database table fields
   connector: baserow
   kind: http
   mode: write
@@ -4726,7 +4727,7 @@ queries:
   - name: field_id
     type: integer
     description: Deletes the field related to the provided value.
-  folder: Baserow API spec/Database table fields
+  folder: Baserow/Database table fields
   connector: baserow
   kind: http
   mode: write
@@ -4742,7 +4743,7 @@ queries:
   - name: field_id
     type: integer
     description: The field to duplicate.
-  folder: Baserow API spec/Database table fields
+  folder: Baserow/Database table fields
   connector: baserow
   kind: http
   mode: write
@@ -4762,7 +4763,7 @@ queries:
   - name: row_ids
     type: json
     description: The ids of the rows that the values should be generated for.
-  folder: Baserow API spec/Database table fields
+  folder: Baserow/Database table fields
   connector: baserow
   kind: http
   mode: write
@@ -4791,7 +4792,7 @@ queries:
     - "false"
     optional: true
     description: Indicates whether the original column values must be splitted by comma.
-  folder: Baserow API spec/Database table fields
+  folder: Baserow/Database table fields
   connector: baserow
   kind: http
   request:
@@ -4814,7 +4815,7 @@ queries:
     type: text
   - name: name
     type: text
-  folder: Baserow API spec/Database table fields
+  folder: Baserow/Database table fields
   connector: baserow
   kind: http
   mode: write
@@ -4830,7 +4831,7 @@ queries:
     Returns the names of the given row of the given tables. The nameof a row is the
     primary field value for this row. The result can be usedfor example, when you
     want to display the name of a linked row from another table.
-  folder: Baserow API spec/Database table rows
+  folder: Baserow/Database table rows
   connector: baserow
   kind: http
   request:
@@ -4915,7 +4916,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Database table rows
+  folder: Baserow/Database table rows
   connector: baserow
   kind: http
   request:
@@ -4984,7 +4985,7 @@ queries:
     description: >-
       Provide if the row is created in a view. This can result in different
       permission checking and default values.
-  folder: Baserow API spec/Database table rows
+  folder: Baserow/Database table rows
   connector: baserow
   kind: http
   mode: write
@@ -5023,7 +5024,7 @@ queries:
     description: >-
       Provide if the rows are deleted in a view. This can result in different
       permission checking and default values.
-  folder: Baserow API spec/Database table rows
+  folder: Baserow/Database table rows
   connector: baserow
   kind: http
   mode: write
@@ -5090,7 +5091,7 @@ queries:
     description: >-
       Provide if the rows are created in a view. This can result in different
       permission checking and default values.
-  folder: Baserow API spec/Database table rows
+  folder: Baserow/Database table rows
   connector: baserow
   kind: http
   mode: write
@@ -5156,7 +5157,7 @@ queries:
     description: >-
       Provide if the rows are updated in a view. This can result in different
       permission checking and default values.
-  folder: Baserow API spec/Database table rows
+  folder: Baserow/Database table rows
   connector: baserow
   kind: http
   mode: write
@@ -5206,7 +5207,7 @@ queries:
     description: >-
       Provide if the row if fetched in a view. This can result in different
       permission checking and default values.
-  folder: Baserow API spec/Database table rows
+  folder: Baserow/Database table rows
   connector: baserow
   kind: http
   request:
@@ -5259,7 +5260,7 @@ queries:
     description: >-
       Provide if the row is updated in a view. This can result in different
       permission checking and default values.
-  folder: Baserow API spec/Database table rows
+  folder: Baserow/Database table rows
   connector: baserow
   kind: http
   mode: write
@@ -5298,7 +5299,7 @@ queries:
     description: >-
       Provide if the row is deleted in a view. This can result in different
       permission checking and default values.
-  folder: Baserow API spec/Database table rows
+  folder: Baserow/Database table rows
   connector: baserow
   kind: http
   mode: write
@@ -5354,7 +5355,7 @@ queries:
     type: integer
     optional: true
     description: Applies the filters and sorts of the provided view.
-  folder: Baserow API spec/Database table rows
+  folder: Baserow/Database table rows
   connector: baserow
   kind: http
   request:
@@ -5385,7 +5386,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Database table rows
+  folder: Baserow/Database table rows
   connector: baserow
   kind: http
   request:
@@ -5441,7 +5442,7 @@ queries:
     description: >-
       Provide if the row is moved in a view. This can result in different permission
       checking.
-  folder: Baserow API spec/Database table rows
+  folder: Baserow/Database table rows
   connector: baserow
   kind: http
   mode: write
@@ -5459,7 +5460,7 @@ queries:
     This endpoint only works in combination with the token authentication. It lists
     all the tables that the token has either create, read, update or delete access
     to.
-  folder: Baserow API spec/Database tables
+  folder: Baserow/Database tables
   connector: baserow
   kind: http
   request:
@@ -5477,7 +5478,7 @@ queries:
   - name: database_id
     type: integer
     description: Returns only tables that are related to the provided value.
-  folder: Baserow API spec/Database tables
+  folder: Baserow/Database tables
   connector: baserow
   kind: http
   request:
@@ -5495,7 +5496,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: name. Optional: data, first_row_header, importer_type, original_file_name."
-  folder: Baserow API spec/Database tables
+  folder: Baserow/Database tables
   connector: baserow
   kind: http
   mode: write
@@ -5517,7 +5518,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: name. Optional: data, first_row_header, importer_type, original_file_name."
-  folder: Baserow API spec/Database tables
+  folder: Baserow/Database tables
   connector: baserow
   kind: http
   mode: write
@@ -5538,7 +5539,7 @@ queries:
   - name: table_ids
     type: json
     description: Table ids in the desired order.
-  folder: Baserow API spec/Database tables
+  folder: Baserow/Database tables
   connector: baserow
   kind: http
   mode: write
@@ -5556,7 +5557,7 @@ queries:
   - name: table_id
     type: integer
     description: Returns the table related to the provided value.
-  folder: Baserow API spec/Database tables
+  folder: Baserow/Database tables
   connector: baserow
   kind: http
   request:
@@ -5575,7 +5576,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: name."
-  folder: Baserow API spec/Database tables
+  folder: Baserow/Database tables
   connector: baserow
   kind: http
   mode: write
@@ -5592,7 +5593,7 @@ queries:
   - name: table_id
     type: integer
     description: Deletes the table related to the provided value.
-  folder: Baserow API spec/Database tables
+  folder: Baserow/Database tables
   connector: baserow
   kind: http
   mode: write
@@ -5608,7 +5609,7 @@ queries:
   - name: table_id
     type: integer
     description: The table to duplicate.
-  folder: Baserow API spec/Database tables
+  folder: Baserow/Database tables
   connector: baserow
   kind: http
   mode: write
@@ -5628,7 +5629,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: data. Optional: configuration, importer_type, original_file_name."
-  folder: Baserow API spec/Database tables
+  folder: Baserow/Database tables
   connector: baserow
   kind: http
   mode: write
@@ -5643,7 +5644,7 @@ queries:
     be used to create, read, update and delete rows in the tables of the token's
     workspace. It only works on the tables if the token has the correct permissions. The
     **Database table rows** endpoints can be used for these operations.
-  folder: Baserow API spec/Database tokens
+  folder: Baserow/Database tokens
   connector: baserow
   kind: http
   request:
@@ -5659,7 +5660,7 @@ queries:
   - name: workspace
     type: integer
     description: Only the tables of the workspace can be accessed.
-  folder: Baserow API spec/Database tokens
+  folder: Baserow/Database tokens
   connector: baserow
   kind: http
   mode: write
@@ -5675,7 +5676,7 @@ queries:
     This endpoint check be used to check if the provided personal API token is
     valid. If returns a `200` response if so and a `403` is not. This can be used by
     integrations like Zapier or n8n to test if a token is valid.
-  folder: Baserow API spec/Database tokens
+  folder: Baserow/Database tokens
   connector: baserow
   kind: http
   request:
@@ -5690,7 +5691,7 @@ queries:
   - name: token_id
     type: integer
     description: Returns the database token related to the provided value.
-  folder: Baserow API spec/Database tokens
+  folder: Baserow/Database tokens
   connector: baserow
   kind: http
   request:
@@ -5709,7 +5710,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: name, permissions, rotate_key."
-  folder: Baserow API spec/Database tokens
+  folder: Baserow/Database tokens
   connector: baserow
   kind: http
   mode: write
@@ -5726,7 +5727,7 @@ queries:
   - name: token_id
     type: integer
     description: Deletes the database token related to the provided value.
-  folder: Baserow API spec/Database tokens
+  folder: Baserow/Database tokens
   connector: baserow
   kind: http
   mode: write
@@ -5742,7 +5743,7 @@ queries:
   - name: job_id
     type: text
     description: The signed job id to lookup information about.
-  folder: Baserow API spec/Database table view export
+  folder: Baserow/Database table view export
   connector: baserow
   kind: http
   request:
@@ -5761,7 +5762,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Database table view export
+  folder: Baserow/Database table view export
   connector: baserow
   kind: http
   mode: write
@@ -5780,7 +5781,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: allow_public_export, show_logo."
-  folder: Baserow API spec/Database table views
+  folder: Baserow/Database table views
   connector: baserow
   kind: http
   mode: write
@@ -5833,7 +5834,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Database table calendar view
+  folder: Baserow/Database table calendar view
   connector: baserow
   kind: http
   request:
@@ -5919,7 +5920,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Database table calendar view
+  folder: Baserow/Database table calendar view
   connector: baserow
   kind: http
   request:
@@ -5952,7 +5953,7 @@ queries:
   - name: view_id
     type: integer
     description: Rotates the ical feed slug of the calendar view related to the provided id.
-  folder: Baserow API spec/Database table views
+  folder: Baserow/Database table views
   connector: baserow
   kind: http
   mode: write
@@ -5968,7 +5969,7 @@ queries:
   - name: view_decoration_id
     type: integer
     description: Returns the view decoration related to the provided id.
-  folder: Baserow API spec/Database table view decorations
+  folder: Baserow/Database table view decorations
   connector: baserow
   kind: http
   request:
@@ -5987,7 +5988,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Database table view decorations
+  folder: Baserow/Database table view decorations
   connector: baserow
   kind: http
   mode: write
@@ -6004,7 +6005,7 @@ queries:
   - name: view_decoration_id
     type: integer
     description: Deletes the decoration related to the provided value.
-  folder: Baserow API spec/Database table view decorations
+  folder: Baserow/Database table view decorations
   connector: baserow
   kind: http
   mode: write
@@ -6018,7 +6019,7 @@ queries:
   - name: view_filter_group_id
     type: integer
     description: The ID of the view filter group to return.
-  folder: Baserow API spec/Database table view filters
+  folder: Baserow/Database table view filters
   connector: baserow
   kind: http
   request:
@@ -6035,7 +6036,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: filter_type."
-  folder: Baserow API spec/Database table view filters
+  folder: Baserow/Database table view filters
   connector: baserow
   kind: http
   mode: write
@@ -6050,7 +6051,7 @@ queries:
   - name: view_filter_group_id
     type: integer
     description: The ID of the view filter group to delete.
-  folder: Baserow API spec/Database table view filters
+  folder: Baserow/Database table view filters
   connector: baserow
   kind: http
   mode: write
@@ -6064,7 +6065,7 @@ queries:
   - name: view_filter_id
     type: integer
     description: The ID of the view filter to return.
-  folder: Baserow API spec/Database table view filters
+  folder: Baserow/Database table view filters
   connector: baserow
   kind: http
   request:
@@ -6081,7 +6082,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: field, type, value."
-  folder: Baserow API spec/Database table view filters
+  folder: Baserow/Database table view filters
   connector: baserow
   kind: http
   mode: write
@@ -6098,7 +6099,7 @@ queries:
   - name: view_filter_id
     type: integer
     description: The ID of the view filter to delete.
-  folder: Baserow API spec/Database table view filters
+  folder: Baserow/Database table view filters
   connector: baserow
   kind: http
   mode: write
@@ -6118,7 +6119,7 @@ queries:
   - name: row_token
     type: text
     description: The signed edit token that identifies the row to edit.
-  folder: Baserow API spec/Database table form view
+  folder: Baserow/Database table form view
   connector: baserow
   kind: http
   request:
@@ -6141,7 +6142,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: field_1, field_13, field_14, field_15, field_16, field_17, field_18, field_2, field_23, field_26, field_29, field_3, field_4, field_5, field_6, field_7, field_8."
-  folder: Baserow API spec/Database table form view
+  folder: Baserow/Database table form view
   connector: baserow
   kind: http
   mode: write
@@ -6159,7 +6160,7 @@ queries:
   - name: slug
     type: text
     description: The slug related to the form form.
-  folder: Baserow API spec/Database table form view
+  folder: Baserow/Database table form view
   connector: baserow
   kind: http
   request:
@@ -6180,7 +6181,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: field_1, field_13, field_14, field_15, field_16, field_17, field_18, field_2, field_23, field_26, field_29, field_3, field_4, field_5, field_6, field_7, field_8."
-  folder: Baserow API spec/Database table form view
+  folder: Baserow/Database table form view
   connector: baserow
   kind: http
   mode: write
@@ -6197,7 +6198,7 @@ queries:
   - name: slug
     type: text
     description: Submits files only if the view with the provided slughas a public file field.
-  folder: Baserow API spec/Database table form view
+  folder: Baserow/Database table form view
   connector: baserow
   kind: http
   mode: write
@@ -6284,7 +6285,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Database table gallery view
+  folder: Baserow/Database table gallery view
   connector: baserow
   kind: http
   request:
@@ -6385,7 +6386,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Database table gallery view
+  folder: Baserow/Database table gallery view
   connector: baserow
   kind: http
   request:
@@ -6446,7 +6447,7 @@ queries:
       they wish to have. If the default `SearchMode.FT_WITH_COUNT` is used, then
       Postgres full-text search is used. If `SearchMode.COMPAT` is provided then the search
       term will be exactly searched for including whitespace on ea…
-  folder: Baserow API spec/Database table grid view
+  folder: Baserow/Database table grid view
   connector: baserow
   kind: http
   request:
@@ -6533,7 +6534,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Database table grid view
+  folder: Baserow/Database table grid view
   connector: baserow
   kind: http
   request:
@@ -6640,7 +6641,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Database table grid view
+  folder: Baserow/Database table grid view
   connector: baserow
   kind: http
   request:
@@ -6748,7 +6749,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Database table grid view
+  folder: Baserow/Database table grid view
   connector: baserow
   kind: http
   request:
@@ -6788,7 +6789,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: row_ids. Optional: field_ids."
-  folder: Baserow API spec/Database table grid view
+  folder: Baserow/Database table grid view
   connector: baserow
   kind: http
   mode: write
@@ -6821,7 +6822,7 @@ queries:
     type: text
     optional: true
     description: "The aggregation type you want. Available aggregation types: count, empty_count, not_empty_count, unique_count, min, max, sum, average, median, decile, variance, std_dev, distribution"
-  folder: Baserow API spec/Database table grid view
+  folder: Baserow/Database table grid view
   connector: baserow
   kind: http
   request:
@@ -6869,7 +6870,7 @@ queries:
       they wish to have. If the default `SearchMode.FT_WITH_COUNT` is used, then
       Postgres full-text search is used. If `SearchMode.COMPAT` is provided then the search
       term will be exactly searched for including whitespace on ea…
-  folder: Baserow API spec/Database table grid view
+  folder: Baserow/Database table grid view
   connector: baserow
   kind: http
   request:
@@ -6956,7 +6957,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Database table grid view
+  folder: Baserow/Database table grid view
   connector: baserow
   kind: http
   request:
@@ -6988,7 +6989,7 @@ queries:
   - name: view_group_by_id
     type: integer
     description: Returns the view group by related to the provided value.
-  folder: Baserow API spec/Database table view groupings
+  folder: Baserow/Database table view groupings
   connector: baserow
   kind: http
   request:
@@ -7007,7 +7008,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: field, order, type, width."
-  folder: Baserow API spec/Database table view groupings
+  folder: Baserow/Database table view groupings
   connector: baserow
   kind: http
   mode: write
@@ -7024,7 +7025,7 @@ queries:
   - name: view_group_by_id
     type: integer
     description: Deletes the group by related to the provided value.
-  folder: Baserow API spec/Database table view groupings
+  folder: Baserow/Database table view groupings
   connector: baserow
   kind: http
   mode: write
@@ -7078,7 +7079,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Database table kanban view
+  folder: Baserow/Database table kanban view
   connector: baserow
   kind: http
   request:
@@ -7146,7 +7147,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Database table kanban view
+  folder: Baserow/Database table kanban view
   connector: baserow
   kind: http
   request:
@@ -7174,7 +7175,7 @@ queries:
   - name: view_sort_id
     type: integer
     description: Returns the view sort related to the provided value.
-  folder: Baserow API spec/Database table view sortings
+  folder: Baserow/Database table view sortings
   connector: baserow
   kind: http
   request:
@@ -7193,7 +7194,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: field, order, type."
-  folder: Baserow API spec/Database table view sortings
+  folder: Baserow/Database table view sortings
   connector: baserow
   kind: http
   mode: write
@@ -7210,7 +7211,7 @@ queries:
   - name: view_sort_id
     type: integer
     description: Deletes the sort related to the provided value.
-  folder: Baserow API spec/Database table view sortings
+  folder: Baserow/Database table view sortings
   connector: baserow
   kind: http
   mode: write
@@ -7252,7 +7253,7 @@ queries:
     description: >-
       Optionally filter on the view type. If provided, only views of that type will
       be returned.
-  folder: Baserow API spec/Database table views
+  folder: Baserow/Database table views
   connector: baserow
   kind: http
   request:
@@ -7283,7 +7284,7 @@ queries:
       response. The supported attributes are `filters`, `sortings` and `decorations`. For
       example `include=filters,sortings` will add the attributes `filters` and `sortings`
       to every returned view, containing a list of the views fi…
-  folder: Baserow API spec/Database table views
+  folder: Baserow/Database table views
   connector: baserow
   kind: http
   mode: write
@@ -7305,7 +7306,7 @@ queries:
   - name: view_ids
     type: json
     description: View ids in the desired order.
-  folder: Baserow API spec/Database table views
+  folder: Baserow/Database table views
   connector: baserow
   kind: http
   mode: write
@@ -7394,7 +7395,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Database table timeline view
+  folder: Baserow/Database table timeline view
   connector: baserow
   kind: http
   request:
@@ -7500,7 +7501,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Database table timeline view
+  folder: Baserow/Database table timeline view
   connector: baserow
   kind: http
   request:
@@ -7553,7 +7554,7 @@ queries:
       they wish to have. If the default `SearchMode.FT_WITH_COUNT` is used, then
       Postgres full-text search is used. If `SearchMode.COMPAT` is provided then the search
       term will be exactly searched for including whitespace on ea…
-  folder: Baserow API spec/Database table views
+  folder: Baserow/Database table views
   connector: baserow
   kind: http
   request:
@@ -7574,7 +7575,7 @@ queries:
     description: The slug of the grid view to get public information about.
   - name: password
     type: text
-  folder: Baserow API spec/Database table views
+  folder: Baserow/Database table views
   connector: baserow
   kind: http
   mode: write
@@ -7590,7 +7591,7 @@ queries:
   - name: slug
     type: text
     description: The slug of the view to get public information about.
-  folder: Baserow API spec/Database table views
+  folder: Baserow/Database table views
   connector: baserow
   kind: http
   request:
@@ -7609,7 +7610,7 @@ queries:
   - name: row_id
     type: integer
     description: The ID of the row to retrieve from the public view.
-  folder: Baserow API spec/Database table views
+  folder: Baserow/Database table views
   connector: baserow
   kind: http
   request:
@@ -7632,7 +7633,7 @@ queries:
       supported attributes are `filters`, `sortings` and `decorations`. For example
       `include=filters,sortings` will add the attributes `filters` and `sortings` to
       every returned view, containing a list of the views filters an…
-  folder: Baserow API spec/Database table views
+  folder: Baserow/Database table views
   connector: baserow
   kind: http
   request:
@@ -7661,7 +7662,7 @@ queries:
       supported attributes are `filters`, `sortings` and `decorations`. For example
       `include=filters,sortings` will add the attributes `filters` and `sortings` to
       every returned view, containing a list of the views filters an…
-  folder: Baserow API spec/Database table views
+  folder: Baserow/Database table views
   connector: baserow
   kind: http
   mode: write
@@ -7681,7 +7682,7 @@ queries:
   - name: view_id
     type: integer
     description: Deletes the view related to the provided value.
-  folder: Baserow API spec/Database table views
+  folder: Baserow/Database table views
   connector: baserow
   kind: http
   mode: write
@@ -7707,7 +7708,7 @@ queries:
   - name: source_view_id
     type: integer
     description: The id of the view in the same table to copy the configuration from.
-  folder: Baserow API spec/Database table views
+  folder: Baserow/Database table views
   connector: baserow
   kind: http
   mode: write
@@ -7729,7 +7730,7 @@ queries:
   - name: view_id
     type: integer
     description: Returns only decoration of the view given to the provided value.
-  folder: Baserow API spec/Database table view decorations
+  folder: Baserow/Database table view decorations
   connector: baserow
   kind: http
   request:
@@ -7748,7 +7749,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Database table view decorations
+  folder: Baserow/Database table view decorations
   connector: baserow
   kind: http
   mode: write
@@ -7769,7 +7770,7 @@ queries:
   - name: body
     type: json
     description: JSON body.
-  folder: Baserow API spec/Database table views
+  folder: Baserow/Database table views
   connector: baserow
   kind: http
   mode: write
@@ -7784,7 +7785,7 @@ queries:
   - name: view_id
     type: integer
     description: Duplicates the view related to the provided value.
-  folder: Baserow API spec/Database table views
+  folder: Baserow/Database table views
   connector: baserow
   kind: http
   mode: write
@@ -7800,7 +7801,7 @@ queries:
   - name: view_id
     type: integer
     description: Responds with field options related to the provided value.
-  folder: Baserow API spec/Database table views
+  folder: Baserow/Database table views
   connector: baserow
   kind: http
   request:
@@ -7820,7 +7821,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Database table views
+  folder: Baserow/Database table views
   connector: baserow
   kind: http
   mode: write
@@ -7841,7 +7842,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: filter_type, parent_group."
-  folder: Baserow API spec/Database table view filters
+  folder: Baserow/Database table view filters
   connector: baserow
   kind: http
   mode: write
@@ -7859,7 +7860,7 @@ queries:
   - name: view_id
     type: integer
     description: Returns only filters of the view related to the provided value.
-  folder: Baserow API spec/Database table view filters
+  folder: Baserow/Database table view filters
   connector: baserow
   kind: http
   request:
@@ -7880,7 +7881,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: field, type. Optional: group, value."
-  folder: Baserow API spec/Database table view filters
+  folder: Baserow/Database table view filters
   connector: baserow
   kind: http
   mode: write
@@ -7897,7 +7898,7 @@ queries:
   - name: view_id
     type: integer
     description: Returns only groupings of the view related to the provided value.
-  folder: Baserow API spec/Database table view groupings
+  folder: Baserow/Database table view groupings
   connector: baserow
   kind: http
   request:
@@ -7915,7 +7916,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: field. Optional: order, type, width."
-  folder: Baserow API spec/Database table view groupings
+  folder: Baserow/Database table view groupings
   connector: baserow
   kind: http
   mode: write
@@ -7938,7 +7939,7 @@ queries:
     description: >-
       View group by ids in the desired priority order. The group by with the lowest
       position in the list is applied first.
-  folder: Baserow API spec/Database table view groupings
+  folder: Baserow/Database table view groupings
   connector: baserow
   kind: http
   mode: write
@@ -7958,7 +7959,7 @@ queries:
   - name: view_id
     type: integer
     description: Rotates the slug of the view related to the provided value.
-  folder: Baserow API spec/Database table views
+  folder: Baserow/Database table views
   connector: baserow
   kind: http
   mode: write
@@ -7975,7 +7976,7 @@ queries:
   - name: view_id
     type: integer
     description: Returns only sortings of the view related to the provided value.
-  folder: Baserow API spec/Database table view sortings
+  folder: Baserow/Database table view sortings
   connector: baserow
   kind: http
   request:
@@ -7996,7 +7997,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: field. Optional: order, type."
-  folder: Baserow API spec/Database table view sortings
+  folder: Baserow/Database table view sortings
   connector: baserow
   kind: http
   mode: write
@@ -8018,7 +8019,7 @@ queries:
     description: >-
       View sort ids in the desired priority order. The sort with the lowest position
       in the list is applied first.
-  folder: Baserow API spec/Database table view sortings
+  folder: Baserow/Database table view sortings
   connector: baserow
   kind: http
   mode: write
@@ -8036,7 +8037,7 @@ queries:
   - name: table_id
     type: integer
     description: Returns only webhooks of the table related to this value.
-  folder: Baserow API spec/Database table webhooks
+  folder: Baserow/Database table webhooks
   connector: baserow
   kind: http
   request:
@@ -8054,7 +8055,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: name, url. Optional: event_config, events, headers, include_all_events, request_method, use_user_field_names."
-  folder: Baserow API spec/Database table webhooks
+  folder: Baserow/Database table webhooks
   connector: baserow
   kind: http
   mode: write
@@ -8076,7 +8077,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: event_type, url. Optional: headers, request_method, use_user_field_names."
-  folder: Baserow API spec/Database table webhooks
+  folder: Baserow/Database table webhooks
   connector: baserow
   kind: http
   mode: write
@@ -8093,7 +8094,7 @@ queries:
   - name: webhook_id
     type: integer
     description: Returns the webhook related to the provided value.
-  folder: Baserow API spec/Database table webhooks
+  folder: Baserow/Database table webhooks
   connector: baserow
   kind: http
   request:
@@ -8112,7 +8113,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: active, event_config, events, headers, include_all_events, name, request_method, url, use_user_field_names."
-  folder: Baserow API spec/Database table webhooks
+  folder: Baserow/Database table webhooks
   connector: baserow
   kind: http
   mode: write
@@ -8129,7 +8130,7 @@ queries:
   - name: webhook_id
     type: integer
     description: Deletes the webhook related to the provided value.
-  folder: Baserow API spec/Database table webhooks
+  folder: Baserow/Database table webhooks
   connector: baserow
   kind: http
   mode: write
@@ -8147,7 +8148,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Database table fields
+  folder: Baserow/Database table fields
   connector: baserow
   kind: http
   mode: write
@@ -8162,7 +8163,7 @@ queries:
   - name: workflow_action_id
     type: integer
     description: The id of the workflow action.
-  folder: Baserow API spec/Database table fields
+  folder: Baserow/Database table fields
   connector: baserow
   kind: http
   mode: write
@@ -8178,7 +8179,7 @@ queries:
   - name: field_id
     type: integer
     description: The ID of the field to get the permissions for.
-  folder: Baserow API spec/Field permissions
+  folder: Baserow/Field permissions
   connector: baserow
   kind: http
   request:
@@ -8200,7 +8201,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: allow_in_forms, role, subjects."
-  folder: Baserow API spec/Field permissions
+  folder: Baserow/Field permissions
   connector: baserow
   kind: http
   mode: write
@@ -8231,7 +8232,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Field permissions
+  folder: Baserow/Field permissions
   connector: baserow
   kind: http
   request:
@@ -8278,7 +8279,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Identities
+  folder: Baserow/Identities
   connector: baserow
   kind: http
   request:
@@ -8305,7 +8306,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: name. Optional: role_uid, team_ids."
-  folder: Baserow API spec/Identities
+  folder: Baserow/Identities
   connector: baserow
   kind: http
   mode: write
@@ -8324,7 +8325,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: name, role_uid, team_ids."
-  folder: Baserow API spec/Identities
+  folder: Baserow/Identities
   connector: baserow
   kind: http
   mode: write
@@ -8339,7 +8340,7 @@ queries:
   - name: identity_id
     type: integer
     description: The identity being managed.
-  folder: Baserow API spec/Identities
+  folder: Baserow/Identities
   connector: baserow
   kind: http
   mode: write
@@ -8351,7 +8352,7 @@ queries:
   description: >-
     Receives and handles an inbound email webhook request from the inbound mail
     server.
-  folder: Baserow API spec/Inbound email
+  folder: Baserow/Inbound email
   connector: baserow
   kind: http
   mode: write
@@ -8369,7 +8370,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Integrations
+  folder: Baserow/Integrations
   connector: baserow
   kind: http
   mode: write
@@ -8384,7 +8385,7 @@ queries:
   - name: integration_id
     type: integer
     description: The id of the integration
-  folder: Baserow API spec/Integrations
+  folder: Baserow/Integrations
   connector: baserow
   kind: http
   mode: write
@@ -8405,7 +8406,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: before_id."
-  folder: Baserow API spec/Integrations
+  folder: Baserow/Integrations
   connector: baserow
   kind: http
   mode: write
@@ -8422,7 +8423,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: state. Optional: code."
-  folder: Baserow API spec/Integrations
+  folder: Baserow/Integrations
   connector: baserow
   kind: http
   mode: write
@@ -8437,7 +8438,7 @@ queries:
   - name: integration_id
     type: integer
     description: The id of the MCP server integration.
-  folder: Baserow API spec/Integrations
+  folder: Baserow/Integrations
   connector: baserow
   kind: http
   mode: write
@@ -8451,7 +8452,7 @@ queries:
   - name: integration_id
     type: integer
     description: The id of the MCP server integration.
-  folder: Baserow API spec/Integrations
+  folder: Baserow/Integrations
   connector: baserow
   kind: http
   mode: write
@@ -8467,7 +8468,7 @@ queries:
   - name: integration_id
     type: integer
     description: The id of the MCP server integration.
-  folder: Baserow API spec/Integrations
+  folder: Baserow/Integrations
   connector: baserow
   kind: http
   mode: write
@@ -8487,7 +8488,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: tools."
-  folder: Baserow API spec/Integrations
+  folder: Baserow/Integrations
   connector: baserow
   kind: http
   mode: write
@@ -8509,7 +8510,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: state. Optional: code, error, error_description."
-  folder: Baserow API spec/Integrations
+  folder: Baserow/Integrations
   connector: baserow
   kind: http
   mode: write
@@ -8526,7 +8527,7 @@ queries:
   - name: integration_type
     type: text
     description: The integration type that connects an account, e.g. `microsoft`.
-  folder: Baserow API spec/Integrations
+  folder: Baserow/Integrations
   connector: baserow
   kind: http
   request:
@@ -8543,7 +8544,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: application_id, integration_id, name, service_types."
-  folder: Baserow API spec/Integrations
+  folder: Baserow/Integrations
   connector: baserow
   kind: http
   mode: write
@@ -8563,7 +8564,7 @@ queries:
   - name: integration_id
     type: integer
     description: The id of the integration.
-  folder: Baserow API spec/Integrations
+  folder: Baserow/Integrations
   connector: baserow
   kind: http
   mode: write
@@ -8626,7 +8627,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Jobs
+  folder: Baserow/Jobs
   connector: baserow
   kind: http
   request:
@@ -8656,7 +8657,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Jobs
+  folder: Baserow/Jobs
   connector: baserow
   kind: http
   mode: write
@@ -8673,7 +8674,7 @@ queries:
   - name: job_id
     type: integer
     description: The job id to lookup information about.
-  folder: Baserow API spec/Jobs
+  folder: Baserow/Jobs
   connector: baserow
   kind: http
   request:
@@ -8686,7 +8687,7 @@ queries:
   - name: job_id
     type: integer
     description: The job id to cancel.
-  folder: Baserow API spec/Jobs
+  folder: Baserow/Jobs
   connector: baserow
   kind: http
   mode: write
@@ -8718,7 +8719,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Last viewed
+  folder: Baserow/Last viewed
   connector: baserow
   kind: http
   request:
@@ -8743,7 +8744,7 @@ queries:
     enterprise license can similarly be used to unlock enterprise features. More
     information about self hosted licenses can be found on our pricing page
     https://baserow.io/pricing.
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   request:
@@ -8760,7 +8761,7 @@ queries:
   - name: license
     type: text
     description: The license that you want to register.
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   mode: write
@@ -8778,7 +8779,7 @@ queries:
   - name: id
     type: integer
     description: The internal identifier of the license.
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   request:
@@ -8794,7 +8795,7 @@ queries:
   - name: id
     type: integer
     description: The internal identifier of the license, this is `id` and not `license_id`.
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   mode: write
@@ -8813,7 +8814,7 @@ queries:
   - name: id
     type: integer
     description: The internal identifier of the license, this is `id` and not `license_id`.
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   request:
@@ -8828,7 +8829,7 @@ queries:
   - name: id
     type: integer
     description: The internal identifier of the license, this is `id` and not `license_id`.
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   mode: write
@@ -8855,7 +8856,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   request:
@@ -8877,7 +8878,7 @@ queries:
   - name: id
     type: integer
     description: The internal identifier of the license, this is `id` and not `license_id`.
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   mode: write
@@ -8897,7 +8898,7 @@ queries:
   - name: user_id
     type: integer
     description: The ID of the user that must be added to the license.
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   mode: write
@@ -8917,7 +8918,7 @@ queries:
   - name: user_id
     type: integer
     description: The ID of the user that must be removed from the license.
-  folder: Baserow API spec/Admin
+  folder: Baserow/Admin
   connector: baserow
   kind: http
   mode: write
@@ -8930,7 +8931,7 @@ queries:
   params:
   - name: endpoint_id
     type: text
-  folder: Baserow API spec/MCP endpoints
+  folder: Baserow/MCP endpoints
   connector: baserow
   kind: http
   request:
@@ -8949,7 +8950,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: allowed_tools, name."
-  folder: Baserow API spec/MCP endpoints
+  folder: Baserow/MCP endpoints
   connector: baserow
   kind: http
   mode: write
@@ -8963,7 +8964,7 @@ queries:
   params:
   - name: endpoint_id
     type: text
-  folder: Baserow API spec/MCP endpoints
+  folder: Baserow/MCP endpoints
   connector: baserow
   kind: http
   mode: write
@@ -8973,11 +8974,11 @@ queries:
 - key: list_mcp_endpoints
   name: list_mcp_endpoints
   description: >-
-    Lists all the MCP (Model Context Protocol) endpoints of a user. These canbe
-    used to directly integrate with an LLM like Claude, and let the LLM perform actions
-    directly in Baserow. Treat your MCP URL like a password,as it has the ability to
-    modify data in Baserow.
-  folder: Baserow API spec/MCP endpoints
+    Lists the MCP (Model Context Protocol) endpoints of a user in the workspaces
+    they are still a member of. These can be used to directly integrate with an LLM
+    like Claude, and let the LLM perform actions directly in Baserow. Treat your MCP URL
+    like a password, as it has the ability to modify data in Baserow.
+  folder: Baserow/MCP endpoints
   connector: baserow
   kind: http
   request:
@@ -8994,7 +8995,7 @@ queries:
     description: The human readable name of the MCP endpoint for the user.
   - name: workspace_id
     type: integer
-  folder: Baserow API spec/MCP endpoints
+  folder: Baserow/MCP endpoints
   connector: baserow
   kind: http
   mode: write
@@ -9009,7 +9010,7 @@ queries:
   description: >-
     Lists the OAuth clients the user granted access to, one per grant endpoint,
     with the URL MCP clients connect to.
-  folder: Baserow API spec/api
+  folder: Baserow/api
   connector: baserow
   kind: http
   request:
@@ -9020,7 +9021,7 @@ queries:
   params:
   - name: connection_id
     type: text
-  folder: Baserow API spec/api
+  folder: Baserow/api
   connector: baserow
   kind: http
   mode: write
@@ -9032,7 +9033,7 @@ queries:
   params:
   - name: connection_id
     type: text
-  folder: Baserow API spec/api
+  folder: Baserow/api
   connector: baserow
   kind: http
   mode: write
@@ -9041,7 +9042,7 @@ queries:
     path: /api/mcp/oauth/connections/{{connection_id}}/
 - key: api_mcp_oauth_consent_retrieve
   name: api_mcp_oauth_consent_retrieve
-  folder: Baserow API spec/api
+  folder: Baserow/api
   connector: baserow
   kind: http
   request:
@@ -9049,7 +9050,7 @@ queries:
     path: /api/mcp/oauth/consent/
 - key: api_mcp_oauth_consent_create
   name: api_mcp_oauth_consent_create
-  folder: Baserow API spec/api
+  folder: Baserow/api
   connector: baserow
   kind: http
   mode: write
@@ -9072,7 +9073,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Notifications
+  folder: Baserow/Notifications
   connector: baserow
   kind: http
   request:
@@ -9092,7 +9093,7 @@ queries:
   - name: workspace_id
     type: integer
     description: The workspace the notifications are in.
-  folder: Baserow API spec/Notifications
+  folder: Baserow/Notifications
   connector: baserow
   kind: http
   mode: write
@@ -9106,7 +9107,7 @@ queries:
   - name: workspace_id
     type: integer
     description: The workspace the notifications are in.
-  folder: Baserow API spec/Notifications
+  folder: Baserow/Notifications
   connector: baserow
   kind: http
   mode: write
@@ -9123,7 +9124,7 @@ queries:
   - name: notification_id
     type: integer
     description: The notification id to update.
-  folder: Baserow API spec/Notifications
+  folder: Baserow/Notifications
   connector: baserow
   kind: http
   mode: write
@@ -9144,7 +9145,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: name, password, permissions."
-  folder: Baserow API spec/Role assignments
+  folder: Baserow/Role assignments
   connector: baserow
   kind: http
   mode: write
@@ -9161,7 +9162,7 @@ queries:
   - name: invitation_link_id
     type: integer
     description: The invitation link to delete.
-  folder: Baserow API spec/Role assignments
+  folder: Baserow/Role assignments
   connector: baserow
   kind: http
   mode: write
@@ -9179,7 +9180,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: role."
-  folder: Baserow API spec/Role assignments
+  folder: Baserow/Role assignments
   connector: baserow
   kind: http
   mode: write
@@ -9196,7 +9197,7 @@ queries:
   - name: scoped_invitation_id
     type: integer
     description: The scoped invitation to revoke.
-  folder: Baserow API spec/Role assignments
+  folder: Baserow/Role assignments
   connector: baserow
   kind: http
   mode: write
@@ -9221,7 +9222,7 @@ queries:
     type: text
     optional: true
     description: The type of scope you are trying to get all roleassignments for.
-  folder: Baserow API spec/Role assignments
+  folder: Baserow/Role assignments
   connector: baserow
   kind: http
   request:
@@ -9259,7 +9260,7 @@ queries:
   - name: subject_type
     type: json
     description: The subject type.
-  folder: Baserow API spec/Role assignments
+  folder: Baserow/Role assignments
   connector: baserow
   kind: http
   mode: write
@@ -9284,7 +9285,7 @@ queries:
     description: The workspace in which the role assignment takes place.
   - name: items
     type: json
-  folder: Baserow API spec/Role assignments
+  folder: Baserow/Role assignments
   connector: baserow
   kind: http
   mode: write
@@ -9308,7 +9309,7 @@ queries:
     type: text
     optional: true
     description: The type of the scope to resolve the access on.
-  folder: Baserow API spec/Role assignments
+  folder: Baserow/Role assignments
   connector: baserow
   kind: http
   request:
@@ -9334,7 +9335,7 @@ queries:
     type: text
     optional: true
     description: The type of the scope to list the invitation links of.
-  folder: Baserow API spec/Role assignments
+  folder: Baserow/Role assignments
   connector: baserow
   kind: http
   request:
@@ -9358,7 +9359,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: permissions, scope_id, scope_type. Optional: name."
-  folder: Baserow API spec/Role assignments
+  folder: Baserow/Role assignments
   connector: baserow
   kind: http
   mode: write
@@ -9383,7 +9384,7 @@ queries:
     type: text
     optional: true
     description: The type of the scope to list the pending invitations of.
-  folder: Baserow API spec/Role assignments
+  folder: Baserow/Role assignments
   connector: baserow
   kind: http
   request:
@@ -9406,7 +9407,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: email, role, scope_id, scope_type. Optional: captcha_token."
-  folder: Baserow API spec/Role assignments
+  folder: Baserow/Role assignments
   connector: baserow
   kind: http
   mode: write
@@ -9439,7 +9440,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Role assignments
+  folder: Baserow/Role assignments
   connector: baserow
   kind: http
   request:
@@ -9471,7 +9472,7 @@ queries:
     description: >-
       Optionally provide a view id. If the user doesn't have table-level permissions,
       the system will check if the user has view-level permissions as a fallback.
-  folder: Baserow API spec/Database table rows
+  folder: Baserow/Database table rows
   connector: baserow
   kind: http
   mode: write
@@ -9496,7 +9497,7 @@ queries:
     description: >-
       Optionally provide a view id. If the user doesn't have table-level permissions,
       the system will check if the user has view-level permissions as a fallback.
-  folder: Baserow API spec/Database table rows
+  folder: Baserow/Database table rows
   connector: baserow
   kind: http
   mode: write
@@ -9539,7 +9540,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Database table rows
+  folder: Baserow/Database table rows
   connector: baserow
   kind: http
   request:
@@ -9575,7 +9576,7 @@ queries:
     description: >-
       Optionally provide a view id. If the user doesn't have table-level permissions,
       the system will check if the user has view-level permissions as a fallback.
-  folder: Baserow API spec/Database table rows
+  folder: Baserow/Database table rows
   connector: baserow
   kind: http
   mode: write
@@ -9607,7 +9608,7 @@ queries:
     description: >-
       Optionally provide a view id. If the user doesn't have table-level permissions,
       the system will check if the user has view-level permissions as a fallback.
-  folder: Baserow API spec/Database table rows
+  folder: Baserow/Database table rows
   connector: baserow
   kind: http
   mode: write
@@ -9625,7 +9626,7 @@ queries:
   - name: workspace_id
     type: integer
     description: Workspace ID to search within
-  folder: Baserow API spec/Search
+  folder: Baserow/Search
   connector: baserow
   kind: http
   request:
@@ -9635,7 +9636,7 @@ queries:
 - key: get_settings
   name: get_settings
   description: Responds with all the admin configured settings.
-  folder: Baserow API spec/Settings
+  folder: Baserow/Settings
   connector: baserow
   kind: http
   request:
@@ -9646,7 +9647,7 @@ queries:
   description: >-
     Responds with the self hosted instance id. Only a user with staff permissions
     can request it.
-  folder: Baserow API spec/Settings
+  folder: Baserow/Settings
   connector: baserow
   kind: http
   request:
@@ -9660,7 +9661,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: account_deletion_grace_delay, allow_global_workspace_creation, allow_new_signups, allow_reporting_abuse, allow_reset_password, allow_signups_via_workspace_invitations, allow_user_templates, co_branding_logo, email_delivery_enabled, email_verification, inbound_email_enabled, show_admin_signup_page, show_baserow_help_request, track_workspace_usage, user_templates_require_approval, verify_import_signature."
-  folder: Baserow API spec/Settings
+  folder: Baserow/Settings
   connector: baserow
   kind: http
   mode: write
@@ -9675,7 +9676,7 @@ queries:
   - name: application_id
     type: integer
     description: Application ID for which to list snapshots.
-  folder: Baserow API spec/Snapshots
+  folder: Baserow/Snapshots
   connector: baserow
   kind: http
   request:
@@ -9698,7 +9699,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: name. Optional: protected, raise_max_snapshots."
-  folder: Baserow API spec/Snapshots
+  folder: Baserow/Snapshots
   connector: baserow
   kind: http
   mode: write
@@ -9721,7 +9722,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: delete_snapshots, max_snapshots."
-  folder: Baserow API spec/Snapshots
+  folder: Baserow/Snapshots
   connector: baserow
   kind: http
   mode: write
@@ -9738,7 +9739,7 @@ queries:
   - name: application_id
     type: integer
     description: Application ID whose workspace snapshot usage to get.
-  folder: Baserow API spec/Snapshots
+  folder: Baserow/Snapshots
   connector: baserow
   kind: http
   request:
@@ -9754,7 +9755,7 @@ queries:
   - name: workspace_id
     type: integer
     description: Workspace ID whose snapshot settings to get.
-  folder: Baserow API spec/Snapshots
+  folder: Baserow/Snapshots
   connector: baserow
   kind: http
   request:
@@ -9771,7 +9772,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: default_max_snapshots, delete_snapshots."
-  folder: Baserow API spec/Snapshots
+  folder: Baserow/Snapshots
   connector: baserow
   kind: http
   mode: write
@@ -9792,7 +9793,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: protected."
-  folder: Baserow API spec/Snapshots
+  folder: Baserow/Snapshots
   connector: baserow
   kind: http
   mode: write
@@ -9810,7 +9811,7 @@ queries:
   - name: snapshot_id
     type: integer
     description: Id of the snapshot to delete.
-  folder: Baserow API spec/Snapshots
+  folder: Baserow/Snapshots
   connector: baserow
   kind: http
   mode: write
@@ -9830,7 +9831,7 @@ queries:
   - name: snapshot_id
     type: integer
     description: Id of the snapshot to restore.
-  folder: Baserow API spec/Snapshots
+  folder: Baserow/Snapshots
   connector: baserow
   kind: http
   mode: write
@@ -9852,7 +9853,7 @@ queries:
     type: text
     optional: true
     description: The oauth state returned by the IDP.
-  folder: Baserow API spec/Auth
+  folder: Baserow/Auth
   connector: baserow
   kind: http
   request:
@@ -9882,7 +9883,7 @@ queries:
     type: text
     optional: true
     description: The invitation token sent to the user to join a specific workspace.
-  folder: Baserow API spec/Auth
+  folder: Baserow/Auth
   connector: baserow
   kind: http
   request:
@@ -9908,7 +9909,7 @@ queries:
   - name: samlresponse
     type: text
     description: The encoded SAML response from the IdP.
-  folder: Baserow API spec/Auth
+  folder: Baserow/Auth
   connector: baserow
   kind: http
   mode: write
@@ -9947,7 +9948,7 @@ queries:
     description: >-
       If provided and valid, the user accepts the workspace invitation and will have
       access to the workspace after login or signing up.
-  folder: Baserow API spec/Auth
+  folder: Baserow/Auth
   connector: baserow
   kind: http
   request:
@@ -9993,7 +9994,7 @@ queries:
     description: >-
       If provided and valid, the user accepts the workspace invitation and will have
       access to the workspace after login or signing up.
-  folder: Baserow API spec/Auth
+  folder: Baserow/Auth
   connector: baserow
   kind: http
   request:
@@ -10020,7 +10021,7 @@ queries:
     type: text
     optional: true
     description: Sort teams by name or subjects.
-  folder: Baserow API spec/Teams
+  folder: Baserow/Teams
   connector: baserow
   kind: http
   request:
@@ -10038,7 +10039,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: name. Optional: default_role, subjects."
-  folder: Baserow API spec/Teams
+  folder: Baserow/Teams
   connector: baserow
   kind: http
   mode: write
@@ -10053,7 +10054,7 @@ queries:
   - name: team_id
     type: integer
     description: Returns the team related to the provided value.
-  folder: Baserow API spec/Teams
+  folder: Baserow/Teams
   connector: baserow
   kind: http
   request:
@@ -10069,7 +10070,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: name. Optional: default_role, subjects."
-  folder: Baserow API spec/Teams
+  folder: Baserow/Teams
   connector: baserow
   kind: http
   mode: write
@@ -10086,7 +10087,7 @@ queries:
   - name: team_id
     type: integer
     description: Deletes the team related to the provided value.
-  folder: Baserow API spec/Teams
+  folder: Baserow/Teams
   connector: baserow
   kind: http
   mode: write
@@ -10100,7 +10101,7 @@ queries:
   - name: team_id
     type: integer
     description: The team the invitations add people to.
-  folder: Baserow API spec/Teams
+  folder: Baserow/Teams
   connector: baserow
   kind: http
   request:
@@ -10121,7 +10122,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: name."
-  folder: Baserow API spec/Teams
+  folder: Baserow/Teams
   connector: baserow
   kind: http
   mode: write
@@ -10143,7 +10144,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: name, password."
-  folder: Baserow API spec/Teams
+  folder: Baserow/Teams
   connector: baserow
   kind: http
   mode: write
@@ -10163,7 +10164,7 @@ queries:
   - name: invitation_link_id
     type: integer
     description: The invitation link of the team.
-  folder: Baserow API spec/Teams
+  folder: Baserow/Teams
   connector: baserow
   kind: http
   mode: write
@@ -10179,7 +10180,7 @@ queries:
   - name: team_id
     type: integer
     description: The team the invitations add people to.
-  folder: Baserow API spec/Teams
+  folder: Baserow/Teams
   connector: baserow
   kind: http
   request:
@@ -10199,7 +10200,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: email. Optional: captcha_token."
-  folder: Baserow API spec/Teams
+  folder: Baserow/Teams
   connector: baserow
   kind: http
   mode: write
@@ -10219,7 +10220,7 @@ queries:
   - name: team_invitation_id
     type: integer
     description: The team invitation to revoke.
-  folder: Baserow API spec/Teams
+  folder: Baserow/Teams
   connector: baserow
   kind: http
   mode: write
@@ -10232,7 +10233,7 @@ queries:
   params:
   - name: team_id
     type: text
-  folder: Baserow API spec/Teams
+  folder: Baserow/Teams
   connector: baserow
   kind: http
   request:
@@ -10247,7 +10248,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: id, subject_type. Optional: subject_id, subject_user_email."
-  folder: Baserow API spec/Teams
+  folder: Baserow/Teams
   connector: baserow
   kind: http
   mode: write
@@ -10264,7 +10265,7 @@ queries:
   - name: subject_id
     type: integer
     description: Returns the subject related to the provided value.
-  folder: Baserow API spec/Teams
+  folder: Baserow/Teams
   connector: baserow
   kind: http
   request:
@@ -10280,7 +10281,7 @@ queries:
   - name: subject_id
     type: integer
     description: The subject id to remove from the team.
-  folder: Baserow API spec/Teams
+  folder: Baserow/Teams
   connector: baserow
   kind: http
   mode: write
@@ -10341,7 +10342,7 @@ queries:
     - public_categories
     optional: true
     description: "`flat` responds with a paginated list of templates, `public_categories` with the categories of the public user templates, without the official ones. Otherwise, the response is the list of categories with their official templates, which is deprecated."
-  folder: Baserow API spec/Templates
+  folder: Baserow/Templates
   connector: baserow
   kind: http
   request:
@@ -10371,7 +10372,7 @@ queries:
   - name: template_id
     type: integer
     description: The id related to the template that must be installed.
-  folder: Baserow API spec/Templates
+  folder: Baserow/Templates
   connector: baserow
   kind: http
   mode: write
@@ -10409,7 +10410,7 @@ queries:
       The `revision_id` of the user template that was shown. If another revision
       would be installed, because the template was updated since, nothing is installed.
       Ignored for official templates.
-  folder: Baserow API spec/Templates
+  folder: Baserow/Templates
   connector: baserow
   kind: http
   mode: write
@@ -10437,7 +10438,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: private_link, public_listing_consent, visibility."
-  folder: Baserow API spec/Templates
+  folder: Baserow/Templates
   connector: baserow
   kind: http
   mode: write
@@ -10456,7 +10457,7 @@ queries:
   - name: slug
     type: text
     description: The slug of the template to delete.
-  folder: Baserow API spec/Templates
+  folder: Baserow/Templates
   connector: baserow
   kind: http
   mode: write
@@ -10477,7 +10478,7 @@ queries:
       and the instance admins may download any revision. Anyone else downloads the
       public revision, or the latest one of a template that isn't public with the token of
       its private link.
-  folder: Baserow API spec/Templates
+  folder: Baserow/Templates
   connector: baserow
   kind: http
   mode: write
@@ -10497,7 +10498,7 @@ queries:
   - name: slug
     type: text
     description: The slug of the template whose private link is regenerated.
-  folder: Baserow API spec/Templates
+  folder: Baserow/Templates
   connector: baserow
   kind: http
   mode: write
@@ -10509,7 +10510,7 @@ queries:
   description: >-
     Responds with the workspaces and applications available for the requesting user
     to inspect the trash contents of.
-  folder: Baserow API spec/Trash
+  folder: Baserow/Trash
   connector: baserow
   kind: http
   request:
@@ -10524,7 +10525,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: parent_trash_item_id, trash_item_id, trash_item_type."
-  folder: Baserow API spec/Trash
+  folder: Baserow/Trash
   connector: baserow
   kind: http
   mode: write
@@ -10550,7 +10551,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/Trash
+  folder: Baserow/Trash
   connector: baserow
   kind: http
   request:
@@ -10580,7 +10581,7 @@ queries:
     description: >-
       Optionally filters down the trash to delete to only items for this application
       in the workspace.
-  folder: Baserow API spec/Trash
+  folder: Baserow/Trash
   connector: baserow
   kind: http
   mode: write
@@ -10592,7 +10593,7 @@ queries:
 - key: two_factor_auth_configuration
   name: two_factor_auth_configuration
   description: Returns two-factor auth configuration for the authenticated user.
-  folder: Baserow API spec/Auth
+  folder: Baserow/Auth
   connector: baserow
   kind: http
   request:
@@ -10606,7 +10607,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/Auth
+  folder: Baserow/Auth
   connector: baserow
   kind: http
   mode: write
@@ -10620,7 +10621,7 @@ queries:
   params:
   - name: password
     type: text
-  folder: Baserow API spec/Auth
+  folder: Baserow/Auth
   connector: baserow
   kind: http
   mode: write
@@ -10637,7 +10638,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: backup_code, code, email."
-  folder: Baserow API spec/Auth
+  folder: Baserow/Auth
   connector: baserow
   kind: http
   mode: write
@@ -10650,7 +10651,7 @@ queries:
   description: >-
     Uploads a file to Baserow by uploading the file contents directly. A `file`
     multipart is expected containing the file contents.
-  folder: Baserow API spec/User files
+  folder: Baserow/User files
   connector: baserow
   kind: http
   mode: write
@@ -10663,7 +10664,7 @@ queries:
   params:
   - name: url
     type: text
-  folder: Baserow API spec/User files
+  folder: Baserow/User files
   connector: baserow
   kind: http
   mode: write
@@ -10677,7 +10678,7 @@ queries:
   description: >-
     Generate a new access_token that can be used to continue operating on Baserow
     with a user source user starting from a valid refresh token.
-  folder: Baserow API spec/User sources
+  folder: Baserow/User sources
   connector: baserow
   kind: http
   mode: write
@@ -10692,7 +10693,7 @@ queries:
   params:
   - name: refresh
     type: text
-  folder: Baserow API spec/User sources
+  folder: Baserow/User sources
   connector: baserow
   kind: http
   mode: write
@@ -10716,7 +10717,7 @@ queries:
   - name: samlresponse
     type: text
     description: The encoded SAML response from the IdP.
-  folder: Baserow API spec/User sources
+  folder: Baserow/User sources
   connector: baserow
   kind: http
   mode: write
@@ -10737,7 +10738,7 @@ queries:
     type: json
     optional: true
     description: JSON body.
-  folder: Baserow API spec/User sources
+  folder: Baserow/User sources
   connector: baserow
   kind: http
   mode: write
@@ -10752,7 +10753,7 @@ queries:
   - name: user_source_id
     type: integer
     description: The id of the user_source
-  folder: Baserow API spec/User sources
+  folder: Baserow/User sources
   connector: baserow
   kind: http
   mode: write
@@ -10768,7 +10769,7 @@ queries:
   - name: user_source_id
     type: integer
     description: The user source to use to authenticate the user.
-  folder: Baserow API spec/User sources
+  folder: Baserow/User sources
   connector: baserow
   kind: http
   mode: write
@@ -10789,7 +10790,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: before_id."
-  folder: Baserow API spec/User sources
+  folder: Baserow/User sources
   connector: baserow
   kind: http
   mode: write
@@ -10814,7 +10815,7 @@ queries:
     type: text
   - name: username
     type: text
-  folder: Baserow API spec/User sources
+  folder: Baserow/User sources
   connector: baserow
   kind: http
   mode: write
@@ -10841,7 +10842,7 @@ queries:
     type: text
     optional: true
     description: The oauth state returned by the IDP.
-  folder: Baserow API spec/User sources
+  folder: Baserow/User sources
   connector: baserow
   kind: http
   request:
@@ -10867,7 +10868,7 @@ queries:
     type: text
     optional: true
     description: The URL that the user wants to access.
-  folder: Baserow API spec/User sources
+  folder: Baserow/User sources
   connector: baserow
   kind: http
   request:
@@ -10898,7 +10899,7 @@ queries:
     description: >-
       The url to which the user should be redirected after a successful login or sign
       up.
-  folder: Baserow API spec/User sources
+  folder: Baserow/User sources
   connector: baserow
   kind: http
   request:
@@ -10917,7 +10918,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: email, name, password. Optional: authenticate, captcha_token, language, template_id, workspace_invitation_link_slug, workspace_invitation_link_token, workspace_invitation_token."
-  folder: Baserow API spec/User
+  folder: Baserow/User
   connector: baserow
   kind: http
   mode: write
@@ -10933,7 +10934,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: completed_guided_tours, completed_onboarding, email_notification_frequency, first_name, language."
-  folder: Baserow API spec/User
+  folder: Baserow/User
   connector: baserow
   kind: http
   mode: write
@@ -10951,7 +10952,7 @@ queries:
   - name: token
     type: text
     description: The confirmation token.
-  folder: Baserow API spec/User
+  folder: Baserow/User
   connector: baserow
   kind: http
   mode: write
@@ -10970,7 +10971,7 @@ queries:
     type: text
   - name: old_password
     type: text
-  folder: Baserow API spec/User
+  folder: Baserow/User
   connector: baserow
   kind: http
   mode: write
@@ -10985,7 +10986,7 @@ queries:
   description: >-
     Lists all the relevant user information that for example could be shown on a
     dashboard. It will contain all the pending workspace invitations for that user.
-  folder: Baserow API spec/User
+  folder: Baserow/User
   connector: baserow
   kind: http
   request:
@@ -11003,7 +11004,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: all_workspaces_sort_by, all_workspaces_view_mode, recently_viewed_view_mode, workspace_recently_viewed_view_mode."
-  folder: Baserow API spec/User
+  folder: Baserow/User
   connector: baserow
   kind: http
   mode: write
@@ -11022,7 +11023,7 @@ queries:
     type: text
   - name: token
     type: text
-  folder: Baserow API spec/User
+  folder: Baserow/User
   connector: baserow
   kind: http
   mode: write
@@ -11037,7 +11038,7 @@ queries:
   description: >-
     Schedules the account deletion of the authenticated user. The user will be
     permanently deleted after the grace delay defined by the instance administrator.
-  folder: Baserow API spec/User
+  folder: Baserow/User
   connector: baserow
   kind: http
   mode: write
@@ -11057,7 +11058,7 @@ queries:
   - name: password
     type: text
     description: The current password of the user for verification.
-  folder: Baserow API spec/User
+  folder: Baserow/User
   connector: baserow
   kind: http
   mode: write
@@ -11078,7 +11079,7 @@ queries:
   - name: email
     type: text
     description: The email address of the user that has requested a password reset.
-  folder: Baserow API spec/User
+  folder: Baserow/User
   connector: baserow
   kind: http
   mode: write
@@ -11092,7 +11093,7 @@ queries:
   description: >-
     Sends an email to the user with an email verification link if the user's email
     is not verified yet.
-  folder: Baserow API spec/User
+  folder: Baserow/User
   connector: baserow
   kind: http
   mode: write
@@ -11110,7 +11111,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: password. Optional: email, username."
-  folder: Baserow API spec/User
+  folder: Baserow/User
   connector: baserow
   kind: http
   mode: write
@@ -11126,7 +11127,7 @@ queries:
   params:
   - name: refresh
     type: text
-  folder: Baserow API spec/User
+  folder: Baserow/User
   connector: baserow
   kind: http
   mode: write
@@ -11148,7 +11149,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Required: access. Optional: refresh_token, token."
-  folder: Baserow API spec/User
+  folder: Baserow/User
   connector: baserow
   kind: http
   mode: write
@@ -11165,7 +11166,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: refresh_token. Optional: token."
-  folder: Baserow API spec/User
+  folder: Baserow/User
   connector: baserow
   kind: http
   mode: write
@@ -11183,7 +11184,7 @@ queries:
   params:
   - name: token
     type: text
-  folder: Baserow API spec/User
+  folder: Baserow/User
   connector: baserow
   kind: http
   mode: write
@@ -11198,7 +11199,7 @@ queries:
   params:
   - name: webhook_uid
     type: uuid
-  folder: Baserow API spec/Core webhooks
+  folder: Baserow/Core webhooks
   connector: baserow
   kind: http
   request:
@@ -11210,7 +11211,7 @@ queries:
   params:
   - name: webhook_uid
     type: uuid
-  folder: Baserow API spec/Core webhooks
+  folder: Baserow/Core webhooks
   connector: baserow
   kind: http
   mode: write
@@ -11223,7 +11224,7 @@ queries:
   params:
   - name: webhook_uid
     type: uuid
-  folder: Baserow API spec/Core webhooks
+  folder: Baserow/Core webhooks
   connector: baserow
   kind: http
   mode: write
@@ -11236,7 +11237,7 @@ queries:
   params:
   - name: webhook_uid
     type: uuid
-  folder: Baserow API spec/Core webhooks
+  folder: Baserow/Core webhooks
   connector: baserow
   kind: http
   mode: write
@@ -11249,7 +11250,7 @@ queries:
   params:
   - name: webhook_uid
     type: uuid
-  folder: Baserow API spec/Core webhooks
+  folder: Baserow/Core webhooks
   connector: baserow
   kind: http
   mode: write
@@ -11264,7 +11265,7 @@ queries:
     For example each company could have their own workspace containing databases
     related to that company. The order of the workspaces are custom for each user. The
     order is configurable via the **order_workspaces** endpoint.
-  folder: Baserow API spec/Workspaces
+  folder: Baserow/Workspaces
   connector: baserow
   kind: http
   request:
@@ -11283,7 +11284,7 @@ queries:
     type: integer
   - name: name
     type: text
-  folder: Baserow API spec/Workspaces
+  folder: Baserow/Workspaces
   connector: baserow
   kind: http
   mode: write
@@ -11299,7 +11300,7 @@ queries:
   description: >-
     Creates an initial workspace. This is typically called after the user signs up
     and skips the onboarding in the frontend. It contains some example data.
-  folder: Baserow API spec/Workspaces
+  folder: Baserow/Workspaces
   connector: baserow
   kind: http
   mode: write
@@ -11318,7 +11319,7 @@ queries:
   - name: slug
     type: text
     description: Returns the invitation link related to the provided slug.
-  folder: Baserow API spec/Workspace invitation links
+  folder: Baserow/Workspace invitation links
   connector: baserow
   kind: http
   request:
@@ -11337,7 +11338,7 @@ queries:
     description: The slug of the password protected invitation link.
   - name: password
     type: text
-  folder: Baserow API spec/Workspace invitation links
+  folder: Baserow/Workspace invitation links
   connector: baserow
   kind: http
   mode: write
@@ -11358,7 +11359,7 @@ queries:
   - name: slug
     type: text
     description: Joins the workspace of the invitation link related to the provided slug.
-  folder: Baserow API spec/Workspace invitation links
+  folder: Baserow/Workspace invitation links
   connector: baserow
   kind: http
   mode: write
@@ -11376,7 +11377,7 @@ queries:
     description: >-
       Returns only the invitation links of the workspace related to the provided
       value.
-  folder: Baserow API spec/Workspace invitation links
+  folder: Baserow/Workspace invitation links
   connector: baserow
   kind: http
   request:
@@ -11396,7 +11397,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: permissions. Optional: name."
-  folder: Baserow API spec/Workspace invitation links
+  folder: Baserow/Workspace invitation links
   connector: baserow
   kind: http
   mode: write
@@ -11411,7 +11412,7 @@ queries:
   - name: workspace_id
     type: integer
     description: Returns the invitation links of the workspace related to the provided value.
-  folder: Baserow API spec/Workspace invitation links
+  folder: Baserow/Workspace invitation links
   connector: baserow
   kind: http
   request:
@@ -11432,7 +11433,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: name, password, permissions."
-  folder: Baserow API spec/Workspace invitation links
+  folder: Baserow/Workspace invitation links
   connector: baserow
   kind: http
   mode: write
@@ -11449,7 +11450,7 @@ queries:
   - name: invitation_link_id
     type: integer
     description: Deletes the invitation link related to the provided value.
-  folder: Baserow API spec/Workspace invitation links
+  folder: Baserow/Workspace invitation links
   connector: baserow
   kind: http
   mode: write
@@ -11465,7 +11466,7 @@ queries:
   - name: token
     type: text
     description: Returns the workspace invitation related to the provided token.
-  folder: Baserow API spec/Workspace invitations
+  folder: Baserow/Workspace invitations
   connector: baserow
   kind: http
   request:
@@ -11482,7 +11483,7 @@ queries:
     description: >-
       Returns only invitations that are in the workspace related to the provided
       value.
-  folder: Baserow API spec/Workspace invitations
+  folder: Baserow/Workspace invitations
   connector: baserow
   kind: http
   request:
@@ -11501,7 +11502,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: email. Optional: captcha_token, permissions."
-  folder: Baserow API spec/Workspace invitations
+  folder: Baserow/Workspace invitations
   connector: baserow
   kind: http
   mode: write
@@ -11518,7 +11519,7 @@ queries:
   - name: workspace_invitation_id
     type: integer
     description: Returns the workspace invitation related to the provided value.
-  folder: Baserow API spec/Workspace invitations
+  folder: Baserow/Workspace invitations
   connector: baserow
   kind: http
   request:
@@ -11538,7 +11539,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: permissions."
-  folder: Baserow API spec/Workspace invitations
+  folder: Baserow/Workspace invitations
   connector: baserow
   kind: http
   mode: write
@@ -11555,7 +11556,7 @@ queries:
   - name: workspace_invitation_id
     type: integer
     description: Deletes the workspace invitation related to the provided value.
-  folder: Baserow API spec/Workspace invitations
+  folder: Baserow/Workspace invitations
   connector: baserow
   kind: http
   mode: write
@@ -11576,7 +11577,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: token."
-  folder: Baserow API spec/Workspace invitations
+  folder: Baserow/Workspace invitations
   connector: baserow
   kind: http
   mode: write
@@ -11593,7 +11594,7 @@ queries:
   - name: workspace_invitation_id
     type: integer
     description: Rejects the workspace invitation related to the provided value.
-  folder: Baserow API spec/Workspace invitations
+  folder: Baserow/Workspace invitations
   connector: baserow
   kind: http
   mode: write
@@ -11610,7 +11611,7 @@ queries:
   - name: workspaces
     type: json
     description: Workspace ids in the desired order.
-  folder: Baserow API spec/Workspaces
+  folder: Baserow/Workspaces
   connector: baserow
   kind: http
   mode: write
@@ -11637,7 +11638,7 @@ queries:
     type: text
     optional: true
     description: Sort workspace users by name, email or role.
-  folder: Baserow API spec/Workspaces
+  folder: Baserow/Workspaces
   connector: baserow
   kind: http
   request:
@@ -11659,7 +11660,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: permissions."
-  folder: Baserow API spec/Workspaces
+  folder: Baserow/Workspaces
   connector: baserow
   kind: http
   mode: write
@@ -11676,7 +11677,7 @@ queries:
   - name: workspace_user_id
     type: integer
     description: Deletes the workspace user related to the provided value.
-  folder: Baserow API spec/Workspaces
+  folder: Baserow/Workspaces
   connector: baserow
   kind: http
   mode: write
@@ -11697,7 +11698,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: generative_ai_models_enabled, id, name."
-  folder: Baserow API spec/Workspaces
+  folder: Baserow/Workspaces
   connector: baserow
   kind: http
   mode: write
@@ -11715,7 +11716,7 @@ queries:
   - name: workspace_id
     type: integer
     description: Deletes the workspace related to the provided value.
-  folder: Baserow API spec/Workspaces
+  folder: Baserow/Workspaces
   connector: baserow
   kind: http
   mode: write
@@ -11729,7 +11730,7 @@ queries:
   - name: workspace_id
     type: integer
     description: The id of the workspace that is being exported.
-  folder: Baserow API spec/Workspaces
+  folder: Baserow/Workspaces
   connector: baserow
   kind: http
   request:
@@ -11747,7 +11748,7 @@ queries:
   - name: workspace_id
     type: integer
     description: The id of the workspace that must be exported.
-  folder: Baserow API spec/Workspaces
+  folder: Baserow/Workspaces
   connector: baserow
   kind: http
   mode: write
@@ -11764,7 +11765,7 @@ queries:
   - name: workspace_id
     type: integer
     description: The id of the workspace where the application will be imported.
-  folder: Baserow API spec/Workspaces
+  folder: Baserow/Workspaces
   connector: baserow
   kind: http
   mode: write
@@ -11781,7 +11782,7 @@ queries:
   - name: workspace_id
     type: integer
     description: The id of the workspace for which file is uploaded.
-  folder: Baserow API spec/Workspaces
+  folder: Baserow/Workspaces
   connector: baserow
   kind: http
   mode: write
@@ -11799,7 +11800,7 @@ queries:
     type: text
   - name: resource_id
     type: text
-  folder: Baserow API spec/Workspaces
+  folder: Baserow/Workspaces
   connector: baserow
   kind: http
   mode: write
@@ -11818,7 +11819,7 @@ queries:
   - name: workspace_id
     type: integer
     description: Leaves the workspace related to the value.
-  folder: Baserow API spec/Workspaces
+  folder: Baserow/Workspaces
   connector: baserow
   kind: http
   mode: write
@@ -11835,12 +11836,41 @@ queries:
   - name: workspace_id
     type: integer
     description: The workspace id we want the permission object for.
-  folder: Baserow API spec/Workspaces
+  folder: Baserow/Workspaces
   connector: baserow
   kind: http
   request:
     method: get
     path: /api/workspaces/{{workspace_id}}/permissions/
+- key: list_usage_permissions_subjects
+  name: list_usage_permissions_subjects
+  params:
+  - name: workspace_id
+    type: integer
+  - name: search
+    type: text
+    optional: true
+  - name: size
+    type: integer
+    default: 50
+  - name: pages
+    type: integer
+    default: 5
+  folder: Baserow/Workspaces
+  connector: baserow
+  kind: http
+  request:
+    method: get
+    path: /api/workspaces/{{workspace_id}}/usage-permissions-subjects/
+    query:
+      search: "{{search}}"
+  records: /results
+  paging:
+    paging: page
+    page_param: page
+    size_param: size
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: run_assistant_action
   name: run_assistant_action
   description: >-
@@ -11856,7 +11886,7 @@ queries:
     type: json
   - name: prompt
     type: text
-  folder: Baserow API spec/AI Assistant
+  folder: Baserow/AI Assistant
   connector: baserow
   kind: http
   mode: write
@@ -11880,7 +11910,7 @@ queries:
   - name: pages
     type: integer
     default: 5
-  folder: Baserow API spec/AI Assistant
+  folder: Baserow/AI Assistant
   connector: baserow
   kind: http
   request:
@@ -11903,7 +11933,7 @@ queries:
   params:
   - name: chat_uuid
     type: uuid
-  folder: Baserow API spec/AI Assistant
+  folder: Baserow/AI Assistant
   connector: baserow
   kind: http
   request:
@@ -11921,7 +11951,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: content, ui_context. Optional: tab_id."
-  folder: Baserow API spec/AI Assistant
+  folder: Baserow/AI Assistant
   connector: baserow
   kind: http
   mode: write
@@ -11935,7 +11965,7 @@ queries:
   params:
   - name: chat_uuid
     type: uuid
-  folder: Baserow API spec/AI Assistant
+  folder: Baserow/AI Assistant
   connector: baserow
   kind: http
   mode: write
@@ -11950,7 +11980,7 @@ queries:
   params:
   - name: chat_uuid
     type: uuid
-  folder: Baserow API spec/AI Assistant
+  folder: Baserow/AI Assistant
   connector: baserow
   kind: http
   request:
@@ -11968,7 +11998,7 @@ queries:
   - name: body
     type: json
     description: "JSON body. Required: content, ui_context. Optional: tab_id."
-  folder: Baserow API spec/AI Assistant
+  folder: Baserow/AI Assistant
   connector: baserow
   kind: http
   mode: write
@@ -11982,7 +12012,7 @@ queries:
   params:
   - name: chat_uuid
     type: uuid
-  folder: Baserow API spec/AI Assistant
+  folder: Baserow/AI Assistant
   connector: baserow
   kind: http
   mode: write
@@ -11995,7 +12025,7 @@ queries:
   params:
   - name: message_id
     type: integer
-  folder: Baserow API spec/AI Assistant
+  folder: Baserow/AI Assistant
   connector: baserow
   kind: http
   mode: write
@@ -12012,7 +12042,7 @@ queries:
     type: json
     optional: true
     description: "JSON body. Optional: industry, language, team."
-  folder: Baserow API spec/AI Assistant
+  folder: Baserow/AI Assistant
   connector: baserow
   kind: http
   mode: write

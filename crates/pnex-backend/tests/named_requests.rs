@@ -1865,6 +1865,75 @@ async fn the_qdrant_of_the_catalogue_plays_a_real_server() {
     .await;
 }
 
+/// `table:key` in `PNEX_LIVE_BASEROW`, a table and a database token; without it, skipped.
+#[tokio::test]
+#[serial]
+async fn the_baserow_of_the_catalogue_plays_a_real_server() {
+    let Ok(secret) = std::env::var("PNEX_LIVE_BASEROW") else {
+        eprintln!("skipped: PNEX_LIVE_BASEROW holds what connectors/baserow/seed.sh prints");
+        return;
+    };
+    let (table, key) = secret.split_once(':').expect("table:key");
+    let (table, key) = (table.to_owned(), format!("Token {key}"));
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api-services/baserow",
+                json!({"host": "127.0.0.1"}),
+            )
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point(&api, 18112, key).await;
+
+        // 1 and 2: the rows of the seed, three a page, each once.
+        let paged = json!({"params": {"table_id": table, "user_field_names": "true",
+                                      "size": 3, "pages": 100}});
+        let (s, r) = api
+            .test("api.baserow.list_database_table_rows", paged.clone())
+            .await;
+        assert_eq!((s, &r["truncated"]), (200, &json!(false)), "{r}");
+        let mut got = ids(&r);
+        let all = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(all >= 7 && got.len() == all, "{r}");
+
+        // 3: a write is read back.
+        let name = format!("pnex-check-{}", std::process::id());
+        let made = json!({
+            "params": {"table_id": table, "user_field_names": "true", "body": {"Name": name}},
+            "confirm": true
+        });
+        let (s, r) = api
+            .test("api.baserow.create_database_table_row", made)
+            .await;
+        assert_eq!((s, &r["status"]), (200, &json!(200)), "{r}");
+        let one = json!({"params": {"table_id": table, "user_field_names": "true",
+                                    "row_id": r["rows"][0]["id"].to_string()}});
+        let (_, back) = api.test("api.baserow.get_database_table_row", one).await;
+        assert_eq!(back["rows"][0]["Name"], json!(name), "{back}");
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point(&api, 18112, "Token wrong".into()).await;
+        let (s, r) = api
+            .test("api.baserow.list_database_table_rows", paged)
+            .await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
 /// Metabase, paged by the selection since its spec leaves the paging out (D1564): the API key
 /// of an administrator in `PNEX_LIVE_METABASE`; without it, skipped.
 #[tokio::test]

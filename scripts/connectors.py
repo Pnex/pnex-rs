@@ -155,6 +155,9 @@ SIGN_IN = {
     SONARQUBE: ("SonarQube", {"type": "http", "scheme": "bearer"}),
     "https://github.com/openobserve/openobserve/releases/download/v1.2.0/openapi.json":
         ("OpenObserve", {"type": "http", "scheme": "basic"}),
+    # A database token goes as `Authorization: Token <key>`: the secret holds both words.
+    "https://api.baserow.io/api/schema.json":
+        ("Baserow", {"type": "apiKey", "in": "header", "name": "Authorization"}),
     # An API user and its token, as `user:token`.
     "https://raw.githubusercontent.com/knadh/listmonk/master/docs/static/docs/swagger/collections.yaml":
         ("listmonk", {"type": "http", "scheme": "basic"}),

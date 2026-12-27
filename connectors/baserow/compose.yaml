@@ -1,0 +1,10 @@
+# The real server behind the `baserow` checks (connector-catalog.md §3.5). Throwaway data.
+name: pnex-connector-baserow
+services:
+  server:
+    image: baserow/baserow@sha256:0e69c80d50a508ad39b12837523b02ed86c95fd707ab757c9defcadf04411977
+    ports: ["127.0.0.1:18112:80"]
+    environment:
+      BASEROW_PUBLIC_URL: http://127.0.0.1:18112
+      BASEROW_ENABLE_SECURE_PROXY_COOKIES: "false"
+      DISABLE_VOLUME_CHECK: "yes"
