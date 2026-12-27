@@ -1,0 +1,12 @@
+# The real server behind the `grist` checks (connector-catalog.md §3.5). Throwaway data.
+name: pnex-connector-grist
+services:
+  server:
+    image: gristlabs/grist@sha256:99974957f4a4d9c72cf485d2ebb2f4957fb4a92b756f6908a804a88e48445d07
+    ports: ["127.0.0.1:18110:8484"]
+    environment:
+      GRIST_DEFAULT_EMAIL: pnex@example.org
+      GRIST_SINGLE_ORG: docs
+      GRIST_TELEMETRY_LEVEL: "off"
+      GRIST_IN_SERVICE: "true"
+      GRIST_SANDBOX_FLAVOR: unsandboxed

@@ -1864,3 +1864,65 @@ async fn the_qdrant_of_the_catalogue_plays_a_real_server() {
     })
     .await;
 }
+
+/// The Grist pack against a real Grist (connector-catalog.md §3.5), started and filled by
+/// `connectors/grist`. Grist has no paged read: check 2 does not apply (D1563). CI gives
+/// `document:key` in `PNEX_LIVE_GRIST`; without it, skipped.
+#[tokio::test]
+#[serial]
+async fn the_grist_of_the_catalogue_plays_a_real_server() {
+    let Ok(secret) = std::env::var("PNEX_LIVE_GRIST") else {
+        eprintln!("skipped: PNEX_LIVE_GRIST holds what connectors/grist/seed.sh prints");
+        return;
+    };
+    let (doc, key) = secret.split_once(':').expect("document:key");
+    let (doc, key) = (doc.to_owned(), key.to_owned());
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call("POST", "/api-services/grist", json!({"host": "127.0.0.1"}))
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point(&api, 18110, key).await;
+
+        // 1: the rows of the seed, each once.
+        let all = json!({"params": {"doc_id": doc, "table_id": "Items"}});
+        let (s, r) = api.test("api.grist.list_records", all.clone()).await;
+        assert_eq!(s, 200, "{r}");
+        let mut got = ids(&r);
+        let count = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(count >= 7 && got.len() == count, "{r}");
+
+        // 3: a write is read back.
+        let name = format!("pnex-check-{}", std::process::id());
+        let made = json!({
+            "params": {"doc_id": doc, "table_id": "Items",
+                       "records": [{"fields": {"Name": name}}]},
+            "confirm": true
+        });
+        let (s, r) = api.test("api.grist.add_records", made).await;
+        assert_eq!((s, &r["status"]), (200, &json!(200)), "{r}");
+        let id = r["rows"][0]["records"][0]["id"].clone();
+        let one = json!({"params": {"doc_id": doc, "table_id": "Items",
+                                    "filter": json!({"id": [id]}).to_string()}});
+        let (_, back) = api.test("api.grist.list_records", one).await;
+        assert_eq!(back["rows"][0]["fields"]["Name"], json!(name), "{back}");
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point(&api, 18110, "wrong".into()).await;
+        let (s, r) = api.test("api.grist.list_records", all).await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}

@@ -187,6 +187,8 @@ Un test `verified` lance la pile locale, crée des données, puis joue les requ�
 3. Une écriture est relue par une lecture.
 4. Un mauvais secret rend une erreur codée.
 
+Un service sans aucune lecture paginée passe les points 1, 3 et 4. Le point 2 ne s'applique pas à lui (D1563).
+
 Le moteur refuse la boucle locale en production. Le test ouvre donc la politique d'egress de son propre processus, comme les tests actuels de `named_requests.rs`. La règle de production ne change pas.
 
 Un service fermé (Stripe, Slack, Notion) n'a pas de pile locale. Il reste `simulated` tant qu'une org ne l'a pas joué avec son compte.
@@ -262,6 +264,9 @@ Proposée. « Compatible » compte les services dont la spécification s'importe
 ### D1324 — Le catalogue est dans l'application, essai compris
 Choix de Shan, 2026-12-16. Toutes les API générées sont proposées, même jamais essayées : sans elles, personne ne peut les valider. Une org ajoute une API à la fois. Cette décision répond à Q-CO1. Une API du catalogue n'a jamais de pack d'ontologie en double (`connectors.md` D1236, 2026-12-18).
 
+### D1563 — Un service sans lecture paginée est vérifié sur trois points
+Choix de Shan, 2026-12-27. Si aucune requête du pack ne pagine, le point 2 du §3.5 ne s'applique pas. Le service passe à `verified` avec les points 1, 3 et 4. Grist est le premier.
+
 ## 6. Interfaces
 
 | Route | Effet | Permission |
@@ -315,10 +320,11 @@ Tableau de migration, première vague. Chaque service couvre une difficulté dif
 | CKAN | aucune, écrite à la main | — | — | Protocole open data, `offset` | — | `absent` |
 | NetBox | servie par l'instance | 1 256 | 100 % | URL suivante dans le corps | D1283 | `absent` |
 | pygeoapi | servie par l'instance | 115 | 99 % | Tableau `links`, sans authentification | D1283 | `absent` |
+| Grist | officielle | 120 | 93 % | Sans lecture paginée (D1563), écriture puis relecture par un filtre, mauvais secret | — | `verified` |
 | Qdrant | officielle | 71 | 89 % | Lecture en `POST` déclarée, curseur dans le corps, écriture puis relecture, mauvais secret | — | `verified` |
 | Zulip | officielle | 167 | 47 % | Corps de formulaire | D1285 | `absent` |
 
-Seconde vague, avec une spécification et une image : Metabase, Baserow, OpenProject, authentik, Chatwoot, Airflow, OpenSearch, MISP, Grist, STAC. Grist n'a aucune lecture paginée : le contrôle 2 ne s'applique pas à lui. L'inventaire donne leurs mesures.
+Seconde vague, avec une spécification et une image : Metabase, Baserow, OpenProject, authentik, Chatwoot, Airflow, OpenSearch, MISP, STAC. L'inventaire donne leurs mesures.
 
 ## 7. Reste à faire
 
@@ -333,7 +339,7 @@ Choix de Shan (2026-12-15) : convertir et générer d'abord, tester plus tard.
 | Génération d'un pack par spécification (`scripts/connectors.py`) | Fait le 2026-12-15 : 651 services sur 1860, un pack par spécification lue (2 256 packs, 66 Mo). Les packs sont dans `connectors/packs/` |
 | Taux de conversion par service | 69050 opérations converties sur 86072 (80.2 %). Sur ces requêtes, 3370 listes ne lisent que la première page. Le tableau des refus est au §7.1.1 |
 | Appel d'un vrai service par un pack généré | Fait à la main le 2026-12-18 pour SonarQube 26.12, Dependency-Track 5.2.3, Keycloak 26.8.3 et OpenObserve 1.0.0 : 17 requêtes, toutes en 200. La connexion OAuth2 de Keycloak n'est pas essayée. Aucun test ne le rejoue, donc leur statut reste `generated` |
-| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch, listmonk | Elles démarrent et se remplissent. Gotify, Forgejo, Grafana, Vikunja, Meilisearch, listmonk et Qdrant sont `verified` (2026-12-27) : la CI démarre leurs piles et joue les quatre contrôles du §3.5 |
+| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch, listmonk, Grist | Elles démarrent et se remplissent. Gotify, Forgejo, Grafana, Vikunja, Meilisearch, listmonk, Qdrant et Grist sont `verified` (2026-12-27) : la CI démarre leurs piles et joue les quatre contrôles du §3.5 |
 | Packs générés dans l'application | Fait le 2026-12-16 (D1324, §3.6) |
 | Écarts E1 à E6 du moteur (§3.2) | Pas fait |
 | Sélection par service, noms français | Pas fait |
