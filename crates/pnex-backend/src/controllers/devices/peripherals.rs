@@ -11,6 +11,7 @@ use super::*;
     tag = "devices",
     operation_id = "devices_update_peripherals",
     summary = "Pick the screen of the device",
+    description = "Chooses which screen the device has, among those its board or its model declares, or none. The pins of the screen become reserved. Nothing is sent to the device: the choice applies at the next firmware build. A soldered screen cannot be removed. Requires `devices:write`.",
     params(("id" = i64, Path, description = "Device registry id")),
     request_body = pnex_core::UpdateDevicePeripherals,
     responses(

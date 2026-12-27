@@ -250,7 +250,7 @@ async fn create(
     tag = "time-ranges",
     operation_id = "time_ranges_get",
     summary = "Get a time range",
-    description = "Any member.",
+    description = "One dated period of the calendar: what it is about (`scope_kind`, `scope_id`), its label, its planned and actual start and end, and who or what filed it. Any member.",
     params(("id" = String, Path, format = "uuid", description = "Time range id (UUID)")),
     responses(
         (status = 200, body = pnex_core::time_range::TimeRange),

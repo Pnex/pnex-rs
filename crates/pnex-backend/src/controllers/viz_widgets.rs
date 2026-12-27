@@ -199,7 +199,7 @@ async fn list(
     tag = "viz",
     operation_id = "viz_widgets_get",
     summary = "Get a widget template",
-    description = "Any member.",
+    description = "One saved widget of the library of the org, reused by dashboards: its kind and its settings, without position. Any member.",
     params(("id" = String, Path, format = "uuid", description = "Widget template id (UUID)")),
     responses(
         (status = 200, body = pnex_core::VizWidget),

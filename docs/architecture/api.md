@@ -484,4 +484,3 @@ Une URL de connecteur avec un ancien `?set=` ou `?tags=` marche encore : le serv
 1. D1531, l'assistant intégré. Faire l'inventaire de ses outils (`services/ai/*_tools.rs`) : opération du spec équivalente, ou route à créer. Exemples sans route probable : `validate_flow_graph`, `search_knowledge`, `describe_node_types`. L'assistant et les agents n'ont pas de jeton HTTP à rejouer : ce point est à concevoir d'abord.
 2. Donner une version aux 36 opérations `PATCH` et `PUT` exposées qui n'en ont pas (`pois_update`, `media_update`, `ontology_links_update`, `taxonomies_update`, `viz_widgets_update`…). Aujourd'hui, la dernière écriture gagne, par l'UI comme par un script.
 3. Donner à chaque ligne de trace le lien de l'objet dans l'UI. Aujourd'hui, elle donne son id.
-4. Écrire une description pour `agents_get`, `devices_get`, `devices_update_peripherals`, `time_ranges_get` et `viz_widgets_get` : `search` n'a que leur résumé.

@@ -48886,7 +48886,7 @@
         ]
       },
       "get": {
-        "description": "Requires `agents:read`.",
+        "description": "The record of one agent: its role, its identity in the org, its current version and what it says (instructions, model, tools, limits). Requires `agents:read`.",
         "operationId": "agents_get",
         "parameters": [
           {
@@ -66985,6 +66985,7 @@
         ]
       },
       "get": {
+        "description": "One device of the org: its model, its capabilities, whether it is active and connected, when it was last seen, its firmware version, its last build and its update in progress. `id` is the number the list gives, not the `device_id` slug. Its token comes only with `devices:write`. Requires `devices:read`.",
         "operationId": "devices_get",
         "parameters": [
           {
@@ -68238,6 +68239,7 @@
     },
     "/api/v1/devices/{id}/peripherals": {
       "put": {
+        "description": "Chooses which screen the device has, among those its board or its model declares, or none. The pins of the screen become reserved. Nothing is sent to the device: the choice applies at the next firmware build. A soldered screen cannot be removed. Requires `devices:write`.",
         "operationId": "devices_update_peripherals",
         "parameters": [
           {
@@ -129209,7 +129211,7 @@
         ]
       },
       "get": {
-        "description": "Any member.",
+        "description": "One dated period of the calendar: what it is about (`scope_kind`, `scope_id`), its label, its planned and actual start and end, and who or what filed it. Any member.",
         "operationId": "time_ranges_get",
         "parameters": [
           {
@@ -130640,7 +130642,7 @@
         ]
       },
       "get": {
-        "description": "Any member.",
+        "description": "One saved widget of the library of the org, reused by dashboards: its kind and its settings, without position. Any member.",
         "operationId": "viz_widgets_get",
         "parameters": [
           {

@@ -230,7 +230,7 @@ async fn create(
     tag = "agents",
     operation_id = "agents_get",
     summary = "Get an agent",
-    description = "Requires `agents:read`.",
+    description = "The record of one agent: its role, its identity in the org, its current version and what it says (instructions, model, tools, limits). Requires `agents:read`.",
     params(("id" = String, Path, format = "uuid", description = "Agent id (UUID)")),
     responses(
         (status = 200, body = Agent),

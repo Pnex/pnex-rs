@@ -631,6 +631,7 @@ pub(super) async fn create(
     tag = "devices",
     operation_id = "devices_get",
     summary = "Get a device",
+    description = "One device of the org: its model, its capabilities, whether it is active and connected, when it was last seen, its firmware version, its last build and its update in progress. `id` is the number the list gives, not the `device_id` slug. Its token comes only with `devices:write`. Requires `devices:read`.",
     params(("id" = i64, Path, description = "Device registry id")),
     responses(
         (status = 200, body = pnex_core::Device),
