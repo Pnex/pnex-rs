@@ -792,3 +792,26 @@ pub async fn answer(
     }
     panic!("no question was asked");
 }
+
+/// The sandbox of the MCP scripts is the real runtime, built in the same target directory.
+/// Before the app starts: its config reads the variable then.
+#[allow(dead_code)]
+pub fn use_real_runtime() {
+    let test = std::env::current_exe().expect("test binary");
+    let runtime = test
+        .ancestors()
+        .map(|dir| dir.join("pnex-flow-runtime"))
+        .find(|path| path.is_file())
+        .expect("cargo build -p pnex-flow-runtime first");
+    unsafe { std::env::set_var("PNEX_FLOW_RUNTIME_CMD", runtime) };
+}
+
+/// The JSON-RPC message of a script that makes one call and returns its answer or its error.
+#[allow(dead_code)]
+pub fn mcp_call(operation: &str, args: serde_json::Value) -> serde_json::Value {
+    let script = format!(
+        "try {{ return await pnex.call({operation:?}, {args}) }} catch (e) {{ return {{ refused: e }} }}"
+    );
+    serde_json::json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": {"name": "execute", "arguments": {"script": script}}})
+}

@@ -835,6 +835,8 @@ pub struct Decider {
     pub grants: crate::services::iam::Grants,
     /// An agent, when it validates or applies alone.
     pub performer: Option<pnex_core::ontology::schema::Performer>,
+    /// The request of the person, for a call a script made on the API (api.md D1530).
+    pub request: Option<(std::sync::Arc<axum::Router>, axum::http::HeaderMap)>,
 }
 
 /// Accepts a `tool_call` proposal: its exact arguments go through `tools::execute` with the
@@ -877,6 +879,10 @@ pub async fn accept_tool_call(
     }
     let tool = p.values.get("tool").and_then(Value::as_str).unwrap_or("");
     let arguments = p.values.get("arguments").cloned().unwrap_or(Value::Null);
+    if p.values.contains_key("api") {
+        let ran = run_api_call(decider.request, org_id, tool, &arguments).await;
+        return settle(db, org_id, id, ran).await;
+    }
     let o2 = crate::services::openobserve::OpenobserveSettings::from_config(&ctx.config)
         .map(|s| crate::services::openobserve::client::Client::new(&s));
     let grants = decider.grants.clone();
@@ -913,13 +919,41 @@ pub async fn accept_tool_call(
         scope: None,
     };
     let reply = crate::services::ai::agent::run_confirmed(&deps, tool, &arguments).await;
-    let entry = reply.tool_trace.into_iter().next();
-    match entry {
-        Some(e) if e.ok => {
-            let applied = e
-                .flow_id
-                .map(|f| format!("flow:{f}"))
-                .unwrap_or_else(|| tool.to_string());
+    let failed = |message| AcceptError::Refused {
+        code: err_codes::PROPOSAL_TOOL_FAILED,
+        args: Some(json!({ "tool": tool })),
+        message,
+    };
+    let ran = match reply.tool_trace.into_iter().next() {
+        Some(e) if e.ok => Ok(e
+            .flow_id
+            .map(|f| format!("flow:{f}"))
+            .unwrap_or_else(|| tool.to_string())),
+        Some(ToolTrace {
+            code: Some(code),
+            args,
+            summary,
+            ..
+        }) => Err(AcceptError::Refused {
+            code,
+            args,
+            message: summary,
+        }),
+        Some(e) => Err(failed(e.summary)),
+        None => Err(failed(String::new())),
+    };
+    settle(db, org_id, id, ran).await
+}
+
+/// Writes down what an accepted call did, or puts its proposal back open.
+async fn settle(
+    db: &DatabaseConnection,
+    org_id: i64,
+    id: Uuid,
+    ran: Result<String, AcceptError>,
+) -> Result<ProposalView, AcceptError> {
+    match ran {
+        Ok(applied) => {
             db.execute_raw(stmt(
                 "UPDATE proposals SET applied = $3 WHERE org_id = $1 AND id = $2",
                 vec![org_id.into(), id.into(), applied.into()],
@@ -929,36 +963,46 @@ pub async fn accept_tool_call(
                 .await
                 .map_err(|_| AcceptError::NotFound)
         }
-        refused => {
+        Err(refused) => {
             db.execute_raw(stmt(
                 "UPDATE proposals SET status = 'proposed', decided_by = NULL, \
                    decided_at = NULL, reason = NULL WHERE org_id = $1 AND id = $2",
                 vec![org_id.into(), id.into()],
             ))
             .await?;
-            let (code, args, message) = match refused {
-                Some(ToolTrace {
-                    code: Some(code),
-                    args,
-                    summary,
-                    ..
-                }) => (code, args, summary),
-                Some(e) => (
-                    err_codes::PROPOSAL_TOOL_FAILED,
-                    Some(json!({ "tool": tool })),
-                    e.summary,
-                ),
-                None => (
-                    err_codes::PROPOSAL_TOOL_FAILED,
-                    Some(json!({ "tool": tool })),
-                    String::new(),
-                ),
-            };
-            Err(AcceptError::Refused {
-                code,
-                args,
-                message,
-            })
+            Err(refused)
         }
     }
+}
+
+/// The write a script of the MCP was not let do (api.md D1530), replayed with the request of
+/// the person who accepts it: their rights, not those of who ran the script.
+async fn run_api_call(
+    request: Option<(std::sync::Arc<axum::Router>, axum::http::HeaderMap)>,
+    org_id: i64,
+    name: &str,
+    args: &Value,
+) -> Result<String, AcceptError> {
+    use crate::services::mcp;
+    let failed = |message: String| AcceptError::Refused {
+        code: err_codes::PROPOSAL_TOOL_FAILED,
+        args: Some(json!({ "tool": name })),
+        message,
+    };
+    let (router, mut headers) =
+        request.ok_or_else(|| failed("only a person accepts this call".into()))?;
+    headers.insert("X-Org-Id", org_id.into());
+    let op = mcp::operation(&router, &headers, name).await;
+    let op = op.ok_or_else(|| failed(format!("operation `{name}` not open")))?;
+    let answered = mcp::accepted(&router, &headers, &op, args).await;
+    let answered = answered.map_err(|(_, why)| failed(why))?;
+    if !answered.status.is_success() {
+        return Err(failed(answered.body.to_string()));
+    }
+    let id = &answered.body["id"];
+    Ok(match id.as_str() {
+        Some(id) => format!("{name}:{id}"),
+        None if id.is_null() => name.to_string(),
+        None => format!("{name}:{id}"),
+    })
 }

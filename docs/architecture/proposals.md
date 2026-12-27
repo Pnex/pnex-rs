@@ -108,7 +108,7 @@ flowchart LR
   lu[Nœud link_upsert propose] --> T
   ou[Nœud object_upsert propose] --> T
   det[Détecteur de dossier : case_event] --> T
-  ag[Agent interne : tool_call] --> T
+  ag[Agent interne ou script du MCP : tool_call] --> T
   ret[File de rétention : object_erase] --> T
   gov[Gouvernance : dataset_mark] --> T
   op[Lecture à accorder : outpost_read] --> T
@@ -130,7 +130,7 @@ Le pack ne déclare plus d'état `to_validate`. Il déclare qui propose.
 - **Manifestes d'une machine** : `manifest_apply`, déposée par un compte de service (`api.md` D1355). Accepter applique tous les fichiers avec les droits du décideur. Une règle d'org ne l'accepte jamais.
 - **Règle de détection** : `detection_rule_update`, déposée par le pipeline qui suit un dépôt (`detection-rules.md` D1471). Accepter demande `detections:write`. Une règle d'org ne l'accepte jamais.
 - **Exception d'une machine** : `detection_exception`, déposée par un agent, l'assistant ou un client MCP (`detection-rules.md` D1466). Le serveur vérifie d'abord les rejets cités et les cas de test. Accepter demande `detections:write`. Une règle d'org ne l'accepte jamais.
-- **Autres kinds** : `tool_call` (écriture d'un agent interne, `agents.md` D785, porte D563), `object_erase` (effacement de données personnelles, `crm.md` D445), `dataset_mark` (marquage d'une Table, `governance.md` D804). Une règle d'org ne les accepte jamais.
+- **Autres kinds** : `tool_call` (écriture d'un agent interne, `agents.md` D785, porte D563, ou écriture retenue d'un script du MCP, `api.md` D1530, avec `values.api`), `object_erase` (effacement de données personnelles, `crm.md` D445), `dataset_mark` (marquage d'une Table, `governance.md` D804). Une règle d'org ne les accepte jamais.
 
 ### 3.4 Acceptation automatique (D377)
 

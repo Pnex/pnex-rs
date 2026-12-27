@@ -86,6 +86,7 @@ fn on_query(query: &str, params: &str) -> String {
 #[tokio::test]
 #[serial]
 async fn charts_are_versioned_documents() {
+    common::use_real_runtime();
     let base = common::spawn_mock_rauthy().await;
     unsafe { std::env::set_var("RAUTHY_URL", &base) };
     unsafe { std::env::set_var("PNEX_FLOW_ENABLED", "false") };
@@ -380,16 +381,17 @@ async fn charts_are_versioned_documents() {
             // A client of the MCP server writes charts too, but no call on a connector,
             // even for an owner, who may write one on the page.
             let mcp = async |document: &str| {
-                let msg = json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
-                    "name": "charts_create", "arguments": { "body": { "document": document } } } });
+                let args = json!({ "body": { "document": document } });
+                let msg = common::mcp_call("charts_create", args);
                 let (s, r) = api.call("POST", "/mcp", msg).await;
                 assert_eq!(s, 200, "{r}");
                 r["result"].clone()
             };
             let r = mcp(&chart("by_mcp", "By MCP")).await;
             assert_eq!(r["isError"], json!(false), "{r}");
+            assert!(!r.to_string().contains("refused"), "{r}");
             let refused = mcp(call).await["content"][0]["text"].to_string();
-            assert!(refused.contains("HTTP 403"), "{refused}");
+            assert!(refused.contains("refused") && refused.contains("403"), "{refused}");
             assert_eq!(api.call("DELETE", &path, Value::Null).await.0, 204);
             assert_eq!(api.call("GET", &path, Value::Null).await.0, 404);
         },

@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 
 use loco_rs::testing::request::{RequestConfig, RequestConfigBuilder};
 use pnex_backend::app::App;
-use pnex_backend::services::mcp::exposure::{EXCLUDED, EXPOSED, SETS};
+use pnex_backend::services::mcp::exposure::{EXCLUDED, EXPOSED, EXTERNAL};
 use serde_json::{json, Value};
 use serial_test::serial;
 
@@ -105,17 +105,26 @@ fn exposed_operations_are_safe_and_json() {
     }
 }
 
+/// A script that read one of them writes nothing more by itself (D1530).
 #[test]
-fn every_tool_set_lists_exposed_operations_once() {
-    for (name, ops) in SETS {
-        let mut seen = std::collections::BTreeSet::new();
-        for op in *ops {
-            assert!(
-                EXPOSED.contains(op),
-                "set {name}: `{op}` is not an exposed tool"
-            );
-            assert!(seen.insert(op), "set {name}: `{op}` listed twice");
-        }
+fn outside_content_is_marked() {
+    let mut seen = std::collections::BTreeSet::new();
+    for op in EXTERNAL {
+        assert!(EXPOSED.contains(op) && seen.insert(op), "{op}");
+    }
+    // What the assistant's untrusted tools read, as operations.
+    for op in [
+        "revisions_list",
+        "mailboxes_messages_list",
+        "cases_reads",
+        "extension_missions_get",
+        "media_search",
+        "media_chunks_get",
+        "navigations_get",
+        "docs_text",
+        "analysis_queries_get",
+    ] {
+        assert!(EXTERNAL.contains(&op), "{op}");
     }
 }
 
@@ -169,25 +178,33 @@ async fn rpc(server: &axum_test::TestServer, token: &str, org: Option<i64>, msg:
     res.json()
 }
 
-async fn call(
+/// Runs a script: what it printed, then the report (`trace`, `error`).
+async fn execute(
     server: &axum_test::TestServer,
     token: &str,
-    org: i64,
-    name: &str,
-    args: Value,
-) -> Value {
+    org: Option<i64>,
+    script: &str,
+) -> (String, Value) {
     let msg = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                     "params": {"name": name, "arguments": args}});
-    rpc(server, token, Some(org), msg).await["result"].clone()
-}
-
-fn text(result: &Value) -> Value {
-    serde_json::from_str(result["content"][0]["text"].as_str().unwrap()).unwrap_or(Value::Null)
+                     "params": {"name": "execute", "arguments": {"script": script}}});
+    let r = rpc(server, token, org, msg).await;
+    let texts = r["result"]["content"].as_array();
+    let texts = texts.unwrap_or_else(|| panic!("{r}"));
+    let text = |i: usize| texts[i]["text"].as_str().unwrap().to_string();
+    let report: Value = serde_json::from_str(&text(texts.len() - 1)).unwrap();
+    assert_eq!(r["result"]["isError"], !report["error"].is_null(), "{r}");
+    let printed = if texts.len() > 1 {
+        text(0)
+    } else {
+        String::new()
+    };
+    (printed.trim_end().to_string(), report)
 }
 
 #[tokio::test]
 #[serial]
-async fn mcp_serves_tools_with_the_callers_rights() {
+async fn scripts_run_with_the_callers_rights() {
+    common::use_real_runtime();
     with_app(|server, env| async move {
         // No token: 401 before any JSON-RPC.
         let res = server.post("/api/v1/mcp").json(&json!({"jsonrpc": "2.0", "id": 1, "method": "ping"})).await;
@@ -217,89 +234,108 @@ async fn mcp_serves_tools_with_the_callers_rights() {
 
         let list = rpc(&server, &env.alice, None, json!({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})).await;
         let tools = list["result"]["tools"].as_array().unwrap();
-        assert_eq!(tools.len(), EXPOSED.len());
         let names: Vec<_> = tools.iter().map(|t| t["name"].as_str().unwrap()).collect();
-        assert!(names.contains(&"viz_widgets_create"));
-        assert!(!names.contains(&"devices_commands") && !names.contains(&"flows_deploy"));
+        assert_eq!(names, ["search", "execute"]);
+        // Its cost does not grow with the API (D1526).
+        assert!(list["result"].to_string().len() < 5_000);
 
-        // `?tags=` keeps only the tools of those spec tags.
-        let res = server
-            .post("/api/v1/mcp?tags=viz,%20user-info")
-            .add_header("Authorization", format!("Bearer {}", env.alice))
-            .json(&json!({"jsonrpc": "2.0", "id": 3, "method": "tools/list"}))
-            .await;
-        let some: Value = res.json();
-        let some: Vec<_> = some["result"]["tools"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|t| t["name"].as_str().unwrap().to_string())
-            .collect();
-        assert!(some.contains(&"viz_widgets_create".to_string()));
-        assert!(some.contains(&"user_info_get".to_string()));
-        assert!(some.len() < tools.len() && !some.contains(&"flows_list".to_string()));
+        // A search answers signatures the caller may call.
+        let ask = |query: &str| json!({"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+            "params": {"name": "search", "arguments": {"query": query}}});
+        let found = rpc(&server, &env.alice, None, ask("create a dashboard widget")).await;
+        let found = found["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(found.contains("pnex.call(\"viz_widgets_create\", args: {"), "{found}");
+        let none = rpc(&server, &env.alice, None, ask("devices_delete")).await;
+        assert!(!none.to_string().contains("pnex.call(\\\"devices_delete"), "{none}");
 
-        // The org comes from user_info_get, like any client would.
-        let me = call(&server, &env.alice, 0, "user_info_get", json!({})).await;
-        let org = text(&me)["orgs"][0]["id"].as_i64().unwrap();
+        // Alone in one org, the caller names none.
+        let (org, _) = execute(&server, &env.alice, None,
+            "return (await pnex.call('user_info_get')).orgs[0].id").await;
+        let org: i64 = org.parse().unwrap();
 
-        // A write through the tool, then a read, with the connection's org.
-        let created = call(&server, &env.alice, org, "viz_widgets_create", json!({"body": {
-            "name": "Gauge", "kind": "gauge", "config": widget_config()}})).await;
-        assert_eq!(created["isError"], false, "{created}");
-        let listed = call(&server, &env.alice, org, "viz_widgets_list", json!({"kind": "gauge"})).await;
-        assert_eq!(text(&listed)["count"], 1);
+        // Writes and reads chain in one script; the trace counts them.
+        let widget = json!({"name": "Gauge", "kind": "gauge", "config": widget_config()});
+        let (out, report) = execute(&server, &env.alice, Some(org), &format!(
+            "const body = {widget};
+             await pnex.call('viz_widgets_create', {{ body }});
+             try {{ await pnex.call('viz_widgets_create', {{ body }}) }} catch (e) {{ console.log(e.status) }}
+             for (const n of [1, 2]) await pnex.call('viz_widgets_list', {{ kind: 'gauge' }});
+             return (await pnex.call('viz_widgets_list', {{ kind: 'gauge' }})).count;")).await;
+        assert_eq!(out, "400\n1", "{report}");
+        let trace = report["trace"].as_array().unwrap();
+        assert_eq!(trace.len(), 3, "{report}");
+        assert!(!trace[0]["id"].is_null() && trace[1]["status"] == 400, "{report}");
+        assert_eq!(trace[2], json!({"operation": "viz_widgets_list", "status": 200, "times": 3}));
 
-        // Handler errors come back as a tool error carrying the ErrorDetail.
-        let bad = call(&server, &env.alice, org, "viz_widgets_create", json!({"body": {
-            "name": "Gauge", "kind": "gauge", "config": widget_config()}})).await;
-        assert_eq!(bad["isError"], true);
-        assert!(bad["content"][0]["text"].as_str().unwrap().starts_with("HTTP 400"));
+        // Bob is no member: the org is refused before any script.
+        let theirs = rpc(&server, &env.bob, Some(org), common::mcp_call("viz_widgets_list", json!({}))).await;
+        assert!(theirs["error"]["message"].as_str().unwrap().contains("not a member"), "{theirs}");
 
-        // Bob, not a member: the handler's own 403, never a bypass.
-        let denied = call(&server, &env.bob, org, "viz_widgets_list", json!({})).await;
-        assert_eq!(denied["isError"], true);
-        assert!(denied["content"][0]["text"].as_str().unwrap().contains("org-not-member"));
-
-        // Secrets never reach the model.
+        // Secrets never reach the script.
         server
             .post("/api/v1/devices")
             .add_header("Authorization", format!("Bearer {}", env.alice))
             .add_header("X-Org-Id", org.to_string())
             .json(&json!({"device_id": "esp-001", "predefined_device_name": "temp_sensor"}))
             .await;
-        let devices = call(&server, &env.alice, org, "devices_list", json!({})).await;
-        let devices = text(&devices);
-        let device = &devices["results"][0];
-        assert_eq!(device["device_id"], "esp-001", "{devices}");
+        let (device, _) = execute(&server, &env.alice, Some(org),
+            "return (await pnex.call('devices_list')).results[0]").await;
+        let device: Value = serde_json::from_str(&device).unwrap();
+        assert_eq!(device["device_id"], "esp-001", "{device}");
         assert!(device["device_token"].is_null() || device["device_token"] == "[redacted]", "{device}");
 
-        // Unknown or excluded tool: a JSON-RPC error, nothing runs.
+        // An excluded operation does not exist; an update tells the version it read.
+        let (codes, _) = execute(&server, &env.alice, Some(org),
+            "const codes = [];
+             for (const [op, args] of [['devices_delete', { id: 1 }], ['ontology_objects_update', { id: 'x', body: {} }]])
+               try { await pnex.call(op, args) } catch (e) { codes.push(e.code) }
+             return codes.join(' ')").await;
+        assert_eq!(codes, "mcp-operation-unknown mcp-version-required");
+        // The former tools are gone.
         let msg = json!({"jsonrpc": "2.0", "id": 9, "method": "tools/call",
-                         "params": {"name": "devices_delete", "arguments": {"id": 1}}});
-        let res = rpc(&server, &env.alice, Some(org), msg).await;
-        assert_eq!(res["error"]["code"], -32602);
+                         "params": {"name": "viz_widgets_list", "arguments": {}}});
+        assert_eq!(rpc(&server, &env.alice, Some(org), msg).await["error"]["code"], -32602);
 
-        // `?set=` keeps only a named tool set (D1156); an unknown set is refused.
-        let list_of = |set: &'static str| {
+        // Limits: what was done before stays in the trace.
+        let (_, report) = execute(&server, &env.alice, Some(org),
+            "for (;;) try { await pnex.call('viz_widgets_list') } catch {}").await;
+        assert_eq!(report["error"]["args"]["limit"], "calls", "{report}");
+        assert_eq!(report["trace"][0]["times"], 200);
+        let (_, report) = execute(&server, &env.alice, Some(org), "for (;;) {}").await;
+        assert_eq!(report["error"]["args"]["limit"], "cpu", "{report}");
+
+        // Once it read a document, a script proposes each of its writes (D1530).
+        let api = |method: axum::http::Method, path: String, token: &str, body: Value| {
             server
-                .post(&format!("/api/v1/mcp?set={set}"))
-                .add_header("Authorization", format!("Bearer {}", env.alice))
-                .json(&json!({"jsonrpc": "2.0", "id": 4, "method": "tools/list"}))
+                .method(method, &path)
+                .add_header("Authorization", format!("Bearer {token}"))
+                .add_header("X-Org-Id", org.to_string())
+                .json(&body)
         };
-        let records: Value = list_of("records").await.json();
-        let names: Vec<_> = records["result"]["tools"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|t| t["name"].as_str().unwrap().to_string())
-            .collect();
-        let (_, wanted) = SETS.iter().find(|(n, _)| *n == "records").unwrap();
-        assert_eq!(names.len(), wanted.len());
-        assert!(names.contains(&"ontology_objects_create".to_string()));
-        assert!(!names.contains(&"viz_widgets_create".to_string()));
-        let unknown: Value = list_of("nope").await.json();
-        assert_eq!(unknown["error"]["code"], -32602);
+        let post = axum::http::Method::POST;
+        let doc: Value = api(post.clone(), "/api/v1/docs".into(), &env.alice, json!({"title": "Note"})).await.json();
+        let (held, report) = execute(&server, &env.alice, Some(org), &format!(
+            "await pnex.call('docs_get', {{ id: '{}' }});
+             const held = [];
+             for (const name of ['A', 'B']) held.push(await pnex.call('viz_widgets_create', {{ body: {{ ...{widget}, name }} }}));
+             try {{ await pnex.call('profile_update', {{ body: {{}} }}) }} catch (e) {{ held.push(e.code) }}
+             return held;", doc["id"].as_str().unwrap())).await;
+        let held: Value = serde_json::from_str(&held).unwrap();
+        assert!(held[0]["held"] == true && held[1]["held"] == true, "{held}");
+        assert_eq!(held[2], "mcp-script-tainted", "{held}");
+        assert_eq!(report["trace"][1]["status"], "proposed", "{report}");
+        let (count, _) = execute(&server, &env.alice, Some(org),
+            "return (await pnex.call('viz_widgets_list')).count").await;
+        assert_eq!(count, "1", "nothing written yet");
+        // A person accepts one: it is written with their rights.
+        let decision = format!("/api/v1/proposals/{}/decision", held[0]["proposal"].as_str().unwrap());
+        let done = api(post.clone(), decision, &env.alice, json!({"decision": "accept"})).await;
+        assert_eq!(done.status_code(), 200, "{}", done.text());
+        let done: Value = done.json();
+        assert_eq!(done["status"], "accepted", "{done}");
+        let (names, _) = execute(&server, &env.alice, Some(org),
+            "return (await pnex.call('viz_widgets_list')).results.map((w) => w.name).sort()").await;
+        assert_eq!(names, "[\"A\",\"Gauge\"]");
 
         // Prompts are the org's skills with an active text (D1157), read with the caller's rights.
         let prompts = |token: &str| {

@@ -1719,8 +1719,10 @@ dev.pnex.io, par la CLI et l'API (projet `pnex-france-overview`,
 - **Statut** : ✅ code (efd7705b, 60647daf) — Sigma jusqu'à 2 000 nœuds
   (Barnes-Hut et itérations en 300/n : ~1,2 s, statut « Disposition du
   graphe… ») ; colonne non mémorisée ; vue **Hiérarchie** (étages selon le
-  sens des liens, groupe au-dessus de ses membres). ⏳ à vérifier dans le
-  navigateur sur l'org 3 après déploiement.
+  sens des liens, groupe au-dessus de ses membres). Vérifié dans le
+  navigateur le 2026-12-27, sur deux dossiers de l'org de démo (36 et 19 nœuds) : la hiérarchie
+  s'affiche par étages, aucune colonne figée. Les dossiers de plus de 300 nœuds étaient dans
+  l'org 3, qui n'existe plus : cette taille n'est pas revue dans le navigateur.
 - **Écart de méthode** : efd7705b et 60647daf ont été commités sans `task
   fmt` (rsx) ni fiche assistant ; la fiche `assistant-kb/cases.md` est mise
   à jour avec cette entrée.
@@ -2116,7 +2118,8 @@ Croissance du nombre d'opérations, lue dans l'historique git du spec :
   réponses de PNeX font 4 à 10 % du volume lu par les outils (35 à 89 Ko par session). La plus grosse réponse
   est `ontology_link_types_list`, 38 Ko. Ces sessions chargent les définitions d'outils à la demande. Elles
   ne montrent donc pas le coût d'un client qui charge toute la liste (340 Ko).
-- **Statut** : en cours. Shan choisit le Code Mode le 2026-12-27 (`api.md` §8).
+- **Statut** : corrigé le 2026-12-27 pour les clients MCP. `tools/list` rend deux outils en moins de 5 Ko
+  (`api.md` §8, D1526–D1533). L'assistant intégré garde ses outils : D1531, `api.md` §8.7.
 
 ### O106 — HistData : minutes en avance d'une heure en mars et fin octobre depuis 2019
 

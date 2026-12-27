@@ -46,9 +46,9 @@ On a request of **Named requests**, **Expose as an API** makes a draft flow: Exp
 Other tools read the contract of the routes they may call as an OpenAPI document: the inputs each mapping reads and the answer of each flow. It lists only the routes the reader may call.
 
 ## Call from an AI client (MCP)
-- An AI client connected to PneX (MCP) sees each exposed route it may call as one tool: `flow_` and the operation id of the contract, titled with the name of the flow, with its inputs.
-- The tool waits like the default mode, even for a route that answers at once. A run still going on gives its run: read it later with the tool `flows_runs_get`.
-- Add `?set=flows` to the server address to list only these tools, `user_info_get` and `flows_runs_get`.
+- An AI client connected to PneX (MCP) finds each exposed route it may call with its tool `search`: an operation named `flow_` and the operation id of the contract, with its inputs. It calls it from a script of its tool `execute`.
+- The call waits like the default mode, even for a route that answers at once. A run still going on gives its run: read it later with the operation `flows_runs_get`.
+- Once a script has called a flow, or read a mail, a web page or a document, its next writes wait in **To validate**, one proposal each: a person accepts them with their own rights.
 
 ## When a person must decide
 - When an **Object write** or **Link write** node makes a proposal, the run waits for the person who decides it. The caller gets 202, and the run says which proposal it waits for and by when, never who decides.

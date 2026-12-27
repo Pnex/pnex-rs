@@ -14,6 +14,7 @@
 //! | Large uploads (media, versions, stitch frames, video segments) | `PNEX_UPLOAD_MAX_CONCURRENT` | 4 | `PNEX_UPLOAD_WAIT_MS` | 30000 |
 //! | YAML manifests (every page of the lists an object refers to) | `PNEX_MANIFEST_MAX_CONCURRENT` | 2 | `PNEX_MANIFEST_WAIT_MS` | 5000 |
 //! | Applying the manifests of a machine (up to a minute of writes) | `PNEX_MANIFEST_APPLY_MAX_CONCURRENT` | 2 | `PNEX_MANIFEST_APPLY_WAIT_MS` | 10000 |
+//! | MCP scripts (a sandbox process each, up to a minute) | `PNEX_MCP_SCRIPT_MAX_CONCURRENT` | 8 | `PNEX_MCP_SCRIPT_WAIT_MS` | 5000 |
 //! | Path searches between objects (up to 200,000 links in memory) | `PNEX_PATH_SEARCH_MAX_CONCURRENT` | 2 | `PNEX_PATH_SEARCH_WAIT_MS` | 10000 |
 //!
 //! CoolProp is serialized by a global FFI mutex anyway: its pool only
@@ -175,6 +176,18 @@ pub fn runtime_check() -> &'static Pool {
             "runtime-check",
             env_usize("PNEX_RUNTIME_CHECK_MAX_CONCURRENT", 4),
             env_wait("PNEX_RUNTIME_CHECK_WAIT_MS", 5_000),
+        )
+    })
+}
+
+/// Scripts of the MCP: each waits mostly for the answers of the API.
+pub fn mcp_script() -> &'static Pool {
+    static P: OnceLock<Pool> = OnceLock::new();
+    P.get_or_init(|| {
+        Pool::new(
+            "mcp-script",
+            env_usize("PNEX_MCP_SCRIPT_MAX_CONCURRENT", 8),
+            env_wait("PNEX_MCP_SCRIPT_WAIT_MS", 5_000),
         )
     })
 }

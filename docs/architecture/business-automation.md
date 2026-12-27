@@ -188,7 +188,7 @@ Le nœud `agent_run` hors d'un run d'un flow exposé est refusé (`flow-api-outs
 
 **Déploiement.** Seul un admin ou un owner de l'org déploie un flow exposé (permission `flows:expose`). Une route et une méthode appartiennent à un seul flow de l'org (`flow-api-route-taken`). Le compte de `run_as` doit exister (`flow-api-run-as-unknown`) et servir une seule exposition (`flow-api-run-as-taken`). Un compte supprimé après le déploiement fait refuser l'appel (`409`). Appeler un flow exposé demande `flows:call` (owner, admin, member, et un compte de service).
 
-**MCP (D1427).** Un client MCP voit chaque route exposée qu'il peut appeler comme un outil, `flow_` suivi de l'id d'opération du contrat. L'outil a le schéma d'entrée du contrat et le nom du flow pour titre. Le serveur relit le contrat à chaque `tools/list`, avec les droits de l'appelant. Un appel rejoue la route, donc il a les mêmes droits, le même mapping et la même trace. Un flow `async` attend comme en mode `auto` : le modèle reçoit la réponse, ou le run et son id. Il lit la suite avec l'outil `flows_runs_get`. Les outils des flows sont dans la liste complète et dans le jeu `?set=flows`.
+**MCP (D1427).** Un client MCP voit chaque route exposée qu'il peut appeler comme une opération de l'outil `search`, `flow_` suivi de l'id d'opération du contrat. L'opération a les types d'entrée du contrat et le nom du flow pour résumé. Le serveur relit le contrat à chaque recherche, avec les droits de l'appelant. Un appel rejoue la route, donc il a les mêmes droits, le même mapping et la même trace. Un flow `async` attend comme en mode `auto` : le modèle reçoit la réponse, ou le run et son id. Il lit la suite avec l'opération `flows_runs_get`.
 
 **Action physique.** L'exposition d'un flow qui agit sur un device est refusée jusqu'au lot OP10. Ensuite, l'exploitant règle les accès et le mode, comme pour tout flow. Les protections de D564 (enveloppe, fraîcheur, acquittement, classes) restent obligatoires.
 
@@ -341,7 +341,7 @@ Statut : proposées le 2026-12-19. D1411 à D1414 et D1480 à D1483 sont codées
 | **D1424** | BA8 | `waiting_human` fait partie du contrat public. |
 | **D1425** | BA9 | Le callback est signé. Seul l'appelant fixe sa cible. |
 | **D1426** | BA10 | Il n'y a pas de route anonyme. |
-| **D1427** | BA11 | MCP sert les mêmes expositions, avec les mêmes schémas et les mêmes droits (D1156). |
+| **D1427** | BA11 | MCP sert les mêmes expositions, avec les mêmes schémas et les mêmes droits (`api.md` D1526). |
 | **D1428** | BA12 | Un changement de schéma incompatible crée une nouvelle version de route. |
 | **D1429** | BA13 | Le kit est l'unité de livraison d'un cas d'usage. |
 | **D1430** | BA14 | Les expositions d'un kit forment son interface publique. |
@@ -471,7 +471,7 @@ spec:
 | BA-L4b | **En cours** : `agent_run`, `agent_run_finished` et `text_decide` permis dans un flow exposé, droits communs à l'agent et à l'appelant, fin rendue au run (2026-12-23). Bouton « Exposer en API » d'un agent. Périmètre `types` du nœud agent. Les actions du périmètre attendent un outil d'écriture pour un agent exposé. « Exposer ce modèle » attend DM1 (choix de Shan, 2026-12-23) | BA-L4 |
 | BA-L5 | **Codé** (2026-12-20), avant BA-L2 au choix de Shan : vue processus, manifeste `Process`, délai par état (D1480–D1482), puis rappel d'un retard et objets d'un état en un clic (D1483, 2026-12-21) | BA-L1 |
 | BA-L6 | **Codé** (2026-12-25) : P1 à P3 de `hub.md` : format `kit.yaml` + manifestes (D1514), `pnex kit new`, `export`, `check`, `test` (D1525), `publish`, `install`, dépôt `Pnex/hub` (D1516), page « Kits » et source du hub (D1517–D1520). Ontologie commune selon la règle des trois kits (D1515). La suite est P4 et P5 de `hub.md` | BA-L3 |
-| BA-L7 | **Codé** (2026-12-24) : un outil MCP par flow exposé, attente du mode `auto`, jeu `?set=flows` (choix de Shan, 2026-12-24) | BA-L4 |
+| BA-L7 | **Codé** (2026-12-24) : une opération MCP par flow exposé, attente du mode `auto` | BA-L4 |
 | BA-L8 | **En cours** (2026-12-26) : Gotify, Forgejo, Grafana, Vikunja, Meilisearch, listmonk, Qdrant, Grist, Metabase, Baserow et OpenProject sont `verified` (`connector-catalog.md` §3.5). Suivent la fin de la seconde vague des services auto-hébergeables, puis les outils courants (§3.8) | — |
 | BA-L9 | SAML, SCIM, export d'audit | — |
 | BA-L10 | « Décris ta tâche » | BA-L6 |

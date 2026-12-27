@@ -29,6 +29,7 @@
 //!         `pnex-flow-runtime --test-function <request.json>`
 //!         `pnex-flow-runtime --check-function <request.json>`
 //!         `pnex-flow-runtime --notebook-cells <request.json>`
+//!         `pnex-flow-runtime --mcp-script` (lines on stdin and stdout, `mcp_script.rs`)
 
 mod attrib;
 mod cells;
@@ -36,6 +37,7 @@ mod check_fn;
 mod engines;
 mod flows;
 mod logger;
+mod mcp_script;
 mod state;
 mod test_fn;
 
@@ -48,6 +50,8 @@ use pnex_flow_core::runtime::registry::RegistryBuilder;
 fn main() -> ExitCode {
     // A Starlark child serves before the logger, the panic hook or any thread.
     pnex_core::starlark_isolated::serve_if_child();
+    // Same for the sandbox of an MCP script.
+    mcp_script::serve_if_asked();
     let logger = logger::JsonLogger::from_env();
     log::set_boxed_logger(Box::new(logger)).expect("logger unique");
     log::set_max_level(logger::max_level_from_env());

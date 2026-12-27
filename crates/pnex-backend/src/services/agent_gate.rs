@@ -75,6 +75,7 @@ impl Account {
             role: self.role,
             grants: self.grants.clone(),
             performer: Some(pnex_core::ontology::schema::Performer::Agent),
+            request: None,
         }
     }
 }

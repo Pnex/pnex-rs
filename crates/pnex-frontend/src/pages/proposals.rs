@@ -127,6 +127,8 @@ fn headline(p: &ProposalView) -> String {
         if p.kind == ProposalKind::ToolCall {
             let text = |v: Option<&serde_json::Value>| Some(v?.as_str()?.to_string());
             let name = p.values.get("arguments");
+            // A call of an MCP script has them in its body.
+            let name = name.map(|a| a.get("body").unwrap_or(a));
             let name = name.and_then(|a| text(a.get("name")).or_else(|| text(a.get("title"))));
             let tool = text(p.values.get("tool")).into_iter();
             return tool.chain(name).collect::<Vec<_>>().join(" · ");

@@ -1,52 +1,50 @@
 //! MCP exposure table (D245): every operation of the OpenAPI spec is
-//! either a tool ([`EXPOSED`]) or excluded with its reason ([`EXCLUDED`]).
+//! either callable from an MCP script ([`EXPOSED`]) or excluded with its reason ([`EXCLUDED`]).
 //! A new route lands in one of them in the same commit; the guard
 //! `tests/mcp.rs` fails on any operation missing, listed twice or stale,
 //! and on an exposed operation that deletes or is not JSON.
 
-/// Named tool sets (D1156): `?set=<name>` in the MCP URL limits `tools/list` to one of
-/// them, a short list fit for one use by a market LLM client. Each name is in [`EXPOSED`].
-pub const SETS: &[(&str, &[&str])] = &[
-    (
-        // Find, read and write objects, links and places; file proposals; read mail.
-        "records",
-        &[
-            "user_info_get",
-            "search_global",
-            "ontology_query",
-            "ontology_external_ids_resolve",
-            "ontology_types_list",
-            "ontology_types_get",
-            "ontology_link_types_list",
-            "ontology_objects_get",
-            "ontology_objects_links",
-            "ontology_objects_create",
-            "ontology_objects_update",
-            "ontology_objects_external_ids_list",
-            "ontology_objects_external_ids_put",
-            "ontology_links_create",
-            "ontology_links_update",
-            "ontology_links_close",
-            "geo_geocode",
-            "pois_list",
-            "pois_get",
-            "pois_create",
-            "pois_update",
-            "proposals_list",
-            "proposals_get",
-            "proposals_file",
-            "mailboxes_list",
-            "mailboxes_messages_list",
-        ],
-    ),
-    (
-        // The exposed flows of the org, one tool each (D1427), and how to follow a run.
-        "flows",
-        &["user_info_get", "flows_runs_get"],
-    ),
+/// Exposed operations that answer content written outside the org: mail, web pages,
+/// documents, transcripts, what another system or an agent answered. An MCP script that read
+/// one writes nothing any more without a person (api.md D1530).
+pub const EXTERNAL: &[&str] = &[
+    "agent_artifacts_get",
+    "agent_runs_artifacts",
+    "agent_runs_get",
+    "agent_runs_logs",
+    "analysis_named_run",
+    "analysis_queries_create",
+    "analysis_queries_get",
+    "cases_reads",
+    "datasets_profile",
+    "datasets_sample",
+    "docs_comments_list",
+    "docs_get",
+    "docs_text",
+    "docs_versions_get",
+    "extension_connections_captures_list",
+    "extension_missions_get",
+    "extension_missions_list",
+    "extension_people_captures_list",
+    "extension_profile_captures_list",
+    "extension_proofs_get",
+    "extension_site_pages_list",
+    "external_calls_list",
+    "flows_debug",
+    "flows_runs_get",
+    "mailboxes_messages_list",
+    "media_chunks_get",
+    "media_search",
+    "media_transcript_get",
+    "media_transcripts_search",
+    "navigations_get",
+    "navigations_list",
+    "notebooks_run",
+    "pipelines_probe",
+    "revisions_list",
 ];
 
-/// Operations served as MCP tools, with the caller's own rights.
+/// Operations a script of the MCP may call, with the caller's own rights.
 pub const EXPOSED: &[&str] = &[
     "ai_conversations_export",
     "ai_conversations_get",
@@ -611,7 +609,7 @@ pub fn signed_by_a_person(operation: &str) -> bool {
         .any(|(why, ops)| why.starts_with("sign-off:") && ops.contains(&operation))
 }
 
-/// Operations never served as tools, grouped by reason.
+/// Operations never callable from the MCP, grouped by reason.
 pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "destructive: deletes, purges or archives data (D245)",

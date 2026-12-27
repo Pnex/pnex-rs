@@ -549,6 +549,16 @@ pub const AI_CONFIRM_REQUIRED: &str = "ai-confirm-required";
 pub const AI_CONFIRM_STALE: &str = "ai-confirm-stale";
 /// A tool the model called is withdrawn from a conversation frozen at an instant (markets-research.md D902): it reads the present or writes. Args: `tool`, `at`.
 pub const AI_FROZEN_TOOL: &str = "ai-frozen-tool";
+/// A script of the MCP called an operation that does not exist or is not open to it (api.md D1528); `args.operation`.
+pub const MCP_OPERATION_UNKNOWN: &str = "mcp-operation-unknown";
+/// A limit stopped a script of the MCP; `args.limit` = `cpu`, `output`, `calls`, `time` or `memory`.
+pub const MCP_SCRIPT_LIMIT: &str = "mcp-script-limit";
+/// The script read content from outside the org, and nobody of the org can decide this write for it; `args.operation`.
+pub const MCP_SCRIPT_TAINTED: &str = "mcp-script-tainted";
+/// The sandbox of the scripts did not start on this server.
+pub const MCP_SCRIPT_UNAVAILABLE: &str = "mcp-script-unavailable";
+/// A script updates without the version it read; `args.operation`.
+pub const MCP_VERSION_REQUIRED: &str = "mcp-version-required";
 /// The assistant only plays saved navigation rules: a draft goes through a
 /// proposal the user saves first (SEC-71).
 pub const AI_SITE_RECIPE_SAVED_ONLY: &str = "ai-site-recipe-saved-only";
@@ -2232,6 +2242,11 @@ pub const ALL: &[&str] = &[
     AI_NETWORK,
     AI_BAD_RESPONSE,
     AI_TOOL_INTERNAL,
+    MCP_OPERATION_UNKNOWN,
+    MCP_SCRIPT_LIMIT,
+    MCP_SCRIPT_TAINTED,
+    MCP_SCRIPT_UNAVAILABLE,
+    MCP_VERSION_REQUIRED,
     AI_CONFIRM_REQUIRED,
     AI_CONFIRM_STALE,
     AI_FROZEN_TOOL,

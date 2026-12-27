@@ -63,6 +63,7 @@ EventID: 1102\n    condition: selection\nlevel: high\ntags:\n    - attack.t1070.
 #[tokio::test]
 #[serial]
 async fn detection_rules_are_versioned_documents() {
+    common::use_real_runtime();
     let base = common::spawn_mock_rauthy().await;
     unsafe { std::env::set_var("RAUTHY_URL", &base) };
     unsafe { std::env::set_var("PNEX_FLOW_ENABLED", "false") };
@@ -229,8 +230,7 @@ async fn detection_rules_are_versioned_documents() {
 
             // A model writes a draft; it neither turns a rule on nor changes one that is.
             let mcp = async |name: &str, args: Value| {
-                let msg = json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                    "params": { "name": name, "arguments": args } });
+                let msg = common::mcp_call(name, args);
                 api.call("POST", "/mcp", msg).await.1.to_string()
             };
             let draft = on.replace("security_log_cleared", "by_a_model");

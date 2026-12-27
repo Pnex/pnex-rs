@@ -899,6 +899,7 @@ async fn an_unusual_series_is_proposed_to_the_cases_once_per_episode() {
 #[tokio::test]
 #[serial]
 async fn clues_propose_that_two_records_are_one_entity() {
+    common::use_real_runtime();
     with_app(|server, env| async move {
         let (server, t) = (&server, env.alice.as_str());
         let org = personal_org(server, t).await;
@@ -1055,7 +1056,7 @@ async fn clues_propose_that_two_records_are_one_entity() {
         // Nobody but a person joins two people, not even for a period that is over: neither a
         // model through MCP, nor an agent whose service account accepts its own call.
         let body = json!({"link_type": "same_as", "source_id": a, "target_id": c, "attributes": {"reason": "guess"}});
-        let mcp = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "ontology_links_create", "arguments": {"body": body}}});
+        let mcp = common::mcp_call("ontology_links_create", json!({"body": body}));
         let res = server.post("/api/v1/mcp").add_header("Authorization", format!("Bearer {t}"))
             .add_header("X-Org-Id", org.to_string()).json(&mcp).await;
         assert!(res.text().contains("ontology-identity-person"), "{}", res.text());

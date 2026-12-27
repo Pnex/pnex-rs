@@ -4,35 +4,25 @@
 //! points to the protected resource metadata (RFC 9728), which names Rauthy
 //! as the authorization server (OAuth code + PKCE, refresh token).
 
-use axum::extract::{Query, State};
+use axum::extract::{FromRequestParts, MatchedPath, State};
 use axum::http::header::WWW_AUTHENTICATE;
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use loco_rs::prelude::*;
 use serde_json::{json, Value};
 
-use crate::auth::AuthUser;
+use crate::auth::{AuthUser, OrgContext};
 use crate::services::mcp::{self, AppRouter, PROTOCOL_VERSIONS};
 
-const INSTRUCTIONS: &str = "Tools are operations of the PneX HTTP API, run with your own \
-account and rights. Org-scoped tools take `X-Org-Id`: list your organisations with \
-`user_info_get`. Lists are paginated (`limit`, `offset`, answer `{count, results}`). Deleting data, acting on \
+const ORG_HEADER: &str = "X-Org-Id";
+
+const INSTRUCTIONS: &str = "PneX: objects, links, tables, documents, flows and more of an organisation, \
+through two tools. `search` finds operations of the API, `execute` runs a script that calls them with your own \
+account and rights. Lists are paginated (`limit`, `offset`, answer `{count, results}`). Deleting data, acting on \
 devices and deploying or stopping flows are not available here: they stay in the PneX UI. Prompts are the \
 active skills of the organisation: read the one that fits the task before you write objects or links, and \
 search for an object (`search_global`, `ontology_query`, `ontology_external_ids_resolve`) before you create it. \
-Tools named `flow_…` call the exposed flows of the organisation: one that answers a run still going on gives its \
-`id`, read later with `flows_runs_get`.";
-
-/// Query of the MCP endpoint, set once in the client's server URL.
-#[derive(Debug, serde::Deserialize, utoipa::IntoParams)]
-#[into_params(parameter_in = Query)]
-pub struct McpQuery {
-    /// Comma-separated spec tags (`devices,flows`): `tools/list` answers only
-    /// their tools. Absent = every tool.
-    pub tags: Option<String>,
-    /// Name of a tool set (D1156, `records`): `tools/list` answers only its tools.
-    /// Unknown name = JSON-RPC error.
-    pub set: Option<String>,
-}
+Operations named `flow_…` call the exposed flows of the organisation: one that answers a run still going on \
+gives its `id`, read later with `flows_runs_get`.";
 
 /// JSON-RPC endpoint of the MCP server.
 #[utoipa::path(
@@ -41,8 +31,7 @@ pub struct McpQuery {
     tag = "mcp",
     operation_id = "mcp",
     summary = "MCP server (JSON-RPC)",
-    description = "Model Context Protocol endpoint (Streamable HTTP, JSON answers, stateless): `initialize`, `ping`, `tools/list`, `tools/call`. The tools are the operations of this spec listed as exposed (D245); a call runs with the caller's token and rights. `X-Org-Id` on this request is the default organisation of the calls. `?tags=` limits `tools/list` to the tools of those spec tags, `?set=` to a named tool set (D1156). Each exposed flow the caller may call is one more tool, `flow_<operation id>` with the schema of the org contract (D1427); a run still going on after the flow's wait answers its id, and an `async` flow waits like `auto`. `?set=flows` lists only them. `prompts/list` and `prompts/get` serve the active skills of the organisation, read with the caller's rights (D1157). Notifications answer 202.",
-    params(McpQuery),
+    description = "Model Context Protocol endpoint (Streamable HTTP, JSON answers, stateless): `initialize`, `ping`, `tools/list`, `tools/call`. Two tools (D1526): `search` finds operations of this spec listed as exposed (D245) and answers their TypeScript signatures; `execute` runs a JavaScript script in a sandbox, where `pnex.call(operation, args)` replays an operation with the caller's token and rights, its secrets masked. Each exposed flow the caller may call is one more operation, `flow_<operation id>` (D1427). Once a script has read content from outside the org, each of its writes becomes a proposal a person decides (D1530). Both run in one organisation: the `org` argument, else `X-Org-Id` on this request, else the only one of the caller. `prompts/list` and `prompts/get` serve the active skills of the organisation, read with the caller's rights (D1157). Notifications answer 202.",
     request_body = Value,
     responses(
         (status = 200, description = "JSON-RPC answer", body = Value),
@@ -55,20 +44,23 @@ async fn rpc(
     State(ctx): State<AppContext>,
     auth: std::result::Result<AuthUser, loco_rs::Error>,
     replay: Option<axum::Extension<AppRouter>>,
+    path: MatchedPath,
     headers: HeaderMap,
-    Query(query): Query<McpQuery>,
     Json(msg): Json<Value>,
 ) -> Result<Response> {
-    if let Err(err) = auth {
-        let mut res = err.into_response();
-        let challenge = origin(&ctx).and_then(|o| {
-            HeaderValue::from_str(&format!("Bearer resource_metadata=\"{o}{METADATA}\"")).ok()
-        });
-        if let (StatusCode::UNAUTHORIZED, Some(value)) = (res.status(), challenge) {
-            res.headers_mut().insert(WWW_AUTHENTICATE, value);
+    let auth = match auth {
+        Ok(auth) => auth,
+        Err(err) => {
+            let mut res = err.into_response();
+            let challenge = origin(&ctx).and_then(|o| {
+                HeaderValue::from_str(&format!("Bearer resource_metadata=\"{o}{METADATA}\"")).ok()
+            });
+            if let (StatusCode::UNAUTHORIZED, Some(value)) = (res.status(), challenge) {
+                res.headers_mut().insert(WWW_AUTHENTICATE, value);
+            }
+            return Ok(res);
         }
-        return Ok(res);
-    }
+    };
     // Notifications (and client answers) carry no id: nothing to answer.
     let Some(id) = msg.get("id").cloned() else {
         return Ok(axum::http::StatusCode::ACCEPTED.into_response());
@@ -92,35 +84,10 @@ async fn rpc(
             }))
         }
         "ping" => Ok(json!({})),
-        "tools/list" => {
-            let tags: Option<Vec<&str>> = query.tags.as_deref().map(|t| {
-                t.split(',')
-                    .map(str::trim)
-                    .filter(|t| !t.is_empty())
-                    .collect()
-            });
-            match query
-                .set
-                .as_deref()
-                .map(|n| mcp::tool_set(n).ok_or(n))
-                .transpose()
-            {
-                Ok(only) => {
-                    let mut tools = mcp::tool_list(tags.as_deref(), only);
-                    // The exposed flows of the org (D1427): everywhere but in another set.
-                    let flows = query.set.as_deref().is_none_or(|n| n == mcp::FLOWS_SET)
-                        && tags.as_ref().is_none_or(|t| t.contains(&"flows"));
-                    if let (true, Some(axum::Extension(AppRouter(router)))) = (flows, &replay) {
-                        tools.extend(mcp::flow_tool_list(router, &headers).await);
-                    }
-                    Ok(json!({ "tools": tools }))
-                }
-                Err(name) => Err((-32602, format!("unknown tool set `{name}`"))),
-            }
-        }
+        "tools/list" => Ok(json!({ "tools": mcp::tools() })),
         "tools/call" => match replay {
             Some(axum::Extension(AppRouter(router))) => {
-                mcp::call((*router).clone(), &headers, params).await
+                call(&ctx, &auth, router, path, headers, params).await
             }
             None => Err((-32603, "server not ready".to_string())),
         },
@@ -143,6 +110,50 @@ async fn rpc(
         }
     };
     format::json(answer)
+}
+
+/// `tools/call`, in the org the caller names or has.
+async fn call(
+    ctx: &AppContext,
+    auth: &AuthUser,
+    router: std::sync::Arc<axum::Router>,
+    path: MatchedPath,
+    mut headers: HeaderMap,
+    params: &Value,
+) -> std::result::Result<Value, mcp::CallError> {
+    let args = &params["arguments"];
+    if let Some(org) = args["org"].as_i64() {
+        headers.insert(ORG_HEADER, HeaderValue::from(org));
+    } else if !headers.contains_key(ORG_HEADER) {
+        let orgs = mcp::orgs_of(&ctx.db, auth.user.id).await?;
+        let [(org, _)] = orgs.as_slice() else {
+            let names: Vec<_> = orgs
+                .iter()
+                .map(|(id, name)| format!("{id} = {name}"))
+                .collect();
+            return Err((-32602, format!("give `org`, one of: {}", names.join(", "))));
+        };
+        headers.insert(ORG_HEADER, HeaderValue::from(*org));
+    }
+    // The membership and the rights, read as on every org route.
+    let (mut parts, ()) = axum::http::Request::new(()).into_parts();
+    parts.method = axum::http::Method::POST;
+    parts.headers = headers.clone();
+    parts.extensions.insert(path);
+    let org = OrgContext::from_request_parts(&mut parts, ctx).await;
+    let org = org.map_err(|_| {
+        (
+            -32602,
+            "you are not a member of this organisation".to_string(),
+        )
+    })?;
+    let caller = mcp::script::Caller {
+        ctx,
+        org: &org,
+        router,
+        headers,
+    };
+    mcp::call(&caller, params["name"].as_str().unwrap_or_default(), args).await
 }
 
 /// Path of the protected resource metadata of `/api/v1/mcp` (RFC 9728).

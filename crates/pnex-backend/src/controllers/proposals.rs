@@ -429,6 +429,9 @@ async fn decide(
         ProposalKind::ManifestApply => {
             decide_launch(&ctx, &org, router, headers, id, &body).await?
         }
+        ProposalKind::ToolCall if body.decision == DecisionKind::Accept => {
+            accept_tool_call(&ctx, &org, (router, headers), id, &body).await?
+        }
         _ => decide_now(&ctx, &org, id, kind, &body).await?,
     };
     if last.is_none() || !decided.status().is_success() {
@@ -496,9 +499,6 @@ async fn decide_now(
     kind: ProposalKind,
     body: &ProposalDecision,
 ) -> Result<Response> {
-    if kind == ProposalKind::ToolCall && body.decision == DecisionKind::Accept {
-        return accept_tool_call(ctx, org, id, body).await;
-    }
     // A draft of a skill is activated or rejected by its own rules (proposals.md D1138).
     if kind == ProposalKind::InstructionVersion {
         if !org.can("instructions:write") {
@@ -773,6 +773,7 @@ async fn shown(ctx: &AppContext, org: &OrgContext, mut v: ProposalView) -> Resul
 async fn accept_tool_call(
     ctx: &AppContext,
     org: &OrgContext,
+    request: (std::sync::Arc<axum::Router>, axum::http::HeaderMap),
     id: Uuid,
     body: &ProposalDecision,
 ) -> Result<Response> {
@@ -799,6 +800,7 @@ async fn accept_tool_call(
         role: org.role,
         grants: org.grants.clone(),
         performer: org.performer,
+        request: Some(request),
     };
     match internal_agents::accept_tool_call(ctx, org.org.id, decider, id, reason).await {
         Ok(v) => shown(ctx, org, v).await,

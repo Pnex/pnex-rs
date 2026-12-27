@@ -17,6 +17,8 @@ pnex-iceberg = { path = "../pnex-iceberg" }
 pnex-pipeline-read = { path = "../pnex-pipeline-read" }
 pnex-core = { workspace = true, features = ["naming", "prompb", "frame-crypto", "egress", "doc-extract", "openapi", "tz", "phone"] }
 pnex-notify = { workspace = true }
+# The sandbox process of the MCP scripts (api.md D1527).
+pnex-confine = { workspace = true }
 # In-process CoolProp: mixture validation on save + (phase 3) diagram
 # engine. Allowed outside mode B: the "backend never links" rule covers
 # pnex-flow and the node crates, not the computation lib.

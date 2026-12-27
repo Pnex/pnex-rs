@@ -167,11 +167,6 @@ const COUPLED: &[(&str, &[&str], &str)] = &[
         "the session summary rule action watches the market moves of the markets pack only (markets-research.md D814)",
     ),
     (
-        "pnex-api-contract/src/exposure.rs",
-        &["records"],
-        "name of an MCP tool set in the URL (`?set=records`, api.md D1156), not the CRM key",
-    ),
-    (
         "pnex-frontend/src/components/named_request/mod.rs",
         &["records"],
         "field of a named request: where the rows are in the answer (connectors.md D1161), not the CRM key",

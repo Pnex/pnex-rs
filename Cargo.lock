@@ -10208,6 +10208,7 @@ dependencies = [
  "pnex-aggregate",
  "pnex-api-contract",
  "pnex-asr",
+ "pnex-confine",
  "pnex-coolprop",
  "pnex-core",
  "pnex-decide",

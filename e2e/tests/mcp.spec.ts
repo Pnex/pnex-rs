@@ -1,15 +1,16 @@
-// MCP server (D245) through the TLS edge: handshake, tool listing, a write
-// and a read run with the suite's own token and org.
+// MCP server (D245) through the TLS edge: handshake, a search, a write
+// and a read in a script run with the suite's own token and org.
 import { expect, test } from '../src/fixtures.ts';
 
 test.describe('mcp', { tag: ['@mcp'] }, () => {
-  test('serves the API as tools with the caller rights', async ({ api, prefix }) => {
+  test('runs scripts on the API with the caller rights', async ({ api, prefix }) => {
     let id = 0;
     const rpc = (method: string, params: unknown = {}) =>
       api.post('/mcp', { jsonrpc: '2.0', id: ++id, method, params });
-    const call = async (name: string, args: unknown) => {
-      const { result } = await rpc('tools/call', { name, arguments: args });
-      return result;
+    // What the script printed or returned, then its report.
+    const execute = async (script: string) => {
+      const { result } = await rpc('tools/call', { name: 'execute', arguments: { script } });
+      return { failed: result.isError, texts: result.content.map((c: { text: string }) => c.text) };
     };
 
     const init = await rpc('initialize', {
@@ -21,30 +22,25 @@ test.describe('mcp', { tag: ['@mcp'] }, () => {
 
     const { result } = await rpc('tools/list');
     const names: string[] = result.tools.map((t: { name: string }) => t.name);
-    expect(names).toContain('functions_create');
-    expect(names).not.toContain('flows_deploy');
-    expect(names).not.toContain('devices_commands');
+    expect(names).toEqual(['search', 'execute']);
+    const found = await rpc('tools/call', { name: 'search', arguments: { query: 'create a function' } });
+    expect(found.result.content[0].text).toContain('pnex.call("functions_create", args: {');
 
-    const name = `${prefix} mcp`;
-    const created = await call('functions_create', {
-      body: {
-        name,
-        language: 'js',
-        code: 'function handle(inputs, msg) {\n  return { result: inputs.value };\n}',
-        inputs: [{ name: 'value', ty: 'number', desc: 'Value' }],
-        outputs: [{ name: 'result', ty: 'number', desc: 'Result' }],
-      },
-    });
-    expect(created.isError, created.content[0].text).toBe(false);
-
-    const listed = await call('functions_list', { limit: 100 });
-    expect(listed.isError).toBe(false);
-    expect(listed.content[0].text).toContain(name);
-
-    // A refused call comes back as a tool error carrying the ErrorDetail code.
-    const refused = await call('functions_get', { id: 2147483647 });
-    expect(refused.isError).toBe(true);
-    expect(refused.content[0].text).toMatch(/^HTTP 404/);
+    const body = {
+      name: `${prefix} mcp`,
+      language: 'js',
+      code: 'function handle(inputs, msg) {\n  return { result: inputs.value };\n}',
+      inputs: [{ name: 'value', ty: 'number', desc: 'Value' }],
+      outputs: [{ name: 'result', ty: 'number', desc: 'Result' }],
+    };
+    const ran = await execute(`
+      await pnex.call('functions_create', { body: ${JSON.stringify(body)} });
+      const page = await pnex.call('functions_list', { limit: 100 });
+      console.log(page.results.some((f) => f.name === ${JSON.stringify(body.name)}));
+      for (const [op, args] of [['functions_get', { id: 2147483647 }], ['flows_deploy', { id: 1 }]])
+        try { await pnex.call(op, args) } catch (e) { console.log(e.status ?? e.code) }`);
+    expect(ran.failed, ran.texts.join('\n')).toBe(false);
+    expect(ran.texts[0].trim().split('\n')).toEqual(['true', '404', 'mcp-operation-unknown']);
   });
 });
 

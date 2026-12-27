@@ -43,8 +43,8 @@ contrats asservissent le comportement Rust (tests de parité).
 
   Chaque appel envoie `Authorization: Bearer <jeton Rauthy>` et, sur les
   routes d'une org, l'en-tête obligatoire `X-Org-Id`.
-- **MCP** : `POST /api/v1/mcp` sert les opérations de ce spec comme
-  outils MCP, avec les droits de l'appelant ; la table d'exposition
+- **MCP** : `POST /api/v1/mcp` sert les opérations de ce spec aux
+  scripts d'un client LLM, avec les droits de l'appelant ; la table d'exposition
   (`crates/pnex-api-contract/src/exposure.rs`) et le branchement
   d'un client sont décrits dans `docs/architecture/api.md`.
 

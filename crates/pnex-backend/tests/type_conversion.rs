@@ -147,6 +147,7 @@ const TYPE: &str = "/api/v1/ontology/types/test_pump";
 #[tokio::test]
 #[serial]
 async fn a_breaking_change_needs_a_conversion_and_writes_all_or_nothing() {
+    common::use_real_runtime();
     with_app(|server, alice, db| async move {
         let org = personal_org(&server, &alice).await;
         let ids = seed(
@@ -206,8 +207,7 @@ async fn a_breaking_change_needs_a_conversion_and_writes_all_or_nothing() {
         all.insert(1, json!({ "property": "hours", "op": "drop" }));
         // Only a person converts: not an AI client, through the MCP or with its own token.
         let body = json!({ "def": def.clone(), "expected_version": 1, "conversions": all });
-        let msg = json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
-            "name": "ontology_types_update", "arguments": { "key": "test_pump", "body": body } } });
+        let msg = common::mcp_call("ontology_types_update", json!({ "key": "test_pump", "body": body }));
         let (st, r) = call(&server, "POST", "/api/v1/mcp", &alice, org, Some(msg)).await;
         assert!(st == 200 && r.to_string().contains("conversions"), "{r}");
         let own = common::mint_token(&common::TokenSpec {

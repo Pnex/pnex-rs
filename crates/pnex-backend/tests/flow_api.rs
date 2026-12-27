@@ -1038,15 +1038,9 @@ async fn an_exposed_agent_runs_for_its_caller_and_ends_in_its_run() {
     .await;
 }
 
-async fn mcp(
-    server: &axum_test::TestServer,
-    token: &str,
-    org: i64,
-    set: &str,
-    msg: Value,
-) -> Value {
+async fn mcp(server: &axum_test::TestServer, token: &str, org: i64, msg: Value) -> Value {
     let res = server
-        .post(&format!("/api/v1/mcp{set}"))
+        .post("/api/v1/mcp")
         .add_header("Authorization", format!("Bearer {token}"))
         .add_header("X-Org-Id", org.to_string())
         .json(&msg)
@@ -1057,7 +1051,8 @@ async fn mcp(
 
 #[tokio::test]
 #[serial]
-async fn mcp_serves_each_exposed_flow_as_a_tool() {
+async fn scripts_call_each_exposed_flow() {
+    common::use_real_runtime();
     with_app(|server, env| async move {
         let org = org_of(&server, &env.alice).await;
         let map = json!({"customer_id": "path.customer_id", "limit": "query.limit | max(500)"});
@@ -1074,46 +1069,27 @@ async fn mcp_serves_each_exposed_flow_as_a_tool() {
             org,
             flow,
         };
-        let list = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"});
-        let names = |r: &Value| -> Vec<String> {
-            r["tools"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|t| t["name"].as_str().unwrap().to_string())
-                .collect()
-        };
+        let ask = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+            "params": {"name": "search", "arguments": {"query": "orders of a customer"}}});
         let name = "flow_get_orders_customer_id";
 
-        // One tool per flow, with the schema of its mapping, in the full list and its set.
-        let all = mcp(&server, &env.alice, org, "", list.clone()).await;
-        let tool = all["tools"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|t| t["name"] == name)
-            .unwrap_or_else(|| panic!("{name} missing"));
-        assert_eq!(tool["title"], "Orders of a customer");
-        assert_eq!(tool["annotations"]["readOnlyHint"], false);
-        assert_eq!(
-            tool["inputSchema"]["required"],
-            json!(["customer_id", "limit"])
-        );
-        assert_eq!(tool["inputSchema"]["properties"]["limit"]["maximum"], 500.0);
-        let flows = names(&mcp(&server, &env.alice, org, "?set=flows", list.clone()).await);
-        assert_eq!(flows.len(), 3, "{flows:?}");
-        assert!(flows.contains(&name.to_string()) && flows.contains(&"flows_runs_get".into()));
-        let records = names(&mcp(&server, &env.alice, org, "?set=records", list.clone()).await);
+        // One operation per flow, with the types of its mapping.
+        let found = mcp(&server, &env.alice, org, ask.clone()).await;
+        let found = found["content"][0]["text"].as_str().unwrap();
         assert!(
-            !records.iter().any(|n| n.starts_with("flow_")),
-            "{records:?}"
+            found.contains(&format!("pnex.call(\"{name}\", args: {{")),
+            "{found}"
+        );
+        assert!(
+            found.contains("Orders of a customer") && found.contains("  limit: string;"),
+            "{found}"
         );
 
         // An async flow waits like auto, then answers its run, read later by its id.
-        let ask = json!({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {
-            "name": name, "arguments": {"customer_id": "c-1", "limit": 20}}});
+        let ask_flow =
+            |limit: i64| common::mcp_call(name, json!({"customer_id": "c-1", "limit": limit}));
         let started = std::time::Instant::now();
-        let r = mcp(&server, &env.alice, org, "", ask).await;
+        let r = mcp(&server, &env.alice, org, ask_flow(20)).await;
         assert!(started.elapsed() >= std::time::Duration::from_secs(1));
         assert_eq!(r["isError"], false, "{r}");
         let run: Value = serde_json::from_str(r["content"][0]["text"].as_str().unwrap()).unwrap();
@@ -1124,9 +1100,8 @@ async fn mcp_serves_each_exposed_flow_as_a_tool() {
             json!({"customer_id": "c-1", "limit": 20})
         );
         rt.answer(&id, json!({"orders": [1]})).await;
-        let read = json!({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {
-            "name": "flows_runs_get", "arguments": {"id": id}}});
-        let r = mcp(&server, &env.alice, org, "", read).await;
+        let read = common::mcp_call("flows_runs_get", json!({"id": id}));
+        let r = mcp(&server, &env.alice, org, read).await;
         assert!(
             r["content"][0]["text"]
                 .as_str()
@@ -1136,15 +1111,19 @@ async fn mcp_serves_each_exposed_flow_as_a_tool() {
         );
 
         // A mapping refusal stays a tool error, and no run starts.
-        let bad = json!({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {
-            "name": name, "arguments": {"customer_id": "c-1", "limit": 900}}});
-        let r = mcp(&server, &env.alice, org, "", bad).await;
-        assert_eq!(r["isError"], true, "{r}");
+        let r = mcp(&server, &env.alice, org, ask_flow(900)).await;
+        assert!(
+            r["content"][0]["text"]
+                .as_str()
+                .unwrap()
+                .contains("refused"),
+            "{r}"
+        );
 
-        // Bob is in no org of alice: alice's flows are no tool of his.
+        // Bob is in no org of alice: alice's flows are not found by him.
         let bob_org = org_of(&server, &env.bob).await;
-        let his = names(&mcp(&server, &env.bob, bob_org, "?set=flows", list).await);
-        assert!(!his.contains(&name.to_string()), "{his:?}");
+        let his = mcp(&server, &env.bob, bob_org, ask).await;
+        assert!(!his.to_string().contains(name), "{his}");
     })
     .await;
 }
