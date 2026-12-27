@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Roadmap** | P2.55 |
-| **Statut** | Inventaire, import et génération faits le 2026-12-15. 15 services sont `verified` contre un vrai serveur (§3.5, §7.1). D1280–D1282, D1286, D1324 et D1563–D1568 sont codées. D1283–D1285, D1287 et D1288 sont proposées. |
+| **Statut** | Inventaire, import et génération faits le 2026-12-15. 16 services sont `verified` contre un vrai serveur (§3.5, §7.1). D1280–D1282, D1285, D1286, D1324 et D1563–D1568 sont codées. D1283, D1284, D1287 et D1288 sont proposées. |
 | **Repose sur** | `connectors.md` §3.10 (connecteurs, requêtes nommées, D1160–D1170, D1232–D1239), `catalog.md` D1199 (OAuth2, stockages) |
 | **Inventaire** | `connectors/inventory.csv` |
 
@@ -253,7 +253,7 @@ Proposée. Un pointeur JSON donne l'URL suivante, absolue ou relative. Pour un t
 Proposée. Le nom est encodé comme la valeur.
 
 ### D1285 — Corps de formulaire
-Proposée. `request.form` remplace `request.body` pour un service qui refuse le JSON. Un champ porte un texte ou un paramètre entier.
+Appliquée le 2026-12-27, choix de Shan. `request.form` remplace `request.body` pour un service qui refuse le JSON. Chaque champ porte un texte avec ses `{{param}}`. Un champ dont le paramètre manque n'est pas envoyé. Un objet ou une liste part en texte JSON. Une écriture seulement : une lecture déclarée pagine dans un corps JSON (D1286). L'import convertit un corps `application/x-www-form-urlencoded`, un champ par propriété. Un champ de fichier reste refusé (`body:file`).
 
 ### D1286 — Lecture en `POST`, déclarée
 Choix de Shan, 2026-12-27, amende D1164. L'auteur d'une requête déclare qu'un `POST` ne modifie rien : `mode: read` sur un `POST`, ou la case « Ce POST ne modifie rien » de l'éditeur. Tout membre peut alors la jouer, et elle peut paginer. Les champs de page (taille, page, curseur) vont alors dans le corps JSON, comme chez Qdrant. Le risque est accepté : une déclaration fausse donne une écriture aux membres. Seul qui écrit les requêtes nommées peut déclarer. Pour un pack généré, la table `READS` de `scripts/connectors.py` le déclare : elle pose `x-pnex-read` (chemin des enregistrements et pagination) sur l'opération. L'import ne le devine jamais. Cette décision répond à Q-CO2.
@@ -341,7 +341,7 @@ Tableau de migration, première vague. Chaque service couvre une difficulté dif
 | Chatwoot | officielle | 166 | 99 % | Jeton d'API en `Bearer` (depuis la 4.19), pagination `page` de 15 contacts, écriture puis relecture, mauvais secret | — | `verified` |
 | MISP | officielle | 166 | 100 % | clé en en-tête, `restSearch` déclaré en lecture et paginé par `page` et `limit` de son corps (D1286), écriture puis relecture, mauvais secret | — | `verified` |
 | OpenSearch | officielle | 804 | 96 % | `basic` du greffon de sécurité, pagination `from` et `size` de la recherche déclarée (D1564), écriture puis relecture, mauvais secret | — | `verified` |
-| Zulip | officielle | 167 | 47 % | Corps de formulaire | D1285 | `absent` |
+| Zulip | officielle | 167 | 95 % | `basic` avec l'email et la clé d'API, écriture en corps de formulaire (D1285) puis relecture, mauvais secret. Trois contrôles (D1563) : Zulip pagine par un message d'ancrage | — | `verified` |
 
 La seconde vague est finie. STAC reste `generated` : son pack vient d'un catalogue public, sans connexion ni écriture, et il pagine par un lien `next` dans la réponse. Les contrôles 3 et 4 ne s'appliquent pas. Choix de Shan, 2026-12-27 : STAC attend. Airflow 3 attend un mode de connexion : il n'a pas de clé fixe, un client échange un mot de passe contre un jeton de 24 h (`/auth/token`). Choix de Shan, 2026-12-27 : Airflow attend.
 
@@ -358,7 +358,7 @@ Choix de Shan (2026-12-15) : convertir et générer d'abord, tester plus tard.
 | Génération d'un pack par spécification (`scripts/connectors.py`) | Fait le 2026-12-15 : 651 services sur 1860, un pack par spécification lue (2 256 packs, 66 Mo). Les packs sont dans `connectors/packs/` |
 | Taux de conversion par service | 69050 opérations converties sur 86072 (80.2 %). Sur ces requêtes, 3370 listes ne lisent que la première page. Le tableau des refus est au §7.1.1 |
 | Appel d'un vrai service par un pack généré | Fait à la main le 2026-12-18 pour SonarQube 26.12, Dependency-Track 5.2.3, Keycloak 26.8.3 et OpenObserve 1.0.0 : 17 requêtes, toutes en 200. La connexion OAuth2 de Keycloak n'est pas essayée. Aucun test ne le rejoue, donc leur statut reste `generated` |
-| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch, listmonk, Grist, Metabase, Baserow, OpenProject, authentik, Chatwoot, OpenSearch, MISP | Elles démarrent et se remplissent. Gotify, Forgejo, Grafana, Vikunja, Meilisearch, listmonk, Qdrant, Grist, Metabase, Baserow, OpenProject, authentik, Chatwoot, OpenSearch et MISP sont `verified` (2026-12-27) : la CI démarre leurs piles et joue les quatre contrôles du §3.5 |
+| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch, listmonk, Grist, Metabase, Baserow, OpenProject, authentik, Chatwoot, OpenSearch, MISP, Zulip | Elles démarrent et se remplissent. Gotify, Forgejo, Grafana, Vikunja, Meilisearch, listmonk, Qdrant, Grist, Metabase, Baserow, OpenProject, authentik, Chatwoot, OpenSearch, MISP et Zulip sont `verified` (2026-12-27) : la CI démarre leurs piles et joue les quatre contrôles du §3.5 |
 | Packs générés dans l'application | Fait le 2026-12-16 (D1324, §3.6) |
 | En-tête `Accept` | Fait le 2026-12-27. Un connecteur REST envoie `Accept: application/json, */*;q=0.5`. Sans lui, MISP répond par une redirection |
 | Écarts E1 à E6 du moteur (§3.2) | Pas fait |
@@ -386,7 +386,7 @@ Spécifications non lues : 9 sur 2 487 (6 ne sont pas de l'OpenAPI, 1 n'est pas 
 
 1. Vérifier la licence des descriptions des packs générés. Les packs copient les descriptions des éditeurs. Si une licence l'exige, reformuler la description. La structure (routes, paramètres, types, pagination) sert l'interopérabilité et ne demande pas cette passe.
 2. Coder D1283 et D1284 (page suivante par URL, `$` dans un paramètre).
-3. Coder D1285 et D1287.
+3. Coder D1287. Régénérer les packs qu'un corps de formulaire refusait (D1285), un service à la fois : une régénération complète tire les écarts des spécifications en amont.
 4. Vérifier les outils courants (`business-automation.md` §3.8) : comptabilité, banque, CRM, messagerie, suite bureautique, ERP.
 
 ### 7.3 Questions ouvertes

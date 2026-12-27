@@ -15729,6 +15729,16 @@
               "null"
             ]
           },
+          "form": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Fields of a form body, for a service that refuses JSON (D1285). A field whose\nparameter is left out is not sent. Never with `body`.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
           "headers": {
             "additionalProperties": {
               "type": "string"

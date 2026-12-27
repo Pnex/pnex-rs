@@ -284,6 +284,47 @@ fn a_body_never_sends_null_for_what_was_not_given() {
 }
 
 #[test]
+fn a_form_body_sends_its_fields() {
+    let schema = json!({"type": "object", "required": ["type"], "properties": {
+        "type": {"type": "string"}, "to": {"type": "array", "items": {}},
+        "content": {"type": "string"}}});
+    let form = json!({"content": {"application/x-www-form-urlencoded": {"schema": schema}}});
+    let c = one(json!({"/messages": {"post": {"requestBody": form}}}));
+    let r = c.query.request.as_ref().unwrap();
+    assert_eq!((r.body.as_ref(), r.form.len()), (None, 3));
+    assert!(
+        c.query.violations().is_empty(),
+        "{:?}",
+        c.query.violations()
+    );
+    // An optional field left out is not sent; a list goes as its JSON text.
+    let given = json!({"type": "stream", "to": [7]});
+    let call = c.query.call(given.as_object().unwrap(), None).unwrap();
+    let mut sent = call.form.clone();
+    sent.sort();
+    assert_eq!(
+        sent,
+        [
+            ("to".into(), "[7]".into()),
+            ("type".into(), "stream".into())
+        ]
+    );
+
+    // Never with a JSON body, never on a read.
+    let mut both = c.query.clone();
+    both.request.as_mut().unwrap().body = Some(json!({}));
+    assert!(both
+        .violations()
+        .contains(&"request.form not_allowed".into()));
+    let file = json!({"content": {"application/x-www-form-urlencoded": {"schema": {
+        "properties": {"f": {"type": "string", "format": "binary"}}}}}});
+    assert_eq!(
+        refused(json!({"/f": {"post": {"requestBody": file}}})),
+        "body:file"
+    );
+}
+
+#[test]
 fn what_cannot_be_written_says_why() {
     let form = json!({"required": true, "content": {"application/x-www-form-urlencoded": {}}});
     assert_eq!(

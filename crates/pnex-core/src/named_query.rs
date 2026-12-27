@@ -415,7 +415,11 @@ impl NamedQuery {
                         if p.kind == ParamKind::Json
                             // On Tables it is a quoted text, for one longer than `text` takes.
                             && !(field == "sql" && self.on_tables())
-                            && !matches!(field, "request.body" | "graphql.variables") =>
+                            // In a form, its JSON text, encoded as any field (D1285).
+                            && !matches!(
+                                field,
+                                "request.body" | "request.form" | "graphql.variables"
+                            ) =>
                     {
                         out.push(format!("{field} json_param:{n}"));
                     }

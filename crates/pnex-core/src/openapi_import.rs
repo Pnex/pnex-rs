@@ -604,8 +604,13 @@ impl<'a> Spec<'a> {
         request: &mut HttpRequest,
     ) -> Result<(), Reason> {
         let (schema, required) = if self.v2 {
-            if declared.keys().any(|(place, _)| *place == "formData") {
-                return Err("body:form".into());
+            let fields: Vec<_> = declared
+                .iter()
+                .filter(|((place, _), _)| *place == "formData")
+                .map(|((_, name), p)| (*name, *p, p["required"] == true))
+                .collect();
+            if !fields.is_empty() {
+                return self.form(fields, reads, params, request);
             }
             let Some((_, p)) = declared.iter().find(|((place, _), _)| *place == "body") else {
                 return Ok(());
@@ -619,10 +624,18 @@ impl<'a> Spec<'a> {
             let Some(content) = body["content"].as_object().filter(|c| !c.is_empty()) else {
                 return Ok(());
             };
+            const FORM: &str = "application/x-www-form-urlencoded";
             match content.iter().find(|(t, _)| t.contains("json")) {
                 Some((_, c)) => (&c["schema"], required),
                 // Any type is admitted: JSON is one.
                 None if content.contains_key("*/*") => (&content["*/*"]["schema"], required),
+                None if content.contains_key(FORM) => {
+                    let schema = self.deref(&content[FORM]["schema"]);
+                    let needed = self.required(schema, 0);
+                    let fields = self.properties(schema, 0).into_iter();
+                    let fields = fields.map(|(k, s)| (k, s, needed.contains(k))).collect();
+                    return self.form(fields, reads, params, request);
+                }
                 None if !required => return Ok(()),
                 None => {
                     let form = content.keys().any(|t| t.contains("form"));
@@ -683,6 +696,41 @@ impl<'a> Spec<'a> {
             ..param(ParamKind::Json)
         };
         request.body = Some(params.add("body", p).into());
+        Ok(())
+    }
+
+    /// A form body, one parameter per field (D1285). An object or a list goes as JSON
+    /// text, as services that take forms read it.
+    fn form(
+        &self,
+        fields: Vec<(&'a str, &'a Value, bool)>,
+        reads: bool,
+        params: &mut Params,
+        request: &mut HttpRequest,
+    ) -> Result<(), Reason> {
+        if reads {
+            return Err("body:on_get".into());
+        }
+        if fields.is_empty() || params.all.len() + fields.len() > PARAMS_MAX {
+            return Err("body:form".into());
+        }
+        for (name, field, required) in fields {
+            // A Swagger 2 field carries its type itself, an OpenAPI 3 one in its schema.
+            let s = field.get("schema").map_or(field, |s| self.deref(s));
+            if kind_of(s) == "file" || s["format"] == "binary" {
+                return Err("body:file".into());
+            }
+            let p = match kind_of(s) {
+                "object" | "array" | "" => param(ParamKind::Json),
+                _ => scalar(s),
+            };
+            let p = NamedParam {
+                description: short(field["description"].as_str().unwrap_or(""), 300),
+                optional: !required,
+                ..p
+            };
+            request.form.insert(name.into(), params.add(name, p));
+        }
         Ok(())
     }
 

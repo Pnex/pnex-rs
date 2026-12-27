@@ -1056,6 +1056,18 @@ impl RestTarget {
         params: &[(String, String)],
         body: Option<&serde_json::Value>,
     ) -> Result<reqwest::Response, Refusal> {
+        self.send_payload(method, url, params, body.map(Payload::Json))
+            .await
+    }
+
+    /// `call` with a JSON body or the fields of a form (D1285).
+    pub(crate) async fn send_payload(
+        &mut self,
+        method: reqwest::Method,
+        url: reqwest::Url,
+        params: &[(String, String)],
+        body: Option<Payload<'_>>,
+    ) -> Result<reqwest::Response, Refusal> {
         let bearer = self.bearer().await?;
         let mut wait = Duration::from_secs(1);
         for attempt in 1..=REST_TRIES {
@@ -1064,7 +1076,10 @@ impl RestTarget {
             if !params.is_empty() {
                 req = req.query(params);
             }
-            if let Some(body) = body {
+            if let Some(Payload::Form(fields)) = body {
+                req = req.form(fields);
+            }
+            if let Some(Payload::Json(body)) = body {
                 let declared = self
                     .settings
                     .headers
@@ -1331,4 +1346,12 @@ fn json_first() -> reqwest::header::HeaderMap {
         reqwest::header::HeaderValue::from_static(ACCEPT_JSON),
     );
     h
+}
+
+/// The body of a REST call.
+#[derive(Clone, Copy)]
+pub(crate) enum Payload<'a> {
+    Json(&'a serde_json::Value),
+    /// Sent as `application/x-www-form-urlencoded` (D1285).
+    Form(&'a [(String, String)]),
 }

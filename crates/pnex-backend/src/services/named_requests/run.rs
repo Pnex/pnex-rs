@@ -389,8 +389,12 @@ async fn write(
 ) -> Result<NamedRequestResult, RunError> {
     let params: Vec<(String, String)> = call.read.params.clone().into_iter().collect();
     let url = t.url(&call.read.path);
+    let body = match call.form.is_empty() {
+        true => call.body.as_ref().map(connectors::Payload::Json),
+        false => Some(connectors::Payload::Form(&call.form)),
+    };
     let res = t
-        .call(method(call.method), url, &params, call.body.as_ref())
+        .send_payload(method(call.method), url, &params, body)
         .await?;
     let status = res.status().as_u16();
     // The write happened: an answer too big or unreadable is left out, not an error

@@ -1,0 +1,58 @@
+# The real server behind the `zulip` checks (connector-catalog.md §3.5). Throwaway data.
+name: pnex-connector-zulip
+services:
+  server:
+    image: zulip/docker-zulip@sha256:f8d402b0ff522e90bef6da0eb53f9964976f9f838958086cd5a3a35e8831f50a
+    depends_on: [database, memcached, rabbitmq, valkey]
+    environment:
+      DB_HOST: database
+      DB_USER: zulip
+      SETTING_MEMCACHED_LOCATION: memcached:11211
+      SETTING_RABBITMQ_HOST: rabbitmq
+      SETTING_REDIS_HOST: valkey
+      SECRETS_postgres_password: zulip
+      SECRETS_memcached_password: zulip
+      SECRETS_rabbitmq_password: zulip
+      SECRETS_redis_password: zulip
+      SECRETS_secret_key: pnex-check-not-a-secret-pnex-check-not-a-secret
+      SETTING_EXTERNAL_HOST: 127.0.0.1:18119
+      SETTING_ZULIP_ADMINISTRATOR: admin@example.com
+      # The host is an address: bots and system users need a domain of their own.
+      SETTING_FAKE_EMAIL_DOMAIN: example.com
+      DISABLE_HTTPS: "true"
+      # The proxy of the compose network.
+      LOADBALANCER_IPS: 172.16.0.0/12
+      SSL_CERTIFICATE_GENERATION: self-signed
+  web:
+    image: nginx@sha256:caf4e1e032a20f9c3c5e28fc7f25ffd768ad8677b4975c54193075997b3a97e3
+    ports: ["127.0.0.1:18119:80"]
+    depends_on: [server]
+    volumes: ["./nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+  database:
+    image: zulip/zulip-postgresql@sha256:e71ba8616fa42cdc1b248f51263d9290c29681cb8c1992eb9b498af0bb656b29
+    environment:
+      POSTGRES_DB: zulip
+      POSTGRES_USER: zulip
+      POSTGRES_PASSWORD: zulip
+  memcached:
+    image: memcached@sha256:6cddaa7796e9322de7ca2778b48ed7878c51b6514acaa68773f3282a75c76f32
+    # Zulip signs in to memcached with SASL.
+    command:
+      - sh
+      - -euc
+      - |
+        echo 'mech_list: plain' > "$$SASL_CONF_PATH"
+        echo "zulip@$$HOSTNAME:zulip" > "$$MEMCACHED_SASL_PWDB"
+        echo "zulip@localhost:zulip" >> "$$MEMCACHED_SASL_PWDB"
+        exec memcached -S
+    environment:
+      SASL_CONF_PATH: /home/memcache/memcached.conf
+      MEMCACHED_SASL_PWDB: /home/memcache/memcached-sasl-db
+  rabbitmq:
+    image: rabbitmq@sha256:7238c0fb55d0f18f338b675113e8d09222a2bf9749cd3bccc74e88a8fae99151
+    environment:
+      RABBITMQ_DEFAULT_USER: zulip
+      RABBITMQ_DEFAULT_PASS: zulip
+  valkey:
+    image: valkey/valkey@sha256:082126f460d612af52b7266ca1b20e870a2f03487c680fabd1d6c053f6d2d6b1
+    command: ["valkey-server", "--requirepass", "zulip"]

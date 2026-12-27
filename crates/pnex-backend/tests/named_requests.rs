@@ -1051,7 +1051,9 @@ async fn the_gitlab_of_the_catalogue_reaches_its_addresses() {
                 (
                     code,
                     axum::Json(json!([{"call": format!("{m} {}", uri.path()), "sent": sent,
-                                       "accept": h.get("accept").and_then(|v| v.to_str().ok())}])),
+                                       "accept": h.get("accept").and_then(|v| v.to_str().ok()),
+                                       "type": h.get("content-type").and_then(|v| v.to_str().ok()),
+                                       "raw": body}])),
                 )
             },
         );
@@ -1114,6 +1116,27 @@ async fn the_gitlab_of_the_catalogue_reaches_its_addresses() {
             // Some servers answer HTML to a call that does not ask for JSON.
             assert_eq!(r["rows"][0]["accept"], json!(ACCEPT_JSON), "{key}");
         }
+
+        // A form body leaves url-encoded, a list as its JSON text (D1285).
+        let form = api
+            .save(json!({
+                "name": "Form", "connector": "gitlab", "kind": "http", "mode": "write",
+                "params": [{"name": "title", "type": "text"}, {"name": "tags", "type": "json"},
+                           {"name": "note", "type": "text", "optional": true}],
+                "request": {"method": "post", "path": "/f",
+                            "form": {"title": "{{title}}", "tags": "{{tags}}", "note": "{{note}}"}}
+            }))
+            .await;
+        let given = json!({"params": {"title": "T x", "tags": [1]}, "confirm": true});
+        let (s, r) = api.test(&form, given).await;
+        assert_eq!(s, 200, "{r}");
+        let row = &r["rows"][0];
+        assert_eq!(
+            row["type"],
+            json!("application/x-www-form-urlencoded"),
+            "{r}"
+        );
+        assert_eq!(row["raw"], json!("tags=%5B1%5D&title=T+x"), "{r}");
     })
     .await;
 }
@@ -1892,6 +1915,70 @@ async fn the_qdrant_of_the_catalogue_plays_a_real_server() {
                 json!({"params": {"collection_name": "demo"}}),
             )
             .await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
+/// `email:key` in `PNEX_LIVE_ZULIP`; without it, skipped. Zulip writes with a form body
+/// (D1285). It pages by an anchor message and the pack declares no paged read: three
+/// checks (D1563).
+#[tokio::test]
+#[serial]
+async fn the_zulip_of_the_catalogue_plays_a_real_server() {
+    let Ok(secret) = std::env::var("PNEX_LIVE_ZULIP") else {
+        eprintln!("skipped: PNEX_LIVE_ZULIP holds what connectors/zulip/seed.sh prints");
+        return;
+    };
+    let (email, key) = secret.split_once(':').expect("email:key");
+    let (email, key) = (email.to_owned(), key.to_owned());
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api-services/zulip",
+                json!({"host": "127.0.0.1", "username": email}),
+            )
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point_as(&api, 18119, &email, key).await;
+
+        // 1: the messages of the seed, each once.
+        let all = json!({"params": {"anchor": "newest", "num_before": 100, "num_after": 0}});
+        let (s, r) = api.test("api.zulip.get_messages", all.clone()).await;
+        assert_eq!(s, 200, "{r}");
+        let mut got = ids(&r);
+        let count = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(count >= 12 && got.len() == count, "{r}");
+
+        // 3: a write, sent as a form, is read back.
+        let content = format!("pnex-check-{}", std::process::id());
+        let made = json!({
+            "params": {"type": "stream", "to": "general", "topic": "pnex", "content": content},
+            "confirm": true
+        });
+        let (s, r) = api.test("api.zulip.send_message", made).await;
+        assert_eq!((s, &r["status"]), (200, &json!(200)), "{r}");
+        let one = json!({"params": {"message_id": r["rows"][0]["id"]}});
+        let (_, back) = api.test("api.zulip.get_message", one).await;
+        let text = back["rows"][0]["raw_content"].as_str().unwrap_or_default();
+        assert_eq!(text, content, "{back}");
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point_as(&api, 18119, &email, "wrong".into()).await;
+        let (s, r) = api.test("api.zulip.get_messages", all).await;
         assert_eq!(
             (s, &r["error"]),
             (422, &json!("connector-rest-denied")),

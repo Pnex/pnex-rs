@@ -1857,5 +1857,5 @@ Zonka Feedback,airbyte,,,,,,,,,,,absent
 Zoo,activepieces,,,,,,,,,,,absent
 Zoom,activepieces airbyte apis.guru n8n,apis.guru,https://api.apis.guru/v2/specs/zoom.us/2.0.0/openapi.yaml,1/1,373,372,0,body:file=1,header key + oauth2 client + oauth2 user,,,generated
 zoomconnect.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/zoomconnect.com/1/swagger.yaml,1/1,54,53,1,body:form=1,header key,,,generated
-Zulip,n8n,official,https://raw.githubusercontent.com/zulip/zulip/main/zerver/openapi/zulip.yaml,1/1,167,108,0,body:file=1 body:form=58,basic,,zulip/docker-zulip,generated
+Zulip,n8n,official,https://raw.githubusercontent.com/zulip/zulip/main/zerver/openapi/zulip.yaml,1/1,167,159,0,body:file=1 body:form=5 body:on_get=2,basic,,zulip/docker-zulip,verified
 Zuora,activepieces apis.guru,apis.guru,https://api.apis.guru/v2/specs/zuora.com/2021-08-20/openapi.yaml,1/1,428,420,2,answer:not_json=1 body:file=4 body:form=1 body:other=1 header=1,undeclared,,,generated

@@ -51,9 +51,32 @@ queries:
     path: /bot_storage
     query:
       keys: "{{keys}}"
+- key: update_bot_storage
+  name: Update a bot's stored data
+  description: "!!! warn \"\""
+  params:
+  - name: storage
+    type: json
+    description: >-
+      A JSON-encoded dictionary mapping string keys to string values that will be
+      added to the bot's storage.
+  folder: Zulip REST API/bots
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /bot_storage
+    form:
+      storage: "{{storage}}"
 - key: remove_bot_storage
   name: Remove a bot's stored data
   description: "!!! warn \"\""
+  params:
+  - name: keys
+    type: json
+    optional: true
+    description: A JSON-encoded list of keys to delete from the bot's storage.
   folder: Zulip REST API/bots
   connector: zulip
   kind: http
@@ -61,6 +84,8 @@ queries:
   request:
     method: delete
     path: /bot_storage
+    form:
+      keys: "{{keys}}"
 - key: get_bot_api_key
   name: Get a bot's API key
   description: >-
@@ -96,7 +121,9 @@ queries:
   name: Create BigBlueButton video call
   description: >-
     Create a video call URL for a BigBlueButton video call. Requires [BigBlueButton
-    2.4+](/integrations/big-blue-button) to be configured on the Zulip server.
+    2.4+](/integrations/big-blue-button) to be configured on the Zulip server, and
+    the current user to have permission under the organization's
+    `can_create_calls_group` realm setting.
   params:
   - name: meeting_name
     type: text
@@ -124,7 +151,8 @@ queries:
   description: >-
     Create a video call URL for a Constructor Groups video call. Requires
     [Constructor Groups](/integrations/constructor-groups) to be configured on the Zulip
-    server.
+    server, and the current user to have permission under the organization's
+    `can_create_calls_group` realm setting.
   folder: Zulip REST API/channels
   connector: zulip
   kind: http
@@ -142,6 +170,26 @@ queries:
   request:
     method: post
     path: /calls/google_meet/create
+- key: create_nextcloud_talk_video_call
+  name: Create Nextcloud Talk video call
+  description: >-
+    Create a video call URL for a Nextcloud Talk video call. Requires [Nextcloud
+    Talk](/integrations/nextcloud-talk) to be configured on the Zulip server, and the
+    current user to have permission under the organization's `can_create_calls_group`
+    realm setting.
+  params:
+  - name: room_name
+    type: text
+    description: Room name for the Nextcloud Talk conversation.
+  folder: Zulip REST API/channels
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /calls/nextcloud_talk/create
+    form:
+      room_name: "{{room_name}}"
 - key: create_webex_video_call
   name: Create Webex video call
   description: Create a video call URL for a Webex video call.
@@ -152,18 +200,43 @@ queries:
   request:
     method: post
     path: /calls/webex/create
-- key: get_channel_folders
-  name: Get channel folders
-  description: >-
-    Fetches all of the [channel folders](/help/channel-folders) in the
-    organization, sorted by the `order` field.
+- key: patch_channel_folders
+  name: Reorder channel folders
+  description: Reorder the [channel folders](/help/channel-folders) in the user's organization.
+  params:
+  - name: order
+    type: json
+    description: A list of channel folder IDs representing the new order.
   folder: Zulip REST API/channels
   connector: zulip
   kind: http
+  mode: write
   request:
-    method: get
+    method: patch
     path: /channel_folders
-  records: /channel_folders
+    form:
+      order: "{{order}}"
+- key: create_channel_folder
+  name: Create a channel folder
+  description: Create a new [channel folder](/help/channel-folders).
+  params:
+  - name: description
+    type: text
+    optional: true
+    description: The description of the channel folder.
+  - name: name
+    type: text
+    description: The name of the channel folder.
+  folder: Zulip REST API/channels
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /channel_folders/create
+    form:
+      description: "{{description}}"
+      name: "{{name}}"
 - key: update_channel_folder
   name: Update a channel folder
   description: >-
@@ -173,6 +246,21 @@ queries:
   - name: channel_folder_id
     type: integer
     description: The ID of the target channel folder.
+  - name: description
+    type: text
+    optional: true
+    description: The new description of the channel folder.
+  - name: is_archived
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to archive or unarchive the channel folder.
+  - name: name
+    type: text
+    optional: true
+    description: The new name of the channel folder.
   folder: Zulip REST API/channels
   connector: zulip
   kind: http
@@ -180,6 +268,66 @@ queries:
   request:
     method: patch
     path: /channel_folders/{{channel_folder_id}}
+    form:
+      description: "{{description}}"
+      is_archived: "{{is_archived}}"
+      name: "{{name}}"
+- key: add_default_stream
+  name: Add a default channel
+  description: >-
+    Add a channel to the set of [default channels][default-channels] for new users
+    joining the organization.
+  params:
+  - name: stream_id
+    type: integer
+    description: The ID of the target channel.
+  folder: Zulip REST API/channels
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /default_streams
+    form:
+      stream_id: "{{stream_id}}"
+- key: remove_default_stream
+  name: Remove a default channel
+  description: >-
+    Remove a channel from the set of [default channels][default-channels] for new
+    users joining the organization.
+  params:
+  - name: stream_id
+    type: integer
+    description: The ID of the target channel.
+  folder: Zulip REST API/channels
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /default_streams
+    form:
+      stream_id: "{{stream_id}}"
+- key: dev_fetch_api_key
+  name: Fetch an API key (development only)
+  description: >-
+    For easy testing of mobile apps and other clients and against Zulip development
+    servers, we support fetching a Zulip API key for any user on the development
+    server without authentication (so that they can implement analogues of the one-click
+    login process available for Zulip development servers on the web).
+  params:
+  - name: username
+    type: text
+    description: The email address for the user that owns the API key.
+  folder: Zulip REST API/authentication
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /dev_fetch_api_key
+    form:
+      username: "{{username}}"
 - key: dev_list_users
   name: List users (development only)
   description: >-
@@ -207,6 +355,11 @@ queries:
   description: >-
     Create one or more drafts on the server. These drafts will be automatically
     synchronized to other clients via `drafts` events.
+  params:
+  - name: drafts
+    type: json
+    optional: true
+    description: A JSON-encoded list of containing new draft objects.
   folder: Zulip REST API/drafts
   connector: zulip
   kind: http
@@ -214,6 +367,28 @@ queries:
   request:
     method: post
     path: /drafts
+    form:
+      drafts: "{{drafts}}"
+- key: edit_draft
+  name: Edit a draft
+  description: >-
+    Edit a draft on the server. The edit will be automatically synchronized to
+    other clients via `drafts` events.
+  params:
+  - name: draft_id
+    type: integer
+    description: The ID of the draft to be edited.
+  - name: draft
+    type: json
+  folder: Zulip REST API/drafts
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /drafts/{{draft_id}}
+    form:
+      draft: "{{draft}}"
 - key: delete_draft
   name: Delete a draft
   description: >-
@@ -270,6 +445,24 @@ queries:
       last_event_id: "{{last_event_id}}"
       queue_id: "{{queue_id}}"
   records: /events
+- key: delete_queue
+  name: Delete an event queue
+  description: Delete a previously registered queue.
+  params:
+  - name: queue_id
+    type: text
+    description: >-
+      The ID of an event queue that was previously registered via `POST
+      /api/v1/register` (see [Register a queue](/api/register-queue)).
+  folder: Zulip REST API/real_time_events
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /events
+    form:
+      queue_id: "{{queue_id}}"
 - key: get_realm_exports
   name: Get all data exports
   description: >-
@@ -285,6 +478,17 @@ queries:
 - key: export_realm
   name: Create a data export
   description: "!!! warn \"\""
+  params:
+  - name: export_type
+    type: choice
+    values:
+    - public
+    - full_with_consent
+    - full_without_consent
+    optional: true
+    description: >-
+      Whether the data export should be public, full with consent, or full without
+      consent.
   folder: Zulip REST API/server_and_organizations
   connector: zulip
   kind: http
@@ -292,6 +496,8 @@ queries:
   request:
     method: post
     path: /export/realm
+    form:
+      export_type: "{{export_type}}"
 - key: get_realm_export_consents
   name: Get data export consent state
   description: >-
@@ -321,6 +527,32 @@ queries:
   request:
     method: delete
     path: /export/realm/{{export_id}}
+- key: fetch_api_key
+  name: Fetch an API key (production)
+  description: >-
+    This API endpoint is used by clients such as the Zulip mobile and terminal apps
+    to implement password-based authentication. Given the user's Zulip login
+    credentials, it returns a Zulip API key that the client can use to make requests as the
+    user.
+  params:
+  - name: password
+    type: text
+    description: The user's Zulip password (or LDAP password, if LDAP authentication is in use).
+  - name: username
+    type: text
+    description: >-
+      The username to be used for authentication (typically, the email address, but
+      depending on configuration, it could be an LDAP username).
+  folder: Zulip REST API/authentication
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /fetch_api_key
+    form:
+      password: "{{password}}"
+      username: "{{username}}"
 - key: get_stream_id
   name: Get channel ID
   description: Get the unique ID of a given channel.
@@ -348,11 +580,144 @@ queries:
     method: get
     path: /invites
   records: /invites
+- key: send_invites
+  name: Send invitations
+  description: Send [invitations](/help/invite-new-users) to specified email addresses.
+  params:
+  - name: group_ids
+    type: json
+    optional: true
+    description: >-
+      A list containing the [IDs of the user groups](/api/get-user-groups) that the
+      newly created user will be automatically added to if the invitation is accepted.
+      If the list is empty, then the new user will not be added to any user groups. The
+      acting user must have permission to add users to the group…
+  - name: include_realm_default_subscriptions
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Boolean indicating whether the newly created user should be subscribed to the
+      [default channels][default-channels] for the organization.
+  - name: invite_as
+    type: choice
+    values:
+    - "100"
+    - "200"
+    - "300"
+    - "400"
+    - "600"
+    optional: true
+    description: "The [organization-level role](/api/roles-and-permissions) of the user that is created when the invitation is accepted. Possible values are:"
+  - name: invite_expires_in_minutes
+    type: integer
+    optional: true
+    description: >-
+      The number of minutes before the invitation will expire. If `null`, the
+      invitation will never expire. If unspecified, the server will use a default value (based
+      on the `INVITATION_LINK_VALIDITY_MINUTES` server setting, which defaults to
+      14400, i.e. 10 days) for when the invitation will expire.
+  - name: invitee_emails
+    type: text
+    description: >-
+      The string containing the email addresses, separated by commas or newlines,
+      that will be sent an invitation.
+  - name: notify_referrer_on_join
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A boolean indicating whether the referrer would like to receive a direct
+      message from [notification bot](/help/configure-automated-notices) when a user account
+      is created using this invitation.
+  - name: stream_ids
+    type: json
+    description: >-
+      A list containing the [IDs of the channels](/api/get-stream-id) that the newly
+      created user will be automatically subscribed to if the invitation is accepted,
+      in addition to any default channels that the new user may be subscribed to based
+      on the `include_realm_default_subscriptions` parameter.
+  - name: welcome_message_custom_text
+    type: text
+    optional: true
+    description: >-
+      Custom message text, in Zulip Markdown format, to be sent by the Welcome Bot to
+      new users that join the organization via this invitation.
+  folder: Zulip REST API/invites
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /invites
+    form:
+      group_ids: "{{group_ids}}"
+      include_realm_default_subscriptions: "{{include_realm_default_subscriptions}}"
+      invite_as: "{{invite_as}}"
+      invite_expires_in_minutes: "{{invite_expires_in_minutes}}"
+      invitee_emails: "{{invitee_emails}}"
+      notify_referrer_on_join: "{{notify_referrer_on_join}}"
+      stream_ids: "{{stream_ids}}"
+      welcome_message_custom_text: "{{welcome_message_custom_text}}"
 - key: create_invite_link
   name: Create a reusable invitation link
   description: >-
     Create a [reusable invitation
     link](/help/invite-new-users#create-a-reusable-invitation-link) which can be used to invite new users to the organization.
+  params:
+  - name: group_ids
+    type: json
+    optional: true
+    description: >-
+      A list containing the [IDs of the user groups](/api/get-user-groups) that the
+      newly created user will be automatically added to if the invitation is accepted.
+      If the list is empty, then the new user will not be added to any user groups. The
+      acting user must have permission to add users to the group…
+  - name: include_realm_default_subscriptions
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Boolean indicating whether the newly created user should be subscribed to the
+      [default channels][default-channels] for the organization.
+  - name: invite_as
+    type: choice
+    values:
+    - "100"
+    - "200"
+    - "300"
+    - "400"
+    - "600"
+    optional: true
+    description: "The [organization-level role](/api/roles-and-permissions) of the user that is created when the invitation is accepted. Possible values are:"
+  - name: invite_expires_in_minutes
+    type: integer
+    optional: true
+    description: >-
+      The number of minutes before the invitation will expire. If `null`, the
+      invitation will never expire. If unspecified, the server will use a default value (based
+      on the `INVITATION_LINK_VALIDITY_MINUTES` server setting, which defaults to
+      14400, i.e. 10 days) for when the invitation will expire.
+  - name: stream_ids
+    type: json
+    optional: true
+    description: >-
+      A list containing the [IDs of the channels](/api/get-stream-id) that the newly
+      created user will be automatically subscribed to if the invitation is accepted,
+      in addition to any default channels that the new user may be subscribed to based
+      on the `include_realm_default_subscriptions` parameter.
+  - name: welcome_message_custom_text
+    type: text
+    optional: true
+    description: >-
+      Custom message text, in Zulip Markdown format, to be sent by the Welcome Bot to
+      new users that join the organization via this invitation.
   folder: Zulip REST API/invites
   connector: zulip
   kind: http
@@ -360,6 +725,13 @@ queries:
   request:
     method: post
     path: /invites/multiuse
+    form:
+      group_ids: "{{group_ids}}"
+      include_realm_default_subscriptions: "{{include_realm_default_subscriptions}}"
+      invite_as: "{{invite_as}}"
+      invite_expires_in_minutes: "{{invite_expires_in_minutes}}"
+      stream_ids: "{{stream_ids}}"
+      welcome_message_custom_text: "{{welcome_message_custom_text}}"
 - key: revoke_invite_link
   name: Revoke a reusable invitation link
   description: >-
@@ -404,6 +776,35 @@ queries:
   request:
     method: post
     path: /invites/{{invite_id}}/resend
+- key: jwt_fetch_api_key
+  name: Fetch an API key (JWT)
+  description: >-
+    This API endpoint is used by clients to implement JSON Web Token (JWT)
+    authentication. Given a JWT identifying a Zulip user, it returns a Zulip API key that the
+    client can use to make requests as the user.
+  params:
+  - name: include_profile
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to include a `user` object containing the target user's profile details
+      in the response.
+  - name: token
+    type: text
+    description: A JSON Web Token for the target user.
+  folder: Zulip REST API/authentication
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /jwt/fetch_api_key
+    form:
+      include_profile: "{{include_profile}}"
+      token: "{{token}}"
 - key: mark_all_as_read
   name: Mark all messages as read
   description: Marks all of the current user's unread messages as read.
@@ -414,6 +815,42 @@ queries:
   request:
     method: post
     path: /mark_all_as_read
+- key: mark_stream_as_read
+  name: Mark messages in a channel as read
+  description: Mark all the unread messages in a channel as read.
+  params:
+  - name: stream_id
+    type: integer
+    description: The ID of the channel to access.
+  folder: Zulip REST API/messages
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mark_stream_as_read
+    form:
+      stream_id: "{{stream_id}}"
+- key: mark_topic_as_read
+  name: Mark messages in a topic as read
+  description: Mark all the unread messages in a topic as read.
+  params:
+  - name: stream_id
+    type: integer
+    description: The ID of the channel to access.
+  - name: topic_name
+    type: text
+    description: The name of the topic whose messages should be marked as read.
+  folder: Zulip REST API/messages
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mark_topic_as_read
+    form:
+      stream_id: "{{stream_id}}"
+      topic_name: "{{topic_name}}"
 - key: get_messages
   name: Get messages
   description: >-
@@ -520,6 +957,155 @@ queries:
       num_before: "{{num_before}}"
       use_first_unread_anchor: "{{use_first_unread_anchor}}"
   records: /messages
+- key: send_message
+  name: Send a message
+  description: >-
+    Send a [channel message](/help/introduction-to-topics) or a [direct
+    message](/help/direct-messages).
+  params:
+  - name: content
+    type: text
+    description: The content of the message.
+  - name: local_id
+    type: text
+    optional: true
+    description: >-
+      For clients supporting [local
+      echo](https://zulip.readthedocs.io/en/latest/subsystems/sending-messages.html#local-echo), a unique string-format identifier
+      chosen freely by the client.
+  - name: queue_id
+    type: text
+    optional: true
+    description: >-
+      For clients supporting [local
+      echo](https://zulip.readthedocs.io/en/latest/subsystems/sending-messages.html#local-echo), the [event queue](/api/register-queue)
+      ID for the client.
+  - name: read_by_sender
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether the message should be initially marked read by its sender. If
+      unspecified, the server uses a heuristic based on the client name.
+  - name: to
+    type: json
+    description: The channel or users receiving the message.
+  - name: topic
+    type: text
+    optional: true
+    description: "The topic of the message. Only required for channel messages (`\"type\": \"stream\"` or `\"type\": \"channel\"`), ignored otherwise."
+  - name: type
+    type: choice
+    values:
+    - direct
+    - channel
+    - stream
+    - private
+    description: The type of message to be sent.
+  folder: Zulip REST API/messages
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages
+    form:
+      content: "{{content}}"
+      local_id: "{{local_id}}"
+      queue_id: "{{queue_id}}"
+      read_by_sender: "{{read_by_sender}}"
+      to: "{{to}}"
+      topic: "{{topic}}"
+      type: "{{type}}"
+- key: update_message_flags
+  name: Update personal message flags
+  description: >-
+    Add or remove personal message flags like `read` and `starred` on a collection
+    of message IDs.
+  params:
+  - name: flag
+    type: text
+    description: The flag that should be added/removed.
+  - name: messages
+    type: json
+    description: An array containing the IDs of the target messages.
+  - name: op
+    type: choice
+    values:
+    - add
+    - remove
+    description: Whether to `add` the flag or `remove` it.
+  folder: Zulip REST API/messages
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/flags
+    form:
+      flag: "{{flag}}"
+      messages: "{{messages}}"
+      op: "{{op}}"
+- key: update_message_flags_for_narrow
+  name: Update personal message flags for narrow
+  description: >-
+    Add or remove personal message flags like `read` and `starred` on a range of
+    messages within a narrow.
+  params:
+  - name: anchor
+    type: json
+  - name: flag
+    type: text
+    description: >-
+      The flag that should be added/removed. See [available
+      flags](/api/update-message-flags#available-flags).
+  - name: include_anchor
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether a message with the specified ID matching the narrow should be included
+      in the update range.
+  - name: narrow
+    type: json
+    description: >-
+      The narrow you want update flags within. See how to [construct a
+      narrow](/api/construct-narrow).
+  - name: num_after
+    type: integer
+    description: >-
+      Limit the number of messages following the anchor in the update range. The
+      server may decrease this to bound transaction sizes.
+  - name: num_before
+    type: integer
+    description: >-
+      Limit the number of messages preceding the anchor in the update range. The
+      server may decrease this to bound transaction sizes.
+  - name: op
+    type: choice
+    values:
+    - add
+    - remove
+    description: Whether to `add` the flag or `remove` it.
+  folder: Zulip REST API/messages
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/flags/narrow
+    form:
+      anchor: "{{anchor}}"
+      flag: "{{flag}}"
+      include_anchor: "{{include_anchor}}"
+      narrow: "{{narrow}}"
+      num_after: "{{num_after}}"
+      num_before: "{{num_before}}"
+      op: "{{op}}"
 - key: check_messages_match_narrow
   name: Check if messages match a narrow
   description: Check whether a set of messages match a [narrow](/api/construct-narrow).
@@ -541,6 +1127,37 @@ queries:
     query:
       msg_ids: "{{msg_ids}}"
       narrow: "{{narrow}}"
+- key: render_message
+  name: Render a message
+  description: Render a message to HTML.
+  params:
+  - name: content
+    type: text
+    description: The content of the message.
+  - name: default_code_block_language
+    type: text
+    optional: true
+    description: >-
+      The language used to render Markdown code blocks when the code block doesn't
+      specify one.
+  - name: populate_url_embed_data
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: "Whether the server should populate [URL embed data](/help/image-video-and-website-previews) for the links in `content`: data the server already has is included in `rendered`, and the rest is fetched asynchronously. If that changes the rendered content, it is delivered to the requesting user via a […"
+  folder: Zulip REST API/messages
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/render
+    form:
+      content: "{{content}}"
+      default_code_block_language: "{{default_code_block_language}}"
+      populate_url_embed_data: "{{populate_url_embed_data}}"
 - key: get_message
   name: Fetch a single message
   description: Given a message ID, return the message object.
@@ -583,6 +1200,52 @@ queries:
   - name: message_id
     type: integer
     description: The target message's ID.
+  - name: content
+    type: text
+    optional: true
+    description: The updated content of the target message.
+  - name: prev_content_sha256
+    type: text
+    optional: true
+    description: >-
+      An optional SHA-256 hash of the previous raw content of the message that the
+      client has at the time of the request.
+  - name: propagate_mode
+    type: choice
+    values:
+    - change_one
+    - change_later
+    - change_all
+    optional: true
+    description: "Which message(s) should be edited:"
+  - name: send_notification_to_new_thread
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to send an automated message to the new topic to notify users where the
+      messages came from.
+  - name: send_notification_to_old_thread
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether to send an automated message to the old topic to notify users where the
+      messages were moved to.
+  - name: stream_id
+    type: integer
+    optional: true
+    description: >-
+      The channel ID to move the message(s) to, to request moving messages to another
+      channel.
+  - name: topic
+    type: text
+    optional: true
+    description: The topic to move the message(s) to, to request changing the topic.
   folder: Zulip REST API/messages
   connector: zulip
   kind: http
@@ -590,6 +1253,14 @@ queries:
   request:
     method: patch
     path: /messages/{{message_id}}
+    form:
+      content: "{{content}}"
+      prev_content_sha256: "{{prev_content_sha256}}"
+      propagate_mode: "{{propagate_mode}}"
+      send_notification_to_new_thread: "{{send_notification_to_new_thread}}"
+      send_notification_to_old_thread: "{{send_notification_to_old_thread}}"
+      stream_id: "{{stream_id}}"
+      topic: "{{topic}}"
 - key: delete_message
   name: Delete a message
   description: Permanently delete a message.
@@ -629,6 +1300,39 @@ queries:
     query:
       allow_empty_topic_name: "{{allow_empty_topic_name}}"
   records: /message_history
+- key: add_reaction
+  name: Add an emoji reaction
+  description: Add an [emoji reaction](/help/emoji-reactions) to a message.
+  params:
+  - name: message_id
+    type: integer
+    description: The target message's ID.
+  - name: emoji_code
+    type: text
+    optional: true
+    description: >-
+      A unique identifier, defining the specific emoji codepoint requested, within
+      the namespace of the `reaction_type`.
+  - name: emoji_name
+    type: text
+    description: The target emoji's human-readable name.
+  - name: reaction_type
+    type: text
+    optional: true
+    description: >-
+      A string indicating the type of emoji. Each emoji `reaction_type` has an
+      independent namespace for values of `emoji_code`.
+  folder: Zulip REST API/messages
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/{{message_id}}/reactions
+    form:
+      emoji_code: "{{emoji_code}}"
+      emoji_name: "{{emoji_name}}"
+      reaction_type: "{{reaction_type}}"
 - key: remove_reaction
   name: Remove an emoji reaction
   description: Remove an [emoji reaction](/help/emoji-reactions) from a message.
@@ -636,6 +1340,22 @@ queries:
   - name: message_id
     type: integer
     description: The target message's ID.
+  - name: emoji_code
+    type: text
+    optional: true
+    description: >-
+      A unique identifier, defining the specific emoji codepoint requested, within
+      the namespace of the `reaction_type`.
+  - name: emoji_name
+    type: text
+    optional: true
+    description: The target emoji's human-readable name.
+  - name: reaction_type
+    type: text
+    optional: true
+    description: >-
+      A string indicating the type of emoji. Each emoji `reaction_type` has an
+      independent namespace for values of `emoji_code`.
   folder: Zulip REST API/messages
   connector: zulip
   kind: http
@@ -643,6 +1363,10 @@ queries:
   request:
     method: delete
     path: /messages/{{message_id}}/reactions
+    form:
+      emoji_code: "{{emoji_code}}"
+      emoji_name: "{{emoji_name}}"
+      reaction_type: "{{reaction_type}}"
 - key: get_read_receipts
   name: Get a message's read receipts
   description: >-
@@ -659,11 +1383,69 @@ queries:
     method: get
     path: /messages/{{message_id}}/read_receipts
   records: /user_ids
+- key: report_message
+  name: Report a message
+  description: >-
+    Sends a notification to the organization's [moderation request
+    channel](/help/enable-moderation-requests), if it is configured, that reports the targeted
+    message for [review and moderation](/help/report-a-message).
+  params:
+  - name: message_id
+    type: integer
+    description: The target message's ID.
+  - name: description
+    type: text
+    optional: true
+    description: >-
+      A short description with additional context about why the current user is
+      reporting the target message for moderation.
+  - name: report_type
+    type: text
+    description: >-
+      The reason that best describes why the current user is reporting the target
+      message for moderation.
+  folder: Zulip REST API/messages
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/{{message_id}}/report
+    form:
+      description: "{{description}}"
+      report_type: "{{report_type}}"
+- key: set_typing_status_for_message_edit
+  name: Set "typing" status for message editing
+  description: Notify other users whether the current user is editing a message.
+  params:
+  - name: message_id
+    type: integer
+    description: The target message's ID.
+  - name: op
+    type: choice
+    values:
+    - start
+    - stop
+    description: Whether the user has started (`"start"`) or stopped (`"stop"`) editing.
+  folder: Zulip REST API/users
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /messages/{{message_id}}/typing
+    form:
+      op: "{{op}}"
 - key: e2ee_test_notify
   name: Send an E2EE test notification to mobile device(s)
   description: >-
     Trigger sending an end-to-end encrypted (E2EE) test push notification to the
     user's selected mobile device or all of their mobile devices.
+  params:
+  - name: device_id
+    type: integer
+    optional: true
+    description: The ID for the device to which to send the test notification.
   folder: Zulip REST API/mobile
   connector: zulip
   kind: http
@@ -671,11 +1453,81 @@ queries:
   request:
     method: post
     path: /mobile_push/e2ee/test_notification
+    form:
+      device_id: "{{device_id}}"
+- key: register_push_device
+  name: Register E2EE push device
+  description: >-
+    Register a device to receive end-to-end encrypted mobile push notifications, or
+    update such a registration.
+  params:
+  - name: bouncer_public_key
+    type: text
+    optional: true
+    description: >-
+      Which of the bouncer's public keys the client used to encrypt the
+      `PushRegistration` dictionary.
+  - name: device_id
+    type: integer
+    description: The ID of the device to configure for push notifications.
+  - name: encrypted_push_registration
+    type: text
+    optional: true
+    description: >-
+      Ciphertext generated by encrypting a `PushRegistration` dictionary using the
+      `bouncer_public_key`, encoded using a RFC 4648 standard base64 encoder.
+  - name: push_key
+    type: text
+    optional: true
+    description: >-
+      Key that the client would like the server to use to encrypt notifications,
+      encoded with Base64.
+  - name: push_key_id
+    type: integer
+    optional: true
+    description: >-
+      A random unsigned 32-bit integer generated by the client as an identifier for
+      `push_key`. It will be included in mobile push notifications along with encrypted
+      payloads to identify the `push_key` to decrypt.
+  - name: token_id
+    type: text
+    optional: true
+    description: >-
+      Identifier for the FCM/APNs provided token to the device, produced by taking
+      the first 8 bytes of the SHA-256 hash of the token, then encoding those bytes using
+      standard Base64 encoding as defined in RFC 4648.
+  - name: token_kind
+    type: choice
+    values:
+    - fcm
+    - apns
+    optional: true
+    description: Whether the token was generated by FCM or APNs.
+  folder: Zulip REST API/mobile
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /mobile_push/register
+    form:
+      bouncer_public_key: "{{bouncer_public_key}}"
+      device_id: "{{device_id}}"
+      encrypted_push_registration: "{{encrypted_push_registration}}"
+      push_key: "{{push_key}}"
+      push_key_id: "{{push_key_id}}"
+      token_id: "{{token_id}}"
+      token_kind: "{{token_kind}}"
 - key: test_notify
   name: Send a test notification to mobile device(s)
   description: >-
     Trigger sending a test push notification to the user's selected mobile device
     or all of their mobile devices.
+  params:
+  - name: token
+    type: text
+    optional: true
+    description: The push token for the device to which to send the test notification.
   folder: Zulip REST API/mobile
   connector: zulip
   kind: http
@@ -683,6 +1535,8 @@ queries:
   request:
     method: post
     path: /mobile_push/test_notification
+    form:
+      token: "{{token}}"
 - key: get_navigation_views
   name: Get all navigation views
   description: Fetch all configured custom navigation views for the current user.
@@ -693,6 +1547,74 @@ queries:
     method: get
     path: /navigation_views
   records: /navigation_views
+- key: add_navigation_view
+  name: Add a navigation view
+  description: >-
+    Adds a new custom left sidebar navigation view configuration for the current
+    user.
+  params:
+  - name: fragment
+    type: text
+    description: >-
+      A unique identifier for the view, used to determine navigation behavior when
+      clicked.
+  - name: is_pinned
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: >-
+      Determines whether the view appears directly in the sidebar or is hidden in the
+      "More Views" menu.
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      The user-facing name for custom navigation views. Omit this field for built-in
+      views.
+  folder: Zulip REST API/navigation_views
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /navigation_views
+    form:
+      fragment: "{{fragment}}"
+      is_pinned: "{{is_pinned}}"
+      name: "{{name}}"
+- key: edit_navigation_view
+  name: Update the navigation view
+  description: >-
+    Update the details of an existing configured navigation view, such as its name
+    or whether it's pinned.
+  params:
+  - name: fragment
+    type: text
+    description: The unique URL hash of the navigation view to be updated.
+  - name: is_pinned
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Determines whether the view is pinned (true) or hidden in the menu (false).
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      The user-facing name for custom navigation views. Omit this field for built-in
+      views.
+  folder: Zulip REST API/navigation_views
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /navigation_views/{{fragment}}
+    form:
+      is_pinned: "{{is_pinned}}"
+      name: "{{name}}"
 - key: remove_navigation_view
   name: Remove a navigation view
   description: Remove a navigation view.
@@ -710,6 +1632,27 @@ queries:
 - key: post_real_time
   name: post_real_time
   description: (Ignored)
+  params:
+  - name: all_public_streams
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether you would like to request message events from all public channels.
+      Useful for workflow bots that you'd like to see all new messages sent to public
+      channels. (You can also subscribe the user to private channels).
+  - name: event_types
+    type: json
+    optional: true
+    description: "A JSON-encoded array indicating which types of events you're interested in. Values that you might find useful include:"
+  - name: narrow
+    type: json
+    optional: true
+    description: >-
+      A JSON-encoded array of arrays of length 2 indicating the [narrow
+      filter(s)](/api/construct-narrow) for which you'd like to receive events for.
   folder: Zulip REST API/real_time_events
   connector: zulip
   kind: http
@@ -717,9 +1660,20 @@ queries:
   request:
     method: post
     path: /real-time
+    form:
+      all_public_streams: "{{all_public_streams}}"
+      event_types: "{{event_types}}"
+      narrow: "{{narrow}}"
 - key: deactivate_realm
   name: Deactivate an organization
   description: "[Deactivate an organization](/help/deactivate-your-organization) on the Zulip server. Deactivating an organization immediately logs out all of its users and prevents them from logging in again."
+  params:
+  - name: deletion_delay_days
+    type: integer
+    optional: true
+    description: >-
+      The number of days to wait before permanently deleting all of the deactivated
+      organization's data (users, channels, messages, etc.).
   folder: Zulip REST API/server_and_organizations
   connector: zulip
   kind: http
@@ -727,6 +1681,8 @@ queries:
   request:
     method: post
     path: /realm/deactivate
+    form:
+      deletion_delay_days: "{{deletion_delay_days}}"
 - key: get_realm_domains
   name: Get allowed domains
   description: >-
@@ -739,6 +1695,55 @@ queries:
     method: get
     path: /realm/domains
   records: /domains
+- key: add_realm_domain
+  name: Add an allowed domain
+  description: >-
+    Add a domain to the set of allowed domains configured in the organization for
+    [user account email addresses](/help/restrict-account-creation).
+  params:
+  - name: allow_subdomains
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Whether subdomains are allowed for this domain.
+  - name: domain
+    type: text
+    description: The new domain.
+  folder: Zulip REST API/server_and_organizations
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /realm/domains
+    form:
+      allow_subdomains: "{{allow_subdomains}}"
+      domain: "{{domain}}"
+- key: patch_realm_domain
+  name: Update an allowed domain
+  description: >-
+    Update whether subdomains are allowed in [user account email
+    addresses](/help/restrict-account-creation) for the specified domain.
+  params:
+  - name: domain
+    type: text
+    description: The domain to update.
+  - name: allow_subdomains
+    type: choice
+    values:
+    - "true"
+    - "false"
+    description: Whether subdomains are allowed for this domain.
+  folder: Zulip REST API/server_and_organizations
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /realm/domains/{{domain}}
+    form:
+      allow_subdomains: "{{allow_subdomains}}"
 - key: delete_realm_domain
   name: Remove an allowed domain
   description: >-
@@ -799,6 +1804,108 @@ queries:
   request:
     method: delete
     path: /realm/emoji/{{emoji_name}}
+- key: add_linkifier
+  name: Add a linkifier
+  description: >-
+    Configure [linkifiers](/help/add-a-custom-linkifier), regular expression
+    patterns that are automatically linkified when they appear in messages and topics.
+  params:
+  - name: alternative_url_templates
+    type: json
+    optional: true
+    description: >-
+      An array of additional [RFC 6570][rfc6570] compliant URL template strings that
+      are used for reverse linkification (converting pasted URLs to linkifier pattern
+      text). These templates have no effect on forward linkification.
+  - name: example_input
+    type: text
+    optional: true
+    description: >-
+      An example input string that matches the linkifier's pattern. This is required
+      for reverse linkifiers.
+  - name: pattern
+    type: text
+    description: >-
+      The [Python regular expression](https://docs.python.org/3/howto/regex.html)
+      that should trigger the linkifier.
+  - name: reverse_template
+    type: text
+    optional: true
+    description: >-
+      A simple template using `{variable}` for variables that can be used to generate
+      the Markdown linkifier syntax, given a URL matching the URL template.
+  - name: url_template
+    type: text
+    description: >-
+      The [RFC 6570](https://www.rfc-editor.org/rfc/rfc6570.html) compliant URL
+      template used for the link. If you used named groups in `pattern`, you can insert
+      their content here with `{name_of_group}`.
+  folder: Zulip REST API/server_and_organizations
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /realm/filters
+    form:
+      alternative_url_templates: "{{alternative_url_templates}}"
+      example_input: "{{example_input}}"
+      pattern: "{{pattern}}"
+      reverse_template: "{{reverse_template}}"
+      url_template: "{{url_template}}"
+- key: update_linkifier
+  name: Update a linkifier
+  description: >-
+    Update a [linkifier](/help/add-a-custom-linkifier), regular expression patterns
+    that are automatically linkified when they appear in messages and topics.
+  params:
+  - name: filter_id
+    type: integer
+    description: The ID of the linkifier that you want to update.
+  - name: alternative_url_templates
+    type: json
+    optional: true
+    description: >-
+      An array of additional [RFC 6570][rfc6570] compliant URL template strings that
+      are used for reverse linkification (converting pasted URLs to linkifier pattern
+      text). These templates have no effect on forward linkification.
+  - name: example_input
+    type: text
+    optional: true
+    description: >-
+      An example input string that matches the linkifier's pattern. This is required
+      for reverse linkifiers. Passing an empty string will set this field back to null.
+  - name: pattern
+    type: text
+    description: >-
+      The [Python regular expression](https://docs.python.org/3/howto/regex.html)
+      that should trigger the linkifier.
+  - name: reverse_template
+    type: text
+    optional: true
+    description: >-
+      A simple template using `{variable}` for variables that can be used to generate
+      the Markdown linkifier syntax, given a URL matching the URL template. Passing an
+      empty string will set this field back to null.
+  - name: url_template
+    type: text
+    description: >-
+      The [RFC 6570](https://www.rfc-editor.org/rfc/rfc6570.html) compliant URL
+      template used for the link. If you used named groups in `pattern`, you can insert
+      their content here with `{name_of_group}`.
+  folder: Zulip REST API/server_and_organizations
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /realm/filters/{{filter_id}}
+    form:
+      alternative_url_templates: "{{alternative_url_templates}}"
+      example_input: "{{example_input}}"
+      pattern: "{{pattern}}"
+      reverse_template: "{{reverse_template}}"
+      url_template: "{{url_template}}"
 - key: remove_linkifier
   name: Remove a linkifier
   description: >-
@@ -828,6 +1935,60 @@ queries:
     method: get
     path: /realm/linkifiers
   records: /linkifiers
+- key: reorder_linkifiers
+  name: Reorder linkifiers
+  description: >-
+    Change the order that the regular expression patterns in the organization's
+    [linkifiers](/help/add-a-custom-linkifier) are matched in messages and topics.
+    Useful when defining linkifiers with overlapping patterns.
+  params:
+  - name: ordered_linkifier_ids
+    type: json
+    description: >-
+      A list of the IDs of all the linkifiers defined in this organization, in the
+      desired new order.
+  folder: Zulip REST API/server_and_organizations
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /realm/linkifiers
+    form:
+      ordered_linkifier_ids: "{{ordered_linkifier_ids}}"
+- key: add_code_playground
+  name: Add a code playground
+  description: >-
+    Configure [code playgrounds](/help/code-blocks#code-playgrounds) for the
+    organization.
+  params:
+  - name: name
+    type: text
+    description: >-
+      The user-visible display name of the playground which can be used to pick the
+      target playground, especially when multiple playground options exist for that
+      programming language.
+  - name: pygments_language
+    type: text
+    description: The name of the Pygments language lexer for that programming language.
+  - name: url_template
+    type: text
+    description: >-
+      The [RFC 6570](https://www.rfc-editor.org/rfc/rfc6570.html) compliant URL
+      template for the playground. The template should contain exactly one variable named
+      `code`, which determines how the extracted code should be substituted in the
+      playground URL.
+  folder: Zulip REST API/server_and_organizations
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /realm/playgrounds
+    form:
+      name: "{{name}}"
+      pygments_language: "{{pygments_language}}"
+      url_template: "{{url_template}}"
 - key: remove_code_playground
   name: Remove a code playground
   description: >-
@@ -865,6 +2026,104 @@ queries:
     method: get
     path: /realm/profile_fields
   records: /custom_fields
+- key: create_custom_profile_field
+  name: Create a custom profile field
+  description: "[Create a custom profile field](/help/custom-profile-fields#add-a-custom-profile-field) in the user's organization."
+  params:
+  - name: display_in_profile_summary
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether clients should display this profile field in the summary section of a
+      user's profile (or in a more easily accessible "small profile").
+  - name: editable_by_user
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether regular users can edit this profile field on their own account.
+  - name: field_data
+    type: json
+    optional: true
+    description: >-
+      Field types 3 (Dropdown) and 7 (External account) support storing additional
+      configuration for the field type in the `field_data` attribute.
+  - name: field_type
+    type: integer
+    description: >-
+      The field type can be any of the supported custom profile field types. See the
+      [custom profile fields documentation](/help/custom-profile-fields) for more
+      details on what each type means.
+  - name: hint
+    type: text
+    optional: true
+    description: >-
+      The help text to be displayed for the custom profile field in user-facing
+      settings UI for configuring custom profile fields.
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      The name of the custom profile field, which appears both in the user-facing
+      settings UI for configuring the custom profile fields and in the UI displaying a
+      user's profile.
+  - name: required
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether an organization administrator has configured this profile field as
+      required.
+  - name: use_for_user_matching
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether this custom profile field should be used to match users in typeahead
+      suggestions. Only allowed for Short Text and External Account [profile field
+      types](/help/custom-profile-fields#profile-field-types).
+  folder: Zulip REST API/server_and_organizations
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /realm/profile_fields
+    form:
+      display_in_profile_summary: "{{display_in_profile_summary}}"
+      editable_by_user: "{{editable_by_user}}"
+      field_data: "{{field_data}}"
+      field_type: "{{field_type}}"
+      hint: "{{hint}}"
+      name: "{{name}}"
+      required: "{{required}}"
+      use_for_user_matching: "{{use_for_user_matching}}"
+- key: reorder_custom_profile_fields
+  name: Reorder custom profile fields
+  description: Reorder the custom profile fields in the user's organization.
+  params:
+  - name: order
+    type: json
+    description: >-
+      A list of the IDs of all the custom profile fields defined in this
+      organization, in the desired new order.
+  folder: Zulip REST API/server_and_organizations
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /realm/profile_fields
+    form:
+      order: "{{order}}"
 - key: update_custom_profile_field
   name: Update a custom profile field
   description: >-
@@ -874,6 +2133,60 @@ queries:
   - name: field_id
     type: integer
     description: The ID of the target custom profile field.
+  - name: display_in_profile_summary
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether clients should display this profile field in the summary section of a
+      user's profile (or in a more easily accessible "small profile").
+  - name: editable_by_user
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether regular users can edit this profile field on their own account.
+  - name: field_data
+    type: json
+    optional: true
+    description: >-
+      Field types 3 (Dropdown) and 7 (External account) support storing additional
+      configuration for the field type in the `field_data` attribute.
+  - name: hint
+    type: text
+    optional: true
+    description: >-
+      The help text to be displayed for the custom profile field in user-facing
+      settings UI for configuring custom profile fields.
+  - name: name
+    type: text
+    optional: true
+    description: >-
+      The name of the custom profile field, which appears both in the user-facing
+      settings UI for configuring the custom profile fields and in the UI displaying a
+      user's profile.
+  - name: required
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether an organization administrator has configured this profile field as
+      required.
+  - name: use_for_user_matching
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether this custom profile field should be used to match users in typeahead
+      suggestions. Only allowed for Short Text and External Account [profile field
+      types](/help/custom-profile-fields#profile-field-types).
   folder: Zulip REST API/server_and_organizations
   connector: zulip
   kind: http
@@ -881,6 +2194,14 @@ queries:
   request:
     method: patch
     path: /realm/profile_fields/{{field_id}}
+    form:
+      display_in_profile_summary: "{{display_in_profile_summary}}"
+      editable_by_user: "{{editable_by_user}}"
+      field_data: "{{field_data}}"
+      hint: "{{hint}}"
+      name: "{{name}}"
+      required: "{{required}}"
+      use_for_user_matching: "{{use_for_user_matching}}"
 - key: delete_custom_profile_field
   name: Delete a custom profile field
   description: >-
@@ -897,19 +2218,25 @@ queries:
   request:
     method: delete
     path: /realm/profile_fields/{{field_id}}
-- key: update_realm_user_settings_defaults
-  name: Update realm-level defaults of user settings
+- key: test_welcome_bot_custom_message
+  name: Test welcome bot custom message
   description: >-
-    Change the [default values of settings][new-user-defaults] for new users
-    joining the organization. Essentially all [personal preference
-    settings](/api/update-settings) are supported.
+    Sends a test Welcome Bot custom message to the acting administrator. This
+    allows administrators to preview how the custom welcome message will appear when
+    received by new users upon joining the organization.
+  params:
+  - name: welcome_message_custom_text
+    type: text
+    description: Custom message text, in Zulip Markdown format, to be used for this test message.
   folder: Zulip REST API/server_and_organizations
   connector: zulip
   kind: http
   mode: write
   request:
-    method: patch
-    path: /realm/user_settings_defaults
+    method: post
+    path: /realm/test_welcome_bot_custom_message
+    form:
+      welcome_message_custom_text: "{{welcome_message_custom_text}}"
 - key: register_queue
   name: Register an event queue
   description: >-
@@ -917,6 +2244,94 @@ queries:
     (subscribed to certain types of "events", or updates to the messages and other Zulip data
     the current user has access to), as well as to fetch the current state of that
     data.
+  params:
+  - name: all_public_streams
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether you would like to request message events from all public channels.
+      Useful for workflow bots that you'd like to see all new messages sent to public
+      channels. (You can also subscribe the user to private channels).
+  - name: apply_markdown
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Set to `true` if you would like the content to be rendered in HTML format
+      (otherwise the API will return the raw text that the user entered)
+  - name: client_capabilities
+    type: json
+    optional: true
+    description: >-
+      Dictionary containing details on features the client supports that are relevant
+      to the format of responses sent by the server.
+  - name: client_gravatar
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether the client supports computing gravatars URLs. If enabled, `avatar_url`
+      will be included in the response only if there is a Zulip avatar, and will be
+      `null` for users who are using gravatar as their avatar. This option significantly
+      reduces the compressed size of user data, since gravatar UR…
+  - name: event_types
+    type: json
+    optional: true
+    description: "A JSON-encoded array indicating which types of events you're interested in. Values that you might find useful include:"
+  - name: fetch_event_types
+    type: json
+    optional: true
+    description: >-
+      Same as the `event_types` parameter except that the values in
+      `fetch_event_types` are used to fetch initial data. If `fetch_event_types` is not provided,
+      `event_types` is used and if `event_types` is not provided, this parameter defaults to
+      `null`.
+  - name: idle_queue_timeout
+    type: json
+    optional: true
+    description: >-
+      At least how long (in seconds) the server should keep the event queue alive
+      when the client is not polling. If the client does not poll before this timeout, the
+      queue will eventually be garbage-collected.
+  - name: include_subscribers
+    type: choice
+    values:
+    - "true"
+    - "false"
+    - partial
+    optional: true
+    description: >-
+      Whether each returned channel object should include a `subscribers` field
+      containing a list of the user IDs of its subscribers.
+  - name: narrow
+    type: json
+    optional: true
+    description: >-
+      A JSON-encoded array of arrays of length 2 indicating the [narrow
+      filter(s)](/api/construct-narrow) for which you'd like to receive events for.
+  - name: presence_history_limit_days
+    type: integer
+    optional: true
+    description: >-
+      Limits how far back in time to fetch user presence data. If not specified,
+      defaults to 14 days. A value of N means that the oldest presence data fetched will be
+      from at most N days ago.
+  - name: slim_presence
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      If `true`, the `presences` object returned in the response will be keyed by
+      user ID and the entry for each user's presence data will be in the modern format.
   folder: Zulip REST API/real_time_events
   connector: zulip
   kind: http
@@ -924,6 +2339,18 @@ queries:
   request:
     method: post
     path: /register
+    form:
+      all_public_streams: "{{all_public_streams}}"
+      apply_markdown: "{{apply_markdown}}"
+      client_capabilities: "{{client_capabilities}}"
+      client_gravatar: "{{client_gravatar}}"
+      event_types: "{{event_types}}"
+      fetch_event_types: "{{fetch_event_types}}"
+      idle_queue_timeout: "{{idle_queue_timeout}}"
+      include_subscribers: "{{include_subscribers}}"
+      narrow: "{{narrow}}"
+      presence_history_limit_days: "{{presence_history_limit_days}}"
+      slim_presence: "{{slim_presence}}"
 - key: register_client_device
   name: Register a logged-in device
   description: >-
@@ -946,6 +2373,35 @@ queries:
     method: get
     path: /reminders
   records: /reminders
+- key: create_message_reminder
+  name: Create a message reminder
+  description: >-
+    Schedule a reminder to be sent to the current user at the specified time. The
+    reminder will link the relevant message.
+  params:
+  - name: message_id
+    type: integer
+    optional: true
+    description: The ID of the previously sent message to reference in the reminder message.
+  - name: note
+    type: text
+    optional: true
+    description: A note associated with the reminder shown in the Notification Bot message.
+  - name: scheduled_delivery_timestamp
+    type: integer
+    optional: true
+    description: The UNIX timestamp for when the reminder will be sent, in UTC seconds.
+  folder: Zulip REST API/reminders
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /reminders
+    form:
+      message_id: "{{message_id}}"
+      note: "{{note}}"
+      scheduled_delivery_timestamp: "{{scheduled_delivery_timestamp}}"
 - key: delete_reminder
   name: Delete a reminder
   description: >-
@@ -962,6 +2418,61 @@ queries:
   request:
     method: delete
     path: /reminders/{{reminder_id}}
+- key: register_remote_push_device
+  name: Register E2EE push device to bouncer
+  description: >-
+    Register a push device to bouncer to receive end-to-end encrypted mobile push
+    notifications.
+  params:
+  - name: bouncer_public_key
+    type: text
+    description: >-
+      The `bouncer_public_key` value provided by the mobile client to [register E2EE
+      push device](/api/register-push-device).
+  - name: encrypted_push_registration
+    type: text
+    description: >-
+      The `encrypted_push_registration` value provided by the mobile client to
+      [register E2EE push device](/api/register-push-device).
+  - name: realm_uuid
+    type: text
+    description: The UUID of the realm to which the push device being registered belongs.
+  - name: token_id
+    type: text
+    description: >-
+      The `token_id` value provided by the mobile client to [register E2EE push
+      device](/api/register-push-device).
+  folder: Zulip REST API/mobile
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /remotes/push/e2ee/register
+    form:
+      bouncer_public_key: "{{bouncer_public_key}}"
+      encrypted_push_registration: "{{encrypted_push_registration}}"
+      realm_uuid: "{{realm_uuid}}"
+      token_id: "{{token_id}}"
+- key: remove_client_device
+  name: Remove a registered device
+  description: >-
+    Mobile devices use this endpoint to remove their device record registered using
+    [`POST /register_client_device`](/api/register-client-device) when the user logs
+    out.
+  params:
+  - name: device_id
+    type: integer
+    description: The ID of the device to remove.
+  folder: Zulip REST API/mobile
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /remove_client_device
+    form:
+      device_id: "{{device_id}}"
 - key: rest_error_handling
   name: Error handling
   description: Common error to many endpoints
@@ -982,6 +2493,28 @@ queries:
     method: get
     path: /saved_snippets
   records: /saved_snippets
+- key: create_saved_snippet
+  name: Create a saved snippet
+  description: Create a new saved snippet for the current user.
+  params:
+  - name: content
+    type: text
+    description: >-
+      The content of the saved snippet in [Zulip-flavored
+      Markdown](/help/format-your-message-using-markdown) format.
+  - name: title
+    type: text
+    description: The title of the saved snippet.
+  folder: Zulip REST API/drafts
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /saved_snippets
+    form:
+      content: "{{content}}"
+      title: "{{title}}"
 - key: edit_saved_snippet
   name: Edit a saved snippet
   description: Edit a saved snippet for the current user.
@@ -989,6 +2522,16 @@ queries:
   - name: saved_snippet_id
     type: integer
     description: The ID of the saved snippet to edit.
+  - name: content
+    type: text
+    optional: true
+    description: >-
+      The content of the saved snippet in the original [Zulip-flavored
+      Markdown](/help/format-your-message-using-markdown) format.
+  - name: title
+    type: text
+    optional: true
+    description: The title of the saved snippet.
   folder: Zulip REST API/drafts
   connector: zulip
   kind: http
@@ -996,6 +2539,9 @@ queries:
   request:
     method: patch
     path: /saved_snippets/{{saved_snippet_id}}
+    form:
+      content: "{{content}}"
+      title: "{{title}}"
 - key: delete_saved_snippet
   name: Delete a saved snippet
   description: Delete a saved snippet.
@@ -1020,6 +2566,56 @@ queries:
     method: get
     path: /scheduled_messages
   records: /scheduled_messages
+- key: create_scheduled_message
+  name: Create a scheduled message
+  description: Create a new [scheduled message](/help/schedule-a-message).
+  params:
+  - name: content
+    type: text
+    description: The content of the message.
+  - name: read_by_sender
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether the message should be initially marked read by its sender. If
+      unspecified, the server uses a heuristic based on the client name and the recipient.
+  - name: scheduled_delivery_timestamp
+    type: integer
+    description: The UNIX timestamp for when the message will be sent, in UTC seconds.
+  - name: to
+    type: json
+    description: The scheduled message's tentative target audience.
+  - name: topic
+    type: text
+    optional: true
+    description: "The topic of the message. Only required for channel messages (`\"type\": \"stream\"` or `\"type\": \"channel\"`), ignored otherwise."
+  - name: type
+    type: choice
+    values:
+    - direct
+    - channel
+    - stream
+    - private
+    description: >-
+      The type of scheduled message to be sent. `"direct"` for a direct message and
+      `"stream"` or `"channel"` for a channel message.
+  folder: Zulip REST API/scheduled_messages
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /scheduled_messages
+    form:
+      content: "{{content}}"
+      read_by_sender: "{{read_by_sender}}"
+      scheduled_delivery_timestamp: "{{scheduled_delivery_timestamp}}"
+      to: "{{to}}"
+      topic: "{{topic}}"
+      type: "{{type}}"
 - key: update_scheduled_message
   name: Edit a scheduled message
   description: Edit an existing [scheduled message](/help/schedule-a-message).
@@ -1027,6 +2623,33 @@ queries:
   - name: scheduled_message_id
     type: integer
     description: The ID of the scheduled message to update.
+  - name: content
+    type: text
+    optional: true
+    description: The updated content of the scheduled message.
+  - name: scheduled_delivery_timestamp
+    type: integer
+    optional: true
+    description: The UNIX timestamp for when the message will be sent, in UTC seconds.
+  - name: to
+    type: json
+    optional: true
+    description: The scheduled message's tentative target audience.
+  - name: topic
+    type: text
+    optional: true
+    description: The updated topic of the scheduled message.
+  - name: type
+    type: choice
+    values:
+    - direct
+    - channel
+    - stream
+    - private
+    optional: true
+    description: >-
+      The type of scheduled message to be sent. `"direct"` for a direct message and
+      `"stream"` or `"channel"` for a channel message.
   folder: Zulip REST API/scheduled_messages
   connector: zulip
   kind: http
@@ -1034,6 +2657,12 @@ queries:
   request:
     method: patch
     path: /scheduled_messages/{{scheduled_message_id}}
+    form:
+      content: "{{content}}"
+      scheduled_delivery_timestamp: "{{scheduled_delivery_timestamp}}"
+      to: "{{to}}"
+      topic: "{{topic}}"
+      type: "{{type}}"
 - key: delete_scheduled_message
   name: Delete a scheduled message
   description: >-
@@ -1059,16 +2688,6 @@ queries:
   request:
     method: get
     path: /server_settings
-- key: update_settings
-  name: Update settings
-  description: This endpoint is used to edit the current user's settings.
-  folder: Zulip REST API/users
-  connector: zulip
-  kind: http
-  mode: write
-  request:
-    method: patch
-    path: /settings
 - key: get_streams
   name: Get all channels
   description: Get all channels that the user [has access to](/help/channel-permissions).
@@ -1170,20 +2789,6 @@ queries:
   request:
     method: get
     path: /streams/{{stream_id}}
-- key: update_stream
-  name: Update a channel
-  description: "Configure the channel with the ID `stream_id`. This endpoint supports an organization administrator editing any property of a channel, including:"
-  params:
-  - name: stream_id
-    type: integer
-    description: The ID of the channel to access.
-  folder: Zulip REST API/channels
-  connector: zulip
-  kind: http
-  mode: write
-  request:
-    method: patch
-    path: /streams/{{stream_id}}
 - key: archive_stream
   name: Archive a channel
   description: "[Archive the channel](/help/archive-a-channel) with the ID `stream_id`."
@@ -1198,6 +2803,25 @@ queries:
   request:
     method: delete
     path: /streams/{{stream_id}}
+- key: delete_topic
+  name: Delete a topic
+  description: Delete all messages in a topic.
+  params:
+  - name: stream_id
+    type: integer
+    description: The ID of the channel to access.
+  - name: topic_name
+    type: text
+    description: The name of the topic to delete.
+  folder: Zulip REST API/channels
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /streams/{{stream_id}}/delete_topic
+    form:
+      topic_name: "{{topic_name}}"
 - key: get_stream_email_address
   name: Get channel's email address
   description: Get email address of a channel.
@@ -1257,16 +2881,108 @@ queries:
   request:
     method: get
     path: /thumbnail/status/{{realm_id_str}}/{{filename}}
-- key: get_user_groups
-  name: Get user groups
-  description: Fetches all of the user groups in the organization.
+- key: set_typing_status
+  name: Set "typing" status
+  description: Notify other users whether the current user is [typing a message][help-typing].
+  params:
+  - name: op
+    type: choice
+    values:
+    - start
+    - stop
+    description: Whether the user has started (`"start"`) or stopped (`"stop"`) typing.
+  - name: stream_id
+    type: integer
+    optional: true
+    description: >-
+      ID of the channel in which the message is being typed. Required for the
+      `"stream"` or `"channel"` type. Ignored in the case of `"direct"` type.
+  - name: to
+    type: json
+    optional: true
+    description: >-
+      User IDs of the recipients of the message being typed. Required for the
+      `"direct"` type. Ignored in the case of `"stream"` or `"channel"` type.
+  - name: topic
+    type: text
+    optional: true
+    description: >-
+      Topic to which message is being typed. Required for the `"stream"` or
+      `"channel"` type. Ignored in the case of `"direct"` type.
+  - name: type
+    type: choice
+    values:
+    - direct
+    - stream
+    - channel
+    optional: true
+    description: Type of the message being composed.
   folder: Zulip REST API/users
   connector: zulip
   kind: http
+  mode: write
   request:
-    method: get
-    path: /user_groups
-  records: /user_groups
+    method: post
+    path: /typing
+    form:
+      op: "{{op}}"
+      stream_id: "{{stream_id}}"
+      to: "{{to}}"
+      topic: "{{topic}}"
+      type: "{{type}}"
+- key: create_user_group
+  name: Create a user group
+  description: Create a new [user group](/help/user-groups).
+  params:
+  - name: can_add_members_group
+    type: json
+    optional: true
+  - name: can_join_group
+    type: json
+    optional: true
+  - name: can_leave_group
+    type: json
+    optional: true
+  - name: can_manage_group
+    type: json
+    optional: true
+  - name: can_mention_group
+    type: json
+    optional: true
+  - name: can_remove_members_group
+    type: json
+    optional: true
+  - name: description
+    type: text
+    description: The description of the user group.
+  - name: members
+    type: json
+    description: An array containing the user IDs of the initial members for the new user group.
+  - name: name
+    type: text
+    description: The name of the user group.
+  - name: subgroups
+    type: json
+    optional: true
+    description: An array containing the IDs of the initial subgroups for the new user group.
+  folder: Zulip REST API/users
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user_groups/create
+    form:
+      can_add_members_group: "{{can_add_members_group}}"
+      can_join_group: "{{can_join_group}}"
+      can_leave_group: "{{can_leave_group}}"
+      can_manage_group: "{{can_manage_group}}"
+      can_mention_group: "{{can_mention_group}}"
+      can_remove_members_group: "{{can_remove_members_group}}"
+      description: "{{description}}"
+      members: "{{members}}"
+      name: "{{name}}"
+      subgroups: "{{subgroups}}"
 - key: update_user_group
   name: Update a user group
   description: >-
@@ -1276,6 +2992,41 @@ queries:
   - name: user_group_id
     type: integer
     description: The ID of the target user group.
+  - name: can_add_members_group
+    type: json
+    optional: true
+  - name: can_join_group
+    type: json
+    optional: true
+  - name: can_leave_group
+    type: json
+    optional: true
+  - name: can_manage_group
+    type: json
+    optional: true
+  - name: can_mention_group
+    type: json
+    optional: true
+  - name: can_remove_members_group
+    type: json
+    optional: true
+  - name: deactivated
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      A deactivated user group can be reactivated by passing this parameter as
+      `false`.
+  - name: description
+    type: text
+    optional: true
+    description: The new description of the group.
+  - name: name
+    type: text
+    optional: true
+    description: The new name of the group.
   folder: Zulip REST API/users
   connector: zulip
   kind: http
@@ -1283,6 +3034,16 @@ queries:
   request:
     method: patch
     path: /user_groups/{{user_group_id}}
+    form:
+      can_add_members_group: "{{can_add_members_group}}"
+      can_join_group: "{{can_join_group}}"
+      can_leave_group: "{{can_leave_group}}"
+      can_manage_group: "{{can_manage_group}}"
+      can_mention_group: "{{can_mention_group}}"
+      can_remove_members_group: "{{can_remove_members_group}}"
+      deactivated: "{{deactivated}}"
+      description: "{{description}}"
+      name: "{{name}}"
 - key: deactivate_user_group
   name: Deactivate a user group
   description: >-
@@ -1333,6 +3094,22 @@ queries:
   - name: user_group_id
     type: integer
     description: The ID of the target user group.
+  - name: add
+    type: json
+    optional: true
+    description: The list of user IDs to be added to the user group.
+  - name: add_subgroups
+    type: json
+    optional: true
+    description: The list of user group IDs to be added to the user group.
+  - name: delete
+    type: json
+    optional: true
+    description: The list of user IDs to be removed from the user group.
+  - name: delete_subgroups
+    type: json
+    optional: true
+    description: The list of user group IDs to be removed from the user group.
   folder: Zulip REST API/users
   connector: zulip
   kind: http
@@ -1340,6 +3117,11 @@ queries:
   request:
     method: post
     path: /user_groups/{{user_group_id}}/members
+    form:
+      add: "{{add}}"
+      add_subgroups: "{{add_subgroups}}"
+      delete: "{{delete}}"
+      delete_subgroups: "{{delete_subgroups}}"
 - key: get_is_user_group_member
   name: Get user group membership status
   description: Check whether a user is member of user group.
@@ -1399,6 +3181,14 @@ queries:
   - name: user_group_id
     type: integer
     description: The ID of the target user group.
+  - name: add
+    type: json
+    optional: true
+    description: The list of user group IDs to be added to the user group.
+  - name: delete
+    type: json
+    optional: true
+    description: The list of user group IDs to be removed from the user group.
   folder: Zulip REST API/users
   connector: zulip
   kind: http
@@ -1406,6 +3196,44 @@ queries:
   request:
     method: post
     path: /user_groups/{{user_group_id}}/subgroups
+    form:
+      add: "{{add}}"
+      delete: "{{delete}}"
+- key: update_user_topic
+  name: Update personal preferences for a topic
+  description: >-
+    This endpoint is used to update the personal preferences for a topic, such as
+    the topic's visibility policy, which is used to implement [mute a
+    topic](/help/mute-a-topic) and related features.
+  params:
+  - name: stream_id
+    type: integer
+    description: The ID of the channel to access.
+  - name: topic
+    type: text
+    description: >-
+      The topic for which the personal preferences needs to be updated. Note that the
+      request will succeed regardless of whether any messages have been sent to the
+      specified topic.
+  - name: visibility_policy
+    type: choice
+    values:
+    - "0"
+    - "1"
+    - "2"
+    - "3"
+    description: Controls which visibility policy to set.
+  folder: Zulip REST API/channels
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /user_topics
+    form:
+      stream_id: "{{stream_id}}"
+      topic: "{{topic}}"
+      visibility_policy: "{{visibility_policy}}"
 - key: upload_file
   name: Upload a file
   description: "[Upload](/help/share-and-upload-files) a single file and get the corresponding URL."
@@ -1480,6 +3308,30 @@ queries:
       include_custom_profile_fields: "{{include_custom_profile_fields}}"
       user_ids: "{{user_ids}}"
   records: /members
+- key: create_user
+  name: Create a user
+  description: Create a new user account via the API.
+  params:
+  - name: email
+    type: text
+    description: The email address of the new user.
+  - name: full_name
+    type: text
+    description: The full name of the new user.
+  - name: password
+    type: text
+    description: The password of the new user.
+  folder: Zulip REST API/users
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users
+    form:
+      email: "{{email}}"
+      full_name: "{{full_name}}"
+      password: "{{password}}"
 - key: get_own_user
   name: Get own user
   description: Get basic data about the user/bot that requests this endpoint.
@@ -1511,6 +3363,78 @@ queries:
     method: get
     path: /users/me/alert_words
   records: /alert_words
+- key: add_alert_words
+  name: Add alert words
+  description: >-
+    Add words (or phrases) to the user's set of configured [alert
+    words][alert-words].
+  params:
+  - name: alert_words
+    type: json
+    description: >-
+      An array of strings to be added to the user's set of configured alert words.
+      Strings already present in the user's set of alert words already are ignored.
+  folder: Zulip REST API/users
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/me/alert_words
+    form:
+      alert_words: "{{alert_words}}"
+- key: remove_alert_words
+  name: Remove alert words
+  description: >-
+    Remove words (or phrases) from the user's set of configured [alert
+    words][alert-words].
+  params:
+  - name: alert_words
+    type: json
+    description: >-
+      An array of strings to be removed from the user's set of configured alert
+      words. Strings that are not in the user's set of alert words are ignored.
+  folder: Zulip REST API/users
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/me/alert_words
+    form:
+      alert_words: "{{alert_words}}"
+- key: add_fcm_token
+  name: Add an FCM registration token
+  description: This endpoint adds an FCM registration token for push notifications.
+  params:
+  - name: token
+    type: text
+    description: The token provided by the device.
+  folder: Zulip REST API/users
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/me/android_gcm_reg_id
+    form:
+      token: "{{token}}"
+- key: remove_fcm_token
+  name: Remove an FCM registration token
+  description: This endpoint removes an FCM registration token for push notifications.
+  params:
+  - name: token
+    type: text
+    description: The token provided by the device.
+  folder: Zulip REST API/users
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/me/android_gcm_reg_id
+    form:
+      token: "{{token}}"
 - key: regenerate_api_key
   name: Regenerate your API key
   description: "!!! warn \"\""
@@ -1521,6 +3445,42 @@ queries:
   request:
     method: post
     path: /users/me/api_key/regenerate
+- key: add_apns_token
+  name: Add an APNs device token
+  description: This endpoint adds an APNs device token to register for iOS push notifications.
+  params:
+  - name: appid
+    type: text
+    description: The ID of the Zulip app that is making the request.
+  - name: token
+    type: text
+    description: The token provided by the device.
+  folder: Zulip REST API/users
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/me/apns_device_token
+    form:
+      appid: "{{appid}}"
+      token: "{{token}}"
+- key: remove_apns_token
+  name: Remove an APNs device token
+  description: This endpoint removes an APNs device token for iOS push notifications.
+  params:
+  - name: token
+    type: text
+    description: The token provided by the device.
+  folder: Zulip REST API/users
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/me/apns_device_token
+    form:
+      token: "{{token}}"
 - key: delete_avatar
   name: Delete your profile picture
   description: >-
@@ -1562,9 +3522,145 @@ queries:
   request:
     method: delete
     path: /users/me/muted_users/{{muted_user_id}}
+- key: update_presence
+  name: Update your presence
+  description: >-
+    Update the current user's [presence][availability] and fetch presence data of
+    other users in the organization.
+  params:
+  - name: history_limit_days
+    type: integer
+    optional: true
+    description: >-
+      Limits how far back in time to fetch user presence data. If not specified,
+      defaults to 14 days. A value of N means that the oldest presence data fetched will be
+      from at most N days ago.
+  - name: last_update_id
+    type: integer
+    optional: true
+    description: >-
+      The identifier that specifies what presence data the client already has
+      received, which allows the server to only return more recent user presence data.
+  - name: new_user_input
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether the user has interacted with the client (e.g. moved the mouse, used the
+      keyboard, etc.) since the previous presence request from this client.
+  - name: ping_only
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether the client is sending a ping-only request, meaning it only wants to
+      update the user's presence `status` on the server.
+  - name: slim_presence
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Legacy parameter for configuring the format (modern or legacy) in which the
+      server will return user presence data for the organization.
+  - name: status
+    type: choice
+    values:
+    - idle
+    - active
+    description: The status of the user on this client.
+  folder: Zulip REST API/users
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/me/presence
+    form:
+      history_limit_days: "{{history_limit_days}}"
+      last_update_id: "{{last_update_id}}"
+      new_user_input: "{{new_user_input}}"
+      ping_only: "{{ping_only}}"
+      slim_presence: "{{slim_presence}}"
+      status: "{{status}}"
+- key: update_profile_data
+  name: Update your profile data
+  description: >-
+    Update the current user's [profile data](/help/edit-your-profile) for one or
+    more of the [custom profile fields](/help/custom-profile-fields) configured in the
+    organization.
+  params:
+  - name: data
+    type: json
+    description: >-
+      An array of objects describing updates to the custom profile field data for the
+      user.
+  folder: Zulip REST API/users
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/me/profile_data
+    form:
+      data: "{{data}}"
+- key: remove_profile_data
+  name: Remove your profile data
+  description: >-
+    Remove the current user's [profile data](/help/edit-your-profile) for one or
+    more of the [custom profile fields](/help/custom-profile-fields) configured in the
+    organization.
+  params:
+  - name: data
+    type: json
+    description: An array of custom profile field IDs to remove any data set for the user.
+  folder: Zulip REST API/users
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/me/profile_data
+    form:
+      data: "{{data}}"
 - key: update_status
   name: Update your status
   description: Change your [status](/help/status-and-availability).
+  params:
+  - name: away
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether the user should be marked as "away".
+  - name: emoji_code
+    type: text
+    optional: true
+    description: >-
+      A unique identifier, defining the specific emoji codepoint requested, within
+      the namespace of the `reaction_type`.
+  - name: emoji_name
+    type: text
+    optional: true
+    description: The name for the emoji to associate with this status.
+  - name: reaction_type
+    type: text
+    optional: true
+    description: >-
+      A string indicating the type of emoji. Each emoji `reaction_type` has an
+      independent namespace for values of `emoji_code`.
+  - name: status_text
+    type: text
+    optional: true
+    description: >-
+      The text content of the status message. Sending the empty string will clear the
+      user's status.
   folder: Zulip REST API/users
   connector: zulip
   kind: http
@@ -1572,6 +3668,12 @@ queries:
   request:
     method: post
     path: /users/me/status
+    form:
+      away: "{{away}}"
+      emoji_code: "{{emoji_code}}"
+      emoji_name: "{{emoji_name}}"
+      reaction_type: "{{reaction_type}}"
+      status_text: "{{status_text}}"
 - key: get_subscriptions
   name: Get subscribed channels
   description: Get all channels that the user is subscribed to.
@@ -1595,6 +3697,139 @@ queries:
     query:
       include_subscribers: "{{include_subscribers}}"
   records: /subscriptions
+- key: unsubscribe
+  name: Unsubscribe from a channel
+  description: Unsubscribe yourself or other users from one or more channels.
+  params:
+  - name: principals
+    type: json
+    optional: true
+    description: >-
+      A list of user IDs (preferred) or Zulip API email addresses of the users to be
+      subscribed to or unsubscribed from the channels specified in the `subscriptions`
+      parameter.
+  - name: send_messages_to_removed_subscribers
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Whether other users unsubscribed via this request should be sent a direct
+      message, from Notification Bot, notifying them that they were unsubscribed and by whom.
+  - name: subscriptions
+    type: json
+    description: >-
+      A list of channel names to unsubscribe from. This parameter is called `streams`
+      in our Python API.
+  folder: Zulip REST API/channels
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /users/me/subscriptions
+    form:
+      principals: "{{principals}}"
+      send_messages_to_removed_subscribers: "{{send_messages_to_removed_subscribers}}"
+      subscriptions: "{{subscriptions}}"
+- key: mute_topic
+  name: Topic muting
+  description: "[Mute or unmute a topic](/help/mute-a-topic) within a channel that the current user is subscribed to."
+  params:
+  - name: op
+    type: choice
+    values:
+    - add
+    - remove
+    description: Whether to mute (`add`) or unmute (`remove`) the provided topic.
+  - name: stream
+    type: text
+    optional: true
+    description: The name of the channel to access.
+  - name: stream_id
+    type: integer
+    optional: true
+    description: The ID of the channel to access.
+  - name: topic
+    type: text
+    description: >-
+      The topic to (un)mute. Note that the request will succeed regardless of whether
+      any messages have been sent to the specified topic.
+  folder: Zulip REST API/channels
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/me/subscriptions/muted_topics
+    form:
+      op: "{{op}}"
+      stream: "{{stream}}"
+      stream_id: "{{stream_id}}"
+      topic: "{{topic}}"
+- key: update_subscription_settings
+  name: Bulk update subscription settings
+  description: >-
+    Update the current user's personal settings for channels they are subscribed
+    to. These settings include [color](/help/change-the-color-of-a-channel),
+    [muting](/help/mute-a-channel), [pinning](/help/pin-a-channel) and [per-channel
+    notification settings](/help/channel-notifications).
+  params:
+  - name: subscription_data
+    type: json
+    description: >-
+      A list of objects that describe the changes that should be applied in each
+      subscription. Each object represents a subscription, and must have a `stream_id` key
+      that identifies the channel, as well as the `property` being modified and its new
+      `value`.
+  folder: Zulip REST API/channels
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /users/me/subscriptions/properties
+    form:
+      subscription_data: "{{subscription_data}}"
+- key: update_subscription_property
+  name: Update a subscription setting
+  description: >-
+    Update the current user's personal settings for a specific channel they are
+    subscribed to. These settings include [color](/help/change-the-color-of-a-channel),
+    [muting](/help/mute-a-channel), [pinning](/help/pin-a-channel) and [per-channel
+    notification settings](/help/channel-notifications).
+  params:
+  - name: stream_id
+    type: integer
+    description: The ID of the channel to access.
+  - name: property
+    type: choice
+    values:
+    - color
+    - is_muted
+    - in_home_view
+    - pin_to_top
+    - desktop_notifications
+    - audible_notifications
+    - push_notifications
+    - email_notifications
+    - wildcard_mentions_notify
+    - web_left_sidebar_topics_order
+    description: "One of the channel properties described below:"
+  - name: value
+    type: json
+    description: The new value of the property being modified.
+  folder: Zulip REST API/channels
+  connector: zulip
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /users/me/subscriptions/{{stream_id}}
+    form:
+      property: "{{property}}"
+      value: "{{value}}"
 - key: get_stream_topics
   name: Get topics in a channel
   description: Get all topics the user has access to in a specific channel.
@@ -1670,6 +3905,27 @@ queries:
     description: >-
       The email address of the user, specified following the same rules as [`GET
       /users/{email}`](/api/get-user-by-email).
+  - name: full_name
+    type: text
+    optional: true
+    description: The user's full name.
+  - name: new_email
+    type: text
+    optional: true
+    description: >-
+      New email address for the user. Requires the user making the request to be an
+      organization owner and additionally have the `.can_change_user_emails` special
+      permission.
+  - name: profile_data
+    type: json
+    optional: true
+    description: >-
+      An array of objects describing updates to the [custom profile
+      field](/help/custom-profile-fields) data for the user.
+  - name: role
+    type: integer
+    optional: true
+    description: "New [role](/api/roles-and-permissions) for the user. Roles are encoded as:"
   folder: Zulip REST API/users
   connector: zulip
   kind: http
@@ -1677,6 +3933,11 @@ queries:
   request:
     method: patch
     path: /users/{{email}}
+    form:
+      full_name: "{{full_name}}"
+      new_email: "{{new_email}}"
+      profile_data: "{{profile_data}}"
+      role: "{{role}}"
 - key: get_user_presence
   name: Get a user's presence
   description: Get the presence status for a specific user.
@@ -1735,6 +3996,27 @@ queries:
   - name: user_id
     type: integer
     description: The target user's ID.
+  - name: full_name
+    type: text
+    optional: true
+    description: The user's full name.
+  - name: new_email
+    type: text
+    optional: true
+    description: >-
+      New email address for the user. Requires the user making the request to be an
+      organization owner and additionally have the `.can_change_user_emails` special
+      permission.
+  - name: profile_data
+    type: json
+    optional: true
+    description: >-
+      An array of objects describing updates to the [custom profile
+      field](/help/custom-profile-fields) data for the user.
+  - name: role
+    type: integer
+    optional: true
+    description: "New [role](/api/roles-and-permissions) for the user. Roles are encoded as:"
   folder: Zulip REST API/users
   connector: zulip
   kind: http
@@ -1742,6 +4024,11 @@ queries:
   request:
     method: patch
     path: /users/{{user_id}}
+    form:
+      full_name: "{{full_name}}"
+      new_email: "{{new_email}}"
+      profile_data: "{{profile_data}}"
+      role: "{{role}}"
 - key: deactivate_user
   name: Deactivate a user
   description: "[Deactivates a user](https://zulip.com/help/deactivate-or-reactivate-a-user) given their user ID."
@@ -1749,6 +4036,12 @@ queries:
   - name: user_id
     type: integer
     description: The target user's ID.
+  - name: deactivation_notification_comment
+    type: text
+    optional: true
+    description: >-
+      If not `null`, requests that the deactivated user receive a notification email
+      about their account deactivation.
   folder: Zulip REST API/users
   connector: zulip
   kind: http
@@ -1756,6 +4049,8 @@ queries:
   request:
     method: delete
     path: /users/{{user_id}}
+    form:
+      deactivation_notification_comment: "{{deactivation_notification_comment}}"
 - key: get_user_channels
   name: Get a user's subscribed channels
   description: Gets the list of channels that the target user is subscribed to.
@@ -1808,6 +4103,28 @@ queries:
   - name: user_id
     type: integer
     description: The target user's ID.
+  - name: emoji_code
+    type: text
+    optional: true
+    description: >-
+      A unique identifier, defining the specific emoji codepoint requested, within
+      the namespace of the `reaction_type`.
+  - name: emoji_name
+    type: text
+    optional: true
+    description: The name for the emoji to associate with this status.
+  - name: reaction_type
+    type: text
+    optional: true
+    description: >-
+      A string indicating the type of emoji. Each emoji `reaction_type` has an
+      independent namespace for values of `emoji_code`.
+  - name: status_text
+    type: text
+    optional: true
+    description: >-
+      The text content of the status message. Sending the empty string will clear the
+      user's status.
   folder: Zulip REST API/users
   connector: zulip
   kind: http
@@ -1815,6 +4132,11 @@ queries:
   request:
     method: post
     path: /users/{{user_id}}/status
+    form:
+      emoji_code: "{{emoji_code}}"
+      emoji_name: "{{emoji_name}}"
+      reaction_type: "{{reaction_type}}"
+      status_text: "{{status_text}}"
 - key: get_subscription_status
   name: Get subscription status
   description: Check whether a user is subscribed to a channel.

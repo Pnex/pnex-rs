@@ -85,6 +85,10 @@ pub struct HttpRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "openapi", schema(value_type = Option<Object>))]
     pub body: Option<Value>,
+    /// Fields of a form body, for a service that refuses JSON (D1285). A field whose
+    /// parameter is left out is not sent. Never with `body`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub form: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -193,6 +197,8 @@ pub struct Call {
     pub headers: BTreeMap<String, String>,
     /// GraphQL: `{query, variables}`.
     pub body: Option<Value>,
+    /// Fields sent as `application/x-www-form-urlencoded` instead of `body` (D1285).
+    pub form: Vec<(String, String)>,
     /// Path, query parameters, records and paging, as a pipeline step has them.
     pub read: RestQuery,
 }
@@ -304,6 +310,7 @@ impl NamedQuery {
         if let Some(r) = &self.request {
             out.push(("request.path", &r.path));
             out.extend(r.query.values().map(|v| ("request.query", v.as_str())));
+            out.extend(r.form.values().map(|v| ("request.form", v.as_str())));
             if let Some(b) = &r.body {
                 strings(b, &mut json);
             }
@@ -398,6 +405,18 @@ impl NamedQuery {
             };
             if query.check().is_some() {
                 out.push("request.query invalid".into());
+            }
+            if !r.form.is_empty() {
+                let fields = RestQuery {
+                    params: r.form.clone(),
+                    ..Default::default()
+                };
+                // A form is a write's body: a read pages in a JSON one (D1286).
+                if reads || declared || r.body.is_some() {
+                    out.push("request.form not_allowed".into());
+                } else if fields.check().is_some() {
+                    out.push("request.form invalid".into());
+                }
             }
         }
         if let Some(g) = &self.graphql {
@@ -520,6 +539,7 @@ impl NamedQuery {
             ..Default::default()
         };
         let mut paging = self.paging.as_ref();
+        let mut form = Vec::new();
         let (method, headers, body) = match (&self.request, &self.graphql) {
             (Some(r), _) => {
                 // An absent or empty value would make another path.
@@ -563,6 +583,12 @@ impl NamedQuery {
                     let name = r.body.as_ref().and_then(token).unwrap_or("body");
                     return Err((name.to_string(), "not_object".into()));
                 }
+                for (k, v) in &r.form {
+                    if placeholders(v).iter().any(|n| text(n).is_none()) {
+                        continue;
+                    }
+                    form.push((k.clone(), substitute(v, &text)?));
+                }
                 (r.method, r.headers.clone(), body)
             }
             (None, Some(g)) => {
@@ -580,6 +606,7 @@ impl NamedQuery {
             method,
             headers,
             body,
+            form,
             read,
         })
     }
