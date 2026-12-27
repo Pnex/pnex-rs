@@ -484,5 +484,5 @@ Une URL de connecteur avec un ancien `?set=` ou `?tags=` marche encore : le serv
 
 ### 8.7 Reste à faire
 
-1. D1531, l'assistant intégré. Faire l'inventaire de ses outils (`services/ai/*_tools.rs`) : opération du spec équivalente, ou route à créer. Exemples sans route probable : `validate_flow_graph`, `search_knowledge`, `describe_node_types`. L'assistant et les agents n'ont pas de jeton HTTP à rejouer : ce point est à concevoir d'abord. La mesure est faite (`docs/journal/assistant-scripts-bench-2026-12-27.md`) : sur deux modèles ouverts, les outils actuels répondent juste plus souvent que les scripts. Shan décide de coder ou d'abandonner D1531.
+1. D1531, l'assistant intégré. Faire l'inventaire de ses outils (`services/ai/*_tools.rs`) : opération du spec équivalente, ou route à créer. Exemples sans route probable : `validate_flow_graph`, `search_knowledge`, `describe_node_types`. L'assistant et les agents n'ont pas de jeton HTTP à rejouer : ce point est à concevoir d'abord. La mesure est faite (`docs/journal/assistant-scripts-bench-2026-12-27.md`) : les deux côtés se valent avec le modèle le plus fort, et les outils actuels répondent mieux avec les trois autres. Shan décide de coder ou d'abandonner D1531.
 2. Donner à chaque ligne de trace le lien de l'objet dans l'UI. Aujourd'hui, elle donne son id.
