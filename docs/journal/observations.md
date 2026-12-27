@@ -2166,7 +2166,7 @@ Croissance du nombre d'opérations, lue dans l'historique git du spec :
 - **Choix de Shan** : repartir du système actuel. Ces imports ne se convertissent pas. Les pipelines des packs les remplacent.
 - **Correction** : la conversion supprime une ligne illisible, avec ses runs, ses builds et ses étapes. Ensuite, si l'org a le pack installé, `install_copies` crée la copie du pack, avec la récurrence du pack. La table vide disparaît, comme avec la migration 000173. Test : `an_import_of_an_old_shape_gives_way_to_the_pack_copy` (`dataset_sync`).
 - **Effet attendu au déploiement** : les orgs 1, 2 et 4 reçoivent les pipelines de leurs packs. Ceux qui ont une récurrence collectent de nouveau. Dans l'org 4, `market_sec_companies` et `market_edgar_filings` écrivent les mêmes Tables que « Companies followed (SEC) » et « Filings (SEC EDGAR) ». Shan accepte qu'elles cassent. Elles sont à retirer.
-- **Statut** : corrigé, à vérifier sur dev après le déploiement.
+- **Statut** : corrigé et vérifié sur dev le 2026-12-26 (`main-63f59f9`). Le démarrage écrit 41 fois « import mapping of an old shape: dropped, not converted ». La table `object_imports` n'existe plus. Les orgs 1, 2 et 4 ont les pipelines de leurs packs. Il reste à retirer `market_sec_companies` et `market_edgar_filings` de l'org 4.
 
 ### O110 — `histdata_m1` : une heure en double le dernier dimanche d'octobre
 
