@@ -389,9 +389,9 @@ impl<'a> Spec<'a> {
         auth_headers: &BTreeSet<String>,
     ) -> Result<(NamedQuery, Vec<String>, bool), Reason> {
         // The selection may declare that a `POST` changes nothing, with its records and paging
-        // (D1286): the import never guesses it.
-        let declared_read =
-            Some(&op["x-pnex-read"]).filter(|d| method == HttpMethod::Post && d.is_object());
+        // (D1286), or the paging a `GET` spec leaves out (D1564): the import never guesses it.
+        let declared_read = Some(&op["x-pnex-read"])
+            .filter(|d| matches!(method, HttpMethod::Get | HttpMethod::Post) && d.is_object());
         let get = method == HttpMethod::Get;
         let reads = get || declared_read.is_some();
         // The operation's own declaration of a parameter wins over the path's.

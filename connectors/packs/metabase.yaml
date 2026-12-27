@@ -12159,8 +12159,9 @@ queries:
 - key: put_api_setting
   name: PUT /api/setting
   description: >-
-    Update multiple `Settings` values. If called by a non-superuser, only
-    user-local settings can be updated.
+    Update multiple `Settings` values. Non-admins with Settings access can update
+    `:public`, `:authenticated` and `:settings-manager` settings; other non-admins can
+    update only user-local settings.
   params:
   - name: body
     type: json
@@ -12189,9 +12190,10 @@ queries:
 - key: put_api_setting_key
   name: PUT /api/setting/{key}
   description: >-
-    Create/update a `Setting`. If called by a non-admin, only user-local settings
-    can be updated. This endpoint can also be used to delete Settings by passing `nil`
-    for `:value`.
+    Create/update a `Setting`. Non-admins with Settings access can update
+    `:public`, `:authenticated` and `:settings-manager` settings; other non-admins can update
+    only user-local settings. This endpoint can also be used to delete Settings by
+    passing `nil` for `:value`.
   params:
   - name: key
     type: text
@@ -13651,6 +13653,12 @@ queries:
   - name: tenant_id
     type: text
     optional: true
+  - name: size
+    type: integer
+    default: 10
+  - name: pages
+    type: integer
+    default: 5
   folder: Metabase API documentation/api user
   connector: metabase
   kind: http
@@ -13666,6 +13674,13 @@ queries:
       status: "{{status}}"
       tenancy: "{{tenancy}}"
       tenant_id: "{{tenant_id}}"
+  records: /data
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
 - key: post_api_user
   name: POST /api/user
   description: Create a new `User`, return a 400 if the email address is already taken

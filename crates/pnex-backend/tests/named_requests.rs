@@ -1865,6 +1865,68 @@ async fn the_qdrant_of_the_catalogue_plays_a_real_server() {
     .await;
 }
 
+/// Metabase, paged by the selection since its spec leaves the paging out (D1564): the API key
+/// of an administrator in `PNEX_LIVE_METABASE`; without it, skipped.
+#[tokio::test]
+#[serial]
+async fn the_metabase_of_the_catalogue_plays_a_real_server() {
+    let Ok(key) = std::env::var("PNEX_LIVE_METABASE") else {
+        eprintln!("skipped: PNEX_LIVE_METABASE holds what connectors/metabase/seed.sh prints");
+        return;
+    };
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api-services/metabase",
+                json!({"host": "127.0.0.1"}),
+            )
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point(&api, 18111, key).await;
+
+        // 1 and 2: the people of the seed, three a page, each once.
+        let paged = json!({"params": {"size": 3, "pages": 100}});
+        let (s, r) = api.test("api.metabase.get_api_user", paged.clone()).await;
+        assert_eq!((s, &r["truncated"]), (200, &json!(false)), "{r}");
+        let mut got = ids(&r);
+        let all = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(all >= 8 && got.len() == all, "{r}");
+
+        // 3: a write is read back.
+        let email = format!("pnex-check-{}@example.org", std::process::id());
+        let made = json!({"params": {"body": {"email": email}}, "confirm": true});
+        let (s, r) = api.test("api.metabase.post_api_user", made).await;
+        assert_eq!((s, &r["status"]), (200, &json!(200)), "{r}");
+        let id = r["rows"][0]["id"].to_string();
+        let (_, back) = api
+            .test(
+                "api.metabase.get_api_user_id",
+                json!({"params": {"id": id}}),
+            )
+            .await;
+        assert_eq!(back["rows"][0]["email"], json!(email), "{back}");
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point(&api, 18111, "wrong".into()).await;
+        let (s, r) = api.test("api.metabase.get_api_user", paged).await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
 /// The Grist pack against a real Grist (connector-catalog.md §3.5), started and filled by
 /// `connectors/grist`. Grist has no paged read: check 2 does not apply (D1563). CI gives
 /// `document:key` in `PNEX_LIVE_GRIST`; without it, skipped.

@@ -982,7 +982,7 @@ Merge,airbyte,,,,,,,,,,,absent
 mermade.org.uk,apis.guru,apis.guru,https://api.apis.guru/v2/specs/mermade.org.uk/openapi-converter/1.0.0/openapi.yaml,1/1,6,6,0,,undeclared,,,generated
 meshery.local,apis.guru,apis.guru,https://api.apis.guru/v2/specs/meshery.local/0.4.27/openapi.yaml,1/1,75,75,0,,cookie,other,,generated
 Messagebird,activepieces n8n,,,,,,,,,,,absent
-Metabase,activepieces airbyte n8n,official,https://www.metabase.com/docs/latest/api.json,1/1,730,729,0,query=1,header key,,metabase/metabase,generated
+Metabase,activepieces airbyte n8n,official,https://www.metabase.com/docs/latest/api.json,1/1,730,729,0,query=1,header key,,metabase/metabase,verified
 Metatext,activepieces,,,,,,,,,,,absent
 meteosource.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/meteosource.com/v1/openapi.yaml,1/1,7,6,0,answer:not_json=1,header key,,,generated
 Metricool,airbyte,,,,,,,,,,,absent

@@ -163,6 +163,8 @@ jobs:
           echo "PNEX_LIVE_QDRANT=$(bash connectors/qdrant/seed.sh | tail -1)" >> "$GITHUB_ENV"
           docker compose -f connectors/grist/compose.yaml up -d
           echo "PNEX_LIVE_GRIST=$(bash connectors/grist/seed.sh | tail -1)" >> "$GITHUB_ENV"
+          docker compose -f connectors/metabase/compose.yaml up -d
+          echo "PNEX_LIVE_METABASE=$(bash connectors/metabase/seed.sh | tail -1)" >> "$GITHUB_ENV"
       # One red binary must not hide the verdict of the ones after it.
       - run: cargo test --workspace --exclude pnex-recorder --no-fail-fast
       # They drive the real binaries, built by the step above.

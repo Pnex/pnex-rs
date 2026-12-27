@@ -165,12 +165,16 @@ SIGN_IN = {
 }
 
 # The `POST` that a person has read and found to change nothing, with its records and paging
-# (D1286). The import never guesses it.
+# (D1286), and the paging a `GET` spec leaves out (D1564). The import never guesses it.
 QDRANT = "https://raw.githubusercontent.com/qdrant/qdrant/master/docs/redoc/master/openapi.json"
 READS = {
     QDRANT: {"scroll_points": {"records": "/result/points", "paging": {
         "paging": "cursor", "cursor_pointer": "/result/next_page_offset",
         "cursor_param": "offset", "size_param": "limit", "page_size": 10}}},
+    # Its server pages every list with `limit` and `offset`, the spec says nothing of it.
+    "https://www.metabase.com/docs/latest/api.json": {"get-api-user": {"records": "/data",
+        "paging": {"paging": "offset", "page_param": "offset", "size_param": "limit",
+                   "page_size": 10}}},
 }
 
 
@@ -193,9 +197,9 @@ def spec_of(url: str) -> bytes:
         doc["info"]["title"] = title
     reads = READS.get(url, {})
     for item in doc["paths"].values():
-        op = item.get("post")
-        if isinstance(op, dict) and op.get("operationId") in reads:
-            op["x-pnex-read"] = reads[op["operationId"]]
+        for op in (item.get("get"), item.get("post")):
+            if isinstance(op, dict) and op.get("operationId") in reads:
+                op["x-pnex-read"] = reads[op["operationId"]]
     return json.dumps(doc).encode()
 
 

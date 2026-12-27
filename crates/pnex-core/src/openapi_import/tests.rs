@@ -185,6 +185,29 @@ fn a_post_is_a_read_only_when_the_selection_says_so() {
 }
 
 #[test]
+fn the_selection_gives_a_get_the_paging_its_spec_leaves_out() {
+    let read = json!({"records": "/data", "paging": {
+        "paging": "offset", "page_param": "offset", "size_param": "limit", "page_size": 10}});
+    let c = one(json!({"/api/user": {"get": {
+        "responses": {"2XX": {"description": "ok"}}, "x-pnex-read": read
+    }}}));
+    assert_eq!(
+        (c.query.mode, c.query.records.as_str()),
+        (QueryMode::Read, "/data")
+    );
+    let p = c.query.paging.as_ref().unwrap();
+    assert_eq!(
+        (p.paging, p.page_param.as_str()),
+        (Paging::Offset, "offset")
+    );
+    assert!(
+        c.query.violations().is_empty(),
+        "{:?}",
+        c.query.violations()
+    );
+}
+
+#[test]
 fn a_required_value_with_a_default_may_be_left_out() {
     let c = one(json!({"/docs": {"get": {
         "parameters": [{"name": "csvDelimiter", "in": "query", "required": true,
