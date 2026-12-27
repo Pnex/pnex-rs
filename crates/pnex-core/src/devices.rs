@@ -378,7 +378,8 @@ mod tests {
             "firmware_project_id": null,
             "fw_version": "42",
             "ota_ready": true,
-            "ota": null
+            "ota": null,
+            "revision": "3a89e3bb6e974e10"
         }"#;
         let device: Device = serde_json::from_str(json).unwrap();
         assert_eq!(device.org_id, 7);
