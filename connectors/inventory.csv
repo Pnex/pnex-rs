@@ -274,7 +274,7 @@ Chatfly,activepieces,,,,,,,,,,,absent
 Chatling,activepieces,,,,,,,,,,,absent
 Chatnode,activepieces,,,,,,,,,,,absent
 Chatsistant,activepieces,,,,,,,,,,,absent
-Chatwoot,activepieces,official,https://raw.githubusercontent.com/chatwoot/chatwoot/develop/swagger/swagger.json,1/1,166,165,1,answer:not_json=1,bearer + header key,,chatwoot/chatwoot,generated
+Chatwoot,activepieces,official,https://raw.githubusercontent.com/chatwoot/chatwoot/develop/swagger/swagger.json,1/1,166,165,1,answer:not_json=1,bearer + header key,,chatwoot/chatwoot,verified
 Checkout,activepieces,,,,,,,,,,,absent
 Chess Com,activepieces,,,,,,,,,,,absent
 Chift,airbyte,,,,,,,,,,,absent

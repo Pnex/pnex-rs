@@ -253,6 +253,8 @@ jobs:
           echo "PNEX_LIVE_OPENPROJECT=$(bash connectors/openproject/seed.sh | tail -1)" >> "$GITHUB_ENV"
           docker compose -f connectors/authentik/compose.yaml up -d
           echo "PNEX_LIVE_AUTHENTIK=$(bash connectors/authentik/seed.sh | tail -1)" >> "$GITHUB_ENV"
+          docker compose -f connectors/chatwoot/compose.yaml up -d
+          echo "PNEX_LIVE_CHATWOOT=$(bash connectors/chatwoot/seed.sh | tail -1)" >> "$GITHUB_ENV"
       - run: cargo test -p pnex-backend --test named_requests -- _of_the_catalogue_plays_a_real_server
       - name: Disk left
         if: always()

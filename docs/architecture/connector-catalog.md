@@ -334,9 +334,10 @@ Tableau de migration, première vague. Chaque service couvre une difficulté dif
 | Baserow | officielle | 547 | 99 % | Jeton de base dans `Authorization`, le secret vaut `Token <clé>`, pagination `page`, écriture puis relecture, mauvais secret | — | `verified` |
 | OpenProject | officielle | 350 | 99 % | `basic` avec l'utilisateur `apikey` et un jeton, `offset` numéro de page, écriture puis relecture, mauvais secret | — | `verified` |
 | authentik | officielle | 1 212 | 100 % | Jeton de démarrage `AUTHENTIK_BOOTSTRAP_TOKEN`, pagination `page` jusqu'au `404` (D1567), écriture puis relecture, mauvais secret | — | `verified` |
+| Chatwoot | officielle | 166 | 99 % | Jeton d'API en `Bearer` (depuis la 4.19), pagination `page` de 15 contacts, écriture puis relecture, mauvais secret | — | `verified` |
 | Zulip | officielle | 167 | 47 % | Corps de formulaire | D1285 | `absent` |
 
-Seconde vague, avec une spécification et une image : Chatwoot, Airflow, OpenSearch, MISP, STAC. L'inventaire donne leurs mesures.
+Seconde vague, avec une spécification et une image : Airflow, OpenSearch, MISP, STAC. L'inventaire donne leurs mesures.
 
 ## 7. Reste à faire
 
@@ -351,7 +352,7 @@ Choix de Shan (2026-12-15) : convertir et générer d'abord, tester plus tard.
 | Génération d'un pack par spécification (`scripts/connectors.py`) | Fait le 2026-12-15 : 651 services sur 1860, un pack par spécification lue (2 256 packs, 66 Mo). Les packs sont dans `connectors/packs/` |
 | Taux de conversion par service | 69050 opérations converties sur 86072 (80.2 %). Sur ces requêtes, 3370 listes ne lisent que la première page. Le tableau des refus est au §7.1.1 |
 | Appel d'un vrai service par un pack généré | Fait à la main le 2026-12-18 pour SonarQube 26.12, Dependency-Track 5.2.3, Keycloak 26.8.3 et OpenObserve 1.0.0 : 17 requêtes, toutes en 200. La connexion OAuth2 de Keycloak n'est pas essayée. Aucun test ne le rejoue, donc leur statut reste `generated` |
-| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch, listmonk, Grist, Metabase, Baserow, OpenProject, authentik | Elles démarrent et se remplissent. Gotify, Forgejo, Grafana, Vikunja, Meilisearch, listmonk, Qdrant, Grist, Metabase, Baserow, OpenProject et authentik sont `verified` (2026-12-27) : la CI démarre leurs piles et joue les quatre contrôles du §3.5 |
+| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch, listmonk, Grist, Metabase, Baserow, OpenProject, authentik, Chatwoot | Elles démarrent et se remplissent. Gotify, Forgejo, Grafana, Vikunja, Meilisearch, listmonk, Qdrant, Grist, Metabase, Baserow, OpenProject, authentik et Chatwoot sont `verified` (2026-12-27) : la CI démarre leurs piles et joue les quatre contrôles du §3.5 |
 | Packs générés dans l'application | Fait le 2026-12-16 (D1324, §3.6) |
 | Écarts E1 à E6 du moteur (§3.2) | Pas fait |
 | Sélection par service, noms français | Pas fait |

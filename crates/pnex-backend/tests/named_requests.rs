@@ -1895,6 +1895,68 @@ async fn the_qdrant_of_the_catalogue_plays_a_real_server() {
     .await;
 }
 
+/// `account:token` in `PNEX_LIVE_CHATWOOT`; without it, skipped. Contacts come 15 a page.
+#[tokio::test]
+#[serial]
+async fn the_chatwoot_of_the_catalogue_plays_a_real_server() {
+    let Ok(secret) = std::env::var("PNEX_LIVE_CHATWOOT") else {
+        eprintln!("skipped: PNEX_LIVE_CHATWOOT holds what connectors/chatwoot/seed.sh prints");
+        return;
+    };
+    let (account, key) = secret.split_once(':').expect("account:token");
+    let (account, key) = (account.to_owned(), key.to_owned());
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api-services/chatwoot",
+                json!({"host": "127.0.0.1"}),
+            )
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point(&api, 18115, key).await;
+
+        // 1 and 2: the contacts of the seed, over two pages, each once.
+        let paged = json!({"params": {"account_id": account, "pages": 100}});
+        let (s, r) = api.test("api.chatwoot.contact_list", paged.clone()).await;
+        assert_eq!((s, &r["truncated"]), (200, &json!(false)), "{r}");
+        let mut got = ids(&r);
+        let all = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(all >= 20 && got.len() == all, "{r}");
+
+        // 3: a write is read back.
+        let email = format!("pnex-check-{}@example.org", std::process::id());
+        let made = json!({
+            "params": {"account_id": account, "body": {"name": "Check", "email": email}},
+            "confirm": true
+        });
+        let (s, r) = api.test("api.chatwoot.contact_create", made).await;
+        assert_eq!((s, &r["status"]), (200, &json!(200)), "{r}");
+        let id = r["rows"][0]["payload"]["contact"]["id"].to_string();
+        let one = json!({"params": {"account_id": account, "id": id}});
+        let (_, back) = api.test("api.chatwoot.contact_details", one).await;
+        assert_eq!(back["rows"][0]["payload"]["email"], json!(email), "{back}");
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point(&api, 18115, "wrong".into()).await;
+        let (s, r) = api.test("api.chatwoot.contact_list", paged).await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
 /// The token of akadmin in `PNEX_LIVE_AUTHENTIK`; without it, skipped.
 #[tokio::test]
 #[serial]
