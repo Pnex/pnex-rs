@@ -12,6 +12,7 @@ use axum::response::IntoResponse;
 use axum::routing::{get, post};
 use loco_rs::testing::request::RequestConfigBuilder;
 use pnex_backend::app::App;
+use pnex_backend::services::connectors::ACCEPT_JSON;
 use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, Statement};
 use serde_json::{json, Value};
 use serial_test::serial;
@@ -1047,7 +1048,8 @@ async fn the_gitlab_of_the_catalogue_reaches_its_addresses() {
                 let sent: Value = serde_json::from_str(&body).unwrap_or_default();
                 (
                     code,
-                    axum::Json(json!([{"call": format!("{m} {}", uri.path()), "sent": sent}])),
+                    axum::Json(json!([{"call": format!("{m} {}", uri.path()), "sent": sent,
+                                       "accept": h.get("accept").and_then(|v| v.to_str().ok())}])),
                 )
             },
         );
@@ -1107,6 +1109,8 @@ async fn the_gitlab_of_the_catalogue_reaches_its_addresses() {
                 "{key}: {r}"
             );
             assert_eq!(r["rows"][0]["sent"], sent, "{key}");
+            // Some servers answer HTML to a call that does not ask for JSON.
+            assert_eq!(r["rows"][0]["accept"], json!(ACCEPT_JSON), "{key}");
         }
     })
     .await;
@@ -1886,6 +1890,59 @@ async fn the_qdrant_of_the_catalogue_plays_a_real_server() {
                 json!({"params": {"collection_name": "demo"}}),
             )
             .await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
+/// The API key in `PNEX_LIVE_MISP`; without it, skipped. MISP pages only in a body or in
+/// the path, and the pack declares no paged read: three checks (D1563).
+#[tokio::test]
+#[serial]
+async fn the_misp_of_the_catalogue_plays_a_real_server() {
+    let Ok(key) = std::env::var("PNEX_LIVE_MISP") else {
+        eprintln!("skipped: PNEX_LIVE_MISP holds what connectors/misp/seed.sh prints");
+        return;
+    };
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call("POST", "/api-services/misp", json!({"host": "127.0.0.1"}))
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point(&api, 18118, key).await;
+
+        // 1: the events of the seed, each once.
+        let (s, r) = api.test("api.misp.get_events", json!({})).await;
+        assert_eq!(s, 200, "{r}");
+        let rows = r["rows"].as_array().unwrap_or_else(|| panic!("{r}"));
+        let mut got: Vec<&str> = rows.iter().map(|e| e["id"].as_str().unwrap()).collect();
+        let count = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(count >= 12 && got.len() == count, "{r}");
+
+        // 3: a write is read back.
+        let info = format!("pnex-check-{}", std::process::id());
+        let made = json!({"params": {"body": {"info": info, "distribution": 0}}, "confirm": true});
+        let (s, r) = api.test("api.misp.add_event", made).await;
+        assert_eq!((s, &r["status"]), (200, &json!(200)), "{r}");
+        let one = json!({"params": {"event_id": r["rows"][0]["Event"]["id"]}});
+        let (_, back) = api.test("api.misp.get_event_by_id", one).await;
+        assert_eq!(back["rows"][0]["Event"]["info"], json!(info), "{back}");
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point(&api, 18118, "wrong".into()).await;
+        let (s, r) = api.test("api.misp.get_events", json!({})).await;
         assert_eq!(
             (s, &r["error"]),
             (422, &json!("connector-rest-denied")),

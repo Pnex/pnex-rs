@@ -261,6 +261,8 @@ jobs:
           echo "PNEX_LIVE_CHATWOOT=$(bash connectors/chatwoot/seed.sh | tail -1)" >> "$GITHUB_ENV"
           docker compose -f connectors/opensearch/compose.yaml up -d
           echo "PNEX_LIVE_OPENSEARCH=$(bash connectors/opensearch/seed.sh | tail -1)" >> "$GITHUB_ENV"
+          docker compose -f connectors/misp/compose.yaml up -d
+          echo "PNEX_LIVE_MISP=$(bash connectors/misp/seed.sh | tail -1)" >> "$GITHUB_ENV"
       - run: '"$NAMED_REQUESTS_BIN" _of_the_catalogue_plays_a_real_server'
         working-directory: crates/pnex-backend
       - name: Disk left

@@ -1017,7 +1017,7 @@ Mind Studio,activepieces,,,,,,,,,,,absent
 Mindee,activepieces n8n,,,,,,,,,,,absent
 mineskin.org,apis.guru,apis.guru,https://api.apis.guru/v2/specs/mineskin.org/1.0.0/openapi.yaml,1/1,9,8,0,body:form=1,bearer + query key,,,generated
 Miro,airbyte,,,,,,,,,,,absent
-MISP,n8n,official,https://raw.githubusercontent.com/MISP/MISP/2.5/app/webroot/doc/openapi.yaml,1/1,166,166,0,,header key,,ghcr.io/misp/misp-docker/misp-core,generated
+MISP,n8n,official,https://raw.githubusercontent.com/MISP/MISP/2.5/app/webroot/doc/openapi.yaml,1/1,166,166,0,,header key,,ghcr.io/misp/misp-docker/misp-core,verified
 Missive,activepieces airbyte,,,,,,,,,,,absent
 mist.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/mist.com/0.36.1/openapi.yaml,1/1,775,775,12,,,,,generated
 Mistral Ai,activepieces n8n,,,,,,,,,,,absent

@@ -751,7 +751,8 @@ impl RestTarget {
             })
             .connect_timeout(CONNECT_TIMEOUT)
             .timeout(REST_TIMEOUT)
-            .user_agent("pnex-connector");
+            .user_agent("pnex-connector")
+            .default_headers(json_first());
         client = match &t.proxy {
             DirectProxy::None => client.no_proxy(),
             DirectProxy::Custom { url, username, .. } => {
@@ -817,6 +818,7 @@ impl RestTarget {
             .connect_timeout(CONNECT_TIMEOUT)
             .timeout(REST_TIMEOUT)
             .user_agent("pnex-connector")
+            .default_headers(json_first())
             .build()
             .map_err(|_| err_codes::CONNECTOR_UNREACHABLE)?;
         Ok(Self {
@@ -1312,4 +1314,18 @@ mod tests {
             assert!(RestTarget::direct(&behind, None, None).is_err(), "{url}");
         }
     }
+}
+
+/// What a REST connector asks for: JSON first, since PNeX reads only JSON, and any type
+/// after it, so a server strict on its own media type still answers. Some servers answer
+/// HTML or a redirect to a call that does not ask for JSON.
+pub const ACCEPT_JSON: &str = "application/json, */*;q=0.5";
+
+fn json_first() -> reqwest::header::HeaderMap {
+    let mut h = reqwest::header::HeaderMap::new();
+    h.insert(
+        reqwest::header::ACCEPT,
+        reqwest::header::HeaderValue::from_static(ACCEPT_JSON),
+    );
+    h
 }
