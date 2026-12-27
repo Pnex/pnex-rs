@@ -540,9 +540,9 @@ Constat : `../journal/ui-information-architecture-2026-12-27.md`. Un objet est b
 - Chaque ligne du panneau doit ouvrir la chose citée à sa place (D223).
 - Le panneau doit montrer seulement ce que l'utilisateur peut lire. Une ligne cachée ne se compte pas.
 - Un seul service backend doit calculer les références. Il étend `services/ontology/type_plan.rs`, qui le fait déjà pour un type.
-- Le panneau doit remplacer les cinq formes locales : Secrets, environnements d'agents, Requêtes nommées, rétroliens des Pages, `TypePlan`.
+- Choix de Shan (2026-12-27) : les vues locales qui montrent déjà ce qui utilise une chose restent. Ce sont la colonne « Utilisé par » des Secrets, le lignage d'une Table (D574), l'onglet Liens et le graphe d'un objet, les environnements d'agents, les Requêtes nommées, les rétroliens des Pages et `TypePlan`. Le panneau va seulement sur les fiches qui n'en ont pas.
 
-État : livré pour « Appareils et agents ».
+État : livré pour les appareils, les agents, les fonctions et les flows.
 
 - Routes : `GET /api/v1/devices/{id}/references` (`devices_references_list`, droit `devices:read`) `GET /api/v1/agents/{id}/references` (`agents_references_list`, droit `agents:read`) `GET /api/v1/functions/{id}/references` (`functions_references_list`, droit `functions:read`) et `GET /api/v1/flows/{id}/references` (`flows_references_list`, droit `flows:read`). Réponse `Paginated<Reference>`.
 - Fiche d'un appareil : onglet « Références ». Éditeur d'un agent, d'une fonction ou d'un flow : bouton « Références », qui ouvre le tiroir de droite.
@@ -769,7 +769,6 @@ Dioxus 0.8.0-alpha.4 panique quand un `if` disparaît dans le même rendu où de
 - Captures de la documentation et du site à refaire.
 - Choix de Shan : une caméra-appareil apparaîtrait aussi comme source dans « Flux », et « Caméras » garderait seulement la configuration du matériel (lié à D223).
 - Panic de placement Dioxus (§9) : quand une version de Dioxus contient la PR #6201, retirez le `div` `contents` de `ListLayout`, puis relancez la suite e2e. Le panic vu à l'ouverture d'un flow sur dev.pnex.io n'est pas tracé : vérifiez-le après cette montée de version.
-- D1565 : donner l'onglet « Références » aux autres fiches (objet, Table, secret), puis y remplacer les cinq formes locales. `type_plan` cherche les clés d'un type dans les documents de l'org. Il ne sait pas citer un appareil, une Table ni un objet : chaque genre a sa fonction dans `services/references.rs`.
 - D1565 : un appareil renommé n'est plus cité par les documents qui gardent son ancien identifiant. Le panneau ne les montre pas.
 - D1566 : Shan doit dire quel pack porte chaque page qui n'est pas du socle.
 - Noms proches dans le menu, à trancher par Shan : Sites et Sites web. Agents, Agents navigateur et Appareils et agents. Règles et Règles de détection. Modèles et Décisions de modèles. Scanner et Étiquettes QR mènent au même geste.

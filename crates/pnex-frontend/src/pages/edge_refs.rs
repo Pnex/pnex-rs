@@ -221,6 +221,24 @@ fn WifiTab(
             },
         )
         .with_td_class("font-medium text-gray-900"),
+        // The password lives in the vault (D110): the row only points at its secret.
+        Column::new(
+            t!("edgerefs-col-secret").to_string(),
+            |wifi: &WifiCredential| {
+                let name = wifi.password.as_ref().map(|p| p.name.clone());
+                rsx! {
+                    if let Some(name) = name {
+                        Link {
+                            to: crate::app::Route::Secrets {},
+                            class: "rounded-md bg-gray-100 px-2 py-0.5 font-mono text-xs text-gray-700 hover:bg-gray-200 break-all",
+                            {name}
+                        }
+                    } else {
+                        span { class: "text-sm text-gray-500", {t!("edgerefs-no-secret")} }
+                    }
+                }
+            },
+        ),
         Column::new(
             t!("edgerefs-col-created").to_string(),
             |wifi: &WifiCredential| {

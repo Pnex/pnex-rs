@@ -13,7 +13,7 @@ The Referentials page (Devices menu, titled Edge referentials) stores the Wi-Fi 
 ## What you can do
 
 - Two tabs: **Wi-Fi credentials** and **PNeX servers**.
-- **Add Wi-Fi credential**: SSID and password. The password can be typed (stored encrypted) or picked from an existing secret of the Secrets page.
+- **Add Wi-Fi credential**: SSID and password. The password can be typed (stored encrypted) or picked from an existing secret of the Secrets page. The **Secret** column names the secret that holds the password and opens the Secrets page; a row without a password shows "No password".
 - **Add PNeX server**: the host the boards will connect to. **Detect PNeX servers on the LAN** scans your local network (optional LAN prefix, empty = auto) and lets you **Register** a server it finds.
 - **Edit** or **Delete** an entry from its row.
 - The same entries appear as pickers in the Wi-Fi step of the Register wizard on Devices & agents, where you can also add one on the fly.

@@ -985,6 +985,8 @@ Une ligne du coffre porte aujourd'hui une seule chaîne. Une clé SSH protégée
 
 Un nom d'utilisateur n'est pas un secret. Il reste dans la config du consommateur (D110), donc aucun type « utilisateur et mot de passe » n'existe.
 
+Un SSID Wi-Fi n'est pas un secret non plus : aucun type `wifi` n'existe. Le SSID reste dans « Référentiels », et le mot de passe dans un secret `text`. La colonne « Secret » de l'onglet Wi-Fi nomme ce secret et ouvre la page Secrets (Shan, 2026-12-27).
+
 ```mermaid
 sequenceDiagram
   participant U as Formulaire
