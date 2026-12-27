@@ -670,11 +670,13 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                         on_navigate,
                     }
                 }
-                NavItem {
-                    to: Route::Mt5Terminals {},
-                    label: t!("nav-mt5-terminals"),
-                    active: matches!(route, Route::Mt5Terminals {} | Route::Mt5TerminalDetail { .. }),
-                    on_navigate,
+                if crate::state::access::can("metatrader:read") {
+                    NavItem {
+                        to: Route::Mt5Terminals {},
+                        label: t!("nav-mt5-terminals"),
+                        active: matches!(route, Route::Mt5Terminals {} | Route::Mt5TerminalDetail { .. }),
+                        on_navigate,
+                    }
                 }
                 if crate::state::access::can("outposts:read") {
                     NavItem {
