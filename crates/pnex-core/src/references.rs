@@ -35,6 +35,8 @@ pub enum ReferenceKind {
     Skill,
     Prompt,
     Agent,
+    Device,
+    Function,
 }
 
 /// One thing at the other end of a reference.
@@ -71,6 +73,50 @@ pub fn cites_number(value: &Value, key: &str, id: i64) -> bool {
         Value::Array(items) => items.iter().any(|v| cites_number(v, key, id)),
         _ => false,
     }
+}
+
+/// Every string held under the key `key`, at any depth, trimmed and without duplicates.
+pub fn strings_under(value: &Value, key: &str) -> Vec<String> {
+    fn walk(v: &Value, key: &str, out: &mut Vec<String>) {
+        match v {
+            Value::Object(map) => map.iter().for_each(|(k, v)| {
+                match v
+                    .as_str()
+                    .map(str::trim)
+                    .filter(|s| k == key && !s.is_empty())
+                {
+                    Some(s) if !out.iter().any(|o| o == s) => out.push(s.to_string()),
+                    _ => walk(v, key, out),
+                }
+            }),
+            Value::Array(items) => items.iter().for_each(|v| walk(v, key, out)),
+            _ => {}
+        }
+    }
+    let mut out = Vec::new();
+    walk(value, key, &mut out);
+    out
+}
+
+/// Every number held under the key `key`, at any depth, without duplicates.
+pub fn numbers_under(value: &Value, key: &str) -> Vec<i64> {
+    fn walk(v: &Value, key: &str, out: &mut Vec<i64>) {
+        match v {
+            Value::Object(map) => map.iter().for_each(|(k, v)| match v.as_i64() {
+                Some(n) if k == key => {
+                    if !out.contains(&n) {
+                        out.push(n)
+                    }
+                }
+                _ => walk(v, key, out),
+            }),
+            Value::Array(items) => items.iter().for_each(|v| walk(v, key, out)),
+            _ => {}
+        }
+    }
+    let mut out = Vec::new();
+    walk(value, key, &mut out);
+    out
 }
 
 #[cfg(test)]

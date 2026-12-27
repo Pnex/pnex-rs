@@ -246,6 +246,7 @@ pub const EXPOSED: &[&str] = &[
     "flows_usage",
     "flows_versions_get",
     "flows_versions_list",
+    "flows_references_list",
     "fluid_mixtures_create",
     "fluid_mixtures_get",
     "fluid_mixtures_list",

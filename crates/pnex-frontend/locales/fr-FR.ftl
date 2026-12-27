@@ -10436,3 +10436,5 @@ refs-kind-llm-provider = Fournisseur LLM
 refs-kind-skill = Compétence
 refs-kind-prompt = Prompt
 refs-kind-agent = Agent
+refs-kind-device = Appareil
+refs-kind-function = Fonction

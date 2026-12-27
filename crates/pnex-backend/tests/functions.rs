@@ -11,7 +11,7 @@ mod common;
 
 use loco_rs::testing::request::{RequestConfig, RequestConfigBuilder};
 use pnex_backend::app::App;
-use sea_orm::ActiveModelTrait;
+use sea_orm::{ActiveModelTrait, ConnectionTrait};
 use serde_json::json;
 use serial_test::serial;
 
@@ -485,6 +485,36 @@ async fn delete_409_if_a_deployed_flow_references_it() {
         assert_eq!(refs["results"][0]["kind"], "flow", "{refs}");
         assert_eq!(refs["results"][0]["name"], "flow ref", "{refs}");
         assert_eq!(refs["results"][0]["direction"], "used_by", "{refs}");
+        // And the flow's References list the function it runs and a dashboard that cites it.
+        ctx.db
+            .execute_unprepared(&format!(
+                "WITH d AS (INSERT INTO dashboards (org_id, name, current_version_number) VALUES ({org}, 'Ops', 1) RETURNING id) \
+                 INSERT INTO dashboard_versions (dashboard_id, version_number, source_ref, layout) SELECT id, 1, 'test', \
+                   '{{\"widgets\":[{{\"source\":{{\"flow_id\":{}}}}}]}}' FROM d",
+                flow.id
+            ))
+            .await
+            .expect("dashboard");
+        let refs = server
+            .get(&format!("/api/v1/flows/{}/references", flow.id))
+            .add_header("Authorization", bearer(&env.alice))
+            .add_header("X-Org-Id", org.to_string())
+            .await
+            .json::<serde_json::Value>();
+        let lines: Vec<String> = refs["results"]
+            .as_array()
+            .expect("results")
+            .iter()
+            .map(|r| format!("{} {} {}", r["direction"], r["kind"], r["name"]))
+            .collect();
+        assert_eq!(
+            lines,
+            vec![
+                r#""uses" "function" "protegee""#.to_string(),
+                r#""used_by" "dashboard" "Ops""#.to_string()
+            ],
+            "{refs}"
+        );
 
         // Delete: 409 function-in-use, the referencing flows in `args.flows`.
         let resp = server

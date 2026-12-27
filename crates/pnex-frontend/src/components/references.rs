@@ -26,6 +26,8 @@ fn kind_label(kind: ReferenceKind) -> String {
         ReferenceKind::Skill => t!("refs-kind-skill"),
         ReferenceKind::Prompt => t!("refs-kind-prompt"),
         ReferenceKind::Agent => t!("refs-kind-agent"),
+        ReferenceKind::Device => t!("refs-kind-device"),
+        ReferenceKind::Function => t!("refs-kind-function"),
     }
     .to_string()
 }
@@ -53,6 +55,8 @@ fn route(r: &Reference) -> Route {
         ReferenceKind::Skill => Route::Skills { id },
         ReferenceKind::Prompt => Route::Prompts { id },
         ReferenceKind::Agent => Route::HostedAgents {},
+        ReferenceKind::Device => Route::Devices {},
+        ReferenceKind::Function => Route::Functions { id },
     }
 }
 

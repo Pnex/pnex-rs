@@ -150,6 +150,7 @@ pub fn FlowEditor(
     let runtime_busy = use_signal(|| false);
     // --- Versions drawer ---
     let mut versions_open = use_signal(|| false);
+    let mut references_open = use_signal(|| false);
     // Debug drawer (same dev/debug guard as the button).
     let mut debug_open = use_signal(|| false);
     // Wire to cut (from, port, to) — confirmation on demand.
@@ -410,6 +411,15 @@ pub fn FlowEditor(
                     icons::History { class: "h-4 w-4 sm:mr-1" }
                     span { class: "hidden sm:inline", {t!("flows-versions")} }
                 }
+                button {
+                    class: BTN_SECONDARY_SM,
+                    title: t!("refs-title"),
+                    aria_label: t!("refs-title"),
+                    aria_pressed: references_open(),
+                    onclick: move |_| references_open.set(!references_open()),
+                    icons::Link { class: "h-4 w-4 sm:mr-1" }
+                    span { class: "hidden sm:inline", {t!("refs-title")} }
+                }
                 // D42 labels of the flow (same editor as every resource).
                 crate::components::labels_editor::LabelsButton {
                     kind: pnex_core::resources::KIND_FLOW.to_string(),
@@ -526,6 +536,16 @@ pub fn FlowEditor(
         // ─── Debug drawer (mounted only if open: the poll dies with it) ───
         if debug_open() {
             debug::DebugDrawer { flow_id, on_close: move |_| debug_open.set(false) }
+        }
+
+        if references_open() {
+            crate::components::side_drawer::SideDrawer {
+                title: t!("refs-title").to_string(),
+                on_close: move |_| references_open.set(false),
+                div { class: "p-4",
+                    crate::components::references::ReferencesPanel { path: format!("/api/v1/flows/{flow_id}/references") }
+                }
+            }
         }
 
         // ─── Versions drawer ───

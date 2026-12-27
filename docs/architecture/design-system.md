@@ -544,11 +544,12 @@ Constat : `../journal/ui-information-architecture-2026-12-27.md`. Un objet est b
 
 État : livré pour « Appareils et agents ».
 
-- Routes : `GET /api/v1/devices/{id}/references` (`devices_references_list`, droit `devices:read`) `GET /api/v1/agents/{id}/references` (`agents_references_list`, droit `agents:read`) et `GET /api/v1/functions/{id}/references` (`functions_references_list`, droit `functions:read`). Réponse `Paginated<Reference>`.
-- Fiche d'un appareil : onglet « Références ». Éditeur d'un agent ou d'une fonction : bouton « Références », qui ouvre le tiroir de droite.
+- Routes : `GET /api/v1/devices/{id}/references` (`devices_references_list`, droit `devices:read`) `GET /api/v1/agents/{id}/references` (`agents_references_list`, droit `agents:read`) `GET /api/v1/functions/{id}/references` (`functions_references_list`, droit `functions:read`) et `GET /api/v1/flows/{id}/references` (`flows_references_list`, droit `flows:read`). Réponse `Paginated<Reference>`.
+- Fiche d'un appareil : onglet « Références ». Éditeur d'un agent, d'une fonction ou d'un flow : bouton « Références », qui ouvre le tiroir de droite.
 - Type commun : `pnex_core::references` (`Reference`, `ReferenceKind`, `ReferenceDirection`). Composant commun : `components/references.rs` (`ReferencesPanel`).
 - Service : `services/references.rs` (`of_device`, `of_agent`). Un flow, un tableau de bord, une règle ou un calque d'annotations cite un appareil par la clé `device_id` de son JSON. Un flow cite un agent par la clé `agent_id` (`cites`) et une fonction par le nombre de la clé `function_id` (`cites_number`). Ces fonctions lisent seulement leur clé. Seule la version déployée ou publiée compte.
 - Un agent utilise son environnement, son fournisseur LLM, ses compétences, ses prompts et son agent validateur. Il est utilisé par les flows déployés qui le lancent et par les agents dont il est le validateur.
+- Un flow utilise les appareils, les fonctions et les agents que nomme sa dernière version enregistrée, et son appareil rattaché. Il est utilisé par les tableaux de bord dont la mise en page le cite par `flow_id` (`strings_under`, `numbers_under`).
 - Chaque genre demande son droit de lecture (`flows:read`, `dashboards:read`, `rules:read`, `annotation-layers:read`, `pois:read`, `media:read`, `ontology:read`, `firmware-projects:read`, `environments:read`, `ai.providers:read`, `instructions:read`, `agents:read`). Un objet marqué ou hors des règles de visibilité du lecteur n'apparaît pas.
 
 ```mermaid
@@ -768,7 +769,7 @@ Dioxus 0.8.0-alpha.4 panique quand un `if` disparaît dans le même rendu où de
 - Captures de la documentation et du site à refaire.
 - Choix de Shan : une caméra-appareil apparaîtrait aussi comme source dans « Flux », et « Caméras » garderait seulement la configuration du matériel (lié à D223).
 - Panic de placement Dioxus (§9) : quand une version de Dioxus contient la PR #6201, retirez le `div` `contents` de `ListLayout`, puis relancez la suite e2e. Le panic vu à l'ouverture d'un flow sur dev.pnex.io n'est pas tracé : vérifiez-le après cette montée de version.
-- D1565 : donner l'onglet « Références » aux autres fiches (objet, Table, flow, secret), puis y remplacer les cinq formes locales. `type_plan` cherche les clés d'un type dans les documents de l'org. Il ne sait pas citer un appareil, une Table ni un objet : chaque genre a sa fonction dans `services/references.rs`.
+- D1565 : donner l'onglet « Références » aux autres fiches (objet, Table, secret), puis y remplacer les cinq formes locales. `type_plan` cherche les clés d'un type dans les documents de l'org. Il ne sait pas citer un appareil, une Table ni un objet : chaque genre a sa fonction dans `services/references.rs`.
 - D1565 : un appareil renommé n'est plus cité par les documents qui gardent son ancien identifiant. Le panneau ne les montre pas.
 - D1566 : Shan doit dire quel pack porte chaque page qui n'est pas du socle.
 - Noms proches dans le menu, à trancher par Shan : Sites et Sites web. Agents, Agents navigateur et Appareils et agents. Règles et Règles de détection. Modèles et Décisions de modèles. Scanner et Étiquettes QR mènent au même geste.

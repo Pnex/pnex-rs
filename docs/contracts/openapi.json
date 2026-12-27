@@ -37185,7 +37185,9 @@
           "llm_provider",
           "skill",
           "prompt",
-          "agent"
+          "agent",
+          "device",
+          "function"
         ],
         "type": "string"
       },
@@ -78185,6 +78187,104 @@
         "tags": [
           "flows"
         ]
+      }
+    },
+    "/api/v1/flows/{id}/references": {
+      "get": {
+        "description": "What the last saved version of the flow uses (devices, functions, agents, and its attached device) and what uses it (dashboards whose layout cites it by `flow_id`), uses first, then by kind and name, paginated (`limit`/`offset`). A kind the caller may not read is left out. Any member who reads flows.",
+        "operationId": "flows_references_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Flow id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_Reference"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `flows:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Flow not found in this organisation"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the references of a flow",
+        "tags": [
+          "flows"
+        ],
+        "x-pnex-as-of": "current_only"
       }
     },
     "/api/v1/flows/{id}/restart": {

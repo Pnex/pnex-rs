@@ -44,6 +44,7 @@ mod crud;
 mod dto;
 mod error;
 mod lifecycle;
+mod references;
 mod run_now;
 
 // Private globs: bring every submodule's visible items into this module's
@@ -54,6 +55,7 @@ use crud::*;
 use dto::*;
 use error::*;
 use lifecycle::*;
+use references::*;
 use run_now::*;
 
 // Disambiguate our `delete` handler from `loco_rs::prelude::delete`
@@ -82,6 +84,7 @@ pub fn routes() -> Routes {
         .add("/{id}/node-status", get(node_status))
         .add("/{id}/llm-usage", get(llm_usage))
         .add("/{id}/usage", get(usage))
+        .add("/{id}/references", get(references))
         .add("/{id}/stop", post(stop))
         .add("/{id}/start", post(start))
         .add("/{id}/restart", post(restart))
@@ -106,6 +109,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         node_status,
         llm_usage,
         usage,
+        references,
         stop,
         start,
         restart,

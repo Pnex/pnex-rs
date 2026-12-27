@@ -1024,6 +1024,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("flows_usage", Access::Org("flows:read")),
     ("flows_versions_get", Access::Org("flows:read")),
     ("flows_versions_list", Access::Org("flows:read")),
+    ("flows_references_list", Access::Org("flows:read")),
     ("fluid_mixtures_create", Access::Org("fluid-mixtures:write")),
     (
         "fluid_mixtures_delete",

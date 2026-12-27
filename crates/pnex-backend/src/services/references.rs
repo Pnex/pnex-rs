@@ -1,7 +1,9 @@
 //! References of a thing (design-system.md D1565): what it uses and what uses it, each
 //! kind shown only to who may read it.
 
-use pnex_core::references::{cites, cites_number, Reference, ReferenceDirection, ReferenceKind};
+use pnex_core::references::{
+    cites, cites_number, numbers_under, strings_under, Reference, ReferenceDirection, ReferenceKind,
+};
 use sea_orm::{ConnectionTrait, DatabaseBackend, DbErr, QueryResult, Statement};
 use serde_json::Value;
 
@@ -336,5 +338,86 @@ pub async fn of_function(
         }
     }
     out.sort();
+    Ok(out)
+}
+
+/// The references of a flow: the devices, functions and agents its last saved version
+/// names, and its attached device; then the dashboards whose layout cites it by `flow_id`.
+pub async fn of_flow(
+    db: &impl ConnectionTrait,
+    org: i64,
+    flow: &crate::models::_entities::flows::Model,
+    reader: &Reader<'_>,
+) -> Result<Vec<Reference>, DbErr> {
+    use ReferenceDirection::{UsedBy, Uses};
+    let graph: Value = db
+        .query_one_raw(stmt(
+            "SELECT graph FROM flow_versions WHERE flow_id = $1 \
+             ORDER BY version_number DESC LIMIT 1",
+            vec![flow.id.into()],
+        ))
+        .await?
+        .map(|r| r.try_get("", "graph"))
+        .transpose()?
+        .unwrap_or(Value::Null);
+    let mut out = Vec::new();
+    let mut add = async |direction, kind, permission: &str, sql: &str, ids: Vec<sea_orm::Value>| {
+        if !(reader.can)(permission) {
+            return Ok::<(), DbErr>(());
+        }
+        let values = [vec![org.into()], ids].concat();
+        for r in db.query_all_raw(stmt(sql, values)).await? {
+            out.push(reference(direction, kind, &r)?);
+        }
+        Ok(())
+    };
+    // The attached device and the devices its nodes name, by slug.
+    add(
+        Uses,
+        ReferenceKind::Device,
+        "devices:read",
+        "SELECT id::text AS id, device_id AS name FROM device_registries \
+         WHERE org_id = $1 AND (device_id = ANY($2) OR id = $3)",
+        vec![
+            strings_under(&graph, "device_id").into(),
+            flow.device_registry_id.into(),
+        ],
+    )
+    .await?;
+    add(
+        Uses,
+        ReferenceKind::Function,
+        "functions:read",
+        "SELECT id::text AS id, name FROM functions WHERE org_id = $1 AND id = ANY($2)",
+        vec![numbers_under(&graph, "function_id").into()],
+    )
+    .await?;
+    add(
+        Uses,
+        ReferenceKind::Agent,
+        "agents:read",
+        "SELECT id::text AS id, name FROM agents WHERE org_id = $1 AND id::text = ANY($2)",
+        vec![strings_under(&graph, "agent_id").into()],
+    )
+    .await?;
+    if (reader.can)("dashboards:read") {
+        for r in db
+            .query_all_raw(stmt(
+                "SELECT d.id::text AS id, d.name, v.layout AS doc \
+                 FROM dashboards d JOIN dashboard_versions v ON v.dashboard_id = d.id \
+                   AND v.version_number = d.current_version_number \
+                 WHERE d.org_id = $1 AND position('flow_id' in v.layout::text) > 0",
+                vec![org.into()],
+            ))
+            .await?
+        {
+            let doc: Value = r.try_get("", "doc")?;
+            if cites_number(&doc, "flow_id", flow.id) {
+                out.push(reference(UsedBy, ReferenceKind::Dashboard, &r)?);
+            }
+        }
+    }
+    out.sort();
+    out.dedup();
     Ok(out)
 }

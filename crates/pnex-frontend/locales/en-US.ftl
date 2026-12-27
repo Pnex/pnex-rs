@@ -10438,3 +10438,5 @@ refs-kind-llm-provider = LLM provider
 refs-kind-skill = Skill
 refs-kind-prompt = Prompt
 refs-kind-agent = Agent
+refs-kind-device = Device
+refs-kind-function = Function
