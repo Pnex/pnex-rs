@@ -55,6 +55,7 @@ mod catalogue;
 mod crud;
 mod dto;
 mod peripherals;
+mod references;
 mod token;
 
 // Private globs: bring every submodule's visible items into this module's
@@ -65,6 +66,7 @@ use catalogue::*;
 use crud::*;
 use dto::*;
 use peripherals::*;
+use references::*;
 use token::*;
 
 // Disambiguate our `delete` handler from `loco_rs::prelude::delete`
@@ -84,6 +86,7 @@ pub fn routes() -> Routes {
         .add("/{id}", get(detail).delete(delete))
         .add("/{id}/peripherals", put(update_peripherals))
         .add("/{id}/board", put(update_board))
+        .add("/{id}/references", get(references))
 }
 
 /// Routes of the global catalogue (shared /api/v1 prefix).
@@ -104,6 +107,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         delete,
         update_board,
         update_peripherals,
+        references,
         capabilities,
         predefined_list
     ))]

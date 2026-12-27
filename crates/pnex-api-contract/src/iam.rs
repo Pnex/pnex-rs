@@ -859,6 +859,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("devices_ota_status", Access::Org("devices:read")),
     ("devices_pinout", Access::Org("devices:read")),
     ("devices_pins", Access::Org("devices:read")),
+    ("devices_references_list", Access::Org("devices:read")),
     ("devices_update_board", Access::Org("devices:write")),
     ("devices_update_peripherals", Access::Org("devices:write")),
     ("docs_comments_create", Access::Org("docs:write")),

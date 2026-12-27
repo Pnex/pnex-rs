@@ -33,6 +33,13 @@ struct Rule {
 const INFRA_PAGES: &[&str] = &["system-", "admin-", "err-o2-", "toast-system-"];
 
 const RULES: &[Rule] = &[
+    // design-system.md D1565: what a thing uses and what uses it is its « Références ».
+    Rule {
+        scope: Scope::Fr,
+        term: "rétrolien",
+        use_instead: "références",
+        allowed_keys: &[],
+    },
     // hub.md D1514, D1520: a folder of manifests is a « kit », the repository of kits the « hub ».
     Rule {
         scope: Scope::Fr,

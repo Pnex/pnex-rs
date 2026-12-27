@@ -190,6 +190,7 @@ pub const EXPOSED: &[&str] = &[
     "devices_ota_status",
     "devices_pinout",
     "devices_pins",
+    "devices_references_list",
     "devices_update_board",
     "devices_update_peripherals",
     "docs_comments_create",

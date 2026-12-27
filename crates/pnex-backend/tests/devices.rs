@@ -897,3 +897,79 @@ async fn pinout_exposes_connected_flag() {
     })
     .await;
 }
+
+/// D1565: the references of a device name what cites its slug, and only that slug.
+#[tokio::test]
+#[serial]
+async fn references_list_what_cites_the_device() {
+    with_app(|server, env, ctx| async move {
+        use sea_orm::ConnectionTrait;
+        let alice_org = personal_org(&server, &env.alice).await;
+        let bob_org = personal_org(&server, &env.bob).await;
+        let created: serde_json::Value =
+            create_device(&server, &env.alice, alice_org, "esp-001", "temp_sensor")
+                .await
+                .json();
+        let device = created["id"].as_i64().expect("id");
+        // Two deployed flows: one reads the device, the other a device whose slug contains it.
+        for (name, slug) in [("Heating", "esp-001"), ("Other", "esp-0010")] {
+            ctx.db
+                .execute_unprepared(&format!(
+                    "WITH f AS (INSERT INTO flows (name, org_id, status) VALUES ('{name}', {alice_org}, 'deployed') RETURNING id) \
+                     INSERT INTO flow_versions (flow_id, version_number, source_ref, graph) SELECT id, 1, 'test', \
+                       '{{\"nodes\":[{{\"config\":{{\"device_id\":\"{slug}\"}}}}]}}' FROM f"
+                ))
+                .await
+                .expect("flow");
+            // A CTE does not see the rows of its siblings: the deployed version is set after.
+            ctx.db
+                .execute_unprepared(&format!(
+                    "UPDATE flows SET deployed_version_id = v.id FROM flow_versions v \
+                     WHERE v.flow_id = flows.id AND flows.name = '{name}'"
+                ))
+                .await
+                .expect("flow");
+        }
+        ctx.db
+            .execute_unprepared(&format!(
+                "WITH d AS (INSERT INTO dashboards (org_id, name, current_version_number) VALUES ({alice_org}, 'Boiler room', 1) RETURNING id) \
+                 INSERT INTO dashboard_versions (dashboard_id, version_number, source_ref, layout) SELECT id, 1, 'test', \
+                   '{{\"widgets\":[{{\"source\":[{{\"device_id\":\"esp-001\"}}]}}]}}' FROM d"
+            ))
+            .await
+            .expect("dashboard");
+
+        let path = format!("/api/v1/devices/{device}/references?limit=100");
+        let res = server
+            .get(&path)
+            .add_header("Authorization", bearer(&env.alice))
+            .add_header("X-Org-Id", alice_org.to_string())
+            .await;
+        assert_eq!(res.status_code(), 200);
+        let body: serde_json::Value = res.json();
+        let seen: Vec<(String, String, String)> = body["results"]
+            .as_array()
+            .expect("results")
+            .iter()
+            .map(|r| {
+                let s = |k: &str| r[k].as_str().unwrap_or_default().to_string();
+                (s("direction"), s("kind"), s("name"))
+            })
+            .collect();
+        let has = |d: &str, k: &str, n: &str| seen.iter().any(|x| x == &(d.into(), k.into(), n.into()));
+        assert!(seen.iter().any(|(d, k, _)| d == "uses" && k == "catalog_model"), "{seen:?}");
+        assert!(has("used_by", "flow", "Heating"), "{seen:?}");
+        assert!(has("used_by", "dashboard", "Boiler room"), "{seen:?}");
+        assert!(!has("used_by", "flow", "Other"), "a longer slug is another device: {seen:?}");
+        assert_eq!(body["count"].as_i64(), Some(seen.len() as i64));
+
+        // Another org does not reach the device.
+        let res = server
+            .get(&path)
+            .add_header("Authorization", bearer(&env.bob))
+            .add_header("X-Org-Id", bob_org.to_string())
+            .await;
+        assert_eq!(res.status_code(), 404);
+    })
+    .await;
+}

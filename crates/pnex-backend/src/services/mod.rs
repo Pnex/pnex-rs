@@ -133,6 +133,7 @@ pub mod qr_tags;
 pub mod rate_limit;
 /// Shared inputs of the causal chain detector (cases.md D905).
 pub mod rca;
+pub mod references;
 pub mod regulator;
 /// Cross-cutting organization layer (D42): labels / containment / edges.
 pub mod resources;

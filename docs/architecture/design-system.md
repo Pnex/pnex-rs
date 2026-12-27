@@ -248,6 +248,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Événement commercial avec un coût, où l'on rencontre des prospects (Q-AG1) | Salon | Trade show | — |
 | Liste des pièces d'un modèle d'appareil, bornée par série, date et variante (parts-docs.md D960) | Nomenclature | Parts list | pas « BOM » ni « bill of materials » |
 | Écriture d'une pièce chez un fabricant ou un distributeur, gardée normalisée (D961) | Référence de pièce | Part reference | pas le numéro interne de l'org (« Référence interne ») |
+| Ce qu'une chose utilise et ce qui l'utilise, dans un onglet de sa fiche (D1565) | Références | References | pas « rétroliens » ni « dépendances » ; « Référence de pièce » est autre chose |
 | Dossier de manifestes YAML qu'une autre org installe (hub.md D1514) | Kit | Kit | pas « modèle de kit », « template » ni « paquet » |
 | Dépôt Git des kits, réglé par la plateforme (hub.md D1520) | Hub des kits | Hub of kits | pas « marketplace » ni « boutique » |
 | Nom du produit (audit 2026-12-08, A7) | PNeX | PNeX | pas « PneX », « PNEX » ni « Pnex » en prose ; les identifiants gardent `pnex`, `PNEX_` |
@@ -540,6 +541,13 @@ Constat : `../journal/ui-information-architecture-2026-12-27.md`. Un objet est b
 - Un seul service backend doit calculer les références. Il étend `services/ontology/type_plan.rs`, qui le fait déjà pour un type.
 - Le panneau doit remplacer les cinq formes locales : Secrets, environnements d'agents, Requêtes nommées, rétroliens des Pages, `TypePlan`.
 
+État : livré pour « Appareils et agents ».
+
+- Route : `GET /api/v1/devices/{id}/references` (`devices_references_list`, droit `devices:read`), réponse `Paginated<Reference>`.
+- Type commun : `pnex_core::references` (`Reference`, `ReferenceKind`, `ReferenceDirection`). Composant commun : `components/references.rs` (`ReferencesPanel`).
+- Service : `services/references.rs`. Un flow, un tableau de bord, une règle ou un calque d'annotations cite un appareil par la clé `device_id` de son JSON (`names_device`). Seule la version déployée ou publiée compte.
+- Chaque genre demande son droit de lecture (`flows:read`, `dashboards:read`, `rules:read`, `annotation-layers:read`, `pois:read`, `media:read`, `ontology:read`, `firmware-projects:read`). Un objet marqué ou hors des règles de visibilité du lecteur n'apparaît pas.
+
 ```mermaid
 ---
 config:
@@ -757,7 +765,8 @@ Dioxus 0.8.0-alpha.4 panique quand un `if` disparaît dans le même rendu où de
 - Captures de la documentation et du site à refaire.
 - Choix de Shan : une caméra-appareil apparaîtrait aussi comme source dans « Flux », et « Caméras » garderait seulement la configuration du matériel (lié à D223).
 - Panic de placement Dioxus (§9) : quand une version de Dioxus contient la PR #6201, retirez le `div` `contents` de `ListLayout`, puis relancez la suite e2e. Le panic vu à l'ouverture d'un flow sur dev.pnex.io n'est pas tracé : vérifiez-le après cette montée de version.
-- D1565 : vérifier si `type_plan` peut citer autre chose qu'un type (clé d'appareil, nom de Table, id d'objet). Le terme « Références » va au lexique (§7) et dans `lexicon_guard.rs` à la livraison.
+- D1565 : donner l'onglet « Références » aux autres fiches (objet, Table, flow, fonction, secret), puis y remplacer les cinq formes locales. `type_plan` cherche les clés d'un type dans les documents de l'org. Il ne sait pas citer un appareil, une Table ni un objet : chaque genre a sa fonction dans `services/references.rs`.
+- D1565 : un appareil renommé n'est plus cité par les documents qui gardent son ancien identifiant. Le panneau ne les montre pas.
 - D1566 : Shan doit dire quel pack porte chaque page qui n'est pas du socle.
 - Noms proches dans le menu, à trancher par Shan : Sites et Sites web. Agents, Agents navigateur et Appareils et agents. Règles et Règles de détection. Modèles et Décisions de modèles. Scanner et Étiquettes QR mènent au même geste.
 - Choix de Shan : une liste empilée sur téléphone (un bloc par ligne) au lieu d'une table, si la règle 8 ne suffit pas sur un écran.

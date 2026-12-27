@@ -28,8 +28,8 @@ use crate::components::gerbe::Gerbe;
 use crate::components::icons;
 use crate::components::labels_editor::{use_row_labels, LabelChips};
 use crate::components::modal::Modal;
-use crate::components::ui::INPUT;
 use crate::components::ui::{BTN_PRIMARY, BTN_SECONDARY, BTN_SECONDARY_SM};
+use crate::components::ui::{INPUT, TAB, TAB_ACTIVE, TAB_BAR};
 use crate::flash;
 use crate::state::devices::OPEN_DEVICE;
 use crate::state::{org, toasts};
@@ -1402,6 +1402,7 @@ fn DeviceDetail(
 ) -> Element {
     let mut reload = use_signal(|| 0u32);
     let mut confirm_delete = use_signal(|| false);
+    let mut tab = use_signal(|| "overview");
 
     let detail = use_resource(move || async move {
         let _ = reload();
@@ -1480,83 +1481,105 @@ fn DeviceDetail(
                         crate::components::build_failure::BuildFailureNote { code, detail }
                     }
 
-                    // Board card — SVG pinout editor (generic, profile v2)
-                    // or outputs black box (predefined).
-                    div { class: "bg-white rounded-lg border border-line",
-                        if is_agent {
-                            crate::components::agent_panel::AgentPanel { device_pk, can_write }
-                        } else if device.predefined_device_name.starts_with("generic") {
-                            crate::components::board_pinout_editor::BoardPinoutEditor { device_pk, can_write }
-                        } else {
-                            div { class: "p-6",
-                                if !capabilities.is_empty() {
-                                    div { class: "mb-4",
-                                        h3 { class: "mb-3 text-sm font-semibold text-gray-500",
-                                            {t!("devices-capabilities")}
-                                        }
-                                        div { class: "flex flex-wrap gap-2",
-                                            for cap in capabilities {
-                                                span {
-                                                    key: "{cap.id}",
-                                                    class: "rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700",
-                                                    title: cap.mode.name(),
-                                                    {cap.name.clone()}
+                    div { class: TAB_BAR, role: "tablist",
+                        for (key, label) in [
+                            ("overview", t!("devices-tab-overview")),
+                            ("references", t!("devices-tab-references")),
+                        ]
+                        {
+                            button {
+                                key: "{key}",
+                                r#type: "button",
+                                role: "tab",
+                                "data-tab": "{key}",
+                                class: if tab() == key { TAB_ACTIVE } else { TAB },
+                                aria_selected: tab() == key,
+                                onclick: move |_| tab.set(key),
+                                "{label}"
+                            }
+                        }
+                    }
+                    if tab() == "references" {
+                        crate::components::references::ReferencesPanel { path: format!("/api/v1/devices/{device_pk}/references") }
+                    } else {
+                        // Board card — SVG pinout editor (generic, profile v2)
+                        // or outputs black box (predefined).
+                        div { class: "bg-white rounded-lg border border-line",
+                            if is_agent {
+                                crate::components::agent_panel::AgentPanel { device_pk, can_write }
+                            } else if device.predefined_device_name.starts_with("generic") {
+                                crate::components::board_pinout_editor::BoardPinoutEditor { device_pk, can_write }
+                            } else {
+                                div { class: "p-6",
+                                    if !capabilities.is_empty() {
+                                        div { class: "mb-4",
+                                            h3 { class: "mb-3 text-sm font-semibold text-gray-500",
+                                                {t!("devices-capabilities")}
+                                            }
+                                            div { class: "flex flex-wrap gap-2",
+                                                for cap in capabilities {
+                                                    span {
+                                                        key: "{cap.id}",
+                                                        class: "rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700",
+                                                        title: cap.mode.name(),
+                                                        {cap.name.clone()}
+                                                    }
                                                 }
                                             }
                                         }
                                     }
+                                    {black_box_outputs(device)}
                                 }
-                                {black_box_outputs(device)}
                             }
                         }
-                    }
 
-                    // Provisioning token card (read-only).
-                    if let Some(token_info) = token.as_ref().filter(|_| !is_agent) {
-                        SecretCard {
-                            title: t!("devices-token"),
-                            hint: t!("devices-token-hint"),
-                            value: token_info.token.clone(),
-                            active_badge: token_info.is_active.then(|| t!("devices-token-active")),
-                            created: token_info.created.as_deref().map(date_label),
-                            created_label: t!("devices-token-created"),
+                        // Provisioning token card (read-only).
+                        if let Some(token_info) = token.as_ref().filter(|_| !is_agent) {
+                            SecretCard {
+                                title: t!("devices-token"),
+                                hint: t!("devices-token-hint"),
+                                value: token_info.token.clone(),
+                                active_badge: token_info.is_active.then(|| t!("devices-token-active")),
+                                created: token_info.created.as_deref().map(date_label),
+                                created_label: t!("devices-token-created"),
+                            }
                         }
-                    }
 
-                    // Encryption key card (read-only).
-                    if let Some(enc_key) = token
-                        .as_ref()
-                        .filter(|_| !is_agent)
-                        .map(|t| t.encryption_key.clone())
-                    {
-                        SecretCard {
-                            title: t!("devices-encryption-key"),
-                            hint: t!("devices-enckey-hint"),
-                            value: enc_key,
-                            active_badge: None,
-                            created: None,
-                            created_label: String::new(),
+                        // Encryption key card (read-only).
+                        if let Some(enc_key) = token
+                            .as_ref()
+                            .filter(|_| !is_agent)
+                            .map(|t| t.encryption_key.clone())
+                        {
+                            SecretCard {
+                                title: t!("devices-encryption-key"),
+                                hint: t!("devices-enckey-hint"),
+                                value: enc_key,
+                                active_badge: None,
+                                created: None,
+                                created_label: String::new(),
+                            }
                         }
-                    }
 
-                    // Labels card — the single D42 label mechanism.
-                    div { class: "bg-white rounded-lg border border-line",
-                        div { class: "p-5 sm:p-6",
-                            {
-                                rsx! {
-                                    crate::components::labels_editor::LabelsEditor {
-                                        key: "{device_pk}",
-                                        kind: pnex_core::resources::KIND_DEVICE.to_string(),
-                                        id: device_pk.to_string(),
-                                        can_write,
-                                        on_changed: refresh,
+                        // Labels card — the single D42 label mechanism.
+                        div { class: "bg-white rounded-lg border border-line",
+                            div { class: "p-5 sm:p-6",
+                                {
+                                    rsx! {
+                                        crate::components::labels_editor::LabelsEditor {
+                                            key: "{device_pk}",
+                                            kind: pnex_core::resources::KIND_DEVICE.to_string(),
+                                            id: device_pk.to_string(),
+                                            can_write,
+                                            on_changed: refresh,
+                                        }
                                     }
                                 }
-                            }
-                            div { class: "mt-3",
-                                crate::components::ontology::object_link::ObjectPageLink {
-                                    kind: pnex_core::resources::KIND_DEVICE.to_string(),
-                                    native_id: device_pk.to_string(),
+                                div { class: "mt-3",
+                                    crate::components::ontology::object_link::ObjectPageLink {
+                                        kind: pnex_core::resources::KIND_DEVICE.to_string(),
+                                        native_id: device_pk.to_string(),
+                                    }
                                 }
                             }
                         }

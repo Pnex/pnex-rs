@@ -10399,3 +10399,21 @@ system-hub-token-set = A token is set.
 system-hub-public = Use the public hub
 system-hub-off = Turn the hub off
 system-hub-token-remove = Remove the token
+
+## References of a thing (design-system.md D1565)
+devices-tab-overview = Overview
+devices-tab-references = References
+refs-uses = Uses
+refs-uses-empty = This item uses nothing else.
+refs-used-by = Used by
+refs-used-by-empty = Nothing cites this item.
+refs-kind-catalog-model = Model
+refs-kind-board = Board
+refs-kind-firmware-project = Custom firmware
+refs-kind-flow = Flow
+refs-kind-dashboard = Dashboard
+refs-kind-rule = Rule
+refs-kind-annotation-layer = Annotation layer
+refs-kind-map-pin = Site
+refs-kind-stream = Stream
+refs-kind-object = Object

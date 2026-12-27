@@ -10397,3 +10397,21 @@ system-hub-token-set = Un jeton est enregistré.
 system-hub-public = Utiliser le hub public
 system-hub-off = Désactiver le hub
 system-hub-token-remove = Retirer le jeton
+
+## References of a thing (design-system.md D1565)
+devices-tab-overview = Aperçu
+devices-tab-references = Références
+refs-uses = Utilise
+refs-uses-empty = Cet élément n'utilise rien d'autre.
+refs-used-by = Utilisé par
+refs-used-by-empty = Rien ne cite cet élément.
+refs-kind-catalog-model = Modèle
+refs-kind-board = Carte
+refs-kind-firmware-project = Firmware custom
+refs-kind-flow = Flow
+refs-kind-dashboard = Tableau de bord
+refs-kind-rule = Règle
+refs-kind-annotation-layer = Calque d'annotations
+refs-kind-map-pin = Site
+refs-kind-stream = Flux
+refs-kind-object = Objet

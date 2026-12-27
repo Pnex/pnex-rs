@@ -217,6 +217,8 @@ pub mod pipeline;
 pub mod pipelines;
 /// Provenance, AI mark and review of a version (ontology.md D1066).
 pub mod provenance;
+/// References of a thing: what it uses, what uses it (design-system.md D1565).
+pub mod references;
 pub mod rules;
 /// Topic taxonomies (media.md D168): versioned topics, keyword
 /// classifier, `topic_classify` node config.
