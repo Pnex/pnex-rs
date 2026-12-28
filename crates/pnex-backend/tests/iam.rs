@@ -1236,3 +1236,320 @@ async fn point_in_time_keys() {
     )
     .await;
 }
+
+/// iam.md §17 (D1573–D1577): the directory of an org adds a person through a decision, the
+/// person joins at their sign-in, and leaves at once when the directory removes them. An
+/// owner is never removed by it, and a revoked token calls no more.
+#[tokio::test]
+#[serial]
+async fn the_directory_adds_and_removes_members() {
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    let alice = common::valid_token(
+        &base,
+        "00000000-0000-0000-0000-0000000000d1",
+        "alice",
+        "alice@example.com",
+    );
+    let bob = common::valid_token(
+        &base,
+        "00000000-0000-0000-0000-0000000000d2",
+        "bob",
+        "bob@example.com",
+    );
+    let carol = common::valid_token(
+        &base,
+        "00000000-0000-0000-0000-0000000000d3",
+        "carol",
+        "carol@example.com",
+    );
+    let config: RequestConfig = RequestConfigBuilder::new().build();
+    loco_rs::testing::request::request_with_config::<App, _, _>(
+        config,
+        move |server, _ctx| async move {
+            let org = server
+                .post("/api/v1/orgs")
+                .add_header("Authorization", bearer(&alice))
+                .json(&serde_json::json!({ "name": "Directory D1573" }))
+                .await
+                .json::<Value>()["id"]
+                .as_i64()
+                .unwrap();
+            common::join_org(&server, &alice, &bob, org, "bob@example.com", "member").await;
+            let (s, _) = call(
+                &server,
+                "POST",
+                "/api/v1/iam/directory/token",
+                &bob,
+                org,
+                None,
+            )
+            .await;
+            assert_eq!(s, 403, "a member issues no token");
+            let (s, t) = call(
+                &server,
+                "POST",
+                "/api/v1/iam/directory/token",
+                &alice,
+                org,
+                None,
+            )
+            .await;
+            assert_eq!(s, 201, "{t}");
+            let token = t["token"].as_str().unwrap().to_string();
+            assert!(token.starts_with("pnex_scim_"));
+            let (_, state) = call(&server, "GET", "/api/v1/iam/directory", &alice, org, None).await;
+            assert_eq!(
+                (state["enabled"].as_bool(), state["automatic"].as_bool()),
+                (Some(true), Some(false))
+            );
+
+            let scim = |method: &'static str, path: String, token: String, body: Option<Value>| {
+                let server = &server;
+                async move {
+                    let req = match method {
+                        "GET" => server.get(&path),
+                        "POST" => server.post(&path),
+                        "PATCH" => server.patch(&path),
+                        "DELETE" => server.delete(&path),
+                        other => panic!("{other}"),
+                    }
+                    .add_header("Authorization", format!("Bearer {token}"));
+                    let res = match body {
+                        Some(b) => req.json(&b).await,
+                        None => req.await,
+                    };
+                    (
+                        res.status_code().as_u16(),
+                        serde_json::from_str::<Value>(&res.text()).unwrap_or(Value::Null),
+                    )
+                }
+            };
+            let (s, e) = scim(
+                "GET",
+                "/scim/v2/Users".into(),
+                "pnex_scim_nope".into(),
+                None,
+            )
+            .await;
+            assert_eq!(
+                (s, e["schemas"][0].as_str()),
+                (401, Some("urn:ietf:params:scim:api:messages:2.0:Error"))
+            );
+            let (s, _) = scim("GET", "/scim/v2/Users".into(), alice.clone(), None).await;
+            assert_eq!(s, 401, "a person's token is not the directory");
+            let (s, e) = scim(
+                "GET",
+                "/scim/v2/Users?filter=emails%20co%20%22x%22".into(),
+                token.clone(),
+                None,
+            )
+            .await;
+            assert_eq!((s, e["scimType"].as_str()), (400, Some("invalidFilter")));
+            let (s, e) = scim(
+                "POST",
+                "/scim/v2/Users".into(),
+                token.clone(),
+                Some(serde_json::json!({"userName": "carol"})),
+            )
+            .await;
+            assert_eq!((s, e["scimType"].as_str()), (400, Some("invalidValue")));
+
+            let carol_body = serde_json::json!({
+                "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"],
+                "userName": "Carol@Example.com", "externalId": "c-1", "displayName": "Carol",
+                "active": true
+            });
+            let (s, u) = scim(
+                "POST",
+                "/scim/v2/Users".into(),
+                token.clone(),
+                Some(carol_body.clone()),
+            )
+            .await;
+            assert_eq!(
+                (s, u["userName"].as_str()),
+                (201, Some("carol@example.com")),
+                "{u}"
+            );
+            let id = u["id"].as_str().unwrap().to_string();
+            let (s, e) = scim(
+                "POST",
+                "/scim/v2/Users".into(),
+                token.clone(),
+                Some(carol_body),
+            )
+            .await;
+            assert_eq!((s, e["scimType"].as_str()), (409, Some("uniqueness")));
+            let (_, l) = scim(
+                "GET",
+                "/scim/v2/Users?filter=userName%20eq%20%22carol@example.com%22".into(),
+                token.clone(),
+                None,
+            )
+            .await;
+            assert_eq!(l["totalResults"], 1);
+
+            // Waiting for a decision, Carol does not enter.
+            let (s, _) = call(
+                &server,
+                "GET",
+                "/api/v1/iam/me/permissions",
+                &carol,
+                org,
+                None,
+            )
+            .await;
+            assert_eq!(s, 403, "not a member before the decision");
+            let (_, inbox) = call(
+                &server,
+                "GET",
+                "/api/v1/proposals?status=proposed",
+                &alice,
+                org,
+                None,
+            )
+            .await;
+            let p = inbox["results"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|p| p["kind"] == "member_add")
+                .unwrap_or_else(|| panic!("{inbox}"))
+                .clone();
+            assert_eq!(p["values"]["user_name"], "carol@example.com");
+            let decision = format!("/api/v1/proposals/{}/decision", p["id"].as_str().unwrap());
+            let (s, _) = call(
+                &server,
+                "POST",
+                &decision,
+                &bob,
+                org,
+                Some(serde_json::json!({"decision": "accept"})),
+            )
+            .await;
+            assert_eq!(s, 403, "a member does not decide who enters");
+            let (s, d) = call(
+                &server,
+                "POST",
+                &decision,
+                &alice,
+                org,
+                Some(serde_json::json!({"decision": "accept"})),
+            )
+            .await;
+            assert_eq!((s, d["status"].as_str()), (200, Some("accepted")), "{d}");
+            let (s, _) = call(
+                &server,
+                "GET",
+                "/api/v1/iam/me/permissions",
+                &carol,
+                org,
+                None,
+            )
+            .await;
+            assert_eq!(s, 200, "joins at the next call with the verified address");
+            let (_, me) = call(
+                &server,
+                "GET",
+                "/api/v1/iam/me/permissions",
+                &carol,
+                org,
+                None,
+            )
+            .await;
+            assert_eq!(me["role"], "viewer", "{me}");
+
+            // A removal applies at once.
+            let (s, u) = scim(
+                "PATCH",
+                format!("/scim/v2/Users/{id}"),
+                token.clone(),
+                Some(serde_json::json!({
+                    "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"],
+                    "Operations": [{"op": "Replace", "path": "active", "value": "False"}]
+                })),
+            )
+            .await;
+            assert_eq!((s, u["active"].as_bool()), (200, Some(false)), "{u}");
+            let (s, _) = call(
+                &server,
+                "GET",
+                "/api/v1/iam/me/permissions",
+                &carol,
+                org,
+                None,
+            )
+            .await;
+            assert_eq!(s, 403, "out at the next call");
+
+            // Automatic: no decision; an owner is never removed by the directory.
+            let (s, _) = call(
+                &server,
+                "PATCH",
+                "/api/v1/iam/directory",
+                &alice,
+                org,
+                Some(serde_json::json!({"automatic": true})),
+            )
+            .await;
+            assert_eq!(s, 200);
+            let (s, a) = scim(
+                "POST",
+                "/scim/v2/Users".into(),
+                token.clone(),
+                Some(serde_json::json!({"userName": "alice@example.com"})),
+            )
+            .await;
+            assert_eq!(s, 201, "{a}");
+            let (s, _) = call(
+                &server,
+                "GET",
+                "/api/v1/iam/me/permissions",
+                &alice,
+                org,
+                None,
+            )
+            .await;
+            assert_eq!(s, 200);
+            let (s, e) = scim(
+                "DELETE",
+                format!("/scim/v2/Users/{}", a["id"].as_str().unwrap()),
+                token.clone(),
+                None,
+            )
+            .await;
+            assert_eq!((s, e["scimType"].as_str()), (409, Some("mutability")));
+            let (s, _) = scim(
+                "DELETE",
+                format!("/scim/v2/Users/{id}"),
+                token.clone(),
+                None,
+            )
+            .await;
+            assert_eq!(s, 204);
+            let (s, _) = scim("GET", format!("/scim/v2/Users/{id}"), token.clone(), None).await;
+            assert_eq!(s, 404);
+
+            let (s, _) = call(
+                &server,
+                "DELETE",
+                "/api/v1/iam/directory/token",
+                &alice,
+                org,
+                None,
+            )
+            .await;
+            assert_eq!(s, 204);
+            let (s, _) = scim(
+                "GET",
+                "/scim/v2/ServiceProviderConfig".into(),
+                token.clone(),
+                None,
+            )
+            .await;
+            assert_eq!(s, 401, "a revoked token calls no more");
+        },
+    )
+    .await;
+}

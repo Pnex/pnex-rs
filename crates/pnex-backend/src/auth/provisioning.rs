@@ -49,6 +49,10 @@ pub async fn get_or_create_user(
     if claims.email_verified != Some(true) {
         return Ok(user);
     }
+    // The directory of an org granted this verified address (iam.md D1575).
+    if !user.is_service {
+        crate::services::directory::join_granted(db, user.id, &user.email).await?;
+    }
     ensure_platform_admin(db, user).await
 }
 

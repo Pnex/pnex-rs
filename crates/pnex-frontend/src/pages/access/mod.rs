@@ -8,6 +8,7 @@
 
 mod apps;
 mod assignments;
+mod directory;
 mod governance;
 mod grid;
 mod machine_approval;
@@ -33,6 +34,7 @@ enum Tab {
     Apps,
     VisibleObjects,
     Governance,
+    Directory,
 }
 
 /// Opens the create form of the active tab (bumped by the header button).
@@ -46,6 +48,7 @@ pub fn Access(tab: String) -> Element {
         "apps" => Tab::Apps,
         "governance" => Tab::Governance,
         "visible-objects" => Tab::VisibleObjects,
+        "directory" => Tab::Directory,
         _ => Tab::Roles,
     };
     let mut tab = use_signal(|| first);
@@ -68,6 +71,8 @@ pub fn Access(tab: String) -> Element {
         Tab::Apps => t!("access-new-app"),
         Tab::VisibleObjects => t!("access-vis-new"),
         Tab::Governance => t!("gov-new-marking"),
+        // Nothing to create: the directory has one token.
+        Tab::Directory => t!("access-tab-directory"),
     };
     let tabs = [
         (Tab::Roles, "access-tab-roles"),
@@ -77,6 +82,7 @@ pub fn Access(tab: String) -> Element {
         (Tab::Apps, "access-tab-apps"),
         (Tab::VisibleObjects, "access-tab-visible-objects"),
         (Tab::Governance, "access-tab-governance"),
+        (Tab::Directory, "access-tab-directory"),
     ];
 
     rsx! {
@@ -88,7 +94,7 @@ pub fn Access(tab: String) -> Element {
                 Tab::Governance => can_write_governance,
                 _ => can_write,
             },
-            add_label: Some(add_label.to_string()),
+            add_label: (tab() != Tab::Directory).then(|| add_label.to_string()),
             on_add: move |_| add.with_mut(|a| a.0 += 1),
             on_refresh: move |_| reload.with_mut(|r| *r += 1),
             tabs: rsx! {
@@ -141,6 +147,9 @@ pub fn Access(tab: String) -> Element {
                     Tab::VisibleObjects => rsx! {
                         visible_objects::VisibleObjectsTab { reload, add, can_write }
                     },
+                    Tab::Directory => rsx! {
+                        directory::DirectoryTab { reload, can_write }
+                    },
                     Tab::Governance => rsx! {},
                 }
             }
@@ -172,6 +181,9 @@ fn TabIcon(tab: Tab) -> Element {
         },
         Tab::Governance => rsx! {
             icons::Check { class }
+        },
+        Tab::Directory => rsx! {
+            icons::User { class }
         },
     }
 }

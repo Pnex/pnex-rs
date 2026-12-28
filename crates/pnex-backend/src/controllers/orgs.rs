@@ -665,7 +665,7 @@ async fn last_owner_guard(db: &sea_orm::DatabaseConnection, org_id: i64) -> Resu
 }
 
 /// Removes a membership with what is private to it in the org.
-async fn remove_membership(
+pub(crate) async fn remove_membership(
     db: &sea_orm::DatabaseConnection,
     target: organization_members::Model,
 ) -> Result<()> {

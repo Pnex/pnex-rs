@@ -276,6 +276,7 @@ mod m20261225_000291_kit_installs;
 mod m20261226_000292_tour_link_sealed;
 mod m20261226_000293_dataset_append_items;
 mod m20261226_000294_kit_install_binds;
+mod m20261228_000295_scim_directory;
 
 pub struct Migrator;
 
@@ -548,6 +549,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261226_000292_tour_link_sealed::Migration),
             Box::new(m20261226_000293_dataset_append_items::Migration),
             Box::new(m20261226_000294_kit_install_binds::Migration),
+            Box::new(m20261228_000295_scim_directory::Migration),
         ]
     }
 }

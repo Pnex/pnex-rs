@@ -99,6 +99,7 @@ pub mod row_policies;
 pub mod rules;
 pub mod runners;
 pub mod scenarios;
+pub mod scim;
 /// Org secrets vault (D110–D118).
 pub mod secrets;
 /// Site navigation rules, test runs and their journal (agents.md D323–D326).

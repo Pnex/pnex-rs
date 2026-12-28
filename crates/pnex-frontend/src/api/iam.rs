@@ -386,3 +386,45 @@ pub async fn delete_row_policy(type_key: &str) -> Result<(), ApiError> {
 pub async fn row_policy_reach(user_id: i64) -> Result<Vec<RowPolicyReach>, ApiError> {
     client::request_all(&format!("/api/v1/iam/row-policies/members/{user_id}")).await
 }
+
+/// The directory of the org (iam.md §17).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct DirectoryState {
+    pub enabled: bool,
+    pub automatic: bool,
+    pub token_at: Option<String>,
+    pub users: i64,
+    pub proposed: i64,
+}
+
+/// `GET /api/v1/iam/directory`.
+pub async fn directory() -> Result<DirectoryState, ApiError> {
+    client::request(reqwest::Method::GET, "/api/v1/iam/directory", None).await
+}
+
+/// `PATCH /api/v1/iam/directory`: additions without a decision, or not.
+pub async fn set_directory_automatic(automatic: bool) -> Result<DirectoryState, ApiError> {
+    client::request(
+        reqwest::Method::PATCH,
+        "/api/v1/iam/directory",
+        Some(json!({ "automatic": automatic })),
+    )
+    .await
+}
+
+#[derive(Deserialize)]
+struct DirectoryToken {
+    token: String,
+}
+
+/// `POST /api/v1/iam/directory/token`: the only time the token is shown.
+pub async fn issue_directory_token() -> Result<String, ApiError> {
+    let t: DirectoryToken =
+        client::request(reqwest::Method::POST, "/api/v1/iam/directory/token", None).await?;
+    Ok(t.token)
+}
+
+/// `DELETE /api/v1/iam/directory/token`.
+pub async fn revoke_directory_token() -> Result<(), ApiError> {
+    delete("/api/v1/iam/directory/token").await
+}

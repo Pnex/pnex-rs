@@ -371,6 +371,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Droit d'un membre à lire des données marquées, pour une finalité, jusqu'à une échéance (D799) | Habilitation | Clearance | pas « autorisation » (= permission d'un rôle), pas « accréditation » |
 | Raison déclarée d'une habilitation, gardée au journal avec chaque lecture (D799) | Finalité | Purpose | pas « motif » (= justification d'une déclassification) |
 | Ce qui dit qui a fait quoi dans une org, réuni depuis ses flux d'audit (governance.md D1578) | Piste d'audit | Audit trail | pas « journal d'audit » (le journal est celui de la gouvernance), pas « audit log » |
+| Liste des personnes et des groupes d'une entreprise, qui ajoute et retire les membres d'une org par SCIM (iam.md D1573) | Annuaire | Directory | pas « répertoire », pas « LDAP » |
 | Retrait justifié d'un marquage (D802) | Déclassifier | Declassify | pas « démarquer », pas « retirer le marquage » |
 | Description d'un événement suspect, au format Sigma (detection-rules.md D1455) | Règle de détection | Detection rule | pas « règle » seul (= D829), pas « alerte », pas « signature » |
 | Règle de détection qui relie d'autres règles de détection dans le temps (detection-rules.md D1463) | Enchaînement | Chain | pas « corrélation », pas « chaîne d'exécutions » (= D716) |

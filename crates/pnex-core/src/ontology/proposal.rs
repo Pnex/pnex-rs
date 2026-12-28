@@ -87,10 +87,14 @@ pub enum ProposalKind {
     /// step of the scenario, `values` hold `node` (`object_upsert` or `link_upsert`) and the
     /// node's `request`. The scenario replays it; only its merge writes it.
     FlowWrite,
+    /// A person the directory of the org adds (iam.md D1575): `target_id` is the directory
+    /// user, `values` hold `directory_user`, `user_name` and `display_name`. Accepted by a person with
+    /// `orgs.members:write`, never by an org rule.
+    MemberAdd,
 }
 
 impl ProposalKind {
-    pub const ALL: [Self; 20] = [
+    pub const ALL: [Self; 21] = [
         Self::ObjectCreate,
         Self::ObjectUpdate,
         Self::LinkCreate,
@@ -111,6 +115,7 @@ impl ProposalKind {
         Self::ScenarioMerge,
         Self::BranchChange,
         Self::FlowWrite,
+        Self::MemberAdd,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -135,6 +140,7 @@ impl ProposalKind {
             Self::ScenarioMerge => "scenario_merge",
             Self::BranchChange => "branch_change",
             Self::FlowWrite => "flow_write",
+            Self::MemberAdd => "member_add",
         }
     }
 
@@ -561,6 +567,8 @@ pub fn slot(p: &ProposalInput) -> Option<String> {
             format!("{}|{}", kind.as_str(), id(&p.target_id))
         }
         ProposalKind::ManifestApply => format!("{}|{}", kind.as_str(), p.origin),
+        // An addition is asked again when the directory re-activates the person (its origin).
+        ProposalKind::MemberAdd => format!("{}|{}|{}", kind.as_str(), id(&p.target_id), p.origin),
         // Filed by `branches::change`, one per definition of a branch.
         ProposalKind::BranchChange => return None,
         // Filed by a flow trial, one per write, inside its scenario.

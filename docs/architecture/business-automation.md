@@ -473,7 +473,7 @@ spec:
 | BA-L6 | **Codé** (2026-12-25) : P1 à P3 de `hub.md` : format `kit.yaml` + manifestes (D1514), `pnex kit new`, `export`, `check`, `test` (D1525), `publish`, `install`, dépôt `Pnex/hub` (D1516), page « Kits » et source du hub (D1517–D1520). Ontologie commune selon la règle des trois kits (D1515). La suite est P4 et P5 de `hub.md` | BA-L3 |
 | BA-L7 | **Codé** (2026-12-24) : une opération MCP par flow exposé, attente du mode `auto` | BA-L4 |
 | BA-L8 | **Fait** (2026-12-28) : Gotify, Forgejo, Grafana, Vikunja, Meilisearch, listmonk, Qdrant, Grist, Metabase, Baserow, OpenProject, authentik, Chatwoot, OpenSearch, MISP, Zulip, Nextcloud, Mattermost, Dolibarr, Odoo, Invoice Ninja, EspoCRM et Firefly III sont `verified` (`connector-catalog.md` §3.5), les outils courants (§3.8) compris. Airflow n'est pas fait et STAC reste `generated` (`connector-catalog.md` §3.5) | — |
-| BA-L9 | **Proposé** (2026-12-28) : SCIM par org (`iam.md` §17, D1573–D1577), export d'audit en téléchargement, vers le SIEM et vers le stockage objet (`governance.md` §2.6, D1578–D1582). SAML attend : OIDC suffit pour le moment | — |
+| BA-L9 | **En cours** (2026-12-28) : SCIM par org (`iam.md` §17, D1573–D1577) livré pour les personnes, groupes à coder. Téléchargement de la piste d'audit livré (D1579), envoi au SIEM et au stockage objet à coder (`governance.md` §2.6, D1580–D1582). SAML attend : OIDC suffit pour le moment | — |
 | BA-L10 | « Décris ta tâche » | BA-L6 |
 
 Une personne peut faire à la main une transition `by: agent` ou `by: flow` (choix de Shan, 2026-12-20). L'historique garde qui l'a faite.

@@ -46,7 +46,7 @@ struct ListQuery {
     /// `link_update`, `link_close`, `case_event`, `voice_span`, `object_erase`, `tool_call`,
     /// `dataset_mark`, `instruction_version`, `outpost_read`, `manifest_apply`,
     /// `detection_rule_update`, `detection_exception`, `action_run`, `type_change`,
-    /// `scenario_merge`, `branch_change`.
+    /// `scenario_merge`, `branch_change`, `member_add`.
     kind: Option<String>,
     /// `me`: only those addressed to the caller; `my_teams`: also to the caller's teams
     /// and roles (D1063).
@@ -515,6 +515,22 @@ async fn decide_now(
         return match decided {
             Ok(v) => shown(ctx, org, v).await,
             Err(e) => super::ai_instructions::skill_error(e),
+        };
+    }
+    // Who enters the org is decided by a person who may add members (iam.md D1575).
+    if kind == ProposalKind::MemberAdd {
+        if !org.can("orgs.members:write") {
+            return Err(crate::auth::access_denied("orgs.members:write"));
+        }
+        let person = org.performer == Some(pnex_core::ontology::schema::Performer::Human);
+        if body.decision == DecisionKind::Accept && !person {
+            return onto_error(crate::services::ontology::OntologyError::ProposalNotApprover);
+        }
+        let decided =
+            crate::services::directory::decide(&ctx.db, org.org.id, &actor(org), id, body).await;
+        return match decided {
+            Ok(v) => shown(ctx, org, v).await,
+            Err(e) => onto_error(e),
         };
     }
     // Marking a table is a governance decision (governance.md D804).

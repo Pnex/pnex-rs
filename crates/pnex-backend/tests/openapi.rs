@@ -162,6 +162,14 @@ fn oauth2_upstream(route: &str) -> bool {
     ["POST /api/v1/oauth2/token", "POST /api/v1/oauth2/refresh"].contains(&route)
 }
 
+/// The SCIM server answers its refusals in the SCIM error form that directories read
+/// (RFC 7644 §3.12, iam.md D1573): the second documented exception to D239.
+fn scim_protocol(route: &str) -> bool {
+    route
+        .split_once(' ')
+        .is_some_and(|(_, uri)| uri.starts_with("/scim/v2/"))
+}
+
 /// D239: every non-2xx JSON body is `ErrorDetail`.
 #[test]
 fn error_responses_are_error_detail() {
@@ -169,7 +177,11 @@ fn error_responses_are_error_detail() {
     let mut offenders = Vec::new();
     for (route, op) in operations(&spec) {
         for (status, response) in op["responses"].as_object().into_iter().flatten() {
-            if status.starts_with('2') || status.starts_with('3') || oauth2_upstream(&route) {
+            if status.starts_with('2')
+                || status.starts_with('3')
+                || oauth2_upstream(&route)
+                || scim_protocol(&route)
+            {
                 continue;
             }
             for (media, content) in response["content"].as_object().into_iter().flatten() {

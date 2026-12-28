@@ -201,6 +201,7 @@ pub(super) async fn propose_with<C: ConnectionTrait>(
         | ProposalKind::DetectionException
         | ProposalKind::ActionRun
         | ProposalKind::ScenarioMerge
+        | ProposalKind::MemberAdd
         | ProposalKind::OutpostRead => needs("target_id", &p.target_id)?,
         ProposalKind::VoiceSpan => return Err(invalid("kind", FIELD_INVALID)),
         // Filed by `manifest_launches::file`, with the documents beside.
@@ -946,7 +947,9 @@ async fn apply<C: ConnectionTrait>(
         // A write of a flow trial is replayed by the merge of its scenario (D1449).
         | ProposalKind::FlowWrite
         // Manifests are applied through `manifest_launches::accept` (api.md D1355).
-        | ProposalKind::ManifestApply => return Err(invalid("kind", FIELD_INVALID)),
+        | ProposalKind::ManifestApply
+        // A person the directory adds joins through `directory::decide` (iam.md D1575).
+        | ProposalKind::MemberAdd => return Err(invalid("kind", FIELD_INVALID)),
         ProposalKind::CaseEvent => {
             // The detection stays as proposed; only its title is chosen.
             let title = values

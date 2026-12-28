@@ -11304,6 +11304,68 @@
         ],
         "type": "string"
       },
+      "DirectoryState": {
+        "description": "What the Access page shows of the directory.",
+        "properties": {
+          "automatic": {
+            "description": "People it adds join without a decision (D1575).",
+            "type": "boolean"
+          },
+          "enabled": {
+            "description": "A token is issued: the directory may call.",
+            "type": "boolean"
+          },
+          "proposed": {
+            "description": "Additions waiting in \"To validate\".",
+            "format": "int64",
+            "type": "integer"
+          },
+          "token_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "users": {
+            "description": "People it sent, active or not.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "automatic",
+          "users",
+          "proposed"
+        ],
+        "type": "object"
+      },
+      "DirectoryToken": {
+        "description": "A SCIM token, shown once.",
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "type": "object"
+      },
+      "DirectoryUpdate": {
+        "description": "Who decides on the people the directory adds.",
+        "properties": {
+          "automatic": {
+            "description": "True: they join without a decision (`autonomous`, D563). False: a person decides.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "automatic"
+        ],
+        "type": "object"
+      },
       "Distribution": {
         "description": "Distribution of a window's abnormal return over a set of events.",
         "properties": {
@@ -36386,7 +36448,8 @@
           "type_change",
           "scenario_merge",
           "branch_change",
-          "flow_write"
+          "flow_write",
+          "member_add"
         ],
         "type": "string"
       },
@@ -83175,6 +83238,242 @@
         ]
       }
     },
+    "/api/v1/iam/directory": {
+      "get": {
+        "description": "Whether a SCIM token is issued, whether additions need a decision, and how many people the directory sent. Owner or admin.",
+        "operationId": "iam_directory_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectoryState"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `iam:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "State of the directory of the org",
+        "tags": [
+          "iam"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "patch": {
+        "description": "Additions of the directory wait in To validate by default; automatic lets them join without a decision. Removals always apply at once. Owner or admin.",
+        "operationId": "iam_directory_update",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectoryUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectoryState"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `iam:write`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Choose who decides on additions",
+        "tags": [
+          "iam"
+        ]
+      }
+    },
+    "/api/v1/iam/directory/token": {
+      "delete": {
+        "description": "The directory can no longer call. The people it sent stay members. Owner or admin.",
+        "operationId": "iam_directory_token_revoke",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Revoked"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `iam:delete`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke the SCIM token of the directory",
+        "tags": [
+          "iam"
+        ]
+      },
+      "post": {
+        "description": "A new token replaces the previous one at once. It is shown once; PNeX keeps its hash only. Owner or admin.",
+        "operationId": "iam_directory_token_issue",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectoryToken"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `iam:write`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Issue the SCIM token of the directory",
+        "tags": [
+          "iam"
+        ]
+      }
+    },
     "/api/v1/iam/me/permissions": {
       "get": {
         "description": "Managed role of the caller in the selected org and every permission (`service:verb`) it holds with its assigned roles, so the UI hides what the server would refuse. The server still decides on every call. Any org member.",
@@ -121177,7 +121476,7 @@
             }
           },
           {
-            "description": "Only these kinds, comma-separated: `object_create`, `object_update`, `link_create`,\n`link_update`, `link_close`, `case_event`, `voice_span`, `object_erase`, `tool_call`,\n`dataset_mark`, `instruction_version`, `outpost_read`, `manifest_apply`,\n`detection_rule_update`, `detection_exception`, `action_run`, `type_change`,\n`scenario_merge`, `branch_change`.",
+            "description": "Only these kinds, comma-separated: `object_create`, `object_update`, `link_create`,\n`link_update`, `link_close`, `case_event`, `voice_span`, `object_erase`, `tool_call`,\n`dataset_mark`, `instruction_version`, `outpost_read`, `manifest_apply`,\n`detection_rule_update`, `detection_exception`, `action_run`, `type_change`,\n`scenario_merge`, `branch_change`, `member_add`.",
             "in": "query",
             "name": "kind",
             "required": false,
@@ -133802,6 +134101,351 @@
           "health"
         ],
         "x-pnex-as-of": "current_only"
+      }
+    },
+    "/scim/v2/ServiceProviderConfig": {
+      "get": {
+        "description": "Called by the directory of the org with its SCIM token (RFC 7643 §5): PATCH, filters on userName and externalId, no bulk, no sort, no change password.",
+        "operationId": "scim_provider_config",
+        "responses": {
+          "200": {
+            "content": {
+              "application/scim+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "description": "SCIM error: unknown or revoked token"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What the SCIM server of the org supports",
+        "tags": [
+          "scim"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/scim/v2/Users": {
+      "get": {
+        "description": "Called by the directory with its SCIM token: the people it sent to this org, in the SCIM ListResponse form, filtered by userName or externalId.",
+        "operationId": "scim_users_list",
+        "parameters": [
+          {
+            "description": "`userName eq \"…\"` or `externalId eq \"…\"`.",
+            "in": "query",
+            "name": "filter",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "First person, from 1.",
+            "in": "query",
+            "name": "startIndex",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "People in the page, 200 at most.",
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/scim+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "SCIM error `invalidFilter`"
+          },
+          "401": {
+            "description": "SCIM error: unknown or revoked token"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the people of the directory",
+        "tags": [
+          "scim"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "post": {
+        "description": "Called by the directory with its SCIM token. The userName (or the primary email) is the address the person signs in with. An active person is proposed in To validate, unless the org chose automatic; once accepted, they join as a viewer at their next sign-in with that verified address (D1575).",
+        "operationId": "scim_users_create",
+        "requestBody": {
+          "content": {
+            "application/scim+json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/scim+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "description": "SCIM error `invalidValue`"
+          },
+          "401": {
+            "description": "SCIM error: unknown or revoked token"
+          },
+          "409": {
+            "description": "SCIM error `uniqueness`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The directory adds a person",
+        "tags": [
+          "scim"
+        ]
+      }
+    },
+    "/scim/v2/Users/{id}": {
+      "delete": {
+        "description": "Called by the directory with its SCIM token. The person leaves the org at once (D1576), except an owner (409 `mutability`); what they wrote stays, under their name.",
+        "operationId": "scim_users_delete",
+        "parameters": [
+          {
+            "description": "Id given by PNeX at the creation",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "401": {
+            "description": "SCIM error: unknown or revoked token"
+          },
+          "404": {
+            "description": "SCIM error: no such person"
+          },
+          "409": {
+            "description": "SCIM error `mutability`: an owner"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The directory removes a person",
+        "tags": [
+          "scim"
+        ]
+      },
+      "get": {
+        "description": "Called by the directory with its SCIM token.",
+        "operationId": "scim_users_get",
+        "parameters": [
+          {
+            "description": "Id given by PNeX at the creation",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/scim+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "description": "SCIM error: unknown or revoked token"
+          },
+          "404": {
+            "description": "SCIM error: no such person"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read a person of the directory",
+        "tags": [
+          "scim"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "patch": {
+        "description": "Called by the directory with its SCIM token: replace or add of active, displayName or externalId (RFC 7644 §3.5.2). `active: false` removes the person from the org at once (D1576), except an owner (409 `mutability`).",
+        "operationId": "scim_users_patch",
+        "parameters": [
+          {
+            "description": "Id given by PNeX at the creation",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/scim+json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/scim+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "SCIM error `invalidValue`"
+          },
+          "401": {
+            "description": "SCIM error: unknown or revoked token"
+          },
+          "404": {
+            "description": "SCIM error: no such person"
+          },
+          "409": {
+            "description": "SCIM error `mutability`: an owner"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The directory changes a person",
+        "tags": [
+          "scim"
+        ]
+      },
+      "put": {
+        "description": "Called by the directory with its SCIM token. The userName stays as created. `active: false` removes the person from the org at once (D1576), except an owner (409 `mutability`); back to true asks again for a decision.",
+        "operationId": "scim_users_replace",
+        "parameters": [
+          {
+            "description": "Id given by PNeX at the creation",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/scim+json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/scim+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "SCIM error `invalidValue`"
+          },
+          "401": {
+            "description": "SCIM error: unknown or revoked token"
+          },
+          "404": {
+            "description": "SCIM error: no such person"
+          },
+          "409": {
+            "description": "SCIM error `mutability`: an owner"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The directory replaces a person",
+        "tags": [
+          "scim"
+        ]
       }
     }
   },

@@ -653,15 +653,25 @@ Exigences :
 5. Le dernier propriétaire ne doit jamais perdre son rôle par l'annuaire (exigence 11).
 6. Une réponse SCIM ne doit porter ni secret ni identifiant interne d'un autre principal (R4, R16).
 
-Interfaces (à coder) :
+Interfaces (les personnes sont livrées, les groupes sont à coder) :
 
 | Route | Opérations | Permission |
 |---|---|---|
 | `/scim/v2/Users`, `/scim/v2/Users/{id}` | lister, filtrer `userName eq`, créer, lire, `PATCH`, `PUT`, supprimer | jeton SCIM (`Machine`) |
 | `/scim/v2/Groups`, `/scim/v2/Groups/{id}` | idem, membres par `PATCH` | jeton SCIM (`Machine`) |
-| `/scim/v2/ServiceProviderConfig`, `ResourceTypes`, `Schemas` | découverte | jeton SCIM |
-| `/api/v1/iam/directory`, `…/token`, `…/groups` | lire l'état, émettre ou révoquer le jeton, écrire la correspondance | `iam:read\|write` |
+| `/scim/v2/ServiceProviderConfig` | découverte (`ResourceTypes` et `Schemas` à coder avec les groupes) | jeton SCIM |
+| `/api/v1/iam/directory`, `…/token`, `…/groups` | lire l'état, choisir l'ajout sans décision, émettre ou révoquer le jeton, écrire la correspondance (à coder) | `iam:read\|write\|delete` |
 
-Reste à faire : coder D1573–D1577 (lot BA-L9 de `business-automation.md`), la ligne de D563, l'onglet
-« Annuaire » de la page Accès, la fiche de l'assistant, la page du guide. Prouver le serveur contre un
-vrai annuaire (Keycloak ou authentik) en CI, comme les connecteurs.
+Une personne acceptée entre comme Lecteur, le rôle par défaut d'une adhésion. Elle entre à sa
+connexion suivante avec cet email vérifié par le fournisseur d'identité. Un compte dont personne n'a
+vérifié l'email ne reçoit jamais l'adhésion. Le jeton s'émet et se révoque dans Accès > Annuaire, et
+seul son hash est gardé. Un retrait d'un propriétaire est refusé (409 `mutability`) : un propriétaire
+le retire dans PNeX. La trace de l'annuaire porte l'identifiant de la personne, jamais son email
+(D299).
+
+Reste à faire :
+- Coder les groupes et leur correspondance (D1577), puis prouver le serveur contre un vrai annuaire
+  (authentik) en CI, comme les connecteurs.
+- Choix de Shan : un propriétaire qui quitte l'annuaire reste propriétaire jusqu'au geste d'une
+  personne. Faut-il plutôt le retirer, sauf s'il est le dernier ?
+- La chaîne de personnes et l'agent validateur ne s'appliquent pas encore à un ajout (D563).

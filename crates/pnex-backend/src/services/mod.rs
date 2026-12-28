@@ -45,6 +45,7 @@ pub mod detection_sources;
 pub mod device_bus;
 pub mod device_liveness;
 pub mod device_pki;
+pub mod directory;
 pub mod doc_search;
 /// Graceful drain of buffered background writers at shutdown.
 pub mod drain;

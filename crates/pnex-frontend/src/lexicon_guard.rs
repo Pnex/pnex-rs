@@ -33,6 +33,13 @@ struct Rule {
 const INFRA_PAGES: &[&str] = &["system-", "admin-", "err-o2-", "toast-system-"];
 
 const RULES: &[Rule] = &[
+    // iam.md D1573: the company directory that provisions members is the « annuaire ».
+    Rule {
+        scope: Scope::Fr,
+        term: "répertoire",
+        use_instead: "annuaire",
+        allowed_keys: &[],
+    },
     // governance.md D1578: who did what in an org is its « piste d'audit », not a journal.
     Rule {
         scope: Scope::Fr,
