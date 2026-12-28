@@ -251,6 +251,17 @@ jobs:
           done
       - run: '"$NAMED_REQUESTS_BIN" _of_the_catalogue_plays_a_real_server'
         working-directory: crates/pnex-backend
+      # A server that stops answering leaves no trace in the test: its logs and memory do.
+      - name: Server logs
+        if: failure()
+        run: |
+          docker stats --no-stream
+          for s in ${{ matrix.servers }}; do
+            echo "::group::$s"
+            docker compose -f connectors/$s/compose.yaml ps -a
+            docker compose -f connectors/$s/compose.yaml logs --tail 200
+            echo "::endgroup::"
+          done
       - name: Disk left
         if: always()
         run: df -h /
