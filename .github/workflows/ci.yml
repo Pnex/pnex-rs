@@ -242,6 +242,8 @@ jobs:
       # return early without the token. Beside the workspace build they filled the runner.
       - name: Connector servers
         run: |
+          # A seed that fails stops here, not in the test that reads its token.
+          set -o pipefail
           for s in ${{ matrix.servers }}; do
             case $s in forgejo|grafana) wait=--wait ;; *) wait= ;; esac
             docker compose -f connectors/$s/compose.yaml up -d $wait
