@@ -221,6 +221,14 @@ fn ClearancesSection(reload: Signal<u32>) -> Element {
             }
         });
     };
+    let audit = move |_| {
+        spawn(async move {
+            match api::governance::audit_export().await {
+                Ok(bytes) => crate::util::save_blob("audit.jsonl", &bytes),
+                Err(e) => toasts::error(localize(&e)),
+            }
+        });
+    };
     rsx! {
         section { class: "space-y-3",
             div { class: "flex flex-wrap items-center justify-between gap-3",
@@ -231,6 +239,15 @@ fn ClearancesSection(reload: Signal<u32>) -> Element {
                         r#type: "button",
                         onclick: export,
                         {t!("gov-export-journal")}
+                    }
+                    if access::can("audit:read") {
+                        button {
+                            class: BTN_SECONDARY_SM,
+                            r#type: "button",
+                            title: t!("gov-export-audit-help").to_string(),
+                            onclick: audit,
+                            {t!("gov-export-audit")}
+                        }
                     }
                     button {
                         class: BTN_SECONDARY_SM,

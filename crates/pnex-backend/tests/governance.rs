@@ -417,6 +417,62 @@ async fn a_pipeline_needs_a_cleared_starter_and_marks_what_it_writes() {
 
 #[tokio::test]
 #[serial]
+async fn the_audit_trail_downloads_to_the_admin_only() {
+    with_app(|server, env, _ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        common::join_org(
+            &server,
+            &env.alice,
+            &env.bob,
+            org,
+            "bob@example.com",
+            "member",
+        )
+        .await;
+        let (s, _) = call(&server, &env.bob, org, "GET", "/api/v1/audit/export", None).await;
+        assert_eq!(s, 403);
+        // A period over 31 days, a stream outside the trail, an unreadable instant.
+        for bad in [
+            "from=2026-01-01T00:00:00Z&to=2026-03-01T00:00:00Z",
+            "streams=llm_usage",
+            "to=tomorrow",
+        ] {
+            let (s, e) = call(
+                &server,
+                &env.alice,
+                org,
+                "GET",
+                &format!("/api/v1/audit/export?{bad}"),
+                None,
+            )
+            .await;
+            assert_eq!(s, 400, "{bad}: {e}");
+        }
+        let res = server
+            .get("/api/v1/audit/export?streams=iam_decisions,governance_reads")
+            .add_header("Authorization", format!("Bearer {}", env.alice))
+            .add_header("X-Org-Id", org.to_string())
+            .await;
+        let status = res.status_code().as_u16();
+        let text = res.text();
+        // OpenObserve may be absent where the tests run: then a coded refusal.
+        match status {
+            200 => assert!(
+                text.lines().all(|l| {
+                    let v: serde_json::Value = serde_json::from_str(l).unwrap();
+                    v["event_id"].is_string() && v["stream"].is_string()
+                }),
+                "{text}"
+            ),
+            503 => assert!(text.contains("audit-unavailable"), "{text}"),
+            other => panic!("{other}: {text}"),
+        }
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
 async fn the_journal_exports_to_the_admin_only() {
     with_app(|server, env, _ctx| async move {
         let org = personal_org(&server, &env.alice).await;

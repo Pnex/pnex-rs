@@ -721,6 +721,97 @@ pub async fn read_journal(
     }
 }
 
+/// The streams of an org's audit trail (D1578): who did what, never usage or metrics.
+pub const AUDIT_STREAMS: [&str; 8] = [
+    "iam_decisions",
+    GOVERNANCE_STREAM,
+    "case_reads",
+    "ai_audit",
+    "agent_tool_calls",
+    "object_changes",
+    "object_transitions",
+    "ev_agent_events",
+];
+/// Days one download covers at most (D1579).
+pub const AUDIT_EXPORT_DAYS: i64 = 31;
+/// Events one download holds at most, oldest first: the next call starts after the last one.
+pub const AUDIT_EXPORT_MAX: usize = 100_000;
+const AUDIT_PAGE: i64 = 10_000;
+
+/// One event of the audit trail as a JSON line: the stream it comes from and an
+/// `event_id` that stays the same when the event is sent again (D1580).
+pub fn audit_line(stream: &str, hit: &serde_json::Value) -> String {
+    use sha2::Digest;
+    let mut doc = hit.clone();
+    if let Some(d) = doc.as_object_mut() {
+        d.remove("event_id");
+        d.insert("stream".into(), stream.into());
+        let digest = sha2::Sha256::digest(serde_json::Value::Object(d.clone()).to_string());
+        d.insert("event_id".into(), hex::encode(&digest[..16]).into());
+    }
+    doc.to_string()
+}
+
+/// The audit trail of an org between two instants (µs), oldest first, as JSON lines.
+/// `None` = no telemetry store for this org.
+pub async fn read_audit(
+    ctx: &loco_rs::app::AppContext,
+    org_id: i64,
+    from_us: i64,
+    to_us: i64,
+    streams: &[&str],
+) -> Result<Option<String>, String> {
+    use crate::services::openobserve::{provisioned_credentials, Client, OpenobserveSettings};
+    let Some(settings) = OpenobserveSettings::from_config(&ctx.config) else {
+        return Ok(None);
+    };
+    let client = Client::new(&settings);
+    let Some(creds) = provisioned_credentials(&ctx.db, org_id).await? else {
+        return Ok(None);
+    };
+    let mut events: Vec<(i64, String)> = Vec::new();
+    for stream in streams {
+        let sql = format!("SELECT * FROM \"{stream}\" ORDER BY _timestamp ASC");
+        let mut offset = 0;
+        while events.len() < AUDIT_EXPORT_MAX {
+            let page = client
+                .search_logs(
+                    &creds.o2_org,
+                    &sql,
+                    from_us,
+                    to_us,
+                    offset,
+                    AUDIT_PAGE,
+                    &creds.email_passcode,
+                )
+                .await;
+            let hits = match page {
+                Ok(p) => p.hits,
+                // A stream never written reads as empty.
+                Err(e) if e.contains("not found") => Vec::new(),
+                Err(e) => return Err(e),
+            };
+            let n = hits.len() as i64;
+            events.extend(hits.iter().map(|h| {
+                let at = h["_timestamp"].as_i64().unwrap_or_default();
+                (at, audit_line(stream, h))
+            }));
+            if n < AUDIT_PAGE {
+                break;
+            }
+            offset += n;
+        }
+    }
+    events.sort_by_key(|(at, _)| *at);
+    events.truncate(AUDIT_EXPORT_MAX);
+    let mut out = String::new();
+    for (_, line) in events {
+        out.push_str(&line);
+        out.push('\n');
+    }
+    Ok(Some(out))
+}
+
 /// Marking a detection proposes, created on first acceptance (D804).
 pub const DETECTED_MARKING: &str = "personal";
 /// Rows of a version the detection reads.
@@ -881,6 +972,26 @@ pub async fn accept_dataset_mark(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn an_audit_line_names_its_stream_and_keeps_its_id() {
+        let hit = serde_json::json!({"_timestamp": 1, "action": "role_granted", "user_id": 7});
+        let a: serde_json::Value =
+            serde_json::from_str(&super::audit_line("iam_decisions", &hit)).unwrap();
+        assert_eq!(a["stream"], "iam_decisions");
+        assert_eq!(a["event_id"].as_str().map(str::len), Some(32));
+        // Sent again, even with its id inside, the event keeps the same id.
+        let again = super::audit_line("iam_decisions", &a);
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&again).unwrap()["event_id"],
+            a["event_id"]
+        );
+        let other = super::audit_line("case_reads", &hit);
+        assert_ne!(
+            serde_json::from_str::<serde_json::Value>(&other).unwrap()["event_id"],
+            a["event_id"]
+        );
+    }
+
     use super::*;
 
     #[test]

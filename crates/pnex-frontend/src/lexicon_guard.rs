@@ -33,6 +33,19 @@ struct Rule {
 const INFRA_PAGES: &[&str] = &["system-", "admin-", "err-o2-", "toast-system-"];
 
 const RULES: &[Rule] = &[
+    // governance.md D1578: who did what in an org is its « piste d'audit », not a journal.
+    Rule {
+        scope: Scope::Fr,
+        term: "journal d'audit",
+        use_instead: "piste d'audit",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "audit log",
+        use_instead: "audit trail",
+        allowed_keys: &[],
+    },
     // design-system.md D1565: what a thing uses and what uses it is its « Références ».
     Rule {
         scope: Scope::Fr,

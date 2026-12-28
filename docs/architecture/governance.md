@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Statut | Livré (lots G1 à G7). L'export d'audit (D1578–D1582) est proposé, à coder. SAML, I4 général et le reste d'I5 sont à faire (§7) |
+| Statut | Livré (lots G1 à G7). Le téléchargement de la piste d'audit est livré (D1578, D1579). L'envoi au SIEM et au stockage objet sont proposés, à coder (D1580–D1582). SAML, I4 général et le reste d'I5 sont à faire (§7) |
 | Repose sur | `iam.md` (D285–D299, I4, I5), `crm.md` (D442, D443 masque, D446 effacement), `pipelines.md` (D569–D578, lignage), `pipelines.md` |
 
 ## Résumé
@@ -214,7 +214,8 @@ nouveau flux d'audit entre par une ligne de cette liste. Proposé le 2026-12-28.
 
 ### D1579 — Le téléchargement donne des lignes JSON
 `GET /audit/export?from&to&streams` répond en `application/x-ndjson`, les plus anciennes d'abord. La
-période fait 31 jours au plus. La CLI lit la même route. Proposé le 2026-12-28.
+période fait 31 jours au plus, 30 jours par défaut. Un appel donne 100 000 événements au plus : le
+suivant repart de la dernière heure. La CLI lit la même route. Livré le 2026-12-28.
 
 ### D1580 — Le SIEM reçoit en HTTP JSON ou en syslog sur TLS
 HTTP JSON : un lot de 500 événements au plus, posté par un connecteur REST de l'org (Splunk HEC,
@@ -251,8 +252,9 @@ Préfixe `/api/v1`. Permissions au registre `pnex-api-contract/src/iam.rs`.
 - Export : objet, liens passés et présents, 10 000 changements au plus, masque de l'appelant.
   `history_complete: false` signale un journal O2 absent.
 - Erreurs : `marking-required`, `marking-not-found`, `marking-key-taken`, `marking-name-taken`, `marking-in-use`,
-  `clearance-not-found`, `governance-journal-unavailable`.
-- UI : onglet « Marquages et habilitations » de `/access` (`?tab=governance`), panneau
+  `clearance-not-found`, `governance-journal-unavailable`, `audit-unavailable`.
+- UI : onglet « Marquages et habilitations » de `/access` (`?tab=governance`), avec « Télécharger la piste
+  d'audit » pour `audit:read`, panneau
   `components/markings.rs` sur une table et une fiche d'objet.
 - Tests : `crates/pnex-backend/tests/governance.rs`, `e2e/tests/governance.spec.ts`.
 
@@ -264,9 +266,8 @@ Préfixe `/api/v1`. Permissions au registre `pnex-api-contract/src/iam.rs`.
 
 ## 7. Reste à faire
 
-- Coder l'export d'audit (D1578–D1582, lot BA-L9 de `business-automation.md`) : route de
-  téléchargement, destinations, travailleur d'export, page « Export d'audit » dans `/access`, fiche de
-  l'assistant, page du guide.
+- Coder l'envoi de la piste d'audit (D1580–D1582, lot BA-L9 de `business-automation.md`) :
+  destinations, travailleur d'export, ligne de D563, écran des destinations dans `/access`.
 - SAML : OIDC suffit pour le moment, à traiter plus tard (choix de Shan du 2026-12-28). Rauthy fédère
   seulement des fournisseurs OIDC. I4 général et le reste d'I5 : `iam.md` §16.
 - Hors dépôt : `PNEX_PSEUDONYM_KEY` en secret dans le chart `pipelineWorker` de `pnex-deploy`.

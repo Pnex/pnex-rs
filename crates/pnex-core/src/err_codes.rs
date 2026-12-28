@@ -964,6 +964,7 @@ pub const MARKING_IN_USE: &str = "marking-in-use";
 pub const CLEARANCE_NOT_FOUND: &str = "clearance-not-found";
 /// The governance journal store does not answer.
 pub const GOVERNANCE_JOURNAL_UNAVAILABLE: &str = "governance-journal-unavailable";
+pub const AUDIT_UNAVAILABLE: &str = "audit-unavailable";
 /// The query cannot be prepared right now (storage or ontology).
 pub const ANALYSIS_UNAVAILABLE: &str = "analysis-unavailable";
 /// An object type holds more objects than a query reads (`args.type`, `args.max`).
@@ -1787,6 +1788,7 @@ pub const ALL: &[&str] = &[
     MARKING_IN_USE,
     CLEARANCE_NOT_FOUND,
     GOVERNANCE_JOURNAL_UNAVAILABLE,
+    AUDIT_UNAVAILABLE,
     ANALYSIS_UNAVAILABLE,
     ANALYSIS_TOO_MANY_OBJECTS,
     ANALYSIS_BUSY,

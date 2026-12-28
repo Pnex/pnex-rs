@@ -4,8 +4,8 @@ title: Markings and clearances
 kind: feature
 pages: /pipelines/tables/:id, /ontology
 nodes:
-err_codes: marking-required, marking-not-found, marking-key-taken, marking-name-taken, marking-in-use, clearance-not-found, governance-journal-unavailable
-tags: marking, marquage, clearance, habilitation, purpose, finalité, declassify, déclassifier, sensitive, sensible, governance, gouvernance
+err_codes: marking-required, marking-not-found, marking-key-taken, marking-name-taken, marking-in-use, clearance-not-found, governance-journal-unavailable, audit-unavailable
+tags: audit trail, piste d'audit, marking, marquage, clearance, habilitation, purpose, finalité, declassify, déclassifier, sensitive, sensible, governance, gouvernance
 ---
 A **marking** is a compartment of the organization, such as HR or Health. A table that carries markings shows its rows only to people **cleared** for every one of them; its name, columns and versions stay visible to all. The owner and the administrators need a clearance too.
 
@@ -17,8 +17,11 @@ What a pipeline computes from a marked table carries the same markings. Running 
 
 PneX also reads the first rows of each new table version and, when a column looks like e-mails, phone numbers, IBANs, card numbers or social security numbers, proposes in **To validate** to mark the table: with the org's marking keyed by that category (`iban`, `nir`…) if there is one, else *personal*. Nothing changes until an administrator accepts. Two markings of an org never share a key or a name.
 
+The **audit trail** says who did what in the organization: access decisions, reads of marked data and of cases, actions of the assistant and of agents, changes of objects. In **Access > Markings and clearances**, *Download the audit trail* gives the last 30 days as JSON lines, one event per line, with the stream it comes from and an `event_id` that stays the same if the event is sent again. It names what was touched, never the data read. Only owners and administrators may download it.
+
 When a person asks for the data the organization holds about them, an administrator exports their object: one JSON file with the object, every link it has or had (the cases and pages where it appears) and the history of its changes.
 
 ## Troubleshooting
 - ***marking-required* on a table page.** The table carries a marking you are not cleared for, or your clearance ended: ask an administrator for a clearance, with the purpose.
+- ***audit-unavailable* when downloading the audit trail.** The telemetry store of the organization cannot be read right now, or the organization has none yet: try again later; an administrator of the instance checks that telemetry is set up.
 - ***marking-in-use* when deleting a marking.** A table still carries it: declassify that table first.

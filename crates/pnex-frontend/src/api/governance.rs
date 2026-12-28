@@ -49,6 +49,11 @@ pub async fn journal() -> Result<Vec<u8>, ApiError> {
     client::request_bytes(Method::GET, "/api/v1/governance/journal").await
 }
 
+/// The JSON lines of the last 30 days of the audit trail (governance.md D1579).
+pub async fn audit_export() -> Result<Vec<u8>, ApiError> {
+    client::request_bytes(Method::GET, "/api/v1/audit/export").await
+}
+
 pub async fn mark_dataset(id: &str, keys: Vec<String>) -> Result<Dataset, ApiError> {
     let path = format!("/api/v1/datasets/{id}/markings");
     client::request(Method::POST, &path, body(&MarkingsAdd { markings: keys })).await

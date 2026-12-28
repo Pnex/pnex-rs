@@ -55637,6 +55637,115 @@
         ]
       }
     },
+    "/api/v1/audit/export": {
+      "get": {
+        "description": "The audit trail of the org in a period of 31 days at most, oldest first, as JSON lines (100,000 at most: ask again from the last instant): IAM decisions, governed and case reads, assistant and agent actions, object changes (governance.md D1578, D1579). Each line names its `stream` and carries an `event_id` that stays the same when the event is sent again. Identifiers only, never the data read. Requires `audit:read`.",
+        "operationId": "audit_export",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Start of the period (RFC 3339); 30 days before `to` when absent.",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End of the period (RFC 3339); now when absent.",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Streams to read, comma separated; every stream of the audit trail when absent.",
+            "in": "query",
+            "name": "streams",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "JSON lines of the audit trail"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` on `from`, `to` or `streams`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `audit:read`): the caller's role does not grant it"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`audit-unavailable`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download the audit trail",
+        "tags": [
+          "governance"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
     "/api/v1/boards": {
       "get": {
         "description": "Paginated global catalogue of v2 board profiles (pinout editor, provisioning wizard). Pin mux functions, flags, available modes and warnings are computed server-side from the chip capabilities. Boards whose profile does not parse as v2 are skipped. Read-only, any org member.",

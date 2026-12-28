@@ -25,6 +25,7 @@ pub fn routes() -> Routes {
         .add("/governance/clearances", get(clearances).post(grant))
         .add("/governance/clearances/{id}/revoke", post(revoke))
         .add("/governance/journal", get(journal))
+        .add("/audit/export", get(audit_export))
         .add("/datasets/{id}/markings", post(mark_dataset))
         .add("/datasets/{id}/declassify", post(declassify_dataset))
         .add(
@@ -45,6 +46,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         grant,
         revoke,
         journal,
+        audit_export,
         mark_dataset,
         declassify_dataset,
         object_markings,
@@ -557,6 +559,98 @@ async fn journal(
         Ok(None) => unavailable(),
         Err(e) => {
             tracing::warn!(error = %e, "governance journal read failed");
+            unavailable()
+        }
+    }
+}
+
+#[derive(serde::Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+struct AuditQuery {
+    /// Start of the period (RFC 3339); 30 days before `to` when absent.
+    #[param(format = "date-time", value_type = Option<String>)]
+    from: Option<String>,
+    /// End of the period (RFC 3339); now when absent.
+    #[param(format = "date-time", value_type = Option<String>)]
+    to: Option<String>,
+    /// Streams to read, comma separated; every stream of the audit trail when absent.
+    streams: Option<String>,
+}
+
+/// `GET /api/v1/audit/export`
+#[utoipa::path(
+    get,
+    path = "/api/v1/audit/export",
+    tag = "governance",
+    operation_id = "audit_export",
+    summary = "Download the audit trail",
+    description = "The audit trail of the org in a period of 31 days at most, oldest first, as JSON lines (100,000 at most: ask again from the last instant): IAM decisions, governed and case reads, assistant and agent actions, object changes (governance.md D1578, D1579). Each line names its `stream` and carries an `event_id` that stays the same when the event is sent again. Identifiers only, never the data read. Requires `audit:read`.",
+    params(AuditQuery),
+    responses(
+        (status = 200, description = "JSON lines of the audit trail", content_type = "application/x-ndjson", body = String),
+        (status = 400, description = "`field-invalid` on `from`, `to` or `streams`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 503, description = "`audit-unavailable`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn audit_export(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Query(q): Query<AuditQuery>,
+) -> Result<Response> {
+    let instant = |field: &str, v: &Option<String>| -> std::result::Result<Option<i64>, Response> {
+        match v.as_deref().filter(|s| !s.is_empty()) {
+            None => Ok(None),
+            Some(s) => chrono::DateTime::parse_from_rfc3339(s)
+                .map(|t| Some(t.timestamp_micros()))
+                .map_err(|_| super::field_error(field, "invalid")),
+        }
+    };
+    let to = match instant("to", &q.to) {
+        Ok(t) => t.unwrap_or_else(|| chrono::Utc::now().timestamp_micros()),
+        Err(r) => return Ok(r),
+    };
+    let from = match instant("from", &q.from) {
+        Ok(f) => f.unwrap_or(to - 30 * 24 * 3600 * 1_000_000),
+        Err(r) => return Ok(r),
+    };
+    if from > to || to - from > governance::AUDIT_EXPORT_DAYS * 24 * 3600 * 1_000_000 {
+        return Ok(super::field_error("from", "invalid"));
+    }
+    let streams: Vec<&str> = match q.streams.as_deref().filter(|s| !s.is_empty()) {
+        None => governance::AUDIT_STREAMS.to_vec(),
+        Some(list) => {
+            let wanted: Vec<&str> = list.split(',').map(str::trim).collect();
+            if !wanted.iter().all(|w| governance::AUDIT_STREAMS.contains(w)) {
+                return Ok(super::field_error("streams", "invalid"));
+            }
+            wanted
+        }
+    };
+    let unavailable = || {
+        Err(super::coded_error(
+            StatusCode::SERVICE_UNAVAILABLE,
+            err_codes::AUDIT_UNAVAILABLE,
+            "The audit trail cannot be read.",
+            None,
+        ))
+    };
+    match governance::read_audit(&ctx, org.org.id, from, to, &streams).await {
+        Ok(Some(lines)) => Ok((
+            [
+                (axum::http::header::CONTENT_TYPE, "application/x-ndjson"),
+                (
+                    axum::http::header::CONTENT_DISPOSITION,
+                    "attachment; filename=\"audit.jsonl\"",
+                ),
+            ],
+            lines,
+        )
+            .into_response()),
+        Ok(None) => unavailable(),
+        Err(e) => {
+            tracing::warn!(error = %e, "audit trail read failed");
             unavailable()
         }
     }
