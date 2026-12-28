@@ -505,6 +505,11 @@ graphe, chemin, historique, notifications et contexte de l'assistant.
 | D1143 | Permissions `skills:read` (lecteur) et `skills:write` (membre) pour lire, modifier, activer et rejeter une compétence. Les agents restent sous `agents:*`. Lève la permission de D774 (`agents.md`). Acceptée le 2026-12-10, à coder |
 | D1177 | `instructions:read` et `instructions:write` remplacent `skills:read` et `skills:write`, avec les mêmes rôles (`ai-instructions.md`). Acceptée et codée le 2026-12-11 |
 | D1115 | Invitation par lien à usage unique, envoyé par le serveur de mail choisi ou copié. Inscription par déploiement : sur invitation ou ouverte. Le compte Rauthy est créé à l'ouverture du lien. Proposé le 2026-12-07, à coder |
+| D1573 | Chaque org expose un serveur SCIM 2.0 (RFC 7643, RFC 7644) pour son annuaire. Choix de Shan du 2026-12-28 (§17) |
+| D1574 | L'annuaire est un principal machine de l'org, avec un jeton. Il applique seulement la correspondance des groupes qu'une personne a écrite. Il ne détient aucune permission `iam` (D293) |
+| D1575 | Un ajout est une proposition, décidée par une personne par défaut (D563). L'org peut choisir `autonomous`. Choix de Shan du 2026-12-28 |
+| D1576 | Un retrait (`active: false` ou `DELETE`) s'applique tout de suite : il resserre. Les données de la personne restent, son nom d'auteur aussi (D299) |
+| D1577 | Un groupe de l'annuaire donne un rôle par la correspondance de l'org, jusqu'à Administrateur. Propriétaire reste un geste d'une personne (D838). Choix de Shan du 2026-12-28 |
 
 Choix tranchés (2026-10-19) :
 - **MCP et assistant** : ni gestion des accès, ni clé d'accès.
@@ -595,6 +600,7 @@ Reste à faire :
   aujourd'hui), équipes et attributions sur la page Organisations.
 - **D292** : cache compilé avec invalidation Valkey, si la latence l'exige.
 - **D294** : écran de consultation de `iam_decisions`.
+- **SCIM** (D1573–D1577) : proposé, à coder (§17).
 - **D299** : pierre tombale de l'auteur. L'auteur tiré du principal est livré par D1066 (SEC-48).
 - `case-role` (« Rôle dans le dossier ») doit être renommé, par exemple « Fonction » (§3).
 
@@ -602,3 +608,60 @@ Questions ouvertes (choix de Shan) :
 - **Compte de service qui écrit pour un SaaS tiers** (`partners.md` D300) : objets, liens et
   actions bornés aux types d'un pack, sans IAM, suppression, deploy ni action physique. Aujourd'hui,
   un compte de service demande une action (`ontology.actions:ask`), mais n'écrit aucun objet.
+
+## 17. Provisioning par annuaire (SCIM, D1573–D1577)
+
+L'**annuaire** d'une entreprise (Entra ID, Okta, Keycloak, authentik) tient la liste de ses
+personnes et de ses groupes. Avec SCIM, il crée, modifie et retire les membres d'une org PNeX. Une
+personne quitte l'entreprise : elle perd l'accès à l'org dans la minute. La connexion reste OIDC, par
+le fournisseur que Rauthy fédère. SAML attend (`governance.md` §7).
+
+Concepts :
+- **Annuaire de l'org** : principal machine, avec un jeton SCIM par org (D1574). Il ne lit ni n'écrit
+  aucune donnée de l'org.
+- **Correspondance des groupes** : table de l'org, groupe de l'annuaire → rôle PNeX. Un Propriétaire
+  ou un Administrateur l'écrit. L'exigence 10 s'applique à ce moment : il ne donne pas un rôle qu'il
+  ne détient pas.
+- **Membre provisionné** : adhésion qui porte l'`externalId` de l'annuaire. Sa clé est l'email
+  vérifié. Le compte PNeX se lie à la première connexion OIDC (§4.2).
+
+```mermaid
+sequenceDiagram
+  participant A as Annuaire
+  participant S as Serveur SCIM de l'org
+  participant V as À valider
+  participant O as Org
+  A->>S: POST /Users (jeton SCIM)
+  S->>V: proposition « ajouter un membre »
+  V->>O: une personne accepte, ou mode autonomous
+  A->>S: PATCH /Groups (membres)
+  S->>O: rôle par la correspondance
+  A->>S: PATCH /Users active false
+  S->>O: adhésion désactivée tout de suite
+```
+
+Un ajout attend une décision, car une machine change qui entre dans l'org (D1575, D563). Un retrait
+ne l'attend jamais (D1576). L'appel suivant de la personne reçoit 403 dans cette org. Ses autres orgs
+ne changent pas. Un groupe sans correspondance ne donne aucun rôle. Chaque écriture de l'annuaire va
+au flux `iam_decisions` (D294).
+
+Exigences :
+1. Le jeton SCIM doit valoir pour une seule org. Il doit se révoquer comme une clé (§7.1).
+2. L'annuaire ne doit jamais attribuer Propriétaire, ni un rôle absent de la correspondance.
+3. Un retrait doit refuser l'appel suivant de la personne dans l'org (403).
+4. Un ajout doit passer par une proposition, sauf si l'org a choisi `autonomous`.
+5. Le dernier propriétaire ne doit jamais perdre son rôle par l'annuaire (exigence 11).
+6. Une réponse SCIM ne doit porter ni secret ni identifiant interne d'un autre principal (R4, R16).
+
+Interfaces (à coder) :
+
+| Route | Opérations | Permission |
+|---|---|---|
+| `/scim/v2/Users`, `/scim/v2/Users/{id}` | lister, filtrer `userName eq`, créer, lire, `PATCH`, `PUT`, supprimer | jeton SCIM (`Machine`) |
+| `/scim/v2/Groups`, `/scim/v2/Groups/{id}` | idem, membres par `PATCH` | jeton SCIM (`Machine`) |
+| `/scim/v2/ServiceProviderConfig`, `ResourceTypes`, `Schemas` | découverte | jeton SCIM |
+| `/api/v1/iam/directory`, `…/token`, `…/groups` | lire l'état, émettre ou révoquer le jeton, écrire la correspondance | `iam:read\|write` |
+
+Reste à faire : coder D1573–D1577 (lot BA-L9 de `business-automation.md`), la ligne de D563, l'onglet
+« Annuaire » de la page Accès, la fiche de l'assistant, la page du guide. Prouver le serveur contre un
+vrai annuaire (Keycloak ou authentik) en CI, comme les connecteurs.

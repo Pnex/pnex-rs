@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Statut | Livré (lots G1 à G7). SAML, I4 général et le reste d'I5 sont à faire (§7) |
+| Statut | Livré (lots G1 à G7). L'export d'audit (D1578–D1582) est proposé, à coder. SAML, I4 général et le reste d'I5 sont à faire (§7) |
 | Repose sur | `iam.md` (D285–D299, I4, I5), `crm.md` (D442, D443 masque, D446 effacement), `pipelines.md` (D569–D578, lignage), `pipelines.md` |
 
 ## Résumé
@@ -128,6 +128,40 @@ marquage par déclassification justifiée. PNeX ne réidentifie jamais.
 **Attention :** sans `PNEX_PSEUDONYM_KEY` (32 octets au moins) chez le worker, la
 transformation échoue, et son erreur nomme cette variable. Changer la clé change tous les pseudonymes.
 
+### 2.6 Export d'audit
+
+La **piste d'audit** d'une org réunit les flux O2 qui disent qui a fait quoi (D1578). Une ligne est un
+événement, avec le nom de son flux dans `stream`. Elle porte des identifiants, jamais les données lues
+(D803). Trois sorties existent, et l'org peut les employer ensemble :
+
+- **Téléchargement** : un admin prend une période en lignes JSON, depuis l'UI ou la CLI (D1579).
+- **Envoi au SIEM** : PNeX envoie chaque événement au SIEM de l'org, en HTTP JSON ou en syslog sur TLS
+  (D1580).
+- **Stockage objet** : PNeX écrit un fichier par jour dans le stockage S3 de l'org (D1581).
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+  F[Flux O2 de l'org] --> P[Piste d'audit]
+  P --> T[Téléchargement JSON lines]
+  P --> W[Travailleur d'export]
+  W -->|position par org| S[SIEM : HTTP JSON ou syslog TLS]
+  W -->|un fichier par jour| B[Stockage S3 de l'org]
+  W --> J[Journal de l'export]
+```
+
+Le **travailleur d'export** lit les flux de l'org à partir de sa position. Il envoie un lot, puis il
+avance la position. Un échec garde la position : le lot repart au tour suivant. Un événement peut donc
+arriver deux fois. Son `event_id` permet au SIEM de garder une seule copie. Le fichier d'un jour s'écrit
+après la fin de ce jour, en UTC. Un nouvel essai remplace le même fichier.
+
+L'envoi est une action d'une machine vers l'extérieur (D563, D1582). Une personne choisit la
+destination. Le travailleur n'en choisit jamais une. Chaque envoi laisse une ligne au journal de
+gouvernance.
+
 ## 3. Exigences
 
 1. Une lecture de contenu marqué doit exiger une habilitation complète, vérifiée côté serveur.
@@ -138,6 +172,11 @@ transformation échoue, et son erreur nomme cette variable. Changer la clé chan
 6. La clé de pseudonymisation ne doit jamais sortir du serveur et du worker (R4, R16).
 7. Le journal doit contenir les identifiants lus, jamais les données.
 8. La détection doit seulement proposer.
+9. La piste d'audit doit contenir les flux de D1578, et seulement eux.
+10. Un téléchargement doit couvrir 31 jours au plus et exiger `audit:read`.
+11. Une destination d'export doit exiger `audit:write`. Son secret doit rester au coffre (R4, R16).
+12. Un échec d'envoi ne doit pas perdre d'événement. Un événement peut arriver deux fois, avec le même `event_id`.
+13. Un fichier du jour doit se remplacer à chaque essai, jamais se compléter.
 
 ## 4. Décisions
 
@@ -168,6 +207,29 @@ HMAC par org. La clé dérive d'une clé maître du worker, qui n'a pas accès a
 ### D806 — Droit d'accès d'une personne
 L'admin exporte en JSON tout ce que l'org détient sur une personne. L'effacement existe déjà (D446).
 
+### D1578 — La piste d'audit est une liste fermée de flux
+`iam_decisions`, `governance_reads`, `case_reads`, `ai_audit`, `agent_tool_calls`, `object_changes`,
+`object_transitions` et `ev_agent_events`. Les flux d'usage et de métriques n'en font pas partie. Un
+nouveau flux d'audit entre par une ligne de cette liste. Proposé le 2026-12-28.
+
+### D1579 — Le téléchargement donne des lignes JSON
+`GET /audit/export?from&to&streams` répond en `application/x-ndjson`, les plus anciennes d'abord. La
+période fait 31 jours au plus. La CLI lit la même route. Proposé le 2026-12-28.
+
+### D1580 — Le SIEM reçoit en HTTP JSON ou en syslog sur TLS
+HTTP JSON : un lot de 500 événements au plus, posté par un connecteur REST de l'org (Splunk HEC,
+Elastic, OpenSearch, Graylog, Wazuh). Syslog : RFC 5424 sur TCP et TLS, une ligne par événement, le
+JSON dans le message. Envoi au moins une fois, avec `event_id`. Choix de Shan du 2026-12-28.
+
+### D1581 — Le stockage objet reçoit un fichier par jour
+`audit/<org>/<AAAA-MM-JJ>.jsonl.gz` dans le stockage S3 de l'org. Le fichier s'écrit après la fin du
+jour, en UTC, et un nouvel essai le remplace. Proposé le 2026-12-28.
+
+### D1582 — Une personne choisit la destination
+L'export est une action d'une machine vers l'extérieur : une ligne au tableau de D563, mode
+`autonomous` journalisé, car une personne a choisi la destination. Le travailleur ne crée et ne
+change aucune destination. Proposé le 2026-12-28.
+
 ## 5. Interfaces
 
 Préfixe `/api/v1`. Permissions au registre `pnex-api-contract/src/iam.rs`.
@@ -180,6 +242,8 @@ Préfixe `/api/v1`. Permissions au registre `pnex-api-contract/src/iam.rs`.
 | `GET` / `POST /ontology/objects/{id}/markings`, `POST …/declassify` | `governance:read` / `write` |
 | `GET /governance/journal?from&to` (CSV) | `governance:write` |
 | `GET /ontology/objects/{id}/export` (JSON) | `governance:write` |
+| `GET /audit/export?from&to&streams` (JSON lines) | `audit:read` |
+| `GET` / `PUT /audit/destinations`, `GET …/status` | `audit:read` / `audit:write` |
 
 - Le MCP expose seulement `governance_markings_list` et `ontology_objects_markings`.
 - Journal : 10 000 lignes au plus, récentes d'abord, 30 jours par défaut. Sans O2 :
@@ -200,6 +264,10 @@ Préfixe `/api/v1`. Permissions au registre `pnex-api-contract/src/iam.rs`.
 
 ## 7. Reste à faire
 
-- SAML à la première demande d'un client. I4 général et le reste d'I5 : `iam.md` §16.
+- Coder l'export d'audit (D1578–D1582, lot BA-L9 de `business-automation.md`) : route de
+  téléchargement, destinations, travailleur d'export, page « Export d'audit » dans `/access`, fiche de
+  l'assistant, page du guide.
+- SAML : OIDC suffit pour le moment, à traiter plus tard (choix de Shan du 2026-12-28). Rauthy fédère
+  seulement des fournisseurs OIDC. I4 général et le reste d'I5 : `iam.md` §16.
 - Hors dépôt : `PNEX_PSEUDONYM_KEY` en secret dans le chart `pipelineWorker` de `pnex-deploy`.
 - L'onglet « Marquages et habilitations » n'a pas de passe axe dédiée.
