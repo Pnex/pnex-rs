@@ -20,8 +20,8 @@ services:
       # The host is an address: bots and system users need a domain of their own.
       SETTING_FAKE_EMAIL_DOMAIN: example.com
       DISABLE_HTTPS: "true"
-      # The proxy of the compose network.
-      LOADBALANCER_IPS: 172.16.0.0/12
+      # The proxy of the compose network, whatever range the host gives it.
+      LOADBALANCER_IPS: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
       SSL_CERTIFICATE_GENERATION: self-signed
   web:
     image: nginx@sha256:caf4e1e032a20f9c3c5e28fc7f25ffd768ad8677b4975c54193075997b3a97e3

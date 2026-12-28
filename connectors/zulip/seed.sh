@@ -21,7 +21,11 @@ for _ in $(seq 1 60); do
   [ -n "$key" ] && break
   sleep 5
 done
-[ -n "$key" ] || { echo "no API key from $base" >&2; exit 1; }
+if [ -z "$key" ]; then
+  echo "no API key from $base" >&2
+  docker compose exec -T server tail -40 /var/log/zulip/errors.log >&2 || true
+  exit 1
+fi
 for i in $(seq 1 12); do
   curl -fsS -u "$email:$key" --data-urlencode type=stream --data-urlencode 'to="general"' \
     --data-urlencode topic=pnex --data-urlencode "content=pnex check $i" "$base/api/v1/messages" >/dev/null
