@@ -235,12 +235,16 @@ fn a_required_value_with_a_default_may_be_left_out() {
 }
 
 #[test]
-fn pages_counted_from_zero_are_not_guessed() {
+fn pages_counted_from_zero_start_at_zero() {
     let c = one(json!({"/things": {"get": {
         "parameters": [q("page", json!({"type": "integer", "default": 0}))], "responses": list()
     }}}));
-    assert!(c.query.paging.is_none() && c.first_page_only);
-    assert!(c.query.request.unwrap().query.contains_key("page"));
+    let p = c.query.paging.as_ref().unwrap();
+    assert_eq!((p.paging, p.first_page), (Paging::Page, Some(0)));
+    assert!(!c.first_page_only);
+    let call = c.query.call(&Default::default(), None).unwrap();
+    let first = call.read.page_params(0, None);
+    assert!(first.contains(&("page".into(), "0".into())), "{first:?}");
 }
 
 #[test]

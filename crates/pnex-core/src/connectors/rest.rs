@@ -66,6 +66,9 @@ pub struct RestQuery {
     pub cursor_param: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max_pages: Option<u32>,
+    /// Number of the first page of `page` paging: 1 by default, 0 for some services (D1571).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_page: Option<u32>,
 }
 
 pub(crate) fn pointer_ok(p: &str) -> bool {
@@ -142,7 +145,10 @@ impl RestQuery {
             set(&self.size_param, size.to_string());
         }
         match self.paging {
-            Paging::Page => set(&self.page_param, (n + 1).to_string()),
+            Paging::Page => set(
+                &self.page_param,
+                (u64::from(n) + u64::from(self.first_page.unwrap_or(1))).to_string(),
+            ),
             Paging::Offset => {
                 let size = self.page_size.unwrap_or(1) as u64;
                 set(&self.page_param, (n as u64 * size).to_string());

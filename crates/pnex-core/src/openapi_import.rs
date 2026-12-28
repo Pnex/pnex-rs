@@ -898,13 +898,14 @@ impl<'a> Spec<'a> {
             used.push(c);
             return Some((out, used));
         }
-        // PNeX counts pages from 1: a service that starts at 0 would lose its first one.
+        // A service that counts its pages from 0 says so by the default or the minimum.
         let from_zero = |n: &String| {
             let s = schema_of(n);
             s["default"] == 0 || s["minimum"] == 0
         };
-        if let Some(p) = page.filter(|p| !from_zero(p)) {
+        if let Some(p) = page {
             out.paging = Paging::Page;
+            out.first_page = from_zero(&p).then_some(0);
             out.page_param = p.clone();
             used.push(p);
             return Some((out, used));

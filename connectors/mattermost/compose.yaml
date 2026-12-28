@@ -1,0 +1,20 @@
+# The real server behind the `mattermost` checks (connector-catalog.md §3.5). Throwaway data.
+name: pnex-connector-mattermost
+services:
+  server:
+    image: mattermost/mattermost-team-edition@sha256:a622768eb335d90f323f1be9358f62eaa642b0483daf25012bf9a9c1e0c7d956
+    ports: ["127.0.0.1:18121:8065"]
+    depends_on: [database]
+    environment:
+      MM_SQLSETTINGS_DRIVERNAME: postgres
+      MM_SQLSETTINGS_DATASOURCE: postgres://mattermost:mattermost@database:5432/mattermost?sslmode=disable
+      MM_SERVICESETTINGS_SITEURL: http://127.0.0.1:18121
+      # The seed speaks to the server through its local socket.
+      MM_SERVICESETTINGS_ENABLELOCALMODE: "true"
+      MM_SERVICESETTINGS_ENABLEUSERACCESSTOKENS: "true"
+  database:
+    image: postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_DB: mattermost
+      POSTGRES_USER: mattermost
+      POSTGRES_PASSWORD: mattermost

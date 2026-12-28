@@ -1924,6 +1924,73 @@ async fn the_qdrant_of_the_catalogue_plays_a_real_server() {
     .await;
 }
 
+/// An access token in `PNEX_LIVE_MATTERMOST`; without it, skipped. Its pages count from 0
+/// (D1571).
+#[tokio::test]
+#[serial]
+async fn the_mattermost_of_the_catalogue_plays_a_real_server() {
+    let Ok(token) = std::env::var("PNEX_LIVE_MATTERMOST") else {
+        eprintln!("skipped: PNEX_LIVE_MATTERMOST holds what connectors/mattermost/seed.sh prints");
+        return;
+    };
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api-services/mattermost",
+                json!({"host": "127.0.0.1"}),
+            )
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point(&api, 18121, token).await;
+        let ids = |r: &Value| -> Vec<String> {
+            let rows = r["rows"].as_array().cloned().unwrap_or_default();
+            rows.iter()
+                .filter_map(|u| u["id"].as_str().map(str::to_owned))
+                .collect()
+        };
+
+        // 1 and 2: the users of the seed over pages of 5, the first one included.
+        let paged = json!({"params": {"size": 5, "pages": 100}});
+        let (s, r) = api.test("api.mattermost.get_users", paged.clone()).await;
+        assert_eq!(s, 200, "{r}");
+        let mut got = ids(&r);
+        let count = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(count >= 13 && got.len() == count, "{r}");
+
+        // 3: a write is read back.
+        let name = format!("check{}", std::process::id());
+        let made = json!({
+            "params": {"body": {"username": name, "email": format!("{name}@example.com"),
+                                "password": "pnex-Check-2026-new!"}},
+            "confirm": true
+        });
+        let (s, r) = api.test("api.mattermost.create_user", made).await;
+        assert_eq!((s, &r["status"]), (200, &json!(201)), "{r}");
+        let one = json!({"params": {"user_id": r["rows"][0]["id"]}});
+        let (_, back) = api.test("api.mattermost.get_user", one).await;
+        assert_eq!(back["rows"][0]["username"], json!(name), "{back}");
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point(&api, 18121, "wrong".into()).await;
+        let (s, r) = api.test("api.mattermost.get_users", paged).await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
 /// `user:app_password` in `PNEX_LIVE_NEXTCLOUD`; without it, skipped. Every call carries
 /// the fixed header the pack declares (D1570).
 #[tokio::test]

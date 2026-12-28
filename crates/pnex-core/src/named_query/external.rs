@@ -141,6 +141,9 @@ pub struct QueryPaging {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "openapi", schema(schema_with = size_schema))]
     pub max_pages: Option<Value>,
+    /// Number of the first page of `page` paging: 1 by default (D1571).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_page: Option<u32>,
 }
 
 impl QueryPaging {
@@ -178,6 +181,7 @@ impl QueryPaging {
             cursor_pointer: self.cursor_pointer.clone(),
             cursor_param: self.cursor_param.clone(),
             max_pages: size("max_pages", &self.max_pages)?,
+            first_page: self.first_page,
             ..base
         })
     }

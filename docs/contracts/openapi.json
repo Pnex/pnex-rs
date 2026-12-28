@@ -36918,6 +36918,15 @@
           "cursor_pointer": {
             "type": "string"
           },
+          "first_page": {
+            "description": "Number of the first page of `page` paging: 1 by default (D1571).",
+            "format": "int32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "max_pages": {
             "description": "A number, or `{{param}}` on an integer parameter.",
             "type": [

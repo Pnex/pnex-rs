@@ -88,6 +88,18 @@ def nextcloud(url: str) -> dict:
     return doc
 
 
+MATTERMOST = "https://raw.githubusercontent.com/mattermost/mattermost/master/api/Makefile"
+
+
+def mattermost(url: str) -> dict:
+    """Its document is built by joining source files in the order of its Makefile."""
+    import yaml  # PyYAML: the sources are YAML
+
+    base = url.rsplit("/", 1)[0] + "/v4/source/"
+    parts = re.findall(r"\$\(V4_SRC\)/([a-z_]+\.yaml)", get(url).decode())
+    return yaml.safe_load(b"".join(get(base + f) for f in dict.fromkeys(parts)))
+
+
 # An action of SonarQube can have 49 parameters and a request 12: these come first.
 SONAR_FIRST = ["components", "project", "projectKey", "branch", "pullRequest", "issueStatuses", "status",
                "impactSeverities", "impactSoftwareQualities", "types", "severities", "rules", "languages",
@@ -157,7 +169,7 @@ def sonarqube(url: str) -> dict:
 
 
 # A service that describes its API elsewhere than in one OpenAPI document.
-BUILT = {DEPENDENCY_TRACK: dependency_track, SONARQUBE: sonarqube, NEXTCLOUD: nextcloud}
+BUILT = {DEPENDENCY_TRACK: dependency_track, SONARQUBE: sonarqube, NEXTCLOUD: nextcloud, MATTERMOST: mattermost}
 
 OPENSEARCH = ("https://github.com/opensearch-project/opensearch-api-specification/releases/"
               "download/main-latest/opensearch-openapi.yaml")
@@ -177,6 +189,8 @@ SIGN_IN = {
     OPENSEARCH: ("OpenSearch", {"type": "http", "scheme": "basic"}),
     # A user and an app password: a token of a person's session is no way for a machine.
     NEXTCLOUD: ("Nextcloud", {"type": "http", "scheme": "basic"}),
+    # A personal access token or the token of a bot.
+    MATTERMOST: ("Mattermost", {"type": "http", "scheme": "bearer"}),
     # An API user and its token, as `user:token`.
     "https://raw.githubusercontent.com/knadh/listmonk/master/docs/static/docs/swagger/collections.yaml":
         ("listmonk", {"type": "http", "scheme": "basic"}),
