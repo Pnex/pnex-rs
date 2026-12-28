@@ -2182,6 +2182,79 @@ async fn the_espocrm_of_the_catalogue_plays_a_real_server() {
     .await;
 }
 
+/// A personal access token in `PNEX_LIVE_FIREFLY_III`; without it, skipped.
+#[tokio::test]
+#[serial]
+async fn the_firefly_iii_of_the_catalogue_plays_a_real_server() {
+    let Ok(token) = std::env::var("PNEX_LIVE_FIREFLY_III") else {
+        eprintln!(
+            "skipped: PNEX_LIVE_FIREFLY_III holds what connectors/firefly-iii/seed.sh prints"
+        );
+        return;
+    };
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api-services/firefly_iii",
+                json!({"host": "127.0.0.1"}),
+            )
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point(&api, 18126, token).await;
+        let ids = |r: &Value| -> Vec<String> {
+            let rows = r["rows"].as_array().cloned().unwrap_or_default();
+            rows.iter()
+                .filter_map(|t| t["id"].as_str().map(str::to_owned))
+                .collect()
+        };
+
+        // 1 and 2: the accounts of the seed over pages of 5, each one once.
+        let paged = json!({"params": {"size": 5, "pages": 100}});
+        let (s, r) = api
+            .test("api.firefly_iii.list_account", paged.clone())
+            .await;
+        assert_eq!(s, 200, "{r}");
+        let mut got = ids(&r);
+        let count = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(count >= 12 && got.len() == count, "{r}");
+
+        // 3: a write is read back. Firefly III answers the account in `data`.
+        let name = format!("pnex-check-{}", std::process::id());
+        let body = json!({"name": name, "type": "asset", "account_role": "defaultAsset"});
+        let made = json!({"params": {"body": body}, "confirm": true});
+        let (s, r) = api.test("api.firefly_iii.store_account", made).await;
+        assert_eq!((s, &r["status"]), (200, &json!(200)), "{r}");
+        let id = r["rows"][0]["data"]["id"].clone();
+        let (_, back) = api
+            .test("api.firefly_iii.get_account", json!({"params": {"id": id}}))
+            .await;
+        assert_eq!(
+            back["rows"][0]["data"]["attributes"]["name"],
+            json!(name),
+            "{back}"
+        );
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point(&api, 18126, "wrong".into()).await;
+        let (s, r) = api.test("api.firefly_iii.list_account", paged).await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
 /// An access token in `PNEX_LIVE_MATTERMOST`; without it, skipped. Its pages count from 0
 /// (D1571).
 #[tokio::test]

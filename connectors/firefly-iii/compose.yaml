@@ -1,0 +1,11 @@
+# The real server behind the `firefly_iii` checks (connector-catalog.md §3.5). Throwaway data.
+# The version its API document describes.
+name: pnex-connector-firefly-iii
+services:
+  server:
+    image: fireflyiii/core@sha256:db249101cac3047b5973946284ad594c698945b8253f0581c5edaccf6b7903d5
+    ports: ["127.0.0.1:18126:8080"]
+    environment:
+      APP_KEY: pnexcheckpnexcheckpnexcheck00001
+      DB_CONNECTION: sqlite
+      APP_URL: http://127.0.0.1:18126

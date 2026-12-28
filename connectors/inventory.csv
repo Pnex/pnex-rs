@@ -558,6 +558,7 @@ Firebolt,airbyte,,,,,,,,,,,absent
 firebrowse.org,apis.guru,apis.guru,https://api.apis.guru/v2/specs/firebrowse.org/1.1.38/swagger.yaml,1/1,30,30,0,,undeclared,,,generated
 Firecrawl,activepieces,,,,,,,,,,,absent
 Fireflies Ai,activepieces,,,,,,,,,,,absent
+Firefly III,,official,https://raw.githubusercontent.com/firefly-iii/api-docs/main/dist/firefly-iii-v6.7.8-v1.yaml,1/1,244,233,34,answer:not_json=11,,,fireflyiii/core,verified
 FireHydrant,airbyte,,,,,,,,,,,absent
 firmalyzer.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/firmalyzer.com/iotvas/1.0/openapi.yaml,1/1,8,8,0,,header key,,,generated
 firstinspires.org,apis.guru,apis.guru,https://api.apis.guru/v2/specs/firstinspires.org/1.0.0/openapi.yaml,1/1,0,0,0,,undeclared,,,absent

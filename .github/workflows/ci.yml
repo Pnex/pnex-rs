@@ -273,6 +273,8 @@ jobs:
           echo "PNEX_LIVE_DOLIBARR=$(bash connectors/dolibarr/seed.sh | tail -1)" >> "$GITHUB_ENV"
           docker compose -f connectors/espocrm/compose.yaml up -d
           echo "PNEX_LIVE_ESPOCRM=$(bash connectors/espocrm/seed.sh | tail -1)" >> "$GITHUB_ENV"
+          docker compose -f connectors/firefly-iii/compose.yaml up -d
+          echo "PNEX_LIVE_FIREFLY_III=$(bash connectors/firefly-iii/seed.sh | tail -1)" >> "$GITHUB_ENV"
           docker compose -f connectors/odoo/compose.yaml up -d
           echo "PNEX_LIVE_ODOO=$(bash connectors/odoo/seed.sh | tail -1)" >> "$GITHUB_ENV"
           docker compose -f connectors/invoice-ninja/compose.yaml up -d
