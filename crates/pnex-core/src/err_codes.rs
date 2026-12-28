@@ -269,6 +269,7 @@ pub const MANIFEST_APPLY_FAILED: &str = "manifest-apply-failed";
 pub const MANIFEST_CHANGED: &str = "manifest-changed";
 pub const MANIFEST_APPLYING: &str = "manifest-applying";
 pub const MANIFEST_LAUNCHES_FULL: &str = "manifest-launches-full";
+pub const MANIFEST_KIND_REFUSED: &str = "manifest-kind-refused";
 /// The route is for a service account: a person applies with their own rights.
 pub const ACCESS_KEY_REQUIRED: &str = "access-key-required";
 /// Strict R9: only owner/admin attach a vault secret to a field or change
@@ -2153,6 +2154,7 @@ pub const ALL: &[&str] = &[
     MANIFEST_CHANGED,
     MANIFEST_APPLYING,
     MANIFEST_LAUNCHES_FULL,
+    MANIFEST_KIND_REFUSED,
     ACCESS_KEY_REQUIRED,
     SECRET_DESTINATION_LOCKED,
     BUILD_IN_PROGRESS,

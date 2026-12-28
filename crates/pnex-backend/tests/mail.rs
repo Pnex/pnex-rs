@@ -590,6 +590,7 @@ async fn the_assistant_reads_only_the_mails_of_its_member() {
             frozen_at: None,
             caller: None,
             scope: None,
+            headers: None,
         };
         let boxes = execute(&deps(alice_id, R::Owner), "list_mailboxes", &json!({}))
             .await

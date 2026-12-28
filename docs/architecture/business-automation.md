@@ -303,6 +303,36 @@ stateDiagram-v2
 
 Limite : un ordre rouvert garde sa date de sortie des pièces. Le flow des pièces sorties ne traite donc pas une pièce ajoutée après la réouverture. Une personne ajoute alors le mouvement de stock.
 
+### 3.12 « Décris ta tâche »
+
+Dans l'interface, la page Kits porte le cadre « Décrivez votre tâche ». Une personne décrit sa tâche en quelques phrases. L'assistant de l'org écrit les manifestes qui la font. Il dépose une demande dans « À valider ». Une personne lit les différences, puis accepte ou refuse (D1436, D1583).
+
+```mermaid
+sequenceDiagram
+  actor P as Personne
+  participant K as Page Kits
+  participant A as Assistant de l'org
+  participant S as Serveur
+  actor D as Qui décide
+  P->>K: Décris ta tâche
+  K->>A: ouvre la conversation avec le texte
+  A->>S: lit les packs, les types, les objets
+  A->>S: propose_manifests(documents, missing)
+  S->>S: compare avec les droits de P
+  S-->>D: une demande dans « À valider »
+  D->>S: accepte, avec ses droits
+  S->>S: écrit les objets, ne déploie aucun flow
+```
+
+- L'assistant emploie le modèle de l'org (D119). Sans modèle réglé, l'assistant ne s'ouvre pas.
+- Les différences se calculent avec les droits de lecture de la personne qui décrit la tâche.
+- Une personne décide toujours : pas d'accord automatique, pas d'agent validateur (D1584). Elle écrit avec ses propres droits, comme pour une demande d'un compte de service (D1355).
+- L'assistant écrit seulement des objets de processus : flow, fonction, règle, requête nommée, tableau de bord, graphique, carnet, pipeline, processus, modèle de notification, règle de détection, ensemble d'objets (D1585). Un type, un accès, un secret, un connecteur ou un objet physique se refuse avec `manifest-kind-refused`.
+- Il bâtit seulement sur les packs installés. Un type ou un connecteur qui manque va dans `missing`. La demande le montre, et l'assistant ne l'écrit pas (D1586).
+- L'assistant lit un objet de l'org en YAML avec l'outil `get_manifest`, avec les droits de la personne. Il lit les sortes qu'il écrit, plus les connecteurs.
+- La personne ne retouche pas une demande. Elle la refuse avec son motif, puis l'assistant propose de nouveau. Le texte de l'IA et le motif restent (D1135).
+- Une demande acceptée s'exporte ensuite en kit avec `pnex kit export` (`hub.md` §3.2).
+
 ## 4. Exigences
 
 1. Un run accepté (`202`) et un événement de déclencheur ne doivent jamais se perdre (D1294).
@@ -351,6 +381,10 @@ Statut : proposées le 2026-12-19. D1411 à D1414 et D1480 à D1483 sont codées
 | **D1434** | BA18 | Un connecteur compte seulement s'il est vérifié. |
 | **D1435** | BA19 | SSO SAML et SCIM ouvrent l'entrée des grands comptes. |
 | **D1436** | BA20 | « Décris ta tâche » produit une proposition, jamais un déploiement direct. |
+| **D1583** | BA20 | « Décris ta tâche » passe par l'assistant de l'org, depuis la page Kits ou sa conversation. L'outil `propose_manifests` dépose une demande `manifest_apply` (Shan, 2026-12-28). |
+| **D1584** | BA20 | Une demande écrite par l'assistant se décide toujours par une personne, avec ses droits. Ni accord automatique ni agent validateur. |
+| **D1585** | BA20 | L'assistant propose une liste fermée de sortes d'objets : les objets de processus. Types, accès, secrets, connecteurs et objets physiques restent écrits par une personne. |
+| **D1586** | BA20 | L'assistant bâtit sur les packs installés. Il nomme le type ou le connecteur qui manque, et ne l'écrit pas (Shan, 2026-12-28, D1159). |
 | **D1480** | — | La vue processus est une entrée du menu Automatisation (Shan, 2026-12-20). |
 | **D1481** | — | Un processus est générique et s'écrit en YAML, avec les objets du système (Shan, 2026-12-20). |
 | **D1482** | — | Le pack propose le délai d'un état, l'org peut le changer (Shan, 2026-12-20). |
@@ -424,7 +458,7 @@ Ces commandes complètent celles de `hub.md` §6.
 
 | Commande | Effet |
 |---|---|
-| `pnex kit new` | **Codé** : crée un squelette (`hub.md` §3.9). Le générer depuis une description attend BA-L10 |
+| `pnex kit new` | **Codé** : crée un squelette (`hub.md` §3.9). Une description passe par l'assistant (§3.12), sans commande `pnex` |
 | `pnex kit test` | **Codé** : installe le kit dans une org jetable avec ses fixtures, relit chaque objet, puis supprime l'org (D1525, `hub.md` §3.9) |
 | `pnex kit publish` | **Codé** : contrôle le kit, puis le copie dans le clone d'un hub, avant la demande de fusion (`hub.md` §3.5) |
 | `pnex kit export`, `pnex kit check` | **Codé** : écrit le kit d'objets de l'org, contrôle qu'il ne nomme rien d'une org (`hub.md` §3.2, §3.3) |
@@ -474,6 +508,6 @@ spec:
 | BA-L7 | **Codé** (2026-12-24) : une opération MCP par flow exposé, attente du mode `auto` | BA-L4 |
 | BA-L8 | **Fait** (2026-12-28) : Gotify, Forgejo, Grafana, Vikunja, Meilisearch, listmonk, Qdrant, Grist, Metabase, Baserow, OpenProject, authentik, Chatwoot, OpenSearch, MISP, Zulip, Nextcloud, Mattermost, Dolibarr, Odoo, Invoice Ninja, EspoCRM et Firefly III sont `verified` (`connector-catalog.md` §3.5), les outils courants (§3.8) compris. Airflow n'est pas fait et STAC reste `generated` (`connector-catalog.md` §3.5) | — |
 | BA-L9 | **En cours** (2026-12-28) : SCIM par org (`iam.md` §17, D1573–D1577) livré, preuve contre un vrai annuaire à faire. Piste d'audit livrée : téléchargement, SIEM en HTTP ou syslog, bucket S3 (`governance.md` §2.6, D1579–D1582), preuve contre un vrai SIEM à faire. SAML attend : OIDC suffit pour le moment | — |
-| BA-L10 | « Décris ta tâche » | BA-L6 |
+| BA-L10 | **En cours** (2026-12-28) : « Décris ta tâche » (§3.12, D1583–D1586) | BA-L6 |
 
 Une personne peut faire à la main une transition `by: agent` ou `by: flow` (choix de Shan, 2026-12-20). L'historique garde qui l'a faite.

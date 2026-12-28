@@ -133,6 +133,9 @@ pub fn Kits(name: String) -> Element {
             can_write: false,
             on_refresh,
             div { class: "space-y-8",
+                if crate::state::ai::configured() && can("manifests:apply") {
+                    Describe {}
+                }
                 ListStates {
                     state,
                     is_empty: rows.is_empty(),
@@ -159,6 +162,48 @@ pub fn Kits(name: String) -> Element {
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/// « Describe your task » (business-automation.md D1583): the assistant writes the objects
+/// and files them in "To validate"; nothing is written before a person accepts.
+#[component]
+fn Describe() -> Element {
+    let mut text = use_signal(String::new);
+    let ask = move |_| {
+        let task = text().trim().to_string();
+        if task.is_empty() {
+            return;
+        }
+        crate::components::assistant::open_with(
+            t!("kits-describe-prompt", task : task).to_string(),
+        );
+        text.set(String::new());
+    };
+    rsx! {
+        section { class: "{PANEL} space-y-3", "data-testid": "kits-describe",
+            h2 { class: "text-base font-semibold text-ink", {t!("kits-describe-title")} }
+            p { class: FIELD_HELP, {t!("kits-describe-help")} }
+            label { class: FIELD_LABEL, r#for: "kits-describe-text", {t!("kits-describe-label")} }
+            textarea {
+                id: "kits-describe-text",
+                class: INPUT,
+                rows: 4,
+                maxlength: 4000,
+                "data-testid": "kits-describe-text",
+                placeholder: t!("kits-describe-placeholder"),
+                value: "{text}",
+                oninput: move |e| text.set(e.value()),
+            }
+            button {
+                class: BTN_PRIMARY,
+                r#type: "button",
+                disabled: text().trim().is_empty(),
+                "data-testid": "kits-describe-ask",
+                onclick: ask,
+                {t!("kits-describe-ask")}
             }
         }
     }

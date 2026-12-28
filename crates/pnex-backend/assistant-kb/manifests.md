@@ -4,11 +4,11 @@ title: YAML manifests
 kind: feature
 pages: 
 nodes: 
-err_codes: object-key-taken, manifest-none, manifest-too-large, manifest-invalid, manifest-apply-failed, manifest-changed, manifest-applying, manifest-launches-full, access-key-required
-tools: 
+err_codes: object-key-taken, manifest-kind-refused, manifest-none, manifest-too-large, manifest-invalid, manifest-apply-failed, manifest-changed, manifest-applying, manifest-launches-full, access-key-required
+tools: get_manifest, propose_manifests
 tags: yaml, manifest, as code, gitops, git, backup, export, import, copy to another organization, automation, sops, ansible, key, kubernetes
 ---
-A manifest is a YAML file that describes one configuration object of an organization: a flow, a dashboard, a function, an agent, a pipeline, a rule, a connector, a notification channel, a role, an object type, a secret. People keep these files in git and apply them again, to the same organization or to another one. The `pnex` command line reads and writes them. The interface shows them: in most lists, the braces button "Show as YAML" at the end of a row opens the file, with a Copy button. Writing stays in the command line, and the assistant cannot apply a file.
+A manifest is a YAML file that describes one configuration object of an organization: a flow, a dashboard, a function, an agent, a pipeline, a rule, a connector, a notification channel, a role, an object type, a secret. People keep these files in git and apply them again, to the same organization or to another one. The `pnex` command line reads and writes them. The interface shows them: in most lists, the braces button "Show as YAML" at the end of a row opens the file, with a Copy button. Writing stays in the command line. The assistant never applies a file: it proposes one, and a person decides (see "Describe your task" below).
 
 ## What a manifest holds
 - `apiVersion: pnex.io/v1`, `kind` (Flow, Dashboard, Rule, Agent, Connector, Secret…), `metadata.name`, and `spec`: the settings of the object.
@@ -30,3 +30,11 @@ A manifest is a YAML file that describes one configuration object of an organiza
 - "Too many requests of this service account wait for a decision": decide on those of "To validate" first.
 - Pages, media, measurements and conversations have no manifest: they are content, not settings.
 - "Another object of the same kind in the organization already uses this key": choose another key, or leave it empty to have one made from the name.
+
+## Describe your task (the assistant writes the manifests)
+- On **Knowledge › Kits**, the box "Describe your task" opens the assistant with the task typed in. The person can also ask in any conversation.
+- The assistant reads the types of the installed packs (describe_ontology) and the objects of the organization as YAML (get_manifest). Then it calls propose_manifests: one request in "To validate" (/proposals), with what changes in each object and the reason. It writes nothing itself.
+- A person reads the differences and accepts or refuses, with their own rights. No automatic accept and no validator agent: a person always decides. A flow is never deployed: a person deploys it after.
+- It writes only the objects of a process: Flow, Function, Rule, NamedRequest, Dashboard, Chart, Notebook, Pipeline, Process, NotifyTemplate, DetectionRule, ObjectSet. A type, a role, a team, a secret, a connector or a device is refused with `manifest-kind-refused`: a person writes it.
+- What the organization lacks (a type, a pack to install, a connector) is listed in the request as "Missing in the organization". Install the pack or add the connector, then describe the task again.
+- To share the result with another organization, export the accepted objects as a kit (`pnex kit export`).

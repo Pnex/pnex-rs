@@ -81,6 +81,13 @@ pub fn open() {
     *OPEN.write() = true;
 }
 
+/// Opens a new conversation with `text` typed in, for the person to read and send.
+pub fn open_with(text: String) {
+    *CURRENT.write() = None;
+    *DRAFT.write() = text;
+    *OPEN.write() = true;
+}
+
 /// Opens a new conversation frozen at `at` (RFC 3339, D902): every tool
 /// answers as of that instant, never later.
 pub fn open_frozen(at: String) {

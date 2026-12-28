@@ -50,6 +50,10 @@ pub struct ToolDeps<'a> {
     pub caller: Option<i64>,
     /// The only ontology types the run reads (business-automation.md D1419); `None` = all.
     pub scope: Option<Vec<String>>,
+    /// Credentials of the person in a conversation of the assistant: the manifests it
+    /// proposes are compared with their reading rights (business-automation.md D1583).
+    /// `None` for an agent run.
+    pub headers: Option<axum::http::HeaderMap>,
 }
 
 /// Execution result: the JSON value seen by the model + the id of the touched
@@ -183,6 +187,7 @@ fn registry() -> &'static [ToolDef] {
             super::instruction_tools::tools(),
             super::mail_tools::tools(),
             super::outpost_tools::tools(),
+            super::kit_tools::tools(),
             flow_write_tools(),
         ]
         .into_iter()
@@ -623,6 +628,8 @@ async fn dispatch(deps: &ToolDeps<'_>, name: &str, args: &Value) -> Result<ToolO
         "create_detection_rule" => super::detection_tools::create(deps, args).await,
         "update_detection_rule" => super::detection_tools::update(deps, args).await,
         "list_rejected_findings" => super::detection_tools::rejected(deps, args).await,
+        "get_manifest" => super::kit_tools::get_manifest(deps, args).await,
+        "propose_manifests" => super::kit_tools::propose_manifests(deps, args).await,
         "propose_detection_exception" => {
             super::detection_tools::propose_exception(deps, args).await
         }
@@ -1330,6 +1337,8 @@ mod tests {
                 "list_outpost_reads",
                 "ask_outpost_read",
                 "case_outpost_reads",
+                "get_manifest",
+                "propose_manifests",
                 "validate_flow_graph",
                 "validate_calc_expression",
                 "create_flow",
@@ -1376,6 +1385,7 @@ mod tests {
             frozen_at: None,
             caller: None,
             scope: None,
+            headers: None,
         };
         for name in [
             "deploy_flow",

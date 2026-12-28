@@ -150,6 +150,7 @@ impl Bench {
             frozen_at: None,
             caller: None,
             scope: None,
+            headers: None,
         };
         let history = vec![Msg::User {
             text: question.into(),

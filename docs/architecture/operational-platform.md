@@ -332,6 +332,7 @@ flowchart LR
 | Lecture d'outpost demandée par un flow (`outpost_read`, `it-operations.md` D1500, défaut : la règle de la lecture) | Oui | Oui | Oui | Oui, en première étape | Non : le flow n'a pas de doute à déclarer |
 | Règle d'org, import, cible de pipeline | Oui | Oui | Non : aucun routage | Non | Non |
 | Manifeste appliqué par une machine (`api.md` D1355, défaut : une personne) | Oui, avec les rôles du compte | Oui | Oui | Oui, en première étape | Oui : accès, rôles insuffisants, validateur sans réponse |
+| Manifestes écrits par l'assistant, « Décrivez votre tâche » (`business-automation.md` D1584, défaut : une personne) | Non : refusé | Oui, avec ses droits | Non | Non : refusé | Oui : toute demande attend une personne |
 | Ajout d'un membre par l'annuaire de l'org (`iam.md` D1575, défaut : une personne) | Oui, réglé dans Accès > Annuaire | Oui | Non | Non | Non : un retrait s'applique toujours tout de suite (D1576) |
 | Envoi de la piste d'audit à un SIEM ou un bucket (`governance.md` D1582) | Oui : une personne a choisi la destination | Oui : création, suppression, échec, retour | Non | Non | Non : aucune décision, l'envoi suit la destination |
 | Classement d'un média externe : dossier, étiquettes (`media.md` D1382, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |

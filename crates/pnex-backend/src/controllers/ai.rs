@@ -718,6 +718,7 @@ async fn conversation_export(org: OrgContext, State(ctx): State<AppContext>) -> 
 async fn conversation_send(
     org: OrgContext,
     State(ctx): State<AppContext>,
+    headers: axum::http::HeaderMap,
     Path(id): Path<Uuid>,
     Json(body): Json<pnex_core::AiSendMessage>,
 ) -> Result<Response> {
@@ -823,7 +824,8 @@ async fn conversation_send(
             let (ctx, cfg, conv) = (ctx.clone(), cfg.clone(), conv.clone());
             tokio::spawn(async move {
                 let result =
-                    run_conversation_turn(&ctx, &org, &cfg, &conv, &content, &body, skill).await;
+                    run_conversation_turn(&ctx, &org, &cfg, &conv, &content, &body, skill, headers)
+                        .await;
                 (org, result)
             })
             .await
@@ -884,6 +886,7 @@ async fn conversation_send(
 }
 
 /// Body of one turn: prompt, server-side history, agent loop, storage.
+#[allow(clippy::too_many_arguments)]
 async fn run_conversation_turn(
     ctx: &AppContext,
     org: &OrgContext,
@@ -892,6 +895,7 @@ async fn run_conversation_turn(
     content: &str,
     body: &pnex_core::AiSendMessage,
     skill: Option<(String, String)>,
+    headers: axum::http::HeaderMap,
 ) -> Result<(
     agent::AgentReply,
     Vec<pnex_core::AiToolTrace>,
@@ -973,6 +977,7 @@ async fn run_conversation_turn(
         frozen_at: conv.frozen_at,
         caller: None,
         scope: None,
+        headers: Some(headers),
     };
     let reply = match body.confirm {
         // A held write the user confirms runs as stored, no LLM (SEC-71).

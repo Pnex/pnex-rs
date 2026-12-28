@@ -312,6 +312,7 @@ async fn the_assistant_tries_and_proposes_rules_without_saving() {
             frozen_at: None,
             caller: None,
             scope: None,
+            headers: None,
         };
         use pnex_backend::models::_entities::sea_orm_active_enums::OrgMemberRole as R;
         let yaml = "name: programme\nsite: https://www.example.org/x\nsteps:\n  - open: \"/\"\n  - extract: {all_text: true, as: page}\n";

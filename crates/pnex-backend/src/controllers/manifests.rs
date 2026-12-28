@@ -125,7 +125,7 @@ pub(super) fn launch_error(e: LaunchError) -> Result<Response> {
         LaunchError::Full => coded(
             StatusCode::CONFLICT,
             err_codes::MANIFEST_LAUNCHES_FULL,
-            "Too many launches of this service account wait for a decision.",
+            "Too many of these launches wait for a decision: decide some first.",
             None,
         ),
         LaunchError::Applying => coded(
@@ -133,6 +133,12 @@ pub(super) fn launch_error(e: LaunchError) -> Result<Response> {
             err_codes::MANIFEST_APPLYING,
             "These manifests are being applied right now.",
             None,
+        ),
+        LaunchError::KindRefused(kind) => coded(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            err_codes::MANIFEST_KIND_REFUSED,
+            &format!("The assistant may not write a {kind}: a person writes it."),
+            Some(serde_json::json!({ "kind": kind })),
         ),
         LaunchError::Changed => coded(
             StatusCode::CONFLICT,

@@ -462,6 +462,7 @@ pub async fn ask(
         frozen_at: None,
         caller: None,
         scope: None,
+        headers: None,
     };
     let answer = match hidden_from(db, run.org_id, launcher, &args["params"]).await {
         Err(e) => Err(unread(e)),

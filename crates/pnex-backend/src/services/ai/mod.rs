@@ -25,6 +25,7 @@ pub mod doc_tools;
 pub mod error;
 pub mod frozen;
 pub mod instruction_tools;
+pub mod kit_tools;
 pub mod knowledge;
 pub mod mail_tools;
 pub mod market_tools;

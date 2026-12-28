@@ -469,6 +469,7 @@ async fn play(ctx: &AppContext, c: Claimed, journal: &mut Journal) -> Result<End
         frozen_at: None,
         caller: holder,
         scope: plan.scope_types.clone(),
+        headers: None,
     };
     let mut policy = AgentPolicy {
         ctx,
@@ -917,6 +918,7 @@ pub async fn accept_tool_call(
         frozen_at: None,
         caller: None,
         scope: None,
+        headers: None,
     };
     let reply = crate::services::ai::agent::run_confirmed(&deps, tool, &arguments).await;
     let failed = |message| AcceptError::Refused {

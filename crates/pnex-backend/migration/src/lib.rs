@@ -279,6 +279,7 @@ mod m20261226_000294_kit_install_binds;
 mod m20261228_000295_scim_directory;
 mod m20261228_000296_scim_groups;
 mod m20261228_000297_audit_export;
+mod m20261228_000298_assistant_launches;
 
 pub struct Migrator;
 
@@ -554,6 +555,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261228_000295_scim_directory::Migration),
             Box::new(m20261228_000296_scim_groups::Migration),
             Box::new(m20261228_000297_audit_export::Migration),
+            Box::new(m20261228_000298_assistant_launches::Migration),
         ]
     }
 }

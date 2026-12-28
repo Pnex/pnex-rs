@@ -6,7 +6,7 @@ pages: /kits, /admin/status
 nodes:
 err_codes: kit-hub-off, kit-hub-unreachable, kit-none, kit-changed, kit-pnex, kit-pack, kit-bind
 tools:
-tags: kit, kits, hub, hub of kits, hub des kits, install a kit, installer un kit, slot, param, catalogue, catalog, sovereign, souverain, air-gap, internal repository, dépôt interne, git
+tags: kit, kits, describe your task, décrivez votre tâche, hub, hub of kits, hub des kits, install a kit, installer un kit, slot, param, catalogue, catalog, sovereign, souverain, air-gap, internal repository, dépôt interne, git
 ---
 A kit is a folder of YAML manifests that another organization can install: flows, rules, channels, dashboards and the like, with the objects it needs from you named as slots. The hub of kits is a Git repository. **Knowledge › Kits** lists the kits of the hub and the kits this organization installed.
 

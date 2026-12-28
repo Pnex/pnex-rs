@@ -112,6 +112,15 @@ pub fn evidence_lines(p: &ProposalView) -> Vec<String> {
                 "strong_clues" if v.is_array() => t!("proposals-clues-strong", clues : clues(v)),
                 "rules" if v.is_array() => t!("proposals-found-by", rules : found_by(v)),
                 "rules_unread" => t!("proposals-rules-unread").to_string(),
+                "missing" if v.is_array() => {
+                    let items: Vec<&str> = v
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|m| m.as_str())
+                        .collect();
+                    t!("proposals-missing", items : items.join(", "))
+                }
                 "weak_clues" if v.is_array() => t!("proposals-clues-weak", clues : clues(v)),
                 _ => format!("{}: {}", k.replace('_', " "), text(v)),
             })

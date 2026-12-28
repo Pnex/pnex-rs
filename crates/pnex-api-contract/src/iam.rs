@@ -1810,6 +1810,8 @@ pub const TOOLS: &[(&str, Option<&str>)] = &[
     ("update_detection_rule", Some("detections:write")),
     ("list_rejected_findings", Some("detections:read")),
     ("propose_detection_exception", Some("detections:write")),
+    ("get_manifest", Some("kits:read")),
+    ("propose_manifests", Some("manifests:apply")),
     ("create_dashboard", Some("dashboards:write")),
     ("create_flow", Some("flows:write")),
     ("create_function", Some("functions:write")),

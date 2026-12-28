@@ -32,8 +32,27 @@ pub const DOCUMENT_MAX: usize = 1024 * 1024;
 const DOCS_MAX: usize = 200;
 /// Differences of one launch, as JSON. Cutting them would hide a change from who decides.
 const CHANGES_MAX: usize = 1024 * 1024;
-/// Requests of one service account waiting at once.
+/// Requests of one service account, or of one person through the assistant, waiting at once.
 const OPEN_MAX: usize = 20;
+/// What the assistant may write for a person: the objects of a process. Types, access,
+/// secrets, connectors and physical objects stay written by a person (D1585, D1586).
+pub const ASSISTANT_KINDS: &[&str] = &[
+    "Chart",
+    "Dashboard",
+    "DetectionRule",
+    "Flow",
+    "Function",
+    "NamedRequest",
+    "Notebook",
+    "NotifyTemplate",
+    "ObjectSet",
+    "Pipeline",
+    "Process",
+    "Rule",
+];
+/// Gaps the assistant names (a missing type or connector), and the length of each.
+const MISSING_MAX: usize = 20;
+const MISSING_CHARS: usize = 200;
 /// Objects the request names; the others are counted.
 const SHOWN_MAX: usize = 50;
 const TTL_S: i64 = 7 * 24 * 3_600;
@@ -51,6 +70,8 @@ pub enum LaunchError {
     Full,
     /// Someone is applying it right now.
     Applying,
+    /// A kind the assistant may not write (business-automation.md D1585).
+    KindRefused(String),
     /// The organisation moved since the differences were shown: they are fresh now.
     Changed,
     /// A right the decision needs.
@@ -441,6 +462,134 @@ pub async fn file(
             false => agent_gate::hand_over(ctx, org_id, id, validator, None, text).await?,
         }
     }
+    view(db, org_id, id).await
+}
+
+/// Files the manifests the assistant wrote for `user` (business-automation.md D1583). The
+/// differences are read with the rights of this person, and a person always decides, with
+/// their own rights (D1584): no automatic apply, no validator agent.
+#[allow(clippy::too_many_arguments)]
+pub async fn file_for_person(
+    ctx: &AppContext,
+    router: Arc<axum::Router>,
+    headers: axum::http::HeaderMap,
+    org_id: i64,
+    user_id: i64,
+    document: String,
+    reason: &str,
+    missing: &[String],
+) -> Result<ManifestLaunch> {
+    let db = &ctx.db;
+    if document.len() > DOCUMENT_MAX {
+        return Err(LaunchError::TooLarge);
+    }
+    let text = document.clone();
+    let name = org_name(db, org_id).await?;
+    let read_kinds = with_org(router, Caller::Request(headers), READ, move |org| {
+        org.name = name;
+        let docs = read(org, &text)?;
+        for (_, d) in &docs {
+            let kind = Shape::new(&org.contract, &d.kind)?.k.kind;
+            if !ASSISTANT_KINDS.contains(&kind) {
+                return Ok(Err(kind.to_string()));
+            }
+        }
+        compare(org, &docs).map(Ok)
+    })
+    .await
+    .map_err(engine)?;
+    let changes = read_kinds.map_err(LaunchError::KindRefused)?;
+    if changes.iter().all(|c| c.action == ManifestAction::None) {
+        return Ok(ManifestLaunch {
+            state: LaunchState::Unchanged,
+            proposal_id: None,
+            digest: digest(&changes),
+            changes,
+            result: Vec::new(),
+            error: None,
+        });
+    }
+    let waiting = db
+        .query_one_raw(stmt(
+            "SELECT count(*)::bigint AS n FROM manifest_launches \
+             WHERE org_id = $1 AND requested_by = $2 AND ciphertext IS NOT NULL",
+            vec![org_id.into(), user_id.into()],
+        ))
+        .await?
+        .map(|r| r.try_get::<i64>("", "n"))
+        .transpose()?
+        .unwrap_or(0);
+    if waiting as usize >= OPEN_MAX {
+        return Err(LaunchError::Full);
+    }
+    let objects: Vec<String> = changes
+        .iter()
+        .filter(|c| c.action != ManifestAction::None)
+        .map(|c| format!("{} {}", c.kind, c.name).chars().take(120).collect())
+        .collect();
+    let title = match objects.len() {
+        1 => objects[0].clone(),
+        n => format!("{} +{}", objects[0], n - 1),
+    };
+    let missing: Vec<String> = missing
+        .iter()
+        .map(|m| m.trim().chars().take(MISSING_CHARS).collect::<String>())
+        .filter(|m| !m.is_empty())
+        .take(MISSING_MAX)
+        .collect();
+    let count = objects.len();
+    let values = json!({
+        "objects": objects.into_iter().take(SHOWN_MAX).collect::<Vec<_>>(), "count": count,
+    });
+    let reason: String = reason.trim().chars().take(REASON_MAX).collect();
+    let mut evidence = serde_json::Map::new();
+    if !reason.is_empty() {
+        evidence.insert("reason".into(), json!(reason));
+    }
+    if !missing.is_empty() {
+        evidence.insert("missing".into(), json!(missing));
+    }
+    let routing = pnex_core::ontology::proposal::Routing {
+        expires_in_s: Some(TTL_S),
+        ..Default::default()
+    };
+    let input = ProposalInput {
+        kind: Some(ProposalKind::ManifestApply),
+        type_key: "manifest".into(),
+        title: Some(title),
+        values: values.as_object().cloned().unwrap_or_default(),
+        evidence: match evidence.is_empty() {
+            true => Value::Null,
+            false => Value::Object(evidence),
+        },
+        origin: format!("assistant:{user_id}"),
+        routing,
+        ..Default::default()
+    };
+    let txn = db.begin().await?;
+    let scope = format!("|{}", Uuid::new_v4());
+    let id = proposals::propose_by(&txn, org_id, &input, Some(user_id), &scope, &[])
+        .await?
+        .ok_or(OntologyError::NotFound)?;
+    let sealed = keyring(ctx)?
+        .seal(&txn, Some(org_id), id, &document)
+        .await
+        .map_err(|e| LaunchError::Internal(e.to_string()))?;
+    txn.execute_raw(stmt(
+        "INSERT INTO manifest_launches (proposal_id, org_id, requested_by, \
+           ciphertext, nonce, dek_id, changes) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+        vec![
+            id.into(),
+            org_id.into(),
+            user_id.into(),
+            sealed.ciphertext.into(),
+            sealed.nonce.into(),
+            sealed.dek_id.into(),
+            json!(changes).into(),
+        ],
+    ))
+    .await?;
+    txn.commit().await?;
     view(db, org_id, id).await
 }
 

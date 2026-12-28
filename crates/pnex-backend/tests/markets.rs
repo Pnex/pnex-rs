@@ -3758,6 +3758,7 @@ async fn point_in_time_reads_never_show_a_canary() {
                 frozen_at: Some(t0.fixed_offset()),
                 caller: None,
                 scope: None,
+                headers: None,
             };
             let q = execute(&deps, "query_ontology", &json!({ "query": { "type_key": "geo_event", "as_of": later } }))
                 .await

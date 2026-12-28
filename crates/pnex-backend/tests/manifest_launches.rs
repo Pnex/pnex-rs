@@ -493,3 +493,106 @@ async fn a_validator_decides_first_then_the_account_or_a_person_applies() {
     })
     .await;
 }
+
+/// The assistant of `user` in a conversation: the person's credentials ride with it.
+fn assistant<'a>(
+    e: &'a Env,
+    user: i64,
+    token: Option<&str>,
+) -> pnex_backend::services::ai::tools::ToolDeps<'a> {
+    use pnex_backend::models::_entities::sea_orm_active_enums::OrgMemberRole;
+    let headers = token.map(|t| {
+        let mut h = axum::http::HeaderMap::new();
+        h.insert("authorization", format!("Bearer {t}").parse().unwrap());
+        h.insert("x-org-id", e.org.to_string().parse().unwrap());
+        h
+    });
+    pnex_backend::services::ai::tools::ToolDeps {
+        db: &e.app.db,
+        org_id: e.org,
+        grants: pnex_backend::services::iam::Grants::managed(&OrgMemberRole::Owner),
+        prov: Default::default(),
+        o2: None,
+        config: Some(&e.app.config),
+        app: Some(&e.app),
+        actor: Some(pnex_backend::services::ontology::Actor {
+            user_id: Some(user),
+            role: OrgMemberRole::Owner,
+            source_ref: format!("assistant:{user}"),
+            ai: Default::default(),
+            transitions: Default::default(),
+            source_dates: false,
+            performer: None,
+        }),
+        frozen_at: None,
+        caller: None,
+        scope: None,
+        headers,
+    }
+}
+
+/// « Describe your task » (business-automation.md D1583–D1586): the assistant files the
+/// manifests as one request, a person accepts it with their own rights, and nothing is
+/// written before.
+#[tokio::test(flavor = "multi_thread")]
+#[serial]
+async fn the_assistant_proposes_manifests_and_a_person_accepts_them() {
+    use pnex_backend::services::ai::tools::execute;
+    with_app(|e| async move {
+        let alice: i64 = text(&e.app.db, "SELECT id::text AS v FROM users WHERE email = 'alice@example.com'")
+            .await
+            .unwrap()
+            .parse()
+            .unwrap();
+        let deps = assistant(&e, alice, Some(&e.alice));
+
+        // A secret, a type or access stay written by a person (D1585).
+        for doc in [SECRET, &taxonomy("made-by-ai"), TEAM] {
+            let args = json!({ "documents": doc, "reason": "x" });
+            let err = execute(&deps, "propose_manifests", &args).await.unwrap_err();
+            assert_eq!(err.code, Some("manifest-kind-refused"), "{doc}: {}", err.message);
+        }
+        // An agent run has no person behind it: it proposes nothing.
+        let run = assistant(&e, alice, None);
+        let args = json!({ "documents": "x", "reason": "x" });
+        let err = execute(&run, "propose_manifests", &args).await.unwrap_err();
+        assert_eq!(err.code, Some("access-denied"));
+
+        let board = "apiVersion: pnex.io/v1\nkind: Dashboard\nmetadata: { name: on_call }\nspec: { name: On call }\n";
+        let args = json!({ "documents": board, "reason": "Tickets go to on call",
+            "missing": ["type ticket: install the pack support"] });
+        let out = execute(&deps, "propose_manifests", &args).await.unwrap().value;
+        assert_eq!(out["state"], "waiting", "{out}");
+        let id = out["proposal_id"].as_str().unwrap().to_string();
+        assert!(!e.names("/dashboards").await.contains(&"On call".to_string()));
+
+        let p = e.ok(&e.alice, "GET", &format!("/proposals/{id}"), Value::Null).await;
+        assert_eq!(p["origin"], format!("assistant:{alice}"));
+        assert_eq!(p["evidence"]["missing"][0], "type ticket: install the pack support");
+        // Never applied by a machine: no service account stands behind it (D1584).
+        let router = e
+            .app
+            .shared_store
+            .get::<pnex_backend::services::mcp::WeakAppRouter>()
+            .and_then(|w| w.0.upgrade())
+            .unwrap();
+        let uuid = uuid::Uuid::parse_str(&id).unwrap();
+        let auto = pnex_backend::services::manifest_launches::accept_as_account(
+            &e.app, router, e.org, uuid, alice, None,
+        )
+        .await;
+        assert!(auto.is_err());
+
+        let launch = e.state(&json!({ "proposal_id": id })).await;
+        let (code, v) = e.decide(&e.alice, &launch, "accept").await;
+        assert_eq!(code, 200, "{v}");
+        assert!(e.names("/dashboards").await.contains(&"On call".to_string()));
+
+        let args = json!({ "kind": "Dashboard", "name": "on_call" });
+        let read = execute(&deps, "get_manifest", &args).await.unwrap().value;
+        assert!(read["document"].as_str().unwrap().contains("kind: Dashboard"), "{read}");
+        let args = json!({ "kind": "Secret" });
+        assert!(execute(&deps, "get_manifest", &args).await.is_err());
+    })
+    .await;
+}
