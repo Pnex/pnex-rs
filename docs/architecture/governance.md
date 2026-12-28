@@ -281,8 +281,9 @@ Préfixe `/api/v1`. Permissions au registre `pnex-api-contract/src/iam.rs`.
 
 ## 7. Reste à faire
 
-- Prouver l'envoi contre un vrai SIEM (Graylog, OpenSearch) en CI, comme les connecteurs. Les tests
-  envoient des événements construits par le test : O2 manque dans la CI.
+- L'envoi `elastic_bulk` est prouvé contre un vrai OpenSearch en CI (2026-12-28). Les formats
+  `jsonl`, `splunk_hec` et syslog sont prouvés seulement contre un récepteur du test. Les événements
+  viennent du test : O2 manque dans la CI.
 - Un bucket qui n'accepte que les hôtes virtuels (`<bucket>.<hôte>`) n'est pas servi.
 - SAML : OIDC suffit pour le moment, à traiter plus tard (choix de Shan du 2026-12-28). Rauthy fédère
   seulement des fournisseurs OIDC. I4 général et le reste d'I5 : `iam.md` §16.

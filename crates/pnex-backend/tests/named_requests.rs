@@ -2534,7 +2534,7 @@ async fn the_opensearch_of_the_catalogue_plays_a_real_server() {
     };
     let (user, password) = secret.split_once(':').expect("user:password");
     let (user, password) = (user.to_owned(), password.to_owned());
-    with_app(|server, [alice, _], _ctx| async move {
+    with_app(|server, [alice, _], ctx| async move {
         let org = personal_org(&server, &alice).await;
         let api = Api {
             server: &server,
@@ -2570,6 +2570,32 @@ async fn the_opensearch_of_the_catalogue_plays_a_real_server() {
         let one = json!({"params": {"index": "items", "id": r["rows"][0]["_id"]}});
         let (_, back) = api.test("api.opensearch.get_0", one).await;
         assert_eq!(back["rows"][0]["_source"]["n"], json!(n), "{back}");
+
+        // The audit trail through the same connector: a real `_bulk`, read back (D1581).
+        let (_, all) = api.call("GET", "/connectors", Value::Null).await;
+        let body = json!({"connector_id": all["results"][0]["id"], "format": "elastic_bulk",
+            "path": "/pnex-audit/_bulk"});
+        let (s, dest) = api.call("POST", "/audit/destinations", body).await;
+        assert_eq!(s, 201, "{dest}");
+        let now = chrono::Utc::now().timestamp_micros();
+        let events: Vec<(i64, String)> = (0..3)
+            .map(|i| {
+                let line = json!({"stream": "iam_decisions", "event_id": format!("e{n}-{i}"),
+                    "action": "role_granted"});
+                (now + i, line.to_string())
+            })
+            .collect();
+        let ring = pnex_backend::services::markets::keyring().unwrap();
+        let id = uuid::Uuid::parse_str(dest["id"].as_str().unwrap()).unwrap();
+        pnex_backend::services::audit_export::deliver(&ctx, ring, org, id, events, now + 10)
+            .await
+            .unwrap();
+        let one = json!({"params": {"index": "pnex-audit", "id": format!("e{n}-2")}});
+        let (_, back) = api.test("api.opensearch.get_0", one).await;
+        assert_eq!(
+            back["rows"][0]["_source"]["action"], "role_granted",
+            "{back}"
+        );
 
         // 4: a wrong secret is told, not read as an empty list.
         point_as(&api, 18116, &user, "wrong".into()).await;
