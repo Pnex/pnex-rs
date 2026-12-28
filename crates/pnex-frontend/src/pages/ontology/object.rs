@@ -2020,7 +2020,15 @@ fn ProvenancePanel(id: String) -> Element {
                         div { class: "flex flex-wrap gap-2",
                             span { class: "font-mono text-xs text-gray-500", {short_time(&ch.at)} }
                             span { class: "font-medium text-gray-900", {action_label(&ch.action)} }
-                            span { class: "text-xs text-gray-500", "{ch.source_ref}" }
+                            if let Some(to) = source_route(&ch.source_ref) {
+                                Link {
+                                    class: "text-xs text-signal-600 hover:underline",
+                                    to,
+                                    "{ch.source_ref}"
+                                }
+                            } else {
+                                span { class: "text-xs text-gray-500", "{ch.source_ref}" }
+                            }
                         }
                     }
                 }
@@ -2029,8 +2037,46 @@ fn ProvenancePanel(id: String) -> Element {
     }
 }
 
+/// The page of the author of a change, when its `source_ref` names one (D1572).
+fn source_route(source_ref: &str) -> Option<Route> {
+    let (kind, rest) = source_ref.split_once(':')?;
+    match kind {
+        "flow" => {
+            let id = rest.split('@').next().unwrap_or(rest);
+            id.parse::<i64>()
+                .ok()
+                .map(|_| Route::Flows { id: id.to_string() })
+        }
+        "pipeline" => Some(Route::Pipelines {}),
+        "proposal" => Some(Route::Proposals {
+            origin: String::new(),
+        }),
+        _ => None,
+    }
+}
+
 fn action_label(action: &str) -> String {
     dioxus_i18n::prelude::i18n()
         .try_translate(&format!("onto-action-{}", action.replace('.', "-")))
         .unwrap_or_else(|_| action.to_string())
+}
+
+#[cfg(test)]
+mod source_route_tests {
+    use super::*;
+
+    #[test]
+    fn source_route_links_only_known_authors() {
+        assert_eq!(
+            source_route("flow:12@node-3"),
+            Some(Route::Flows { id: "12".into() })
+        );
+        assert_eq!(
+            source_route("pipeline:companies"),
+            Some(Route::Pipelines {})
+        );
+        assert_eq!(source_route("flow:abc"), None);
+        assert_eq!(source_route("manual:4"), None);
+        assert_eq!(source_route("no-colon"), None);
+    }
 }

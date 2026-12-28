@@ -605,6 +605,12 @@ Choix de Shan (2026-12-28, sur maquettes) : seuls les noms changent. Les routes,
 
 « Extension navigateur » et « Décision de marché » remplacent leurs anciens noms partout dans l'UI. La garde du lexique refuse les anciens noms. « Site web » reste le mot pour un site en général.
 
+Choix de Shan (2026-12-28), dans le même lot :
+
+- Scanner quitte le menu. C'est un bouton de la page Étiquettes QR. La route `/scan` reste.
+- Un modèle du Catalogue d'appareils ouvre Appareils, avec une recherche sur ce modèle.
+- Dans l'onglet Provenance d'un objet, l'auteur d'un changement est un lien quand il nomme un flow, un pipeline ou une proposition. Les autres auteurs restent du texte.
+
 ## 8. Coquille d'éditeur (`EditorShell`)
 
 `EditorShell` (`components/editor_shell/`) porte le chrome des éditeurs plein écran. Chaque éditeur garde sa page, son état (`EditorCx`) et son canevas. Utilisateurs actuels : flows, tableaux de bord, visites, espace d'un dossier, compétences d'agent, studio de pipelines, studio de sites web, fonctions, firmware personnalisé, agents, environnements d'agent.
@@ -800,5 +806,5 @@ Dioxus 0.8.0-alpha.4 panique quand un `if` disparaît dans le même rendu où de
 - Panic de placement Dioxus (§9) : quand une version de Dioxus contient la PR #6201, retirez le `div` `contents` de `ListLayout`, puis relancez la suite e2e. Le panic vu à l'ouverture d'un flow sur dev.pnex.io n'est pas tracé : vérifiez-le après cette montée de version.
 - D1565 : un appareil renommé n'est plus cité par les documents qui gardent son ancien identifiant. Le panneau ne les montre pas.
 - Noms proches dans le menu, à trancher par Shan : Règles et Règles de détection. Applications, Tableaux de bord et Graphiques se recouvrent en partie.
-- D1572 : Scanner devient un bouton de la page Étiquettes QR. Trois liens sur des pages sans issue (Caméras, Catalogue d'appareils, Notifications). L'auteur d'une action de l'onglet Provenance devient un lien. Choix de Shan faits (maquettes du 2026-12-28), pas encore codés.
+- Pages sans issue (Caméras, Notifications…) : pas de lien évident. Choix de Shan à faire, page par page.
 - Choix de Shan : une liste empilée sur téléphone (un bloc par ligne) au lieu d'une table, si la règle 8 ne suffit pas sur un écran.
