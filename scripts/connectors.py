@@ -13,6 +13,7 @@ service from `absent` to `generated`. A status that comes from a test is never t
 The specs stay in connectors/.cache, out of git: their text belongs to their editors.
 """
 
+import base64
 import concurrent.futures
 import csv
 import hashlib
@@ -161,6 +162,27 @@ def odoo(url: str) -> dict:
             "security": [{"machine": []}], "paths": paths}
 
 
+# EspoCRM writes its document from the entities of the instance, for an API user: it comes
+# from the server of its checks (connectors/espocrm), for its administrator.
+ESPOCRM = "http://127.0.0.1:18125/api/v1/OpenApi"
+
+
+def espocrm(url: str) -> dict:
+    admin = base64.b64encode(b"admin:pnex-Check-2026").decode()
+    req = urllib.request.Request(url, headers={"Authorization": f"Basic {admin}"})
+    with urllib.request.urlopen(req, timeout=90) as r:
+        doc = json.loads(r.read(SPEC_MAX))
+    # A list pages by `offset` and `maxSize` and gives its rows in `list` (D1564).
+    for item in doc["paths"].values():
+        get = item.get("get")
+        names = {q.get("name") for q in (get or {}).get("parameters", [])}
+        if get and {"offset", "maxSize"} <= names:
+            get["x-pnex-read"] = {"records": "/list", "paging": {
+                "paging": "offset", "page_param": "offset", "size_param": "maxSize",
+                "page_size": 50}}
+    return doc
+
+
 INVOICE_NINJA = "https://raw.githubusercontent.com/invoiceninja/invoiceninja/v5-stable/openapi/api-docs.yaml"
 
 
@@ -233,7 +255,7 @@ def sonarqube(url: str) -> dict:
 
 
 # A service that describes its API elsewhere than in one OpenAPI document.
-BUILT = {DEPENDENCY_TRACK: dependency_track, SONARQUBE: sonarqube, NEXTCLOUD: nextcloud, MATTERMOST: mattermost, DOLIBARR: dolibarr, ODOO: odoo}
+BUILT = {DEPENDENCY_TRACK: dependency_track, SONARQUBE: sonarqube, NEXTCLOUD: nextcloud, MATTERMOST: mattermost, DOLIBARR: dolibarr, ODOO: odoo, ESPOCRM: espocrm}
 
 OPENSEARCH = ("https://github.com/opensearch-project/opensearch-api-specification/releases/"
               "download/main-latest/opensearch-openapi.yaml")

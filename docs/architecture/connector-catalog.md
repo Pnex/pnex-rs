@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Roadmap** | P2.55 |
-| **Statut** | Inventaire, import et génération faits le 2026-12-15. 21 services sont `verified` contre un vrai serveur (§3.5, §7.1). D1280–D1282, D1285, D1286, D1324, D1563–D1568, D1570 et D1571 sont codées. D1283, D1284, D1287 et D1288 sont proposées. |
+| **Statut** | Inventaire, import et génération faits le 2026-12-15. 22 services sont `verified` contre un vrai serveur (§3.5, §7.1). D1280–D1282, D1285, D1286, D1324, D1563–D1568, D1570 et D1571 sont codées. D1283, D1284, D1287 et D1288 sont proposées. |
 | **Repose sur** | `connectors.md` §3.10 (connecteurs, requêtes nommées, D1160–D1170, D1232–D1239), `catalog.md` D1199 (OAuth2, stockages) |
 | **Inventaire** | `connectors/inventory.csv` |
 
@@ -43,7 +43,7 @@ flowchart LR
 
 ### 3.1 Sources de l'inventaire
 
-Relevé du 2026-12-15. L'inventaire compte 1 860 services.
+Relevé du 2026-12-15. L'inventaire compte 1 861 services.
 
 | Source | Services | Licence | Ce que PNeX prend |
 |---|---|---|---|
@@ -354,6 +354,7 @@ Tableau de migration, première vague. Chaque service couvre une difficulté dif
 | Dolibarr | servie par son serveur de contrôle, modules usuels actifs | 425 | 100 % | Clé dans `DOLAPIKEY`, pagination `page` depuis 0 (D1571) que la spécification ne dit pas, 404 après la dernière page (D1567), écriture puis relecture, mauvais secret | La spécification liste seulement les modules actifs. Régénérer le pack demande sa pile | `verified` |
 | Odoo | aucune : le script l'écrit depuis la description des modèles de l'API JSON-2 | 60 | 100 % | Jeton `bearer`, lecture déclarée (D1286) paginée par `offset` dans son corps, écriture puis relecture, mauvais secret | 12 modèles choisis (contacts, comptabilité, produits), 5 méthodes chacun. Un autre modèle demande son module et une ligne du script. Régénérer le pack demande sa pile | `verified` |
 | Invoice Ninja | officielle | 416 | 93 % | Jeton de l'entreprise dans `X-API-TOKEN` et en-tête fixe `X-Requested-With` (D1570), pagination `page`, écriture puis relecture, mauvais secret | La spécification ne déclare aucune façon de se connecter : la sélection la donne | `verified` |
+| EspoCRM | servie par son serveur de contrôle, pour son administrateur | 343 | 100 % | Clé d'un utilisateur d'API dans `X-Api-Key`, pagination `offset` et `maxSize` que la sélection déclare (D1564), écriture puis relecture, mauvais secret | La spécification décrit les entités de l'instance. Régénérer le pack demande sa pile | `verified` |
 
 La seconde vague est finie. STAC reste `generated` : son pack vient d'un catalogue public, sans connexion ni écriture, et il pagine par un lien `next` dans la réponse. Les contrôles 3 et 4 ne s'appliquent pas. Choix de Shan, 2026-12-27 : STAC attend. Airflow 3 attend un mode de connexion : il n'a pas de clé fixe, un client échange un mot de passe contre un jeton de 24 h (`/auth/token`). Choix de Shan, 2026-12-27 : Airflow attend.
 
@@ -370,7 +371,7 @@ Choix de Shan (2026-12-15) : convertir et générer d'abord, tester plus tard.
 | Génération d'un pack par spécification (`scripts/connectors.py`) | Fait le 2026-12-15 : 651 services sur 1860, un pack par spécification lue (2 256 packs, 66 Mo). Les packs sont dans `connectors/packs/` |
 | Taux de conversion par service | 69050 opérations converties sur 86072 (80.2 %). Sur ces requêtes, 3370 listes ne lisent que la première page. Le tableau des refus est au §7.1.1 |
 | Appel d'un vrai service par un pack généré | Fait à la main le 2026-12-18 pour SonarQube 26.12, Dependency-Track 5.2.3, Keycloak 26.8.3 et OpenObserve 1.0.0 : 17 requêtes, toutes en 200. La connexion OAuth2 de Keycloak n'est pas essayée. Aucun test ne le rejoue, donc leur statut reste `generated` |
-| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch, listmonk, Grist, Metabase, Baserow, OpenProject, authentik, Chatwoot, OpenSearch, MISP, Zulip, Nextcloud, Mattermost, Dolibarr, Odoo, Invoice Ninja | Elles démarrent et se remplissent. Gotify, Forgejo, Grafana, Vikunja, Meilisearch, listmonk, Qdrant, Grist, Metabase, Baserow, OpenProject, authentik, Chatwoot, OpenSearch, MISP et Zulip sont `verified` (2026-12-27) : la CI démarre leurs piles et joue les quatre contrôles du §3.5 |
+| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch, listmonk, Grist, Metabase, Baserow, OpenProject, authentik, Chatwoot, OpenSearch, MISP, Zulip, Nextcloud, Mattermost, Dolibarr, Odoo, Invoice Ninja, EspoCRM | Elles démarrent et se remplissent. Les 22 services sont `verified` (2026-12-28) : la CI démarre leurs piles et joue les contrôles du §3.5 |
 | Packs générés dans l'application | Fait le 2026-12-16 (D1324, §3.6) |
 | En-tête `Accept` | Fait le 2026-12-27. Un connecteur REST envoie `Accept: application/json, */*;q=0.5`. Sans lui, MISP répond par une redirection |
 | Écarts E1 à E6 du moteur (§3.2) | Pas fait |
@@ -399,7 +400,7 @@ Spécifications non lues : 9 sur 2 487 (6 ne sont pas de l'OpenAPI, 1 n'est pas 
 1. Vérifier la licence des descriptions des packs générés. Les packs copient les descriptions des éditeurs. Si une licence l'exige, reformuler la description. La structure (routes, paramètres, types, pagination) sert l'interopérabilité et ne demande pas cette passe.
 2. Coder D1283 et D1284 (page suivante par URL, `$` dans un paramètre).
 3. Coder D1287. Régénérer, un service à la fois, les packs qu'un corps de formulaire (D1285) ou une première page à 0 (D1571) bloquait : une régénération complète tire les écarts des spécifications en amont.
-4. Vérifier les outils courants (`business-automation.md` §3.8) : banque, CRM. La messagerie, la suite bureautique, l'ERP et la facturation sont faits (Zulip, Mattermost, Nextcloud, Dolibarr, Odoo, Invoice Ninja).
+4. Vérifier les outils courants (`business-automation.md` §3.8) : banque. La messagerie, la suite bureautique, l'ERP, la facturation et le CRM sont faits (Zulip, Mattermost, Nextcloud, Dolibarr, Odoo, Invoice Ninja, EspoCRM).
 5. Rocket.Chat demande à chaque appel un jeton et l'identifiant de son utilisateur. Cet identifiant est propre à l'organisation, pas au pack : il faut une forme de connexion à deux valeurs.
 
 ### 7.3 Questions ouvertes

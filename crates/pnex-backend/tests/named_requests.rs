@@ -2117,6 +2117,71 @@ async fn the_dolibarr_of_the_catalogue_plays_a_real_server() {
     .await;
 }
 
+/// The key of an API user in `PNEX_LIVE_ESPOCRM`; without it, skipped. A list pages by
+/// `offset` and `maxSize`, declared by the selection (D1564).
+#[tokio::test]
+#[serial]
+async fn the_espocrm_of_the_catalogue_plays_a_real_server() {
+    let Ok(key) = std::env::var("PNEX_LIVE_ESPOCRM") else {
+        eprintln!("skipped: PNEX_LIVE_ESPOCRM holds what connectors/espocrm/seed.sh prints");
+        return;
+    };
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api-services/espocrm",
+                json!({"host": "127.0.0.1"}),
+            )
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point(&api, 18125, key).await;
+        let ids = |r: &Value| -> Vec<String> {
+            let rows = r["rows"].as_array().cloned().unwrap_or_default();
+            rows.iter()
+                .filter_map(|t| t["id"].as_str().map(str::to_owned))
+                .collect()
+        };
+
+        // 1 and 2: the accounts of the seed over pages of 5, each one once.
+        let paged = json!({"params": {"size": 5, "pages": 100}});
+        let (s, r) = api.test("api.espocrm.get_account", paged.clone()).await;
+        assert_eq!(s, 200, "{r}");
+        let mut got = ids(&r);
+        let count = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(count >= 12 && got.len() == count, "{r}");
+
+        // 3: a write is read back.
+        let name = format!("pnex-check-{}", std::process::id());
+        let made = json!({"params": {"body": {"name": name}}, "confirm": true});
+        let (s, r) = api.test("api.espocrm.post_account", made).await;
+        assert_eq!((s, &r["status"]), (200, &json!(200)), "{r}");
+        let id = r["rows"][0]["id"].clone();
+        let (_, back) = api
+            .test("api.espocrm.get_account_id", json!({"params": {"id": id}}))
+            .await;
+        assert_eq!(back["rows"][0]["name"], json!(name), "{back}");
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point(&api, 18125, "wrong".into()).await;
+        let (s, r) = api.test("api.espocrm.get_account", paged).await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
 /// An access token in `PNEX_LIVE_MATTERMOST`; without it, skipped. Its pages count from 0
 /// (D1571).
 #[tokio::test]

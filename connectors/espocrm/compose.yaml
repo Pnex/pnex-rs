@@ -1,0 +1,26 @@
+# The real server behind the `espocrm` checks (connector-catalog.md §3.5). Throwaway data.
+name: pnex-connector-espocrm
+services:
+  server:
+    image: espocrm/espocrm@sha256:d2cd685f3e88578d302be67af95bcd3fa2a55f4f3e2e05fb44be7544e49843fd
+    ports: ["127.0.0.1:18125:80"]
+    depends_on:
+      database: {condition: service_healthy}
+    environment:
+      ESPOCRM_DATABASE_HOST: database
+      ESPOCRM_DATABASE_USER: espocrm
+      ESPOCRM_DATABASE_PASSWORD: espocrm
+      ESPOCRM_ADMIN_USERNAME: admin
+      ESPOCRM_ADMIN_PASSWORD: pnex-Check-2026
+      ESPOCRM_SITE_URL: http://127.0.0.1:18125
+  database:
+    image: mariadb@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    environment:
+      MARIADB_DATABASE: espocrm
+      MARIADB_USER: espocrm
+      MARIADB_PASSWORD: espocrm
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 60

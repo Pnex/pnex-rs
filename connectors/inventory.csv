@@ -501,6 +501,7 @@ epa.gov,apis.guru,apis.guru,https://github.com/APIs-guru/openapi-directory/tree/
 ERPNext,n8n,,,,,,,,,,,absent
 esgenterprise.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/esgenterprise.com/1.0.0/openapi.yaml,1/1,1,1,0,,query key,key_in_url,,generated
 Esignatures,activepieces,,,,,,,,,,,absent
+EspoCRM,,official,http://127.0.0.1:18125/api/v1/OpenApi,1/1,343,343,0,,,,espocrm/espocrm,verified
 Eth Name Service,activepieces,,,,,,,,,,,absent
 etherpad.local,apis.guru,apis.guru,https://api.apis.guru/v2/specs/etherpad.local/1.2.15/openapi.yaml,1/1,96,96,1,,query key,key_in_url,,generated
 etmdb.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/etmdb.com/1.0.0/openapi.yaml,1/1,27,27,0,,oauth2 user,oauth2_consent,,generated
