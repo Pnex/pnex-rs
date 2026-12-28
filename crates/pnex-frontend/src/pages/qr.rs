@@ -385,6 +385,7 @@ pub fn QrTags() -> Element {
             subtitle: Some(t!("qr-tags-subtitle").to_string()),
             can_write,
             actions: rsx! {
+                Link { class: BTN_SECONDARY, to: Route::Scan {}, {t!("nav-scan")} }
                 BlankSheetButton {}
             },
             on_refresh: move |_| reload.with_mut(|r| *r += 1),

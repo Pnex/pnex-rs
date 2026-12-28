@@ -484,15 +484,9 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                     on_navigate,
                 }
                 NavItem {
-                    to: Route::Scan {},
-                    label: t!("nav-scan"),
-                    active: at(Route::Scan {}),
-                    on_navigate,
-                }
-                NavItem {
                     to: Route::QrTags {},
                     label: t!("nav-qr-tags"),
-                    active: matches!(route, Route::QrTags {} | Route::QrScan { .. }),
+                    active: matches!(route, Route::QrTags {} | Route::QrScan { .. } | Route::Scan {}),
                     on_navigate,
                 }
             }

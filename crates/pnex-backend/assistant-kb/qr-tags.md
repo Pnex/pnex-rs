@@ -17,7 +17,7 @@ A **QR tag** is a label stuck on anything the org keeps an object for: a machine
 Labels print 4 per row, 40 per A4 page. The material (polyester, resistant to cold, grease or damp) is chosen when buying the sheets.
 
 ## Scanning in PNEX
-**Scanner** (menu **Operate**) reads a label with the rear camera, in the browser or the mobile app, and opens its page. Where the browser cannot read codes, the phone's own camera app opens the printed address just as well. Allow the camera when asked.
+**Scanner** (a button of **Operate › QR tags**) reads a label with the rear camera, in the browser or the mobile app, and opens its page. Where the browser cannot read codes, the phone's own camera app opens the printed address just as well. Allow the camera when asked.
 
 ## Revoking
 A lost, torn or misplaced label is revoked from the **QR tags** page: it no longer opens anything. Stick a new one.
