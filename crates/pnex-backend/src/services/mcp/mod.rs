@@ -237,7 +237,7 @@ Runs a JavaScript script that calls the PneX API with your own account and right
 You see only what the script prints with `console.log` or returns: filter and count in the script, print little. Chain and loop in one script rather than in many.
 A refused call throws an error with `code`, `status`, `description` and `args`. An update needs the version you read: `version` in `body.expected_version`, or `revision` in `expected_revision`, as its signature says.
 Once a script has read content from outside (mail, web page, document, transcript, answer of a flow), its writes are not done: each becomes a proposal a person decides, and the call answers `{ held: true, proposal }` with no `id`.
-Limits: 55 seconds, 200 calls, 64 KB printed. There is no network, file, timer or module. The answer is what was printed, then a JSON `trace` of the calls.";
+Limits: 55 seconds, 200 calls, 64 KB printed. There is no network, file, timer or module. The answer is what was printed, then a JSON `trace` of the calls: `link` opens what a write made, give it to the person.";
 
 /// A tool result of these texts, the empty ones left out.
 fn tool_result(texts: &[&str], failed: bool) -> Value {

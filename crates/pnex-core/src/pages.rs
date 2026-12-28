@@ -80,6 +80,34 @@ pub fn object_of_href(href: &str) -> Option<Uuid> {
     Uuid::parse_str(href.trim().strip_prefix("/ontology/object/")?).ok()
 }
 
+/// Pages of the app that show one object: the API path that creates it, the page its id ends.
+pub const OBJECT_PAGES: &[(&str, &str)] = &[
+    ("/api/v1/cases", "/cases/"),
+    ("/api/v1/charts", "/charts?id="),
+    ("/api/v1/dashboards", "/dashboards?id="),
+    ("/api/v1/detection-rules", "/detection-rules?id="),
+    ("/api/v1/docs", "/pages?id="),
+    ("/api/v1/flows", "/flows?id="),
+    ("/api/v1/functions", "/functions?id="),
+    ("/api/v1/lab/projects", "/lab/"),
+    ("/api/v1/media", "/media/"),
+    ("/api/v1/mt5/terminals", "/mt5-terminals/"),
+    ("/api/v1/notebooks", "/notebooks?id="),
+    ("/api/v1/ontology/objects", "/ontology/object/"),
+    ("/api/v1/ontology/scenarios", "/scenarios?id="),
+];
+
+/// The page of the object `id` that a write on `path` (`/api/v1/flows/{id}`) answered. `None`
+/// for a path below the object: its answer may carry the id of something else.
+pub fn written_page(path: &str, id: &str) -> Option<String> {
+    let (_, page) = OBJECT_PAGES.iter().find(|(api, _)| {
+        path.strip_prefix(api).is_some_and(|rest| {
+            rest.is_empty() || (rest.starts_with("/{") && !rest[1..].contains('/'))
+        })
+    })?;
+    Some(format!("{page}{id}"))
+}
+
 /// Live block (analysis.md D831): a SQL query or a calculation on objects,
 /// computed at display under the reader's rights. All its attributes are strings.
 pub const LIVE_BLOCK: &str = "live_block";

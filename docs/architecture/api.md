@@ -443,7 +443,7 @@ Le bac à sable est un processus `pnex-flow-runtime --mcp-script`, confiné par 
 5. Chaque réponse d'un appel interne doit être masquée par `REDACTED` avant que le script la reçoive (R4, R16).
 6. Le bac à sable ne doit avoir ni réseau, ni environnement, ni fichier, ni horloge précise (R5, R6, R8).
 7. Un script doit avoir des limites : durée, calcul, mémoire, nombre d'appels internes, taille de sortie. Une limite atteinte arrête le script avec un code.
-8. Chaque appel interne doit être journalisé, et la trace doit revenir au client avec l'`operationId`, le statut et l'id de l'objet écrit.
+8. Chaque appel interne doit être journalisé, et la trace doit revenir au client avec l'`operationId`, le statut, l'id de l'objet écrit et le lien de sa page.
 9. Après une lecture de contenu externe, un script doit déposer une proposition par écriture.
 10. Une mise à jour doit porter ce que l'appelant a lu : `expected_version`, ou `expected_revision` (D1569). Sans lui, l'appel est refusé avec `mcp-version-required`.
 11. Une écriture d'un script doit passer par la porte de D563, une écriture à la fois.
@@ -468,7 +468,7 @@ Shan a tranché ces décisions le 2026-12-27.
 ### 8.6 Interfaces
 
 - `search` : `{ "query": "<mots anglais ou operationId>", "limit": 5, "org": <id optionnel> }` → signatures TypeScript, puis les types qu'elles nomment.
-- `execute` : `{ "script": "<JavaScript>", "org": <id optionnel> }` → un texte avec ce que le script imprime ou rend, puis un texte JSON `{ "trace": [{ "operation", "status", "times", "id" }], "error" }`. `status` est le statut HTTP, `proposed` ou `refused`.
+- `execute` : `{ "script": "<JavaScript>", "org": <id optionnel> }` → un texte avec ce que le script imprime ou rend, puis un texte JSON `{ "trace": [{ "operation", "status", "times", "id", "link" }], "error" }`. `link` est l'adresse de la page qui montre l'objet écrit, ou de la page « À valider » pour une écriture retenue. Un objet sans page n'a pas de `link` (`pnex_core::pages::OBJECT_PAGES`). `status` est le statut HTTP, `proposed` ou `refused`.
 - Une écriture retenue rend au script `{ "held": true, "proposal": "<id>", "notice" }`.
 - Limites : 55 s en tout, 5 s de calcul, 64 Mio de mémoire JavaScript, 200 appels internes, 64 Kio imprimés, 16 Mio envoyés au serveur, 2 scripts à la fois par personne. `PNEX_MCP_SCRIPT_MAX_CONCURRENT` (8) limite les scripts d'un serveur.
 - Codes : `mcp-operation-unknown`, `mcp-script-limit` (`args.limit` : `cpu`, `output`, `calls`, `time`, `memory`), `mcp-script-tainted`, `mcp-script-unavailable`, `mcp-version-required`.
@@ -484,4 +484,4 @@ Une URL de connecteur avec un ancien `?set=` ou `?tags=` marche encore : le serv
 
 ### 8.7 Reste à faire
 
-1. Donner à chaque ligne de trace le lien de l'objet dans l'UI. Aujourd'hui, elle donne son id.
+Rien. L'assistant intégré garde ses outils (D1531 est abandonnée).

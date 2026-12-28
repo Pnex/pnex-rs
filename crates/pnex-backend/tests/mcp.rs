@@ -295,6 +295,13 @@ async fn scripts_run_with_the_callers_rights() {
         assert!(!trace[0]["id"].is_null() && trace[1]["status"] == 400, "{report}");
         assert_eq!(trace[2], json!({"operation": "viz_widgets_list", "status": 200, "times": 3}));
 
+        // A write gives the page of what it made; a widget has none.
+        assert!(trace[0]["link"].is_null(), "{report}");
+        let (id, report) = execute(&server, &env.alice, Some(org),
+            "return (await pnex.call('docs_create', { body: { title: 'Linked' } })).id").await;
+        let link = report["trace"][0]["link"].as_str().unwrap_or_default();
+        assert!(link.ends_with(&format!("/pages?id={id}")), "{report}");
+
         // Bob is no member: the org is refused before any script.
         let theirs = rpc(&server, &env.bob, Some(org), common::mcp_call("viz_widgets_list", json!({}))).await;
         assert!(theirs["error"]["message"].as_str().unwrap().contains("not a member"), "{theirs}");
@@ -352,6 +359,7 @@ async fn scripts_run_with_the_callers_rights() {
         assert!(held[0]["held"] == true && held[1]["held"] == true, "{held}");
         assert_eq!(held[2], "mcp-script-tainted", "{held}");
         assert_eq!(report["trace"][1]["status"], "proposed", "{report}");
+        assert!(report["trace"][1]["link"].as_str().unwrap_or_default().ends_with("/proposals"), "{report}");
         let (count, _) = execute(&server, &env.alice, Some(org),
             "return (await pnex.call('viz_widgets_list')).count").await;
         assert_eq!(count, "1", "nothing written yet");

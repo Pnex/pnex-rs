@@ -239,7 +239,13 @@ impl Session<'_> {
         })?;
         let status = answered.status.as_u16();
         let id = op.writes.then(|| answered.body["id"].clone());
-        self.log(name, status, id.filter(|id| !id.is_null()));
+        let id = id.filter(|id| !id.is_null());
+        let page = id.as_ref().and_then(|id| {
+            let id = id.as_str().map_or_else(|| id.to_string(), String::from);
+            pnex_core::pages::written_page(&op.path, &id)
+        });
+        self.log(name, status, id);
+        self.link(page);
         if answered.status.is_success() {
             return Ok(answered.body);
         }
@@ -299,6 +305,7 @@ impl Session<'_> {
             Ok(id) => {
                 let id = json!(id);
                 self.log(&op.name, "proposed", Some(id.clone()));
+                self.link(Some("/proposals".into()));
                 // No error: the next writes of the script become proposals too.
                 Ok(json!({ "held": true, "proposal": id, "notice": HELD }))
             }
@@ -325,6 +332,14 @@ impl Session<'_> {
             line["id"] = id;
         }
         self.trace.push(line);
+    }
+
+    /// Gives the last line its page in the app; a path alone without a public address.
+    fn link(&mut self, page: Option<String>) {
+        if let (Some(page), Some(line)) = (page, self.trace.last_mut()) {
+            let origin = crate::controllers::mcp::origin(&self.caller.ctx).unwrap_or_default();
+            line["link"] = format!("{origin}{page}").into();
+        }
     }
 }
 

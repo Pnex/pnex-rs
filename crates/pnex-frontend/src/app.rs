@@ -358,3 +358,21 @@ pub enum Route {
         #[route("/:..route")]
         NotFound { route: Vec<String> },
 }
+
+#[cfg(test)]
+mod tests {
+    use super::Route;
+
+    /// The links the server gives to an MCP client open a page of the app.
+    #[test]
+    fn object_pages_are_routes() {
+        for (api, _) in pnex_core::pages::OBJECT_PAGES {
+            let link = pnex_core::pages::written_page(&format!("{api}/{{id}}"), "7").unwrap();
+            let route: Route = link.parse().unwrap_or_else(|_| panic!("{link}"));
+            assert!(!matches!(route, Route::NotFound { .. }), "{link}");
+            assert!(route.to_string().contains('7'), "{link} drops the id");
+        }
+        let below = pnex_core::pages::written_page("/api/v1/docs/{id}/comments", "7");
+        assert_eq!(below, None);
+    }
+}

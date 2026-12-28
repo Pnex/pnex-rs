@@ -161,7 +161,7 @@ const METADATA: &str = "/.well-known/oauth-protected-resource/api/v1/mcp";
 
 /// Browser-facing origin (from the issuer); `None` without a public HTTPS
 /// issuer, where clients keep a pasted bearer header.
-fn origin(ctx: &AppContext) -> Option<String> {
+pub(crate) fn origin(ctx: &AppContext) -> Option<String> {
     let issuer = crate::auth::settings::RauthySettings::from_config(&ctx.config)
         .ok()
         .and_then(|s| s.issuer_url);
