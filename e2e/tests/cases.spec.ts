@@ -313,6 +313,20 @@ test.describe('cases', { tag: ['@cases', '@i18n'] }, () => {
     await expect.poll(async () => Object.keys(await placed()).length).toBe(3);
     await expect.poll(async () => Math.abs((await shape()) - dropped)).toBeLessThan(0.02);
 
+    // A teammate moves the gate meanwhile: the next move here is refused, and theirs is shown.
+    const team = await api.get(`/cases/${c.id}/layout`);
+    const [ex, ey] = team.positions[ev];
+    team.positions[gate.id] = [ex + (team.positions[yard.id][0] - ex) * 3, ey + (team.positions[yard.id][1] - ey) * 3];
+    await api.put(`/cases/${c.id}/layout?expected_revision=${team.revision}`, team);
+    const [mx, my] = await centre(yard.id);
+    await page.mouse.move(mx, my);
+    await page.mouse.down();
+    await page.mouse.move(mx + 60, my + 40, { steps: 8 });
+    await page.mouse.up();
+    await expect(page.getByText(app.t('err-item-version-conflict'))).toBeVisible();
+    await expect.poll(async () => (await placed())[gate.id]?.map(Math.round)).toEqual(team.positions[gate.id].map(Math.round));
+    await expect.poll(async () => Math.abs((await shape()) - 1 / 3)).toBeLessThan(0.02);
+
     // Re-layout: back to the automatic layout, nothing saved.
     await page.getByRole('button', { name: app.t('cw-graph-relayout'), exact: true }).click();
     await expect.poll(async () => Object.keys((await api.get(`/cases/${c.id}/layout`)).positions)).toEqual([]);

@@ -244,7 +244,7 @@ Le graphe est biparti : les événements sont des anneaux, les objets des disque
 - **Hiérarchie** : propriétaire au-dessus du possédé, groupe au-dessus de ses membres.
 - **Orbite** : un clic met le nœud au centre, ses voisins sur un anneau, leurs voisins sur un second. *Retour* dépile.
 
-L'estompage au curseur se calcule en Rust (`faded`, `relation_at`) et passe à JS par `setState`. Un double-clic sur un objet ouvre l'expansion : voisins comptés par type de lien et type d'objet, puis voisins choisis (100 au plus). *Garder* les met au bac. Un glisser en vue Réseau enregistre la disposition (`PUT /cases/{id}/layout`), partagée par l'équipe. *Réorganiser* l'efface. Les données vont vers JS en JSON, les libellés se dessinent sur canvas (R11, R13).
+L'estompage au curseur se calcule en Rust (`faded`, `relation_at`) et passe à JS par `setState`. Un double-clic sur un objet ouvre l'expansion : voisins comptés par type de lien et type d'objet, puis voisins choisis (100 au plus). *Garder* les met au bac. Un glisser en vue Réseau enregistre la disposition (`PUT /cases/{id}/layout`), partagée par l'équipe. Si un collègue l'a changée entre-temps, le serveur refuse (409) et le graphe affiche la sienne. *Réorganiser* l'efface. Les données vont vers JS en JSON, les libellés se dessinent sur canvas (R11, R13).
 
 ### 3.8 Argent et détention
 

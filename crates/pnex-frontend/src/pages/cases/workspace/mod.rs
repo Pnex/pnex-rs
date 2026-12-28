@@ -174,6 +174,8 @@ pub(super) struct Ws {
     /// A save is running; `layout_dirty`: a change came meanwhile, saved after it.
     pub layout_saving: Signal<bool>,
     pub layout_dirty: Signal<bool>,
+    /// Counts the layouts taken from a teammate: the graph is drawn again for each.
+    pub layout_theirs: Signal<u32>,
     pub can_write: bool,
 }
 
@@ -205,6 +207,7 @@ impl Ws {
             return;
         }
         let (mut saving, mut dirty) = (self.layout_saving, self.layout_dirty);
+        let mut theirs_count = self.layout_theirs;
         dirty.set(true);
         if *saving.peek() {
             return;
@@ -224,6 +227,7 @@ impl Ws {
                         toasts::error(e);
                         if let Ok(theirs) = api::cases::layout(&id).await {
                             layout.set(Some(theirs));
+                            theirs_count += 1;
                         }
                         dirty.set(false);
                     }
@@ -531,6 +535,7 @@ fn CaseWorkspaceOf(id: String) -> Element {
         layout_read: use_signal(|| false),
         layout_saving: use_signal(|| false),
         layout_dirty: use_signal(|| false),
+        layout_theirs: use_signal(|| 0),
         can_write: crate::state::access::can("cases:write"),
         reads: use_signal(Vec::new),
         read_open: use_signal(|| None),
@@ -823,7 +828,10 @@ fn CaseWorkspaceOf(id: String) -> Element {
                     div { class: "relative min-h-0 flex-1 overflow-hidden",
                         match (ws.view)() {
                             View::Graph => rsx! {
-                                graph::Graph { workspace: w.clone() }
+                                // The graph reads the saved places when it mounts only.
+                                for n in [(ws.layout_theirs)()] {
+                                    graph::Graph { key: "{n}", workspace: w.clone() }
+                                }
                             },
                             View::Map => rsx! {
                                 map::CaseMap {}
