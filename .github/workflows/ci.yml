@@ -162,8 +162,17 @@ jobs:
         run: df -h /
 
   connectors:
-    name: connectors (real servers)
+    name: connectors (real servers, part ${{ matrix.part }})
     runs-on: ubuntu-latest
+    # All the servers on one runner took its memory: the runner lost contact (2026-12-28).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: 1
+            servers: gotify forgejo grafana vikunja meilisearch listmonk qdrant grist metabase baserow openproject odoo
+          - part: 2
+            servers: authentik chatwoot opensearch misp zulip nextcloud mattermost dolibarr espocrm firefly-iii invoice-ninja
     services:
       postgres:
         image: postgis/postgis:18-3.6-alpine
@@ -233,52 +242,13 @@ jobs:
       # return early without the token. Beside the workspace build they filled the runner.
       - name: Connector servers
         run: |
-          docker compose -f connectors/gotify/compose.yaml up -d
-          echo "PNEX_LIVE_GOTIFY=$(bash connectors/gotify/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/forgejo/compose.yaml up -d --wait
-          echo "PNEX_LIVE_FORGEJO=$(bash connectors/forgejo/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/grafana/compose.yaml up -d --wait
-          echo "PNEX_LIVE_GRAFANA=$(bash connectors/grafana/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/vikunja/compose.yaml up -d
-          echo "PNEX_LIVE_VIKUNJA=Bearer $(bash connectors/vikunja/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/meilisearch/compose.yaml up -d
-          echo "PNEX_LIVE_MEILISEARCH=$(bash connectors/meilisearch/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/listmonk/compose.yaml up -d
-          echo "PNEX_LIVE_LISTMONK=$(bash connectors/listmonk/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/qdrant/compose.yaml up -d
-          echo "PNEX_LIVE_QDRANT=$(bash connectors/qdrant/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/grist/compose.yaml up -d
-          echo "PNEX_LIVE_GRIST=$(bash connectors/grist/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/metabase/compose.yaml up -d
-          echo "PNEX_LIVE_METABASE=$(bash connectors/metabase/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/baserow/compose.yaml up -d
-          echo "PNEX_LIVE_BASEROW=$(bash connectors/baserow/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/openproject/compose.yaml up -d
-          echo "PNEX_LIVE_OPENPROJECT=$(bash connectors/openproject/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/authentik/compose.yaml up -d
-          echo "PNEX_LIVE_AUTHENTIK=$(bash connectors/authentik/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/chatwoot/compose.yaml up -d
-          echo "PNEX_LIVE_CHATWOOT=$(bash connectors/chatwoot/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/opensearch/compose.yaml up -d
-          echo "PNEX_LIVE_OPENSEARCH=$(bash connectors/opensearch/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/misp/compose.yaml up -d
-          echo "PNEX_LIVE_MISP=$(bash connectors/misp/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/zulip/compose.yaml up -d
-          echo "PNEX_LIVE_ZULIP=$(bash connectors/zulip/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/nextcloud/compose.yaml up -d
-          echo "PNEX_LIVE_NEXTCLOUD=$(bash connectors/nextcloud/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/mattermost/compose.yaml up -d
-          echo "PNEX_LIVE_MATTERMOST=$(bash connectors/mattermost/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/dolibarr/compose.yaml up -d
-          echo "PNEX_LIVE_DOLIBARR=$(bash connectors/dolibarr/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/espocrm/compose.yaml up -d
-          echo "PNEX_LIVE_ESPOCRM=$(bash connectors/espocrm/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/firefly-iii/compose.yaml up -d
-          echo "PNEX_LIVE_FIREFLY_III=$(bash connectors/firefly-iii/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/odoo/compose.yaml up -d
-          echo "PNEX_LIVE_ODOO=$(bash connectors/odoo/seed.sh | tail -1)" >> "$GITHUB_ENV"
-          docker compose -f connectors/invoice-ninja/compose.yaml up -d
-          echo "PNEX_LIVE_INVOICE_NINJA=$(bash connectors/invoice-ninja/seed.sh | tail -1)" >> "$GITHUB_ENV"
+          for s in ${{ matrix.servers }}; do
+            case $s in forgejo|grafana) wait=--wait ;; *) wait= ;; esac
+            docker compose -f connectors/$s/compose.yaml up -d $wait
+            token=$(bash connectors/$s/seed.sh | tail -1)
+            [ "$s" = vikunja ] && token="Bearer $token"
+            echo "PNEX_LIVE_$(echo "$s" | tr 'a-z-' 'A-Z_')=$token" >> "$GITHUB_ENV"
+          done
       - run: '"$NAMED_REQUESTS_BIN" _of_the_catalogue_plays_a_real_server'
         working-directory: crates/pnex-backend
       - name: Disk left
