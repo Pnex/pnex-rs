@@ -71,6 +71,8 @@ jobs:
        github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     strategy:
+      # A lost runner on one architecture does not throw away the hour of the other.
+      fail-fast: false
       matrix:
         arch: [amd64, arm64]
     steps:
