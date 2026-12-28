@@ -1,0 +1,960 @@
+key: odoo
+name: Odoo
+version: "0.1.0"
+connectors:
+- name: odoo
+  kind: rest
+  port: 443
+  tls: true
+  rest:
+    base_path: ""
+    auth: bearer
+queries:
+- key: account_account_create
+  name: "Account: create"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals_list."
+  folder: Odoo/Account
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/account.account/create
+    body: "{{body}}"
+- key: account_account_read
+  name: "Account: read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: fields, load."
+  folder: Odoo/Account
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/account.account/read
+    body: "{{body}}"
+- key: account_account_search_count
+  name: "Account: search count"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, limit."
+  folder: Odoo/Account
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/account.account/search_count
+    body: "{{body}}"
+- key: account_account_search_read
+  name: "Account: search read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, fields, limit, offset, order."
+  - name: size
+    type: integer
+    default: 10
+  - name: pages
+    type: integer
+    default: 5
+  folder: Odoo/Account
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/account.account/search_read
+    body: "{{body}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: account_account_write
+  name: "Account: write"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals."
+  folder: Odoo/Account
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/account.account/write
+    body: "{{body}}"
+- key: account_journal_create
+  name: "Journal: create"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals_list."
+  folder: Odoo/Journal
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/account.journal/create
+    body: "{{body}}"
+- key: account_journal_read
+  name: "Journal: read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: fields, load."
+  folder: Odoo/Journal
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/account.journal/read
+    body: "{{body}}"
+- key: account_journal_search_count
+  name: "Journal: search count"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, limit."
+  folder: Odoo/Journal
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/account.journal/search_count
+    body: "{{body}}"
+- key: account_journal_search_read
+  name: "Journal: search read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, fields, limit, offset, order."
+  - name: size
+    type: integer
+    default: 10
+  - name: pages
+    type: integer
+    default: 5
+  folder: Odoo/Journal
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/account.journal/search_read
+    body: "{{body}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: account_journal_write
+  name: "Journal: write"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals."
+  folder: Odoo/Journal
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/account.journal/write
+    body: "{{body}}"
+- key: account_move_line_create
+  name: "Journal Item: create"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals_list."
+  folder: Odoo/Journal Item
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/account.move.line/create
+    body: "{{body}}"
+- key: account_move_line_read
+  name: "Journal Item: read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: fields, load."
+  folder: Odoo/Journal Item
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/account.move.line/read
+    body: "{{body}}"
+- key: account_move_line_search_count
+  name: "Journal Item: search count"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, limit."
+  folder: Odoo/Journal Item
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/account.move.line/search_count
+    body: "{{body}}"
+- key: account_move_line_search_read
+  name: "Journal Item: search read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, fields, limit, offset, order."
+  - name: size
+    type: integer
+    default: 10
+  - name: pages
+    type: integer
+    default: 5
+  folder: Odoo/Journal Item
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/account.move.line/search_read
+    body: "{{body}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: account_move_line_write
+  name: "Journal Item: write"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals."
+  folder: Odoo/Journal Item
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/account.move.line/write
+    body: "{{body}}"
+- key: account_move_create
+  name: "Journal Entry: create"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals_list."
+  folder: Odoo/Journal Entry
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/account.move/create
+    body: "{{body}}"
+- key: account_move_read
+  name: "Journal Entry: read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: fields, load."
+  folder: Odoo/Journal Entry
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/account.move/read
+    body: "{{body}}"
+- key: account_move_search_count
+  name: "Journal Entry: search count"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, limit."
+  folder: Odoo/Journal Entry
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/account.move/search_count
+    body: "{{body}}"
+- key: account_move_search_read
+  name: "Journal Entry: search read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, fields, limit, offset, order."
+  - name: size
+    type: integer
+    default: 10
+  - name: pages
+    type: integer
+    default: 5
+  folder: Odoo/Journal Entry
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/account.move/search_read
+    body: "{{body}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: account_move_write
+  name: "Journal Entry: write"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals."
+  folder: Odoo/Journal Entry
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/account.move/write
+    body: "{{body}}"
+- key: account_payment_create
+  name: "Payments: create"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals_list."
+  folder: Odoo/Payments
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/account.payment/create
+    body: "{{body}}"
+- key: account_payment_read
+  name: "Payments: read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: fields, load."
+  folder: Odoo/Payments
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/account.payment/read
+    body: "{{body}}"
+- key: account_payment_search_count
+  name: "Payments: search count"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, limit."
+  folder: Odoo/Payments
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/account.payment/search_count
+    body: "{{body}}"
+- key: account_payment_search_read
+  name: "Payments: search read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, fields, limit, offset, order."
+  - name: size
+    type: integer
+    default: 10
+  - name: pages
+    type: integer
+    default: 5
+  folder: Odoo/Payments
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/account.payment/search_read
+    body: "{{body}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: account_payment_write
+  name: "Payments: write"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals."
+  folder: Odoo/Payments
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/account.payment/write
+    body: "{{body}}"
+- key: account_tax_create
+  name: "Tax: create"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals_list."
+  folder: Odoo/Tax
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/account.tax/create
+    body: "{{body}}"
+- key: account_tax_read
+  name: "Tax: read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: fields, load."
+  folder: Odoo/Tax
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/account.tax/read
+    body: "{{body}}"
+- key: account_tax_search_count
+  name: "Tax: search count"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, limit."
+  folder: Odoo/Tax
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/account.tax/search_count
+    body: "{{body}}"
+- key: account_tax_search_read
+  name: "Tax: search read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, fields, limit, offset, order."
+  - name: size
+    type: integer
+    default: 10
+  - name: pages
+    type: integer
+    default: 5
+  folder: Odoo/Tax
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/account.tax/search_read
+    body: "{{body}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: account_tax_write
+  name: "Tax: write"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals."
+  folder: Odoo/Tax
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/account.tax/write
+    body: "{{body}}"
+- key: product_product_create
+  name: "Product Variant: create"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals_list."
+  folder: Odoo/Product Variant
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/product.product/create
+    body: "{{body}}"
+- key: product_product_read
+  name: "Product Variant: read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: fields, load."
+  folder: Odoo/Product Variant
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/product.product/read
+    body: "{{body}}"
+- key: product_product_search_count
+  name: "Product Variant: search count"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, limit."
+  folder: Odoo/Product Variant
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/product.product/search_count
+    body: "{{body}}"
+- key: product_product_search_read
+  name: "Product Variant: search read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, fields, limit, offset, order."
+  - name: size
+    type: integer
+    default: 10
+  - name: pages
+    type: integer
+    default: 5
+  folder: Odoo/Product Variant
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/product.product/search_read
+    body: "{{body}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: product_product_write
+  name: "Product Variant: write"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals."
+  folder: Odoo/Product Variant
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/product.product/write
+    body: "{{body}}"
+- key: product_template_create
+  name: "Product: create"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals_list."
+  folder: Odoo/Product
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/product.template/create
+    body: "{{body}}"
+- key: product_template_read
+  name: "Product: read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: fields, load."
+  folder: Odoo/Product
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/product.template/read
+    body: "{{body}}"
+- key: product_template_search_count
+  name: "Product: search count"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, limit."
+  folder: Odoo/Product
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/product.template/search_count
+    body: "{{body}}"
+- key: product_template_search_read
+  name: "Product: search read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, fields, limit, offset, order."
+  - name: size
+    type: integer
+    default: 10
+  - name: pages
+    type: integer
+    default: 5
+  folder: Odoo/Product
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/product.template/search_read
+    body: "{{body}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: product_template_write
+  name: "Product: write"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals."
+  folder: Odoo/Product
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/product.template/write
+    body: "{{body}}"
+- key: res_company_create
+  name: "Companies: create"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals_list."
+  folder: Odoo/Companies
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/res.company/create
+    body: "{{body}}"
+- key: res_company_read
+  name: "Companies: read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: fields, load."
+  folder: Odoo/Companies
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/res.company/read
+    body: "{{body}}"
+- key: res_company_search_count
+  name: "Companies: search count"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, limit."
+  folder: Odoo/Companies
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/res.company/search_count
+    body: "{{body}}"
+- key: res_company_search_read
+  name: "Companies: search read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, fields, limit, offset, order."
+  - name: size
+    type: integer
+    default: 10
+  - name: pages
+    type: integer
+    default: 5
+  folder: Odoo/Companies
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/res.company/search_read
+    body: "{{body}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: res_company_write
+  name: "Companies: write"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals."
+  folder: Odoo/Companies
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/res.company/write
+    body: "{{body}}"
+- key: res_currency_create
+  name: "Currency: create"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals_list."
+  folder: Odoo/Currency
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/res.currency/create
+    body: "{{body}}"
+- key: res_currency_read
+  name: "Currency: read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: fields, load."
+  folder: Odoo/Currency
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/res.currency/read
+    body: "{{body}}"
+- key: res_currency_search_count
+  name: "Currency: search count"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, limit."
+  folder: Odoo/Currency
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/res.currency/search_count
+    body: "{{body}}"
+- key: res_currency_search_read
+  name: "Currency: search read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, fields, limit, offset, order."
+  - name: size
+    type: integer
+    default: 10
+  - name: pages
+    type: integer
+    default: 5
+  folder: Odoo/Currency
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/res.currency/search_read
+    body: "{{body}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: res_currency_write
+  name: "Currency: write"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals."
+  folder: Odoo/Currency
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/res.currency/write
+    body: "{{body}}"
+- key: res_partner_create
+  name: "Contact: create"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals_list."
+  folder: Odoo/Contact
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/res.partner/create
+    body: "{{body}}"
+- key: res_partner_read
+  name: "Contact: read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: fields, load."
+  folder: Odoo/Contact
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/res.partner/read
+    body: "{{body}}"
+- key: res_partner_search_count
+  name: "Contact: search count"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, limit."
+  folder: Odoo/Contact
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/res.partner/search_count
+    body: "{{body}}"
+- key: res_partner_search_read
+  name: "Contact: search read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, fields, limit, offset, order."
+  - name: size
+    type: integer
+    default: 10
+  - name: pages
+    type: integer
+    default: 5
+  folder: Odoo/Contact
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/res.partner/search_read
+    body: "{{body}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: res_partner_write
+  name: "Contact: write"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals."
+  folder: Odoo/Contact
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/res.partner/write
+    body: "{{body}}"
+- key: uom_uom_create
+  name: "Product Unit of Measure: create"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals_list."
+  folder: Odoo/Product Unit of Measure
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/uom.uom/create
+    body: "{{body}}"
+- key: uom_uom_read
+  name: "Product Unit of Measure: read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: fields, load."
+  folder: Odoo/Product Unit of Measure
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/uom.uom/read
+    body: "{{body}}"
+- key: uom_uom_search_count
+  name: "Product Unit of Measure: search count"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, limit."
+  folder: Odoo/Product Unit of Measure
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/uom.uom/search_count
+    body: "{{body}}"
+- key: uom_uom_search_read
+  name: "Product Unit of Measure: search read"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: domain, fields, limit, offset, order."
+  - name: size
+    type: integer
+    default: 10
+  - name: pages
+    type: integer
+    default: 5
+  folder: Odoo/Product Unit of Measure
+  connector: odoo
+  kind: http
+  request:
+    method: post
+    path: /json/2/uom.uom/search_read
+    body: "{{body}}"
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: uom_uom_write
+  name: "Product Unit of Measure: write"
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Optional: vals."
+  folder: Odoo/Product Unit of Measure
+  connector: odoo
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /json/2/uom.uom/write
+    body: "{{body}}"

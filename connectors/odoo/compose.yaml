@@ -1,0 +1,19 @@
+# The real server behind the `odoo` checks (connector-catalog.md §3.5). Throwaway data.
+name: pnex-connector-odoo
+services:
+  server:
+    image: odoo@sha256:ecba90513ed3f4e79e062abd52ce049391a958c2a243084ef12aec2a1d2876e2
+    ports: ["127.0.0.1:18123:8069"]
+    depends_on: [database]
+    environment:
+      HOST: database
+      USER: odoo
+      PASSWORD: odoo
+    # One database with contacts and invoicing, made at the first start.
+    command: ["odoo", "-d", "pnex", "-i", "contacts,account", "--without-demo=all", "--db-filter=^pnex$$"]
+  database:
+    image: postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo

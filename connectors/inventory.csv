@@ -1111,7 +1111,7 @@ o2.cz,apis.guru,apis.guru,https://github.com/APIs-guru/openapi-directory/tree/ma
 obono.at,apis.guru,apis.guru,https://api.apis.guru/v2/specs/obono.at/1.4.0.0/openapi.yaml,1/1,18,18,0,,basic + header key,,,generated
 oceandrivers.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/oceandrivers.com/1.0/openapi.yaml,1/1,10,10,0,,undeclared,,,generated
 Octopush Sms,activepieces,,,,,,,,,,,absent
-Odoo,activepieces n8n,,,,,,,,,,library/odoo,absent
+Odoo,activepieces n8n,official,http://127.0.0.1:18123/doc-bearer/,1/1,60,60,0,,,,library/odoo,verified
 Okta,activepieces airbyte apis.guru n8n,apis.guru,https://api.apis.guru/v2/specs/okta.local/1.0.0/openapi.yaml,1/1,19,19,0,,undeclared,,,generated
 omdbapi.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/omdbapi.com/1/swagger.yaml,1/1,1,1,0,,undeclared,,,generated
 Omni Co,activepieces,,,,,,,,,,,absent

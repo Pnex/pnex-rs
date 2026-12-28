@@ -118,6 +118,49 @@ def dolibarr(url: str) -> dict:
     return doc
 
 
+# Odoo has no OpenAPI document: its JSON-2 API describes each model of a database. The
+# description comes from the server of its checks (connectors/odoo), whose seed prints the key.
+ODOO = "http://127.0.0.1:18123/doc-bearer/"
+ODOO_MODELS = ["res.partner", "res.company", "res.currency", "account.move", "account.move.line",
+               "account.account", "account.journal", "account.payment", "account.tax",
+               "product.product", "product.template", "uom.uom"]
+# The methods a connector needs, and those that change nothing.
+ODOO_METHODS = {"search_read": True, "read": True, "search_count": True, "create": False,
+                "write": False}
+
+
+def odoo(url: str) -> dict:
+    import os
+
+    key = os.environ["PNEX_LIVE_ODOO"]
+    paths = {}
+    for model in ODOO_MODELS:
+        req = urllib.request.Request(f"{url}{model}.json", headers={"Authorization": f"bearer {key}"})
+        with urllib.request.urlopen(req, timeout=90) as r:
+            desc = json.loads(r.read(SPEC_MAX))
+        for method, reads in ODOO_METHODS.items():
+            m = desc["methods"].get(method)
+            if not m:
+                continue
+            props = {k: {"description": html.unescape(re.sub("<[^>]+>", "", v.get("doc") or ""))[:500]}
+                     for k, v in m["parameters"].items() if k not in ("read_kwargs", "kwargs")}
+            op = {"operationId": f"{model.replace('.', '_')}_{method}", "tags": [desc["name"]],
+                  "summary": f"{desc['name']}: {method.replace('_', ' ')}",
+                  "requestBody": {"required": True, "content": {"application/json": {"schema": {
+                      "type": "object", "properties": props}}}},
+                  "responses": {"200": {"description": "OK", "content": {"application/json": {}}}}}
+            if method == "search_read":
+                op["x-pnex-read"] = {"records": "", "paging": {
+                    "paging": "offset", "page_param": "offset", "size_param": "limit",
+                    "page_size": 10}}
+            elif reads:
+                op["x-pnex-read"] = {"records": ""}
+            paths[f"/json/2/{model}/{method}"] = {"post": op}
+    return {"openapi": "3.0.3", "info": {"title": "Odoo", "version": "19"},
+            "components": {"securitySchemes": {"machine": {"type": "http", "scheme": "bearer"}}},
+            "security": [{"machine": []}], "paths": paths}
+
+
 # An action of SonarQube can have 49 parameters and a request 12: these come first.
 SONAR_FIRST = ["components", "project", "projectKey", "branch", "pullRequest", "issueStatuses", "status",
                "impactSeverities", "impactSoftwareQualities", "types", "severities", "rules", "languages",
@@ -187,7 +230,7 @@ def sonarqube(url: str) -> dict:
 
 
 # A service that describes its API elsewhere than in one OpenAPI document.
-BUILT = {DEPENDENCY_TRACK: dependency_track, SONARQUBE: sonarqube, NEXTCLOUD: nextcloud, MATTERMOST: mattermost, DOLIBARR: dolibarr}
+BUILT = {DEPENDENCY_TRACK: dependency_track, SONARQUBE: sonarqube, NEXTCLOUD: nextcloud, MATTERMOST: mattermost, DOLIBARR: dolibarr, ODOO: odoo}
 
 OPENSEARCH = ("https://github.com/opensearch-project/opensearch-api-specification/releases/"
               "download/main-latest/opensearch-openapi.yaml")
@@ -260,7 +303,7 @@ def load(raw: bytes) -> dict:
 
 
 def spec_of(url: str) -> bytes:
-    if not any(url in t for t in (SIGN_IN, READS, USERS, HEADERS)):
+    if not any(url in t for t in (SIGN_IN, READS, USERS, HEADERS, BUILT)):
         return get(url)
     doc = BUILT[url](url) if url in BUILT else load(get(url))
     if url in SIGN_IN:

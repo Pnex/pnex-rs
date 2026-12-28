@@ -1924,6 +1924,62 @@ async fn the_qdrant_of_the_catalogue_plays_a_real_server() {
     .await;
 }
 
+/// An API key in `PNEX_LIVE_ODOO`; without it, skipped. Odoo has no OpenAPI document: the
+/// pack comes from the description of its models, a read pages in its JSON body (D1286).
+#[tokio::test]
+#[serial]
+async fn the_odoo_of_the_catalogue_plays_a_real_server() {
+    let Ok(key) = std::env::var("PNEX_LIVE_ODOO") else {
+        eprintln!("skipped: PNEX_LIVE_ODOO holds what connectors/odoo/seed.sh prints");
+        return;
+    };
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call("POST", "/api-services/odoo", json!({"host": "127.0.0.1"}))
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point(&api, 18123, key).await;
+
+        // 1 and 2: the contacts of the seed over pages of 5, each once.
+        let all = json!({"domain": [], "fields": ["name"]});
+        let paged = json!({"params": {"body": all, "size": 5, "pages": 100}});
+        let (s, r) = api
+            .test("api.odoo.res_partner_search_read", paged.clone())
+            .await;
+        assert_eq!(s, 200, "{r}");
+        let mut got = ids(&r);
+        let count = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(count >= 12 && got.len() == count, "{r}");
+
+        // 3: a write is read back.
+        let name = format!("pnex-check-{}", std::process::id());
+        let made = json!({"params": {"body": {"vals_list": [{"name": name}]}}, "confirm": true});
+        let (s, r) = api.test("api.odoo.res_partner_create", made).await;
+        assert_eq!((s, &r["status"]), (200, &json!(200)), "{r}");
+        let one = json!({"params": {"body": {"ids": [r["rows"][0]], "fields": ["name"]}}});
+        let (_, back) = api.test("api.odoo.res_partner_read", one).await;
+        assert_eq!(back["rows"][0]["name"], json!(name), "{back}");
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point(&api, 18123, "wrong".into()).await;
+        let (s, r) = api.test("api.odoo.res_partner_search_read", paged).await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
 /// The API key in `PNEX_LIVE_DOLIBARR`; without it, skipped. Its pages count from 0 and a
 /// page past the last one answers 404 (D1567, D1571).
 #[tokio::test]
