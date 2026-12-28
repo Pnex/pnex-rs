@@ -355,14 +355,24 @@ impl Client {
         email: &str,
         password: &str,
     ) -> Result<String, String> {
-        let (status, text) = self
-            .json_request(
-                reqwest::Method::GET,
-                &format!("/api/{org_identifier}/passcode"),
-                &basic(email, password),
-                None,
-            )
-            .await?;
+        // O2 refuses a user it has just created for a moment, one time in four
+        // measured: the first data of the org was lost.
+        let mut tries = 0;
+        let (status, text) = loop {
+            let (status, text) = self
+                .json_request(
+                    reqwest::Method::GET,
+                    &format!("/api/{org_identifier}/passcode"),
+                    &basic(email, password),
+                    None,
+                )
+                .await?;
+            if status != reqwest::StatusCode::UNAUTHORIZED || tries == 20 {
+                break (status, text);
+            }
+            tries += 1;
+            tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+        };
         if !status.is_success() {
             return Err(format!("passcode {status} : {text}"));
         }

@@ -37,6 +37,8 @@ struct MockState {
     org_creates: u32,
     user_creates: u32,
     resets: u32,
+    /// Passcode calls still refused, as O2 does right after it creates a user.
+    passcode_refusals: u32,
     /// Next answers of the Prometheus write route (empty = accept).
     write_failures: Vec<u16>,
     /// Basics received on the Prometheus query route (order of attempts).
@@ -165,11 +167,14 @@ async fn spawn_mock_o2() -> (String, Arc<Mutex<MockState>>) {
                         let basic =
                             basic_of(headers.get("authorization").and_then(|v| v.to_str().ok()));
                         let (email, password) = basic.split_once(':').unwrap_or(("", ""));
-                        let guard = s.lock().unwrap();
-                        let auth_ok = guard
-                            .users
-                            .get(&(org, email.to_string()))
-                            .is_some_and(|p| p == password);
+                        let mut guard = s.lock().unwrap();
+                        let too_soon = guard.passcode_refusals > 0;
+                        guard.passcode_refusals = guard.passcode_refusals.saturating_sub(1);
+                        let auth_ok = !too_soon
+                            && guard
+                                .users
+                                .get(&(org, email.to_string()))
+                                .is_some_and(|p| p == password);
                         if !auth_ok {
                             return (
                                 axum::http::StatusCode::UNAUTHORIZED,
@@ -705,6 +710,22 @@ async fn provisioning_idempotent() {
             row.ingestion_token.as_deref(),
             Some(first.email_passcode.as_str())
         );
+    })
+    .await;
+}
+
+/// O2 refuses a user it has just created for a moment: the org still gets its account,
+/// or the batch that waits for it is lost.
+#[tokio::test]
+#[serial]
+async fn a_new_user_refused_at_first_is_asked_again() {
+    with_app(|server, auth, ctx, o2_base, mock| async move {
+        let org = personal_org(&server, &auth).await;
+        mock.lock().unwrap().passcode_refusals = 2;
+        ensure_org_credentials(&ctx.db, &o2_client(&o2_base), org)
+            .await
+            .expect("provision");
+        assert_eq!(mock.lock().unwrap().user_creates, 1);
     })
     .await;
 }
