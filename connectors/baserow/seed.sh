@@ -13,4 +13,10 @@ ws=$(send /workspaces/ '{"name": "Demo"}' | field id)
 db=$(send "/applications/workspace/$ws/" '{"type": "database", "name": "Demo"}' | field id)
 rows=$(python3 -c 'import json; print(json.dumps({"name": "Items", "first_row_header": True, "data": [["Name"]] + [[f"Item {i}"] for i in range(1, 8)]}))')
 table=$(send "/database/tables/database/$db/" "$rows" | field id)
-echo "$table:$(send /database/tokens/ "{\"name\": \"pnex\", \"workspace\": $ws}" | field key)"
+key=$(send /database/tokens/ "{\"name\": \"pnex\", \"workspace\": $ws}" | field key)
+# The health check answers before the rows do on a loaded runner: wait for the first read.
+for _ in $(seq 1 60); do
+  curl -fs -o /dev/null -H "Authorization: Token $key" "$base/database/rows/table/$table/?user_field_names=true" && break
+  sleep 2
+done
+echo "$table:$key"
