@@ -438,17 +438,17 @@ const RULES: &[Rule] = &[
         use_instead: "parts list",
         allowed_keys: &[],
     },
-    // markets-research.md D894: what an external model posts is a model decision.
+    // markets-research.md D894: what an external model posts is a market decision (D1572).
     Rule {
         scope: Scope::Fr,
         term: "signal de trading",
-        use_instead: "décision de modèle",
+        use_instead: "décision de marché",
         allowed_keys: &[],
     },
     Rule {
         scope: Scope::EnAndCards,
         term: "trading signal",
-        use_instead: "model decision",
+        use_instead: "market decision",
         allowed_keys: &[],
     },
     // proposals.md D1064: a proposal's approvals come in steps.
@@ -658,18 +658,55 @@ const RULES: &[Rule] = &[
         use_instead: "collection (D1290)",
         allowed_keys: &[],
     },
-    // D255: the extension that runs collection missions is an « agent
-    // navigateur », never a « collecteur » (no collector domain, D254).
+    // D255, D1572: the extension that runs collection missions is an
+    // « extension navigateur », never a « collecteur » (no collector domain, D254).
     Rule {
         scope: Scope::Fr,
         term: "collecteur",
-        use_instead: "agent navigateur (D255)",
+        use_instead: "extension navigateur (D255)",
         allowed_keys: &[],
     },
     Rule {
         scope: Scope::Fr,
         term: "collecteurs",
-        use_instead: "agents navigateur (D255)",
+        use_instead: "extensions navigateur (D255)",
+        allowed_keys: &[],
+    },
+    // D1572: the old names of the browser extension and of a market decision.
+    Rule {
+        scope: Scope::Fr,
+        term: "agent navigateur",
+        use_instead: "extension navigateur (D1572)",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::Fr,
+        term: "agents navigateur",
+        use_instead: "extensions navigateur (D1572)",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "browser agent",
+        use_instead: "browser extension (D1572)",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::Fr,
+        term: "décision de modèle",
+        use_instead: "décision de marché (D1572)",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::Fr,
+        term: "décisions de modèles",
+        use_instead: "décisions de marché (D1572)",
+        allowed_keys: &[],
+    },
+    Rule {
+        scope: Scope::EnAndCards,
+        term: "model decision",
+        use_instead: "market decision (D1572)",
         allowed_keys: &[],
     },
     // D729: what a run of an agent takes and leaves is an « entrée » or a « sortie ».

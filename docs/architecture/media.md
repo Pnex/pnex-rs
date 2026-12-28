@@ -490,7 +490,7 @@ L'attribution manuelle ne demande aucun profil vocal. Trois gestes la posent : g
 | Réidentifier les voix | `identify` sur la passe courante | attributions manuelles et confirmées |
 | Retranscrire | nouvelle passe `transcribe`, puis `identify` | attributions manuelles et confirmées |
 
-Une passe `platform` vient des sous-titres d'une plateforme (agents navigateur). Elle n'a ni locuteur ni horodatage au mot. « Retranscrire » crée une passe `pnex` à côté, sans la remplacer.
+Une passe `platform` vient des sous-titres d'une plateforme (extensions navigateur). Elle n'a ni locuteur ni horodatage au mot. « Retranscrire » crée une passe `pnex` à côté, sans la remplacer.
 
 Le lien `published_by` dit qui a publié un contenu, jamais qui parle dedans. Le ton (D280) est réservé dans le contrat, sans modèle. Le règlement européen sur l'IA interdit la reconnaissance des émotions au travail et dans l'enseignement.
 
@@ -850,7 +850,7 @@ Média externe (proposé) : aucune route nouvelle pour l'ouverture. `GET …/con
 Vérifications en conditions réelles (O81) :
 
 - Reconnaissance vocale de bout en bout : deux voix enrôlées dans un débat, deux propositions justes.
-- Relecture d'un flux à rétention `days:N` et passe `platform` des agents navigateur.
+- Relecture d'un flux à rétention `days:N` et passe `platform` des extensions navigateur.
 - Image ffmpeg avec décodeurs vidéo construite et mesurée, RTSP contre une vraie caméra.
 - Boîtier : 24 h sur un vrai boîtier arm64 avec tuner TNT, build croisé `aarch64`.
 - Enregistreur : essai sur un vrai Windows.

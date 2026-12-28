@@ -14,7 +14,7 @@ The Agents page lists the agents and their runs. A click on a row opens its deta
 
 **Filter by label** narrows the list; the **Labels** button of a row edits the labels of an agent; the Environments tab of the Tooling page has the same filter and button.
 
-The Runs tab lists every run of the organization, whatever played it: a hosted agent in its sandbox, an internal agent, or a navigation rule played by the server browser or by a browser agent (its rule's name is shown; **Open the site** opens it in the website studio with its steps). The Engine filter keeps one of them. The drawer of a run shows its state, its model usage, its outputs, its merge requests and its coloured log; it reloads by itself while the run goes on.
+The Runs tab lists every run of the organization, whatever played it: a hosted agent in its sandbox, an internal agent, or a navigation rule played by the server browser or by a browser extension (its rule's name is shown; **Open the site** opens it in the website studio with its steps). The Engine filter keeps one of them. The drawer of a run shows its state, its model usage, its outputs, its merge requests and its coloured log; it reloads by itself while the run goes on.
 
 While the organization has no agent, the page explains the three steps: an environment (the image), an agent (the task), a run (one launch).
 

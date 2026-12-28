@@ -253,7 +253,7 @@ La file d'envoi garde chaque note sur l'appareil, par org, avec ses photos. Elle
 | D966 | Provenance | Chaque donnée garde document, page, date d'import et validateur. | proposé |
 | D967 | Base privée par org | Pas de base commune entre orgs (Q-PD2). Une base commune demanderait son propre PRD. | règle |
 | D968 | Hors ligne | Synchroniser les appareils d'un site ou d'une tournée. File d'envoi en PD1d, consultation en PD5. | proposé |
-| D969 | Prix à part | Module séparé, branché sur le panier, à la demande, par un agent navigateur. | proposé (PRD séparé) |
+| D969 | Prix à part | Module séparé, branché sur le panier, à la demande, par une extension navigateur. | proposé (PRD séparé) |
 | D970 | Document privé | Un document importé reste privé à son org. | règle |
 | D971 | Page publique sûre | Une page QR publique ne contient aucune donnée client. | proposé avec D964 |
 

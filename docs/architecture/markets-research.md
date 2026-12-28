@@ -25,7 +25,7 @@ Les écrans du domaine affichent : « aide à l'analyse, pas un conseil en inves
 | **Mouvement de marché** | `market_event` de nature `market_move` : séance anormale d'une série, trouvée dans la série elle-même (D734). |
 | **Événement du monde** | `geo_event` : un lieu, une date, une source, un statut `unconfirmed`, `confirmed` ou `dismissed` (D739). |
 | **Terminal MT5** | Terminal MetaTrader 5 enregistré comme source. Son Expert Advisor (EA) généré pousse barres et ticks (D847). |
-| **Décision de modèle** | Distribution datée `buy` / `neutral` / `sell` postée par le runner d'un modèle externe (D894). |
+| **Décision de marché** | Distribution datée `buy` / `neutral` / `sell` postée par le runner d'un modèle externe (D894). |
 | **Clé point-in-time** | Clé d'accès qui exige l'instant `as_of` à chaque lecture et n'écrit jamais (D898). |
 | **Chaîne candidate** | Suite cause → effet calculée à la lecture, jamais stockée comme cause (D742, §3.14). |
 
@@ -338,7 +338,7 @@ Le runner est un compte de service (D891). La liste blanche `SERVICE_WRITES` ne 
 
 Une décision (D894) porte le modèle, sa version, l'instrument, la source, l'intervalle, `horizon_bars`, `as_of`, trois probabilités et des barrières en ATR optionnelles. Le serveur vérifie la somme à 1 ± 1e-3 et l'âge d'`as_of` (deux intervalles au plus). Il calcule `best` et `confidence` (1 − entropie normalisée). Plafond : 2 000 décisions par jour et par org.
 
-`pnex_core::markets::decisions::outcome` mesure l'issue sur les barres de la même source (D896). Avec barrières : triple barrière, ATR = moyenne simple du true range sur `atr_period` barres. Take-profit touché d'abord → `buy`, stop d'abord → `sell`, rien ou les deux dans la même barre → `neutral`. Cette règle est le contrat d'étiquetage du projet Python. `GET /markets/decisions/scores` donne la réussite, le score de Brier et la fiabilité par tranche de 0,1. La page **Décisions de modèles** (`/market-decisions`, groupe Connaissance) montre la liste et ces mesures (D897).
+`pnex_core::markets::decisions::outcome` mesure l'issue sur les barres de la même source (D896). Avec barrières : triple barrière, ATR = moyenne simple du true range sur `atr_period` barres. Take-profit touché d'abord → `buy`, stop d'abord → `sell`, rien ou les deux dans la même barre → `neutral`. Cette règle est le contrat d'étiquetage du projet Python. `GET /markets/decisions/scores` donne la réussite, le score de Brier et la fiabilité par tranche de 0,1. La page **Décisions de marché** (`/market-decisions`, groupe Connaissance) montre la liste et ces mesures (D897).
 
 ### 3.12 Point-in-time strict
 
@@ -804,7 +804,7 @@ Aucune route entre une décision et MT5. Codé.
 Triple barrière, Brier, fiabilité. Codé.
 
 #### D897 — Affichage
-Marqueurs sur l'onglet Cours, page Décisions de modèles. Codé.
+Marqueurs sur l'onglet Cours, page Décisions de marché. Codé.
 
 #### D898 — Clé « point-in-time »
 Attribut de la clé. Codé.
@@ -1040,7 +1040,7 @@ Secrets du coffre : `markets_tiingo_key`, `markets_fred_key`, `markets_eia_key`,
 | MT5-3 | catalogue, profondeur, rattrapage | codé |
 | MT5-4 | essai réel dans MetaTrader 5 | à faire par Shan |
 | L1 | flow des newsletters sur l'existant | codé (pnex-sales) |
-| L2–L8 | acquisition, analyses versionnées, retraitement, agent navigateur, frise, éphémère, carte | proposés |
+| L2–L8 | acquisition, analyses versionnées, retraitement, extension navigateur, frise, éphémère, carte | proposés |
 
 ### 6.5 Questions tranchées
 

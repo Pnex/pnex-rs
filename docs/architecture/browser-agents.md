@@ -1,14 +1,14 @@
-# Agents navigateur (extension Chrome/Firefox)
+# Extensions navigateur (extension Chrome/Firefox)
 
 Décisions D254–D270, D281–D284, D550. Liens : `edge.md` §2.3 (doctrine edge), `security.md` (identité device D153–D158, grille §6, registre §7), `media.md` (flux, segments, passes, relecture), `doc-search.md` (indexation), `crm.md` (profils D333, salariés D779, relations D976–D977), `partners.md` (sites et preuves D307–D310), `agents.md` (règles jouées par l'extension D780–D790), `api.md`, `ai-assistant.md` §9.
 
 ## 1. Résumé
 
-Un agent navigateur est une extension Chrome ou Firefox appairée à une org PNeX. Il lit le web dans la session déjà ouverte du navigateur, au rythme d'un humain. Il exécute des missions déclarées dans l'UI : lire une valeur, suivre le texte d'une page, suivre un compte de réseau social, enregistrer un live, parcourir un site. Il joue aussi les règles de navigation qui exigent une session (D782), par exemple la capture d'un profil. Le serveur garde tout l'état : missions, baux, registre des vidéos, plans de règle. L'extension n'a aucune configuration et n'exécute aucun code distant.
+Une extension navigateur est une extension Chrome ou Firefox appairée à une org PNeX. Elle lit le web dans la session déjà ouverte du navigateur, au rythme d'un humain. Elle exécute des missions déclarées dans l'UI : lire une valeur, suivre le texte d'une page, suivre un compte de réseau social, enregistrer un live, parcourir un site. Il joue aussi les règles de navigation qui exigent une session (D782), par exemple la capture d'un profil. Le serveur garde tout l'état : missions, baux, registre des vidéos, plans de règle. L'extension n'a aucune configuration et n'exécute aucun code distant.
 
 ## 2. Concepts
 
-- **Agent navigateur** (agent) : une installation de l'extension dans un profil navigateur, appairée à une org. Une ligne `device_registries` du modèle `browser_agent` plus une ligne `extension_agents` (clé d'installation, hash du jeton, clé Noise, empreinte, mode).
+- **Extension navigateur** (`browser_agent` dans le code ; « agent » dans la suite de ce doc) : une installation de l'extension dans un profil navigateur, appairée à une org. Une ligne `device_registries` du modèle `browser_agent` plus une ligne `extension_agents` (clé d'installation, hash du jeton, clé Noise, empreinte, mode).
 - **Hôte** : le profil navigateur qui porte l'agent. Un hôte porte un seul agent (D255).
 - **Plateforme** : X, YouTube, TikTok, ou un site web (origine). Clé de l'onglet de l'agent.
 - **Mission** : un travail déclaré dans l'UI, typé (`MissionSpec`), stocké dans `extension_missions`.
@@ -16,8 +16,8 @@ Un agent navigateur est une extension Chrome ou Firefox appairée à une org PNe
 - **Bail** : verrou Valkey `pnex:ext:v1:{org}:lease:{target}`. Seul l'agent qui le tient exécute la mission.
 - **Lecteur de plateforme** : ce que le pack déclare pour lire les posts d'une plateforme (réponses, formes, sous-titres), joué par l'extension sans code propre à la plateforme (§3.7).
 - **Registre des vidéos** : la table `social_videos`, les posts que l'org a déjà vus ou capturés (D259).
-- **Agent personnel** : un agent qui exécute seulement les missions de son membre (`paired_by`).
-- **Agent commun** : un agent posé par un admin (`extension:share`). Il exécute aussi les missions des membres sans agent et les tâches du serveur (D550).
+- **Extension personnelle** : une extension qui exécute seulement les missions de son membre (`paired_by`).
+- **Extension commune** : une extension posée par un admin (`extension:share`). Elle exécute aussi les missions des membres sans agent et les tâches du serveur (D550).
 - **Mode** : `shared` (toutes les plateformes sauf les exclusives) ou `dedicated:<plateforme>` (une seule plateforme, D269).
 
 ```mermaid
@@ -342,7 +342,7 @@ Websocket `/ws/extension?ticket=…` (`controllers/ws_extension.rs`), JSON dans 
 
 Tables : `extension_agents` (mode, `paired_by`, `common`), `extension_missions` (`cursor`), `social_videos`, `site_pages`. MCP : les routes de l'agent sont `EXCLUDED` (runtime). Les créations et modifications de mission ou de capture sont `EXCLUDED` (sortant). Les lectures, `PATCH /agents/{id}` et la déclaration d'opposition sont `EXPOSED`.
 
-UI : page `/edges/browser-agents` (menu Appareils) avec les onglets Agents navigateur, Missions et Registre des vidéos. Fiche assistant `browser-agents`. Manifestes `manifest.json` (Chrome) et `manifest.firefox.json` (Firefox 128+, page d'événements, fenêtre dédiée au lieu des groupes d'onglets).
+UI : page `/edges/browser-agents` (menu Appareils) avec les onglets Extensions navigateur, Missions et Registre des vidéos. Fiche assistant `browser-agents`. Manifestes `manifest.json` (Chrome) et `manifest.firefox.json` (Firefox 128+, page d'événements, fenêtre dédiée au lieu des groupes d'onglets).
 
 Tests : `crates/pnex-backend/tests/extension.rs`, tests unitaires des adaptateurs, `e2e/tests/browser-agent.spec.ts` (`@extension`, Chromium, page de test locale, jamais une vraie plateforme).
 

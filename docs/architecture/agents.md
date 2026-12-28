@@ -72,7 +72,7 @@ flowchart LR
 
 Chaque exécution est un run du même type. Seul le moteur change. La paire `runner_jobs` + `agent_runs` porte l'état, les dates et le plan. `GET /agent-runs` liste tous les moteurs, avec un filtre `engine`. Un passage de règle porte `rule` et `site` et s'ouvre dans le studio du site.
 
-Seul `sandbox` est loué à un runner. `internal_llm` et `server_browser` tournent dans le backend. `extension` est loué à un agent navigateur par sa WebSocket.
+Seul `sandbox` est loué à un runner. `internal_llm` et `server_browser` tournent dans le backend. `extension` est loué à une extension navigateur par sa WebSocket.
 
 Le LLM vient en dernier (D785). Une tâche qu'une règle sait faire passe par une règle, pour une question de coût.
 

@@ -1,6 +1,6 @@
 ---
 id: devices
-title: Devices & agents
+title: Devices
 kind: feature
 pages: /devices
 nodes: device_read, device_write
@@ -8,7 +8,7 @@ err_codes: access-denied, build-in-progress, pin-flow-conflict, pin-reserved-by-
 tools: 
 tags: references, used by, device, devices, agent, board, pinout, pins, firmware, ota, flash, provisioning, token, capteur, carte, appareil
 ---
-The Devices & agents page (Devices menu) is the registry of the organization's boards and edge agents: register them, build and flash their firmware, update them over the air, and configure their pins from an interactive board pinout.
+The Devices page (Devices menu) is the registry of the organization's boards and edge agents: register them, build and flash their firmware, update them over the air, and configure their pins from an interactive board pinout.
 
 ## What you can do
 

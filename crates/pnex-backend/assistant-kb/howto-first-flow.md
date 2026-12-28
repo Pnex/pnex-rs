@@ -12,7 +12,7 @@ Recipe for the canonical pipeline: Inject → Device (read) → Calc → Metric.
 
 ## Before you start
 
-The device must be online and the pin you read must have a **Read interval** (Devices & agents → **Detail** → click the pin → Read interval → **Apply**); otherwise the flow only sees empty payloads.
+The device must be online and the pin you read must have a **Read interval** (Devices → **Detail** → click the pin → Read interval → **Apply**); otherwise the flow only sees empty payloads.
 
 ## Steps
 

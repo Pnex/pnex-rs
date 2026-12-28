@@ -26,7 +26,7 @@ Dans le périmètre :
 - la page Accès et l'audit.
 
 Hors périmètre :
-- les principaux machine : device, agent edge, agent navigateur, runtime de flows (§5.4).
+- les principaux machine : device, agent edge, extension navigateur, runtime de flows (§5.4).
 - une clé utilisable depuis un navigateur (pas de CORS).
 - une autorisation venue de Rauthy : Rauthy authentifie, PNEX autorise (§14).
 - un partage hors org : l'org reste la frontière (R1).
@@ -223,7 +223,7 @@ Ces principaux gardent leur mécanisme. Le registre les marque `Machine`.
 | Principal | Mécanisme | Portée |
 |---|---|---|
 | Device (jeton, X.509) | `device_link`, `device_pki` | son device |
-| Agent edge, agent navigateur | enrôlement, ticket Noise | son agent |
+| Agent edge, extension navigateur | enrôlement, ticket Noise | son agent |
 | Runtime de flows | jeton de service `/internal/*`, `org_id` du corps | le flow déployé |
 | Tour public | jeton du lien, SHA-256 et copie chiffrée en base | le tour (SEC-47) |
 

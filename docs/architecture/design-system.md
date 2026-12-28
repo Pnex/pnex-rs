@@ -166,9 +166,9 @@ Le menu regroupe les pages par tâche. Les URL ne dépendent pas des groupes.
 |---|---|
 | (tête) | Accueil |
 | Opérer | Applications, Tableaux de bord, Graphiques, Carte, Dossiers d'enquête, Calendrier, Pièces détachées, Mélanges fluides, Scanner, Étiquettes QR |
-| Connaissance | Pages, Ontologie, Kits, Branches, À valider, Décisions de modèles, Sites |
+| Connaissance | Pages, Ontologie, Kits, Branches, À valider, Décisions de marché, Sites |
 | Médias | Bibliothèque, Caméras, Flux, Empreintes vocales, Vision Lab, Studio de visites, Annotations |
-| Sources | Appareils et agents, Catalogue d'appareils, Firmware custom, Référentiels, Agents navigateur, Sites web, Pipelines, Carnets, Terminaux MT5, Outposts, Boîtes mail |
+| Sources | Appareils, Catalogue d'appareils, Firmware custom, Référentiels, Extensions navigateur, Sites collectés, Pipelines, Carnets, Terminaux MT5, Outposts, Boîtes mail |
 | IA | Agents, Outillage, Prompts, Compétences, Modèles, Événements |
 | Automatisation | Processus, Scénarios, Flows, Fonctions, Requêtes nommées, Contrôles, Notifications, Règles, Règles de détection |
 | Réglages (sous un filet) | Organisations, Accès, Secrets, Système, Statut plateforme (admin) |
@@ -291,7 +291,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Lieu sur la carte | Site / repère | Site / place | une annotation |
 | Site internet parcouru par des règles de navigation (D323) | Site web | Website | pas « Site » seul (= repère de la carte) |
 | Suite d'étapes YAML qui parcourt un site web (D323) | Règle (de navigation) | (Navigation) rule | pas « recette » / « recipe » |
-| Groupe de menu : tout ce qui alimente PNeX (appareils, agents navigateur, sites web) | Sources | Sources | pas « Appareils » pour le groupe |
+| Groupe de menu : tout ce qui alimente PNeX (appareils, extensions navigateur, sites collectés) | Sources | Sources | pas « Appareils » pour le groupe |
 | Source continue (pistes audio et/ou vidéo : caméra IP, direct, fichier) | Flux | Stream | une caméra-appareil |
 | Lignes versionnées qu'un pipeline lit et écrit (D569, Q-P7) | Table | Table | ni « jeu de données », ni « dataset » à l'écran (sauf images de Vision Lab et ressources data.gouv.fr) |
 | Document YAML d'étapes qui lit une source ou des tables et écrit une table ou l'ontologie (D934) | Pipeline | Pipeline | pas « flux », pas « flow », pas « import » |
@@ -307,7 +307,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Chemin qui range les requêtes nommées dans leur collection, pour l'affichage (D1233) | Dossier de requêtes | Request folder | pas « collection », pas « dossier » seul hors de cet écran (= dossier d'enquête) |
 | Appel d'un système extérieur, et sa ligne au journal (D1238) | Appel sortant | Outside call | pas « appel externe » dans l'UI |
 | Un passage d'un pipeline (D358) | Exécution | Run | pas « passage » (= règle de navigation), pas « job » |
-| Fiche d'un travail exécuté dans un bac à sable, identité de service de l'org (D757) | Agent | Agent | seul dans le menu Agents ; ailleurs « agent navigateur » et « agent edge » restent qualifiés |
+| Fiche d'un travail exécuté dans un bac à sable, identité de service de l'org (D757) | Agent | Agent | seul dans le menu Agents ; ailleurs « edge agent » reste qualifié, et l'extension est une « extension navigateur » (D1572) |
 | Un passage d'un agent dans son bac (D731) | Exécution | Run | pas « run » en français, pas « job » (= travail du runner) |
 | Fichier donné à une exécution d'agent ou laissé par elle (D729) | Entrée / Sortie | Input / Output | pas « artefact » dans l'UI |
 | Où s'exécutent les exécutions d'un environnement (D763) | Isolation : Pod / Micro-VM | Isolation: Pod / Micro-VM | pas « isolement », pas « VM » seul |
@@ -347,7 +347,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Engagement versionné sur une Table (catalog.md D1198) | Contrat de données | Data contract | pas « contrat » seul (= accord commercial) |
 | Suivi d'un contrôle en échec (catalog.md D1194) | Incident de données | Data incident | pas « incident » seul (= exploitation, it-operations.md) |
 | Avis daté d'une personne qui recommande une Table (catalog.md D1198) | Certification | Certification | pas « validation » (= proposition) |
-| Petit modèle de l'org qui imite un expert sur une question fermée (decision-models.md D1214) | Modèle de décision | Decision model | pas « décision de modèle » (= distribution datée, D894) |
+| Petit modèle de l'org qui imite un expert sur une question fermée (decision-models.md D1214) | Modèle de décision | Decision model | pas « décision de marché » (= distribution datée, D894) |
 | Document de cellules SQL et Starlark qui explore les Tables (notebooks.md D1314) | Carnet | Notebook | pas « notebook » en français, pas « Lab » (= Vision Lab), pas « feuille » |
 | Accès enregistré à une base ou une API externe, ou point d'arrivée d'appels signés, identifiants au coffre (D352, D791) | Connecteur | Connector | pas « connexion » (= se connecter), pas « source » |
 | Outil hors de PNeX qui donne ses propres identifiants (`erp`, `crm`) (ontology-identity.md D369) | Système externe | External system | pas « système tiers », pas « outil tiers » |
@@ -379,7 +379,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Caméra gérée par PNeX (matériel, firmware, réglages de capture) | Caméra | Camera | un flux |
 | Réglage de transcription d'un flux : modèle, langue, détection de voix, diarisation (D164) | Profil de transcription | Transcription profile | pas « modèle » (= le fichier importé) |
 | Profil de transcription pris quand rien d'autre n'est choisi, un par org | Profil par défaut | Default profile | pas « modèle par défaut », pas « profil principal » |
-| Utilitaire de bureau, dans la barre des tâches, qui capte l'audio vers PNeX (media.md §3.13) | Enregistreur PNeX | PNeX recorder | pas « agent » (= agent navigateur, agent edge), pas « dictaphone » |
+| Utilitaire de bureau, dans la barre des tâches, qui capte l'audio vers PNeX (media.md §3.13) | Enregistreur PNeX | PNeX recorder | pas « agent » (= edge agent), pas « extension » (= extension navigateur), pas « dictaphone » |
 | Essai de 5 s qui vérifie que le serveur transcrit, depuis l'enregistreur | Test de transcription | Transcription test | pas « test STT », pas « speech to text » |
 | État sauvegardé d'un objet | Version | Version | — |
 | Proposition d'entrer dans une org, en attente de la réponse de la personne (SEC-72) | Invitation | Invitation | jamais « ajouter un membre » : personne n'entre sans accepter ; ≠ invitation de calendrier d'un mail |
@@ -404,9 +404,9 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Angles des articulations d'un modèle 3D, enregistrés sous un nom | Pose | Pose | — |
 | Os d'un modèle 3D qu'on fait tourner | Articulation | Joint | pas « os », pas « bone » |
 | Média produit par un fournisseur de génération (D235) | Généré | Generated | — |
-| Extension de navigateur appairée qui exécute des missions, une par ordinateur (D255) | Agent navigateur | Browser agent | pas « collecteur », pas « extension » seule (= le logiciel à installer) |
-| Agent navigateur qui exécute les missions de tous les membres sans le leur, posé par un admin (browser-agents.md D550) ; sinon il est personnel | Agent commun | Common agent | pas « partagé » (= mode d'exécution, D269) |
-| Ce qu'un agent navigateur exécute : une page, un compte, un live (D256) | Mission | Mission | pas « règle », pas « tâche » |
+| Extension de navigateur appairée qui exécute des missions, une par ordinateur (D255, D1572) | Extension navigateur | Browser extension | pas « collecteur », pas « agent navigateur » (ancien nom) |
+| Extension navigateur qui exécute les missions de tous les membres sans la leur, posée par un admin (browser-agents.md D550) ; sinon elle est personnelle | Extension commune | Common extension | pas « partagé » (= mode d'exécution, D269) |
+| Ce qu'une extension navigateur exécute : une page, un compte, un live (D256) | Mission | Mission | pas « règle », pas « tâche » |
 | Ensemble nommé de permissions, attribuable (iam.md D287) | Rôle | Role | le rôle d'un acteur dans un dossier |
 | Rôle donné à un membre ou à une équipe (D288) | Attribution | Assignment | pas « affectation », pas un partage |
 | Membres de l'org regroupés pour leurs accès (D286) | Équipe | Team | pas « groupe » (groupe froid, de sociétés, de nœuds) ; jamais un service de l'entreprise |
@@ -424,7 +424,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Accord daté d'un membre ou d'un agent validateur sur une proposition, donné à une étape (proposals.md D1064) | Approbation ; Étape | Approval ; Step | pas « niveau d'approbation » ni « visa » |
 | Propriété à choix dont les changements sont déclarés, avec ses états et ses étapes (business-automation.md D1480) | Processus | Process | pas « workflow » |
 | Agent interne qui lit la demande d'écriture d'un autre agent et l'accepte ou la refuse (agents.md D836) | Agent validateur ; « Qui décide » ; « Réarmer » | Validator agent ; « Who decides » ; « Rearm » | pas « agent de contrôle », pas « approbateur » |
-| Distribution datée (`buy`, `neutral`, `sell`) postée par le runner d'un modèle externe (markets-research.md D894) | Décision de modèle ; la page « Décisions de modèles » | Model decision ; « Model decisions » | pas « signal de trading », pas « recommandation », jamais « ordre » (aucun ordre n'est passé) ; distinct de « Décision sur texte » (nœud `text_decide`) |
+| Distribution datée (`buy`, `neutral`, `sell`) postée par le runner d'un modèle externe (markets-research.md D894) | Décision de marché ; la page « Décisions de marché » (D1572) | Market decision ; « Market decisions » | pas « signal de trading », pas « recommandation », jamais « ordre » (aucun ordre n'est passé) ; distinct de « Décision sur texte » (nœud `text_decide`) |
 | Affaire suivie avec un compte, de la découverte à la signature (crm.md D449) | Opportunité | Opportunity | pas « affaire », pas « deal » |
 | Passage consigné d'un contrôle de veille sur un sujet (partners.md D426), son résultat | Vérification | Check | pas « contrôle » (= surface pilotable D123), pas « audit » |
 | Ce qui est fait ou à faire pour un compte : appel, mail, message… (crm.md D450) | Activité | Activity | pas « tâche » seule (= une nature d'activité) |
@@ -588,6 +588,22 @@ Les quatre pages du socle gardent leurs données dans leurs propres tables, pas 
 Choix de Shan (2026-12-27) : le front tient la clé du pack de chaque page. Le composant `components/pack_gate.rs` (`PackGate`) lit la liste des packs de l'org (`ontology_packs_list`). Si le pack existe sans être installé, il montre l'état vide. Si la liste est illisible ou si le serveur n'offre pas le pack, la page s'affiche.
 
 État : Terminaux MT5 est livré, derrière `trading_accounts`. Le détail d'un terminal n'est pas gardé.
+
+### D1572 — Des noms de menu qui ne se confondent pas
+
+Constat : `../journal/ui-information-architecture-2026-12-27.md`. Des entrées du menu ont des noms proches pour des notions différentes.
+
+Choix de Shan (2026-12-28, sur maquettes) : seuls les noms changent. Les routes, les clés et l'API restent.
+
+| Avant | Après (fr) | Après (en) |
+|---|---|---|
+| Appareils et agents | Appareils | Devices |
+| Agents navigateur | Extensions navigateur | Browser extensions |
+| Sites web | Sites collectés | Collected sites |
+| Modèles | Modèles de vision | Vision models |
+| Décisions de modèles | Décisions de marché | Market decisions |
+
+« Extension navigateur » et « Décision de marché » remplacent leurs anciens noms partout dans l'UI. La garde du lexique refuse les anciens noms. « Site web » reste le mot pour un site en général.
 
 ## 8. Coquille d'éditeur (`EditorShell`)
 
@@ -783,5 +799,6 @@ Dioxus 0.8.0-alpha.4 panique quand un `if` disparaît dans le même rendu où de
 - Choix de Shan : une caméra-appareil apparaîtrait aussi comme source dans « Flux », et « Caméras » garderait seulement la configuration du matériel (lié à D223).
 - Panic de placement Dioxus (§9) : quand une version de Dioxus contient la PR #6201, retirez le `div` `contents` de `ListLayout`, puis relancez la suite e2e. Le panic vu à l'ouverture d'un flow sur dev.pnex.io n'est pas tracé : vérifiez-le après cette montée de version.
 - D1565 : un appareil renommé n'est plus cité par les documents qui gardent son ancien identifiant. Le panneau ne les montre pas.
-- Noms proches dans le menu, à trancher par Shan : Sites et Sites web. Agents, Agents navigateur et Appareils et agents. Règles et Règles de détection. Modèles et Décisions de modèles. Scanner et Étiquettes QR mènent au même geste.
+- Noms proches dans le menu, à trancher par Shan : Règles et Règles de détection. Applications, Tableaux de bord et Graphiques se recouvrent en partie.
+- D1572 : Scanner devient un bouton de la page Étiquettes QR. Trois liens sur des pages sans issue (Caméras, Catalogue d'appareils, Notifications). L'auteur d'une action de l'onglet Provenance devient un lien. Choix de Shan faits (maquettes du 2026-12-28), pas encore codés.
 - Choix de Shan : une liste empilée sur téléphone (un bloc par ligne) au lieu d'une table, si la règle 8 ne suffit pas sur un écran.

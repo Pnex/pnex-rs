@@ -223,7 +223,7 @@ sequenceDiagram
   N-->>F: port 0 page, port 1 bilan, port 2 refus
 ```
 
-La mission `crawl_site` vise un site `web:site:<hôte>`. La découverte reste dans l'origine déclarée (D307, amende D254). Le client serveur s'identifie (`PNEX-Crawler/<version>`), lit `robots.txt`, puis `sitemap.xml`, puis les liens internes en largeur. Plafonds : 200 pages par défaut (2 000 au plus), profondeur 5, 5 Mo par page, une requête par hôte toutes les 2 s (plancher compilé). Un agent navigateur peut suivre le même parcours au rythme D258, pour un site rendu en JavaScript.
+La mission `crawl_site` vise un site `web:site:<hôte>`. La découverte reste dans l'origine déclarée (D307, amende D254). Le client serveur s'identifie (`PNEX-Crawler/<version>`), lit `robots.txt`, puis `sitemap.xml`, puis les liens internes en largeur. Plafonds : 200 pages par défaut (2 000 au plus), profondeur 5, 5 Mo par page, une requête par hôte toutes les 2 s (plancher compilé). Une extension navigateur peut suivre le même parcours au rythme D258, pour un site rendu en JavaScript.
 
 Le nœud `site_crawl` lance le crawl depuis un flow (D407). Le serveur tient une mission par site, marquée `flow:<id>`, que le balai horaire saute. Un appel attend 30 min au plus.
 

@@ -226,19 +226,19 @@ Sévérité : HIGH = compromission inter-org, plateforme ou prise de compte. MED
 | SEC-41 | LOW | Déconnexion sans `id_token` : cookie SSO Rauthy possiblement conservé | — (session) | corrigé 2026-10-15 ; test `tenant_isolation.rs` |
 | SEC-42 | LOW | **zip < 9 : extraction sur disque non confinée** (RUSTSEC-2026-0367/0368/0369) | — | corrigé 2026-10-17 pour nos dépendances (zip 9) ; calamine 0.38 ne dépend plus de zip 8 (2026-11-03, corrige aussi RUSTSEC-2026-0436) ; sherpa-onnx 2.0.3 ne tire plus zip 2 : exception `deny.toml` retirée (2026-12-05) |
 | SEC-43 | LOW | Scan LAN déclenché par un viewer | R2 | corrigé 2026-10-17 ; test `tests/edge_refs.rs` |
-| SEC-44 | LOW | Agents navigateur : contrôle d'usage unique contournable | R15 | corrigé 2026-10-18 |
-| SEC-45 | LOW | Agents navigateur : trames `seen` sans débit | — (déni de service) | corrigé 2026-10-18 |
-| SEC-46 | LOW | **Agents navigateur : `collect_page` sur x.com et youtube.com sans consentement par site** | R2 | accepté 2026-10-18 (décision utilisateur) : même org, l'agent est le compte de l'org |
+| SEC-44 | LOW | Extensions navigateur : contrôle d'usage unique contournable | R15 | corrigé 2026-10-18 |
+| SEC-45 | LOW | Extensions navigateur : trames `seen` sans débit | — (déni de service) | corrigé 2026-10-18 |
+| SEC-46 | LOW | **Extensions navigateur : `collect_page` sur x.com et youtube.com sans consentement par site** | R2 | accepté 2026-10-18 (décision utilisateur) : même org, l'agent est le compte de l'org |
 | SEC-47 | LOW | **Tours publics : `share_token` stocké en clair** (`controllers/public_tours.rs`) : une fuite de la base donne tous les tours publiés | R16 | corrigé 2026-12-26 : la base garde le SHA-256 du jeton et une copie chiffrée par la clé de l'org. La liste des tours ne rend plus le jeton, la fiche le rend à qui peut écrire. Un lien partagé avant marche encore, mais son texte ne se relit plus : il faut en créer un autre pour le copier |
 | SEC-48 | LOW | Historiques : auteur de version fourni par le client | R3 | corrigé 2026-12-03 |
 | SEC-49 | LOW | **Imports d'ontologie : l'URL source est lue par tout membre** (`object_imports.source_url`) : une clé d'API dans l'URL serait visible de l'org | R4, R16 | accepté 2026-10-19 : sources livrées publiques ; aide « jamais de secret dans l'adresse » ; une source authentifiée prendra une référence du coffre |
-| SEC-50 | LOW | **`/ws/extension` sans vérification de l'edge device (4013)** : l'agent navigateur passe par l'ingress public | R7 | accepté 2026-10-19 (décision utilisateur) : ticket à usage unique obtenu en HTTPS, puis poignée de main Noise NNpsk0 (D262) |
+| SEC-50 | LOW | **`/ws/extension` sans vérification de l'edge device (4013)** : l'extension navigateur passe par l'ingress public | R7 | accepté 2026-10-19 (décision utilisateur) : ticket à usage unique obtenu en HTTPS, puis poignée de main Noise NNpsk0 (D262) |
 | SEC-51 | MEDIUM | Requête d'ontologie = oracle des données masquées | R2 | corrigé 2026-10-26 ; test `personal_data.rs` |
 | SEC-52 | MEDIUM | Effacement annulable et transfert forgeable | R2 | corrigé 2026-10-26 |
 | SEC-53 | MEDIUM | **Page générée depuis un objet = lecture sans masque** (`services/ontology/cases/pages.rs`) | R2 | corrigé 2026-10-27 : la page reçoit la `Redaction` de son auteur ; reste ouvert : un lecteur ultérieur voit ce que l'auteur voyait (`iam.md` I5) |
 | SEC-54 | LOW | **Alertes zstd (RUSTSEC-2026-0391, -0398, -0403, -0410)** | R20 | corrigé 2026-10-27 au runtime ; exceptions du script de build de sherpa retirées le 2026-11-09 |
 | SEC-55 | MEDIUM | Écriture masquée = perte de données | R2 | corrigé 2026-11-02 ; test `personal_data.rs` |
-| SEC-56 | HIGH | Agent navigateur partagé par défaut | — | corrigé 2026-11-02 |
+| SEC-56 | HIGH | Extension navigateur partagé par défaut | — | corrigé 2026-11-02 |
 | SEC-57 | LOW | **Balayage des documents de dépôts non équitable** (ancien `services/markets/documents.rs`) : 20 dépôts au hasard par passage, toutes orgs confondues | — (équité) | clos 2026-12-26 après relecture : l'ordonnanceur mène 16 exécutions à la fois et le plafond d'une org est de 2 (`concurrency::ORG_DEFAULT`). Chaque passage suit toutes les orgs, sans tirage au hasard |
 | SEC-58 | MEDIUM | Élévation en éditant un import | R2 | corrigé 2026-11-04 ; test `data_builds.rs` |
 | SEC-59 | HIGH | Valeurs effacées dans les diffs conservés | RGPD | corrigé 2026-11-04 |

@@ -8,7 +8,7 @@ err_codes:
 tools: 
 tags: catalog, models, boards, pinout, esp32, esp8266, capabilities, catalogue, modèle, carte
 ---
-The Device Catalog page (Devices menu) lists every device model the platform supports, with its board, type and capabilities, so you can choose hardware before registering a device. It is a read-only reference; registration itself happens on the Devices & agents page.
+The Device Catalog page (Devices menu) lists every device model the platform supports, with its board, type and capabilities, so you can choose hardware before registering a device. It is a read-only reference; registration itself happens on the Devices page.
 
 ## What you can do
 
@@ -18,7 +18,7 @@ The Device Catalog page (Devices menu) lists every device model the platform sup
 
 ## Model families
 
-When you register a device (Devices & agents → **Register**, step Model) the catalog models come in three groups:
+When you register a device (Devices → **Register**, step Model) the catalog models come in three groups:
 
 - **Generic PNeX**: inputs and outputs are driven from the UI with no code, or you attach your own firmware written on the Custom firmware page.
 - **Predefined boards**: ready-to-use boards whose firmware is maintained by PNeX and fixed by the model (no firmware choice).
