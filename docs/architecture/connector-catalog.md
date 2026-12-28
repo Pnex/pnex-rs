@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Roadmap** | P2.55 |
-| **Statut** | Inventaire, import et génération faits le 2026-12-15. 16 services sont `verified` contre un vrai serveur (§3.5, §7.1). D1280–D1282, D1285, D1286, D1324 et D1563–D1568 sont codées. D1283, D1284, D1287 et D1288 sont proposées. |
+| **Statut** | Inventaire, import et génération faits le 2026-12-15. 17 services sont `verified` contre un vrai serveur (§3.5, §7.1). D1280–D1282, D1285, D1286, D1324, D1563–D1568 et D1570 sont codées. D1283, D1284, D1287 et D1288 sont proposées. |
 | **Repose sur** | `connectors.md` §3.10 (connecteurs, requêtes nommées, D1160–D1170, D1232–D1239), `catalog.md` D1199 (OAuth2, stockages) |
 | **Inventaire** | `connectors/inventory.csv` |
 
@@ -149,6 +149,7 @@ Règles de conversion :
 | `offset` qui vaut 1 par défaut ou au minimum | Numéro de page, pas nombre de lignes. OpenProject compte ainsi |
 | `404` sur une page après la première | Fin des pages (D1567). Django REST framework répond ainsi, chez authentik |
 | `x-pnex-prefix`, `x-pnex-username` sur un schéma | Texte avant le secret, utilisateur fixe de `basic` (D1568). Posés par la sélection |
+| `x-pnex-headers` à la racine | En-têtes fixes de chaque appel (D1570). Un paramètre d'en-tête requis du même nom ne refuse plus l'opération. Posés par la sélection |
 | Étiquette de l'opération (`tags`) | `folder` |
 
 Une spécification ment parfois : celle de GitHub annonce l'en-tête `Link`, celle de GitLab ne l'annonce pas, alors que GitLab l'envoie. La sélection peut donc corriger `paging` et `records`, et seul le test contre un vrai serveur fait foi.
@@ -279,6 +280,9 @@ Appliquée le 2026-12-27. Un `404` a son code propre, `connector-rest-not-found`
 ### D1568 — Le pack donne la forme du secret
 Appliquée le 2026-12-27, choix de Shan. Un connecteur REST porte `header_prefix`, un texte envoyé avant le secret dans `header_name` (`Token ` pour Baserow). Un pack peut aussi donner l'utilisateur fixe d'une connexion `basic` (`apikey` pour OpenProject). La personne colle alors la clé seule. La sélection les déclare par `x-pnex-prefix` et `x-pnex-username` sur un schéma de connexion. L'import ne les devine jamais.
 
+### D1570 — En-têtes fixes du connecteur
+Appliquée le 2026-12-28. Un pack peut donner des en-têtes que le service demande à chaque appel (`rest.headers`). Nextcloud demande `OCS-APIRequest: true`. Sa spécification le déclare sur chaque opération : sans D1570, 53 opérations étaient refusées. La sélection pose ces en-têtes, jamais l'import.
+
 ## 6. Interfaces
 
 | Route | Effet | Permission |
@@ -342,6 +346,7 @@ Tableau de migration, première vague. Chaque service couvre une difficulté dif
 | MISP | officielle | 166 | 100 % | clé en en-tête, `restSearch` déclaré en lecture et paginé par `page` et `limit` de son corps (D1286), écriture puis relecture, mauvais secret | — | `verified` |
 | OpenSearch | officielle | 804 | 96 % | `basic` du greffon de sécurité, pagination `from` et `size` de la recherche déclarée (D1564), écriture puis relecture, mauvais secret | — | `verified` |
 | Zulip | officielle | 167 | 95 % | `basic` avec l'email et la clé d'API, écriture en corps de formulaire (D1285) puis relecture, mauvais secret. Trois contrôles (D1563) : Zulip pagine par un message d'ancrage | — | `verified` |
+| Nextcloud | officielle, cœur + `provisioning_api` + `files_sharing` | 125 | 100 % | `basic` avec un mot de passe d'application, en-tête fixe (D1570), pagination `offset` des utilisateurs, partage par lien puis relecture, mauvais secret | La création d'un utilisateur exige le mot de passe du compte, jamais un mot de passe d'application | `verified` |
 
 La seconde vague est finie. STAC reste `generated` : son pack vient d'un catalogue public, sans connexion ni écriture, et il pagine par un lien `next` dans la réponse. Les contrôles 3 et 4 ne s'appliquent pas. Choix de Shan, 2026-12-27 : STAC attend. Airflow 3 attend un mode de connexion : il n'a pas de clé fixe, un client échange un mot de passe contre un jeton de 24 h (`/auth/token`). Choix de Shan, 2026-12-27 : Airflow attend.
 
@@ -358,7 +363,7 @@ Choix de Shan (2026-12-15) : convertir et générer d'abord, tester plus tard.
 | Génération d'un pack par spécification (`scripts/connectors.py`) | Fait le 2026-12-15 : 651 services sur 1860, un pack par spécification lue (2 256 packs, 66 Mo). Les packs sont dans `connectors/packs/` |
 | Taux de conversion par service | 69050 opérations converties sur 86072 (80.2 %). Sur ces requêtes, 3370 listes ne lisent que la première page. Le tableau des refus est au §7.1.1 |
 | Appel d'un vrai service par un pack généré | Fait à la main le 2026-12-18 pour SonarQube 26.12, Dependency-Track 5.2.3, Keycloak 26.8.3 et OpenObserve 1.0.0 : 17 requêtes, toutes en 200. La connexion OAuth2 de Keycloak n'est pas essayée. Aucun test ne le rejoue, donc leur statut reste `generated` |
-| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch, listmonk, Grist, Metabase, Baserow, OpenProject, authentik, Chatwoot, OpenSearch, MISP, Zulip | Elles démarrent et se remplissent. Gotify, Forgejo, Grafana, Vikunja, Meilisearch, listmonk, Qdrant, Grist, Metabase, Baserow, OpenProject, authentik, Chatwoot, OpenSearch, MISP et Zulip sont `verified` (2026-12-27) : la CI démarre leurs piles et joue les quatre contrôles du §3.5 |
+| Piles locales de Forgejo, Grafana, Vikunja, Gotify, Qdrant, Meilisearch, listmonk, Grist, Metabase, Baserow, OpenProject, authentik, Chatwoot, OpenSearch, MISP, Zulip, Nextcloud | Elles démarrent et se remplissent. Gotify, Forgejo, Grafana, Vikunja, Meilisearch, listmonk, Qdrant, Grist, Metabase, Baserow, OpenProject, authentik, Chatwoot, OpenSearch, MISP et Zulip sont `verified` (2026-12-27) : la CI démarre leurs piles et joue les quatre contrôles du §3.5 |
 | Packs générés dans l'application | Fait le 2026-12-16 (D1324, §3.6) |
 | En-tête `Accept` | Fait le 2026-12-27. Un connecteur REST envoie `Accept: application/json, */*;q=0.5`. Sans lui, MISP répond par une redirection |
 | Écarts E1 à E6 du moteur (§3.2) | Pas fait |

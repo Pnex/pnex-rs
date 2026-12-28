@@ -1,0 +1,12 @@
+# The real server behind the `nextcloud` checks (connector-catalog.md §3.5). Throwaway data.
+name: pnex-connector-nextcloud
+services:
+  server:
+    image: nextcloud@sha256:cdb59160fc9a7f78d08decb16df8c59515ffbaa9e3f502a6d5a14b3f4c1b9291
+    ports: ["127.0.0.1:18120:80"]
+    environment:
+      # Installs itself on SQLite with this administrator.
+      NEXTCLOUD_ADMIN_USER: admin
+      NEXTCLOUD_ADMIN_PASSWORD: pnex-Check-2026!
+      NEXTCLOUD_TRUSTED_DOMAINS: 127.0.0.1
+      SQLITE_DATABASE: nextcloud

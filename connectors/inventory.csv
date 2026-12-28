@@ -1081,7 +1081,7 @@ Newsdata,airbyte,,,,,,,,,,,absent
 NewsData.io,airbyte,,,,,,,,,,,absent
 Nexiopay,airbyte,,,,,,,,,,,absent
 nexmo.com,apis.guru,apis.guru,https://github.com/APIs-guru/openapi-directory/tree/main/APIs/nexmo.com,20/20,108,98,7,answer:not_json=1 body:form=9,basic + bearer + query key + undeclared,key_in_url,,generated
-Nextcloud,n8n,official,https://raw.githubusercontent.com/nextcloud/server/master/core/openapi.json,1/1,69,16,0,header=53,basic + bearer,,library/nextcloud,generated
+Nextcloud,n8n,official,https://raw.githubusercontent.com/nextcloud/server/master/core/openapi.json,1/1,125,125,0,,basic + bearer,,library/nextcloud,verified
 nfusionsolutions.biz,apis.guru,apis.guru,https://api.apis.guru/v2/specs/nfusionsolutions.biz/1/openapi.yaml,1/1,17,17,4,,query key,key_in_url,,generated
 nic.at,apis.guru,apis.guru,https://api.apis.guru/v2/specs/nic.at/domainfinder/1.1.0/openapi.yaml,1/1,1,1,0,,undeclared,,,generated
 Nifty,activepieces,,,,,,,,,,,absent

@@ -8,8 +8,71 @@ connectors:
   tls: true
   rest:
     base_path: ""
-    auth: bearer
+    auth: basic
+    headers:
+      OCS-APIRequest: "true"
 queries:
+- key: public_preview_get_preview
+  name: Get a preview for a public share
+  description: >-
+    For shares pointing to a single file, the file parameter is ignored. For folder
+    shares, file must be the relative path to a file inside the shared folder.
+  params:
+  - name: token
+    type: text
+    description: Token of the share
+  - name: file
+    type: text
+    optional: true
+    description: Relative path to a file inside a shared folder; ignored for single-file shares
+  - name: x
+    type: integer
+    optional: true
+    description: Width of the preview
+  - name: "y"
+    type: integer
+    optional: true
+    description: Height of the preview
+  - name: a
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to not crop the preview
+  - name: mime_fallback
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Whether to fallback to the mime icon if no preview is available
+  folder: Nextcloud/files_sharing public_preview
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /index.php/apps/files_sharing/publicpreview/{{token}}
+    query:
+      a: "{{a}}"
+      file: "{{file}}"
+      mimeFallback: "{{mime_fallback}}"
+      x: "{{x}}"
+      "y": "{{y}}"
+- key: share_info_info
+  name: Get the info about a share
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: t. Optional: depth, dir, password."
+  folder: Nextcloud/files_sharing share_info
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /index.php/apps/files_sharing/shareinfo
+    body: "{{body}}"
 - key: guest_avatar_get_avatar
   name: Returns a guest avatar image response
   params:
@@ -29,7 +92,7 @@ queries:
     - "false"
     optional: true
     description: Return dark avatar
-  folder: core/guest_avatar
+  folder: Nextcloud/guest_avatar
   connector: nextcloud
   kind: http
   request:
@@ -49,7 +112,7 @@ queries:
     - "64"
     - "512"
     description: The desired avatar size, e.g. 64 for 64x64px
-  folder: core/guest_avatar
+  folder: Nextcloud/guest_avatar
   connector: nextcloud
   kind: http
   request:
@@ -80,7 +143,7 @@ queries:
     description: >-
       Avatar version, which lets the response be cached for longer. A stale version
       still returns the current avatar
-  folder: core/avatar
+  folder: Nextcloud/avatar
   connector: nextcloud
   kind: http
   request:
@@ -114,7 +177,7 @@ queries:
     description: >-
       Avatar version, which lets the response be cached for longer. A stale version
       still returns the current avatar
-  folder: core/avatar
+  folder: Nextcloud/avatar
   connector: nextcloud
   kind: http
   request:
@@ -130,7 +193,7 @@ queries:
     type: text
     optional: true
     description: Mime type
-  folder: core/preview
+  folder: Nextcloud/preview
   connector: nextcloud
   kind: http
   request:
@@ -180,7 +243,7 @@ queries:
     - "false"
     optional: true
     description: Whether to fallback to the mime icon if no preview is available
-  folder: core/preview
+  folder: Nextcloud/preview
   connector: nextcloud
   kind: http
   request:
@@ -237,7 +300,7 @@ queries:
     - "false"
     optional: true
     description: Whether to fallback to the mime icon if no preview is available
-  folder: core/preview
+  folder: Nextcloud/preview
   connector: nextcloud
   kind: http
   request:
@@ -257,7 +320,7 @@ queries:
   - name: reference_id
     type: text
     description: the reference cache key
-  folder: core/reference
+  folder: Nextcloud/reference
   connector: nextcloud
   kind: http
   request:
@@ -269,7 +332,7 @@ queries:
   - name: token
     type: text
     description: App password
-  folder: core/wipe
+  folder: Nextcloud/wipe
   connector: nextcloud
   kind: http
   mode: write
@@ -284,7 +347,7 @@ queries:
   - name: token
     type: text
     description: App password
-  folder: core/wipe
+  folder: Nextcloud/wipe
   connector: nextcloud
   kind: http
   mode: write
@@ -295,7 +358,7 @@ queries:
       token: "{{token}}"
 - key: csrf_token_index
   name: Returns a new CSRF token.
-  folder: core/csrf_token
+  folder: Nextcloud/csrf_token
   connector: nextcloud
   kind: http
   request:
@@ -307,7 +370,7 @@ queries:
   - name: password
     type: text
     description: The password of the user
-  folder: core/login
+  folder: Nextcloud/login
   connector: nextcloud
   kind: http
   mode: write
@@ -318,7 +381,7 @@ queries:
       password: "{{password}}"
 - key: client_flow_login_v2_init
   name: Init a login flow
-  folder: core/client_flow_login_v2
+  folder: Nextcloud/client_flow_login_v2
   connector: nextcloud
   kind: http
   mode: write
@@ -331,7 +394,7 @@ queries:
   - name: token
     type: text
     description: Token of the flow
-  folder: core/client_flow_login_v2
+  folder: Nextcloud/client_flow_login_v2
   connector: nextcloud
   kind: http
   mode: write
@@ -344,16 +407,1756 @@ queries:
   name: >-
     generate a OCMProvider with local data and send it as DataResponse. This
     replaces the old PHP file ocm-provider/index.php
-  folder: core/ocm
+  folder: Nextcloud/ocm
   connector: nextcloud
   kind: http
   request:
     method: get
     path: /index.php/ocm-provider
   records: /resourceTypes
+- key: public_preview_direct_link
+  name: Get a direct link preview for a shared file
+  params:
+  - name: token
+    type: text
+    description: Token of the share
+  folder: Nextcloud/files_sharing public_preview
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /index.php/s/{{token}}/preview
+- key: deleted_shareapi_index
+  name: Get a list of all deleted shares
+  folder: Nextcloud/files_sharing deleted_shareapi
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/apps/files_sharing/api/v1/deletedshares
+- key: deleted_shareapi_undelete
+  name: Undelete a deleted share
+  params:
+  - name: id
+    type: text
+    description: ID of the share
+  folder: Nextcloud/files_sharing deleted_shareapi
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/apps/files_sharing/api/v1/deletedshares/{{id}}
+- key: remote_get_shares
+  name: Get a list of accepted remote shares
+  folder: Nextcloud/files_sharing remote
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/apps/files_sharing/api/v1/remote_shares
+- key: remote_get_open_shares
+  name: Get list of pending remote shares
+  folder: Nextcloud/files_sharing remote
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/apps/files_sharing/api/v1/remote_shares/pending
+- key: remote_accept_share
+  name: Accept a remote share.
+  params:
+  - name: id
+    type: text
+    description: ID of the share
+  folder: Nextcloud/files_sharing remote
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/apps/files_sharing/api/v1/remote_shares/pending/{{id}}
+- key: remote_decline_share
+  name: Decline a remote share.
+  params:
+  - name: id
+    type: text
+    description: ID of the share
+  folder: Nextcloud/files_sharing remote
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ocs/v2.php/apps/files_sharing/api/v1/remote_shares/pending/{{id}}
+- key: remote_get_share
+  name: Get info of a remote share
+  params:
+  - name: id
+    type: text
+    description: ID of the share
+  folder: Nextcloud/files_sharing remote
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/apps/files_sharing/api/v1/remote_shares/{{id}}
+- key: remote_unshare
+  name: Unshare a remote share
+  params:
+  - name: id
+    type: text
+    description: ID of the share
+  folder: Nextcloud/files_sharing remote
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ocs/v2.php/apps/files_sharing/api/v1/remote_shares/{{id}}
+- key: shareesapi_search
+  name: Search for sharees
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: Text to search for
+  - name: item_type
+    type: text
+    optional: true
+    description: Limit to specific item types
+  - name: page
+    type: integer
+    optional: true
+    description: Page offset for searching
+  - name: per_page
+    type: integer
+    optional: true
+    description: Limit amount of search results per page
+  - name: share_type
+    type: text
+    optional: true
+    description: Limit to specific share types
+  - name: lookup
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: If a global lookup should be performed too
+  folder: Nextcloud/files_sharing shareesapi
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/apps/files_sharing/api/v1/sharees
+    query:
+      itemType: "{{item_type}}"
+      lookup: "{{lookup}}"
+      page: "{{page}}"
+      perPage: "{{per_page}}"
+      search: "{{search}}"
+      shareType: "{{share_type}}"
+- key: shareesapi_find_recommended
+  name: Find recommended sharees
+  params:
+  - name: item_type
+    type: text
+    description: Limit to specific item types
+  - name: share_type
+    type: text
+    optional: true
+    description: Limit to specific share types
+  folder: Nextcloud/files_sharing shareesapi
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/apps/files_sharing/api/v1/sharees_recommended
+    query:
+      itemType: "{{item_type}}"
+      shareType: "{{share_type}}"
+- key: shareapi_get_shares
+  name: Get shares of the current user
+  params:
+  - name: shared_with_me
+    type: text
+    optional: true
+    description: Only get shares with the current user
+  - name: reshares
+    type: text
+    optional: true
+    description: Only get shares by the current user and reshares
+  - name: subfiles
+    type: text
+    optional: true
+    description: Only get all shares in a folder
+  - name: path
+    type: text
+    optional: true
+    description: Get shares for a specific path
+  - name: include_tags
+    type: text
+    optional: true
+    description: Include tags in the share
+  folder: Nextcloud/files_sharing shareapi
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/apps/files_sharing/api/v1/shares
+    query:
+      include_tags: "{{include_tags}}"
+      path: "{{path}}"
+      reshares: "{{reshares}}"
+      shared_with_me: "{{shared_with_me}}"
+      subfiles: "{{subfiles}}"
+- key: shareapi_create_share
+  name: Create a share
+  params:
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: attributes, expireDate, label, note, password, path, permissions, publicUpload, sendMail, sendPasswordByTalk, shareType, shareWith."
+  folder: Nextcloud/files_sharing shareapi
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/apps/files_sharing/api/v1/shares
+    body: "{{body}}"
+- key: shareapi_get_inherited_shares
+  name: Get all shares relative to a file, including parent folders shares rights
+  params:
+  - name: path
+    type: text
+    description: Path all shares will be relative to
+  folder: Nextcloud/files_sharing shareapi
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/apps/files_sharing/api/v1/shares/inherited
+    query:
+      path: "{{path}}"
+- key: shareapi_pending_shares
+  name: Get all shares that are still pending
+  folder: Nextcloud/files_sharing shareapi
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/apps/files_sharing/api/v1/shares/pending
+- key: shareapi_accept_share
+  name: Accept a share
+  params:
+  - name: id
+    type: text
+    description: ID of the share
+  folder: Nextcloud/files_sharing shareapi
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/apps/files_sharing/api/v1/shares/pending/{{id}}
+- key: shareapi_get_share
+  name: Get a specific share by id
+  params:
+  - name: id
+    type: text
+    description: ID of the share
+  - name: include_tags
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Include tags in the share
+  folder: Nextcloud/files_sharing shareapi
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/apps/files_sharing/api/v1/shares/{{id}}
+    query:
+      include_tags: "{{include_tags}}"
+- key: shareapi_update_share
+  name: Update a share
+  params:
+  - name: id
+    type: text
+    description: ID of the share
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: attributes, expireDate, hideDownload, label, note, password, permissions, publicUpload, sendMail, sendPasswordByTalk, token."
+  folder: Nextcloud/files_sharing shareapi
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ocs/v2.php/apps/files_sharing/api/v1/shares/{{id}}
+    body: "{{body}}"
+- key: shareapi_delete_share
+  name: Delete a share
+  params:
+  - name: id
+    type: text
+    description: ID of the share
+  folder: Nextcloud/files_sharing shareapi
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ocs/v2.php/apps/files_sharing/api/v1/shares/{{id}}
+- key: shareapi_send_share_email
+  name: >-
+    Send a mail notification again for a share. The mail_send option must be
+    enabled for the given share.
+  params:
+  - name: id
+    type: text
+    description: the share ID
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: password."
+  folder: Nextcloud/files_sharing shareapi
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/apps/files_sharing/api/v1/shares/{{id}}/send-email
+    body: "{{body}}"
+- key: shareapi_generate_token
+  name: Get a unique share token
+  folder: Nextcloud/files_sharing shareapi
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/apps/files_sharing/api/v1/token
+- key: app_config_set_value
+  name: Update the config value of an app
+  description: This endpoint requires password confirmation
+  params:
+  - name: app
+    type: text
+    description: ID of the app
+  - name: key
+    type: text
+    description: Key to update
+  - name: value
+    type: text
+    description: New value for the key
+  folder: Nextcloud/provisioning_api app_config
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/apps/provisioning_api/api/v1/config/apps/{{app}}/{{key}}
+    body:
+      value: "{{value}}"
+- key: preferences_set_multiple_preferences
+  name: Update multiple preference values of an app
+  params:
+  - name: app_id
+    type: text
+    description: ID of the app
+  - name: configs
+    type: json
+    description: Key-value pairs of the preferences
+  folder: Nextcloud/provisioning_api preferences
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/apps/provisioning_api/api/v1/config/users/{{app_id}}
+    body:
+      configs: "{{configs}}"
+- key: preferences_delete_multiple_preference
+  name: Delete multiple preferences for an app
+  params:
+  - name: app_id
+    type: text
+    description: ID of the app
+  - name: config_keys
+    type: text
+    description: Keys to delete
+  folder: Nextcloud/provisioning_api preferences
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ocs/v2.php/apps/provisioning_api/api/v1/config/users/{{app_id}}
+    query:
+      "configKeys[]": "{{config_keys}}"
+- key: preferences_set_preference
+  name: Update a preference value of an app
+  params:
+  - name: app_id
+    type: text
+    description: ID of the app
+  - name: config_key
+    type: text
+    description: Key of the preference
+  - name: config_value
+    type: text
+    description: New value
+  folder: Nextcloud/provisioning_api preferences
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/apps/provisioning_api/api/v1/config/users/{{app_id}}/{{config_key}}
+    body:
+      configValue: "{{config_value}}"
+- key: preferences_delete_preference
+  name: Delete a preference for an app
+  params:
+  - name: app_id
+    type: text
+    description: ID of the app
+  - name: config_key
+    type: text
+    description: Key to delete
+  folder: Nextcloud/provisioning_api preferences
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ocs/v2.php/apps/provisioning_api/api/v1/config/users/{{app_id}}/{{config_key}}
+- key: ocs_get_capabilities
+  name: Get the capabilities
+  folder: Nextcloud/ocs
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/cloud/capabilities
+- key: groups_get_groups
+  name: Get a list of groups
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: Text to search for
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit the amount of groups returned
+  - name: offset
+    type: integer
+    optional: true
+    description: Offset for searching for groups
+  folder: Nextcloud/provisioning_api groups
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/cloud/groups
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      search: "{{search}}"
+- key: groups_get_groups_details
+  name: Get a list of groups details
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: Text to search for
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit the amount of groups returned
+  - name: offset
+    type: integer
+    optional: true
+    description: Offset for searching for groups
+  folder: Nextcloud/provisioning_api groups
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/cloud/groups/details
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      search: "{{search}}"
+- key: groups_get_group
+  name: Get a list of users in the specified group
+  params:
+  - name: group_id
+    type: text
+    description: ID of the group
+  folder: Nextcloud/provisioning_api groups
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/cloud/groups/{{group_id}}
+- key: groups_get_group_users
+  name: Get a list of users in the specified group (groups_get_group_users)
+  params:
+  - name: group_id
+    type: text
+    description: ID of the group
+  folder: Nextcloud/provisioning_api groups
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/cloud/groups/{{group_id}}/users
+- key: groups_get_group_users_details
+  name: Get a list of users details in the specified group
+  params:
+  - name: group_id
+    type: text
+    description: ID of the group
+  - name: search
+    type: text
+    optional: true
+    description: Text to search for
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit the amount of groups returned
+  - name: offset
+    type: integer
+    optional: true
+    description: Offset for searching for groups
+  - name: enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Only return users with this enabled state, or all users if null. Use the `Link`
+      header for the next page offset
+  folder: Nextcloud/provisioning_api groups
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/cloud/groups/{{group_id}}/users/details
+    query:
+      enabled: "{{enabled}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      search: "{{search}}"
+- key: users_get_current_user
+  name: Get the details of the current user
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/cloud/user
+- key: users_get_enabled_apps
+  name: Get a list of enabled apps for the current user
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/cloud/user/apps
+- key: users_get_editable_fields
+  name: Get a list of fields that are editable for the current user
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/cloud/user/fields
+- key: users_get_editable_fields_for_user
+  name: Get a list of fields that are editable for a user
+  params:
+  - name: user_id
+    type: text
+    description: ID of the user
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/cloud/user/fields/{{user_id}}
+- key: users_get_users
+  name: Get a list of users
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: Text to search for
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit the amount of groups returned
+  - name: offset
+    type: integer
+    optional: true
+    description: Offset for searching for groups
+  - name: size
+    type: integer
+    default: 10
+  - name: pages
+    type: integer
+    default: 5
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/cloud/users
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      search: "{{search}}"
+  records: /ocs/data/users
+  paging:
+    paging: offset
+    page_param: offset
+    size_param: limit
+    page_size: "{{size}}"
+    max_pages: "{{pages}}"
+- key: users_add_user
+  name: Create a new user
+  description: This endpoint requires password confirmation
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: userid. Optional: displayName, email, groups, language, manager, password, quota, subadmin."
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/cloud/users
+    body: "{{body}}"
+- key: users_get_users_details
+  name: Get a list of users and their details
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: Text to search for
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit the amount of groups returned
+  - name: offset
+    type: integer
+    optional: true
+    description: Offset for searching for groups
+  - name: enabled
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: >-
+      Only return users with this enabled state, or all users if null. Use the `Link`
+      header for the next page offset
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/cloud/users/details
+    query:
+      enabled: "{{enabled}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      search: "{{search}}"
+- key: users_get_disabled_users_details
+  name: Get the list of disabled users and their details
+  params:
+  - name: search
+    type: text
+    optional: true
+    description: Text to search for
+  - name: limit
+    type: integer
+    optional: true
+    description: Limit the amount of users returned
+  - name: offset
+    type: integer
+    optional: true
+    description: Offset
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/cloud/users/disabled
+    query:
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      search: "{{search}}"
+- key: users_search_by_phone_numbers
+  name: Search users by their phone numbers
+  params:
+  - name: location
+    type: text
+    description: Location of the phone number (for country code)
+  - name: search
+    type: json
+    description: Phone numbers to search for
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/cloud/users/search/by-phone
+    body:
+      location: "{{location}}"
+      search: "{{search}}"
+- key: users_get_user
+  name: Get the details of a user
+  params:
+  - name: user_id
+    type: text
+    description: ID of the user
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/cloud/users/{{user_id}}
+- key: users_edit_user
+  name: Update a value of the user's details
+  description: This endpoint requires password confirmation
+  params:
+  - name: user_id
+    type: text
+    description: ID of the user
+  - name: key
+    type: text
+    description: Key that will be updated
+  - name: value
+    type: text
+    description: New value for the key
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ocs/v2.php/cloud/users/{{user_id}}
+    body:
+      key: "{{key}}"
+      value: "{{value}}"
+- key: users_edit_user_multi_field
+  name: >-
+    Update multiple user account fields atomically. All submitted fields are
+    validated first; if any fail, no changes are applied.
+  description: >-
+    Unlike editUser (which updates one field at a time via key/value), this method
+    accepts named fields and applies them all in a single request. This endpoint
+    requires password confirmation
+  params:
+  - name: user_id
+    type: text
+    description: The user to update
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: displayName, email, groups, language, manager, password, quota, subadminGroups."
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: patch
+    path: /ocs/v2.php/cloud/users/{{user_id}}
+    body: "{{body}}"
+- key: users_delete_user
+  name: Delete a user
+  description: This endpoint requires password confirmation
+  params:
+  - name: user_id
+    type: text
+    description: ID of the user
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ocs/v2.php/cloud/users/{{user_id}}
+- key: users_disable_user
+  name: Disable a user
+  description: This endpoint requires password confirmation
+  params:
+  - name: user_id
+    type: text
+    description: ID of the user
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ocs/v2.php/cloud/users/{{user_id}}/disable
+- key: users_enable_user
+  name: Enable a user
+  description: This endpoint requires password confirmation
+  params:
+  - name: user_id
+    type: text
+    description: ID of the user
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ocs/v2.php/cloud/users/{{user_id}}/enable
+- key: users_get_users_groups
+  name: Get a list of groups the user belongs to
+  params:
+  - name: user_id
+    type: text
+    description: ID of the user
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/cloud/users/{{user_id}}/groups
+- key: users_add_to_group
+  name: Add a user to a group
+  description: This endpoint requires password confirmation
+  params:
+  - name: user_id
+    type: text
+    description: ID of the user
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: groupid."
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/cloud/users/{{user_id}}/groups
+    body: "{{body}}"
+- key: users_remove_from_group
+  name: Remove a user from a group
+  description: This endpoint requires password confirmation
+  params:
+  - name: user_id
+    type: text
+    description: ID of the user
+  - name: groupid
+    type: text
+    description: ID of the group
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ocs/v2.php/cloud/users/{{user_id}}/groups
+    query:
+      groupid: "{{groupid}}"
+- key: users_get_users_groups_details
+  name: Get a list of groups with details
+  params:
+  - name: user_id
+    type: text
+    description: ID of the user
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/cloud/users/{{user_id}}/groups/details
+- key: users_get_user_sub_admin_groups_details
+  name: Get a list of the groups the user is a subadmin of, with details
+  params:
+  - name: user_id
+    type: text
+    description: ID of the user
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/cloud/users/{{user_id}}/subadmins/details
+- key: users_resend_welcome_message
+  name: Resend the welcome message
+  description: This endpoint requires password confirmation
+  params:
+  - name: user_id
+    type: text
+    description: ID if the user
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/cloud/users/{{user_id}}/welcome
+- key: users_wipe_user_devices
+  name: Wipe all devices of a user
+  description: This endpoint requires password confirmation
+  params:
+  - name: user_id
+    type: text
+    description: ID of the user
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/cloud/users/{{user_id}}/wipe
+- key: users_edit_user_multi_value
+  name: Update multiple values of the user's details
+  description: This endpoint requires password confirmation
+  params:
+  - name: user_id
+    type: text
+    description: ID of the user
+  - name: collection_name
+    type: text
+    description: Collection to update
+  - name: key
+    type: text
+    description: Key that will be updated
+  - name: value
+    type: text
+    description: New value for the key
+  folder: Nextcloud/provisioning_api users
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ocs/v2.php/cloud/users/{{user_id}}/{{collection_name}}
+    body:
+      key: "{{key}}"
+      value: "{{value}}"
+- key: collaboration_resources_search_collections
+  name: Search for collections
+  params:
+  - name: filter
+    type: text
+    description: Filter collections
+  folder: Nextcloud/collaboration_resources
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/collaboration/resources/collections/search/{{filter}}
+- key: collaboration_resources_list_collection
+  name: Get a collection
+  params:
+  - name: collection_id
+    type: integer
+    description: ID of the collection
+  folder: Nextcloud/collaboration_resources
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/collaboration/resources/collections/{{collection_id}}
+- key: collaboration_resources_add_resource
+  name: Add a resource to a collection
+  params:
+  - name: collection_id
+    type: integer
+    description: ID of the collection
+  - name: resource_id
+    type: text
+    description: ID of the resource
+  - name: resource_type
+    type: text
+    description: Name of the resource
+  folder: Nextcloud/collaboration_resources
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/collaboration/resources/collections/{{collection_id}}
+    body:
+      resourceId: "{{resource_id}}"
+      resourceType: "{{resource_type}}"
+- key: collaboration_resources_rename_collection
+  name: Rename a collection
+  params:
+  - name: collection_id
+    type: integer
+    description: ID of the collection
+  - name: collection_name
+    type: text
+    description: New name
+  folder: Nextcloud/collaboration_resources
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ocs/v2.php/collaboration/resources/collections/{{collection_id}}
+    body:
+      collectionName: "{{collection_name}}"
+- key: collaboration_resources_remove_resource
+  name: Remove a resource from a collection
+  params:
+  - name: collection_id
+    type: integer
+    description: ID of the collection
+  - name: resource_type
+    type: text
+    description: Name of the resource
+  - name: resource_id
+    type: text
+    description: ID of the resource
+  folder: Nextcloud/collaboration_resources
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ocs/v2.php/collaboration/resources/collections/{{collection_id}}
+    query:
+      resourceId: "{{resource_id}}"
+      resourceType: "{{resource_type}}"
+- key: collaboration_resources_create_collection_on_resource
+  name: Create a collection for a resource
+  params:
+  - name: base_resource_type
+    type: text
+    description: Type of the base resource
+  - name: base_resource_id
+    type: text
+    description: ID of the base resource
+  - name: name
+    type: text
+    description: Name of the collection
+  folder: Nextcloud/collaboration_resources
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/collaboration/resources/{{base_resource_type}}/{{base_resource_id}}
+    body:
+      name: "{{name}}"
+- key: collaboration_resources_get_collections_by_resource
+  name: Get collections by resource
+  params:
+  - name: resource_type
+    type: text
+    description: Type of the resource
+  - name: resource_id
+    type: text
+    description: ID of the resource
+  folder: Nextcloud/collaboration_resources
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/collaboration/resources/{{resource_type}}/{{resource_id}}
+- key: app_password_delete_app_password
+  name: Delete app password
+  folder: Nextcloud/app_password
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ocs/v2.php/core/apppassword
+- key: app_password_confirm_user_password
+  name: Confirm the user password (app_password_confirm_user_password)
+  params:
+  - name: password
+    type: text
+    description: The password of the user
+  folder: Nextcloud/app_password
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ocs/v2.php/core/apppassword/confirm
+    body:
+      password: "{{password}}"
+- key: app_password_rotate_app_password
+  name: Rotate app password
+  folder: Nextcloud/app_password
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/core/apppassword/rotate
+- key: auto_complete_get
+  name: Autocomplete a query
+  params:
+  - name: search
+    type: text
+    description: Text to search for
+  - name: item_type
+    type: text
+    optional: true
+    description: Type of the items to search for
+  - name: item_id
+    type: text
+    optional: true
+    description: ID of the items to search for
+  - name: sorter
+    type: text
+    optional: true
+    description: "can be piped, top priority first, e.g.: \"commenters|share-recipients\""
+  - name: share_types
+    type: text
+    optional: true
+    description: Types of shares to search for
+  - name: limit
+    type: integer
+    optional: true
+    description: Maximum number of results to return
+  - name: offset
+    type: integer
+    optional: true
+    description: Offset for searching
+  folder: Nextcloud/auto_complete
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/core/autocomplete/get
+    query:
+      itemId: "{{item_id}}"
+      itemType: "{{item_type}}"
+      limit: "{{limit}}"
+      offset: "{{offset}}"
+      search: "{{search}}"
+      "shareTypes[]": "{{share_types}}"
+      sorter: "{{sorter}}"
+- key: app_password_get_app_password
+  name: Create app password
+  description: This endpoint requires password confirmation
+  folder: Nextcloud/app_password
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/core/getapppassword
+- key: app_password_get_app_password_with_one_time_password
+  name: Get app password with one-time password
+  folder: Nextcloud/app_password
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/core/getapppassword-onetime
+- key: navigation_get_apps_navigation
+  name: Get the apps navigation
+  params:
+  - name: absolute
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Rewrite URLs to absolute ones
+  folder: Nextcloud/navigation
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/core/navigation/apps
+    query:
+      absolute: "{{absolute}}"
+- key: navigation_get_settings_navigation
+  name: Get the settings navigation
+  params:
+  - name: absolute
+    type: choice
+    values:
+    - "true"
+    - "false"
+    optional: true
+    description: Rewrite URLs to absolute ones
+  folder: Nextcloud/navigation
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/core/navigation/settings
+    query:
+      absolute: "{{absolute}}"
+- key: hover_card_get_user
+  name: Get the account details for a hovercard
+  params:
+  - name: user_id
+    type: text
+    description: ID of the user
+  folder: Nextcloud/hover_card
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/hovercard/v1/{{user_id}}
+- key: profile_api_get_profile_fields
+  name: Get profile fields for another user
+  params:
+  - name: target_user_id
+    type: text
+    description: ID of the user
+  folder: Nextcloud/profile_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/profile/{{target_user_id}}
+- key: profile_api_set_visibility
+  name: Update the visibility of a parameter
+  description: This endpoint requires password confirmation
+  params:
+  - name: target_user_id
+    type: text
+    description: ID of the user
+  - name: param_id
+    type: text
+    description: ID of the parameter
+  - name: visibility
+    type: text
+    description: New visibility
+  folder: Nextcloud/profile_api
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ocs/v2.php/profile/{{target_user_id}}
+    body:
+      paramId: "{{param_id}}"
+      visibility: "{{visibility}}"
+- key: reference_api_extract
+  name: Extract references from a text
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: text. Optional: limit, resolve."
+  folder: Nextcloud/reference_api
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/references/extract
+    body: "{{body}}"
+- key: reference_api_extract_public
+  name: Extract references from a text (reference_api_extract_public)
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: sharingToken, text. Optional: limit, resolve."
+  folder: Nextcloud/reference_api
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/references/extractPublic
+    body: "{{body}}"
+- key: reference_api_touch_provider
+  name: Touch a provider
+  params:
+  - name: provider_id
+    type: text
+    description: ID of the provider
+  - name: body
+    type: json
+    optional: true
+    description: "JSON body. Optional: timestamp."
+  folder: Nextcloud/reference_api
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: put
+    path: /ocs/v2.php/references/provider/{{provider_id}}
+    body: "{{body}}"
+- key: reference_api_get_providers_info
+  name: Get the providers
+  folder: Nextcloud/reference_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/references/providers
+- key: reference_api_resolve_one
+  name: Resolve a reference
+  params:
+  - name: reference
+    type: text
+    description: Reference to resolve
+  folder: Nextcloud/reference_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/references/resolve
+    query:
+      reference: "{{reference}}"
+- key: reference_api_resolve
+  name: Resolve multiple references
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: references. Optional: limit."
+  folder: Nextcloud/reference_api
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/references/resolve
+    body: "{{body}}"
+- key: reference_api_resolve_one_public
+  name: Resolve from a public page
+  params:
+  - name: reference
+    type: text
+    description: Reference to resolve
+  - name: sharing_token
+    type: text
+    description: Token of the public share
+  folder: Nextcloud/reference_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/references/resolvePublic
+    query:
+      reference: "{{reference}}"
+      sharingToken: "{{sharing_token}}"
+- key: reference_api_resolve_public
+  name: Resolve multiple references from a public page
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: references, sharingToken. Optional: limit."
+  folder: Nextcloud/reference_api
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/references/resolvePublic
+    body: "{{body}}"
+- key: unified_search_get_providers
+  name: Get the providers for unified search
+  params:
+  - name: from
+    type: text
+    optional: true
+    description: the url the user is currently at
+  folder: Nextcloud/unified_search
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/search/providers
+    query:
+      from: "{{from}}"
+- key: unified_search_search
+  name: Launch a search for a specific search provider.
+  description: >-
+    Additional filters are available for each provider. Send a request to
+    /providers endpoint to list providers with their available filters.
+  params:
+  - name: provider_id
+    type: text
+    description: ID of the provider
+  - name: term
+    type: text
+    optional: true
+    description: Term to search
+  - name: sort_order
+    type: integer
+    optional: true
+    description: Order of entries
+  - name: limit
+    type: integer
+    optional: true
+    description: "Maximum amount of entries (capped by configurable unified-search.max-results-per-request, default: 25)"
+  - name: cursor
+    type: text
+    optional: true
+    description: Offset for searching
+  - name: from
+    type: text
+    optional: true
+    description: The current user URL
+  folder: Nextcloud/unified_search
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/search/providers/{{provider_id}}/search
+    query:
+      cursor: "{{cursor}}"
+      from: "{{from}}"
+      limit: "{{limit}}"
+      sortOrder: "{{sort_order}}"
+      term: "{{term}}"
+- key: task_processing_api_schedule
+  name: Schedules a task
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: appId, input, type. Optional: customId, includeWatermark, preferStreaming, webhookMethod, webhookUri."
+  folder: Nextcloud/task_processing_api
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/taskprocessing/schedule
+    body: "{{body}}"
+- key: task_processing_api_get_task
+  name: Gets a task including status and result
+  description: Tasks are removed 1 week after receiving their last update
+  params:
+  - name: id
+    type: integer
+    description: The id of the task
+  folder: Nextcloud/task_processing_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/taskprocessing/task/{{id}}
+- key: task_processing_api_delete_task
+  name: Deletes a task
+  params:
+  - name: id
+    type: integer
+    description: The id of the task
+  folder: Nextcloud/task_processing_api
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ocs/v2.php/taskprocessing/task/{{id}}
+- key: task_processing_api_list_tasks
+  name: >-
+    Returns tasks for the current user filtered by the optional taskType and
+    optional customId
+  params:
+  - name: task_type
+    type: text
+    optional: true
+    description: The task type to filter by
+  - name: custom_id
+    type: text
+    optional: true
+    description: An arbitrary identifier for the task
+  folder: Nextcloud/task_processing_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/taskprocessing/tasks
+    query:
+      customId: "{{custom_id}}"
+      taskType: "{{task_type}}"
+- key: task_processing_api_list_tasks_by_app
+  name: Returns tasks for the current user filtered by the appId and optional customId
+  params:
+  - name: app_id
+    type: text
+    description: ID of the app
+  - name: custom_id
+    type: text
+    optional: true
+    description: An arbitrary identifier for the task
+  folder: Nextcloud/task_processing_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/taskprocessing/tasks/app/{{app_id}}
+    query:
+      customId: "{{custom_id}}"
+- key: task_processing_api_cancel_task
+  name: Cancels a task
+  params:
+  - name: task_id
+    type: integer
+    description: The id of the task
+  folder: Nextcloud/task_processing_api
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/taskprocessing/tasks/{{task_id}}/cancel
+- key: task_processing_api_get_file_contents
+  name: Returns the contents of a file referenced in a task
+  params:
+  - name: task_id
+    type: integer
+    description: The id of the task
+  - name: file_id
+    type: integer
+    description: The file id of the file to retrieve
+  folder: Nextcloud/task_processing_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/taskprocessing/tasks/{{task_id}}/file/{{file_id}}
+- key: task_processing_api_get_task_queue_position
+  name: Get a task's position in the queue
+  params:
+  - name: task_id
+    type: integer
+    description: The id of the task
+  folder: Nextcloud/task_processing_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/taskprocessing/tasks/{{task_id}}/queue_position
+- key: task_processing_api_task_types
+  name: Returns all available TaskProcessing task types
+  folder: Nextcloud/task_processing_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/taskprocessing/tasktypes
+- key: teams_api_list_teams
+  name: Get all teams of a resource
+  params:
+  - name: provider_id
+    type: text
+    description: Identifier of the provider (e.g. deck, talk, collectives)
+  - name: resource_id
+    type: text
+    description: Unique id of the resource to list teams for (e.g. deck board id)
+  folder: Nextcloud/teams_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/teams/resources/{{provider_id}}/{{resource_id}}
+- key: teams_api_resolve_one
+  name: Get all resources of a team
+  params:
+  - name: team_id
+    type: text
+    description: Unique id of the team
+  folder: Nextcloud/teams_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/teams/{{team_id}}/resources
+- key: text_to_image_api_is_available
+  name: Check whether this feature is available
+  folder: Nextcloud/text_to_image_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/text2image/is_available
+- key: text_to_image_api_schedule
+  name: This endpoint allows scheduling a text to image task
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: appId, input. Optional: identifier, numberOfImages."
+  folder: Nextcloud/text_to_image_api
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/text2image/schedule
+    body: "{{body}}"
+- key: text_to_image_api_get_task
+  name: >-
+    This endpoint allows checking the status and results of a task. Tasks are
+    removed 1 week after receiving their last update.
+  params:
+  - name: id
+    type: integer
+    description: The id of the task
+  folder: Nextcloud/text_to_image_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/text2image/task/{{id}}
+- key: text_to_image_api_delete_task
+  name: This endpoint allows to delete a scheduled task for a user
+  params:
+  - name: id
+    type: integer
+    description: The id of the task
+  folder: Nextcloud/text_to_image_api
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ocs/v2.php/text2image/task/{{id}}
+- key: text_to_image_api_get_image
+  name: This endpoint allows downloading the resulting image of a task
+  params:
+  - name: id
+    type: integer
+    description: The id of the task
+  - name: index
+    type: integer
+    description: The index of the image to retrieve
+  folder: Nextcloud/text_to_image_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/text2image/task/{{id}}/image/{{index}}
+- key: text_to_image_api_list_tasks_by_app
+  name: >-
+    This endpoint returns a list of tasks of a user that are related with a
+    specific appId and optionally with an identifier
+  params:
+  - name: app_id
+    type: text
+    description: ID of the app
+  - name: identifier
+    type: text
+    optional: true
+    description: An arbitrary identifier for the task
+  folder: Nextcloud/text_to_image_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/text2image/tasks/app/{{app_id}}
+    query:
+      identifier: "{{identifier}}"
+- key: text_processing_api_schedule
+  name: This endpoint allows scheduling a language model task
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: appId, input, type. Optional: identifier."
+  folder: Nextcloud/text_processing_api
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/textprocessing/schedule
+    body: "{{body}}"
+- key: text_processing_api_get_task
+  name: >-
+    This endpoint allows checking the status and results of a task. Tasks are
+    removed 1 week after receiving their last update. (text_processing_api_get_task)
+  params:
+  - name: id
+    type: integer
+    description: The id of the task
+  folder: Nextcloud/text_processing_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/textprocessing/task/{{id}}
+- key: text_processing_api_delete_task
+  name: >-
+    This endpoint allows to delete a scheduled task for a user
+    (text_processing_api_delete_task)
+  params:
+  - name: id
+    type: integer
+    description: The id of the task
+  folder: Nextcloud/text_processing_api
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: delete
+    path: /ocs/v2.php/textprocessing/task/{{id}}
+- key: text_processing_api_list_tasks_by_app
+  name: >-
+    This endpoint returns a list of tasks of a user that are related with a
+    specific appId and optionally with an identifier (text_processing_api_list_tasks_by_app)
+  params:
+  - name: app_id
+    type: text
+    description: ID of the app
+  - name: identifier
+    type: text
+    optional: true
+    description: An arbitrary identifier for the task
+  folder: Nextcloud/text_processing_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/textprocessing/tasks/app/{{app_id}}
+    query:
+      identifier: "{{identifier}}"
+- key: text_processing_api_task_types
+  name: This endpoint returns all available LanguageModel task types
+  folder: Nextcloud/text_processing_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/textprocessing/tasktypes
+- key: translation_api_languages
+  name: Get the list of supported languages
+  folder: Nextcloud/translation_api
+  connector: nextcloud
+  kind: http
+  request:
+    method: get
+    path: /ocs/v2.php/translation/languages
+- key: translation_api_translate
+  name: Translate a text
+  params:
+  - name: body
+    type: json
+    description: "JSON body. Required: text, toLanguage. Optional: fromLanguage."
+  folder: Nextcloud/translation_api
+  connector: nextcloud
+  kind: http
+  mode: write
+  request:
+    method: post
+    path: /ocs/v2.php/translation/translate
+    body: "{{body}}"
 - key: get_status
   name: get-status
-  folder: core
+  folder: Nextcloud
   connector: nextcloud
   kind: http
   request:

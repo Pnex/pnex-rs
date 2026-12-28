@@ -1924,6 +1924,86 @@ async fn the_qdrant_of_the_catalogue_plays_a_real_server() {
     .await;
 }
 
+/// `user:app_password` in `PNEX_LIVE_NEXTCLOUD`; without it, skipped. Every call carries
+/// the fixed header the pack declares (D1570).
+#[tokio::test]
+#[serial]
+async fn the_nextcloud_of_the_catalogue_plays_a_real_server() {
+    let Ok(secret) = std::env::var("PNEX_LIVE_NEXTCLOUD") else {
+        eprintln!("skipped: PNEX_LIVE_NEXTCLOUD holds what connectors/nextcloud/seed.sh prints");
+        return;
+    };
+    let (user, key) = secret.split_once(':').expect("user:app_password");
+    let (user, key) = (user.to_owned(), key.to_owned());
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api-services/nextcloud",
+                json!({"host": "127.0.0.1", "username": user}),
+            )
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point_as(&api, 18120, &user, key).await;
+        let users = |r: &Value| -> Vec<String> {
+            let rows = r["rows"].as_array().cloned().unwrap_or_default();
+            rows.iter()
+                .filter_map(|u| u.as_str().map(str::to_owned))
+                .collect()
+        };
+
+        // 1 and 2: the users of the seed, over pages of 5, each once.
+        let paged = json!({"params": {"size": 5, "pages": 100}});
+        let (s, r) = api
+            .test("api.nextcloud.users_get_users", paged.clone())
+            .await;
+        assert_eq!(s, 200, "{r}");
+        let mut got = users(&r);
+        let count = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(count >= 13 && got.len() == count, "{r}");
+
+        // 3: a write is read back. A user needs the password of the account again, never
+        // an app password: a link to the file of the seed does not.
+        let label = format!("pnex-check-{}", std::process::id());
+        let made = json!({
+            "params": {"body": {"path": "/check.txt", "shareType": 3, "label": label}},
+            "confirm": true
+        });
+        let (s, r) = api.test("api.nextcloud.shareapi_create_share", made).await;
+        assert_eq!((s, &r["status"]), (200, &json!(200)), "{r}");
+        let id = r["rows"][0]["ocs"]["data"]["id"].clone();
+        let (_, back) = api
+            .test(
+                "api.nextcloud.shareapi_get_share",
+                json!({"params": {"id": id}}),
+            )
+            .await;
+        assert_eq!(
+            back["rows"][0]["ocs"]["data"][0]["label"],
+            json!(label),
+            "{back}"
+        );
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point_as(&api, 18120, &user, "wrong".into()).await;
+        let (s, r) = api.test("api.nextcloud.users_get_users", paged).await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
 /// `email:key` in `PNEX_LIVE_ZULIP`; without it, skipped. Zulip writes with a form body
 /// (D1285). It pages by an anchor message and the pack declares no paged read: three
 /// checks (D1563).

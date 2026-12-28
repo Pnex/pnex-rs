@@ -296,7 +296,8 @@ impl<'a> Spec<'a> {
     }
 
     /// The first way to sign in PNeX has, its fixed user, what is missing otherwise, and the
-    /// headers the schemes of the document use. `x-pnex-prefix` and `x-pnex-username` on a
+    /// headers the schemes and `x-pnex-headers` of the document use. `x-pnex-prefix` and
+    /// `x-pnex-username` on a
     /// scheme come from the selection, never from a guess (D1568).
     fn auth(&self) -> (RestSettings, String, Option<String>, BTreeSet<String>) {
         let declared = match self.v2 {
@@ -309,7 +310,7 @@ impl<'a> Spec<'a> {
             .flatten()
             .map(|(_, s)| self.deref(s))
             .collect();
-        let headers = schemes
+        let mut headers: BTreeSet<String> = schemes
             .iter()
             .filter(|s| s["in"] == "header")
             .filter_map(|s| s["name"].as_str())
@@ -364,15 +365,19 @@ impl<'a> Spec<'a> {
                 best = Some((rank, set, user));
             }
         }
-        match best {
-            Some((_, set, user)) => (set, user, None, headers),
-            None => (
-                RestSettings::default(),
-                String::new(),
-                missing.map(str::to_string),
-                headers,
-            ),
+        let (mut set, user, missing) = match best {
+            Some((_, set, user)) => (set, user, None),
+            None => (RestSettings::default(), String::new(), missing),
+        };
+        // Headers the service asks on every call, given by the selection (D1570): an
+        // operation that requires one is then whole.
+        for (k, v) in self.doc["x-pnex-headers"].as_object().into_iter().flatten() {
+            if let Some(v) = v.as_str() {
+                set.headers.insert(k.clone(), v.into());
+                headers.insert(k.to_ascii_lowercase());
+            }
         }
+        (set, user, missing.map(str::to_string), headers)
     }
 
     fn client_credentials(&self, scheme: &'a Value) -> Option<&'a str> {

@@ -284,6 +284,22 @@ fn a_body_never_sends_null_for_what_was_not_given() {
 }
 
 #[test]
+fn a_fixed_header_goes_on_the_connector() {
+    let mut d = doc(json!({"/users": {"get": {"parameters": [
+        {"name": "OCS-APIRequest", "in": "header", "required": true, "schema": {"type": "string"}}]}}}));
+    // Without the header of the selection, the required header refuses the operation.
+    assert!(import(&d, "forge").unwrap().requests.is_empty());
+    d["x-pnex-headers"] = json!({"OCS-APIRequest": "true"});
+    let out = import(&d, "forge").unwrap();
+    assert_eq!(out.requests.len(), 1, "{:?}", out.refused);
+    let headers = out.connector.rest.unwrap().headers;
+    assert_eq!(
+        headers.get("OCS-APIRequest").map(String::as_str),
+        Some("true")
+    );
+}
+
+#[test]
 fn a_form_body_sends_its_fields() {
     let schema = json!({"type": "object", "required": ["type"], "properties": {
         "type": {"type": "string"}, "to": {"type": "array", "items": {}},

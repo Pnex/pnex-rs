@@ -77,6 +77,17 @@ def dependency_track(url: str) -> dict:
     return join(doc, second, "/v2", "v2")
 
 
+NEXTCLOUD = "https://raw.githubusercontent.com/nextcloud/server/master/core/openapi.json"
+
+
+def nextcloud(url: str) -> dict:
+    """Users and shares, each app of the server having its own document."""
+    doc = json.loads(get(url))
+    for app in ("provisioning_api", "files_sharing"):
+        doc = join(doc, json.loads(get(url.replace("/core/", f"/apps/{app}/"))), "", app)
+    return doc
+
+
 # An action of SonarQube can have 49 parameters and a request 12: these come first.
 SONAR_FIRST = ["components", "project", "projectKey", "branch", "pullRequest", "issueStatuses", "status",
                "impactSeverities", "impactSoftwareQualities", "types", "severities", "rules", "languages",
@@ -146,7 +157,7 @@ def sonarqube(url: str) -> dict:
 
 
 # A service that describes its API elsewhere than in one OpenAPI document.
-BUILT = {DEPENDENCY_TRACK: dependency_track, SONARQUBE: sonarqube}
+BUILT = {DEPENDENCY_TRACK: dependency_track, SONARQUBE: sonarqube, NEXTCLOUD: nextcloud}
 
 OPENSEARCH = ("https://github.com/opensearch-project/opensearch-api-specification/releases/"
               "download/main-latest/opensearch-openapi.yaml")
@@ -164,6 +175,8 @@ SIGN_IN = {
                      "x-pnex-prefix": "Token "}),
     # The security plugin signs a person in, through `basic`.
     OPENSEARCH: ("OpenSearch", {"type": "http", "scheme": "basic"}),
+    # A user and an app password: a token of a person's session is no way for a machine.
+    NEXTCLOUD: ("Nextcloud", {"type": "http", "scheme": "basic"}),
     # An API user and its token, as `user:token`.
     "https://raw.githubusercontent.com/knadh/listmonk/master/docs/static/docs/swagger/collections.yaml":
         ("listmonk", {"type": "http", "scheme": "basic"}),
@@ -172,6 +185,9 @@ SIGN_IN = {
         ("Keycloak", {"type": "oauth2", "flows": {"clientCredentials": {
             "tokenUrl": "https://{host}/realms/master/protocol/openid-connect/token"}}}),
 }
+
+# Headers a service asks on every call, which its document declares on each operation (D1570).
+HEADERS = {NEXTCLOUD: {"OCS-APIRequest": "true"}}
 
 # The fixed user of a `basic` sign-in, the secret being a key (D1568).
 USERS = {"https://community.openproject.org/api/v3/spec.json": "apikey"}
@@ -190,6 +206,9 @@ READS = {
     # The hits of a search: the spec gives `from` and `size`, not where the list is.
     OPENSEARCH: {"search.2": {"records": "/hits/hits", "paging": {
         "paging": "offset", "page_param": "from", "size_param": "size", "page_size": 10}}},
+    # The user list pages by `limit` and `offset`: the spec gives them, not the list.
+    NEXTCLOUD: {"users-get-users": {"records": "/ocs/data/users", "paging": {
+        "paging": "offset", "page_param": "offset", "size_param": "limit", "page_size": 10}}},
     # Its server pages every list with `limit` and `offset`, the spec says nothing of it.
     "https://www.metabase.com/docs/latest/api.json": {"get-api-user": {"records": "/data",
         "paging": {"paging": "offset", "page_param": "offset", "size_param": "limit",
@@ -207,13 +226,15 @@ def load(raw: bytes) -> dict:
 
 
 def spec_of(url: str) -> bytes:
-    if url not in SIGN_IN and url not in READS and url not in USERS:
+    if not any(url in t for t in (SIGN_IN, READS, USERS, HEADERS)):
         return get(url)
     doc = BUILT[url](url) if url in BUILT else load(get(url))
     if url in SIGN_IN:
         title, scheme = SIGN_IN[url]
         doc.setdefault("components", {})["securitySchemes"] = {"machine": scheme}
         doc["info"]["title"] = title
+    if url in HEADERS:
+        doc["x-pnex-headers"] = HEADERS[url]
     for scheme in doc.get("components", {}).get("securitySchemes", {}).values():
         if url in USERS and scheme.get("scheme") == "basic":
             scheme["x-pnex-username"] = USERS[url]
