@@ -16,7 +16,8 @@ fn runtime() -> tokio::runtime::Runtime {
         .unwrap()
 }
 
-/// Connections on the test database, seen from another one.
+/// Client connections on the test database, seen from another one: an autovacuum worker
+/// of Postgres carries the name of the database too.
 fn open_connections() -> i64 {
     runtime().block_on(async {
         let url = std::env::var("TEST_DATABASE_URL")
@@ -28,7 +29,7 @@ fn open_connections() -> i64 {
         let row = db
             .query_one_raw(sea_orm::Statement::from_string(
                 sea_orm::DatabaseBackend::Postgres,
-                format!("SELECT count(*) AS c FROM pg_stat_activity WHERE datname = '{name}'"),
+                format!("SELECT count(*) AS c FROM pg_stat_activity WHERE datname = '{name}' AND backend_type = 'client backend'"),
             ))
             .await
             .unwrap()
