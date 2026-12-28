@@ -675,7 +675,8 @@ groupes, Lecteur sans aucun. Avant, il ne change aucun rôle. Un propriétaire g
 changement de rôle va au flux `iam_decisions`.
 
 Reste à faire :
-- Prouver le serveur contre un vrai annuaire (authentik) en CI, comme les connecteurs.
+- Le serveur est prouvé contre un vrai authentik en CI (2026-12-28) : ajout, groupe et départ. Entra ID,
+  Okta et Keycloak ne sont pas essayés.
 - Choix de Shan : un propriétaire qui quitte l'annuaire reste propriétaire jusqu'au geste d'une
   personne. Faut-il plutôt le retirer, sauf s'il est le dernier ?
 - La chaîne de personnes et l'agent validateur ne s'appliquent pas encore à un ajout (D563).

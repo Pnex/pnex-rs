@@ -2730,6 +2730,160 @@ async fn the_authentik_of_the_catalogue_plays_a_real_server() {
     .await;
 }
 
+/// A real authentik pushes people and groups to the SCIM server of an org (D1573–D1577).
+/// The token of akadmin in `PNEX_LIVE_AUTHENTIK`; without it, skipped. The container reaches
+/// this test through the docker bridge, so the server listens on its gateway address.
+#[tokio::test]
+#[serial]
+async fn the_authentik_scim_of_the_catalogue_plays_a_real_server() {
+    let Ok(key) = std::env::var("PNEX_LIVE_AUTHENTIK") else {
+        eprintln!("skipped: PNEX_LIVE_AUTHENTIK holds what connectors/authentik/seed.sh prints");
+        return;
+    };
+    with_app(|server, [alice, _], ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, t) = api.call("POST", "/iam/directory/token", Value::Null).await;
+        assert_eq!(s, 201, "{t}");
+        let router = ctx
+            .shared_store
+            .get::<pnex_backend::services::mcp::WeakAppRouter>()
+            .and_then(|w| w.0.upgrade())
+            .expect("router");
+        let listener = tokio::net::TcpListener::bind("172.17.0.1:0")
+            .await
+            .expect("the docker bridge gateway");
+        let port = listener.local_addr().unwrap().port();
+        tokio::spawn(async move { axum::serve(listener, (*router).clone()).await });
+
+        let http = reqwest::Client::new();
+        let ak = |method: reqwest::Method, path: String, body: Value| {
+            let req = http
+                .request(method, format!("http://127.0.0.1:18114/api/v3/{path}"))
+                .bearer_auth(&key)
+                .json(&body);
+            async move {
+                let res = req.send().await.unwrap();
+                let status = res.status().as_u16();
+                (status, res.json::<Value>().await.unwrap_or(Value::Null))
+            }
+        };
+        let (_, maps) = ak(
+            reqwest::Method::GET,
+            "propertymappings/provider/scim/".into(),
+            Value::Null,
+        )
+        .await;
+        let map = |m: &str| {
+            maps["results"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|r| r["managed"] == format!("goauthentik.io/providers/scim/{m}"))
+                .map(|r| r["pk"].clone())
+                .unwrap_or_else(|| panic!("{maps}"))
+        };
+        let n = std::process::id();
+        let (s, provider) = ak(
+            reqwest::Method::POST,
+            "providers/scim/".into(),
+            json!({"name": format!("pnex-{n}"), "url": format!("http://172.17.0.1:{port}/scim/v2"),
+                "token": t["token"], "property_mappings": [map("user")],
+                "property_mappings_group": [map("group")], "exclude_users_service_account": true}),
+        )
+        .await;
+        assert_eq!(s, 201, "{provider}");
+        let (s, app) = ak(
+            reqwest::Method::POST,
+            "core/applications/".into(),
+            json!({"name": format!("pnex-{n}"), "slug": format!("pnex-{n}"),
+                "backchannel_providers": [provider["pk"]]}),
+        )
+        .await;
+        assert_eq!(s, 201, "{app}");
+        let email = format!("dana-{n}@example.com");
+        let (s, dana) = ak(
+            reqwest::Method::POST,
+            "core/users/".into(),
+            json!({"username": format!("dana-{n}"), "name": "Dana Doe", "email": email,
+                "is_active": true}),
+        )
+        .await;
+        assert_eq!(s, 201, "{dana}");
+
+        // The directory sends a login, not an address: the primary email is the one read.
+        let mut proposal = Value::Null;
+        for _ in 0..60 {
+            let (_, inbox) = api
+                .call("GET", "/proposals?status=proposed", Value::Null)
+                .await;
+            if let Some(p) = inbox["results"].as_array().and_then(|r| {
+                r.iter()
+                    .find(|p| p["kind"] == "member_add" && p["values"]["user_name"] == email)
+            }) {
+                proposal = p.clone();
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+        }
+        assert_ne!(proposal, Value::Null, "no person came from authentik");
+
+        let (s, group) = ak(
+            reqwest::Method::POST,
+            "core/groups/".into(),
+            json!({"name": format!("pnex-team-{n}"), "users": [dana["pk"]]}),
+        )
+        .await;
+        assert_eq!(s, 201, "{group}");
+        let scim = |path: String| {
+            let req = server.get(&path).add_header(
+                "Authorization",
+                format!("Bearer {}", t["token"].as_str().unwrap()),
+            );
+            async move { serde_json::from_str::<Value>(&req.await.text()).unwrap_or(Value::Null) }
+        };
+        let mut members = Value::Null;
+        for _ in 0..60 {
+            let l = scim("/scim/v2/Groups".into()).await;
+            if let Some(g) = l["Resources"].as_array().and_then(|r| {
+                r.iter()
+                    .find(|g| g["displayName"] == format!("pnex-team-{n}"))
+            }) {
+                members = g["members"].clone();
+                if members.as_array().is_some_and(|m| !m.is_empty()) {
+                    break;
+                }
+            }
+            tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+        }
+        assert_eq!(members.as_array().map(Vec::len), Some(1), "{members}");
+
+        // A person turned off in the directory is turned off here.
+        let (s, off) = ak(
+            reqwest::Method::PATCH,
+            format!("core/users/{}/", dana["pk"]),
+            json!({"is_active": false}),
+        )
+        .await;
+        assert_eq!(s, 200, "{off}");
+        let filter = format!("/scim/v2/Users?filter=userName%20eq%20%22{email}%22");
+        let mut active = Value::Null;
+        for _ in 0..60 {
+            active = scim(filter.clone()).await["Resources"][0]["active"].clone();
+            if active == json!(false) {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+        }
+        assert_eq!(active, json!(false));
+    })
+    .await;
+}
+
 /// `project:token` in `PNEX_LIVE_OPENPROJECT`; without it, skipped. Its `offset` numbers
 /// pages from 1.
 #[tokio::test]
