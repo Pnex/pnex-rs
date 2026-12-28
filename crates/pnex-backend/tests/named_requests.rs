@@ -1924,6 +1924,73 @@ async fn the_qdrant_of_the_catalogue_plays_a_real_server() {
     .await;
 }
 
+/// The company token in `PNEX_LIVE_INVOICE_NINJA`; without it, skipped. Every call carries
+/// the fixed header the pack declares (D1570).
+#[tokio::test]
+#[serial]
+async fn the_invoice_ninja_of_the_catalogue_plays_a_real_server() {
+    let Ok(token) = std::env::var("PNEX_LIVE_INVOICE_NINJA") else {
+        eprintln!(
+            "skipped: PNEX_LIVE_INVOICE_NINJA holds what connectors/invoice-ninja/seed.sh prints"
+        );
+        return;
+    };
+    with_app(|server, [alice, _], _ctx| async move {
+        let org = personal_org(&server, &alice).await;
+        let api = Api {
+            server: &server,
+            token: &alice,
+            org,
+        };
+        let (s, e) = api
+            .call(
+                "POST",
+                "/api-services/invoice_ninja",
+                json!({"host": "127.0.0.1"}),
+            )
+            .await;
+        assert_eq!(s, 201, "{e}");
+        point(&api, 18124, token).await;
+        let ids = |r: &Value| -> Vec<String> {
+            let rows = r["rows"].as_array().cloned().unwrap_or_default();
+            rows.iter()
+                .filter_map(|c| c["id"].as_str().map(str::to_owned))
+                .collect()
+        };
+
+        // 1 and 2: the clients of the seed over pages of 5, each once.
+        let paged = json!({"params": {"size": 5, "pages": 100}});
+        let (s, r) = api
+            .test("api.invoice_ninja.get_clients", paged.clone())
+            .await;
+        assert_eq!(s, 200, "{r}");
+        let mut got = ids(&r);
+        let count = got.len();
+        got.sort_unstable();
+        got.dedup();
+        assert!(count >= 12 && got.len() == count, "{r}");
+
+        // 3: a write is read back.
+        let name = format!("pnex-check-{}", std::process::id());
+        let made = json!({"params": {"body": {"name": name}}, "confirm": true});
+        let (s, r) = api.test("api.invoice_ninja.store_client", made).await;
+        assert_eq!((s, &r["status"]), (200, &json!(200)), "{r}");
+        let one = json!({"params": {"id": r["rows"][0]["data"]["id"]}});
+        let (_, back) = api.test("api.invoice_ninja.show_client", one).await;
+        assert_eq!(back["rows"][0]["data"]["name"], json!(name), "{back}");
+
+        // 4: a wrong secret is told, not read as an empty list.
+        point(&api, 18124, "wrong".into()).await;
+        let (s, r) = api.test("api.invoice_ninja.get_clients", paged).await;
+        assert_eq!(
+            (s, &r["error"]),
+            (422, &json!("connector-rest-denied")),
+            "{r}"
+        );
+    })
+    .await;
+}
+
 /// An API key in `PNEX_LIVE_ODOO`; without it, skipped. Odoo has no OpenAPI document: the
 /// pack comes from the description of its models, a read pages in its JSON body (D1286).
 #[tokio::test]

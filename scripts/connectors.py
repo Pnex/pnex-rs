@@ -161,6 +161,9 @@ def odoo(url: str) -> dict:
             "security": [{"machine": []}], "paths": paths}
 
 
+INVOICE_NINJA = "https://raw.githubusercontent.com/invoiceninja/invoiceninja/v5-stable/openapi/api-docs.yaml"
+
+
 # An action of SonarQube can have 49 parameters and a request 12: these come first.
 SONAR_FIRST = ["components", "project", "projectKey", "branch", "pullRequest", "issueStatuses", "status",
                "impactSeverities", "impactSoftwareQualities", "types", "severities", "rules", "languages",
@@ -252,6 +255,8 @@ SIGN_IN = {
     NEXTCLOUD: ("Nextcloud", {"type": "http", "scheme": "basic"}),
     # The key of a user, in a header: the document gives it in the URL.
     DOLIBARR: ("Dolibarr", {"type": "apiKey", "in": "header", "name": "DOLAPIKEY"}),
+    # The token of a company, which the document gives as a header of each operation.
+    INVOICE_NINJA: ("Invoice Ninja", {"type": "apiKey", "in": "header", "name": "X-API-TOKEN"}),
     # A personal access token or the token of a bot.
     MATTERMOST: ("Mattermost", {"type": "http", "scheme": "bearer"}),
     # An API user and its token, as `user:token`.
@@ -264,7 +269,8 @@ SIGN_IN = {
 }
 
 # Headers a service asks on every call, which its document declares on each operation (D1570).
-HEADERS = {NEXTCLOUD: {"OCS-APIRequest": "true"}}
+HEADERS = {NEXTCLOUD: {"OCS-APIRequest": "true"},
+           INVOICE_NINJA: {"X-Requested-With": "XMLHttpRequest"}}
 
 # The fixed user of a `basic` sign-in, the secret being a key (D1568).
 USERS = {"https://community.openproject.org/api/v3/spec.json": "apikey"}

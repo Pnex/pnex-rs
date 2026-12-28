@@ -273,6 +273,8 @@ jobs:
           echo "PNEX_LIVE_DOLIBARR=$(bash connectors/dolibarr/seed.sh | tail -1)" >> "$GITHUB_ENV"
           docker compose -f connectors/odoo/compose.yaml up -d
           echo "PNEX_LIVE_ODOO=$(bash connectors/odoo/seed.sh | tail -1)" >> "$GITHUB_ENV"
+          docker compose -f connectors/invoice-ninja/compose.yaml up -d
+          echo "PNEX_LIVE_INVOICE_NINJA=$(bash connectors/invoice-ninja/seed.sh | tail -1)" >> "$GITHUB_ENV"
       - run: '"$NAMED_REQUESTS_BIN" _of_the_catalogue_plays_a_real_server'
         working-directory: crates/pnex-backend
       - name: Disk left

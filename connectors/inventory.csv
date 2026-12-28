@@ -798,7 +798,7 @@ interactivebrokers.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/intera
 Intercom,activepieces airbyte n8n,,,,,,,,,,,absent
 Interzoid,airbyte apis.guru,apis.guru,https://github.com/APIs-guru/openapi-directory/tree/main/APIs/interzoid.com,20/20,20,20,0,,undeclared,,,generated
 Intruder,activepieces airbyte,,,,,,,,,,,absent
-Invoice Ninja,activepieces airbyte n8n,official,https://raw.githubusercontent.com/invoiceninja/invoiceninja/v5-stable/openapi/api-docs.yaml,1/1,416,4,0,header=412,undeclared,,invoiceninja/invoiceninja,generated
+Invoice Ninja,activepieces airbyte n8n,official,https://raw.githubusercontent.com/invoiceninja/invoiceninja/v5-stable/openapi/api-docs.yaml,1/1,416,388,0,answer:not_json=8 body:file=17 header=3,undeclared,,invoiceninja/invoiceninja,verified
 Invoiced,airbyte,,,,,,,,,,,absent
 ip2location.com,apis.guru,apis.guru,https://github.com/APIs-guru/openapi-directory/tree/main/APIs/ip2location.com,1/1,1,1,0,,undeclared,,,generated
 ip2proxy.com,apis.guru,apis.guru,https://api.apis.guru/v2/specs/ip2proxy.com/1.0/openapi.yaml,1/1,1,0,0,answer:not_json=1,undeclared,,,absent
