@@ -22,6 +22,13 @@ const terminal = (i: number, name: string, presence: string) => ({
 });
 
 test.describe('mt5 terminals', { tag: ['@markets', '@i18n'] }, () => {
+  // The page asks for this pack (D1566). The workers share the org: a concurrent install is retried.
+  test.beforeEach(async ({ api }) => {
+    await api.post('/ontology/packs/trading_accounts/install', {}).catch(() =>
+      api.post('/ontology/packs/trading_accounts/install', {}),
+    );
+  });
+
   test('a terminal is registered and opens on its connection steps', async ({ app, page, prefix }) => {
     await app.goto('/mt5-terminals');
     await expect(page.getByRole('heading', { name: app.t('mt5-title') })).toBeVisible();

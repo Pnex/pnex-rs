@@ -103,7 +103,7 @@ test.describe('connectors', { tag: '@pipelines' }, () => {
     await form.getByLabel(app.t('pipe-connector-base-path'), { exact: true }).fill('/v1');
     await form.getByLabel(app.t('pipe-connector-auth')).selectOption({ label: app.t('pipe-connector-auth-header') });
     await form.getByLabel(app.t('pipe-connector-header-name'), { exact: true }).fill('X-Api-Key');
-    await form.getByRole('textbox', { name: app.t('pipe-connector-secret-key') }).fill(key);
+    await form.getByRole('textbox', { name: app.t('pipe-connector-secret-key'), exact: true }).fill(key);
     await form.getByRole('button', { name: app.t('pipe-save'), exact: true }).click();
     await expect(form).toBeHidden();
 
