@@ -269,6 +269,8 @@ jobs:
           echo "PNEX_LIVE_NEXTCLOUD=$(bash connectors/nextcloud/seed.sh | tail -1)" >> "$GITHUB_ENV"
           docker compose -f connectors/mattermost/compose.yaml up -d
           echo "PNEX_LIVE_MATTERMOST=$(bash connectors/mattermost/seed.sh | tail -1)" >> "$GITHUB_ENV"
+          docker compose -f connectors/dolibarr/compose.yaml up -d
+          echo "PNEX_LIVE_DOLIBARR=$(bash connectors/dolibarr/seed.sh | tail -1)" >> "$GITHUB_ENV"
       - run: '"$NAMED_REQUESTS_BIN" _of_the_catalogue_plays_a_real_server'
         working-directory: crates/pnex-backend
       - name: Disk left

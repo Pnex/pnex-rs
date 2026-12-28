@@ -100,6 +100,24 @@ def mattermost(url: str) -> dict:
     return yaml.safe_load(b"".join(get(base + f) for f in dict.fromkeys(parts)))
 
 
+# Dolibarr writes its document from the modules that are on, for the user who asks: it comes
+# from the server of its checks (connectors/dolibarr), started with its seed.
+DOLIBARR = "http://127.0.0.1:18122/api/index.php/explorer/swagger.json"
+
+
+def dolibarr(url: str) -> dict:
+    req = urllib.request.Request(url, headers={"DOLAPIKEY": "pnexcheckpnexcheck0001"})
+    with urllib.request.urlopen(req, timeout=90) as r:
+        doc = json.loads(r.read(SPEC_MAX))
+    doc.pop("host")  # the check server: each org gives its own
+    # Its pages count from 0, which the document does not say (D1571).
+    for o in (o for item in doc["paths"].values() for o in item.values() if isinstance(o, dict)):
+        for p in o.get("parameters", []):
+            if p.get("name") == "page" and p.get("in") == "query":
+                p["default"] = 0
+    return doc
+
+
 # An action of SonarQube can have 49 parameters and a request 12: these come first.
 SONAR_FIRST = ["components", "project", "projectKey", "branch", "pullRequest", "issueStatuses", "status",
                "impactSeverities", "impactSoftwareQualities", "types", "severities", "rules", "languages",
@@ -169,7 +187,7 @@ def sonarqube(url: str) -> dict:
 
 
 # A service that describes its API elsewhere than in one OpenAPI document.
-BUILT = {DEPENDENCY_TRACK: dependency_track, SONARQUBE: sonarqube, NEXTCLOUD: nextcloud, MATTERMOST: mattermost}
+BUILT = {DEPENDENCY_TRACK: dependency_track, SONARQUBE: sonarqube, NEXTCLOUD: nextcloud, MATTERMOST: mattermost, DOLIBARR: dolibarr}
 
 OPENSEARCH = ("https://github.com/opensearch-project/opensearch-api-specification/releases/"
               "download/main-latest/opensearch-openapi.yaml")
@@ -189,6 +207,8 @@ SIGN_IN = {
     OPENSEARCH: ("OpenSearch", {"type": "http", "scheme": "basic"}),
     # A user and an app password: a token of a person's session is no way for a machine.
     NEXTCLOUD: ("Nextcloud", {"type": "http", "scheme": "basic"}),
+    # The key of a user, in a header: the document gives it in the URL.
+    DOLIBARR: ("Dolibarr", {"type": "apiKey", "in": "header", "name": "DOLAPIKEY"}),
     # A personal access token or the token of a bot.
     MATTERMOST: ("Mattermost", {"type": "http", "scheme": "bearer"}),
     # An API user and its token, as `user:token`.
@@ -245,7 +265,11 @@ def spec_of(url: str) -> bytes:
     doc = BUILT[url](url) if url in BUILT else load(get(url))
     if url in SIGN_IN:
         title, scheme = SIGN_IN[url]
-        doc.setdefault("components", {})["securitySchemes"] = {"machine": scheme}
+        if "swagger" in doc:
+            doc["securityDefinitions"] = {"machine": scheme}
+            doc["security"] = [{"machine": []}]
+        else:
+            doc.setdefault("components", {})["securitySchemes"] = {"machine": scheme}
         doc["info"]["title"] = title
     if url in HEADERS:
         doc["x-pnex-headers"] = HEADERS[url]

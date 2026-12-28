@@ -1,0 +1,24 @@
+# The real server behind the `dolibarr` checks (connector-catalog.md §3.5). Throwaway data.
+name: pnex-connector-dolibarr
+services:
+  server:
+    image: dolibarr/dolibarr@sha256:e99d28ab21eac13e46ee708c351a061e651bda1c432d59f133816954281b8cd7
+    ports: ["127.0.0.1:18122:80"]
+    depends_on: [database]
+    environment:
+      DOLI_DB_HOST: database
+      DOLI_DB_USER: dolibarr
+      DOLI_DB_PASSWORD: dolibarr
+      DOLI_DB_NAME: dolibarr
+      DOLI_ADMIN_LOGIN: admin
+      DOLI_ADMIN_PASSWORD: pnex-Check-2026!
+      DOLI_URL_ROOT: http://127.0.0.1:18122
+      # The REST API and the usual modules of a small company: the spec lists what is on.
+      DOLI_ENABLE_MODULES: Api,Societe,Facture,Commande,Propale,Product,Stock,Projet,Banque,Categorie,Contrat,Agenda,Expedition,Fournisseur,Ficheinter,ExpenseReport
+  database:
+    image: mariadb@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    environment:
+      MARIADB_DATABASE: dolibarr
+      MARIADB_USER: dolibarr
+      MARIADB_PASSWORD: dolibarr
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"

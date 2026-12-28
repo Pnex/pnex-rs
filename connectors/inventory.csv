@@ -452,7 +452,7 @@ Documerge,activepieces,,,,,,,,,,,absent
 Docuseal,airbyte,,,,,,,,,,,absent
 Docusign,activepieces apis.guru,apis.guru,https://api.apis.guru/v2/specs/docusign.net/v2.1/openapi.yaml,0/1,,,,,,,,absent
 dodo.ac,apis.guru,apis.guru,https://api.apis.guru/v2/specs/dodo.ac/1.5.0/openapi.yaml,1/1,30,0,0,header=30,,,,absent
-Dolibarr,airbyte,,,,,,,,,,dolibarr/dolibarr,absent
+Dolibarr,airbyte,official,http://127.0.0.1:18122/api/index.php/explorer/swagger.json,1/1,425,425,0,,,,dolibarr/dolibarr,verified
 domainsdb.info,apis.guru,apis.guru,https://api.apis.guru/v2/specs/domainsdb.info/1.0/openapi.yaml,1/1,14,14,5,,undeclared,,,generated
 doqs.dev,apis.guru,apis.guru,https://api.apis.guru/v2/specs/doqs.dev/1.0/openapi.yaml,1/1,14,13,0,body:file=1,header key,,,generated
 dracoon.team,apis.guru,apis.guru,https://api.apis.guru/v2/specs/dracoon.team/4.42.2/openapi.yaml,1/1,294,289,0,answer:not_json=3 header=2,,oauth2_consent,,generated

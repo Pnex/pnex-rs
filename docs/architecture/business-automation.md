@@ -256,7 +256,7 @@ Le format, les slots, les besoins et les paramètres sont ceux de `hub.md` : un 
 
 ### 3.8 Connecteurs vérifiés
 
-`connectors/inventory.csv` liste 1 860 services, dont 651 générés. 18 services auto-hébergeables sont vérifiés (2026-12-28), dont Zulip et Mattermost pour la messagerie et Nextcloud pour la suite bureautique. Leurs piles sont dans `connectors/`, et la CI les joue. Les outils les plus courants suivent : comptabilité, banque, CRM, messagerie, suite bureautique, ERP. Chaque connecteur doit passer la preuve contre un vrai serveur (`connector-catalog.md` §3.5), en lecture et en écriture. Une écriture vers une source externe passe par D563 (D1327).
+`connectors/inventory.csv` liste 1 860 services, dont 651 générés. 19 services auto-hébergeables sont vérifiés (2026-12-28), dont Zulip et Mattermost pour la messagerie, Nextcloud pour la suite bureautique et Dolibarr pour l'ERP. Leurs piles sont dans `connectors/`, et la CI les joue. Les outils les plus courants suivent : comptabilité, banque, CRM, messagerie, suite bureautique, ERP. Chaque connecteur doit passer la preuve contre un vrai serveur (`connector-catalog.md` §3.5), en lecture et en écriture. Une écriture vers une source externe passe par D563 (D1327).
 
 ### 3.9 Petite et grande organisation
 
@@ -472,7 +472,7 @@ spec:
 | BA-L5 | **Codé** (2026-12-20), avant BA-L2 au choix de Shan : vue processus, manifeste `Process`, délai par état (D1480–D1482), puis rappel d'un retard et objets d'un état en un clic (D1483, 2026-12-21) | BA-L1 |
 | BA-L6 | **Codé** (2026-12-25) : P1 à P3 de `hub.md` : format `kit.yaml` + manifestes (D1514), `pnex kit new`, `export`, `check`, `test` (D1525), `publish`, `install`, dépôt `Pnex/hub` (D1516), page « Kits » et source du hub (D1517–D1520). Ontologie commune selon la règle des trois kits (D1515). La suite est P4 et P5 de `hub.md` | BA-L3 |
 | BA-L7 | **Codé** (2026-12-24) : une opération MCP par flow exposé, attente du mode `auto` | BA-L4 |
-| BA-L8 | **En cours** (2026-12-26) : Gotify, Forgejo, Grafana, Vikunja, Meilisearch, listmonk, Qdrant, Grist, Metabase, Baserow, OpenProject, authentik, Chatwoot, OpenSearch, MISP, Zulip, Nextcloud et Mattermost sont `verified` (`connector-catalog.md` §3.5). La seconde vague des services auto-hébergeables est finie, Airflow et STAC attendent (`connector-catalog.md` §3.5). Suivent les outils courants (§3.8) | — |
+| BA-L8 | **En cours** (2026-12-26) : Gotify, Forgejo, Grafana, Vikunja, Meilisearch, listmonk, Qdrant, Grist, Metabase, Baserow, OpenProject, authentik, Chatwoot, OpenSearch, MISP, Zulip, Nextcloud, Mattermost et Dolibarr sont `verified` (`connector-catalog.md` §3.5). La seconde vague des services auto-hébergeables est finie, Airflow et STAC attendent (`connector-catalog.md` §3.5). Suivent les outils courants (§3.8) | — |
 | BA-L9 | SAML, SCIM, export d'audit | — |
 | BA-L10 | « Décris ta tâche » | BA-L6 |
 
