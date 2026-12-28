@@ -4,7 +4,7 @@ title: Access (roles, teams, assignments, service accounts, directory)
 kind: feature
 pages: /access
 nodes: 
-err_codes: app-not-found, app-version-conflict, access-denied, iam-escalation, iam-role-key-taken, iam-role-not-found, iam-team-name-taken, iam-team-not-found, iam-assignment-duplicate, iam-assignment-not-found, iam-member-not-found, iam-own-attributes, iam-version-conflict, iam-service-account-not-found, iam-service-account-name-taken, iam-access-key-not-found, iam-access-key-limit, access-key-not-allowed, as-of-required, as-of-unsupported
+err_codes: directory-group-not-found, app-not-found, app-version-conflict, access-denied, iam-escalation, iam-role-key-taken, iam-role-not-found, iam-team-name-taken, iam-team-not-found, iam-assignment-duplicate, iam-assignment-not-found, iam-member-not-found, iam-own-attributes, iam-version-conflict, iam-service-account-not-found, iam-service-account-name-taken, iam-access-key-not-found, iam-access-key-limit, access-key-not-allowed, as-of-required, as-of-unsupported
 tools: 
 tags: access, directory, annuaire, SCIM, provisioning, Entra ID, Okta, authentik, visibility rule, visible objects, attribute, row rights, objets visibles, règle de visibilité, application, app, scope, change feed, role, custom role, permission, team, assignment, service account, access key, api key, external application, accès, rôle, équipe, attribution, compte de service, clé d'accès, point-in-time, backtest, as_of
 ---
@@ -28,7 +28,7 @@ The Access page (Settings › Access) decides who can do what in the selected or
 - A person the directory adds waits in **To validate** (*Member from the directory*): an Owner or an Admin accepts. With **Add people without a decision**, they are accepted at once.
 - An accepted person joins as a Viewer at their next sign-in with that email, once the identity provider verified it. Give another role on the Organizations page or with an assignment.
 - A person the directory deactivates or deletes leaves the organization at their next action, with their assistant conversations; what they wrote stays. An Owner is never removed by the directory: the directory reports a refusal, and an Owner removes them on the Organizations page.
-- Groups of the directory give no role yet.
+- **Groups**: the directory sends its groups. A group gives no role until an Owner or an Admin chooses one in **Role it gives** (Viewer, Member or Admin, never Owner). Once one group gives a role, the directory decides the role of its people: the highest of their groups, Viewer without one, so a role given on the Organizations page is replaced. An Owner keeps their role.
 
 ## Visible objects
 - A **visibility rule** (**Access › Visible objects**, one per object type) compares a property of the object with an attribute of the member. The member sees only the objects where the two are equal: in lists, counts, search, graphs, links and exports. A write that would put an object out of their own sight is refused on that property.

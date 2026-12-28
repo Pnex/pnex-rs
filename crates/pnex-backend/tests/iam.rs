@@ -1531,6 +1531,40 @@ async fn the_directory_adds_and_removes_members() {
             let (s, _) = scim("GET", format!("/scim/v2/Users/{id}"), token.clone(), None).await;
             assert_eq!(s, 404);
 
+            // A group gives a role once a person chose it; never above admin, never to an owner.
+            let (s, dana) = scim("POST", "/scim/v2/Users".into(), token.clone(), Some(serde_json::json!({"userName": "dana@example.com"}))).await;
+            assert_eq!(s, 201, "{dana}");
+            let dana_id = dana["id"].as_str().unwrap().to_string();
+            let dana_token = common::valid_token(&base, "00000000-0000-0000-0000-0000000000d4", "dana", "dana@example.com");
+            let (_, me) = call(&server, "GET", "/api/v1/iam/me/permissions", &dana_token, org, None).await;
+            assert_eq!(me["role"], "viewer");
+            let (s, g) = scim("POST", "/scim/v2/Groups".into(), token.clone(), Some(serde_json::json!({
+                "displayName": "Ops", "members": [{"value": dana_id}, {"value": a["id"]}]
+            }))).await;
+            assert_eq!((s, g["members"].as_array().map(Vec::len)), (201, Some(2)), "{g}");
+            let group = g["id"].as_str().unwrap().to_string();
+            let (_, me) = call(&server, "GET", "/api/v1/iam/me/permissions", &dana_token, org, None).await;
+            assert_eq!(me["role"], "viewer", "no role before a person chooses one");
+            let role = format!("/api/v1/iam/directory/groups/{group}");
+            let (s, _) = call(&server, "PUT", &role, &bob, org, Some(serde_json::json!({"role": "admin"}))).await;
+            assert_eq!(s, 403, "a member maps no group");
+            let (s, e) = call(&server, "PUT", &role, &alice, org, Some(serde_json::json!({"role": "owner"}))).await;
+            assert_eq!((s, e["errors"]["fields"]["role"].as_str()), (400, Some("invalid")));
+            let (s, v) = call(&server, "PUT", &role, &alice, org, Some(serde_json::json!({"role": "admin"}))).await;
+            assert_eq!((s, v["role"].as_str(), v["members"].as_i64()), (200, Some("admin"), Some(2)), "{v}");
+            let (_, me) = call(&server, "GET", "/api/v1/iam/me/permissions", &dana_token, org, None).await;
+            assert_eq!(me["role"], "admin");
+            let (_, me) = call(&server, "GET", "/api/v1/iam/me/permissions", &alice, org, None).await;
+            assert_eq!(me["role"], "owner", "an owner keeps their role");
+            let (s, _) = scim("PATCH", format!("/scim/v2/Groups/{group}"), token.clone(), Some(serde_json::json!({
+                "Operations": [{"op": "remove", "path": format!("members[value eq \"{dana_id}\"]")}]
+            }))).await;
+            assert_eq!(s, 200);
+            let (_, me) = call(&server, "GET", "/api/v1/iam/me/permissions", &dana_token, org, None).await;
+            assert_eq!(me["role"], "viewer", "out of the group, back to viewer");
+            let (_, list) = call(&server, "GET", "/api/v1/iam/directory/groups", &alice, org, None).await;
+            assert_eq!(list["results"][0]["name"], "Ops");
+
             let (s, _) = call(
                 &server,
                 "DELETE",

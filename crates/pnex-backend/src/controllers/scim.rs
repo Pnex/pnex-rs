@@ -4,7 +4,7 @@
 
 use axum::extract::{Path, Query, State};
 use axum::http::{header, HeaderMap, StatusCode};
-use axum::routing::{get, post};
+use axum::routing::{get, post, put};
 use axum::Json;
 use loco_rs::controller::format;
 use loco_rs::prelude::*;
@@ -14,7 +14,7 @@ use serde_json::{json, Value};
 use uuid::Uuid;
 
 use crate::auth::OrgContext;
-use crate::services::directory::{self, DirError, DirectoryState};
+use crate::services::directory::{self, DirError, DirectoryState, GroupView};
 
 const SCIM: &str = "application/scim+json";
 /// People in one page of a list, at most.
@@ -31,9 +31,22 @@ pub fn routes() -> Routes {
                 .patch(users_patch)
                 .delete(users_delete),
         )
+        .add("/scim/v2/Groups", get(groups_list).post(groups_create))
+        .add(
+            "/scim/v2/Groups/{id}",
+            get(groups_get)
+                .put(groups_replace)
+                .patch(groups_patch)
+                .delete(groups_delete),
+        )
         .add(
             "/api/v1/iam/directory",
             get(directory_get).patch(directory_update),
+        )
+        .add("/api/v1/iam/directory/groups", get(directory_groups))
+        .add(
+            "/api/v1/iam/directory/groups/{id}",
+            put(directory_group_role),
         )
         .add(
             "/api/v1/iam/directory/token",
@@ -52,12 +65,26 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
             users_replace,
             users_patch,
             users_delete,
+            groups_list,
+            groups_create,
+            groups_get,
+            groups_replace,
+            groups_patch,
+            groups_delete,
             directory_get,
+            directory_groups,
+            directory_group_role,
             directory_update,
             directory_token_issue,
             directory_token_revoke
         ),
-        components(schemas(DirectoryState, DirectoryUpdate, DirectoryToken))
+        components(schemas(
+            DirectoryState,
+            DirectoryUpdate,
+            DirectoryToken,
+            GroupView,
+            GroupRole
+        ))
     )]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()
@@ -85,9 +112,9 @@ fn refused(e: DirError) -> Response {
         DirError::Taken => scim_error(
             StatusCode::CONFLICT,
             Some("uniqueness"),
-            "A person of the directory already has this userName.",
+            "A person or a group of the directory already has this name.",
         ),
-        DirError::NotFound => scim_error(StatusCode::NOT_FOUND, None, "No such person."),
+        DirError::NotFound => scim_error(StatusCode::NOT_FOUND, None, "No such resource."),
         DirError::Invalid("filter") => scim_error(
             StatusCode::BAD_REQUEST,
             Some("invalidFilter"),
@@ -521,4 +548,321 @@ async fn directory_token_revoke(
 ) -> Result<Response> {
     directory::revoke_token(&ctx.db, org.org.id, org.auth.user.id).await?;
     Ok(StatusCode::NO_CONTENT.into_response())
+}
+
+fn group_id(id: &str) -> std::result::Result<Uuid, Response> {
+    Uuid::parse_str(id).map_err(|_| refused(DirError::NotFound))
+}
+
+#[utoipa::path(
+    get,
+    path = "/scim/v2/Groups",
+    tag = "scim",
+    operation_id = "scim_groups_list",
+    summary = "List the groups of the directory",
+    description = "Called by the directory with its SCIM token: its groups in this org, filtered by displayName or externalId.",
+    params(ListQuery),
+    responses(
+        (status = 200, body = Object, content_type = "application/scim+json"),
+        (status = 400, description = "SCIM error `invalidFilter`"),
+        (status = 401, description = "SCIM error: unknown or revoked token")
+    ),
+    security(("bearer" = []))
+)]
+async fn groups_list(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    Query(q): Query<ListQuery>,
+) -> Result<Response> {
+    let org = match directory_org(&ctx, &headers).await {
+        Ok(o) => o,
+        Err(r) => return Ok(r),
+    };
+    let filter = match q.filter.as_deref().map(directory::parse_filter).transpose() {
+        Ok(f) => f,
+        Err(e) => return Ok(refused(e)),
+    };
+    let start = q.start_index.unwrap_or(1).max(1);
+    let count = q.count.unwrap_or(100).min(PAGE_MAX);
+    match directory::list_groups(&ctx.db, org, filter.as_ref(), start, count).await {
+        Ok((total, groups)) => Ok(scim(
+            StatusCode::OK,
+            json!({
+                "schemas": ["urn:ietf:params:scim:api:messages:2.0:ListResponse"],
+                "totalResults": total,
+                "startIndex": start,
+                "itemsPerPage": groups.len(),
+                "Resources": groups.iter().map(directory::group_resource).collect::<Vec<_>>(),
+            }),
+        )),
+        Err(e) => Ok(refused(DirError::Db(e))),
+    }
+}
+
+#[utoipa::path(
+    post,
+    path = "/scim/v2/Groups",
+    tag = "scim",
+    operation_id = "scim_groups_create",
+    summary = "The directory adds a group",
+    description = "Called by the directory with its SCIM token. A group gives no role until an owner or admin chooses one on the Access page (D1577).",
+    request_body(content = Object, content_type = "application/scim+json"),
+    responses(
+        (status = 201, body = Object, content_type = "application/scim+json"),
+        (status = 400, description = "SCIM error `invalidValue`"),
+        (status = 401, description = "SCIM error: unknown or revoked token"),
+        (status = 409, description = "SCIM error `uniqueness`")
+    ),
+    security(("bearer" = []))
+)]
+async fn groups_create(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> Result<Response> {
+    let org = match directory_org(&ctx, &headers).await {
+        Ok(o) => o,
+        Err(r) => return Ok(r),
+    };
+    let created = match directory::parse_group(&body) {
+        Ok(c) => directory::create_group(&ctx.db, org, c).await,
+        Err(e) => Err(e),
+    };
+    Ok(match created {
+        Ok(g) => scim(StatusCode::CREATED, directory::group_resource(&g)),
+        Err(e) => refused(e),
+    })
+}
+
+#[utoipa::path(
+    get,
+    path = "/scim/v2/Groups/{id}",
+    tag = "scim",
+    operation_id = "scim_groups_get",
+    summary = "Read a group of the directory",
+    description = "Called by the directory with its SCIM token.",
+    params(("id" = String, Path, format = "uuid", description = "Id given by PNeX at the creation")),
+    responses(
+        (status = 200, body = Object, content_type = "application/scim+json"),
+        (status = 401, description = "SCIM error: unknown or revoked token"),
+        (status = 404, description = "SCIM error: no such group")
+    ),
+    security(("bearer" = []))
+)]
+async fn groups_get(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> Result<Response> {
+    let org = match directory_org(&ctx, &headers).await {
+        Ok(o) => o,
+        Err(r) => return Ok(r),
+    };
+    let id = match group_id(&id) {
+        Ok(i) => i,
+        Err(r) => return Ok(r),
+    };
+    Ok(match directory::get_group(&ctx.db, org, id).await {
+        Ok(g) => scim(StatusCode::OK, directory::group_resource(&g)),
+        Err(e) => refused(e),
+    })
+}
+
+async fn change_group(
+    ctx: &AppContext,
+    headers: &HeaderMap,
+    id: &str,
+    change: std::result::Result<directory::GroupChange, DirError>,
+) -> Response {
+    let org = match directory_org(ctx, headers).await {
+        Ok(o) => o,
+        Err(r) => return r,
+    };
+    let id = match group_id(id) {
+        Ok(i) => i,
+        Err(r) => return r,
+    };
+    let updated = match change {
+        Ok(c) => directory::update_group(&ctx.db, org, id, c).await,
+        Err(e) => Err(e),
+    };
+    match updated {
+        Ok(g) => scim(StatusCode::OK, directory::group_resource(&g)),
+        Err(e) => refused(e),
+    }
+}
+
+#[utoipa::path(
+    put,
+    path = "/scim/v2/Groups/{id}",
+    tag = "scim",
+    operation_id = "scim_groups_replace",
+    summary = "The directory replaces a group",
+    description = "Called by the directory with its SCIM token: its name and its people. The role of its people follows the role the org gave the group.",
+    params(("id" = String, Path, format = "uuid", description = "Id given by PNeX at the creation")),
+    request_body(content = Object, content_type = "application/scim+json"),
+    responses(
+        (status = 200, body = Object, content_type = "application/scim+json"),
+        (status = 400, description = "SCIM error `invalidValue`"),
+        (status = 401, description = "SCIM error: unknown or revoked token"),
+        (status = 404, description = "SCIM error: no such group"),
+        (status = 409, description = "SCIM error `uniqueness`")
+    ),
+    security(("bearer" = []))
+)]
+async fn groups_replace(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    Json(body): Json<Value>,
+) -> Result<Response> {
+    Ok(change_group(&ctx, &headers, &id, directory::parse_group(&body)).await)
+}
+
+#[utoipa::path(
+    patch,
+    path = "/scim/v2/Groups/{id}",
+    tag = "scim",
+    operation_id = "scim_groups_patch",
+    summary = "The directory changes a group",
+    description = "Called by the directory with its SCIM token: people added, removed or replaced, and the name (RFC 7644 §3.5.2). The role of its people follows the role the org gave the group.",
+    params(("id" = String, Path, format = "uuid", description = "Id given by PNeX at the creation")),
+    request_body(content = Object, content_type = "application/scim+json"),
+    responses(
+        (status = 200, body = Object, content_type = "application/scim+json"),
+        (status = 400, description = "SCIM error `invalidValue`"),
+        (status = 401, description = "SCIM error: unknown or revoked token"),
+        (status = 404, description = "SCIM error: no such group"),
+        (status = 409, description = "SCIM error `uniqueness`")
+    ),
+    security(("bearer" = []))
+)]
+async fn groups_patch(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    Json(body): Json<Value>,
+) -> Result<Response> {
+    Ok(change_group(&ctx, &headers, &id, directory::parse_group_patch(&body)).await)
+}
+
+#[utoipa::path(
+    delete,
+    path = "/scim/v2/Groups/{id}",
+    tag = "scim",
+    operation_id = "scim_groups_delete",
+    summary = "The directory removes a group",
+    description = "Called by the directory with its SCIM token. Its people stay members; their role follows their other groups.",
+    params(("id" = String, Path, format = "uuid", description = "Id given by PNeX at the creation")),
+    responses(
+        (status = 204, description = "Removed"),
+        (status = 401, description = "SCIM error: unknown or revoked token"),
+        (status = 404, description = "SCIM error: no such group")
+    ),
+    security(("bearer" = []))
+)]
+async fn groups_delete(
+    State(ctx): State<AppContext>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> Result<Response> {
+    let org = match directory_org(&ctx, &headers).await {
+        Ok(o) => o,
+        Err(r) => return Ok(r),
+    };
+    let id = match group_id(&id) {
+        Ok(i) => i,
+        Err(r) => return Ok(r),
+    };
+    Ok(match directory::delete_group(&ctx.db, org, id).await {
+        Ok(()) => StatusCode::NO_CONTENT.into_response(),
+        Err(e) => refused(e),
+    })
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/iam/directory/groups",
+    tag = "iam",
+    operation_id = "iam_directory_groups_list",
+    summary = "Groups of the directory and the role each gives",
+    description = "The groups the directory sent, their number of people and the role an owner or admin gave each. Owner or admin.",
+    params(GroupsQuery),
+    responses((status = 200, body = pnex_core::Paginated<GroupView>)),
+    security(("bearer" = [], "org" = []))
+)]
+async fn directory_groups(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Query(q): Query<GroupsQuery>,
+) -> Result<Response> {
+    let (_, groups) = directory::list_groups(&ctx.db, org.org.id, None, 1, 10_000).await?;
+    super::pagination::paged(
+        "/api/v1/iam/directory/groups",
+        &[],
+        super::pagination::PageParams::from(q.limit.as_deref(), q.offset.as_deref()),
+        groups.iter().map(GroupView::from).collect(),
+    )
+}
+
+#[derive(Debug, Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+struct GroupsQuery {
+    #[param(value_type = Option<i64>)]
+    limit: Option<String>,
+    #[param(value_type = Option<i64>)]
+    offset: Option<String>,
+}
+
+/// The role a group gives.
+#[derive(Debug, Deserialize, utoipa::ToSchema)]
+struct GroupRole {
+    /// `viewer`, `member` or `admin`; null gives none. Owner is never given by a group.
+    role: Option<String>,
+}
+
+#[utoipa::path(
+    put,
+    path = "/api/v1/iam/directory/groups/{id}",
+    tag = "iam",
+    operation_id = "iam_directory_groups_set_role",
+    summary = "Choose the role a group of the directory gives",
+    description = "Once a group gives a role, the directory decides the role of its people: the highest their groups give, viewer without one. An owner keeps their role. Owner or admin.",
+    params(("id" = String, Path, format = "uuid", description = "Group id")),
+    request_body = GroupRole,
+    responses(
+        (status = 200, body = GroupView),
+        (status = 400, description = "`field-invalid` on `role`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`directory-group-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn directory_group_role(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+    Json(input): Json<GroupRole>,
+) -> Result<Response> {
+    let not_found = || {
+        super::coded_error(
+            StatusCode::NOT_FOUND,
+            pnex_core::err_codes::DIRECTORY_GROUP_NOT_FOUND,
+            "No such group of the directory.",
+            None,
+        )
+    };
+    let Ok(id) = Uuid::parse_str(&id) else {
+        return Err(not_found());
+    };
+    let by = org.auth.user.id;
+    match directory::set_group_role(&ctx.db, org.org.id, id, input.role.as_deref(), by).await {
+        Ok(g) => format::json(GroupView::from(&g)),
+        Err(DirError::Invalid(_)) => Ok(super::field_error(
+            "role",
+            pnex_core::err_codes::FIELD_INVALID,
+        )),
+        Err(DirError::NotFound) => Err(not_found()),
+        Err(DirError::Db(e)) => Err(e.into()),
+        Err(_) => Err(Error::InternalServerError),
+    }
 }

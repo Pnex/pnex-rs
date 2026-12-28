@@ -428,3 +428,30 @@ pub async fn issue_directory_token() -> Result<String, ApiError> {
 pub async fn revoke_directory_token() -> Result<(), ApiError> {
     delete("/api/v1/iam/directory/token").await
 }
+
+/// A group of the directory and the role it gives (D1577).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct DirectoryGroup {
+    pub id: String,
+    pub name: String,
+    pub members: i64,
+    pub role: Option<String>,
+}
+
+/// `GET /api/v1/iam/directory/groups`.
+pub async fn directory_groups() -> Result<Vec<DirectoryGroup>, ApiError> {
+    client::request_all("/api/v1/iam/directory/groups").await
+}
+
+/// `PUT /api/v1/iam/directory/groups/{id}`: `viewer`, `member`, `admin` or none.
+pub async fn set_directory_group_role(
+    id: &str,
+    role: Option<&str>,
+) -> Result<DirectoryGroup, ApiError> {
+    client::request(
+        reqwest::Method::PUT,
+        &format!("/api/v1/iam/directory/groups/{id}"),
+        Some(json!({ "role": role })),
+    )
+    .await
+}

@@ -7,7 +7,7 @@ use dioxus_i18n::t;
 use crate::api;
 use crate::components::badges::date_label;
 use crate::components::confirm::ConfirmDialog;
-use crate::components::ui::{BTN_SECONDARY, BTN_SECONDARY_SM};
+use crate::components::ui::{BTN_SECONDARY, BTN_SECONDARY_SM, INPUT};
 use crate::state::toasts;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -165,6 +165,7 @@ pub(super) fn DirectoryTab(reload: Signal<u32>, can_write: bool) -> Element {
                     }
                 }
             }
+            Groups { reload, can_write }
         }
         if let Some(c) = confirm() {
             ConfirmDialog {
@@ -188,6 +189,88 @@ pub(super) fn DirectoryTab(reload: Signal<u32>, can_write: bool) -> Element {
                         Confirm::Revoke => revoke(),
                     }
                 },
+            }
+        }
+    }
+}
+
+/// The groups the directory sent, and the role each gives (D1577).
+#[component]
+fn Groups(reload: Signal<u32>, can_write: bool) -> Element {
+    let mut groups = use_resource(move || async move {
+        let _ = reload();
+        api::iam::directory_groups().await
+    });
+    let set_role = move |id: String, role: String| {
+        spawn(async move {
+            let role = (!role.is_empty()).then_some(role);
+            match api::iam::set_directory_group_role(&id, role.as_deref()).await {
+                Ok(_) => {
+                    toasts::success("toast-saved");
+                    groups.restart();
+                }
+                Err(e) => toasts::error(e),
+            }
+        });
+    };
+    let list = match &*groups.read() {
+        Some(Ok(g)) => g.clone(),
+        Some(Err(e)) => {
+            return rsx! {
+                p { class: "text-sm text-slate", {e.to_string()} }
+            };
+        }
+        None => return rsx! {},
+    };
+    let roles = [
+        ("", t!("directory-group-no-role")),
+        ("viewer", t!("access-managed-viewer")),
+        ("member", t!("access-managed-member")),
+        ("admin", t!("access-managed-admin")),
+    ];
+    rsx! {
+        section { class: "space-y-2",
+            h3 { class: "text-sm font-semibold text-ink", {t!("directory-groups")} }
+            p { class: "text-sm text-slate", {t!("directory-groups-help")} }
+            if list.is_empty() {
+                p { class: "text-sm text-slate", {t!("directory-groups-empty")} }
+            } else {
+                table { class: "w-full text-sm",
+                    thead {
+                        tr { class: "text-left text-slate",
+                            th { class: "py-1 font-medium", {t!("directory-group")} }
+                            th { class: "py-1 font-medium", {t!("directory-people")} }
+                            th { class: "py-1 font-medium", {t!("directory-group-role")} }
+                        }
+                    }
+                    tbody {
+                        for g in list {
+                            tr { key: "{g.id}", class: "border-t border-line",
+                                td { class: "py-2 text-ink", "{g.name}" }
+                                td { class: "py-2 text-slate", "{g.members}" }
+                                td { class: "py-2",
+                                    select {
+                                        class: INPUT,
+                                        aria_label: t!("directory-group-role").to_string(),
+                                        disabled: !can_write,
+                                        onchange: {
+                                            let id = g.id.clone();
+                                            move |e: FormEvent| set_role(id.clone(), e.value())
+                                        },
+                                        for (value, label) in roles.iter() {
+                                            option {
+                                                key: "{value}",
+                                                value: "{value}",
+                                                selected: g.role.as_deref().unwrap_or("") == *value,
+                                                {label.clone()}
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }

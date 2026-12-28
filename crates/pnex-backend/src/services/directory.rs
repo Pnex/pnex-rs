@@ -535,17 +535,25 @@ pub async fn decide(
 
 /// At a sign-in with a verified email: the orgs whose directory granted this address.
 pub async fn join_granted(db: &DatabaseConnection, user_id: i64, email: &str) -> Result<(), DbErr> {
-    db.execute_raw(stmt(
-        "WITH w AS ( \
-           UPDATE directory_users SET user_id = $1, updated_at = now() \
-           WHERE user_name = lower($2) AND status = 'granted' AND active AND user_id IS NULL \
-           RETURNING org_id) \
-         INSERT INTO organization_members (org_id, user_id, role, created_at, updated_at) \
-         SELECT org_id, $1, 'viewer', now(), now() FROM w \
-         ON CONFLICT (org_id, user_id) DO NOTHING",
-        vec![user_id.into(), email.into()],
-    ))
-    .await?;
+    let orgs = db
+        .query_all_raw(stmt(
+            "UPDATE directory_users SET user_id = $1, updated_at = now() \
+             WHERE user_name = lower($2) AND status = 'granted' AND active AND user_id IS NULL \
+             RETURNING org_id",
+            vec![user_id.into(), email.into()],
+        ))
+        .await?;
+    for r in orgs {
+        let org_id: i64 = r.try_get("", "org_id")?;
+        db.execute_raw(stmt(
+            "INSERT INTO organization_members (org_id, user_id, role, created_at, updated_at) \
+             VALUES ($1, $2, 'viewer', now(), now()) ON CONFLICT (org_id, user_id) DO NOTHING",
+            vec![org_id.into(), user_id.into()],
+        ))
+        .await?;
+        // The groups of the person give their role from the first call (D1577).
+        sync_roles(db, org_id).await?;
+    }
     Ok(())
 }
 
@@ -687,7 +695,467 @@ pub fn parse_filter(filter: &str) -> Result<Filter, DirError> {
     match attr {
         a if a.eq_ignore_ascii_case("userName") => Ok(Filter::UserName(value)),
         a if a.eq_ignore_ascii_case("externalId") => Ok(Filter::ExternalId(value)),
+        // A group is found by its name the way a person is by theirs.
+        a if a.eq_ignore_ascii_case("displayName") => Ok(Filter::UserName(value)),
         _ => Err(DirError::Invalid("filter")),
+    }
+}
+
+/// A group of the directory, and the role a person gave it (D1577).
+#[derive(Debug, Clone)]
+pub struct DirGroup {
+    pub id: Uuid,
+    pub display_name: String,
+    pub external_id: Option<String>,
+    pub role: Option<String>,
+    /// Its people: (directory user id, user name).
+    pub members: Vec<(Uuid, String)>,
+    pub created_at: chrono::DateTime<chrono::Utc>,
+    pub updated_at: chrono::DateTime<chrono::Utc>,
+}
+
+async fn group_members(
+    db: &impl ConnectionTrait,
+    group: Uuid,
+) -> Result<Vec<(Uuid, String)>, DbErr> {
+    let rows = db
+        .query_all_raw(stmt(
+            "SELECT u.id, u.user_name FROM directory_group_members gm \
+             JOIN directory_users u ON u.id = gm.user_id WHERE gm.group_id = $1 ORDER BY u.user_name",
+            vec![group.into()],
+        ))
+        .await?;
+    rows.iter()
+        .map(|r| Ok((r.try_get("", "id")?, r.try_get("", "user_name")?)))
+        .collect()
+}
+
+const GROUP_COLUMNS: &str = "id, display_name, external_id, role, created_at, updated_at";
+
+async fn dir_group(db: &impl ConnectionTrait, r: &QueryResult) -> Result<DirGroup, DbErr> {
+    let id: Uuid = r.try_get("", "id")?;
+    Ok(DirGroup {
+        id,
+        display_name: r.try_get("", "display_name")?,
+        external_id: r.try_get("", "external_id")?,
+        role: r.try_get("", "role")?,
+        members: group_members(db, id).await?,
+        created_at: r.try_get("", "created_at")?,
+        updated_at: r.try_get("", "updated_at")?,
+    })
+}
+
+pub async fn get_group(
+    db: &impl ConnectionTrait,
+    org_id: i64,
+    id: Uuid,
+) -> Result<DirGroup, DirError> {
+    let r = db
+        .query_one_raw(stmt(
+            &format!("SELECT {GROUP_COLUMNS} FROM directory_groups WHERE org_id = $1 AND id = $2"),
+            vec![org_id.into(), id.into()],
+        ))
+        .await?
+        .ok_or(DirError::NotFound)?;
+    Ok(dir_group(db, &r).await?)
+}
+
+/// `displayName eq` or `externalId eq`, as for people.
+pub async fn list_groups(
+    db: &DatabaseConnection,
+    org_id: i64,
+    filter: Option<&Filter>,
+    start: u64,
+    count: u64,
+) -> Result<(i64, Vec<DirGroup>), DbErr> {
+    let (cond, mut values): (&str, Vec<sea_orm::Value>) = match filter {
+        None => ("", vec![org_id.into()]),
+        Some(Filter::UserName(v)) => (
+            " AND display_name = $2",
+            vec![org_id.into(), v.clone().into()],
+        ),
+        Some(Filter::ExternalId(v)) => (
+            " AND external_id = $2",
+            vec![org_id.into(), v.clone().into()],
+        ),
+    };
+    let total: i64 = db
+        .query_one_raw(stmt(
+            &format!("SELECT count(*) AS n FROM directory_groups WHERE org_id = $1{cond}"),
+            values.clone(),
+        ))
+        .await?
+        .map(|r| r.try_get("", "n"))
+        .transpose()?
+        .unwrap_or(0);
+    let n = values.len();
+    values.push((count as i64).into());
+    values.push((start.saturating_sub(1) as i64).into());
+    let rows = db
+        .query_all_raw(stmt(
+            &format!(
+                "SELECT {GROUP_COLUMNS} FROM directory_groups WHERE org_id = $1{cond} \
+                 ORDER BY display_name, id LIMIT ${} OFFSET ${}",
+                n + 1,
+                n + 2
+            ),
+            values,
+        ))
+        .await?;
+    let mut groups = Vec::with_capacity(rows.len());
+    for r in &rows {
+        groups.push(dir_group(db, r).await?);
+    }
+    Ok((total, groups))
+}
+
+/// What the directory changes of a group's people.
+#[derive(Debug, PartialEq)]
+pub enum MembersChange {
+    Add(Vec<Uuid>),
+    Remove(Vec<Uuid>),
+    Set(Vec<Uuid>),
+}
+
+#[derive(Debug, Default)]
+pub struct GroupChange {
+    pub display_name: Option<String>,
+    pub external_id: Option<Option<String>>,
+    pub members: Vec<MembersChange>,
+}
+
+/// The people of a `members` value; an id that is no UUID is no person of PNeX.
+fn member_ids(v: &Value) -> Result<Vec<Uuid>, DirError> {
+    let list = match v {
+        Value::Array(a) => a.clone(),
+        Value::Object(_) => vec![v.clone()],
+        Value::Null => Vec::new(),
+        _ => return Err(DirError::Invalid("members")),
+    };
+    list.iter()
+        .map(|m| {
+            m["value"]
+                .as_str()
+                .and_then(|id| Uuid::parse_str(id).ok())
+                .ok_or(DirError::Invalid("members"))
+        })
+        .collect()
+}
+
+/// The group of a `POST` or `PUT` body.
+pub fn parse_group(body: &Value) -> Result<GroupChange, DirError> {
+    let name = body["displayName"]
+        .as_str()
+        .map(str::trim)
+        .filter(|n| !n.is_empty() && n.chars().count() <= 200)
+        .ok_or(DirError::Invalid("displayName"))?;
+    Ok(GroupChange {
+        display_name: Some(name.to_string()),
+        external_id: Some(body["externalId"].as_str().map(str::to_string)),
+        members: vec![MembersChange::Set(member_ids(&body["members"])?)],
+    })
+}
+
+/// The changes of a group `PATCH` (RFC 7644 §3.5.2): members added, removed (by value or
+/// by `members[value eq "…"]`) or replaced, and its name.
+pub fn parse_group_patch(body: &Value) -> Result<GroupChange, DirError> {
+    let ops = body["Operations"]
+        .as_array()
+        .ok_or(DirError::Invalid("Operations"))?;
+    let mut change = GroupChange::default();
+    for op in ops {
+        let kind = op["op"].as_str().unwrap_or_default().to_ascii_lowercase();
+        let path = op["path"].as_str().unwrap_or_default();
+        let value = &op["value"];
+        if let Some(rest) = path.strip_prefix("members[") {
+            // `members[value eq "id"]`: one person, removed.
+            let id = rest
+                .trim_end_matches(']')
+                .split('"')
+                .nth(1)
+                .and_then(|id| Uuid::parse_str(id).ok())
+                .ok_or(DirError::Invalid("path"))?;
+            if kind != "remove" {
+                return Err(DirError::Invalid("op"));
+            }
+            change.members.push(MembersChange::Remove(vec![id]));
+            continue;
+        }
+        match (kind.as_str(), path) {
+            ("add", "members") => change.members.push(MembersChange::Add(member_ids(value)?)),
+            ("remove", "members") => change
+                .members
+                .push(MembersChange::Remove(member_ids(value)?)),
+            ("replace", "members") => change.members.push(MembersChange::Set(member_ids(value)?)),
+            ("replace" | "add", "displayName") => {
+                change.display_name = Some(text(value, "displayName")?)
+            }
+            ("replace" | "add", "externalId") => {
+                change.external_id = Some(value.as_str().map(str::to_string))
+            }
+            ("replace" | "add", "") => {
+                let obj = value.as_object().ok_or(DirError::Invalid("value"))?;
+                if let Some(v) = obj.get("displayName") {
+                    change.display_name = Some(text(v, "displayName")?);
+                }
+                if let Some(v) = obj.get("externalId") {
+                    change.external_id = Some(v.as_str().map(str::to_string));
+                }
+                if let Some(v) = obj.get("members") {
+                    change.members.push(if kind == "add" {
+                        MembersChange::Add(member_ids(v)?)
+                    } else {
+                        MembersChange::Set(member_ids(v)?)
+                    });
+                }
+            }
+            ("remove", "") => return Err(DirError::Invalid("path")),
+            // Other attributes are not kept.
+            ("replace" | "add" | "remove", _) => {}
+            _ => return Err(DirError::Invalid("op")),
+        }
+    }
+    Ok(change)
+}
+
+/// Applies the membership changes; only people of this org's directory are kept.
+async fn apply_members(
+    db: &impl ConnectionTrait,
+    org_id: i64,
+    group: Uuid,
+    changes: &[MembersChange],
+) -> Result<(), DbErr> {
+    for c in changes {
+        let (sql, ids) = match c {
+            MembersChange::Set(ids) => {
+                db.execute_raw(stmt(
+                    "DELETE FROM directory_group_members WHERE group_id = $1",
+                    vec![group.into()],
+                ))
+                .await?;
+                ("add", ids)
+            }
+            MembersChange::Add(ids) => ("add", ids),
+            MembersChange::Remove(ids) => ("remove", ids),
+        };
+        let ids: Vec<Uuid> = ids.clone();
+        if sql == "add" {
+            db.execute_raw(stmt(
+                "INSERT INTO directory_group_members (group_id, user_id) \
+                 SELECT $1, u.id FROM directory_users u WHERE u.org_id = $2 AND u.id = ANY($3) \
+                 ON CONFLICT DO NOTHING",
+                vec![group.into(), org_id.into(), ids.into()],
+            ))
+            .await?;
+        } else {
+            db.execute_raw(stmt(
+                "DELETE FROM directory_group_members WHERE group_id = $1 AND user_id = ANY($2)",
+                vec![group.into(), ids.into()],
+            ))
+            .await?;
+        }
+    }
+    Ok(())
+}
+
+pub async fn create_group(
+    db: &DatabaseConnection,
+    org_id: i64,
+    c: GroupChange,
+) -> Result<DirGroup, DirError> {
+    let id = Uuid::new_v4();
+    let inserted = db
+        .execute_raw(stmt(
+            "INSERT INTO directory_groups (id, org_id, display_name, external_id) VALUES ($1, $2, $3, $4) \
+             ON CONFLICT (org_id, display_name) DO NOTHING",
+            vec![
+                id.into(),
+                org_id.into(),
+                c.display_name.unwrap_or_default().into(),
+                c.external_id.flatten().into(),
+            ],
+        ))
+        .await?;
+    if inserted.rows_affected() == 0 {
+        return Err(DirError::Taken);
+    }
+    apply_members(db, org_id, id, &c.members).await?;
+    sync_roles(db, org_id).await?;
+    let g = get_group(db, org_id, id).await?;
+    record_group(org_id, "scim_groups_create", &g);
+    Ok(g)
+}
+
+pub async fn update_group(
+    db: &DatabaseConnection,
+    org_id: i64,
+    id: Uuid,
+    c: GroupChange,
+) -> Result<DirGroup, DirError> {
+    let before = get_group(db, org_id, id).await?;
+    let name = c.display_name.unwrap_or(before.display_name);
+    let external = c.external_id.unwrap_or(before.external_id);
+    let renamed = db
+        .execute_raw(stmt(
+            "UPDATE directory_groups SET display_name = $3, external_id = $4, updated_at = now() \
+             WHERE org_id = $1 AND id = $2 AND NOT EXISTS (SELECT 1 FROM directory_groups o \
+               WHERE o.org_id = $1 AND o.display_name = $3 AND o.id <> $2)",
+            vec![org_id.into(), id.into(), name.into(), external.into()],
+        ))
+        .await?;
+    if renamed.rows_affected() == 0 {
+        return Err(DirError::Taken);
+    }
+    apply_members(db, org_id, id, &c.members).await?;
+    sync_roles(db, org_id).await?;
+    let g = get_group(db, org_id, id).await?;
+    record_group(org_id, "scim_groups_update", &g);
+    Ok(g)
+}
+
+pub async fn delete_group(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<(), DirError> {
+    let g = get_group(db, org_id, id).await?;
+    db.execute_raw(stmt(
+        "DELETE FROM directory_groups WHERE org_id = $1 AND id = $2",
+        vec![org_id.into(), id.into()],
+    ))
+    .await?;
+    sync_roles(db, org_id).await?;
+    record_group(org_id, "scim_groups_delete", &g);
+    Ok(())
+}
+
+/// A person writes the role a group gives, up to admin (D1577). `None` gives none.
+pub async fn set_group_role(
+    db: &DatabaseConnection,
+    org_id: i64,
+    id: Uuid,
+    role: Option<&str>,
+    by: i64,
+) -> Result<DirGroup, DirError> {
+    if role.is_some_and(|r| !["viewer", "member", "admin"].contains(&r)) {
+        return Err(DirError::Invalid("role"));
+    }
+    let done = db
+        .execute_raw(stmt(
+            "UPDATE directory_groups SET role = $3, role_by = $4, updated_at = now() \
+             WHERE org_id = $1 AND id = $2",
+            vec![
+                org_id.into(),
+                id.into(),
+                role.map(str::to_string).into(),
+                by.into(),
+            ],
+        ))
+        .await?;
+    if done.rows_affected() == 0 {
+        return Err(DirError::NotFound);
+    }
+    sync_roles(db, org_id).await?;
+    let g = get_group(db, org_id, id).await?;
+    record_group(org_id, "iam_directory_group_role", &g);
+    Ok(g)
+}
+
+/// Once a group of the org gives a role, the directory decides the role of its people: the
+/// highest their groups give, viewer without one. An owner keeps their role (D838).
+pub async fn sync_roles(db: &impl ConnectionTrait, org_id: i64) -> Result<(), DbErr> {
+    let rows = db
+        .query_all_raw(stmt(
+            "WITH wanted AS ( \
+               SELECT du.org_id, du.user_id, (ARRAY['viewer', 'member', 'admin'])[COALESCE(MAX( \
+                 CASE g.role WHEN 'viewer' THEN 1 WHEN 'member' THEN 2 WHEN 'admin' THEN 3 END), 1)] AS role \
+               FROM directory_users du \
+               LEFT JOIN directory_group_members gm ON gm.user_id = du.id \
+               LEFT JOIN directory_groups g ON g.id = gm.group_id AND g.role IS NOT NULL \
+               WHERE du.org_id = $1 AND du.user_id IS NOT NULL AND du.active \
+                 AND EXISTS (SELECT 1 FROM directory_groups x WHERE x.org_id = $1 AND x.role IS NOT NULL) \
+               GROUP BY du.org_id, du.user_id) \
+             UPDATE organization_members m SET role = w.role::org_member_role, updated_at = now() \
+             FROM wanted w WHERE m.org_id = w.org_id AND m.user_id = w.user_id \
+               AND m.role <> 'owner' AND m.role::text <> w.role \
+             RETURNING m.user_id, m.role::text AS role",
+            vec![org_id.into()],
+        ))
+        .await?;
+    for r in rows {
+        let user: i64 = r.try_get("", "user_id")?;
+        let role: String = r.try_get("", "role")?;
+        audit::submit_doc(
+            org_id,
+            audit::IAM_DECISIONS_STREAM,
+            json!({
+                "_timestamp": chrono::Utc::now().timestamp_micros(),
+                "message": "directory role",
+                "operation": "directory_role",
+                "origin": "directory",
+                "user_id": user,
+                "role": role,
+            }),
+        );
+    }
+    Ok(())
+}
+
+fn record_group(org_id: i64, operation: &str, g: &DirGroup) {
+    audit::submit_doc(
+        org_id,
+        audit::IAM_DECISIONS_STREAM,
+        json!({
+            "_timestamp": chrono::Utc::now().timestamp_micros(),
+            "message": format!("{operation} directory group"),
+            "operation": operation,
+            "origin": "directory",
+            "directory_group_id": g.id.to_string(),
+            "members": g.members.len(),
+            "role": g.role,
+        }),
+    );
+}
+
+/// The SCIM form of a group (RFC 7643 §4.2).
+pub fn group_resource(g: &DirGroup) -> Value {
+    let mut r = json!({
+        "schemas": ["urn:ietf:params:scim:schemas:core:2.0:Group"],
+        "id": g.id.to_string(),
+        "displayName": g.display_name,
+        "members": g.members.iter().map(|(id, name)| json!({
+            "value": id.to_string(),
+            "display": name,
+            "$ref": format!("/scim/v2/Users/{id}"),
+        })).collect::<Vec<_>>(),
+        "meta": {
+            "resourceType": "Group",
+            "created": g.created_at.to_rfc3339(),
+            "lastModified": g.updated_at.to_rfc3339(),
+            "location": format!("/scim/v2/Groups/{}", g.id),
+        },
+    });
+    if let Some(e) = &g.external_id {
+        r["externalId"] = e.clone().into();
+    }
+    r
+}
+
+/// A group as the Access page lists it.
+#[derive(Debug, Clone, serde::Serialize, utoipa::ToSchema)]
+pub struct GroupView {
+    #[schema(value_type = String, format = "uuid")]
+    pub id: Uuid,
+    pub name: String,
+    pub members: usize,
+    /// `viewer`, `member` or `admin`; none gives no role.
+    pub role: Option<String>,
+}
+
+impl From<&DirGroup> for GroupView {
+    fn from(g: &DirGroup) -> Self {
+        Self {
+            id: g.id,
+            name: g.display_name.clone(),
+            members: g.members.len(),
+            role: g.role.clone(),
+        }
     }
 }
 
@@ -724,6 +1192,34 @@ mod tests {
         assert_eq!(c.active, Some(false));
         assert_eq!(c.display_name.as_deref(), Some("Jane"));
         assert!(parse_patch(&json!({"Operations": [{"op": "remove", "path": "active"}]})).is_err());
+    }
+
+    #[test]
+    fn a_group_patch_reads_the_three_forms_of_members() {
+        let a = Uuid::new_v4();
+        let b = Uuid::new_v4();
+        let c = parse_group_patch(&json!({"Operations": [
+            {"op": "add", "path": "members", "value": [{"value": a.to_string()}]},
+            {"op": "remove", "path": format!("members[value eq \"{b}\"]")},
+            {"op": "Remove", "path": "members", "value": [{"value": a.to_string()}]},
+            {"op": "replace", "value": {"displayName": "Ops", "members": [{"value": b.to_string()}]}}
+        ]}))
+        .unwrap();
+        assert_eq!(
+            c.members,
+            vec![
+                MembersChange::Add(vec![a]),
+                MembersChange::Remove(vec![b]),
+                MembersChange::Remove(vec![a]),
+                MembersChange::Set(vec![b]),
+            ]
+        );
+        assert_eq!(c.display_name.as_deref(), Some("Ops"));
+        assert!(parse_group_patch(&json!({"Operations": [
+            {"op": "add", "path": "members", "value": [{"value": "not-a-uuid"}]}
+        ]}))
+        .is_err());
+        assert!(parse_group(&json!({"displayName": " "})).is_err());
     }
 
     #[test]

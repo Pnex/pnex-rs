@@ -15224,6 +15224,48 @@
         },
         "type": "object"
       },
+      "GroupRole": {
+        "description": "The role a group gives.",
+        "properties": {
+          "role": {
+            "description": "`viewer`, `member` or `admin`; null gives none. Owner is never given by a group.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "GroupView": {
+        "description": "A group as the Access page lists it.",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "members": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "description": "`viewer`, `member` or `admin`; none gives no role.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "members"
+        ],
+        "type": "object"
+      },
       "HealthLive": {
         "description": "Responses of the `/health/live` endpoint.",
         "properties": {
@@ -29335,6 +29377,42 @@
             "description": "Items of this page.",
             "items": {
               "$ref": "#/components/schemas/GeoProvider"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_GroupView": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/GroupView"
             },
             "type": "array"
           }
@@ -83365,6 +83443,183 @@
         ]
       }
     },
+    "/api/v1/iam/directory/groups": {
+      "get": {
+        "description": "The groups the directory sent, their number of people and the role an owner or admin gave each. Owner or admin.",
+        "operationId": "iam_directory_groups_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_GroupView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `iam:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Groups of the directory and the role each gives",
+        "tags": [
+          "iam"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/iam/directory/groups/{id}": {
+      "put": {
+        "description": "Once a group gives a role, the directory decides the role of its people: the highest their groups give, viewer without one. An owner keeps their role. Owner or admin.",
+        "operationId": "iam_directory_groups_set_role",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Group id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupRole"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` on `role`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`org-not-member`: the caller is not a member of the `X-Org-Id` organisation · `access-denied` (`args.permission` = `iam:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`directory-group-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Choose the role a group of the directory gives",
+        "tags": [
+          "iam"
+        ]
+      }
+    },
     "/api/v1/iam/directory/token": {
       "delete": {
         "description": "The directory can no longer call. The people it sent stay members. Owner or admin.",
@@ -134101,6 +134356,317 @@
           "health"
         ],
         "x-pnex-as-of": "current_only"
+      }
+    },
+    "/scim/v2/Groups": {
+      "get": {
+        "description": "Called by the directory with its SCIM token: its groups in this org, filtered by displayName or externalId.",
+        "operationId": "scim_groups_list",
+        "parameters": [
+          {
+            "description": "`userName eq \"…\"` or `externalId eq \"…\"`.",
+            "in": "query",
+            "name": "filter",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "First person, from 1.",
+            "in": "query",
+            "name": "startIndex",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "People in the page, 200 at most.",
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/scim+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "SCIM error `invalidFilter`"
+          },
+          "401": {
+            "description": "SCIM error: unknown or revoked token"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the groups of the directory",
+        "tags": [
+          "scim"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "post": {
+        "description": "Called by the directory with its SCIM token. A group gives no role until an owner or admin chooses one on the Access page (D1577).",
+        "operationId": "scim_groups_create",
+        "requestBody": {
+          "content": {
+            "application/scim+json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/scim+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "description": "SCIM error `invalidValue`"
+          },
+          "401": {
+            "description": "SCIM error: unknown or revoked token"
+          },
+          "409": {
+            "description": "SCIM error `uniqueness`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The directory adds a group",
+        "tags": [
+          "scim"
+        ]
+      }
+    },
+    "/scim/v2/Groups/{id}": {
+      "delete": {
+        "description": "Called by the directory with its SCIM token. Its people stay members; their role follows their other groups.",
+        "operationId": "scim_groups_delete",
+        "parameters": [
+          {
+            "description": "Id given by PNeX at the creation",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "401": {
+            "description": "SCIM error: unknown or revoked token"
+          },
+          "404": {
+            "description": "SCIM error: no such group"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The directory removes a group",
+        "tags": [
+          "scim"
+        ]
+      },
+      "get": {
+        "description": "Called by the directory with its SCIM token.",
+        "operationId": "scim_groups_get",
+        "parameters": [
+          {
+            "description": "Id given by PNeX at the creation",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/scim+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "description": "SCIM error: unknown or revoked token"
+          },
+          "404": {
+            "description": "SCIM error: no such group"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read a group of the directory",
+        "tags": [
+          "scim"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "patch": {
+        "description": "Called by the directory with its SCIM token: people added, removed or replaced, and the name (RFC 7644 §3.5.2). The role of its people follows the role the org gave the group.",
+        "operationId": "scim_groups_patch",
+        "parameters": [
+          {
+            "description": "Id given by PNeX at the creation",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/scim+json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/scim+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "SCIM error `invalidValue`"
+          },
+          "401": {
+            "description": "SCIM error: unknown or revoked token"
+          },
+          "404": {
+            "description": "SCIM error: no such group"
+          },
+          "409": {
+            "description": "SCIM error `uniqueness`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The directory changes a group",
+        "tags": [
+          "scim"
+        ]
+      },
+      "put": {
+        "description": "Called by the directory with its SCIM token: its name and its people. The role of its people follows the role the org gave the group.",
+        "operationId": "scim_groups_replace",
+        "parameters": [
+          {
+            "description": "Id given by PNeX at the creation",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/scim+json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/scim+json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "description": "SCIM error `invalidValue`"
+          },
+          "401": {
+            "description": "SCIM error: unknown or revoked token"
+          },
+          "404": {
+            "description": "SCIM error: no such group"
+          },
+          "409": {
+            "description": "SCIM error `uniqueness`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The directory replaces a group",
+        "tags": [
+          "scim"
+        ]
       }
     },
     "/scim/v2/ServiceProviderConfig": {
