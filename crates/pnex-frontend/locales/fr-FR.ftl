@@ -246,6 +246,7 @@ catalog-board-all = Toutes les cartes
 catalog-board-filter = Carte
 catalog-empty = Aucun appareil trouvé
 catalog-empty-hint = Essayez d'ajuster votre recherche ou vos filtres
+catalog-open-devices = Voir les appareils de ce modèle
 catalog-rev = Rév.
 catalog-capabilities = Capacités
 catalog-col-device = Appareil

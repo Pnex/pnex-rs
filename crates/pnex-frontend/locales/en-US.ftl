@@ -246,6 +246,7 @@ catalog-board-all = All boards
 catalog-board-filter = Board
 catalog-empty = No devices found
 catalog-empty-hint = Try adjusting your search or filter criteria
+catalog-open-devices = See the devices of this model
 catalog-rev = Rev.
 catalog-capabilities = Capabilities
 catalog-col-device = Device

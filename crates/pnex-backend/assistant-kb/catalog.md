@@ -14,6 +14,7 @@ The Device Catalog page (Devices menu) lists every device model the platform sup
 
 - Search by name, description, board or capability, and filter by device type (Sensor, Actuator, Mixed) or by board.
 - Read each model's revision, board and capabilities in the table.
+- **See the devices of this model**, under a model's name, opens Devices with a search on that model.
 - Click **View pinout** to open the interactive drawing of the board: pin names, roles (GPIO, ADC, touch, DAC, I²C, SPI, UART, power, GND, EN/RST) and pins reserved by a built-in screen.
 
 ## Model families

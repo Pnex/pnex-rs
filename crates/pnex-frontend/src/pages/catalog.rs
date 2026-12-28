@@ -94,6 +94,15 @@ pub fn Catalog() -> Element {
                     div { class: "text-xs text-gray-500",
                         {format!("{} · {} {}", pd.name, t!("catalog-rev"), pd.revision)}
                     }
+                    Link {
+                        class: "text-xs text-signal-600 hover:underline",
+                        to: crate::app::Route::Devices {},
+                        onclick: {
+                            let name = pd.name.clone();
+                            move |_| *crate::state::devices::DEVICES_SEARCH.write() = Some(name.clone())
+                        },
+                        {t!("catalog-open-devices")}
+                    }
                 }
             },
         ),

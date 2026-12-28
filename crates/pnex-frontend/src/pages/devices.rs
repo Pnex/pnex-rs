@@ -78,7 +78,11 @@ pub fn Devices() -> Element {
     let mut filter_type = use_signal(|| "all".to_string());
     let mut filter_status = use_signal(|| "all".to_string());
     let mut filter_capability = use_signal(String::new);
-    let search = use_signal(String::new);
+    let search = use_signal(|| {
+        crate::state::devices::DEVICES_SEARCH
+            .with_mut(Option::take)
+            .unwrap_or_default()
+    });
     // D42: effective label filter ("name" or "name:value").
     let filter_label = use_signal(String::new);
     // Current page (0-based) — reset to 0 on every filter change.
