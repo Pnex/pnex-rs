@@ -144,6 +144,8 @@ pub const PERMISSIONS: &[(&str, Level)] = &[
     ("detections:delete", Level::Member),
     // governance.md D1579: the audit trail of the org, who did what.
     ("audit:read", Level::Admin),
+    ("audit:write", Level::Admin),
+    ("audit:delete", Level::Admin),
     ("governance:delete", Level::Admin),
     ("governance:read", Level::Viewer),
     ("governance:write", Level::Admin),
@@ -789,6 +791,9 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("rules_delete", Access::Org("rules:delete")),
     ("governance_journal_export", Access::Org("governance:write")),
     ("audit_export", Access::Org("audit:read")),
+    ("audit_destinations_list", Access::Org("audit:read")),
+    ("audit_destinations_create", Access::Org("audit:write")),
+    ("audit_destinations_delete", Access::Org("audit:delete")),
     ("ontology_objects_markings", Access::Org("governance:read")),
     (
         "ontology_objects_markings_add",

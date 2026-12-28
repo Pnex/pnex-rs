@@ -16,6 +16,7 @@ pub mod analysis;
 pub mod annotation_layer;
 pub mod apps;
 pub mod artifact_store;
+pub mod audit_export;
 pub mod build_cache;
 /// Per-device build history retention (keeps the newest records).
 pub mod build_retention;

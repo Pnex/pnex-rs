@@ -153,6 +153,11 @@ opendal = { version = "0.58", default-features = false, features = [
   "reqwest-rustls-tls",
   "layers-retry",
 ] }
+# The client of an `s3` connector (governance.md D1581): opendal's own reqwest,
+# reached through its transport so that it calls the checked address only.
+# Both already in the tree through opendal.
+opendal-http-transport-reqwest = { version = "0.58", default-features = false }
+reqwest013 = { package = "reqwest", version = "0.13", default-features = false, features = ["stream", "rustls"] }
 # Multi-value query-string parsing (repeatable `capabilities` filter)
 form_urlencoded = "1"
 # Datasets (D569): streaming CSV to Parquet on S3, Apache-2.0 (arrow-rs) and

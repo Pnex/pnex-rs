@@ -4,7 +4,7 @@
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::connectors::{
-    Connector, ConnectorInput, ConnectorKind, RestAuth, RestSettings, WebhookSettings,
+    Connector, ConnectorInput, ConnectorKind, RestAuth, RestSettings, S3Settings, WebhookSettings,
 };
 
 use crate::api;
@@ -13,12 +13,14 @@ use crate::components::crud::form::FormDialog;
 use crate::components::secret_field::{can_manage_secrets, SecretDraft, SecretField};
 use crate::components::ui::{FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT};
 
-const KINDS: [ConnectorKind; 5] = [
+const KINDS: [ConnectorKind; 7] = [
     ConnectorKind::Postgres,
     ConnectorKind::Mysql,
     ConnectorKind::Rest,
     ConnectorKind::Git,
     ConnectorKind::Webhook,
+    ConnectorKind::S3,
+    ConnectorKind::Syslog,
 ];
 
 const AUTHS: [RestAuth; 5] = [
@@ -36,6 +38,8 @@ pub(super) fn kind_label(k: ConnectorKind) -> String {
         ConnectorKind::Rest => t!("pipe-connector-kind-rest"),
         ConnectorKind::Git => t!("pipe-connector-kind-git"),
         ConnectorKind::Webhook => t!("pipe-connector-kind-webhook"),
+        ConnectorKind::S3 => t!("pipe-connector-kind-s3"),
+        ConnectorKind::Syslog => t!("pipe-connector-kind-syslog"),
     }
     .to_string()
 }
@@ -47,6 +51,8 @@ fn kind_help(k: ConnectorKind) -> String {
         ConnectorKind::Rest => t!("pipe-connector-kind-rest-help"),
         ConnectorKind::Git => t!("pipe-connector-kind-git-help"),
         ConnectorKind::Webhook => t!("pipe-connector-kind-webhook-help"),
+        ConnectorKind::S3 => t!("pipe-connector-kind-s3-help"),
+        ConnectorKind::Syslog => t!("pipe-connector-kind-syslog-help"),
     }
     .to_string()
 }
@@ -55,7 +61,8 @@ fn default_port(k: ConnectorKind) -> i32 {
     match k {
         ConnectorKind::Postgres => 5432,
         ConnectorKind::Mysql => 3306,
-        ConnectorKind::Rest | ConnectorKind::Git => 443,
+        ConnectorKind::Rest | ConnectorKind::Git | ConnectorKind::S3 => 443,
+        ConnectorKind::Syslog => 6514,
         ConnectorKind::Webhook => 0,
     }
 }
@@ -76,6 +83,8 @@ fn secret_label(k: ConnectorKind, auth: RestAuth) -> Option<String> {
     let label = match (k, auth) {
         (ConnectorKind::Webhook, _) => t!("pipe-connector-webhook-secret"),
         (ConnectorKind::Git, _) => t!("pipe-connector-secret-token"),
+        (ConnectorKind::S3, _) => t!("pipe-connector-s3-secret"),
+        (ConnectorKind::Syslog, _) => return None,
         (ConnectorKind::Rest, RestAuth::None) => return None,
         (ConnectorKind::Rest, RestAuth::Bearer) => t!("pipe-connector-secret-token"),
         (ConnectorKind::Rest, RestAuth::Header) => t!("pipe-connector-secret-key"),
@@ -160,6 +169,12 @@ pub(crate) fn ConnectorForm(
     });
     // Not edited here: kept as the pack or the API set it.
     let paging = use_signal(|| rest0.paging.clone());
+    let region = use_signal(|| {
+        start
+            .as_ref()
+            .and_then(|c| c.s3.as_ref())
+            .map_or_else(|| "us-east-1".to_string(), |s| s.region.clone())
+    });
     let sig_header = use_signal(|| hook0.signature_header.clone());
     let sig_prefix = use_signal(|| hook0.signature_prefix.clone());
     let ts_header = use_signal(|| hook0.timestamp_header.clone());
@@ -216,6 +231,9 @@ pub(crate) fn ConnectorForm(
                 signature_prefix: sig_prefix().trim().to_string(),
                 timestamp_header: ts_header().trim().to_string(),
                 series: series(),
+            }),
+            s3: (k == ConnectorKind::S3).then(|| S3Settings {
+                region: region().trim().to_string(),
             }),
             password: password().to_input(),
             collection: collection(),
@@ -305,6 +323,23 @@ pub(crate) fn ConnectorForm(
                         label: t!("pipe-connector-username").to_string(),
                         value: username,
                         help: t!("pipe-connector-git-user-help").to_string(),
+                    }
+                }
+                if k == ConnectorKind::S3 {
+                    TextField {
+                        id: "conn-db",
+                        label: t!("pipe-connector-bucket").to_string(),
+                        value: database,
+                    }
+                    TextField {
+                        id: "conn-region",
+                        label: t!("pipe-connector-region").to_string(),
+                        value: region,
+                    }
+                    TextField {
+                        id: "conn-user",
+                        label: t!("pipe-connector-s3-key-id").to_string(),
+                        value: username,
                     }
                 }
                 if k == ConnectorKind::Webhook {

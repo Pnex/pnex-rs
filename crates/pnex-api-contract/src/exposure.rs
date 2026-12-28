@@ -151,6 +151,7 @@ pub const EXPOSED: &[&str] = &[
     "navigations_list",
     "datasets_lineage",
     "governance_markings_list",
+    "audit_destinations_list",
     "analysis_queries_create",
     "analysis_queries_list",
     "analysis_queries_get",
@@ -617,6 +618,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "destructive: deletes, purges or archives data (D245)",
         &[
+            "audit_destinations_delete",
             "api_services_remove",
             "named_request_collections_delete",
             "named_requests_delete",
@@ -882,6 +884,8 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "outward: sends a real message or opens a public link",
         &[
+            // The audit trail leaves for a SIEM or a bucket (governance.md D1582).
+            "audit_destinations_create",
             // The call leaves for an outside service (connectors.md D1166).
             "named_requests_test",
             // The same, when the query of the chart is on a connector (viz.md D1182).

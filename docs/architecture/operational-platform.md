@@ -333,6 +333,7 @@ flowchart LR
 | Règle d'org, import, cible de pipeline | Oui | Oui | Non : aucun routage | Non | Non |
 | Manifeste appliqué par une machine (`api.md` D1355, défaut : une personne) | Oui, avec les rôles du compte | Oui | Oui | Oui, en première étape | Oui : accès, rôles insuffisants, validateur sans réponse |
 | Ajout d'un membre par l'annuaire de l'org (`iam.md` D1575, défaut : une personne) | Oui, réglé dans Accès > Annuaire | Oui | Non | Non | Non : un retrait s'applique toujours tout de suite (D1576) |
+| Envoi de la piste d'audit à un SIEM ou un bucket (`governance.md` D1582) | Oui : une personne a choisi la destination | Oui : création, suppression, échec, retour | Non | Non | Non : aucune décision, l'envoi suit la destination |
 | Classement d'un média externe : dossier, étiquettes (`media.md` D1382, défaut : une personne) | Non codé | Non codé | Non codé | Non codé | Non codé |
 | Détection sur une série (`case_detection`, `live-monitoring.md` D1399, défaut : une personne) | Exclu (K30) | Oui | Oui | Non | Oui : toute détection attend une personne |
 | Constat d'une règle activée sur un flux (`detection-rules.md` D1453, défaut : automatique) | Oui : une ligne de Table, rien d'autre | — | — | — | La règle attend une personne pour s'activer |

@@ -7886,6 +7886,10 @@
             "$ref": "#/components/schemas/RestSettings",
             "description": "Settings of a `rest` connector."
           },
+          "s3": {
+            "$ref": "#/components/schemas/S3Settings",
+            "description": "Settings of an `s3` connector."
+          },
           "series_state": {
             "$ref": "#/components/schemas/SeriesState",
             "description": "For a `webhook` connector that adds its events up."
@@ -7980,6 +7984,10 @@
             "$ref": "#/components/schemas/RestSettings",
             "description": "Required for a `rest` connector, ignored otherwise."
           },
+          "s3": {
+            "$ref": "#/components/schemas/S3Settings",
+            "description": "Required for an `s3` connector, ignored otherwise."
+          },
           "tls": {
             "type": "boolean"
           },
@@ -8002,7 +8010,9 @@
           "rest",
           "webhook",
           "mysql",
-          "git"
+          "git",
+          "s3",
+          "syslog"
         ],
         "type": "string"
       },
@@ -10391,6 +10401,88 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "Destination": {
+        "description": "A destination of the audit trail, as read.",
+        "properties": {
+          "connector_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "connector_kind": {
+            "description": "`rest`, `syslog` or `s3`: how the events leave.",
+            "type": "string"
+          },
+          "connector_name": {
+            "type": "string"
+          },
+          "format": {
+            "$ref": "#/components/schemas/Format",
+            "description": "For a `rest` connector only."
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "last_error": {
+            "description": "Machine code of the last failure; `None` once a send works again.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_sent_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "description": "Path on a `rest` connector.",
+            "type": "string"
+          },
+          "sent": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sent_until": {
+            "description": "Events before this instant are sent (a bucket: the next day to write).",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "connector_id",
+          "connector_name",
+          "connector_kind",
+          "path",
+          "sent_until",
+          "sent"
+        ],
+        "type": "object"
+      },
+      "DestinationInput": {
+        "description": "A destination as written.",
+        "properties": {
+          "connector_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "format": {
+            "$ref": "#/components/schemas/Format",
+            "description": "Required for a `rest` connector, refused for the others."
+          },
+          "path": {
+            "description": "Path on a `rest` connector, as `/services/collector/event` or `/audit/_bulk`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connector_id"
+        ],
         "type": "object"
       },
       "DetectQuery": {
@@ -14267,6 +14359,15 @@
           "calibration_market"
         ],
         "type": "object"
+      },
+      "Format": {
+        "description": "The body an HTTP destination sends (D1580).",
+        "enum": [
+          "jsonl",
+          "splunk_hec",
+          "elastic_bulk"
+        ],
+        "type": "string"
       },
       "FrameAnnotation": {
         "description": "Detections of one analysed frame, drawn over the recording at playback.",
@@ -28343,6 +28444,42 @@
         ],
         "type": "object"
       },
+      "Paginated_Destination": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/Destination"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
       "Paginated_DetectionRule": {
         "description": "Envelope of a paginated list.",
         "properties": {
@@ -39656,6 +39793,20 @@
           "id",
           "version",
           "document"
+        ],
+        "type": "object"
+      },
+      "S3Settings": {
+        "additionalProperties": false,
+        "description": "Settings of an `s3` connector. Its bucket is `database`, its access key id is\n`username`, and its secret key is the connector's vault secret.",
+        "properties": {
+          "region": {
+            "description": "The region the signature names; `us-east-1` for most self-hosted servers.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "region"
         ],
         "type": "object"
       },
@@ -55775,6 +55926,243 @@
         "summary": "Transcribe a recording with the org's profile",
         "tags": [
           "asr"
+        ]
+      }
+    },
+    "/api/v1/audit/destinations": {
+      "get": {
+        "description": "The SIEMs and buckets the audit trail of the org is sent to, how far each is sent and its last failure (governance.md D1580-D1582). Requires `audit:read`.",
+        "operationId": "audit_destinations_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_Destination"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `audit:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Where the audit trail goes",
+        "tags": [
+          "governance"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "post": {
+        "description": "From now on, PNeX sends each event of the audit trail through a connector of the org: `rest` (a SIEM over HTTP, with a `format` and a `path`), `syslog` (RFC 5424 over TLS) or `s3` (one file a day, `audit/<org>/<date>.jsonl.gz`). Sent at least once: a SIEM keeps one copy by `event_id` (governance.md D1580-D1582). Requires `audit:write`.",
+        "operationId": "audit_destinations_create",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DestinationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Destination"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid` on `connector_id`, `format` or `path`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `audit:write`): the caller's role does not grant it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`audit-destination-taken`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send the audit trail to a SIEM or a bucket",
+        "tags": [
+          "governance"
+        ]
+      }
+    },
+    "/api/v1/audit/destinations/{id}": {
+      "delete": {
+        "description": "Nothing more leaves for it; what it received stays there. Requires `audit:delete`.",
+        "operationId": "audit_destinations_delete",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Destination id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `audit:delete`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`audit-destination-not-found`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stop sending the audit trail to a destination",
+        "tags": [
+          "governance"
         ]
       }
     },

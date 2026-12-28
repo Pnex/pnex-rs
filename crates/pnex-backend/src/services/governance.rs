@@ -761,6 +761,26 @@ pub async fn read_audit(
     to_us: i64,
     streams: &[&str],
 ) -> Result<Option<String>, String> {
+    let Some(events) = read_events(ctx, org_id, from_us, to_us, streams).await? else {
+        return Ok(None);
+    };
+    let mut out = String::new();
+    for (_, line) in events {
+        out.push_str(&line);
+        out.push('\n');
+    }
+    Ok(Some(out))
+}
+
+/// The events of `read_audit` with their instant. `AUDIT_EXPORT_MAX` events back
+/// means the period held more: the caller reads a shorter one.
+pub async fn read_events(
+    ctx: &loco_rs::app::AppContext,
+    org_id: i64,
+    from_us: i64,
+    to_us: i64,
+    streams: &[&str],
+) -> Result<Option<Vec<(i64, String)>>, String> {
     use crate::services::openobserve::{provisioned_credentials, Client, OpenobserveSettings};
     let Some(settings) = OpenobserveSettings::from_config(&ctx.config) else {
         return Ok(None);
@@ -772,8 +792,10 @@ pub async fn read_audit(
     let mut events: Vec<(i64, String)> = Vec::new();
     for stream in streams {
         let sql = format!("SELECT * FROM \"{stream}\" ORDER BY _timestamp ASC");
+        // Counted per stream: a full first stream must not hide the older events of
+        // the next one, since the caller goes on after the last event it got.
         let mut offset = 0;
-        while events.len() < AUDIT_EXPORT_MAX {
+        while (offset as usize) < AUDIT_EXPORT_MAX {
             let page = client
                 .search_logs(
                     &creds.o2_org,
@@ -804,12 +826,7 @@ pub async fn read_audit(
     }
     events.sort_by_key(|(at, _)| *at);
     events.truncate(AUDIT_EXPORT_MAX);
-    let mut out = String::new();
-    for (_, line) in events {
-        out.push_str(&line);
-        out.push('\n');
-    }
-    Ok(Some(out))
+    Ok(Some(events))
 }
 
 /// Marking a detection proposes, created on first acceptance (D804).

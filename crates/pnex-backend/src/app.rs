@@ -308,6 +308,7 @@ impl Hooks for App {
         crate::services::ontology::feed::spawn_compactor(ctx);
         // Access audit → O2 (iam.md D294).
         crate::services::iam::audit::spawn_writer(ctx);
+        crate::services::audit_export::spawn(ctx);
         crate::services::ontology::cases::spawn_reads_writer(ctx);
         crate::services::pois::position_log::spawn_writer(ctx);
         crate::services::notify::warn_missing_token(ctx);

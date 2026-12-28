@@ -8,6 +8,7 @@
 
 mod apps;
 mod assignments;
+mod audit_destinations;
 mod directory;
 mod governance;
 mod grid;

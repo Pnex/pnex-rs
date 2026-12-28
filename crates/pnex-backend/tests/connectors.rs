@@ -2739,3 +2739,226 @@ async fn a_real_map_answers_in_time() {
     })
     .await;
 }
+
+/// governance.md D1580-D1582: the audit trail leaves for a SIEM over HTTP, over
+/// syslog and into a bucket, through connectors a person chose.
+#[tokio::test]
+#[serial]
+async fn the_audit_trail_leaves_for_a_siem_and_a_bucket() {
+    use std::sync::{Arc, Mutex};
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        common::join_org(
+            &server,
+            &env.alice,
+            &env.bob,
+            org,
+            "bob@example.com",
+            "member",
+        )
+        .await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let bob = Api {
+            server: &server,
+            token: &env.bob,
+            org,
+        };
+
+        // A SIEM over HTTP that keeps what it gets.
+        let got: Arc<Mutex<Vec<String>>> = Arc::default();
+        let kept = got.clone();
+        let app = axum::Router::new().route(
+            "/audit/_bulk",
+            axum::routing::post(move |body: String| {
+                let kept = kept.clone();
+                async move {
+                    kept.lock().unwrap().push(body);
+                    axum::Json(json!({"errors": false}))
+                }
+            }),
+        );
+        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let http_port = l.local_addr().unwrap().port();
+        tokio::spawn(async move { axum::serve(l, app).await.unwrap() });
+        // A syslog server: each connection read to its end.
+        let lines: Arc<Mutex<Vec<u8>>> = Arc::default();
+        let heard = lines.clone();
+        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let syslog_port = l.local_addr().unwrap().port();
+        tokio::spawn(async move {
+            use tokio::io::AsyncReadExt;
+            while let Ok((mut s, _)) = l.accept().await {
+                let mut buf = Vec::new();
+                let _ = s.read_to_end(&mut buf).await;
+                heard.lock().unwrap().extend(buf);
+            }
+        });
+
+        let make = |body: Value| async { api.call("POST", "/api/v1/connectors", Some(body)).await };
+        let (s, siem) = make(json!({ "name": "siem", "kind": "rest", "host": "127.0.0.1",
+            "port": http_port, "tls": false, "rest": { "base_path": "/", "auth": "none" } }))
+        .await;
+        assert_eq!(s, 201, "{siem}");
+        let (s, sys) = make(
+            json!({ "name": "sys", "kind": "syslog", "host": "127.0.0.1",
+            "port": syslog_port, "tls": false }),
+        )
+        .await;
+        assert_eq!(s, 201, "{sys}");
+        let (s, e) = make(
+            json!({ "name": "b", "kind": "s3", "host": "localhost", "port": 9000,
+            "tls": false, "database": "Bad_Bucket", "username": "rustfsadmin",
+            "s3": { "region": "us-east-1" }, "password": { "value": "rustfsadmin" } }),
+        )
+        .await;
+        assert_eq!(
+            (s, &e["errors"]["fields"]["database"]),
+            (400, &json!("invalid")),
+            "{e}"
+        );
+        let (s, bucket) = make(json!({ "name": "bucket", "kind": "s3", "host": "localhost",
+            "port": 9000, "tls": false, "database": "pnex-test", "username": "rustfsadmin",
+            "s3": { "region": "us-east-1" }, "password": { "value": "rustfsadmin" } }))
+        .await;
+        assert_eq!(s, 201, "{bucket}");
+        for c in [&sys, &bucket] {
+            let (_, t) = api
+                .call(
+                    "POST",
+                    &format!("/api/v1/connectors/{}/test", c["id"].as_str().unwrap()),
+                    None,
+                )
+                .await;
+            assert_eq!(t["ok"], true, "{c} {t}");
+        }
+
+        let dest = "/api/v1/audit/destinations";
+        let body =
+            json!({ "connector_id": siem["id"], "format": "elastic_bulk", "path": "/audit/_bulk" });
+        let (s, _) = bob.call("POST", dest, Some(body.clone())).await;
+        assert_eq!(s, 403, "a member sends nothing out");
+        let (s, e) = api
+            .call(
+                "POST",
+                dest,
+                Some(json!({ "connector_id": siem["id"], "path": "/audit/_bulk" })),
+            )
+            .await;
+        assert_eq!(
+            (s, &e["errors"]["fields"]["format"]),
+            (400, &json!("invalid")),
+            "{e}"
+        );
+        let (s, e) = api
+            .call(
+                "POST",
+                dest,
+                Some(json!({ "connector_id": sys["id"], "format": "jsonl" })),
+            )
+            .await;
+        assert_eq!(
+            (s, &e["errors"]["fields"]["format"]),
+            (400, &json!("invalid")),
+            "{e}"
+        );
+        let (s, http) = api.call("POST", dest, Some(body.clone())).await;
+        assert_eq!(s, 201, "{http}");
+        let (s, e) = api.call("POST", dest, Some(body)).await;
+        assert_eq!(
+            (s, &e["error"]),
+            (409, &json!("audit-destination-taken")),
+            "{e}"
+        );
+        let (_, syslog) = api
+            .call("POST", dest, Some(json!({ "connector_id": sys["id"] })))
+            .await;
+        let (_, s3) = api
+            .call("POST", dest, Some(json!({ "connector_id": bucket["id"] })))
+            .await;
+
+        // No telemetry store here: the events come from the test, the sending is real.
+        let ring = pnex_backend::services::markets::keyring().unwrap();
+        let now = chrono::Utc::now().timestamp_micros();
+        let events: Vec<(i64, String)> = (0..3)
+            .map(|i| {
+                (
+                    now + i,
+                    format!(
+                        r#"{{"stream":"iam_decisions","event_id":"e{i}","action":"role_granted"}}"#
+                    ),
+                )
+            })
+            .collect();
+        let id = |d: &Value| uuid::Uuid::parse_str(d["id"].as_str().unwrap()).unwrap();
+        use pnex_backend::services::audit_export::deliver;
+        deliver(&ctx, ring, org, id(&http), events.clone(), now + 10)
+            .await
+            .unwrap();
+        deliver(&ctx, ring, org, id(&syslog), events.clone(), now + 10)
+            .await
+            .unwrap();
+        let day = now - now.rem_euclid(86_400_000_000);
+        deliver(
+            &ctx,
+            ring,
+            org,
+            id(&s3),
+            events.clone(),
+            day + 86_400_000_000,
+        )
+        .await
+        .unwrap();
+
+        let bulk = got.lock().unwrap().join("");
+        assert_eq!(bulk.lines().count(), 6, "{bulk}");
+        assert!(bulk.contains(r#"{"index":{"_id":"e2"}}"#), "{bulk}");
+        let heard = String::from_utf8(lines.lock().unwrap().clone()).unwrap();
+        assert_eq!(heard.matches("<110>1 ").count(), 3, "{heard}");
+        assert!(heard.contains(" pnex pnex - iam_decisions - {"), "{heard}");
+        // The file of the day, read back from the bucket.
+        let op = opendal::Operator::new(
+            opendal::services::S3::default()
+                .bucket("pnex-test")
+                .endpoint("http://localhost:9000")
+                .region("us-east-1")
+                .access_key_id("rustfsadmin")
+                .secret_access_key("rustfsadmin"),
+        )
+        .unwrap();
+        let date = chrono::DateTime::from_timestamp_micros(day)
+            .unwrap()
+            .format("%Y-%m-%d");
+        let gz = op
+            .read(&format!("audit/{org}/{date}.jsonl.gz"))
+            .await
+            .unwrap()
+            .to_vec();
+        let mut text = String::new();
+        std::io::Read::read_to_string(&mut flate2::read::GzDecoder::new(&gz[..]), &mut text)
+            .unwrap();
+        assert_eq!(text.lines().count(), 3, "{text}");
+
+        let (_, list) = api.call("GET", dest, None).await;
+        let rows = list["results"].as_array().unwrap();
+        assert_eq!(rows.len(), 3, "{list}");
+        for r in rows {
+            assert_eq!(
+                (r["sent"].as_i64(), &r["last_error"]),
+                (Some(3), &Value::Null),
+                "{r}"
+            );
+        }
+        let one = format!("{dest}/{}", http["id"].as_str().unwrap());
+        let (s, _) = bob.call("DELETE", &one, None).await;
+        assert_eq!(s, 403);
+        let (s, _) = api.call("DELETE", &one, None).await;
+        assert_eq!(s, 204);
+        let (s, _) = api.call("DELETE", &one, None).await;
+        assert_eq!(s, 404);
+    })
+    .await;
+}

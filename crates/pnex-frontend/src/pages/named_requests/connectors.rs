@@ -35,6 +35,7 @@ fn served(c: &Connector, collection: String) -> ConnectorInput {
         tls: c.tls,
         rest: c.rest.clone(),
         webhook: c.webhook.clone(),
+        s3: c.s3.clone(),
         password: None,
         collection,
         expected_version: Some(c.version),
@@ -56,7 +57,15 @@ pub(super) fn Connectors(
         let _ = reload();
         api::pipelines::connectors().await.map(|all| {
             all.into_iter()
-                .filter(|c| !matches!(c.kind, ConnectorKind::Webhook | ConnectorKind::Git))
+                .filter(|c| {
+                    !matches!(
+                        c.kind,
+                        ConnectorKind::Webhook
+                            | ConnectorKind::Git
+                            | ConnectorKind::S3
+                            | ConnectorKind::Syslog
+                    )
+                })
                 .collect::<Vec<_>>()
         })
     });

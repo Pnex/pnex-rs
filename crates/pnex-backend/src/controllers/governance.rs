@@ -14,8 +14,8 @@ use uuid::Uuid;
 
 use crate::auth::OrgContext;
 use crate::controllers::pagination::{self, PageParams};
-use crate::services::datasets;
 use crate::services::governance::{self, GovernanceError};
+use crate::services::{audit_export, datasets};
 
 pub fn routes() -> Routes {
     Routes::new()
@@ -26,6 +26,11 @@ pub fn routes() -> Routes {
         .add("/governance/clearances/{id}/revoke", post(revoke))
         .add("/governance/journal", get(journal))
         .add("/audit/export", get(audit_export))
+        .add(
+            "/audit/destinations",
+            get(audit_destinations).post(create_audit_destination),
+        )
+        .add("/audit/destinations/{id}", delete(delete_audit_destination))
         .add("/datasets/{id}/markings", post(mark_dataset))
         .add("/datasets/{id}/declassify", post(declassify_dataset))
         .add(
@@ -38,22 +43,32 @@ pub fn routes() -> Routes {
 
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
-    #[openapi(paths(
-        markings,
-        create_marking,
-        delete_marking,
-        clearances,
-        grant,
-        revoke,
-        journal,
-        audit_export,
-        mark_dataset,
-        declassify_dataset,
-        object_markings,
-        mark_object,
-        declassify_object,
-        export_object
-    ))]
+    #[openapi(
+        paths(
+            markings,
+            create_marking,
+            delete_marking,
+            clearances,
+            grant,
+            revoke,
+            journal,
+            audit_export,
+            audit_destinations,
+            create_audit_destination,
+            delete_audit_destination,
+            mark_dataset,
+            declassify_dataset,
+            object_markings,
+            mark_object,
+            declassify_object,
+            export_object
+        ),
+        components(schemas(
+            audit_export::Destination,
+            audit_export::DestinationInput,
+            audit_export::Format
+        ))
+    )]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()
 }
@@ -721,4 +736,105 @@ async fn export_object(
         Json(doc),
     )
         .into_response())
+}
+
+fn destination_error(e: audit_export::DestError) -> Result<Response> {
+    match e {
+        audit_export::DestError::Invalid(field) => Ok(super::field_error(field, "invalid")),
+        audit_export::DestError::NotFound => Err(super::coded_error(
+            StatusCode::NOT_FOUND,
+            err_codes::AUDIT_DESTINATION_NOT_FOUND,
+            "No such destination of the audit trail.",
+            None,
+        )),
+        audit_export::DestError::Taken => Err(super::coded_error(
+            StatusCode::CONFLICT,
+            err_codes::AUDIT_DESTINATION_TAKEN,
+            "The audit trail already goes to this connector and path.",
+            None,
+        )),
+        audit_export::DestError::Db(e) => Err(e.into()),
+    }
+}
+
+/// `GET /api/v1/audit/destinations`
+#[utoipa::path(
+    get,
+    path = "/api/v1/audit/destinations",
+    tag = "governance",
+    operation_id = "audit_destinations_list",
+    summary = "Where the audit trail goes",
+    description = "The SIEMs and buckets the audit trail of the org is sent to, how far each is sent and its last failure (governance.md D1580-D1582). Requires `audit:read`.",
+    params(pagination::PageQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<audit_export::Destination>),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn audit_destinations(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Query(q): Query<pagination::PageQuery>,
+) -> Result<Response> {
+    let all = audit_export::list(&ctx.db, org.org.id).await?;
+    pagination::paged("/api/v1/audit/destinations", &[], q.page(), all)
+}
+
+/// `POST /api/v1/audit/destinations`
+#[utoipa::path(
+    post,
+    path = "/api/v1/audit/destinations",
+    tag = "governance",
+    operation_id = "audit_destinations_create",
+    summary = "Send the audit trail to a SIEM or a bucket",
+    description = "From now on, PNeX sends each event of the audit trail through a connector of the org: `rest` (a SIEM over HTTP, with a `format` and a `path`), `syslog` (RFC 5424 over TLS) or `s3` (one file a day, `audit/<org>/<date>.jsonl.gz`). Sent at least once: a SIEM keeps one copy by `event_id` (governance.md D1580-D1582). Requires `audit:write`.",
+    request_body = audit_export::DestinationInput,
+    responses(
+        (status = 201, body = audit_export::Destination),
+        (status = 400, description = "`field-invalid` on `connector_id`, `format` or `path`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`audit-destination-taken`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn create_audit_destination(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Json(input): Json<audit_export::DestinationInput>,
+) -> Result<Response> {
+    match audit_export::create(&ctx.db, org.org.id, org.auth.user.id, &input).await {
+        Ok(d) => Ok((StatusCode::CREATED, Json(d)).into_response()),
+        Err(e) => destination_error(e),
+    }
+}
+
+/// `DELETE /api/v1/audit/destinations/{id}`
+#[utoipa::path(
+    delete,
+    path = "/api/v1/audit/destinations/{id}",
+    tag = "governance",
+    operation_id = "audit_destinations_delete",
+    summary = "Stop sending the audit trail to a destination",
+    description = "Nothing more leaves for it; what it received stays there. Requires `audit:delete`.",
+    params(("id" = String, Path, format = "uuid", description = "Destination id")),
+    responses(
+        (status = 204, description = "Removed"),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`audit-destination-not-found`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn delete_audit_destination(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<String>,
+) -> Result<Response> {
+    let Ok(id) = Uuid::parse_str(&id) else {
+        return destination_error(audit_export::DestError::NotFound);
+    };
+    match audit_export::delete(&ctx.db, org.org.id, org.auth.user.id, id).await {
+        Ok(()) => Ok(StatusCode::NO_CONTENT.into_response()),
+        Err(e) => destination_error(e),
+    }
 }

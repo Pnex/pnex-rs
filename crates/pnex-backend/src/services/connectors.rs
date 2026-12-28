@@ -7,7 +7,8 @@ use std::time::Duration;
 
 use pnex_core::connectors::{
     egress_policy, Connector, ConnectorHosts, ConnectorInput, ConnectorKind, ConnectorTest,
-    RestAuth, RestSettings, WebhookSeries, WebhookSettings, ALLOWED_HOSTS_MAX, HOST_MAX,
+    RestAuth, RestSettings, S3Settings, WebhookSeries, WebhookSettings, ALLOWED_HOSTS_MAX,
+    HOST_MAX,
 };
 use pnex_core::err_codes;
 use pnex_core::named_query::node::{DirectAuth, DirectProxy, DirectTarget};
@@ -93,6 +94,14 @@ fn webhook_of(r: &QueryResult, kind: ConnectorKind) -> Result<Option<WebhookSett
     Ok(Some(serde_json::from_value(v).unwrap_or_default()))
 }
 
+fn s3_of(r: &QueryResult, kind: ConnectorKind) -> Result<Option<S3Settings>, DbErr> {
+    if kind != ConnectorKind::S3 {
+        return Ok(None);
+    }
+    let v: serde_json::Value = r.try_get("", "settings")?;
+    Ok(Some(serde_json::from_value(v).unwrap_or_default()))
+}
+
 /// What goes into the `settings` column.
 fn settings_json(input: &ConnectorInput) -> String {
     let json = match input.kind {
@@ -100,7 +109,11 @@ fn settings_json(input: &ConnectorInput) -> String {
         ConnectorKind::Webhook => Some(serde_json::to_string(
             &input.webhook.clone().unwrap_or_default(),
         )),
-        ConnectorKind::Postgres | ConnectorKind::Mysql | ConnectorKind::Git => None,
+        ConnectorKind::S3 => input.s3.as_ref().map(serde_json::to_string),
+        ConnectorKind::Postgres
+        | ConnectorKind::Mysql
+        | ConnectorKind::Git
+        | ConnectorKind::Syslog => None,
     };
     json.and_then(Result::ok).unwrap_or_else(|| "{}".into())
 }
@@ -118,6 +131,7 @@ fn view(r: &QueryResult) -> Result<Connector, DbErr> {
         tls: r.try_get("", "tls")?,
         rest: rest_of(r, kind)?,
         webhook: webhook_of(r, kind)?,
+        s3: s3_of(r, kind)?,
         series_state: r
             .try_get::<Option<serde_json::Value>>("", "series_state")?
             .and_then(|v| serde_json::from_value(v).ok()),
@@ -490,6 +504,10 @@ pub(crate) enum Target {
     Rest(Box<RestTarget>),
     /// The same requests, with what git asks around them (code-map.md D1368).
     Git(Box<RestTarget>),
+    /// A bucket of the org (governance.md D1581).
+    S3(Box<S3Target>),
+    /// A syslog server (governance.md D1580).
+    Syslog(SyslogTarget),
     /// Reached by nobody: an import reads its inbox (D795).
     Webhook {
         id: Uuid,
@@ -588,6 +606,23 @@ pub(crate) async fn target<C: ConnectionTrait>(
         let settings = rest_of(&row, kind).map_err(by_db)?.unwrap_or_default();
         return RestTarget::new(host, addr, tls, settings, username, secret)
             .map(|t| Target::Rest(Box::new(t)));
+    }
+    if kind == ConnectorKind::Syslog {
+        return Ok(Target::Syslog(SyslogTarget { host, addr, tls }));
+    }
+    if kind == ConnectorKind::S3 {
+        let settings = s3_of(&row, kind).map_err(by_db)?.unwrap_or_default();
+        let bucket: String = row.try_get("", "database").map_err(by_db)?;
+        return S3Target::new(
+            &host,
+            addr,
+            tls,
+            &bucket,
+            &settings.region,
+            &username,
+            secret,
+        )
+        .map(|t| Target::S3(Box::new(t)));
     }
     if kind == ConnectorKind::Git {
         return RestTarget::git(host, addr, tls, username, secret)
@@ -689,6 +724,124 @@ impl MyTarget {
         let limit = format!("SET SESSION MAX_EXECUTION_TIME = {}", timeout.as_millis());
         let _ = (&mut conn).execute(sqlx::AssertSqlSafe(limit)).await;
         Ok(conn)
+    }
+}
+
+/// A bucket of the org, reached at the checked address only: no redirect, no proxy,
+/// and path-style addresses, so that the name of the bucket never changes the host.
+// shortcut: path-style only; a store that takes virtual hosts only (some AWS regions
+// for new buckets) needs `{bucket}.{host}` pinned to a second checked address.
+pub(crate) struct S3Target {
+    operator: opendal::Operator,
+}
+
+impl S3Target {
+    fn new(
+        host: &str,
+        addr: SocketAddr,
+        tls: bool,
+        bucket: &str,
+        region: &str,
+        access_key: &str,
+        secret: Option<String>,
+    ) -> Result<Self, Refusal> {
+        let secret = secret.ok_or(err_codes::CONNECTOR_UNREACHABLE)?;
+        let scheme = if tls { "https" } else { "http" };
+        let client = reqwest013::Client::builder()
+            .resolve(host, addr)
+            .redirect(reqwest013::redirect::Policy::none())
+            .no_proxy()
+            .connect_timeout(CONNECT_TIMEOUT)
+            .timeout(REST_TIMEOUT)
+            .user_agent("pnex-connector")
+            .build()
+            .map_err(|_| err_codes::CONNECTOR_UNREACHABLE)?;
+        let builder = opendal::services::S3::default()
+            .bucket(bucket)
+            .endpoint(&format!("{scheme}://{host}:{}", addr.port()))
+            .region(region)
+            .access_key_id(access_key)
+            .secret_access_key(&secret)
+            // No credential of the machine PNeX runs on, ever (R6).
+            .disable_config_load()
+            .disable_ec2_metadata();
+        crate::services::artifact_store::ensure_http_transport();
+        let transport = opendal::HttpTransporter::new(
+            opendal_http_transport_reqwest::ReqwestTransport::new(client),
+        );
+        let operator = opendal::Operator::new(builder)
+            .map_err(|_| err_codes::CONNECTOR_UNREACHABLE)?
+            .with_context(opendal::OperationContext::new().with_http_transport(transport))
+            .layer(opendal::layers::RetryLayer::default());
+        Ok(Self { operator })
+    }
+
+    /// A cheap list of the bucket.
+    pub(crate) async fn check(&self) -> Result<(), Refusal> {
+        self.operator.check().await.map_err(|e| {
+            tracing::info!(error = %e, "s3 connector check failed");
+            err_codes::CONNECTOR_UNREACHABLE
+        })
+    }
+
+    /// Writes one object; the same key replaces it.
+    pub(crate) async fn put(&self, key: &str, bytes: Vec<u8>) -> Result<(), Refusal> {
+        self.operator
+            .write(key, bytes)
+            .await
+            .map(|_| ())
+            .map_err(|e| {
+                tracing::info!(error = %e, "s3 connector write failed");
+                err_codes::CONNECTOR_UNREACHABLE
+            })
+    }
+}
+
+/// A syslog server, reached at the checked address only. Lines are framed by their
+/// length (RFC 5425 §4.3), so that a line may hold any character.
+pub(crate) struct SyslogTarget {
+    host: String,
+    addr: SocketAddr,
+    tls: bool,
+}
+
+impl SyslogTarget {
+    /// Opens one connection and writes every line; no line = the server only has to
+    /// accept the connection (and its TLS).
+    pub(crate) async fn send(&self, lines: &[String]) -> Result<(), Refusal> {
+        use tokio::io::AsyncWriteExt;
+        let unreachable = |e: std::io::Error| {
+            tracing::info!(error = %e, "syslog connector failed");
+            err_codes::CONNECTOR_UNREACHABLE
+        };
+        let mut framed = Vec::new();
+        for line in lines {
+            framed.extend_from_slice(format!("{} {line}", line.len()).as_bytes());
+        }
+        let tcp = tokio::time::timeout(CONNECT_TIMEOUT, tokio::net::TcpStream::connect(self.addr))
+            .await
+            .map_err(|_| err_codes::CONNECTOR_UNREACHABLE)?
+            .map_err(unreachable)?;
+        let write = async {
+            if self.tls {
+                let name = rustls::pki_types::ServerName::try_from(self.host.clone())
+                    .map_err(|_| err_codes::CONNECTOR_UNREACHABLE)?;
+                let mut s =
+                    tokio_rustls::TlsConnector::from(crate::services::mail::imap::tls_config())
+                        .connect(name, tcp)
+                        .await
+                        .map_err(unreachable)?;
+                s.write_all(&framed).await.map_err(unreachable)?;
+                s.shutdown().await.map_err(unreachable)
+            } else {
+                let mut s = tcp;
+                s.write_all(&framed).await.map_err(unreachable)?;
+                s.shutdown().await.map_err(unreachable)
+            }
+        };
+        tokio::time::timeout(REST_TIMEOUT, write)
+            .await
+            .map_err(|_| err_codes::CONNECTOR_UNREACHABLE)?
     }
 }
 
@@ -1079,6 +1232,11 @@ impl RestTarget {
             if let Some(Payload::Form(fields)) = body {
                 req = req.form(fields);
             }
+            if let Some(Payload::Lines(text)) = body {
+                req = req
+                    .header(reqwest::header::CONTENT_TYPE, "application/x-ndjson")
+                    .body(text.to_string());
+            }
             if let Some(Payload::Json(body)) = body {
                 let declared = self
                     .settings
@@ -1236,6 +1394,8 @@ pub async fn test(
                     Err(code) => return Err(code),
                 }
             }
+            Target::S3(target) => target.check().await?,
+            Target::Syslog(target) => target.send(&[]).await?,
             Target::Webhook { has_secret, .. } => {
                 if !has_secret {
                     return Err(err_codes::HOOK_SECRET_MISSING);
@@ -1354,4 +1514,6 @@ pub(crate) enum Payload<'a> {
     Json(&'a serde_json::Value),
     /// Sent as `application/x-www-form-urlencoded` (D1285).
     Form(&'a [(String, String)]),
+    /// JSON lines, sent as `application/x-ndjson` (governance.md D1580).
+    Lines(&'a str),
 }

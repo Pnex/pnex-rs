@@ -294,7 +294,10 @@ pub async fn read(
             }
             None => Err(refused(err_codes::CONNECTOR_QUERY_INVALID)),
         },
-        Target::Webhook { .. } => Err(refused(err_codes::CONNECTOR_NOT_FOUND)),
+        // Neither is read by a step: a bucket is read in place later (catalog.md DC1).
+        Target::Webhook { .. } | Target::S3(_) | Target::Syslog(_) => {
+            Err(refused(err_codes::CONNECTOR_NOT_FOUND))
+        }
     };
     let end = Ended {
         error: out.as_ref().err().map(|e| e.code),

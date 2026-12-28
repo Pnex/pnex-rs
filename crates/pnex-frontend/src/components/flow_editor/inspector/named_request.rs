@@ -180,7 +180,15 @@ fn Written(mut cx: EditorCx, inline: InlineRequest, can_write: bool) -> Element 
     let connectors = use_resource(|| async {
         let all = api::pipelines::connectors().await.unwrap_or_default();
         all.into_iter()
-            .filter(|c| !matches!(c.kind, ConnectorKind::Webhook | ConnectorKind::Git))
+            .filter(|c| {
+                !matches!(
+                    c.kind,
+                    ConnectorKind::Webhook
+                        | ConnectorKind::Git
+                        | ConnectorKind::S3
+                        | ConnectorKind::Syslog
+                )
+            })
             .collect::<Vec<_>>()
     });
     let known = connectors.read().clone().unwrap_or_default();

@@ -38,7 +38,7 @@ flowchart LR
   tab --> obj[write objects]
 ```
 
-Un connecteur a un nom, une sorte, une cible et ses identifiants au coffre (D791). Les sortes sont `postgres`, `mysql`, `rest`, `webhook` et `git`. Un pipeline lit seulement. Seul un connecteur `rest` écrit, pour l'écriture retour (`ontology.md` D1069). L'étape `connector` d'un pipeline d'org porte la requête. Son exécution demande `connectors:use`. Le résultat suit le chemin de tout fichier : table, objets, planification, événements.
+Un connecteur a un nom, une sorte, une cible et ses identifiants au coffre (D791). Les sortes sont `postgres`, `mysql`, `rest`, `webhook`, `git`, `s3` et `syslog`. Un pipeline lit seulement, et jamais un connecteur `s3` ou `syslog`. Un connecteur `rest` écrit pour l'écriture retour (`ontology.md` D1069). Les connecteurs `rest`, `syslog` et `s3` reçoivent la piste d'audit (`governance.md` D1580, D1581). L'étape `connector` d'un pipeline d'org porte la requête. Son exécution demande `connectors:use`. Le résultat suit le chemin de tout fichier : table, objets, planification, événements.
 
 - **SQL** : session en lecture seule, une seule instruction préparée d'abord, délai et plafond d'octets (500 Mo par défaut, 2 Go au plus). MySQL exige TLS (D792).
 - **REST** : authentification `none`, `bearer`, `header`, `basic` ou `oauth2_client_credentials`. Pagination `page`, `offset`, `cursor` ou `link`. Une étape `connector` lit par `GET` seulement. Un hôte qui change en cours de pagination est refusé (D793). En-têtes fixes non secrets : `headers`. Les appels `POST`, `PUT` et `PATCH` servent seulement l'écriture retour d'un consommateur (`ontology.md` D1069).
@@ -61,6 +61,10 @@ sequenceDiagram
 Un appel inconnu, sans secret, mal signé ou périmé reçoit le même `401 hook-signature-invalid` (D795). Un corps fait 1 Mio au plus. Une boîte garde 100 000 appels non lus sur 7 jours, sinon `503 hook-inbox-full`. Le limiteur commun compte 600 appels par minute et par adresse cliente.
 
 Une adresse privée reste refusée, même sous la politique `lan`, sauf hôte listé pour l'org par l'admin plateforme. La boucle locale et les métadonnées cloud restent refusées même listées (Q-P2). Un fichier entre par l'envoi en parties, `pnex dataset load` ou une URL. Le stockage cloud du client viendra par un connecteur (`catalog.md` D1199, à coder).
+
+#### Connecteurs `s3` et `syslog` (`governance.md` D1580, D1581)
+
+Un connecteur `s3` désigne un bucket : l'hôte, le port, TLS, le bucket (champ `database`), la région, l'id de la clé (champ `username`) et la clé secrète au coffre. Il emploie des adresses de chemin seulement. Le test liste le bucket. Un connecteur `syslog` désigne un serveur syslog : l'hôte, le port (6514 par défaut) et TLS, sans secret. Le test ouvre une connexion, avec TLS. Les deux suivent la règle de sortie des autres connecteurs : l'adresse vérifiée, sans redirection ni proxy, et TLS sauf hôte listé ou serveur de développement.
 
 #### Connecteur `git` (D1360)
 

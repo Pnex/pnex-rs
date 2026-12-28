@@ -31,6 +31,9 @@ pub(crate) fn GovernanceTab(reload: Signal<u32>, add: Signal<AddRequest>) -> Ele
             if access::can("governance:write") {
                 ClearancesSection { reload }
             }
+            if access::can("audit:read") {
+                super::audit_destinations::AuditDestinations {}
+            }
         }
         if creating() {
             MarkingForm {

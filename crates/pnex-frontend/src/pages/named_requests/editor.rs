@@ -32,7 +32,15 @@ pub(super) fn Editor(
     let connectors = use_resource(|| async {
         let all = api::pipelines::connectors().await.unwrap_or_default();
         all.into_iter()
-            .filter(|c| !matches!(c.kind, ConnectorKind::Webhook | ConnectorKind::Git))
+            .filter(|c| {
+                !matches!(
+                    c.kind,
+                    ConnectorKind::Webhook
+                        | ConnectorKind::Git
+                        | ConnectorKind::S3
+                        | ConnectorKind::Syslog
+                )
+            })
             .collect::<Vec<Connector>>()
     });
     let mut busy = use_signal(|| false);

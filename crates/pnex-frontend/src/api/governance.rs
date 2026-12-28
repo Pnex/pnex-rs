@@ -93,3 +93,40 @@ pub async fn export_object(id: &str) -> Result<Vec<u8>, ApiError> {
     )
     .await
 }
+
+/// A destination of the audit trail (governance.md D1580-D1582).
+#[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+pub struct AuditDestination {
+    pub id: String,
+    pub connector_id: String,
+    pub connector_name: String,
+    pub connector_kind: String,
+    pub format: Option<String>,
+    pub path: String,
+    pub sent_until: String,
+    pub sent: i64,
+    pub last_error: Option<String>,
+}
+
+/// `GET /api/v1/audit/destinations`.
+pub async fn audit_destinations() -> Result<Vec<AuditDestination>, ApiError> {
+    client::request_all("/api/v1/audit/destinations").await
+}
+
+/// `POST /api/v1/audit/destinations`: `format` and `path` for a REST connector only.
+pub async fn add_audit_destination(
+    connector_id: &str,
+    format: Option<&str>,
+    path: &str,
+) -> Result<AuditDestination, ApiError> {
+    let body = serde_json::json!({ "connector_id": connector_id, "format": format, "path": path });
+    client::request(Method::POST, "/api/v1/audit/destinations", Some(body)).await
+}
+
+/// `DELETE /api/v1/audit/destinations/{id}`.
+pub async fn delete_audit_destination(id: &str) -> Result<(), ApiError> {
+    let path = format!("/api/v1/audit/destinations/{id}");
+    client::request_opt::<serde_json::Value>(Method::DELETE, &path, None)
+        .await
+        .map(|_| ())
+}

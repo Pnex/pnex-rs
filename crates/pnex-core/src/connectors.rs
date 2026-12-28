@@ -30,6 +30,10 @@ pub enum ConnectorKind {
     Mysql,
     /// A git server read over HTTP (code-map.md D1368).
     Git,
+    /// A bucket of the org's own S3 storage (catalog.md D1199, governance.md D1581).
+    S3,
+    /// A syslog server: RFC 5424 lines over TCP, under TLS (governance.md D1580).
+    Syslog,
 }
 
 impl ConnectorKind {
@@ -40,6 +44,8 @@ impl ConnectorKind {
             Self::Webhook => "webhook",
             Self::Mysql => "mysql",
             Self::Git => "git",
+            Self::S3 => "s3",
+            Self::Syslog => "syslog",
         }
     }
 
@@ -50,6 +56,8 @@ impl ConnectorKind {
             "webhook" => Some(Self::Webhook),
             "mysql" => Some(Self::Mysql),
             "git" => Some(Self::Git),
+            "s3" => Some(Self::S3),
+            "syslog" => Some(Self::Syslog),
             _ => None,
         }
     }
@@ -379,6 +387,37 @@ impl RestSettings {
     }
 }
 
+/// Settings of an `s3` connector. Its bucket is `database`, its access key id is
+/// `username`, and its secret key is the connector's vault secret.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(deny_unknown_fields)]
+pub struct S3Settings {
+    /// The region the signature names; `us-east-1` for most self-hosted servers.
+    pub region: String,
+}
+
+impl S3Settings {
+    fn violation(&self) -> Option<(&'static str, String)> {
+        let ok = !self.region.is_empty()
+            && self.region.len() <= 64
+            && self
+                .region
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-');
+        (!ok).then(|| ("region", "invalid".to_string()))
+    }
+}
+
+/// An S3 bucket name: 3 to 63 lowercase letters, digits, dots and dashes.
+fn bucket_ok(b: &str) -> bool {
+    (3..=63).contains(&b.len())
+        && b.chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '.' | '-'))
+        && !b.starts_with(['.', '-'])
+        && !b.ends_with(['.', '-'])
+}
+
 /// A connector as read: never its password (R4, R16).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
@@ -399,6 +438,9 @@ pub struct Connector {
     /// Settings of a `webhook` connector.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub webhook: Option<WebhookSettings>,
+    /// Settings of an `s3` connector.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub s3: Option<S3Settings>,
     /// For a `webhook` connector that adds its events up.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub series_state: Option<SeriesState>,
@@ -442,6 +484,9 @@ pub struct ConnectorInput {
     /// For a `webhook` connector; absent = the defaults.
     #[serde(default)]
     pub webhook: Option<WebhookSettings>,
+    /// Required for an `s3` connector, ignored otherwise.
+    #[serde(default)]
+    pub s3: Option<S3Settings>,
     #[serde(default)]
     pub password: Option<SecretFieldInput>,
     /// The collection of named requests it serves (D1292); empty = none.
@@ -493,6 +538,7 @@ impl From<PackConnector> for ConnectorInput {
             tls: c.tls,
             rest: c.rest,
             webhook: c.webhook,
+            s3: None,
             password: None,
             collection: String::new(),
             expected_version: None,
@@ -540,8 +586,18 @@ impl ConnectorInput {
                     None => Some(("rest", "required".to_string())),
                     Some(r) => r.violation(&self.username),
                 },
+                // The bucket in `database`, the access key id in `username`.
+                ConnectorKind::S3 => required("database", &self.database)
+                    .or_else(|| {
+                        (!bucket_ok(&self.database)).then(|| ("database", "invalid".to_string()))
+                    })
+                    .or_else(|| required("username", &self.username))
+                    .or_else(|| match &self.s3 {
+                        None => Some(("s3", "required".to_string())),
+                        Some(s) => s.violation(),
+                    }),
                 // Public repositories need no user.
-                ConnectorKind::Git | ConnectorKind::Webhook => None,
+                ConnectorKind::Git | ConnectorKind::Webhook | ConnectorKind::Syslog => None,
             })
     }
 }
@@ -687,10 +743,38 @@ mod tests {
             tls: true,
             rest: None,
             webhook: None,
+            s3: None,
             password: None,
             collection: String::new(),
             expected_version: None,
         }
+    }
+
+    #[test]
+    fn an_s3_connector_names_a_bucket_a_key_and_a_region() {
+        let s3 = |bucket: &str, user: &str, region: Option<&str>| {
+            ConnectorInput {
+                kind: ConnectorKind::S3,
+                port: 443,
+                database: bucket.into(),
+                username: user.into(),
+                s3: region.map(|r| S3Settings { region: r.into() }),
+                ..input()
+            }
+            .violation()
+            .map(|(f, _)| f)
+        };
+        assert_eq!(s3("audit-logs", "AKIA1", Some("eu-west-3")), None);
+        for bad in ["Audit", "ab", "-a-b", "a_b", "a/b"] {
+            assert_eq!(
+                s3(bad, "AKIA1", Some("eu-west-3")),
+                Some("database"),
+                "{bad}"
+            );
+        }
+        assert_eq!(s3("audit-logs", "", Some("eu-west-3")), Some("username"));
+        assert_eq!(s3("audit-logs", "AKIA1", None), Some("s3"));
+        assert_eq!(s3("audit-logs", "AKIA1", Some("eu west")), Some("region"));
     }
 
     #[test]

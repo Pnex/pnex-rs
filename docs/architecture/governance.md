@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Statut | Livré (lots G1 à G7). Le téléchargement de la piste d'audit est livré (D1578, D1579). L'envoi au SIEM et au stockage objet sont proposés, à coder (D1580–D1582). SAML, I4 général et le reste d'I5 sont à faire (§7) |
+| Statut | Livré (lots G1 à G7). La piste d'audit se télécharge et part vers un SIEM ou un bucket (D1578–D1582, livrés). SAML, I4 général et le reste d'I5 sont à faire (§7) |
 | Repose sur | `iam.md` (D285–D299, I4, I5), `crm.md` (D442, D443 masque, D446 effacement), `pipelines.md` (D569–D578, lignage), `pipelines.md` |
 
 ## Résumé
@@ -137,7 +137,10 @@ La **piste d'audit** d'une org réunit les flux O2 qui disent qui a fait quoi (D
 - **Téléchargement** : un admin prend une période en lignes JSON, depuis l'UI ou la CLI (D1579).
 - **Envoi au SIEM** : PNeX envoie chaque événement au SIEM de l'org, en HTTP JSON ou en syslog sur TLS
   (D1580).
-- **Stockage objet** : PNeX écrit un fichier par jour dans le stockage S3 de l'org (D1581).
+- **Stockage objet** : PNeX écrit un fichier par jour dans le bucket de l'org (D1581).
+
+Une **destination** nomme un connecteur de l'org : `rest` (un SIEM en HTTP, avec un format et un
+chemin), `syslog` ou `s3`. Une personne la crée dans Accès > Marquages et habilitations.
 
 ```mermaid
 ---
@@ -149,18 +152,22 @@ flowchart LR
   P --> T[Téléchargement JSON lines]
   P --> W[Travailleur d'export]
   W -->|position par org| S[SIEM : HTTP JSON ou syslog TLS]
-  W -->|un fichier par jour| B[Stockage S3 de l'org]
-  W --> J[Journal de l'export]
+  W -->|un fichier par jour| B[Bucket de l'org]
+  W -->|échec, retour| J[Journal de gouvernance]
 ```
 
-Le **travailleur d'export** lit les flux de l'org à partir de sa position. Il envoie un lot, puis il
-avance la position. Un échec garde la position : le lot repart au tour suivant. Un événement peut donc
-arriver deux fois. Son `event_id` permet au SIEM de garder une seule copie. Le fichier d'un jour s'écrit
-après la fin de ce jour, en UTC. Un nouvel essai remplace le même fichier.
+Le **travailleur d'export** passe chaque minute. Il lit les flux de l'org à partir de la position de la
+destination, une heure au plus, et seulement les événements de plus de 5 minutes : O2 reçoit les
+événements avec du retard. Il envoie un lot, puis il avance la position. Un lot ne coupe jamais un
+groupe d'événements du même instant. Un échec garde la position : le lot repart au tour suivant. Un
+événement peut donc arriver deux fois. Son `event_id` permet au SIEM de garder une seule copie. Le
+fichier d'un jour s'écrit après la fin de ce jour, en UTC. Un nouvel essai remplace le même fichier.
+Une destination part de sa création. Le téléchargement donne ce qui précède.
 
 L'envoi est une action d'une machine vers l'extérieur (D563, D1582). Une personne choisit la
-destination. Le travailleur n'en choisit jamais une. Chaque envoi laisse une ligne au journal de
-gouvernance.
+destination. Le travailleur n'en choisit jamais une. La création, la suppression, le premier échec et le
+retour d'une destination laissent une ligne au journal de gouvernance. La destination garde le nombre
+d'événements envoyés et sa dernière erreur.
 
 ## 3. Exigences
 
@@ -218,18 +225,23 @@ période fait 31 jours au plus, 30 jours par défaut. Un appel donne 100 000 év
 suivant repart de la dernière heure. La CLI lit la même route. Livré le 2026-12-28.
 
 ### D1580 — Le SIEM reçoit en HTTP JSON ou en syslog sur TLS
-HTTP JSON : un lot de 500 événements au plus, posté par un connecteur REST de l'org (Splunk HEC,
-Elastic, OpenSearch, Graylog, Wazuh). Syslog : RFC 5424 sur TCP et TLS, une ligne par événement, le
-JSON dans le message. Envoi au moins une fois, avec `event_id`. Choix de Shan du 2026-12-28.
+HTTP JSON : un lot de 500 événements au plus, posté par un connecteur REST de l'org. La destination
+choisit un format dans une liste fermée : lignes JSON (Graylog, Wazuh, Vector), Splunk HEC, ou `_bulk`
+d'Elastic et d'OpenSearch avec `event_id` comme id du document. Syslog : RFC 5424 sur TCP et TLS, une ligne par événement, le
+JSON dans le message, trame par longueur (RFC 5425). Envoi au moins une fois, avec `event_id`. Choix de
+Shan du 2026-12-28, livré le même jour.
 
 ### D1581 — Le stockage objet reçoit un fichier par jour
-`audit/<org>/<AAAA-MM-JJ>.jsonl.gz` dans le stockage S3 de l'org. Le fichier s'écrit après la fin du
-jour, en UTC, et un nouvel essai le remplace. Proposé le 2026-12-28.
+`audit/<org>/<AAAA-MM-JJ>.jsonl.gz` dans le bucket de l'org, nommé par un connecteur de type `s3`
+(adresse, région, bucket, clé au coffre). Le fichier s'écrit après la fin du jour, en UTC, et un
+nouvel essai le remplace. Choix de Shan du 2026-12-28, livré le même jour. Le connecteur `s3` emploie
+des adresses de chemin (`path-style`) seulement : le nom du bucket ne change jamais l'hôte vérifié.
 
 ### D1582 — Une personne choisit la destination
 L'export est une action d'une machine vers l'extérieur : une ligne au tableau de D563, mode
-`autonomous` journalisé, car une personne a choisi la destination. Le travailleur ne crée et ne
-change aucune destination. Proposé le 2026-12-28.
+`autonomous`, car une personne a choisi la destination. Le travailleur ne crée et ne change aucune
+destination. Le journal reçoit la création, la suppression, le premier échec et le retour, pas chaque
+envoi : une ligne par envoi serait elle-même exportée au tour suivant, sans fin. Livré le 2026-12-28.
 
 ## 5. Interfaces
 
@@ -244,6 +256,9 @@ Préfixe `/api/v1`. Permissions au registre `pnex-api-contract/src/iam.rs`.
 | `GET /governance/journal?from&to` (CSV) | `governance:write` |
 | `GET /ontology/objects/{id}/export` (JSON) | `governance:write` |
 | `GET /audit/export?from&to&streams` (JSON lines) | `audit:read` |
+| `GET /audit/destinations` | `audit:read` |
+| `POST /audit/destinations` `{connector_id, format?, path?}` | `audit:write` |
+| `DELETE /audit/destinations/{id}` | `audit:delete` |
 | `GET` / `PUT /audit/destinations`, `GET …/status` | `audit:read` / `audit:write` |
 
 - Le MCP expose seulement `governance_markings_list` et `ontology_objects_markings`.
@@ -266,8 +281,9 @@ Préfixe `/api/v1`. Permissions au registre `pnex-api-contract/src/iam.rs`.
 
 ## 7. Reste à faire
 
-- Coder l'envoi de la piste d'audit (D1580–D1582, lot BA-L9 de `business-automation.md`) :
-  destinations, travailleur d'export, ligne de D563, écran des destinations dans `/access`.
+- Prouver l'envoi contre un vrai SIEM (Graylog, OpenSearch) en CI, comme les connecteurs. Les tests
+  envoient des événements construits par le test : O2 manque dans la CI.
+- Un bucket qui n'accepte que les hôtes virtuels (`<bucket>.<hôte>`) n'est pas servi.
 - SAML : OIDC suffit pour le moment, à traiter plus tard (choix de Shan du 2026-12-28). Rauthy fédère
   seulement des fournisseurs OIDC. I4 général et le reste d'I5 : `iam.md` §16.
 - Hors dépôt : `PNEX_PSEUDONYM_KEY` en secret dans le chart `pipelineWorker` de `pnex-deploy`.

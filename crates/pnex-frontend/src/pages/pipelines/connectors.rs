@@ -37,6 +37,11 @@ pub(crate) fn address(c: &Connector) -> String {
             format!("{scheme}://{}:{}", c.host, c.port)
         }
         ConnectorKind::Webhook => t!("pipe-connector-receives").to_string(),
+        ConnectorKind::S3 => {
+            let scheme = if c.tls { "https" } else { "http" };
+            format!("{scheme}://{}:{}/{}", c.host, c.port, c.database)
+        }
+        ConnectorKind::Syslog => format!("syslog://{}:{}", c.host, c.port),
     }
 }
 
