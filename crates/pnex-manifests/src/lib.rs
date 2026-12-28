@@ -920,6 +920,7 @@ fn reader(schema: &str) -> Option<fn(&Value) -> Option<Value>> {
         "PropertyDef" => via::<c::ontology::PropertyDef>,
         "QueryPaging" => via::<c::named_query::QueryPaging>,
         "RestSettings" => via::<c::connectors::RestSettings>,
+        "S3Settings" => via::<c::connectors::S3Settings>,
         "RuleCondition" => via::<c::rules::RuleCondition>,
         "RuleProposal" => via::<c::rules::RuleProposal>,
         "SetShare" => via::<c::ontology::object_set::SetShare>,

@@ -235,6 +235,11 @@ pub const NOT_CONFIG: &[(&str, &[&str])] = &[
     ),
     (
         "identity: enrolled by the machine or the person it names",
-        &["extension_agents_pair", "orgs_create"],
+        &[
+            "extension_agents_pair",
+            "orgs_create",
+            "scim_groups_create",
+            "scim_users_create",
+        ],
     ),
 ];
