@@ -19,7 +19,7 @@ use dioxus_i18n::t;
 pub fn Shell() -> Element {
     match SESSION.cloned() {
         SessionState::Booting => rsx! {
-            div { class: "min-h-screen flex items-center justify-center bg-gray-50",
+            crate::pages::login::Backdrop {
                 Gerbe { size: 44 }
             }
         },

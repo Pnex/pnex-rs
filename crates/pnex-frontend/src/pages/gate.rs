@@ -17,23 +17,25 @@ use crate::state::session::{self, SessionState, SESSION};
 pub fn GateScreen() -> Element {
     match GATE.cloned() {
         GateState::Checking => rsx! {
-            div { class: "min-h-screen flex flex-col items-center justify-center bg-gray-50 space-y-4",
-                Gerbe { size: 44 }
-                p { class: "text-sm text-gray-500", {t!("gate-checking")} }
-                // Server being checked — makes the wait readable.
-                if !crate::api::config::api_base().is_empty() {
-                    p { class: "text-xs text-gray-500", "{crate::api::config::api_base()}" }
-                }
-                // Escape hatch: never leave the user trapped on the spinner.
-                if !cfg!(target_arch = "wasm32") && crate::api::config::locked_server().is_none() {
-                    button {
-                        class: "py-2 px-4 rounded-lg text-sm font-medium text-gray-700 \
+            crate::pages::login::Backdrop {
+                div { class: "flex flex-col items-center space-y-4",
+                    Gerbe { size: 44 }
+                    p { class: "text-sm text-gray-300", {t!("gate-checking")} }
+                    // Server being checked — makes the wait readable.
+                    if !crate::api::config::api_base().is_empty() {
+                        p { class: "text-xs text-gray-400", "{crate::api::config::api_base()}" }
+                    }
+                    // Escape hatch: never leave the user trapped on the spinner.
+                    if !cfg!(target_arch = "wasm32") && crate::api::config::locked_server().is_none() {
+                        button {
+                            class: "py-2 px-4 rounded-lg text-sm font-medium text-gray-700 \
                                 bg-gray-100 hover:bg-gray-200 transition-colors",
-                        onclick: move |_| {
-                            crate::pages::server_url::SERVER_READY.with_mut(|v| *v = false);
-                            crate::state::compat::reset();
-                        },
-                        {t!("gate-change-server")}
+                            onclick: move |_| {
+                                crate::pages::server_url::SERVER_READY.with_mut(|v| *v = false);
+                                crate::state::compat::reset();
+                            },
+                            {t!("gate-change-server")}
+                        }
                     }
                 }
             }
@@ -106,62 +108,56 @@ fn gate_layout(
     #[props(default)] can_sign_out: bool,
 ) -> Element {
     rsx! {
-        div { class: "relative min-h-screen overflow-hidden",
-            div {
-                class: "absolute inset-0",
-                style: "background: linear-gradient(135deg, #040d10 0%, #0b2830 100%)",
-            }
-            div { class: "relative z-10 min-h-screen flex items-center justify-center px-4",
-                div { class: "max-w-md w-full",
-                    div { class: "bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl p-8 space-y-6 text-center",
-                        img {
-                            src: asset!("/assets/logo.png"),
-                            alt: "PNeX",
-                            class: "mx-auto h-14 w-auto",
-                        }
-                        h1 { class: "text-lg font-semibold {accent_class}", {title} }
-                        p { class: "text-sm text-gray-700", {message} }
-                        if let Some(hint) = hint {
-                            p { class: "text-xs text-gray-500", {hint} }
-                        }
-                        div { class: "space-y-2 pt-2",
-                            button {
-                                class: "w-full py-2.5 px-4 rounded-lg text-sm font-semibold text-white \
+        crate::pages::login::Backdrop { still: true,
+            div { class: "max-w-md w-full",
+                div { class: "bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl p-8 space-y-6 text-center",
+                    img {
+                        src: asset!("/assets/logo.png"),
+                        alt: "PNeX",
+                        class: "mx-auto h-14 w-auto",
+                    }
+                    h1 { class: "text-lg font-semibold {accent_class}", {title} }
+                    p { class: "text-sm text-gray-700", {message} }
+                    if let Some(hint) = hint {
+                        p { class: "text-xs text-gray-500", {hint} }
+                    }
+                    div { class: "space-y-2 pt-2",
+                        button {
+                            class: "w-full py-2.5 px-4 rounded-lg text-sm font-semibold text-white \
                                         bg-signal-600 hover:bg-signal-700 transition-colors disabled:opacity-50",
+                            onclick: move |_| {
+                                // Detached on purpose: `check()` flips GATE to Checking,
+                                // which unmounts this layout — a scoped `spawn` would be
+                                // cancelled mid-probe and leave the gate stuck on Checking.
+                                dioxus::core::spawn_forever(async {
+                                    crate::state::compat::check().await;
+                                    if matches!(&*SESSION.peek(), SessionState::BootFailed { .. }) {
+                                        session::boot().await;
+                                    }
+                                });
+                            },
+                            {t!("gate-retry")}
+                        }
+                        if can_sign_out {
+                            button {
+                                class: "w-full py-2.5 px-4 rounded-lg text-sm font-medium text-gray-700 \
+                                            bg-gray-100 hover:bg-gray-200 transition-colors",
+                                onclick: move |_| session::logout(),
+                                {t!("shell-logout")}
+                            }
+                        }
+                        // Web: same-origin, a single server possible —
+                        // changing server makes no sense.
+                        if !cfg!(target_arch = "wasm32") && crate::api::config::locked_server().is_none() {
+                            button {
+                                class: "w-full py-2.5 px-4 rounded-lg text-sm font-medium text-gray-700 \
+                                            bg-gray-100 hover:bg-gray-200 transition-colors",
                                 onclick: move |_| {
-                                    // Detached on purpose: `check()` flips GATE to Checking,
-                                    // which unmounts this layout — a scoped `spawn` would be
-                                    // cancelled mid-probe and leave the gate stuck on Checking.
-                                    dioxus::core::spawn_forever(async {
-                                        crate::state::compat::check().await;
-                                        if matches!(&*SESSION.peek(), SessionState::BootFailed { .. }) {
-                                            session::boot().await;
-                                        }
-                                    });
+                                    crate::pages::server_url::SERVER_READY
+                                        .with_mut(|v| *v = false);
+                                    crate::state::compat::reset();
                                 },
-                                {t!("gate-retry")}
-                            }
-                            if can_sign_out {
-                                button {
-                                    class: "w-full py-2.5 px-4 rounded-lg text-sm font-medium text-gray-700 \
-                                            bg-gray-100 hover:bg-gray-200 transition-colors",
-                                    onclick: move |_| session::logout(),
-                                    {t!("shell-logout")}
-                                }
-                            }
-                            // Web: same-origin, a single server possible —
-                            // changing server makes no sense.
-                            if !cfg!(target_arch = "wasm32") && crate::api::config::locked_server().is_none() {
-                                button {
-                                    class: "w-full py-2.5 px-4 rounded-lg text-sm font-medium text-gray-700 \
-                                            bg-gray-100 hover:bg-gray-200 transition-colors",
-                                    onclick: move |_| {
-                                        crate::pages::server_url::SERVER_READY
-                                            .with_mut(|v| *v = false);
-                                        crate::state::compat::reset();
-                                    },
-                                    {t!("gate-change-server")}
-                                }
+                                {t!("gate-change-server")}
                             }
                         }
                     }
