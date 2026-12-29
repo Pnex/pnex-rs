@@ -142,7 +142,7 @@ OP10 dépend aussi d'OP9, livré.
 | Carte du code | CM1 et CM2 codés : l'historique git et le code dans des Tables. CM3 codé : questions des agents et des flows. CM4 codé : noms partagés entre dépôts (D1360–D1378). | `code-map.md` §7 | CM5 | P2.59 |
 | Exploitation IT et sécurité | PRD proposé (D1001–D1030). L'outpost est codé (P2.58), la topologie ne l'est pas. | `it-operations.md` | Tickets : TK0 → TK5, sans attendre IT0. Topologie : IT0 → IT2, puis deux pistes en parallèle : exploitation et sécurité. IT8 (applications LLM) après Q-IT8 | P2.23, P2.40, P2.42, P2.58 |
 | Surveillance par abonnement | SV1 (règle d'absence, D1394), SV1b (pipeline bloqué notifié), SV3 (démarrage à chaud, D1395), SV2a et SV2c (Kafka, JetStream et webhook, D1392, D1393) SV2b (`table_consumer`, D1241) et SV5 (détection dans un dossier, D1399) codés. Le reste est proposé (D1391–D1401). | `live-monitoring.md` §7 | SV4, qui attend NB2, puis SV5b | P2.61 |
-| Automatisation d'entreprise | BA-L0 à BA-L3, BA-L5 et les étapes 1 et 2 de BA-L4 sont codés. | `business-automation.md` §7 | BA-L4 étape 3, puis BA-L4b et BA-L6 → BA-L10 | P2.62 |
+| Automatisation d'entreprise | BA-L0 à BA-L10 codés, sauf le reste de BA-L4b. SAML attend : OIDC suffit (choix de Shan). | `business-automation.md` §7 | Reste de BA-L4b, essai de BA-L10 avec un vrai modèle | P2.62 |
 | Catalogue de données | DC0 et LG0 codés, le reste est proposé (D1189–D1206, D1221–D1231). | `catalog.md` §7 | DC1 → DC8 | P2.49 |
 | Petits modèles de décision | PRD proposé (D1207–D1219), rien de codé. | `decision-models.md` §7 | DM0 : mesurer avant de coder | P2.50 |
 | Due diligence | PRD proposé (D468–D483), rien de codé. | `due-diligence.md` §7 | DD0 → DD2 | P2.32 |
@@ -150,7 +150,7 @@ OP10 dépend aussi d'OP9, livré.
 | Recherche juridique | PRD proposé (D485–D505), rien de codé. | `legal-research.md` §7 | LR0, puis LR1 → LR5 | P2.33 |
 | Analyse du discours | PRD proposé (DA1–DA10), rien de codé. | `discourse-analysis.md` §7 | Option A d'abord (choix de Shan) | — |
 | App builder | AB0–AB5 codés, en pause depuis le 2026-11-02. | `app-builder.md` §7 | Rien sans l'accord de Shan | P2.34 |
-| Hub de kits | Proposé, gelé jusqu'à OP12. | `hub.md` | P1 → P5 après OP12 | P3 |
+| Hub de kits | P1 à P5 codés (2026-12-29) : CLI, dépôt `Pnex/hub`, page « Kits », taps, signature, « Partager ». | `hub.md` §7 | Clé de signature de `Pnex/hub` (plus tard, choix de Shan), captures du guide | P3 |
 | GPS | Position et dernière position par device codées (D38, `viz.md`). Pas de PRD de l'axe G. | §3 | PRD de l'axe G | P2.2 |
 
 ## 2. Index des entrées
@@ -229,7 +229,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.59 | Carte du code (D1360–D1378) | CM1 à CM4 codés, reste CM5 | `code-map.md` §7 |
 | P2.60 | Média externe (D1380–D1390) | Rien de codé, ordre ME1 → ME5 | `media.md` §3.15 |
 | P2.61 | Surveillance par abonnement (D1391–D1401) | Codé, restent SV4 et SV5b | `live-monitoring.md` |
-| P2.62 | Automatisation d'entreprise (D1411–D1436) | En cours (BA-L4) | `business-automation.md` |
+| P2.62 | Automatisation d'entreprise (D1411–D1436) | Codé, sauf le reste de BA-L4b et SAML | `business-automation.md` |
 | P2.63 | Ontologie complète (D1437–D1452) | En cours (ON5) | `ontology-evolution.md` §12 |
 | P2.64 | Règles de détection Sigma (D1453–D1477) | Codé, validations V1 à V8 à faire | `detection-rules.md` |
 | P2.65 | Fichiers bureautiques (D1540–D1549) | Proposé | `office-files.md` §7 |
@@ -242,7 +242,6 @@ OP10 dépend aussi d'OP9, livré.
 - **Abonnements live pour programmes tiers** : flux SSE des changements proposé (`external-apps.md` §7, #11).
 - **Profils de sécurité V2 à V5** (D148–D152) : V4 (eFuses) après 1 à 2 ans de validation du firmware (#15).
 - **Apache AGE** : projection graphe en lecture, si des parcours profonds sur des millions d'objets l'exigent (D589).
-- **Hub de kits** : dégel à OP12 (#23).
 
 ## 3. Axe G : position GPS
 
@@ -360,7 +359,7 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `discourse-analysis.md` §7 | 5 | — | DA6 |
 | `geo-layers.md` §7 | 5 | — | phases B–E |
 | `labor-market.md` §7 | 4 | — | LM2 |
-| `hub.md` §7 | 4 | — | gelé jusqu'à OP12 |
+| `hub.md` §7 | 3 | — | aucun |
 | `vision.md` §7 | 4 | — | aucun |
 | `firmware.md` §7 | 4 | — | aucun |
 | `edge.md` §7 | 3 | — | M2M (n°13) |

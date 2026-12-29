@@ -422,7 +422,7 @@ Codes d'erreur : `kit-hub-off`, `kit-hub-unreachable`, `kit-none`, `kit-changed`
 | P2 | **Codé** (2026-12-24) : le dépôt `Pnex/hub`, sa CI de contrôle et `pnex kit publish`. Reste : la CI qui prend l'archive d'une release de `pnex` au lieu de compiler la CLI (D1516) |
 | P3 | **Codé** (2026-12-25) : source du hub (D1520), catalogue lu dans le dépôt (D1517), installation et liaison dans l'interface, enregistrement des installations (D1518), page « Kits » (D1519). Reste : les captures du guide |
 | P4 | **Codé** (2026-12-26) : essais de flow (D1534), mises à jour (D1537), `pnex kit test` dans la CI du hub, sur un PNeX jetable. Reste : les captures en CI |
-| P5 | P5a taps par org (D1588) et P5b signature avec badge « Signé » (D1587, D1589) : **codés** (2026-12-29). P5c « Partager » (D1590) : **codé** (2026-12-29). Hors dépôt : la paire de clés de `Pnex/hub`, sa clé privée en secret de sa CI, et la clé publique livrée avec PNeX |
+| P5 | P5a taps par org (D1588) et P5b signature avec badge « Signé » (D1587, D1589) : **codés** (2026-12-29). P5c « Partager » (D1590) : **codé** (2026-12-29). Reste, hors dépôt et plus tard (choix de Shan, 2026-12-29) : la paire de clés de `Pnex/hub`, sa clé privée en secret de sa CI, et la clé publique livrée avec PNeX. Sans elle, aucun kit du hub public ne se montre « Signé » |
 
 Limites de P1 :
 
