@@ -242,4 +242,8 @@ pub const NOT_CONFIG: &[(&str, &[&str])] = &[
             "scim_users_create",
         ],
     ),
+    (
+        "trust: an admin adds each source of kits by hand, a kit never adds one",
+        &["kits_taps_create"],
+    ),
 ];
