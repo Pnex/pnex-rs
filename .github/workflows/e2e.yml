@@ -106,11 +106,13 @@ jobs:
             exit 1
           fi
       - name: Stack logs
-        if: failure()
+        # A test that passes on its second try leaves the suite green.
+        if: always()
         # The server log whole: a test that fails early is far above its last 500 lines.
         run: |
           $COMPOSE logs --tail 500 > e2e-stack.log 2>&1 || true
           $COMPOSE logs --no-color pnex-server > e2e-server.log 2>&1 || true
+          $COMPOSE logs --no-color openobserve | grep -E 'access_log|WARN|ERROR' > e2e-openobserve.log || true
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -120,5 +122,6 @@ jobs:
             e2e/test-results
             e2e-stack.log
             e2e-server.log
+            e2e-openobserve.log
           if-no-files-found: ignore
           retention-days: 14
