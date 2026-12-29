@@ -42,6 +42,7 @@ pub mod fluid_mixtures;
 pub mod functions;
 pub mod gate;
 pub mod hosted_agents;
+pub mod kit_share;
 pub mod kit_taps;
 pub mod kits;
 /// Consented voice profiles (media.md §3.12).

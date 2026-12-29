@@ -191,11 +191,20 @@ fn from_empty_body<T: DeserializeOwned>() -> Result<T, ApiError> {
 /// Authenticated request expecting **bytes** (firmware
 /// download) — same 401 refresh mechanism as `request_opt`.
 pub async fn request_bytes(method: reqwest::Method, path: &str) -> Result<Vec<u8>, ApiError> {
+    request_bytes_with(method, path, None).await
+}
+
+/// [`request_bytes`] with a JSON body (a ZIP built from a request).
+pub async fn request_bytes_with(
+    method: reqwest::Method,
+    path: &str,
+    body: Option<serde_json::Value>,
+) -> Result<Vec<u8>, ApiError> {
     let org = crate::state::org::current();
-    let mut response = send(org, method.clone(), path, None).await?;
+    let mut response = send(org, method.clone(), path, body.clone()).await?;
     if response.status() == reqwest::StatusCode::UNAUTHORIZED && !is_auth_exempt(path) {
         ensure_refresh().await?;
-        response = send(org, method, path, None).await?;
+        response = send(org, method, path, body).await?;
     }
     let status = response.status().as_u16();
     let bytes = response.bytes().await.unwrap_or_default();

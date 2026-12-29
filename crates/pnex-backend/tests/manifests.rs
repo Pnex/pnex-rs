@@ -422,6 +422,30 @@ async fn a_tap_of_the_org_lists_its_kits_with_their_signature() {
         let (code, e) = call(&s, &alice, mine, "/api/v1/kits?tap=nope", None).await;
         assert_eq!((code, e["error"].clone()), (404, json!("kit-tap-none")), "{e}");
 
+        // What the install wrote goes back out as a kit: the channel it does not hold is a slot.
+        let share = "/api/v1/kits/share";
+        let objects = json!([{"kind": "Rule", "name": "Pump silent"}]);
+        let (code, e) = send(&s, &alice, mine, "POST", share, Some(json!({"name": "Bad Name", "objects": objects}))).await;
+        assert_eq!((code, &e["errors"]["fields"]["name"]), (400, &json!("invalid")), "{e}");
+        let (code, e) = send(&s, &alice, mine, "POST", share, Some(json!({"name": "pump-out", "objects": [{"kind": "Nope", "name": "x"}]}))).await;
+        assert_eq!(code, 400, "{e}");
+        let (code, e) = send(&s, &alice, mine, "POST", share, Some(json!({"name": "pump-out", "objects": [{"kind": "Rule", "name": "Nobody"}]}))).await;
+        assert_eq!((code, e["error"].clone()), (404, json!("manifest-none")), "{e}");
+        let res = s
+            .post(share)
+            .json(&json!({"name": "pump-out", "objects": objects}))
+            .add_header("Authorization", format!("Bearer {alice}"))
+            .add_header("X-Org-Id", mine.to_string())
+            .await;
+        assert_eq!(res.status_code().as_u16(), 200, "{}", res.text());
+        let mut zip = zip::ZipArchive::new(std::io::Cursor::new(res.as_bytes().to_vec())).unwrap();
+        let mut names: Vec<String> = zip.file_names().map(|n| n.unwrap().into_owned()).collect();
+        names.sort();
+        assert_eq!(names, ["pump-out/kit.yaml", "pump-out/objects/rule.pump_silent.yaml"]);
+        let mut text = String::new();
+        std::io::Read::read_to_string(&mut zip.by_name("pump-out/kit.yaml").unwrap(), &mut text).unwrap();
+        assert!(text.contains("kind: NotifyChannel"), "{text}");
+
         // The org turns the hub of the platform off for itself, not for others.
         let hub = "/api/v1/kits/taps/hub";
         let (code, _) = send(&s, &bob, mine, "PATCH", hub, Some(json!({"enabled": false}))).await;

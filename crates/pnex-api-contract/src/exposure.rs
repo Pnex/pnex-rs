@@ -1007,6 +1007,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "binary: the request or the answer is not JSON",
         &[
+            "kits_share",
             // A server-sent event stream of one run (D1424).
             "flows_runs_events",
             "analysis_queries_export",

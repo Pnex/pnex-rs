@@ -17,7 +17,7 @@ use crate::components::badges::date_label;
 use crate::components::crud::layout::ListLayout;
 use crate::components::crud::states::ListStates;
 use crate::components::crud::table::{Column, DataTable, RowKey};
-use crate::components::ui::{BTN_PRIMARY, FIELD_HELP, FIELD_LABEL, INPUT, PANEL};
+use crate::components::ui::{BTN_PRIMARY, BTN_SECONDARY_SM, FIELD_HELP, FIELD_LABEL, INPUT, PANEL};
 use crate::state::access::can;
 use crate::state::toasts;
 
@@ -93,6 +93,7 @@ pub fn Kits(name: String, tap: String) -> Element {
             }
         };
     }
+    let mut sharing = use_signal(|| false);
     let current = tap.clone();
     let catalogue = use_resource(use_reactive!(|current| async move {
         let _ = reload();
@@ -188,6 +189,21 @@ pub fn Kits(name: String, tap: String) -> Element {
             div { class: "space-y-8",
                 if crate::state::ai::configured() && can("manifests:apply") {
                     Describe {}
+                }
+                div {
+                    class: "flex items-center justify-between gap-2",
+                    hidden: !can("kits:share"),
+                    p { class: FIELD_HELP, {t!("kits-share-lead")} }
+                    button {
+                        class: BTN_SECONDARY_SM,
+                        r#type: "button",
+                        "data-testid": "kits-share",
+                        onclick: move |_| sharing.set(true),
+                        {t!("kits-share")}
+                    }
+                }
+                if sharing() {
+                    crate::pages::kit_share::Share { on_close: move |_| sharing.set(false) }
                 }
                 if readable.len() > 1 {
                     div { class: "max-w-xs",

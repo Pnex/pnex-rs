@@ -11,8 +11,8 @@ use loco_rs::prelude::*;
 use pnex_core::err_codes;
 use pnex_core::kits::{
     HubSource, HubSourceUpdate, KitChange, KitChangeAction, KitDetail, KitInstall, KitInstallInput,
-    KitNeed, KitObject, KitPack, KitParam, KitSignature, KitSlot, KitSummary, KitTap, KitTapInput,
-    KitTapUpdate, KitUpdate,
+    KitNeed, KitObject, KitPack, KitParam, KitShareInput, KitSignature, KitSlot, KitSummary,
+    KitTap, KitTapInput, KitTapUpdate, KitUpdate,
 };
 use pnex_manifests::kit::semver;
 use pnex_manifests::Shape;
@@ -34,6 +34,7 @@ pub fn routes() -> Routes {
     Routes::new()
         .add(PATH, get(list))
         .add("/api/v1/kits/installs", get(installs))
+        .add("/api/v1/kits/share", post(share))
         .add("/api/v1/kits/taps", get(taps_list).post(taps_create))
         .add(
             "/api/v1/kits/taps/{name}",
@@ -51,6 +52,7 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         one,
         install,
         installs,
+        share,
         taps_list,
         taps_create,
         taps_update,
@@ -871,4 +873,117 @@ async fn taps_delete(
         "kit tap removed"
     );
     Ok(StatusCode::NO_CONTENT.into_response())
+}
+
+/// Objects one share takes at most.
+const SHARE_MAX: usize = 100;
+
+/// The objects of the org as the folder of a kit (D1590): the export of `pnex kit export`,
+/// zipped. Read with the rights of the person; a secret is a vault name, never a value.
+#[utoipa::path(
+    post,
+    path = "/api/v1/kits/share",
+    tag = "kits",
+    operation_id = "kits_share",
+    summary = "Share objects of the org as a kit",
+    description = "Reads each object as `pnex get` does, with the rights of the person, then returns the folder of a kit as a ZIP: `<name>/kit.yaml` with its slots and needs, and `<name>/objects/`. An object the kit does not hold becomes a slot; a secret is named, never given. Writes nothing and opens no merge request: the person copies the folder into a clone of a tap. A person only: an access key or an agent is refused. 400 `name` `field-invalid`, `objects` `required` or `max_items:100`, `objects` `field-invalid` for an unknown kind; 404 `manifest-none` for an object the person cannot read. Permission: kits:share.",
+    request_body = KitShareInput,
+    responses(
+        (status = 200, description = "Zip archive", content_type = "application/zip", body = Vec<u8>),
+        (status = 400, description = "`name` or `objects` invalid", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`, also for a machine", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`manifest-none`", body = crate::openapi::ErrorDetail),
+        (status = 413, description = "`manifest-too-large`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn share(
+    org: OrgContext,
+    axum::Extension(AppRouter(router)): axum::Extension<AppRouter>,
+    headers: HeaderMap,
+    Json(body): Json<KitShareInput>,
+) -> Result<Response> {
+    if org.auth.service.is_some()
+        || !matches!(
+            org.performer,
+            Some(pnex_core::ontology::schema::Performer::Human)
+        )
+    {
+        return Err(crate::auth::access_denied("kits:share"));
+    }
+    let field = |f: &str, code: &str| Ok(crate::controllers::field_error(f, code));
+    let server = pnex_manifests::kit::server_version(&crate::app::app_version())
+        .map_err(|_| Error::InternalServerError)?;
+    let name = body.name.trim().to_string();
+    if pnex_manifests::kit::new(&name, pnex_manifests::kit::range_of(&server)).is_err() {
+        return field("name", err_codes::FIELD_INVALID);
+    }
+    if body.objects.is_empty() {
+        return field("objects", "required");
+    }
+    if body.objects.len() > SHARE_MAX {
+        return field("objects", &format!("max_items:{SHARE_MAX}"));
+    }
+    if body.objects.iter().any(|o| {
+        !pnex_api_contract::kinds::KINDS
+            .iter()
+            .any(|k| k.kind == o.kind)
+    }) {
+        return field("objects", err_codes::FIELD_INVALID);
+    }
+    let wanted: Vec<(String, String)> =
+        body.objects.into_iter().map(|o| (o.kind, o.name)).collect();
+    let folder = name.clone();
+    let read = manifests::with_org(router, Caller::Request(headers), READ, move |o| {
+        let (k, files) =
+            pnex_manifests::kit::export(o, &name, pnex_manifests::kit::range_of(&server), &wanted)?;
+        Ok(zip_kit(&folder, &serde_saphyr::to_string(&k)?, &files)?)
+    });
+    let bytes = match read.await {
+        Ok(b) => b,
+        Err(e) if e.is::<TooLarge>() => {
+            return Err(crate::controllers::coded_error(
+                StatusCode::PAYLOAD_TOO_LARGE,
+                err_codes::MANIFEST_TOO_LARGE,
+                "These objects hold too much to share at once.",
+                None,
+            ))
+        }
+        Err(e) => match e.downcast::<Refused>() {
+            Ok(r) => return Ok((r.status, axum::Json(r.body)).into_response()),
+            Err(e) => {
+                tracing::info!("kit share: {e:#}");
+                return Err(crate::controllers::coded_error(
+                    StatusCode::NOT_FOUND,
+                    err_codes::MANIFEST_NONE,
+                    "An object cannot be read: it does not exist, or a pack or PneX manages it.",
+                    None,
+                ));
+            }
+        },
+    };
+    let disposition = format!("attachment; filename=\"{}.zip\"", body.name.trim());
+    Ok((
+        StatusCode::OK,
+        [
+            ("content-type", "application/zip".to_string()),
+            ("content-disposition", disposition),
+        ],
+        bytes,
+    )
+        .into_response())
+}
+
+/// `<folder>/kit.yaml` and the files of the export, as the CLI writes them.
+fn zip_kit(folder: &str, kit: &str, files: &[(String, String)]) -> anyhow::Result<Vec<u8>> {
+    use std::io::Write as _;
+    let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    let kit_file = (pnex_manifests::kit::FILE.to_string(), kit.to_string());
+    for (path, text) in std::iter::once(&kit_file).chain(files) {
+        zip.start_file(format!("{folder}/{path}"), options)?;
+        zip.write_all(text.as_bytes())?;
+    }
+    Ok(zip.finish()?.into_inner())
 }

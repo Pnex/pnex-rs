@@ -6,7 +6,7 @@ pages: /kits, /admin/status
 nodes:
 err_codes: kit-hub-off, kit-hub-unreachable, kit-none, kit-changed, kit-pnex, kit-pack, kit-bind, kit-signature, kit-tap-none, kit-tap-taken
 tools:
-tags: kit, kits, describe your task, décrivez votre tâche, hub, hub of kits, hub des kits, install a kit, installer un kit, slot, param, catalogue, catalog, sovereign, souverain, air-gap, internal repository, dépôt interne, git, tap, taps, signed, signé, signature, cosign, public key, clé publique
+tags: kit, kits, share as a kit, partager en kit, export, describe your task, décrivez votre tâche, hub, hub of kits, hub des kits, install a kit, installer un kit, slot, param, catalogue, catalog, sovereign, souverain, air-gap, internal repository, dépôt interne, git, tap, taps, signed, signé, signature, cosign, public key, clé publique
 ---
 A kit is a folder of YAML manifests that another organization can install: flows, rules, channels, dashboards and the like, with the objects it needs from you named as slots. The hub of kits is a Git repository. **Knowledge › Kits** lists the kits of the hub and the kits this organization installed.
 
@@ -31,6 +31,10 @@ A tap is a Git repository of kits that this organization reads next to the hub. 
 - for a private repository, a token, kept in the vault of the organization and never shown again;
 - the public key its kits are signed with, if any.
 At most 10 taps. With two taps or more, the **Tap** list above the catalogue chooses where the kits are read. **Turn off** on the `hub` row stops this organization from reading the hub; a hub turned off for the platform stays off. Removing a tap keeps the kits already installed from it.
+
+## Share objects as a kit
+On **Knowledge › Kits**, click **Share as a kit**. Give the name of the kit, then add each object by its kind and its name, as this organization shows it. Click **Download the kit**: PNeX reads these objects with your rights and gives the folder of the kit as a ZIP. A secret is named, never given, and an object the kit does not hold becomes a slot. You need the Member role; an agent or an access key cannot share.
+Then, outside PNeX: unzip it into `kits/<name>` of a clone of the tap, run `pnex kit check`, commit with `git commit -s`, push and open a merge request. PNeX does none of these Git steps.
 
 ## Signed kits
 Each kit of the list shows **Signed** when its files carry a valid signature of the key of its tap. The page of the kit says **Signed**, **Not signed** or **Wrong signature**.

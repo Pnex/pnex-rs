@@ -17423,6 +17423,27 @@
         ],
         "type": "object"
       },
+      "KitShareInput": {
+        "description": "The objects to share as a kit (`POST /api/v1/kits/share`, D1590).",
+        "properties": {
+          "name": {
+            "description": "`metadata.name` of the kit: lowercase letters, digits and `-`.",
+            "type": "string"
+          },
+          "objects": {
+            "description": "Each object by its `kind` and name, as the org shows them.",
+            "items": {
+              "$ref": "#/components/schemas/KitObject"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "objects"
+        ],
+        "type": "object"
+      },
       "KitSignature": {
         "description": "The signature of a kit, checked with the key of its tap (hub.md §3.11, D1589).",
         "enum": [
@@ -88864,6 +88885,106 @@
           "kits"
         ],
         "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/kits/share": {
+      "post": {
+        "description": "Reads each object as `pnex get` does, with the rights of the person, then returns the folder of a kit as a ZIP: `<name>/kit.yaml` with its slots and needs, and `<name>/objects/`. An object the kit does not hold becomes a slot; a secret is named, never given. Writes nothing and opens no merge request: the person copies the folder into a clone of a tap. A person only: an access key or an agent is refused. 400 `name` `field-invalid`, `objects` `required` or `max_items:100`, `objects` `field-invalid` for an unknown kind; 404 `manifest-none` for an object the person cannot read. Permission: kits:share.",
+        "operationId": "kits_share",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitShareInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Zip archive"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`name` or `objects` invalid"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied`, also for a machine · `access-denied` (`args.permission` = `kits:share`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`manifest-none`"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`manifest-too-large`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Share objects of the org as a kit",
+        "tags": [
+          "kits"
+        ]
       }
     },
     "/api/v1/kits/taps": {

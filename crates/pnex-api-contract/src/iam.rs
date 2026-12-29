@@ -212,6 +212,7 @@ pub const PERMISSIONS: &[(&str, Level)] = &[
     // keep it to its referents with a custom role.
     ("maintenance:validate", Level::Member),
     ("kits:install", Level::Member),
+    ("kits:share", Level::Member),
     ("kits:read", Level::Viewer),
     ("kits.taps:delete", Level::Admin),
     ("kits.taps:write", Level::Admin),
@@ -1144,6 +1145,7 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("kits_list", Access::Org("kits:read")),
     ("kits_get", Access::Org("kits:read")),
     ("kits_install", Access::Org("kits:install")),
+    ("kits_share", Access::Org("kits:share")),
     ("kits_installs_list", Access::Org("kits:read")),
     ("kits_taps_list", Access::Org("kits:read")),
     ("kits_taps_create", Access::Org("kits.taps:write")),

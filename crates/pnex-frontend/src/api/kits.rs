@@ -81,3 +81,9 @@ pub async fn set_source(update: &HubSourceUpdate) -> Result<HubSource, ApiError>
     )
     .await
 }
+
+/// `POST /api/v1/kits/share` — the ZIP of the folder of a kit (D1590).
+pub async fn share(input: &pnex_core::kits::KitShareInput) -> Result<Vec<u8>, ApiError> {
+    let body = serde_json::to_value(input).unwrap_or_default();
+    client::request_bytes_with(Method::POST, "/api/v1/kits/share", Some(body)).await
+}
