@@ -138,6 +138,12 @@ fn kit_command() -> Command {
             Command::new("test")
                 .about("Install the kit in a throwaway organisation with its fixtures and spec.test, read every object back, then delete the organisation")
                 .arg(dir())
+                .arg(
+                    Arg::new("keep")
+                        .long("keep")
+                        .action(ArgAction::SetTrue)
+                        .help("Keep the organisation when the test passes, e.g. to take screenshots; prints `Organisation <id> kept`"),
+                )
                 .arg(crate::yes_arg()),
         )
 }
@@ -454,14 +460,19 @@ fn kit_run(args: &ArgMatches, key: bool, default: Option<i64>, send: Send) -> Re
             let id = made["id"]
                 .as_i64()
                 .context("the server gave no organisation id")?;
+            let keep = m.get_flag("keep");
             eprintln!("Organisation {name} ({id}), deleted at the end.");
             let tested = test_in(&contract, &k, &fixtures, &texts, id, &mut *send);
-            let gone = send(
-                Some(id),
-                Method::DELETE,
-                &format!("/api/v1/orgs/{id}"),
-                None,
-            );
+            let gone = if keep && tested.is_ok() {
+                Ok(Value::Null)
+            } else {
+                send(
+                    Some(id),
+                    Method::DELETE,
+                    &format!("/api/v1/orgs/{id}"),
+                    None,
+                )
+            };
             if let Err(e) = &gone {
                 eprintln!("Organisation {name} ({id}) is still there, delete it by hand: {e:#}");
             }
@@ -471,6 +482,9 @@ fn kit_run(args: &ArgMatches, key: bool, default: Option<i64>, send: Send) -> Re
                 "{} {}: {n} object(s) installed and read back as written.",
                 k.metadata.name, k.spec.version
             );
+            if keep {
+                println!("Organisation {id} kept: {name}.");
+            }
             Ok(())
         }
         _ => {
@@ -838,11 +852,25 @@ mod tests {
             format!("{e:#}").contains("the fake server refuses"),
             "{e:#}"
         );
-        let calls = calls.borrow().clone();
         assert_eq!(
-            calls.last().unwrap(),
+            calls.borrow().last().unwrap(),
             "Some(9) DELETE /api/v1/orgs/9",
-            "{calls:#?}"
+            "{:#?}",
+            calls.borrow()
+        );
+        // --keep keeps only the organisation of a passing test.
+        calls.borrow_mut().clear();
+        let kept = kit_command().get_matches_from([
+            "kit",
+            "test",
+            "--yes",
+            "--keep",
+            dir.to_str().unwrap(),
+        ]);
+        assert!(kit_run(&kept, false, None, &mut fake).is_err());
+        assert_eq!(
+            calls.borrow().last().unwrap(),
+            "Some(9) DELETE /api/v1/orgs/9"
         );
         assert!(kit_run(&test, true, None, &mut fake)
             .unwrap_err()

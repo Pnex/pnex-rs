@@ -389,10 +389,15 @@ jobs:
   release:
     name: publish release assets
     needs: [linux, windows, windows-smoke, android, cli, recorder]
+    # On nightly, a build that never got a runner (cancelled) no longer holds back the
+    # others, and its file stays that of an older build. A failed build still does, and
+    # a tag ships every platform or nothing.
     if: >-
-      github.event_name == 'push' ||
-      (github.event_name == 'workflow_run' &&
-       github.event.workflow_run.head_branch == 'main')
+      !cancelled() && !contains(needs.*.result, 'failure') &&
+      (!startsWith(github.ref, 'refs/tags/v') || !contains(needs.*.result, 'cancelled')) &&
+      (github.event_name == 'push' ||
+       (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.head_branch == 'main'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -433,7 +438,7 @@ jobs:
         if: "!startsWith(github.ref, 'refs/tags/v')"
         run: |
           title="Nightly (main ${SHA::7})"
-          notes="Latest green \`main\` build (${SHA}). Desktop apps for Linux x86_64 / aarch64 and Windows x86_64, Android APK (arm64, debug-signed), pnex admin CLI (Linux, Windows, macOS), PNeX recorder (Linux, Windows x86_64). Not a stable release."
+          notes="Latest green \`main\` build (${SHA}). Desktop apps for Linux x86_64 / aarch64 and Windows x86_64, Android APK (arm64, debug-signed), pnex admin CLI (Linux, Windows, macOS), PNeX recorder (Linux, Windows x86_64). Not a stable release.${{ contains(needs.*.result, 'cancelled') && ' Some builds did not run this time: their files come from an older build.' || '' }}"
           # Updated in place, never deleted and recreated: recreating the tag
           # right after deleting it was refused by GitHub (403) and left no
           # nightly at all until the next green main. Asset names are stable,

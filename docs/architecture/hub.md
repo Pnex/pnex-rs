@@ -10,7 +10,7 @@
 
 Le hub permet de partager un kit : un lot d'objets PNeX prêts à l'emploi (flow, règle, tableau de bord, processus…). Un kit est un dossier de manifestes YAML, ceux de `pnex apply`, avec un fichier `kit.yaml` (D1514). Une personne exporte un kit depuis son org et l'installe dans une autre org. Le hub n'a pas de backend : un dépôt Git, une CI et un index statique suffisent.
 
-**État du code** : `crates/pnex-manifests/src/kit.rs` lit, contrôle, exporte et installe un kit. La CLI porte `pnex kit new`, `export`, `check`, `test`, `publish`, `install` et `digest`. Le dépôt public `Pnex/hub` existe. Sa CI contrôle la signature DCO de chaque commit et contrôle chaque kit. Ensuite, elle lance `pnex kit test` sur chaque kit, dans un PNeX jetable : la pile de pnex-rust démarre depuis ses images publiées, et la CI se connecte comme sa personne d'amorçage. La page « Kits » lit le catalogue du hub et des taps de l'org, montre l'état de la signature, installe un kit et enregistre l'installation. Le bouton « Partager en kit » rend le dossier d'un kit en ZIP.
+**État du code** : `crates/pnex-manifests/src/kit.rs` lit, contrôle, exporte et installe un kit. La CLI porte `pnex kit new`, `export`, `check`, `test`, `publish`, `install` et `digest`. Le dépôt public `Pnex/hub` existe. Sa CI contrôle la signature DCO de chaque commit et contrôle chaque kit. Ensuite, elle lance `pnex kit test` sur chaque kit, dans un PNeX jetable : la pile de pnex-rust démarre depuis ses images publiées, et la CI se connecte comme sa personne d'amorçage. La CI prend la CLI dans la pré-release `nightly` de pnex-rust. Puis elle fait une capture de la page du kit et de chaque tableau de bord du kit, dans l'artefact `screenshots` du run. La page « Kits » lit le catalogue du hub et des taps de l'org, montre l'état de la signature, installe un kit et enregistre l'installation. Le bouton « Partager en kit » rend le dossier d'un kit en ZIP.
 
 Hors périmètre de la v1 : notation et commentaires, lien vivant avec la source (un kit installé est une copie), télémétrie et médias lourds, fichiers KiCad. Les kits payants sont admis au lot OP12 (D562).
 
@@ -217,6 +217,7 @@ sequenceDiagram
 - Une fixture suit les règles du contrôle (§3.3) : pas d'org, pas de secret, pas d'id ni d'adresse. Elle ne prend ni slot ni paramètre.
 - Le contrôle et le rendu se font avant la création de l'org. Un kit mal formé ne crée donc rien.
 - L'org est supprimée même si l'essai échoue. Si la suppression échoue, la CLI donne le nom et l'id de l'org à supprimer à la main.
+- Avec `--keep`, l'org d'un essai réussi reste, et la CLI écrit `Organisation <id> kept`. Un essai qui échoue supprime toujours son org.
 - Seule une personne connectée lance l'essai : une clé d'accès ne crée pas d'org. La personne devient propriétaire de l'org jetable.
 - Rien n'est déployé. Une écriture marquée dangereuse demande `--yes`, comme `pnex apply`.
 - `spec.test.flows` donne les flows du kit à essayer (D1534). Chaque entrée nomme le flow, l'id de son nœud de déclencheur d'ontologie et l'objet qui le lance.
@@ -419,9 +420,9 @@ Codes d'erreur : `kit-hub-off`, `kit-hub-unreachable`, `kit-none`, `kit-changed`
 | Phase | Contenu |
 |---|---|
 | P1 | **Codé** (2026-12-25) : format, squelette, export, contrôle, essai dans une org jetable (D1525), installation par la CLI |
-| P2 | **Codé** (2026-12-24) : le dépôt `Pnex/hub`, sa CI de contrôle et `pnex kit publish`. Reste : la CI qui prend l'archive d'une release de `pnex` au lieu de compiler la CLI (D1516) |
+| P2 | **Codé** (2026-12-24) : le dépôt `Pnex/hub`, sa CI de contrôle et `pnex kit publish`. La CI prend la CLI dans la pré-release `nightly` (2026-12-29). Reste : prendre une release versionnée, quand une release porte `pnex kit` (D1516) |
 | P3 | **Codé** (2026-12-25) : source du hub (D1520), catalogue lu dans le dépôt (D1517), installation et liaison dans l'interface, enregistrement des installations (D1518), page « Kits » (D1519). Reste : les captures du guide |
-| P4 | **Codé** (2026-12-26) : essais de flow (D1534), mises à jour (D1537), `pnex kit test` dans la CI du hub, sur un PNeX jetable. Reste : les captures en CI |
+| P4 | **Codé** (2026-12-26) : essais de flow (D1534), mises à jour (D1537), `pnex kit test` dans la CI du hub, sur un PNeX jetable. Captures en CI dans l'artefact `screenshots` (2026-12-29). Reste : poster les captures en commentaire de la demande de fusion |
 | P5 | P5a taps par org (D1588) et P5b signature avec badge « Signé » (D1587, D1589) : **codés** (2026-12-29). P5c « Partager » (D1590) : **codé** (2026-12-29). Reste, hors dépôt et plus tard (choix de Shan, 2026-12-29) : la paire de clés de `Pnex/hub`, sa clé privée en secret de sa CI, et la clé publique livrée avec PNeX. Sans elle, aucun kit du hub public ne se montre « Signé » |
 
 Limites de P1 :
