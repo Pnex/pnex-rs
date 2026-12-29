@@ -281,6 +281,12 @@ async fn scripts_run_with_the_callers_rights() {
             "return (await pnex.call('user_info_get')).orgs[0].id").await;
         let org: i64 = org.parse().unwrap();
 
+        // The example that every client reads runs as written.
+        let example = tools[1]["description"].as_str().unwrap().split('`').nth(1).unwrap();
+        assert!(example.contains("pnex.call"), "{example}");
+        let (out, report) = execute(&server, &env.alice, Some(org), example).await;
+        assert_eq!(out, "[]", "{report}");
+
         // Writes and reads chain in one script; the trace counts them.
         let widget = json!({"name": "Gauge", "kind": "gauge", "config": widget_config()});
         let (out, report) = execute(&server, &env.alice, Some(org), &format!(

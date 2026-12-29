@@ -233,7 +233,7 @@ const ORG_ARGUMENT: &str =
     "Id of the organisation; needed only if you are in several and the connection names none";
 
 const EXECUTE: &str = "\
-Runs a JavaScript script that calls the PneX API with your own account and rights. The script is the body of an async function: `const page = await pnex.call(\"ontology_query\", { body: { type_key: \"case\", limit: 200 } }); console.log(page.results.length)`. Find the operations and their arguments with `search` first.
+Runs a JavaScript script that calls the PneX API with your own account and rights. The script is the body of an async function: `const page = await pnex.call(\"ontology_query\", { body: { type_key: \"case\", limit: 200 } }); console.log(page.rows.map((r) => r.object.title))`. Find the operations and their arguments with `search` first.
 You see only what the script prints with `console.log` or returns: filter and count in the script, print little. Chain and loop in one script rather than in many.
 A refused call throws an error with `code`, `status`, `description` and `args`. An update needs the version you read: `version` in `body.expected_version`, or `revision` in `expected_revision`, as its signature says.
 Once a script has read content from outside (mail, web page, document, transcript, answer of a flow), its writes are not done: each becomes a proposal a person decides, and the call answers `{ held: true, proposal }` with no `id`.

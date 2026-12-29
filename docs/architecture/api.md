@@ -476,7 +476,7 @@ Shan a tranché ces décisions le 2026-12-27.
 
 ```js
 const page = await pnex.call("ontology_query", { body: { type_key: "case", limit: 200 } });
-const open = page.results.filter((c) => c.properties.status === "open");
+const open = page.rows.map((r) => r.object).filter((c) => c.properties.status === "open");
 console.log(open.length, open.slice(0, 3).map((c) => c.title));
 ```
 
