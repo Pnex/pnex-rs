@@ -445,6 +445,16 @@ async fn a_tap_of_the_org_lists_its_kits_with_their_signature() {
         let mut text = String::new();
         std::io::Read::read_to_string(&mut zip.by_name("pump-out/kit.yaml").unwrap(), &mut text).unwrap();
         assert!(text.contains("kind: NotifyChannel"), "{text}");
+        // A key that holds kits:share is still no person: what leaves the org is chosen by one.
+        let (_, sa) = send(&s, &alice, mine, "POST", "/api/v1/iam/service-accounts", Some(json!({"name": "sharer"}))).await;
+        let sa_id = sa["id"].as_str().unwrap().to_string();
+        let expires = (chrono::Utc::now() + chrono::Duration::days(30)).to_rfc3339();
+        let (_, key) = send(&s, &alice, mine, "POST", &format!("/api/v1/iam/service-accounts/{sa_id}/keys"), Some(json!({"expires_at": expires}))).await;
+        let (code, _) = send(&s, &alice, mine, "POST", "/api/v1/iam/assignments", Some(json!({"service_account_id": sa_id, "managed_role": "member"}))).await;
+        assert_eq!(code, 201);
+        let secret = key["secret"].as_str().unwrap().to_string();
+        let (code, e) = send(&s, &secret, mine, "POST", share, Some(json!({"name": "pump-out", "objects": objects}))).await;
+        assert_eq!((code, e["error"].clone()), (403, json!("access-denied")), "{e}");
 
         // The org turns the hub of the platform off for itself, not for others.
         let hub = "/api/v1/kits/taps/hub";
