@@ -257,13 +257,15 @@ struct Plan {
     launcher: Option<i64>,
     /// The only ontology types the run reads, from the flow node that started it (D1419).
     scope_types: Option<Vec<String>>,
+    /// The only actions the run may ask for, from the same node (D1419).
+    scope_actions: Option<Vec<String>>,
 }
 
 async fn plan_of(db: &DatabaseConnection, c: Claimed) -> Result<Option<Plan>, DbErr> {
     let Some(r) = db
         .query_one_raw(stmt(
             "SELECT a.id, a.agent_id, a.provider_id, a.inputs, g.name, g.role, v.spec, s.user_id, \
-                    a.flow_run_id, a.acts_for, a.scope_types, a.created_by \
+                    a.flow_run_id, a.acts_for, a.scope_types, a.scope_actions, a.created_by \
              FROM agent_runs a \
              JOIN agents g ON g.id = a.agent_id AND g.org_id = a.org_id \
              JOIN agent_versions v ON v.agent_id = a.agent_id AND v.number = a.agent_version \
@@ -294,6 +296,7 @@ async fn plan_of(db: &DatabaseConnection, c: Claimed) -> Result<Option<Plan>, Db
         acts_for: r.try_get("", "acts_for")?,
         launcher: r.try_get("", "created_by")?,
         scope_types: r.try_get("", "scope_types")?,
+        scope_actions: r.try_get("", "scope_actions")?,
     }))
 }
 
@@ -479,6 +482,7 @@ async fn play(ctx: &AppContext, c: Claimed, journal: &mut Journal) -> Result<End
         provider_id: plan.provider_id,
         agent_name: plan.agent_name.clone(),
         tools,
+        actions: plan.scope_actions.clone(),
         gate: plan.spec.gate.clone(),
         validator: plan
             .spec
@@ -568,6 +572,8 @@ struct AgentPolicy<'a> {
     validator: Option<Uuid>,
     max_steps: usize,
     guard: LoopGuard,
+    /// The actions the run may ask for; `None`: no scope (D1419).
+    actions: Option<Vec<String>>,
     journal: &'a mut Journal,
     /// A detection rule found something (D1477).
     doubted: bool,
@@ -724,6 +730,21 @@ impl LoopPolicy for AgentPolicy<'_> {
             return Err(Stop::Looping);
         }
         Ok(())
+    }
+
+    fn refuses(&mut self, name: &str, arguments: &Value) -> Option<String> {
+        let keep = self.actions.as_ref()?;
+        let action = arguments["action"].as_str().unwrap_or_default();
+        if name != "ask_action" || keep.iter().any(|k| k == action) {
+            return None;
+        }
+        self.journal.push(format!(
+            "refused: action {action} is out of the scope of this run"
+        ));
+        Some(format!(
+            "the action {action} is out of the scope of this run: only {} may be asked",
+            keep.join(", ")
+        ))
     }
 
     fn proposes_writes(&self) -> bool {

@@ -1181,7 +1181,7 @@ async fn a_run_holds_what_the_agent_and_who_it_answers_hold() {
                     agent_id,
                     &start,
                     flow_run,
-                    Vec::new(),
+                    Default::default(),
                 )
                 .await
                 .unwrap();
@@ -1345,7 +1345,7 @@ async fn a_run_reads_only_the_types_of_its_scope() {
             id,
             &start,
             None,
-            vec!["site".into()],
+            (vec!["site".into()], Vec::new()),
         )
         .await
         .unwrap();
@@ -1371,6 +1371,130 @@ async fn a_run_reads_only_the_types_of_its_scope() {
             "{}",
             last(2)
         );
+    })
+    .await;
+}
+
+#[tokio::test]
+#[serial]
+async fn a_run_asks_only_for_the_actions_of_its_scope() {
+    with_db(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let a = env.alice.as_str();
+        let def = json!({ "key": "test_order", "name": "Order",
+            "properties": [{ "key": "status", "kind": "enum", "values": ["open", "closed"] }],
+            "actions": [
+                { "key": "close", "name": "Close", "writes": [{ "set": { "status": "closed" } }] },
+                { "key": "reopen", "name": "Reopen", "writes": [{ "set": { "status": "open" } }] }
+            ] });
+        let (s, t) = call(
+            &server,
+            a,
+            org,
+            "POST",
+            "/api/v1/ontology/types",
+            Some(json!({ "def": def })),
+        )
+        .await;
+        assert_eq!(s, 201, "{t}");
+        let (s, o) = call(
+            &server,
+            a,
+            org,
+            "POST",
+            "/api/v1/ontology/objects",
+            Some(json!({ "type_key": "test_order", "title": "Order 7",
+                         "properties": { "status": "open" } })),
+        )
+        .await;
+        assert_eq!(s, 201, "{o}");
+        let order = o["id"].clone();
+        let replies = vec![
+            tool(
+                "t1",
+                "ask_action",
+                json!({ "object_id": order, "action": "reopen" }),
+            ),
+            tool(
+                "t2",
+                "ask_action",
+                json!({ "object_id": order, "action": "close" }),
+            ),
+        ];
+        let (model, seen) = recording_model(replies).await;
+        let (s, p) = call(
+            &server,
+            a,
+            org,
+            "POST",
+            "/api/v1/ai/providers",
+            Some(json!({
+            "name": "agents", "kind": "anthropic", "base_url": model, "model": "m",
+            "api_key": { "value": "sk-test-key-value" }, "usages": ["agent"] })),
+        )
+        .await;
+        assert_eq!(s, 201, "{p}");
+        let spec = json!({ "level": "internal", "timeout_secs": 120, "llm_calls_max": 5,
+                           "tools": ["ask_action"], "max_steps": 4 });
+        let (s, ag) = agent(&server, a, org, "orders", "member", spec).await;
+        assert_eq!(s, 201, "{ag}");
+        let alice = sql_i64(
+            &ctx.db,
+            "SELECT id FROM users WHERE email = 'alice@example.com'",
+        )
+        .await;
+        let artifacts = pnex_backend::services::fabric_settings::artifacts(&ctx).await;
+        let id = Uuid::parse_str(ag["id"].as_str().unwrap()).unwrap();
+        let run = pnex_backend::services::agents::start_run(
+            &ctx.db,
+            artifacts,
+            org,
+            alice,
+            id,
+            &pnex_core::agents::AgentRunStart::default(),
+            None,
+            (Vec::new(), vec!["close".into()]),
+        )
+        .await
+        .unwrap();
+        let job = Uuid::parse_str(&run.job_id).unwrap();
+        let claimed = internal_agents::claim(&ctx.db, Some(job))
+            .await
+            .unwrap()
+            .unwrap();
+        internal_agents::run_job(&ctx, claimed).await;
+
+        let seen = seen.lock().unwrap();
+        let last = |i: usize| {
+            seen[i]["messages"]
+                .as_array()
+                .unwrap()
+                .last()
+                .unwrap()
+                .to_string()
+        };
+        assert!(last(1).contains("out of the scope"), "{}", last(1));
+        assert!(last(2).contains("proposal_id"), "{}", last(2));
+        let asked = sql_i64(
+            &ctx.db,
+            &format!(
+                "SELECT count(*) AS id FROM proposals WHERE org_id = {org} AND kind = 'action_run'"
+            ),
+        )
+        .await;
+        assert_eq!(asked, 1, "only the action of the scope waits for a person");
+        // Nothing ran: the order is still open.
+        let (s, o) = call(
+            &server,
+            a,
+            org,
+            "GET",
+            &format!("/api/v1/ontology/objects/{}", order.as_str().unwrap()),
+            None,
+        )
+        .await;
+        assert_eq!(s, 200, "{o}");
+        assert_eq!(o["properties"]["status"], "open", "{o}");
     })
     .await;
 }

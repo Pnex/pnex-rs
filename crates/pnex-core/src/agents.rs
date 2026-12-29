@@ -259,6 +259,8 @@ pub const EXPOSED_TOOLS: &[&str] = &[
     "query_ontology",
     "aggregate_objects",
     "get_object",
+    // Files a proposal that a person accepts with their own rights (D1438).
+    "ask_action",
 ];
 
 /// `(field, token)` of the first problem of a record.

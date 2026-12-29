@@ -82,6 +82,11 @@ pub(crate) trait LoopPolicy {
     fn usage_source(&self) -> super::usage::Source;
     /// Before each tool call (`loop_guard`).
     fn before_tool(&mut self, name: &str, arguments: &serde_json::Value) -> Result<(), Self::Stop>;
+    /// A call out of the scope of the run (business-automation.md D1419): refused and
+    /// traced, the loop goes on.
+    fn refuses(&mut self, _name: &str, _arguments: &serde_json::Value) -> Option<String> {
+        None
+    }
     /// Every write becomes a proposal (agents); else a write is held only once the loop
     /// read untrusted content (chat, SEC-71).
     fn proposes_writes(&self) -> bool;
@@ -301,12 +306,16 @@ pub(crate) async fn run_loop<P: LoopPolicy>(
             policy
                 .before_tool(&call.name, &call.arguments)
                 .map_err(LoopEnd::Stop)?;
-            if !policy.allows(&call.name) {
-                let refused: Result<ToolOutcome, ToolError> = Err(format!(
+            let out_of_scope = policy.refuses(&call.name, &call.arguments);
+            if !policy.allows(&call.name) || out_of_scope.is_some() {
+                let refused: Result<ToolOutcome, ToolError> = Err(out_of_scope
+                    .unwrap_or_else(|| {
+                        format!(
                     "unknown tool: {} — only the tools listed in this conversation are available",
                     call.name
                 )
-                .into());
+                    })
+                    .into());
                 let (entry, content) = traced(&call.name, &call.arguments, refused);
                 policy.after_tool(&entry).await;
                 trace.push(entry);

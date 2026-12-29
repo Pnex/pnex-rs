@@ -571,6 +571,41 @@ pub async fn propose_action(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOut
     }))
 }
 
+/// Files the whole action as one proposal, as `POST …/actions/{key}/ask` does
+/// (ontology-evolution.md D1438): nothing runs until a person accepts it with their own
+/// rights. An object the reader may not see is not found (business-automation.md D1419).
+pub async fn ask_action(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOutcome, ToolError> {
+    let a = actor(deps)?;
+    let id = uuid_arg(args, "object_id")?;
+    let key = args
+        .get("action")
+        .and_then(Value::as_str)
+        .ok_or_else(|| ToolError::from("action is required"))?;
+    let params = args
+        .get("params")
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
+    let mask = redaction(deps)
+        .await?
+        .for_response(deps.db, deps.org_id, &json!([id.to_string()]))
+        .await
+        .map_err(|e| ToolError::from(e.to_string()))?;
+    if mask.hides_object(&id.to_string()) {
+        return Err(onto_error(OntologyError::NotFound));
+    }
+    let asked = onto::actions::ask(deps.db, deps.org_id, &a, id, key, &params)
+        .await
+        .map_err(onto_error)?;
+    outcome(json!({
+        "object_id": id,
+        "action": key,
+        "proposal_id": asked.invocation_id,
+        "executed": false,
+        "next": "NOT RUN: a person decides in To validate, with their own rights, within 7 days. Do not ask again.",
+    }))
+}
+
 /// Writes the COMPLETE property document on top of `expected_version`.
 pub async fn update_object(deps: &ToolDeps<'_>, args: &Value) -> Result<ToolOutcome, ToolError> {
     let a = actor(deps)?;
@@ -916,6 +951,21 @@ pub(super) fn tools() -> Vec<ToolDef> {
                 "ai-trace-action-proposed",
                 json!({"action": a, "title": t}),
                 format!("proposed \"{a}\" on \"{t}\""),
+            )
+        },
+        },
+        ToolDef {
+            spec: ToolSpec {
+                name: "ask_action",
+                description: "Asks for an action declared on the object's type (actions in describe_ontology), with its parameters: one request in To validate, that a person accepts with their own rights. Nothing runs before. Use it when the task needs the action done; the answer gives the proposal_id. The same request asked twice gives the same proposal. Never claim the action was done.",
+                input_schema: serde_json::from_str(r#"{"type":"object","properties":{"object_id":{"type":"string"},"action":{"type":"string"},"params":{"type":"object"}},"required":["object_id","action"]}"#).expect("static schema"),
+            },
+            summary: |v| {
+            let a = shown(&v["action"]);
+            trace(
+                "ai-trace-action-asked",
+                json!({"action": a}),
+                format!("asked for \"{a}\""),
             )
         },
         },

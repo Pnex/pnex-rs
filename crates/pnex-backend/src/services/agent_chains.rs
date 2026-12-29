@@ -502,7 +502,7 @@ pub async fn run_node(
         agent,
         &start,
         flow_run,
-        config.types.clone(),
+        (config.types.clone(), config.actions.clone()),
     )
     .await;
     let (code, args) = match started {

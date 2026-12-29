@@ -1854,6 +1854,7 @@ pub const TOOLS: &[(&str, Option<&str>)] = &[
     ("open_page", Some("docs:read")),
     ("preview_notification_template", Some("notify:read")),
     ("propose_action", Some("ontology:write")),
+    ("ask_action", Some("ontology.actions:ask")),
     ("propose_occurrence_change", Some("ontology:write")),
     ("list_site_recipes", Some("pipelines:read")),
     ("get_site_recipe", Some("pipelines:read")),

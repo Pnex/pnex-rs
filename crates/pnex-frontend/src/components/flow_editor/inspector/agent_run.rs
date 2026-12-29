@@ -70,6 +70,8 @@ pub(super) fn AgentRunForm(
     let mut limits = use_signal(|| initial.limits);
     // D1419: the only ontology types the run reads; none = every type.
     let mut scope = use_signal(|| initial.types.clone());
+    // The only actions the run may ask for; none = every action its rights allow.
+    let mut actions = use_signal(|| initial.actions.clone());
     let onto_types = use_resource(|| async { api::ontology::types().await.unwrap_or_default() });
     let mut save = move || {
         let next = AgentRunNodeConfig {
@@ -81,6 +83,7 @@ pub(super) fn AgentRunForm(
             ticket_from: ticket(),
             limits: limits(),
             types: scope(),
+            actions: actions(),
             ..Default::default()
         };
         patch_selected(&mut cx, move |node: &mut FlowNode| {
@@ -161,10 +164,17 @@ pub(super) fn AgentRunForm(
         }
     };
     let current = limits();
-    let type_list: Vec<(String, String)> = onto_types
-        .read()
-        .clone()
-        .unwrap_or_default()
+    let all_types = onto_types.read().clone().unwrap_or_default();
+    let mut action_list: Vec<(String, String)> = Vec::new();
+    for t in &all_types {
+        for a in &t.def.actions {
+            if !action_list.iter().any(|(k, _)| *k == a.key) {
+                let type_name = crate::components::ontology::type_label(&t.def);
+                action_list.push((a.key.clone(), format!("{type_name} · {}", a.name)));
+            }
+        }
+    }
+    let type_list: Vec<(String, String)> = all_types
         .iter()
         .map(|t| {
             (
@@ -315,6 +325,38 @@ pub(super) fn AgentRunForm(
                                     },
                                 }
                                 "{label}"
+                            }
+                        }
+                    }
+                }
+                if !action_list.is_empty() {
+                    fieldset { "data-testid": "agent-run-actions",
+                        legend { class: FIELD_LABEL, {t!("flows-agent-run-actions")} }
+                        p { class: "text-xs text-gray-500", {t!("flows-agent-run-actions-help")} }
+                        div { class: "max-h-40 overflow-y-auto space-y-1",
+                            for (key, label) in action_list {
+                                label {
+                                    key: "{key}",
+                                    class: "flex items-center gap-2 text-sm text-gray-700",
+                                    input {
+                                        r#type: "checkbox",
+                                        disabled: !can_write,
+                                        checked: actions.read().contains(&key),
+                                        onchange: {
+                                            let key = key.clone();
+                                            move |e: Event<FormData>| {
+                                                let mut next = actions();
+                                                next.retain(|k| *k != key);
+                                                if e.checked() {
+                                                    next.push(key.clone());
+                                                }
+                                                actions.set(next);
+                                                save();
+                                            }
+                                        },
+                                    }
+                                    "{label}"
+                                }
                             }
                         }
                     }

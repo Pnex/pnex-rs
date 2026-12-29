@@ -484,11 +484,11 @@ pub async fn start_run(
     id: Uuid,
     start: &AgentRunStart,
     flow_run: Option<(Uuid, i64)>,
-    types: Vec<String>,
+    scope: (Vec<String>, Vec<String>),
 ) -> Result<pnex_core::agent_runs::AgentRun, AgentError> {
     let agent = get(db, org_id, id).await?;
     start_agent(
-        db, artifacts, org_id, caller_id, agent, start, flow_run, types,
+        db, artifacts, org_id, caller_id, agent, start, flow_run, scope,
     )
     .await
 }
@@ -651,7 +651,7 @@ pub async fn start_validation(
         agent,
         &start,
         None,
-        Vec::new(),
+        Default::default(),
     )
     .await
 }
@@ -664,7 +664,7 @@ async fn start_agent(
     agent: Agent,
     start: &AgentRunStart,
     flow_run: Option<(Uuid, i64)>,
-    types: Vec<String>,
+    (types, actions): (Vec<String>, Vec<String>),
 ) -> Result<pnex_core::agent_runs::AgentRun, AgentError> {
     let id = Uuid::parse_str(&agent.id).map_err(|e| DbErr::Custom(e.to_string()))?;
     if crate::services::provenance::needs_review(db, "agent", &agent.id, i64::from(agent.version))
@@ -699,6 +699,7 @@ async fn start_agent(
         prompts: start.prompts.clone(),
         flow_run,
         types,
+        actions,
     };
     match agent.spec.level {
         AgentLevel::Hosted => {

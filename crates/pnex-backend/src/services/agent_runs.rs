@@ -90,6 +90,8 @@ pub struct RunOrigin {
     pub flow_run: Option<(Uuid, i64)>,
     /// The only ontology types an internal run reads; empty = no scope (D1419).
     pub types: Vec<String>,
+    /// The only actions an internal run may ask for; empty = no scope (D1419).
+    pub actions: Vec<String>,
 }
 
 fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
@@ -363,8 +365,9 @@ pub async fn create_internal(
     txn.execute_raw(stmt(
         "INSERT INTO agent_runs \
            (id, org_id, job_id, llm_calls_max, created_by, inputs, outputs, agent_id, \
-            agent_version, provider_id, chain_id, prompts, flow_run_id, acts_for, scope_types) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)",
+            agent_version, provider_id, chain_id, prompts, flow_run_id, acts_for, scope_types, \
+            scope_actions) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)",
         vec![
             id.into(),
             org_id.into(),
@@ -381,6 +384,9 @@ pub async fn create_internal(
             origin.flow_run.map(|f| f.0).into(),
             origin.flow_run.map(|f| f.1).into(),
             Some(origin.types.clone()).filter(|t| !t.is_empty()).into(),
+            Some(origin.actions.clone())
+                .filter(|t| !t.is_empty())
+                .into(),
         ],
     ))
     .await?;

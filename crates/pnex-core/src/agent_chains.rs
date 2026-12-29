@@ -254,6 +254,10 @@ pub struct AgentRunNodeConfig {
     /// (business-automation.md D1419).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub types: Vec<String>,
+    /// The only action keys the run may ask for; empty = every action its rights allow
+    /// (business-automation.md D1419).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub actions: Vec<String>,
 }
 
 /// Most types in the scope of one `agent_run` node.
@@ -304,6 +308,14 @@ impl AgentRunNodeConfig {
                 .all(|t| crate::ontology::schema::valid_key(t))
         {
             return bad("agent_run_invalid", "at most 50 type keys in the scope");
+        }
+        if self.actions.len() > SCOPE_TYPES_MAX
+            || !self
+                .actions
+                .iter()
+                .all(|t| crate::ontology::schema::valid_key(t))
+        {
+            return bad("agent_run_invalid", "at most 50 action keys in the scope");
         }
         if self.texts.keys().any(|name| self.inputs.contains_key(name)) {
             return bad(
@@ -524,6 +536,11 @@ mod tests {
         cfg.types.push("Bad Key".into());
         assert_eq!(cfg.check().unwrap().0, "agent_run_invalid");
         cfg.types.clear();
+        cfg.actions = vec!["start_maintenance".into()];
+        assert!(cfg.check_deployable().is_none());
+        cfg.actions.push("Bad Key".into());
+        assert_eq!(cfg.check().unwrap().0, "agent_run_invalid");
+        cfg.actions.clear();
         cfg.limits.rounds_max = 0;
         assert_eq!(cfg.check().unwrap().0, "agent_run_invalid");
         let finished = AgentRunFinishedConfig {
