@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | P1 à P3 codés (2026-12-25) : CLI des kits, dépôt `Pnex/hub`, page « Kits » et source du hub. Le reste suit OP12 (D562, `operational-platform.md`). |
+| **Statut** | P1 à P4 codés (2026-12-26) : CLI des kits, dépôt `Pnex/hub`, page « Kits », source du hub, essais et mises à jour. P5 en cours (2026-12-29) : taps, signature, « Partager » (D1587–D1590). |
 | **Licence** | MIT (projet), DCO sur les contributions |
 | **Renvois** | `api.md` §3.5 (manifestes, D1350–D1356, D1410), `ontology.md` (D184, D190), `security.md` (R1–R23, coffre D110), `business-automation.md` (kits FDE, ontologie commune, D1429–D1433) |
 
@@ -10,7 +10,7 @@
 
 Le hub permet de partager un kit : un lot d'objets PNeX prêts à l'emploi (flow, règle, tableau de bord, processus…). Un kit est un dossier de manifestes YAML, ceux de `pnex apply`, avec un fichier `kit.yaml` (D1514). Une personne exporte un kit depuis son org et l'installe dans une autre org. Le hub n'a pas de backend : un dépôt Git, une CI et un index statique suffisent.
 
-**État du code** : `crates/pnex-manifests/src/kit.rs` lit, contrôle, exporte et installe un kit. La CLI porte `pnex kit new`, `export`, `check`, `test`, `publish` et `install`. Le dépôt public `Pnex/hub` existe. Sa CI contrôle la signature DCO de chaque commit et contrôle chaque kit. Ensuite, elle lance `pnex kit test` sur chaque kit, dans un PNeX jetable : la pile de pnex-rust démarre depuis ses images publiées, et la CI se connecte comme sa personne d'amorçage. La page « Kits » lit le catalogue du hub, installe un kit et enregistre l'installation. Les taps ne sont pas codés.
+**État du code** : `crates/pnex-manifests/src/kit.rs` lit, contrôle, exporte et installe un kit. La CLI porte `pnex kit new`, `export`, `check`, `test`, `publish` et `install`. Le dépôt public `Pnex/hub` existe. Sa CI contrôle la signature DCO de chaque commit et contrôle chaque kit. Ensuite, elle lance `pnex kit test` sur chaque kit, dans un PNeX jetable : la pile de pnex-rust démarre depuis ses images publiées, et la CI se connecte comme sa personne d'amorçage. La page « Kits » lit le catalogue du hub, installe un kit et enregistre l'installation. Les taps, la signature et le bouton « Partager » sont spécifiés (§3.5, §3.6, §3.11), pas encore codés.
 
 Hors périmètre de la v1 : notation et commentaires, lien vivant avec la source (un kit installé est une copie), télémétrie et médias lourds, fichiers KiCad. Les kits payants sont admis au lot OP12 (D562).
 
@@ -26,13 +26,19 @@ Hors périmètre de la v1 : notation et commentaires, lien vivant avec la source
 | **Liaison** | Nom de l'objet de l'org que la personne donne à un slot, à l'installation. |
 | **Paramètre** | Valeur réglable, avec une valeur par défaut. Un manifeste l'écrit `"${param:<nom>}"`. |
 | **Besoin** | Secret du coffre, par son nom. Un manifeste l'écrit `{secret: <nom>}`. |
-| **Tap** | Dépôt Git qui suit la structure du hub. Le hub public est un tap. |
+| **Tap** | Dépôt Git qui suit la structure du hub. Le hub de la plateforme est le tap `hub` de chaque org. |
+| **Clé du tap** | Clé publique ECDSA P-256 (format PEM de cosign), réglée sur le tap. Elle vérifie la signature de ses kits. |
+| **Empreinte** | Texte qui liste le SHA-256 de chaque fichier d'un kit. La CI du tap signe ce texte. |
+| **Signature** | Fichier `kit.sig` d'un kit : la signature de son empreinte par la clé privée du tap. |
 
 **Principe** : un kit ne nomme aucune org, ne contient aucun id, aucune adresse IP ni aucun secret. Ce qu'il prend de l'org qui l'installe est un slot, un paramètre ou un besoin.
 
 ```mermaid
 classDiagram
-  class Tap
+  class Tap {
+    clé publique
+  }
+  class Signature
   class Kit {
     nom
     version semver
@@ -44,6 +50,7 @@ classDiagram
   class Besoin
   class Liaison
   Tap "1" --> "*" Kit
+  Kit "1" --> "0..1" Signature
   Kit "1" --> "*" Manifeste
   Kit "1" --> "*" Slot
   Kit "1" --> "*" Parametre
@@ -133,9 +140,22 @@ Seuls `kit.yaml`, `README.md`, les manifestes de `objects/` et de `fixtures/`, e
 
 `metadata.name` est le nom d'un dossier du hub : des minuscules, des chiffres et `-`.
 
+Dans l'interface, le bouton « Partager » de la page « Kits » fait l'export du §3.2 (D1590). La personne choisit les objets de l'org et le nom du kit. Le serveur lit ces objets avec les droits de la personne, puis rend une archive ZIP du dossier du kit. La fenêtre montre les slots et les besoins trouvés, puis les étapes Git : copier le dossier dans `kits/<nom>/` d'un clone du tap, `pnex kit check`, `git commit -s`, pousser, ouvrir la demande de fusion. Aucune commande `pnex` ne fait ces étapes Git, et PNeX ne garde aucun jeton de forge.
+
 ### 3.6 Taps
 
-Une org pourra ajouter un tap dans l'interface ou par la CLI. Un tap suit la structure du hub et réutilise la CI publiée par PNeX. Cas d'usage : hub interne d'une org, hub d'un fabricant de cartes, fork communautaire. Le tap public sera actif par défaut, et une org pourra le couper (air-gap).
+Un administrateur de l'org ajoute un tap sur la page « Kits », onglet « Taps » (D1588). Un tap suit la structure du hub et réutilise la CI publiée par PNeX. Cas d'usage : hub interne d'une org, hub d'un fabricant de cartes, fork communautaire.
+
+Un tap a ces champs :
+
+- `name` : des minuscules, des chiffres et `-`. Le nom `hub` est réservé.
+- `url` : l'adresse HTTPS du dépôt Git, avec les règles de la source du hub (§3.7).
+- `token` : optionnel, rangé au coffre de l'org (D110). La lecture l'envoie comme mot de passe de l'utilisateur `git`.
+- `public_key` : optionnelle, la clé du tap (§3.11).
+
+Le tap `hub` est la source de la plateforme (§3.7). Il est actif dans chaque org. Un administrateur de l'org peut le couper pour son org. Une source coupée par la plateforme reste coupée, quel que soit le réglage de l'org. Une org a au plus 10 taps.
+
+Le catalogue se lit tap par tap, avec la même lecture que le hub (§3.8) : garde de sortie (R8), délai, taille maximale et cache par adresse. Une adresse privée n'est lue que si la garde de sortie de la plateforme l'ouvre. Un tap qui ne répond pas ne gêne ni les autres taps ni le reste de PNeX. L'installation enregistre le tap, son adresse et son commit.
 
 ### 3.7 Source du hub
 
@@ -227,6 +247,36 @@ sequenceDiagram
 - Un slot nouveau n'a pas de liaison. La page montre les changements quand la personne l'a lié.
 - La mise à jour est une installation : mêmes droits, même accord d'une personne, même contrôle du commit.
 
+### 3.11 Signature
+
+```mermaid
+sequenceDiagram
+  participant A as Auteur
+  participant C as CI du tap
+  participant T as Dépôt du tap
+  participant S as Serveur PNeX
+  A->>T: demande de fusion, DCO
+  T->>C: fusion dans la branche par défaut
+  C->>C: pnex kit digest, cosign sign-blob
+  C->>T: commit de kits/<nom>/kit.sig
+  S->>T: lecture du catalogue
+  S->>S: empreinte des fichiers lus, vérification avec la clé du tap
+```
+
+La CI du tap signe chaque kit après la fusion (D1587). Elle calcule l'empreinte avec `pnex kit digest`, puis la signe avec `cosign sign-blob` et la clé privée du tap. La clé privée reste un secret de la CI. Aucun serveur Sigstore n'est appelé : un PNeX sans accès à Internet vérifie aussi.
+
+L'empreinte compte les fichiers que `pnex kit publish` copie : `kit.yaml`, `README.md`, `objects/`, `fixtures/` et `media/`. Elle a une ligne par fichier, triée par chemin : le SHA-256 en hexadécimal, deux espaces, le chemin dans le dossier du kit. `kit.sig` n'en fait pas partie.
+
+À la lecture, le serveur calcule l'empreinte des fichiers du commit lu. Puis il vérifie `kit.sig` avec la clé du tap. Chaque kit reçoit un de ces états :
+
+| État | Condition | Effet |
+|---|---|---|
+| `verified` | Le tap a une clé et la signature est bonne | Badge « Vérifié » (D1589) |
+| `unsigned` | Le tap n'a pas de clé, ou le kit n'a pas de `kit.sig` | Pas de badge, la page dit « Non signé » |
+| `invalid` | Le tap a une clé et la signature ne correspond pas | La page le dit. L'installation est refusée avec `kit-signature` |
+
+« Vérifié » dit que le kit est celui que la CI du tap a contrôlé, sans changement depuis. Il ne dit pas qu'une personne de PNeX l'a relu.
+
 ## 4. Exigences
 
 1. L'export doit convertir en slot chaque objet nommé hors du kit, et en besoin chaque secret.
@@ -245,6 +295,11 @@ sequenceDiagram
 14. Un hub coupé ou injoignable ne doit gêner aucune autre fonction de PNeX (D1520).
 15. `pnex kit test` doit supprimer son org jetable, que l'essai réussisse ou non (D1525).
 16. Avant une mise à jour, la page d'un kit installé doit montrer chaque objet que l'org a modifié depuis l'installation (D1537).
+17. Seul un administrateur de l'org doit pouvoir ajouter, retirer ou couper un tap (D1588).
+18. Le jeton d'un tap ne doit jamais sortir du coffre de l'org, ni dans une lecture, ni dans un journal (R4, R16).
+19. La vérification d'une signature ne doit appeler aucun serveur extérieur (D1587).
+20. L'installation doit refuser un kit `invalid` (D1589).
+21. « Partager » doit lire les objets avec les droits de la personne, et ne mettre aucune valeur de secret dans l'archive (D1590).
 
 Critères d'acceptation de la v1 : un tableau de bord multi-appareils exporté de l'org A s'installe dans une org B vierge et marche. Un développeur exporte et publie un kit en moins de 2 minutes.
 
@@ -259,6 +314,10 @@ Critères d'acceptation de la v1 : un tableau de bord multi-appareils exporté d
 | **D1525** | `pnex kit test` installe le kit dans une org jetable, avec ses fixtures et `spec.test`, puis relit chaque objet. Rien n'est déployé. Les essais de flow viennent avec D1534 (Shan, 2026-12-25). |
 | **D1537** | Mise à jour d'un kit : la page rend la nouvelle version avec les liaisons et paramètres de la dernière installation, montre le diff de chaque objet et les retouches de l'org. Une personne applique. Rien n'est supprimé (Shan, 2026-12-26). |
 | **D1534** | `spec.test.flows` : `pnex kit test` essaie chaque flow nommé dans un scénario, lancé par un objet créé dans l'org jetable, et attend sa fin `done`. Rien n'est déployé (Shan, 2026-12-26). |
+| **D1587** | La CI d'un tap signe chaque kit avec une paire de clés cosign. Le serveur vérifie avec la clé publique du tap, sans serveur Sigstore (Shan, 2026-12-29). |
+| **D1588** | Un administrateur de l'org ajoute ses taps. La source de la plateforme est le tap `hub` de chaque org, et l'org peut le couper pour elle (Shan, 2026-12-29). |
+| **D1589** | Le badge « Vérifié » dit que la signature du kit correspond à la clé de son tap. Un kit à la signature fausse ne s'installe pas (Shan, 2026-12-29). |
+| **D1590** | « Partager » rend une archive du dossier du kit et montre les étapes Git. PNeX n'ouvre aucune demande de fusion (Shan, 2026-12-29). |
 | **D1514** | Un kit est un dossier de manifestes YAML avec un `kit.yaml`. Les classes de sensibilité par champ de `pnex-core` sont abandonnées : `REFS` et `{secret: <nom>}` en tiennent lieu (Shan, 2026-12-24). |
 | **D1515** | L'ontologie commune attend la règle des trois kits (D1431). Un kit nomme les packs dont il a besoin. Aucun type n'est déplacé avant (Shan, 2026-12-24). |
 | **D1516** | Un kit s'installe d'abord depuis un dossier. Le dépôt `Pnex/hub` et sa CI viennent dans un lot suivant (Shan, 2026-12-24). |
@@ -338,6 +397,7 @@ spec:
 | `pnex kit publish <dossier> --hub <clone>` | Contrôle le kit, puis le copie dans `kits/<nom>/` du clone d'un hub |
 | `pnex kit test <dossier> [--yes]` | Installe le kit dans une org jetable, relit chaque objet, puis supprime l'org |
 | `pnex kit install <dossier> [--bind <slot>=<nom>]… [--set <param>=<valeur>]… [--reason <texte>] [--yes]` | Lie, règle, puis applique les manifestes |
+| `pnex kit digest <dossier>` | Écrit l'empreinte du kit, que la CI du tap signe |
 
 | Route | Rôle | Effet |
 |---|---|---|
@@ -345,9 +405,14 @@ spec:
 | `GET /api/v1/kits/{name}` | `kits:read` | Un kit : README, objets, slots avec les objets de l'org, paramètres, besoins, packs |
 | `POST /api/v1/kits/{name}/install` | `kits:install` (membre), une personne | Installe le kit du commit envoyé (`commit`, `binds`, `sets`) |
 | `GET /api/v1/kits/installs` | `kits:read` | Installations de l'org, sans lire le hub |
-| `GET`, `PUT /api/v1/system/hub` | Administrateur de la plateforme | Source du hub : `url` (absente = coupé), `token`, `remove_token` |
+| `GET`, `PUT /api/v1/system/hub` | Administrateur de la plateforme | Source du hub : `url` (absente = coupé), `token`, `remove_token`, `public_key` |
+| `GET`, `POST /api/v1/kits/taps` | `kits:read` ; `kits:taps` (administrateur) | Taps de l'org, `hub` compris ; ajout d'un tap |
+| `PATCH`, `DELETE /api/v1/kits/taps/{name}` | `kits:taps` | Change ou retire un tap. `hub` se coupe (`enabled`), il ne se retire pas |
+| `POST /api/v1/kits/share` | `kits:read`, une personne | Archive ZIP du kit des objets choisis (`name`, `objects`) |
 
-Codes d'erreur : `kit-hub-off`, `kit-hub-unreachable`, `kit-none`, `kit-changed`, `kit-pnex`, `kit-pack`, `kit-bind`.
+Les routes du catalogue prennent `tap` (`hub` par défaut). `KitSummary` porte `tap` et `signature` (`verified`, `unsigned`, `invalid`).
+
+Codes d'erreur : `kit-hub-off`, `kit-hub-unreachable`, `kit-none`, `kit-changed`, `kit-pnex`, `kit-pack`, `kit-bind`, `kit-signature`, `kit-tap-none`, `kit-tap-taken`.
 
 ## 7. Reste à faire
 
@@ -357,7 +422,7 @@ Codes d'erreur : `kit-hub-off`, `kit-hub-unreachable`, `kit-none`, `kit-changed`
 | P2 | **Codé** (2026-12-24) : le dépôt `Pnex/hub`, sa CI de contrôle et `pnex kit publish`. Reste : la CI qui prend l'archive d'une release de `pnex` au lieu de compiler la CLI (D1516) |
 | P3 | **Codé** (2026-12-25) : source du hub (D1520), catalogue lu dans le dépôt (D1517), installation et liaison dans l'interface, enregistrement des installations (D1518), page « Kits » (D1519). Reste : les captures du guide |
 | P4 | **Codé** (2026-12-26) : essais de flow (D1534), mises à jour (D1537), `pnex kit test` dans la CI du hub, sur un PNeX jetable. Reste : les captures en CI |
-| P5 | Bouton « Partager », taps, signature cosign / sigstore, badge « vérifié » |
+| P5 | **En cours** (2026-12-29), en trois étapes : P5a taps par org (D1588), P5b signature et badge « Vérifié » (D1587, D1589), P5c « Partager » (D1590). Hors dépôt : la paire de clés de `Pnex/hub`, sa clé privée en secret de sa CI, et la clé publique livrée avec PNeX |
 
 Limites de P1 :
 
