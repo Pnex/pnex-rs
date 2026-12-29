@@ -261,6 +261,12 @@ pub const KIT_PNEX: &str = "kit-pnex";
 pub const KIT_PACK: &str = "kit-pack";
 /// A slot is not bound, or a bind or a param names nothing of the kit (`args.detail`).
 pub const KIT_BIND: &str = "kit-bind";
+/// The signature of a kit does not match the key of its tap (hub.md D1589).
+pub const KIT_SIGNATURE: &str = "kit-signature";
+/// The org has no tap of that name (D1588).
+pub const KIT_TAP_NONE: &str = "kit-tap-none";
+/// The org has a tap of that name already.
+pub const KIT_TAP_TAKEN: &str = "kit-tap-taken";
 /// 413 of the same route: too much to read for one manifest.
 pub const MANIFEST_TOO_LARGE: &str = "manifest-too-large";
 /// Launches of `apply` by a machine (api.md D1355). Args of the first two: `detail`.
@@ -2148,6 +2154,9 @@ pub const ALL: &[&str] = &[
     KIT_PNEX,
     KIT_PACK,
     KIT_BIND,
+    KIT_SIGNATURE,
+    KIT_TAP_NONE,
+    KIT_TAP_TAKEN,
     MANIFEST_TOO_LARGE,
     MANIFEST_INVALID,
     MANIFEST_APPLY_FAILED,

@@ -24,6 +24,82 @@ pub struct KitSummary {
     pub objects: usize,
     /// The commit of the hub it was read from.
     pub commit: String,
+    /// The tap it comes from: `hub` for the hub of the platform (D1588).
+    pub tap: String,
+    pub signature: KitSignature,
+}
+
+/// The signature of a kit, checked with the key of its tap (hub.md §3.11, D1589).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum KitSignature {
+    /// The tap has a key and the signature matches it: the badge « Verified ».
+    Verified,
+    /// The tap has no key, or the kit no `kit.sig`.
+    Unsigned,
+    /// The tap has a key and the signature does not match: the kit does not install.
+    Invalid,
+}
+
+/// A tap of the org (`GET /api/v1/kits/taps`, D1588).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct KitTap {
+    pub name: String,
+    /// The HTTPS address of its Git repository; `null` for `hub` when the platform turned it off.
+    pub url: Option<String>,
+    /// `hub`, the source of the platform: it is turned off, never removed.
+    pub builtin: bool,
+    pub enabled: bool,
+    /// A token is in the vault for it. Its value is never given.
+    pub token_set: bool,
+    /// The PEM public key its kits are checked with, if any.
+    pub public_key: Option<String>,
+}
+
+/// A new tap (`POST /api/v1/kits/taps`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct KitTapInput {
+    /// Lowercase letters, digits and `-`; `hub` is taken.
+    pub name: String,
+    /// HTTPS address of a Git repository that follows the structure of the hub.
+    pub url: String,
+    /// Kept in the org's vault, sent as the password of the user `git`.
+    #[serde(default)]
+    pub token: Option<String>,
+    /// PEM public key of the tap (cosign, ECDSA P-256).
+    #[serde(default)]
+    pub public_key: Option<String>,
+}
+
+/// A change of a tap (`PATCH /api/v1/kits/taps/{name}`); an absent field is kept. Of `hub`,
+/// only `enabled` changes.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct KitTapUpdate {
+    #[serde(default)]
+    pub url: Option<String>,
+    #[serde(default)]
+    pub token: Option<String>,
+    #[serde(default)]
+    pub remove_token: bool,
+    /// A new key; empty removes it.
+    #[serde(default)]
+    pub public_key: Option<String>,
+    #[serde(default)]
+    pub enabled: Option<bool>,
+}
+
+/// The objects to share as a kit (`POST /api/v1/kits/share`, D1590).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct KitShareInput {
+    /// `metadata.name` of the kit: lowercase letters, digits and `-`.
+    pub name: String,
+    /// Each object by its `kind` and name, as the org shows them.
+    pub objects: Vec<KitObject>,
 }
 
 /// An object a kit writes.
@@ -152,6 +228,8 @@ pub struct HubSource {
     pub set: bool,
     /// A token is in the platform's vault for it. Its value is never given.
     pub token_set: bool,
+    /// The PEM public key its kits are checked with, if any (D1587).
+    pub public_key: Option<String>,
 }
 
 /// A new source of the hub (`PUT /api/v1/system/hub`).
@@ -167,6 +245,9 @@ pub struct HubSourceUpdate {
     /// Removes the token held.
     #[serde(default)]
     pub remove_token: bool,
+    /// A new PEM public key; empty removes it; absent keeps it.
+    #[serde(default)]
+    pub public_key: Option<String>,
 }
 
 /// Installing a kit of the hub (`POST /api/v1/kits/{name}/install`).
@@ -175,6 +256,9 @@ pub struct HubSourceUpdate {
 pub struct KitInstallInput {
     /// The commit of the hub the person read the kit from: a newer one is refused.
     pub commit: String,
+    /// The tap of the kit; absent: `hub`.
+    #[serde(default)]
+    pub tap: Option<String>,
     /// Each slot and the name of an object of the org.
     #[serde(default)]
     pub binds: std::collections::BTreeMap<String, String>,
@@ -192,6 +276,8 @@ pub struct KitInstall {
     pub version: String,
     /// The address of the hub it came from.
     pub source: String,
+    /// The tap it came from.
+    pub tap: String,
     pub commit: String,
     pub installed_by: Option<i64>,
     pub installed_by_name: Option<String>,

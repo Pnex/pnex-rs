@@ -477,6 +477,7 @@ pub const EXPOSED: &[&str] = &[
     "kits_list",
     "kits_get",
     "kits_installs_list",
+    "kits_taps_list",
     "instructions_uses",
     "instructions_create",
     "instructions_update",
@@ -618,6 +619,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
     (
         "destructive: deletes, purges or archives data (D245)",
         &[
+            "kits_taps_delete",
             "audit_destinations_delete",
             "api_services_remove",
             "named_request_collections_delete",
@@ -769,6 +771,8 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "outposts_enrolment_code_create",
             "iam_access_keys_create",
             "iam_directory_token_issue",
+            "kits_taps_create",
+            "kits_taps_update",
             "ai_providers_create",
             "ai_providers_update",
             "web_search_providers_create",

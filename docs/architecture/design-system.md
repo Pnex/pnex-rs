@@ -250,6 +250,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Écriture d'une pièce chez un fabricant ou un distributeur, gardée normalisée (D961) | Référence de pièce | Part reference | pas le numéro interne de l'org (« Référence interne ») |
 | Ce qu'une chose utilise et ce qui l'utilise, dans un onglet de sa fiche (D1565) | Références | References | pas « rétroliens » ni « dépendances » ; « Référence de pièce » est autre chose |
 | Dossier de manifestes YAML qu'une autre org installe (hub.md D1514) | Kit | Kit | pas « modèle de kit », « template » ni « paquet » |
+| Dépôt Git de kits qu'une org lit à côté du hub (hub.md D1588) | Tap | Tap | pas « source de kits » ni « catalogue tiers » |
 | Dépôt Git des kits, réglé par la plateforme (hub.md D1520) | Hub des kits | Hub of kits | pas « marketplace » ni « boutique » |
 | Nom du produit (audit 2026-12-08, A7) | PNeX | PNeX | pas « PneX », « PNEX » ni « Pnex » en prose ; les identifiants gardent `pnex`, `PNEX_` |
 | Objet physique qui mesure ou agit, relié à PNeX (carte, caméra, agent edge) | Appareil | Device | pas « device » en français ; les routes et le code gardent `device` |

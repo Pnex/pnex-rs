@@ -104,6 +104,11 @@ fn kit_command() -> Command {
                 .arg(dir()),
         )
         .subcommand(
+            Command::new("digest")
+                .about("Check a kit, then print its digest: what the CI of a tap signs with cosign sign-blob; reads no server")
+                .arg(dir()),
+        )
+        .subcommand(
             Command::new("publish")
                 .about("Check a kit, then copy it into kits/<name> of a clone of a hub; reads no server")
                 .arg(dir())
@@ -343,6 +348,11 @@ fn kit_run(args: &ArgMatches, key: bool, default: Option<i64>, send: Send) -> Re
                 k.spec.version,
                 docs.len()
             );
+            Ok(())
+        }
+        "digest" => {
+            read_kit(&contract, dir)?;
+            print!("{}", kit::digest(&kit::files_of(dir)?));
             Ok(())
         }
         "publish" => {

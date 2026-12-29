@@ -4,9 +4,9 @@ title: Kits of the hub
 kind: feature
 pages: /kits, /admin/status
 nodes:
-err_codes: kit-hub-off, kit-hub-unreachable, kit-none, kit-changed, kit-pnex, kit-pack, kit-bind
+err_codes: kit-hub-off, kit-hub-unreachable, kit-none, kit-changed, kit-pnex, kit-pack, kit-bind, kit-signature, kit-tap-none, kit-tap-taken
 tools:
-tags: kit, kits, describe your task, décrivez votre tâche, hub, hub of kits, hub des kits, install a kit, installer un kit, slot, param, catalogue, catalog, sovereign, souverain, air-gap, internal repository, dépôt interne, git
+tags: kit, kits, describe your task, décrivez votre tâche, hub, hub of kits, hub des kits, install a kit, installer un kit, slot, param, catalogue, catalog, sovereign, souverain, air-gap, internal repository, dépôt interne, git, tap, taps, signed, signé, signature, cosign, public key, clé publique
 ---
 A kit is a folder of YAML manifests that another organization can install: flows, rules, channels, dashboards and the like, with the objects it needs from you named as slots. The hub of kits is a Git repository. **Knowledge › Kits** lists the kits of the hub and the kits this organization installed.
 
@@ -24,10 +24,24 @@ Open the kit again in **Knowledge › Kits**. When the organization already hold
 - A slot that the new version adds has no binding yet: choose an object for it, then the changes show.
 Click **Update the kit**. The update is kept as a new install.
 
+## Read kits from another tap (admin)
+A tap is a Git repository of kits that this organization reads next to the hub. On **Knowledge › Kits**, section **Taps**, an admin clicks **Add a tap** and gives:
+- a name (lowercase letters, digits and dashes; `hub` is the hub of the platform);
+- the HTTPS address of the repository;
+- for a private repository, a token, kept in the vault of the organization and never shown again;
+- the public key its kits are signed with, if any.
+At most 10 taps. With two taps or more, the **Tap** list above the catalogue chooses where the kits are read. **Turn off** on the `hub` row stops this organization from reading the hub; a hub turned off for the platform stays off. Removing a tap keeps the kits already installed from it.
+
+## Signed kits
+Each kit of the list shows **Signed** when its files carry a valid signature of the key of its tap. The page of the kit says **Signed**, **Not signed** or **Wrong signature**.
+- **Not signed**: nothing tells who wrote the files. Read the objects it writes before you install it.
+- **Wrong signature** (`kit-signature`): the files changed after the signature, or the tap holds another key. The kit cannot be installed. Tell the people who keep the tap.
+
 ## Choose the hub, or none (platform admin)
 **System › Platform status**, card **Hub of kits**:
 - **Use the public hub** fills the address of the public repository.
 - An internal repository: give its HTTPS address and, for a private one, an access token. The token stays in the platform vault and is never shown again.
+- **Public key**: the PEM key the kits of the hub are signed with (cosign). Empty: no kit shows as signed.
 - **Turn the hub off**: the Kits page shows no catalogue and PNeX never reaches the hub. Everything else works as usual. The installs already made stay listed.
 
 Without a setting, the deployment gives the hub (`PNEX_HUB_URL`; empty turns it off).
@@ -40,4 +54,6 @@ Without a setting, the deployment gives the hub (`PNEX_HUB_URL`; empty turns it 
 - **Install the pack … first** (`kit-pack`): open **Knowledge › Ontology › Packs** and install the pack at the version shown.
 - **The kit does not install with these choices** (`kit-bind`): a slot is empty, a param has the wrong form, or an object of the kit is refused. The message says which.
 - **No such kit** (`kit-none`): the kit left the hub. Refresh the page.
+- **No such tap** (`kit-tap-none`): the tap was removed. Choose another one in the **Tap** list.
+- **This name is taken** (`kit-tap-taken`): the organization already has a tap of this name. Choose another name.
 - A missing secret does not stop the install, but the object that uses it fails until you add it on the **Secrets** page.

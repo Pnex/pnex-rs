@@ -1217,6 +1217,7 @@ fn HubCard() -> Element {
 fn HubForm(source: pnex_core::kits::HubSource, on_saved: Callback<()>) -> Element {
     let mut url = use_signal(|| source.url.clone().unwrap_or_default());
     let mut token = use_signal(String::new);
+    let mut key = use_signal(|| source.public_key.clone().unwrap_or_default());
     let mut error = use_signal(|| None::<String>);
     let mut busy = use_signal(|| false);
     let mut save = move |update: pnex_core::kits::HubSourceUpdate| {
@@ -1233,9 +1234,12 @@ fn HubForm(source: pnex_core::kits::HubSource, on_saved: Callback<()>) -> Elemen
                 Err(err) => {
                     let field = err
                         .fields()
-                        .and_then(|f| f.get("url"))
-                        .and_then(|v| v.as_str())
-                        .map(|t| api::error_i18n::localize_field("url", t));
+                        .and_then(|f| {
+                            ["url", "public_key"]
+                                .into_iter()
+                                .find_map(|k| f.get(k).and_then(|v| v.as_str()).map(|t| (k, t)))
+                        })
+                        .map(|(k, t)| api::error_i18n::localize_field(k, t));
                     error.set(field);
                     toasts::error(err);
                 }
@@ -1281,6 +1285,18 @@ fn HubForm(source: pnex_core::kits::HubSource, on_saved: Callback<()>) -> Elemen
                     p { class: FIELD_HELP, {t!("system-hub-token-set")} }
                 }
             }
+            div { class: "md:col-span-2",
+                label { r#for: "system-hub-key", class: FIELD_LABEL, {t!("kits-tap-key")} }
+                textarea {
+                    id: "system-hub-key",
+                    class: "{INPUT} font-mono",
+                    rows: "4",
+                    placeholder: "-----BEGIN PUBLIC KEY-----",
+                    value: "{key}",
+                    oninput: move |e| key.set(e.value()),
+                }
+                p { class: FIELD_HELP, {t!("kits-tap-key-help")} }
+            }
         }
         div { class: "flex flex-wrap gap-2",
             button {
@@ -1292,6 +1308,7 @@ fn HubForm(source: pnex_core::kits::HubSource, on_saved: Callback<()>) -> Elemen
                         url: Some(url().trim().to_string()),
                         token: (!typed.is_empty()).then_some(typed),
                         remove_token: false,
+                        public_key: Some(key().trim().to_string()),
                     });
                 },
                 {t!("common-save")}
@@ -1311,6 +1328,7 @@ fn HubForm(source: pnex_core::kits::HubSource, on_saved: Callback<()>) -> Elemen
                         url: None,
                         token: None,
                         remove_token: false,
+                        public_key: None,
                     });
                 },
                 {t!("system-hub-off")}
@@ -1324,6 +1342,7 @@ fn HubForm(source: pnex_core::kits::HubSource, on_saved: Callback<()>) -> Elemen
                             url: Some(url().trim().to_string()),
                             token: None,
                             remove_token: true,
+                            public_key: None,
                         });
                     },
                     {t!("system-hub-token-remove")}

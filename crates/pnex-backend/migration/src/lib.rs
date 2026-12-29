@@ -280,6 +280,7 @@ mod m20261228_000295_scim_directory;
 mod m20261228_000296_scim_groups;
 mod m20261228_000297_audit_export;
 mod m20261228_000298_assistant_launches;
+mod m20261229_000299_kit_taps;
 
 pub struct Migrator;
 
@@ -556,6 +557,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261228_000296_scim_groups::Migration),
             Box::new(m20261228_000297_audit_export::Migration),
             Box::new(m20261228_000298_assistant_launches::Migration),
+            Box::new(m20261229_000299_kit_taps::Migration),
         ]
     }
 }

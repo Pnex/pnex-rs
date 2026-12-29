@@ -1,12 +1,15 @@
 //! The hub of kits (hub.md §3.7, §3.8, D1517–D1520): a Git repository whose `kits/`
 //! a platform admin points to, or none. It is read only when someone asks for the
 //! catalogue, within a short time and size, and kept a few minutes: a hub that is
-//! off or does not answer changes nothing else in PNeX.
+//! off or does not answer changes nothing else in PNeX. An org adds its own taps, read the
+//! same way, and turns the hub of the platform off for itself (§3.6, D1588). Each kit's
+//! signature is checked with the key of its tap, never with a server outside (§3.11, D1587).
 
-use std::collections::BTreeMap;
-use std::sync::{Arc, Mutex};
+use std::collections::{BTreeMap, HashMap};
+use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
+use pnex_core::kits::KitSignature;
 use pnex_manifests::kit::{self, Kit};
 use pnex_manifests::{documents, Doc};
 use sea_orm::{ConnectionTrait, DatabaseBackend, DbErr, Statement};
@@ -31,11 +34,17 @@ const FILES_MAX: u64 = 16 * 1024 * 1024;
 const FRESH: Duration = Duration::from_secs(300);
 const FAILED_FRESH: Duration = Duration::from_secs(60);
 const FOLDER: &str = "kits/";
+/// The tap that is the hub of the platform, in every org.
+pub const HUB_TAP: &str = "hub";
+/// Most taps of one org.
+pub const TAPS_MAX: usize = 10;
 
 #[derive(Debug, Default, Serialize, Deserialize)]
 struct Stored {
     url: Option<String>,
     token: Option<Uuid>,
+    #[serde(default)]
+    public_key: Option<String>,
 }
 
 /// Where the hub is read, and from which setting.
@@ -46,6 +55,7 @@ pub struct Source {
     /// Set on the System page, rather than the deployment default.
     pub set: bool,
     pub token: Option<Uuid>,
+    pub public_key: Option<String>,
 }
 
 fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
@@ -76,11 +86,13 @@ pub async fn source<C: ConnectionTrait>(db: &C) -> Result<Source, DbErr> {
             url: s.url,
             set: true,
             token: s.token,
+            public_key: s.public_key,
         },
         None => Source {
             url: default_url(std::env::var(ENV).ok()),
             set: false,
             token: None,
+            public_key: None,
         },
     })
 }
@@ -106,6 +118,7 @@ pub enum TokenChange {
 #[derive(Debug)]
 pub enum SetError {
     Url,
+    Key,
     Vault(secrets::store::StoreError),
 }
 
@@ -122,12 +135,20 @@ pub async fn set<C: ConnectionTrait>(
     user_id: i64,
     url: Option<&str>,
     token: TokenChange,
+    public_key: Option<&str>,
 ) -> Result<(), SetError> {
     let url = url.map(str::trim).filter(|u| !u.is_empty());
     if url.is_some_and(|u| !valid_url(u)) {
         return Err(SetError::Url);
     }
-    let held = source(db).await?.token;
+    let was = source(db).await?;
+    let public_key = match public_key.map(str::trim) {
+        None => was.public_key,
+        Some("") => None,
+        Some(k) if valid_key(k) => Some(k.to_string()),
+        Some(_) => return Err(SetError::Key),
+    };
+    let held = was.token;
     let writer = secrets::store::Writer {
         org_id: None,
         user_id: Some(user_id),
@@ -158,6 +179,7 @@ pub async fn set<C: ConnectionTrait>(
     let value = serde_json::to_string(&Stored {
         url: url.map(str::to_string),
         token,
+        public_key,
     })
     .expect("plain fields");
     db.execute_raw(stmt(
@@ -166,7 +188,7 @@ pub async fn set<C: ConnectionTrait>(
         vec![KEY.into(), value.into(), user_id.into()],
     ))
     .await?;
-    *CACHE.lock().expect("cache lock") = None;
+    CACHE.lock().expect("cache lock").clear();
     Ok(())
 }
 
@@ -177,6 +199,54 @@ pub struct HubKit {
     pub readme: String,
     /// Each manifest with the file it comes from.
     pub docs: Vec<(String, Doc)>,
+    /// What its tap signs (D1587).
+    pub digest: String,
+    /// The content of its `kit.sig`, if any.
+    pub sig: Option<String>,
+}
+
+/// A PEM public key a tap may hold: ECDSA P-256, as `cosign generate-key-pair` writes it.
+pub fn valid_key(pem: &str) -> bool {
+    spki(pem).is_some_and(|der| {
+        aws_lc_rs::signature::ParsedPublicKey::new(
+            &aws_lc_rs::signature::ECDSA_P256_SHA256_ASN1,
+            der,
+        )
+        .is_ok()
+    })
+}
+
+fn spki(pem: &str) -> Option<Vec<u8>> {
+    use base64::Engine;
+    let body = pem
+        .trim()
+        .strip_prefix("-----BEGIN PUBLIC KEY-----")?
+        .strip_suffix("-----END PUBLIC KEY-----")?;
+    let b64: String = body.chars().filter(|c| !c.is_whitespace()).collect();
+    base64::engine::general_purpose::STANDARD.decode(b64).ok()
+}
+
+/// The signature of a kit for the key of its tap: `cosign sign-blob` writes the base64 of an
+/// ASN.1 ECDSA signature over the digest.
+pub fn signature(k: &HubKit, public_key: Option<&str>) -> KitSignature {
+    use base64::Engine;
+    let (Some(pem), Some(sig)) = (public_key, &k.sig) else {
+        return KitSignature::Unsigned;
+    };
+    let sig = base64::engine::general_purpose::STANDARD.decode(sig.trim());
+    let key = spki(pem).and_then(|der| {
+        aws_lc_rs::signature::ParsedPublicKey::new(
+            &aws_lc_rs::signature::ECDSA_P256_SHA256_ASN1,
+            der,
+        )
+        .ok()
+    });
+    match (key, sig) {
+        (Some(key), Ok(sig)) if key.verify_sig(k.digest.as_bytes(), &sig).is_ok() => {
+            KitSignature::Verified
+        }
+        _ => KitSignature::Invalid,
+    }
 }
 
 /// What one read of the hub gave.
@@ -196,29 +266,310 @@ pub enum ReadError {
     Off,
     /// The hub did not answer, or answered something unreadable: the reason is in the log.
     Unreachable,
+    /// The org has no tap of that name.
+    NoTap,
 }
 
-type Cached = (Instant, String, Result<Arc<Catalogue>, ReadError>);
-static CACHE: Mutex<Option<Cached>> = Mutex::new(None);
+/// A tap of an org: the hub of the platform (`hub`), or one the org added (D1588).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Tap {
+    pub name: String,
+    /// `None` for `hub` when the platform turned it off.
+    pub url: Option<String>,
+    pub token: Option<Uuid>,
+    pub public_key: Option<String>,
+    pub enabled: bool,
+}
 
-/// The kits of the hub, read again past a few minutes.
+impl Tap {
+    pub fn builtin(&self) -> bool {
+        self.name == HUB_TAP
+    }
+}
+
+/// A tap name: what a folder of a hub may be called, `hub` aside.
+pub fn valid_tap_name(name: &str) -> bool {
+    (1..=40).contains(&name.len())
+        && name != HUB_TAP
+        && name
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        && !name.starts_with('-')
+}
+
+/// The taps of the org, `hub` first.
+pub async fn taps<C: ConnectionTrait>(db: &C, org_id: i64) -> Result<Vec<Tap>, DbErr> {
+    let src = source(db).await?;
+    let rows = db
+        .query_all_raw(stmt(
+            "SELECT name, url, token_id, public_key, enabled FROM kit_taps \
+             WHERE org_id = $1 ORDER BY name",
+            vec![org_id.into()],
+        ))
+        .await?;
+    let mut hub = Tap {
+        name: HUB_TAP.into(),
+        url: src.url,
+        token: src.token,
+        public_key: src.public_key,
+        enabled: true,
+    };
+    let mut out = Vec::new();
+    for r in rows {
+        let name: String = r.try_get("", "name")?;
+        let enabled: bool = r.try_get("", "enabled")?;
+        if name == HUB_TAP {
+            hub.enabled = enabled;
+            continue;
+        }
+        out.push(Tap {
+            name,
+            url: r.try_get("", "url")?,
+            token: r.try_get("", "token_id")?,
+            public_key: r.try_get("", "public_key")?,
+            enabled,
+        });
+    }
+    out.insert(0, hub);
+    Ok(out)
+}
+
+#[derive(Debug)]
+pub enum TapError {
+    Name,
+    Url,
+    Key,
+    /// The org has a tap of that name already.
+    Taken,
+    /// The org has no tap of that name.
+    None,
+    /// The org holds `TAPS_MAX` taps.
+    Full,
+    Vault(secrets::store::StoreError),
+}
+
+impl From<DbErr> for TapError {
+    fn from(e: DbErr) -> Self {
+        Self::Vault(e.into())
+    }
+}
+
+/// A change of a tap; `None` keeps. `public_key: Some("")` removes the key.
+#[derive(Default)]
+pub struct TapChange<'a> {
+    pub url: Option<&'a str>,
+    pub token: Option<TokenChange>,
+    pub public_key: Option<&'a str>,
+    pub enabled: Option<bool>,
+}
+
+fn tap_key(k: Option<&str>) -> Result<Option<String>, TapError> {
+    match k.map(str::trim) {
+        None | Some("") => Ok(None),
+        Some(k) if valid_key(k) => Ok(Some(k.to_string())),
+        Some(_) => Err(TapError::Key),
+    }
+}
+
+/// The name of a tap's token in the org's vault.
+fn token_name(tap: &str) -> String {
+    format!("kit-tap-{tap}")
+}
+
+/// Adds a tap to the org (D1588).
+pub async fn add_tap<C: ConnectionTrait>(
+    db: &C,
+    ring: &Keyring,
+    org_id: i64,
+    user_id: i64,
+    name: &str,
+    url: &str,
+    token: Option<&str>,
+    public_key: Option<&str>,
+) -> Result<(), TapError> {
+    if !valid_tap_name(name) {
+        return Err(TapError::Name);
+    }
+    let url = url.trim();
+    if !valid_url(url) {
+        return Err(TapError::Url);
+    }
+    let public_key = tap_key(public_key)?;
+    let held = taps(db, org_id).await?;
+    if held.iter().any(|t| t.name == name) {
+        return Err(TapError::Taken);
+    }
+    if held.len() > TAPS_MAX {
+        return Err(TapError::Full);
+    }
+    let writer = secrets::store::Writer {
+        org_id: Some(org_id),
+        user_id: Some(user_id),
+    };
+    let token = match token.map(str::trim).filter(|t| !t.is_empty()) {
+        Some(t) => Some(
+            secrets::store::create(db, ring, writer, &token_name(name), None, t)
+                .await
+                .map_err(TapError::Vault)?
+                .id,
+        ),
+        None => None,
+    };
+    db.execute_raw(stmt(
+        "INSERT INTO kit_taps (org_id, name, url, token_id, public_key, created_by) \
+         VALUES ($1, $2, $3, $4, $5, $6)",
+        vec![
+            org_id.into(),
+            name.into(),
+            url.into(),
+            token.into(),
+            public_key.into(),
+            user_id.into(),
+        ],
+    ))
+    .await?;
+    Ok(())
+}
+
+/// Changes a tap. Of `hub`, only `enabled` changes: its source is the platform's.
+pub async fn change_tap<C: ConnectionTrait>(
+    db: &C,
+    ring: &Keyring,
+    org_id: i64,
+    user_id: i64,
+    name: &str,
+    change: TapChange<'_>,
+) -> Result<(), TapError> {
+    if name == HUB_TAP {
+        if let Some(on) = change.enabled {
+            db.execute_raw(stmt(
+                "INSERT INTO kit_taps (org_id, name, enabled, created_by) VALUES ($1, $2, $3, $4) \
+                 ON CONFLICT (org_id, name) DO UPDATE SET enabled = $3",
+                vec![org_id.into(), HUB_TAP.into(), on.into(), user_id.into()],
+            ))
+            .await?;
+        }
+        return Ok(());
+    }
+    let tap = taps(db, org_id)
+        .await?
+        .into_iter()
+        .find(|t| t.name == name)
+        .ok_or(TapError::None)?;
+    let url = match change.url.map(str::trim) {
+        None => tap.url.unwrap_or_default(),
+        Some(u) if valid_url(u) => u.to_string(),
+        Some(_) => return Err(TapError::Url),
+    };
+    let public_key = match change.public_key {
+        None => tap.public_key,
+        k => tap_key(k)?,
+    };
+    let writer = secrets::store::Writer {
+        org_id: Some(org_id),
+        user_id: Some(user_id),
+    };
+    let token = match (change.token.unwrap_or(TokenChange::Keep), tap.token) {
+        (TokenChange::Keep, held) => held,
+        (TokenChange::Remove, None) => None,
+        (TokenChange::Remove, Some(id)) => {
+            secrets::store::delete(db, Some(org_id), id)
+                .await
+                .map_err(TapError::Vault)?;
+            None
+        }
+        (TokenChange::Set(v), Some(id)) => Some(
+            secrets::store::update(db, ring, writer, id, &token_name(name), None, Some(&v))
+                .await
+                .map_err(TapError::Vault)?
+                .id,
+        ),
+        (TokenChange::Set(v), None) => Some(
+            secrets::store::create(db, ring, writer, &token_name(name), None, &v)
+                .await
+                .map_err(TapError::Vault)?
+                .id,
+        ),
+    };
+    db.execute_raw(stmt(
+        "UPDATE kit_taps SET url = $3, token_id = $4, public_key = $5, enabled = $6 \
+         WHERE org_id = $1 AND name = $2",
+        vec![
+            org_id.into(),
+            name.into(),
+            url.into(),
+            token.into(),
+            public_key.into(),
+            change.enabled.unwrap_or(tap.enabled).into(),
+        ],
+    ))
+    .await?;
+    Ok(())
+}
+
+/// Removes a tap and its token. `hub` is turned off, never removed.
+pub async fn remove_tap<C: ConnectionTrait>(
+    db: &C,
+    org_id: i64,
+    name: &str,
+) -> Result<(), TapError> {
+    if name == HUB_TAP {
+        return Err(TapError::Name);
+    }
+    let tap = taps(db, org_id)
+        .await?
+        .into_iter()
+        .find(|t| t.name == name)
+        .ok_or(TapError::None)?;
+    if let Some(id) = tap.token {
+        secrets::store::delete(db, Some(org_id), id)
+            .await
+            .map_err(TapError::Vault)?;
+    }
+    db.execute_raw(stmt(
+        "DELETE FROM kit_taps WHERE org_id = $1 AND name = $2",
+        vec![org_id.into(), name.into()],
+    ))
+    .await?;
+    Ok(())
+}
+
+/// Keyed by address and token: two orgs that read one address with their own tokens never
+/// share what they read.
+type Cached = (Instant, Result<Arc<Catalogue>, ReadError>);
+static CACHE: LazyLock<Mutex<HashMap<(String, Option<Uuid>), Cached>>> =
+    LazyLock::new(Default::default);
+
+/// The kits of a tap of the org, read again past a few minutes, with the tap.
 pub async fn catalogue<C: ConnectionTrait>(
     db: &C,
     ring: &Keyring,
-) -> Result<Arc<Catalogue>, ReadError> {
-    let src = source(db).await.map_err(|e| {
-        tracing::error!("hub source: {e}");
+    org_id: i64,
+    tap: &str,
+) -> Result<(Arc<Catalogue>, Tap), ReadError> {
+    let all = taps(db, org_id).await.map_err(|e| {
+        tracing::error!("hub taps: {e}");
         ReadError::Unreachable
     })?;
-    let url = src.url.ok_or(ReadError::Off)?;
-    if let Some((at, u, held)) = &*CACHE.lock().expect("cache lock") {
+    let tap = all
+        .into_iter()
+        .find(|t| t.name == tap)
+        .ok_or(ReadError::NoTap)?;
+    if !tap.enabled {
+        return Err(ReadError::Off);
+    }
+    let url = tap.url.clone().ok_or(ReadError::Off)?;
+    let key = (url.clone(), tap.token);
+    if let Some((at, held)) = CACHE.lock().expect("cache lock").get(&key) {
         let fresh = if held.is_ok() { FRESH } else { FAILED_FRESH };
-        if *u == url && at.elapsed() < fresh {
-            return held.clone();
+        if at.elapsed() < fresh {
+            return held.clone().map(|c| (c, tap));
         }
     }
-    let token = match src.token {
-        Some(id) => match secrets::store::reveal(db, ring, None, id).await {
+    // The token of `hub` is in the vault of the platform, that of a tap in the org's.
+    let vault = (!tap.builtin()).then_some(org_id);
+    let token = match tap.token {
+        Some(id) => match secrets::store::reveal(db, ring, vault, id).await {
             Ok(t) => Some(t),
             Err(e) => {
                 tracing::error!("hub token: {e:?}");
@@ -238,8 +589,11 @@ pub async fn catalogue<C: ConnectionTrait>(
             Err(ReadError::Unreachable)
         }
     };
-    *CACHE.lock().expect("cache lock") = Some((Instant::now(), url, read.clone()));
-    read
+    CACHE
+        .lock()
+        .expect("cache lock")
+        .insert(key, (Instant::now(), read.clone()));
+    read.map(|c| (c, tap))
 }
 
 async fn fetch(url: &str, token: Option<String>) -> Result<Catalogue, String> {
@@ -285,8 +639,13 @@ fn parse(url: &str, commit: String, files: Vec<(String, Vec<u8>)>) -> Catalogue 
 fn one(name: &str, files: Vec<(String, Vec<u8>)>) -> anyhow::Result<HubKit> {
     let contract = super::manifests::contract();
     let text = |b: Vec<u8>| String::from_utf8(b).map_err(|_| anyhow::anyhow!("not UTF-8"));
-    let (mut head, mut readme, mut docs) = (None, String::new(), Vec::new());
+    let digest = kit::digest(&files);
+    let (mut head, mut readme, mut docs, mut sig) = (None, String::new(), Vec::new(), None);
     for (file, bytes) in files {
+        if file == kit::SIGNATURE {
+            sig = String::from_utf8(bytes).ok();
+            continue;
+        }
         let yaml = file.ends_with(".yaml") || file.ends_with(".yml");
         if file == kit::FILE {
             head = Some(kit::read(&text(bytes)?)?);
@@ -306,7 +665,13 @@ fn one(name: &str, files: Vec<(String, Vec<u8>)>) -> anyhow::Result<HubKit> {
     );
     kit::check(contract, &kit, &docs)?;
     docs.sort_by(|a, b| a.0.cmp(&b.0));
-    Ok(HubKit { kit, readme, docs })
+    Ok(HubKit {
+        kit,
+        readme,
+        docs,
+        digest,
+        sig,
+    })
 }
 
 /// For the tests of the routes: puts what a read of `url` would give in the cache,
@@ -314,7 +679,10 @@ fn one(name: &str, files: Vec<(String, Vec<u8>)>) -> anyhow::Result<HubKit> {
 #[doc(hidden)]
 pub fn hold(url: &str, commit: &str, files: Vec<(String, Vec<u8>)>) {
     let c = parse(url, commit.to_string(), files);
-    *CACHE.lock().expect("cache lock") = Some((Instant::now(), url.to_string(), Ok(Arc::new(c))));
+    CACHE
+        .lock()
+        .expect("cache lock")
+        .insert((url.to_string(), None), (Instant::now(), Ok(Arc::new(c))));
 }
 
 /// Records an install and what it wrote (D1518).
@@ -333,6 +701,7 @@ pub async fn record<C: ConnectionTrait>(
     org_id: i64,
     user_id: i64,
     c: &Catalogue,
+    tap: &str,
     k: &HubKit,
     chose: (
         &BTreeMap<String, String>,
@@ -359,8 +728,8 @@ pub async fn record<C: ConnectionTrait>(
     let row = db
         .query_one_raw(stmt(
             "INSERT INTO kit_installs \
-               (org_id, kit, version, source, commit_id, installed_by, objects, binds, sets, written) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id",
+               (org_id, kit, version, source, commit_id, installed_by, objects, binds, sets, written, tap) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id",
             vec![
                 org_id.into(),
                 k.kit.metadata.name.clone().into(),
@@ -372,6 +741,7 @@ pub async fn record<C: ConnectionTrait>(
                 serde_json::to_value(chose.0).unwrap_or_default().into(),
                 serde_json::to_value(chose.1).unwrap_or_default().into(),
                 serde_json::Value::Array(written).into(),
+                tap.into(),
             ],
         ))
         .await?
@@ -383,13 +753,15 @@ pub async fn record<C: ConnectionTrait>(
 pub async fn last_install<C: ConnectionTrait>(
     db: &C,
     org_id: i64,
+    tap: &str,
     kit: &str,
 ) -> Result<Option<Chosen>, DbErr> {
     let row = db
         .query_one_raw(stmt(
             "SELECT version, binds, sets, written FROM kit_installs \
-             WHERE org_id = $1 AND kit = $2 ORDER BY installed_at DESC, id DESC LIMIT 1",
-            vec![org_id.into(), kit.into()],
+             WHERE org_id = $1 AND tap = $2 AND kit = $3 \
+             ORDER BY installed_at DESC, id DESC LIMIT 1",
+            vec![org_id.into(), tap.into(), kit.into()],
         ))
         .await?;
     let Some(r) = row else { return Ok(None) };
@@ -409,7 +781,7 @@ pub async fn installs<C: ConnectionTrait>(
 ) -> Result<Vec<pnex_core::kits::KitInstall>, DbErr> {
     let rows = db
         .query_all_raw(stmt(
-            "SELECT i.id, i.kit, i.version, i.source, i.commit_id, i.installed_by, \
+            "SELECT i.id, i.kit, i.version, i.source, i.tap, i.commit_id, i.installed_by, \
                     u.full_name AS by_name, i.installed_at, i.objects \
              FROM kit_installs i LEFT JOIN users u ON u.id = i.installed_by \
              WHERE i.org_id = $1 ORDER BY i.installed_at DESC, i.id DESC",
@@ -425,6 +797,7 @@ pub async fn installs<C: ConnectionTrait>(
             kit: r.try_get("", "kit")?,
             version: r.try_get("", "version")?,
             source: r.try_get("", "source")?,
+            tap: r.try_get("", "tap")?,
             commit: r.try_get("", "commit_id")?,
             installed_by: r.try_get("", "installed_by")?,
             installed_by_name: r.try_get("", "by_name")?,

@@ -1,12 +1,15 @@
 //! Page `/kits` (hub.md §3.8, D1517–D1519): the kits of the hub, one kit before it is
 //! installed, and the kits the org installed. The installs read only PNeX: a hub that is
-//! off or does not answer leaves them on the page.
+//! off or does not answer leaves them on the page. The catalogue is read tap by tap
+//! (D1588), each kit with the state of its signature (D1589).
 
 use std::collections::BTreeMap;
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
-use pnex_core::kits::{KitChangeAction, KitDetail, KitInstall, KitInstallInput, KitSummary};
+use pnex_core::kits::{
+    KitChangeAction, KitDetail, KitInstall, KitInstallInput, KitSignature, KitSummary,
+};
 
 use crate::api;
 use crate::app::Route;
@@ -39,29 +42,76 @@ fn value_of(text: &str) -> serde_json::Value {
     serde_json::from_str(text).unwrap_or_else(|_| serde_json::Value::String(text.to_string()))
 }
 
-/// `name`: the kit open, else the catalogue and the installs.
+/// The badge of a signature: « Signed » or « Wrong signature »; nothing when not signed.
+fn signature_badge(s: KitSignature) -> Element {
+    match s {
+        KitSignature::Verified => rsx! {
+            span { class: "ml-2 rounded-md bg-signal-soft px-1.5 py-0.5 text-xs font-medium text-signal-800",
+                {t!("kits-signed")}
+            }
+        },
+        KitSignature::Invalid => rsx! {
+            span { class: "ml-2 rounded-md bg-red-50 px-1.5 py-0.5 text-xs font-medium text-alarm",
+                {t!("kits-signature-invalid")}
+            }
+        },
+        KitSignature::Unsigned => rsx! {},
+    }
+}
+
+/// `name`: the kit open, else the catalogue and the installs. `tap`: where the catalogue is
+/// read, `hub` when empty.
 #[component]
-pub fn Kits(name: String) -> Element {
+pub fn Kits(name: String, tap: String) -> Element {
     let mut reload = use_signal(|| 0u32);
     let on_refresh = move |_| reload.with_mut(|r| *r += 1);
+    let tap = if tap.is_empty() {
+        "hub".to_string()
+    } else {
+        tap
+    };
     if !name.is_empty() {
+        let back = tap.clone();
         return rsx! {
             ListLayout {
                 title: name.clone(),
                 subtitle: Some(t!("kits-title").to_string()),
                 can_write: false,
                 on_back: move |_| {
-                    navigator().push(Route::Kits { name: String::new() });
+                    navigator()
+                        .push(Route::Kits {
+                            name: String::new(),
+                            tap: back.clone(),
+                        });
                 },
                 on_refresh,
-                Detail { key: "{name}-{reload}", name: name.clone() }
+                Detail {
+                    key: "{tap}-{name}-{reload}",
+                    name: name.clone(),
+                    tap: tap.clone(),
+                }
             }
         };
     }
-    let catalogue = use_resource(move || async move {
+    let current = tap.clone();
+    let catalogue = use_resource(use_reactive!(|current| async move {
         let _ = reload();
-        api::kits::list().await
+        api::kits::list(&current).await
+    }));
+    let taps = use_resource(move || async move {
+        let _ = reload();
+        api::kits::taps().await
     });
+    let (taps_state, taps_rows) = match &*taps.read() {
+        None => (None, Vec::new()),
+        Some(Ok(v)) => (Some(Ok(())), v.clone()),
+        Some(Err(e)) => (Some(Err(e.clone())), Vec::new()),
+    };
+    let readable: Vec<String> = taps_rows
+        .iter()
+        .filter(|t| t.enabled && t.url.is_some())
+        .map(|t| t.name.clone())
+        .collect();
     let installs = use_resource(move || async move {
         let _ = reload();
         api::kits::installs().await
@@ -79,7 +129,10 @@ pub fn Kits(name: String) -> Element {
     let columns = vec![
         Column::new(t!("kits-col-kit").to_string(), |k: &KitSummary| {
             rsx! {
-                span { class: "block font-medium text-ink break-words", "{k.name}" }
+                span { class: "block font-medium text-ink break-words",
+                    "{k.name}"
+                    {signature_badge(k.signature)}
+                }
                 span { class: "block text-xs text-slate", "{k.description}" }
             }
         }),
@@ -136,6 +189,27 @@ pub fn Kits(name: String) -> Element {
                 if crate::state::ai::configured() && can("manifests:apply") {
                     Describe {}
                 }
+                if readable.len() > 1 {
+                    div { class: "max-w-xs",
+                        label { class: FIELD_LABEL, r#for: "kits-tap", {t!("kits-tap")} }
+                        select {
+                            id: "kits-tap",
+                            class: INPUT,
+                            value: "{tap}",
+                            onchange: move |e| {
+                                navigator()
+                                    .push(Route::Kits {
+                                        name: String::new(),
+                                        tap: e.value(),
+                                    });
+                            },
+                            for name in readable.iter() {
+                                option { key: "{name}", value: "{name}", "{name}" }
+                            }
+                        }
+                        p { class: FIELD_HELP, {t!("kits-tap-help")} }
+                    }
+                }
                 ListStates {
                     state,
                     is_empty: rows.is_empty(),
@@ -145,7 +219,11 @@ pub fn Kits(name: String) -> Element {
                         rows,
                         row_key: RowKey::new(|k: &KitSummary| k.name.clone()),
                         on_row_click: move |name: String| {
-                            navigator().push(Route::Kits { name });
+                            navigator()
+                                .push(Route::Kits {
+                                    name,
+                                    tap: tap.clone(),
+                                });
                         },
                     }
                 }
@@ -161,6 +239,11 @@ pub fn Kits(name: String) -> Element {
                             row_key: RowKey::new(|i: &KitInstall| i.id.to_string()),
                         }
                     }
+                }
+                crate::pages::kit_taps::Taps {
+                    state: taps_state,
+                    rows: taps_rows,
+                    on_change: move |_| reload.with_mut(|r| *r += 1),
                 }
             }
         }
@@ -210,10 +293,10 @@ fn Describe() -> Element {
 }
 
 #[component]
-fn Detail(name: String) -> Element {
-    let read = use_resource(use_reactive!(
-        |name| async move { api::kits::get(&name).await }
-    ));
+fn Detail(name: String, tap: String) -> Element {
+    let read = use_resource(use_reactive!(|name, tap| async move {
+        api::kits::get(&name, &tap).await
+    }));
     let value = read.read().clone();
     let state = value
         .as_ref()
@@ -253,11 +336,13 @@ fn Install(kit: KitDetail) -> Element {
         .iter()
         .all(|x| binds.read().get(&x.name).is_some_and(|v| !v.is_empty()));
     let allowed = can("kits:install");
-    let ready = allowed && s.fits && packs_fit && bound && !busy();
-    let (kit_name, commit) = (s.name.clone(), s.commit.clone());
+    let signed = s.signature != KitSignature::Invalid;
+    let ready = allowed && s.fits && packs_fit && bound && signed && !busy();
+    let (kit_name, commit, tap) = (s.name.clone(), s.commit.clone(), s.tap.clone());
     let install = move |_| {
         let input = KitInstallInput {
             commit: commit.clone(),
+            tap: Some(tap.clone()),
             binds: binds.read().clone(),
             sets: sets
                 .read()
@@ -273,6 +358,7 @@ fn Install(kit: KitDetail) -> Element {
                     toasts::success("kits-installed-toast");
                     navigator().push(Route::Kits {
                         name: String::new(),
+                        tap: String::new(),
                     });
                 }
                 Err(e) => toasts::error(e),
@@ -281,6 +367,19 @@ fn Install(kit: KitDetail) -> Element {
         });
     };
     let short = s.commit.chars().take(7).collect::<String>();
+    let (sig_class, sig_label, sig_help) = match s.signature {
+        KitSignature::Verified => (
+            "text-signal-800",
+            t!("kits-signed"),
+            t!("kits-signed-help", tap : s.tap.clone()),
+        ),
+        KitSignature::Unsigned => ("text-ink", t!("kits-unsigned"), t!("kits-unsigned-help")),
+        KitSignature::Invalid => (
+            "text-alarm",
+            t!("kits-signature-invalid"),
+            t!("kits-signature-invalid-help", tap : s.tap.clone()),
+        ),
+    };
     let unfit = (!s.fits).then(|| t!("kits-unfit", range : s.pnex.clone()).to_string());
     rsx! {
         div { class: "grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]",
@@ -295,7 +394,13 @@ fn Install(kit: KitDetail) -> Element {
                     "data-testid": "kit-readme",
                     "{kit.readme}"
                 }
-                p { class: "text-xs text-slate", {t!("kits-hub-commit", commit : short)} }
+                p { class: "text-xs text-slate",
+                    {t!("kits-hub-commit", tap : s.tap.clone(), commit : short)}
+                }
+                p { class: "text-sm", "data-testid": "kit-signature",
+                    span { class: "block font-medium {sig_class}", "{sig_label}" }
+                    span { class: "block text-xs text-slate", "{sig_help}" }
+                }
             }
             div { class: "space-y-6 min-w-0",
                 section { class: "space-y-2",

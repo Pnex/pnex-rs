@@ -1,16 +1,18 @@
 //! `/api/v1/kits` — the catalogue of the hub of kits (hub.md §3.8, D1517–D1520), and
-//! `/api/v1/system/hub`, where a platform admin sets where it is read, or turns it off.
+//! `/api/v1/system/hub`, where a platform admin sets where it is read, or turns it off, and
+//! `/api/v1/kits/taps`, the other Git repositories of kits an org admin adds (§3.6, D1588).
 //! Org from the principal (R1), permissions applied by `OrgContext` (R2).
 
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
-use axum::routing::{get, post};
+use axum::routing::{get, patch, post};
 use axum::Json;
 use loco_rs::prelude::*;
 use pnex_core::err_codes;
 use pnex_core::kits::{
     HubSource, HubSourceUpdate, KitChange, KitChangeAction, KitDetail, KitInstall, KitInstallInput,
-    KitNeed, KitObject, KitPack, KitParam, KitSlot, KitSummary, KitUpdate,
+    KitNeed, KitObject, KitPack, KitParam, KitSignature, KitSlot, KitSummary, KitTap, KitTapInput,
+    KitTapUpdate, KitUpdate,
 };
 use pnex_manifests::kit::semver;
 use pnex_manifests::Shape;
@@ -20,7 +22,9 @@ use crate::auth::{OrgContext, PlatformAdmin};
 use crate::controllers::pagination::{self, PageQuery};
 use crate::controllers::secrets::{keyring, store_error};
 use crate::models::_entities::packs;
-use crate::services::hub::{self, HubKit, ReadError, SetError, TokenChange};
+use crate::services::hub::{
+    self, HubKit, ReadError, SetError, Tap, TapChange, TapError, TokenChange,
+};
 use crate::services::manifests::{self, Caller, Refused, TooLarge, READ, WRITE};
 use crate::services::mcp::AppRouter;
 
@@ -30,6 +34,11 @@ pub fn routes() -> Routes {
     Routes::new()
         .add(PATH, get(list))
         .add("/api/v1/kits/installs", get(installs))
+        .add("/api/v1/kits/taps", get(taps_list).post(taps_create))
+        .add(
+            "/api/v1/kits/taps/{name}",
+            patch(taps_update).delete(taps_delete),
+        )
         .add("/api/v1/kits/{name}", get(one))
         .add("/api/v1/kits/{name}/install", post(install))
         .add("/api/v1/system/hub", get(source_get).put(source_put))
@@ -37,7 +46,18 @@ pub fn routes() -> Routes {
 
 pub fn openapi() -> utoipa::openapi::OpenApi {
     #[derive(utoipa::OpenApi)]
-    #[openapi(paths(list, one, install, installs, source_get, source_put))]
+    #[openapi(paths(
+        list,
+        one,
+        install,
+        installs,
+        taps_list,
+        taps_create,
+        taps_update,
+        taps_delete,
+        source_get,
+        source_put
+    ))]
     struct Doc;
     <Doc as utoipa::OpenApi>::openapi()
 }
@@ -52,19 +72,43 @@ fn read_error(e: ReadError) -> Error {
             err_codes::KIT_HUB_UNREACHABLE,
             "The hub of kits did not answer. The rest of PNeX works as usual.",
         ),
+        ReadError::NoTap => return tap_none(),
     };
     crate::controllers::coded_error(StatusCode::SERVICE_UNAVAILABLE, code, text, None)
 }
 
-async fn catalogue(ctx: &AppContext) -> Result<std::sync::Arc<hub::Catalogue>> {
+fn tap_none() -> Error {
+    crate::controllers::coded_error(
+        StatusCode::NOT_FOUND,
+        err_codes::KIT_TAP_NONE,
+        "The organization has no tap of this name.",
+        None,
+    )
+}
+
+/// Which tap a route of the catalogue reads.
+#[derive(Debug, serde::Deserialize, utoipa::IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct TapQuery {
+    /// The tap; absent: `hub`, the hub of the platform.
+    tap: Option<String>,
+}
+
+async fn catalogue(
+    ctx: &AppContext,
+    org_id: i64,
+    tap: Option<&str>,
+) -> Result<(std::sync::Arc<hub::Catalogue>, Tap)> {
     let ring = keyring(ctx).map_err(|e| {
         tracing::error!("hub keyring: {e:?}");
         Error::InternalServerError
     })?;
-    hub::catalogue(&ctx.db, &ring).await.map_err(read_error)
+    hub::catalogue(&ctx.db, &ring, org_id, tap.unwrap_or(hub::HUB_TAP))
+        .await
+        .map_err(read_error)
 }
 
-fn summary(k: &HubKit, commit: &str) -> KitSummary {
+fn summary(k: &HubKit, commit: &str, tap: &Tap) -> KitSummary {
     let s = &k.kit.spec;
     let version = pnex_manifests::kit::server_version(&crate::app::app_version()).ok();
     let description = k
@@ -89,6 +133,8 @@ fn summary(k: &HubKit, commit: &str) -> KitSummary {
         fits: version.is_some_and(|v| s.pnex.matches(&v)),
         objects: k.docs.len(),
         commit: commit.to_string(),
+        tap: tap.name.clone(),
+        signature: hub::signature(k, tap.public_key.as_deref()),
     }
 }
 
@@ -98,23 +144,26 @@ fn summary(k: &HubKit, commit: &str) -> KitSummary {
     tag = "kits",
     operation_id = "kits_list",
     summary = "List the kits of the hub",
-    description = "The kits of the last commit of the hub, each checked as `pnex kit check` does; a folder that is no kit is left out. The hub is read only here and when a kit is opened, within 10 seconds, then kept 5 minutes (1 minute after a failure). 503 `kit-hub-off` when the platform turned it off, `kit-hub-unreachable` when it did not answer: nothing else of PNeX depends on it. Permission: kits:read.",
-    params(PageQuery),
+    description = "The kits of the last commit of a tap, `hub` by default, each checked as `pnex kit check` does; a folder that is no kit is left out. `signature` says whether the kit matches the key of its tap (D1589). The tap is read only here and when a kit is opened, within 10 seconds, then kept 5 minutes (1 minute after a failure). 404 `kit-tap-none`; 503 `kit-hub-off` when the platform or the org turned it off, `kit-hub-unreachable` when it did not answer: nothing else of PNeX depends on it. Permission: kits:read.",
+    params(PageQuery, TapQuery),
     responses(
         (status = 200, body = pnex_core::Paginated<KitSummary>),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`kit-tap-none`", body = crate::openapi::ErrorDetail),
         (status = 503, description = "`kit-hub-off` or `kit-hub-unreachable`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
 async fn list(
     State(ctx): State<AppContext>,
-    _org: OrgContext,
+    org: OrgContext,
     Query(q): Query<PageQuery>,
+    Query(t): Query<TapQuery>,
 ) -> Result<Response> {
-    let c = catalogue(&ctx).await?;
-    let rows: Vec<KitSummary> = c.kits.iter().map(|k| summary(k, &c.commit)).collect();
-    pagination::paged(PATH, &[], q.page(), rows)
+    let (c, tap) = catalogue(&ctx, org.org.id, t.tap.as_deref()).await?;
+    let rows: Vec<KitSummary> = c.kits.iter().map(|k| summary(k, &c.commit, &tap)).collect();
+    let keep: Vec<(String, String)> = t.tap.iter().map(|v| ("tap".into(), v.clone())).collect();
+    pagination::paged(PATH, &keep, q.page(), rows)
 }
 
 #[utoipa::path(
@@ -125,7 +174,8 @@ async fn list(
     summary = "Read a kit of the hub before installing it",
     description = "The kit, its README, the objects it writes, and what it reads of the org: for each slot the names of the objects of its kind the caller reads, each secret it needs and whether the vault holds it, each pack and the version installed. When the org holds an install of the kit, `update` says what installing it again with the same bindings and params does to each object, and which ones the org changed since the install (D1537). Read with the caller's rights. 404 `kit-none`, 503 as for the list. Permission: kits:read.",
     params(
-        ("name" = String, Path, description = "`metadata.name` of the kit")
+        ("name" = String, Path, description = "`metadata.name` of the kit"),
+        TapQuery
     ),
     responses(
         (status = 200, body = KitDetail),
@@ -141,12 +191,13 @@ async fn one(
     axum::Extension(AppRouter(router)): axum::Extension<AppRouter>,
     headers: HeaderMap,
     Path(name): Path<String>,
+    Query(t): Query<TapQuery>,
 ) -> Result<Response> {
-    let c = catalogue(&ctx).await?;
+    let (c, tap) = catalogue(&ctx, org.org.id, t.tap.as_deref()).await?;
     let k = find(&c, &name)?;
     let s = &k.kit.spec;
     let kinds: Vec<String> = s.slots.iter().map(|x| x.kind.clone()).collect();
-    let (mut update, todo) = match hub::last_install(&ctx.db, org.org.id, &name).await? {
+    let (mut update, todo) = match hub::last_install(&ctx.db, org.org.id, &tap.name, &name).await? {
         None => (None, None),
         Some(ch) => {
             let binds: std::collections::BTreeMap<String, String> = ch
@@ -225,7 +276,7 @@ async fn one(
         });
     }
     let detail = KitDetail {
-        summary: summary(k, &c.commit),
+        summary: summary(k, &c.commit, &tap),
         readme: k.readme.clone(),
         objects: k
             .docs
@@ -291,7 +342,7 @@ fn find<'a>(c: &'a hub::Catalogue, name: &str) -> Result<&'a HubKit> {
             crate::controllers::coded_error(
                 StatusCode::NOT_FOUND,
                 err_codes::KIT_NONE,
-                "No kit of this name in the hub.",
+                "No kit of this name in the tap.",
                 None,
             )
         })
@@ -382,7 +433,7 @@ fn unprocessable(code: &str, text: String, args: serde_json::Value) -> Error {
     tag = "kits",
     operation_id = "kits_install",
     summary = "Install a kit of the hub",
-    description = "Binds each slot to an object of the org, sets the params, then writes the manifests as `pnex apply` does: on the public routes, with the rights of the person. Deploys no flow and acts on no device. A person only: an access key or an agent is refused. The install is recorded with the commit of the hub and the objects written. 409 `kit-changed` when the hub moved past `commit`; 422 `kit-pnex` (server out of the kit's range), `kit-pack` (a pack missing or out of range), `kit-bind` (a slot not bound, or an unknown name); a route that refuses an object answers as it does. Permission: kits:install.",
+    description = "Binds each slot to an object of the org, sets the params, then writes the manifests as `pnex apply` does: on the public routes, with the rights of the person. Deploys no flow and acts on no device. A person only: an access key or an agent is refused. The install is recorded with the tap, its commit and the objects written. 409 `kit-changed` when the tap moved past `commit`; 422 `kit-signature` (the signature does not match the key of the tap, D1589), `kit-pnex` (server out of the kit's range), `kit-pack` (a pack missing or out of range), `kit-bind` (a slot not bound, or an unknown name); a route that refuses an object answers as it does. Permission: kits:install.",
     params(
         ("name" = String, Path, description = "`metadata.name` of the kit")
     ),
@@ -392,7 +443,7 @@ fn unprocessable(code: &str, text: String, args: serde_json::Value) -> Error {
         (status = 403, description = "`access-denied`, also for a machine", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`kit-none`", body = crate::openapi::ErrorDetail),
         (status = 409, description = "`kit-changed`", body = crate::openapi::ErrorDetail),
-        (status = 422, description = "`kit-pnex`, `kit-pack` or `kit-bind`", body = crate::openapi::ErrorDetail),
+        (status = 422, description = "`kit-signature`, `kit-pnex`, `kit-pack` or `kit-bind`", body = crate::openapi::ErrorDetail),
         (status = 503, description = "`kit-hub-off` or `kit-hub-unreachable`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
@@ -414,8 +465,15 @@ async fn install(
     {
         return Err(crate::auth::access_denied("kits:install"));
     }
-    let c = catalogue(&ctx).await?;
+    let (c, tap) = catalogue(&ctx, org.org.id, body.tap.as_deref()).await?;
     let k = find(&c, &name)?;
+    if hub::signature(k, tap.public_key.as_deref()) == KitSignature::Invalid {
+        return Err(unprocessable(
+            err_codes::KIT_SIGNATURE,
+            "The signature of the kit does not match the key of its tap.".into(),
+            serde_json::json!({ "tap": tap.name }),
+        ));
+    }
     if body.commit != c.commit {
         return Err(crate::controllers::coded_error(
             StatusCode::CONFLICT,
@@ -486,6 +544,7 @@ async fn install(
         org.org.id,
         org.auth.user.id,
         &c,
+        &tap.name,
         k,
         chose,
         &written,
@@ -495,6 +554,7 @@ async fn install(
         org = org.org.id,
         by = org.auth.user.id,
         kit = name,
+        tap = tap.name,
         commit = c.commit,
         "kit installed"
     );
@@ -534,6 +594,7 @@ async fn source_view(ctx: &AppContext) -> Result<HubSource> {
         url: s.url,
         set: s.set,
         token_set: s.token.is_some(),
+        public_key: s.public_key,
     })
 }
 
@@ -560,7 +621,7 @@ async fn source_get(_admin: PlatformAdmin, State(ctx): State<AppContext>) -> Res
     tag = "system",
     operation_id = "system_hub_set",
     summary = "Set where the hub of kits is read, or turn it off",
-    description = "Platform admin only. `url`: the HTTPS address of a Git repository, the public hub or an internal one; `null` or empty turns the hub off, for an install with no way out. `token`: kept in the platform's vault, sent as the password of the user `git`; `remove_token` removes it. The next read uses the new source. 400 `url` `field-invalid`: not HTTPS, no repository path, or a user name in it.",
+    description = "Platform admin only. `url`: the HTTPS address of a Git repository, the public hub or an internal one; `null` or empty turns the hub off, for an install with no way out. `token`: kept in the platform's vault, sent as the password of the user `git`; `remove_token` removes it. `public_key`: the PEM key (cosign, ECDSA P-256) its kits are checked with; empty removes it (D1587). The next read uses the new source. 400 `url` `field-invalid`: not HTTPS, no repository path, or a user name in it; `public_key` `field-invalid`: no P-256 public key.",
     request_body = HubSourceUpdate,
     responses(
         (status = 200, body = HubSource),
@@ -584,7 +645,15 @@ async fn source_put(
         _ => TokenChange::Keep,
     };
     let user = admin.0.user.id;
-    match hub::set(&ctx.db, &ring, user, body.url.as_deref(), token).await {
+    let set = hub::set(
+        &ctx.db,
+        &ring,
+        user,
+        body.url.as_deref(),
+        token,
+        body.public_key.as_deref(),
+    );
+    match set.await {
         Ok(()) => {}
         Err(SetError::Url) => {
             return Ok(crate::controllers::field_error(
@@ -592,8 +661,214 @@ async fn source_put(
                 err_codes::FIELD_INVALID,
             ));
         }
+        Err(SetError::Key) => {
+            return Ok(crate::controllers::field_error(
+                "public_key",
+                err_codes::FIELD_INVALID,
+            ));
+        }
         Err(SetError::Vault(e)) => return store_error(e),
     }
     tracing::info!(by = user, "hub source set");
     format::json(source_view(&ctx).await?)
+}
+
+fn tap_view(t: Tap) -> KitTap {
+    KitTap {
+        builtin: t.builtin(),
+        name: t.name,
+        url: t.url,
+        enabled: t.enabled,
+        token_set: t.token.is_some(),
+        public_key: t.public_key,
+    }
+}
+
+fn tap_error(e: TapError) -> Result<Response> {
+    let field = |f: &str, code: &str| Ok(crate::controllers::field_error(f, code));
+    match e {
+        TapError::Name => field("name", err_codes::FIELD_INVALID),
+        TapError::Url => field("url", err_codes::FIELD_INVALID),
+        TapError::Key => field("public_key", err_codes::FIELD_INVALID),
+        TapError::Full => field("name", &format!("max_items:{}", hub::TAPS_MAX)),
+        TapError::Taken => Err(crate::controllers::coded_error(
+            StatusCode::CONFLICT,
+            err_codes::KIT_TAP_TAKEN,
+            "The organization has a tap of this name already.",
+            None,
+        )),
+        TapError::None => Err(tap_none()),
+        TapError::Vault(e) => store_error(e),
+    }
+}
+
+async fn taps_view(ctx: &AppContext, org_id: i64) -> Result<Vec<KitTap>> {
+    Ok(hub::taps(&ctx.db, org_id)
+        .await?
+        .into_iter()
+        .map(tap_view)
+        .collect())
+}
+
+async fn tap_one(ctx: &AppContext, org_id: i64, name: &str) -> Result<KitTap> {
+    taps_view(ctx, org_id)
+        .await?
+        .into_iter()
+        .find(|t| t.name == name)
+        .ok_or_else(tap_none)
+}
+
+#[utoipa::path(
+    get,
+    path = "/api/v1/kits/taps",
+    tag = "kits",
+    operation_id = "kits_taps_list",
+    summary = "List the taps of the organization",
+    description = "`hub`, the hub of the platform, first, then the Git repositories of kits the org added (D1588): address, whether it is on, whether a token is held, the public key its kits are checked with. A token is never given. Reads no tap. Permission: kits:read.",
+    params(PageQuery),
+    responses(
+        (status = 200, body = pnex_core::Paginated<KitTap>),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn taps_list(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Query(q): Query<PageQuery>,
+) -> Result<Response> {
+    let rows = taps_view(&ctx, org.org.id).await?;
+    pagination::paged("/api/v1/kits/taps", &[], q.page(), rows)
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/kits/taps",
+    tag = "kits",
+    operation_id = "kits_taps_create",
+    summary = "Add a tap to the organization",
+    description = "Admin. A Git repository that follows the structure of the hub, read as the hub is: HTTPS, through the egress guard, within a short time and size. `token` goes to the org's vault; `public_key` is the PEM key (cosign, ECDSA P-256) its kits are checked with. At most 10 taps. 400 `name`, `url` or `public_key` `field-invalid`, `name` `max_items:10`; 409 `kit-tap-taken`. Permission: kits.taps:write.",
+    request_body = KitTapInput,
+    responses(
+        (status = 201, body = KitTap),
+        (status = 400, description = "`field-invalid`, `max_items:10`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`kit-tap-taken`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn taps_create(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Json(body): Json<KitTapInput>,
+) -> Result<Response> {
+    let ring = match keyring(&ctx) {
+        Ok(r) => r,
+        Err(e) => return store_error(e),
+    };
+    let added = hub::add_tap(
+        &ctx.db,
+        &ring,
+        org.org.id,
+        org.auth.user.id,
+        body.name.trim(),
+        &body.url,
+        body.token.as_deref(),
+        body.public_key.as_deref(),
+    );
+    if let Err(e) = added.await {
+        return tap_error(e);
+    }
+    tracing::info!(
+        org = org.org.id,
+        by = org.auth.user.id,
+        tap = body.name,
+        "kit tap added"
+    );
+    let made = tap_one(&ctx, org.org.id, body.name.trim()).await?;
+    Ok((StatusCode::CREATED, axum::Json(made)).into_response())
+}
+
+#[utoipa::path(
+    patch,
+    path = "/api/v1/kits/taps/{name}",
+    tag = "kits",
+    operation_id = "kits_taps_update",
+    summary = "Change a tap of the organization, or turn it off",
+    description = "Admin. An absent field is kept. `enabled: false` turns the tap off for the org; of `hub` only this changes, and a hub the platform turned off stays off. `public_key` empty removes the key; `remove_token` removes the token. 400 `url` or `public_key` `field-invalid`; 404 `kit-tap-none`. Permission: kits.taps:write.",
+    params(("name" = String, Path, description = "Name of the tap")),
+    request_body = KitTapUpdate,
+    responses(
+        (status = 200, body = KitTap),
+        (status = 400, description = "`field-invalid`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`kit-tap-none`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn taps_update(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(name): Path<String>,
+    Json(body): Json<KitTapUpdate>,
+) -> Result<Response> {
+    let ring = match keyring(&ctx) {
+        Ok(r) => r,
+        Err(e) => return store_error(e),
+    };
+    let token = match (body.remove_token, body.token) {
+        (true, _) => Some(TokenChange::Remove),
+        (false, Some(t)) if !t.trim().is_empty() => Some(TokenChange::Set(t)),
+        _ => None,
+    };
+    let change = TapChange {
+        url: body.url.as_deref(),
+        token,
+        public_key: body.public_key.as_deref(),
+        enabled: body.enabled,
+    };
+    let changed = hub::change_tap(&ctx.db, &ring, org.org.id, org.auth.user.id, &name, change);
+    if let Err(e) = changed.await {
+        return tap_error(e);
+    }
+    tracing::info!(
+        org = org.org.id,
+        by = org.auth.user.id,
+        tap = name,
+        "kit tap changed"
+    );
+    format::json(tap_one(&ctx, org.org.id, &name).await?)
+}
+
+#[utoipa::path(
+    delete,
+    path = "/api/v1/kits/taps/{name}",
+    tag = "kits",
+    operation_id = "kits_taps_delete",
+    summary = "Remove a tap of the organization",
+    description = "Admin. Removes the tap and its token. The installs of its kits stay, and so do the objects they wrote. `hub` is turned off with `PATCH`, never removed: 400 `name` `field-invalid`. 404 `kit-tap-none`. Permission: kits.taps:delete.",
+    params(("name" = String, Path, description = "Name of the tap")),
+    responses(
+        (status = 204, description = "Removed"),
+        (status = 400, description = "`field-invalid`", body = crate::openapi::ErrorDetail),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`kit-tap-none`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn taps_delete(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(name): Path<String>,
+) -> Result<Response> {
+    if let Err(e) = hub::remove_tap(&ctx.db, org.org.id, &name).await {
+        return tap_error(e);
+    }
+    tracing::info!(
+        org = org.org.id,
+        by = org.auth.user.id,
+        tap = name,
+        "kit tap removed"
+    );
+    Ok(StatusCode::NO_CONTENT.into_response())
 }

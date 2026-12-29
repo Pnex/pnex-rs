@@ -15976,6 +15976,13 @@
       "HubSource": {
         "description": "Where the server reads the hub (`GET /api/v1/system/hub`).",
         "properties": {
+          "public_key": {
+            "description": "The PEM public key its kits are checked with, if any (D1587).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "set": {
             "description": "Set on the System page; `false`: the deployment default (`PNEX_HUB_URL`).",
             "type": "boolean"
@@ -16001,6 +16008,13 @@
       "HubSourceUpdate": {
         "description": "A new source of the hub (`PUT /api/v1/system/hub`).",
         "properties": {
+          "public_key": {
+            "description": "A new PEM public key; empty removes it; absent keeps it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "remove_token": {
             "description": "Removes the token held.",
             "type": "boolean"
@@ -17257,6 +17271,10 @@
             "description": "The address of the hub it came from.",
             "type": "string"
           },
+          "tap": {
+            "description": "The tap it came from.",
+            "type": "string"
+          },
           "version": {
             "type": "string"
           }
@@ -17266,6 +17284,7 @@
           "kit",
           "version",
           "source",
+          "tap",
           "commit",
           "installed_at",
           "objects"
@@ -17296,6 +17315,13 @@
               "type": "string"
             },
             "type": "object"
+          },
+          "tap": {
+            "description": "The tap of the kit; absent: `hub`.",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -17397,6 +17423,15 @@
         ],
         "type": "object"
       },
+      "KitSignature": {
+        "description": "The signature of a kit, checked with the key of its tap (hub.md §3.11, D1589).",
+        "enum": [
+          "verified",
+          "unsigned",
+          "invalid"
+        ],
+        "type": "string"
+      },
       "KitSlot": {
         "description": "What the org binds a slot to.",
         "properties": {
@@ -17476,6 +17511,13 @@
               "null"
             ]
           },
+          "signature": {
+            "$ref": "#/components/schemas/KitSignature"
+          },
+          "tap": {
+            "description": "The tap it comes from: `hub` for the hub of the platform (D1588).",
+            "type": "string"
+          },
           "version": {
             "type": "string"
           }
@@ -17488,8 +17530,116 @@
           "pnex",
           "fits",
           "objects",
-          "commit"
+          "commit",
+          "tap",
+          "signature"
         ],
+        "type": "object"
+      },
+      "KitTap": {
+        "description": "A tap of the org (`GET /api/v1/kits/taps`, D1588).",
+        "properties": {
+          "builtin": {
+            "description": "`hub`, the source of the platform: it is turned off, never removed.",
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "public_key": {
+            "description": "The PEM public key its kits are checked with, if any.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "token_set": {
+            "description": "A token is in the vault for it. Its value is never given.",
+            "type": "boolean"
+          },
+          "url": {
+            "description": "The HTTPS address of its Git repository; `null` for `hub` when the platform turned it off.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "builtin",
+          "enabled",
+          "token_set"
+        ],
+        "type": "object"
+      },
+      "KitTapInput": {
+        "description": "A new tap (`POST /api/v1/kits/taps`).",
+        "properties": {
+          "name": {
+            "description": "Lowercase letters, digits and `-`; `hub` is taken.",
+            "type": "string"
+          },
+          "public_key": {
+            "description": "PEM public key of the tap (cosign, ECDSA P-256).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "token": {
+            "description": "Kept in the org's vault, sent as the password of the user `git`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "description": "HTTPS address of a Git repository that follows the structure of the hub.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ],
+        "type": "object"
+      },
+      "KitTapUpdate": {
+        "description": "A change of a tap (`PATCH /api/v1/kits/taps/{name}`); an absent field is kept. Of `hub`,\nonly `enabled` changes.",
+        "properties": {
+          "enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "public_key": {
+            "description": "A new key; empty removes it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "remove_token": {
+            "type": "boolean"
+          },
+          "token": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "KitUpdate": {
@@ -29730,6 +29880,42 @@
             "description": "Items of this page.",
             "items": {
               "$ref": "#/components/schemas/KitSummary"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
+      "Paginated_KitTap": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/KitTap"
             },
             "type": "array"
           }
@@ -88497,7 +88683,7 @@
     },
     "/api/v1/kits": {
       "get": {
-        "description": "The kits of the last commit of the hub, each checked as `pnex kit check` does; a folder that is no kit is left out. The hub is read only here and when a kit is opened, within 10 seconds, then kept 5 minutes (1 minute after a failure). 503 `kit-hub-off` when the platform turned it off, `kit-hub-unreachable` when it did not answer: nothing else of PNeX depends on it. Permission: kits:read.",
+        "description": "The kits of the last commit of a tap, `hub` by default, each checked as `pnex kit check` does; a folder that is no kit is left out. `signature` says whether the kit matches the key of its tap (D1589). The tap is read only here and when a kit is opened, within 10 seconds, then kept 5 minutes (1 minute after a failure). 404 `kit-tap-none`; 503 `kit-hub-off` when the platform or the org turned it off, `kit-hub-unreachable` when it did not answer: nothing else of PNeX depends on it. Permission: kits:read.",
         "operationId": "kits_list",
         "parameters": [
           {
@@ -88526,6 +88712,15 @@
             "schema": {
               "format": "int64",
               "type": "integer"
+            }
+          },
+          {
+            "description": "The tap; absent: `hub`, the hub of the platform.",
+            "in": "query",
+            "name": "tap",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -88559,6 +88754,16 @@
               }
             },
             "description": "`access-denied` · `access-denied` (`args.permission` = `kits:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`kit-tap-none`"
           },
           "503": {
             "content": {
@@ -88661,6 +88866,348 @@
         "x-pnex-as-of": "current_only"
       }
     },
+    "/api/v1/kits/taps": {
+      "get": {
+        "description": "`hub`, the hub of the platform, first, then the Git repositories of kits the org added (D1588): address, whether it is on, whether a token is held, the public key its kits are checked with. A token is never given. Reads no tap. Permission: kits:read.",
+        "operationId": "kits_taps_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_KitTap"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `kits:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the taps of the organization",
+        "tags": [
+          "kits"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "post": {
+        "description": "Admin. A Git repository that follows the structure of the hub, read as the hub is: HTTPS, through the egress guard, within a short time and size. `token` goes to the org's vault; `public_key` is the PEM key (cosign, ECDSA P-256) its kits are checked with. At most 10 taps. 400 `name`, `url` or `public_key` `field-invalid`, `name` `max_items:10`; 409 `kit-tap-taken`. Permission: kits.taps:write.",
+        "operationId": "kits_taps_create",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitTapInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitTap"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`, `max_items:10`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `kits.taps:write`): the caller's role does not grant it"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`kit-tap-taken`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a tap to the organization",
+        "tags": [
+          "kits"
+        ]
+      }
+    },
+    "/api/v1/kits/taps/{name}": {
+      "delete": {
+        "description": "Admin. Removes the tap and its token. The installs of its kits stay, and so do the objects they wrote. `hub` is turned off with `PATCH`, never removed: 400 `name` `field-invalid`. 404 `kit-tap-none`. Permission: kits.taps:delete.",
+        "operationId": "kits_taps_delete",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Name of the tap",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `kits.taps:delete`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`kit-tap-none`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a tap of the organization",
+        "tags": [
+          "kits"
+        ]
+      },
+      "patch": {
+        "description": "Admin. An absent field is kept. `enabled: false` turns the tap off for the org; of `hub` only this changes, and a hub the platform turned off stays off. `public_key` empty removes the key; `remove_token` removes the token. 400 `url` or `public_key` `field-invalid`; 404 `kit-tap-none`. Permission: kits.taps:write.",
+        "operationId": "kits_taps_update",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Name of the tap",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitTapUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitTap"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`field-invalid`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `kits.taps:write`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`kit-tap-none`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a tap of the organization, or turn it off",
+        "tags": [
+          "kits"
+        ]
+      }
+    },
     "/api/v1/kits/{name}": {
       "get": {
         "description": "The kit, its README, the objects it writes, and what it reads of the org: for each slot the names of the objects of its kind the caller reads, each secret it needs and whether the vault holds it, each pack and the version installed. When the org holds an install of the kit, `update` says what installing it again with the same bindings and params does to each object, and which ones the org changed since the install (D1537). Read with the caller's rights. 404 `kit-none`, 503 as for the list. Permission: kits:read.",
@@ -88681,6 +89228,15 @@
             "in": "path",
             "name": "name",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The tap; absent: `hub`, the hub of the platform.",
+            "in": "query",
+            "name": "tap",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -88752,7 +89308,7 @@
     },
     "/api/v1/kits/{name}/install": {
       "post": {
-        "description": "Binds each slot to an object of the org, sets the params, then writes the manifests as `pnex apply` does: on the public routes, with the rights of the person. Deploys no flow and acts on no device. A person only: an access key or an agent is refused. The install is recorded with the commit of the hub and the objects written. 409 `kit-changed` when the hub moved past `commit`; 422 `kit-pnex` (server out of the kit's range), `kit-pack` (a pack missing or out of range), `kit-bind` (a slot not bound, or an unknown name); a route that refuses an object answers as it does. Permission: kits:install.",
+        "description": "Binds each slot to an object of the org, sets the params, then writes the manifests as `pnex apply` does: on the public routes, with the rights of the person. Deploys no flow and acts on no device. A person only: an access key or an agent is refused. The install is recorded with the tap, its commit and the objects written. 409 `kit-changed` when the tap moved past `commit`; 422 `kit-signature` (the signature does not match the key of the tap, D1589), `kit-pnex` (server out of the kit's range), `kit-pack` (a pack missing or out of range), `kit-bind` (a slot not bound, or an unknown name); a route that refuses an object answers as it does. Permission: kits:install.",
         "operationId": "kits_install",
         "parameters": [
           {
@@ -88844,7 +89400,7 @@
                 }
               }
             },
-            "description": "`kit-pnex`, `kit-pack` or `kit-bind`"
+            "description": "`kit-signature`, `kit-pnex`, `kit-pack` or `kit-bind`"
           },
           "503": {
             "content": {
@@ -127765,7 +128321,7 @@
         "x-pnex-as-of": "current_only"
       },
       "put": {
-        "description": "Platform admin only. `url`: the HTTPS address of a Git repository, the public hub or an internal one; `null` or empty turns the hub off, for an install with no way out. `token`: kept in the platform's vault, sent as the password of the user `git`; `remove_token` removes it. The next read uses the new source. 400 `url` `field-invalid`: not HTTPS, no repository path, or a user name in it.",
+        "description": "Platform admin only. `url`: the HTTPS address of a Git repository, the public hub or an internal one; `null` or empty turns the hub off, for an install with no way out. `token`: kept in the platform's vault, sent as the password of the user `git`; `remove_token` removes it. `public_key`: the PEM key (cosign, ECDSA P-256) its kits are checked with; empty removes it (D1587). The next read uses the new source. 400 `url` `field-invalid`: not HTTPS, no repository path, or a user name in it; `public_key` `field-invalid`: no P-256 public key.",
         "operationId": "system_hub_set",
         "requestBody": {
           "content": {

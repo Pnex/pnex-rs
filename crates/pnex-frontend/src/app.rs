@@ -281,8 +281,8 @@ pub enum Route {
         #[route("/processes?:id")]
         Processes { id: String },
         // Kits of the hub, and the kits the org installed (hub.md D1519).
-        #[route("/kits?:name")]
-        Kits { name: String },
+        #[route("/kits?:name&:tap")]
+        Kits { name: String, tap: String },
 
         // Branches: definitions changed together, merged at once (ontology-evolution.md D1449).
         #[route("/branches?:id")]

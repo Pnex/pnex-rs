@@ -280,6 +280,56 @@ pub fn publish(kit: &Kit, dir: &Path, hub: &Path) -> Result<PathBuf> {
     Ok(to)
 }
 
+/// The file of a kit's signature, beside its `kit.yaml` (hub.md §3.11).
+pub const SIGNATURE: &str = "kit.sig";
+
+/// Whether `path` (inside the kit's folder) is a part `publish` copies.
+fn is_part(path: &str) -> bool {
+    let yaml = path.ends_with(".yaml") || path.ends_with(".yml");
+    path == FILE
+        || path == README
+        || path.starts_with("media/")
+        || ((path.starts_with(&format!("{OBJECTS}/")) || path.starts_with(&format!("{FIXTURES}/")))
+            && yaml)
+}
+
+/// What the CI of a tap signs (D1587): one line per part of the kit, sorted by path,
+/// `<sha256 hex>  <path>`. Other files, `kit.sig` among them, are left out.
+pub fn digest(files: &[(String, Vec<u8>)]) -> String {
+    use sha2::Digest;
+    let mut lines: Vec<(&str, String)> = files
+        .iter()
+        .filter(|(p, _)| is_part(p))
+        .map(|(p, b)| (p.as_str(), hex::encode(sha2::Sha256::digest(b))))
+        .collect();
+    lines.sort();
+    lines.iter().map(|(p, h)| format!("{h}  {p}\n")).collect()
+}
+
+/// The files of a kit's folder, by path inside it, for [`digest`].
+pub fn files_of(dir: &Path) -> Result<Vec<(String, Vec<u8>)>> {
+    fn walk(root: &Path, at: &Path, out: &mut Vec<(String, Vec<u8>)>) -> Result<()> {
+        for e in std::fs::read_dir(at).with_context(|| at.display().to_string())? {
+            let p = e?.path();
+            if p.is_dir() {
+                walk(root, &p, out)?;
+            } else if p.is_file() {
+                let rel = p.strip_prefix(root).expect("under root");
+                let rel = rel
+                    .components()
+                    .map(|c| c.as_os_str().to_string_lossy())
+                    .collect::<Vec<_>>()
+                    .join("/");
+                out.push((rel, std::fs::read(&p)?));
+            }
+        }
+        Ok(())
+    }
+    let mut out = Vec::new();
+    walk(dir, dir, &mut out)?;
+    Ok(out)
+}
+
 /// `yaml`: only the manifests, the files `pnex kit check` has read.
 fn copy(from: &Path, to: &Path, yaml: bool) -> Result<()> {
     if from.is_dir() {
@@ -590,6 +640,30 @@ pub fn server_version(text: &str) -> Result<semver::Version> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_digest_counts_the_parts_of_a_kit_only() {
+        let f = |p: &str, b: &str| (p.to_string(), b.as_bytes().to_vec());
+        let files = vec![
+            f("objects/rule.yaml", "b"),
+            f("kit.yaml", "a"),
+            f(SIGNATURE, "sig"),
+            f(".env", "secret"),
+            f("objects/notes.txt", "n"),
+            f("media/cover.png", "png"),
+        ];
+        let d = digest(&files);
+        let paths: Vec<&str> = d.lines().map(|l| l.split_once("  ").unwrap().1).collect();
+        assert_eq!(paths, ["kit.yaml", "media/cover.png", "objects/rule.yaml"]);
+        // sha256("a")
+        assert!(d.starts_with(
+            "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb  kit.yaml\n"
+        ));
+        assert_eq!(
+            digest(&files[..2]),
+            digest(&[files[1].clone(), files[0].clone()])
+        );
+    }
 
     fn contract() -> Contract {
         let spec = include_str!("../../../docs/contracts/openapi.json");

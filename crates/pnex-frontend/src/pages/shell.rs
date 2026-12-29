@@ -520,7 +520,10 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                 }
                 if crate::state::access::can("kits:read") {
                     NavItem {
-                        to: Route::Kits { name: String::new() },
+                        to: Route::Kits {
+                            name: String::new(),
+                            tap: String::new(),
+                        },
                         label: t!("kits-title"),
                         active: matches!(route, Route::Kits { .. }),
                         on_navigate,

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | P1 à P4 codés (2026-12-26) : CLI des kits, dépôt `Pnex/hub`, page « Kits », source du hub, essais et mises à jour. P5 en cours (2026-12-29) : taps, signature, « Partager » (D1587–D1590). |
+| **Statut** | P1 à P4 codés (2026-12-26) : CLI des kits, dépôt `Pnex/hub`, page « Kits », source du hub, essais et mises à jour. P5a et P5b codés (2026-12-29) : taps par org, signature des kits. P5c « Partager » en cours (D1590). |
 | **Licence** | MIT (projet), DCO sur les contributions |
 | **Renvois** | `api.md` §3.5 (manifestes, D1350–D1356, D1410), `ontology.md` (D184, D190), `security.md` (R1–R23, coffre D110), `business-automation.md` (kits FDE, ontologie commune, D1429–D1433) |
 
@@ -271,11 +271,11 @@ L'empreinte compte les fichiers que `pnex kit publish` copie : `kit.yaml`, `READ
 
 | État | Condition | Effet |
 |---|---|---|
-| `verified` | Le tap a une clé et la signature est bonne | Badge « Vérifié » (D1589) |
+| `verified` | Le tap a une clé et la signature est bonne | Badge « Signé » (D1589) |
 | `unsigned` | Le tap n'a pas de clé, ou le kit n'a pas de `kit.sig` | Pas de badge, la page dit « Non signé » |
 | `invalid` | Le tap a une clé et la signature ne correspond pas | La page le dit. L'installation est refusée avec `kit-signature` |
 
-« Vérifié » dit que le kit est celui que la CI du tap a contrôlé, sans changement depuis. Il ne dit pas qu'une personne de PNeX l'a relu.
+« Signé » dit que le kit est celui que la CI du tap a contrôlé, sans changement depuis. Il ne dit pas qu'une personne de PNeX l'a relu. Le mot « Vérifié » reste au niveau de maturité `verified`. La page du kit dit « Signé », « Non signé » ou « Signature fausse ».
 
 ## 4. Exigences
 
@@ -316,7 +316,7 @@ Critères d'acceptation de la v1 : un tableau de bord multi-appareils exporté d
 | **D1534** | `spec.test.flows` : `pnex kit test` essaie chaque flow nommé dans un scénario, lancé par un objet créé dans l'org jetable, et attend sa fin `done`. Rien n'est déployé (Shan, 2026-12-26). |
 | **D1587** | La CI d'un tap signe chaque kit avec une paire de clés cosign. Le serveur vérifie avec la clé publique du tap, sans serveur Sigstore (Shan, 2026-12-29). |
 | **D1588** | Un administrateur de l'org ajoute ses taps. La source de la plateforme est le tap `hub` de chaque org, et l'org peut le couper pour elle (Shan, 2026-12-29). |
-| **D1589** | Le badge « Vérifié » dit que la signature du kit correspond à la clé de son tap. Un kit à la signature fausse ne s'installe pas (Shan, 2026-12-29). |
+| **D1589** | Le badge « Signé » dit que la signature du kit correspond à la clé de son tap. Un kit à la signature fausse ne s'installe pas (Shan, 2026-12-29). |
 | **D1590** | « Partager » rend une archive du dossier du kit et montre les étapes Git. PNeX n'ouvre aucune demande de fusion (Shan, 2026-12-29). |
 | **D1514** | Un kit est un dossier de manifestes YAML avec un `kit.yaml`. Les classes de sensibilité par champ de `pnex-core` sont abandonnées : `REFS` et `{secret: <nom>}` en tiennent lieu (Shan, 2026-12-24). |
 | **D1515** | L'ontologie commune attend la règle des trois kits (D1431). Un kit nomme les packs dont il a besoin. Aucun type n'est déplacé avant (Shan, 2026-12-24). |
@@ -406,8 +406,8 @@ spec:
 | `POST /api/v1/kits/{name}/install` | `kits:install` (membre), une personne | Installe le kit du commit envoyé (`commit`, `binds`, `sets`) |
 | `GET /api/v1/kits/installs` | `kits:read` | Installations de l'org, sans lire le hub |
 | `GET`, `PUT /api/v1/system/hub` | Administrateur de la plateforme | Source du hub : `url` (absente = coupé), `token`, `remove_token`, `public_key` |
-| `GET`, `POST /api/v1/kits/taps` | `kits:read` ; `kits:taps` (administrateur) | Taps de l'org, `hub` compris ; ajout d'un tap |
-| `PATCH`, `DELETE /api/v1/kits/taps/{name}` | `kits:taps` | Change ou retire un tap. `hub` se coupe (`enabled`), il ne se retire pas |
+| `GET`, `POST /api/v1/kits/taps` | `kits:read` ; `kits.taps:write` (administrateur) | Taps de l'org, `hub` compris ; ajout d'un tap |
+| `PATCH`, `DELETE /api/v1/kits/taps/{name}` | `kits.taps:write`, `kits.taps:delete` (administrateur) | Change ou retire un tap. `hub` se coupe (`enabled`), il ne se retire pas |
 | `POST /api/v1/kits/share` | `kits:read`, une personne | Archive ZIP du kit des objets choisis (`name`, `objects`) |
 
 Les routes du catalogue prennent `tap` (`hub` par défaut). `KitSummary` porte `tap` et `signature` (`verified`, `unsigned`, `invalid`).
@@ -422,7 +422,7 @@ Codes d'erreur : `kit-hub-off`, `kit-hub-unreachable`, `kit-none`, `kit-changed`
 | P2 | **Codé** (2026-12-24) : le dépôt `Pnex/hub`, sa CI de contrôle et `pnex kit publish`. Reste : la CI qui prend l'archive d'une release de `pnex` au lieu de compiler la CLI (D1516) |
 | P3 | **Codé** (2026-12-25) : source du hub (D1520), catalogue lu dans le dépôt (D1517), installation et liaison dans l'interface, enregistrement des installations (D1518), page « Kits » (D1519). Reste : les captures du guide |
 | P4 | **Codé** (2026-12-26) : essais de flow (D1534), mises à jour (D1537), `pnex kit test` dans la CI du hub, sur un PNeX jetable. Reste : les captures en CI |
-| P5 | **En cours** (2026-12-29), en trois étapes : P5a taps par org (D1588), P5b signature et badge « Vérifié » (D1587, D1589), P5c « Partager » (D1590). Hors dépôt : la paire de clés de `Pnex/hub`, sa clé privée en secret de sa CI, et la clé publique livrée avec PNeX |
+| P5 | P5a taps par org (D1588) et P5b signature avec badge « Signé » (D1587, D1589) : **codés** (2026-12-29). P5c « Partager » (D1590) : **en cours**. Hors dépôt : la paire de clés de `Pnex/hub`, sa clé privée en secret de sa CI, et la clé publique livrée avec PNeX |
 
 Limites de P1 :
 

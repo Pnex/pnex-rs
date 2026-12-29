@@ -73,6 +73,13 @@ const RULES: &[Rule] = &[
         use_instead: "kit",
         allowed_keys: &[],
     },
+    // hub.md D1588: a Git repository of kits next to the hub is a « tap ».
+    Rule {
+        scope: Scope::Fr,
+        term: "source de kits",
+        use_instead: "tap",
+        allowed_keys: &[],
+    },
     Rule {
         scope: Scope::Fr,
         term: "marketplace",

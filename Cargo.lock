@@ -10588,6 +10588,7 @@ name = "pnex-manifests"
 version = "0.4.0"
 dependencies = [
  "anyhow",
+ "hex",
  "http",
  "pnex-api-contract",
  "pnex-core",
@@ -10595,6 +10596,7 @@ dependencies = [
  "serde",
  "serde-saphyr",
  "serde_json",
+ "sha2 0.11.3",
  "uuid",
 ]
 

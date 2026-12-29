@@ -290,3 +290,153 @@ async fn a_kit_of_the_hub_installs_with_the_rights_of_the_person() {
     })
     .await;
 }
+
+/// A throwaway cosign key pair (`cosign generate-key-pair`, private key deleted) and its
+/// `sign-blob` of the digest of the kit below.
+const TAP_KEY: &str = "-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzW238kXp4260pQkOE8aCeXvUMFr+
+qXOKQTNJAsoOpgeyTdMS2/4QEGQepnvZkyAaXoX//6PaU6cPFwQ0BpjIhA==
+-----END PUBLIC KEY-----
+";
+const TAP_SIG: &str = "MEUCIQC1v/EmkYm0bWSHJJU+4AewpInenrkYRdQsz8JjAcfFegIgCp5Nv7cyEYkesECp7GpWyDaZQjoSiuoCw9EPmmKSgSE=";
+
+async fn send(
+    s: &TestServer,
+    token: &str,
+    org: i64,
+    method: &str,
+    path: &str,
+    body: Option<Value>,
+) -> (u16, Value) {
+    let req = match method {
+        "GET" => s.get(path),
+        "POST" => s.post(path),
+        "PATCH" => s.patch(path),
+        "DELETE" => s.delete(path),
+        other => panic!("{other}"),
+    };
+    let req = match body {
+        Some(b) => req.json(&b),
+        None => req,
+    };
+    let res = req
+        .add_header("Authorization", format!("Bearer {token}"))
+        .add_header("X-Org-Id", org.to_string())
+        .await;
+    let body = serde_json::from_slice(res.as_bytes()).unwrap_or(Value::Null);
+    (res.status_code().as_u16(), body)
+}
+
+#[tokio::test(flavor = "multi_thread")]
+#[serial]
+async fn a_tap_of_the_org_lists_its_kits_with_their_signature() {
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    unsafe { std::env::remove_var(pnex_backend::services::hub::ENV) };
+    let alice = common::valid_token(
+        &base,
+        "00000000-0000-0000-0000-0000000000a1",
+        "alice",
+        "alice@example.com",
+    );
+    let bob = common::valid_token(
+        &base,
+        "00000000-0000-0000-0000-0000000000b2",
+        "bob",
+        "bob@example.com",
+    );
+    loco_rs::testing::request::request::<App, _, _>(move |s, ctx| async move {
+        use sea_orm::ConnectionTrait;
+        common::seed_catalogue(&ctx.db).await;
+        ctx.db
+            .execute_unprepared("DELETE FROM system_settings WHERE key = 'hub'")
+            .await
+            .unwrap();
+        let mine = call(&s, &alice, 0, "/api/v1/user-info", None).await.1["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let _ = call(&s, &bob, 0, "/api/v1/user-info", None).await;
+        common::join_org(&s, &alice, &bob, mine, "bob@example.com", "member").await;
+        let channel = json!({"kind": "smtp", "name": "Night desk", "enabled": true, "config": {
+            "host": "127.0.0.1", "port": 2525, "tls": "none",
+            "from": "pnex@example.com", "to": "team@example.com"}});
+        let (code, desk) = call(&s, &alice, mine, "/api/v1/notify/channels", Some(channel)).await;
+        assert!(code < 300, "{desk}");
+
+        let taps = "/api/v1/kits/taps";
+        let url = "https://git.example.com/ops/kits";
+        let tap = json!({"name": "ops", "url": url, "public_key": TAP_KEY});
+        let (code, _) = send(&s, &bob, mine, "POST", taps, Some(tap.clone())).await;
+        assert_eq!(code, 403, "a member adds no tap");
+        for (wrong, field) in [
+            (json!({"name": "hub", "url": url}), "name"),
+            (json!({"name": "ops", "url": "http://git.example.com/ops/kits"}), "url"),
+            (json!({"name": "ops", "url": url, "public_key": "not a key"}), "public_key"),
+        ] {
+            let (code, e) = send(&s, &alice, mine, "POST", taps, Some(wrong)).await;
+            assert_eq!((code, &e["errors"]["fields"][field]), (400, &json!("invalid")), "{e}");
+        }
+        let (code, made) = send(&s, &alice, mine, "POST", taps, Some(tap.clone())).await;
+        assert_eq!((code, &made["token_set"]), (201, &json!(false)), "{made}");
+        let (_, list) = send(&s, &bob, mine, "GET", taps, None).await;
+        let names: Vec<&str> = list["results"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap()).collect();
+        assert_eq!(names, ["hub", "ops"]);
+        assert_eq!(list["results"][0]["builtin"], true);
+        let (code, e) = send(&s, &alice, mine, "POST", taps, Some(tap)).await;
+        assert_eq!((code, e["error"].clone()), (409, json!("kit-tap-taken")), "{e}");
+
+        let kit = "apiVersion: pnex.io/v1\nkind: Kit\nmetadata: { name: pump-watch }\nspec:\n  version: 1.0.0\n  pnex: '*'\n  slots: [{ name: ops, kind: NotifyChannel }]\n  params: [{ name: minutes, default: 10 }]\n";
+        let rule = "apiVersion: pnex.io/v1\nkind: Rule\nmetadata: { name: Pump silent }\nspec:\n  channel_id: \"${slot:ops}\"\n  condition: { kind: silence, device_id: pump-1, silent_minutes: \"${param:minutes}\" }\n";
+        let readme = "# Pump watch\n\nTells when a pump goes silent.";
+        let files = |dir: &str, sig: Option<&str>, readme: &str| {
+            let mut f = vec![
+                (format!("kits/{dir}/kit.yaml"), kit.replace("pump-watch", dir).into_bytes()),
+                (format!("kits/{dir}/README.md"), readme.as_bytes().to_vec()),
+                (format!("kits/{dir}/objects/rule.yaml"), rule.as_bytes().to_vec()),
+            ];
+            if let Some(sig) = sig {
+                f.push((format!("kits/{dir}/kit.sig"), sig.as_bytes().to_vec()));
+            }
+            f
+        };
+        let mut all = files("pump-watch", Some(TAP_SIG), readme);
+        // The same signature on another kit: what the CI signed is not this.
+        all.extend(files("tampered", Some(TAP_SIG), readme));
+        all.extend(files("plain", None, readme));
+        pnex_backend::services::hub::hold(url, "c1", all);
+
+        let (code, list) = call(&s, &alice, mine, "/api/v1/kits?tap=ops", None).await;
+        assert_eq!(code, 200, "{list}");
+        let state = |name: &str| {
+            list["results"].as_array().unwrap().iter().find(|k| k["name"] == name).map(|k| (k["tap"].clone(), k["signature"].clone())).unwrap()
+        };
+        assert_eq!(state("pump-watch"), (json!("ops"), json!("verified")));
+        assert_eq!(state("tampered").1, json!("invalid"));
+        assert_eq!(state("plain").1, json!("unsigned"));
+
+        let (code, e) = call(&s, &alice, mine, "/api/v1/kits/tampered/install", Some(json!({"commit": "c1", "tap": "ops", "binds": {"ops": "Night desk"}}))).await;
+        assert_eq!((code, e["error"].clone()), (422, json!("kit-signature")), "{e}");
+        let body = json!({"commit": "c1", "tap": "ops", "binds": {"ops": "Night desk"}});
+        let (code, done) = call(&s, &alice, mine, "/api/v1/kits/pump-watch/install", Some(body)).await;
+        assert_eq!((code, &done["tap"]), (200, &json!("ops")), "{done}");
+        let (code, e) = call(&s, &alice, mine, "/api/v1/kits?tap=nope", None).await;
+        assert_eq!((code, e["error"].clone()), (404, json!("kit-tap-none")), "{e}");
+
+        // The org turns the hub of the platform off for itself, not for others.
+        let hub = "/api/v1/kits/taps/hub";
+        let (code, _) = send(&s, &bob, mine, "PATCH", hub, Some(json!({"enabled": false}))).await;
+        assert_eq!(code, 403);
+        let (code, _) = send(&s, &alice, mine, "PATCH", hub, Some(json!({"enabled": false}))).await;
+        assert_eq!(code, 200);
+        let (code, e) = call(&s, &alice, mine, "/api/v1/kits", None).await;
+        assert_eq!((code, e["error"].clone()), (503, json!("kit-hub-off")), "{e}");
+        let (code, _) = send(&s, &alice, mine, "DELETE", hub, None).await;
+        assert_eq!(code, 400, "hub is turned off, never removed");
+        let (code, _) = send(&s, &alice, mine, "DELETE", "/api/v1/kits/taps/ops", None).await;
+        assert_eq!(code, 204);
+        let (_, list) = send(&s, &bob, mine, "GET", taps, None).await;
+        assert_eq!(list["results"].as_array().map(Vec::len), Some(1), "{list}");
+        assert_eq!(list["results"][0]["enabled"], false, "{list}");
+    })
+    .await;
+}
