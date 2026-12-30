@@ -849,6 +849,8 @@ Choix de Shan (2026-12-30), à coder. Même éditeur, mêmes droits, même suivi
 ### D1598 — La source est le flux d'une Table
 Proposée, à coder. Le serveur publie dans Iggy les lignes qu'une Table reçoit, si un pipeline continu la lit. Toute source qui remplit une Table devient ainsi une source continue, sans connecteur propre à Arroyo.
 
+Choix de Shan (2026-12-30) : la première source est la Table qu'un outpost remplit. La télémétrie des appareils vient après. Un outpost n'envoie jamais les événements bruts (`live-monitoring.md` D1393) : le pipeline continu lit donc des séries déjà agrégées par pas de temps. Un flux garde ses lignes 24 heures : c'est l'arrêt le plus long sans perte.
+
 ### D1599 — L'auteur écrit un `SELECT`, PNeX écrit le reste
 Proposée, à coder. PNeX génère les déclarations de source et de sortie. Le SQL suit D572, avec les fenêtres en plus (`tumble`, `hop`, `session`).
 
@@ -1029,8 +1031,6 @@ Le reste à faire des connecteurs, du grand volume et de l'observation est au §
 **Limites de structure (audit du 2026-12-04, choix de Shan : questions ouvertes) :**
 
 - Pipeline continu (D1597–D1602), à coder. Choix de Shan :
-  - Première source : les lignes d'un outpost (recommandé), ou la télémétrie des appareils.
-  - Durée de garde d'un flux : 24 heures (recommandé). Elle fixe l'arrêt le plus long sans perte.
   - Nombre de pipelines continus par org, et mémoire de chacun. Le banc donne 119 Mo pour un flux simple.
   - Revenir à une version publiée d'Arroyo dès que la PR #1259 y entre.
 - Position d'une source en flux : le moteur de lots n'en a pas. La capture de changements d'une base est décidée (`catalog.md` D1200), à coder. Une source en flux a besoin d'une position `stream` (décalage lu, retard).
