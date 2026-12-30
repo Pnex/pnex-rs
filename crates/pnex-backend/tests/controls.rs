@@ -407,6 +407,55 @@ async fn write_publishes_stores_and_rate_limits() {
     .await;
 }
 
+/// A node sends the stored value at its next start: one refused as "not sent" must not
+/// be there (D1340).
+#[tokio::test]
+#[serial]
+async fn a_value_that_was_not_sent_is_not_kept() {
+    use pnex_backend::services::{controls, live_bus, shared_valkey};
+    use pnex_core::ui_control::{ControlEvent, ControlValue};
+    with_app(|_server, _env, ctx| async move {
+        if valkey(&ctx).await.is_none() {
+            eprintln!("skip: test Valkey unreachable");
+            return;
+        }
+        let id = uuid::Uuid::new_v4();
+        let conn = shared_valkey::conn(&ctx.config).await;
+        let write = |v: f64, bus: pnex_bus::Bus| {
+            let conn = conn.clone();
+            async move {
+                // Past the rate limit of the write before.
+                tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+                let value = ControlValue {
+                    v,
+                    ts_ms: v as i64,
+                    by: None,
+                    via: None,
+                    option: None,
+                };
+                let event = ControlEvent {
+                    control_id: id,
+                    key: "valve".into(),
+                    value,
+                };
+                controls::write_value(conn, Some(bus), 1, &event).await
+            }
+        };
+        let kept = || async {
+            let values = controls::read_values(conn.clone(), 1, &[id]).await;
+            values[&id].as_ref().map(|v| v.v)
+        };
+        let away = || pnex_bus::Bus::new("iggy://iggy:iggy@127.0.0.1:1");
+        assert!(write(1.0, away()).await.is_err());
+        assert_eq!(kept().await, None);
+        let up = live_bus::bus(&ctx.config).expect("iggy");
+        assert!(write(0.0, up.clone()).await.is_ok());
+        assert!(write(1.0, away()).await.is_err());
+        assert_eq!(kept().await, Some(0.0));
+    })
+    .await;
+}
+
 #[tokio::test]
 #[serial]
 async fn viewer_reads_but_never_operates_and_orgs_are_isolated() {

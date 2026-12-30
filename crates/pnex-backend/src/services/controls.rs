@@ -41,6 +41,11 @@ fn rate_key(org_id: i64, control_id: Uuid) -> String {
     format!("{}:rl", control_value_key(org_id, control_id))
 }
 
+/// Puts the value before a write back, unless another write came since.
+const UNDO: &str = "if redis.call('GET', KEYS[1]) == ARGV[1] then \
+     if ARGV[2] == '' then redis.call('DEL', KEYS[1]) \
+     else redis.call('SET', KEYS[1], ARGV[2]) end end";
+
 /// Stores and publishes one value (rate limit first).
 pub async fn write_value(
     conn: Option<ConnectionManager>,
@@ -55,6 +60,7 @@ pub async fn write_value(
     // it at start (`emit_on_start`) with the same shape as a live frame.
     let frame = serde_json::to_string(event).map_err(|_| WriteError::Unavailable)?;
     let stored = frame.clone();
+    let mut undo = conn.clone();
     let op = async move {
         let fresh: Option<String> = redis::cmd("SET")
             .arg(rate_key(org_id, event.control_id))
@@ -65,25 +71,39 @@ pub async fn write_value(
             .query_async(&mut conn)
             .await?;
         if fresh.is_none() {
-            return Ok(false);
+            return Ok(None);
         }
-        redis::AsyncCommands::set::<_, _, ()>(
-            &mut conn,
-            control_value_key(org_id, event.control_id),
-            stored,
-        )
-        .await?;
-        Ok::<_, redis::RedisError>(true)
+        let before: Option<String> = redis::cmd("SET")
+            .arg(control_value_key(org_id, event.control_id))
+            .arg(stored)
+            .arg("GET")
+            .query_async(&mut conn)
+            .await?;
+        Ok::<_, redis::RedisError>(Some(before))
     };
     match tokio::time::timeout(VALKEY_TIMEOUT, op).await {
-        Ok(Ok(true)) => bus
-            .publish(&control_channel(org_id), frame)
-            .await
-            .map_err(|e| {
-                tracing::warn!(error = %e, "control write: not published");
-                WriteError::Unavailable
-            }),
-        Ok(Ok(false)) => Err(WriteError::RateLimited),
+        Ok(Ok(Some(before))) => {
+            let sent = bus.publish(&control_channel(org_id), frame.clone()).await;
+            let Err(e) = sent else { return Ok(()) };
+            tracing::warn!(error = %e, "control write: not published");
+            // Kept, a node would send it at its next start, long after this refusal.
+            let mut undone = redis::cmd("EVAL");
+            undone
+                .arg(UNDO)
+                .arg(1)
+                .arg(control_value_key(org_id, event.control_id))
+                .arg(frame)
+                .arg(before.unwrap_or_default());
+            let undone = undone.query_async::<()>(&mut undo);
+            if !matches!(
+                tokio::time::timeout(VALKEY_TIMEOUT, undone).await,
+                Ok(Ok(()))
+            ) {
+                tracing::error!("control write: a value not sent stays stored");
+            }
+            Err(WriteError::Unavailable)
+        }
+        Ok(Ok(None)) => Err(WriteError::RateLimited),
         Ok(Err(e)) => {
             tracing::warn!(error = %e, "control write: valkey error");
             Err(WriteError::Unavailable)

@@ -5,6 +5,7 @@
 //! A subscriber gets what comes after it subscribed; [`Event::Gap`] says that messages may
 //! be missing, so a subscriber with a state reads it again.
 
+
 use std::collections::{BTreeMap, HashMap};
 use std::future::Future;
 use std::str::FromStr;
@@ -331,10 +332,15 @@ impl Source {
     }
 }
 
+/// A live message older than this is not delivered: a reader cut from the server gets what
+/// it missed once it is back, and an order must never run late (D1340).
+const TOO_LATE: Duration = Duration::from_secs(10);
+
 /// Hands the messages of a family to its subscribers until the last one leaves.
 async fn follow(bus: Arc<Inner>, family: String, source: Source, tx: broadcast::Sender<Event>) {
     let mut source = Some(source);
     let mut backoff = Duration::from_millis(500);
+    let mut behind = false;
     loop {
         let Some(open) = &mut source else {
             tokio::time::sleep(backoff).await;
@@ -356,9 +362,17 @@ async fn follow(bus: Arc<Inner>, family: String, source: Source, tx: broadcast::
                 Ok(batch) => {
                     backoff = Duration::from_millis(500);
                     for m in batch.messages {
-                        if let Some(m) = message_of(m) {
-                            let _ = tx.send(Event::Message(m));
+                        let Some(m) = message_of(m) else { continue };
+                        if m.sent_at.elapsed().is_ok_and(|age| age > TOO_LATE) {
+                            if !behind {
+                                tracing::warn!(family, "message bus: late messages left out");
+                                let _ = tx.send(Event::Gap);
+                            }
+                            behind = true;
+                            continue;
                         }
+                        behind = false;
+                        let _ = tx.send(Event::Message(m));
                     }
                 }
                 Err(e) => {
