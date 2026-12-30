@@ -849,8 +849,8 @@ async fn merged(
             if objects.iter().any(|o| mask.hides_object(&o.to_string())) {
                 return to_human(db, org_id, id).await;
             }
-            let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
-            match scenarios::accept(db, valkey, org_id, &actor, &name, id, &decision).await {
+            let bus = crate::services::live_bus::bus(&ctx.config);
+            match scenarios::accept(db, bus, org_id, &actor, &name, id, &decision).await {
                 Ok(()) => Ok(()),
                 Err(e) => {
                     tracing::info!(proposal = %id, error = %e, "not merged for the validator: a person decides");

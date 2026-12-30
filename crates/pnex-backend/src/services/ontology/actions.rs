@@ -7,8 +7,6 @@
 //! writes of the action run first, in one transaction ([`super::action_run`],
 //! D1438); an action with neither writes nor a deployed flow is refused.
 
-use std::time::Duration;
-
 use pnex_core::ontology::action::{action_channel, ActionEvent, ActionInvocation, ActionListener};
 use pnex_core::ontology::action_write::{ActionCheck, PlannedLink};
 use pnex_core::ontology::proposal::{
@@ -24,8 +22,6 @@ use uuid::Uuid;
 use super::changes::{self, Change};
 use super::{action_run, objects, proposals, role_allows, schema, Actor, OntologyError, Result};
 
-/// Hard bound of the Valkey publish.
-const VALKEY_TIMEOUT: Duration = Duration::from_secs(2);
 /// How long an action a machine asked for waits for a person.
 const PROPOSAL_TTL_S: i64 = 7 * 24 * 3_600;
 /// Open requests of one caller: past it, nobody reads them.
@@ -228,7 +224,7 @@ pub async fn ask(
 /// the object and the definition as they were proposed.
 pub async fn accept(
     db: &DatabaseConnection,
-    valkey: Option<redis::aio::ConnectionManager>,
+    bus: Option<pnex_bus::Bus>,
     org_id: i64,
     actor: &Actor,
     by: &str,
@@ -260,10 +256,7 @@ pub async fn accept(
         ..actor.clone()
     };
     let accepts = Some((id, d));
-    invoke(
-        db, valkey, org_id, &actor, by, object, key, &params, accepts,
-    )
-    .await?;
+    invoke(db, bus, org_id, &actor, by, object, key, &params, accepts).await?;
     proposals::get(db, org_id, id).await
 }
 
@@ -271,7 +264,7 @@ pub async fn accept(
 /// to the flow. `accepts`: the proposal this run answers.
 pub async fn invoke(
     db: &DatabaseConnection,
-    valkey: Option<redis::aio::ConnectionManager>,
+    bus: Option<pnex_bus::Bus>,
     org_id: i64,
     actor: &Actor,
     by: &str,
@@ -330,10 +323,10 @@ pub async fn invoke(
     let sent = match (flows.is_empty(), accepts) {
         (true, _) => Ok(()),
         (false, Some(p)) if !writes => {
-            let send = publish(valkey, org_id, &event);
+            let send = publish(bus, org_id, &event);
             action_run::accept_sent(db, org_id, actor, p, object_id, send).await
         }
-        (false, _) => publish(valkey, org_id, &event).await,
+        (false, _) => publish(bus, org_id, &event).await,
     };
     let flows_unreached = sent.is_err();
     if !writes {
@@ -414,24 +407,16 @@ pub async fn dry_run(
 }
 
 pub(super) async fn publish(
-    conn: Option<redis::aio::ConnectionManager>,
+    bus: Option<pnex_bus::Bus>,
     org_id: i64,
     event: &ActionEvent,
 ) -> Result<()> {
-    let Some(mut conn) = conn else {
-        return Err(OntologyError::ActionUnavailable);
-    };
+    let bus = bus.ok_or(OntologyError::ActionUnavailable)?;
     let frame = serde_json::to_string(event).map_err(|_| OntologyError::ActionUnavailable)?;
-    let op = redis::AsyncCommands::publish::<_, _, i64>(&mut conn, action_channel(org_id), frame);
-    match tokio::time::timeout(VALKEY_TIMEOUT, op).await {
-        Ok(Ok(_)) => Ok(()),
-        Ok(Err(e)) => {
-            tracing::warn!(error = %e, "action publish: valkey error");
-            Err(OntologyError::ActionUnavailable)
-        }
-        Err(_) => {
-            tracing::warn!("action publish: valkey timeout");
-            Err(OntologyError::ActionUnavailable)
-        }
-    }
+    bus.publish(&action_channel(org_id), frame)
+        .await
+        .map_err(|e| {
+            tracing::warn!(error = %e, "action not published");
+            OntologyError::ActionUnavailable
+        })
 }

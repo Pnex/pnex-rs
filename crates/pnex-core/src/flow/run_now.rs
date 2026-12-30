@@ -8,7 +8,7 @@
 
 use serde::{Deserialize, Serialize};
 
-/// Valkey channel of the org's run-now events.
+/// Bus channel of the org's run-now events.
 pub fn run_now_channel(org_id: i64) -> String {
     format!("pnex:run-now:v1:{org_id}")
 }

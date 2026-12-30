@@ -568,7 +568,7 @@ async fn link_mentions(
     }
     let linked = pages::links::link_mentions(
         &ctx.db,
-        pages::valkey_url(&ctx.config),
+        crate::services::live_bus::bus(&ctx.config),
         source.id,
         d.id,
         &d.title,

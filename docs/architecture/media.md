@@ -256,7 +256,7 @@ L'horodatage d'un segment vient de `EXT-X-PROGRAM-DATE-TIME` si HLS le donne, si
 
 #### Piste vidéo (D175)
 
-Quand `tracks` contient `video`, un second ffmpeg confiné échantillonne `fps` images par seconde en JPEG (1280 px au plus). Chaque image va sur le bus caméra, dans l'espace du flux : `SET pnex:media:v1:{org}:{slug}:cam:f:{seq}` (TTL 15 s) puis `PUBLISH …:cam`. Le nœud `camera_source` choisit `source: device | stream`. `vision_detect` et `video_record` suivent la source du message. `video_segments` accepte `stream_id` à la place d'un device, jamais les deux.
+Quand `tracks` contient `video`, un second ffmpeg confiné échantillonne `fps` images par seconde en JPEG (1280 px au plus). Chaque image va sur le bus caméra, dans l'espace du flux : `SET pnex:media:v1:{org}:{slug}:cam:f:{seq}` (TTL 15 s) puis un message Iggy sur `…:cam`. Le nœud `camera_source` choisit `source: device | stream`. `vision_detect` et `video_record` suivent la source du message. `video_segments` accepte `stream_id` à la place d'un device, jamais les deux.
 
 #### Test d'un flux
 
@@ -296,7 +296,7 @@ sequenceDiagram
   participant W as Worker transcribe_segment
   participant A as pnex-asr serve
   participant O as O2
-  participant V as Valkey
+  participant I as Iggy
   Q->>W: segment_id, org_id
   W->>W: claim queued → transcribing
   W->>A: WAV (JSON-lines)
@@ -304,7 +304,7 @@ sequenceDiagram
   A-->>W: mots, tours, voix
   W->>W: SpeakerLinker (S1..S16)
   W->>O: document tx_slug
-  W->>V: PUBLISH pnex:media:v1:{org}:{slug}:tx
+  W->>I: message sur pnex:media:v1:{org}:{slug}:tx
   W->>W: purge audio (D161)
 ```
 
@@ -383,7 +383,7 @@ config:
   layout: elk
 ---
 flowchart LR
-  v[Valkey :tx] --> ms[media_source]
+  v[Iggy :tx] --> ms[media_source]
   ms --> tc[topic_classify]
   tc --> m[metric avec labels]
   m --> o2[O2 metrics]
@@ -391,7 +391,7 @@ flowchart LR
   ms --> ru[range_upsert]
 ```
 
-Le nœud `media_source` s'abonne par `SUBSCRIBE` exact au canal `:tx` de chaque flux choisi. Le runtime construit le canal depuis l'org tamponnée et le slug. Le deploy refuse un slug hors de l'org (`media-stream-unknown`). Le nœud émet un message par segment, ou par phrase avec le locuteur majoritaire. Seul le texte transite, jamais l'audio.
+Le nœud `media_source` s'abonne au canal exact `:tx` de chaque flux choisi. Le runtime construit le canal depuis l'org tamponnée et le slug. Le deploy refuse un slug hors de l'org (`media-stream-unknown`). Le nœud émet un message par segment, ou par phrase avec le locuteur majoritaire. Seul le texte transite, jamais l'audio.
 
 Une taxonomie (D168) est une liste versionnée de sujets : id, libellé, définition, mots-clés. Une nouvelle version exige `expected_version` (`409 taxonomy-version-conflict`). Le nœud `topic_classify` épingle une version et classe par mots-clés. Les entités (personnes, organisations) vivent dans l'ontologie, pas dans la taxonomie.
 
@@ -686,7 +686,7 @@ Un connecteur FTP exige TLS par défaut. Une personne peut lever cette exigence 
 3. ffmpeg doit tourner sans réseau, sans secret en argv, sous `PNEX_MEDIA_SANDBOX`.
 4. Toute URL suivie par le fetcher doit passer le filtre d'egress, redirections et sous-URL HLS comprises.
 5. Une erreur de capture vue par l'UI doit rester `media-stream-unreachable`, sans dire « refusé » ou « injoignable ».
-6. Le serveur doit construire les slugs, les clés de stockage, les noms de streams O2 et les canaux Valkey (R18).
+6. Le serveur doit construire les slugs, les clés de stockage, les noms de streams O2 et les canaux du bus (R18).
 7. Un segment écarté (silence, retard, échec) doit rester visible et compté.
 8. Les empreintes de diarisation ne doivent jamais quitter la mémoire du worker.
 9. Un profil vocal doit exister seulement après un consentement enregistré.
@@ -824,8 +824,8 @@ Média externe (proposé) : aucune route nouvelle pour l'ouverture. `GET …/con
 | `media_*` | O2 metrics | supervision, parole, locuteurs, sujets |
 | `camera_detections` (source `media:<asset>`) | O2 | détections d'un fichier |
 | `voice_id_usage` | O2 logs | journal des empreintes |
-| `pnex:media:v1:{org}:{slug}:tx` | Valkey | événement de segment transcrit |
-| `pnex:media:v1:{org}:{slug}:cam` | Valkey | images du flux |
+| `pnex:media:v1:{org}:{slug}:tx` | Iggy | événement de segment transcrit |
+| `pnex:media:v1:{org}:{slug}:cam` | Iggy | images du flux |
 
 ### 6.3 Variables d'environnement
 

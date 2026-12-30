@@ -277,6 +277,7 @@ impl Hooks for App {
         crate::services::pipeline_engine::store::networks();
         // Valkey is mandatory (D108): device liveness leases live there.
         crate::services::device_liveness::init(&ctx.config).await?;
+        crate::services::live_bus::require(&ctx.config)?;
         // The secrets keyring is mandatory too (D112).
         crate::services::secrets::boot_guard(&ctx.config)
             .await
@@ -312,12 +313,12 @@ impl Hooks for App {
         crate::services::ontology::cases::spawn_reads_writer(ctx);
         crate::services::pois::position_log::spawn_writer(ctx);
         crate::services::notify::warn_missing_token(ctx);
-        // Cross-pod fan-out of /ws/notify frames (no-op without Valkey).
-        crate::services::notify::spawn_bus(ctx).await;
+        // Cross-pod fan-out of /ws/notify frames (no-op without a bus).
+        crate::services::notify::spawn_bus(ctx);
         crate::services::ota::spawn_watchdog(ctx);
         // Camera frame bus (Valkey → flow camera nodes) + segment retention.
         crate::services::camera::spawn_bus(ctx).await;
-        // Cross-pod device command bus (D107; no-op without Valkey).
+        // Cross-pod device command bus (D107; no-op without a bus).
         crate::services::device_bus::spawn(ctx).await;
         // Host facts of this machine, for the platform status page.
         crate::services::system_status::spawn_host_publisher(ctx).await;

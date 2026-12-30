@@ -199,8 +199,8 @@ pub async fn finished(ctx: &AppContext, org_id: i64, run_id: Uuid, recipe_id: Uu
             return;
         }
     }
-    let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
-    if let Err(e) = flow_events::publish(&ctx.db, valkey, org_id).await {
+    let bus = crate::services::live_bus::bus(&ctx.config);
+    if let Err(e) = flow_events::publish(&ctx.db, bus, org_id).await {
         tracing::warn!(org_id, run = %run_id, error = %e, "rule run end not published yet");
     }
 }

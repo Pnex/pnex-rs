@@ -1363,8 +1363,8 @@ async fn hold_run(
     if node.run_id.is_none() {
         return Ok(());
     }
-    let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
-    crate::services::flow_runs::hold(&ctx.db, valkey, node, proposal)
+    let bus = crate::services::live_bus::bus(&ctx.config);
+    crate::services::flow_runs::hold(&ctx.db, bus, node, proposal)
         .await
         .map_err(|e| {
             tracing::error!(error = %e, "exposed flow run not held for its proposal");
@@ -1533,7 +1533,7 @@ async fn flow_page_write(
     {
         return Ok(r);
     }
-    let valkey = crate::services::pages::valkey_url(&ctx.config);
+    let bus = crate::services::live_bus::bus(&ctx.config);
     let author = crate::services::pages::VersionAuthor {
         prov: pnex_core::provenance::Provenance {
             source_ref: pnex_core::flow::flow_source_ref(
@@ -1548,7 +1548,7 @@ async fn flow_page_write(
         flow_id: Some(req.node.flow_id),
     };
     Ok(
-        match flow_write::write(&ctx.db, valkey, req.node.org_id, author, &req.page).await {
+        match flow_write::write(&ctx.db, bus, req.node.org_id, author, &req.page).await {
             Ok(out) => (StatusCode::CREATED, axum::Json(out)).into_response(),
             Err(e) => {
                 let status = match &e {

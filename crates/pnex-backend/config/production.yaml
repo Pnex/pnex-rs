@@ -94,6 +94,9 @@ settings:
   # the pnex-device-read flow node, cross-pod buses. Empty = boot failure.
   valkey:
     url: <%= get_env(name="VALKEY_URL", default="") %>
+  # Messages between processes (runtime.md D1128).
+  iggy:
+    url: <%= get_env(name="IGGY_URL", default="") %>
   # Notifications (D49–D54) — backend ↔ runtime service token. Must
   # be set in prod (instance secret); empty ⇒ websocket channel
   # fail-closed (401 on /internal/notify/deliver).

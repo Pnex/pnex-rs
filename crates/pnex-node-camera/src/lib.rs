@@ -29,6 +29,17 @@ use pnex_flow_core::runtime::model::Variant;
 /// drop the `inventory` submissions (same guard as the runtime binary calls).
 pub fn registered() {}
 
+/// Camera and media nodes need the bus: absent = explicit build error (deploy
+/// preflight fails loud).
+fn bus(node: &str) -> pnex_flow_core::Result<pnex_bus::Bus> {
+    pnex_bus::Bus::from_env().ok_or_else(|| {
+        pnex_flow_core::PnexFlowError::InvalidOperation(format!(
+            "{node} [camera_bus_unavailable] : IGGY_URL is not set in the runtime environment"
+        ))
+        .into()
+    })
+}
+
 /// Reads the `VALKEY_URL` injected by the supervisor — camera and media
 /// nodes need the bus: absent = explicit build error (deploy preflight fails loud).
 fn valkey_client(node: &str) -> pnex_flow_core::Result<redis::Client> {

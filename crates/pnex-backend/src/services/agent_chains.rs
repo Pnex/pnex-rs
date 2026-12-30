@@ -283,7 +283,7 @@ pub async fn claim_finished<C: ConnectionTrait>(
 /// Publishes the end of the run behind `job` to the deployed flows of the org.
 pub async fn publish_finished(
     db: &DatabaseConnection,
-    valkey: Option<redis::aio::ConnectionManager>,
+    bus: Option<pnex_bus::Bus>,
     store: Option<&crate::services::artifact_store::S3Store>,
     org_id: i64,
     job: Uuid,
@@ -298,7 +298,7 @@ pub async fn publish_finished(
     }
     flow_events::record(&txn, org_id, flow_events::AGENT_RUN, &event).await?;
     txn.commit().await?;
-    flow_events::publish(db, valkey, org_id).await
+    flow_events::publish(db, bus, org_id).await
 }
 
 /// Largest output a flow receives as text (D1053), as the `texts` of an `agent_run` node.

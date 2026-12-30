@@ -10,7 +10,7 @@
 //!
 //! With `emit_on_start`, the stored values are replayed after each
 //! (re)subscription, so the outputs fed by the flow recover their commanded
-//! state after an engine restart, a redeploy or a Valkey reconnect.
+//! state after an engine restart, a redeploy or a gap of the bus.
 //!
 //! The node never writes a device itself: `device-write` downstream does,
 //! under the "one write source per output pin" rule (D128).
@@ -21,7 +21,6 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use async_trait::async_trait;
-use futures_util::StreamExt;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
@@ -103,6 +102,7 @@ struct ControlSourceNode {
     /// Control id → output port.
     ports: BTreeMap<Uuid, usize>,
     client: redis::Client,
+    bus: pnex_bus::Bus,
     stats: Stats,
 }
 
@@ -168,6 +168,11 @@ impl ControlSourceNode {
         let client = redis::Client::open(url.as_str()).map_err(|e| {
             PnexFlowError::InvalidOperation(format!("{NODE} : invalid VALKEY_URL: {e}"))
         })?;
+        let bus = pnex_bus::Bus::from_env().ok_or_else(|| {
+            PnexFlowError::InvalidOperation(format!(
+                "{NODE} [control_bus_unavailable] : IGGY_URL is not set in the runtime environment"
+            ))
+        })?;
         let ports = cfg
             .controls
             .iter()
@@ -179,6 +184,7 @@ impl ControlSourceNode {
             config: cfg,
             ports,
             client,
+            bus,
             stats: Stats::default(),
         }))
     }
@@ -227,41 +233,42 @@ impl ControlSourceNode {
             .collect())
     }
 
-    /// One subscription session: returns when the connection drops (the
-    /// caller reconnects) or the node stops.
-    async fn session(&self, stop: &CancellationToken) -> std::result::Result<(), String> {
-        let channel = control_channel(self.config.pnex_org_id);
-        let mut pubsub = self
-            .client
-            .get_async_pubsub()
-            .await
-            .map_err(|e| format!("valkey connect failed: {e}"))?;
-        pubsub
-            .subscribe(&channel)
-            .await
-            .map_err(|e| format!("valkey subscribe failed: {e}"))?;
-        log::info!("{NODE} [{}] : subscribed to {channel}", self.name());
-        *self.stats.bus_error.lock().expect("stats") = None;
-        // Replay AFTER subscribing: a write landing in between is seen twice
-        // (harmless, the last value wins) rather than lost.
+    async fn replay(&self, stop: &CancellationToken) -> std::result::Result<(), String> {
         if self.config.emit_on_start {
             for ev in self.stored_events().await? {
                 self.emit(&ev, stop).await;
             }
         }
-        let mut stream = pubsub.on_message();
+        Ok(())
+    }
+
+    /// One subscription session: returns when the connection drops (the
+    /// caller reconnects) or the node stops.
+    async fn session(&self, stop: &CancellationToken) -> std::result::Result<(), String> {
+        let channel = control_channel(self.config.pnex_org_id);
+        let mut sub = self
+            .bus
+            .subscribe(&[&channel])
+            .await
+            .map_err(|e| format!("bus subscribe failed: {e}"))?;
+        log::info!("{NODE} [{}] : subscribed to {channel}", self.name());
+        *self.stats.bus_error.lock().expect("stats") = None;
+        // Replay AFTER subscribing: a write landing in between is seen twice
+        // (harmless, the last value wins) rather than lost.
+        self.replay(stop).await?;
         loop {
             let msg = tokio::select! {
                 _ = stop.cancelled() => return Ok(()),
-                m = stream.next() => match m {
-                    Some(m) => m,
-                    None => return Err("valkey subscription closed".into()),
+                m = sub.next() => match m {
+                    Some(pnex_bus::Event::Message(m)) => m,
+                    Some(pnex_bus::Event::Gap) => {
+                        self.replay(stop).await?;
+                        continue;
+                    },
+                    None => return Err("bus subscription closed".into()),
                 },
             };
-            let Ok(raw) = msg.get_payload::<String>() else {
-                continue;
-            };
-            let Ok(ev) = serde_json::from_str::<ControlEvent>(&raw) else {
+            let Ok(ev) = serde_json::from_slice::<ControlEvent>(&msg.payload) else {
                 continue;
             };
             self.emit(&ev, stop).await;

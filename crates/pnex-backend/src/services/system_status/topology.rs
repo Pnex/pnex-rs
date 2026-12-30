@@ -1,6 +1,6 @@
 //! Deployment topology: where this instance runs and which server
 //! processes form it (API, flow workers, both) — read from the shared
-//! state every process already publishes (device bus subscriptions,
+//! state every process already publishes (device bus presence keys,
 //! flow worker heartbeats, the placement controller lease).
 
 use std::collections::BTreeMap;
@@ -37,8 +37,8 @@ pub(super) fn node_name(identity: &str) -> &str {
     identity.split(':').next().unwrap_or(identity)
 }
 
-/// Roles from what each node publishes: every server process subscribes to
-/// the device bus, flow workers also heartbeat. When some server process
+/// Roles from what each node publishes: every server process says it
+/// listens to the device bus, flow workers also heartbeat. When some server process
 /// runs no flows, the roles are split (API pods vs dedicated flow workers);
 /// otherwise every node does both.
 fn roles(servers: &[String], flow_workers: &[String]) -> BTreeMap<String, &'static str> {
@@ -59,18 +59,30 @@ async fn bus_nodes(ctx: &AppContext) -> Option<Vec<String>> {
     let probe = async {
         let client = redis::Client::open(url.as_str()).ok()?;
         let mut conn = client.get_multiplexed_async_connection().await.ok()?;
-        redis::cmd("PUBSUB")
-            .arg("CHANNELS")
-            .arg(crate::services::device_bus::pod_channel("*"))
-            .query_async::<Vec<String>>(&mut conn)
-            .await
-            .ok()
+        let mut keys = Vec::new();
+        let mut cursor = 0u64;
+        loop {
+            let (next, batch): (u64, Vec<String>) = redis::cmd("SCAN")
+                .arg(cursor)
+                .arg("MATCH")
+                .arg(crate::services::device_bus::presence_key("*"))
+                .arg("COUNT")
+                .arg(500)
+                .query_async(&mut conn)
+                .await
+                .ok()?;
+            keys.extend(batch);
+            cursor = next;
+            if cursor == 0 {
+                return Some(keys);
+            }
+        }
     };
-    let channels = tokio::time::timeout(PROBE_TIMEOUT, probe).await.ok()??;
-    let prefix = crate::services::device_bus::pod_channel("");
-    let mut nodes: Vec<String> = channels
+    let keys = tokio::time::timeout(PROBE_TIMEOUT, probe).await.ok()??;
+    let prefix = crate::services::device_bus::presence_key("");
+    let mut nodes: Vec<String> = keys
         .iter()
-        .filter_map(|c| c.strip_prefix(prefix.as_str()))
+        .filter_map(|k| k.strip_prefix(prefix.as_str()))
         .map(|id| node_name(id).to_string())
         .collect();
     nodes.sort();

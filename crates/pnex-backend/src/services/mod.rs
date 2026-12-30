@@ -85,6 +85,7 @@ pub mod lab;
 pub mod lab_train;
 pub mod last_cache;
 pub mod lineage;
+pub mod live_bus;
 pub mod mail;
 pub mod manifest_launches;
 pub mod manifests;

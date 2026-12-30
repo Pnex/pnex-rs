@@ -22,7 +22,6 @@ const INTERVAL_SECS: u64 = 120;
 const FIRST_DAYS: i64 = 7;
 /// Messages accepted per mailbox and per hour (D457.4).
 const HOURLY_MAX: i64 = 500;
-const VALKEY_TIMEOUT: Duration = Duration::from_secs(2);
 
 fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
     Statement::from_sql_and_values(DatabaseBackend::Postgres, sql, values)
@@ -53,13 +52,13 @@ pub fn spawn(ctx: &AppContext) {
 /// One pass over every active mailbox.
 pub async fn run_once(ctx: &AppContext) -> Result<usize, String> {
     let ring = Keyring::from_config(&ctx.config).map_err(|e| e.to_string())?;
-    let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
+    let bus = crate::services::live_bus::bus(&ctx.config);
     let rows = super::Row::find_active(&ctx.db)
         .await
         .map_err(|e| e.to_string())?;
     let mut n = 0;
     for row in rows {
-        n += poll(&ctx.db, &ring, valkey.clone(), &row).await;
+        n += poll(&ctx.db, &ring, bus.clone(), &row).await;
     }
     Ok(n)
 }
@@ -84,10 +83,10 @@ impl Row {
 pub async fn poll(
     db: &DatabaseConnection,
     ring: &Keyring,
-    valkey: Option<redis::aio::ConnectionManager>,
+    bus: Option<pnex_bus::Bus>,
     row: &Row,
 ) -> usize {
-    let outcome = poll_inner(db, ring, valkey, row).await;
+    let outcome = poll_inner(db, ring, bus, row).await;
     let (state, error) = match &outcome {
         Ok(_) => ("active", None),
         Err(e) if imap::is_permanent(e) || e.code == err_codes::MAIL_RATE_EXCEEDED => (
@@ -163,7 +162,7 @@ fn db_error(e: sea_orm::DbErr) -> MailboxError {
 async fn poll_inner(
     db: &DatabaseConnection,
     ring: &Keyring,
-    mut valkey: Option<redis::aio::ConnectionManager>,
+    bus: Option<pnex_bus::Bus>,
     row: &Row,
 ) -> Result<usize, MailboxError> {
     let recent = db
@@ -206,7 +205,7 @@ async fn poll_inner(
             folder,
             &own,
             &members,
-            &mut valkey,
+            bus.as_ref(),
             &mut budget,
         )
         .await
@@ -230,7 +229,7 @@ async fn poll_folder(
     folder: &str,
     own: &[String],
     members: &[String],
-    valkey: &mut Option<redis::aio::ConnectionManager>,
+    bus: Option<&pnex_bus::Bus>,
     budget: &mut usize,
 ) -> Result<usize, MailboxError> {
     let (validity, _) = imap::examine(s, folder).await?;
@@ -272,7 +271,7 @@ async fn poll_folder(
             {
                 stored += 1;
                 *budget = budget.saturating_sub(1);
-                publish(valkey, row.org_id, m).await;
+                publish(bus, row.org_id, m).await;
                 // Stored with their carrier, once (D994).
                 for mut a in attached {
                     a.auth = auth;
@@ -281,7 +280,7 @@ async fn poll_folder(
                         .map_err(db_error)?
                     {
                         stored += 1;
-                        publish(valkey, row.org_id, m).await;
+                        publish(bus, row.org_id, m).await;
                     }
                 }
             }
@@ -395,12 +394,8 @@ pub async fn store<C: ConnectionTrait>(
 
 /// Hands a new message to the flows of its org; best effort: the message
 /// is stored either way.
-async fn publish(
-    valkey: &mut Option<redis::aio::ConnectionManager>,
-    org_id: i64,
-    mut m: MailMessage,
-) {
-    let Some(conn) = valkey.as_mut() else {
+async fn publish(bus: Option<&pnex_bus::Bus>, org_id: i64, mut m: MailMessage) {
+    let Some(bus) = bus else {
         return;
     };
     let (text, _) = pnex_core::mail::clean_text(&m.text, pnex_core::mail::EVENT_TEXT_MAX);
@@ -408,8 +403,7 @@ async fn publish(
     let Ok(frame) = serde_json::to_string(&MailEvent { message: m }) else {
         return;
     };
-    let op = redis::AsyncCommands::publish::<_, _, i64>(conn, mail_channel(org_id), frame);
-    if !matches!(tokio::time::timeout(VALKEY_TIMEOUT, op).await, Ok(Ok(_))) {
-        tracing::info!(org_id, "mail event not published");
+    if let Err(e) = bus.publish(&mail_channel(org_id), frame).await {
+        tracing::info!(org_id, error = %e, "mail event not published");
     }
 }

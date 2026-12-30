@@ -231,3 +231,30 @@ pub fn start_canned_server(
     });
     (addr, requests)
 }
+
+/// Sends one message on the bus, as the server does.
+#[allow(dead_code)]
+pub struct BusSender {
+    rt: tokio::runtime::Runtime,
+    bus: pnex_bus::Bus,
+}
+
+#[allow(dead_code)]
+impl BusSender {
+    pub fn new(url: &str) -> Self {
+        Self {
+            rt: tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(1)
+                .enable_all()
+                .build()
+                .expect("runtime"),
+            bus: pnex_bus::Bus::new(url),
+        }
+    }
+
+    pub fn send(&self, channel: &str, payload: String) {
+        self.rt
+            .block_on(self.bus.publish(channel, payload))
+            .expect("publish");
+    }
+}

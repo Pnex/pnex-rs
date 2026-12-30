@@ -5,7 +5,7 @@
 //! - [`FrameSize`]: OV2640 resolutions, wire ids shared by the API, the
 //!   `CameraConfig` server message and the firmware;
 //! - [`CameraSettings`] / [`CaptureMode`]: per-device capture settings DTO;
-//! - [`bus_channel`] / [`frame_key`] / [`BusFrameMeta`]: the Valkey frame bus
+//! - [`bus_channel`] / [`frame_key`] / [`BusFrameMeta`]: the frame bus
 //!   between the backend CameraHub (publisher) and the flow runtime
 //!   `camera-source` node (subscriber) — messages only carry a reference,
 //!   JPEG bytes never cross the flow engine JSON;
@@ -243,7 +243,7 @@ pub struct CameraView {
     pub last_frame_ms: Option<i64>,
 }
 
-/// Valkey pub/sub channel of one device's frames — keyed by the device
+/// Bus channel of one device's frames — keyed by the device
 /// slug (`device_registries.device_id`), like the last-value cache and the
 /// flow node configs.
 pub fn bus_channel(org_id: i64, device_id: &str) -> String {

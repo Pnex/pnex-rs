@@ -21,9 +21,8 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
 use std::time::Duration;
 
-use futures_util::StreamExt;
+use pnex_bus::Bus;
 use pnex_core::pages::{MAX_DOC_BYTES, MAX_UPDATE_BYTES};
-use redis::AsyncCommands;
 use sea_orm::DatabaseConnection;
 use tokio::sync::mpsc;
 use uuid::Uuid;
@@ -57,7 +56,7 @@ pub struct Room {
     /// Updates logged by this pod since the last compaction it triggered.
     pending: AtomicU64,
     relay: AtomicBool,
-    valkey_url: Option<String>,
+    bus: Option<Bus>,
 }
 
 static ROOMS: LazyLock<Mutex<HashMap<Uuid, Arc<Room>>>> = LazyLock::new(Default::default);
@@ -84,7 +83,7 @@ fn channel(doc_id: Uuid) -> String {
 /// server sync step 1.
 pub async fn join(
     db: &DatabaseConnection,
-    valkey_url: Option<String>,
+    bus: Option<Bus>,
     doc_id: Uuid,
     session: Uuid,
     tx: Downlink,
@@ -115,7 +114,7 @@ pub async fn join(
                     sessions: Mutex::default(),
                     pending: AtomicU64::new(0),
                     relay: AtomicBool::new(false),
-                    valkey_url,
+                    bus,
                 })
             });
             enter(room)
@@ -308,7 +307,7 @@ impl Room {
     /// To every local session but `from`, then to the other pods.
     fn relay_out(&self, from: Uuid, frame: Vec<u8>) {
         self.broadcast_local(Some(from), &frame);
-        publish(self.valkey_url.clone(), self.doc_id, frame);
+        publish(self.bus.clone(), self.doc_id, frame);
     }
 
     fn broadcast_local(&self, except: Option<Uuid>, frame: &[u8]) {
@@ -323,7 +322,7 @@ impl Room {
     }
 
     fn ensure_relay(self: &Arc<Self>, db: DatabaseConnection) {
-        if self.valkey_url.is_none() || self.relay.swap(true, Ordering::AcqRel) {
+        if self.bus.is_none() || self.relay.swap(true, Ordering::AcqRel) {
             return;
         }
         tokio::spawn(relay_loop(self.clone(), db));
@@ -369,20 +368,16 @@ impl Room {
     }
 }
 
-/// Sends `frame` to the other pods (no-op without Valkey).
-fn publish(valkey_url: Option<String>, doc_id: Uuid, frame: Vec<u8>) {
-    let Some(url) = valkey_url else {
+/// Sends `frame` to the other pods (no-op without a bus).
+fn publish(bus: Option<Bus>, doc_id: Uuid, frame: Vec<u8>) {
+    let Some(bus) = bus else {
         return;
     };
     let mut payload = crate::services::device_bus::pod_id().as_bytes().to_vec();
     payload.push(b'\n');
     payload.extend_from_slice(&frame);
     tokio::spawn(async move {
-        let Some(mut conn) = crate::services::shared_valkey::conn_url(&url).await else {
-            return;
-        };
-        let res: redis::RedisResult<i64> = conn.publish(channel(doc_id), payload).await;
-        if let Err(e) = res {
+        if let Err(e) = bus.publish(&channel(doc_id), payload).await {
             tracing::warn!(error = %e, "pages bus: publish failed");
         }
     });
@@ -390,14 +385,14 @@ fn publish(valkey_url: Option<String>, doc_id: Uuid, frame: Vec<u8>) {
 
 /// Hands a server-side update (already checked and logged, D209) to the
 /// editors of `doc_id` on this pod and to the other pods.
-pub fn server_update(valkey_url: Option<String>, doc_id: Uuid, update: Vec<u8>) {
+pub fn server_update(bus: Option<Bus>, doc_id: Uuid, update: Vec<u8>) {
     let frame = Message::Sync(SyncMessage::Update(update.clone())).encode_v1();
     let open = lock(&ROOMS).get(&doc_id).cloned();
     if let Some(room) = open {
         let _ = apply(&lock(&room.doc), &update);
         room.broadcast_local(None, &frame);
     }
-    publish(valkey_url, doc_id, frame);
+    publish(bus, doc_id, frame);
 }
 
 /// Tag of the custom y-protocols message telling the editors of a page that
@@ -405,63 +400,38 @@ pub fn server_update(valkey_url: Option<String>, doc_id: Uuid, update: Vec<u8>) 
 pub const MSG_COMMENTS_CHANGED: u8 = 100;
 
 /// Tells every editor of `doc_id`, on every pod, that the comments changed.
-pub fn comments_changed(valkey_url: Option<String>, doc_id: Uuid) {
+pub fn comments_changed(bus: Option<Bus>, doc_id: Uuid) {
     let frame = Message::Custom(MSG_COMMENTS_CHANGED, Vec::new()).encode_v1();
     let open = lock(&ROOMS).get(&doc_id).cloned();
     if let Some(room) = open {
         room.broadcast_local(None, &frame);
     }
-    publish(valkey_url, doc_id, frame);
+    publish(bus, doc_id, frame);
 }
 
 async fn relay_loop(room: Arc<Room>, db: DatabaseConnection) {
-    let Some(url) = room.valkey_url.clone() else {
+    let Some(bus) = room.bus.clone() else {
         return;
     };
-    let mut backoff = Duration::from_millis(500);
-    'outer: while room.is_open() {
-        let pubsub = match redis::Client::open(url.as_str()) {
-            Ok(client) => client.get_async_pubsub().await,
-            Err(e) => {
-                tracing::error!(error = %e, "pages relay: invalid valkey url");
-                break;
-            }
-        };
-        let mut pubsub = match pubsub {
-            Ok(p) => p,
-            Err(e) => {
-                tracing::warn!(error = %e, "pages relay: pubsub connection failed");
-                tokio::time::sleep(backoff).await;
-                backoff = (backoff * 2).min(Duration::from_secs(10));
-                continue;
-            }
-        };
-        if let Err(e) = pubsub.subscribe(channel(room.doc_id)).await {
-            tracing::warn!(error = %e, "pages relay: subscribe failed");
-            tokio::time::sleep(backoff).await;
-            continue;
-        }
-        backoff = Duration::from_millis(500);
+    let channel = channel(room.doc_id);
+    'outer: while let Some(mut sub) = bus.subscribe_when_up(&[&channel]).await {
         room.catch_up(&db).await;
         let mut last_catch_up = tokio::time::Instant::now();
-        let mut stream = pubsub.on_message();
         loop {
-            let next = tokio::time::timeout(Duration::from_secs(2), stream.next()).await;
+            let next = tokio::time::timeout(Duration::from_secs(2), sub.next()).await;
             if !room.is_open() {
                 break 'outer;
             }
-            if last_catch_up.elapsed() >= CATCH_UP_EVERY {
+            if matches!(next, Ok(Some(pnex_bus::Event::Gap)))
+                || last_catch_up.elapsed() >= CATCH_UP_EVERY
+            {
                 room.catch_up(&db).await;
                 last_catch_up = tokio::time::Instant::now();
             }
             match next {
-                Err(_) => continue,
-                Ok(None) => break, // connection lost: resubscribe
-                Ok(Some(msg)) => {
-                    if let Ok(payload) = msg.get_payload::<Vec<u8>>() {
-                        room.on_bus(&payload);
-                    }
-                }
+                Err(_) | Ok(Some(pnex_bus::Event::Gap)) => continue,
+                Ok(None) => break, // the reader stopped: subscribe again
+                Ok(Some(pnex_bus::Event::Message(m))) => room.on_bus(&m.payload),
             }
         }
     }

@@ -53,7 +53,7 @@ pub fn render(template: &str, now: DateTime<Utc>) -> String {
 /// Writes `req.markdown` and freezes a named version by `author` (D1066).
 pub async fn write(
     db: &DatabaseConnection,
-    valkey_url: Option<String>,
+    bus: Option<pnex_bus::Bus>,
     org_id: i64,
     author: VersionAuthor,
     req: &PageWrite,
@@ -104,7 +104,7 @@ pub async fn write(
                 .ok_or(FlowPageError::NotFound)?;
             let doc = load(db, id).await?;
             let update = seed::append_update(&doc, &req.markdown);
-            write_server(db, valkey_url, id, update).await?;
+            write_server(db, bus, id, update).await?;
             (id, row.title)
         }
     };

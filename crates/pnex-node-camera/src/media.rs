@@ -12,7 +12,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use futures_util::StreamExt;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
@@ -50,7 +49,7 @@ struct MediaSourceNode {
     config: NodeConfig,
     /// Channel → stream slug.
     channels: HashMap<String, String>,
-    client: redis::Client,
+    bus: pnex_bus::Bus,
 }
 
 /// Splits on `.`, `!`, `?` or `…` followed by whitespace; empty sentences
@@ -196,50 +195,45 @@ impl MediaSourceNode {
             .iter()
             .map(|slug| (transcript_channel(cfg.pnex_org_id, slug), slug.clone()))
             .collect();
-        let client = crate::valkey_client(NODE)?;
+        let bus = crate::bus(NODE)?;
         Ok(Box::new(MediaSourceNode {
             base: base_node,
             config: cfg,
             channels,
-            client,
+            bus,
         }))
     }
 
     /// One subscription session: returns when the connection drops (the
     /// caller reconnects) or the node stops.
     async fn session(&self, stop: &CancellationToken) -> std::result::Result<(), String> {
-        let mut pubsub = self
-            .client
-            .get_async_pubsub()
+        let channels: Vec<&str> = self.channels.keys().map(String::as_str).collect();
+        let mut sub = self
+            .bus
+            .subscribe(&channels)
             .await
-            .map_err(|e| format!("valkey connect failed: {e}"))?;
-        for channel in self.channels.keys() {
-            pubsub
-                .subscribe(channel)
-                .await
-                .map_err(|e| format!("valkey subscribe failed: {e}"))?;
-        }
+            .map_err(|e| format!("bus subscribe failed: {e}"))?;
         log::info!(
             "{NODE} [{}] : subscribed to {} stream(s)",
             self.name(),
             self.channels.len()
         );
-        let mut stream = pubsub.on_message();
         loop {
             let msg = tokio::select! {
                 _ = stop.cancelled() => return Ok(()),
-                m = stream.next() => match m {
-                    Some(m) => m,
-                    None => return Err("valkey subscription closed".into()),
+                m = sub.next() => match m {
+                    Some(pnex_bus::Event::Message(m)) => m,
+                    Some(pnex_bus::Event::Gap) => continue,
+                    None => return Err("bus subscription closed".into()),
                 },
             };
-            let Some(slug) = self.channels.get(msg.get_channel_name()) else {
+            let Some(slug) = self.channels.get(&*msg.channel) else {
                 continue;
             };
-            let Ok(raw) = msg.get_payload::<String>() else {
+            let Ok(raw) = std::str::from_utf8(&msg.payload) else {
                 continue;
             };
-            for payload in payloads_of(slug, &raw, self.config.emit, self.config.min_confidence) {
+            for payload in payloads_of(slug, raw, self.config.emit, self.config.min_confidence) {
                 let mut body = VariantObjectMap::new();
                 body.insert("payload".to_string(), crate::variant_of(payload));
                 body.insert("topic".to_string(), Variant::from(slug.clone()));

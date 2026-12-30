@@ -125,14 +125,15 @@ sequenceDiagram
   participant S as Surface
   participant API as POST /controls/{id}/value
   participant V as Valkey
+  participant I as Iggy
   participant N as control-source
   participant W as device-write
   participant D as Device
   S->>API: valeur
   API->>API: accepts + débit 250 ms
   API->>V: SET pnex:ctl:v1:{org}:{id}
-  API->>V: PUBLISH pnex:ctl:v1:{org}
-  V-->>N: message
+  API->>I: message sur pnex:ctl:v1:{org}
+  I-->>N: message
   N->>W: payload = valeur
   W->>D: commande (flow déployé)
 ```
@@ -517,7 +518,7 @@ Contrats manuels : `docs/contracts/viz.http`, `docs/contracts/tours.http`. Le co
 | `controls` | `key`, `label`, `kind`, `spec`, `origin` |
 | `tours`, `tour_versions` | `mode`, `share_sha256` et la copie chiffrée du lien, `published_version_id`, `doc` (`TourDoc`) |
 
-Clé Valkey d'un contrôle : `pnex:ctl:v1:{org}:{control_id}`, canal `pnex:ctl:v1:{org}`. Types partagés : `pnex_core::viz`, `pnex_core::ui_control`, `pnex_core::home`, `pnex_core::weather`, `pnex_core::tour`, `pnex_core::ontology::aggregate`.
+Clé Valkey d'un contrôle : `pnex:ctl:v1:{org}:{control_id}`, canal Iggy `pnex:ctl:v1:{org}`. Types partagés : `pnex_core::viz`, `pnex_core::ui_control`, `pnex_core::home`, `pnex_core::weather`, `pnex_core::tour`, `pnex_core::ontology::aggregate`.
 
 Forme d'une source de calcul (D583) :
 

@@ -116,6 +116,9 @@ settings:
   # last-value cache of the pnex-device-read flow node, cross-pod buses.
   valkey:
     url: <%= get_env(name="VALKEY_URL", default="redis://127.0.0.1:6379") %>
+  # Messages between processes (runtime.md D1128).
+  iggy:
+    url: <%= get_env(name="IGGY_URL", default="iggy://iggy:iggy@127.0.0.1:8090") %>
   # Phase 5 ingestion (default values when absent — see services/settings.rs)
   ingestion:
     silence_ttl_secs: <%= get_env(name="PNEX_SILENCE_TTL_SECS", default="10") %>

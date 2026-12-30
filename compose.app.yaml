@@ -22,6 +22,7 @@ x-pnex-env: &pnex-env
   OPENOBSERVE_ROOT_EMAIL: ${OPENOBSERVE_ROOT_EMAIL:-root@pnex.local}
   OPENOBSERVE_ROOT_PASSWORD: ${OPENOBSERVE_ROOT_PASSWORD:-Pnex-dev-2026!}
   VALKEY_URL: ${PNEX_VALKEY_URL:-redis://valkey:6379}
+  IGGY_URL: ${PNEX_IGGY_URL:-iggy://iggy:iggy@iggy:8090}
   PNEX_NOTIFY_INTERNAL_TOKEN: ${PNEX_NOTIFY_INTERNAL_TOKEN:-pnex-dev-notify}
   PNEX_FLOW_RUNTIME_TOKEN: ${PNEX_FLOW_RUNTIME_TOKEN:-pnex-dev-write}
   # Secrets vault keyring (D112): fixed DEV key, override in production.
@@ -88,6 +89,8 @@ services:
       postgres:
         condition: service_healthy
       valkey:
+        condition: service_healthy
+      iggy:
         condition: service_healthy
       openbao:
         condition: service_healthy

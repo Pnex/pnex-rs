@@ -3,8 +3,6 @@
 //! Each trigger reads after its cursor and acknowledges what its flow finished, so a
 //! runtime that stops loses nothing.
 
-use std::time::Duration;
-
 use pnex_core::agent_chains::AgentRunFinishedEvent;
 use pnex_core::flow::FlowNodeKind;
 use pnex_core::flow_events::{
@@ -13,7 +11,6 @@ use pnex_core::flow_events::{
 use pnex_core::ontology::flow::FlowNodeRef;
 use pnex_core::ontology::trigger::OntologyEvent;
 use pnex_core::pipelines::{DatasetEvent, PipelineEvent};
-use redis::aio::ConnectionManager;
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, Statement, TransactionTrait,
 };
@@ -36,7 +33,6 @@ const KEPT: &str = "7 days";
 const ATTEMPTS_MAX: i32 = 5;
 /// Rows looked at by one read, matching or not.
 const SCAN: i64 = 500;
-const VALKEY_TIMEOUT: Duration = Duration::from_secs(5);
 
 fn stmt(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
     Statement::from_sql_and_values(DatabaseBackend::Postgres, sql, values)
@@ -99,7 +95,7 @@ pub async fn followed_types(
 /// leave loses nothing: a trigger also reads on its own every 30 s.
 pub async fn publish(
     db: &DatabaseConnection,
-    valkey: Option<ConnectionManager>,
+    bus: Option<pnex_bus::Bus>,
     org_id: i64,
 ) -> Result<(), DbErr> {
     let txn = db.begin().await?;
@@ -115,24 +111,18 @@ pub async fn publish(
         ))
         .await?;
     txn.commit().await?;
-    let Some(mut conn) = valkey.filter(|_| numbered.rows_affected() > 0) else {
+    let Some(bus) = bus.filter(|_| numbered.rows_affected() > 0) else {
         return Ok(());
     };
-    let wake = redis::AsyncCommands::publish::<_, _, i64>(&mut conn, wake_channel(org_id), "");
-    match tokio::time::timeout(VALKEY_TIMEOUT, wake).await {
-        Ok(Ok(_)) => {}
-        Ok(Err(e)) => tracing::warn!(org_id, error = %e, "flow triggers not woken"),
-        Err(_) => tracing::warn!(org_id, "flow triggers not woken: valkey timeout"),
+    if let Err(e) = bus.publish(&wake_channel(org_id), "").await {
+        tracing::warn!(org_id, error = %e, "flow triggers not woken");
     }
     Ok(())
 }
 
 /// One round of the background sweep: drops the old events and publishes what waits,
 /// after a pod lost between a commit and [`publish`] or a commit of the pipeline worker.
-pub async fn sweep(
-    db: &DatabaseConnection,
-    valkey: Option<ConnectionManager>,
-) -> Result<(), DbErr> {
+pub async fn sweep(db: &DatabaseConnection, bus: Option<pnex_bus::Bus>) -> Result<(), DbErr> {
     db.execute_raw(stmt(
         &format!("DELETE FROM flow_events WHERE created_at < now() - interval '{KEPT}'"),
         vec![],
@@ -145,7 +135,7 @@ pub async fn sweep(
         ))
         .await?;
     for row in &orgs {
-        publish(db, valkey.clone(), row.try_get("", "org_id")?).await?;
+        publish(db, bus.clone(), row.try_get("", "org_id")?).await?;
     }
     Ok(())
 }

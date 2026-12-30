@@ -11,7 +11,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use futures_util::StreamExt;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
@@ -45,7 +44,7 @@ struct ActionTriggerNode {
     base: BaseFlowNodeState,
     config: NodeConfig,
     trigger: ActionTriggerConfig,
-    client: redis::Client,
+    bus: pnex_bus::Bus,
 }
 
 impl NodeConfig {
@@ -103,22 +102,16 @@ impl ActionTriggerNode {
             ))
             .into());
         }
-        let url = std::env::var("VALKEY_URL")
-            .ok()
-            .filter(|u| !u.trim().is_empty())
-            .ok_or_else(|| {
-                PnexFlowError::InvalidOperation(format!(
-                    "{NODE} [action_bus_unavailable] : VALKEY_URL is not set in the runtime environment"
-                ))
-            })?;
-        let client = redis::Client::open(url.as_str()).map_err(|e| {
-            PnexFlowError::InvalidOperation(format!("{NODE} : invalid VALKEY_URL: {e}"))
+        let bus = pnex_bus::Bus::from_env().ok_or_else(|| {
+            PnexFlowError::InvalidOperation(format!(
+                "{NODE} [action_bus_unavailable] : IGGY_URL is not set in the runtime environment"
+            ))
         })?;
         Ok(Box::new(ActionTriggerNode {
             base: base_node,
             trigger: cfg.trigger(),
             config: cfg,
-            client,
+            bus,
         }))
     }
 
@@ -126,29 +119,22 @@ impl ActionTriggerNode {
     /// caller reconnects) or the node stops.
     async fn session(&self, stop: &CancellationToken) -> std::result::Result<(), String> {
         let channel = action_channel(self.config.pnex_org_id);
-        let mut pubsub = self
-            .client
-            .get_async_pubsub()
+        let mut sub = self
+            .bus
+            .subscribe(&[&channel])
             .await
-            .map_err(|e| format!("valkey connect failed: {e}"))?;
-        pubsub
-            .subscribe(&channel)
-            .await
-            .map_err(|e| format!("valkey subscribe failed: {e}"))?;
+            .map_err(|e| format!("bus subscribe failed: {e}"))?;
         log::info!("{NODE} [{}] : subscribed to {channel}", self.name());
-        let mut stream = pubsub.on_message();
         loop {
             let msg = tokio::select! {
                 _ = stop.cancelled() => return Ok(()),
-                m = stream.next() => match m {
-                    Some(m) => m,
-                    None => return Err("valkey subscription closed".into()),
+                m = sub.next() => match m {
+                    Some(pnex_bus::Event::Message(m)) => m,
+                    Some(pnex_bus::Event::Gap) => continue,
+                    None => return Err("bus subscription closed".into()),
                 },
             };
-            let Ok(raw) = msg.get_payload::<String>() else {
-                continue;
-            };
-            let Ok(ev) = serde_json::from_str::<ActionEvent>(&raw) else {
+            let Ok(ev) = serde_json::from_slice::<ActionEvent>(&msg.payload) else {
                 continue;
             };
             if !ev.matches(&self.trigger) {

@@ -8,7 +8,7 @@
 //! listen. The server never sends anything to a device from here (D128).
 //!
 //! Unlike the memory read path, a write is not degraded silently: without
-//! Valkey the user must know the command was not sent.
+//! Valkey or the bus the user must know the command was not sent.
 
 use std::collections::{BTreeMap, HashMap};
 use std::time::Duration;
@@ -32,7 +32,7 @@ pub const CONTROL_EVENT_STREAM: &str = "ev_controls";
 pub enum WriteError {
     /// Same control written less than `CONTROL_WRITE_MIN_INTERVAL_MS` ago.
     RateLimited,
-    /// Valkey not configured, unreachable or timed out.
+    /// Valkey or the message bus not configured, unreachable or timed out.
     Unavailable,
 }
 
@@ -41,14 +41,14 @@ fn rate_key(org_id: i64, control_id: Uuid) -> String {
     format!("{}:rl", control_value_key(org_id, control_id))
 }
 
-/// Stores and publishes one value (rate limit first, then one pipeline
-/// `SET` + `PUBLISH`).
+/// Stores and publishes one value (rate limit first).
 pub async fn write_value(
     conn: Option<ConnectionManager>,
+    bus: Option<pnex_bus::Bus>,
     org_id: i64,
     event: &ControlEvent,
 ) -> Result<(), WriteError> {
-    let Some(mut conn) = conn else {
+    let (Some(mut conn), Some(bus)) = (conn, bus) else {
         return Err(WriteError::Unavailable);
     };
     // The stored entry is the whole event (key included): the node replays
@@ -67,17 +67,22 @@ pub async fn write_value(
         if fresh.is_none() {
             return Ok(false);
         }
-        redis::pipe()
-            .set(control_value_key(org_id, event.control_id), stored)
-            .ignore()
-            .publish(control_channel(org_id), frame)
-            .ignore()
-            .query_async::<()>(&mut conn)
-            .await?;
+        redis::AsyncCommands::set::<_, _, ()>(
+            &mut conn,
+            control_value_key(org_id, event.control_id),
+            stored,
+        )
+        .await?;
         Ok::<_, redis::RedisError>(true)
     };
     match tokio::time::timeout(VALKEY_TIMEOUT, op).await {
-        Ok(Ok(true)) => Ok(()),
+        Ok(Ok(true)) => bus
+            .publish(&control_channel(org_id), frame)
+            .await
+            .map_err(|e| {
+                tracing::warn!(error = %e, "control write: not published");
+                WriteError::Unavailable
+            }),
         Ok(Ok(false)) => Err(WriteError::RateLimited),
         Ok(Err(e)) => {
             tracing::warn!(error = %e, "control write: valkey error");

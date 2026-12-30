@@ -42,9 +42,10 @@ hex = "0.4"
 libc = "0.2"
 
 [dev-dependencies]
-# Camera E2E: publishes frames on the Valkey frame bus.
+pnex-bus = { path = "../pnex-bus" }
+# Camera E2E: stores the frames.
 redis = { workspace = true }
 # Control-source E2E: random control ids.
 uuid = { workspace = true }
 chrono = { workspace = true }
-tokio = { version = "1", default-features = false, features = ["rt", "macros"] }
+tokio = { version = "1", default-features = false, features = ["rt-multi-thread", "macros"] }

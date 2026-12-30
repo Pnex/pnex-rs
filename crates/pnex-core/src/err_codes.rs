@@ -753,7 +753,7 @@ pub const ONTOLOGY_ACTION_REFUSED: &str = "ontology-action-refused";
 pub const ONTOLOGY_ACTION_CHANGED_SINCE: &str = "ontology-action-changed-since";
 /// A filter or an object set changed by someone who is not its author (D1440, D1441).
 pub const ONTOLOGY_NOT_AUTHOR: &str = "ontology-not-author";
-/// The action bus (Valkey) is unavailable: the action was not sent.
+/// The action bus is unavailable: the action was not sent.
 pub const ONTOLOGY_ACTION_UNAVAILABLE: &str = "ontology-action-unavailable";
 /// The change journal (OpenObserve) of an object cannot be read (503).
 pub const ONTOLOGY_CHANGES_UNAVAILABLE: &str = "ontology-changes-unavailable";

@@ -66,14 +66,14 @@ sequenceDiagram
   participant P as Relève (singleton par boîte)
   participant S as Serveur IMAP
   participant DB as mail_messages
-  participant V as Valkey
+  participant I as Iggy
   loop toutes les 2 min
     P->>S: EXAMINE + BODY.PEEK depuis le curseur
     S-->>P: messages bruts
     P->>P: analyse MIME, authentification, drapeaux
     P->>DB: une ligne par Message-ID et par boîte
     P->>P: curseur avancé après l'écriture
-    P->>V: publication pnex:mail:v1:{org}
+    P->>I: publication pnex:mail:v1:{org}
   end
 ```
 
@@ -84,17 +84,17 @@ Le curseur vaut `(UIDVALIDITY, dernier UID)` par dossier. Le premier passage lit
 ```mermaid
 sequenceDiagram
   participant N as Nœud mail_received
-  participant V as Valkey
+  participant I as Iggy
   participant B as Backend
-  N->>V: abonnement d'abord
+  N->>I: abonnement d'abord
   N->>B: /internal/flow/mail/replay depuis le curseur
   B-->>N: mails stockés, 200 max, 7 jours max
   N->>N: émission, du plus ancien au plus récent
   N->>B: accusé de chaque mail émis
-  V-->>N: mails en direct, émis une seule fois
+  I-->>N: mails en direct, émis une seule fois
 ```
 
-Une publication Valkey n'atteint pas un nœud arrêté ou coupé du bus. Chaque nœud garde donc un curseur dans `mail_flow_cursors`, par flow et par nœud. Le rejeu a lieu à chaque session : démarrage, redéploiement, reconnexion. Il filtre selon la configuration déployée. Le curseur avance seulement vers l'avant. Le premier déploiement pose le curseur à « maintenant » : un flow neuf ne reçoit pas l'historique.
+Un nœud arrêté ou coupé du bus ne reçoit pas les publications. Chaque nœud garde donc un curseur dans `mail_flow_cursors`, par flow et par nœud. Le rejeu a lieu à chaque session : démarrage, redéploiement, reconnexion. Il filtre selon la configuration déployée. Le curseur avance seulement vers l'avant. Le premier déploiement pose le curseur à « maintenant » : un flow neuf ne reçoit pas l'historique.
 
 ### 3.4 Transfert et message joint (D463, D994)
 

@@ -1216,10 +1216,10 @@ async fn invoke_action(
         return refused;
     }
     let by = display_name(&org);
-    let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
+    let bus = crate::services::live_bus::bus(&ctx.config);
     match onto::actions::invoke(
         &ctx.db,
-        valkey,
+        bus,
         org.org.id,
         &actor(&org),
         &by,

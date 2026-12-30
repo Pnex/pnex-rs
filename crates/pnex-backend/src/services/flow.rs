@@ -55,6 +55,8 @@ pub struct FlowSettings {
     /// from its process env. `None` = cache disabled (the `device-read` node
     /// falls back to the OpenObserve path).
     pub valkey_url: Option<String>,
+    /// Message bus of the runtime (`IGGY_URL`), injected the same way (D1128).
+    pub iggy_url: Option<String>,
     /// Notify delivery coordinates (D50/D54) — `Some((deliver_url,
     /// token))` injected into the child env (`PNEX_NOTIFY_DELIVER_URL` /
     /// `_TOKEN`) when `settings.notifications.internal_token` is set;
@@ -113,6 +115,7 @@ impl Default for FlowSettings {
             debug_tools: false,
             o2: None,
             valkey_url: None,
+            iggy_url: None,
             notify_deliver: None,
             device_write: None,
             worker_fence: None,
@@ -166,6 +169,7 @@ impl FlowSettings {
             o2: OpenobserveSettings::from_config(config),
             valkey_url: crate::services::last_cache::ValkeySettings::from_config(config)
                 .and_then(|s| s.url),
+            iggy_url: crate::services::live_bus::url(config),
             notify_deliver: {
                 let n = crate::services::settings::NotifySettings::from_config(config);
                 n.internal_token.map(|t| (n.deliver_url, t))

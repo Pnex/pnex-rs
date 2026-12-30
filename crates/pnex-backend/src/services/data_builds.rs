@@ -834,8 +834,8 @@ pub fn spawn(ctx: &loco_rs::app::AppContext) {
                 if let Err(e) = record_commits(&db).await {
                     tracing::warn!("dataset events not recorded: {e}");
                 }
-                let valkey = crate::services::shared_valkey::conn(&config).await;
-                if let Err(e) = crate::services::flow_events::sweep(&db, valkey).await {
+                let bus = crate::services::live_bus::bus(&config);
+                if let Err(e) = crate::services::flow_events::sweep(&db, bus).await {
                     tracing::warn!("flow events not published: {e}");
                 }
             }

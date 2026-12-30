@@ -69,18 +69,19 @@ fn elapsed_ms(started: Instant) -> Option<u64> {
 
 /// Full status report (every probe concurrently).
 pub async fn collect(ctx: &AppContext) -> SystemStatus {
-    let (database, rauthy, openobserve, valkey, objects, host_status, topology, ai, secrets) = tokio::join!(
+    let (database, rauthy, openobserve, valkey, iggy, objects, host_status, topology, ai, secrets) = tokio::join!(
         probe_database(ctx),
         probe_rauthy(ctx),
         probe_openobserve(ctx),
         probe_valkey(ctx),
+        probe_iggy(ctx),
         probe_object_storage(ctx),
         probe_hosts(ctx),
         topology::probe(ctx),
         probe_ai(ctx),
         probe_secrets(ctx),
     );
-    let mut components = vec![database, rauthy, openobserve, valkey, objects];
+    let mut components = vec![database, rauthy, openobserve, valkey, iggy, objects];
     components.extend(host_status);
     components.extend([topology, ai, secrets]);
     SystemStatus {
@@ -307,6 +308,43 @@ async fn probe_openobserve(ctx: &AppContext) -> ComponentStatus {
             label: Some(name),
             ..metric("o2_org", MetricUnit::Bytes, Some(bytes))
         });
+    }
+    out
+}
+
+async fn probe_iggy(ctx: &AppContext) -> ComponentStatus {
+    let mut out = component("iggy", OK);
+    let Some(bus) = crate::services::live_bus::bus(&ctx.config) else {
+        out.status = NOT_CONFIGURED;
+        return out;
+    };
+    let started = Instant::now();
+    match tokio::time::timeout(PROBE_TIMEOUT, bus.stats()).await {
+        Ok(Ok(stats)) => {
+            out.latency_ms = elapsed_ms(started);
+            let bytes = |n: u64| Some(n as f64);
+            out.metrics = vec![
+                metric(
+                    "iggy_memory",
+                    MetricUnit::Bytes,
+                    bytes(stats.memory_usage.as_bytes_u64()),
+                ),
+                metric(
+                    "iggy_stored",
+                    MetricUnit::Bytes,
+                    bytes(stats.messages_size_bytes.as_bytes_u64()),
+                ),
+                text_metric("version", stats.iggy_server_version),
+            ];
+        }
+        Ok(Err(err)) => {
+            out.status = DOWN;
+            out.detail = Some(err.to_string());
+        }
+        Err(_) => {
+            out.status = DOWN;
+            out.detail = Some("timeout".into());
+        }
     }
     out
 }

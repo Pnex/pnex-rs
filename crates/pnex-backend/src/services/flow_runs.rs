@@ -8,7 +8,6 @@ use std::time::Duration;
 use pnex_core::flow::{FlowGraph, FlowNodeKind};
 use pnex_core::flow_api::{ApiCallEvent, ApiInConfig, ApiMethod, FlowApiOut, RunStatus};
 use pnex_core::ontology::flow::FlowNodeRef;
-use redis::aio::ConnectionManager;
 use sea_orm::{
     ConnectionTrait, DatabaseBackend, DatabaseConnection, DbErr, Statement, TransactionTrait,
 };
@@ -245,7 +244,7 @@ pub async fn get(db: &impl ConnectionTrait, org_id: i64, id: Uuid) -> Result<Opt
 /// key seen in the last 24 hours, the run of that key instead.
 pub async fn start(
     db: &DatabaseConnection,
-    valkey: Option<ConnectionManager>,
+    bus: Option<pnex_bus::Bus>,
     org_id: i64,
     caller_id: i64,
     exposure: &Exposure,
@@ -310,7 +309,7 @@ pub async fn start(
     };
     flow_events::record(&txn, org_id, flow_events::API_CALL, &event).await?;
     txn.commit().await?;
-    flow_events::publish(db, valkey, org_id).await?;
+    flow_events::publish(db, bus, org_id).await?;
     run_of(&row)
 }
 
@@ -362,7 +361,7 @@ pub async fn mark_running(db: &impl ConnectionTrait, ids: Vec<Uuid>) -> Result<(
 /// The proposal row is locked first, so a decision made at the same moment is never missed.
 pub async fn hold(
     db: &DatabaseConnection,
-    valkey: Option<ConnectionManager>,
+    bus: Option<pnex_bus::Bus>,
     node: &FlowNodeRef,
     proposal: &str,
 ) -> Result<(), DbErr> {
@@ -397,7 +396,7 @@ pub async fn hold(
     .await?;
     txn.commit().await?;
     if held > 0 {
-        flow_events::publish(db, valkey, node.org_id).await?;
+        flow_events::publish(db, bus, node.org_id).await?;
     }
     Ok(())
 }

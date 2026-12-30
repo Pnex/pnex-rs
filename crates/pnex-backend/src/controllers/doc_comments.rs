@@ -88,7 +88,7 @@ async fn find_comment(
 }
 
 fn changed(ctx: &AppContext, doc_id: Uuid) {
-    pages::room::comments_changed(pages::valkey_url(&ctx.config), doc_id);
+    pages::room::comments_changed(crate::services::live_bus::bus(&ctx.config), doc_id);
 }
 
 fn comment_revision(c: &doc_comments::Model) -> String {

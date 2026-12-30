@@ -83,9 +83,11 @@ fn fake_jpeg(seq: u32) -> Vec<u8> {
 }
 
 #[test]
-#[ignore = "requires a live Valkey (VALKEY_URL, default redis://127.0.0.1:6379)"]
+#[ignore = "requires a live Valkey and a live Iggy (VALKEY_URL, IGGY_URL)"]
 fn camera_frames_are_recorded_into_an_avi_segment() {
     let valkey = std::env::var("VALKEY_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".into());
+    let iggy =
+        std::env::var("IGGY_URL").unwrap_or_else(|_| "iggy://iggy:iggy@127.0.0.1:8090".into());
     let (addr, uploads) = start_canned_server();
     let home = common::tmp_home("camera");
     let flows = home.join("flows.json");
@@ -114,6 +116,7 @@ fn camera_frames_are_recorded_into_an_avi_segment() {
         &home,
         [
             ("VALKEY_URL", valkey.as_str()),
+            ("IGGY_URL", iggy.as_str()),
             ("PNEX_FLOW_VIDEO_URL", url.as_str()),
             ("PNEX_FLOW_WRITE_TOKEN", "tok"),
         ],
@@ -127,6 +130,7 @@ fn camera_frames_are_recorded_into_an_avi_segment() {
     // subscribes asynchronously: early frames may be missed, that's fine).
     let client = redis::Client::open(valkey.as_str()).expect("valkey url");
     let mut conn = client.get_connection().expect("valkey connection");
+    let bus = common::BusSender::new(&iggy);
     let start_ms = 1_790_000_000_000i64;
     for seq in 0..20u32 {
         let key = pnex_core::camera::frame_key(org_id, &device, seq);
@@ -141,13 +145,12 @@ fn camera_frames_are_recorded_into_an_avi_segment() {
         let _: () = redis::pipe()
             .set_ex(&key, fake_jpeg(seq), 15)
             .ignore()
-            .publish(
-                pnex_core::camera::bus_channel(org_id, &device),
-                serde_json::to_string(&meta).unwrap(),
-            )
-            .ignore()
             .query(&mut conn)
-            .expect("publish");
+            .expect("store the frame");
+        bus.send(
+            &pnex_core::camera::bus_channel(org_id, &device),
+            serde_json::to_string(&meta).unwrap(),
+        );
         std::thread::sleep(Duration::from_millis(100));
     }
 

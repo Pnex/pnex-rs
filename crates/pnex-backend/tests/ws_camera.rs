@@ -616,6 +616,7 @@ async fn camera_cluster_state_crosses_pods() {
 
         // The remote uplink publishes a frame on the bus.
         let kv_pub = kv.clone();
+        let live = pnex_backend::services::live_bus::bus(&ctx.config).expect("iggy");
         let slug_pub = slug.clone();
         let remote_frame = move |seq: u32| {
             let slug = slug_pub.clone();
@@ -631,18 +632,17 @@ async fn camera_cluster_state_crosses_pods() {
             };
             let meta = serde_json::to_string(&meta).unwrap();
             let latest = camera::latest_key(org, &slug);
-            let mut kv = kv_pub.clone();
+            let (mut kv, live) = (kv_pub.clone(), live.clone());
             async move {
                 let _: () = redis::pipe()
                     .set_ex(&key, frame(seq)[16..].to_vec(), 15)
                     .ignore()
                     .set_ex(&latest, &meta, 60)
                     .ignore()
-                    .publish(&channel, &meta)
-                    .ignore()
                     .query_async(&mut kv)
                     .await
                     .unwrap();
+                live.publish(&channel, meta).await.unwrap();
             }
         };
         remote_frame(1).await;
@@ -678,29 +678,17 @@ async fn camera_cluster_state_crosses_pods() {
             .await
             .into_websocket()
             .await;
-        // Latest local frame first (none yet on this pod: the relay brings
-        // them), so wait until the relay subscribed, then publish.
-        let channel = pnex_core::camera::bus_channel(org, &slug);
-        let mut subscribed = false;
-        for _ in 0..100 {
-            let n: Vec<(String, i64)> = redis::cmd("PUBSUB")
-                .arg("NUMSUB")
-                .arg(&channel)
-                .query_async(&mut kv)
-                .await
-                .unwrap();
-            if n.first().is_some_and(|(_, n)| *n > 0) {
-                subscribed = true;
-                break;
-            }
-            tokio::time::sleep(Duration::from_millis(50)).await;
-        }
-        assert!(subscribed, "relay subscribed to the camera bus");
-        remote_frame(2).await;
-        // The relayed frame (after the latest frame this pod already had).
+        // Sent again until the relay of this pod has subscribed.
         let want = frame(2)[16..].to_vec();
-        tokio::time::timeout(Duration::from_secs(5), async {
-            while viewer.receive_bytes().await.to_vec() != want {}
+        tokio::time::timeout(Duration::from_secs(10), async {
+            loop {
+                remote_frame(2).await;
+                let wait = Duration::from_millis(300);
+                match tokio::time::timeout(wait, viewer.receive_bytes()).await {
+                    Ok(got) if got.to_vec() == want => break,
+                    _ => {}
+                }
+            }
         })
         .await
         .expect("relayed frame");

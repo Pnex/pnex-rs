@@ -69,7 +69,7 @@ flowchart LR
   q --> lk[(resource_edges)]
   q --> o2[(O2 séries et événements)]
   ui --> act[Action D183]
-  act --> bus[Bus Valkey]
+  act --> bus[Bus Iggy]
   bus --> flow[Flow déployé]
   ui --> wr[Service d'écriture]
   wr --> obj
@@ -244,7 +244,7 @@ D1438 modifie cette décision : une action peut écrire elle-même dans l'ontolo
 sequenceDiagram
   participant U as UI ou API
   participant S as Backend
-  participant V as Valkey
+  participant I as Iggy
   participant F as Flow déployé
   U->>S: POST objects/{id}/actions/{key}
   S->>S: vérifier write_role et paramètres
@@ -254,8 +254,8 @@ sequenceDiagram
     S-->>U: 409 ontology-action-no-flow
   else
     S->>S: écritures déclarées, une transaction
-    S->>V: PUBLISH pnex:act:v1:{org}
-    V->>F: nœud pnex-action-trigger
+    S->>I: message sur pnex:act:v1:{org}
+    I->>F: nœud pnex-action-trigger
     S->>S: journal action.invoke
     S-->>U: liens modifiés, flows joints
   end

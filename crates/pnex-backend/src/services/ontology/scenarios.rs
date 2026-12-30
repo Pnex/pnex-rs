@@ -815,7 +815,7 @@ pub async fn merge_objects(
 #[allow(clippy::too_many_arguments)]
 pub async fn accept(
     db: &DatabaseConnection,
-    valkey: Option<redis::aio::ConnectionManager>,
+    bus: Option<pnex_bus::Bus>,
     org_id: i64,
     actor: &Actor,
     by: &str,
@@ -903,9 +903,7 @@ pub async fn accept(
         };
         let flows_unreached = match flows.is_empty() {
             true => false,
-            false => actions::publish(valkey.clone(), org_id, &event)
-                .await
-                .is_err(),
+            false => actions::publish(bus.clone(), org_id, &event).await.is_err(),
         };
         let out = ActionInvocation {
             invocation_id: run_id,

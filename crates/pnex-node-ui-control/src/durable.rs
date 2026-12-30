@@ -1,14 +1,13 @@
 //! Source of the durable flow events (flow-engine.md §3.12, D1294), shared by the trigger
 //! nodes. The server keeps the events and the cursor of the node. This loop reads after
 //! the cursor, emits each event with a delivery token, and acknowledges once every copy
-//! of its message is done. Valkey only says that something waits: a lost wake-up costs
+//! of its message is done. The bus only says that something waits: a lost wake-up costs
 //! 30 s, never an event.
 
 use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use futures_util::StreamExt;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use tokio::sync::Notify;
 use tokio_util::sync::CancellationToken;
@@ -48,7 +47,7 @@ pub(crate) struct DurableSource {
     http: reqwest::Client,
     base: String,
     token: String,
-    valkey: redis::Client,
+    bus: pnex_bus::Bus,
 }
 
 /// The events handed to the flow and not finished yet.
@@ -122,8 +121,8 @@ impl DurableSource {
                 .trim_end_matches('/')
                 .to_string(),
             token: env("PNEX_FLOW_WRITE_TOKEN")?,
-            valkey: redis::Client::open(env("VALKEY_URL")?)
-                .map_err(|e| invalid(format!("invalid VALKEY_URL: {e}")))?,
+            bus: pnex_bus::Bus::from_env()
+                .ok_or_else(|| invalid("IGGY_URL is not set in the runtime environment".into()))?,
         })
     }
 
@@ -169,22 +168,13 @@ impl DurableSource {
     }
 
     /// Turns each wake-up of the org into a notice, and reconnects on its own.
-    async fn listen(valkey: redis::Client, org_id: i64, wake: Arc<Notify>) {
-        let mut backoff = 1u64;
-        loop {
-            if let Ok(mut pubsub) = valkey.get_async_pubsub().await {
-                if pubsub.subscribe(wake_channel(org_id)).await.is_ok() {
-                    backoff = 1;
-                    // Something may have come while nobody listened.
-                    wake.notify_one();
-                    let mut frames = pubsub.on_message();
-                    while frames.next().await.is_some() {
-                        wake.notify_one();
-                    }
-                }
+    async fn listen(bus: pnex_bus::Bus, org_id: i64, wake: Arc<Notify>) {
+        while let Some(mut sub) = bus.subscribe_when_up(&[&wake_channel(org_id)]).await {
+            // Something may have come while nobody listened.
+            wake.notify_one();
+            while sub.next().await.is_some() {
+                wake.notify_one();
             }
-            tokio::time::sleep(Duration::from_secs(backoff)).await;
-            backoff = (backoff * 2).min(BACKOFF_MAX_SECS);
         }
     }
 
@@ -198,7 +188,7 @@ impl DurableSource {
     ) {
         let wake = Arc::new(Notify::new());
         let listener = tokio::spawn(Self::listen(
-            self.valkey.clone(),
+            self.bus.clone(),
             self.node.org_id,
             wake.clone(),
         ));

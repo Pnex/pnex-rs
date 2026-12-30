@@ -5,7 +5,6 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use async_trait::async_trait;
-use futures_util::StreamExt;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
@@ -60,7 +59,7 @@ struct SourceStats {
 struct CameraSourceNode {
     base: BaseFlowNodeState,
     config: SourceNodeConfig,
-    client: redis::Client,
+    bus: pnex_bus::Bus,
     stats: SourceStats,
 }
 
@@ -88,11 +87,11 @@ impl CameraSourceNode {
             ))
             .into());
         }
-        let client = crate::valkey_client(NODE)?;
+        let bus = crate::bus(NODE)?;
         Ok(Box::new(CameraSourceNode {
             base: base_node,
             config: cfg,
-            client,
+            bus,
             stats: SourceStats::default(),
         }))
     }
@@ -117,31 +116,24 @@ impl CameraSourceNode {
                 pnex_core::media_ingest::frame_channel(self.config.pnex_org_id, &self.config.stream)
             }
         };
-        let mut pubsub = self
-            .client
-            .get_async_pubsub()
+        let mut sub = self
+            .bus
+            .subscribe(&[&channel])
             .await
-            .map_err(|e| format!("valkey connect failed: {e}"))?;
-        pubsub
-            .subscribe(&channel)
-            .await
-            .map_err(|e| format!("valkey subscribe failed: {e}"))?;
+            .map_err(|e| format!("bus subscribe failed: {e}"))?;
         log::info!("{NODE} [{}] : subscribed to {channel}", self.name());
         *self.stats.bus_error.lock().expect("stats") = None;
-        let mut stream = pubsub.on_message();
         let mut last_ms: Option<i64> = None;
         loop {
             let msg = tokio::select! {
                 _ = stop.cancelled() => return Ok(()),
-                m = stream.next() => match m {
-                    Some(m) => m,
-                    None => return Err("valkey subscription closed".into()),
+                m = sub.next() => match m {
+                    Some(pnex_bus::Event::Message(m)) => m,
+                    Some(pnex_bus::Event::Gap) => continue,
+                    None => return Err("bus subscription closed".into()),
                 },
             };
-            let Ok(raw) = msg.get_payload::<String>() else {
-                continue;
-            };
-            let Ok(meta) = serde_json::from_str::<BusFrameMeta>(&raw) else {
+            let Ok(meta) = serde_json::from_slice::<BusFrameMeta>(&msg.payload) else {
                 continue;
             };
             self.stats.received.fetch_add(1, Ordering::Relaxed);

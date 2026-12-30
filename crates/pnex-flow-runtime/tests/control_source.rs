@@ -3,8 +3,8 @@
 //! then a live write published on the org channel comes out on the port of
 //! its control with `topic` = control key.
 //!
-//! Gated on `PNEX_TEST_VALKEY_URL` (e.g. `redis://127.0.0.1:6379`, compose
-//! valkey): skips cleanly when absent.
+//! Gated on `PNEX_TEST_VALKEY_URL` and `PNEX_TEST_IGGY_URL` (compose): skips
+//! cleanly when absent.
 
 mod common;
 
@@ -56,10 +56,14 @@ fn event(id: uuid::Uuid, key: &str, v: f64) -> ControlEvent {
 
 #[test]
 fn replays_stored_value_then_routes_live_writes_by_control() {
-    let Ok(valkey) = std::env::var("PNEX_TEST_VALKEY_URL") else {
-        eprintln!("skip: PNEX_TEST_VALKEY_URL absent (no compose valkey)");
+    let (Ok(valkey), Ok(iggy)) = (
+        std::env::var("PNEX_TEST_VALKEY_URL"),
+        std::env::var("PNEX_TEST_IGGY_URL"),
+    ) else {
+        eprintln!("skip: PNEX_TEST_VALKEY_URL or PNEX_TEST_IGGY_URL absent");
         return;
     };
+    let bus = common::BusSender::new(&iggy);
     let a = uuid::Uuid::new_v4();
     let b = uuid::Uuid::new_v4();
     let client = redis::Client::open(valkey.as_str()).expect("valkey url");
@@ -77,8 +81,11 @@ fn replays_stored_value_then_routes_live_writes_by_control() {
     let home = common::tmp_home("control-source");
     let flows_path = home.join("flows.json");
     std::fs::write(&flows_path, flows(a, b)).unwrap();
-    let rt =
-        common::RuntimeProc::spawn_with_env(&flows_path, &home, [("VALKEY_URL", valkey.as_str())]);
+    let rt = common::RuntimeProc::spawn_with_env(
+        &flows_path,
+        &home,
+        [("VALKEY_URL", valkey.as_str()), ("IGGY_URL", iggy.as_str())],
+    );
     rt.wait_for(
         |v| v.get("event").and_then(|e| e.as_str()) == Some("started"),
         Duration::from_secs(30),
@@ -89,7 +96,7 @@ fn replays_stored_value_then_routes_live_writes_by_control() {
         }
     };
 
-    // Replay: proves the subscription is live (replay runs after SUBSCRIBE).
+    // Replay: proves the subscription is live (replay runs after the subscription).
     let replay = rt.wait_for(debug_of("da"), Duration::from_secs(30));
     let msg = replay["msg"].as_str().unwrap().to_string();
     assert!(msg.contains("\"topic\":\"light.room\""), "{msg}");
@@ -97,11 +104,7 @@ fn replays_stored_value_then_routes_live_writes_by_control() {
 
     // Live write of control b (PWM duty) → port 1 only.
     let live = serde_json::to_string(&event(b, "fan.duty", 42.5)).unwrap();
-    let _: () = redis::cmd("PUBLISH")
-        .arg(control_channel(org()))
-        .arg(live)
-        .query(&mut conn)
-        .expect("publish");
+    bus.send(&control_channel(org()), live);
     let got = rt.wait_for(debug_of("db"), Duration::from_secs(30));
     let msg = got["msg"].as_str().unwrap().to_string();
     assert!(msg.contains("\"topic\":\"fan.duty\""), "{msg}");
@@ -112,11 +115,7 @@ fn replays_stored_value_then_routes_live_writes_by_control() {
     let other = serde_json::to_string(&event(uuid::Uuid::new_v4(), "other", 7.0)).unwrap();
     let again = serde_json::to_string(&event(a, "light.room", 0.0)).unwrap();
     for frame in [other, again] {
-        let _: () = redis::cmd("PUBLISH")
-            .arg(control_channel(org()))
-            .arg(frame)
-            .query(&mut conn)
-            .expect("publish");
+        bus.send(&control_channel(org()), frame);
     }
     let next = rt.wait_for(
         |v| v.get("event").and_then(|e| e.as_str()) == Some("debug"),

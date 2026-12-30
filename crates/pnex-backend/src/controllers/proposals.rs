@@ -692,9 +692,9 @@ async fn decide_now(
                 return refused;
             }
         }
-        let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
+        let bus = crate::services::live_bus::bus(&ctx.config);
         let by = super::ontology::display_name(org);
-        if let Err(e) = scenarios::accept(&ctx.db, valkey, org.org.id, &who, &by, id, body).await {
+        if let Err(e) = scenarios::accept(&ctx.db, bus, org.org.id, &who, &by, id, body).await {
             return onto_error(e);
         }
         return match crate::services::ontology::proposals::get(&ctx.db, org.org.id, id).await {
@@ -711,10 +711,10 @@ async fn decide_now(
                 pnex_core::err_codes::FIELD_INVALID,
             ));
         }
-        let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
+        let bus = crate::services::live_bus::bus(&ctx.config);
         let (who, by) = (actor(org), super::ontology::display_name(org));
         let accepted = crate::services::ontology::actions::accept(
-            &ctx.db, valkey, org.org.id, &who, &by, id, body,
+            &ctx.db, bus, org.org.id, &who, &by, id, body,
         );
         return match accepted.await {
             Ok(v) => shown(ctx, org, v).await,
