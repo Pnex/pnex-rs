@@ -10759,7 +10759,7 @@ dependencies = [
 
 [[package]]
 name = "pnex-flow-core"
-version = "5.0.12-beta.2"
+version = "5.0.12-beta.3"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -10771,6 +10771,7 @@ dependencies = [
  "bytes",
  "chrono",
  "config",
+ "croner 3.0.1",
  "dashmap",
  "futures-util",
  "hex",
@@ -10793,7 +10794,6 @@ dependencies = [
  "smallvec",
  "thiserror 2.0.21",
  "tokio",
- "tokio-cron-scheduler",
  "tokio-util",
  "url",
  "uuid",
@@ -10801,7 +10801,7 @@ dependencies = [
 
 [[package]]
 name = "pnex-flow-macro"
-version = "5.0.12-beta.2"
+version = "5.0.12-beta.3"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -15301,22 +15301,6 @@ dependencies = [
  "socket2 0.6.5",
  "tokio-macros",
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "tokio-cron-scheduler"
-version = "0.15.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1f50e41f200fd8ed426489bd356910ede4f053e30cebfbd59ef0f856f0d7432a"
-dependencies = [
- "chrono",
- "chrono-tz",
- "croner 3.0.1",
- "num-derive",
- "num-traits",
- "tokio",
- "tracing",
- "uuid",
 ]
 
 [[package]]
