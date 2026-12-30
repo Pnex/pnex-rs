@@ -12,11 +12,12 @@ use pnex_core::outposts::{
 };
 use pnex_outpost::api::{Api, IDENTITY_REFUSED};
 use pnex_outpost::audit::Audit;
+use pnex_outpost::aws;
 use pnex_outpost::engine::Engine;
 use pnex_outpost::identity;
 use pnex_outpost::mqtt;
 use pnex_outpost::nats;
-use pnex_outpost::policy::{Kafka, Mqtt, Nats, Policy, RabbitMq, Server, Target};
+use pnex_outpost::policy::{Aws, Kafka, Mqtt, Nats, Policy, RabbitMq, Server, Target};
 use pnex_outpost::rabbitmq;
 use pnex_outpost::subscribe::{self, Outside};
 use rcgen::KeyPair;
@@ -116,6 +117,8 @@ enum Source {
     Nats(Nats),
     RabbitMq(RabbitMq),
     Mqtt(Mqtt),
+    Kinesis(Aws),
+    Sqs(Aws),
 }
 
 struct Line {
@@ -208,6 +211,8 @@ fn follow(
             Some(Target::Nats(n)) => Source::Nats(n.clone()),
             Some(Target::RabbitMq(r)) => Source::RabbitMq(r.clone()),
             Some(Target::Mqtt(m)) => Source::Mqtt(m.clone()),
+            Some(Target::Kinesis(a)) => Source::Kinesis(a.clone()),
+            Some(Target::Sqs(a)) => Source::Sqs(a.clone()),
             _ => unreachable!("checked with the policy"),
         };
         let sub = s.clone();
@@ -226,6 +231,10 @@ fn follow(
                     Source::Kafka(k) => subscribe::follow(&sub, k, &group, &line, &never),
                     Source::Nats(n) => nats::follow(&sub, n, &line, &never, &line.runtime),
                     Source::Mqtt(m) => mqtt::follow(&sub, m, &group, &line, &never, &line.runtime),
+                    Source::Kinesis(a) => {
+                        aws::follow_kinesis(&sub, a, &line, &never, &line.runtime)
+                    }
+                    Source::Sqs(a) => aws::follow_sqs(&sub, a, &line, &never, &line.runtime),
                     Source::RabbitMq(r) => rabbitmq::follow(&sub, r, &line, &never, &line.runtime),
                 };
                 if let Err(e) = done {

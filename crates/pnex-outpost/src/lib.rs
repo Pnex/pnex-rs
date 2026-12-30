@@ -4,6 +4,7 @@
 
 pub mod api;
 pub mod audit;
+pub mod aws;
 pub mod engine;
 mod feed;
 pub mod files;

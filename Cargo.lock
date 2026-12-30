@@ -11260,6 +11260,7 @@ name = "pnex-outpost"
 version = "0.4.0"
 dependencies = [
  "async-nats",
+ "base64 0.23.1",
  "chrono",
  "futures-util",
  "hex",

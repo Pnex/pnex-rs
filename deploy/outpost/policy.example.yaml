@@ -114,6 +114,14 @@ targets:
   #   username: pnex_stream
   #   password_file: /run/secrets/mqtt-reader/password
   #   ca_file: /etc/pnex-outpost/mqtt-ca.pem
+  # Amazon Kinesis, or SQS with `kind: sqs`. `endpoint` only for a private address. Rights:
+  # kinesis ListShards, GetShardIterator, GetRecords, DescribeStreamSummary; sqs GetQueueUrl,
+  # ReceiveMessage, DeleteMessage, GetQueueAttributes.
+  # events-kinesis:
+  #   kind: kinesis
+  #   region: eu-west-3
+  #   access_key_file: /run/secrets/aws-reader/access-key
+  #   secret_key_file: /run/secrets/aws-reader/secret-key
 # Streams read here and added up by entity and time step: no event leaves, only these
 # columns do, and only once someone chose in PneX the Table that receives them.
 subscriptions:
@@ -127,6 +135,7 @@ subscriptions:
     # never name the queue of an application. Limit its length: it grows while the outpost is
     # stopped.
     # queue: true
+    # A `sqs` target wants `queue: true` too, and refuses a FIFO queue.
     # With a `mqtt` target, `topic` is a filter (`plant/+/state`), and `from` stays `now`.
     # `beginning` reads what the source still keeps, the first time.
     from: now

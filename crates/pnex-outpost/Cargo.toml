@@ -54,6 +54,8 @@ rustix = { version = "1", features = ["fs", "process"] }
 # The type of a file by its first bytes, as the media library. MIT.
 infer = { version = "0.19", default-features = false }
 sha2 = "0.11"
+# The data of a Kinesis record.
+base64 = "0.23"
 hex = "0.4"
 tracing = "0.1"
 # The rules read on every processor: the allocator of musl makes them wait for each other.

@@ -86,9 +86,24 @@ pub enum Target {
     Nats(Nats),
     RabbitMq(RabbitMq),
     Mqtt(Mqtt),
+    Kinesis(Aws),
+    Sqs(Aws),
 }
 
 impl Target {
+    /// Whether a subscription can follow it.
+    fn streams(&self) -> bool {
+        matches!(
+            self,
+            Self::Kafka(_)
+                | Self::Nats(_)
+                | Self::RabbitMq(_)
+                | Self::Mqtt(_)
+                | Self::Kinesis(_)
+                | Self::Sqs(_)
+        )
+    }
+
     /// The word of the policy.
     pub fn kind(&self) -> &'static str {
         match self {
@@ -104,6 +119,8 @@ impl Target {
             Self::Nats(_) => "nats",
             Self::RabbitMq(_) => "rabbitmq",
             Self::Mqtt(_) => "mqtt",
+            Self::Kinesis(_) => "kinesis",
+            Self::Sqs(_) => "sqs",
         }
     }
 }
@@ -175,6 +192,23 @@ pub struct Mqtt {
     pub username: Option<String>,
     #[serde(default)]
     pub password_file: Option<PathBuf>,
+    #[serde(default)]
+    pub tls: Tls,
+    #[serde(default)]
+    pub ca_file: Option<PathBuf>,
+}
+
+/// Kinesis or SQS, in one account and region.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Aws {
+    pub region: String,
+    pub access_key_file: PathBuf,
+    pub secret_key_file: PathBuf,
+    /// Another address than the public one, as a private endpoint. `https://`, unless
+    /// `tls: disable`.
+    #[serde(default)]
+    pub endpoint: Option<String>,
     #[serde(default)]
     pub tls: Tls,
     #[serde(default)]
@@ -640,12 +674,12 @@ struct SubscriptionDoc {
     name: String,
     target: String,
     /// The topic of a Kafka, the stream of a NATS, the stream or the queue of a RabbitMQ,
-    /// the filter of a MQTT.
+    /// the filter of a MQTT, the name of a Kinesis or of a SQS.
     topic: String,
     /// Of a NATS stream: the subjects read, all when absent.
     #[serde(default)]
     subject: Option<String>,
-    /// Of a RabbitMQ: `topic` is a queue made for this outpost, which empties it.
+    /// Of a RabbitMQ or a SQS: `topic` is a queue made for this outpost, which empties it.
     #[serde(default)]
     queue: bool,
     #[serde(default)]
@@ -787,6 +821,12 @@ impl Policy {
                         bad.push(format!("targets.{name}: servers: a list of host:port"));
                     }
                 }
+                Target::Kinesis(a) | Target::Sqs(a) => {
+                    let secure = |e: &String| a.tls == Tls::Disable || e.starts_with("https://");
+                    if !a.endpoint.as_ref().is_none_or(secure) {
+                        bad.push(format!("targets.{name}: endpoint: https:// expected"));
+                    }
+                }
                 Target::Mqtt(m) => {
                     let port = |s: &String| crate::address(s).is_some();
                     if m.servers.is_empty() || !m.servers.iter().all(port) {
@@ -905,23 +945,27 @@ impl Policy {
                 bad.push(format!("{at}: declared twice"));
             }
             match doc.targets.get(&s.target) {
-                Some(
-                    t
-                    @ (Target::Kafka(_) | Target::Nats(_) | Target::RabbitMq(_) | Target::Mqtt(_)),
-                ) => {
+                Some(t) if t.streams() => {
                     if s.from == From::Beginning && matches!(t, Target::Mqtt(_)) {
                         bad.push(format!("{at}: from: a mqtt keeps nothing, now only"));
                     }
                     if s.subject.is_some() && !matches!(t, Target::Nats(_)) {
                         bad.push(format!("{at}: subject: for a nats target only"));
                     }
-                    if s.queue && !matches!(t, Target::RabbitMq(_)) {
-                        bad.push(format!("{at}: queue: for a rabbitmq target only"));
+                    if s.queue && !matches!(t, Target::RabbitMq(_) | Target::Sqs(_)) {
+                        bad.push(format!("{at}: queue: for a rabbitmq or sqs target only"));
+                    }
+                    if matches!(t, Target::Sqs(_)) {
+                        if !s.queue {
+                            bad.push(format!("{at}: queue: true expected, the queue is emptied"));
+                        }
+                        // It gives no more of a group whose events wait for their step.
+                        if s.topic.ends_with(".fifo") {
+                            bad.push(format!("{at}: topic: a FIFO queue cannot be followed"));
+                        }
                     }
                 }
-                Some(_) => bad.push(format!(
-                    "{at}: target: a kafka, nats, rabbitmq or mqtt expected"
-                )),
+                Some(_) => bad.push(format!("{at}: target: a kind that streams expected")),
                 None => bad.push(format!("{at}: unknown target {}", s.target)),
             }
             if s.grace_secs > 3600 {
@@ -1106,8 +1150,7 @@ mod tests {
         for word in ["user.name", "auth-events", "kafka", "9093"] {
             assert!(!said.contains(word), "{word}");
         }
-        assert!(refused("target: events", "target: api")
-            .contains("a kafka, nats, rabbitmq or mqtt expected"));
+        assert!(refused("target: events", "target: api").contains("a kind that streams expected"));
         assert!(refused(
             "topic: auth-events",
             "topic: auth-events\n    subject: auth.>"
@@ -1116,7 +1159,7 @@ mod tests {
         assert!(refused("target: events", "target: gone").contains("unknown target"));
         assert!(
             refused("topic: auth-events", "topic: auth-events\n    queue: true")
-                .contains("for a rabbitmq target only")
+                .contains("for a rabbitmq or sqs target only")
         );
         assert!(
             refused("topic: auth-events", "topic: auth-events\n    sql: x")
@@ -1129,6 +1172,28 @@ mod tests {
                 .contains("measures.field")
         );
         assert!(refused("    username: pnex_stream\n", "").contains("go together"));
+    }
+
+    #[test]
+    fn a_sqs_is_emptied_on_purpose() {
+        let doc = |kind: &str, topic: &str, more: &str| {
+            let (head, rest) = EXAMPLE.split_once("  events:\n    kind: kafka\n").unwrap();
+            let (_, rest) = rest.split_once("  # The same with a NATS").unwrap();
+            let target = format!(
+                "  events:\n    kind: {kind}\n    region: eu-west-3\n    access_key_file: /run/a\n    \
+                 secret_key_file: /run/s\n{more}"
+            );
+            let doc = format!("{head}{target}  # The same with a NATS{rest}");
+            Policy::parse(&doc.replacen("topic: auth-events", topic, 1))
+        };
+        doc("kinesis", "topic: a", "").expect("a stream");
+        doc("sqs", "topic: a\n    queue: true", "").expect("a queue");
+        let said = |d: Result<Policy, Vec<String>>| d.unwrap_err().join(" ");
+        assert!(said(doc("sqs", "topic: a", "")).contains("emptied"));
+        let fifo = doc("sqs", "topic: a.fifo\n    queue: true", "");
+        assert!(said(fifo).contains("FIFO"));
+        let clear = doc("kinesis", "topic: a", "    endpoint: http://k\n");
+        assert!(said(clear).contains("https:// expected"));
     }
 
     #[test]
