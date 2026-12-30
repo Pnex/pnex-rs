@@ -48,7 +48,7 @@ RUN bun run css:build && bun run js:build && bun run js:viewers && bun run js:ma
 FROM --platform=$BUILDPLATFORM rust:${RUST_VERSION}-trixie AS toolchain-base
 ARG DIOXUS_CLI_VERSION
 RUN apt-get update \
- && apt-get install -y --no-install-recommends cmake clang libclang-dev \
+ && apt-get install -y --no-install-recommends cmake clang libclang-dev protobuf-compiler \
       gcc-aarch64-linux-gnu g++-aarch64-linux-gnu \
       libc6-dev-arm64-cross linux-libc-dev-arm64-cross \
  && rm -rf /var/lib/apt/lists/*

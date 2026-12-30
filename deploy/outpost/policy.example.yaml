@@ -136,6 +136,14 @@ targets:
   #   username: outpost-listen
   #   password_file: /run/secrets/azure-reader/key
   #   lock_secs: 300
+  # Azure Event Hubs is a `kafka` target: brokers [example.servicebus.windows.net:9093],
+  # mechanism PLAIN, username $ConnectionString, and the connection string in password_file.
+  # Apache Pulsar, read with a subscription of its own.
+  # events-pulsar:
+  #   kind: pulsar
+  #   servers: [pulsar.internal:6651]
+  #   token_file: /run/secrets/pulsar-reader/token
+  #   ca_file: /etc/pnex-outpost/pulsar-ca.pem
 # Streams read here and added up by entity and time step: no event leaves, only these
 # columns do, and only once someone chose in PneX the Table that receives them.
 subscriptions:

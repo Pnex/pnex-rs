@@ -25,6 +25,8 @@ rdkafka = { version = "0.40", default-features = false, features = ["cmake-build
 async-nats = { version = "0.53", default-features = false, features = ["jetstream", "nuid", "aws-lc-rs", "server_2_10"] }
 # RabbitMQ, its streams and its queues, over AMQP 0-9-1. MIT.
 lapin = { version = "4.13", default-features = false, features = ["tokio", "rustls", "rustls--aws_lc_rs", "rustls-native-certs"] }
+# Its build runs `protoc`. Apache-2.0 or MIT.
+pulsar = { version = "6.9.1", default-features = false, features = ["tokio-rustls-runtime-aws-lc-rs", "compression"] }
 # AMQP 1.0: Azure Service Bus, ActiveMQ. Its line and its TLS are ours.
 fe2o3-amqp = { version = "0.18.4", default-features = false }
 # What a peek of Service Bus gives: events in the encoding of AMQP.

@@ -18,6 +18,7 @@ pub mod net;
 pub mod policy;
 pub mod probe;
 pub mod pubsub;
+pub mod pulsar;
 pub mod rabbitmq;
 pub mod redis;
 pub mod s3;

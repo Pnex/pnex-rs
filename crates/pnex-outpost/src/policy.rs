@@ -90,6 +90,7 @@ pub enum Target {
     Sqs(Aws),
     PubSub(PubSub),
     Amqp(Amqp),
+    Pulsar(Pulsar),
 }
 
 impl Target {
@@ -105,6 +106,7 @@ impl Target {
                 | Self::Sqs(_)
                 | Self::PubSub(_)
                 | Self::Amqp(_)
+                | Self::Pulsar(_)
         )
     }
 
@@ -132,6 +134,7 @@ impl Target {
             Self::Sqs(_) => "sqs",
             Self::PubSub(_) => "pubsub",
             Self::Amqp(_) => "amqp",
+            Self::Pulsar(_) => "pulsar",
         }
     }
 }
@@ -232,6 +235,23 @@ pub struct Amqp {
     /// 0: it gives it again as soon as the line is cut.
     #[serde(default)]
     pub lock_secs: u32,
+}
+
+/// A Pulsar cluster. The outpost reads with a subscription of its own, named as the Kafka
+/// group: `pnex-outpost-<environment>-<subscription>`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Pulsar {
+    /// `host:port`: 6651 with TLS, 6650 without. The first that answers serves.
+    pub servers: Vec<String>,
+    /// A JSON web token with the right to consume the topic.
+    #[serde(default)]
+    pub token_file: Option<PathBuf>,
+    #[serde(default)]
+    pub tls: Tls,
+    /// An authority to trust besides the public ones.
+    #[serde(default)]
+    pub ca_file: Option<PathBuf>,
 }
 
 /// Kinesis or SQS, in one account and region.
@@ -900,6 +920,12 @@ impl Policy {
                         bad.push(format!(
                             "targets.{name}: lock_secs: the lock duration of the queue expected"
                         ));
+                    }
+                }
+                Target::Pulsar(p) => {
+                    let port = |s: &String| crate::address(s).is_some();
+                    if p.servers.is_empty() || !p.servers.iter().all(port) {
+                        bad.push(format!("targets.{name}: servers: a list of host:port"));
                     }
                 }
                 Target::Mqtt(m) => {

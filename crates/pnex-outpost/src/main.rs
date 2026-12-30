@@ -19,9 +19,10 @@ use pnex_outpost::identity;
 use pnex_outpost::mqtt;
 use pnex_outpost::nats;
 use pnex_outpost::policy::{
-    Amqp, Aws, Kafka, Mqtt, Nats, Policy, PubSub, RabbitMq, Server, Target,
+    Amqp, Aws, Kafka, Mqtt, Nats, Policy, PubSub, Pulsar, RabbitMq, Server, Target,
 };
 use pnex_outpost::pubsub;
+use pnex_outpost::pulsar;
 use pnex_outpost::rabbitmq;
 use pnex_outpost::subscribe::{self, Outside};
 use rcgen::KeyPair;
@@ -125,6 +126,7 @@ enum Source {
     Sqs(Aws),
     PubSub(PubSub),
     Amqp(Amqp),
+    Pulsar(Pulsar),
 }
 
 struct Line {
@@ -220,6 +222,7 @@ fn follow(
             Some(Target::Kinesis(a)) => Source::Kinesis(a.clone()),
             Some(Target::Sqs(a)) => Source::Sqs(a.clone()),
             Some(Target::Amqp(a)) => Source::Amqp(a.clone()),
+            Some(Target::Pulsar(p)) => Source::Pulsar(p.clone()),
             Some(Target::PubSub(p)) => Source::PubSub(p.clone()),
             _ => unreachable!("checked with the policy"),
         };
@@ -244,6 +247,9 @@ fn follow(
                     }
                     Source::Sqs(a) => aws::follow_sqs(&sub, a, &line, &never, &line.runtime),
                     Source::Amqp(a) => amqp::follow(&sub, a, &line, &never, &line.runtime),
+                    Source::Pulsar(p) => {
+                        pulsar::follow(&sub, p, &group, &line, &never, &line.runtime)
+                    }
                     Source::PubSub(p) => pubsub::follow(&sub, p, &line, &never, &line.runtime),
                     Source::RabbitMq(r) => rabbitmq::follow(&sub, r, &line, &never, &line.runtime),
                 };
