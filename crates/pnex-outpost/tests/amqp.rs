@@ -1,7 +1,9 @@
 //! A queue of an AMQP 1.0 broker emptied, cut and followed again.
 //! `PNEX_TEST_AMQP=127.0.0.1:5672 cargo test -p pnex-outpost --test amqp -- --ignored`
 //! (guest/guest). `PNEX_TEST_AMQP_QUEUE=/queues/name` for a broker that creates no queue by
-//! itself. `PNEX_TEST_AMQP_TLS=localhost:5671` and `PNEX_TEST_AMQP_CA=ca.pem` for TLS.
+//! itself. `PNEX_TEST_AMQP_USER`, `PNEX_TEST_AMQP_PASSWORD` and `PNEX_TEST_AMQP_LOCK=60` for
+//! the emulator of Service Bus, which slows down past 1200 events: `PNEX_TEST_AMQP_EVENTS=700`.
+//! `PNEX_TEST_AMQP_TLS=localhost:5671` and `PNEX_TEST_AMQP_CA=ca.pem` for TLS.
 
 mod support;
 
@@ -35,6 +37,9 @@ impl Bench {
         let server = std::env::var("PNEX_TEST_AMQP").expect("PNEX_TEST_AMQP=host:port");
         let queue = std::env::var("PNEX_TEST_AMQP_QUEUE");
         let queue = queue.unwrap_or_else(|_| format!("t{}", uuid::Uuid::new_v4().simple()));
+        let or = |name: &str, other: &str| std::env::var(name).unwrap_or_else(|_| other.into());
+        let user = or("PNEX_TEST_AMQP_USER", "guest");
+        let password = or("PNEX_TEST_AMQP_PASSWORD", "guest");
         let runtime = Runtime::new().unwrap();
         let (sender, line) = runtime.block_on(async {
             let open = Connection::builder()
@@ -42,8 +47,8 @@ impl Bench {
                 .scheme("amqp")
                 .hostname("localhost")
                 .sasl_profile(SaslProfile::Plain {
-                    username: "guest".into(),
-                    password: "guest".into(),
+                    username: user.clone(),
+                    password: password.clone(),
                 });
             let tcp = tokio::net::TcpStream::connect(&server).await.unwrap();
             let mut connection = open.open_with_stream(tcp).await.unwrap();
@@ -57,16 +62,16 @@ impl Bench {
             (sender, (connection, session))
         });
         let mut secret = tempfile::NamedTempFile::new().unwrap();
-        writeln!(secret, "guest").unwrap();
+        writeln!(secret, "{password}").unwrap();
         Self {
             runtime,
             to: Amqp {
                 servers: vec![server],
-                username: "guest".into(),
+                username: user,
                 password_file: secret.path().into(),
                 tls: Tls::Disable,
                 ca_file: None,
-                lock_secs: 0,
+                lock_secs: or("PNEX_TEST_AMQP_LOCK", "0").parse().unwrap(),
             },
             sub: Subscription {
                 name: "logins".into(),
@@ -93,14 +98,21 @@ impl Bench {
     fn send(&mut self, at: i64, account: &str, n: usize) {
         let body = json!({ "t": at, "a": account }).to_string().into_bytes();
         self.runtime.block_on(async {
-            let mut asked = Vec::new();
-            for _ in 0..n {
-                let data = Data(Binary::from(body.clone()));
-                let message = Message::builder().data(data).build();
-                asked.push(self.sender.send_batchable(message).await.unwrap());
-            }
-            for one in asked {
-                one.await.unwrap();
+            let mut left = n;
+            while left > 0 {
+                let mut asked = Vec::new();
+                for _ in 0..left {
+                    let data = Data(Binary::from(body.clone()));
+                    let message = Message::builder().data(data).build();
+                    asked.push(self.sender.send_batchable(message).await.unwrap());
+                }
+                for one in asked {
+                    // A Service Bus asked too much refuses events: they are sent again.
+                    left -= usize::from(one.await.unwrap().is_accepted());
+                }
+                if left > 0 {
+                    tokio::time::sleep(Duration::from_secs(10)).await;
+                }
             }
         });
     }
@@ -111,7 +123,7 @@ impl Bench {
         std::thread::scope(|s| {
             let handle = self.runtime.handle();
             let reader = s.spawn(|| follow(&self.sub, &self.to, server, &stop, handle));
-            let end = Instant::now() + Duration::from_secs(20);
+            let end = Instant::now() + Duration::from_secs(150);
             while server.total() < want && Instant::now() < end && !reader.is_finished() {
                 std::thread::sleep(Duration::from_millis(50));
             }
@@ -126,21 +138,23 @@ impl Bench {
 #[ignore = "needs an AMQP 1.0 broker"]
 fn a_queue_loses_and_doubles_nothing() {
     let mut bench = Bench::new();
+    let n = std::env::var("PNEX_TEST_AMQP_EVENTS").map_or(2100, |n| n.parse().unwrap());
+    let all = 3.0 * (n + 10) as f64;
     let server = Server::default();
     for _ in 0..3 {
         let at = chrono::Utc::now().timestamp();
         // More than the credit: the broker must be asked again while the events wait.
-        bench.send(at, "ada", 3000);
+        bench.send(at, "ada", n);
         bench.send(at, "bob", 10);
         std::thread::sleep(Duration::from_secs(2));
     }
     bench.run(&server, 1, f64::INFINITY).unwrap();
-    assert!(server.total() < 9030.0, "cut too late");
-    bench.run(&server, usize::MAX, 9030.0).unwrap();
-    assert_eq!(server.total(), 9030.0);
+    assert!(server.total() < all, "cut too late");
+    bench.run(&server, usize::MAX, all).unwrap();
+    assert_eq!(server.total(), all);
     bench.send(chrono::Utc::now().timestamp(), "ada", 7);
-    bench.run(&server, usize::MAX, 9037.0).unwrap();
-    assert_eq!(server.total(), 9037.0);
+    bench.run(&server, usize::MAX, all + 7.0).unwrap();
+    assert_eq!(server.total(), all + 7.0);
     // Everything was accepted: a new reader finds nothing.
     let after = Server::default();
     bench.run(&after, usize::MAX, 0.0).unwrap();

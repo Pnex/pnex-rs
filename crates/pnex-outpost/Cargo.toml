@@ -27,6 +27,8 @@ async-nats = { version = "0.53", default-features = false, features = ["jetstrea
 lapin = { version = "4.13", default-features = false, features = ["tokio", "rustls", "rustls--aws_lc_rs", "rustls-native-certs"] }
 # AMQP 1.0: Azure Service Bus, ActiveMQ. Its line and its TLS are ours.
 fe2o3-amqp = { version = "0.18.4", default-features = false }
+# What a peek of Service Bus gives: events in the encoding of AMQP.
+serde_amqp = "0.18"
 time = { version = "0.3", default-features = false }
 serde = { workspace = true }
 serde_json = { workspace = true }
