@@ -2,6 +2,7 @@
 //! goes out to the PneX server, and plays the named reads its local policy holds. The
 //! server cannot add a request, change its text or reach another target.
 
+pub mod amqp;
 pub mod api;
 pub mod audit;
 pub mod aws;

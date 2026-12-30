@@ -10,10 +10,11 @@ use rustls::pki_types::pem::PemObject;
 use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
 use rustls::{CertificateError, DigitallySignedStruct, Error, RootCertStore, SignatureScheme};
 use serde_json::{json, Value};
+use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::net::TcpStream;
 use x509_parser::prelude::{FromDer, GeneralName, X509Certificate};
 
-use crate::policy::{Action, Endpoint};
+use crate::policy::{Action, Endpoint, Tls};
 use crate::sql::Rows;
 
 /// The usual check, which also keeps the certificate: an expired one must still be read.
@@ -60,6 +61,31 @@ impl ServerCertVerifier for Witness {
     fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
         self.inner.supported_verify_schemes()
     }
+}
+
+/// A line to a broker, in clear or in TLS.
+pub(crate) trait Line: AsyncRead + AsyncWrite + Unpin + Send + std::fmt::Debug {}
+impl<T: AsyncRead + AsyncWrite + Unpin + Send + std::fmt::Debug> Line for T {}
+
+pub(crate) async fn dial(
+    server: &str,
+    tls: Tls,
+    ca_file: &Option<std::path::PathBuf>,
+) -> Result<Box<dyn Line>, String> {
+    let (host, port) = crate::address(server).ok_or("host:port expected")?;
+    let tcp = TcpStream::connect((host, port)).await;
+    let tcp = tcp.map_err(|e| e.to_string())?;
+    if tls == Tls::Disable {
+        return Ok(Box::new(tcp));
+    }
+    crate::tls_provider();
+    let config = rustls::ClientConfig::builder()
+        .with_root_certificates(roots(ca_file)?)
+        .with_no_client_auth();
+    let name = ServerName::try_from(host.to_string()).map_err(|e| e.to_string())?;
+    let tls = tokio_rustls::TlsConnector::from(Arc::new(config));
+    let line = tls.connect(name, tcp).await;
+    Ok(Box::new(line.map_err(|e| e.to_string())?))
 }
 
 pub(crate) fn roots(ca_file: &Option<std::path::PathBuf>) -> Result<RootCertStore, &'static str> {

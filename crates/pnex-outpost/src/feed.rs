@@ -46,17 +46,17 @@ const FRESH_FOR: Duration = Duration::from_secs(3);
 
 /// The events not answered yet of a queue that gives one again, and keeps no order: what
 /// waited there may come after a new one, so no step ends before all of it is read.
-pub(crate) struct Held {
+pub(crate) struct Held<H = String> {
     /// What an earlier reader held is back by then.
     ready_at: Instant,
     /// The last event that was not fresh.
     old_at: Instant,
     /// By identifier: what answers it, and its time once it is placed.
-    events: HashMap<String, (String, Option<i64>)>,
+    events: HashMap<String, (H, Option<i64>)>,
     just: Vec<String>,
 }
 
-impl Held {
+impl<H> Held<H> {
     /// `hidden`: how long an event given to an earlier reader stays hidden, in seconds.
     pub(crate) fn new(kept: Option<i64>, hidden: u32) -> Self {
         let resumed = kept.is_some_and(|at| at <= now());
@@ -80,7 +80,7 @@ impl Held {
 
     /// Whether the event is a new one: given twice, it counts once. `age`: since it was
     /// sent, in seconds, by the clock of the source.
-    pub(crate) fn take(&mut self, id: String, handle: String, age: i64) -> bool {
+    pub(crate) fn take(&mut self, id: String, handle: H, age: i64) -> bool {
         if let Some((known, _)) = self.events.get_mut(&id) {
             *known = handle;
             return false;
@@ -94,7 +94,7 @@ impl Held {
     }
 
     /// The times of the new events, in their order. Gives back those no step counts.
-    pub(crate) fn placed(&mut self, times: &[Option<i64>]) -> Vec<String> {
+    pub(crate) fn placed(&mut self, times: &[Option<i64>]) -> Vec<H> {
         let mut over = Vec::new();
         for (id, time) in self.just.drain(..).zip(times) {
             if time.is_none() {
@@ -107,7 +107,7 @@ impl Held {
     }
 
     /// The events of the steps that start before `before`: the server has them.
-    pub(crate) fn over(&mut self, before: i64) -> Vec<String> {
+    pub(crate) fn over(&mut self, before: i64) -> Vec<H> {
         let gone = self
             .events
             .extract_if(|_, (_, time)| time.is_some_and(|t| t < before));

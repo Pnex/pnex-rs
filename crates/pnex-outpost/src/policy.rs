@@ -89,6 +89,7 @@ pub enum Target {
     Kinesis(Aws),
     Sqs(Aws),
     PubSub(PubSub),
+    Amqp(Amqp),
 }
 
 impl Target {
@@ -103,12 +104,13 @@ impl Target {
                 | Self::Kinesis(_)
                 | Self::Sqs(_)
                 | Self::PubSub(_)
+                | Self::Amqp(_)
         )
     }
 
     /// Whether following it always takes its events away.
     fn is_emptied(&self) -> bool {
-        matches!(self, Self::Sqs(_) | Self::PubSub(_))
+        matches!(self, Self::Sqs(_) | Self::PubSub(_) | Self::Amqp(_))
     }
 
     /// The word of the policy.
@@ -129,6 +131,7 @@ impl Target {
             Self::Kinesis(_) => "kinesis",
             Self::Sqs(_) => "sqs",
             Self::PubSub(_) => "pubsub",
+            Self::Amqp(_) => "amqp",
         }
     }
 }
@@ -210,6 +213,25 @@ pub struct Mqtt {
     pub tls: Tls,
     #[serde(default)]
     pub ca_file: Option<PathBuf>,
+}
+
+/// A broker of AMQP 1.0: Azure Service Bus, ActiveMQ. Not the AMQP 0.9.1 of `rabbitmq`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Amqp {
+    /// `host:port`: 5671 with TLS, 5672 without. The first that answers serves.
+    pub servers: Vec<String>,
+    /// Of a Service Bus: the name of a key with the right to listen, and the key.
+    pub username: String,
+    pub password_file: PathBuf,
+    #[serde(default)]
+    pub tls: Tls,
+    #[serde(default)]
+    pub ca_file: Option<PathBuf>,
+    /// How long the broker hides an event it gave, as the lock duration of a Service Bus.
+    /// 0: it gives it again as soon as the line is cut.
+    #[serde(default)]
+    pub lock_secs: u32,
 }
 
 /// Kinesis or SQS, in one account and region.
@@ -867,6 +889,19 @@ impl Policy {
                         bad.push(format!("targets.{name}: project: invalid name"));
                     }
                 }
+                Target::Amqp(a) => {
+                    let port = |s: &String| crate::address(s).is_some();
+                    if a.servers.is_empty() || !a.servers.iter().all(port) {
+                        bad.push(format!("targets.{name}: servers: a list of host:port"));
+                    }
+                    // Without it, the steps after a cut would be short.
+                    let locks = |s: &String| s.contains(".servicebus.");
+                    if a.lock_secs == 0 && a.servers.iter().any(locks) {
+                        bad.push(format!(
+                            "targets.{name}: lock_secs: the lock duration of the queue expected"
+                        ));
+                    }
+                }
                 Target::Mqtt(m) => {
                     let port = |s: &String| crate::address(s).is_some();
                     if m.servers.is_empty() || !m.servers.iter().all(port) {
@@ -1021,6 +1056,10 @@ impl Policy {
             };
             let longest = match doc.targets.get(&s.target) {
                 Some(Target::PubSub(_)) => PUBSUB_STEP_MAX,
+                // An event stays locked for its step and the one before.
+                Some(Target::Amqp(a)) if a.lock_secs > 0 => {
+                    (a.lock_secs.saturating_sub(10) / 2).min(QUEUE_STEP_MAX)
+                }
                 _ => QUEUE_STEP_MAX,
             };
             let sub = Subscription {
@@ -1260,6 +1299,27 @@ mod tests {
         assert!(said(doc("a/b", "logins", 60)).contains("invalid name"));
         assert!(said(doc("acme", "../x", 60)).contains("name of a subscription"));
         assert!(said(doc("acme", "logins", 291)).contains("up to 295"));
+    }
+
+    #[test]
+    fn the_lock_of_a_queue_is_said_and_holds_its_steps() {
+        let doc = |server: &str, lock: u32| {
+            let (head, rest) = EXAMPLE.split_once("  events:\n    kind: kafka\n").unwrap();
+            let (_, rest) = rest.split_once("  # The same with a NATS").unwrap();
+            let target = format!(
+                "  events:\n    kind: amqp\n    servers: [{server}]\n    username: u\n    \
+                 password_file: /run/p\n    lock_secs: {lock}\n"
+            );
+            let doc = format!("{head}{target}  # The same with a NATS{rest}");
+            let topic = "topic: logins\n    queue: true";
+            Policy::parse(&doc.replacen("topic: auth-events", topic, 1))
+        };
+        let azure = "acme.servicebus.windows.net:5671";
+        doc("mq:5671", 0).expect("given again at once");
+        doc(azure, 300).expect("a lock long enough");
+        let said = |d: Result<Policy, Vec<String>>| d.unwrap_err().join(" ");
+        assert!(said(doc(azure, 0)).contains("lock duration"));
+        assert!(said(doc(azure, 60)).contains("up to 25 together"));
     }
 
     #[test]

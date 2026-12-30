@@ -9,14 +9,14 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
-use tokio::net::TcpStream;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::runtime::Handle;
 use tokio::sync::{mpsc, watch};
 use tokio::task::JoinSet;
 
 use crate::feed::{self, Feed, CLOSE_EVERY};
-use crate::policy::{Mqtt, Subscription, Tls};
+use crate::net::{dial, Line};
+use crate::policy::{Mqtt, Subscription};
 use crate::subscribe::{now, Outside, READ_AT_ONCE};
 
 const ASK_TIMEOUT: Duration = Duration::from_secs(10);
@@ -90,9 +90,6 @@ fn published(head: u8, body: &[u8]) -> Option<(&[u8], Option<[u8; 2]>)> {
     Some((rest.get(2..)?, Some([rest[0], rest[1]])))
 }
 
-trait Line: AsyncRead + AsyncWrite + Unpin + Send {}
-impl<T: AsyncRead + AsyncWrite + Unpin + Send> Line for T {}
-
 struct Wire {
     line: Box<dyn Line>,
     buf: Vec<u8>,
@@ -140,27 +137,12 @@ impl Wire {
     }
 }
 
-async fn dial(to: &Mqtt, server: &str) -> Result<Box<dyn Line>, String> {
-    let (host, port) = crate::address(server).ok_or("mqtt: host:port expected")?;
-    let tcp = TcpStream::connect((host, port)).await.map_err(failed)?;
-    if to.tls == Tls::Disable {
-        return Ok(Box::new(tcp));
-    }
-    crate::tls_provider();
-    let config = rustls::ClientConfig::builder()
-        .with_root_certificates(crate::net::roots(&to.ca_file)?)
-        .with_no_client_auth();
-    let name = rustls::pki_types::ServerName::try_from(host.to_string()).map_err(failed)?;
-    let tls = tokio_rustls::TlsConnector::from(Arc::new(config));
-    Ok(Box::new(tls.connect(name, tcp).await.map_err(failed)?))
-}
-
 /// A session of its own, which the broker forgets with the line, on `topic`.
 async fn open(to: &Mqtt, id: &str, topic: &str) -> Result<Wire, String> {
     let mut last = Err("mqtt: no server".to_string());
     for server in &to.servers {
-        last = match tokio::time::timeout(ASK_TIMEOUT, dial(to, server)).await {
-            Ok(done) => done,
+        last = match tokio::time::timeout(ASK_TIMEOUT, dial(server, to.tls, &to.ca_file)).await {
+            Ok(done) => done.map_err(failed),
             Err(_) => Err("mqtt: no answer".into()),
         };
         if last.is_ok() {

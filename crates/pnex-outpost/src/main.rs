@@ -10,6 +10,7 @@ use pnex_core::outposts::{
     OutpostCertificate, OutpostClaim, OutpostEnrol, OutpostOutcome, OutpostRenew, OutpostResult,
     OutpostRules, OutpostRulesAsk, OutpostSeries, OutpostSeriesStart,
 };
+use pnex_outpost::amqp;
 use pnex_outpost::api::{Api, IDENTITY_REFUSED};
 use pnex_outpost::audit::Audit;
 use pnex_outpost::aws;
@@ -17,7 +18,9 @@ use pnex_outpost::engine::Engine;
 use pnex_outpost::identity;
 use pnex_outpost::mqtt;
 use pnex_outpost::nats;
-use pnex_outpost::policy::{Aws, Kafka, Mqtt, Nats, Policy, PubSub, RabbitMq, Server, Target};
+use pnex_outpost::policy::{
+    Amqp, Aws, Kafka, Mqtt, Nats, Policy, PubSub, RabbitMq, Server, Target,
+};
 use pnex_outpost::pubsub;
 use pnex_outpost::rabbitmq;
 use pnex_outpost::subscribe::{self, Outside};
@@ -121,6 +124,7 @@ enum Source {
     Kinesis(Aws),
     Sqs(Aws),
     PubSub(PubSub),
+    Amqp(Amqp),
 }
 
 struct Line {
@@ -215,6 +219,7 @@ fn follow(
             Some(Target::Mqtt(m)) => Source::Mqtt(m.clone()),
             Some(Target::Kinesis(a)) => Source::Kinesis(a.clone()),
             Some(Target::Sqs(a)) => Source::Sqs(a.clone()),
+            Some(Target::Amqp(a)) => Source::Amqp(a.clone()),
             Some(Target::PubSub(p)) => Source::PubSub(p.clone()),
             _ => unreachable!("checked with the policy"),
         };
@@ -238,6 +243,7 @@ fn follow(
                         aws::follow_kinesis(&sub, a, &line, &never, &line.runtime)
                     }
                     Source::Sqs(a) => aws::follow_sqs(&sub, a, &line, &never, &line.runtime),
+                    Source::Amqp(a) => amqp::follow(&sub, a, &line, &never, &line.runtime),
                     Source::PubSub(p) => pubsub::follow(&sub, p, &line, &never, &line.runtime),
                     Source::RabbitMq(r) => rabbitmq::follow(&sub, r, &line, &never, &line.runtime),
                 };

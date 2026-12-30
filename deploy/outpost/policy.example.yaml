@@ -128,6 +128,14 @@ targets:
   #   kind: pubsub
   #   project: example-project
   #   key_file: /run/secrets/google-reader/key.json
+  # Azure Service Bus, ActiveMQ or another broker of AMQP 1.0, with `queue: true`. `lock_secs`
+  # is the lock duration of the queue of a Service Bus; leave it out for ActiveMQ.
+  # events-azure:
+  #   kind: amqp
+  #   servers: [example.servicebus.windows.net:5671]
+  #   username: outpost-listen
+  #   password_file: /run/secrets/azure-reader/key
+  #   lock_secs: 300
 # Streams read here and added up by entity and time step: no event leaves, only these
 # columns do, and only once someone chose in PneX the Table that receives them.
 subscriptions:
