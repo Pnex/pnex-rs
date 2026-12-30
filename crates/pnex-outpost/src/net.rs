@@ -62,9 +62,9 @@ impl ServerCertVerifier for Witness {
     }
 }
 
-fn roots(target: &Endpoint) -> Result<RootCertStore, &'static str> {
+pub(crate) fn roots(ca_file: &Option<std::path::PathBuf>) -> Result<RootCertStore, &'static str> {
     let mut roots = RootCertStore::empty();
-    match &target.ca_file {
+    match ca_file {
         Some(file) => {
             let pem = std::fs::read(file).map_err(|_| "credentials_unreadable")?;
             for ca in CertificateDer::pem_slice_iter(&pem) {
@@ -152,7 +152,7 @@ async fn steps(target: &Endpoint, row: &mut Value) -> Result<(), &'static str> {
     }
     row["failed_at"] = json!("tls");
     crate::tls_provider();
-    let inner = WebPkiServerVerifier::builder(Arc::new(roots(target)?))
+    let inner = WebPkiServerVerifier::builder(Arc::new(roots(&target.ca_file)?))
         .build()
         .map_err(|_| "credentials_unreadable")?;
     let witness = Arc::new(Witness {

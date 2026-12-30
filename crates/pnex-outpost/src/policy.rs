@@ -85,6 +85,7 @@ pub enum Target {
     Kafka(Kafka),
     Nats(Nats),
     RabbitMq(RabbitMq),
+    Mqtt(Mqtt),
 }
 
 impl Target {
@@ -102,6 +103,7 @@ impl Target {
             Self::Kafka(_) => "kafka",
             Self::Nats(_) => "nats",
             Self::RabbitMq(_) => "rabbitmq",
+            Self::Mqtt(_) => "mqtt",
         }
     }
 }
@@ -156,6 +158,23 @@ pub struct RabbitMq {
     pub vhost: String,
     pub username: String,
     pub password_file: PathBuf,
+    #[serde(default)]
+    pub tls: Tls,
+    #[serde(default)]
+    pub ca_file: Option<PathBuf>,
+}
+
+/// A MQTT 3.1.1 broker. The account only subscribes to the topics below, under the client
+/// identifier `pnex-outpost-<environment>-<subscription>`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Mqtt {
+    /// `host:port`: 8883 with TLS, 1883 without. The first that answers serves.
+    pub servers: Vec<String>,
+    #[serde(default)]
+    pub username: Option<String>,
+    #[serde(default)]
+    pub password_file: Option<PathBuf>,
     #[serde(default)]
     pub tls: Tls,
     #[serde(default)]
@@ -620,7 +639,8 @@ fn grace_secs() -> u32 {
 struct SubscriptionDoc {
     name: String,
     target: String,
-    /// The topic of a Kafka, the stream of a NATS, the stream or the queue of a RabbitMQ.
+    /// The topic of a Kafka, the stream of a NATS, the stream or the queue of a RabbitMQ,
+    /// the filter of a MQTT.
     topic: String,
     /// Of a NATS stream: the subjects read, all when absent.
     #[serde(default)]
@@ -762,9 +782,20 @@ impl Policy {
                     }
                 }
                 Target::RabbitMq(r) => {
-                    let port = |s: &String| crate::rabbitmq::address(s).is_some();
+                    let port = |s: &String| crate::address(s).is_some();
                     if r.servers.is_empty() || !r.servers.iter().all(port) {
                         bad.push(format!("targets.{name}: servers: a list of host:port"));
+                    }
+                }
+                Target::Mqtt(m) => {
+                    let port = |s: &String| crate::address(s).is_some();
+                    if m.servers.is_empty() || !m.servers.iter().all(port) {
+                        bad.push(format!("targets.{name}: servers: a list of host:port"));
+                    }
+                    if m.username.is_some() != m.password_file.is_some() {
+                        bad.push(format!(
+                            "targets.{name}: username and password_file go together"
+                        ));
                     }
                 }
                 Target::Nats(n) => {
@@ -874,7 +905,13 @@ impl Policy {
                 bad.push(format!("{at}: declared twice"));
             }
             match doc.targets.get(&s.target) {
-                Some(t @ (Target::Kafka(_) | Target::Nats(_) | Target::RabbitMq(_))) => {
+                Some(
+                    t
+                    @ (Target::Kafka(_) | Target::Nats(_) | Target::RabbitMq(_) | Target::Mqtt(_)),
+                ) => {
+                    if s.from == From::Beginning && matches!(t, Target::Mqtt(_)) {
+                        bad.push(format!("{at}: from: a mqtt keeps nothing, now only"));
+                    }
                     if s.subject.is_some() && !matches!(t, Target::Nats(_)) {
                         bad.push(format!("{at}: subject: for a nats target only"));
                     }
@@ -882,7 +919,9 @@ impl Policy {
                         bad.push(format!("{at}: queue: for a rabbitmq target only"));
                     }
                 }
-                Some(_) => bad.push(format!("{at}: target: a kafka, nats or rabbitmq expected")),
+                Some(_) => bad.push(format!(
+                    "{at}: target: a kafka, nats, rabbitmq or mqtt expected"
+                )),
                 None => bad.push(format!("{at}: unknown target {}", s.target)),
             }
             if s.grace_secs > 3600 {
@@ -1067,9 +1106,8 @@ mod tests {
         for word in ["user.name", "auth-events", "kafka", "9093"] {
             assert!(!said.contains(word), "{word}");
         }
-        assert!(
-            refused("target: events", "target: api").contains("a kafka, nats or rabbitmq expected")
-        );
+        assert!(refused("target: events", "target: api")
+            .contains("a kafka, nats, rabbitmq or mqtt expected"));
         assert!(refused(
             "topic: auth-events",
             "topic: auth-events\n    subject: auth.>"
@@ -1091,6 +1129,19 @@ mod tests {
                 .contains("measures.field")
         );
         assert!(refused("    username: pnex_stream\n", "").contains("go together"));
+    }
+
+    #[test]
+    fn a_mqtt_starts_now() {
+        let doc = |from: &str| {
+            let (head, rest) = EXAMPLE.split_once("  events:\n    kind: kafka\n").unwrap();
+            let (_, rest) = rest.split_once("  # The same with a NATS").unwrap();
+            let target = "  events:\n    kind: mqtt\n    servers: [mqtt:8883]\n";
+            let doc = format!("{head}{target}  # The same with a NATS{rest}");
+            Policy::parse(&doc.replacen("from: now", from, 1))
+        };
+        doc("from: now").expect("valid");
+        assert!(doc("from: beginning").unwrap_err()[0].contains("keeps nothing"));
     }
 
     #[test]

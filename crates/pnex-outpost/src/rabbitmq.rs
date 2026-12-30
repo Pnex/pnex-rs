@@ -38,12 +38,6 @@ fn failed(e: impl std::fmt::Display) -> String {
     format!("rabbitmq: {e}")
 }
 
-pub(crate) fn address(server: &str) -> Option<(&str, u16)> {
-    let (host, port) = server.rsplit_once(':')?;
-    let host = host.trim_start_matches('[').trim_end_matches(']');
-    (!host.is_empty()).then_some((host, port.parse().ok()?))
-}
-
 /// An answer in time, or an error: a line cut in silence must not hold the subscription.
 async fn ask<T>(asked: impl Future<Output = lapin::Result<T>>) -> Result<T, String> {
     match tokio::time::timeout(ASK_TIMEOUT, asked).await {
@@ -60,7 +54,7 @@ async fn connect(to: &RabbitMq) -> Result<Connection, String> {
         .transpose()
         .map_err(|e| failed(format!("ca_file: {e}")))?;
     let mut last = String::new();
-    for (host, port) in to.servers.iter().filter_map(|s| address(s)) {
+    for (host, port) in to.servers.iter().filter_map(|s| crate::address(s)) {
         let uri = AMQPUri {
             scheme: match to.tls {
                 Tls::Verify => AMQPScheme::AMQPS,

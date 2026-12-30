@@ -10,6 +10,7 @@ pub mod files;
 pub mod http;
 pub mod identity;
 pub mod k8s;
+pub mod mqtt;
 pub mod nats;
 pub mod net;
 pub mod policy;
@@ -34,6 +35,13 @@ pub(crate) fn secret(path: &std::path::Path) -> Result<String, &'static str> {
 pub(crate) fn tls_provider() {
     // Fails when another part of the process already chose one, which serves as well.
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+}
+
+/// `host:port`, or `[address]:port`.
+pub(crate) fn address(server: &str) -> Option<(&str, u16)> {
+    let (host, port) = server.rsplit_once(':')?;
+    let host = host.trim_start_matches('[').trim_end_matches(']');
+    (!host.is_empty()).then_some((host, port.parse().ok()?))
 }
 
 pub(crate) fn sha256(bytes: &[u8]) -> String {

@@ -32,7 +32,7 @@ serde_json = { workspace = true }
 serde-saphyr = "2"
 chrono = { workspace = true }
 uuid = { workspace = true }
-tokio = { version = "1.45", features = ["rt-multi-thread", "macros", "time", "signal", "net", "process", "io-util"] }
+tokio = { version = "1.45", features = ["rt-multi-thread", "macros", "time", "signal", "net", "process", "io-util", "sync"] }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "postgres", "uuid", "chrono"] }

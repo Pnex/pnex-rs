@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | SV1 (D1394), SV3 (D1395) et le crate d'agrégation `pnex-aggregate` (D1392) codés le 2026-12-19. SV0 est mesuré : la cible est tenue. SV2a (Kafka, l'outpost, la Table et les métriques) est codé le même jour. SV1 couvre les séries et les appareils. SV1b (pipeline bloqué), SV2b (`table_consumer`) et SV2c (webhook, JetStream) sont codés le 2026-12-20. SV2e (RabbitMQ, D1591) est codé le 2026-12-30. Le reste est proposé. Shan a tranché toutes les questions sauf Q-SV2 le même jour. |
+| **Statut** | SV1 (D1394), SV3 (D1395) et le crate d'agrégation `pnex-aggregate` (D1392) codés le 2026-12-19. SV0 est mesuré : la cible est tenue. SV2a (Kafka, l'outpost, la Table et les métriques) est codé le même jour. SV1 couvre les séries et les appareils. SV1b (pipeline bloqué), SV2b (`table_consumer`) et SV2c (webhook, JetStream) sont codés le 2026-12-20. SV2e (RabbitMQ, D1591) et SV2f (MQTT, D1592) sont codés le 2026-12-30. Le reste est proposé. Shan a tranché toutes les questions sauf Q-SV2 le même jour. |
 | **Numérotation** | D1391–D1401, lots SV0–SV6, questions Q-SV1–Q-SV9. |
 | **Repose sur** | `it-operations.md` (D1001, D1002, D1012, D1018), `flow-engine.md` (§3.12, D1294), `runtime.md` (D1128), `connectors.md` (D795), `pipeline-observation.md` (D1078), `notebooks.md` (NB2), `vision.md` §3.10, `cases.md` (K30), `analysis.md` (D829, D830) |
 
@@ -16,7 +16,7 @@ Le même mécanisme sert à la sécurité d'un cloud, aux pompes d'un industriel
 
 | Terme | Définition |
 |---|---|
-| **Broker** | Serveur de messages du client : Kafka, NATS JetStream ou RabbitMQ. |
+| **Broker** | Serveur de messages du client : Kafka, NATS JetStream, RabbitMQ ou MQTT. |
 | **Stream RabbitMQ** | Journal que RabbitMQ garde. Une lecture n'y retire rien. |
 | **File RabbitMQ** | Liste d'événements en attente. Un événement confirmé quitte la file. |
 | **Abonnement** | Lecture continue d'un sujet d'un broker. PNeX valide sa position seulement après l'écriture du résultat. |
@@ -62,7 +62,7 @@ Les SIEM et les stores de logs n'offrent pas d'abonnement avec reprise. PNeX acc
 
 | Mode | Sources | Dans PNeX |
 |---|---|---|
-| **Broker en amont** | Kafka, JetStream ou RabbitMQ, placé par le client avant son SIEM | Outpost, cible `kafka` (SV2a), `nats` (SV2c) ou `rabbitmq` (SV2e) de sa politique |
+| **Broker en amont** | Kafka, JetStream, RabbitMQ ou MQTT, placé par le client avant son SIEM | Outpost, cible `kafka` (SV2a), `nats` (SV2c), `rabbitmq` (SV2e) ou `mqtt` (SV2f) de sa politique |
 | **Envoi par la source** | SIEM ou store de logs qui sait envoyer ses événements ou ses alertes par HTTP | Connecteur `webhook` et sa boîte `connector_inbox` (D795), ou agrégation à la réception (D1393) |
 | **Lecture avec curseur** | SIEM ou store de logs interrogeable par une API, historique | Proposé : D1002, lot IT1 d'`it-operations.md` |
 
@@ -142,6 +142,16 @@ sequenceDiagram
 - **Limites d'une file** : `step_secs` et `grace_secs` font 600 secondes au plus ensemble, car RabbitMQ reprend un événement non confirmé après 30 minutes. Les pas ouverts contiennent 1 million d'événements au plus. Au-delà, l'abonnement échoue avec sa raison, et le client doit choisir un stream.
 - **Super stream** : l'outpost ne le lit pas en une fois. Chaque partition demande son abonnement.
 
+**MQTT (SV2f, D1592).** Un broker MQTT ne garde pas d'historique. Il limite aussi les événements non confirmés, souvent à 20. L'outpost confirme donc un événement dès sa lecture.
+
+- **Attention :** une coupure ou un redémarrage de l'outpost laisse un trou dans les séries. Les pas touchés manquent, et l'outpost écrit `events_lost` dans son journal. Un pas présent est toujours complet.
+- **Sans perte** : si le client ne tolère aucun trou, il doit relier son broker MQTT à Kafka, JetStream ou RabbitMQ.
+- **PNeX absent** : l'outpost garde 200 000 événements ou 64 Mio en avance. Au-delà, il coupe la ligne, car un broker jette en silence ce qu'un lecteur lent ne prend pas.
+- **Flux inactif** : un pas se ferme quand un `PINGREQ` revient du broker. Une ligne coupée ne ferme donc aucun pas.
+- **Valeur retenue** : l'outpost ignore les messages `retain`, car ils montrent un événement ancien.
+- **Contenu** : le message doit être un objet JSON avec sa date, comme pour les autres sources. Une valeur seule (`21.5`) et le nom du sujet ne sont pas lus.
+- **Protocole** : MQTT 3.1.1 sur TCP ou TLS. MQTT sur WebSocket n'est pas pris en charge.
+
 **Webhook d'événements (SV2c).** Une personne choisit, dans le formulaire du connecteur `webhook`, d'additionner les événements. Sans ce choix, la boîte `connector_inbox` garde les appels (D795).
 
 ```mermaid
@@ -209,12 +219,12 @@ flowchart LR
 | Échec de pipeline | Échec et blocage notifiés (`notified_at`, `pipeline_stalls`) | — |
 | Entraînement | Carnets (NB1), registre `ml_models` | `ml.train` (NB2, bloqué par Q-NB9 et Q-NB10) |
 | Enquête | Dossiers, détecteurs, propositions `case_event`, aussi depuis une série (D1399) | — |
-| Abonnement | Outpost sur Kafka, JetStream ou RabbitMQ, webhook (boîte ou agrégation) | Lecteur avec curseur (IT1) |
+| Abonnement | Outpost sur Kafka, JetStream, RabbitMQ ou MQTT, webhook (boîte ou agrégation) | Lecteur avec curseur (IT1) |
 | Durabilité | Livraison au moins une fois (D1294) | — |
 
 ## 4. Exigences
 
-1. Un crash de l'outpost pendant un abonnement ne doit perdre aucun événement confirmé par le broker. Le banc suit le modèle de `benches/flow-durability`.
+1. Un crash de l'outpost pendant un abonnement ne doit perdre aucun événement confirmé par le broker, sauf avec MQTT (D1592). Le banc suit le modèle de `benches/flow-durability`.
 2. PNeX ne doit garder aucun événement brut (D1001).
 3. Aucun flow ne doit ouvrir de socket (SEC-1).
 4. Une règle d'absence doit se déclencher 5 minutes au plus après `silent_minutes`, et une seule fois par silence.
@@ -226,7 +236,7 @@ flowchart LR
 
 ## 5. Décisions
 
-Sauf D1591, toutes datent du 2026-12-19. D1391 à D1395 et D1399 sont codées. Shan a fixé le contenu de D1392, D1393, D1395 et D1399. Les autres sont proposées.
+Sauf D1591 et D1592, toutes datent du 2026-12-19. D1391 à D1395 et D1399 sont codées. Shan a fixé le contenu de D1392, D1393, D1395 et D1399. Les autres sont proposées.
 
 - **D1391** — PNeX s'abonne, il ne collecte pas. La collecte et le stockage des logs restent chez le client.
 - **D1392** — L'outpost porte l'abonnement, agrège chez le client et valide la position après l'écriture (D1018). L'agrégation est un crate Rust, sans Arroyo. Le client Kafka est `rdkafka`, le client NATS est `async-nats`. Une personne choisit la Table de chaque abonnement. Un flow reçoit les lignes par `table_consumer` (D1241). Choix de Shan.
@@ -239,6 +249,7 @@ Sauf D1591, toutes datent du 2026-12-19. D1391 à D1395 et D1399 sont codées. S
 - **D1399** — Une détection donne une proposition `case_event`, jamais une action directe. Elle va dans chaque dossier ouvert qui contient l'objet. Sans un tel dossier, elle propose un nouveau dossier. Un épisode donne une seule proposition, et un rejet vaut pour cet épisode seulement (choix de Shan, 2026-12-20).
 - **D1400** — PNeX garde les décisions humaines sur les propositions, pour le réglage et le réentraînement.
 - **D1591** (2026-12-30) — PNeX couvre toutes les sources en flux courantes, chacune comme une cible de l'outpost (demande de Shan). RabbitMQ est la première, par `lapin`, avec ses streams et ses files. Une seule boucle (`feed.rs`) sert à toutes les sources, sauf Kafka.
+- **D1592** (2026-12-30) — L'abonnement MQTT accepte un trou, jamais un compte faux. Le client MQTT est écrit dans l'outpost : `rumqttc` 0.25 impose un `rustls-webpki` avec des avis de sécurité ouverts, et son successeur est en version alpha.
 - **D1401** — Les règles Sigma se compilent en SQL. Remplacée par D1453 (`detection-rules.md`) : elles s'appliquent au passage des événements.
 
 **Hors périmètre** (D1012) : SIEM complet, stockage de logs bruts, nœuds socket dans les flows, remédiation autonome, scan réseau actif, sondes eBPF.
@@ -273,7 +284,6 @@ Abonnement d'un outpost : la section `subscriptions` de sa politique (`deploy/ou
 | Lot | Contenu | Dépend de |
 |---|---|---|
 | **SV2d** | Lecteur IT1 sur la même agrégation | IT1 |
-| **SV2f** | MQTT (D1591). Un broker MQTT limite les événements non confirmés, souvent à 20. L'outpost ne peut donc pas attendre la fin du pas pour confirmer | — |
 | **SV2g** | Amazon Kinesis et SQS (D1591) | — |
 | **SV2h** | Google Pub/Sub (D1591) | — |
 | **SV2i** | Azure Service Bus (D1591), et essai d'Azure Event Hubs avec la cible `kafka` | — |
