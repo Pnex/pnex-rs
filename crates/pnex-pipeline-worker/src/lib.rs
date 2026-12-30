@@ -5,10 +5,12 @@
 //! table.
 
 mod analysis;
+pub mod arroyo;
 pub mod engine;
 mod notebook;
 mod read;
 pub mod step;
+pub mod stream;
 pub mod tz;
 
 use std::path::PathBuf;

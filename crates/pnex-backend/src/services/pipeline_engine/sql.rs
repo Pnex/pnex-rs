@@ -407,6 +407,25 @@ fn entry_of(objects: &[Arc<Stored>], part: u64, at: u64, len: u64) -> Option<Blo
 }
 
 impl WorkerSql<'_> {
+    /// What Arroyo runs for the query of a continuous pipeline (D1609).
+    pub async fn stream_check(&self, settings: Value) -> Result<Value, Failure> {
+        let none = json!({});
+        let id = Uuid::new_v4();
+        let ended = self
+            .job(
+                id,
+                "stream_check",
+                "",
+                settings,
+                none.clone(),
+                none,
+                "",
+                None,
+            )
+            .await?;
+        Ok(ended.result)
+    }
+
     fn prefix(&self, id: Uuid) -> String {
         // The org's prefix first (R18), as its staging.
         format!("org_{}/pipeline-steps/{id}/", self.org)

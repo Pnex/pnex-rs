@@ -12,6 +12,7 @@ mod pack;
 mod pivot;
 mod progress;
 mod steps;
+mod stream;
 mod studio;
 mod table;
 mod webhook_series;

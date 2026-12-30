@@ -5,6 +5,7 @@
 //! A subscriber gets what comes after it subscribed; [`Event::Gap`] says that messages may
 //! be missing, so a subscriber with a state reads it again.
 
+pub mod log;
 
 use std::collections::{BTreeMap, HashMap};
 use std::future::Future;

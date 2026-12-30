@@ -527,6 +527,7 @@ impl Worker {
             "read" => self.read_rows(q).await,
             "extract" => self.extract_rows(q).await,
             "unpack" => self.unpack_entries(q).await,
+            "stream_check" => self.stream_program(q).await,
             _ => self.sql_rows(q).await,
         }
     }

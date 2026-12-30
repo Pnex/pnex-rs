@@ -123,6 +123,21 @@ pub async fn runs(
     client::request(Method::GET, &path, None).await
 }
 
+/// Where a continuous pipeline stands.
+pub async fn stream(id: &str) -> Result<pnex_core::pipelines::PipelineStream, ApiError> {
+    client::request(Method::GET, &format!("{}/stream", pipeline_path(id)), None).await
+}
+
+/// Starts or stops a continuous pipeline.
+pub async fn set_stream(
+    id: &str,
+    on: bool,
+) -> Result<pnex_core::pipelines::PipelineStream, ApiError> {
+    let act = if on { "start" } else { "stop" };
+    let path = format!("{}/stream/{act}", pipeline_path(id));
+    client::request(Method::POST, &path, None).await
+}
+
 /// The journal line of one run; empty once the run is purged.
 pub async fn run_line(
     id: &str,

@@ -259,6 +259,46 @@ pub enum PipelineRunState {
     Failed,
 }
 
+/// Continuous pipelines of an org at once: each holds a process of the worker.
+pub const STREAMS_MAX: i64 = 3;
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum PipelineStreamState {
+    /// Waits for a worker, or for its first checkpoint.
+    Starting,
+    Running,
+    /// No checkpoint came in time: started again from the last one.
+    Restarting,
+    Failed,
+    #[default]
+    Stopped,
+}
+
+/// Where a continuous pipeline stands (D1607).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct PipelineStream {
+    pub state: PipelineStreamState,
+    /// Version it runs, `null` when it was never started.
+    pub version: Option<i32>,
+    /// Machine code of a failure, or of rows lost while it goes on.
+    pub code: Option<String>,
+    /// Arguments of `code`.
+    pub args: Option<serde_json::Value>,
+    /// Rows written since its start.
+    pub rows: i64,
+    pub restarts: i32,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub started_at: Option<String>,
+    /// Last checkpoint finished: the proof that it moves.
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub checkpoint_at: Option<String>,
+    #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
+    pub last_result_at: Option<String>,
+}
+
 /// Most rows one start gives to a pipeline's `asked` axis.
 pub const RUN_ROWS_MAX: usize = 100;
 

@@ -965,6 +965,8 @@ pub struct Read<'a> {
     pub step: Option<(Uuid, i64, i64)>,
     /// The same, for what the detection rules found in the step.
     pub found_step: Option<(Uuid, i64, i64)>,
+    /// The results of a continuous pipeline: its position moves with them (D1610).
+    pub landing: Option<crate::services::pipeline_stream::Landing<'a>>,
 }
 
 /// Makes the transaction visible: the next version of the Iceberg table, then its
@@ -1091,6 +1093,11 @@ async fn commit(
             .await?;
         // The same step, sent twice at once, is already kept.
         if moved.rows_affected() == 0 {
+            return Err(DatasetError::TransactionAborted);
+        }
+    }
+    if let Some(l) = &read.landing {
+        if !crate::services::pipeline_stream::landed(&tx, l).await? {
             return Err(DatasetError::TransactionAborted);
         }
     }

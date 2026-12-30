@@ -205,7 +205,7 @@ fn ItemsView(pipeline_id: String, items: ItemsPosition) -> Element {
 }
 
 #[component]
-fn Fact(label: String, value: String) -> Element {
+pub(super) fn Fact(label: String, value: String) -> Element {
     rsx! {
         div { class: "flex justify-between gap-3 text-sm",
             dt { class: "min-w-0 text-slate [overflow-wrap:anywhere]", "{label}" }

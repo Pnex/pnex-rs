@@ -39,6 +39,11 @@ pub enum PipelineError {
     /// The caller is not cleared for these markings of the tables it reads (D801).
     MarkingRequired(Vec<String>),
     RunNotFound,
+    /// A continuous pipeline is started and stopped, never run; the others the reverse (D1607).
+    Continuous,
+    NotContinuous,
+    /// The query or the state of a continuous pipeline refuses it: a code and its arguments.
+    Stream(String, Value),
     Db(DbErr),
 }
 
@@ -89,6 +94,7 @@ const TESTS_WAIT: Duration = Duration::from_secs(60);
 /// that does not hold refuses the document.
 pub async fn tested(ctx: &AppContext, org_id: i64, doc: &Document) -> Result<(), PipelineError> {
     use crate::services::pipeline_engine::{raw::Budget, replay, sql::WorkerSql, store};
+    crate::services::pipeline_stream::check(ctx, org_id, doc).await?;
     if doc.tests.is_empty() {
         return Ok(());
     }
@@ -345,8 +351,11 @@ pub async fn schedule(
     recurrence: Option<&Value>,
     user: i64,
 ) -> Result<Pipeline, PipelineError> {
-    get(db, org_id, id).await?;
+    let current = get(db, org_id, id).await?;
     valid_schedule(recurrence)?;
+    if recurrence.is_some() && checked(&current.document).is_ok_and(|d| d.stream().is_some()) {
+        return Err(PipelineError::Continuous);
+    }
     set_schedule(db, org_id, id, recurrence, user).await?;
     get(db, org_id, id).await
 }
@@ -451,6 +460,9 @@ pub async fn create(
         return Err(invalid(format!("max_length:{NAME_MAX}")));
     }
     let doc = checked(document)?;
+    if doc.stream().is_some() && recurrence.is_some() {
+        return Err(PipelineError::Continuous);
+    }
     let db = &ctx.db;
     no_cycle(db, org_id, Uuid::new_v4(), name, &doc).await?;
     tested(ctx, org_id, &doc).await?;
@@ -626,8 +638,17 @@ pub async fn update(
     let current = get(db, org_id, id).await?;
     valid_schedule(recurrence.flatten())?;
     let doc = checked(document)?;
+    // A continuous pipeline has no schedule; the one it had as a batch goes (D1613).
+    let recurrence = match (doc.stream(), recurrence) {
+        (None, r) => r,
+        (Some(_), Some(Some(_))) => return Err(PipelineError::Continuous),
+        (Some(_), _) => Some(None),
+    };
     no_cycle(db, org_id, id, &current.name, &doc).await?;
     tested(ctx, org_id, &doc).await?;
+    if doc.stream().is_none() && crate::services::pipeline_stream::is_active(db, id).await? {
+        return Err(PipelineError::RunActive);
+    }
     let tx = db.begin().await?;
     let done = tx
         .execute_raw(stmt(
@@ -651,6 +672,13 @@ pub async fn update(
     }
     if let Some(r) = recurrence {
         set_schedule(&tx, org_id, id, r, author).await?;
+    }
+    if doc.stream().is_none() {
+        tx.execute_raw(stmt(
+            "DELETE FROM pipeline_streams WHERE pipeline_id = $1",
+            vec![id.into()],
+        ))
+        .await?;
     }
     crate::services::lineage::index(&tx, id).await?;
     tx.execute_raw(stmt(
@@ -690,7 +718,7 @@ pub async fn delete(db: &DatabaseConnection, org_id: i64, id: Uuid) -> Result<()
         ))
         .await?
         .map_or(Ok(0), |r| r.try_get("", "n"))?;
-    if active > 0 {
+    if active > 0 || crate::services::pipeline_stream::is_active(&tx, id).await? {
         return Err(PipelineError::RunActive);
     }
     tx.execute_raw(stmt(
@@ -752,6 +780,9 @@ pub async fn start_run(
     }
     // As many runs as the pipeline may hold at once, queued ones included (D1086).
     let doc = checked(&pipeline.document)?;
+    if doc.stream().is_some() {
+        return Err(PipelineError::Continuous);
+    }
     let (allowed, _) =
         crate::services::pipeline_engine::concurrency::effective(db, org_id, &id.to_string(), &doc)
             .await?;
@@ -969,7 +1000,7 @@ async fn claim(db: &DatabaseConnection) -> Result<Option<Job>, DbErr> {
                SELECT j.id FROM pipeline_jobs j \
                WHERE j.state = 'queued' AND ( \
                  SELECT count(*) FROM pipeline_runs r WHERE r.org_id = j.org_id \
-                   AND r.state = 'running' AND r.heartbeat_at > now() - interval '2 minutes') \
+                   AND NOT r.continuous AND r.state = 'running' AND r.heartbeat_at > now() - interval '2 minutes') \
                  < COALESCE((SELECT (s.value::jsonb->>'runs')::int FROM system_settings s \
                    WHERE s.key = 'pipeline_concurrency:' || j.org_id), $1) \
                AND NOT EXISTS ( \
@@ -1002,7 +1033,7 @@ async fn claim(db: &DatabaseConnection) -> Result<Option<Job>, DbErr> {
 /// What the member who started a run no longer holds of its document's
 /// rights and markings (R2); `None` when nothing is missing or nobody
 /// started it.
-async fn denied(
+pub(crate) async fn denied(
     db: &DatabaseConnection,
     org: i64,
     user: Option<i64>,

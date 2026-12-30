@@ -126,6 +126,7 @@ pub mod outpost_series;
 pub mod outposts;
 pub mod pages;
 pub mod pipeline_engine;
+pub mod pipeline_stream;
 pub mod pipelines;
 pub mod pois;
 pub mod profiles;

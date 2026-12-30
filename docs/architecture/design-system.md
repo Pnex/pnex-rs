@@ -327,6 +327,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Seuil et effet du scan des images de l'org (D748) | Politique de scan | Scan policy | — |
 | Faille connue trouvée par le scan d'une image (D720) | Faille | Flaw | pas « vulnérabilité », pas « CVE » à l'écran |
 | Lignes écrites par les conteneurs d'une exécution ou d'un build (D733) | Journal | Log | pas « logs » en français |
+| Pipeline qui suit les lignes ajoutées à des Tables, sans fin (D1607) | Pipeline continu | Continuous pipeline | pas « flux », pas « streaming » |
 | Une cible et ce dont elle dépend, exécutés dans l'ordre (D575) | Exécution enchaînée | Chained run | pas « build » (= compilation de firmware) |
 | État d'un pipeline, ce qu'il a lu de ses sources et quand il finit (pipeline-observation.md D1078) | Avancement | Progress | pas « progression » |
 | État d'un pipeline dont la source a encore à donner (D1078, D1084) | Rattrapage | Catching up | pas « backfill » |

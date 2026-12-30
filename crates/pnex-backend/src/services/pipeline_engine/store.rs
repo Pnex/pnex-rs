@@ -679,7 +679,11 @@ fn ask_later(
     });
 }
 
-async fn table_of(db: &DatabaseConnection, org: i64, name: &str) -> Result<Uuid, DatasetError> {
+pub(crate) async fn table_of(
+    db: &DatabaseConnection,
+    org: i64,
+    name: &str,
+) -> Result<Uuid, DatasetError> {
     let find = || async {
         db.query_one_raw(stmt(
             "SELECT id FROM datasets WHERE org_id = $1 AND name = $2",
@@ -704,7 +708,7 @@ async fn table_of(db: &DatabaseConnection, org: i64, name: &str) -> Result<Uuid,
 const TABLE_TURN_SECS: u64 = 600;
 
 /// One open transaction per Table: concurrent runs and items take turns (D1086).
-async fn table_turn(
+pub(crate) async fn table_turn(
     db: &DatabaseConnection,
     id: Uuid,
 ) -> Result<crate::services::db_lock::TenantLock, sea_orm::DbErr> {
@@ -716,6 +720,46 @@ async fn table_turn(
         Duration::from_secs(TABLE_TURN_SECS),
     )
     .await
+}
+
+async fn keep_days(db: &DatabaseConnection, id: Uuid, days: u16) -> Result<(), sea_orm::DbErr> {
+    db.execute_raw(stmt(
+        "UPDATE datasets SET retain_days = $2 WHERE id = $1",
+        vec![id.into(), i32::from(days).into()],
+    ))
+    .await
+    .map(drop)
+}
+
+/// The pipeline's sort key is a default (D1125): the Table page's choice stays.
+async fn sort_by_default(
+    db: &DatabaseConnection,
+    id: Uuid,
+    columns: &[String],
+) -> Result<(), sea_orm::DbErr> {
+    db.execute_raw(stmt(
+        "UPDATE datasets SET compact_sort = $2 WHERE id = $1 AND compact_sort IS NULL \
+         AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text($2) c \
+           WHERE NOT schema @> jsonb_build_array(jsonb_build_object('name', c)))",
+        vec![id.into(), serde_json::json!(columns).into()],
+    ))
+    .await
+    .map(drop)
+}
+
+/// What a write says of its Table, for a writer outside a run.
+pub(crate) async fn table_options(
+    db: &DatabaseConnection,
+    id: Uuid,
+    target: &pnex_core::pipeline::doc::TableTarget,
+) -> Result<(), sea_orm::DbErr> {
+    if let Some(days) = target.retain_days {
+        keep_days(db, id, days).await?;
+    }
+    if !target.compact_sort.is_empty() {
+        sort_by_default(db, id, &target.compact_sort).await?;
+    }
+    Ok(())
 }
 
 impl DatasetSink<'_> {
@@ -744,12 +788,7 @@ impl DatasetSink<'_> {
             }
         }
         if let Some(days) = target.retain_days {
-            self.db
-                .execute_raw(stmt(
-                    "UPDATE datasets SET retain_days = $2 WHERE id = $1",
-                    vec![id.into(), i32::from(days).into()],
-                ))
-                .await?;
+            keep_days(self.db, id, days).await?;
         }
         let kind = if replace {
             pnex_core::datasets::DatasetTransactionKind::Snapshot
@@ -766,6 +805,7 @@ impl DatasetSink<'_> {
             by: None,
             step: None,
             found_step: None,
+            landing: None,
         };
         // What the worker wrote stays with it; what this process holds is small.
         let written = if files.iter().any(|f| f.key().is_some()) {
@@ -806,16 +846,8 @@ impl DatasetSink<'_> {
             }
             written
         };
-        // The pipeline's sort key is a default (D1125): the Table page's choice stays.
         if written.is_ok() && !target.compact_sort.is_empty() {
-            self.db
-                .execute_raw(stmt(
-                    "UPDATE datasets SET compact_sort = $2 WHERE id = $1 AND compact_sort IS NULL \
-                     AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements_text($2) c \
-                       WHERE NOT schema @> jsonb_build_array(jsonb_build_object('name', c)))",
-                    vec![id.into(), serde_json::json!(target.compact_sort).into()],
-                ))
-                .await?;
+            sort_by_default(self.db, id, &target.compact_sort).await?;
         }
         written
     }

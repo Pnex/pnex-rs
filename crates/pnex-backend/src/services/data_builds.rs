@@ -89,7 +89,8 @@ pub(crate) fn pipeline_node(id: Uuid, name: String, doc: Option<&Document>) -> G
         id: id.to_string(),
         key: Some(name.clone()),
         name,
-        runnable: doc.is_some(),
+        // A continuous pipeline is never one of the steps of a build (D1607).
+        runnable: doc.is_some_and(|d| d.stream().is_none()),
         reads,
         writes,
         // An org's pipeline names the org's pipelines it runs after (D1050).

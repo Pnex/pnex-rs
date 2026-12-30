@@ -330,6 +330,7 @@ flowchart LR
 | Transition déclarée dans un pack (D1062) | Oui | Oui | Oui | Non | Non |
 | Lecture d'outpost (`it-operations.md` D1345) | Oui | Oui | Oui | Oui, en première étape | Oui : le demandeur déclare le doute |
 | Lecture d'outpost demandée par un flow (`outpost_read`, `it-operations.md` D1500, défaut : la règle de la lecture) | Oui | Oui | Oui | Oui, en première étape | Non : le flow n'a pas de doute à déclarer |
+| Résultat d'un pipeline continu (`pipelines.md` D1607, D1613, défaut : une personne le démarre) | Oui, une fois démarré, avec les droits de cette personne | Oui : démarrage et arrêt | Non | Non | Non : un calcul sans décision. Une perte ou une panne prévient l'org |
 | Règle d'org, import, cible de pipeline | Oui | Oui | Non : aucun routage | Non | Non |
 | Manifeste appliqué par une machine (`api.md` D1355, défaut : une personne) | Oui, avec les rôles du compte | Oui | Oui | Oui, en première étape | Oui : accès, rôles insuffisants, validateur sans réponse |
 | Manifestes écrits par l'assistant, « Décrivez votre tâche » (`business-automation.md` D1584, défaut : une personne) | Non : refusé | Oui, avec ses droits | Non | Non : refusé | Oui : toute demande attend une personne |

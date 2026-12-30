@@ -1,8 +1,10 @@
 //! Worker process of data pipelines (pipelines.md D573): takes runs from
 //! the queue, one at a time, until SIGTERM gives its run back to the queue.
 
+use std::sync::Arc;
 use std::time::Duration;
 
+use pnex_pipeline_worker::arroyo::{self, Settings};
 use pnex_pipeline_worker::{Config, Worker};
 use tokio::signal::unix::{signal, SignalKind};
 
@@ -32,12 +34,21 @@ async fn run() -> Result<(), BoxError> {
     let config = Config::from_env()?;
     // A format read from a local copy writes it in the one folder a pod may write to.
     let _ = tempfile::env::override_temp_dir(&config.limits.spill_dir);
-    let worker = Worker::connect(config).await?;
+    let worker = Arc::new(Worker::connect(config).await?);
+    let (leave, left) = tokio::sync::watch::channel(false);
+    let streams = Settings::from_env().map(|s| {
+        let worker = worker.clone();
+        tokio::spawn(async move { arroyo::supervise(&worker, s, left).await })
+    });
     let mut stop = signal(SignalKind::terminate())?;
     tracing::info!("pipeline worker started");
     loop {
         tokio::select! {
             _ = stop.recv() => {
+                let _ = leave.send(true);
+                if let Some(streams) = streams {
+                    let _ = streams.await;
+                }
                 tracing::info!("pipeline worker stopped");
                 return Ok(());
             }

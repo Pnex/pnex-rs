@@ -66,7 +66,7 @@ pub async fn open(
         .await?;
     tx.execute_raw(stmt(
         "UPDATE pipeline_runs SET state = 'lost', finished_at = heartbeat_at \
-         WHERE org_id = $1 AND state = 'running' \
+         WHERE org_id = $1 AND state = 'running' AND NOT continuous \
            AND heartbeat_at < now() - make_interval(secs => $2)",
         vec![org.into(), (LOST_AFTER_SECS as f64).into()],
     ))
@@ -74,7 +74,7 @@ pub async fn open(
     let counts = tx
         .query_one_raw(stmt(
             "SELECT count(*) AS org_runs, count(*) FILTER (WHERE pipeline = $2) AS runs \
-             FROM pipeline_runs WHERE org_id = $1 AND state = 'running'",
+             FROM pipeline_runs WHERE org_id = $1 AND state = 'running' AND NOT continuous",
             vec![org.into(), pipeline.into()],
         ))
         .await?;

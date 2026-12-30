@@ -35312,6 +35312,79 @@
         ],
         "type": "string"
       },
+      "PipelineStream": {
+        "description": "Where a continuous pipeline stands (D1607).",
+        "properties": {
+          "args": {
+            "description": "Arguments of `code`."
+          },
+          "checkpoint_at": {
+            "description": "Last checkpoint finished: the proof that it moves.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "description": "Machine code of a failure, or of rows lost while it goes on.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_result_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "restarts": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "rows": {
+            "description": "Rows written since its start.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/PipelineStreamState"
+          },
+          "version": {
+            "description": "Version it runs, `null` when it was never started.",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "rows",
+          "restarts"
+        ],
+        "type": "object"
+      },
+      "PipelineStreamState": {
+        "enum": [
+          "starting",
+          "running",
+          "restarting",
+          "failed",
+          "stopped"
+        ],
+        "type": "string"
+      },
       "PipelineUpdate": {
         "description": "A new version, written over the version that was read.",
         "properties": {
@@ -64266,7 +64339,7 @@
                 }
               }
             },
-            "description": "`build-cycle`, `build-dependency-missing` or `build-too-long`"
+            "description": "`build-cycle`, `build-dependency-missing`, `build-too-long` or `pipeline-continuous`"
           }
         },
         "security": [
@@ -64363,7 +64436,7 @@
                 }
               }
             },
-            "description": "`build-cycle`, `build-dependency-missing` or `build-too-long`"
+            "description": "`build-cycle`, `build-dependency-missing`, `build-too-long` or `pipeline-continuous`"
           }
         },
         "security": [
@@ -121819,7 +121892,7 @@
                 }
               }
             },
-            "description": "`build-cycle`, `build-dependency-missing` or `build-too-long`"
+            "description": "`build-cycle`, `build-dependency-missing`, `build-too-long` or `pipeline-continuous`"
           }
         },
         "security": [
@@ -121828,6 +121901,274 @@
           }
         ],
         "summary": "Schedule a pipeline",
+        "tags": [
+          "pipelines"
+        ]
+      }
+    },
+    "/api/v1/pipelines/{id}/stream": {
+      "get": {
+        "description": "Where a continuous pipeline (one with a `stream` step) stands: its state, the version it runs, its last checkpoint and its last result. `code` says why it failed, or that rows were lost while it goes on. Requires `pipelines:read`.",
+        "operationId": "pipelines_stream_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Pipeline id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineStream"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `pipelines:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`pipeline-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`pipeline-not-continuous`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "State of a continuous pipeline",
+        "tags": [
+          "pipelines"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
+    "/api/v1/pipelines/{id}/stream/start": {
+      "post": {
+        "description": "Starts the current version. It carries on from where the same query stopped; a changed query reads again what the streams still hold (24 hours), without writing a result twice. The caller answers for it: their rights are checked each minute while it runs. Requires `pipelines:run`, `datasets:read`, `datasets:write`, and a clearance for every marking of the tables it follows.",
+        "operationId": "pipelines_stream_start",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Pipeline id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineStream"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied`, `marking-required` (`errors.args.markings`) · `access-denied` (`args.permission` = `pipelines:run`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`pipeline-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`pipeline-not-continuous`, `pipeline-run-active`, `pipeline-stream-limit` (`errors.args.max`), `pipeline-input-missing`, `pipeline-sql-invalid`, `version-needs-review`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a continuous pipeline",
+        "tags": [
+          "pipelines"
+        ]
+      }
+    },
+    "/api/v1/pipelines/{id}/stream/stop": {
+      "post": {
+        "description": "Stops it and keeps its position: a start reads the rows written meanwhile. If another continuous pipeline follows the same table, a stop of more than 24 hours loses rows, which the state says. Without effect on one already stopped. Requires `pipelines:run`.",
+        "operationId": "pipelines_stream_stop",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Pipeline id (UUID)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineStream"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `pipelines:run`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`pipeline-not-found`"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`pipeline-not-continuous`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stop a continuous pipeline",
         "tags": [
           "pipelines"
         ]

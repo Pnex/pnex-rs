@@ -23,6 +23,8 @@ x-pnex-env: &pnex-env
   OPENOBSERVE_ROOT_PASSWORD: ${OPENOBSERVE_ROOT_PASSWORD:-Pnex-dev-2026!}
   VALKEY_URL: ${PNEX_VALKEY_URL:-redis://valkey:6379}
   IGGY_URL: ${PNEX_IGGY_URL:-iggy://iggy:iggy@iggy:8090}
+  # Account of Arroyo on Iggy, made by the server (pipelines.md D1611).
+  PNEX_ARROYO_IGGY_PASSWORD: ${PNEX_ARROYO_IGGY_PASSWORD:-pnex-arroyo-dev}
   PNEX_NOTIFY_INTERNAL_TOKEN: ${PNEX_NOTIFY_INTERNAL_TOKEN:-pnex-dev-notify}
   PNEX_FLOW_RUNTIME_TOKEN: ${PNEX_FLOW_RUNTIME_TOKEN:-pnex-dev-write}
   # Secrets vault keyring (D112): fixed DEV key, override in production.
@@ -139,11 +141,14 @@ services:
       target: pipeline-worker
     container_name: pnex-pipeline-worker
     restart: unless-stopped
-    mem_limit: 4g
+    # The pool, and 1 GB for each continuous pipeline.
+    mem_limit: 7g
     depends_on:
       pnex-server:
         condition: service_started
     environment:
+      PNEX_ARROYO_BIN: /usr/local/bin/arroyo
+      PNEX_ARROYO_IGGY_PASSWORD: ${PNEX_ARROYO_IGGY_PASSWORD:-pnex-arroyo-dev}
       PNEX_PIPELINE_DATABASE_URL: ${PNEX_PIPELINE_DATABASE_URL:-postgres://pnex:pnex@postgres:5432/pnex}
       PNEX_PIPELINE_DATABASE_ROLE: pnex_pipeline_worker
       # `pseudonym()` in pipeline SQL: 32 characters at least, else the function is absent.

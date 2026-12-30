@@ -1448,6 +1448,10 @@ impl<T: Transport, S: Sink, Q: sql::SqlRunner> Exec<'_, T, S, Q> {
                 Table::Rows(self.fetch(f, input).await?)
             }
             Step::Connector(c) => Table::Rows(self.sink.connector(c, self.doc).await?),
+            // Never in a run: Arroyo computes it (D1607).
+            Step::Stream(_) => {
+                return Err(fail(pnex_core::err_codes::PIPELINE_CONTINUOUS, Value::Null))
+            }
             Step::Extract(e) => {
                 let input = Self::rows(tables, &e.from)?.to_vec();
                 Table::Rows(self.sql.extract(e, input).await?)

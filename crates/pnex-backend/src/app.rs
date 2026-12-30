@@ -392,6 +392,7 @@ impl Hooks for App {
         // them one by one with `pipelines::run_next`.
         if ctx.environment != Environment::Test {
             crate::services::pipelines::spawn(ctx);
+            crate::services::pipeline_stream::spawn(ctx);
         }
         crate::services::markets::summary::spawn_scheduler(ctx);
         crate::services::proofs::spawn_server_executor(ctx);

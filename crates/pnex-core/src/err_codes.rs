@@ -866,6 +866,16 @@ pub const PIPELINE_TIMEOUT: &str = "pipeline-timeout";
 pub const PIPELINE_BUDGET_EXCEEDED: &str = "pipeline-budget-exceeded";
 /// The worker kept dying on this run.
 pub const PIPELINE_WORKER_LOST: &str = "pipeline-worker-lost";
+/// A continuous pipeline is started and stopped, never run (D1607).
+pub const PIPELINE_CONTINUOUS: &str = "pipeline-continuous";
+/// Only a continuous pipeline is started and stopped.
+pub const PIPELINE_NOT_CONTINUOUS: &str = "pipeline-not-continuous";
+/// The org has its maximum of continuous pipelines (args `max`).
+pub const PIPELINE_STREAM_LIMIT: &str = "pipeline-stream-limit";
+/// Rows left the stream before the pipeline read them (args `from`, `until`).
+pub const PIPELINE_STREAM_LOST: &str = "pipeline-stream-lost";
+/// A continuous pipeline stopped too many times in a row (args `reason`).
+pub const PIPELINE_STREAM_BROKEN: &str = "pipeline-stream-broken";
 /// A blocking check refused the result (args `output`, `check`, `column`, `value`,
 /// `limit`): the previous version stays current (D576).
 pub const PIPELINE_CHECK_FAILED: &str = "pipeline-check-failed";
@@ -1749,6 +1759,11 @@ pub const ALL: &[&str] = &[
     PIPELINE_TIMEOUT,
     PIPELINE_BUDGET_EXCEEDED,
     PIPELINE_WORKER_LOST,
+    PIPELINE_CONTINUOUS,
+    PIPELINE_NOT_CONTINUOUS,
+    PIPELINE_STREAM_LIMIT,
+    PIPELINE_STREAM_LOST,
+    PIPELINE_STREAM_BROKEN,
     PIPELINE_CHECK_FAILED,
     PIPELINE_HOST_PAUSED,
     PIPELINE_WAITING_UPSTREAM,

@@ -272,7 +272,7 @@ pub async fn erase_pass(db: &DatabaseConnection, store: &S3Store) -> Result<usiz
                    AND j.heartbeat_at > now() - interval '{DEAD_AFTER_MINUTES} minutes') \
                  AND NOT EXISTS ( \
                    SELECT 1 FROM pipeline_runs r WHERE r.org_id = e.org_id AND r.state = 'running' \
-                   AND r.heartbeat_at > now() - interval '{DEAD_AFTER_MINUTES} minutes') \
+                   AND NOT r.continuous AND r.heartbeat_at > now() - interval '{DEAD_AFTER_MINUTES} minutes') \
                  AND NOT EXISTS ( \
                    SELECT 1 FROM dataset_transactions t WHERE t.dataset_id = e.dataset_id \
                    AND t.state = 'open' \
@@ -308,6 +308,8 @@ async fn erase_dataset(
         .await?
         .is_some();
     if hit {
+        // First: no result computed from these rows lands in a Table emptied below.
+        crate::services::pipeline_stream::erased(db, dataset_id).await?;
         recompute_downstream(db, store, dataset_id, pending).await?;
     }
     db.execute_raw(stmt(
@@ -451,6 +453,7 @@ async fn recompute_downstream(
              SELECT p.org_id, p.id, p.version, 'erasure' FROM pipelines p WHERE p.id IN ( \
                SELECT l.pipeline_id FROM dataset_transaction_inputs l \
                JOIN dataset_transactions o ON o.id = l.transaction_id WHERE o.dataset_id = $1) \
+               AND NOT EXISTS (SELECT 1 FROM pipeline_streams s WHERE s.pipeline_id = p.id) \
              ON CONFLICT DO NOTHING",
             vec![id.into()],
         ))

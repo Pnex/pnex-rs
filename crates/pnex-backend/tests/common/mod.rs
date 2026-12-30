@@ -500,6 +500,18 @@ pub async fn join_org(
 /// The pipeline worker in this process (pipelines.md D943): the `sql`
 /// steps of the shipped pipelines wait on it.
 pub fn spawn_pipeline_worker() -> tokio::task::JoinHandle<()> {
+    tokio::spawn(async move {
+        let worker = pipeline_worker().await;
+        loop {
+            match worker.run_next().await {
+                Ok(true) => {}
+                _ => tokio::time::sleep(std::time::Duration::from_millis(200)).await,
+            }
+        }
+    })
+}
+
+pub async fn pipeline_worker() -> pnex_pipeline_worker::Worker {
     use pnex_pipeline_worker::{engine::Limits, Config, Worker};
     let config = Config {
         database_url: std::env::var("TEST_DATABASE_URL")
@@ -521,15 +533,7 @@ pub fn spawn_pipeline_worker() -> tokio::task::JoinHandle<()> {
         transform_timeout: std::time::Duration::from_secs(60),
         pseudonym_key: Some(b"a key for the tests".to_vec()),
     };
-    tokio::spawn(async move {
-        let worker = Worker::connect(config).await.expect("pipeline worker");
-        loop {
-            match worker.run_next().await {
-                Ok(true) => {}
-                _ => tokio::time::sleep(std::time::Duration::from_millis(200)).await,
-            }
-        }
-    })
+    Worker::connect(config).await.expect("pipeline worker")
 }
 
 /// An org's pipeline (pipelines.md D934) that replaces `output` with the

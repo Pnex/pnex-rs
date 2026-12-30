@@ -15,6 +15,7 @@ use pnex_core::pipelines::{
 use super::graph::TableGraph;
 use super::modes::{state_status, Mode, ModeTabs};
 use super::steps::{doc_steps, last_journal, node_id, step_graph, step_index, texts, StepForm};
+use super::stream::{use_stream, StreamButton, StreamCard};
 use super::table::SamplePanel;
 use super::{
     build_state_label, code_label, schedule_label, schedule_of, tone, BuildSteps, BADGE, SCHEDULES,
@@ -121,6 +122,8 @@ pub fn PipelineStudio(id: String) -> Element {
         let _ = reload();
         api::pipelines::versions(&id()).await
     });
+
+    let stream = use_stream(id, reload);
 
     // A version read from the server opens once: a reload never drops unsaved edits.
     use_effect(move || {
@@ -371,6 +374,7 @@ pub fn PipelineStudio(id: String) -> Element {
         Some(Some(j)) => j.clone(),
         _ => Vec::new(),
     };
+    let continuous = steps.iter().any(|s| s.kind == "stream");
     let (nodes, edges) = step_graph(&steps, &journal);
     let picked_step = step().and_then(|i| steps.get(i).cloned().map(|s| (i, s)));
     let step_kinds: Vec<String> = pnex_core::pipeline::form::step_fields()
@@ -477,13 +481,23 @@ pub fn PipelineStudio(id: String) -> Element {
                         {t!("web-sites-versions")}
                     }
                 }
-                button {
-                    class: BTN_SECONDARY_SM,
-                    disabled: !can_run || has_errors || dirty() || running,
-                    title: "{run_title}",
-                    "data-testid": "pipe-run",
-                    onclick: run_clicked,
-                    {t!("pipe-run")}
+                if continuous {
+                    StreamButton {
+                        id: id(),
+                        stream,
+                        blocked: has_errors || dirty(),
+                        title: "{run_title}",
+                        on_error: move |e| message.set(e),
+                    }
+                } else {
+                    button {
+                        class: BTN_SECONDARY_SM,
+                        disabled: !can_run || has_errors || dirty() || running,
+                        title: "{run_title}",
+                        "data-testid": "pipe-run",
+                        onclick: run_clicked,
+                        {t!("pipe-run")}
+                    }
                 }
                 if mode() == Mode::Edit {
                     button {
@@ -505,6 +519,9 @@ pub fn PipelineStudio(id: String) -> Element {
                                     "data-testid": "pipe-message",
                                     "{m}"
                                 }
+                            }
+                            if let Some(Ok(s)) = stream.read().clone() {
+                                StreamCard { s, saved: version() }
                             }
                             if let Some(b) = build() {
                                 div { class: "mb-5 rounded-lg border border-line bg-surface p-3",
@@ -631,10 +648,12 @@ pub fn PipelineStudio(id: String) -> Element {
                                         onclick: show_code,
                                         {t!("pipe-tab-code")}
                                     }
-                                    button {
-                                        class: if tab() == Tab::Schedule { TAB_ACTIVE } else { TAB },
-                                        onclick: move |_| open_tab(Tab::Schedule),
-                                        {t!("pipe-tab-schedule")}
+                                    if !continuous {
+                                        button {
+                                            class: if tab() == Tab::Schedule { TAB_ACTIVE } else { TAB },
+                                            onclick: move |_| open_tab(Tab::Schedule),
+                                            {t!("pipe-tab-schedule")}
+                                        }
                                     }
                                 }
                                 div { class: "min-h-0 flex-1 space-y-3 overflow-y-auto p-3",
@@ -880,7 +899,7 @@ pub(super) fn RunList(
 }
 
 /// Step kinds in the order a document plays them, with their colour.
-const STEP_KINDS: [(&str, &str); 11] = [
+const STEP_KINDS: [(&str, &str); 12] = [
     ("enumerate", "bg-signal-soft"),
     ("connector", "bg-signal"),
     ("fetch", "bg-signal"),
@@ -889,6 +908,7 @@ const STEP_KINDS: [(&str, &str); 11] = [
     ("unpack", "bg-signal/70"),
     ("read", "bg-signal/40"),
     ("sql", "bg-slate/60"),
+    ("stream", "bg-slate/60"),
     ("call", "bg-slate/60"),
     ("model", "bg-slate/60"),
     ("write", "bg-ink"),

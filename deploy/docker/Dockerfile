@@ -275,10 +275,16 @@ COPY --from=outpost-build --chown=65532:65532 /out/identity/ /var/lib/pnex-outpo
 USER 65532:65532
 ENTRYPOINT ["/usr/local/bin/pnex-outpost"]
 
+# Built by .github/workflows/arroyo.yml: its tag is the commit of Arroyo and its only connector.
+FROM docker.io/shanisma/pnex-arroyo:4d8e5fa6a1cc-iggy AS arroyo
+
 FROM cgr.dev/chainguard/glibc-dynamic:latest AS pipeline-worker
 COPY --from=pipeline-worker-build /out/bin/ /usr/local/bin/
 # A named volume inherits this ownership (nonroot = 65532).
 COPY --from=pipeline-worker-build --chown=65532:65532 /out/spill/ /spill/
+# Runs the continuous pipelines where PNEX_ARROYO_BIN names it (D1611).
+COPY --from=arroyo /arroyo /usr/local/bin/arroyo
+COPY --from=arroyo /licenses/ /licenses/arroyo/
 ENV PNEX_PIPELINE_SPILL_DIR=/spill
 USER 65532:65532
 ENTRYPOINT ["pnex-pipeline-worker"]

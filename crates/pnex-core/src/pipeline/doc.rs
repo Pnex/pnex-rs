@@ -110,6 +110,7 @@ pub enum Step {
     Unpack(Unpack),
     Read(Read),
     Sql(Sql),
+    Stream(Stream),
     Call(Call),
     Model(Model),
     Write(Write),
@@ -1019,6 +1020,38 @@ pub struct Sql {
     pub sql: String,
 }
 
+/// A query that never ends, on the rows written to tables of the org (D1607). The
+/// document holds it and one `write`, nothing else: it is started and stopped, not run.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Stream {
+    #[serde(rename = "as")]
+    pub as_: String,
+    /// SQL name → table of the org it follows.
+    pub tables: BTreeMap<String, StreamTable>,
+    /// How late a row may come: a window closes that long after its end.
+    #[serde(default = "stream_late")]
+    pub late: String,
+    /// One `SELECT`, with the windows `tumble`, `hop` and `session`.
+    pub sql: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct StreamTable {
+    pub table: String,
+    /// Column holding the time of a row.
+    pub time: String,
+}
+
+fn stream_late() -> String {
+    "10s".into()
+}
+
+/// Longest wait for a late row: the state holds every window still open.
+pub const STREAM_LATE_MAX_MS: u64 = 3_600_000;
+pub const STREAM_TABLES_MAX: usize = 4;
+
 /// A Starlark function of the org or the pack, the last resort (D940).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -1145,7 +1178,7 @@ pub struct RangesTarget {
     pub withdraw: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct TableTarget {
     pub name: String,
@@ -1269,6 +1302,7 @@ impl Step {
             Step::Unpack(_) => "unpack",
             Step::Read(_) => "read",
             Step::Sql(_) => "sql",
+            Step::Stream(_) => "stream",
             Step::Call(_) => "call",
             Step::Model(_) => "model",
             Step::Write(_) => "write",
@@ -1286,6 +1320,7 @@ impl Step {
             Step::Unpack(s) => &s.as_,
             Step::Read(s) => &s.as_,
             Step::Sql(s) => &s.as_,
+            Step::Stream(s) => &s.as_,
             Step::Call(s) => &s.as_,
             Step::Model(s) => &s.as_,
             Step::Write(_) => return None,
@@ -1296,7 +1331,7 @@ impl Step {
     pub fn inputs(&self) -> Vec<&str> {
         match self {
             Step::Enumerate(s) => s.for_each.as_deref().into_iter().collect(),
-            Step::Sql(_) | Step::Connector(_) => Vec::new(),
+            Step::Sql(_) | Step::Stream(_) | Step::Connector(_) => Vec::new(),
             Step::Fetch(s) => s.for_each.as_deref().into_iter().collect(),
             Step::Browse(s) => s.for_each.as_deref().into_iter().collect(),
             Step::Extract(s) => vec![&s.from],
@@ -1384,6 +1419,38 @@ pub fn duration_ms(s: &str) -> Option<u64> {
 }
 
 impl Document {
+    /// Its query, when it is a continuous pipeline (D1607).
+    pub fn stream(&self) -> Option<&Stream> {
+        self.steps.iter().find_map(|s| match s {
+            Step::Stream(q) => Some(q),
+            _ => None,
+        })
+    }
+
+    /// A continuous pipeline is its query and one keyed append: Arroyo gives a window
+    /// again after a restart, and the key leaves the repeat out.
+    fn stream_fits(&self) -> bool {
+        let [Step::Stream(q), Step::Write(w)] = self.steps.as_slice() else {
+            return false;
+        };
+        let Some(t) = &w.table else { return false };
+        *t == TableTarget {
+            name: t.name.clone(),
+            key: t.key.clone(),
+            retain_days: t.retain_days,
+            compact_sort: t.compact_sort.clone(),
+            ..TableTarget::default()
+        } && !t.key.is_empty()
+            && q.tables.values().all(|s| s.table != t.name)
+            && self.hosts.is_empty()
+            && self.object_hosts.is_empty()
+            && self.schedule.is_none()
+            && self.after.is_empty()
+            && self.requires.is_empty()
+            && self.concurrency.is_none()
+            && self.tests.is_empty()
+    }
+
     /// Whether a write replaces a Table: a read cut in slices would keep
     /// only the last one (D1090).
     pub fn replaces(&self) -> bool {
@@ -1487,6 +1554,9 @@ impl Document {
         }
         if self.steps.len() > STEPS_MAX {
             bad("steps".into(), &format!("max_items:{STEPS_MAX}"));
+        }
+        if self.stream().is_some() && !self.stream_fits() {
+            bad("steps".into(), "stream_alone");
         }
         if self.by_repository() && !self.split_by_repository() {
             for (i, step) in self.steps.iter().enumerate() {
@@ -1681,16 +1751,16 @@ impl Document {
         out
     }
 
-    /// Tables of the org its `sql` steps read.
+    /// Tables of the org its `sql` and `stream` steps read.
     pub fn table_reads(&self) -> Vec<&str> {
         let mut out: Vec<&str> = self
             .steps
             .iter()
-            .filter_map(|s| match s {
-                Step::Sql(q) => Some(q.tables.values().map(String::as_str)),
-                _ => None,
+            .flat_map(|s| match s {
+                Step::Sql(q) => q.tables.values().map(String::as_str).collect(),
+                Step::Stream(q) => q.tables.values().map(|t| t.table.as_str()).collect(),
+                _ => Vec::new(),
             })
-            .flatten()
             .collect();
         out.sort_unstable();
         out.dedup();
@@ -2117,6 +2187,32 @@ fn step_violations(
                 bad(format!("{at}.columns"), "invalid");
             }
         }
+        Step::Stream(s) => {
+            if s.sql.trim().is_empty() {
+                bad(format!("{at}.sql"), "required");
+            }
+            if s.sql.len() > SQL_MAX_BYTES {
+                bad(format!("{at}.sql"), &format!("max_bytes:{SQL_MAX_BYTES}"));
+            }
+            if s.tables.is_empty() {
+                bad(format!("{at}.tables"), "required");
+            }
+            if s.tables.len() > STREAM_TABLES_MAX {
+                bad(
+                    format!("{at}.tables"),
+                    &format!("max_items:{STREAM_TABLES_MAX}"),
+                );
+            }
+            if s.tables
+                .iter()
+                .any(|(k, t)| !valid_name(k) || !valid_table(&t.table) || !valid_column(&t.time))
+            {
+                bad(format!("{at}.tables"), "invalid");
+            }
+            if duration_ms(&s.late).is_none_or(|ms| ms > STREAM_LATE_MAX_MS) {
+                bad(format!("{at}.late"), "invalid");
+            }
+        }
         Step::Connector(c) => {
             if c.name.trim().is_empty() || c.name.chars().count() > crate::connectors::NAME_MAX {
                 bad(format!("{at}.name"), "required");
@@ -2280,6 +2376,44 @@ mod tests {
             .into_iter()
             .map(|v| format!("{} {}", v.path, v.token))
             .collect()
+    }
+
+    #[test]
+    fn a_continuous_pipeline_is_one_query_and_one_keyed_append() {
+        let of = |stream: serde_json::Value, write: serde_json::Value| -> Document {
+            serde_json::from_value(json!({
+                "key": "live", "steps": [{"stream": stream}, {"write": write}]
+            }))
+            .unwrap()
+        };
+        let query = json!({
+            "as": "r", "tables": {"m": {"table": "Measures", "time": "at"}},
+            "sql": "SELECT count(*) AS n FROM m"
+        });
+        let write = json!({"from": "r", "table": {"name": "Result", "key": ["at"]}});
+        let good = of(query.clone(), write.clone());
+        assert_eq!(tokens(&good), Vec::<String>::new());
+        assert_eq!(good.stream().unwrap().late, "10s");
+        assert_eq!(good.table_reads(), ["Measures"]);
+
+        for table in [
+            json!({"name": "Result"}),
+            json!({"name": "Result", "key": ["at"], "once_per_run": true}),
+            // Its own result would feed it without end.
+            json!({"name": "Measures", "key": ["at"]}),
+        ] {
+            let d = of(query.clone(), json!({"from": "r", "table": table}));
+            assert!(tokens(&d).contains(&"steps stream_alone".to_string()));
+        }
+        let mut late = query.clone();
+        late["late"] = json!("2h");
+        assert_eq!(
+            tokens(&of(late, write.clone())),
+            ["steps.0.stream.late invalid"]
+        );
+        let mut scheduled = good;
+        scheduled.schedule = Some("1h".into());
+        assert_eq!(tokens(&scheduled), ["steps stream_alone"]);
     }
 
     #[test]

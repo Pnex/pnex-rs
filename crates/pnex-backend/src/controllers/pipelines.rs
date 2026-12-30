@@ -17,6 +17,7 @@ use uuid::Uuid;
 use crate::auth::OrgContext;
 use crate::controllers::pagination::{self, PageParams};
 use crate::services::data_builds::{self, BuildError};
+use crate::services::pipeline_stream;
 use crate::services::pipelines::{self, PipelineError};
 
 pub fn routes() -> Routes {
@@ -31,6 +32,9 @@ pub fn routes() -> Routes {
         .add("/pipelines/{id}/runs", post(start_run).get(runs))
         .add("/pipelines/{id}/runs/{run_id}", get(run))
         .add("/pipelines/{id}/schedule", put(schedule))
+        .add("/pipelines/{id}/stream", get(stream))
+        .add("/pipelines/{id}/stream/start", post(stream_start))
+        .add("/pipelines/{id}/stream/stop", post(stream_stop))
         .add("/pipelines/{id}/progress", get(progress))
         .add("/pipelines/packs/{pack}/{key}", get(pack_one))
         .add("/pipelines/packs/{pack}/{key}/progress", get(pack_progress))
@@ -77,6 +81,9 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         runs,
         run,
         schedule,
+        stream,
+        stream_start,
+        stream_stop,
         progress,
         pack_one,
         pack_progress,
@@ -138,6 +145,22 @@ fn pipeline_error(e: PipelineError) -> Result<Response> {
             StatusCode::CONFLICT,
             err_codes::PIPELINE_RUN_ACTIVE,
             "A run of this pipeline is queued or running.",
+        ),
+        PipelineError::Continuous => detail(
+            StatusCode::CONFLICT,
+            err_codes::PIPELINE_CONTINUOUS,
+            "A continuous pipeline is started and stopped, not run.",
+        ),
+        PipelineError::NotContinuous => detail(
+            StatusCode::CONFLICT,
+            err_codes::PIPELINE_NOT_CONTINUOUS,
+            "This pipeline has no stream step: run it instead.",
+        ),
+        PipelineError::Stream(code, args) => super::coded_error(
+            StatusCode::CONFLICT,
+            &code,
+            "The continuous pipeline is refused.",
+            Some(args),
         ),
         PipelineError::VersionConflict { current } => super::coded_error(
             StatusCode::CONFLICT,
@@ -1696,7 +1719,7 @@ async fn run(
         (status = 400, description = "`field-invalid` on `recurrence`", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`pipeline-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`build-cycle`, `build-dependency-missing` or `build-too-long`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`build-cycle`, `build-dependency-missing`, `build-too-long` or `pipeline-continuous`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -1718,6 +1741,95 @@ async fn schedule(
     let recurrence = input.recurrence.as_ref();
     match pipelines::schedule(&ctx.db, org.org.id, id, recurrence, org.auth.user.id).await {
         Ok(p) => format::json(p),
+        Err(e) => pipeline_error(e),
+    }
+}
+
+/// `GET /api/v1/pipelines/{id}/stream`
+#[utoipa::path(
+    get,
+    path = "/api/v1/pipelines/{id}/stream",
+    tag = "pipelines",
+    operation_id = "pipelines_stream_get",
+    summary = "State of a continuous pipeline",
+    description = "Where a continuous pipeline (one with a `stream` step) stands: its state, the version it runs, its last checkpoint and its last result. `code` says why it failed, or that rows were lost while it goes on. Requires `pipelines:read`.",
+    params(("id" = String, Path, format = "uuid", description = "Pipeline id (UUID)")),
+    responses(
+        (status = 200, body = pnex_core::pipelines::PipelineStream),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`pipeline-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`pipeline-not-continuous`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn stream(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+) -> Result<Response> {
+    match pipeline_stream::get(&ctx.db, org.org.id, id).await {
+        Ok(s) => format::json(s),
+        Err(e) => pipeline_error(e),
+    }
+}
+
+/// `POST /api/v1/pipelines/{id}/stream/start`
+#[utoipa::path(
+    post,
+    path = "/api/v1/pipelines/{id}/stream/start",
+    tag = "pipelines",
+    operation_id = "pipelines_stream_start",
+    summary = "Start a continuous pipeline",
+    description = "Starts the current version. It carries on from where the same query stopped; a changed query reads again what the streams still hold (24 hours), without writing a result twice. The caller answers for it: their rights are checked each minute while it runs. Requires `pipelines:run`, `datasets:read`, `datasets:write`, and a clearance for every marking of the tables it follows.",
+    params(("id" = String, Path, format = "uuid", description = "Pipeline id (UUID)")),
+    responses(
+        (status = 200, body = pnex_core::pipelines::PipelineStream),
+        (status = 403, description = "`access-denied`, `marking-required` (`errors.args.markings`)", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`pipeline-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`pipeline-not-continuous`, `pipeline-run-active`, `pipeline-stream-limit` (`errors.args.max`), `pipeline-input-missing`, `pipeline-sql-invalid`, `version-needs-review`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn stream_start(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+) -> Result<Response> {
+    for p in ["datasets:read", "datasets:write"] {
+        if !org.can(p) {
+            return Err(crate::auth::access_denied(p));
+        }
+    }
+    match pipeline_stream::start(&ctx, org.org.id, id, org.auth.user.id).await {
+        Ok(s) => format::json(s),
+        Err(e) => pipeline_error(e),
+    }
+}
+
+/// `POST /api/v1/pipelines/{id}/stream/stop`
+#[utoipa::path(
+    post,
+    path = "/api/v1/pipelines/{id}/stream/stop",
+    tag = "pipelines",
+    operation_id = "pipelines_stream_stop",
+    summary = "Stop a continuous pipeline",
+    description = "Stops it and keeps its position: a start reads the rows written meanwhile. If another continuous pipeline follows the same table, a stop of more than 24 hours loses rows, which the state says. Without effect on one already stopped. Requires `pipelines:run`.",
+    params(("id" = String, Path, format = "uuid", description = "Pipeline id (UUID)")),
+    responses(
+        (status = 200, body = pnex_core::pipelines::PipelineStream),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 404, description = "`pipeline-not-found`", body = crate::openapi::ErrorDetail),
+        (status = 409, description = "`pipeline-not-continuous`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn stream_stop(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    Path(id): Path<Uuid>,
+) -> Result<Response> {
+    match pipeline_stream::stop(&ctx.db, org.org.id, id).await {
+        Ok(s) => format::json(s),
         Err(e) => pipeline_error(e),
     }
 }
@@ -1804,7 +1916,7 @@ struct PlanQuery {
         (status = 200, body = pnex_core::pipelines::BuildPlan),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`build-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`build-cycle`, `build-dependency-missing` or `build-too-long`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`build-cycle`, `build-dependency-missing`, `build-too-long` or `pipeline-continuous`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]
@@ -1833,7 +1945,7 @@ async fn build_plan(
         (status = 400, description = "`field-invalid` on `target_id`", body = crate::openapi::ErrorDetail),
         (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
         (status = 404, description = "`build-not-found`", body = crate::openapi::ErrorDetail),
-        (status = 409, description = "`build-cycle`, `build-dependency-missing` or `build-too-long`", body = crate::openapi::ErrorDetail)
+        (status = 409, description = "`build-cycle`, `build-dependency-missing`, `build-too-long` or `pipeline-continuous`", body = crate::openapi::ErrorDetail)
     ),
     security(("bearer" = [], "org" = []))
 )]

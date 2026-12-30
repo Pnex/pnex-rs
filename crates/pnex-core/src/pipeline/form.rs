@@ -173,6 +173,7 @@ mod tests {
                 "unpack",
                 "read",
                 "sql",
+                "stream",
                 "call",
                 "model",
                 "write"

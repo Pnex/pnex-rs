@@ -41,7 +41,7 @@ pub fn step_icon(kind: &str) -> (PaletteIcon, Family) {
         "browse" => (PaletteIcon::Pointer, Family::Source),
         "extract" | "read" => (PaletteIcon::FileText, Family::Transform),
         "unpack" => (PaletteIcon::Layers, Family::Transform),
-        "sql" => (PaletteIcon::Braces, Family::Transform),
+        "sql" | "stream" => (PaletteIcon::Braces, Family::Transform),
         "call" => (PaletteIcon::Zap, Family::Action),
         "model" => (PaletteIcon::Sparkles, Family::Ai),
         _ => (PaletteIcon::Database, Family::Data),

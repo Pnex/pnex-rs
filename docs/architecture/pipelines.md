@@ -1,4 +1,4 @@
-# Pipelines : ingestion, Tables versionnées (D317–D358, D569–D578, D934–D953, D972–D975, D995–D1000, D1050, D1240–D1242, D1335, D1607–D1612)
+# Pipelines : ingestion, Tables versionnées (D317–D358, D569–D578, D934–D953, D972–D975, D995–D1000, D1050, D1240–D1242, D1335, D1607–D1614)
 
 ## 1. Résumé
 
@@ -22,8 +22,8 @@ Un pipeline fait entrer des données externes dans PNeX. Il lit une source (fich
 - **Version** : l'ensemble exact des fichiers d'une Table après un commit. C'est un snapshot Iceberg (D1311). Chaque commit en écrit une.
 - **Vue** : la version qu'une lecture voit, la version courante ou celle d'une date passée.
 
-- **Pipeline continu** : pipeline d'org qui ne finit pas. Il lit un flux de lignes et écrit un résultat toutes les quelques secondes (D1607, à coder).
-- **Flux de Table** : les lignes écrites dans une Table, publiées dans Iggy après chaque écriture validée (D1608, à coder).
+- **Pipeline continu** : pipeline d'org qui ne finit pas. Il lit un flux de lignes et écrit un résultat toutes les quelques secondes (D1607).
+- **Flux de Table** : les lignes écrites dans une Table, publiées dans Iggy après chaque écriture validée (D1608).
 - **Fenêtre** : intervalle de temps sur lequel une requête continue compte, somme ou compare.
 - **Filigrane** : heure jusqu'à laquelle toutes les lignes sont supposées arrivées. Une fenêtre se ferme quand le filigrane la dépasse.
 
@@ -515,9 +515,9 @@ Voir `large-volume.md` §3.17.
 
 Voir `large-volume.md` §3.18.
 
-### 3.19 Pipeline continu (D1607–D1612, à coder)
+### 3.19 Pipeline continu (D1607–D1614)
 
-Un pipeline continu sert quand un résultat à la minute ne suffit pas. Sinon, un pipeline incrémental fréquent reste plus simple (D578).
+Un pipeline continu sert quand un résultat à la minute ne suffit pas. Il a deux étapes : `stream`, puis `write` vers une Table avec une clé. Sinon, un pipeline incrémental fréquent reste plus simple (D578).
 
 ```mermaid
 ---
@@ -542,19 +542,34 @@ Le worker lance `arroyo run` dans un groupe de processus à lui. Il surveille le
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Demarrage: activé
+  [*] --> Demarrage: démarré par une personne
   Demarrage --> EnMarche: point de reprise terminé
-  EnMarche --> Relance: aucun point de reprise à temps
-  Demarrage --> Relance: délai dépassé
-  Relance --> Demarrage: groupe arrêté, état relu
-  Relance --> EnPanne: trop de relances
+  Demarrage --> Reprise: 3 min sans point de reprise
+  EnMarche --> Reprise: processus mort, bloqué ou trop gros
+  Reprise --> EnMarche: point de reprise terminé
+  Reprise --> EnEchec: 5 arrêts de suite
   EnMarche --> Arrete: arrêté par une personne
-  EnPanne --> Demarrage: relancé par une personne
+  EnMarche --> EnEchec: droit perdu
+  EnEchec --> Demarrage: démarré par une personne
+  Arrete --> Demarrage: démarré par une personne
 ```
 
-- La sortie d'Arroyo garantit « au moins une fois ». Le serveur écrit donc chaque résultat par sa clé : une fenêtre répétée remplace la même ligne.
-- Une fenêtre se ferme quand une ligne plus récente arrive. Si la source se tait, la dernière fenêtre attend.
-- **Attention :** si l'arrêt dure plus que la durée de garde du flux, des lignes manquent dans le calcul. Arroyo ne le signale pas. Le worker compare donc la position gardée à la plus ancienne ligne du flux, et note la perte dans le journal des exécutions.
+**Le serveur** fait une passe par seconde. Un seul serveur à la fois tient la passe.
+
+- Il publie les lignes de chaque Table suivie, à partir du premier démarrage. Un remplacement complet de la Table n'est pas publié.
+- Il lit les résultats et les ajoute à la Table résultat, toutes les 10 secondes au plus. La position de lecture avance dans la même transaction que les lignes.
+- Il revérifie chaque minute les droits et les habilitations de la personne qui a démarré le pipeline.
+- Il prévient l'org une fois quand un pipeline échoue ou perd des lignes.
+
+**Le worker** réserve un pipeline, lance Arroyo et note chaque point de reprise terminé. Sans signe de lui pendant 60 secondes, un autre worker reprend le pipeline. Un worker coupé de la base arrête Arroyo après 40 secondes : deux processus n'écrivent jamais dans le même état.
+
+- La sortie d'Arroyo garantit « au moins une fois ». Le serveur garde donc la clé de chaque résultat écrit, et écarte une clé déjà vue. Il oublie une clé quand aucune ligne gardée ne peut la redonner.
+- Une fenêtre se ferme quand un lot de lignes plus récentes arrive. Arroyo prend l'heure de la ligne la plus ancienne du lot : un lot qui couvre deux fenêtres n'en ferme aucune. Si la source se tait, la dernière fenêtre attend.
+- Le pipeline ignore une ligne sans heure, ou datée à plus d'une heure dans le futur. Sinon, une seule horloge fausse bloque toutes les fenêtres jusqu'à cette date, car Arroyo compare chaque lot à la date la plus récente déjà lue.
+- La même requête reprend là où elle s'est arrêtée. Une requête changée relit les lignes encore gardées, sans récrire un résultat déjà écrit.
+- Un pipeline arrêté ne perd rien : au démarrage, le serveur publie les lignes écrites entre-temps, relues dans la Table.
+- **Attention :** si un autre pipeline continu suit la même Table, l'arrêt sans perte dure 24 heures au plus. Au-delà, Arroyo saute des lignes sans le signaler. Le serveur compare la position du dernier point de reprise à la plus ancienne ligne gardée, et note la perte (`pipeline-stream-lost`).
+- Un effacement de lignes d'une personne arrête Arroyo, puis supprime le flux et son état. La Table des résultats est vidée. Le pipeline repart avec les lignes suivantes. L'état et une notification nomment la période à recalculer avec un pipeline normal.
 
 Mesures : `docs/journal/streaming-sql-bench-2026-12-30.md`.
 
@@ -622,16 +637,17 @@ Voir `large-volume.md` §4.4.
 
 Voir `large-volume.md` §4.6.
 
-### 4.7 Pipeline continu (D1607–D1612)
+### 4.7 Pipeline continu (D1607–D1614)
 
 1. L'enregistrement doit refuser toute requête qui n'est pas un seul `SELECT`, et toute table ou fonction hors de la liste fermée (D572).
 2. Une requête continue doit lire seulement les flux des Tables de son org que l'auteur a le droit de lire.
 3. Arroyo doit écouter seulement sur `127.0.0.1`, sans télémétrie.
-4. Arroyo doit recevoir un compte Iggy limité aux flux et aux résultats. Il ne doit recevoir aucun autre secret.
+4. Arroyo doit recevoir un compte Iggy limité aux messages des Tables, et une clé S3 pour son état. Il ne doit recevoir aucun accès à la base.
 5. Un arrêt brutal ne doit produire ni ligne perdue, ni ligne en double dans la Table résultat.
 6. Un arrêt doit viser tout le groupe de processus d'Arroyo.
 7. Une lecture qui reprend après la durée de garde doit écrire une perte dans le journal des exécutions.
-8. Un pipeline continu en panne doit prévenir comme un pipeline bloqué (`live-monitoring.md` D1394).
+8. La perte d'un droit par la personne qui a démarré le pipeline doit l'arrêter en deux minutes au plus.
+9. Un pipeline continu en panne doit prévenir comme un pipeline bloqué (`live-monitoring.md` D1394).
 
 ## 5. Décisions
 
@@ -844,24 +860,32 @@ Accord de Shan (2026-12-26, O106). Jusqu'en 2018, HistData écrit l'heure de New
 **Attention :** réparez les lignes déjà chargées avant de livrer cette version. La Table écarte une ligne déjà vue par `[instrument, ts]`, donc elle garde l'ancienne heure à côté de la nouvelle.
 
 ### D1607 — Un pipeline continu est un pipeline
-Choix de Shan (2026-12-30), à coder. Même éditeur, mêmes droits, même suivi. Ni page à part, ni nœud de flow. Précise D578 : le batch reste la règle, le continu sert un résultat en secondes (`operational-platform.md` D1059).
+Choix de Shan (2026-12-30), codé. Même éditeur, mêmes droits, même suivi. Ni page à part, ni nœud de flow. Précise D578 : le batch reste la règle, le continu sert un résultat en secondes (`operational-platform.md` D1059).
 
 ### D1608 — La source est le flux d'une Table
-Proposée, à coder. Une tâche unique suit les écritures validées d'une Table, dans leur ordre, et publie leurs lignes dans Iggy. Elle tourne seulement si un pipeline continu lit la Table. Une ligne publiée est donc toujours dans la Table, même si Iggy était arrêté au moment de l'écriture. Chaque message porte la position de son écriture : après un arrêt, la tâche lit le dernier message et reprend après lui. Toute source qui remplit une Table devient ainsi une source continue, sans connecteur propre à Arroyo.
+Codée. Une tâche unique suit les écritures validées d'une Table, dans leur ordre, et publie leurs lignes dans Iggy. Elle tourne seulement si un pipeline continu lit la Table. Une ligne publiée est donc toujours dans la Table, même si Iggy était arrêté au moment de l'écriture. Chaque message porte la position de son écriture : après un arrêt, la tâche lit le dernier message et reprend après lui. Toute source qui remplit une Table devient ainsi une source continue, sans connecteur propre à Arroyo.
 
 Choix de Shan (2026-12-30) : la première source est la Table qu'un outpost remplit. La télémétrie des appareils vient après. Un outpost n'envoie jamais les événements bruts (`live-monitoring.md` D1393) : le pipeline continu lit donc des séries déjà agrégées par pas de temps. Un flux garde ses lignes 24 heures : c'est l'arrêt le plus long sans perte.
 
 ### D1609 — L'auteur écrit un `SELECT`, PNeX écrit le reste
-Proposée, à coder. PNeX génère les déclarations de source et de sortie. Le SQL suit D572, avec les fenêtres en plus (`tumble`, `hop`, `session`).
+Codée. PNeX génère les déclarations de source et de sortie. Le SQL suit D572, avec les fenêtres en plus (`tumble`, `hop`, `session`).
+
+**Danger :** Arroyo relit le texte avec son propre dialecte. Un texte que deux dialectes coupent autrement laisse passer des instructions de l'auteur (SEC-163). Le worker refuse donc un préfixe de guillemet (`Q'…'`, `r'…'`), une barre oblique inverse, un commentaire et un point-virgule hors des guillemets.
 
 ### D1610 — Le résultat passe par Iggy, puis s'écrit par clé
-Proposée, à coder. Arroyo n'écrit ni sur S3, ni dans PostgreSQL. Le serveur lit les résultats et les commite dans la Table par clé.
+Codée. Arroyo n'écrit ni sur S3, ni dans PostgreSQL. Le serveur lit les résultats et les commite dans la Table, une fois par clé.
 
 ### D1611 — Le worker surveille par les points de reprise
-Proposée, à coder. Un point de reprise terminé est la seule preuve de marche. Sans lui à temps, le worker arrête le groupe et relance depuis l'état.
+Codée. Un point de reprise terminé est la seule preuve de marche. Sans lui à temps, le worker arrête le groupe et relance depuis l'état.
 
 ### D1612 — Arroyo vient du dépôt officiel, avec le connecteur Iggy de la PR #1259
-Choix de Shan (2026-12-30). La version est figée par commit, sans modification. PNeX forke et propose sa propre PR seulement si ses essais échouent. Ils passent (journal du 2026-12-30).
+Choix de Shan (2026-12-30). La version est figée par commit, sans modification du code. Le build retire tous les connecteurs sauf Iggy, et vérifie que les autres sont refusés (SEC-163). PNeX forke et propose sa propre PR seulement si ses essais échouent. Ils passent (journal du 2026-12-30).
+
+### D1613 — Un pipeline continu se démarre et s'arrête
+Codée. Un pipeline continu ne se lance pas, ne se planifie pas et n'entre pas dans une exécution enchaînée. Une personne le démarre, avec `pipelines:run`. Il ne compte pas dans le plafond d'exécutions de l'org (D1086), car il ne finit pas. L'assistant et MCP ne peuvent ni le démarrer ni l'arrêter.
+
+### D1614 — Trois pipelines continus par org, 1 Go chacun
+Provisoire, en attente du choix de Shan (§7). `STREAMS_MAX` borne le nombre, `PNEX_ARROYO_MEMORY_MB` borne la mémoire. Un processus trop gros s'arrête et reprend.
 
 ## 6. Interfaces
 
@@ -916,6 +940,29 @@ tests:
 | `write.table.once_per_run` | Un seul commit par exécution pour tous les éléments suivis (D1333). Interdit avec `replace` et `key` |
 | `write.time_ranges.withdraw` | Préfixe d'`external_id`. Une date à venir de ce préfixe que la source ne nomme plus est supprimée (D1536) |
 | `sql.columns` | Colonnes d'une table absente, lue vide |
+| `stream.tables` | Pipeline continu : nom SQL, Table suivie et sa colonne de temps (`time`), 4 au plus |
+| `stream.late` | Attente des lignes en retard, `10s` par défaut, `1h` au plus |
+| `stream.sql` | Un seul `SELECT`, avec les fenêtres `tumble`, `hop` et `session` |
+
+```yaml
+key: load_by_host
+steps:
+  - stream:
+      as: loads
+      tables: { m: { table: Mesures, time: at } }
+      sql: "SELECT w.start AS at, host, n FROM (SELECT tumble(interval '1 minute') AS w, host, count(*) AS n FROM m GROUP BY 1, 2)"
+  - write: { from: loads, table: { name: Charge par hôte, key: [at, host] } }
+```
+
+Réglages du pipeline continu :
+
+| Réglage | Rôle |
+|---|---|
+| `PNEX_ARROYO_BIN` | Worker : chemin d'Arroyo. Vide : ce worker ne lance aucun pipeline continu |
+| `PNEX_ARROYO_SLOTS`, `PNEX_ARROYO_MEMORY_MB` | Worker : pipelines à la fois (3) et mémoire de chacun (1 024) |
+| `PNEX_ARROYO_IGGY_PASSWORD` | Serveur et worker : mot de passe du compte `pnex-arroyo`, que le serveur crée |
+
+Tables : `pipeline_streams` (état et programme), `pipeline_stream_keys` (résultats déjà écrits), `dataset_streams` (dernière écriture publiée), `pipeline_stream_leftovers` (états d'Arroyo à supprimer). Objets : `org_<id>/pipeline-streams/<pipeline>/<epoch>/`. Iggy : flux `pnex-tables`, sujets `t-<Table>` et `r-<pipeline>`.
 
 ### 6.2 Routes
 
@@ -926,6 +973,7 @@ tests:
 | `POST /api/v1/pipelines/probe` | Sonde : lit un document jusqu'à l'étape `step`, sur un élément, sans écriture. Rend le journal des étapes et 20 lignes en texte (`pipelines:run`) |
 | `POST /api/v1/pipelines/{id}/runs` | Lance un run (job en file) |
 | `PUT /api/v1/pipelines/{id}/schedule` | Horaire d'une cible |
+| `GET /api/v1/pipelines/{id}/stream`, `POST …/stream/start`, `POST …/stream/stop` | État, démarrage et arrêt d'un pipeline continu (D1613) |
 | `GET/POST /api/v1/data-builds`, `…/plan` | Exécutions enchaînées |
 | `/api/v1/datasets…` | Tables, transactions, échantillon, profil, fraîcheur, identité, lignage, envoi par parties |
 | `/api/v1/connectors…`, `POST …/{id}/secret`, `POST …/{id}/test` | Connecteurs |
@@ -1030,8 +1078,8 @@ Le reste à faire des connecteurs, du grand volume et de l'observation est au §
 
 **Limites de structure (audit du 2026-12-04, choix de Shan : questions ouvertes) :**
 
-- Pipeline continu (D1607–D1612), à coder. Choix de Shan :
-  - Nombre de pipelines continus par org, et mémoire de chacun. Le banc donne 119 Mo pour un flux simple.
+- Pipeline continu (D1607–D1614). Choix de Shan :
+  - Nombre de pipelines continus par org, et mémoire de chacun (D1614). Le banc donne 119 Mo pour un flux simple.
   - Revenir à une version publiée d'Arroyo dès que la PR #1259 y entre.
 - Position d'une source en flux : le moteur de lots n'en a pas. La capture de changements d'une base est décidée (`catalog.md` D1200), à coder. Une source en flux a besoin d'une position `stream` (décalage lu, retard).
 - Dépôt de fichiers du client : un dépôt SFTP ou un compartiment du client n'est pas encore lu. La décision est prise (`catalog.md` D1199, lot DC1). Pour des documents, la forme est le média externe (`media.md` §3.15, D1380–D1390).
