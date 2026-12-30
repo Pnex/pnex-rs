@@ -438,3 +438,6 @@ Questions ouvertes à Shan :
 1. Kit « matériel d'abord » : faut-il un objet `firmware_profile`, ou la variante de carte et ses capabilities suffisent-elles ? Le firmware custom (D87–D94) est candidat.
 2. Fonctions en source seule. À revoir si WASM entre un jour dans la stack.
 3. Modération : des co-mainteneurs par catégorie (`CODEOWNERS`) quand le volume monte ?
+4. Essai du 2026-12-30 (`docs/journal/kit-trial-2026-12-30.md`) : faut-il enregistrer une installation par la CLI, pour qu'une mise à jour depuis un dossier montre aussi les retouches ?
+5. Faut-il un paramètre obligatoire, sans `default` ?
+6. `pnex kit export` doit-il nommer un slot par son type (`ops`) plutôt que par l'objet du client, et signaler les valeurs du client qui restent ?

@@ -504,7 +504,7 @@ fn kit_run(args: &ArgMatches, key: bool, default: Option<i64>, send: Send) -> Re
 fn readme(name: &str) -> String {
     format!(
         "# {name}\n\nWhat the kit does, and for whom.\n\n## Install\n\n\
-         ```\npnex kit install {name} --bind <slot>=<object of your organisation>\n```\n"
+         ```\npnex kit install kits/{name} --bind <slot>=<object of your organisation>\n```\n"
     )
 }
 
