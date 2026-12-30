@@ -23,7 +23,7 @@ Un pipeline fait entrer des données externes dans PNeX. Il lit une source (fich
 - **Vue** : la version qu'une lecture voit, la version courante ou celle d'une date passée.
 
 - **Pipeline continu** : pipeline d'org qui ne finit pas. Il lit un flux de lignes et écrit un résultat toutes les quelques secondes (D1607, à coder).
-- **Flux de Table** : les lignes qu'une Table reçoit, publiées dans Iggy dès leur arrivée au serveur (D1608, à coder).
+- **Flux de Table** : les lignes écrites dans une Table, publiées dans Iggy après chaque écriture validée (D1608, à coder).
 - **Fenêtre** : intervalle de temps sur lequel une requête continue compte, somme ou compare.
 - **Filigrane** : heure jusqu'à laquelle toutes les lignes sont supposées arrivées. Une fenêtre se ferme quand le filigrane la dépasse.
 
@@ -525,13 +525,13 @@ config:
   layout: elk
 ---
 flowchart LR
-  src[Lignes reçues<br/>pour une Table] --> srv[Serveur]
-  srv --> tab[(Table)]
+  src[Lignes reçues<br/>pour une Table] --> tab[(Table)]
+  tab -->|écriture validée| srv[Serveur]
   srv --> flux[Flux de Table<br/>Iggy]
   flux --> arr[Arroyo<br/>lancé par le worker]
   arr <--> etat[(État sur S3)]
   arr --> res[Résultats<br/>Iggy]
-  res --> cons[Serveur]
+  res --> cons[Lecture des résultats<br/>serveur]
   cons --> out[(Table résultat)]
   out -->|dataset_trigger| flow[Flow]
 ```
@@ -847,7 +847,7 @@ Accord de Shan (2026-12-26, O106). Jusqu'en 2018, HistData écrit l'heure de New
 Choix de Shan (2026-12-30), à coder. Même éditeur, mêmes droits, même suivi. Ni page à part, ni nœud de flow. Précise D578 : le batch reste la règle, le continu sert un résultat en secondes (`operational-platform.md` D1059).
 
 ### D1608 — La source est le flux d'une Table
-Proposée, à coder. Le serveur publie dans Iggy les lignes qu'une Table reçoit, si un pipeline continu la lit. Toute source qui remplit une Table devient ainsi une source continue, sans connecteur propre à Arroyo.
+Proposée, à coder. Une tâche unique suit les écritures validées d'une Table, dans leur ordre, et publie leurs lignes dans Iggy. Elle tourne seulement si un pipeline continu lit la Table. Une ligne publiée est donc toujours dans la Table, même si Iggy était arrêté au moment de l'écriture. Chaque message porte la position de son écriture : après un arrêt, la tâche lit le dernier message et reprend après lui. Toute source qui remplit une Table devient ainsi une source continue, sans connecteur propre à Arroyo.
 
 Choix de Shan (2026-12-30) : la première source est la Table qu'un outpost remplit. La télémétrie des appareils vient après. Un outpost n'envoie jamais les événements bruts (`live-monitoring.md` D1393) : le pipeline continu lit donc des séries déjà agrégées par pas de temps. Un flux garde ses lignes 24 heures : c'est l'arrêt le plus long sans perte.
 
