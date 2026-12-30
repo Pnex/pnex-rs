@@ -5,7 +5,8 @@
 # hour and changes rarely: .github/workflows/arroyo.yml publishes it.
 #
 # Upstream code, unmodified, at the commit of its pull request #1259 (Iggy connector).
-# Built with that connector only: no file, no HTTP, no Python.
+# Built with that connector only: no file, no HTTP, no Python. Its crates turn the others
+# on by default, so their manifests are edited, and the build proves the result (SEC-163).
 FROM rust:1.99.1-trixie AS build
 ARG ARROYO_COMMIT=4d8e5fa6a1cc884efd9a0b03eadadfaac4d02d4e
 RUN apt-get update \
@@ -27,11 +28,20 @@ RUN mkdir -p webui/dist && touch webui/dist/index.html \
  && export DATABASE_URL=postgres://arroyo:arroyo@127.0.0.1:5432/arroyo \
  && for f in $(ls crates/arroyo-api/migrations/*.sql | sort -V); do \
       psql -q -v ON_ERROR_STOP=1 "$DATABASE_URL" -f "$f"; done \
+ && sed -i 's#^\(arroyo-connectors = { path = "[^"]*"\) }#\1, default-features = false }#' \
+      crates/arroyo/Cargo.toml crates/arroyo-api/Cargo.toml \
+      crates/arroyo-planner/Cargo.toml crates/arroyo-worker/Cargo.toml \
+ && test "$(grep -l '^arroyo-connectors = .*default-features = false' crates/*/Cargo.toml | wc -l)" = 4 \
  && LIBZ_SYS_STATIC=1 CARGO_NET_GIT_FETCH_WITH_CLI=true CARGO_PROFILE_RELEASE_DEBUG=false \
     CARGO_PROFILE_RELEASE_STRIP=true \
     cargo build --release --locked -p arroyo --bin arroyo --features arroyo-connectors/iggy \
  && install -D -m 0755 target/release/arroyo /out/arroyo \
  && cp LICENSE* /out/
+RUN cd /tmp && for c in single_file filesystem webhook polling_http kafka; do \
+      echo "CREATE TABLE t (value TEXT) WITH (connector = '$c'); SELECT value FROM t;" > q.sql; \
+      timeout 60 /out/arroyo run -s "/tmp/state-$c" q.sql > said 2>&1; cat said; \
+      grep -qi "unknown connector" said || exit 1; \
+    done
 
 # It must start where it will run.
 FROM cgr.dev/chainguard/glibc-dynamic:latest AS check

@@ -1,6 +1,6 @@
 # Publishes Arroyo, the engine of the continuous pipelines (pipelines.md D1612), when
 # its Dockerfile changes. deploy/docker/Dockerfile copies it by its tag, the commit of
-# Arroyo: change both together, and let this run end before the images are built.
+# Arroyo and its only connector: change both together, and let this run end before the images are built.
 name: Arroyo
 
 on:
@@ -61,5 +61,5 @@ jobs:
       - name: Tag both architectures
         run: |
           commit=$(sed -n 's/^ARG ARROYO_COMMIT=//p' deploy/docker/arroyo.Dockerfile)
-          docker buildx imagetools create -t "$IMAGE:${commit:0:12}" \
+          docker buildx imagetools create -t "$IMAGE:${commit:0:12}-iggy" \
             "$IMAGE@$(cat digests/amd64)" "$IMAGE@$(cat digests/arm64)"
