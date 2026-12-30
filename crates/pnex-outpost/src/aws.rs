@@ -2,7 +2,7 @@
 //! A stream is read again by date, its shards merged by arrival. A queue gives back what was
 //! not deleted, after a delay: an event is deleted when the server kept its step.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::sync::atomic::AtomicBool;
 use std::time::{Duration, Instant};
 
@@ -13,7 +13,7 @@ use object_store::client::{HttpRequest, HttpRequestBody};
 use serde_json::{json, Value};
 use tokio::runtime::Handle;
 
-use crate::feed::{self, Feed, CLOSE_EVERY};
+use crate::feed::{self, Feed, Held, CLOSE_EVERY};
 use crate::policy::{Aws, Subscription};
 use crate::subscribe::{now, Outside};
 
@@ -39,6 +39,13 @@ struct Api {
     service: Service,
     region: String,
     credential: AwsCredential,
+}
+
+/// The clock of the source, in Unix seconds, or ours when it does not say.
+pub(crate) fn clock(res: &reqwest::Response) -> i64 {
+    let said = res.headers().get("date").and_then(|d| d.to_str().ok());
+    let said = said.and_then(|d| chrono::DateTime::parse_from_rfc2822(d).ok());
+    said.map_or_else(now, |d| d.timestamp())
 }
 
 impl Api {
@@ -92,17 +99,21 @@ impl Api {
         reqwest::Request::try_from(request).map_err(|_| bad(()))
     }
 
-    /// The answer, or the code AWS gives: its message can quote the account.
     async fn call(&self, action: &str, body: Value) -> Result<Value, String> {
+        self.dated(action, body).await.map(|(said, _)| said)
+    }
+
+    /// The answer and its time, or the code AWS gives: its message can quote the account.
+    async fn dated(&self, action: &str, body: Value) -> Result<(Value, i64), String> {
         let mut tried = 1;
         loop {
             let (code, again) = match self.http.execute(self.signed(action, &body)?).await {
                 Ok(res) => {
-                    let status = res.status();
+                    let (status, at) = (res.status(), clock(&res));
                     let text = res.bytes().await.map_err(|_| "aws: no answer")?;
                     let said: Value = serde_json::from_slice(&text).unwrap_or_default();
                     if status.is_success() {
-                        return Ok(said);
+                        return Ok((said, at));
                     }
                     let kind = said["__type"].as_str().unwrap_or_default();
                     let kind = kind.rsplit(['#', '.']).next().unwrap_or_default();
@@ -262,23 +273,12 @@ impl Feed for Stream<'_> {
     }
 }
 
-/// An event received and not deleted yet.
-struct Held {
-    handle: String,
-    /// None until it is placed.
-    time: Option<i64>,
-}
-
 struct Queue<'a> {
     api: &'a Api,
     url: String,
-    /// How long AWS hides an event it gave: past it, it gives it again.
-    hidden_secs: i64,
-    /// What a reader before this one held is given again by then.
-    ready_at: Instant,
+    hidden_secs: u32,
     lanes: usize,
-    held: HashMap<String, Held>,
-    just: Vec<String>,
+    held: Held,
 }
 
 impl Queue<'_> {
@@ -308,36 +308,35 @@ impl Feed for Queue<'_> {
     }
 
     async fn read(&mut self) -> Result<Vec<Vec<u8>>, String> {
-        self.just.clear();
-        if Instant::now() < self.ready_at {
+        if !self.held.is_ready() {
             tokio::time::sleep(CLOSE_EVERY).await;
             return Ok(Vec::new());
+        }
+        if self.held.len() >= HELD_MAX {
+            return Err("aws: too many events wait in this queue, use a stream".into());
         }
         let ask = json!({
             "QueueUrl": self.url, "MaxNumberOfMessages": 10,
             "VisibilityTimeout": self.hidden_secs, "WaitTimeSeconds": 1,
+            "AttributeNames": ["SentTimestamp"],
         });
-        let calls = (0..self.lanes).map(|_| self.api.call("ReceiveMessage", ask.clone()));
+        let calls = (0..self.lanes).map(|_| self.api.dated("ReceiveMessage", ask.clone()));
         let said = try_join_all(calls).await?;
         let (mut read, mut count) = (Vec::new(), 0);
-        for m in said
+        let answers = said
             .iter()
-            .filter_map(|s| s["Messages"].as_array())
-            .flatten()
-        {
+            .filter_map(|(s, at)| Some((s["Messages"].as_array()?, *at)));
+        for (m, at) in answers.flat_map(|(all, at)| all.iter().map(move |m| (m, at))) {
             count += 1;
             let part = |name: &str| m[name].as_str().map(str::to_string);
             let (Some(id), Some(handle)) = (part("MessageId"), part("ReceiptHandle")) else {
                 return Err("aws: ReceiveMessage: not an answer of SQS".into());
             };
-            // Given twice, it counts once.
-            if let Some(held) = self.held.get_mut(&id) {
-                held.handle = handle;
-                continue;
+            let sent = m["Attributes"]["SentTimestamp"].as_str();
+            let sent = sent.and_then(|ms| ms.parse::<i64>().ok()).unwrap_or(0) / 1000;
+            if self.held.take(id, handle, at - sent) {
+                read.push(part("Body").unwrap_or_default().into_bytes());
             }
-            self.held.insert(id.clone(), Held { handle, time: None });
-            self.just.push(id);
-            read.push(part("Body").unwrap_or_default().into_bytes());
         }
         // A question costs money: many at once only while the queue is full.
         self.lanes = if count == 10 * self.lanes {
@@ -349,38 +348,24 @@ impl Feed for Queue<'_> {
     }
 
     async fn placed(&mut self, times: &[Option<i64>]) -> Result<(), String> {
-        let mut over = Vec::new();
-        for (id, time) in self.just.drain(..).zip(times) {
-            match time {
-                Some(_) => {
-                    if let Some(held) = self.held.get_mut(&id) {
-                        held.time = *time;
-                    }
-                }
-                None => over.extend(self.held.remove(&id).map(|h| h.handle)),
-            }
-        }
+        let over = self.held.placed(times);
         self.delete(over).await
     }
 
+    fn late_secs(&self) -> Option<i64> {
+        self.held.late_secs()
+    }
+
     async fn all_read(&mut self) -> Result<bool, String> {
-        if Instant::now() < self.ready_at {
-            return Ok(false);
-        }
         let name = "ApproximateNumberOfMessages";
         let ask = json!({ "QueueUrl": self.url, "AttributeNames": [name] });
         let said = self.api.call("GetQueueAttributes", ask).await?;
         let left = said["Attributes"][name].as_str() != Some("0");
-        if left && self.held.len() >= HELD_MAX {
-            return Err("aws: too many events in a step for a queue".into());
-        }
         Ok(!left)
     }
 
     async fn kept(&mut self, before: i64) -> Result<(), String> {
-        let over = |h: &Held| h.time.is_some_and(|t| t < before);
-        let gone = self.held.extract_if(|_, h| over(h)).map(|(_, h)| h.handle);
-        let gone = gone.collect();
+        let gone = self.held.over(before);
         self.delete(gone).await
     }
 }
@@ -435,22 +420,12 @@ pub fn follow_sqs(
     let ask = json!({ "QueueName": sub.topic });
     let said = runtime.block_on(api.call("GetQueueUrl", ask))?;
     let url = said["QueueUrl"].as_str().ok_or("aws: no such queue")?;
-    // An event waits for its step and the one before.
-    let hidden_secs = 2 * i64::from(sub.spec.step_secs + sub.grace_secs) + 10;
-    let resumed = kept.is_some_and(|at| at <= now());
-    let wait = if resumed {
-        hidden_secs.unsigned_abs()
-    } else {
-        0
-    };
     let mut queue = Queue {
         api: &api,
         url: url.into(),
-        hidden_secs,
-        ready_at: Instant::now() + Duration::from_secs(wait),
+        hidden_secs: feed::hidden_secs(sub),
         lanes: 1,
-        held: HashMap::new(),
-        just: Vec::new(),
+        held: Held::new(kept, feed::hidden_secs(sub)),
     };
     feed::follow(sub, kept, &mut queue, out, stop, runtime)
 }

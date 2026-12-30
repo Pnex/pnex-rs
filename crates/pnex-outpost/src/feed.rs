@@ -2,8 +2,9 @@
 //! for each kind of source. The server knows the last step it kept; what comes again after a
 //! cut and belongs to a step it has counts for nothing.
 
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use pnex_aggregate::Aggregator;
 use tokio::runtime::Handle;
@@ -24,6 +25,11 @@ pub(crate) trait Feed {
     async fn placed(&mut self, _times: &[Option<i64>]) -> Result<(), String> {
         Ok(())
     }
+    /// How much older than those read an event to come may be, in seconds. None: older ones
+    /// still come in any order, so no step may end.
+    fn late_secs(&self) -> Option<i64> {
+        Some(0)
+    }
     /// Whether the events read end with the last one of the source: an idle source, and not
     /// a line that is cut.
     async fn all_read(&mut self) -> Result<bool, String>;
@@ -31,6 +37,92 @@ pub(crate) trait Feed {
     async fn kept(&mut self, _before: i64) -> Result<(), String> {
         Ok(())
     }
+}
+
+/// An event sent this long ago at most is a fresh one, with the time to receive it.
+const FRESH_SECS: i64 = 5;
+/// Only fresh events for this long: what waited in the queue is read.
+const FRESH_FOR: Duration = Duration::from_secs(3);
+
+/// The events not answered yet of a queue that gives one again, and keeps no order: what
+/// waited there may come after a new one, so no step ends before all of it is read.
+pub(crate) struct Held {
+    /// What an earlier reader held is back by then.
+    ready_at: Instant,
+    /// The last event that was not fresh.
+    old_at: Instant,
+    /// By identifier: what answers it, and its time once it is placed.
+    events: HashMap<String, (String, Option<i64>)>,
+    just: Vec<String>,
+}
+
+impl Held {
+    /// `hidden`: how long an event given to an earlier reader stays hidden, in seconds.
+    pub(crate) fn new(kept: Option<i64>, hidden: u32) -> Self {
+        let resumed = kept.is_some_and(|at| at <= now());
+        let wait = if resumed { hidden } else { 0 };
+        let ready_at = Instant::now() + Duration::from_secs(wait.into());
+        Self {
+            ready_at,
+            old_at: ready_at,
+            events: HashMap::new(),
+            just: Vec::new(),
+        }
+    }
+
+    pub(crate) fn is_ready(&self) -> bool {
+        Instant::now() >= self.ready_at
+    }
+
+    pub(crate) fn late_secs(&self) -> Option<i64> {
+        (self.old_at.elapsed() >= FRESH_FOR).then_some(FRESH_SECS)
+    }
+
+    /// Whether the event is a new one: given twice, it counts once. `age`: since it was
+    /// sent, in seconds, by the clock of the source.
+    pub(crate) fn take(&mut self, id: String, handle: String, age: i64) -> bool {
+        if let Some((known, _)) = self.events.get_mut(&id) {
+            *known = handle;
+            return false;
+        }
+        if age > FRESH_SECS {
+            self.old_at = Instant::now();
+        }
+        self.events.insert(id.clone(), (handle, None));
+        self.just.push(id);
+        true
+    }
+
+    /// The times of the new events, in their order. Gives back those no step counts.
+    pub(crate) fn placed(&mut self, times: &[Option<i64>]) -> Vec<String> {
+        let mut over = Vec::new();
+        for (id, time) in self.just.drain(..).zip(times) {
+            if time.is_none() {
+                over.extend(self.events.remove(&id).map(|(handle, _)| handle));
+            } else if let Some(event) = self.events.get_mut(&id) {
+                event.1 = *time;
+            }
+        }
+        over
+    }
+
+    /// The events of the steps that start before `before`: the server has them.
+    pub(crate) fn over(&mut self, before: i64) -> Vec<String> {
+        let gone = self
+            .events
+            .extract_if(|_, (_, time)| time.is_some_and(|t| t < before));
+        gone.map(|(_, (handle, _))| handle).collect()
+    }
+
+    pub(crate) fn len(&self) -> usize {
+        self.events.len()
+    }
+}
+
+/// How long a source hides an event it gave, before it gives it again: an event waits for
+/// its step and the one before.
+pub(crate) fn hidden_secs(sub: &Subscription) -> u32 {
+    2 * (sub.spec.step_secs + sub.grace_secs) + 10
 }
 
 /// Start of the first step the server has not kept; none, from the oldest event.
@@ -75,9 +167,10 @@ pub(crate) fn follow<F: Feed>(
         runtime.block_on(feed.placed(&times))?;
         // Read before the question: an event that arrives after the answer is not early.
         let clock = now();
-        let mut time = high.min(clock);
+        let late = feed.late_secs();
+        let mut time = late.map_or(0, |late| high.min(clock) - late);
         let waits = over(time) <= sums.closed_before() && over(clock) > sums.closed_before();
-        if read.is_empty() && waits && runtime.block_on(feed.all_read())? {
+        if late.is_some() && read.is_empty() && waits && runtime.block_on(feed.all_read())? {
             time = clock;
         }
         let before = sums.closed_before();

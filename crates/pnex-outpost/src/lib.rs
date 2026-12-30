@@ -16,6 +16,7 @@ pub mod nats;
 pub mod net;
 pub mod policy;
 pub mod probe;
+pub mod pubsub;
 pub mod rabbitmq;
 pub mod redis;
 pub mod s3;

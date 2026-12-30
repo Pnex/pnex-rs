@@ -122,6 +122,12 @@ targets:
   #   region: eu-west-3
   #   access_key_file: /run/secrets/aws-reader/access-key
   #   secret_key_file: /run/secrets/aws-reader/secret-key
+  # Google Pub/Sub: `topic` is then a subscription made for this outpost, with `queue: true`.
+  # The account needs roles/pubsub.subscriber and pubsub.subscriptions.get on it.
+  # events-google:
+  #   kind: pubsub
+  #   project: example-project
+  #   key_file: /run/secrets/google-reader/key.json
 # Streams read here and added up by entity and time step: no event leaves, only these
 # columns do, and only once someone chose in PneX the Table that receives them.
 subscriptions:

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | SV1 (D1394), SV3 (D1395) et le crate d'agrégation `pnex-aggregate` (D1392) codés le 2026-12-19. SV0 est mesuré : la cible est tenue. SV2a (Kafka, l'outpost, la Table et les métriques) est codé le même jour. SV1 couvre les séries et les appareils. SV1b (pipeline bloqué), SV2b (`table_consumer`) et SV2c (webhook, JetStream) sont codés le 2026-12-20. SV2e (RabbitMQ, D1591), SV2f (MQTT, D1592) et SV2g (Kinesis et SQS, D1593) sont codés le 2026-12-30. Le reste est proposé. Shan a tranché toutes les questions sauf Q-SV2 le même jour. |
+| **Statut** | SV1 (D1394), SV3 (D1395) et le crate d'agrégation `pnex-aggregate` (D1392) codés le 2026-12-19. SV0 est mesuré : la cible est tenue. SV2a (Kafka, l'outpost, la Table et les métriques) est codé le même jour. SV1 couvre les séries et les appareils. SV1b (pipeline bloqué), SV2b (`table_consumer`) et SV2c (webhook, JetStream) sont codés le 2026-12-20. SV2e (RabbitMQ, D1591), SV2f (MQTT, D1592), SV2g (Kinesis et SQS, D1593) et SV2h (Pub/Sub, D1594) sont codés le 2026-12-30. Le reste est proposé. Shan a tranché toutes les questions sauf Q-SV2 le même jour. |
 | **Numérotation** | D1391–D1401, lots SV0–SV6, questions Q-SV1–Q-SV9. |
 | **Repose sur** | `it-operations.md` (D1001, D1002, D1012, D1018), `flow-engine.md` (§3.12, D1294), `runtime.md` (D1128), `connectors.md` (D795), `pipeline-observation.md` (D1078), `notebooks.md` (NB2), `vision.md` §3.10, `cases.md` (K30), `analysis.md` (D829, D830) |
 
@@ -16,7 +16,7 @@ Le même mécanisme sert à la sécurité d'un cloud, aux pompes d'un industriel
 
 | Terme | Définition |
 |---|---|
-| **Broker** | Serveur de messages du client : Kafka, NATS JetStream, RabbitMQ, MQTT, Amazon Kinesis ou SQS. |
+| **Broker** | Serveur de messages du client : Kafka, NATS JetStream, RabbitMQ, MQTT, Amazon Kinesis, SQS ou Google Pub/Sub. |
 | **Stream RabbitMQ** | Journal que RabbitMQ garde. Une lecture n'y retire rien. |
 | **File RabbitMQ** | Liste d'événements en attente. Un événement confirmé quitte la file. |
 | **Abonnement** | Lecture continue d'un sujet d'un broker. PNeX valide sa position seulement après l'écriture du résultat. |
@@ -62,7 +62,7 @@ Les SIEM et les stores de logs n'offrent pas d'abonnement avec reprise. PNeX acc
 
 | Mode | Sources | Dans PNeX |
 |---|---|---|
-| **Broker en amont** | Kafka, JetStream, RabbitMQ, MQTT, Kinesis ou SQS, placé par le client avant son SIEM | Outpost, cible `kafka` (SV2a), `nats` (SV2c), `rabbitmq` (SV2e), `mqtt` (SV2f), `kinesis` ou `sqs` (SV2g) de sa politique |
+| **Broker en amont** | Kafka, JetStream, RabbitMQ, MQTT, Kinesis, SQS ou Pub/Sub, placé par le client avant son SIEM | Outpost, cible `kafka` (SV2a), `nats` (SV2c), `rabbitmq` (SV2e), `mqtt` (SV2f), `kinesis` ou `sqs` (SV2g), `pubsub` (SV2h) de sa politique |
 | **Envoi par la source** | SIEM ou store de logs qui sait envoyer ses événements ou ses alertes par HTTP | Connecteur `webhook` et sa boîte `connector_inbox` (D795), ou agrégation à la réception (D1393) |
 | **Lecture avec curseur** | SIEM ou store de logs interrogeable par une API, historique | Proposé : D1002, lot IT1 d'`it-operations.md` |
 
@@ -156,11 +156,19 @@ sequenceDiagram
 
 - **Partitions de Kinesis** : l'outpost fusionne les événements de toutes les partitions par heure d'arrivée. Une partition en retard retient les autres, donc aucun de ses événements n'arrive après la fin de son pas. L'outpost suit aussi une division ou une fusion de partitions.
 - **Reprise de SQS** : SQS rend un événement non supprimé après un délai. L'outpost attend donc deux pas, deux `grace_secs` et 10 secondes avant de relire la file.
-- **Attention :** une file SQS standard ne garantit pas l'ordre. Un événement qui arrive après `grace_secs` ne compte pas. Après un long arrêt, le client doit prévoir un `grace_secs` plus grand ou choisir Kinesis.
+- **Ordre de SQS** : une file standard ne garantit pas l'ordre. L'outpost ne ferme donc aucun pas tant qu'il lit un arriéré, c'est-à-dire des événements envoyés depuis plus de 5 secondes. Ensuite, un pas se ferme 5 secondes plus tard qu'avec Kinesis.
+- **Attention :** un événement qui arrive encore plus tard ne compte pas. Le client doit alors augmenter `grace_secs`.
 - **File FIFO refusée** : SQS ne donne plus rien d'un groupe dont les événements attendent la fin de leur pas.
-- **Limites de SQS** : `step_secs` et `grace_secs` font 600 secondes au plus ensemble. SQS garde 120 000 événements non supprimés au plus, soit environ 1 000 événements par seconde avec un pas d'une minute.
+- **Limites de SQS** : `step_secs` et `grace_secs` font 600 secondes au plus ensemble. L'outpost garde 100 000 événements non supprimés au plus, car SQS s'arrête à 120 000. Cette limite compte aussi l'arriéré : après un arrêt qui laisse plus d'événements, l'abonnement reste en erreur et le client doit vider la file. Pour un gros volume, le client doit choisir Kinesis.
 - **SNS** : l'abonnement SNS vers SQS doit activer la livraison brute (`RawMessageDelivery`). Sinon l'événement arrive dans une enveloppe, et ses champs sont introuvables.
 - **Compte** : une clé d'accès et son secret, dans deux fichiers. Droits Kinesis : `ListShards`, `GetShardIterator`, `GetRecords`, `DescribeStreamSummary`. Droits SQS : `GetQueueUrl`, `ReceiveMessage`, `DeleteMessage`, `GetQueueAttributes`.
+
+**Google Pub/Sub (SV2h, D1594).** `topic` est le nom d'un abonnement Pub/Sub créé pour l'outpost. L'outpost le vide, comme une file SQS : même reprise, même règle d'ordre, et `queue: true` est obligatoire.
+
+- **Limites** : `step_secs` et `grace_secs` font 295 secondes au plus ensemble, car Google attend une réponse 10 minutes au plus. L'outpost garde 1 000 000 d'événements sans réponse au plus, arriéré compris.
+- **Ordre refusé** : l'outpost refuse un abonnement Pub/Sub avec l'ordre activé, car Google ne donne plus rien d'une clé dont les événements attendent.
+- **Source au repos** : Google ne dit pas combien d'événements restent. L'outpost ferme un pas sans nouvel événement quand ses demandes restent 3 secondes sans réponse et qu'un autre appel réussit.
+- **Compte** : la clé JSON d'un compte de service, dans un fichier, avec le rôle `roles/pubsub.subscriber` et le droit `pubsub.subscriptions.get` sur cet abonnement.
 
 **Webhook d'événements (SV2c).** Une personne choisit, dans le formulaire du connecteur `webhook`, d'additionner les événements. Sans ce choix, la boîte `connector_inbox` garde les appels (D795).
 
@@ -229,7 +237,7 @@ flowchart LR
 | Échec de pipeline | Échec et blocage notifiés (`notified_at`, `pipeline_stalls`) | — |
 | Entraînement | Carnets (NB1), registre `ml_models` | `ml.train` (NB2, bloqué par Q-NB9 et Q-NB10) |
 | Enquête | Dossiers, détecteurs, propositions `case_event`, aussi depuis une série (D1399) | — |
-| Abonnement | Outpost sur Kafka, JetStream, RabbitMQ, MQTT, Kinesis ou SQS, webhook (boîte ou agrégation) | Lecteur avec curseur (IT1) |
+| Abonnement | Outpost sur Kafka, JetStream, RabbitMQ, MQTT, Kinesis, SQS ou Pub/Sub, webhook (boîte ou agrégation) | Lecteur avec curseur (IT1) |
 | Durabilité | Livraison au moins une fois (D1294) | — |
 
 ## 4. Exigences
@@ -246,7 +254,7 @@ flowchart LR
 
 ## 5. Décisions
 
-Sauf D1591 à D1593, toutes datent du 2026-12-19. D1391 à D1395 et D1399 sont codées. Shan a fixé le contenu de D1392, D1393, D1395 et D1399. Les autres sont proposées.
+Sauf D1591 à D1594, toutes datent du 2026-12-19. D1391 à D1395 et D1399 sont codées. Shan a fixé le contenu de D1392, D1393, D1395 et D1399. Les autres sont proposées.
 
 - **D1391** — PNeX s'abonne, il ne collecte pas. La collecte et le stockage des logs restent chez le client.
 - **D1392** — L'outpost porte l'abonnement, agrège chez le client et valide la position après l'écriture (D1018). L'agrégation est un crate Rust, sans Arroyo. Le client Kafka est `rdkafka`, le client NATS est `async-nats`. Une personne choisit la Table de chaque abonnement. Un flow reçoit les lignes par `table_consumer` (D1241). Choix de Shan.
@@ -261,6 +269,7 @@ Sauf D1591 à D1593, toutes datent du 2026-12-19. D1391 à D1395 et D1399 sont c
 - **D1591** (2026-12-30) — PNeX couvre toutes les sources en flux courantes, chacune comme une cible de l'outpost (demande de Shan). RabbitMQ est la première, par `lapin`, avec ses streams et ses files. Une seule boucle (`feed.rs`) sert à toutes les sources, sauf Kafka.
 - **D1592** (2026-12-30) — L'abonnement MQTT accepte un trou, jamais un compte faux. Le client MQTT est écrit dans l'outpost : `rumqttc` 0.25 impose un `rustls-webpki` avec des avis de sécurité ouverts, et son successeur est en version alpha.
 - **D1593** (2026-12-30) — Kinesis et SQS passent par leur API HTTP, signée par `object_store`, sans le SDK d'AWS.
+- **D1594** (2026-12-30) — Pub/Sub passe par son API HTTP, avec le jeton de `object_store`. Avec une source sans ordre (SQS, Pub/Sub), aucun pas ne se ferme avant la fin de l'arriéré.
 - **D1401** — Les règles Sigma se compilent en SQL. Remplacée par D1453 (`detection-rules.md`) : elles s'appliquent au passage des événements.
 
 **Hors périmètre** (D1012) : SIEM complet, stockage de logs bruts, nœuds socket dans les flows, remédiation autonome, scan réseau actif, sondes eBPF.
@@ -296,7 +305,7 @@ Abonnement d'un outpost : la section `subscriptions` de sa politique (`deploy/ou
 |---|---|---|
 | **SV2d** | Lecteur IT1 sur la même agrégation | IT1 |
 | **SV2g** | Essai de Kinesis et de SQS sur un vrai compte AWS : les émulateurs ne vérifient pas la signature | Un compte de test |
-| **SV2h** | Google Pub/Sub (D1591) | — |
+| **SV2h** | Essai de Pub/Sub sur un vrai projet Google : l'émulateur ne vérifie pas le jeton | Un projet de test |
 | **SV2i** | Azure Service Bus (D1591), et essai d'Azure Event Hubs avec la cible `kafka` | — |
 | **SV2j** | Apache Pulsar (D1591) | — |
 | **SV4** | Normale apprise : entraînement par entité, saisonnalité hebdomadaire | NB2 |

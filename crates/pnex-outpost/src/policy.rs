@@ -88,6 +88,7 @@ pub enum Target {
     Mqtt(Mqtt),
     Kinesis(Aws),
     Sqs(Aws),
+    PubSub(PubSub),
 }
 
 impl Target {
@@ -101,7 +102,13 @@ impl Target {
                 | Self::Mqtt(_)
                 | Self::Kinesis(_)
                 | Self::Sqs(_)
+                | Self::PubSub(_)
         )
+    }
+
+    /// Whether following it always takes its events away.
+    fn is_emptied(&self) -> bool {
+        matches!(self, Self::Sqs(_) | Self::PubSub(_))
     }
 
     /// The word of the policy.
@@ -121,6 +128,7 @@ impl Target {
             Self::Mqtt(_) => "mqtt",
             Self::Kinesis(_) => "kinesis",
             Self::Sqs(_) => "sqs",
+            Self::PubSub(_) => "pubsub",
         }
     }
 }
@@ -159,6 +167,12 @@ pub struct Nats {
     pub tls: Tls,
     #[serde(default)]
     pub ca_file: Option<PathBuf>,
+}
+
+/// It goes into the path of an API.
+fn is_cloud_name(name: &str) -> bool {
+    let plain = |c: char| c.is_ascii_alphanumeric() || "-_.~+%:".contains(c);
+    !name.is_empty() && !name.starts_with('.') && name.chars().all(plain)
 }
 
 fn vhost() -> String {
@@ -213,6 +227,21 @@ pub struct Aws {
     pub tls: Tls,
     #[serde(default)]
     pub ca_file: Option<PathBuf>,
+}
+
+/// Google Pub/Sub. The account needs the role `roles/pubsub.subscriber` on the subscription.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PubSub {
+    pub project: String,
+    /// The JSON key of the service account.
+    pub key_file: PathBuf,
+    /// Another address than the public one. `https://`, unless `tls: disable`: then no
+    /// token leaves, as an emulator wants.
+    #[serde(default)]
+    pub endpoint: Option<String>,
+    #[serde(default)]
+    pub tls: Tls,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
@@ -664,6 +693,8 @@ pub enum From {
 /// A queue waits 30 minutes for the answer to an event, by default, then takes it back. An
 /// event may wait here for its step and the one before.
 const QUEUE_STEP_MAX: u32 = 600;
+/// Pub/Sub waits 10 minutes at most for the answer to an event.
+const PUBSUB_STEP_MAX: u32 = 295;
 
 fn grace_secs() -> u32 {
     5
@@ -679,7 +710,7 @@ struct SubscriptionDoc {
     /// Of a NATS stream: the subjects read, all when absent.
     #[serde(default)]
     subject: Option<String>,
-    /// Of a RabbitMQ or a SQS: `topic` is a queue made for this outpost, which empties it.
+    /// `topic` is a queue, or a subscription of Pub/Sub, made for this outpost: it empties it.
     #[serde(default)]
     queue: bool,
     #[serde(default)]
@@ -827,6 +858,15 @@ impl Policy {
                         bad.push(format!("targets.{name}: endpoint: https:// expected"));
                     }
                 }
+                Target::PubSub(p) => {
+                    let secure = |e: &String| p.tls == Tls::Disable || e.starts_with("https://");
+                    if !p.endpoint.as_ref().is_none_or(secure) {
+                        bad.push(format!("targets.{name}: endpoint: https:// expected"));
+                    }
+                    if !is_cloud_name(&p.project) {
+                        bad.push(format!("targets.{name}: project: invalid name"));
+                    }
+                }
                 Target::Mqtt(m) => {
                     let port = |s: &String| crate::address(s).is_some();
                     if m.servers.is_empty() || !m.servers.iter().all(port) {
@@ -952,17 +992,18 @@ impl Policy {
                     if s.subject.is_some() && !matches!(t, Target::Nats(_)) {
                         bad.push(format!("{at}: subject: for a nats target only"));
                     }
-                    if s.queue && !matches!(t, Target::RabbitMq(_) | Target::Sqs(_)) {
-                        bad.push(format!("{at}: queue: for a rabbitmq or sqs target only"));
+                    if s.queue && !t.is_emptied() && !matches!(t, Target::RabbitMq(_)) {
+                        bad.push(format!("{at}: queue: for a target that is a queue only"));
                     }
-                    if matches!(t, Target::Sqs(_)) {
-                        if !s.queue {
-                            bad.push(format!("{at}: queue: true expected, the queue is emptied"));
-                        }
-                        // It gives no more of a group whose events wait for their step.
-                        if s.topic.ends_with(".fifo") {
-                            bad.push(format!("{at}: topic: a FIFO queue cannot be followed"));
-                        }
+                    if t.is_emptied() && !s.queue {
+                        bad.push(format!("{at}: queue: true expected, the queue is emptied"));
+                    }
+                    // It gives no more of a group whose events wait for their step.
+                    if matches!(t, Target::Sqs(_)) && s.topic.ends_with(".fifo") {
+                        bad.push(format!("{at}: topic: a FIFO queue cannot be followed"));
+                    }
+                    if matches!(t, Target::PubSub(_)) && !is_cloud_name(&s.topic) {
+                        bad.push(format!("{at}: topic: the name of a subscription expected"));
                     }
                 }
                 Some(_) => bad.push(format!("{at}: target: a kind that streams expected")),
@@ -978,6 +1019,10 @@ impl Policy {
                     continue;
                 }
             };
+            let longest = match doc.targets.get(&s.target) {
+                Some(Target::PubSub(_)) => PUBSUB_STEP_MAX,
+                _ => QUEUE_STEP_MAX,
+            };
             let sub = Subscription {
                 name: s.name,
                 target: s.target,
@@ -991,9 +1036,9 @@ impl Policy {
             };
             if let Some(v) = sub.spec.violation() {
                 bad.push(format!("{at}: {v}"));
-            } else if sub.queue && sub.spec.step_secs + sub.grace_secs.min(3600) > QUEUE_STEP_MAX {
+            } else if sub.queue && sub.spec.step_secs + sub.grace_secs.min(3600) > longest {
                 bad.push(format!(
-                    "{at}: step_secs and grace_secs up to {QUEUE_STEP_MAX} together with a queue"
+                    "{at}: step_secs and grace_secs up to {longest} together with a queue"
                 ));
             } else if !sub.announced().is_valid() {
                 bad.push(format!(
@@ -1159,7 +1204,7 @@ mod tests {
         assert!(refused("target: events", "target: gone").contains("unknown target"));
         assert!(
             refused("topic: auth-events", "topic: auth-events\n    queue: true")
-                .contains("for a rabbitmq or sqs target only")
+                .contains("for a target that is a queue only")
         );
         assert!(
             refused("topic: auth-events", "topic: auth-events\n    sql: x")
@@ -1194,6 +1239,27 @@ mod tests {
         assert!(said(fifo).contains("FIFO"));
         let clear = doc("kinesis", "topic: a", "    endpoint: http://k\n");
         assert!(said(clear).contains("https:// expected"));
+    }
+
+    #[test]
+    fn a_pubsub_stays_in_its_path() {
+        let doc = |project: &str, topic: &str, step: u32| {
+            let (head, rest) = EXAMPLE.split_once("  events:\n    kind: kafka\n").unwrap();
+            let (_, rest) = rest.split_once("  # The same with a NATS").unwrap();
+            let target = format!(
+                "  events:\n    kind: pubsub\n    project: {project}\n    key_file: /run/k\n"
+            );
+            let doc = format!("{head}{target}  # The same with a NATS{rest}");
+            let topic = format!("topic: {topic}\n    queue: true");
+            let doc = doc.replacen("topic: auth-events", &topic, 1);
+            let step = format!("step_secs: {step}\n");
+            Policy::parse(&doc.replacen("step_secs: 60\n", &step, 1))
+        };
+        doc("acme-1", "logins", 290).expect("valid");
+        let said = |d: Result<Policy, Vec<String>>| d.unwrap_err().join(" ");
+        assert!(said(doc("a/b", "logins", 60)).contains("invalid name"));
+        assert!(said(doc("acme", "../x", 60)).contains("name of a subscription"));
+        assert!(said(doc("acme", "logins", 291)).contains("up to 295"));
     }
 
     #[test]
