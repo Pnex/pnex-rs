@@ -285,7 +285,7 @@ impl Worker {
             rows: 0,
             bytes: 0,
             sha256: None,
-            result: Some(json!({ "program": p.sql, "columns": columns })),
+            result: Some(json!({ "arroyo_sql": p.sql, "columns": columns })),
         })
     }
 }

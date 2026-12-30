@@ -168,7 +168,7 @@ async fn program(
             return Err(PipelineError::Stream(code, Value::Null));
         }
     };
-    let text = out["program"].as_str().unwrap_or_default().to_string();
+    let text = out["arroyo_sql"].as_str().unwrap_or_default().to_string();
     Ok((tables, text, out["columns"].clone()))
 }
 
@@ -317,14 +317,14 @@ pub async fn start(
     .await?;
     tx.execute_raw(stmt(
         "INSERT INTO pipeline_streams AS s \
-           (pipeline_id, org_id, version, state, started_by, program, columns, sources, run_id) \
+           (pipeline_id, org_id, version, state, started_by, arroyo_sql, columns, sources, run_id) \
          VALUES ($1, $2, $3, 'starting', $4, $5, $6, $7, $8) \
          ON CONFLICT (pipeline_id) DO UPDATE SET version = $3, state = 'starting', \
            started_by = $4, columns = $6, sources = $7, run_id = $8, rows = 0, restarts = 0, \
            code = NULL, args = NULL, told = false, started_at = now(), \
-           epoch = s.epoch + (s.program <> $5)::int, \
-           checkpoint_at = CASE WHEN s.program = $5 THEN s.checkpoint_at END, \
-           read_to = CASE WHEN s.program = $5 THEN s.read_to ELSE '{}' END, program = $5",
+           epoch = s.epoch + (s.arroyo_sql <> $5)::int, \
+           checkpoint_at = CASE WHEN s.arroyo_sql = $5 THEN s.checkpoint_at END, \
+           read_to = CASE WHEN s.arroyo_sql = $5 THEN s.read_to ELSE '{}' END, arroyo_sql = $5",
         vec![
             id.into(),
             org.into(),

@@ -19,7 +19,7 @@ impl MigrationTrait for Migration {
                      CHECK (state IN ('starting', 'running', 'restarting', 'failed', 'stopped')),
                    -- Whose rights it reads and writes with.
                    started_by bigint NOT NULL,
-                   program text NOT NULL,
+                   arroyo_sql text NOT NULL,
                    -- [{name, type}] of the result.
                    columns jsonb NOT NULL,
                    -- Tables it follows.

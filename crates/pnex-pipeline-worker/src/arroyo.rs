@@ -126,7 +126,7 @@ impl Supervisor {
                  AND (worker IS NULL OR heartbeat_at < now() - make_interval(secs => $2)) \
                  AND {WHOLE} \
                ORDER BY started_at LIMIT 1 FOR UPDATE SKIP LOCKED) \
-             RETURNING pipeline_id, org_id, epoch, run_id, program"
+             RETURNING pipeline_id, org_id, epoch, run_id, arroyo_sql"
         );
         let row = sqlx::query(sqlx::AssertSqlSafe(sql))
             .bind(self.me)
@@ -139,7 +139,7 @@ impl Supervisor {
                 org: r.try_get("org_id")?,
                 epoch: r.try_get("epoch")?,
                 run: r.try_get("run_id")?,
-                program: r.try_get("program")?,
+                program: r.try_get("arroyo_sql")?,
             })
         })
         .transpose()
