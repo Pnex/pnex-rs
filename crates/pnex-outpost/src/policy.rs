@@ -84,6 +84,7 @@ pub enum Target {
     Tool(Tool),
     Kafka(Kafka),
     Nats(Nats),
+    RabbitMq(RabbitMq),
 }
 
 impl Target {
@@ -100,6 +101,7 @@ impl Target {
             Self::Tool(_) => "tool",
             Self::Kafka(_) => "kafka",
             Self::Nats(_) => "nats",
+            Self::RabbitMq(_) => "rabbitmq",
         }
     }
 }
@@ -134,6 +136,26 @@ pub struct Nats {
     pub username: Option<String>,
     #[serde(default)]
     pub password_file: Option<PathBuf>,
+    #[serde(default)]
+    pub tls: Tls,
+    #[serde(default)]
+    pub ca_file: Option<PathBuf>,
+}
+
+fn vhost() -> String {
+    "/".into()
+}
+
+/// A RabbitMQ the client runs. The account only needs to read the stream or the queue.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RabbitMq {
+    /// `host:port` of AMQP: 5671 with TLS, 5672 without. The first that answers serves.
+    pub servers: Vec<String>,
+    #[serde(default = "vhost")]
+    pub vhost: String,
+    pub username: String,
+    pub password_file: PathBuf,
     #[serde(default)]
     pub tls: Tls,
     #[serde(default)]
@@ -586,6 +608,10 @@ pub enum From {
     Beginning,
 }
 
+/// A queue waits 30 minutes for the answer to an event, by default, then takes it back. An
+/// event may wait here for its step and the one before.
+const QUEUE_STEP_MAX: u32 = 600;
+
 fn grace_secs() -> u32 {
     5
 }
@@ -594,11 +620,14 @@ fn grace_secs() -> u32 {
 struct SubscriptionDoc {
     name: String,
     target: String,
-    /// The topic of a Kafka, the stream of a NATS.
+    /// The topic of a Kafka, the stream of a NATS, the stream or the queue of a RabbitMQ.
     topic: String,
     /// Of a NATS stream: the subjects read, all when absent.
     #[serde(default)]
     subject: Option<String>,
+    /// Of a RabbitMQ: `topic` is a queue made for this outpost, which empties it.
+    #[serde(default)]
+    queue: bool,
     #[serde(default)]
     from: From,
     #[serde(default = "grace_secs")]
@@ -619,6 +648,7 @@ pub struct Subscription {
     pub target: String,
     pub topic: String,
     pub subject: Option<String>,
+    pub queue: bool,
     pub from: From,
     /// Left to the events that arrive out of order, once a step is over.
     pub grace_secs: u32,
@@ -731,6 +761,12 @@ impl Policy {
                         ));
                     }
                 }
+                Target::RabbitMq(r) => {
+                    let port = |s: &String| crate::rabbitmq::address(s).is_some();
+                    if r.servers.is_empty() || !r.servers.iter().all(port) {
+                        bad.push(format!("targets.{name}: servers: a list of host:port"));
+                    }
+                }
                 Target::Nats(n) => {
                     if n.servers.is_empty() {
                         bad.push(format!("targets.{name}: servers: a list of host:port"));
@@ -838,11 +874,15 @@ impl Policy {
                 bad.push(format!("{at}: declared twice"));
             }
             match doc.targets.get(&s.target) {
-                Some(Target::Kafka(_)) if s.subject.is_some() => {
-                    bad.push(format!("{at}: subject: for a nats target only"));
+                Some(t @ (Target::Kafka(_) | Target::Nats(_) | Target::RabbitMq(_))) => {
+                    if s.subject.is_some() && !matches!(t, Target::Nats(_)) {
+                        bad.push(format!("{at}: subject: for a nats target only"));
+                    }
+                    if s.queue && !matches!(t, Target::RabbitMq(_)) {
+                        bad.push(format!("{at}: queue: for a rabbitmq target only"));
+                    }
                 }
-                Some(Target::Kafka(_) | Target::Nats(_)) => {}
-                Some(_) => bad.push(format!("{at}: target: a kafka or a nats expected")),
+                Some(_) => bad.push(format!("{at}: target: a kafka, nats or rabbitmq expected")),
                 None => bad.push(format!("{at}: unknown target {}", s.target)),
             }
             if s.grace_secs > 3600 {
@@ -860,6 +900,7 @@ impl Policy {
                 target: s.target,
                 topic: s.topic,
                 subject: s.subject,
+                queue: s.queue,
                 from: s.from,
                 grace_secs: s.grace_secs,
                 detections: s.detections,
@@ -867,6 +908,10 @@ impl Policy {
             };
             if let Some(v) = sub.spec.violation() {
                 bad.push(format!("{at}: {v}"));
+            } else if sub.queue && sub.spec.step_secs + sub.grace_secs.min(3600) > QUEUE_STEP_MAX {
+                bad.push(format!(
+                    "{at}: step_secs and grace_secs up to {QUEUE_STEP_MAX} together with a queue"
+                ));
             } else if !sub.announced().is_valid() {
                 bad.push(format!(
                     "{at}: name, column names (a-z, 0-9, _) or more than {} series",
@@ -1022,13 +1067,19 @@ mod tests {
         for word in ["user.name", "auth-events", "kafka", "9093"] {
             assert!(!said.contains(word), "{word}");
         }
-        assert!(refused("target: events", "target: api").contains("a kafka or a nats expected"));
+        assert!(
+            refused("target: events", "target: api").contains("a kafka, nats or rabbitmq expected")
+        );
         assert!(refused(
             "topic: auth-events",
             "topic: auth-events\n    subject: auth.>"
         )
         .contains("for a nats target only"));
         assert!(refused("target: events", "target: gone").contains("unknown target"));
+        assert!(
+            refused("topic: auth-events", "topic: auth-events\n    queue: true")
+                .contains("for a rabbitmq target only")
+        );
         assert!(
             refused("topic: auth-events", "topic: auth-events\n    sql: x")
                 .contains("unknown field `sql`")
@@ -1040,6 +1091,30 @@ mod tests {
                 .contains("measures.field")
         );
         assert!(refused("    username: pnex_stream\n", "").contains("go together"));
+    }
+
+    #[test]
+    fn a_queue_is_said_and_its_steps_are_short() {
+        let rabbit = |server: &str, topic: &str, step: u32| {
+            let (head, rest) = EXAMPLE.split_once("  events:\n    kind: kafka\n").unwrap();
+            let (_, rest) = rest.split_once("  # The same with a NATS").unwrap();
+            let target = format!(
+                "  events:\n    kind: rabbitmq\n    servers: [{server}]\n    username: u\n    \
+                 password_file: /run/secrets/r\n"
+            );
+            let doc = format!("{head}{target}  # The same with a NATS{rest}");
+            let doc = doc.replacen("topic: auth-events", topic, 1);
+            let step = format!("step_secs: {step}\n");
+            Policy::parse(&doc.replacen("step_secs: 60\n", &step, 1))
+        };
+        let good = "rabbitmq-0:5671";
+        let p = rabbit(good, "topic: auth-events", 600).expect("a stream");
+        assert!(!p.subscriptions[0].queue);
+        let p = rabbit(good, "topic: q\n    queue: true", 595).expect("a queue");
+        assert!(p.subscriptions[0].queue);
+        assert!(rabbit("rabbitmq-0", "topic: q", 60).unwrap_err()[0].contains("host:port"));
+        let slow = rabbit(good, "topic: q\n    queue: true", 596).unwrap_err();
+        assert!(slow[0].contains("up to 600"), "{slow:?}");
     }
 
     #[test]

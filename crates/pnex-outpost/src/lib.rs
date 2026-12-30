@@ -5,6 +5,7 @@
 pub mod api;
 pub mod audit;
 pub mod engine;
+mod feed;
 pub mod files;
 pub mod http;
 pub mod identity;
@@ -13,6 +14,7 @@ pub mod nats;
 pub mod net;
 pub mod policy;
 pub mod probe;
+pub mod rabbitmq;
 pub mod redis;
 pub mod s3;
 pub mod sql;

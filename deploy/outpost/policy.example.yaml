@@ -98,6 +98,15 @@ targets:
   #   username: pnex_stream
   #   password_file: /run/secrets/nats-reader/password
   #   ca_file: /etc/pnex-outpost/nats-ca.pem
+  # The same with a RabbitMQ. The account needs the `read` permission on the stream or the
+  # queue, nothing else.
+  # events-rabbitmq:
+  #   kind: rabbitmq
+  #   servers: [rabbitmq-0.rabbitmq.svc:5671]
+  #   vhost: /
+  #   username: pnex_stream
+  #   password_file: /run/secrets/rabbitmq-reader/password
+  #   ca_file: /etc/pnex-outpost/rabbitmq-ca.pem
 # Streams read here and added up by entity and time step: no event leaves, only these
 # columns do, and only once someone chose in PneX the Table that receives them.
 subscriptions:
@@ -106,6 +115,11 @@ subscriptions:
     topic: auth-events
     # With a `nats` target, `topic` is the stream and `subject` may name a part of it:
     # subject: auth.>
+    # With a `rabbitmq` target, `topic` is a stream. Without a stream, bind a queue made for
+    # this outpost to your exchange and say `queue: true`: the outpost EMPTIES that queue, so
+    # never name the queue of an application. Limit its length: it grows while the outpost is
+    # stopped.
+    # queue: true
     # `beginning` reads what the source still keeps, the first time.
     from: now
     time: "@timestamp"

@@ -55,7 +55,8 @@ They are listed in the **Outposts** page (menu Sources), one per environment, wi
 - **Refused**: the policy does not allow this read, or its hourly limit is reached. **Expired**: no outpost took it within five minutes. **Lost**: the outpost took it and never answered.
 
 ## Following a stream
-- Its policy may also follow a Kafka topic or a NATS JetStream stream of the organization: sign-ins, network logs, any JSON events. The outpost adds them up where they are, by entity (an account, a machine) and by time step, and sends only the finished counts. No event leaves.
+- Its policy may also follow a Kafka topic, a NATS JetStream stream, or a RabbitMQ stream or queue of the organization: sign-ins, network logs, any JSON events. The outpost adds them up where they are, by entity (an account, a machine) and by time step, and sends only the finished counts. No event leaves.
+- With a RabbitMQ queue (`queue: true` in the policy), the outpost empties the queue it reads: it must be a queue made for it, bound to the exchange, never the queue of an application. The outpost refuses a queue that another program already reads.
 - The page of the outpost lists them under **Subscriptions**. Someone with `outposts:manage` and `datasets:write` chooses the **Table** that receives each one. Until then the outpost waits; the source keeps the events as long as its own settings say.
 - The Table has one row per entity and step: `at` (start of the step), `series`, the names, the measures. The metrics receive the same values under `<subscription>_<measure>`, where `series` replaces the names: look it up in the Table to know who it is.
 - An organization follows 10,000 series at most (entities × measures, over its subscriptions with a Table).

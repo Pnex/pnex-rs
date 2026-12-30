@@ -548,6 +548,7 @@ mod tests {
             target: "events".into(),
             topic: "auth".into(),
             subject: None,
+            queue: false,
             from,
             grace_secs: 0,
             detections: true,

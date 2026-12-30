@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | SV1 (D1394), SV3 (D1395) et le crate d'agrégation `pnex-aggregate` (D1392) codés le 2026-12-19. SV0 est mesuré : la cible est tenue. SV2a (Kafka, l'outpost, la Table et les métriques) est codé le même jour. SV1 couvre les séries et les appareils. SV1b (pipeline bloqué), SV2b (`table_consumer`) et SV2c (webhook, JetStream) sont codés le 2026-12-20. Le reste est proposé. Shan a tranché toutes les questions sauf Q-SV2 le même jour. |
+| **Statut** | SV1 (D1394), SV3 (D1395) et le crate d'agrégation `pnex-aggregate` (D1392) codés le 2026-12-19. SV0 est mesuré : la cible est tenue. SV2a (Kafka, l'outpost, la Table et les métriques) est codé le même jour. SV1 couvre les séries et les appareils. SV1b (pipeline bloqué), SV2b (`table_consumer`) et SV2c (webhook, JetStream) sont codés le 2026-12-20. SV2e (RabbitMQ, D1591) est codé le 2026-12-30. Le reste est proposé. Shan a tranché toutes les questions sauf Q-SV2 le même jour. |
 | **Numérotation** | D1391–D1401, lots SV0–SV6, questions Q-SV1–Q-SV9. |
 | **Repose sur** | `it-operations.md` (D1001, D1002, D1012, D1018), `flow-engine.md` (§3.12, D1294), `runtime.md` (D1128), `connectors.md` (D795), `pipeline-observation.md` (D1078), `notebooks.md` (NB2), `vision.md` §3.10, `cases.md` (K30), `analysis.md` (D829, D830) |
 
@@ -16,7 +16,9 @@ Le même mécanisme sert à la sécurité d'un cloud, aux pompes d'un industriel
 
 | Terme | Définition |
 |---|---|
-| **Broker** | Serveur de messages du client : Kafka ou NATS JetStream. |
+| **Broker** | Serveur de messages du client : Kafka, NATS JetStream ou RabbitMQ. |
+| **Stream RabbitMQ** | Journal que RabbitMQ garde. Une lecture n'y retire rien. |
+| **File RabbitMQ** | Liste d'événements en attente. Un événement confirmé quitte la file. |
 | **Abonnement** | Lecture continue d'un sujet d'un broker. PNeX valide sa position seulement après l'écriture du résultat. |
 | **Série d'entité** | Compte ou somme par entité et par pas de temps. Exemple : échecs de connexion par compte et par minute. |
 | **Court terme** | Nœud `anomaly` sur la fenêtre récente de la série. Il voit les ruptures brutales. |
@@ -60,7 +62,7 @@ Les SIEM et les stores de logs n'offrent pas d'abonnement avec reprise. PNeX acc
 
 | Mode | Sources | Dans PNeX |
 |---|---|---|
-| **Broker en amont** | Kafka ou JetStream, placé par le client avant son SIEM | Outpost, cible `kafka` (SV2a) ou `nats` (SV2c) de sa politique |
+| **Broker en amont** | Kafka, JetStream ou RabbitMQ, placé par le client avant son SIEM | Outpost, cible `kafka` (SV2a), `nats` (SV2c) ou `rabbitmq` (SV2e) de sa politique |
 | **Envoi par la source** | SIEM ou store de logs qui sait envoyer ses événements ou ses alertes par HTTP | Connecteur `webhook` et sa boîte `connector_inbox` (D795), ou agrégation à la réception (D1393) |
 | **Lecture avec curseur** | SIEM ou store de logs interrogeable par une API, historique | Proposé : D1002, lot IT1 d'`it-operations.md` |
 
@@ -115,6 +117,30 @@ sequenceDiagram
 - **Flux inactif** : un pas se ferme sans événement plus récent, si l'outpost a lu le dernier événement du flux. Une coupure du réseau ne ferme donc aucun pas.
 - **Compte** : un nom et un mot de passe, sous TLS. Les fichiers `.creds` attendent une version de `nkeys` sans RUSTSEC-2026-0620.
 - **Événement reçu avant sa date** : au-delà de la marge, une reprise ne le relit pas.
+
+**RabbitMQ (SV2e, D1591).** Un abonnement lit un stream ou une file. Un stream se relit par date, comme JetStream. Une file donne chaque événement une seule fois : l'outpost confirme donc un événement après l'écriture de son pas.
+
+```mermaid
+sequenceDiagram
+  participant E as Exchange du client
+  participant F as File dédiée
+  participant O as Outpost
+  participant P as PNeX
+  E->>F: copie des événements
+  F->>O: événements, non confirmés
+  O->>P: un pas fini
+  P-->>O: gardé
+  O->>F: confirme les événements du pas
+  Note over F,O: une coupure rend les événements non confirmés
+```
+
+- **File dédiée** : le client crée une file pour l'outpost et la lie à son exchange. La politique la déclare avec `queue: true`.
+- **Danger :** ne déclarez jamais la file d'une application. L'outpost retire les événements qu'il lit, donc l'application les perd.
+- **Deux contrôles** : l'outpost refuse une file que la politique déclare comme un stream. Il refuse aussi une file qu'un autre programme lit déjà.
+- **Attention :** la file grossit chez le client quand l'outpost est arrêté. Le client doit fixer sa taille maximale.
+- **Attention :** une file `quorum` retire un événement après 20 livraisons, par défaut depuis RabbitMQ 4.0. Le client doit surveiller les coupures répétées.
+- **Limites d'une file** : `step_secs` et `grace_secs` font 600 secondes au plus ensemble, car RabbitMQ reprend un événement non confirmé après 30 minutes. Les pas ouverts contiennent 1 million d'événements au plus. Au-delà, l'abonnement échoue avec sa raison, et le client doit choisir un stream.
+- **Super stream** : l'outpost ne le lit pas en une fois. Chaque partition demande son abonnement.
 
 **Webhook d'événements (SV2c).** Une personne choisit, dans le formulaire du connecteur `webhook`, d'additionner les événements. Sans ce choix, la boîte `connector_inbox` garde les appels (D795).
 
@@ -183,7 +209,7 @@ flowchart LR
 | Échec de pipeline | Échec et blocage notifiés (`notified_at`, `pipeline_stalls`) | — |
 | Entraînement | Carnets (NB1), registre `ml_models` | `ml.train` (NB2, bloqué par Q-NB9 et Q-NB10) |
 | Enquête | Dossiers, détecteurs, propositions `case_event`, aussi depuis une série (D1399) | — |
-| Abonnement | Outpost sur Kafka ou JetStream, webhook (boîte ou agrégation) | Lecteur avec curseur (IT1) |
+| Abonnement | Outpost sur Kafka, JetStream ou RabbitMQ, webhook (boîte ou agrégation) | Lecteur avec curseur (IT1) |
 | Durabilité | Livraison au moins une fois (D1294) | — |
 
 ## 4. Exigences
@@ -200,7 +226,7 @@ flowchart LR
 
 ## 5. Décisions
 
-Toutes datent du 2026-12-19. D1391 à D1395 et D1399 sont codées. Shan a fixé le contenu de D1392, D1393, D1395 et D1399. Les autres sont proposées.
+Sauf D1591, toutes datent du 2026-12-19. D1391 à D1395 et D1399 sont codées. Shan a fixé le contenu de D1392, D1393, D1395 et D1399. Les autres sont proposées.
 
 - **D1391** — PNeX s'abonne, il ne collecte pas. La collecte et le stockage des logs restent chez le client.
 - **D1392** — L'outpost porte l'abonnement, agrège chez le client et valide la position après l'écriture (D1018). L'agrégation est un crate Rust, sans Arroyo. Le client Kafka est `rdkafka`, le client NATS est `async-nats`. Une personne choisit la Table de chaque abonnement. Un flow reçoit les lignes par `table_consumer` (D1241). Choix de Shan.
@@ -212,6 +238,7 @@ Toutes datent du 2026-12-19. D1391 à D1395 et D1399 sont codées. Shan a fixé 
 - **D1398** — L'entraînement exclut les incidents connus.
 - **D1399** — Une détection donne une proposition `case_event`, jamais une action directe. Elle va dans chaque dossier ouvert qui contient l'objet. Sans un tel dossier, elle propose un nouveau dossier. Un épisode donne une seule proposition, et un rejet vaut pour cet épisode seulement (choix de Shan, 2026-12-20).
 - **D1400** — PNeX garde les décisions humaines sur les propositions, pour le réglage et le réentraînement.
+- **D1591** (2026-12-30) — PNeX couvre toutes les sources en flux courantes, chacune comme une cible de l'outpost (demande de Shan). RabbitMQ est la première, par `lapin`, avec ses streams et ses files. Une seule boucle (`feed.rs`) sert à toutes les sources, sauf Kafka.
 - **D1401** — Les règles Sigma se compilent en SQL. Remplacée par D1453 (`detection-rules.md`) : elles s'appliquent au passage des événements.
 
 **Hors périmètre** (D1012) : SIEM complet, stockage de logs bruts, nœuds socket dans les flows, remédiation autonome, scan réseau actif, sondes eBPF.
@@ -234,7 +261,7 @@ Abonnement d'un outpost : la section `subscriptions` de sa politique (`deploy/ou
 | `POST /api/v1/outpost/actions/claim`, `subscriptions` | L'outpost annonce ses abonnements |
 | `PATCH /api/v1/outposts/{id}`, `tables` | Une personne choisit la Table. La lecture de l'outpost rend le même champ `tables`. Droits `outposts:manage` et `datasets:write` |
 | `POST /api/v1/outpost/series` | L'outpost donne un pas fini |
-| `POST /api/v1/outpost/series/start` | L'outpost demande où reprendre un flux JetStream |
+| `POST /api/v1/outpost/series/start` | L'outpost demande où reprendre un flux JetStream ou RabbitMQ |
 | `POST` et `PUT /api/v1/connectors`, `webhook.series` | Une personne décrit les séries d'un webhook. Droits `connectors:write` et `datasets:write` |
 | `POST /api/v1/hooks/{id}` | La source envoie ses événements |
 | Table | `at`, `series`, une colonne par nom, une colonne par mesure |
@@ -246,6 +273,11 @@ Abonnement d'un outpost : la section `subscriptions` de sa politique (`deploy/ou
 | Lot | Contenu | Dépend de |
 |---|---|---|
 | **SV2d** | Lecteur IT1 sur la même agrégation | IT1 |
+| **SV2f** | MQTT (D1591). Un broker MQTT limite les événements non confirmés, souvent à 20. L'outpost ne peut donc pas attendre la fin du pas pour confirmer | — |
+| **SV2g** | Amazon Kinesis et SQS (D1591) | — |
+| **SV2h** | Google Pub/Sub (D1591) | — |
+| **SV2i** | Azure Service Bus (D1591), et essai d'Azure Event Hubs avec la cible `kafka` | — |
+| **SV2j** | Apache Pulsar (D1591) | — |
 | **SV4** | Normale apprise : entraînement par entité, saisonnalité hebdomadaire | NB2 |
 | **SV5b** | Score combiné des deux horizons, seuils réglés par les décisions humaines | SV4 |
 

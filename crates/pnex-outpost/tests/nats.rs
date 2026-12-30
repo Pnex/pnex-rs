@@ -1,66 +1,16 @@
 //! A JetStream followed, cut and followed again: no step is missing, none differs.
 //! `PNEX_TEST_NATS=127.0.0.1:4222 cargo test -p pnex-outpost --test nats -- --ignored`
 
-use std::collections::BTreeMap;
+mod support;
+
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use async_nats::jetstream::{self, stream::Config};
-use pnex_core::outposts::{OutpostRules, OutpostSeries};
 use pnex_outpost::nats::follow;
 use pnex_outpost::policy::{From, Nats, Subscription, Tls};
-use pnex_outpost::subscribe::Outside;
 use serde_json::json;
-
-const STEP: i64 = 2;
-
-#[derive(Default)]
-struct Server {
-    rows: Mutex<BTreeMap<(i64, String), f64>>,
-    until: Mutex<Option<i64>>,
-    /// Steps taken before the line is cut.
-    room: Mutex<usize>,
-    lost: AtomicBool,
-}
-
-impl Outside for Server {
-    fn keep(&self, step: OutpostSeries) -> bool {
-        let mut room = self.room.lock().unwrap();
-        if *room == 0 {
-            return false;
-        }
-        *room -= 1;
-        let mut until = self.until.lock().unwrap();
-        // As the server does: a step already kept changes nothing.
-        if until.is_none_or(|u| step.at >= u) {
-            *until = Some(step.at + STEP);
-            for r in step.rows {
-                let key = (step.at, r.entity[0].clone());
-                self.rows.lock().unwrap().insert(key, r.values[0].unwrap());
-            }
-        }
-        true
-    }
-    fn lost(&self, _: Option<i64>) {
-        self.lost.store(true, Ordering::Relaxed);
-    }
-    fn started(&self, first: Option<i64>) -> Result<Option<i64>, String> {
-        let mut until = self.until.lock().unwrap();
-        *until = until.or(first);
-        Ok(*until)
-    }
-    fn rules(&self, _: Option<&str>, _: Option<i64>) -> Result<Option<OutpostRules>, String> {
-        unreachable!("the policy lets no rule run")
-    }
-    fn watching(&self, _: usize, _: Vec<String>) {}
-}
-
-impl Server {
-    fn total(&self) -> f64 {
-        self.rows.lock().unwrap().values().sum()
-    }
-}
+use support::{Server, STEP};
 
 #[test]
 #[ignore = "needs a NATS server with JetStream"]
@@ -103,6 +53,7 @@ fn a_stream_cut_and_followed_again_loses_and_doubles_nothing() {
         target: "events".into(),
         topic: name.clone(),
         subject: Some(format!("{name}.auth")),
+        queue: false,
         from: From::Beginning,
         grace_secs: 0,
         detections: false,

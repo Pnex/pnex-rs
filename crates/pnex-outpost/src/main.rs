@@ -15,7 +15,8 @@ use pnex_outpost::audit::Audit;
 use pnex_outpost::engine::Engine;
 use pnex_outpost::identity;
 use pnex_outpost::nats;
-use pnex_outpost::policy::{Kafka, Nats, Policy, Server, Target};
+use pnex_outpost::policy::{Kafka, Nats, Policy, RabbitMq, Server, Target};
+use pnex_outpost::rabbitmq;
 use pnex_outpost::subscribe::{self, Outside};
 use rcgen::KeyPair;
 use serde_json::json;
@@ -112,6 +113,7 @@ type Shared = Arc<RwLock<Arc<Api>>>;
 enum Source {
     Kafka(Kafka),
     Nats(Nats),
+    RabbitMq(RabbitMq),
 }
 
 struct Line {
@@ -202,6 +204,7 @@ fn follow(
         let source = match policy.targets.get(&s.target) {
             Some(Target::Kafka(k)) => Source::Kafka(k.clone()),
             Some(Target::Nats(n)) => Source::Nats(n.clone()),
+            Some(Target::RabbitMq(r)) => Source::RabbitMq(r.clone()),
             _ => unreachable!("checked with the policy"),
         };
         let sub = s.clone();
@@ -219,6 +222,7 @@ fn follow(
                 let done = match &source {
                     Source::Kafka(k) => subscribe::follow(&sub, k, &group, &line, &never),
                     Source::Nats(n) => nats::follow(&sub, n, &line, &never, &line.runtime),
+                    Source::RabbitMq(r) => rabbitmq::follow(&sub, r, &line, &never, &line.runtime),
                 };
                 if let Err(e) = done {
                     let why = json!({ "subscription": sub.name, "reason": e });

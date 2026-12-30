@@ -23,6 +23,8 @@ rdkafka = { version = "0.40", default-features = false, features = ["cmake-build
 # JetStream, with the crypto provider of the project (D1106). Apache-2.0. Without `nkeys`,
 # so without `.creds` files: it brings a curve25519-dalek under RUSTSEC-2026-0620.
 async-nats = { version = "0.53", default-features = false, features = ["jetstream", "nuid", "aws-lc-rs", "server_2_10"] }
+# RabbitMQ, its streams and its queues, over AMQP 0-9-1. MIT.
+lapin = { version = "4.13", default-features = false, features = ["tokio", "rustls", "rustls--aws_lc_rs", "rustls-native-certs"] }
 time = { version = "0.3", default-features = false }
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -60,3 +62,4 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 
 [dev-dependencies]
 tokio = { version = "1.45", features = ["net", "io-util"] }
+tempfile = "3"
