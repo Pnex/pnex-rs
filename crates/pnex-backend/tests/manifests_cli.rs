@@ -399,3 +399,59 @@ async fn files_are_applied_compared_and_deleted() {
     assert_eq!(out.matches(": not there").count(), 11, "{out}");
     std::fs::remove_dir_all(&home).unwrap();
 }
+
+/// `pnex kit install` of a folder is recorded (D1599): the next install keeps the params
+/// of the last one, and stops before it writes over a change of the organisation.
+#[tokio::test(flavor = "multi_thread")]
+#[serial]
+#[ignore = "needs the pnex binary: set PNEX_CLI"]
+async fn a_kit_from_a_folder_stops_before_a_change_of_the_org() {
+    let (cli, org) = start().await;
+    let dir = cli.home.join("pump-watch");
+    write(
+        &dir,
+        "kit.yaml",
+        "apiVersion: pnex.io/v1\nkind: Kit\nmetadata: { name: pump-watch }\nspec:\n  version: 1.0.0\n  pnex: '*'\n  params: [{ name: pump }, { name: minutes, default: 10 }]\n",
+    );
+    write(
+        &dir,
+        "objects/rule.yaml",
+        "apiVersion: pnex.io/v1\nkind: Rule\nmetadata: { name: Pump silent }\nspec:\n  condition: { kind: silence, device_id: \"${param:pump}\", silent_minutes: \"${param:minutes}\" }\n",
+    );
+    let kit = dir.to_str().unwrap();
+
+    let (ok, out) = cli.run(org, &["kit", "install", kit]).await;
+    assert!(!ok && out.contains("pump"), "a required param: {out}");
+    let out = cli
+        .ok(
+            org,
+            &["kit", "install", kit, "--set", "pump=pump-7", "--yes"],
+        )
+        .await;
+    assert!(
+        out.contains("Rule Pump silent: create") && out.contains("recorded"),
+        "{out}"
+    );
+
+    // A person of the org raises the silence by hand, outside the kit.
+    let edit = cli.home.join("edit.yaml");
+    std::fs::write(&edit, "apiVersion: pnex.io/v1\nkind: Rule\nmetadata: { name: Pump silent }\nspec:\n  condition: { kind: silence, device_id: pump-7, silent_minutes: 30 }\n").unwrap();
+    cli.ok(org, &["apply", "-f", edit.to_str().unwrap(), "--yes"])
+        .await;
+
+    // A rule always needs --yes: it must not let the install write over the change.
+    let (ok, out) = cli.run(org, &["kit", "install", kit, "--yes"]).await;
+    assert!(!ok, "{out}");
+    assert!(
+        out.contains("silent_minutes: 30 -> 10") && out.contains("--overwrite"),
+        "{out}"
+    );
+    // The param of the last install is kept; the value of the org becomes a param.
+    let out = cli
+        .ok(
+            org,
+            &["kit", "install", kit, "--set", "minutes=30", "--yes"],
+        )
+        .await;
+    assert!(out.contains("Rule Pump silent: unchanged"), "{out}");
+}

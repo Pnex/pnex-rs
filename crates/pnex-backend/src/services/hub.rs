@@ -36,6 +36,8 @@ const FAILED_FRESH: Duration = Duration::from_secs(60);
 const FOLDER: &str = "kits/";
 /// The tap that is the hub of the platform, in every org.
 pub const HUB_TAP: &str = "hub";
+/// The tap of a kit installed from a folder: no org may name a tap so (D1599).
+pub const FOLDER_TAP: &str = "folder";
 /// Most taps of one org.
 pub const TAPS_MAX: usize = 10;
 
@@ -291,6 +293,7 @@ impl Tap {
 pub fn valid_tap_name(name: &str) -> bool {
     (1..=40).contains(&name.len())
         && name != HUB_TAP
+        && name != FOLDER_TAP
         && name
             .chars()
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
@@ -672,6 +675,22 @@ fn one(name: &str, files: Vec<(String, Vec<u8>)>) -> anyhow::Result<HubKit> {
         digest,
         sig,
     })
+}
+
+/// A kit sent as its files by `pnex kit install`, checked as a kit of a tap (D1599).
+pub fn folder(files: Vec<(String, Vec<u8>)>) -> anyhow::Result<HubKit> {
+    let total: u64 = files.iter().map(|(_, b)| b.len() as u64).sum();
+    anyhow::ensure!(
+        total <= FILES_MAX,
+        "the kit holds more than {} MiB",
+        FILES_MAX >> 20
+    );
+    let (_, head) = files
+        .iter()
+        .find(|(p, _)| p == kit::FILE)
+        .ok_or_else(|| anyhow::anyhow!("no {}", kit::FILE))?;
+    let name = kit::read(std::str::from_utf8(head)?)?.metadata.name;
+    one(&name, files)
 }
 
 /// For the tests of the routes: puts what a read of `url` would give in the cache,

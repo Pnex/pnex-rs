@@ -62,7 +62,7 @@ pub struct KitTap {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct KitTapInput {
-    /// Lowercase letters, digits and `-`; `hub` is taken.
+    /// Lowercase letters, digits and `-`; `hub` and `folder` are taken.
     pub name: String,
     /// HTTPS address of a Git repository that follows the structure of the hub.
     pub url: String,
@@ -129,7 +129,11 @@ pub struct KitSlot {
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 pub struct KitParam {
     pub name: String,
+    /// `null` when the param is required.
     pub default: Value,
+    /// No default: every install sets it (D1597).
+    #[serde(default)]
+    pub required: bool,
     pub description: Option<String>,
 }
 
@@ -265,6 +269,45 @@ pub struct KitInstallInput {
     /// Params set; the others keep their default.
     #[serde(default)]
     pub sets: std::collections::BTreeMap<String, Value>,
+}
+
+/// A kit sent as its files by `pnex kit install`, to try or to install (D1599).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct KitFolderInput {
+    /// `kit.yaml`, `README.md` and `objects/…`, each path relative to the folder of the kit.
+    pub files: Vec<KitFile>,
+    /// Each slot and the name of an object of the org; a slot not given keeps the
+    /// binding of the last install of the kit from a folder.
+    #[serde(default)]
+    pub binds: std::collections::BTreeMap<String, String>,
+    /// Params set; a param not given keeps the value of the last install, else its default.
+    #[serde(default)]
+    pub sets: std::collections::BTreeMap<String, Value>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct KitFile {
+    pub path: String,
+    pub text: String,
+}
+
+/// What installing a kit from a folder does in the org, before it is written (D1599).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
+pub struct KitFolderPlan {
+    pub kit: String,
+    pub version: String,
+    /// What the install records as its commit: the digest of the files.
+    pub digest: String,
+    /// The version of the last install from a folder, if any.
+    pub installed: Option<String>,
+    /// The bindings and params the install uses.
+    pub binds: std::collections::BTreeMap<String, String>,
+    pub sets: std::collections::BTreeMap<String, Value>,
+    /// `conflict`: the org changed the object since the last install wrote it.
+    pub objects: Vec<KitChange>,
 }
 
 /// One install of a kit, and what it wrote: the `origin` of those objects (D1518).

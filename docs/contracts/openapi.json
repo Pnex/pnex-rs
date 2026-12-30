@@ -17231,6 +17231,110 @@
         ],
         "description": "A kit with what installing it writes and reads (`GET /api/v1/kits/{name}`)."
       },
+      "KitFile": {
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "text"
+        ],
+        "type": "object"
+      },
+      "KitFolderInput": {
+        "description": "A kit sent as its files by `pnex kit install`, to try or to install (D1599).",
+        "properties": {
+          "binds": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Each slot and the name of an object of the org; a slot not given keeps the\nbinding of the last install of the kit from a folder.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "files": {
+            "description": "`kit.yaml`, `README.md` and `objects/…`, each path relative to the folder of the kit.",
+            "items": {
+              "$ref": "#/components/schemas/KitFile"
+            },
+            "type": "array"
+          },
+          "sets": {
+            "additionalProperties": {},
+            "description": "Params set; a param not given keeps the value of the last install, else its default.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "type": "object"
+      },
+      "KitFolderPlan": {
+        "description": "What installing a kit from a folder does in the org, before it is written (D1599).",
+        "properties": {
+          "binds": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The bindings and params the install uses.",
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "digest": {
+            "description": "What the install records as its commit: the digest of the files.",
+            "type": "string"
+          },
+          "installed": {
+            "description": "The version of the last install from a folder, if any.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kit": {
+            "type": "string"
+          },
+          "objects": {
+            "description": "`conflict`: the org changed the object since the last install wrote it.",
+            "items": {
+              "$ref": "#/components/schemas/KitChange"
+            },
+            "type": "array"
+          },
+          "sets": {
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kit",
+          "version",
+          "digest",
+          "binds",
+          "sets",
+          "objects"
+        ],
+        "type": "object"
+      },
       "KitInstall": {
         "description": "One install of a kit, and what it wrote: the `origin` of those objects (D1518).",
         "properties": {
@@ -17406,7 +17510,9 @@
       },
       "KitParam": {
         "properties": {
-          "default": {},
+          "default": {
+            "description": "`null` when the param is required."
+          },
           "description": {
             "type": [
               "string",
@@ -17415,6 +17521,10 @@
           },
           "name": {
             "type": "string"
+          },
+          "required": {
+            "description": "No default: every install sets it (D1597).",
+            "type": "boolean"
           }
         },
         "required": [
@@ -17601,7 +17711,7 @@
         "description": "A new tap (`POST /api/v1/kits/taps`).",
         "properties": {
           "name": {
-            "description": "Lowercase letters, digits and `-`; `hub` is taken.",
+            "description": "Lowercase letters, digits and `-`; `hub` and `folder` are taken.",
             "type": "string"
           },
           "public_key": {
@@ -88809,6 +88919,165 @@
         "x-pnex-as-of": "current_only"
       }
     },
+    "/api/v1/kits/folder/install": {
+      "post": {
+        "description": "Installs the kit sent as its files, as `POST /api/v1/kits/{name}/install` does for a kit of a tap, with the choices of its last install from a folder, overridden by the body. The install is recorded with the tap `folder` and the digest of the files as its commit, so that the next install from a folder shows what the org changed (D1599). Deploys no flow and acts on no device. A person only: an access key applies the manifests through `POST /api/v1/manifests/apply` instead, unrecorded. 422 `kit-folder-invalid`, `kit-pnex`, `kit-pack` or `kit-bind`; a route that refuses an object answers as it does. Permission: kits:install.",
+        "operationId": "kits_folder_install",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitFolderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitInstall"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied`, also for a machine · `access-denied` (`args.permission` = `kits:install`): the caller's role does not grant it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`kit-folder-invalid`, `kit-pnex`, `kit-pack` or `kit-bind`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Install a kit from a folder",
+        "tags": [
+          "kits"
+        ]
+      }
+    },
+    "/api/v1/kits/folder/query": {
+      "post": {
+        "description": "Checks the kit sent as its files, binds and sets it with the choices of its last install from a folder, overridden by the body, then compares each object with the org: created, updated or unchanged, and `conflict` when the org changed it since that install wrote it (D1599). Writes nothing. Read with the caller's rights. 422 `kit-folder-invalid` (the files are no valid kit) or `kit-bind`. Permission: kits:read.",
+        "operationId": "kits_folder_query",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitFolderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitFolderPlan"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`access-denied` · `access-denied` (`args.permission` = `kits:read`): the caller's role does not grant it"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "`kit-folder-invalid` or `kit-bind`"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read what installing a kit from a folder does",
+        "tags": [
+          "kits"
+        ],
+        "x-pnex-as-of": "current_only"
+      }
+    },
     "/api/v1/kits/installs": {
       "get": {
         "description": "Each install of a kit of the hub, newest first: kit, version, hub and commit, who and when, and the objects it wrote. Needs no hub: it reads only PNeX. Permission: kits:read.",
@@ -88889,7 +89158,7 @@
     },
     "/api/v1/kits/share": {
       "post": {
-        "description": "Reads each object as `pnex get` does, with the rights of the person, then returns the folder of a kit as a ZIP: `<name>/kit.yaml` with its slots and needs, and `<name>/objects/`. An object the kit does not hold becomes a slot; a secret is named, never given. Writes nothing and opens no merge request: the person copies the folder into a clone of a tap. A person only: an access key or an agent is refused. 400 `name` `field-invalid`, `objects` `required` or `max_items:100`, `objects` `field-invalid` for an unknown kind; 404 `manifest-none` for an object the person cannot read. Permission: kits:share.",
+        "description": "Reads each object as `pnex get` does, with the rights of the person, then returns the folder of a kit as a ZIP: `<name>/kit.yaml` with its slots and needs, `<name>/objects/`, and `<name>/README.md`. An object the kit does not hold becomes a slot, named by its kind; a secret is named, never given. The README lists the text values of `*_id` fields left as they were, for the person to make params (D1598). Writes nothing and opens no merge request: the person copies the folder into a clone of a tap. A person only: an access key or an agent is refused. 400 `name` `field-invalid`, `objects` `required` or `max_items:100`, `objects` `field-invalid` for an unknown kind; 404 `manifest-none` for an object the person cannot read. Permission: kits:share.",
         "operationId": "kits_share",
         "parameters": [
           {

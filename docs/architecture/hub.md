@@ -83,13 +83,13 @@ La page « Kits » n'est pas codée (§7).
 
 `pnex kit export <dossier> --name <kit> <Kind>/<nom>…` lit chaque objet comme `pnex get`, avec les droits de la personne. Ensuite :
 
-- Un champ de `REFS` qui nomme un objet hors du kit devient un slot, avec le `kind` de ce champ.
+- Un champ de `REFS` qui nomme un objet hors du kit devient un slot, avec le `kind` de ce champ. Le slot prend le nom de ce `kind` (`notifychannel`, puis `notifychannel_2`), jamais celui de l'objet de l'org (D1598).
 - Un champ qui nomme un objet du kit garde son nom.
 - Chaque `{secret: <nom>}` devient un besoin. Sa valeur n'est jamais lue.
 - `metadata.org` est retiré.
 - La plage `pnex` prend la version mineure du serveur.
 
-L'auteur complète ensuite `kit.yaml` : les packs d'ontologie, les paramètres, le secteur, le processus. Le moteur ne tire pas un paramètre d'un objet : l'auteur choisit la valeur réglable et écrit `"${param:<nom>}"` à sa place.
+L'auteur complète ensuite `kit.yaml` : les packs d'ontologie, les paramètres, le secteur, le processus. Le moteur ne tire pas un paramètre d'un objet : l'auteur choisit la valeur réglable et écrit `"${param:<nom>}"` à sa place. Pour l'aider, l'export liste chaque champ texte en `*_id` qui reste tel quel (un appareil, une pompe). La liste va dans la sortie de la commande et dans la section « Before you share » du `README.md` (D1598). « Partager » écrit le même `README.md`.
 
 ### 3.3 Contrôle
 
@@ -122,9 +122,15 @@ flowchart LR
   e --> f[Objets créés, non déployés]
 ```
 
-`pnex kit install <dossier> --bind <slot>=<nom> --set <paramètre>=<valeur>` suit ces étapes. Chaque slot doit être lié. Un paramètre sans valeur prend sa valeur par défaut. Une valeur se lit comme du JSON, sinon comme un texte.
+`pnex kit install <dossier> --bind <slot>=<nom> --set <paramètre>=<valeur>` suit ces étapes. Chaque slot doit être lié. Un paramètre sans `default` est obligatoire : l'installation le refuse sans valeur (D1597). Un autre paramètre sans valeur prend sa valeur par défaut. Une valeur se lit comme du JSON, sinon comme un texte.
 
-L'écriture est celle de `pnex apply` : mêmes routes, mêmes droits, même 409 (R1, R2). Une clé d'accès dépose une proposition `manifest_apply` (D1355). Rien n'est déployé et aucune action physique n'a lieu (D123). Un besoin n'est pas créé : le secret doit exister au coffre de l'org, sous son nom.
+Avec une session, la CLI envoie les fichiers du kit au serveur (D1599) :
+
+1. `POST /api/v1/kits/folder/query` rend le kit avec les choix de la dernière installation depuis un dossier, puis ceux de la commande. La CLI montre chaque objet créé ou modifié, et chaque retouche de l'org depuis cette installation.
+2. Si l'installation écrit sur un objet retouché, la CLI refuse sans `--overwrite`. La personne règle la valeur par un paramètre, ou relance avec `--overwrite`. `--yes` ne suffit pas : chaque kit avec une règle l'exige déjà (D1600).
+3. `POST /api/v1/kits/folder/install` écrit les manifestes, puis enregistre l'installation avec le tap `folder` et le digest des fichiers comme commit.
+
+L'écriture est celle de `pnex apply` : mêmes routes, mêmes droits, même 409 (R1, R2). Une clé d'accès dépose une proposition `manifest_apply` (D1355), sans enregistrement : une installation enregistrée est l'acte d'une personne. Rien n'est déployé et aucune action physique n'a lieu (D123). Un besoin n'est pas créé : le secret doit exister au coffre de l'org, sous son nom.
 
 La version de PNeX se compare sans sa pré-version : la plage `>=0.4.0, <0.5.0` admet `0.4.0-beta.2`.
 
@@ -301,6 +307,8 @@ L'empreinte compte les fichiers que `pnex kit publish` copie : `kit.yaml`, `READ
 19. La vérification d'une signature ne doit appeler aucun serveur extérieur (D1587).
 20. L'installation doit refuser un kit `invalid` (D1589).
 21. « Partager » doit lire les objets avec les droits de la personne, et ne mettre aucune valeur de secret dans l'archive (D1590).
+22. L'installation doit refuser un paramètre obligatoire sans valeur (D1597).
+23. Avant d'écrire, une installation depuis un dossier doit montrer chaque objet que l'org a modifié depuis la dernière installation (D1599).
 
 Critères d'acceptation de la v1 : un tableau de bord multi-appareils exporté de l'org A s'installe dans une org B vierge et marche. Un développeur exporte et publie un kit en moins de 2 minutes.
 
@@ -319,6 +327,10 @@ Critères d'acceptation de la v1 : un tableau de bord multi-appareils exporté d
 | **D1588** | Un administrateur de l'org ajoute ses taps. La source de la plateforme est le tap `hub` de chaque org, et l'org peut le couper pour elle (Shan, 2026-12-29). |
 | **D1589** | Le badge « Signé » dit que la signature du kit correspond à la clé de son tap. Un kit à la signature fausse ne s'installe pas (Shan, 2026-12-29). |
 | **D1590** | « Partager » rend une archive du dossier du kit et montre les étapes Git. PNeX n'ouvre aucune demande de fusion (Shan, 2026-12-29). |
+| **D1597** | Un paramètre sans `default` est obligatoire. L'installation, l'essai (`spec.test.sets`) et la page « Kits » le demandent (Shan, 2026-12-30). |
+| **D1598** | L'export nomme un slot par son `kind` et liste les valeurs `*_id` restées telles quelles, dans sa sortie et dans le `README.md` (Shan, 2026-12-30). |
+| **D1599** | Une installation par la CLI avec une session passe par le serveur et s'enregistre (tap `folder`). La suivante reprend ses choix et montre les retouches de l'org avant d'écrire (Shan, 2026-12-30). |
+| **D1600** | Écrire sur une retouche de l'org exige `--overwrite`, distinct de `--yes` qui couvre les objets qui envoient un message (Shan, 2026-12-30). |
 | **D1514** | Un kit est un dossier de manifestes YAML avec un `kit.yaml`. Les classes de sensibilité par champ de `pnex-core` sont abandonnées : `REFS` et `{secret: <nom>}` en tiennent lieu (Shan, 2026-12-24). |
 | **D1515** | L'ontologie commune attend la règle des trois kits (D1431). Un kit nomme les packs dont il a besoin. Aucun type n'est déplacé avant (Shan, 2026-12-24). |
 | **D1516** | Un kit s'installe d'abord depuis un dossier. Le dépôt `Pnex/hub` et sa CI viennent dans un lot suivant (Shan, 2026-12-24). |
@@ -397,7 +409,7 @@ spec:
 | `pnex kit check <dossier>` | Contrôle le kit, sans serveur |
 | `pnex kit publish <dossier> --hub <clone>` | Contrôle le kit, puis le copie dans `kits/<nom>/` du clone d'un hub |
 | `pnex kit test <dossier> [--yes]` | Installe le kit dans une org jetable, relit chaque objet, puis supprime l'org |
-| `pnex kit install <dossier> [--bind <slot>=<nom>]… [--set <param>=<valeur>]… [--reason <texte>] [--yes]` | Lie, règle, puis applique les manifestes |
+| `pnex kit install <dossier> [--bind <slot>=<nom>]… [--set <param>=<valeur>]… [--reason <texte>] [--overwrite] [--yes]` | Lie, règle, montre les changements, puis applique et enregistre l'installation (D1599) |
 | `pnex kit digest <dossier>` | Écrit l'empreinte du kit, que la CI du tap signe |
 
 | Route | Rôle | Effet |
@@ -428,9 +440,9 @@ Codes d'erreur : `kit-hub-off`, `kit-hub-unreachable`, `kit-none`, `kit-changed`
 Limites de P1 :
 
 - Un slot non lié bloque l'installation. L'état « non lié » de l'ancien format n'existe pas.
-- Une installation par la CLI n'est pas enregistrée : seule la page « Kits » garde l'`origin` (D184).
+- Une installation par une clé d'accès n'est pas enregistrée (D1599).
 - Un paramètre ou un slot dans le texte d'un `Chart` ou d'un `Notebook` est refusé.
-- Seuls les champs de `REFS` deviennent des slots. Un autre champ qui vise un objet local (un appareil par son nom, par exemple) reste tel quel : l'auteur en fait un paramètre.
+- Seuls les champs de `REFS` deviennent des slots. Un autre champ qui vise un objet local (un appareil par son nom, par exemple) reste tel quel : l'export le liste quand son nom finit par `_id`, et l'auteur en fait un paramètre (D1598).
 - L'installation est un `pnex apply` : un objet de même nom dans l'org est modifié, pas doublé.
 
 Questions ouvertes à Shan :
@@ -438,6 +450,3 @@ Questions ouvertes à Shan :
 1. Kit « matériel d'abord » : faut-il un objet `firmware_profile`, ou la variante de carte et ses capabilities suffisent-elles ? Le firmware custom (D87–D94) est candidat.
 2. Fonctions en source seule. À revoir si WASM entre un jour dans la stack.
 3. Modération : des co-mainteneurs par catégorie (`CODEOWNERS`) quand le volume monte ?
-4. Essai du 2026-12-30 (`docs/journal/kit-trial-2026-12-30.md`) : faut-il enregistrer une installation par la CLI, pour qu'une mise à jour depuis un dossier montre aussi les retouches ?
-5. Faut-il un paramètre obligatoire, sans `default` ?
-6. `pnex kit export` doit-il nommer un slot par son type (`ops`) plutôt que par l'objet du client, et signaler les valeurs du client qui restent ?

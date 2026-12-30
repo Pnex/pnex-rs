@@ -4,7 +4,7 @@ title: Kits of the hub
 kind: feature
 pages: /kits, /admin/status
 nodes:
-err_codes: kit-hub-off, kit-hub-unreachable, kit-none, kit-changed, kit-pnex, kit-pack, kit-bind, kit-signature, kit-tap-none, kit-tap-taken
+err_codes: kit-hub-off, kit-hub-unreachable, kit-none, kit-changed, kit-pnex, kit-pack, kit-bind, kit-signature, kit-tap-none, kit-tap-taken, kit-folder-invalid
 tools:
 tags: kit, kits, share as a kit, partager en kit, export, describe your task, décrivez votre tâche, hub, hub of kits, hub des kits, install a kit, installer un kit, slot, param, catalogue, catalog, sovereign, souverain, air-gap, internal repository, dépôt interne, git, tap, taps, signed, signé, signature, cosign, public key, clé publique
 ---
@@ -12,7 +12,7 @@ A kit is a folder of YAML manifests that another organization can install: flows
 
 ## Install a kit
 1. Open **Knowledge › Kits** and click a kit. The page shows its README, the objects it writes and what it needs: packs, secrets, connectors. Click an object to read its whole YAML manifest before you install.
-2. Under **Install**, choose an object of this organization for each slot, and change a param if its default does not fit.
+2. Under **Install**, choose an object of this organization for each slot, and change a param if its default does not fit. A param marked **Required: no default value** must be filled before you can install.
 3. Click **Install the kit**. The objects are written with your rights: you need the Member role, and each object needs the permission it always needs.
 
 The install is kept under **Installed in this organization**, with the version, the commit of the hub, who installed it and the objects written. An agent, a flow or an access key cannot install a kit: only a person can.
@@ -34,6 +34,7 @@ At most 10 taps. With two taps or more, the **Tap** list above the catalogue cho
 
 ## Share objects as a kit
 On **Knowledge › Kits**, click **Share as a kit**. Give the name of the kit, then add each object by its kind and its name, as this organization shows it. Click **Download the kit**: PNeX reads these objects with your rights and gives the folder of the kit as a ZIP. A secret is named, never given, and an object the kit does not hold becomes a slot. You need the Member role; an agent or an access key cannot share.
+The ZIP holds a `README.md`. When a value of an object may belong to this organization (a field ending in `_id`, such as a device), its section **Before you share** lists it: make each one a param of the kit before you share it.
 Then, outside PNeX: unzip it into `kits/<name>` of a clone of the tap, run `pnex kit check`, commit with `git commit -s`, push and open a merge request. PNeX does none of these Git steps.
 
 ## Signed kits
@@ -60,4 +61,6 @@ Without a setting, the deployment gives the hub (`PNEX_HUB_URL`; empty turns it 
 - **No such kit** (`kit-none`): the kit left the hub. Refresh the page.
 - **No such tap** (`kit-tap-none`): the tap was removed. Choose another one in the **Tap** list.
 - **This name is taken** (`kit-tap-taken`): the organization already has a tap of this name. Choose another name.
+- **These files are no valid kit** (`kit-folder-invalid`): a kit installed from a folder with the command line has no `kit.yaml`, or a file of it is refused. The message says which.
+- A kit installed from a folder by a person with the command line is listed under **Installed in this organization** too. Its next install from the folder keeps its slots and params, and shows the objects the organization changed since.
 - A missing secret does not stop the install, but the object that uses it fails until you add it on the **Secrets** page.

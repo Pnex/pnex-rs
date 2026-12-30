@@ -335,7 +335,14 @@ fn Install(kit: KitDetail) -> Element {
     let mut defaults: BTreeMap<String, String> = kit
         .params
         .iter()
-        .map(|p| (p.name.clone(), typed(&p.default)))
+        .map(|p| {
+            let text = if p.required {
+                String::new()
+            } else {
+                typed(&p.default)
+            };
+            (p.name.clone(), text)
+        })
         .collect();
     for (k, v) in held.iter().flat_map(|u| u.sets.iter()) {
         defaults.insert(k.clone(), typed(v));
@@ -351,9 +358,14 @@ fn Install(kit: KitDetail) -> Element {
         .slots
         .iter()
         .all(|x| binds.read().get(&x.name).is_some_and(|v| !v.is_empty()));
+    let set = kit
+        .params
+        .iter()
+        .filter(|p| p.required)
+        .all(|p| sets.read().get(&p.name).is_some_and(|v| !v.is_empty()));
     let allowed = can("kits:install");
     let signed = s.signature != KitSignature::Invalid;
-    let ready = allowed && s.fits && packs_fit && bound && signed && !busy();
+    let ready = allowed && s.fits && packs_fit && bound && set && signed && !busy();
     let (kit_name, commit, tap) = (s.name.clone(), s.commit.clone(), s.tap.clone());
     let install = move |_| {
         let input = KitInstallInput {
@@ -363,6 +375,8 @@ fn Install(kit: KitDetail) -> Element {
             sets: sets
                 .read()
                 .iter()
+                // An empty field keeps the default; a required one blocks the button.
+                .filter(|(_, v)| !v.is_empty())
                 .map(|(k, v)| (k.clone(), value_of(v)))
                 .collect(),
         };
@@ -525,7 +539,11 @@ fn Install(kit: KitDetail) -> Element {
                         {
                             let param = p.name.clone();
                             let text = sets.read().get(&param).cloned().unwrap_or_default();
-                            let default = typed(&p.default);
+                            let help = if p.required {
+                                t!("kits-param-required")
+                            } else {
+                                t!("kits-param-help", value : typed(& p.default))
+                            };
                             rsx! {
                                 div { key: "param-{p.name}",
                                     label { r#for: "kit-param-{p.name}", class: FIELD_LABEL, "{p.name}" }
@@ -537,7 +555,7 @@ fn Install(kit: KitDetail) -> Element {
                                             sets.with_mut(|m| m.insert(param.clone(), e.value()));
                                         },
                                     }
-                                    p { class: FIELD_HELP, {t!("kits-param-help", value : default)} }
+                                    p { class: FIELD_HELP, "{help}" }
                                 }
                             }
                         }

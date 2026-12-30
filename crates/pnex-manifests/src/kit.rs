@@ -127,7 +127,9 @@ pub struct Slot {
 #[serde(deny_unknown_fields)]
 pub struct Param {
     pub name: String,
-    pub default: Value,
+    /// Absent: the param is required, every install sets it (D1597).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default: Option<Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
 }
@@ -242,6 +244,50 @@ pub fn new(name: &str, pnex: semver::VersionReq) -> Result<Kit> {
 /// The README a hub asks of each kit.
 pub const README: &str = "README.md";
 
+/// The README of a new kit; `local` lists the values an export left as they were.
+pub fn readme(name: &str, local: &[String]) -> String {
+    let mut out = format!(
+        "# {name}\n\nWhat the kit does, and for whom.\n\n## Install\n\n\
+         ```\npnex kit install kits/{name} --bind <slot>=<object of your organisation>\n```\n"
+    );
+    if !local.is_empty() {
+        out.push_str(
+            "\n## Before you share\n\nThese values may belong to the organisation the kit \
+             comes from. Make each one a param, then remove this section.\n\n",
+        );
+        for l in local {
+            out.push_str(&format!("- {l}\n"));
+        }
+    }
+    out
+}
+
+/// The text values of `*_id` fields that are no slot nor param: a device, a pump, a
+/// site of the organisation the kit comes from, most likely (D1598).
+fn local_values(v: &Value, at: &str, out: &mut Vec<String>) {
+    match v {
+        Value::Object(o) => {
+            for (key, v) in o {
+                let path = if at.is_empty() {
+                    key.clone()
+                } else {
+                    format!("{at}.{key}")
+                };
+                match v.as_str() {
+                    Some(t)
+                        if key.ends_with("_id") && !t.is_empty() && placeholder(t).is_none() =>
+                    {
+                        out.push(format!("`{path}`: `{t}`"))
+                    }
+                    _ => local_values(v, &path, out),
+                }
+            }
+        }
+        Value::Array(a) => a.iter().for_each(|v| local_values(v, at, out)),
+        _ => {}
+    }
+}
+
 /// Copies a checked kit into `kits/<name>` of a clone of a hub. A kit already there must
 /// have a lower version. Only the parts of a kit are copied, never other files of `dir`.
 pub fn publish(kit: &Kit, dir: &Path, hub: &Path) -> Result<PathBuf> {
@@ -284,7 +330,7 @@ pub fn publish(kit: &Kit, dir: &Path, hub: &Path) -> Result<PathBuf> {
 pub const SIGNATURE: &str = "kit.sig";
 
 /// Whether `path` (inside the kit's folder) is a part `publish` copies.
-fn is_part(path: &str) -> bool {
+pub fn is_part(path: &str) -> bool {
     let yaml = path.ends_with(".yaml") || path.ends_with(".yml");
     path == FILE
         || path == README
@@ -426,6 +472,13 @@ pub fn check(contract: &Contract, kit: &Kit, docs: &[(String, Doc)]) -> Result<(
         {
             bail!("{FILE}: test sets `{n}`, which is no param");
         }
+        if let Some(p) = s
+            .params
+            .iter()
+            .find(|p| p.default.is_none() && !t.sets.contains_key(&p.name))
+        {
+            bail!("{FILE}: param `{}` is required, test must set it", p.name);
+        }
         for f in &t.flows {
             let named = |(_, d): &&(String, Doc)| d.kind == "Flow" && d.metadata.name == f.flow;
             if !docs.iter().any(|d| named(&d)) {
@@ -492,6 +545,15 @@ pub fn render(
     if !missing.is_empty() {
         bail!("bind every slot: {}", missing.join(", "));
     }
+    let unset: Vec<&str> = s
+        .params
+        .iter()
+        .filter(|x| x.default.is_none() && !sets.contains_key(&x.name))
+        .map(|x| x.name.as_str())
+        .collect();
+    if !unset.is_empty() {
+        bail!("set every required param: {}", unset.join(", "));
+    }
     let mut out = Vec::new();
     for (file, doc) in docs {
         let mut spec = Value::Object(doc.spec.clone());
@@ -501,14 +563,15 @@ pub fn render(
             };
             *v = match what {
                 "slot" => Value::String(binds[n].clone()),
-                _ => sets.get(n).cloned().unwrap_or_else(|| {
-                    s.params
+                _ => match sets.get(n) {
+                    Some(v) => v.clone(),
+                    None => s
+                        .params
                         .iter()
                         .find(|x| x.name == n)
-                        .expect("checked")
-                        .default
-                        .clone()
-                }),
+                        .and_then(|x| x.default.clone())
+                        .expect("checked above"),
+                },
             };
             Ok(())
         })?;
@@ -545,7 +608,7 @@ pub fn export(
     name: &str,
     pnex: semver::VersionReq,
     wanted: &[(String, String)],
-) -> Result<(Kit, Vec<(String, String)>)> {
+) -> Result<(Kit, Vec<(String, String)>, Vec<String>)> {
     let contract = org.contract.clone();
     let mut docs = Vec::new();
     for (kind, n) in wanted {
@@ -565,6 +628,9 @@ pub fn export(
         .map(|(_, d)| (d.kind.clone(), d.metadata.name.clone()))
         .collect();
     let mut slots: Vec<Slot> = Vec::new();
+    // Each object outside the kit, by kind and name, and its slot.
+    let mut slot_of: BTreeMap<(String, String), String> = BTreeMap::new();
+    let mut local = Vec::new();
     let mut needs: BTreeSet<String> = BTreeSet::new();
     let mut files = Vec::new();
     for (text, mut doc) in docs {
@@ -598,17 +664,30 @@ pub fn export(
             if inside.contains(&(kind.to_string(), n.clone())) {
                 return Ok(());
             }
-            let slot = format!("{}_{}", slug(kind), slug(&n));
-            if !slots.iter().any(|s| s.name == slot) {
-                slots.push(Slot {
-                    name: slot.clone(),
-                    kind: kind.into(),
-                    description: None,
-                });
-            }
+            // Named by its kind, never by the object of the source organisation (D1598).
+            let slot = slot_of
+                .entry((kind.to_string(), n))
+                .or_insert_with(|| {
+                    let base = slug(kind);
+                    let taken = slots.iter().filter(|s| s.kind == kind).count();
+                    let name = match taken {
+                        0 => base,
+                        t => format!("{base}_{}", t + 1),
+                    };
+                    slots.push(Slot {
+                        name: name.clone(),
+                        kind: kind.into(),
+                        description: None,
+                    });
+                    name
+                })
+                .clone();
             *v = Value::String(format!("${{slot:{slot}}}"));
             Ok(())
         })?;
+        let mut found = Vec::new();
+        local_values(&spec, "", &mut found);
+        local.extend(found.into_iter().map(|l| format!("{file}: {l}")));
         let Value::Object(spec) = spec else {
             unreachable!()
         };
@@ -623,7 +702,7 @@ pub fn export(
             description: None,
         })
         .collect();
-    Ok((kit, files))
+    Ok((kit, files, local))
 }
 
 /// The version of a server as `GET /api/v1/meta/version` gives it (`0.4.0-beta.2 (abc)`),
@@ -816,6 +895,35 @@ spec:
         let tries = "{ flows: [{ flow: Pump silent, trigger: t1, object: { type_key: pump } }] }";
         let e = check(&c, &tested(tries), &d).unwrap_err();
         assert!(e.to_string().contains("no Flow of the kit"), "{e}");
+    }
+
+    #[test]
+    fn a_param_without_default_is_required() {
+        let c = contract();
+        let kit = read(&KIT.replace("{ name: on, default: true }", "{ name: on }")).unwrap();
+        let d = docs(&rule("${slot:ops}", ""));
+        check(&c, &kit, &d).unwrap();
+        let binds = BTreeMap::from([("ops".to_string(), "Night desk".to_string())]);
+        let e = render(&kit, &d, &binds, &BTreeMap::new()).unwrap_err();
+        assert!(
+            e.to_string().contains("set every required param: on"),
+            "{e}"
+        );
+        let sets = BTreeMap::from([("on".to_string(), Value::Bool(false))]);
+        let out = render(&kit, &d, &binds, &sets).unwrap();
+        assert!(out[0].1.contains("enabled: false"), "{}", out[0].1);
+        let tested = |test: &str| {
+            let text = KIT.replace("{ name: on, default: true }", "{ name: on }");
+            read(&format!("{text}  test: {test}\n")).unwrap()
+        };
+        let e = check(&c, &tested("{ binds: { ops: Night desk } }"), &d).unwrap_err();
+        assert!(e.to_string().contains("`on` is required"), "{e}");
+        check(
+            &c,
+            &tested("{ binds: { ops: Night desk }, sets: { on: true } }"),
+            &d,
+        )
+        .unwrap();
     }
 
     #[test]

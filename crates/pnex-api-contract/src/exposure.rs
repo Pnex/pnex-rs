@@ -476,6 +476,7 @@ pub const EXPOSED: &[&str] = &[
     // The catalogue of the hub: reading it is no act; installing stays a person's (D1519).
     "kits_list",
     "kits_get",
+    "kits_folder_query",
     "kits_installs_list",
     "kits_taps_list",
     "instructions_uses",
@@ -987,6 +988,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         &[
             "data_builds_start",
             "kits_install",
+            "kits_folder_install",
             "detection_rules_enable",
             "pipelines_create",
             "pipelines_runs_start",

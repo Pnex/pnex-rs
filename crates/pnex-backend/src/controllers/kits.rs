@@ -10,9 +10,9 @@ use axum::Json;
 use loco_rs::prelude::*;
 use pnex_core::err_codes;
 use pnex_core::kits::{
-    HubSource, HubSourceUpdate, KitChange, KitChangeAction, KitDetail, KitInstall, KitInstallInput,
-    KitNeed, KitObject, KitPack, KitParam, KitShareInput, KitSignature, KitSlot, KitSummary,
-    KitTap, KitTapInput, KitTapUpdate, KitUpdate,
+    HubSource, HubSourceUpdate, KitChange, KitChangeAction, KitDetail, KitFolderInput,
+    KitFolderPlan, KitInstall, KitInstallInput, KitNeed, KitObject, KitPack, KitParam,
+    KitShareInput, KitSignature, KitSlot, KitSummary, KitTap, KitTapInput, KitTapUpdate, KitUpdate,
 };
 use pnex_manifests::kit::semver;
 use pnex_manifests::Shape;
@@ -35,6 +35,8 @@ pub fn routes() -> Routes {
         .add(PATH, get(list))
         .add("/api/v1/kits/installs", get(installs))
         .add("/api/v1/kits/share", post(share))
+        .add("/api/v1/kits/folder/query", post(folder_query))
+        .add("/api/v1/kits/folder/install", post(folder_install))
         .add("/api/v1/kits/taps", get(taps_list).post(taps_create))
         .add(
             "/api/v1/kits/taps/{name}",
@@ -51,6 +53,8 @@ pub fn openapi() -> utoipa::openapi::OpenApi {
         list,
         one,
         install,
+        folder_query,
+        folder_install,
         installs,
         share,
         taps_list,
@@ -305,7 +309,8 @@ async fn one(
             .iter()
             .map(|p| KitParam {
                 name: p.name.clone(),
-                default: p.default.clone(),
+                default: p.default.clone().unwrap_or(serde_json::Value::Null),
+                required: p.default.is_none(),
                 description: p.description.clone(),
             })
             .collect(),
@@ -458,15 +463,7 @@ async fn install(
     Path(name): Path<String>,
     Json(body): Json<KitInstallInput>,
 ) -> Result<Response> {
-    // A machine would install what nobody read (D563).
-    if org.auth.service.is_some()
-        || !matches!(
-            org.performer,
-            Some(pnex_core::ontology::schema::Performer::Human)
-        )
-    {
-        return Err(crate::auth::access_denied("kits:install"));
-    }
+    person_only(&org)?;
     let (c, tap) = catalogue(&ctx, org.org.id, body.tap.as_deref()).await?;
     let k = find(&c, &name)?;
     if hub::signature(k, tap.public_key.as_deref()) == KitSignature::Invalid {
@@ -484,6 +481,48 @@ async fn install(
             Some(serde_json::json!({ "commit": c.commit })),
         ));
     }
+    write_kit(
+        &ctx,
+        &org,
+        router,
+        headers,
+        &c,
+        &tap.name,
+        k,
+        &body.binds,
+        &body.sets,
+    )
+    .await
+}
+
+/// A machine would install what nobody read (D563).
+fn person_only(org: &OrgContext) -> Result<()> {
+    if org.auth.service.is_some()
+        || !matches!(
+            org.performer,
+            Some(pnex_core::ontology::schema::Performer::Human)
+        )
+    {
+        return Err(crate::auth::access_denied("kits:install"));
+    }
+    Ok(())
+}
+
+/// Checks the server and the packs, writes the manifests of `k` with the rights of the
+/// person, then records the install with `c` and `tap` (D1518).
+#[allow(clippy::too_many_arguments)]
+async fn write_kit(
+    ctx: &AppContext,
+    org: &OrgContext,
+    router: std::sync::Arc<axum::Router>,
+    headers: HeaderMap,
+    c: &hub::Catalogue,
+    tap: &str,
+    k: &HubKit,
+    binds: &std::collections::BTreeMap<String, String>,
+    sets: &std::collections::BTreeMap<String, serde_json::Value>,
+) -> Result<Response> {
+    let name = &k.kit.metadata.name;
     let s = &k.kit.spec;
     let server = pnex_manifests::kit::server_version(&crate::app::app_version())
         .map_err(|_| Error::InternalServerError)?;
@@ -514,7 +553,7 @@ async fn install(
             ));
         }
     }
-    let docs = rendered(k, &body.binds, &body.sets)?;
+    let docs = rendered(k, binds, sets)?;
     let written = docs.clone();
     let wrote = manifests::with_org(router, Caller::Request(headers), WRITE, move |o| {
         pnex_manifests::apply(o, &docs, &mut |_| {})
@@ -540,13 +579,13 @@ async fn install(
             serde_json::json!({ "detail": format!("{e:#}") }),
         ));
     }
-    let chose = (&body.binds, &body.sets);
+    let chose = (binds, sets);
     let id = hub::record(
         &ctx.db,
         org.org.id,
         org.auth.user.id,
         &c,
-        &tap.name,
+        tap,
         k,
         chose,
         &written,
@@ -556,7 +595,7 @@ async fn install(
         org = org.org.id,
         by = org.auth.user.id,
         kit = name,
-        tap = tap.name,
+        tap = tap,
         commit = c.commit,
         "kit installed"
     );
@@ -565,6 +604,135 @@ async fn install(
         Some(i) => format::json(i),
         None => Err(Error::InternalServerError),
     }
+}
+
+/// The kit of the body, and the choices of the install: the last install of the kit from
+/// a folder, overridden by the body (D1599).
+async fn folder_kit(
+    ctx: &AppContext,
+    org_id: i64,
+    body: KitFolderInput,
+) -> Result<(
+    HubKit,
+    std::collections::BTreeMap<String, String>,
+    std::collections::BTreeMap<String, serde_json::Value>,
+    Option<hub::Chosen>,
+)> {
+    let files = body
+        .files
+        .into_iter()
+        .map(|f| (f.path, f.text.into_bytes()))
+        .collect();
+    let k = hub::folder(files).map_err(|e| {
+        let detail = format!("{e:#}");
+        unprocessable(
+            err_codes::KIT_FOLDER_INVALID,
+            detail.clone(),
+            serde_json::json!({ "detail": detail }),
+        )
+    })?;
+    let last = hub::last_install(&ctx.db, org_id, hub::FOLDER_TAP, &k.kit.metadata.name).await?;
+    let s = &k.kit.spec;
+    let mut binds: std::collections::BTreeMap<String, String> = last
+        .iter()
+        .flat_map(|l| l.binds.clone())
+        .filter(|(n, _)| s.slots.iter().any(|x| &x.name == n))
+        .collect();
+    binds.extend(body.binds);
+    let mut sets: std::collections::BTreeMap<String, serde_json::Value> = last
+        .iter()
+        .flat_map(|l| l.sets.clone())
+        .filter(|(n, _)| s.params.iter().any(|x| &x.name == n))
+        .collect();
+    sets.extend(body.sets);
+    Ok((k, binds, sets, last))
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/kits/folder/query",
+    tag = "kits",
+    operation_id = "kits_folder_query",
+    summary = "Read what installing a kit from a folder does",
+    description = "Checks the kit sent as its files, binds and sets it with the choices of its last install from a folder, overridden by the body, then compares each object with the org: created, updated or unchanged, and `conflict` when the org changed it since that install wrote it (D1599). Writes nothing. Read with the caller's rights. 422 `kit-folder-invalid` (the files are no valid kit) or `kit-bind`. Permission: kits:read.",
+    request_body = KitFolderInput,
+    responses(
+        (status = 200, body = KitFolderPlan),
+        (status = 403, description = "`access-denied`", body = crate::openapi::ErrorDetail),
+        (status = 422, description = "`kit-folder-invalid` or `kit-bind`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn folder_query(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    axum::Extension(AppRouter(router)): axum::Extension<AppRouter>,
+    headers: HeaderMap,
+    Json(body): Json<KitFolderInput>,
+) -> Result<Response> {
+    let (k, binds, sets, last) = folder_kit(&ctx, org.org.id, body).await?;
+    let docs = rendered(&k, &binds, &sets)?;
+    let written = last.as_ref().map(|l| l.written.clone()).unwrap_or_default();
+    let read = manifests::with_org(router, Caller::Request(headers), READ, move |o| {
+        plan(o, &docs, &written)
+    });
+    let objects = read.await.map_err(|e| {
+        tracing::error!("kit folder plan: {e:#}");
+        Error::InternalServerError
+    })?;
+    format::json(KitFolderPlan {
+        kit: k.kit.metadata.name.clone(),
+        version: k.kit.spec.version.to_string(),
+        digest: k.digest.clone(),
+        installed: last.map(|l| l.version),
+        binds,
+        sets,
+        objects,
+    })
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/v1/kits/folder/install",
+    tag = "kits",
+    operation_id = "kits_folder_install",
+    summary = "Install a kit from a folder",
+    description = "Installs the kit sent as its files, as `POST /api/v1/kits/{name}/install` does for a kit of a tap, with the choices of its last install from a folder, overridden by the body. The install is recorded with the tap `folder` and the digest of the files as its commit, so that the next install from a folder shows what the org changed (D1599). Deploys no flow and acts on no device. A person only: an access key applies the manifests through `POST /api/v1/manifests/apply` instead, unrecorded. 422 `kit-folder-invalid`, `kit-pnex`, `kit-pack` or `kit-bind`; a route that refuses an object answers as it does. Permission: kits:install.",
+    request_body = KitFolderInput,
+    responses(
+        (status = 200, body = KitInstall),
+        (status = 403, description = "`access-denied`, also for a machine", body = crate::openapi::ErrorDetail),
+        (status = 422, description = "`kit-folder-invalid`, `kit-pnex`, `kit-pack` or `kit-bind`", body = crate::openapi::ErrorDetail)
+    ),
+    security(("bearer" = [], "org" = []))
+)]
+async fn folder_install(
+    State(ctx): State<AppContext>,
+    org: OrgContext,
+    axum::Extension(AppRouter(router)): axum::Extension<AppRouter>,
+    headers: HeaderMap,
+    Json(body): Json<KitFolderInput>,
+) -> Result<Response> {
+    person_only(&org)?;
+    let (k, binds, sets, _) = folder_kit(&ctx, org.org.id, body).await?;
+    let c = hub::Catalogue {
+        url: hub::FOLDER_TAP.into(),
+        commit: k.digest.clone(),
+        kits: Vec::new(),
+        refused: Vec::new(),
+    };
+    write_kit(
+        &ctx,
+        &org,
+        router,
+        headers,
+        &c,
+        hub::FOLDER_TAP,
+        &k,
+        &binds,
+        &sets,
+    )
+    .await
 }
 
 #[utoipa::path(
@@ -886,7 +1054,7 @@ const SHARE_MAX: usize = 100;
     tag = "kits",
     operation_id = "kits_share",
     summary = "Share objects of the org as a kit",
-    description = "Reads each object as `pnex get` does, with the rights of the person, then returns the folder of a kit as a ZIP: `<name>/kit.yaml` with its slots and needs, and `<name>/objects/`. An object the kit does not hold becomes a slot; a secret is named, never given. Writes nothing and opens no merge request: the person copies the folder into a clone of a tap. A person only: an access key or an agent is refused. 400 `name` `field-invalid`, `objects` `required` or `max_items:100`, `objects` `field-invalid` for an unknown kind; 404 `manifest-none` for an object the person cannot read. Permission: kits:share.",
+    description = "Reads each object as `pnex get` does, with the rights of the person, then returns the folder of a kit as a ZIP: `<name>/kit.yaml` with its slots and needs, `<name>/objects/`, and `<name>/README.md`. An object the kit does not hold becomes a slot, named by its kind; a secret is named, never given. The README lists the text values of `*_id` fields left as they were, for the person to make params (D1598). Writes nothing and opens no merge request: the person copies the folder into a clone of a tap. A person only: an access key or an agent is refused. 400 `name` `field-invalid`, `objects` `required` or `max_items:100`, `objects` `field-invalid` for an unknown kind; 404 `manifest-none` for an object the person cannot read. Permission: kits:share.",
     request_body = KitShareInput,
     responses(
         (status = 200, description = "Zip archive", content_type = "application/zip", body = Vec<u8>),
@@ -935,8 +1103,10 @@ async fn share(
         body.objects.into_iter().map(|o| (o.kind, o.name)).collect();
     let folder = name.clone();
     let read = manifests::with_org(router, Caller::Request(headers), READ, move |o| {
-        let (k, files) =
+        let (k, mut files, local) =
             pnex_manifests::kit::export(o, &name, pnex_manifests::kit::range_of(&server), &wanted)?;
+        let readme = pnex_manifests::kit::readme(&name, &local);
+        files.push((pnex_manifests::kit::README.to_string(), readme));
         Ok(zip_kit(&folder, &serde_saphyr::to_string(&k)?, &files)?)
     });
     let bytes = match read.await {

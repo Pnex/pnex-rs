@@ -1145,6 +1145,8 @@ pub const OPERATIONS: &[(&str, Access)] = &[
     ("kits_list", Access::Org("kits:read")),
     ("kits_get", Access::Org("kits:read")),
     ("kits_install", Access::Org("kits:install")),
+    ("kits_folder_query", Access::Org("kits:read")),
+    ("kits_folder_install", Access::Org("kits:install")),
     ("kits_share", Access::Org("kits:share")),
     ("kits_installs_list", Access::Org("kits:read")),
     ("kits_taps_list", Access::Org("kits:read")),

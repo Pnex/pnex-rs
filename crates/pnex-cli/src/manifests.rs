@@ -132,6 +132,12 @@ fn kit_command() -> Command {
                         .value_name("TEXT")
                         .help("With an access key: why, shown to who decides"),
                 )
+                .arg(
+                    Arg::new("overwrite")
+                        .long("overwrite")
+                        .action(ArgAction::SetTrue)
+                        .help("Write over the objects the organisation changed since the last install"),
+                )
                 .arg(crate::yes_arg()),
         )
         .subcommand(
@@ -395,9 +401,12 @@ fn kit_run(args: &ArgMatches, key: bool, default: Option<i64>, send: Send) -> Re
             let mut call = |me: Method, p: &str, b: Option<&Value>| send(default, me, p, b);
             let mut org = Org::new(contract.clone(), &mut call);
             let name = m.get_one::<String>("name").expect("required");
-            let (k, files) = kit::export(&mut org, name, pnex, &wanted)?;
+            let (k, files, local) = kit::export(&mut org, name, pnex, &wanted)?;
             std::fs::create_dir_all(dir.join(kit::OBJECTS))?;
             std::fs::write(dir.join(kit::FILE), serde_saphyr::to_string(&k)?)?;
+            if !dir.join(kit::README).exists() {
+                std::fs::write(dir.join(kit::README), kit::readme(name, &local))?;
+            }
             for (path, text) in &files {
                 std::fs::write(dir.join(path), text)?;
             }
@@ -406,6 +415,9 @@ fn kit_run(args: &ArgMatches, key: bool, default: Option<i64>, send: Send) -> Re
             }
             for n in &k.spec.needs {
                 println!("need: secret {}", n.secret);
+            }
+            for l in &local {
+                println!("check: {l} may belong to this organisation, make it a param");
             }
             println!(
                 "{} object(s) in {}. Name the packs it needs in {}, then run `pnex kit check`.",
@@ -427,7 +439,7 @@ fn kit_run(args: &ArgMatches, key: bool, default: Option<i64>, send: Send) -> Re
             }
             std::fs::write(dir.join(kit::FILE), serde_saphyr::to_string(&k)?)?;
             if !dir.join(kit::README).exists() {
-                std::fs::write(dir.join(kit::README), readme(name))?;
+                std::fs::write(dir.join(kit::README), kit::readme(name, &[]))?;
             }
             println!(
                 "Kit {name} in {}. Put its manifests in {}/, the objects its slots name in {}/, then run `pnex kit check`.",
@@ -489,23 +501,102 @@ fn kit_run(args: &ArgMatches, key: bool, default: Option<i64>, send: Send) -> Re
         }
         _ => {
             let (k, docs) = read_kit(&contract, dir)?;
-            check_server(&k, &mut *send, default)?;
-            check_packs(&k, &mut *send, default)?;
             let mut sets = BTreeMap::new();
             for (n, v) in pairs(m, "set")? {
                 sets.insert(n, serde_json::from_str(&v).unwrap_or(Value::String(v)));
             }
-            let texts = kit::render(&k, &docs, &pairs(m, "bind")?, &sets)?;
-            write(&contract, "apply", m, key, default, send, &texts)
+            let binds = pairs(m, "bind")?;
+            if key {
+                // A machine applies through a decision, unrecorded (D1355, D1599).
+                check_server(&k, &mut *send, default)?;
+                check_packs(&k, &mut *send, default)?;
+                let texts = kit::render(&k, &docs, &binds, &sets)?;
+                return write(&contract, "apply", m, key, default, send, &texts);
+            }
+            install_folder(&contract, m, dir, (&k, &docs), &binds, &sets, default, send)
         }
     }
 }
 
-fn readme(name: &str) -> String {
-    format!(
-        "# {name}\n\nWhat the kit does, and for whom.\n\n## Install\n\n\
-         ```\npnex kit install kits/{name} --bind <slot>=<object of your organisation>\n```\n"
-    )
+/// A person installs a kit of a folder through the server, which records it: the next
+/// install shows what the org changed since, and keeps its choices (D1599).
+#[allow(clippy::too_many_arguments)]
+fn install_folder(
+    contract: &Contract,
+    m: &ArgMatches,
+    dir: &Path,
+    (k, docs): (&kit::Kit, &[(String, Doc)]),
+    binds: &BTreeMap<String, String>,
+    sets: &BTreeMap<String, Value>,
+    default: Option<i64>,
+    send: Send,
+) -> Result<()> {
+    if default.is_none() {
+        bail!(NO_ORG);
+    }
+    let files: Vec<Value> = kit::files_of(dir)?
+        .into_iter()
+        .filter(|(p, _)| kit::is_part(p))
+        .filter_map(|(path, bytes)| {
+            let text = String::from_utf8(bytes).ok()?;
+            Some(serde_json::json!({ "path": path, "text": text }))
+        })
+        .collect();
+    let body = serde_json::json!({ "files": files, "binds": binds, "sets": sets });
+    let plan = send(
+        default,
+        Method::POST,
+        "/api/v1/kits/folder/query",
+        Some(&body),
+    )?;
+    // The choices of the last install fill what the command line leaves out.
+    let chosen = |f: &str| plan[f].as_object().cloned().unwrap_or_default();
+    let binds: BTreeMap<String, String> = chosen("binds")
+        .into_iter()
+        .filter_map(|(n, v)| Some((n, v.as_str()?.to_string())))
+        .collect();
+    let sets: BTreeMap<String, Value> = chosen("sets").into_iter().collect();
+    for (file, text) in kit::render(k, docs, &binds, &sets)? {
+        for doc in documents(contract, &text)? {
+            check(contract, "apply", m, &doc)
+                .with_context(|| format!("{file}: {} {}", doc.kind, doc.metadata.name))?;
+        }
+    }
+    let mut changed = Vec::new();
+    for o in plan["objects"].as_array().into_iter().flatten() {
+        let what = format!(
+            "{} {}",
+            o["kind"].as_str().unwrap_or(""),
+            o["name"].as_str().unwrap_or("")
+        );
+        println!("{what}: {}", o["action"].as_str().unwrap_or(""));
+        for l in o["lines"].as_array().into_iter().flatten() {
+            println!("  {}", l.as_str().unwrap_or(""));
+        }
+        // An object left unchanged keeps the edit of the org: nothing to stop for.
+        if o["conflict"] == true && o["action"] == "update" {
+            changed.push(what);
+        }
+    }
+    // Not --yes: every kit with a rule needs --yes, so it would never stop here.
+    if !changed.is_empty() && !m.get_flag("overwrite") {
+        bail!(
+            "the organisation changed {} since the last install: this install writes over it. \
+             Set the value as a param, or run again with --overwrite",
+            changed.join(", ")
+        );
+    }
+    send(
+        default,
+        Method::POST,
+        "/api/v1/kits/folder/install",
+        Some(&body),
+    )?;
+    println!(
+        "{} {}: installed and recorded; the next install shows what the organisation changed.",
+        k.metadata.name, k.spec.version
+    );
+    Ok(())
 }
 
 fn read_texts(args: &ArgMatches) -> Result<Vec<(String, String)>> {

@@ -267,6 +267,8 @@ pub const KIT_SIGNATURE: &str = "kit-signature";
 pub const KIT_TAP_NONE: &str = "kit-tap-none";
 /// The org has a tap of that name already.
 pub const KIT_TAP_TAKEN: &str = "kit-tap-taken";
+/// The files sent by `pnex kit install` are no valid kit (hub.md D1599).
+pub const KIT_FOLDER_INVALID: &str = "kit-folder-invalid";
 /// 413 of the same route: too much to read for one manifest.
 pub const MANIFEST_TOO_LARGE: &str = "manifest-too-large";
 /// Launches of `apply` by a machine (api.md D1355). Args of the first two: `detail`.
@@ -2157,6 +2159,7 @@ pub const ALL: &[&str] = &[
     KIT_SIGNATURE,
     KIT_TAP_NONE,
     KIT_TAP_TAKEN,
+    KIT_FOLDER_INVALID,
     MANIFEST_TOO_LARGE,
     MANIFEST_INVALID,
     MANIFEST_APPLY_FAILED,

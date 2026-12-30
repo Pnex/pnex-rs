@@ -173,18 +173,25 @@ async fn a_kit_moves_objects_to_another_organisation() {
         let mut org = Org::new(contract.clone(), &mut from);
         let any = VersionReq::parse(">=0.0.0").unwrap();
         let wanted = [("Rule".to_string(), "Pump silent".to_string())];
-        let (k, files) = kit::export(&mut org, "pump-watch", any, &wanted).unwrap();
+        let (k, files, local) = kit::export(&mut org, "pump-watch", any, &wanted).unwrap();
         assert_eq!(k.spec.slots.len(), 1, "{:?}", k.spec.slots);
         let slot = k.spec.slots[0].name.clone();
         assert_eq!(
             (slot.as_str(), k.spec.slots[0].kind.as_str()),
-            ("notifychannel_ops_mail", "NotifyChannel")
+            ("notifychannel", "NotifyChannel")
         );
         let text = &files[0].1;
         assert!(
-            text.contains("${slot:notifychannel_ops_mail}") && !text.contains("Ops mail"),
+            text.contains("${slot:notifychannel}") && !text.contains("Ops mail"),
             "{text}"
         );
+        // The pump stays as written: the author makes it a param (D1598).
+        assert_eq!(
+            local,
+            ["objects/rule.pump_silent.yaml: `condition.device_id`: `pump-1`"],
+            "{local:?}"
+        );
+        assert!(kit::readme("pump-watch", &local).contains("## Before you share"));
 
         let mut docs = Vec::new();
         for (file, text) in &files {
@@ -287,6 +294,83 @@ async fn a_kit_of_the_hub_installs_with_the_rights_of_the_person() {
         assert_eq!(code, 200, "{installs}");
         assert_eq!(installs["results"][0]["kit"], "pump-watch");
         assert_eq!(installs["results"][0]["installed_by_name"].is_null(), false, "{installs}");
+    })
+    .await;
+}
+
+/// A kit sent from a folder by `pnex kit install` is recorded (D1599): its next install
+/// keeps the choices of the last one, and shows what the org changed since.
+#[tokio::test(flavor = "multi_thread")]
+#[serial]
+async fn a_kit_from_a_folder_is_recorded_and_its_update_shows_changes() {
+    let base = common::spawn_mock_rauthy().await;
+    unsafe { std::env::set_var("RAUTHY_URL", &base) };
+    let alice = common::valid_token(
+        &base,
+        "00000000-0000-0000-0000-0000000000a1",
+        "alice",
+        "alice@example.com",
+    );
+    loco_rs::testing::request::request::<App, _, _>(move |s, ctx| async move {
+        use sea_orm::ConnectionTrait;
+        common::seed_catalogue(&ctx.db).await;
+        let mine = call(&s, &alice, 0, "/api/v1/user-info", None).await.1["orgs"][0]["id"]
+            .as_i64()
+            .unwrap();
+        let channel = json!({"kind": "smtp", "name": "Night desk", "enabled": true, "config": {
+            "host": "127.0.0.1", "port": 2525, "tls": "none",
+            "from": "pnex@example.com", "to": "team@example.com"}});
+        let (code, desk) = call(&s, &alice, mine, "/api/v1/notify/channels", Some(channel)).await;
+        assert!(code < 300, "{desk}");
+        // `pump` has no default: every install sets it (D1597).
+        let kit = "apiVersion: pnex.io/v1\nkind: Kit\nmetadata: { name: pump-watch }\nspec:\n  version: 1.0.0\n  pnex: '*'\n  slots: [{ name: ops, kind: NotifyChannel }]\n  params: [{ name: pump }, { name: minutes, default: 10 }]\n";
+        let rule = "apiVersion: pnex.io/v1\nkind: Rule\nmetadata: { name: Pump silent }\nspec:\n  channel_id: \"${slot:ops}\"\n  condition: { kind: silence, device_id: \"${param:pump}\", silent_minutes: \"${param:minutes}\" }\n";
+        let files = json!([
+            {"path": "kit.yaml", "text": kit},
+            {"path": "objects/rule.yaml", "text": rule},
+        ]);
+        let (query, install) = ("/api/v1/kits/folder/query", "/api/v1/kits/folder/install");
+
+        let (code, e) = call(&s, &alice, mine, query, Some(json!({"files": [{"path": "kit.yaml", "text": "kind: Nope"}]}))).await;
+        assert_eq!((code, e["error"].clone()), (422, json!("kit-folder-invalid")), "{e}");
+        let first = json!({"files": files, "binds": {"ops": "Night desk"}});
+        let (code, e) = call(&s, &alice, mine, query, Some(first)).await;
+        assert_eq!((code, e["error"].clone()), (422, json!("kit-bind")), "{e}");
+        assert!(e["description"].as_str().unwrap_or_default().contains("pump"), "{e}");
+
+        let first = json!({"files": files, "binds": {"ops": "Night desk"}, "sets": {"pump": "pump-7", "minutes": 15}});
+        let (code, plan) = call(&s, &alice, mine, query, Some(first.clone())).await;
+        assert_eq!(code, 200, "{plan}");
+        assert_eq!((plan["installed"].clone(), plan["objects"][0]["action"].clone()), (Value::Null, json!("create")), "{plan}");
+        let (code, done) = call(&s, &alice, mine, install, Some(first)).await;
+        assert_eq!((code, &done["tap"]), (200, &json!("folder")), "{done}");
+        assert_eq!(done["commit"], plan["digest"], "{done}");
+
+        // A person of the org raises the silence by hand, outside the kit.
+        ctx.db
+            .execute_unprepared("UPDATE rules SET condition = jsonb_set(condition, '{silent_minutes}', '30') WHERE name = 'Pump silent'")
+            .await
+            .unwrap();
+        let next = json!({"files": [{"path": "kit.yaml", "text": kit.replace("1.0.0", "1.1.0")}, {"path": "objects/rule.yaml", "text": rule}]});
+        let (code, plan) = call(&s, &alice, mine, query, Some(next.clone())).await;
+        assert_eq!(code, 200, "{plan}");
+        assert_eq!(plan["installed"], "1.0.0", "{plan}");
+        assert_eq!(plan["binds"], json!({"ops": "Night desk"}), "the choices of the last install");
+        assert_eq!(plan["sets"], json!({"pump": "pump-7", "minutes": 15}), "{plan}");
+        let o = &plan["objects"][0];
+        assert_eq!((o["action"].clone(), o["conflict"].clone()), (json!("update"), json!(true)), "{plan}");
+        assert_eq!(o["lines"], json!(["spec.condition.silent_minutes: 30 -> 15"]), "{plan}");
+        // Setting the value as a param keeps it: nothing is left to overwrite.
+        let kept = json!({"files": next["files"], "sets": {"minutes": 30}});
+        let (_, plan) = call(&s, &alice, mine, query, Some(kept.clone())).await;
+        assert_eq!(plan["objects"][0]["action"], "unchanged", "{plan}");
+        let (code, done) = call(&s, &alice, mine, install, Some(kept)).await;
+        assert_eq!((code, &done["version"]), (200, &json!("1.1.0")), "{done}");
+
+        // No org names a tap `folder`.
+        let tap = json!({"name": "folder", "url": "https://git.example.com/kits.git"});
+        let (code, e) = call(&s, &alice, mine, "/api/v1/kits/taps", Some(tap)).await;
+        assert_eq!(code, 400, "{e}");
     })
     .await;
 }
@@ -441,7 +525,7 @@ async fn a_tap_of_the_org_lists_its_kits_with_their_signature() {
         let mut zip = zip::ZipArchive::new(std::io::Cursor::new(res.as_bytes().to_vec())).unwrap();
         let mut names: Vec<String> = zip.file_names().map(|n| n.unwrap().into_owned()).collect();
         names.sort();
-        assert_eq!(names, ["pump-out/kit.yaml", "pump-out/objects/rule.pump_silent.yaml"]);
+        assert_eq!(names, ["pump-out/README.md", "pump-out/kit.yaml", "pump-out/objects/rule.pump_silent.yaml"]);
         let mut text = String::new();
         std::io::Read::read_to_string(&mut zip.by_name("pump-out/kit.yaml").unwrap(), &mut text).unwrap();
         assert!(text.contains("kind: NotifyChannel"), "{text}");
