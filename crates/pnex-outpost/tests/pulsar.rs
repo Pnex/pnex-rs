@@ -1,6 +1,8 @@
 //! A Pulsar topic followed, cut and followed again, with one partition and with three.
 //! `PNEX_TEST_PULSAR=127.0.0.1:6650 PNEX_TEST_PULSAR_ADMIN=http://127.0.0.1:8080
 //! cargo test -p pnex-outpost --test pulsar -- --ignored`
+//! `PNEX_TEST_PULSAR_CA=ca.pem` and `PNEX_TEST_PULSAR_TOKEN=token` (files) for a broker with
+//! TLS and accounts, with `a_topic_loses`: the partitions are made without an account.
 
 mod support;
 
@@ -26,6 +28,8 @@ impl Bench {
         let server = std::env::var("PNEX_TEST_PULSAR").expect("PNEX_TEST_PULSAR=host:port");
         let admin = std::env::var("PNEX_TEST_PULSAR_ADMIN").expect("PNEX_TEST_PULSAR_ADMIN=url");
         let topic = format!("t{}", uuid::Uuid::new_v4().simple());
+        let file = |name| std::env::var_os(name).map(std::path::PathBuf::from);
+        let (ca, token) = (file("PNEX_TEST_PULSAR_CA"), file("PNEX_TEST_PULSAR_TOKEN"));
         let runtime = Runtime::new().unwrap();
         let producer = runtime.block_on(async {
             if partitions > 1 {
@@ -38,8 +42,18 @@ impl Bench {
                 let made = made.unwrap();
                 assert!(made.status().is_success(), "{}", made.status());
             }
-            let url = format!("pulsar://{server}");
-            let pulsar = pulsar::Pulsar::builder(url, TokioExecutor);
+            let scheme = if ca.is_some() { "pulsar+ssl" } else { "pulsar" };
+            let mut pulsar = pulsar::Pulsar::builder(format!("{scheme}://{server}"), TokioExecutor);
+            if let Some(ca) = &ca {
+                let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+                pulsar = pulsar.with_certificate_chain_file(ca).unwrap();
+            }
+            if let Some(token) = &token {
+                pulsar = pulsar.with_auth(pulsar::Authentication {
+                    name: "token".into(),
+                    data: std::fs::read(token).unwrap(),
+                });
+            }
             let options = ProducerOptions {
                 // Groups that a step can end in the middle of.
                 batch_size: Some(64),
@@ -53,9 +67,13 @@ impl Bench {
             runtime,
             to: Pulsar {
                 servers: vec![server],
-                token_file: None,
-                tls: Tls::Disable,
-                ca_file: None,
+                token_file: token,
+                tls: if ca.is_some() {
+                    Tls::Verify
+                } else {
+                    Tls::Disable
+                },
+                ca_file: ca,
             },
             sub: Subscription {
                 name: "logins".into(),
