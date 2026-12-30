@@ -248,6 +248,7 @@ fn deployed_ai_text_sends_its_skill_and_org_prompt() {
             ("PNEX_FLOW_WRITE_TOKEN", "t"),
             // "Run now" needs an address to load; nothing answers there.
             ("VALKEY_URL", "redis://127.0.0.1:1"),
+            ("IGGY_URL", "iggy://iggy:iggy@127.0.0.1:1"),
         ],
     );
     let req = asked

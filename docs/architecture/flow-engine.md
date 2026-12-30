@@ -177,15 +177,17 @@ sequenceDiagram
   participant RT as Runtime (pod B)
   participant PB as Pod B
   participant V as Valkey
+  participant I as Iggy
   participant PA as Pod A (session du device)
   PA->>V: SET pnex:devroute:v1:{device} = A, EX 90
   RT->>PB: device-write
-  PB->>V: GET route, puis PUBLISH pnex:devcmd:v1:{A}
-  V-->>PA: commande
+  PB->>V: GET route, puis présence du pod A
+  PB->>I: message sur pnex:devcmd:v1:{A}
+  I-->>PA: commande
   PA->>PA: envoi au device
 ```
 
-Chaque pod a une seule souscription, quel que soit le nombre de devices. La session rafraîchit la route toutes les 30 s et seul son propriétaire la supprime. Un `PUBLISH` sans récepteur supprime la route périmée : le device est hors ligne. Sans Valkey, le comportement reste local.
+Chaque pod a une seule souscription, quel que soit le nombre de devices. La session rafraîchit la route toutes les 30 s et seul son propriétaire la supprime. Le pod écrit sa présence dans `pnex:devpod:v1:{pod}` (TTL 30 s, écrite toutes les 10 s). Une présence absente supprime la route périmée : le device est hors ligne. Le pod jette une commande de plus de 10 s : un ordre n'est jamais rejoué (D1340).
 
 ### 3.6 Éditeur de flows
 
@@ -396,13 +398,13 @@ Termes de cette section :
 sequenceDiagram
   participant S as Serveur
   participant DB as PostgreSQL
-  participant V as Valkey
+  participant I as Iggy
   participant T as Déclencheur
   participant F as Suite du flow
   S->>DB: écrit l'événement de flow
   S->>DB: donne la position
-  S->>V: réveille l'org
-  V-->>T: réveil
+  S->>I: réveille l'org
+  I-->>T: réveil
   T->>DB: lit après son curseur, par le serveur
   DB-->>T: événements, 100 au plus
   T->>F: message avec son jeton
@@ -410,7 +412,7 @@ sequenceDiagram
   T->>DB: acquitte, par le serveur
 ```
 
-Valkey porte seulement le réveil. Le déclencheur lit toujours ses événements dans PostgreSQL : la lecture normale et le rejeu suivent donc le même chemin. Un réveil perdu ne perd rien, car le déclencheur lit aussi à son démarrage et toutes les 30 s.
+Iggy porte seulement le réveil. Le déclencheur lit toujours ses événements dans PostgreSQL : la lecture normale et le rejeu suivent donc le même chemin. Un réveil perdu ne perd rien, car le déclencheur lit aussi à son démarrage et toutes les 30 s.
 
 **Fin d'un message.** Les copies d'un message partagent son jeton. Un nœud qui crée un message pendant qu'il en traite un autre transmet le jeton. Une erreur de nœud termine le message : le nœud `catch` la reçoit, et le rejeu ne la répète pas. Un arrêt du flow ne termine aucun message.
 
@@ -497,7 +499,7 @@ Tests de référence : `tests/flows.rs::deploy_edit_rollback_cycle_with_runtime`
 - **D13, D17** : frontière d'écriture device. D17 est amendé : `device_write` écrit depuis un flow déployé.
 - **D102** : la demande caméra est tenue par worker source. La poussée `CameraConfig` passe par le bus D107.
 - **D106** : plan de contrôle et plan d'exécution séparés, sharding par org, contrôleur élu (§3.4).
-- **D107** : bus de commandes device inter-pods par Valkey, adressé par pod (§3.5). Révisée par D1128 (`runtime.md`) : les messages passent par Iggy, et la route du device reste en Valkey. Le code n'a pas encore basculé.
+- **D107** : bus de commandes device inter-pods, adressé par pod (§3.5). Révisée par D1128 (`runtime.md`) : les messages passent par Iggy. La route du device et la présence du pod restent en Valkey.
 - **D109** : chaque kind a une catégorie unique de palette (§3.6).
 - **D127** : nœud `control-source`, source d'événements des contrôles d'org.
 - **D128** : une seule source d'écriture par pin.
@@ -549,7 +551,7 @@ Contrat runtime :
 Configuration du cluster (`settings.flow.cluster`) : un nœud unique n'a rien à régler. Pour plusieurs pods :
 
 - `PNEX_FLOW_ADVERTISE_URL=http://$(POD_IP):5150` et le même `PNEX_FLOW_CLUSTER_TOKEN` partout.
-- Valkey configurée (D107).
+- Valkey et Iggy configurés (D107, D1128).
 - `PNEX_FLOW_RUN_WORKER=false` pour un pod API seul, `PNEX_SERVES_API=false` pour un pod worker dédié.
 - `worker_id` vaut `HOSTNAME` par défaut.
 

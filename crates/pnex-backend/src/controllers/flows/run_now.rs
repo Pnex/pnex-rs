@@ -8,8 +8,7 @@ use pnex_core::err_codes;
 use pnex_core::flow::{run_now_channel, FlowNodeKind, RunNowEvent};
 
 use crate::controllers::coded_error;
-
-const VALKEY_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(3);
+use crate::services::flow_cluster::{store, ClusterSettings};
 
 #[utoipa::path(
     post,
@@ -88,25 +87,21 @@ pub(super) async fn run_now(
             None,
         )
     };
-    let Some(mut conn) = crate::services::shared_valkey::conn(&ctx.config).await else {
-        return Err(unavailable());
-    };
-    let frame = serde_json::to_string(&event).map_err(|_| Error::InternalServerError)?;
-    let op =
-        redis::AsyncCommands::publish::<_, _, i64>(&mut conn, run_now_channel(org.org.id), frame);
-    // No subscriber = no runtime holds the flow's companion node: say so
+    // The bus does not say who reads it: without a live runtime for the org, refuse
     // rather than accept a click nothing will act on.
-    match tokio::time::timeout(VALKEY_TIMEOUT, op).await {
-        Ok(Ok(n)) if n > 0 => {}
-        Ok(Ok(_)) => return Err(unavailable()),
-        Ok(Err(e)) => {
-            tracing::warn!(error = %e, "run now: valkey error");
-            return Err(unavailable());
-        }
-        Err(_) => {
-            tracing::warn!("run now: valkey timeout");
-            return Err(unavailable());
-        }
+    let ttl = ClusterSettings::from_config(&ctx.config).worker_ttl_ms;
+    let worker = match store::placement(&ctx.db, org.org.id).await? {
+        Some(p) => store::worker(&ctx.db, &p.worker_id).await?,
+        None => None,
+    };
+    if !worker.is_some_and(|w| store::is_alive(&w, ttl)) {
+        return Err(unavailable());
+    }
+    let bus = crate::services::live_bus::bus(&ctx.config).ok_or_else(unavailable)?;
+    let frame = serde_json::to_string(&event).map_err(|_| Error::InternalServerError)?;
+    if let Err(e) = bus.publish(&run_now_channel(org.org.id), frame).await {
+        tracing::warn!(error = %e, "run now: not published");
+        return Err(unavailable());
     }
     Ok((
         StatusCode::ACCEPTED,

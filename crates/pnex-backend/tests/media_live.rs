@@ -132,19 +132,9 @@ async fn live_stream_is_transcribed_into_o2_and_announced() {
                 res.json::<Value>()["id"].as_str().unwrap().parse().unwrap();
 
             // Listen to the stream's channel before capturing.
-            let valkey = pnex_backend::services::shared_valkey::conn(&ctx.config).await;
-            assert!(valkey.is_some(), "valkey");
-            let url_valkey = ctx
-                .config
-                .settings
-                .as_ref()
-                .and_then(|s| s["valkey"]["url"].as_str())
-                .unwrap()
-                .to_string();
-            let client = redis::Client::open(url_valkey).unwrap();
-            let mut pubsub = client.get_async_pubsub().await.unwrap();
-            pubsub
-                .subscribe(pnex_core::media_ingest::transcript_channel(org, "lune"))
+            let bus = pnex_backend::services::live_bus::bus(&ctx.config).expect("iggy");
+            let mut sub = bus
+                .subscribe(&[&pnex_core::media_ingest::transcript_channel(org, "lune")])
                 .await
                 .unwrap();
 
@@ -167,11 +157,11 @@ async fn live_stream_is_transcribed_into_o2_and_announced() {
             assert!(seg.storage_key.is_none(), "audio purged (retention none)");
             assert!(seg.asr_ms.unwrap() > 0);
 
-            let msg = tokio::time::timeout(Duration::from_secs(5), pubsub.on_message().next())
-                .await
-                .expect("segment event")
-                .unwrap();
-            let event: Value = serde_json::from_str(&msg.get_payload::<String>().unwrap()).unwrap();
+            let heard = tokio::time::timeout(Duration::from_secs(5), sub.next()).await;
+            let Ok(Some(pnex_bus::Event::Message(msg))) = heard else {
+                panic!("no segment event: {heard:?}");
+            };
+            let event: Value = serde_json::from_slice(&msg.payload).unwrap();
             eprintln!("event: {event}");
             assert_eq!(event["stream"], "lune");
             assert!(event["text"]

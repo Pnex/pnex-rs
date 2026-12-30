@@ -41,13 +41,6 @@ pub enum PageError {
     Refused(String),
 }
 
-/// Valkey URL of the cross-pod fan-out, `None` on a single node.
-pub fn valkey_url(config: &loco_rs::config::Config) -> Option<String> {
-    crate::services::last_cache::ValkeySettings::from_config(config)
-        .and_then(|s| s.url)
-        .filter(|u| !u.trim().is_empty())
-}
-
 /// Applies a v1-encoded update to `doc`.
 pub fn apply(doc: &Doc, update: &[u8]) -> Result<(), PageError> {
     let u = Update::decode_v1(update).map_err(|e| PageError::Corrupt(e.to_string()))?;
@@ -179,7 +172,7 @@ pub async fn compact(db: &DatabaseConnection, doc_id: Uuid) -> Result<(), PageEr
 /// relayed to the other pods.
 pub async fn write_server(
     db: &DatabaseConnection,
-    valkey_url: Option<String>,
+    bus: Option<pnex_bus::Bus>,
     doc_id: Uuid,
     update: Vec<u8>,
 ) -> Result<(), PageError> {
@@ -209,7 +202,7 @@ pub async fn write_server(
         .filter(docs::Column::Id.eq(doc_id))
         .exec(db)
         .await?;
-    room::server_update(valkey_url, doc_id, update);
+    room::server_update(bus, doc_id, update);
     Ok(())
 }
 

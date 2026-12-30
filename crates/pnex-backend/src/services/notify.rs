@@ -24,10 +24,7 @@ use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
 use chrono::Utc;
-use futures_util::StreamExt;
 use loco_rs::prelude::*;
-use redis::aio::ConnectionManager;
-use redis::AsyncCommands;
 use serde::{Deserialize, Serialize};
 use tokio::sync::mpsc;
 use uuid::Uuid;
@@ -122,7 +119,7 @@ fn deliver_local(org_id: i64, frame: &str) -> usize {
 
 // ───────────────────────── Cross-pod fan-out ─────────────────────────
 
-/// Valkey pub/sub channel shared by every pod (frames + presence).
+/// Bus channel shared by every pod (frames + presence).
 pub const BUS_CHANNEL: &str = "pnex:notify:v1";
 /// Presence older than this is ignored (a pod that died stops counting).
 pub const PRESENCE_TTL: Duration = Duration::from_secs(90);
@@ -153,7 +150,7 @@ pub struct Envelope {
 struct Bus {
     pod: String,
     /// Ordered queue drained by one publisher task (frames keep their
-    /// order, the caller never waits on Valkey).
+    /// order, the caller never waits on the bus).
     tx: mpsc::UnboundedSender<String>,
 }
 
@@ -172,24 +169,18 @@ static BUS: crate::services::runtime_local::PerRuntime<std::sync::Arc<Bus>> =
 type RemoteMap = HashMap<String, (Instant, HashMap<i64, u32>)>;
 static REMOTE: LazyLock<Mutex<RemoteMap>> = LazyLock::new(|| Mutex::new(HashMap::new()));
 
-/// Starts the cross-pod fan-out (no-op without Valkey).
-pub async fn spawn_bus(ctx: &AppContext) {
-    let Some(url) = crate::services::last_cache::ValkeySettings::from_config(&ctx.config)
-        .and_then(|s| s.url)
-        .filter(|u| !u.trim().is_empty())
-    else {
-        tracing::info!("notify bus: valkey not configured — frames reach local sessions only");
+/// Starts the cross-pod fan-out (no-op without Iggy).
+pub fn spawn_bus(ctx: &AppContext) {
+    let Some(live) = crate::services::live_bus::bus(&ctx.config) else {
+        tracing::info!("notify bus: not configured — frames reach local sessions only");
         return;
     };
-    let Some(conn) = crate::services::last_cache::connect_opt(&ctx.config).await else {
-        return;
-    };
-    start(conn, url, crate::services::device_bus::pod_id().to_string());
+    start(live, crate::services::device_bus::pod_id().to_string());
 }
 
 /// Starts the bus on an explicit connection / pod id (public for tests:
 /// several "pods" in one process).
-pub fn start(conn: ConnectionManager, url: String, pod: String) {
+pub fn start(live: pnex_bus::Bus, pod: String) {
     let (tx, rx) = mpsc::unbounded_channel::<String>();
     if !BUS.set(std::sync::Arc::new(Bus {
         pod: pod.clone(),
@@ -197,10 +188,10 @@ pub fn start(conn: ConnectionManager, url: String, pod: String) {
     })) {
         return; // already running (tests booting several apps)
     }
-    tokio::spawn(publisher_loop(conn, rx));
+    tokio::spawn(publisher_loop(live.clone(), rx));
     let me = pod.clone();
     tokio::spawn(subscribe_loop(
-        url,
+        live,
         |_| {
             // (Re)subscribed: ask the others for their presence and give ours.
             if let Some(bus) = BUS.get() {
@@ -223,55 +214,34 @@ pub fn start(conn: ConnectionManager, url: String, pod: String) {
     });
 }
 
-async fn publisher_loop(mut conn: ConnectionManager, mut rx: mpsc::UnboundedReceiver<String>) {
+async fn publisher_loop(live: pnex_bus::Bus, mut rx: mpsc::UnboundedReceiver<String>) {
     while let Some(payload) = rx.recv().await {
-        let res: redis::RedisResult<i64> = conn.publish(BUS_CHANNEL, payload).await;
-        if let Err(e) = res {
+        if let Err(e) = live.publish(BUS_CHANNEL, payload).await {
             tracing::warn!(error = %e, "notify bus: publish failed (frame reached local sessions only)");
         }
     }
 }
 
-/// Subscribes [`BUS_CHANNEL`] and hands every envelope to `on_message`,
-/// reconnecting with a bounded backoff; `on_subscribed` runs after each
-/// (re)subscription. Public for tests (a second "pod").
+/// Subscribes [`BUS_CHANNEL`] and hands every envelope to `on_message`;
+/// `on_subscribed` runs at the start and each time messages may be missing.
+/// Public for tests (a second "pod").
 pub async fn subscribe_loop(
-    url: String,
+    live: pnex_bus::Bus,
     on_subscribed: impl Fn(()) + Send + Sync + 'static,
     on_message: impl Fn(Envelope) + Send + Sync + 'static,
 ) {
-    let mut backoff = Duration::from_millis(500);
-    loop {
-        match redis::Client::open(url.as_str()) {
-            Ok(client) => match client.get_async_pubsub().await {
-                Ok(mut pubsub) => {
-                    if let Err(e) = pubsub.subscribe(BUS_CHANNEL).await {
-                        tracing::warn!(error = %e, "notify bus: subscribe failed");
-                    } else {
-                        backoff = Duration::from_millis(500);
-                        on_subscribed(());
-                        let mut stream = pubsub.on_message();
-                        while let Some(msg) = stream.next().await {
-                            let Ok(payload) = msg.get_payload::<String>() else {
-                                continue;
-                            };
-                            match serde_json::from_str::<Envelope>(&payload) {
-                                Ok(env) => on_message(env),
-                                Err(e) => tracing::warn!(error = %e, "notify bus: bad envelope"),
-                            }
-                        }
-                        tracing::warn!("notify bus: subscription closed — reconnecting");
-                    }
-                }
-                Err(e) => tracing::warn!(error = %e, "notify bus: pubsub connection failed"),
-            },
-            Err(e) => {
-                tracing::error!(error = %e, "notify bus: invalid valkey url");
-                return;
+    while let Some(mut sub) = live.subscribe_when_up(&[BUS_CHANNEL]).await {
+        on_subscribed(());
+        while let Some(event) = sub.next().await {
+            let pnex_bus::Event::Message(m) = event else {
+                on_subscribed(());
+                continue;
+            };
+            match serde_json::from_slice::<Envelope>(&m.payload) {
+                Ok(env) => on_message(env),
+                Err(e) => tracing::warn!(error = %e, "notify bus: bad envelope"),
             }
         }
-        tokio::time::sleep(backoff).await;
-        backoff = (backoff * 2).min(Duration::from_secs(10));
     }
 }
 
@@ -408,30 +378,29 @@ mod tests {
         assert_eq!(publish(555, "frame2".into()), 0);
     }
 
-    /// Two pods in one process against a real Valkey
-    /// (`PNEX_TEST_VALKEY_URL`, skipped otherwise): a frame published here
+    /// Two pods in one process against a real Iggy
+    /// (`PNEX_TEST_IGGY_URL`, skipped otherwise): a frame published here
     /// reaches the other pod, a frame from the other pod reaches the local
     /// sessions, presence is exchanged and counted in `delivered`.
     #[tokio::test]
     async fn frames_and_presence_cross_pods() {
-        let Ok(url) = std::env::var("PNEX_TEST_VALKEY_URL") else {
-            eprintln!("PNEX_TEST_VALKEY_URL unset — notify bus test skipped");
+        let Ok(url) = std::env::var("PNEX_TEST_IGGY_URL") else {
+            eprintln!("PNEX_TEST_IGGY_URL unset — notify bus test skipped");
             return;
         };
         let suffix = std::process::id();
         let pod_a = format!("test-notify-a-{suffix}");
         let pod_b = format!("test-notify-b-{suffix}");
         let org = 880_000_000 + i64::from(suffix % 100_000);
-        let client = redis::Client::open(url.as_str()).unwrap();
-        let conn = ConnectionManager::new(client).await.unwrap();
-        start(conn.clone(), url.clone(), pod_a.clone());
+        let live = pnex_bus::Bus::new(url);
+        start(live.clone(), pod_a.clone());
 
         // Pod B records what it receives (and ignores its own messages).
         let got: std::sync::Arc<Mutex<Vec<Envelope>>> = Default::default();
         let sink = got.clone();
         let me_b = pod_b.clone();
         tokio::spawn(subscribe_loop(
-            url.clone(),
+            live.clone(),
             |_| {},
             move |env| {
                 if env.p != me_b {
@@ -439,7 +408,7 @@ mod tests {
                 }
             },
         ));
-        tokio::time::sleep(Duration::from_millis(400)).await;
+        tokio::time::sleep(Duration::from_secs(2)).await;
 
         let (tx, mut rx) = mpsc::unbounded_channel::<String>();
         let session = Uuid::new_v4();
@@ -447,7 +416,6 @@ mod tests {
         assert_eq!(publish(org, "from-a".into()), 1);
         assert_eq!(rx.recv().await.as_deref(), Some("from-a"));
 
-        let mut c = conn.clone();
         let wait_for = |pred: Box<dyn Fn(&Envelope) -> bool>| {
             let got = got.clone();
             async move {
@@ -483,8 +451,7 @@ mod tests {
             f: Some("from-b".into()),
             ..Default::default()
         };
-        let _: i64 = c
-            .publish(BUS_CHANNEL, serde_json::to_string(&remote).unwrap())
+        live.publish(BUS_CHANNEL, serde_json::to_string(&remote).unwrap())
             .await
             .unwrap();
         let frame = tokio::time::timeout(Duration::from_secs(3), rx.recv())
@@ -498,8 +465,7 @@ mod tests {
             c: Some(vec![(org, 2)]),
             ..Default::default()
         };
-        let _: i64 = c
-            .publish(BUS_CHANNEL, serde_json::to_string(&presence).unwrap())
+        live.publish(BUS_CHANNEL, serde_json::to_string(&presence).unwrap())
             .await
             .unwrap();
         let mut delivered = 0;
@@ -519,8 +485,7 @@ mod tests {
             q: true,
             ..Default::default()
         };
-        let _: i64 = c
-            .publish(BUS_CHANNEL, serde_json::to_string(&ask).unwrap())
+        live.publish(BUS_CHANNEL, serde_json::to_string(&ask).unwrap())
             .await
             .unwrap();
         assert!(

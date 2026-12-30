@@ -1017,13 +1017,13 @@ async fn summarize(ctx: &AppContext, row: &Row) -> Result<serde_json::Value, &'s
         },
         flow_id: None,
     };
-    let valkey = crate::services::pages::valkey_url(&ctx.config);
+    let bus = crate::services::live_bus::bus(&ctx.config);
     let write = crate::services::pages::flow_write::write;
-    let written = match write(&ctx.db, valkey.clone(), org_id, author(), &req).await {
+    let written = match write(&ctx.db, bus.clone(), org_id, author(), &req).await {
         // The page was deleted since: start a new one.
         Err(crate::services::pages::flow_write::FlowPageError::NotFound) => {
             req.mode = PageWriteMode::NewPage;
-            write(&ctx.db, valkey, org_id, author(), &req).await
+            write(&ctx.db, bus, org_id, author(), &req).await
         }
         other => other,
     }

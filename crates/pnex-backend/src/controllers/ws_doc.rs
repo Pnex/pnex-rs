@@ -68,14 +68,14 @@ async fn ws_doc(
     {
         return reject(ws, 4004, "Page not found");
     }
-    let valkey_url = crate::services::pages::valkey_url(&ctx.config);
+    let bus = crate::services::live_bus::bus(&ctx.config);
     let db = ctx.db.clone();
     // Frames over the update limit are refused by axum before buffering.
     let ws = ws.max_message_size(pnex_core::pages::MAX_UPDATE_BYTES + 1024);
     ws.on_upgrade(move |socket| async move {
         let (tx, rx) = mpsc::channel::<Vec<u8>>(room::DOWNLINK_CAPACITY);
         let session = Uuid::new_v4();
-        let room = match room::join(&db, valkey_url, id, session, tx).await {
+        let room = match room::join(&db, bus, id, session, tx).await {
             Ok(room) => room,
             Err(e) => {
                 tracing::warn!(doc_id = %id, error = %e, "pages: room not opened");

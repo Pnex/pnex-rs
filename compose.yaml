@@ -159,6 +159,29 @@ services:
       timeout: 3s
       retries: 10
 
+  # Apache Iggy (Apache-2.0): messages between the processes of PNeX
+  # (runtime.md D1128). Host-run backend: iggy://iggy:iggy@127.0.0.1:8090.
+  iggy:
+    image: apache/iggy:0.10.0
+    container_name: pnex-iggy
+    environment:
+      IGGY_ROOT_USERNAME: iggy
+      IGGY_ROOT_PASSWORD: iggy
+      IGGY_TCP_ADDRESS: 0.0.0.0:8090
+      # Required behind 0.0.0.0; a client keeps the address of its own url.
+      IGGY_NODE_ADVERTISED_ADDRESS: 127.0.0.1
+      # One shard: 59 MB at rest instead of 352 MB.
+      IGGY_SHARDING_CPU_ALLOCATION: "1"
+    # Iggy reads and writes through io_uring, which the default profile blocks.
+    security_opt: ["seccomp=unconfined"]
+    ports:
+      - "127.0.0.1:8090:8090"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8090"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   # Master key provider of the secrets vault (security.md §9.8): OpenBao
   # Transit. Self-initialised on first start from deploy/openbao/config.hcl
   # (dev unseal key and token, public). Host-run backend:

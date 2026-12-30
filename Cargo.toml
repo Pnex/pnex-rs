@@ -42,6 +42,8 @@ members = [
     "crates/pnex-confine",
     "crates/pnex-media-capture",
     "crates/pnex-pdf",
+    # Live messages between processes, over Iggy (D1128).
+    "crates/pnex-bus",
     "crates/pnex-node-memory",
     # Predictive telemetry (augurs): anomaly + forecast flow nodes.
     "crates/pnex-node-predict",

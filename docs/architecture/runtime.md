@@ -38,6 +38,7 @@ flowchart LR
   server --> pg[(PostgreSQL)]
   builder --> pg
   server --> valkey[(Valkey)]
+  server --> iggy[(Iggy)]
   server --> s3[(stockage S3)]
 ```
 
@@ -54,6 +55,7 @@ Le workspace compte plus de 35 crates (`Cargo.toml`, `members`). Les crates prin
 | `pnex-backend` | API Loco/Axum, WebSocket, workers, serving du front. Binaire `pnex-server`. | natif |
 | `pnex-frontend` | UI Dioxus CSR. Elle appelle l'API en HTTP et WebSocket. | wasm32, Android, desktop |
 | `pnex-firmware-builder` | Orchestration des builds firmware. | natif |
+| `pnex-bus` | Messages entre processus, par Iggy (D1128). | natif |
 | `pnex-node-*` | Nœuds de flow PNeX (`flow-engine.md` §3.7). | natif |
 | `pnex-flow-runtime` | Runtime de flows, supervisé par le serveur. | natif |
 | `pnex-pipeline-worker` | Transformations SQL des pipelines (DataFusion). | natif |
@@ -227,6 +229,7 @@ flowchart LR
   fw --> valkey
   api --> iggy[(Iggy)]
   fw --> iggy
+  qw --> iggy
   api --> s3[(S3)]
   qw --> s3
 ```
@@ -365,8 +368,9 @@ O2 exige un début de plage aligné sur l'heure. Le serveur arrondit donc le dé
 | Rauthy | `/auth/v1/health`, `/auth/v1/version` | version, issuer |
 | OpenObserve | `/healthz`, streams des orgs | stockage, points, streams |
 | Valkey | `PING`, `INFO` | mémoire, version |
+| Iggy | statistiques du serveur | mémoire, taille stockée, version |
 | Stockage objets | `Operator::check()` par bucket | tailles par le catalogue en base, jamais de listing de bucket |
-| Topologie | environnement, abonnés `pnex:devcmd:v1:*`, `flow_workers` vivants, bail `flow-placement` | un nœud par ligne avec son rôle. Dégradé sans flow-worker vivant ou sans contrôleur. |
+| Topologie | environnement, présence `pnex:devpod:v1:*`, `flow_workers` vivants, bail `flow-placement` | un nœud par ligne avec son rôle. Dégradé sans flow-worker vivant ou sans contrôleur. |
 | Machine hôte | `statvfs`, `/proc`, device-tree, DMI, publiés par chaque serveur dans `pnex:host:v1:<boot_id>:<nœud>` (30 s, TTL 90 s) | une carte par machine (même `boot_id`) avec ses nœuds : disque, RAM, charge, type (VM, conteneur, machine nue) |
 | Service IA | fournisseurs d'org (D119) | nombre de fournisseurs |
 | Coffre de secrets | trousseau `PNEX_SECRETS_KEYS`, `org_secrets` | clés, secrets sous une ancienne clé (`security.md`) |
@@ -479,8 +483,6 @@ Variables : `DATABASE_URL`, `TEST_DATABASE_URL`, `VALKEY_URL`, `IGGY_URL`, `PNEX
 - Histoire du graphe, sur PG 18 : graphe à une date (`as_of` dans `services/ontology/graph.rs`), défilement des instants de changement, diff entre deux dates.
 - Liens clos qui se chevauchent : les interdire (`WITHOUT OVERLAPS`, `btree_gist`) ou les signaler à l'analyste. Choix de Shan.
 - Passage à PG 19 : étapes M0 à M5 (§3.9), M2 après la GA.
-- D1128, réglage d'Iggy : mesurer la mémoire et le CPU au repos d'un `iggy-server` seul (`cpu_allocation`, `memory_pool`), sur le serveur de référence et sur le profil `small`. La mesure fixe la configuration livrée.
-- D1128, migration : environ 25 fichiers publient ou souscrivent en Valkey. Ils sont dans `pnex-backend` (bus device, contrôles, notifications, salles de pages, changements d'ontologie, caméra, statut), dans `pnex-flow-runtime` et dans les nœuds `pnex-node-*`. Il faut choisir pour chaque sujet une rétention : courte pour l'UI en direct, plus longue pour un flux rejoué par Arroyo.
-- D1128, déploiement : service Iggy dans `compose.yaml`, StatefulSet avec volume dans le chart `pnex-deploy`, sonde dans le statut plateforme (§3.8), sauvegarde du volume.
+- D1128, déploiement : StatefulSet avec volume dans le chart `pnex-deploy`, sauvegarde du volume. Le profil seccomp du pod doit autoriser `io_uring`.
 - D1340, suite : le journal Iggy (D1128) remplace la file en mémoire. Un pod tué ne perd alors plus de points, et un microcontrôleur sans disque garde aussi son historique pendant une longue panne. Alarme, compteur et événement métier attendent ce journal.
 - D1128 : `VALKEY_URL` reste obligatoire (D108) pour le rôle clé-valeur.

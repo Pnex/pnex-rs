@@ -512,7 +512,14 @@ async fn write_value(
         },
     };
     let conn = crate::services::shared_valkey::conn(&ctx.config).await;
-    match store::write_value(conn, org.org.id, &event).await {
+    match store::write_value(
+        conn,
+        crate::services::live_bus::bus(&ctx.config),
+        org.org.id,
+        &event,
+    )
+    .await
+    {
         Ok(()) => {}
         Err(store::WriteError::RateLimited) => {
             return Err(custom_error(

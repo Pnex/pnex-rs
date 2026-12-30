@@ -34,6 +34,9 @@ pub(crate) fn apply_runtime_env(cmd: &mut tokio::process::Command, settings: &Fl
     if let Some(url) = &settings.valkey_url {
         cmd.env("VALKEY_URL", url.clone());
     }
+    if let Some(url) = &settings.iggy_url {
+        cmd.env("IGGY_URL", url.clone());
+    }
     // Fencing identity (D106): stamped by the runtime on its internal calls.
     if let Some(fence) = &settings.worker_fence {
         cmd.env(pnex_core::FLOW_WORKER_ENV, fence.clone());

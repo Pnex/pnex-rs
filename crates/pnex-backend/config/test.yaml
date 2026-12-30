@@ -59,6 +59,9 @@ settings:
   # sets its own db.
   valkey:
     url: <%= get_env(name="PNEX_TEST_APP_VALKEY_URL", default="redis://127.0.0.1:6379/14") %>
+  # Messages between processes (runtime.md D1128).
+  iggy:
+    url: <%= get_env(name="PNEX_TEST_APP_IGGY_URL", default="iggy://iggy:iggy@127.0.0.1:8090") %>
   # Phase 5 ingestion (default values when absent — see services/settings.rs)
   ingestion:
     # Short TTL (lease expiry testable quickly) + cache 0 (systematic

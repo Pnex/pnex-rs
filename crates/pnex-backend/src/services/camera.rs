@@ -4,8 +4,8 @@
 //! - One [`Entry`] per camera device: last frame, `broadcast` channel for
 //!   live viewers (capacity 4 — slow viewers lose frames, the ingest never
 //!   waits), viewer count, uplink state.
-//! - Frames are also published on Valkey (`SET frame EX 15` + `PUBLISH
-//!   meta`) through a bounded queue drained by one task: when Valkey is slow
+//! - Frames are also published on Valkey (`SET frame EX 15`), their
+//!   metadata on the bus (D1128), through a bounded queue drained by one task: when Valkey is slow
 //!   or down, frames are dropped for the flows, never for the live view.
 //! - Capture demand (D76): `continuous` settings, or at least one live
 //!   viewer, enable the device uplink through `ServerMsg::CameraConfig`; the
@@ -33,7 +33,6 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, LazyLock, Mutex, OnceLock};
 use std::time::Duration;
 
-use futures_util::StreamExt;
 use redis::AsyncCommands;
 
 use axum::body::Bytes;
@@ -131,29 +130,38 @@ pub async fn spawn_bus(ctx: &AppContext) {
         tracing::info!("camera bus: valkey not configured — flow camera nodes disabled");
         return;
     };
-    let url = crate::services::last_cache::ValkeySettings::from_config(&ctx.config)
-        .and_then(|s| s.url)
-        .unwrap_or_default();
-    start_cluster(conn, url, crate::services::device_bus::pod_id().to_string());
+    let Some(live) = crate::services::live_bus::bus(&ctx.config) else {
+        tracing::info!("camera bus: iggy not configured — flow camera nodes disabled");
+        return;
+    };
+    start_cluster(
+        conn,
+        live,
+        crate::services::device_bus::pod_id().to_string(),
+    );
 }
 
 /// Starts the frame publisher and the cluster state on an explicit
 /// connection / pod id (public for tests).
-pub fn start_cluster(conn: ConnectionManager, url: String, pod: String) {
+pub fn start_cluster(conn: ConnectionManager, live: pnex_bus::Bus, pod: String) {
     let (tx, rx) = mpsc::channel::<Arc<Frame>>(BUS_QUEUE);
     if !BUS.set(tx) {
         return; // already running (tests booting several apps)
     }
     let _ = CLUSTER.set(Arc::new(Cluster {
         conn: conn.clone(),
-        url,
+        live: live.clone(),
         pod,
     }));
-    tokio::spawn(bus_loop(conn, rx));
+    tokio::spawn(bus_loop(conn, live, rx));
     tokio::spawn(heartbeat_loop());
 }
 
-async fn bus_loop(mut conn: ConnectionManager, mut rx: mpsc::Receiver<Arc<Frame>>) {
+async fn bus_loop(
+    mut conn: ConnectionManager,
+    live: pnex_bus::Bus,
+    mut rx: mpsc::Receiver<Arc<Frame>>,
+) {
     while let Some(frame) = rx.recv().await {
         let key = pnex_core::camera::frame_key(frame.org_id, &frame.device_id, frame.header.seq);
         let meta = BusFrameMeta {
@@ -177,11 +185,13 @@ async fn bus_loop(mut conn: ConnectionManager, mut rx: mpsc::Receiver<Arc<Frame>
                 LATEST_TTL_SECS,
             )
             .ignore()
-            .publish(&channel, meta)
-            .ignore()
             .query_async(&mut conn)
             .await;
         if let Err(e) = res {
+            tracing::warn!(error = %e, "camera frame not stored");
+            continue;
+        }
+        if let Err(e) = live.publish(&channel, meta).await {
             tracing::warn!(error = %e, "camera bus publish failed");
         }
     }
@@ -708,7 +718,7 @@ const LATEST_TTL_SECS: u64 = 24 * 3600;
 
 struct Cluster {
     conn: ConnectionManager,
-    url: String,
+    live: pnex_bus::Bus,
     pod: String,
 }
 
@@ -1000,7 +1010,7 @@ fn ensure_relay(org_id: i64, device: i64, device_slug: &str) {
     });
     if start {
         tokio::spawn(relay_loop(
-            cluster.url.clone(),
+            cluster.live.clone(),
             org_id,
             device,
             device_slug.to_string(),
@@ -1020,53 +1030,30 @@ fn relay_keeps_running(org_id: i64, device: i64) -> bool {
     })
 }
 
-async fn relay_loop(url: String, org_id: i64, device: i64, slug: String) {
+async fn relay_loop(live: pnex_bus::Bus, org_id: i64, device: i64, slug: String) {
     let channel = pnex_core::camera::bus_channel(org_id, &slug);
-    let mut backoff = Duration::from_millis(500);
     'outer: while relay_keeps_running(org_id, device) {
-        let pubsub = match redis::Client::open(url.as_str()) {
-            Ok(client) => client.get_async_pubsub().await,
-            Err(e) => {
-                tracing::error!(error = %e, "camera relay: invalid valkey url");
-                with_entry(device, org_id, |e| e.relay = false);
-                return;
-            }
+        let Some(mut sub) = live.subscribe_when_up(&[&channel]).await else {
+            with_entry(device, org_id, |e| e.relay = false);
+            return;
         };
-        let mut pubsub = match pubsub {
-            Ok(p) => p,
-            Err(e) => {
-                tracing::warn!(device, error = %e, "camera relay: pubsub connection failed");
-                tokio::time::sleep(backoff).await;
-                backoff = (backoff * 2).min(Duration::from_secs(10));
-                continue;
-            }
-        };
-        if let Err(e) = pubsub.subscribe(&channel).await {
-            tracing::warn!(device, error = %e, "camera relay: subscribe failed");
-            tokio::time::sleep(backoff).await;
-            continue;
-        }
-        backoff = Duration::from_millis(500);
         tracing::debug!(device, %channel, "camera relay subscribed");
-        let mut stream = pubsub.on_message();
         loop {
-            let next = tokio::time::timeout(Duration::from_secs(2), stream.next()).await;
+            let next = tokio::time::timeout(Duration::from_secs(2), sub.next()).await;
             if !relay_keeps_running(org_id, device) {
                 break 'outer;
             }
             let msg = match next {
-                Err(_) => continue, // idle camera: re-check the viewers
-                Ok(None) => break,  // connection lost: resubscribe
-                Ok(Some(msg)) => msg,
+                // Idle camera: re-check the viewers. A missed frame is not read again.
+                Err(_) | Ok(Some(pnex_bus::Event::Gap)) => continue,
+                Ok(None) => break, // the reader stopped: subscribe again
+                Ok(Some(pnex_bus::Event::Message(m))) => m,
             };
             // A local uplink already feeds the broadcast.
             if with_entry(device, org_id, |e| e.uplink) {
                 continue;
             }
-            let Ok(payload) = msg.get_payload::<String>() else {
-                continue;
-            };
-            let Ok(meta) = serde_json::from_str::<BusFrameMeta>(&payload) else {
+            let Ok(meta) = serde_json::from_slice::<BusFrameMeta>(&msg.payload) else {
                 continue;
             };
             let Some(cluster) = CLUSTER.get() else {
@@ -1151,8 +1138,13 @@ mod tests {
     /// skipped otherwise): another pod is simulated by raw writes.
     #[tokio::test]
     async fn cluster_claims_presence_demand_and_relay() {
-        let Ok(url) = std::env::var("PNEX_TEST_VALKEY_URL") else {
-            eprintln!("PNEX_TEST_VALKEY_URL unset — camera cluster test skipped");
+        let (Ok(url), Ok(iggy)) = (
+            std::env::var("PNEX_TEST_VALKEY_URL"),
+            std::env::var("PNEX_TEST_IGGY_URL"),
+        ) else {
+            eprintln!(
+                "PNEX_TEST_VALKEY_URL or PNEX_TEST_IGGY_URL unset — camera cluster test skipped"
+            );
             return;
         };
         let suffix = std::process::id();
@@ -1160,7 +1152,8 @@ mod tests {
         let other = format!("test-cam-b-{suffix}");
         let client = redis::Client::open(url.as_str()).unwrap();
         let mut kv = ConnectionManager::new(client).await.unwrap();
-        start_cluster(kv.clone(), url.clone(), pod.clone());
+        let live = pnex_bus::Bus::new(iggy);
+        start_cluster(kv.clone(), live.clone(), pod.clone());
         let device = 970_000_000 + i64::from(suffix % 100_000);
         let org = 42;
         let slug = format!("cam-unit-{suffix}");
@@ -1233,18 +1226,6 @@ mod tests {
         let (_, mut rx) = subscribe(org, device);
         ensure_relay(org, device, &slug);
         let channel = pnex_core::camera::bus_channel(org, &slug);
-        for _ in 0..100 {
-            let n: Vec<(String, i64)> = redis::cmd("PUBSUB")
-                .arg("NUMSUB")
-                .arg(&channel)
-                .query_async(&mut kv)
-                .await
-                .unwrap();
-            if n.first().is_some_and(|(_, n)| *n > 0) {
-                break;
-            }
-            tokio::time::sleep(Duration::from_millis(20)).await;
-        }
         let key = pnex_core::camera::frame_key(org, &slug, 9);
         let meta = BusFrameMeta {
             seq: 9,
@@ -1257,11 +1238,18 @@ mod tests {
         let meta = serde_json::to_string(&meta).unwrap();
         let _: () = kv.set_ex(&key, vec![0xFFu8, 0xD8, 9], 15).await.unwrap();
         let _: () = kv.set_ex(latest_key(org, &slug), &meta, 15).await.unwrap();
-        let _: i64 = kv.publish(&channel, &meta).await.unwrap();
-        let got = tokio::time::timeout(Duration::from_secs(3), rx.recv())
-            .await
-            .unwrap()
-            .unwrap();
+        // Sent again until the relay has subscribed.
+        let got = tokio::time::timeout(Duration::from_secs(10), async {
+            loop {
+                live.publish(&channel, meta.clone()).await.unwrap();
+                let wait = Duration::from_millis(200);
+                if let Ok(frame) = tokio::time::timeout(wait, rx.recv()).await {
+                    return frame.unwrap();
+                }
+            }
+        })
+        .await
+        .unwrap();
         assert_eq!(got.header.seq, 9);
         assert_eq!(&got.jpeg[..], &[0xFF, 0xD8, 9]);
         // Last viewer gone: the relay stops.

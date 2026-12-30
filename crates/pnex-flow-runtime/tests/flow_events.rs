@@ -118,6 +118,7 @@ fn a_flow_killed_while_behind_finishes_every_event() {
             ("PNEX_FLOW_WRITE_TOKEN", "token"),
             // Nothing listens there: the wake-up is a help, never a need.
             ("VALKEY_URL", "redis://127.0.0.1:1"),
+            ("IGGY_URL", "iggy://iggy:iggy@127.0.0.1:1"),
         ],
     );
 
@@ -215,6 +216,7 @@ fn a_table_is_read_one_finished_page_at_a_time() {
             ("PNEX_FLOW_ONTOLOGY_URL", ontology.as_str()),
             ("PNEX_FLOW_WRITE_TOKEN", "token"),
             ("VALKEY_URL", "redis://127.0.0.1:1"),
+            ("IGGY_URL", "iggy://iggy:iggy@127.0.0.1:1"),
         ],
     );
     let until = |what: &str, page: i64| {

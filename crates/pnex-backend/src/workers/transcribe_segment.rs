@@ -405,16 +405,11 @@ impl TranscribeSegmentWorker {
         stream: &media_streams::Model,
         event: serde_json::Value,
     ) {
-        let Some(mut conn) = crate::services::shared_valkey::conn(&self.ctx.config).await else {
+        let Some(bus) = crate::services::live_bus::bus(&self.ctx.config) else {
             return;
         };
         let channel = transcript_channel(seg.org_id, &stream.slug);
-        let res: redis::RedisResult<i64> = redis::cmd("PUBLISH")
-            .arg(&channel)
-            .arg(event.to_string())
-            .query_async(&mut conn)
-            .await;
-        if let Err(e) = res {
+        if let Err(e) = bus.publish(&channel, event.to_string()).await {
             tracing::debug!(error = %e, "segment event not published");
         }
     }

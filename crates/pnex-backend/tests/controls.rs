@@ -9,7 +9,6 @@
 
 mod common;
 
-use futures_util::StreamExt;
 use loco_rs::testing::request::{RequestConfig, RequestConfigBuilder};
 use pnex_backend::app::App;
 use serial_test::serial;
@@ -310,10 +309,10 @@ async fn crud_key_uniqueness_and_validation() {
 #[serial]
 async fn write_publishes_stores_and_rate_limits() {
     with_app(|server, env, ctx| async move {
-        let Some(client) = valkey(&ctx).await else {
+        if valkey(&ctx).await.is_none() {
             eprintln!("skip: test Valkey unreachable");
             return;
-        };
+        }
         let org = personal_org(&server, &env.alice).await;
         let id = create_control(
             &server,
@@ -325,12 +324,11 @@ async fn write_publishes_stores_and_rate_limits() {
         .await;
 
         // Subscribe before writing: the publish is the flow trigger.
-        let mut pubsub = client.get_async_pubsub().await.expect("pubsub");
-        pubsub
-            .subscribe(pnex_core::ui_control::control_channel(org))
+        let bus = pnex_backend::services::live_bus::bus(&ctx.config).expect("iggy");
+        let mut sub = bus
+            .subscribe(&[&pnex_core::ui_control::control_channel(org)])
             .await
             .expect("subscribe");
-        let mut stream = pubsub.into_on_message();
 
         let res = post(
             &server,
@@ -346,12 +344,12 @@ async fn write_publishes_stores_and_rate_limits() {
         assert!(stored["by"].as_str().is_some_and(|b| !b.is_empty()));
         assert_eq!(stored["via"], "dashboard:abc");
 
-        let msg = tokio::time::timeout(std::time::Duration::from_secs(3), stream.next())
-            .await
-            .expect("published in time")
-            .expect("message");
+        let event = tokio::time::timeout(std::time::Duration::from_secs(3), sub.next()).await;
+        let Ok(Some(pnex_bus::Event::Message(msg))) = event else {
+            panic!("not published in time: {event:?}");
+        };
         let frame: pnex_core::ui_control::ControlEvent =
-            serde_json::from_str(&msg.get_payload::<String>().unwrap()).unwrap();
+            serde_json::from_slice(&msg.payload).unwrap();
         assert_eq!(frame.control_id.to_string(), id);
         assert_eq!(frame.key, "pwm.fan");
         assert_eq!(frame.value.v, 42.5);

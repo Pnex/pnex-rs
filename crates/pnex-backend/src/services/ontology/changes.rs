@@ -477,9 +477,9 @@ pub(crate) use committed;
 /// next sweep.
 async fn publish_events(ctx: &AppContext, batch: &[Queued]) {
     let orgs: std::collections::BTreeSet<i64> = batch.iter().map(|(c, _)| c.org_id).collect();
-    let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
+    let bus = crate::services::live_bus::bus(&ctx.config);
     for org_id in orgs {
-        if let Err(e) = flow_events::publish(&ctx.db, valkey.clone(), org_id).await {
+        if let Err(e) = flow_events::publish(&ctx.db, bus.clone(), org_id).await {
             tracing::warn!(org_id, error = %e, "ontology events not published");
         }
     }

@@ -394,18 +394,13 @@ pub fn spawn_projection(ctx: &loco_rs::app::AppContext, org_id: i64, job: Uuid) 
         if let Err(e) = project_run(&db, org_id, job).await {
             tracing::warn!(org_id, %job, error = ?e, "agent run not projected to the ontology");
         }
-        let valkey = crate::services::shared_valkey::conn(&config).await;
+        let bus = crate::services::live_bus::bus(&config);
         let store = crate::services::artifact_store::S3Config::from_config(&config)
             .store()
             .ok();
-        if let Err(e) = crate::services::agent_chains::publish_finished(
-            &db,
-            valkey,
-            store.as_ref(),
-            org_id,
-            job,
-        )
-        .await
+        if let Err(e) =
+            crate::services::agent_chains::publish_finished(&db, bus, store.as_ref(), org_id, job)
+                .await
         {
             tracing::warn!(org_id, %job, error = %e, "agent run end not published");
         }

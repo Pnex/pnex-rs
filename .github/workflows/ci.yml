@@ -92,6 +92,18 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
+      # Messages between processes (runtime.md D1128).
+      iggy:
+        image: apache/iggy:0.10.0
+        env:
+          IGGY_ROOT_USERNAME: iggy
+          IGGY_ROOT_PASSWORD: iggy
+          IGGY_TCP_ADDRESS: 0.0.0.0:8090
+          IGGY_NODE_ADVERTISED_ADDRESS: 127.0.0.1
+          IGGY_SHARDING_CPU_ALLOCATION: "1"
+        ports:
+          - 8090:8090
+        options: --security-opt seccomp=unconfined
       # Object storage of every stored byte (config/test.yaml: bucket
       # pnex-test, created below).
       rustfs:
@@ -106,6 +118,7 @@ jobs:
       PNEX_TEST_APP_VALKEY_URL: redis://localhost:6379/0
       # Without it the Valkey-backed tests return early and pass without checking anything.
       PNEX_TEST_VALKEY_URL: redis://localhost:6379/0
+      PNEX_TEST_IGGY_URL: iggy://iggy:iggy@127.0.0.1:8090
       # Each of the 114 test binaries of the server weighs 790 MB, half of it symbols: they
       # filled the 104 GB of the runner and took PostgreSQL down. A panic keeps its line.
       CARGO_PROFILE_DEV_STRIP: symbols
@@ -199,6 +212,18 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
+      # Messages between processes (runtime.md D1128).
+      iggy:
+        image: apache/iggy:0.10.0
+        env:
+          IGGY_ROOT_USERNAME: iggy
+          IGGY_ROOT_PASSWORD: iggy
+          IGGY_TCP_ADDRESS: 0.0.0.0:8090
+          IGGY_NODE_ADVERTISED_ADDRESS: 127.0.0.1
+          IGGY_SHARDING_CPU_ALLOCATION: "1"
+        ports:
+          - 8090:8090
+        options: --security-opt seccomp=unconfined
       # Object storage of every stored byte (config/test.yaml: bucket
       # pnex-test, created below).
       rustfs:
@@ -213,6 +238,7 @@ jobs:
       PNEX_TEST_APP_VALKEY_URL: redis://localhost:6379/0
       # Without it the Valkey-backed tests return early and pass without checking anything.
       PNEX_TEST_VALKEY_URL: redis://localhost:6379/0
+      PNEX_TEST_IGGY_URL: iggy://iggy:iggy@127.0.0.1:8090
       CARGO_PROFILE_DEV_STRIP: symbols
     steps:
       - name: Free disk space

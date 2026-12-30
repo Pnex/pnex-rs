@@ -44,6 +44,7 @@ sea-orm = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true, features = ["raw_value"] }
 pnex-aggregate = { path = "../pnex-aggregate" }
+pnex-bus = { path = "../pnex-bus" }
 pnex-detect = { path = "../pnex-detect" }
 # Valkey live last-value cache (pnex-device-read acceleration)
 redis = { workspace = true }

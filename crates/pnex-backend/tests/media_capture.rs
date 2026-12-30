@@ -527,20 +527,18 @@ async fn video_track_frames_reach_the_stream_bus() {
             let valkey_url = std::env::var("PNEX_TEST_APP_VALKEY_URL")
                 .unwrap_or_else(|_| "redis://127.0.0.1:6379/14".into());
             let client = redis::Client::open(valkey_url.as_str()).unwrap();
-            let mut pubsub = client.get_async_pubsub().await.expect("valkey");
+            let bus = pnex_backend::services::live_bus::bus(&ctx.config).expect("iggy");
             let channel = pnex_core::media_ingest::frame_channel(org, &stream.slug);
-            pubsub.subscribe(&channel).await.unwrap();
+            let mut sub = bus.subscribe(&[&channel]).await.unwrap();
             // Listen while the capture runs.
             let listener = tokio::spawn(async move {
-                use futures_util::StreamExt;
-                let mut messages = pubsub.on_message();
                 let mut metas = Vec::new();
-                while let Ok(Some(msg)) =
-                    tokio::time::timeout(Duration::from_secs(5), messages.next()).await
+                while let Ok(Some(pnex_bus::Event::Message(msg))) =
+                    tokio::time::timeout(Duration::from_secs(5), sub.next()).await
                 {
-                    let raw: String = msg.get_payload().unwrap();
                     metas.push(
-                        serde_json::from_str::<pnex_core::camera::BusFrameMeta>(&raw).unwrap(),
+                        serde_json::from_slice::<pnex_core::camera::BusFrameMeta>(&msg.payload)
+                            .unwrap(),
                     );
                 }
                 metas

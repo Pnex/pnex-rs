@@ -458,7 +458,7 @@ impl MailReceivedConfig {
     }
 }
 
-/// Valkey channel of the new messages of an org (the node filters by
+/// Bus channel of the new messages of an org (the node filters by
 /// mailbox; the org boundary is the channel).
 pub fn mail_channel(org_id: i64) -> String {
     format!("pnex:mail:v1:{org_id}")

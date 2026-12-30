@@ -59,12 +59,14 @@ fn start_model_server(onnx: Vec<u8>) -> String {
 }
 
 #[test]
-#[ignore = "requires a live Valkey + PNEX_VISION_TEST_DIR (yolox_nano.onnx, dog.jpg)"]
+#[ignore = "requires a live Valkey, a live Iggy + PNEX_VISION_TEST_DIR (yolox_nano.onnx, dog.jpg)"]
 fn camera_frames_are_detected() {
     let dir = std::path::PathBuf::from(std::env::var("PNEX_VISION_TEST_DIR").expect("dir"));
     let onnx = std::fs::read(dir.join("yolox_nano.onnx")).expect("model");
     let jpeg = std::fs::read(dir.join("dog.jpg")).expect("image");
     let valkey = std::env::var("VALKEY_URL").unwrap_or_else(|_| "redis://127.0.0.1:6379".into());
+    let iggy =
+        std::env::var("IGGY_URL").unwrap_or_else(|_| "iggy://iggy:iggy@127.0.0.1:8090".into());
     let addr = start_model_server(onnx);
     let home = common::tmp_home("vision");
     let flows = home.join("flows.json");
@@ -89,6 +91,7 @@ fn camera_frames_are_detected() {
         &home,
         [
             ("VALKEY_URL", valkey.as_str()),
+            ("IGGY_URL", iggy.as_str()),
             ("PNEX_FLOW_MODEL_URL", model_url.as_str()),
             ("PNEX_FLOW_WRITE_TOKEN", "tok"),
         ],
@@ -102,6 +105,7 @@ fn camera_frames_are_detected() {
     // skips stale frames) until a detection event shows up.
     let client = redis::Client::open(valkey.as_str()).expect("valkey url");
     let mut conn = client.get_connection().expect("valkey connection");
+    let bus = common::BusSender::new(&iggy);
     let publisher = {
         let device = device.clone();
         std::thread::spawn(move || {
@@ -120,12 +124,11 @@ fn camera_frames_are_detected() {
                 let _: redis::RedisResult<()> = redis::pipe()
                     .set_ex(&key, jpeg.as_slice(), 15)
                     .ignore()
-                    .publish(
-                        pnex_core::camera::bus_channel(org_id, &device),
-                        serde_json::to_string(&meta).unwrap(),
-                    )
-                    .ignore()
                     .query(&mut conn);
+                bus.send(
+                    &pnex_core::camera::bus_channel(org_id, &device),
+                    serde_json::to_string(&meta).unwrap(),
+                );
                 seq += 1;
                 std::thread::sleep(Duration::from_millis(500));
             }

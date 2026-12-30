@@ -1,5 +1,5 @@
 //! Durable flow events (flow-engine.md §3.12, D1294): what the server keeps for the
-//! trigger nodes, and what a node asks to read and acknowledge them. Valkey carries
+//! trigger nodes, and what a node asks to read and acknowledge them. The bus carries
 //! only the wake-up of an org.
 
 use serde::{Deserialize, Serialize};
@@ -9,7 +9,7 @@ use crate::ontology::flow::FlowNodeRef;
 /// Events a trigger holds unfinished, at most (requirement 39).
 pub const IN_FLIGHT_MAX: usize = 100;
 
-/// Valkey pub/sub channel that wakes the triggers of an org. Its frame is empty.
+/// Bus channel that wakes the triggers of an org. Its frame is empty.
 pub fn wake_channel(org_id: i64) -> String {
     format!("pnex:flowev:v1:{org_id}")
 }

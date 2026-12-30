@@ -6,7 +6,7 @@
 //! stamped by the deploy projection and emits one message per mail of its
 //! mailboxes that passes its filters (`payload` = the mail, `topic` = its
 //! subject). The deploy checked that whoever deployed reads these
-//! mailboxes. Each session (start, redeploy, a reconnect to Valkey) first
+//! mailboxes. Each session (start, redeploy, a reconnect to the bus) first
 //! subscribes, then replays from the backend the stored mails emitted
 //! after the node's cursor (D464), and acknowledges every mail it emits.
 
@@ -15,7 +15,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use futures_util::StreamExt;
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
@@ -86,7 +85,7 @@ struct MailReceivedNode {
     base: BaseFlowNodeState,
     config: NodeConfig,
     trigger: MailReceivedConfig,
-    client: redis::Client,
+    bus: pnex_bus::Bus,
     /// Replay and acknowledgements; `None` without the runtime env.
     backend: Option<Backend>,
     seen: std::sync::Mutex<HashSet<String>>,
@@ -182,16 +181,10 @@ impl MailReceivedNode {
             ))
             .into());
         }
-        let url = std::env::var("VALKEY_URL")
-            .ok()
-            .filter(|u| !u.trim().is_empty())
-            .ok_or_else(|| {
-                PnexFlowError::InvalidOperation(format!(
-                    "{NODE} [mail_bus_unavailable] : VALKEY_URL is not set in the runtime environment"
-                ))
-            })?;
-        let client = redis::Client::open(url.as_str()).map_err(|e| {
-            PnexFlowError::InvalidOperation(format!("{NODE} : invalid VALKEY_URL: {e}"))
+        let bus = pnex_bus::Bus::from_env().ok_or_else(|| {
+            PnexFlowError::InvalidOperation(format!(
+                "{NODE} [mail_bus_unavailable] : IGGY_URL is not set in the runtime environment"
+            ))
         })?;
         let backend = Backend::from_env();
         if backend.is_none() {
@@ -201,7 +194,7 @@ impl MailReceivedNode {
             base: base_node,
             trigger: cfg.trigger(),
             config: cfg,
-            client,
+            bus,
             backend,
             seen: std::sync::Mutex::new(HashSet::new()),
         }))
@@ -287,31 +280,27 @@ impl MailReceivedNode {
     /// caller reconnects) or the node stops.
     async fn session(&self, stop: &CancellationToken) -> std::result::Result<(), String> {
         let channel = mail_channel(self.config.pnex_org_id);
-        let mut pubsub = self
-            .client
-            .get_async_pubsub()
+        let mut sub = self
+            .bus
+            .subscribe(&[&channel])
             .await
-            .map_err(|e| format!("valkey connect failed: {e}"))?;
-        pubsub
-            .subscribe(&channel)
-            .await
-            .map_err(|e| format!("valkey subscribe failed: {e}"))?;
+            .map_err(|e| format!("bus subscribe failed: {e}"))?;
         log::info!("{NODE} [{}] : subscribed to {channel}", self.name());
-        let mut stream = pubsub.on_message();
         // Subscribed first: a mail stored meanwhile comes live or replayed.
         self.replay(stop).await;
         loop {
             let msg = tokio::select! {
                 _ = stop.cancelled() => return Ok(()),
-                m = stream.next() => match m {
-                    Some(m) => m,
-                    None => return Err("valkey subscription closed".into()),
+                m = sub.next() => match m {
+                    Some(pnex_bus::Event::Message(m)) => m,
+                    Some(pnex_bus::Event::Gap) => {
+                        self.replay(stop).await;
+                        continue;
+                    },
+                    None => return Err("bus subscription closed".into()),
                 },
             };
-            let Ok(raw) = msg.get_payload::<String>() else {
-                continue;
-            };
-            let Ok(ev) = serde_json::from_str::<MailEvent>(&raw) else {
+            let Ok(ev) = serde_json::from_slice::<MailEvent>(&msg.payload) else {
                 continue;
             };
             if !self.trigger.accepts(&ev.message) {

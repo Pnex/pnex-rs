@@ -161,10 +161,10 @@ async fn call(
                 })?,
         ),
     };
-    let valkey = crate::services::shared_valkey::conn(&ctx.config).await;
+    let bus = crate::services::live_bus::bus(&ctx.config);
     let run = flow_runs::start(
         &ctx.db,
-        valkey,
+        bus,
         org.org.id,
         org.auth.user.id,
         exposure,

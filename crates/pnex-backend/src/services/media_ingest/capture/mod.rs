@@ -472,8 +472,9 @@ impl Host for BackendHost<'_> {
             self.valkey = Some(conn);
         }
         let (org, slug, seq) = (self.stream.org_id, &self.stream.slug, self.frame_seq);
-        if let Some(Some(conn)) = self.valkey.as_mut() {
-            if let Err(e) = video::publish(conn, org, slug, seq, &frame).await {
+        let bus = crate::services::live_bus::bus(&self.ctx.config);
+        if let (Some(Some(conn)), Some(bus)) = (self.valkey.as_mut(), bus) {
+            if let Err(e) = video::publish(conn, &bus, org, slug, seq, &frame).await {
                 tracing::debug!(stream = %slug, error = %e, "video frame not published");
             }
         }

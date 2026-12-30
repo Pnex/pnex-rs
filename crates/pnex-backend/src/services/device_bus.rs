@@ -1,4 +1,4 @@
-//! Cross-pod device command bus (D107) over Valkey.
+//! Cross-pod device command bus (D107): messages over Iggy (D1128), routes in Valkey.
 //!
 //! A device WebSocket lives on ONE pod; a command for it may originate on
 //! any pod (a flow worker, an API call, a regulator cast, an OTA push).
@@ -11,16 +11,16 @@
 //! - channel: `pnex:devcmd:v1:{pod id}`, payload `{"d": id, "m": json}`
 //!   where `m` is the already serialized `ServerMsg` (the receiving pod
 //!   forwards it verbatim to the local session);
-//! - `PUBLISH` returns the number of receivers: 0 = the routed pod is gone
-//!   (stale route removed, the device counts as offline).
+//! - presence: `pnex:devpod:v1:{pod id}`, `EX 30`, refreshed by the subscription. A
+//!   missing key = the routed pod is gone (stale route removed, the device counts as
+//!   offline).
 //!
-//! Without Valkey the bus is off and commands reach local sessions only
+//! Without Valkey or Iggy the bus is off and commands reach local sessions only
 //! (single-node deployments — unchanged behavior).
 
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use futures_util::StreamExt;
 use loco_rs::app::AppContext;
 use redis::aio::ConnectionManager;
 use redis::AsyncCommands;
@@ -29,9 +29,14 @@ use serde::{Deserialize, Serialize};
 /// Route TTL; the session refreshes it every [`ROUTE_REFRESH`].
 const ROUTE_TTL_SECS: u64 = 90;
 pub const ROUTE_REFRESH: Duration = Duration::from_secs(30);
+/// How long a pod that died still counts as listening.
+const PRESENCE_TTL_SECS: u64 = 30;
+const PRESENCE_REFRESH: Duration = Duration::from_secs(10);
+const COMMAND_MAX_AGE: Duration = Duration::from_secs(10);
 
 struct Bus {
     conn: ConnectionManager,
+    live: pnex_bus::Bus,
     pod: String,
 }
 
@@ -56,6 +61,10 @@ pub fn pod_channel(pod: &str) -> String {
     format!("pnex:devcmd:v1:{pod}")
 }
 
+pub fn presence_key(pod: &str) -> String {
+    format!("pnex:devpod:v1:{pod}")
+}
+
 /// Identity of this process on the bus (host + pid + start time: unique per
 /// process start, like a flow worker boot).
 pub fn pod_id() -> &'static str {
@@ -75,21 +84,17 @@ pub fn pod_id() -> &'static str {
     })
 }
 
-/// Starts the bus (no-op without Valkey): a command connection plus the
-/// subscription of this pod's channel, forwarding to local sessions.
+/// Starts the bus (no-op without Valkey or Iggy): the subscription of this pod's
+/// channel, forwarding to local sessions.
 pub async fn spawn(ctx: &AppContext) {
-    let Some(settings) = crate::services::last_cache::ValkeySettings::from_config(&ctx.config)
-    else {
-        tracing::info!("device bus: valkey not configured — commands reach local sessions only");
+    let (Some(conn), Some(live)) = (
+        crate::services::last_cache::connect_opt(&ctx.config).await,
+        crate::services::live_bus::bus(&ctx.config),
+    ) else {
+        tracing::info!("device bus: not configured — commands reach local sessions only");
         return;
     };
-    let Some(url) = settings.url.filter(|u| !u.trim().is_empty()) else {
-        return;
-    };
-    let Some(conn) = crate::services::last_cache::connect_opt(&ctx.config).await else {
-        return;
-    };
-    start(conn, url, pod_id().to_string(), |d, m| {
+    start(conn, live, pod_id().to_string(), |d, m| {
         crate::controllers::ws_device::push_local_json(d, m)
     });
 }
@@ -98,66 +103,66 @@ pub async fn spawn(ctx: &AppContext) {
 /// (public for tests: two "pods" in one process).
 pub fn start(
     conn: ConnectionManager,
-    url: String,
+    live: pnex_bus::Bus,
     pod: String,
     sink: impl Fn(i64, String) -> bool + Send + Sync + 'static,
 ) {
     if !BUS.set(std::sync::Arc::new(Bus {
-        conn,
+        conn: conn.clone(),
+        live: live.clone(),
         pod: pod.clone(),
     })) {
         return; // already running (tests booting several apps)
     }
-    tokio::spawn(subscribe_loop(url, pod, sink));
+    tokio::spawn(subscribe_loop(conn, live, pod, sink));
 }
 
-/// Subscribes `pod_channel(pod)` and forwards each envelope to `sink`,
-/// reconnecting with a bounded backoff.
+/// Subscribes `pod_channel(pod)`, says that the pod listens, and forwards each
+/// envelope to `sink`.
 pub async fn subscribe_loop(
-    url: String,
+    mut conn: ConnectionManager,
+    live: pnex_bus::Bus,
     pod: String,
     sink: impl Fn(i64, String) -> bool + Send + Sync + 'static,
 ) {
     let channel = pod_channel(&pod);
-    let mut backoff = Duration::from_millis(500);
-    loop {
-        match redis::Client::open(url.as_str()) {
-            Ok(client) => match client.get_async_pubsub().await {
-                Ok(mut pubsub) => {
-                    if let Err(e) = pubsub.subscribe(&channel).await {
-                        tracing::warn!(error = %e, "device bus: subscribe failed");
-                    } else {
-                        tracing::info!(%channel, "device bus subscribed");
-                        backoff = Duration::from_millis(500);
-                        let mut stream = pubsub.on_message();
-                        while let Some(msg) = stream.next().await {
-                            let Ok(payload) = msg.get_payload::<String>() else {
-                                continue;
-                            };
-                            match serde_json::from_str::<Envelope>(&payload) {
-                                Ok(env) => {
-                                    if !sink(env.d, env.m) {
-                                        tracing::debug!(
-                                            device = env.d,
-                                            "device bus: no local session (moved or closed)"
-                                        );
-                                    }
-                                }
-                                Err(e) => tracing::warn!(error = %e, "device bus: bad envelope"),
-                            }
-                        }
-                        tracing::warn!("device bus: subscription closed — reconnecting");
+    let mut presence = tokio::time::interval(PRESENCE_REFRESH);
+    while let Some(mut sub) = live.subscribe_when_up(&[&channel]).await {
+        tracing::info!(%channel, "device bus subscribed");
+        loop {
+            let event = tokio::select! {
+                _ = presence.tick() => {
+                    let said: redis::RedisResult<()> =
+                        conn.set_ex(presence_key(&pod), 1, PRESENCE_TTL_SECS).await;
+                    if let Err(e) = said {
+                        tracing::warn!(error = %e, "device bus: presence not written");
+                    }
+                    continue;
+                }
+                event = sub.next() => event,
+            };
+            let m = match event {
+                Some(pnex_bus::Event::Message(m)) => m,
+                Some(pnex_bus::Event::Gap) => continue,
+                None => break,
+            };
+            // A command is never replayed late (D1340).
+            if m.sent_at.elapsed().is_ok_and(|age| age > COMMAND_MAX_AGE) {
+                tracing::warn!("device bus: command dropped, too old");
+                continue;
+            }
+            match serde_json::from_slice::<Envelope>(&m.payload) {
+                Ok(env) => {
+                    if !sink(env.d, env.m) {
+                        tracing::debug!(
+                            device = env.d,
+                            "device bus: no local session (moved or closed)"
+                        );
                     }
                 }
-                Err(e) => tracing::warn!(error = %e, "device bus: pubsub connection failed"),
-            },
-            Err(e) => {
-                tracing::error!(error = %e, "device bus: invalid valkey url");
-                return;
+                Err(e) => tracing::warn!(error = %e, "device bus: bad envelope"),
             }
         }
-        tokio::time::sleep(backoff).await;
-        backoff = (backoff * 2).min(Duration::from_secs(10));
     }
 }
 
@@ -341,9 +346,9 @@ pub async fn send_via(device_registry_id: i64, raw: &str, json: String) -> bool 
         Err(_) => return false,
     };
     let mut conn = bus.conn.clone();
-    match conn.publish::<_, _, i64>(pod_channel(&pod), payload).await {
-        Ok(n) if n > 0 => true,
-        Ok(_) => {
+    match conn.exists::<_, bool>(presence_key(&pod)).await {
+        Ok(true) => {}
+        Ok(false) => {
             // Nobody listens on that pod any more: the route is stale.
             let _: redis::RedisResult<i64> = redis::Script::new(
                 "if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) else return 0 end",
@@ -352,8 +357,15 @@ pub async fn send_via(device_registry_id: i64, raw: &str, json: String) -> bool 
             .arg(raw)
             .invoke_async(&mut conn)
             .await;
-            false
+            return false;
         }
+        Err(e) => {
+            tracing::warn!(device = device_registry_id, error = %e, "device bus: presence unknown");
+            return false;
+        }
+    }
+    match bus.live.publish(&pod_channel(&pod), payload).await {
+        Ok(()) => true,
         Err(e) => {
             tracing::warn!(device = device_registry_id, error = %e, "device bus: publish failed");
             false
@@ -367,13 +379,16 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     /// Two pods in one process against a real Valkey
-    /// (`PNEX_TEST_VALKEY_URL`, skipped otherwise): route, publish, stale
+    /// and a real Iggy (`PNEX_TEST_VALKEY_URL`, `PNEX_TEST_IGGY_URL`, skipped otherwise): route, publish, stale
     /// route cleanup, owner-only release, and `push_command` falling back
     /// to the bus for a device whose session lives on another pod.
     #[tokio::test]
     async fn commands_reach_the_pod_holding_the_session() {
-        let Ok(url) = std::env::var("PNEX_TEST_VALKEY_URL") else {
-            eprintln!("PNEX_TEST_VALKEY_URL unset — device bus test skipped");
+        let (Ok(url), Ok(iggy)) = (
+            std::env::var("PNEX_TEST_VALKEY_URL"),
+            std::env::var("PNEX_TEST_IGGY_URL"),
+        ) else {
+            eprintln!("PNEX_TEST_VALKEY_URL or PNEX_TEST_IGGY_URL unset — device bus test skipped");
             return;
         };
         let suffix = std::process::id();
@@ -381,19 +396,30 @@ mod tests {
         let dev_pod = format!("test-dev-{suffix}");
         let client = redis::Client::open(url.as_str()).unwrap();
         let conn = ConnectionManager::new(client).await.unwrap();
-        start(conn.clone(), url.clone(), api_pod.clone(), |_, _| false);
+        let live = pnex_bus::Bus::new(iggy);
+        start(conn.clone(), live.clone(), api_pod.clone(), |_, _| false);
 
         // The "device pod" subscribes its own channel and records.
         let got: Arc<Mutex<Vec<(i64, String)>>> = Arc::default();
         let sink = got.clone();
-        tokio::spawn(subscribe_loop(url.clone(), dev_pod.clone(), move |d, m| {
-            sink.lock().unwrap().push((d, m));
-            true
-        }));
-        tokio::time::sleep(Duration::from_millis(300)).await;
+        tokio::spawn(subscribe_loop(
+            conn.clone(),
+            live,
+            dev_pod.clone(),
+            move |d, m| {
+                sink.lock().unwrap().push((d, m));
+                true
+            },
+        ));
+        let mut c = conn.clone();
+        for _ in 0..100 {
+            if c.exists(presence_key(&dev_pod)).await.unwrap() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
 
         let device = 990_000_000 + i64::from(suffix % 1000);
-        let mut c = conn.clone();
         let _: () = c
             .set_ex(route_key(device), route_value(&dev_pod, "s1"), 30)
             .await

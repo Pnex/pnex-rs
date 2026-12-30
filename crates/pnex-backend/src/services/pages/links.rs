@@ -331,7 +331,7 @@ pub async fn unlinked(
 /// Only a mark is added: the text, its style and its comments stay as they are.
 pub async fn link_mentions(
     db: &DatabaseConnection,
-    valkey_url: Option<String>,
+    bus: Option<pnex_bus::Bus>,
     source: Uuid,
     target: Uuid,
     title: &str,
@@ -339,7 +339,7 @@ pub async fn link_mentions(
     let doc = load(db, source).await?;
     let (linked, update) = add_links(&doc, title, target);
     if linked > 0 {
-        write_server(db, valkey_url, source, update).await?;
+        write_server(db, bus, source, update).await?;
     }
     Ok(linked)
 }

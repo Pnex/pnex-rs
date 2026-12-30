@@ -14,7 +14,7 @@ Operating a switch, slider, button or home card on a dashboard (or a control on 
 - Badge **No effect** next to the command.
 - The value changes on the card but the relay, LED or motor does not react.
 - Card shows "Control deleted".
-- Toast "Too fast: wait a moment…" or "The control store (Valkey) is unavailable".
+- Toast "Too fast: wait a moment…" or "The control store (live cache) is unavailable".
 - The command is disabled.
 
 ## Cause

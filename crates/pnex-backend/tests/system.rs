@@ -275,6 +275,7 @@ async fn status_is_reserved_to_platform_admins() {
                 "rauthy",
                 "openobserve",
                 "valkey",
+                "iggy",
                 "object_storage",
                 "host",
                 "topology",

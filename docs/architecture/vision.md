@@ -12,7 +12,7 @@ Règle de frontière (P6, D128) : aucun nœud vision ne commande un actionneur. 
 
 - **Caméra device** : device qui annonce la capacité `camera` (carte de référence AI-Thinker ESP32-CAM). Une ligne `device_cameras` porte ses réglages.
 - **Flux vidéo** : un `media_streams` avec une piste `video` (caméra IP, fichier rejoué). Il publie sur le bus caméra comme un device (D175, `media.md` §3.4).
-- **Image** (frame) : un JPEG publié sur le bus caméra Valkey. Un message de flow porte seulement sa référence `frame_key`, jamais les octets.
+- **Image** (frame) : un JPEG gardé 15 s dans Valkey, et annoncé sur le bus caméra (Iggy). Un message de flow porte seulement sa référence `frame_key`, jamais les octets.
 - **CameraHub** : service du backend qui garde la dernière image de chaque caméra et la diffuse.
 - **Demande de capture** : condition qui ouvre l'uplink d'une caméra (`continuous`, live ouvert ou flow déployé).
 - **Segment** : morceau d'enregistrement MJPEG-AVI de 60 s par défaut, ligne `video_segments` + blob dans `MediaStore`.
@@ -64,6 +64,7 @@ sequenceDiagram
   participant Up as /ws/camera
   participant Hub as CameraHub
   participant V as Valkey
+  participant I as Iggy
   participant Nav as /ws/camera/live
   Nav->>Hub: ouvre le live (ticket)
   Hub->>Dev: CameraConfig{enabled:true}
@@ -71,14 +72,15 @@ sequenceDiagram
   Cam->>Up: Noise(PXC1 header ‖ JPEG)
   Up->>Hub: image vérifiée
   Hub-->>Nav: JPEG binaire
-  Hub->>V: SET frame (TTL 15 s) + PUBLISH meta
+  Hub->>V: SET frame (TTL 15 s)
+  Hub->>I: métadonnées de l'image
 ```
 
 Le device a deux WebSockets. `/ws/device` porte le contrôle (réglages, acks, OTA, pins). `/ws/camera` porte seulement les images, en montée. Les deux utilisent le même jeton (D154) et le même lien Noise (D156). Un registre `CAMERA_SESSIONS` et un claim Valkey refusent un clone (fermeture 4003).
 
 Chaque image a un en-tête `PXC1` de 16 octets (magic, `seq`, `uptime_ms`, `width`, `height`), puis le JPEG. Le serveur vérifie le début `FF D8`. Il refuse une image de plus de 512 Kio (`PNEX_CAMERA_MAX_FRAME_BYTES`). Il jette les images au-delà du fps configuré + 50 %. L'heure de référence est celle du serveur.
 
-Le CameraHub garde la dernière image et un `broadcast` de capacité 4. Un viewer lent perd des images. L'ingestion ne ralentit jamais. Sans Valkey, le live fonctionne et les nœuds caméra signalent `camera_bus_unavailable`.
+Le CameraHub garde la dernière image et un `broadcast` de capacité 4. Un viewer lent perd des images. L'ingestion ne ralentit jamais. Sans Valkey ou sans Iggy, le live fonctionne et les nœuds caméra signalent `camera_bus_unavailable`.
 
 Le live navigateur ouvre `/ws/camera/live` avec un ticket à usage unique de `POST /api/v1/ws-ticket`. Il reçoit d'abord la dernière image, puis chaque image en JPEG brut. Le module JS `pnexViewers.camera` pose chaque image sur un `<img>`. Il n'y a aucun polling.
 
@@ -103,7 +105,7 @@ config:
   layout: elk
 ---
 flowchart LR
-  BUS["Bus caméra<br/>(Valkey)"] --> SRC["camera_source"]
+  BUS["Bus caméra<br/>(Iggy)"] --> SRC["camera_source"]
   SRC --> REC["video_record"]
   REC -- "segment AVI" --> INT["/internal/flow/video-segment"]
   INT --> STORE["MediaStore<br/>(fs ou S3)"]
@@ -179,7 +181,7 @@ flowchart LR
 
 | Nœud | Rôle | Points clés |
 |---|---|---|
-| `camera_source` | Source d'images, sans inject | `SUBSCRIBE` au canal de la caméra ou du flux ; `max_fps` échantillonne |
+| `camera_source` | Source d'images, sans inject | Abonnement au canal de la caméra ou du flux ; `max_fps` échantillonne |
 | `vision_detect` (D83) | Détections d'un modèle du registre | Octets tirés par `/internal/flow/ml-model/{id}`, cache par sha256 ; filtres `labels`, `min_score` ; `emit: always \| on_detection` ; `record_layer` → `camera_detections` ; `review_project` → file « à revoir » |
 | `vision_track` (D192) | Identifiant stable par objet | ByteTrack simplifié en Rust ; événements `appear` / `disappear` |
 | `vision_zone` (D193) | Entrée et sortie de zone | Polygones 0–1 sur l'image ; `min_dwell_secs` ; `count` = occupation |
@@ -382,7 +384,7 @@ Ces nœuds de télémétrie viennent du même pilier ML (crate `pnex-node-predic
 | D59 | Édition dans la visite | Remplacée par D147 : édition dans Data > Annotations seulement. |
 | D60 | Portes ouvertes | Toutes fermées : inputs (D128), splat (D147), page `/annotations`, labels (`KIND_ANNOTATION_LAYER`). Overlay de la bibliothèque écarté. |
 | D73 | Canal vidéo dédié `/ws/camera` | Uplink binaire, même jeton que `/ws/device` ; lien Noise depuis D156. |
-| D74 | CameraHub + bus Valkey | Live en mémoire ; image en `SET` TTL 15 s + `PUBLISH` des métadonnées. |
+| D74 | CameraHub + bus caméra | Live en mémoire ; image dans Valkey (TTL 15 s), métadonnées sur Iggy (D1128). |
 | D75 | Live navigateur `/ws/camera/live` | JPEG binaire poussé, ticket à usage unique, aucun polling. |
 | D76 | Demande de capture | `continuous` ou `on_demand` ; grâce de 30 s. |
 | D77 | Firmware `generic_esp32cam` | AI-Thinker ESP32-CAM, module `pnex_camera`, `min_spiffs.csv`. |
@@ -465,8 +467,10 @@ Pages du front : `/cameras`, `/models`, `/events`, `/annotations`, `/lab`, `/lab
 | `lab_projects`, `lab_images`, `lab_dataset_versions`, `lab_training_runs` | Postgres |
 | `doc_version_exports`, colonnes IA de `doc_versions` | Postgres |
 | Blobs de segments, modèles, images du Lab, PDF | `MediaStore` (fs ou S3) |
-| Images : `pnex:cam:v1:{org}:{device}:f:{seq}` (TTL 15 s) + canal `pnex:cam:v1:{org}:{device}` | Valkey |
-| Images d'un flux : `pnex:media:v1:{org}:{slug}:cam[:f:{seq}]` | Valkey |
+| Images : `pnex:cam:v1:{org}:{device}:f:{seq}` (TTL 15 s) | Valkey |
+| Métadonnées des images : canal `pnex:cam:v1:{org}:{device}` | Iggy |
+| Images d'un flux : `pnex:media:v1:{org}:{slug}:cam:f:{seq}` | Valkey |
+| Métadonnées des images d'un flux : canal `pnex:media:v1:{org}:{slug}:cam` | Iggy |
 | `ev_<nom>`, `camera_detections` | OpenObserve |
 
 ### 6.3 Configuration
@@ -478,7 +482,7 @@ Pages du front : `/cameras`, `/models`, `/events`, `/annotations`, `/lab`, `/lab
 | `PNEX_DECIDE_MODEL_DIR` (`settings.decide.model_dir`) | Bundle Laya de `text_decide` |
 | `settings.ai.flow_daily_calls` | Plafond quotidien d'appels IA des nœuds (2000) |
 
-Tests : `cargo test -p pnex-backend --test ws_camera --test ml_models --test events --test lab --test annotation_layers`. Les tests avec un vrai YOLOX lisent `PNEX_VISION_TEST_DIR`. Les tests du runtime `camera_record`, `vision_detect`, `vision_zone` et `vision_ai` demandent Valkey.
+Tests : `cargo test -p pnex-backend --test ws_camera --test ml_models --test events --test lab --test annotation_layers`. Les tests avec un vrai YOLOX lisent `PNEX_VISION_TEST_DIR`. Les tests du runtime `camera_record`, `vision_detect`, `vision_zone` et `vision_ai` demandent Valkey et Iggy.
 
 ## 7. Reste à faire
 
