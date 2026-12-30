@@ -362,6 +362,10 @@ const ENGINE_HOSTS: &[(&str, &str)] = &[
     ("hooks.slack.com", "notification channel kind"),
     ("ntfy.sh", "notification channel kind"),
     ("google.serper.dev", "web search provider kind"),
+    (
+        "pubsub.googleapis.com",
+        "default address of a broker kind of the outpost",
+    ),
     ("api.met.no", "provider of the weather node"),
     ("api.open-meteo.com", "provider of the weather node"),
     (
