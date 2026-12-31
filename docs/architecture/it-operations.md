@@ -1396,8 +1396,8 @@ Questions pour Shan :
 - **Q-IT5** (tranchée par Shan le 2026-12-03) : les alertes entrent par webhook signé (D795) dès IT3.
 - **Q-IT6** : règles Sigma lues comme format de règle de signal, ou hors périmètre ? Tranchée par Shan le 2026-12-20 : dans le périmètre, voir `detection-rules.md` D1453.
 - **Q-IT7** (tranchée par Shan le 2026-12-03) : au choix de l'org. Par défaut, le LLM du run d'enquête ne reçoit aucun contenu de log. Si l'org active le réglage, il reçoit un extrait borné, avec les marquages appliqués (D188), et seulement le LLM de l'org (D119).
-- **Q-IT8** : premier format de trace LLM lu par IT8 ? L'API d'un outil d'observabilité LLM (Langfuse, traces LangGraph), ou OTLP avec les conventions `gen_ai` d'OpenTelemetry.
-- **Q-IT9** : le texte des prompts et des réponses entre-t-il dans PNeX, ou seulement les métadonnées (jetons, coût, modèle) ? Le texte peut porter des données personnelles (`governance.md`, marquages).
+- **Q-IT8** (tranchée le 2026-12-31 par Shan) : IT8 lit d'abord OTLP, avec les conventions `gen_ai` d'OpenTelemetry.
+- **Q-IT9** (tranchée le 2026-12-31 par Shan) : par défaut, seules les métadonnées entrent (jetons, coût, modèle). L'org peut activer le texte des prompts et des réponses. Le texte est alors `personal` (`governance.md`).
 - **Q-IT10** (tranchée par Shan le 2026-12-16, réponse générale) : c'est un choix d'installation. Un outpost porte un environnement. Une org en installe autant qu'elle veut.
 - **Q-IT11** (tranchée par Shan le 2026-12-16) : pas de PostgREST. L'outpost couvre toutes les liaisons privées et les vérifications particulières.
 - **Q-IT12** (tranchée par Shan le 2026-12-16) : l'org fournit son LLM, PNeX n'en impose aucun. Le réglage de Q-IT7 dit si ce LLM reçoit du contenu.

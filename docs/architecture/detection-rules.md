@@ -424,6 +424,6 @@ Questions :
 
 - **Q-DR1** (retenue le 2026-12-20, Shan peut la changer) : le pipeline suit les versions publiées, pas la branche `master`.
 - **Q-DR2** (tranchée le 2026-12-31 par Shan) : si `rsigma` s'arrête, PNeX reprend son code (MIT) dans `vendor/`. Les cas de test servent de filet.
-- **Q-DR4** : fouiller le passé chez le client avec la même règle (Elasticsearch, OpenSearch) ? Cette voie attend le lecteur IT1 et un convertisseur. `rsigma-convert` existe, il n'est pas mesuré.
+- **Q-DR4** (reportée le 2026-12-31 par Shan) : la fouille du passé chez le client revient avec le lecteur IT1. `rsigma-convert` existe, il n'est pas mesuré.
 
 **Attention :** un flux mal nommé ne donne aucune erreur, seulement moins de constats. Vérifier les champs manquants avant de croire une couverture.

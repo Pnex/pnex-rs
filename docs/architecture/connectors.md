@@ -564,5 +564,5 @@ Sortie d'une lecture paginée : `{"rows": […], "truncated": true, "next": "…
 
 - TLS sans vérification du certificat (SEC-64) : `sslrootcert` par connecteur à la première demande.
 - Elasticsearch : admis par `catalog.md` D1199, sans lot à ce jour.
-- Q-CN2 : un `POST` en lecture (API de recherche), drapeau à ouvrir au premier besoin.
+- Q-CN2 (tranchée le 2026-12-31 par Shan) : un `POST` en lecture (API de recherche) s'ouvre maintenant. Le drapeau reste à coder.
 - Jeton OAuth2 non rafraîchi pendant un run. Erreur de statut REST sans le code HTTP dans `args`.

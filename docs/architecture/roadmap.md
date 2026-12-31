@@ -140,7 +140,7 @@ OP10 dépend aussi d'OP9, livré.
 | Pièces et documentation | PD0, PD1a–PD1d codés (D960–D971). | `parts-docs.md` §7 | PD2 → PD5 | P2.39 |
 | Chaîne de livraison | PRD proposé (D850–D871), rien de codé. | `software-delivery.md` §7 | Q-SD1 à Q-SD8 et Q-SD10 d'abord, puis SD0 → SD1 → SD3 → SD4 | P2.23, P2.24, P2.38 |
 | Carte du code | CM1 et CM2 codés : l'historique git et le code dans des Tables. CM3 codé : questions des agents et des flows. CM4 codé : noms partagés entre dépôts (D1360–D1378). | `code-map.md` §7 | CM5 | P2.59 |
-| Exploitation IT et sécurité | PRD proposé (D1001–D1030). L'outpost est codé (P2.58), la topologie ne l'est pas. | `it-operations.md` | Tickets : TK0 → TK5, sans attendre IT0. Topologie : IT0 → IT2, puis deux pistes en parallèle : exploitation et sécurité. IT8 (applications LLM) après Q-IT8 | P2.23, P2.40, P2.42, P2.58 |
+| Exploitation IT et sécurité | PRD proposé (D1001–D1030). L'outpost est codé (P2.58), la topologie ne l'est pas. | `it-operations.md` | Tickets : TK0 → TK5, sans attendre IT0. Topologie : IT0 → IT2, puis deux pistes en parallèle : exploitation et sécurité. IT8 (applications LLM, OTLP `gen_ai`) | P2.23, P2.40, P2.42, P2.58 |
 | Surveillance par abonnement | SV1 (règle d'absence, D1394), SV1b (pipeline bloqué notifié), SV3 (démarrage à chaud, D1395), SV2a, SV2c et SV2e à SV2j (Kafka, JetStream, webhook, RabbitMQ, MQTT, Kinesis, SQS, Pub/Sub, AMQP 1.0 et Pulsar, D1392, D1393, D1591 à D1596), SV2b (`table_consumer`, D1241) et SV5 (détection dans un dossier, D1399) codés. Le reste est proposé (D1391–D1401). | `live-monitoring.md` §7 | SV2g à SV2i (essais sur de vrais comptes AWS, Google et Azure). SV4, qui attend NB2, puis SV5b | P2.61 |
 | Automatisation d'entreprise | BA-L0 à BA-L10 codés, sauf le reste de BA-L4b. SAML attend : OIDC suffit (choix de Shan). | `business-automation.md` §7 | Reste de BA-L4b, essai de BA-L10 avec un vrai modèle | P2.62 |
 | Catalogue de données | DC0 et LG0 codés, le reste est proposé (D1189–D1206, D1221–D1231). | `catalog.md` §7 | DC1 → DC8 | P2.49 |
@@ -330,16 +330,16 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `software-delivery.md` §7 | 8 | Q-SD1 → Q-SD8 | tous les lots SD, dès SD0 |
 | `legal-research.md` §7 | 8 | Q-LR1 → Q-LR3, Q-LR5 → Q-LR8 | LR7 (Q-LR8), les autres sans lot |
 | `operational-platform.md` §10 | 3 | Q-O2, Q-O4, Q-O5 | OP6, OP10, OP1 (Q-O3 reportée) |
-| `it-operations.md` | 4 | Q-IT8, Q-IT9, Q-IT20, Q-IT21 | IT8 (Q-IT8, Q-IT9) |
+| `it-operations.md` | 2 | Q-IT20, Q-IT21 | aucun |
 | `live-monitoring.md` §7 | 1 | Q-SV2 | aucun |
-| `detection-rules.md` §7 | 1 | Q-DR4 | Agents `hosted` et clients MCP |
+| `detection-rules.md` §7 | 1 | Q-DR4 (reportée à IT1) | Agents `hosted` et clients MCP |
 | `mail.md` §7 | 1 | Q-M4 | M4 (Q-M4) |
 | `markets-research.md` §7 | 10 | Q-MK1 → Q-MK4, Q-IN1 → Q-IN4 | aucun ; deux licences (ACLED, HistData) |
 | `partners.md` §7 | 8 | Q-PW1, Q-PW5, Q-N2, Q-N5, Q-N9 → Q-N12 | aucun ; défauts tenus, priorité basse |
 | `crm.md` §7 | 3 | Q-CC1, Q-CC4 | aucun |
 | `cases.md` §7 | 10 | Q-T1, Q-T2, Q-T4, Q-M4, Q-GS2 | aucun |
 | `large-volume.md` §7 | 4 | Q-GV1, Q-GV3, Q-C1, Q-C5 | aucun |
-| `connectors.md` §7 | 2 | Q-NQ6, Q-CN2 | aucun |
+| `connectors.md` §7 | 1 | Q-NQ6 | aucun |
 | `pipelines.md` §7 | 1 | — | aucun (lien `met_at`) |
 | `connector-catalog.md` §7 | 3 | Q-CO1 → Q-CO3 | CO3 (Q-CO2), Google et Microsoft (Q-CO3) |
 | `due-diligence.md` §7 | 6 | — | DD4 (n°5) |
