@@ -289,9 +289,12 @@ Hors périmètre v1 : consolidation normée, évaluation (DCF, multiples), prév
 
 Questions ouvertes (choix de Shan) :
 
-1. Dossier = `case` étendu (proposé), ou type système `deal` ?
-2. Taille maximale réaliste d'un FEC chez les utilisateurs visés (pour figer le plafond de D473) ?
-3. Modèle d'extraction par défaut : cloud, ou local obligatoire pour ce module ?
-4. Mode « screening » léger (SIRENE + comptes publiés, sans data room) pour comparer plus de 50 sociétés ?
-5. Lecture des comptes annuels publics déposés au RNE dès DD4 ?
-6. Extracteurs : mécanisme commun livré avec les marchés (Q-MK20 de `markets-research.md`) ou lot propre ?
+1. Taille maximale réaliste d'un FEC chez les utilisateurs visés (pour figer le plafond de D473) ?
+
+Tranché le 2026-12-31 par Shan :
+
+- Un dossier de due diligence est un `case` étendu, pas un type `deal`.
+- Le modèle d'extraction est local par défaut (`llm_scope = local_only`). L'org peut changer ce réglage.
+- Un mode « screening » léger compare plus de 50 sociétés, sans data room : SIRENE et comptes publiés.
+- DD4 lit les comptes annuels publics déposés au RNE.
+- Les extracteurs emploient le mécanisme commun `extractors:` livré par MK3a (Q-MK20).

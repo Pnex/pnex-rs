@@ -336,7 +336,7 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `cases.md` §7 | 1 | — | aucun |
 | `large-volume.md` §7 | 2 | Q-GV3, Q-C1 | aucun |
 | `pipelines.md` §7 | 1 | — | aucun (lien `met_at`) |
-| `due-diligence.md` §7 | 6 | — | DD4 (n°5) |
+| `due-diligence.md` §7 | 1 | — | aucun |
 | `business-relations.md` §7 | 1 | Q-BR3 | aucun ; avis d'un juriste avant la première org cliente (Q-BR6) |
 | `doc-search.md` §7 | 2 | — | aucun |
 | `security.md` §11 | 5 | — | V2 (CRA) |
