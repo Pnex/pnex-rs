@@ -353,7 +353,7 @@ Routes internes du runtime : `/internal/flow/mail/replay`, `/internal/flow/mail/
   1. un serveur MCP tiers existant, appelé comme un outil externe (vérifier maintenance, licence, sécurité des jetons, frontière D381).
   2. le flux « device code » avec XOAUTH2 sur IMAP et SMTP, jeton de rafraîchissement au coffre.
   3. une règle de transfert vers une boîte IMAP ordinaire (vérifier les politiques anti-transfert et la perte des fils).
-- **Q-M4** : choix de Shan. M4 passe-t-il avant les autres lots si les premiers clients ont une messagerie d'entreprise hébergée ?
+- **Q-M4** (tranchée le 2026-12-31 par Shan) : M4 se code au premier client qui a une messagerie d'entreprise hébergée, dans le même lot que l'OAuth2 des connecteurs (`connector-catalog.md` Q-CO3).
 - **Type système `mail_message`** (D455) : liens et recherche depuis l'ontologie.
 - **Outil `mail_reply`** des agents : attend la politique `approval` (D380).
 - **Flows des packs de veille et de SAV** (M6) : seul le pack `crm` livre des flows `mail_received`.

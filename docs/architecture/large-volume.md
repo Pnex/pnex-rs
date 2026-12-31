@@ -580,7 +580,7 @@ Ordre (choix de Shan, 2026-12-15) : le code d'abord, avec des essais de petite t
 
 Questions pour Shan :
 
-- Q-GV1 : `enumerate`, `browse` et `model` lisent encore des réponses dans le serveur. Les garder là (petites pages, secrets du fournisseur d'IA), ou les déplacer aussi ?
+- `enumerate`, `browse` et `model` restent dans le serveur : petites pages, secrets du fournisseur d'IA (Q-GV1, choix de Shan, 2026-12-31).
 - `raw_retain_days` vaut 30 par défaut (choix de Shan, 2026-12-31). Le réglage reste à coder.
 - Q-GV3 : petits corps de moins de 4 Mio. Ils restent en mémoire pour l'instant. Au passage des lecteurs dans le worker (GV2, GV4) : un objet S3 par corps, ou un objet par tranche qui les regroupe ? Le banc mesure les deux.
 - La collecte chez le client par un agent dans son réseau va au lot DC1 (`catalog.md` D1199, choix de Shan, 2026-12-31).
@@ -606,7 +606,6 @@ Hors du chantier : le flux continu (D1059), la capture de changements d'une base
 
 - D1116–D1118 et D1125 : codés. Reste un contrôle dans le navigateur et un banc avec une Table de télémétrie.
 - Q-C1 : valeurs de départ (`small_bytes` 64 MiB, `target_bytes` 512 MiB, `min_files` 16), choix de Shan du 2026-12-08. Les mesurer ensuite sur le banc OP1 avec une Table de télémétrie, puis les ajuster. Des seuils par Table restent possibles si le banc le demande.
-- Q-C5 : compacter aussi plusieurs petits `snapshot` successifs. Hors du lot : un `snapshot` remplace déjà toute la vue.
 - D1126 : spécifier le writer de télémétrie froide dans le serveur.
 - D1126 exclut un composant déployé à côté. D1059 suit la même règle depuis le 2026-12-08 : Arroyo tourne en `arroyo run`, lancé par le worker. La règle ne touche ni D1058 (Ballista) ni Iggy (`runtime.md` D1128) : ils restent des composants à part (choix de Shan, 2026-12-08).
 - Manques face aux grandes plateformes, par priorité proposée : `docs/journal/big-data-2026-12-07.md` §6.

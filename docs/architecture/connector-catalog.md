@@ -405,6 +405,6 @@ Spécifications non lues : 9 sur 2 487 (6 ne sont pas de l'OpenAPI, 1 n'est pas 
 
 ### 7.3 Questions ouvertes
 
-- **Q-CO3** : faut-il avancer OAuth2 avec consentement (E6) ? Sans lui, Google et Microsoft restent fermés.
+- **Q-CO3** (tranchée le 2026-12-31 par Shan) : OAuth2 avec consentement (E6) se code au premier client qui a Google Workspace ou Microsoft 365. Le même lot sert M4 (`mail.md`).
 
 Une page suivante donnée par un lien porte l'adresse que le serveur se connaît. Un serveur mal configuré donne un autre hôte, et PNeX refuse ce lien. Constaté sur Forgejo (`ROOT_URL`).

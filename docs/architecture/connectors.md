@@ -557,12 +557,11 @@ Sortie d'une lecture paginée : `{"rows": […], "truncated": true, "next": "…
 
 - Q-NQ1 à Q-NQ4 : tranchées par Shan le 2026-12-11 (D1167–D1170). Interfaces : §6.5.
 - Q-NQ5 : tranchée par Shan le 2026-12-13 (D1236).
-- Une étape `connector` de pipeline exige encore le connecteur que la requête nomme. Elle ne peut pas choisir une autre instance (D1291 vaut pour le nœud seul). Q-NQ6 : faut-il le même choix pour l'étape ?
+- Une étape `connector` de pipeline exige encore le connecteur que la requête nomme. Elle ne peut pas choisir une autre instance (D1291 vaut pour le nœud seul). L'étape doit recevoir le même choix (Q-NQ6, choix de Shan, 2026-12-31). Ce lot reste à coder.
 - La migration inverse de D1290 remet la collection en tête du dossier. Une requête sans dossier y reçoit le nom de sa collection.
 
 **Connecteurs :**
 
 - TLS sans vérification du certificat (SEC-64) : `sslrootcert` par connecteur à la première demande.
 - Elasticsearch : admis par `catalog.md` D1199, sans lot à ce jour.
-- Q-CN2 (tranchée le 2026-12-31 par Shan) : un `POST` en lecture (API de recherche) s'ouvre maintenant. Le drapeau reste à coder.
 - Jeton OAuth2 non rafraîchi pendant un run. Erreur de statut REST sans le code HTTP dans `args`.
