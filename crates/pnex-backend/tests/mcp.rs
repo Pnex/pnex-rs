@@ -337,6 +337,11 @@ async fn scripts_run_with_the_callers_rights() {
                          "params": {"name": "viz_widgets_list", "arguments": {}}});
         assert_eq!(rpc(&server, &env.alice, Some(org), msg).await["error"]["code"], -32602);
 
+        // A route that replays in turn holds the router there too: it answers its own refusal.
+        let (code, report) = execute(&server, &env.alice, Some(org),
+            "try { await pnex.call('kits_folder_query', { body: { files: [] } }) } catch (e) { return e.code }").await;
+        assert_eq!(code, "kit-folder-invalid", "{report}");
+
         // Limits: what was done before stays in the trace.
         let (_, report) = execute(&server, &env.alice, Some(org),
             "for (;;) try { await pnex.call('viz_widgets_list') } catch {}").await;

@@ -331,7 +331,10 @@ pub async fn accepted(
     send(router, req).await
 }
 
-async fn send(router: &axum::Router, req: Request<Body>) -> Result<Answered, CallError> {
+async fn send(router: &axum::Router, mut req: Request<Body>) -> Result<Answered, CallError> {
+    // As `App::after_routes` does for a request of the edge: some routes replay in turn.
+    let replay = AppRouter(std::sync::Arc::new(router.clone()));
+    req.extensions_mut().insert(replay);
     let res = router.clone().oneshot(req).await;
     let res = res.expect("router is infallible");
     let status = res.status();
