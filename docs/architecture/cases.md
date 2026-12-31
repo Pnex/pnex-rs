@@ -481,7 +481,7 @@ Navigation et argent (K48–K64) :
 | K57 | Vue Argent | Sankey SVG, cycles gardés, non tracé ; repli en flux net non fait |
 | K58 | Arbre de détention | non fait (vue Hiérarchie du graphe en tient lieu en partie) |
 | K59 | Arcs financiers sur la carte | non fait |
-| K60 | Pack `finance` | reporté : `investigation` porte `owns.share` |
+| K60 | Pack `finance` | abandonné le 2026-12-31 : `investigation` porte `owns.share`, puis `directs` à l'import FollowTheMoney |
 | K61 | Chemins d'import | tableaux : imports d'ontologie ; nœuds `object_upsert` / `link_upsert` ; FollowTheMoney non fait |
 | K62 | Fusion de doublons | remplacée par les liens `same_as` et `different_from` (`ontology-identity.md` D1402) : rien n'est fusionné |
 | K63 | Sources ouvertes | catalogue documenté, aucun connecteur imposé ; registres de bénéficiaires effectifs jamais contournés |
@@ -582,5 +582,4 @@ Le reste (édition d'un événement, d'une note, d'un rôle) passe par `/api/v1/
 
 Choix de Shan :
 
-- Tranché le 2026-12-31 par Shan : une sous-période d'une attache devient un événement (Q-T1). Pas de rattrapage des positions antérieures au stream `positions` (Q-T2). Une personne relance les détections, rien ne se relance seul (Q-T4). Un gel reçoit un horodatage RFC 3161 à la demande. Pas de droits par dossier : un dossier sensible va dans une org dédiée ou reçoit un marquage (K9 V2). Toute apparition média part en revue tant que l'org ne règle pas de seuil (K17, D563). Les sources ouvertes restent un catalogue (K63, Q-M4) : un connecteur vient du catalogue générique (D1280). Le pack `investigation` reste le pack de base de `person` et `organization` : pas de pack « Acteurs ».
-- Champs de société du pack `finance` (immatriculation, mandat `directs`) au moment de l'import FollowTheMoney (K60).
+- Tranché le 2026-12-31 par Shan : une sous-période d'une attache devient un événement (Q-T1). Pas de rattrapage des positions antérieures au stream `positions` (Q-T2). Une personne relance les détections, rien ne se relance seul (Q-T4). Un gel reçoit un horodatage RFC 3161 à la demande. Pas de droits par dossier : un dossier sensible va dans une org dédiée ou reçoit un marquage (K9 V2). Toute apparition média part en revue tant que l'org ne règle pas de seuil (K17, D563). Les sources ouvertes restent un catalogue (K63, Q-M4) : un connecteur vient du catalogue générique (D1280). Le pack `investigation` reste le pack de base de `person` et `organization` : pas de pack « Acteurs ». Pas de pack `finance` non plus (K60) : à l'import FollowTheMoney, une immatriculation va dans l'identifiant de la couche pays (`siren` de `companies_fr`, `lei` de `companies`). Le lien `directs` entre dans `investigation` avec cet import.

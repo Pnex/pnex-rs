@@ -331,13 +331,12 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `operational-platform.md` §10 | 2 | Q-O4, Q-O5 | OP10, OP1 par le banc GV0 (Q-O3 reportée) |
 | `live-monitoring.md` §7 | 1 | Q-SV2 | aucun |
 | `detection-rules.md` §7 | 1 | Q-DR4 (reportée à IT1) | Agents `hosted` et clients MCP |
-| `markets-research.md` §7 | 4 | Q-MK2, Q-IN2 | aucun ; deux licences (ACLED, HistData) |
+| `markets-research.md` §7 | 3 | Q-IN2 | aucun ; deux licences (ACLED, HistData) |
 | `partners.md` §7 | 8 | Q-PW1, Q-PW5, Q-N2, Q-N5, Q-N9 → Q-N12 | aucun ; défauts tenus, priorité basse |
-| `cases.md` §7 | 1 | — | aucun |
 | `large-volume.md` §7 | 2 | Q-GV3, Q-C1 | aucun |
 | `pipelines.md` §7 | 1 | — | aucun (lien `met_at`) |
 | `due-diligence.md` §7 | 1 | — | aucun |
-| `business-relations.md` §7 | 1 | Q-BR3 | aucun ; avis d'un juriste avant la première org cliente (Q-BR6) |
+| `business-relations.md` §7 | 0 | — | avis d'un juriste avant la première org cliente (Q-BR6) |
 | `doc-search.md` §7 | 2 | — | aucun |
 | `security.md` §11 | 5 | — | V2 (CRA) |
 | `media.md` §7 | 7 | — | R2–R4 (appels matériels) |

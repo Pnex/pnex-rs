@@ -1100,7 +1100,7 @@ Secrets du coffre : `markets_tiingo_key`, `markets_fred_key`, `markets_eia_key`,
 **Choix de Shan :**
 
 - Q-MK1 (tranchée le 2026-12-31 par Shan) : Tiingo sert aussi les cours européens, si sa couverture suffit. Vérifier d'abord sur 20 titres européens.
-- Q-MK2 : univers de départ (indices, liste personnelle) et profondeur d'historique du test de règle.
+- Q-MK2 (tranchée le 2026-12-31 par Shan) : le test de règle part des indices S&P 500, Stoxx 600 et CAC 40, plus la liste de l'org, sur 10 ans d'historique.
 - Q-MK3 (tranchée le 2026-12-31 par Shan) : la crypto entre dans les cours quotidiens, par une agrégation au jour des bougies minute Binance. À coder.
 - Q-MK4 (tranchée le 2026-12-31 par Shan) : les communiqués écrits d'abord. Le webcast peut suivre avec `pnex-asr`.
 - Accord d'usage avec HistData (ou offre payante) avant tout usage en SaaS. Conditions SaaS de Binance et Dukascopy.
