@@ -340,7 +340,7 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `business-relations.md` §7 | 1 | Q-BR3 | aucun ; avis d'un juriste avant la première org cliente (Q-BR6) |
 | `doc-search.md` §7 | 2 | — | aucun |
 | `security.md` §11 | 5 | — | V2 (CRA) |
-| `agents.md` §7 | 10 | — | sessions de site (§3.20), traces (§3.19) |
+| `agents.md` §7 | 0 | — | aucun |
 | `media.md` §7 | 11 | — | R2–R4 (appels matériels) |
 | `splat-reconstruction.md` §7 | 6 | — | la construction, après le lot 0 |
 | `ontology.md` §9 | 1 | — | aucun |

@@ -1082,13 +1082,13 @@ Un admin plateforme les remplace dans la carte « Limites des agents hébergés 
 - **D787** : canaux d'un agent. À décider avant de coder : envoi seul ou validé, quotas d'envoi, tenue de D123.
 - **Fabric de workers** (§3.18) : réduite (choix de Shan, 2026-12-31, roadmap #34). Seul reste à faire : sortir les workers de file (`build_firmware`, `stitch_panorama`) du serveur vers le worker existant. Le routage par capacité et le join token général sont abandonnés. Le worker GPU, les pools et le mesh attendent un premier besoin réel (splat, `splat-reconstruction.md`).
 - **Page des images** : statut et score de scan de chaque image (D728, non prioritaire).
-- **§3.20 (D1091–D1099)**, à trancher par Shan avant de coder :
-  - D1091 lève en partie D265 et l'exigence 3 de `browser-agents.md` (« aucun identifiant de plateforme stocké »). Amender D265 pour tous les sites, ou seulement pour un compte de test sur un site de l'org ?
-  - Partage : une session reste-t-elle personnelle, ou un admin peut-il la rendre commune à l'org, comme un agent commun (D550) ? Un nœud de flow peut-il jouer une session ?
-  - Sites de D254 : une session sert-elle tous les sites, ou seulement les cas bornés de D254 (D333, D779, D784, D976) ?
-  - Lecture seule : certains sites lisent leurs données en `POST`. Une règle peut-elle déclarer des chemins `POST` en lecture, sans la porte ?
-  - Web Bot Auth : une clé par instance de PNeX, ou une clé par org ? Qui inscrit la clé chez Cloudflare ?
+- **§3.20 (D1091–D1099)**, choix de Shan du 2026-12-31 :
+  - D265 change seulement pour un compte de test sur un site de l'org. Il reste vrai pour tout autre site, donc aussi pour les sites de D254.
+  - Une session reste personnelle. Un admin ne la rend pas commune, et un nœud de flow ne la joue pas.
+  - Une règle peut déclarer des chemins `POST` en lecture, sans la porte. Seul l'auteur de la règle déclare, comme D1286.
+  - Web Bot Auth : une clé par org. L'org inscrit sa clé chez Cloudflare.
+  - Pas de proxy de sortie par session : l'org autorise ses propres adresses IP.
+- **§3.20**, à faire au début du lot :
   - Obscura : vérifier `Storage.setCookies`, `Target.createBrowserContext`, `Fetch`, `Target.setDiscoverTargets`, `Page.startScreencast` et `Input.dispatch*` sur la version déployée. Sans isolation ni interception, seul Chrome headless-shell joue un passage connecté.
-  - Adresse IP : un site peut bloquer un compte quand la session passe du poste à un centre de données. Faut-il un proxy de sortie par session ?
 - **Page Agents (D757, D761)** : `GET /agent-runs` n'a pas de filtre par agent. Le tiroir d'un agent cherche ses dernières exécutions parmi les 100 dernières de l'org. La fiche ne retire pas encore un prompt épinglé (D1174).
-- **§3.19 (D1031–D1037)** : lots AE1 traces, AE2 export OTLP, AE3 évaluations, AE4 reprise, AE5 boucle, AE6 budget en argent et file, AE7 porte des agents hébergés. Ordre proposé : AE1 → AE5 → AE3 → AE4, puis AE2, AE6, AE7. Fiches : `docs/journal/bench/agents-ops-correlation/`. À trancher : contenu des étapes visible dans la trace (jamais, ou au choix de l'org) et campagne réussie obligatoire avant activation d'une compétence.
+- **§3.19 (D1031–D1037)** : lots AE1 traces, AE2 export OTLP, AE3 évaluations, AE4 reprise, AE5 boucle, AE6 budget en argent et file, AE7 porte des agents hébergés. Ordre proposé : AE1 → AE5 → AE3 → AE4, puis AE2, AE6, AE7. Fiches : `docs/journal/bench/agents-ops-correlation/`. Choix de Shan du 2026-12-31 : le contenu des étapes est visible dans la trace au choix de l'org, les métadonnées seules par défaut. Une compétence qui a une campagne d'évaluation l'exige réussie avant l'activation d'une nouvelle version. Sans campagne, la relecture du diff suffit (D1135).
