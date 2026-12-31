@@ -328,10 +328,10 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | Doc | Nombre | Ids | Lot bloqué |
 |---|---|---|---|
 | `legal-research.md` §7 | 8 | Q-LR1 → Q-LR3, Q-LR5 → Q-LR8 | LR7 (Q-LR8), les autres sans lot |
-| `operational-platform.md` §10 | 3 | Q-O2, Q-O4, Q-O5 | OP6, OP10, OP1 (Q-O3 reportée) |
+| `operational-platform.md` §10 | 2 | Q-O4, Q-O5 | OP10, OP1 par le banc GV0 (Q-O3 reportée) |
 | `live-monitoring.md` §7 | 1 | Q-SV2 | aucun |
 | `detection-rules.md` §7 | 1 | Q-DR4 (reportée à IT1) | Agents `hosted` et clients MCP |
-| `markets-research.md` §7 | 10 | Q-MK1 → Q-MK4, Q-IN1 → Q-IN4 | aucun ; deux licences (ACLED, HistData) |
+| `markets-research.md` §7 | 8 | Q-MK1 → Q-MK4, Q-IN2, Q-IN4 | aucun ; deux licences (ACLED, HistData) |
 | `partners.md` §7 | 8 | Q-PW1, Q-PW5, Q-N2, Q-N5, Q-N9 → Q-N12 | aucun ; défauts tenus, priorité basse |
 | `crm.md` §7 | 3 | Q-CC1, Q-CC4 | aucun |
 | `cases.md` §7 | 1 | — | aucun |
@@ -341,7 +341,7 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `business-relations.md` §7 | 1 | Q-BR3 | aucun ; avis d'un juriste avant la première org cliente (Q-BR6) |
 | `doc-search.md` §7 | 7 | — | P1 (n°5) |
 | `security.md` §11 | 6 | — | V2 (CRA), V4 |
-| `agents.md` §7 | 10 | — | sessions de site (§3.20), traces (§3.19) ; fabric au tableau ci-dessus |
+| `agents.md` §7 | 10 | — | sessions de site (§3.20), traces (§3.19) |
 | `media.md` §7 | 11 | — | R2–R4 (appels matériels) |
 | `splat-reconstruction.md` §7 | 6 | — | la construction, après le lot 0 |
 | `ontology.md` §9 | 3 | — | aucun |

@@ -573,7 +573,7 @@ Ordre (choix de Shan, 2026-12-15) : le code d'abord, avec des essais de petite t
 | GV0 | Phase A passée à 7,5 Go et 75 Go le 2026-12-16 (`docs/journal/grand-volume-2026-12-15.md`). Reste : 750 Go, essais 2, 5 et 6 (worker tué : fait), phase B | Voir « Banc GV0 » ci-dessous |
 | GV6 | Ballista dans `vendor/`, aligné sur le DataFusion du worker | Points « Calcul réparti (D1058) » ci-dessous |
 
-**Banc GV0.** Le protocole, les essais et les mesures sont dans `docs/journal/grand-volume-2026-12-15.md`. Le banc réussit si le pic de mémoire et le pic de disque ne montent pas avec la taille du fichier. Deux limites sont connues :
+**Banc GV0.** Le protocole, les essais et les mesures sont dans `docs/journal/grand-volume-2026-12-15.md`. Le banc réussit si le pic de mémoire et le pic de disque ne montent pas avec la taille du fichier. Le banc mesure aussi si RustFS tient les volumes d'OP1 (`operational-platform.md` Q-O5). Deux limites sont connues :
 
 - Un regroupement avec un groupe par ligne déborde sur disque selon la taille du fichier (0,76 fois le CSV). Avec 20 Go de débordement, il s'arrête vers 25 Go de CSV. GV6 ou un disque plus grand lève cette limite.
 - La collecte envoie une partie à la fois. Une confirmation lente du stockage S3 l'arrête. Plusieurs envois en parallèle lèvent cette limite, au prix de 64 Mio de mémoire par partie.

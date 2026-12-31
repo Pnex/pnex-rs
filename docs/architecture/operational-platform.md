@@ -534,9 +534,9 @@ en sortie d'outil.
 
 - **Q-O1** — Moteur : DataFusion (`pipelines.md` D572). Format : Iceberg (D1060, choix de Shan du
   2026-12-03), codé (D1311, D1312). Question close.
-- **Q-O2** — Bureautique : cadre isolé ou portage de l'UI en Dioxus ? Le POC d'OP6 tranche.
+- Bureautique (ex-Q-O2) : une iframe isolée dans une page Dioxus (`office-files.md`, choix de Shan du 2026-12-31).
 - **Q-O3** — Enquêtes sur des personnes : avis juridique et accès par finalité avant toute levée de
   l'exclusion.
 - **Q-O4** — Premier site pilote pour le mode fantôme d'OP10.
-- **Q-O5** — Stockage d'objets à grande échelle : RustFS tient-il les volumes d'OP1 ? Mesure avant
-  engagement.
+- **Q-O5** — Stockage d'objets à grande échelle : le banc GV0 mesure si RustFS tient les volumes d'OP1
+  (`large-volume.md`, choix de Shan du 2026-12-31).

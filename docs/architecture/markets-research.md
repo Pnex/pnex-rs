@@ -1107,9 +1107,9 @@ Secrets du coffre : `markets_tiingo_key`, `markets_fred_key`, `markets_eia_key`,
 - Licence ACLED pour un usage commercial.
 - Q-TA1 : lecture des conditions de l'API Myfxbook (MK45).
 - MT5-4 : compilation de l'EA et essai sur deux comptes démo.
-- Q-IN1 : mise à jour d'un article (même URL, hash différent) : nouveau brut sous le même item, ou nouvel item ?
+- Q-IN1 (tranchée le 2026-12-31 par Shan) : un article mis à jour garde son item et reçoit un nouveau brut.
 - Q-IN2 : modèle local de référence pour `llm_scope = local_only`.
-- Q-IN3 : brut = HTML d'origine + texte, ou texte seul ?
+- Q-IN3 (tranchée le 2026-12-31 par Shan) : le brut garde le HTML d'origine et le texte.
 - Q-IN4 : propriété `place` sur `news_item`, ou établissement proposé ?
 
 **Prix de consommation (MK46–MK49) :**
