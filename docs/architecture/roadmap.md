@@ -330,13 +330,12 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `software-delivery.md` §7 | 1 | Q-SD10 | SD2b |
 | `legal-research.md` §7 | 8 | Q-LR1 → Q-LR3, Q-LR5 → Q-LR8 | LR7 (Q-LR8), les autres sans lot |
 | `operational-platform.md` §10 | 3 | Q-O2, Q-O4, Q-O5 | OP6, OP10, OP1 (Q-O3 reportée) |
-| `it-operations.md` | 2 | Q-IT20, Q-IT21 | aucun |
 | `live-monitoring.md` §7 | 1 | Q-SV2 | aucun |
 | `detection-rules.md` §7 | 1 | Q-DR4 (reportée à IT1) | Agents `hosted` et clients MCP |
 | `markets-research.md` §7 | 10 | Q-MK1 → Q-MK4, Q-IN1 → Q-IN4 | aucun ; deux licences (ACLED, HistData) |
 | `partners.md` §7 | 8 | Q-PW1, Q-PW5, Q-N2, Q-N5, Q-N9 → Q-N12 | aucun ; défauts tenus, priorité basse |
 | `crm.md` §7 | 3 | Q-CC1, Q-CC4 | aucun |
-| `cases.md` §7 | 10 | Q-T1, Q-T2, Q-T4, Q-M4, Q-GS2 | aucun |
+| `cases.md` §7 | 5 | Q-M4 | aucun |
 | `large-volume.md` §7 | 2 | Q-GV3, Q-C1 | aucun |
 | `pipelines.md` §7 | 1 | — | aucun (lien `met_at`) |
 | `due-diligence.md` §7 | 6 | — | DD4 (n°5) |

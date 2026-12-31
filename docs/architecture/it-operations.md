@@ -1036,7 +1036,7 @@ actions:
 
 Si le noyau n'applique pas une règle, l'outpost refuse de jouer l'outil (`tool_not_confined`). Il faut Linux 6.2, ou 6.7 pour un outil avec un port.
 
-**Fournir le programme : le catalogue d'images (idée de Shan, 2026-12-17).** PNeX maintient des images prêtes à l'emploi dans un dépôt git séparé et open source. Le catalogue a deux familles :
+**Fournir le programme : le catalogue d'images (idée de Shan, 2026-12-17).** PNeX maintient des images prêtes à l'emploi dans le dépôt open source `Pnex/pnex-images`. Le catalogue a deux familles :
 
 | Famille | Contenu | Sert à | Exemples |
 |---|---|---|---|
@@ -1407,6 +1407,4 @@ Questions pour Shan :
 - **Q-IT16** (tranchée par Shan le 2026-12-16) : la MFA du fournisseur d'identité d'abord (mode `mfa`). La clé matérielle attend la première écriture.
 - **Q-IT17** (tranchée par Shan le 2026-12-16) : oui, en mode `mfa` sur le texte exact (D1028). Ce cas est fermé par défaut.
 - **Q-IT18** (tranchée par Shan le 2026-12-16) : les sondes dans un pod sont permises, fermées par défaut, ouvertes par namespace, et seulement avec la règle d'admission de D1330.
-- **Q-IT20** : `file.stat` rend-il une empreinte simple, ou une empreinte avec une clé locale ? La seconde protège un mot de passe faible, mais elle ne se compare plus à l'empreinte d'un fichier connu. Aujourd'hui : simple, avec un avertissement (D1330).
-- **Q-IT21** : quel nom et quelle organisation GitHub pour le dépôt du catalogue d'images (D1344) ? Rien n'est créé.
 - **Q-IT22** (tranchée par Shan le 2026-12-17) : le plus souple, comme pour les autres outils, soit appel automatique, validation ou chaîne (D1345).

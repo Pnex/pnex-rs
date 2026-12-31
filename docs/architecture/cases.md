@@ -582,13 +582,9 @@ Le reste (édition d'un événement, d'une note, d'un rôle) passe par `/api/v1/
 
 Choix de Shan :
 
+- Tranché le 2026-12-31 par Shan : une sous-période d'une attache devient un événement (Q-T1). Pas de rattrapage des positions antérieures au stream `positions` (Q-T2). Une personne relance les détections, rien ne se relance seul (Q-T4). Un gel reçoit un horodatage RFC 3161 à la demande.
 - ACL par dossier (K9 V2) : à rouvrir avec D188, ou jamais (org dédiée suffit) ?
 - Pack de base « Acteurs » pour `person` / `organization`, requis par Enquête et Couverture médiatique, ou déclaration par chaque pack ?
-- Horodatage qualifié (RFC 3161) des gels, ou hors champ ?
 - Seuil de confiance des apparitions sous lequel un rattachement part en revue (K17).
-- Validité « monde » sur une attache (Q-T1) : proposé non, une sous-période devient un événement.
-- Rattrapage des positions antérieures au stream `positions` (Q-T2) : proposé non.
-- Détections relancées automatiquement à l'arrivée de points (Q-T4) : proposé non.
 - Connecteur prêt à l'emploi pour une source ouverte (Q-M4), ou catalogue K63 seulement ?
 - Champs de société du pack `finance` (immatriculation, mandat `directs`) au moment de l'import FollowTheMoney (K60).
-- `graph.js` chargé au démarrage ou à la première ouverture d'un dossier (Q-GS2) ?
