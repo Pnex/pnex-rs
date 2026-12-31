@@ -217,6 +217,6 @@ Points ouverts :
 Questions à Shan :
 
 1. Offres une à une : quelle source, sachant qu'aucune source ouverte ne les liste ?
-2. Métiers suivis par défaut : liste vide, ou une sélection proposée par l'assistant depuis les secteurs des comptes ?
+2. Métiers suivis par défaut : l'assistant propose une sélection depuis les secteurs des comptes, et une personne la valide (choix de Shan, 2026-12-31). À coder.
 3. Historique d'offres acheté à un agrégateur : hors périmètre tant que LM2 est bloqué ?
 4. Couches pays suivantes (`labor_market_eu`, `_de`, `_us`…) : lesquelles, et quand ?

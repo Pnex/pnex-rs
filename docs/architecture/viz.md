@@ -601,10 +601,10 @@ echarts:
 11. Aperçu d'un site (`DashboardLive`) : pas de choix d'objet, donc pas de calcul sur `$object`.
 12. Lecture d'une table calculée par un widget (D585, lot AG5) : attend OP1.2 et D575.
 13. Seuil minimal de taille de groupe d'un calcul : à décider avec OP3.
-14. REP-2, choix de Shan : code PIN pour une serrure ou une alarme, vérifié côté serveur. En attendant : confirmation simple.
+14. REP-2 : une serrure ou une alarme doit exiger un code PIN, vérifié par le serveur et rangé au coffre (choix de Shan, 2026-12-31). En attendant : confirmation simple.
 15. REP-3, idée de Shan : carte des liaisons surface → contrôle → flow → device, avec l'auteur de chaque flow.
-16. Rôle « opérateur » et droits par contrôle : hors périmètre, choix de Shan.
-17. Lexique, choix de Shan : « Contrôle » nomme un contrôle d'org et la vérification d'un pipeline (D576, `design-system.md` §7).
+16. Rôle « opérateur » et droits par contrôle : hors périmètre (choix de Shan, 2026-12-31). Les permissions de l'IAM suffisent, à revoir avec I5.
+17. Lexique : la condition de D576 devient « Règle de qualité » / « Quality rule » (choix de Shan, 2026-12-31). « Contrôle » reste aux surfaces pilotables (D123). Renommage à faire (`design-system.md` §11).
 18. Studio : le plan d'un étage sans dimensions déclarées s'étire à 2000 × 1000 par défaut (`tour_editor/canvas.rs`). Lire les dimensions de l'image reste à faire.
 19. **État réel d'une sortie après une coupure** (suite de l'audit 2026-12-05 #14, correctif `2d6c061f`). Le correctif reste à tester sur banc, avec un firmware flashé après lui. Trois trous restent :
     - Pendant la coupure, un contrôle affiche encore la dernière valeur, sans état « Hors ligne » (voir le point 6).

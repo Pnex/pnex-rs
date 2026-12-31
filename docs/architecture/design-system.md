@@ -804,6 +804,7 @@ Dioxus 0.8.0-alpha.4 panique quand un `if` disparaît dans le même rendu où de
 - D224 : composant `Badge` partagé absent (`components/badges.rs` garde des badges par phase). `EmptyState` existe seulement en local dans `pages/lab/workspace.rs`.
 - D222 : éditeurs à migrer sur `EditorShell` : annotations, Pages, Studio, type d'ontologie, pinout.
 - D223 : passer les autres pages au `SideDrawer`, page par page avec Shan. Restent à décider : les colonnes fixes des éditeurs (pipelines, sites, prompts, relecture média), les enregistrements et segments d'un flux (modales, la fiche doit les porter en onglets), les enregistrements d'une caméra.
+- Lexique : renommer « Contrôle » / « Check » de D576 en « Règle de qualité » / « Quality rule » (choix de Shan, 2026-12-31). Le lexique §7, les deux `.ftl`, les fiches `assistant-kb` et `lexicon_guard.rs` changent dans le même commit. « Vérification » / « Check » reste à D426.
 - Revue sombre : visionneuses 360/splat et carte avec un fond configuré, au cas par cas.
 - Captures de la documentation et du site à refaire.
 - Choix de Shan : une caméra-appareil apparaîtrait aussi comme source dans « Flux », et « Caméras » garderait seulement la configuration du matériel (lié à D223).
