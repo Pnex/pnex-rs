@@ -333,14 +333,14 @@ Les types `environment`, `cluster`, `namespace`, `workload` et `service` viennen
 
 Questions pour Shan, à trancher avant tout lot :
 
-- **Q-SD1** : premier public ? Ingénierie (DORA), sécurité (CVE, CRA) ou secteur régulé (traçabilité exigences → tests).
-- **Q-SD2** : première forge et premier gestionnaire de tickets ? Les plus répandus, ou une forge qui porte aussi les tickets.
-- **Q-SD3** : pack `software_delivery` à part (proposé) ou extension de `software_supply` ? Les types partagés avec `it_topology` vont de toute façon dans le pack commun (Q-IT4).
-- **Q-SD4** : collecteur = rôle du runner (`pnex-runner collect`), de l'agent edge, ou binaire à part ?
-- **Q-SD5** : stores dès le début ou après les déploiements serveur ?
-- **Q-SD6** : exigences et risques saisis dans PNeX, importés (ReqIF) ou lus dans les tickets ?
-- **Q-SD7** : CDEvents interne seulement, ou exposé pour que les clients poussent leurs événements ?
-- **Q-SD8** : PNeX s'ingère-t-il lui-même comme premier client (`pnex-rust`, `pnex-deploy`, images, chart, dev.pnex.io) ?
+- **Q-SD1** (tranchée le 2026-12-31 par Shan) : le premier public est la sécurité (CVE, CRA).
+- **Q-SD2** (tranchée le 2026-12-31 par Shan) : GitHub et GitLab d'abord, avec leurs tickets.
+- **Q-SD3** (tranchée le 2026-12-31 par Shan) : `software_delivery` est un pack à part. Les types partagés avec `it_topology` vont dans le pack commun (Q-IT4).
+- **Q-SD4** (tranchée le 2026-12-31 par Shan) : l'outpost collecte. Il lit les versions déployées, par sondes ou autres lectures. PNeX les relie au commit git, au hash de l'image Docker, et à Dependency-Track quand le client l'a.
+- **Q-SD5** (tranchée le 2026-12-31 par Shan) : les stores viennent après les déploiements serveur.
+- **Q-SD6** (tranchée le 2026-12-31 par Shan) : PNeX lit les exigences et les risques dans les tickets. ReqIF attend le premier client d'un secteur régulé.
+- **Q-SD7** (tranchée le 2026-12-31 par Shan) : CDEvents reste interne. Une route d'entrée attend le premier client qui veut pousser ses événements.
+- **Q-SD8** (tranchée le 2026-12-31 par Shan) : PNeX s'ingère lui-même comme premier client (`pnex-rust`, `pnex-deploy`, images, chart, dev.pnex.io).
 - **Q-SD9**, tranchée par Shan le 2026-12-21 : PNeX garde le nom et l'e-mail. Une organisation doit savoir qui a agi sur un code critique. Le pseudonyme reste une option (`code-map.md` D1376).
 - **Q-SD10** : le ticket parent d'un groupe est-il créé dans l'outil dès SD2b, ou le groupe reste-t-il d'abord dans PNeX ?
 
