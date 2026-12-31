@@ -114,7 +114,7 @@ OP10 dépend aussi d'OP9, livré.
 | Edge, agent, M2M | Agent edge livré (D95–D99), TLS et OTA signée. | `edge.md` §7 | F3 `regulator`, agent Windows et macOS, POC M2M zenoh-pico | P1.3, P3 |
 | Firmware | Générique et IDE custom livrés (D87–D94), banc du 2026-10-14 vert. | `firmware.md` §7 | Sandbox D91 réelle, E2E BME280, banc HIL | P0.1, P2.10 |
 | Notifications | Codé, sept canaux, journal O2 (D86). | `notifications.md` | Webhooks entrants, push natif (reportés) | P2.9 |
-| Viz, Studio, dashboards | Carte, dashboards, surfaces (D123–D141) livrés. | `viz.md` §7 | Maquette 3D, préchargement des panoramas, REP-2 | P2.4, P2.6, P2.12 |
+| Viz, Studio, dashboards | Carte, dashboards, surfaces (D123–D141) livrés. | `viz.md` §7 | Maquette 3D, préchargement des panoramas, REP-2 | P2.4, P2.12 |
 | Design system | Lexique D218–D224, mode sombre. | `design-system.md` §11 | `EditorShell` sur 7 éditeurs, tiroir de versions commun, `Badge` | P1.8 |
 | Médias, flux, appels | Lots 0–6 de l'ingestion (D159–D175), enregistreur R1. Média externe proposé (D1380–D1390). | `media.md` §7 | Essais réels (O81), sélecteur de profil, appels R2–R4, média externe ME1 → ME5 | P2.5, P2.13, P2.30, P2.60 |
 | Reconstruction splat | PRD proposé, rien de codé. | `splat-reconstruction.md` §7 | Lot 0 : banc avant de coder | P2.52 |
@@ -128,9 +128,9 @@ OP10 dépend aussi d'OP9, livré.
 | Assistant IA | Registre fermé d'outils (`ai-assistant.md` §4), D142–D145. Assistant vocal : dictée codée, lecture audio proposée (D1120–D1122). | `ai-assistant.md` | Suit chaque fonctionnalité (D142) | P2.44 |
 | Agents, environnements | D700–D720, unification des agents (D780–D790), porte OP9 livrés. Traces, évaluations, reprise, boucle, budget proposés (D1031–D1037). Sessions de site proposées (D1091–D1099). | `agents.md` §7 | Missions de l'extension en règles (`browser-agents.md` §7), forge GitLab et Forgejo, AE1 → AE7 | P1.6, P2.7, P2.29, P2.41, P2.43 |
 | Extensions navigateur | v2 codée (L0–L5, D254–D270, D281–D284). | `browser-agents.md` §7 | Campagne de test réelle, publication, D268 | P2.1 |
-| Analyse | AN1–AN4 et la règle qui propose (D829) livrés. | `analysis.md` §7 | D827 (choix de Shan) | P2.36 |
+| Analyse | AN1–AN4 et la règle qui propose (D829) livrés. | `analysis.md` §7 | Jointure sans clé : test du moteur SQL | P2.36 |
 | Carnets, entraînements, modèles | NB1 codé : worker, routes, page, graphiques, complétion, historique et export. | `notebooks.md` §7 | NB0 : étude des outils du marché. NB8 : section « ML » | P2.57 |
-| Propositions | P0–P4 codés. Paire IA / humain codée (D1135–D1149), sauf D1145. | `proposals.md` §7 | D1145 à confirmer par Shan. Mise en place de D563, acceptation automatique (D377) | — |
+| Propositions | P0–P4 codés. Paire IA / humain codée (D1135–D1149), sauf D1145. | `proposals.md` §7 | Coder D1145. Mise en place de D563, acceptation automatique (D377) | — |
 | CRM, comptes | Packs `crm`, `prospecting_b2b`, CRM1–CRM7, D341. | `crm.md` §7 | Registres étrangers, prospection | P2.27, P2.28, P2.31 |
 | Présence web | W0–W4 codés (D359–D366). | `web-presence.md` | `address_proof`, captures en Vision Lab | — |
 | Mail | M1–M3, M5 en partie, M6 codés (D453–D467, D518–D521). | `mail.md` §7 | M4 OAuth2, type `mail_message` | — |
@@ -160,7 +160,7 @@ OP10 dépend aussi d'OP9, livré.
 | P0.1 | Passe E2E matériel | Validé, reste F3 (P1.3) | `firmware.md` §7 |
 | P0.2 | Chiffrement des secrets de notifications | Clos (D110–D119) | `security.md` |
 | P0.3 | E2E du cluster multi-réplicas | Joué le 2026-10-14 (O71), reste le point 5 de `flow-engine.md` §7 | `runtime.md` §3.6 |
-| P1.1 | Organisations (D42) | Livré, sauf la vue arbre dédiée | `viz.md` |
+| P1.1 | Organisations (D42) | Livré. L'arbre de `/sites` remplace la vue arbre dédiée (choix de Shan, 2026-12-31) | `viz.md` |
 | P1.2 | Android distribuable | Reste la clé de release (SEC-10) | `security.md` §11 |
 | P1.3 | Firmware `regulator` (D20, D45, D46) | Non commencé, matériel requis | `edge.md` §7 |
 | P1.4 | Annotations ETL et device | Clos par D147 | `vision.md` |
@@ -173,7 +173,7 @@ OP10 dépend aussi d'OP9, livré.
 | P2.3 | Pilier ML et vision | En production, ML classique (linfa) non codé | `vision.md` §7 |
 | P2.4 | Studio : suite | Suite à faire | `viz.md` §7 |
 | P2.5 | Take 360 : suite | Suite à faire | `media.md` |
-| P2.6 | Viz : décisions §5 | Style de tuiles ouvert | `viz.md` |
+| P2.6 | Viz : décisions §5 | Clos : style de tuiles configurable abandonné (choix de Shan, 2026-12-31) | `viz.md` |
 | P2.7 | Fabric de workers : MVP | Suit P1.6 | `agents.md` §7 |
 | P2.8 | Caméra et vidéo (D73–D86) | Livré | `vision.md` |
 | P2.9 | Journal des notifications (D86) | Livré | `notifications.md` |
@@ -320,8 +320,6 @@ Chaque choix dit le lot qu'il bloque. Il se tranche avant le démarrage de ce lo
 | Fabric de workers (P1.6, P2.7) : garder, réduire ou abandonner | P2.7, la fusion C2 | reporté le 2026-12-10, avant la fusion C2 |
 | Axe G : écrire le PRD ou laisser en P3 (#6) | P2.2 | reporté le 2026-12-10, à la première demande client de géofencing |
 | Catalogue de nœuds par descripteurs (P2.11) : écrire le PRD (#10) | P2.11 | avant tout nouveau type de nœud par pack |
-| Vue arbre dédiée de l'organisation (P1.1) : encore voulue, ou remplacée par `/sites` ? | clôture de P1.1 | à la prochaine revue de la roadmap |
-| Style de tuiles configurable (P2.6) : encore voulu ? | clôture de P2.6 | à la prochaine revue de la roadmap |
 
 ### Questions ouvertes des docs
 
@@ -334,15 +332,14 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `operational-platform.md` §10 | 3 | Q-O2, Q-O4, Q-O5 | OP6, OP10, OP1 (Q-O3 reportée) |
 | `it-operations.md` | 4 | Q-IT8, Q-IT9, Q-IT20, Q-IT21 | IT8 (Q-IT8, Q-IT9) |
 | `live-monitoring.md` §7 | 1 | Q-SV2 | aucun |
-| `detection-rules.md` §7 | 2 | Q-DR2, Q-DR4 | Agents `hosted` et clients MCP |
-| `mail.md` §7 | 4 | Q-M1, Q-M2, Q-M4, Q-M5 | M4 (Q-M4) ; trois défauts à confirmer |
+| `detection-rules.md` §7 | 1 | Q-DR4 | Agents `hosted` et clients MCP |
+| `mail.md` §7 | 1 | Q-M4 | M4 (Q-M4) |
 | `markets-research.md` §7 | 10 | Q-MK1 → Q-MK4, Q-IN1 → Q-IN4 | aucun ; deux licences (ACLED, HistData) |
 | `partners.md` §7 | 9 | Q-PW1, Q-PW2, Q-PW5, Q-N2, Q-N5, Q-N9 → Q-N12 | aucun ; défauts tenus |
 | `crm.md` §7 | 5 | Q-CC1, Q-CC2, Q-CC4, Q-CC6 | aucun |
 | `cases.md` §7 | 10 | Q-T1, Q-T2, Q-T4, Q-M4, Q-GS2 | aucun |
-| `analysis.md` §7 | 1 | — | aucun (D827) |
 | `notebooks.md` §7 | 2 | Q-NB9, Q-NB10 | NB2 (Q-NB9, Q-NB10) |
-| `large-volume.md` §7 | 11 | Q-GV1 → Q-GV5, Q-GV7 → Q-GV11, Q-C5 | aucun ; quatre choix à confirmer (Q-GV8 → Q-GV11) |
+| `large-volume.md` §7 | 8 | Q-GV1 → Q-GV5, Q-GV7, Q-C1, Q-C5 | aucun |
 | `connectors.md` §7 | 2 | Q-NQ6, Q-CN2 | aucun |
 | `pipelines.md` §7 | 1 | — | aucun (lien `met_at`) |
 | `connector-catalog.md` §7 | 3 | Q-CO1 → Q-CO3 | CO3 (Q-CO2), Google et Microsoft (Q-CO3) |
@@ -365,7 +362,7 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `edge.md` §7 | 3 | — | M2M (n°13) |
 | `design-system.md` §11 | 3 | — | aucun |
 | `runtime.md` §7 | 3 | — | aucun |
-| autres (`app-builder`, `iam`, `parts-docs`, `browser-agents`, `assisted-creation`, `ai-assistant`, `proposals`) | 7 | Q-B3 | V3 (`ai-assistant.md` D1072), lot 1 de la paire IA / humain (D1145) |
+| autres (`app-builder`, `iam`, `parts-docs`, `browser-agents`, `assisted-creation`, `ai-assistant`, `proposals`) | 6 | Q-B3 | V3 (`ai-assistant.md` D1072) |
 
 À vérifier :
 

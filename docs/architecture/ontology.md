@@ -766,7 +766,7 @@ Choix de Shan, 2026-12-03. Constats : `docs/journal/audit-2026-12-03-traceabilit
 
 ### D1145 — La provenance nomme l'auteur et le relecteur
 
-Proposée le 2026-12-10, à confirmer par Shan. Une version renvoie `author: {id, name} | null` et `approved_by_user: {id, name} | null`, à côté de `source_ref` et `approved_by`. Le serveur résout le nom à la lecture, pour toutes les tables de versions. `author` est nul pour un flow, un import ou un pack. Un compte supprimé garde sa pierre tombale (D299). Elle remplace la règle « l'UI résout le nom » de D1066. Un client tiers n'a plus à charger la liste des membres.
+Choix de Shan du 2026-12-31, pas encore codée. Une version renvoie `author: {id, name} | null` et `approved_by_user: {id, name} | null`, à côté de `source_ref` et `approved_by`. Le serveur résout le nom à la lecture, pour toutes les tables de versions. `author` est nul pour un flow, un import ou un pack. Un compte supprimé garde sa pierre tombale (D299). Une fois codée, elle remplace la règle « l'UI résout le nom » de D1066. Un client tiers n'a plus à charger la liste des membres.
 
 ### D1069 — Écriture retour validée sur la donnée PNeX
 

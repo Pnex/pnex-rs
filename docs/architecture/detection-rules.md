@@ -423,7 +423,7 @@ Reste : les agents `hosted` et les clients MCP (§3.9). Les cas de test de Sigma
 Questions :
 
 - **Q-DR1** (retenue le 2026-12-20, Shan peut la changer) : le pipeline suit les versions publiées, pas la branche `master`.
-- **Q-DR2** : `rsigma` a 10 mois et un auteur principal. Si le projet s'arrête, PNeX reprend-il le code (MIT) ou écrit-il les 13 opérateurs utilisés ? Les cas de test servent de filet dans les deux cas.
+- **Q-DR2** (tranchée le 2026-12-31 par Shan) : si `rsigma` s'arrête, PNeX reprend son code (MIT) dans `vendor/`. Les cas de test servent de filet.
 - **Q-DR4** : fouiller le passé chez le client avec la même règle (Elasticsearch, OpenSearch) ? Cette voie attend le lecteur IT1 et un convertisseur. `rsigma-convert` existe, il n'est pas mesuré.
 
 **Attention :** un flux mal nommé ne donne aucune erreur, seulement moins de constats. Vérifier les champs manquants avant de croire une couverture.

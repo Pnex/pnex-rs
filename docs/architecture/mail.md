@@ -354,7 +354,6 @@ Routes internes du runtime : `/internal/flow/mail/replay`, `/internal/flow/mail/
   2. le flux « device code » avec XOAUTH2 sur IMAP et SMTP, jeton de rafraîchissement au coffre.
   3. une règle de transfert vers une boîte IMAP ordinaire (vérifier les politiques anti-transfert et la perte des fils).
 - **Q-M4** : choix de Shan. M4 passe-t-il avant les autres lots si les premiers clients ont une messagerie d'entreprise hébergée ?
-- **Choix par défaut à confirmer** par Shan : messages stockés (Q-M1), boîte personnelle illisible par l'admin (Q-M2), conservation de 90 jours (Q-M5).
 - **Type système `mail_message`** (D455) : liens et recherche depuis l'ontologie.
 - **Outil `mail_reply`** des agents : attend la politique `approval` (D380).
 - **Flows des packs de veille et de SAV** (M6) : seul le pack `crm` livre des flows `mail_received`.

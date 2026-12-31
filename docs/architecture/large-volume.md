@@ -444,19 +444,19 @@ Choix de Shan (2026-12-15), pas codé. PNeX écrit lui-même un correctif ou une
 Levée par D1311 le jour même.
 
 ### D1309 — Un objet brut est une suite de parties de 64 Mio
-Retenu pour le code le 2026-12-15, sur la délégation de Shan (Q-GV8), à confirmer. S3 exige la taille d'une partie multipart avant son envoi : une source sans taille connue ne peut donc pas annoncer une grande partie. Chaque partie devient un objet S3. En échange, un lecteur traduit une plage du fichier en plages de parties.
+Décidé : choix de Shan du 2026-12-31. S3 exige la taille d'une partie multipart avant son envoi : une source sans taille connue ne peut donc pas annoncer une grande partie. Chaque partie devient un objet S3. En échange, un lecteur traduit une plage du fichier en plages de parties.
 
 ### D1310 — Le worker lit le brut par des adresses signées
-Retenu pour le code le 2026-12-15, sur la délégation de Shan (Q-GV9), à confirmer. Les identifiants S3 du worker lisent les Tables de toutes les orgs (SEC-61), et le worker va décoder des octets non fiables. Le serveur signe donc une adresse par partie à lire, limitée aux fichiers du job et à sa durée. Les identifiants du worker ne doivent pas ouvrir la zone brute.
+Décidé : choix de Shan du 2026-12-31. Les identifiants S3 du worker lisent les Tables de toutes les orgs (SEC-61), et le worker va décoder des octets non fiables. Le serveur signe donc une adresse par partie à lire, limitée aux fichiers du job et à sa durée. Les identifiants du worker ne doivent pas ouvrir la zone brute.
 
 ### D1311 — Iceberg fait partie du grand volume, sans migration douce
 Choix de Shan (2026-12-15). Le lot GV3 remplace le catalogue de D569 par Iceberg (D1060). Le grand volume et Iceberg doivent être prêts pour janvier 2027. Aucun code ne convertit les Tables existantes : une instance en service se sauvegarde puis se reconstruit. Cette décision lève D1308.
 
 ### D1312 — La bibliothèque Iceberg officielle, avec notre étape de commit
-Proposé. PNeX emploie le crate officiel `iceberg` pour le format. PNeX écrit lui-même l'action de commit qui ajoute et remplace des fichiers. Le pointeur vers les métadonnées vit dans la ligne `datasets` de PostgreSQL. Il change dans la même transaction que `dataset_transactions`. L'essai est dans `docs/journal/iceberg-rust-2026-12-15.md`. Un fork n'est pas nécessaire.
+Décidé : choix de Shan du 2026-12-31. PNeX emploie le crate officiel `iceberg` pour le format. PNeX écrit lui-même l'action de commit qui ajoute et remplace des fichiers. Le pointeur vers les métadonnées vit dans la ligne `datasets` de PostgreSQL. Il change dans la même transaction que `dataset_transactions`. L'essai est dans `docs/journal/iceberg-rust-2026-12-15.md`. Un fork n'est pas nécessaire.
 
 ### D1313 — Un effacement expire les versions qui contiennent la personne
-Proposé, codé. L'effacement (`pipelines.md` §3.11) remplace les fichiers visés dans la version courante. Si une version, courante ou passée, contenait la personne, la Table perd toutes ses versions passées (Q-GV10).
+Décidé : choix de Shan du 2026-12-31. L'effacement (`pipelines.md` §3.11) remplace les fichiers visés dans la version courante. Si une version, courante ou passée, contenait la personne, la Table perd toutes ses versions passées. Une réécriture de tout l'historique est écartée.
 
 ### D1333 — Un commit par exécution pour les petits fichiers
 Accord de Shan (2026-12-17). Une Table garde 2 000 versions au plus. Un pipeline qui lit un petit fichier toutes les 10 s les use en 14 h. L'étape `write` peut donc déclarer `once_per_run`. Les lignes des éléments lus en entier partent dans une seule transaction, à la fin de l'exécution. Si elle échoue, aucun élément n'est marqué et une exécution suivante les relit. La page de la Table affiche la date la plus ancienne encore lisible (`readable_since`).
@@ -586,10 +586,6 @@ Questions pour Shan :
 - Q-GV4 : lecteur `sqlite`. Il demande une copie locale et une bibliothèque C. L'ajouter à D939, ou demander une conversion avant l'ingestion ?
 - Q-GV5 : la collecte chez le client par un agent dans son réseau (`catalog.md` D1199, lot DC1). À rattacher à ce chantier, ou à DC1 ?
 - Q-GV7 : montée vers `object_store` 0.14. Elle lève l'exception `quick-xml` de `deny.toml`. Avant GV2, ou après ?
-- Q-GV8 : confirmer D1309 (suite de parties de 64 Mio).
-- Q-GV9 : confirmer D1310 (adresses signées par le serveur).
-- Q-GV10 : confirmer D1313 (un effacement expire les versions passées), ou garder ces versions au prix d'une réécriture de tout l'historique.
-- Q-GV11 : confirmer D1312 (crate officiel et commit de PNeX), à la place du fork de Q-BD2.
 
 Hors du chantier : le flux continu (D1059), la capture de changements d'une base (`catalog.md` D1200), le catalogue REST pour les moteurs externes (D1127), l'écriture d'objets d'ontologie en grand nombre (`ROWS_MAX`, D347).
 
@@ -612,7 +608,6 @@ Hors du chantier : le flux continu (D1059), la capture de changements d'une base
 - D1116–D1118 et D1125 : codés. Reste un contrôle dans le navigateur et un banc avec une Table de télémétrie.
 - Q-C1 : valeurs de départ (`small_bytes` 64 MiB, `target_bytes` 512 MiB, `min_files` 16), choix de Shan du 2026-12-08. Les mesurer ensuite sur le banc OP1 avec une Table de télémétrie, puis les ajuster. Des seuils par Table restent possibles si le banc le demande.
 - Q-C5 : compacter aussi plusieurs petits `snapshot` successifs. Hors du lot : un `snapshot` remplace déjà toute la vue.
-- Q-BD2 : la mesure est faite (`docs/journal/iceberg-rust-2026-12-15.md`), et le code emploie le crate officiel (D1312). Q-GV11 demande la confirmation de Shan.
 - D1126 : spécifier le writer de télémétrie froide dans le serveur.
 - D1126 exclut un composant déployé à côté. D1059 suit la même règle depuis le 2026-12-08 : Arroyo tourne en `arroyo run`, lancé par le worker. La règle ne touche ni D1058 (Ballista) ni Iggy (`runtime.md` D1128) : ils restent des composants à part (choix de Shan, 2026-12-08).
 - Manques face aux grandes plateformes, par priorité proposée : `docs/journal/big-data-2026-12-07.md` §6.

@@ -372,7 +372,7 @@ source.
 
 ### Décisions : paire IA / humain (2026-12-10)
 
-Statut : acceptées par Shan le 2026-12-10 (wizard), codées, sauf D1145, proposée. Le pack `crm` livre l'agent hebdomadaire de D1144 (`agents.md` D1149). Premier cas : le mail de suivi d'une réunion, retouché puis envoyé depuis l'outil CRM de l'org.
+Statut : acceptées par Shan le 2026-12-10 (wizard), codées, sauf D1145, acceptée le 2026-12-31 et pas encore codée. Le pack `crm` livre l'agent hebdomadaire de D1144 (`agents.md` D1149). Premier cas : le mail de suivi d'une réunion, retouché puis envoyé depuis l'outil CRM de l'org.
 
 #### D1135 — La paire IA / humain est un principe de PNeX
 
@@ -461,7 +461,7 @@ Choix de Shan, 2026-12-10. « Corriger et accepter » remplace les valeurs de pr
 ## 7. Reste à faire
 
 - **Paire IA / humain (D1135–D1148)** : codée. Restent :
-  - l'auteur nommé dans la provenance (D1145), à confirmer par Shan. Cette décision change la règle de D1066 « l'UI résout le nom à la lecture »
+  - coder l'auteur nommé dans la provenance (D1145, choix de Shan du 2026-12-31). Cette décision change la règle de D1066 « l'UI résout le nom à la lecture »
   - la troisième source de retouche, une même propriété réécrite, par l'historique d'un pack (`history: true`). À coder quand un pack en a besoin.
 - **Mettre D563 en place partout** (demande de Shan, 2026-12-17). Le tableau d'état de D563 (`operational-platform.md` §6) dit ce qui manque. Ordre proposé :
   1. acceptation automatique (D377) pour `object_upsert` et pour les imports, avec le doute vers une personne
