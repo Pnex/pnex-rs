@@ -109,9 +109,11 @@ pub fn PipelineStudio(id: String) -> Element {
         let _ = reload();
         api::pipelines::get(&id()).await
     });
-    // Read again when a chained run moves or a run is started.
+    let stream = use_stream(id, reload);
+    let stream_state = use_memo(move || stream.read().as_ref()?.as_ref().ok().map(|s| s.state));
+    // Read again when a chained run moves, a run is started or a continuous one changes state.
     let state_row = use_resource(move || async move {
-        let _ = (generation(), build().map(|b| b.state));
+        let _ = (generation(), build().map(|b| b.state), stream_state());
         api::pipelines::board_row(&id()).await
     });
     let tables = use_resource(move || async move {
@@ -122,8 +124,6 @@ pub fn PipelineStudio(id: String) -> Element {
         let _ = reload();
         api::pipelines::versions(&id()).await
     });
-
-    let stream = use_stream(id, reload);
 
     // A version read from the server opens once: a reload never drops unsaved edits.
     use_effect(move || {
