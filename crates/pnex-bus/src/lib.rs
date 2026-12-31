@@ -129,6 +129,7 @@ impl Bus {
         .clone()
     }
 
+    /// The server refuses an empty payload.
     pub async fn publish(&self, channel: &str, payload: impl Into<Bytes>) -> Result<(), BusError> {
         let family = family_of(channel)?;
         let headers = BTreeMap::from([(

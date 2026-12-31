@@ -114,7 +114,8 @@ pub async fn publish(
     let Some(bus) = bus.filter(|_| numbered.rows_affected() > 0) else {
         return Ok(());
     };
-    if let Err(e) = bus.publish(&wake_channel(org_id), "").await {
+    // Iggy refuses an empty message; nobody reads this one.
+    if let Err(e) = bus.publish(&wake_channel(org_id), "wake").await {
         tracing::warn!(org_id, error = %e, "flow triggers not woken");
     }
     Ok(())

@@ -144,6 +144,29 @@ impl Node<'_> {
     }
 }
 
+/// Against a real Iggy (`PNEX_TEST_IGGY_URL`).
+#[tokio::test(flavor = "multi_thread")]
+#[serial]
+async fn a_new_event_wakes_the_triggers_of_its_org() {
+    let Ok(url) = std::env::var("PNEX_TEST_IGGY_URL") else {
+        eprintln!("PNEX_TEST_IGGY_URL unset — skipped");
+        return;
+    };
+    with_app(|_, org, db, _| async move {
+        let bus = pnex_bus::Bus::new(url);
+        let channel = pnex_core::flow_events::wake_channel(org);
+        let mut woken = bus.subscribe(&[&channel]).await.unwrap();
+        let event = json!({ "event": "dataset.committed", "dataset": "clean" });
+        flow_events::record(&db, org, flow_events::DATASET, &event)
+            .await
+            .unwrap();
+        flow_events::publish(&db, Some(bus), org).await.unwrap();
+        let got = tokio::time::timeout(std::time::Duration::from_secs(5), woken.next()).await;
+        assert!(matches!(got, Ok(Some(pnex_bus::Event::Message(_)))));
+    })
+    .await;
+}
+
 #[tokio::test]
 #[serial]
 async fn a_trigger_resumes_at_what_its_flow_did_not_finish() {
