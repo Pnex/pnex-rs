@@ -255,7 +255,7 @@ Comparaisons :
 - **Variante orientée surfaces** (2DGS, PGSR) : nécessaire ou non pour le jumeau numérique, selon l'erreur de géométrie du lot 0.
 - **Emplacement** : worker du serveur ou worker GPU de la fabric (`agents.md` §3.18, non construite).
 - **Échelle et orientation** : métadonnées de la vidéo (GPS, gyroscope), profondeur métrique de DAP, ou cote saisie par l'utilisateur.
-- **Vie privée** : flouter visages et plaques avant l'entraînement, ou laisser le choix à l'org.
+- **Vie privée** (tranché le 2026-12-31 par Shan) : PNeX floute visages et plaques avant l'entraînement, par défaut. L'org peut couper le flou.
 - **Vidéo mélangée** : autoriser une vidéo avec des photos dans la même reconstruction.
 
 ### 7.3 Hors périmètre

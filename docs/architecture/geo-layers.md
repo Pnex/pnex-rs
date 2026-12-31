@@ -311,7 +311,7 @@ Chaque licence doit être vérifiée dans `deny.toml` avant l'ajout.
 - Webview Android : tuiles cross-origin par `addProtocol` et le pont Rust.
 - Globe 3D : vérifier la webview Android et le desktop Linux (WebKitGTK).
 - Relief : copier l'archive mondiale (<https://download.mapterhorn.com/planet.pmtiles>) sur le S3 de PNeX, puis mesurer la latence d'une tuile à travers le backend.
-- Questions de Shan sur le Globe 3D : même vue dans la carte d'un dossier d'enquête, modèles 3D de monuments (GLB de la médiathèque, placés sur un objet de l'ontologie), export vidéo d'un trajet.
-- Questions de Shan : raster (GeoTIFF et COG), OGC API – Features en lecture, plafonds par tier, lien d'une feature à un objet (D177, D179), lecteurs comme nœud de flow.
+- Globe 3D, choix de Shan du 2026-12-31 : le chantier comprend la même vue dans la carte d'un dossier d'enquête, les modèles 3D de monuments (GLB de la médiathèque, placés sur un objet de l'ontologie) et l'export vidéo d'un trajet.
+- Phases B à E, choix de Shan du 2026-12-31 : elles comprennent le raster (GeoTIFF et COG), OGC API – Features en lecture, le lien d'une feature à un objet (D177, D179) et les lecteurs comme nœuds de flow. Les plafonds sont des réglages globaux de la plateforme, pas des plafonds par tier.
 - Routage : seulement le profil `car` sur l'instance GraphHopper de référence. Tester tous les profils et une couverture monde après le déploiement complet.
 - Référentiels publics à resynchroniser (source, fréquence, clé stable, fermetures). À voir avec `pipelines.md` à l'arrivée sur ce chantier.
