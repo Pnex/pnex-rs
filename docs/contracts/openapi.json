@@ -17621,8 +17621,8 @@
           "name": {
             "type": "string"
           },
-          "objects": {
-            "description": "Its manifests.",
+          "object_count": {
+            "description": "How many manifests it holds: `objects` would clash with the list of `KitDetail`.",
             "minimum": 0,
             "type": "integer"
           },
@@ -17660,7 +17660,7 @@
           "description",
           "pnex",
           "fits",
-          "objects",
+          "object_count",
           "commit",
           "tap",
           "signature"

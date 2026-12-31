@@ -146,7 +146,7 @@ pub fn Kits(name: String, tap: String) -> Element {
         }),
         Column::new(t!("kits-col-objects").to_string(), |k: &KitSummary| {
             rsx! {
-                span { class: "tabular-nums", "{k.objects}" }
+                span { class: "tabular-nums", "{k.object_count}" }
             }
         }),
     ];

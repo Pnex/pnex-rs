@@ -137,7 +137,7 @@ fn summary(k: &HubKit, commit: &str, tap: &Tap) -> KitSummary {
         description,
         pnex: s.pnex.to_string(),
         fits: version.is_some_and(|v| s.pnex.matches(&v)),
-        objects: k.docs.len(),
+        object_count: k.docs.len(),
         commit: commit.to_string(),
         tap: tap.name.clone(),
         signature: hub::signature(k, tap.public_key.as_deref()),

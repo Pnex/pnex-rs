@@ -106,7 +106,9 @@ pub mod as_of;
 /// 24 (2026-12-27, api.md D1569): an update of an item without a version number requires
 /// `expected_revision`, the `revision` its read gives. Missing: 400
 /// `item-revision-required`. Changed since: 409 `item-version-conflict`.
-pub const CONTRACT: u32 = 24;
+/// 25 (2026-12-31, hub.md D1517): the count of manifests of a kit is `object_count`; `objects`
+/// stays the list of the detail, which held the key twice.
+pub const CONTRACT: u32 = 25;
 
 /// Routes under this prefix act on the org of their `{id}`, which must also be
 /// the `X-Org-Id` (SEC-75): generated clients send the path org there instead

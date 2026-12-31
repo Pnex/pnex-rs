@@ -20,8 +20,8 @@ pub struct KitSummary {
     pub pnex: String,
     /// This server's version is in that range.
     pub fits: bool,
-    /// Its manifests.
-    pub objects: usize,
+    /// How many manifests it holds: `objects` would clash with the list of `KitDetail`.
+    pub object_count: usize,
     /// The commit of the hub it was read from.
     pub commit: String,
     /// The tap it comes from: `hub` for the hub of the platform (D1588).
@@ -327,4 +327,45 @@ pub struct KitInstall {
     #[cfg_attr(feature = "openapi", schema(format = "date-time"))]
     pub installed_at: String,
     pub objects: Vec<KitObject>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // The detail flattens its summary: a key of both would be written twice.
+    #[test]
+    fn a_kit_detail_reads_back() {
+        let d = KitDetail {
+            summary: KitSummary {
+                name: "pump-watch".into(),
+                version: "0.2.0".into(),
+                maturity: "draft".into(),
+                sector: None,
+                process: None,
+                license: None,
+                description: String::new(),
+                pnex: ">=0.4".into(),
+                fits: true,
+                object_count: 1,
+                commit: "c".into(),
+                tap: "hub".into(),
+                signature: KitSignature::Unsigned,
+            },
+            readme: String::new(),
+            objects: vec![KitObject {
+                kind: "Rule".into(),
+                name: "Pump silent".into(),
+                yaml: None,
+            }],
+            slots: vec![],
+            params: vec![],
+            needs: vec![],
+            packs: vec![],
+            connectors: vec![],
+            update: None,
+        };
+        let back: KitDetail = serde_json::from_str(&serde_json::to_string(&d).unwrap()).unwrap();
+        assert_eq!(back, d);
+    }
 }
