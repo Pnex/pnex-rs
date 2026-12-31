@@ -479,7 +479,7 @@ Variables : `DATABASE_URL`, `TEST_DATABASE_URL`, `VALKEY_URL`, `IGGY_URL`, `PNEX
 - Purge O2 après suppression d'org non durable à travers un redémarrage (table de purges en attente + sweep).
 - Le stitch bloquant (`spawn_blocking`) n'est pas interruptible : au timeout, le thread finit en arrière-plan.
 - Dette de portabilité : `lower(col) LIKE` → `ILIKE` (`global_search.rs`, `pagination.rs`), `GROUP BY` dans `dashboard.rs::build_stats`.
-- Blocage ou dégradation de l'ingestion au dépassement de quota : décision produit (Shan).
+- Dépassement de quota : l'ingestion refuse avec une erreur codée et notifie l'admin de l'org. Rien n'est perdu en silence : la source réessaie (choix de Shan, 2026-12-31). À coder.
 - Histoire du graphe, sur PG 18 : graphe à une date (`as_of` dans `services/ontology/graph.rs`), défilement des instants de changement, diff entre deux dates.
 - Liens clos qui se chevauchent : la base les accepte, et PNeX les signale à l'analyste comme un constat à relire (choix de Shan, 2026-12-31). À coder.
 - Passage à PG 19 : étapes M0 à M5 (§3.9), M2 après la GA.

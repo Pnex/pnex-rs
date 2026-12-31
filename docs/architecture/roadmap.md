@@ -350,11 +350,11 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `geo-layers.md` §7 | 5 | — | phases B–E |
 | `labor-market.md` §7 | 4 | — | LM2 |
 | `hub.md` §7 | 2 | — | aucun |
-| `vision.md` §7 | 4 | — | aucun |
+| `vision.md` §7 | 3 | — | aucun |
 | `firmware.md` §7 | 2 | — | aucun |
-| `edge.md` §7 | 3 | — | M2M (n°13) |
+| `edge.md` §7 | 1 | — | M2M (n°13) |
 | `design-system.md` §11 | 3 | — | aucun |
-| `runtime.md` §7 | 2 | — | aucun |
+| `runtime.md` §7 | 1 | — | aucun |
 | autres (`app-builder`, `iam`, `parts-docs`, `browser-agents`, `assisted-creation`, `ai-assistant`, `proposals`) | 6 | Q-B3 | V3 (`ai-assistant.md` D1072) |
 
 À vérifier :

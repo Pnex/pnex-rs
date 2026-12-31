@@ -605,8 +605,8 @@ Variables : `PNEX_DOMAIN`, `PNEX_EDGE_MODE` (`local`, `cloud`), `PNEX_EDGE_BACKE
 3. Attestation stricte du manifeste et `ControlConfig` comme cas d'un Config par capacité.
 4. Palette du flow editor par (device, capacité) au lieu du label de pin.
 5. Page `/firmware` : lister aussi le firmware générique et les firmwares prédéfinis, en lecture seule.
-6. Famille d'un modèle : liste en dur (`GENERIC_IO_PREDEFS`). Une colonne `family` au catalogue est possible. Choix de Shan.
-7. Nommage : `generic_esp32cam` porte « Generic » mais relève de la famille `Predefined`. Choix de Shan.
+6. Famille d'un modèle : une colonne `family` du catalogue (D121) doit remplacer la liste en dur `GENERIC_IO_PREDEFS` (choix de Shan, 2026-12-31). À coder.
+7. Nommage : `generic_esp32cam` porte « Generic » mais relève de la famille `Predefined`. Il doit changer de nom, `esp32cam` par exemple, avec la migration des devices inscrits (choix de Shan, 2026-12-31). À coder.
 8. App mobile en collecteur : appairage par QR `{host, device_id, pair_code}` non codé (jamais de jeton device dans un QR).
 9. Agent : test sur une vraie machine Windows, service launchd et distribution macOS, pont WS pour les devices LAN, commandes descendantes (`Command`, D88).
 10. O2 rejette les points plus vieux que `ZO_INGEST_ALLOWED_UPTO` (5 h par défaut). La compose de dev et `pnex-deploy` (chart 0.9.1) passent à 168 h. Un point plus vieux est compté comme perdu seulement si O2 répond par un refus : à vérifier sur un vrai O2.
