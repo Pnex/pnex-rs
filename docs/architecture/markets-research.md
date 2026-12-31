@@ -1101,8 +1101,8 @@ Secrets du coffre : `markets_tiingo_key`, `markets_fred_key`, `markets_eia_key`,
 
 - Q-MK1 : source des cours européens.
 - Q-MK2 : univers de départ (indices, liste personnelle) et profondeur d'historique du test de règle.
-- Q-MK3 : place de la crypto dans les cours quotidiens. Les bougies minute Binance existent en table.
-- Q-MK4 : appels de résultats par webcast, ou communiqués écrits seulement.
+- Q-MK3 (tranchée le 2026-12-31 par Shan) : la crypto entre dans les cours quotidiens, par une agrégation au jour des bougies minute Binance. À coder.
+- Q-MK4 (tranchée le 2026-12-31 par Shan) : les communiqués écrits d'abord. Le webcast peut suivre avec `pnex-asr`.
 - Accord d'usage avec HistData (ou offre payante) avant tout usage en SaaS. Conditions SaaS de Binance et Dukascopy.
 - Licence ACLED pour un usage commercial.
 - Q-TA1 : lecture des conditions de l'API Myfxbook (MK45).

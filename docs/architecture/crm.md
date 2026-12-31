@@ -607,7 +607,7 @@ Choix de Shan :
 - **Filtre par propriétaire et écran Équipe** : seulement après l'avis d'un juriste sur le suivi de l'activité de salariés. Objectifs par personne avec l'écran Équipe.
 - **Formulaire public de pistes** : reporté (2026-11-04), avec sa protection contre les abus.
 - **Clé secrète d'empreinte** par org : écartée, à rouvrir sur une demande de conformité.
-- **Q-CC1** : source payante en option pour les groupes sans LEI.
+- **Q-CC1** (tranchée le 2026-12-31 par Shan) : une source payante pour les groupes sans LEI se branche au premier client, par le catalogue de connecteurs.
 - **Q-CC2** (tranchée le 2026-12-31 par Shan) : une personne interne est une propriété du type `person`, pas un type dédié. La propriété entre dans le pack au premier flow qui en a besoin.
-- **Q-CC4** : la coquille suffit-elle au droit à l'effacement, ou faut-il réécrire les extraits cités dans les preuves et les signaux ?
+- **Q-CC4** (tranchée le 2026-12-31 par Shan) : l'effacement d'une personne (D446) doit aussi masquer les extraits qui la citent dans les preuves et les signaux. À coder : `services/ontology/erase.rs` ne touche pas encore ces extraits.
 - **Q-CC6** (tranchée le 2026-12-31 par Shan) : une énumération d'un pack reste fermée (D1159). Une liste que l'org étend devient une taxonomie, donc un type d'objet.
