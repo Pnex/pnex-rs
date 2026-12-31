@@ -896,15 +896,19 @@ Avant le lot OCR, un PDF scanné a une référence, mais aucun texte.
 
 Chaque lot ajoute « Média externe » au lexique (`design-system.md` §7) et à sa garde, avec les clés `.ftl`.
 
+Tranché le 2026-12-31 par Shan :
+
+- L'origine `face` suit le même régime que la voix : donnée biométrique, commutateur plateforme, avis juridique (K19).
+- Les apparitions d'un fichier vivent dans `speech_attributions` seulement, pas dans O2.
+- Un client MCP écrit une attribution par une proposition, qu'une personne valide. À coder : l'outil écrit encore en direct.
+- Un passage attribué s'appelle « Prise de parole » / « Speech turn ». À ajouter au lexique et à sa garde.
+
 Choix de Shan :
 
 - Avis juridique sur l'identification vocale et commutateur plateforme (K19).
 - Passage à des milliers de profils : index vectoriel contre scellement V6.
 - Ton (D280) : usage, contenus, avis juridique (art. 5 du règlement IA).
-- Exposition MCP de l'écriture d'attributions (exposée aujourd'hui).
-- Origine `face` : même régime que la voix ?
-- Stockage des apparitions d'un fichier : `speech_attributions` seul, ou aussi O2 `appearances`.
-- Lexique : « Attribution » désigne déjà le rôle d'un membre (D288, `design-system.md` §7). Le mot pour un passage attribué reste à choisir, avec « Intervenant » et « Ton ».
+- Lexique : « Intervenant » et « Ton » restent à choisir.
 - Superviseur de capture dans le process serveur sur une seule machine : proposé, à confirmer.
 - Enregistreur : rattacher la Personne de l'utilisateur aux événements de son dossier (base légale `guard_person`).
 - Appels matériels R2–R4 : hôte Bluetooth (Zephyr ou Bluedroid), pile firmware sous Zephyr, rétention et droit d'effacement des enregistrements.
