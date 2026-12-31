@@ -1087,6 +1087,9 @@ Le reste à faire des connecteurs, du grand volume et de l'observation est au §
 
 **Veille (pack `watch`, §3.14) :**
 
+- Actualités : `news_item` porte seulement la date de publication. Besoin générique :
+  - Événement annoncé : son état (annoncé, confirmé, reporté, annulé), sa date et son lieu. Une date inconnue reste vide.
+  - Un fait, une fois : plusieurs articles sur le même fait doivent se regrouper autour de la source primaire. La similarité des titres ne suffit pas.
 - Salons : le pack a le type `show` et les liens `exhibits_at` et `organized_by`. Aucun pipeline livré ne les remplit. Besoin générique :
   - Calendrier : un pipeline livré lit l'agenda d'un organisateur ou d'un annuaire de salons (flux, page, plan de site) et écrit des `show` (titre, dates, lieu, ville, pays, site). La clé est l'adresse du salon. Une relecture tous les N jours (D1000) suit les changements de date.
   - Exposants : un pipeline livré lit la liste des exposants d'un `show` (page ou fichier du site du salon) et donne une ligne par exposant (nom, stand, site, pays). Un flow rapproche chaque exposant d'une `organization` (`org_resolve`). Un rapprochement certain écrit le lien `exhibits_at` avec son stand. Un rapprochement douteux donne une proposition (D972). Un exposant sans rapprochement ne crée pas d'`organization`.

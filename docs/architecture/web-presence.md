@@ -196,5 +196,6 @@ Code : `pnex_core::web_search`, `pnex_core::web_visit`, `crates/pnex-backend/src
 - `address_proof` : la fonction `pw_score` l'écrit toujours à `false`. La comparaison de l'adresse aux établissements SIRENE n'est pas codée.
 - Parcours D307 : le filtre « seul un site web accepté part au parcours » n'est pas vérifié dans le code. Les sites web déclarés hors de ce flow restent parcourus.
 - `vision_detect` et `vision_caption` lisent seulement une image de caméra ou de média (`frame_key_in_org`). Lire une capture de visite demande une clé d'image d'objet.
+- Adresses des liens `mailto:` : le parcours et la visite gardent le texte visible d'une page. Une adresse présente seulement dans le lien est perdue. Le texte lu doit la contenir, à côté du libellé du lien.
 - Import des captures d'un parcours dans Vision Lab, pour apprendre les logos réglementés.
 - Règles de conformité du parcours hebdomadaire (texte d'abord).

@@ -104,7 +104,7 @@ OP10 dépend aussi d'OP9, livré.
 |---|---|---|---|---|
 | Plateforme opérationnelle | OP1 en grande partie livré. OP2, OP3, OP5 (AN1–AN4), OP9 livrés. | `operational-platform.md` §2 | OP4, OP6, OP8, OP10–OP15 selon la demande client | P2.36 |
 | Ontologie | Noyau 0.2.0 livré (D176–D191), actions D183, D367, D368, D369. Ontologie complète codée jusqu'à ON5, résolution d'identité codée (D1402–D1406). | `ontology.md`, `ontology-evolution.md`, `ontology-identity.md`, `gmao.md` | Ontologie complète : fin de D1443, lots ON6 et ON7 (`ontology-evolution.md` §12.2), mesures 100 k objets, calendrier GMAO (compteurs, équipes, `.ics`), annexe C | P2.14, P2.20, P2.63 |
-| Pipelines, Tables, connecteurs | Moteur codé (D934–D953), lots PE0–PE9 livrés, connecteurs OP2 livrés. Grand volume : GV1 à GV5 codés. Compaction codée (D1116–D1118). | `pipelines.md`, `connectors.md`, `large-volume.md`, `pipeline-observation.md` (§7 de chacun) | Banc GV0 à 750 Go, puis GV6. Écarts connus du moteur | P2.53 |
+| Pipelines, Tables, connecteurs | Moteur codé (D934–D953), lots PE0–PE9 livrés, connecteurs OP2 livrés. Grand volume : GV1 à GV5 codés. Compaction codée (D1116–D1118). | `pipelines.md`, `connectors.md`, `large-volume.md`, `pipeline-observation.md` (§7 de chacun) | Banc GV0 à 750 Go, puis GV6. Écarts connus du moteur. Pack `watch` : événement annoncé, fait compté une fois | P2.53 |
 | Gouvernance | G1–G7 livrés (D798–D806), D801 et marquages livrés. | `governance.md` §7 | SAML à la demande | — |
 | IAM | I0, I1, I3 livrés, I2, I5, I6 et I7 partiels. | `iam.md` §16 | I4, reste d'I5, `allowed` dans les DTO (I2), simulateur d'accès (I7) | P2.25 |
 | Sécurité | Coffre (D110–D119), profil V1 (D153–D158), audit du 2026-11-06 corrigé. | `security.md` §11 | Clé APK release (SEC-10), V2 profil `industrial`, secrets typés (§9.9, D1556–D1562) | P0.2, P2.37 |
@@ -131,9 +131,9 @@ OP10 dépend aussi d'OP9, livré.
 | Analyse | AN1–AN4 et la règle qui propose (D829) livrés. | `analysis.md` §7 | Jointure sans clé : test du moteur SQL | P2.36 |
 | Carnets, entraînements, modèles | NB1 codé : worker, routes, page, graphiques, complétion, historique et export. | `notebooks.md` §7 | NB0 : étude des outils du marché. NB8 : section « ML » | P2.57 |
 | Propositions | P0–P4 codés. Paire IA / humain codée (D1135–D1149), sauf D1145. | `proposals.md` §7 | Coder D1145. Mise en place de D563, acceptation automatique (D377) | — |
-| CRM, comptes | Packs `crm`, `prospecting_b2b`, CRM1–CRM7, D341. | `crm.md` §7 | Registres étrangers, prospection | P2.27, P2.28, P2.31 |
-| Présence web | W0–W4 codés (D359–D366). | `web-presence.md` | `address_proof`, captures en Vision Lab | — |
-| Mail | M1–M3, M5 en partie, M6 codés (D453–D467, D518–D521). | `mail.md` §7 | M4 OAuth2 au premier client concerné, type `mail_message` | — |
+| CRM, comptes | Packs `crm`, `prospecting_b2b`, CRM1–CRM7, D341. | `crm.md` §7 | Registres étrangers, prospection, preuve d'un point de contact | P2.27, P2.28, P2.31 |
+| Présence web | W0–W4 codés (D359–D366). | `web-presence.md` | `address_proof`, adresses des liens `mailto:`, captures en Vision Lab | — |
+| Mail | M1–M3, M5 en partie, M6 codés (D453–D467, D518–D521). | `mail.md` §7 | Contrôle du domaine avant l'envoi, M4 OAuth2 au premier client concerné, type `mail_message` | — |
 | Partenaires | Veille et preuves codées (D300–D316, D402–D431). | `partners.md` §7 | Priorité basse (choix de Shan, 2026-12-31). D300 écriture bornée, règles V2 | P2.26 |
 | Marchés | Packs `markets` et suivants codés (D523–D546 et suivantes). | `markets-research.md` §7 | MK0 (OpenFIGI, FIRDS), MK3c, ingestion de contenus L2–L8, prix de consommation à grande échelle MK46–MK49 (D1550–D1555) | P2.35 |
 | Marché du travail | LM0 et pack `labor_market_fr` (BMO, tension). Aucune source d'offres. | `labor-market.md` §7 | LM1, LM3 → LM5. LM2 bloqué. | — |

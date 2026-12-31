@@ -595,7 +595,8 @@ Routes (sous `/api/v1`) :
 
 ## 7. Reste à faire
 
-- **Registres étrangers** : couches pays après la France (registres gratuits avec dirigeants), à confirmer par source.
+- **Registres étrangers** : couches pays après la France (registres gratuits avec dirigeants), à confirmer par source. Pour les États-Unis, les contrats fédéraux de USAspending donnent un identifiant stable (UEI).
+- **Preuve d'un point de contact** : un e-mail ou un téléphone de `list_contact` ou de `person` ne dit pas où il a été lu. Il doit porter la page source, l'extrait qui l'associe à la personne et la date du dernier contrôle. Forme à choisir : des propriétés du pack, ou un lien de preuve (`external-apps.md` D437).
 - **Prospection** : score par site, surcharge des couleurs par l'org (D339), proposition des critères abordés depuis la transcription, temps de parole par côté, profil capturé au-delà du haut de la page.
 - **Établissements** : 100 sites par société au plus avec l'API du registre. L'API de l'INSEE lèverait ce plafond, avec une clé.
 - **Presse** : environ 1 Go lu par run et par org, sans partage entre orgs.
