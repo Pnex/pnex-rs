@@ -220,7 +220,7 @@ flowchart LR
   C --> W
 ```
 
-- **device_read** (`pnex-node-device`) : lit la dernière valeur des pins par PromQL `last_over_time`, sur la même série que l'ingestion. La clé du payload est `device_payload_key`. Une lecture sans donnée omet la clé, jamais un zéro inventé.
+- **device_read** (`pnex-node-device`) : lit la dernière valeur des pins dans le cache live Valkey. Si le cache est absent, en panne ou sans valeur pour un pin, le nœud lit ce pin par PromQL `last_over_time`, sur la même série que l'ingestion. La clé du payload est `device_payload_key`. Une lecture sans donnée omet la clé, jamais un zéro inventé.
 - **calc** : évaluateur maison de `pnex-core` (`calc.rs`). La même fonction valide l'expression dans l'éditeur et l'exécute au runtime. Les clés non numériques du payload sont ignorées.
 - **metric** : écrit la série `etl_<nom>` avec `device_id="flow_{id}"`, `pred_dev="virtual_device"`, `source_type="etl"`. La série apparaît comme un capteur.
 - **device_write** : une seule source d'écriture par pin (D128). La config `values` `{pin: valeur}` déclare une valeur fixe par sortie. La validation refuse une valeur fausse (`device_bad_fixed_value`).

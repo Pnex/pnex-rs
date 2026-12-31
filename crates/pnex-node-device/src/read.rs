@@ -141,8 +141,8 @@ impl DeviceReadNode {
         // Live last-value cache first (single MGET, bounded at 1 s): the
         // freshness window applies to the exact age of the last received
         // sample, not to the data age in OpenObserve (ingestion batcher
-        // latency). Cache absent or failing -> OpenObserve loop below.
-        let mut cache_served = false;
+        // latency). Cache absent or failing -> every pin goes to OpenObserve.
+        let mut to_query: Vec<&String> = self.config.pins.iter().collect();
         if let Some(vk) = &self.valkey {
             let now_ms = chrono::Utc::now().timestamp_millis();
             tokio::select! {
@@ -152,7 +152,7 @@ impl DeviceReadNode {
                     &self.config.pins,
                 ) => match res {
                     Ok(samples) => {
-                        cache_served = true;
+                        to_query = uncached_pins(&self.config.pins, &samples);
                         for (pin, sample) in self.config.pins.iter().zip(samples) {
                             match pnex_core::last_cache::resolve(sample, now_ms, self.config.window_secs) {
                                 Some(v) => {
@@ -180,13 +180,13 @@ impl DeviceReadNode {
                 _ = cancel.cancelled() => return Err(PnexFlowError::TaskCancelled.into()),
             }
         }
-        if !cache_served && self.config.pnex_o2_org.trim().is_empty() {
+        if !to_query.is_empty() && self.config.pnex_o2_org.trim().is_empty() {
             log::warn!(
                 "pnex-device-read [{}]: O2 org not provisioned — read(s) skipped",
                 self.name()
             );
         } else {
-            for pin in &self.config.pins {
+            for pin in to_query {
                 let metric = pnex_core::normalize_measurement_name(pin);
                 tokio::select! {
                     res = tokio::time::timeout(deadline, self.o2.query_last(
@@ -275,6 +275,20 @@ impl DeviceReadNode {
     }
 }
 
+/// Pins the cache holds no sample for (Valkey restarted, slow sensor): only
+/// these need OpenObserve. A cached sample, even stale, is the last one
+/// received, so OpenObserve has nothing newer.
+fn uncached_pins<'a>(
+    pins: &'a [String],
+    samples: &[Option<pnex_core::CachedSample>],
+) -> Vec<&'a String> {
+    pins.iter()
+        .zip(samples)
+        .filter(|(_, sample)| sample.is_none())
+        .map(|(pin, _)| pin)
+        .collect()
+}
+
 /// Freshness gate of the OpenObserve fallback, mirroring the cache path
 /// (`pnex_core::last_cache::resolve`, inclusive window, clock skew = fresh).
 /// `last_over_time(...[w s])` already bounds the range, this is the
@@ -338,6 +352,20 @@ mod tests {
     use super::*;
 
     const NOW_MS: i64 = 1_789_000_000_000;
+
+    #[test]
+    fn only_pins_absent_from_the_cache_go_to_openobserve() {
+        let pins = ["A0", "A1", "A2"].map(String::from);
+        let fresh = pnex_core::CachedSample {
+            v: 1.5,
+            ts_ms: 100_000,
+        };
+        let stale = pnex_core::CachedSample { v: 9.9, ts_ms: 0 };
+        assert_eq!(
+            uncached_pins(&pins, &[Some(fresh), Some(stale), None]),
+            [&pins[2]]
+        );
+    }
 
     #[test]
     fn o2_sample_within_window_is_fresh() {
