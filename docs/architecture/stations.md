@@ -1,8 +1,8 @@
-# Postes : une application graphique dans un pod, vue VNC et messageries (D1615–D1626)
+# Postes : une application graphique dans un pod, vue VNC et messageries (D1615–D1629)
 
 | | |
 |---|---|
-| **Statut** | Proposé le 2026-12-31 (demande de Shan). Rien n'est codé dans `pnex-rust`. L'image de la variante `firefox` existe dans `Pnex/pnex-images` (`stations/firefox`). Shan a accepté le même jour les exceptions D1619 et D1620, la forme générique (D1615) et les essais sur un pod ordinaire (D1618). |
+| **Statut** | Proposé le 2026-12-31 (demande de Shan). Rien n'est codé dans `pnex-rust`. L'image de la variante `firefox` existe dans `Pnex/pnex-images` (`stations/firefox`). Le même jour, Shan a fait les choix D1615, D1618, D1619, D1620, D1624 et D1627 à D1629. Un poste d'essai tourne sur le cluster de la maison. |
 | **Repose sur** | `browser-agents.md` (D254, D255, D264, D265), `agents.md` §3.20 (D1097), `mail.md` (D455, D458, D461), `proposals.md` (D1135), `operational-platform.md` (D563), `security.md` §6 |
 | **Lots** | ST1–ST4 |
 
@@ -84,16 +84,23 @@ sequenceDiagram
 
 ### 3.3 Image
 
-L'image d'une variante vit dans `Pnex/pnex-images`, dossier `stations/<variante>`. Elle se publie sous le nom `shanisma/pnex-station-<variante>`. La variante `firefox` part de Wolfi, comme les autres images de ce dépôt :
+L'image d'une variante vit dans `Pnex/pnex-images`, dossier `stations/<variante>`. Elle se publie sous le nom `shanisma/pnex-station-<variante>`. La variante `firefox` part de Wolfi, comme les autres images de ce dépôt. Elle porte le Firefox ESR de Mozilla, épinglé par somme de contrôle pour chaque architecture (D1627) :
 
 - `Xvfb` donne l'écran, `openbox` gère les fenêtres, `x11vnc` sert l'écran sur le socket Unix `PNEX_VNC_SOCKET` (`/tmp/vnc.sock` par défaut).
 - `policies.json` force l'installation de l'extension depuis `/opt/pnex/extension.xpi`, que le pod monte. Il ouvre une page d'accueil locale avec le logo PNeX, et un nouvel onglet vide, sans tuile sponsorisée.
 - Le fond d'écran porte le logo PNeX (`feh`).
+- Le script de démarrage écrit `user.js` dans le profil à chaque lancement. Ce fichier admet l'extension non signée.
 - Quand Firefox s'arrête, le conteneur s'arrête, et le pod le redémarre avec le même profil.
+- `/usr/share/licenses/pnex-station/NOTICE` donne la licence et la source de chaque programme tiers (D1628).
 
-Wolfi n'a pas l'ESR de Firefox. Son Firefox porte la marque Nightly, mais exige une extension signée. L'essai du 2026-12-31 l'a montré : `xpinstall.signatures.required` reste sans effet, dans le profil comme dans l'application. Shan choisit comment signer (§7).
+L'essai du 2026-12-31 sur le cluster de la maison a montré ceci :
 
-L'essai du 2026-12-31 a aussi montré le reste : sous les limites d'un pod PNeX (sans root, racine en lecture seule, aucune capacité), Firefox tourne avec son propre bac à sable. Le socket VNC répond `RFB 003.008`.
+- Sous les limites d'un pod PNeX (sans root, racine en lecture seule, aucune capacité), Firefox tourne avec son propre bac à sable. Le socket VNC répond `RFB 003.008`.
+- L'extension non signée s'installe et reste active. Firefox lit `xpinstall.signatures.required` dans `user.js` seulement, pas dans `defaults/pref`.
+- La politique réseau laisse passer `web.whatsapp.com` en 443. Elle refuse le port 80, les réseaux privés, l'API du cluster et `169.254.169.254`.
+- Firefox refuse un profil écrit par une version plus récente. Un profil de Firefox 162 a bloqué ESR 153.
+
+**Attention :** ne mettez jamais un Firefox plus ancien sur un profil. Sinon, le profil ne s'ouvre plus, et le poste reste vide.
 
 ## 4. Exigences
 
@@ -103,7 +110,7 @@ L'essai du 2026-12-31 a aussi montré le reste : sous les limites d'un pod PNeX 
 2. Le pod doit tourner sans root et sans jeton de compte de service. En production, il doit tourner sous une `RuntimeClass` durcie (Kata ou gVisor).
 3. La politique réseau doit refuser toute entrée. Elle doit admettre en sortie le DNS, PNeX et l'internet public en 443. Elle doit refuser les réseaux privés et `169.254.169.254`.
 4. Le volume du profil doit être chiffré, et exclu des sauvegardes partagées.
-5. L'image doit être épinglée par digest, et reconstruite à chaque version de sécurité de l'application.
+5. L'image doit être épinglée par digest, et reconstruite à chaque version de sécurité de l'application. Une nouvelle image ne doit jamais porter une version de l'application plus ancienne que celle du profil.
 6. Après un redémarrage du pod, le compte doit rester connecté.
 
 **Vue**
@@ -164,11 +171,20 @@ Proposé. Le type système `chat_message` vaut pour toute messagerie, sur la for
 ### D1623 — Le brouillon reste une proposition, la personne envoie
 Proposé. Le contexte vient seulement des échanges du propriétaire avec la personne. Le modèle n'a aucun outil ni secret. PNeX garde la paire brouillon et texte envoyé (D1135). Un envoi automatique passerait par la Cloud API, dans un connecteur.
 
-### D1624 — Une release Helm par poste
-Proposé. Un `StatefulSet` à 1 réplique, dans ArgoCD. Un runner détruit son pod à la fin du job : il ne convient pas.
+### D1624 — Une release Helm par poste, posée par un admin
+Choix de Shan du 2026-12-31. Un `StatefulSet` à 1 réplique. PNeX crée le poste et donne un jeton de liaison. Un admin installe le chart avec ce jeton, par ArgoCD ou Helm. Le serveur PNeX n'a aucun droit Kubernetes. Un runner détruit son pod à la fin du job : il ne convient pas.
 
 ### D1625 — L'image d'une variante vit dans `pnex-images`
 Choix de Shan du 2026-12-31. Dossier `stations/<variante>`, nom publié `shanisma/pnex-station-<variante>`, base Wolfi (§3.3).
+
+### D1627 — La variante `firefox` porte le Firefox ESR de Mozilla
+Choix de Shan du 2026-12-31. Le Firefox de Wolfi exige une extension signée. ESR admet l'extension non signée. L'archive vient de `archive.mozilla.org`, avec sa somme de contrôle épinglée.
+
+### D1628 — Programmes tiers sous GPL ou MPL dans l'image du poste
+Choix de Shan du 2026-12-31. `x11vnc` et `openbox` (GPL-2.0) et Firefox ESR (MPL-2.0) sont des programmes séparés, non modifiés. Aucun code PNeX ne s'y lie. L'image porte leur notice et le lien vers leurs sources, comme ffmpeg.
+
+### D1629 — La vue utilise noVNC, non modifié
+Choix de Shan du 2026-12-31. noVNC (MPL-2.0) reste dans ses propres fichiers, intacts, servis à part du code PNeX, avec sa notice.
 
 ### D1626 — Marche continue
 Proposé. Le poste tourne vue fermée. À la fermeture de la vue, le relais retire le focus de l'application, si l'essai du §7 montre que c'est nécessaire.
@@ -191,7 +207,7 @@ Décisions liées : D563 (deux lignes au tableau d'état, `operational-platform.
 
 | Lot | Contenu | Fini quand |
 |---|---|---|
-| **ST1. Poste** | Chart, relais, vue noVNC. L'image `firefox` existe | Le compte reste connecté après 7 jours et 3 redémarrages. Un autre membre reçoit un refus |
+| **ST1. Poste** | Chart, jeton de liaison, relais, vue noVNC. L'image `firefox` existe et tourne sur le cluster de la maison | Le compte reste connecté après 7 jours et 3 redémarrages. Un autre membre reçoit un refus |
 | **ST2. Lecture** | `watch_chat`, conversations autorisées, ontologie | 200 messages réels : aucun doublon, aucun message hors liste, chaque trou affiché |
 | **ST3. Brouillon** | Contexte par personne, paire brouillon et texte final | Sur 30 réponses, le propriétaire garde plus de la moitié des brouillons avec peu de retouches |
 | **ST4. Suite** | Import de l'export WhatsApp, puis TikTok, Facebook, Instagram | Un lecteur par plateforme, sans changer le poste |
@@ -209,4 +225,3 @@ Choix de Shan :
 2. Kata ou gVisor ? Kata demande la virtualisation sur le nœud.
 3. Durée de conservation : 90 jours par défaut, comme les mails ?
 4. Usage privé ou professionnel ? Un usage professionnel demande une base légale et l'information des personnes.
-5. Signature de l'extension : le Firefox de Wolfi refuse une extension non signée (§3.3). Signer l'extension sur addons.mozilla.org en distribution hors catalogue, ou installer le Firefox ESR de Mozilla dans l'image ? Le lot ST1 ne commence pas sans ce choix.
