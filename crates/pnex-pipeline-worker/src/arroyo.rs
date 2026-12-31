@@ -316,6 +316,7 @@ impl Supervisor {
             .env(USER_VAR, user.unwrap_or_else(|| "pnex-arroyo".into()))
             .env(PASSWORD_VAR, var(PASSWORD_VAR))
             .env("ARROYO__DISABLE_TELEMETRY", "true")
+            .env("NO_COLOR", "1")
             .env("ARROYO__API__RUN_HTTP_PORT", port.to_string());
         for part in ["API", "CONTROLLER", "COMPILER", "WORKER", "NODE", "ADMIN"] {
             cmd.env(format!("ARROYO__{part}__BIND_ADDRESS"), "127.0.0.1");
@@ -359,7 +360,11 @@ async fn refusal(said: tokio::process::ChildStderr) -> Option<String> {
     let mut lines = BufReader::new(said).lines();
     let mut found: Option<String> = None;
     while let Ok(Some(line)) = lines.next_line().await {
-        tracing::warn!("arroyo: {line}");
+        if routine(&line) {
+            tracing::info!("arroyo: {line}");
+        } else {
+            tracing::warn!("arroyo: {line}");
+        }
         match &mut found {
             Some(reason) => {
                 *reason = format!("{reason} {}", line.trim().trim_start_matches("* "));
@@ -371,6 +376,14 @@ async fn refusal(said: tokio::process::ChildStderr) -> Option<String> {
         }
     }
     found.map(|r| cut(r.trim()))
+}
+
+/// Whether Arroyo itself logs this line below a warning: `<time>  INFO <target>: ...`.
+fn routine(line: &str) -> bool {
+    matches!(
+        line.split_whitespace().nth(1),
+        Some("INFO" | "DEBUG" | "TRACE")
+    )
 }
 
 /// Ends when this worker leaves.
@@ -431,4 +444,22 @@ fn memory(group: u32) -> u64 {
         total += kb.unwrap_or(0) * 1024;
     }
     total
+}
+
+#[cfg(test)]
+mod tests {
+    use super::routine;
+
+    #[test]
+    fn only_the_routine_lines_of_arroyo_are_not_warnings() {
+        let at = "2026-12-31T19:17:27.568327Z";
+        assert!(routine(&format!(
+            "{at}  INFO arroyo::run: Job transitioned to Scheduling"
+        )));
+        assert!(!routine(&format!(
+            "{at} ERROR arroyo_server_common: panicked at engine.rs"
+        )));
+        assert!(!routine("There were some issues with the provided query"));
+        assert!(!routine(""));
+    }
 }
