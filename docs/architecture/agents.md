@@ -648,7 +648,7 @@ L'agent de test n'embarque aucun harnais. Il doit prouver ces points :
 
 La même procédure tourne sur le cluster, dans le namespace `pnex-agents-test` seul (D753).
 
-### 3.18 Fabric de workers (proposition non construite)
+### 3.18 Fabric de workers (proposition réduite le 2026-12-31)
 
 La fabric généralise les workers : un seul binaire, des capacités annoncées, un routage par capacités, un enregistrement par join token. Le runner (§3.3) en est la seule partie construite. Les workers de file (`build_firmware`, `stitch_panorama`) tournent encore dans le serveur (`pnex-server start --worker`).
 
@@ -1080,7 +1080,7 @@ Un admin plateforme les remplace dans la carte « Limites des agents hébergés 
 - **Compétences** : import depuis un dépôt git et compétences intégrées au build (D711).
 - **Porte** : la boîte « À valider » n'a pas été vue avec une vraie demande en attente du validateur. Un validateur se choisit parmi les 200 premiers agents.
 - **D787** : canaux d'un agent. À décider avant de coder : envoi seul ou validé, quotas d'envoi, tenue de D123.
-- **Fabric de workers** (§3.18, choix de Shan) : garder, réduire ou abandonner la proposition (worker GPU, pools, mesh, générateur de script d'installation).
+- **Fabric de workers** (§3.18) : réduite (choix de Shan, 2026-12-31, roadmap #34). Seul reste à faire : sortir les workers de file (`build_firmware`, `stitch_panorama`) du serveur vers le worker existant. Le routage par capacité et le join token général sont abandonnés. Le worker GPU, les pools et le mesh attendent un premier besoin réel (splat, `splat-reconstruction.md`).
 - **Page des images** : statut et score de scan de chaque image (D728, non prioritaire).
 - **§3.20 (D1091–D1099)**, à trancher par Shan avant de coder :
   - D1091 lève en partie D265 et l'exigence 3 de `browser-agents.md` (« aucun identifiant de plateforme stocké »). Amender D265 pour tous les sites, ou seulement pour un compte de test sur un site de l'org ?

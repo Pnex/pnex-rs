@@ -165,11 +165,11 @@ OP10 dépend aussi d'OP9, livré.
 | P1.3 | Firmware `regulator` (D20, D45, D46) | Non commencé, matériel requis | `edge.md` §7 |
 | P1.4 | Annotations ETL et device | Clos par D147 | `vision.md` |
 | P1.5 | PRD des axes C, G, X | C et X écrits, G sans PRD | §3 |
-| P1.6 | Fabric de workers : PRD | Choix de Shan : garder, réduire ou abandonner | `agents.md` §3.18 |
+| P1.6 | Fabric de workers : PRD | Réduite (#34) : les workers de file sortent du serveur | `agents.md` §3.18 |
 | P1.7 | Palette par catégories (D109) | Livré | `flow-engine.md` |
 | P1.8 | Clarté de l'UI (D218–D224) | En cours | `design-system.md` §11 |
 | P2.1 | Extension navigateur | Codé, campagne de test à mener | `browser-agents.md` §7 |
-| P2.2 | Axe G : GPS | Position codée (D38), pas de PRD | §3 |
+| P2.2 | Axe G : GPS | Position codée (D38). Reporté en P3 (#6) | §3 |
 | P2.3 | Pilier ML et vision | En production, ML classique (linfa) non codé | `vision.md` §7 |
 | P2.4 | Studio : suite | Suite à faire | `viz.md` §7 |
 | P2.5 | Take 360 : suite | Suite à faire | `media.md` |
@@ -277,7 +277,7 @@ Le code et les docs citent ces numéros. Une ligne close garde son numéro.
 | 3 | Quota Free `max_mixed_devices` | Ouvert : `firmware.md` §7 |
 | 4 | UI arbre d'org contre banc matériel | Sans objet : les deux livrés |
 | 5 | Axe C : stack, stockage et sources | Tranché : tout Rust, média `kind=model` (D81), ESP32-CAM, tract seul (#18) |
-| 6 | Axe G : module GPS de référence et surface V1 | Ouvert : au PRD de l'axe G |
+| 6 | Axe G : module GPS de référence et surface V1 | Reporté le 2026-12-31 : P3, le PRD attend la première demande client de géofencing |
 | 7 | Fine-tuning de détecteurs | Tranché : tête YOLOX réapprise en Rust (D204) |
 | 8 | Fabric de workers : file, bail, archétype | Ouvert : `agents.md` §7 |
 | 9 | Firmware custom : nœud, catalogue, sandbox | Nœud tranché (D146). Sandbox D91 ouverte : `firmware.md` §7 |
@@ -305,6 +305,8 @@ Le code et les docs citent ces numéros. Une ligne close garde son numéro.
 | 31 | Petits modèles de décision | Tranché le 2026-12-12 : exception encadrée à D1135 (`decision-models.md`) |
 | 32 | Grand volume | Tranché le 2026-12-15 : le chantier P2.56 devient la priorité. Il défait et refait le chemin des fichiers du moteur de pipelines, sans garder l'ancien |
 | 33 | Carnets et Python | Tranché le 2026-12-16 : carnet Starlark dans le cœur, JupyterHub abandonné, pas de Python sauf la chaîne de build du firmware (`notebooks.md`) |
+| 34 | Fabric de workers | Tranché le 2026-12-31 : réduite. Les workers de file sortent du serveur vers le worker existant. Pas de routage par capacité ni de join token général (`agents.md` §3.18) |
+| 35 | Ordre après l'outillage commercial | Tranché le 2026-12-31 : doc-search P2 d'abord. L'ordre de SD0, DD0, LR0 et Pages L3 reste à fixer |
 
 Outils externes retenus, sans code : anydoc (extraction de documents, avec P2.18) et fframes (export vidéo d'un replay, après validation du rendu SVG serveur). Sidecars possibles : Stirling-PDF (cœur MIT seulement), navigateurs headless. Écartés : Typst (remplacé par krilla, D209), OmniParse, Reticulum (licence non OSI).
 
@@ -316,9 +318,7 @@ Chaque choix dit le lot qu'il bloque. Il se tranche avant le démarrage de ce lo
 
 | Choix de Shan | Bloque | Trancher |
 |---|---|---|
-| Ordre global entre les prochains lots et les chantiers proposés : SD0, DD0, LR0, pages L3, doc-search P2 | le lot suivant après l'outillage commercial (#28) | à la fin du lot P2.45 |
-| Fabric de workers (P1.6, P2.7) : garder, réduire ou abandonner | P2.7, la fusion C2 | reporté le 2026-12-10, avant la fusion C2 |
-| Axe G : écrire le PRD ou laisser en P3 (#6) | P2.2 | reporté le 2026-12-10, à la première demande client de géofencing |
+| Ordre entre SD0, DD0, LR0 et Pages L3, après doc-search P2 (#35) | le lot après doc-search P2 | à la fin de doc-search P2 |
 | Catalogue de nœuds par descripteurs (P2.11) : écrire le PRD (#10) | P2.11 | avant tout nouveau type de nœud par pack |
 
 ### Questions ouvertes des docs
@@ -338,8 +338,7 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `partners.md` §7 | 8 | Q-PW1, Q-PW5, Q-N2, Q-N5, Q-N9 → Q-N12 | aucun ; défauts tenus, priorité basse |
 | `crm.md` §7 | 3 | Q-CC1, Q-CC4 | aucun |
 | `cases.md` §7 | 10 | Q-T1, Q-T2, Q-T4, Q-M4, Q-GS2 | aucun |
-| `notebooks.md` §7 | 2 | Q-NB9, Q-NB10 | NB2 (Q-NB9, Q-NB10) |
-| `large-volume.md` §7 | 6 | Q-GV1 → Q-GV3, Q-GV5, Q-C1, Q-C5 | aucun |
+| `large-volume.md` §7 | 4 | Q-GV1, Q-GV3, Q-C1, Q-C5 | aucun |
 | `connectors.md` §7 | 2 | Q-NQ6, Q-CN2 | aucun |
 | `pipelines.md` §7 | 1 | — | aucun (lien `met_at`) |
 | `connector-catalog.md` §7 | 3 | Q-CO1 → Q-CO3 | CO3 (Q-CO2), Google et Microsoft (Q-CO3) |

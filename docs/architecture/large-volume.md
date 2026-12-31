@@ -581,9 +581,9 @@ Ordre (choix de Shan, 2026-12-15) : le code d'abord, avec des essais de petite t
 Questions pour Shan :
 
 - Q-GV1 : `enumerate`, `browse` et `model` lisent encore des réponses dans le serveur. Les garder là (petites pages, secrets du fournisseur d'IA), ou les déplacer aussi ?
-- Q-GV2 : valeur par défaut de `raw_retain_days`. Une valeur longue aide le rejeu et l'audit. Elle double le volume et élargit l'effacement.
+- `raw_retain_days` vaut 30 par défaut (choix de Shan, 2026-12-31). Le réglage reste à coder.
 - Q-GV3 : petits corps de moins de 4 Mio. Ils restent en mémoire pour l'instant. Au passage des lecteurs dans le worker (GV2, GV4) : un objet S3 par corps, ou un objet par tranche qui les regroupe ? Le banc mesure les deux.
-- Q-GV5 : la collecte chez le client par un agent dans son réseau (`catalog.md` D1199, lot DC1). À rattacher à ce chantier, ou à DC1 ?
+- La collecte chez le client par un agent dans son réseau va au lot DC1 (`catalog.md` D1199, choix de Shan, 2026-12-31).
 - Montée vers `object_store` 0.14 à la prochaine mise à jour des dépendances. Elle lève l'exception `quick-xml` de `deny.toml` (choix de Shan, 2026-12-31). Un fichier SQLite se convertit avant l'ingestion : pas de lecteur `sqlite` (choix de Shan, 2026-12-31).
 
 Hors du chantier : le flux continu (D1059), la capture de changements d'une base (`catalog.md` D1200), le catalogue REST pour les moteurs externes (D1127), l'écriture d'objets d'ontologie en grand nombre (`ROWS_MAX`, D347).
