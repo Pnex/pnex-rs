@@ -1,0 +1,8 @@
+apiVersion: v2
+name: pnex-station
+description: PNeX station on Kubernetes — a graphic app without an API, in a permanent pod, whose screen its owner opens in PNeX.
+type: application
+version: 0.1.0
+appVersion: "0.4.0"
+home: https://pnex.io
+kubeVersion: ">=1.27.0-0"

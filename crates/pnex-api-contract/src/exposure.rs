@@ -455,6 +455,8 @@ pub const EXPOSED: &[&str] = &[
     "runner_jobs_get",
     "runner_jobs_list",
     "runners_list",
+    "stations_get",
+    "stations_list",
     "outposts_get",
     "outposts_list",
     "agent_runs_get",
@@ -638,6 +640,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
             "agents_delete",
             "instructions_delete",
             "runners_delete",
+            "stations_delete",
             // A shorter time erases the rows past it.
             "outposts_update",
             "outposts_delete",
@@ -769,6 +772,7 @@ pub const EXCLUDED: &[(&str, &[&str])] = &[
         &[
             "flows_callback_key_renew",
             "runners_join_tokens_create",
+            "stations_create",
             "outposts_create",
             "outposts_enrolment_code_create",
             "iam_access_keys_create",

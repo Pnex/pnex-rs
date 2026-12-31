@@ -386,6 +386,7 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
             Route::Mt5Terminals {} | Route::Mt5TerminalDetail { .. }
         )
         || matches!(route, Route::Outposts {} | Route::OutpostDetail { .. })
+        || matches!(route, Route::Stations {} | Route::StationDetail { .. })
         || at(Route::Firmware {});
     let ai = matches!(
         route,
@@ -686,6 +687,14 @@ fn Nav(on_navigate: Option<Callback<()>>, rail: bool) -> Element {
                         to: Route::Outposts {},
                         label: t!("outposts-title"),
                         active: matches!(route, Route::Outposts {} | Route::OutpostDetail { .. }),
+                        on_navigate,
+                    }
+                }
+                if crate::state::access::can("stations:read") {
+                    NavItem {
+                        to: Route::Stations {},
+                        label: t!("stations-title"),
+                        active: matches!(route, Route::Stations {} | Route::StationDetail { .. }),
                         on_navigate,
                     }
                 }

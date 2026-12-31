@@ -17,7 +17,7 @@ else
 fi
 
 echo "### Published and signed (linux/amd64 + linux/arm64)" >> "$GITHUB_STEP_SUMMARY"
-for image in pnex-server-rs pnex-builder-rs pnex-pipeline-worker-rs pnex-runner-rs pnex-outpost-rs pnex-sandbox-init pnex-image-builder; do
+for image in pnex-server-rs pnex-builder-rs pnex-pipeline-worker-rs pnex-runner-rs pnex-outpost-rs pnex-station-relay-rs pnex-sandbox-init pnex-image-builder; do
   args=() names=()
   for tag in "$@"; do
     # The sandbox images never get `latest`: the server pins them.

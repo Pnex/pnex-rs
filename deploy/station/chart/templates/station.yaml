@@ -1,0 +1,122 @@
+{{- if not .Values.link.url }}{{ fail "link.url is required: the link_url PNeX gave" }}{{ end }}
+{{- if not .Values.link.tokenSecret }}{{ fail "link.tokenSecret is required: the Secret with the relay token" }}{{ end }}
+{{- $station := include "station.image" (dict "image" .Values.images.station "fallback" (printf "docker.io/shanisma/pnex-station-%s" .Values.flavor) "tag" "latest") }}
+{{- $relay := include "station.image" (dict "image" .Values.images.relay "fallback" "docker.io/shanisma/pnex-station-relay-rs" "tag" .Chart.AppVersion) }}
+{{- if .Values.link.serverCa }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-server-ca
+data:
+  server-ca.pem: {{ .Values.link.serverCa | quote }}
+---
+{{- end }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/instance: {{ .Release.Name }} }
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress:
+    - ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10]
+      ports:
+        - { protocol: TCP, port: 443 }
+    {{- with .Values.serverEgress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    app.kubernetes.io/name: pnex-station
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  replicas: 1
+  serviceName: {{ .Release.Name }}
+  selector:
+    matchLabels: { app.kubernetes.io/instance: {{ .Release.Name }} }
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pnex-station
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      {{- with .Values.runtimeClassName }}
+      runtimeClassName: {{ . }}
+      {{- end }}
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: station
+          image: {{ $station }}
+          imagePullPolicy: {{ .Values.images.pullPolicy }}
+          env:
+            - { name: PNEX_SCREEN, value: {{ .Values.screen | quote }} }
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources: {{- toYaml .Values.resources.station | nindent 12 }}
+          volumeMounts:
+            - { name: profile, mountPath: /profile }
+            - { name: screen, mountPath: /tmp }
+            - { name: shm, mountPath: /dev/shm }
+        - name: relay
+          image: {{ $relay }}
+          imagePullPolicy: {{ .Values.images.pullPolicy }}
+          env:
+            - { name: PNEX_STATION_URL, value: {{ .Values.link.url | quote }} }
+            - name: PNEX_STATION_TOKEN
+              valueFrom:
+                secretKeyRef: { name: {{ .Values.link.tokenSecret }}, key: token }
+            - { name: PNEX_VNC_SOCKET, value: /tmp/vnc.sock }
+            {{- if .Values.link.serverCa }}
+            - { name: PNEX_STATION_CA_FILE, value: /etc/pnex-station/server-ca.pem }
+            {{- end }}
+          securityContext: *locked
+          resources: {{- toYaml .Values.resources.relay | nindent 12 }}
+          volumeMounts:
+            # The VNC socket: shared with the station, reached by nothing else.
+            - { name: screen, mountPath: /tmp }
+            {{- if .Values.link.serverCa }}
+            - { name: server-ca, mountPath: /etc/pnex-station, readOnly: true }
+            {{- end }}
+      volumes:
+        - name: screen
+          emptyDir: {}
+        - name: shm
+          emptyDir: { medium: Memory, sizeLimit: 512Mi }
+        {{- if .Values.link.serverCa }}
+        - name: server-ca
+          configMap: { name: {{ .Release.Name }}-server-ca }
+        {{- end }}
+  volumeClaimTemplates:
+    - metadata:
+        name: profile
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with .Values.profile.storageClassName }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests: { storage: {{ .Values.profile.size }} }

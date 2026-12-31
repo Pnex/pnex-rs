@@ -70,6 +70,8 @@ members = [
     "crates/pnex-runner",
     # Plays the named reads a client's own policy allows, next to a private source (D1018).
     "crates/pnex-outpost",
+    # The relay of a station pod: VNC on a Unix socket to the server (stations.md D1616).
+    "crates/pnex-station-relay",
 ]
 # Vendored PNeX Flow (submodule) stays a separate workspace — without exclude,
 # Cargo would attach its crates to the PNEX workspace and the

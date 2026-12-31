@@ -475,6 +475,8 @@ pub const RUNNER_UNAUTHORIZED: &str = "runner-unauthorized";
 pub const RUNNER_NOT_FOUND: &str = "runner-not-found";
 /// The runner does not hold the job any more.
 pub const RUNNER_JOB_NOT_HELD: &str = "runner-job-not-held";
+/// Station absent from this org (stations.md).
+pub const STATION_NOT_FOUND: &str = "station-not-found";
 /// Outpost or read absent from this org.
 pub const OUTPOST_NOT_FOUND: &str = "outpost-not-found";
 /// An outpost already holds this environment.
@@ -1619,6 +1621,7 @@ pub const ALL: &[&str] = &[
     RUNNER_UNAUTHORIZED,
     RUNNER_NOT_FOUND,
     RUNNER_JOB_NOT_HELD,
+    STATION_NOT_FOUND,
     OUTPOST_NOT_FOUND,
     OUTPOST_APPROVAL_REQUIRED,
     OUTPOST_ENVIRONMENT_TAKEN,

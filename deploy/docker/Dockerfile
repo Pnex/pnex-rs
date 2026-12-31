@@ -42,7 +42,7 @@ WORKDIR /src/crates/pnex-frontend
 COPY crates/pnex-frontend/package.json crates/pnex-frontend/bun.lock ./
 RUN bun install --frozen-lockfile
 COPY crates/pnex-frontend/ ./
-RUN bun run css:build && bun run js:build && bun run js:viewers && bun run js:map && bun run js:doc && bun run js:graph && bun run js:chart
+RUN bun run css:build && bun run js:build && bun run js:viewers && bun run js:map && bun run js:doc && bun run js:graph && bun run js:chart && bun run js:vnc
 
 # ── Rust toolchain on the build host, with aarch64 cross compilers ────────
 FROM --platform=$BUILDPLATFORM rust:${RUST_VERSION}-trixie AS toolchain-base
@@ -274,6 +274,33 @@ COPY --from=outpost-build /out/bin/ /usr/local/bin/
 COPY --from=outpost-build --chown=65532:65532 /out/identity/ /var/lib/pnex-outpost/
 USER 65532:65532
 ENTRYPOINT ["/usr/local/bin/pnex-outpost"]
+
+# Relay of a station pod (stations.md D1616): one static binary, no shell, next to the screen.
+FROM toolchain-base AS station-relay-build
+ARG TARGETARCH
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends xz-utils \
+ && rm -rf /var/lib/apt/lists/*
+RUN cargo binstall -y --locked cargo-zigbuild
+COPY . .
+RUN --mount=type=cache,target=/usr/local/cargo/registry,id=pnex-cargo-registry-${TARGETARCH} \
+    --mount=type=cache,target=/usr/local/cargo/git,id=pnex-cargo-git-${TARGETARCH} \
+    --mount=type=cache,target=/src/target,id=pnex-target-station-relay-${TARGETARCH} \
+    set -eux; \
+    case "$TARGETARCH" in \
+      amd64) arch=x86_64 ;; \
+      arm64) arch=aarch64 ;; \
+      *) echo "unsupported TARGETARCH=$TARGETARCH" >&2; exit 1 ;; \
+    esac; \
+    . deploy/agent/zig.sh; \
+    rustup target add "$arch-unknown-linux-musl"; \
+    cargo zigbuild --release --locked -p pnex-station-relay --target "$arch-unknown-linux-musl"; \
+    install -D -m 0755 "target/$arch-unknown-linux-musl/release/pnex-station-relay" /out/bin/pnex-station-relay
+
+FROM cgr.dev/chainguard/static:latest AS station-relay
+COPY --from=station-relay-build /out/bin/ /usr/local/bin/
+USER 65532:65532
+ENTRYPOINT ["/usr/local/bin/pnex-station-relay"]
 
 # Built by .github/workflows/arroyo.yml: its tag is the commit of Arroyo and its only connector.
 FROM docker.io/shanisma/pnex-arroyo:4d8e5fa6a1cc-iggy AS arroyo

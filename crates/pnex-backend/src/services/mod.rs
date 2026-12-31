@@ -159,6 +159,7 @@ pub mod site_crawl;
 /// Site navigation rules and the server browser (agents.md D323–D326).
 pub mod site_recipes;
 pub mod software_supply;
+pub mod stations;
 pub mod stitch;
 pub mod stop;
 pub mod storage_reconcile;

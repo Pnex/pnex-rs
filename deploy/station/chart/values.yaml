@@ -1,0 +1,54 @@
+# PNeX station — default values (stations.md D1615-D1629). One release per station, created
+# in PNeX first: PNeX gives the link URL and the relay token. The pod opens no port. Its relay
+# connects out to PNeX and carries the VNC screen, for the owner only.
+
+# -- The app of the station: the image of `Pnex/pnex-images`, `stations/<flavor>`.
+flavor: firefox
+
+link:
+  # -- `link_url` of the station, as PNeX gave it: wss://…/ws/stations/link.
+  url: ""
+  # -- Secret with the relay token, key `token`.
+  tokenSecret: ""
+  # -- Authority that signed the certificate of the PNeX server, PEM. Empty: public roots.
+  serverCa: ""
+
+# -- Kata or gVisor in production (D1618): the app reads untrusted web pages. Empty for a
+# trial only, on an ordinary pod.
+runtimeClassName: ""
+
+profile:
+  # -- The profile of the app: its account stays signed in after a restart. Encrypt it, and
+  # keep it out of shared backups (requirement 4).
+  size: 2Gi
+  storageClassName: ""
+
+# -- `PNEX_SCREEN` of the image: width x height x depth.
+screen: 1280x800x24
+
+# -- Egress entries of a NetworkPolicy to reach the PNeX server when its address is private
+# (a server in the same cluster or on the LAN). The public internet in 443 is always open,
+# private networks and the cloud metadata address never (requirement 3).
+serverEgress: []
+
+images:
+  station:
+    # -- Defaults to docker.io/shanisma/pnex-station-<flavor>; pin it by digest.
+    repository: ""
+    tag: ""
+    digest: ""
+  relay:
+    repository: docker.io/shanisma/pnex-station-relay-rs
+    # -- Defaults to .Chart.AppVersion; `digest` wins over `tag`.
+    tag: ""
+    digest: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+resources:
+  station:
+    requests: { cpu: 250m, memory: 1Gi }
+    limits: { memory: 2Gi }
+  relay:
+    requests: { cpu: 10m, memory: 16Mi }
+    limits: { cpu: 500m, memory: 64Mi }

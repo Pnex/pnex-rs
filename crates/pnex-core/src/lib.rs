@@ -48,6 +48,8 @@ pub mod runners;
 pub mod starlark_isolated;
 #[cfg(feature = "starlark")]
 pub mod starlark_sandbox;
+/// Stations: a graphic app in a pod, served by VNC (stations.md).
+pub mod stations;
 
 pub mod api;
 pub use api::*;

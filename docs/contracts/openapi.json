@@ -33189,6 +33189,42 @@
         ],
         "type": "object"
       },
+      "Paginated_StationView": {
+        "description": "Envelope of a paginated list.",
+        "properties": {
+          "count": {
+            "description": "Total before slicing (filters apply to the count).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "next": {
+            "description": "Link to the next page — `null` on the last page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "description": "Link to the previous page — `null` on the first page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "description": "Items of this page.",
+            "items": {
+              "$ref": "#/components/schemas/StationView"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "results"
+        ],
+        "type": "object"
+      },
       "Paginated_String": {
         "description": "Envelope of a paginated list.",
         "properties": {
@@ -42771,6 +42807,94 @@
         "required": [
           "effect",
           "permissions"
+        ],
+        "type": "object"
+      },
+      "StationCreate": {
+        "properties": {
+          "flavor": {
+            "description": "One of [`FLAVORS`].",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "flavor"
+        ],
+        "type": "object"
+      },
+      "StationCreated": {
+        "description": "The relay token is shown once; the server keeps its hash only.",
+        "properties": {
+          "link_url": {
+            "description": "What the relay connects to: `wss://…/ws/stations/link`.",
+            "type": "string"
+          },
+          "station": {
+            "$ref": "#/components/schemas/StationView"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "station",
+          "token",
+          "link_url"
+        ],
+        "type": "object"
+      },
+      "StationView": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "flavor": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mine": {
+            "description": "The caller owns it: only the owner opens the view (D1617).",
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "online": {
+            "description": "Its relay was seen within [`ONLINE_SECS`].",
+            "type": "boolean"
+          },
+          "owner_id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "owner_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "flavor",
+          "owner_id",
+          "owner_name",
+          "mine",
+          "online",
+          "created_at"
         ],
         "type": "object"
       },
@@ -128498,6 +128622,311 @@
         "tags": [
           "secrets"
         ]
+      }
+    },
+    "/api/v1/stations": {
+      "get": {
+        "description": "Stations of the org, with their owner and whether their relay is online. Needs `stations:read`.",
+        "operationId": "stations_list",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_StationView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing permission (`access-denied`) · `access-denied` (`args.permission` = `stations:read`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List stations",
+        "tags": [
+          "stations"
+        ],
+        "x-pnex-as-of": "current_only"
+      },
+      "post": {
+        "description": "Declares a station owned by the caller and returns the token of its relay, shown once. An admin installs the chart with it (D1624). Any member may declare their own. Needs `stations:manage`.",
+        "operationId": "stations_create",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StationCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationCreated"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Empty or too long `name`, unknown `flavor`"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing permission (`access-denied`) · `access-denied` (`args.permission` = `stations:manage`): the caller's role does not grant it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a station",
+        "tags": [
+          "stations"
+        ]
+      }
+    },
+    "/api/v1/stations/{id}": {
+      "delete": {
+        "description": "Deletes the station and revokes its relay token; the relay is cut at its next heartbeat. The pod and its profile volume stay until an admin uninstalls the chart. Needs `stations:delete`.",
+        "operationId": "stations_delete",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Station id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing permission (`access-denied`) · `access-denied` (`args.permission` = `stations:delete`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Not in this org (`station-not-found`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a station",
+        "tags": [
+          "stations"
+        ]
+      },
+      "get": {
+        "description": "One station of the org. Needs `stations:read`.",
+        "operationId": "stations_get",
+        "parameters": [
+          {
+            "description": "Id of the selected organisation; the caller must be a member.",
+            "in": "header",
+            "name": "X-Org-Id",
+            "required": true,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Station id",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StationView"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired bearer token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Missing permission (`access-denied`) · `access-denied` (`args.permission` = `stations:read`): the caller's role does not grant it"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                }
+              }
+            },
+            "description": "Not in this org (`station-not-found`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a station",
+        "tags": [
+          "stations"
+        ],
+        "x-pnex-as-of": "current_only"
       }
     },
     "/api/v1/stitch-jobs": {

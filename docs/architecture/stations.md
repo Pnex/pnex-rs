@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | Proposé le 2026-12-31 (demande de Shan). Rien n'est codé dans `pnex-rust`. L'image de la variante `firefox` existe dans `Pnex/pnex-images` (`stations/firefox`). Le même jour, Shan a fait les choix D1615, D1618, D1619, D1620, D1624 et D1627 à D1629. Un poste d'essai tourne sur le cluster de la maison. |
+| **Statut** | Proposé le 2026-12-31 (demande de Shan). Le lot ST1 est codé dans `pnex-rust` : routes, relais, chart et vue. Son essai de bout en bout reste à faire. L'image de la variante `firefox` existe dans `Pnex/pnex-images` (`stations/firefox`). Le même jour, Shan a fait les choix D1615, D1618, D1619, D1620, D1624 et D1627 à D1629. Un poste d'essai tourne sur le cluster de la maison. |
 | **Repose sur** | `browser-agents.md` (D254, D255, D264, D265), `agents.md` §3.20 (D1097), `mail.md` (D455, D458, D461), `proposals.md` (D1135), `operational-platform.md` (D563), `security.md` §6 |
 | **Lots** | ST1–ST4 |
 
@@ -151,7 +151,7 @@ Choix de Shan du 2026-12-31. Le poste est générique : pod, vue, relais, volume
 Proposé. Le pod n'a aucun port ouvert. Le relais Rust ouvre un WebSocket vers PNeX et transporte le VNC du socket Unix. PNeX affiche la vue par noVNC.
 
 ### D1617 — La vue est réservée au propriétaire
-Proposé. Un admin arrête ou supprime un poste, il ne voit jamais l'écran. PNeX ne garde rien de la vue, sauf son début et sa fin au journal. Aucun modèle ne reçoit l'écran.
+Codé. Un membre crée son propre poste et en devient le propriétaire. Un admin supprime un poste, il ne voit jamais l'écran. PNeX ne garde rien de la vue, sauf son début et sa fin au journal. Aucun modèle ne reçoit l'écran.
 
 ### D1618 — Pod durci en production, pod ordinaire pour les essais
 Choix de Shan du 2026-12-31. Les essais du lot ST1 tournent sur un pod ordinaire du cluster de dev, sans root, sans jeton et sous la politique réseau. Kata ou gVisor est obligatoire avant tout usage réel.
@@ -193,12 +193,15 @@ Décisions liées : D563 (deux lignes au tableau d'état, `operational-platform.
 
 ## 6. Interfaces
 
-| Élément | Valeur proposée |
+| Élément | Valeur |
 |---|---|
-| Routes | `GET/POST /stations`, `GET/DELETE /stations/{id}`, `POST /stations/{id}/view-ticket` |
-| WebSocket | `/ws/stations/{id}/view` (propriétaire), `/ws/stations/link` (relais) |
-| IAM | `stations:read`, `stations:manage`. La vue est réservée au propriétaire |
-| MCP | Routes de vue dans `EXCLUDED` (motif secret) |
+| Routes | `GET/POST /api/v1/stations`, `GET/DELETE /api/v1/stations/{id}`. La vue prend le ticket commun de `POST /api/v1/ws-ticket` |
+| WebSocket | `/ws/stations/{id}/view?ticket=` (propriétaire, octets VNC), `/ws/stations/link` (relais, `Authorization: Bearer`, trames `Envelope` de `pnex_core::stations`) |
+| Bus | `pnex:station:<id>:up` vers le relais, `pnex:station:<id>:down` depuis le relais. La vue et le relais peuvent être sur deux pods du serveur. Un trou du bus ferme la vue |
+| IAM | `stations:read` (lecteur), `stations:manage` (membre : crée son poste), `stations:delete` (admin). La vue est réservée au propriétaire |
+| MCP | `stations_list` et `stations_get` exposées. `stations_create` exclue (secret), `stations_delete` exclue (suppression) |
+| Relais | crate `pnex-station-relay`, image `shanisma/pnex-station-relay-rs`. Variables `PNEX_STATION_URL`, `PNEX_STATION_TOKEN`, `PNEX_VNC_SOCKET`, `PNEX_STATION_CA_FILE` |
+| Chart | `deploy/station/chart` : `StatefulSet` à 2 conteneurs (variante et relais), `/tmp` partagé pour le socket, politique réseau, volume du profil |
 | `chat_message` | plateforme, conversation, auteur, sens, heure, texte, type de média, clé de doublon |
 | Image | `shanisma/pnex-station-firefox`, socket `PNEX_VNC_SOCKET`, écran `PNEX_SCREEN` (`1280x800x24`), profil `/profile`, extension `/opt/pnex/extension.xpi` |
 | Ressources | 1 Gio demandé, 2 Gio au plus, `/dev/shm` de 512 Mio. À mesurer |

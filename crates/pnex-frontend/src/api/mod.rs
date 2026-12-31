@@ -82,6 +82,7 @@ pub mod search;
 /// Org secrets vault (D110–D117).
 pub mod secrets;
 pub mod site_recipes;
+pub mod stations;
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 pub mod stitch_jobs;
 /// System (D72): O2 retention/cleanup + platform status.

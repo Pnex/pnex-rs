@@ -320,6 +320,7 @@ Chaque concept a un seul nom dans chaque langue, un seul composant et une seule 
 | Jeton à usage unique qui inscrit un runner | Jeton d'inscription | Join token | pas « token » en français, pas « clé » |
 | Programme installé à côté d'une source privée, qui ne joue que les lectures de sa politique (D1018) | Outpost | Outpost | pas « avant-poste », pas « relais », pas « runner » (= exécute les jobs). « Agent edge » reste le programme des capteurs |
 | Code à usage unique qui inscrit un outpost (D1029) | Code d'enrôlement | Enrolment code | pas « jeton d'inscription » (= runner) |
+| Pod permanent qui porte une application graphique, ouvert dans PNeX par sa vue (D1615) | Poste | Station | pas « station » en français, pas « bureau virtuel », pas « outpost » (= lectures d'une source privée) |
 | Message de PNeX à un membre dans l'app, montré par la cloche (D1067) | Avis | Notice | pas une notification (= envoi sur un canal externe, page Notifications) |
 | Proposition de fusionner la branche poussée par un agent codeur, ouverte sur la forge ; la fusion reste humaine (D388, D775) | Demande de fusion | Merge request | pas « pull request » ni « PR » en français |
 | Service démarré à côté d'un agent à chaque exécution, mot de passe `@generated` (D717) | Service de test | Test service | pas « service annexe », pas « sidecar » (= conteneur interne de PNeX) |

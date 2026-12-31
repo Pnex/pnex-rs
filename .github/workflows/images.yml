@@ -165,6 +165,19 @@ jobs:
             type=gha,scope=pnex-images-${{ matrix.arch }}
             type=gha,scope=pnex-images-outpost-${{ matrix.arch }}
           cache-to: type=gha,scope=pnex-images-outpost-${{ matrix.arch }},mode=max
+      - name: Build + push pnex-station-relay-rs
+        id: station_relay
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/docker/Dockerfile
+          target: station-relay
+          platforms: linux/${{ matrix.arch }}
+          outputs: type=image,name=${{ env.REGISTRY }}/pnex-station-relay-rs,push-by-digest=true,name-canonical=true,push=true
+          cache-from: |
+            type=gha,scope=pnex-images-${{ matrix.arch }}
+            type=gha,scope=pnex-images-station-relay-${{ matrix.arch }}
+          cache-to: type=gha,scope=pnex-images-station-relay-${{ matrix.arch }},mode=max
       # Images the server hands to runners: PNEX_SANDBOX_INIT_IMAGE, PNEX_IMAGE_BUILDER.
       - name: Build + push pnex-sandbox-init
         id: sandbox_init
@@ -190,6 +203,7 @@ jobs:
           echo "${{ steps.pipeline.outputs.digest }}" > digests/pnex-pipeline-worker-rs-${{ matrix.arch }}
           echo "${{ steps.runner.outputs.digest }}" > digests/pnex-runner-rs-${{ matrix.arch }}
           echo "${{ steps.outpost.outputs.digest }}" > digests/pnex-outpost-rs-${{ matrix.arch }}
+          echo "${{ steps.station_relay.outputs.digest }}" > digests/pnex-station-relay-rs-${{ matrix.arch }}
           echo "${{ steps.sandbox_init.outputs.digest }}" > digests/pnex-sandbox-init-${{ matrix.arch }}
           echo "${{ steps.image_builder.outputs.digest }}" > digests/pnex-image-builder-${{ matrix.arch }}
       - uses: actions/upload-artifact@v6

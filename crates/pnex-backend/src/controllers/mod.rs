@@ -102,6 +102,7 @@ pub mod scenarios;
 pub mod scim;
 /// Org secrets vault (D110–D118).
 pub mod secrets;
+pub mod stations;
 /// Site navigation rules, test runs and their journal (agents.md D323–D326).
 pub mod stitch_jobs;
 /// System: O2 retention/cleanup + platform status (D72).
@@ -127,6 +128,7 @@ pub mod ws_extension;
 pub mod ws_media;
 /// Notifications WS bus (`websocket` channel, D51).
 pub mod ws_notify;
+pub mod ws_stations;
 pub mod ws_ticket;
 
 /// Unknown route under `/api/`: a coded 404, never the application's HTML

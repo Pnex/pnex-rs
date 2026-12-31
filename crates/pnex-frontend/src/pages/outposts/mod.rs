@@ -289,7 +289,7 @@ pub(super) fn CodeDialog(
 }
 
 #[component]
-fn Copyable(text: String) -> Element {
+pub(crate) fn Copyable(text: String) -> Element {
     let copied = text.clone();
     rsx! {
         div { class: "flex items-start gap-2",

@@ -139,6 +139,7 @@ pub fn app_routes() -> AppRoutes {
         .add_route(controllers::notify::routes())
         .add_route(controllers::ws_notify::routes())
         .add_route(controllers::ws_doc::routes())
+        .add_route(controllers::ws_stations::routes())
         .add_route(controllers::ws_ticket::routes())
         .add_route(controllers::internal_notify::routes())
         // Device write from the runtime (pnex-device-write node) —
@@ -186,6 +187,7 @@ pub fn app_routes() -> AppRoutes {
         .add_route(controllers::notices::routes())
         .add_route(controllers::system_mail::routes())
         .add_route(controllers::runners::routes())
+        .add_route(controllers::stations::routes())
         .add_route(controllers::outposts::routes())
         .add_route(controllers::lab::routes())
         .add_route(controllers::ontology::routes())

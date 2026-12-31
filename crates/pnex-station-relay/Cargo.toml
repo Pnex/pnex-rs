@@ -1,0 +1,20 @@
+[package]
+name = "pnex-station-relay"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Carries the VNC screen of a station pod to PNeX over one outbound websocket (stations.md D1616)"
+
+[dependencies]
+pnex-core = { workspace = true }
+tokio = { version = "1.45", features = ["rt-multi-thread", "macros", "time", "signal", "net", "io-util", "sync"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "__rustls-tls"] }
+# aws-lc-rs provider, as the edge agent (D1106).
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+rustls-pki-types = { version = "1.10", features = ["std"] }
+webpki-roots = "1"
+futures-util = { version = "0.3", default-features = false, features = ["std", "sink"] }
+uuid = { workspace = true }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }

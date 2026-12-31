@@ -207,6 +207,13 @@ const RULES: &[Rule] = &[
         use_instead: "outpost",
         allowed_keys: &[],
     },
+    // stations.md D1615: the pod that runs a graphic app is a « Poste » in French.
+    Rule {
+        scope: Scope::Fr,
+        term: "station",
+        use_instead: "poste",
+        allowed_keys: &[],
+    },
     // ai-instructions.md D1171: the text that tells an LLM its task is a « Prompt » in both
     // languages.
     Rule {

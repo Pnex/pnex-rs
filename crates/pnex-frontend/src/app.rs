@@ -37,6 +37,7 @@ use crate::pages::qr::{QrScan, QrSheet, QrTags};
 use crate::pages::rules::Rules;
 use crate::pages::scan::Scan;
 use crate::pages::scenarios::Scenarios;
+use crate::pages::stations::{StationDetail, Stations};
 use crate::pages::web_sites::{WebSiteStudio, WebSites};
 use crate::pages::{
     self, AdminStatus, Annotations, AuthCallback, Calendar, Cameras, CaseWorkspace, Cases, Catalog,
@@ -272,6 +273,11 @@ pub enum Route {
 
         #[route("/outposts/:id")]
         OutpostDetail { id: String },
+        // Stations: a graphic app in a pod, its screen for its owner (stations.md D1615).
+        #[route("/stations")]
+        Stations {},
+        #[route("/stations/:id")]
+        StationDetail { id: String },
 
         // Rules: conditions that notify, and their replay (analysis.md D829–D830).
         #[route("/rules")]

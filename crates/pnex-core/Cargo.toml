@@ -80,6 +80,8 @@ sha2 = "0.11"
 hex = "0.4"
 
 [dev-dependencies]
+# Random sessions in the stations tests.
+uuid = { version = "1", default-features = false, features = ["serde", "v4"] }
 # serde roundtrip of the graph + flows.json projection.
 serde_json = { workspace = true }
 # Reference signer of the OTA golden vectors (SEC-18), same crate as the server.

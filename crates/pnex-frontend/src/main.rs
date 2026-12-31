@@ -149,6 +149,9 @@ fn App() -> Element {
         // Charts as code (viz.md D1180) — Apache ECharts, IIFE exposing
         // window.pnexChart (see components/echart.rs).
         script { src: asset!("/assets/chart.js") }
+        // Station view (stations.md D1629) — noVNC, ES module exposing
+        // window.pnexVnc (see vnc_viewer.rs).
+        script { r#type: "module", src: asset!("/assets/vnc.js") }
         style { {VIEWERS_CSS_INLINE} }
         link { rel: "stylesheet", href: asset!("/assets/viewers.css") }
         style { {MAP_CSS_INLINE} }

@@ -11755,6 +11755,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "pnex-station-relay"
+version = "0.4.0"
+dependencies = [
+ "futures-util",
+ "pnex-core",
+ "rustls",
+ "rustls-pki-types",
+ "tokio",
+ "tokio-tungstenite 0.30.0",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
+ "webpki-roots 1.0.12",
+]
+
+[[package]]
 name = "pnex-stitcher"
 version = "0.4.0"
 dependencies = [

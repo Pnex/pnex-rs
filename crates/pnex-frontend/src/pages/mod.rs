@@ -83,6 +83,7 @@ pub mod shell;
 /// CRUD foundation showcase (/_showcase) — local fixtures, outside nav.
 pub mod showcase;
 pub mod site_pages;
+pub mod stations;
 pub mod streams;
 pub mod studio;
 pub mod system;
