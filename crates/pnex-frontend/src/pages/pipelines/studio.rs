@@ -109,8 +109,16 @@ pub fn PipelineStudio(id: String) -> Element {
         let _ = reload();
         api::pipelines::get(&id()).await
     });
-    let stream = use_stream(id, reload);
-    let stream_state = use_memo(move || stream.read().as_ref()?.as_ref().ok().map(|s| s.state));
+    let stream = use_stream(saved);
+    let stream_state = use_memo(move || {
+        stream
+            .read()
+            .as_ref()?
+            .as_ref()?
+            .as_ref()
+            .ok()
+            .map(|s| s.state)
+    });
     // Read again when a chained run moves, a run is started or a continuous one changes state.
     let state_row = use_resource(move || async move {
         let _ = (generation(), build().map(|b| b.state), stream_state());
@@ -520,7 +528,7 @@ pub fn PipelineStudio(id: String) -> Element {
                                     "{m}"
                                 }
                             }
-                            if let Some(Ok(s)) = stream.read().clone() {
+                            if let Some(Some(Ok(s))) = stream.read().clone() {
                                 StreamCard { s, saved: version() }
                             }
                             if let Some(b) = build() {
@@ -752,12 +760,15 @@ pub fn PipelineStudio(id: String) -> Element {
                                             can_run,
                                             on_saved: move |_| reload.with_mut(|n| *n += 1),
                                         }
-                                        if can("pipelines:delete") {
-                                            button {
-                                                class: BTN_DANGER,
-                                                onclick: move |_| confirm_delete.set(true),
-                                                {t!("pipe-delete-pipeline")}
-                                            }
+                                    }
+                                    // A continuous pipeline has no Schedule tab.
+                                    if can("pipelines:delete")
+                                        && tab() == if continuous { Tab::Code } else { Tab::Schedule }
+                                    {
+                                        button {
+                                            class: BTN_DANGER,
+                                            onclick: move |_| confirm_delete.set(true),
+                                            {t!("pipe-delete-pipeline")}
                                         }
                                     }
                                 }

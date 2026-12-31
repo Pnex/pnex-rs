@@ -5,10 +5,11 @@ use std::time::Duration;
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
-use pnex_core::pipelines::{PipelineStream, PipelineStreamState as State};
+use pnex_core::pipelines::{Pipeline, PipelineStream, PipelineStreamState as State};
 
 use super::code_label;
 use super::progress::Fact;
+use super::steps::doc_steps;
 use crate::api;
 use crate::api::error::ApiError;
 use crate::api::error_i18n::localize;
@@ -16,23 +17,29 @@ use crate::components::ontology::short_time;
 use crate::components::ui::{BTN_SECONDARY_SM, PANEL};
 use crate::state::access::can;
 
-pub(super) type StreamRead = Resource<Result<PipelineStream, ApiError>>;
+/// `None` for a pipeline that is not continuous.
+pub(super) type StreamRead = Resource<Option<Result<PipelineStream, ApiError>>>;
 
 fn active(s: &PipelineStream) -> bool {
     !matches!(s.state, State::Stopped | State::Failed)
 }
 
 /// Where the pipeline stands, read again while it is started and after a save
-/// (`saved`). An error for a pipeline that is not continuous.
-pub(super) fn use_stream(id: Signal<String>, saved: Signal<u32>) -> StreamRead {
+/// (`saved`). A pipeline that is not continuous asks nothing.
+pub(super) fn use_stream(saved: Resource<Result<Pipeline, ApiError>>) -> StreamRead {
     let mut read = use_resource(move || async move {
-        let _ = saved();
-        api::pipelines::stream(&id()).await
+        let id = match &*saved.read() {
+            Some(Ok(p)) if doc_steps(&p.document).iter().any(|s| s.kind == "stream") => {
+                p.id.clone()
+            }
+            _ => return None,
+        };
+        Some(api::pipelines::stream(&id).await)
     });
     use_future(move || async move {
         loop {
             crate::util::sleep(Duration::from_secs(5)).await;
-            if matches!(&*read.peek(), Some(Ok(s)) if active(s)) {
+            if matches!(&*read.peek(), Some(Some(Ok(s))) if active(s)) {
                 read.restart();
             }
         }
@@ -50,7 +57,7 @@ pub(super) fn StreamButton(
 ) -> Element {
     let mut busy = use_signal(|| false);
     let mut stream = stream;
-    let started = matches!(&*stream.read(), Some(Ok(s)) if active(s));
+    let started = matches!(&*stream.read(), Some(Some(Ok(s))) if active(s));
     let label = match started {
         true => t!("pipe-stream-stop"),
         false => t!("pipe-stream-start"),
