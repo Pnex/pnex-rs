@@ -196,9 +196,12 @@ Phases proposées, aucune codée :
 Questions ouvertes (choix de Shan) :
 
 1. BM25 par `pg_search` contre `ts_rank_cd` : gain réel contre une extension de plus (licence à vérifier). À trancher avec un jeu de test d'environ 50 questions.
-2. Rerank après RRF : utile ou trop lourd sur le serveur de référence ?
-3. Documents partagés entre orgs (bibliothèque publique de datasheets) ?
-4. Indexer seulement la version courante, ou toutes les versions ? Le code indexe chaque version et cherche dans la courante.
-5. Droits fins par document dès P1 ? Suit D188.
-6. DataFusion sur le serveur de référence : poids binaire et mémoire, ou une solution plus légère pour `query_table` ?
-7. Image Postgres commune pgvector + PostGIS, multi-arch (`geo-layers.md`).
+2. Image Postgres commune pgvector + PostGIS, multi-arch (`geo-layers.md`).
+
+Tranché le 2026-12-31 par Shan :
+
+- Le rerank après RRF est une option de l'org, désactivée par défaut.
+- Une bibliothèque commune (datasheets) se publie comme un kit du hub. Chaque org l'installe. Aucun document n'est partagé entre orgs dans la base.
+- Chaque version d'un document reste indexée. La recherche porte sur la version courante.
+- Pas de droits dédiés par document. La recherche doit appliquer les marquages (D801) et les lignes visibles (D1442). À coder dans P2 : `services/doc_search.rs` ne les applique pas encore.
+- DataFusion vit dans `pnex-pipeline-worker` seulement : `query_table` ne pèse pas sur le serveur.
