@@ -25,12 +25,14 @@ le serveur CalDAV sont hors de l'étude.
 
 ### B11. Questions ouvertes
 
-1. Le compteur produit-il une date prévisionnelle au calendrier ? Avec le nœud forecast ?
-2. L'horizon de matérialisation (90 jours) devient-il réglable par org ?
-3. Les calendriers ouvrés (fériés, astreintes, horaires d'équipe) entrent-ils dès la v1 ?
-4. Comment représenter un OT correctif pour voir la charge réelle ?
-5. Le mode hors ligne entre-t-il en v1 ?
-6. Le calendrier est-il une vue générique des plages (noyau) ou une vue du pack ?
+1. Comment représenter un OT correctif pour voir la charge réelle ?
+
+Tranché le 2026-12-31 par Shan :
+
+- Le calendrier est une vue générique des plages du noyau. La GMAO en est un usage.
+- Un compteur produit une date prévisionnelle par le nœud forecast. La date est une proposition, et une personne planifie.
+- La v1 porte les jours fériés, les astreintes, les horaires d'équipe et le mode hors ligne.
+- L'horizon de matérialisation est un réglage de l'org, 90 jours par défaut.
 
 ### B13. Calendrier livré
 
