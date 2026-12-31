@@ -343,13 +343,13 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `agents.md` §7 | 10 | — | sessions de site (§3.20), traces (§3.19) |
 | `media.md` §7 | 11 | — | R2–R4 (appels matériels) |
 | `splat-reconstruction.md` §7 | 6 | — | la construction, après le lot 0 |
-| `ontology.md` §9 | 3 | — | aucun |
+| `ontology.md` §9 | 1 | — | aucun |
 | `gmao.md` annexe B11 | 6 | — | calendrier GMAO (B11) |
 | `viz.md` §7 | 5 | — | OP3 (n°13) |
 | `discourse-analysis.md` §7 | 5 | — | DA6 |
 | `geo-layers.md` §7 | 5 | — | phases B–E |
 | `labor-market.md` §7 | 4 | — | LM2 |
-| `hub.md` §7 | 3 | — | aucun |
+| `hub.md` §7 | 2 | — | aucun |
 | `vision.md` §7 | 4 | — | aucun |
 | `firmware.md` §7 | 4 | — | aucun |
 | `edge.md` §7 | 3 | — | M2M (n°13) |

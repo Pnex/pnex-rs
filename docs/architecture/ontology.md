@@ -505,11 +505,16 @@ du capteur. Le remplacement de C47 par C88 ne casse donc ni le flow, ni le dashb
 
 Ces choix reviennent à Shan.
 
-1. Un langage de requête textuel (Cypher ou GQL réduit) : en 0.3, ou jamais ?
-2. Les types système et le format des packs deviennent-ils une spécification publique versionnée à
-   part, en vue d'une fondation ?
-3. Types libres par org ou base fixe étendue : D176 répond (types système, types d'org, packs). Shan
-   doit reconfirmer ce choix.
+1. Les types système et le format des packs deviennent-ils une spécification publique versionnée à
+   part, en vue d'une fondation ? Reporté le 2026-12-31 : le hub de kits dira quand un tiers en a
+   besoin.
+
+Tranché le 2026-12-31 :
+
+- Pas de langage de requête textuel (Cypher, GQL). `ontology_query`, le parcours, le SQL des Tables
+  et le Code Mode du MCP suffisent. Un second langage doublerait les contrôles des lignes visibles
+  et des marquages. À revoir si un client le demande.
+- D176 est reconfirmée : types système, types d'org et packs, sans type libre hors pack (D1159).
 
 Le temps de connaissance (bitemporel) a sa réponse dans `markets-research.md` D912–D917.
 

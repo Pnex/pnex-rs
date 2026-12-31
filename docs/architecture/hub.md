@@ -447,6 +447,7 @@ Limites de P1 :
 
 Questions ouvertes à Shan :
 
-1. Kit « matériel d'abord » : faut-il un objet `firmware_profile`, ou la variante de carte et ses capabilities suffisent-elles ? Le firmware custom (D87–D94) est candidat.
-2. Fonctions en source seule. À revoir si WASM entre un jour dans la stack.
-3. Modération : des co-mainteneurs par catégorie (`CODEOWNERS`) quand le volume monte ?
+1. Fonctions en source seule. À revoir si WASM entre un jour dans la stack.
+2. Modération : des co-mainteneurs par catégorie (`CODEOWNERS`) quand le volume monte ?
+
+Tranché le 2026-12-31 par Shan : un kit « matériel d'abord » n'a pas d'objet `firmware_profile`. La variante de carte et ses capabilities suffisent.
