@@ -134,7 +134,7 @@ OP10 dépend aussi d'OP9, livré.
 | CRM, comptes | Packs `crm`, `prospecting_b2b`, CRM1–CRM7, D341. | `crm.md` §7 | Registres étrangers, prospection | P2.27, P2.28, P2.31 |
 | Présence web | W0–W4 codés (D359–D366). | `web-presence.md` | `address_proof`, captures en Vision Lab | — |
 | Mail | M1–M3, M5 en partie, M6 codés (D453–D467, D518–D521). | `mail.md` §7 | M4 OAuth2, type `mail_message` | — |
-| Partenaires | Veille et preuves codées (D300–D316, D402–D431). | `partners.md` §7 | D300 écriture bornée, règles V2 | P2.26 |
+| Partenaires | Veille et preuves codées (D300–D316, D402–D431). | `partners.md` §7 | Priorité basse (choix de Shan, 2026-12-31). D300 écriture bornée, règles V2 | P2.26 |
 | Marchés | Packs `markets` et suivants codés (D523–D546 et suivantes). | `markets-research.md` §7 | MK0 (OpenFIGI, FIRDS), MK3c, ingestion de contenus L2–L8, prix de consommation à grande échelle MK46–MK49 (D1550–D1555) | P2.35 |
 | Marché du travail | LM0 et pack `labor_market_fr` (BMO, tension). Aucune source d'offres. | `labor-market.md` §7 | LM1, LM3 → LM5. LM2 bloqué. | — |
 | Pièces et documentation | PD0, PD1a–PD1d codés (D960–D971). | `parts-docs.md` §7 | PD2 → PD5 | P2.39 |
@@ -335,11 +335,11 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `detection-rules.md` §7 | 1 | Q-DR4 | Agents `hosted` et clients MCP |
 | `mail.md` §7 | 1 | Q-M4 | M4 (Q-M4) |
 | `markets-research.md` §7 | 10 | Q-MK1 → Q-MK4, Q-IN1 → Q-IN4 | aucun ; deux licences (ACLED, HistData) |
-| `partners.md` §7 | 9 | Q-PW1, Q-PW2, Q-PW5, Q-N2, Q-N5, Q-N9 → Q-N12 | aucun ; défauts tenus |
-| `crm.md` §7 | 5 | Q-CC1, Q-CC2, Q-CC4, Q-CC6 | aucun |
+| `partners.md` §7 | 8 | Q-PW1, Q-PW5, Q-N2, Q-N5, Q-N9 → Q-N12 | aucun ; défauts tenus, priorité basse |
+| `crm.md` §7 | 3 | Q-CC1, Q-CC4 | aucun |
 | `cases.md` §7 | 10 | Q-T1, Q-T2, Q-T4, Q-M4, Q-GS2 | aucun |
 | `notebooks.md` §7 | 2 | Q-NB9, Q-NB10 | NB2 (Q-NB9, Q-NB10) |
-| `large-volume.md` §7 | 8 | Q-GV1 → Q-GV5, Q-GV7, Q-C1, Q-C5 | aucun |
+| `large-volume.md` §7 | 6 | Q-GV1 → Q-GV3, Q-GV5, Q-C1, Q-C5 | aucun |
 | `connectors.md` §7 | 2 | Q-NQ6, Q-CN2 | aucun |
 | `pipelines.md` §7 | 1 | — | aucun (lien `met_at`) |
 | `connector-catalog.md` §7 | 3 | Q-CO1 → Q-CO3 | CO3 (Q-CO2), Google et Microsoft (Q-CO3) |

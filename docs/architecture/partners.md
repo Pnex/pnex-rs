@@ -601,7 +601,7 @@ Raccourcis connus :
 Choix de Shan (défaut tenu) :
 
 - **Q-PW1** : ferme d'agents de l'opérateur partagée entre orgs, ou un agent par org sur les machines de l'opérateur. La preuve serveur (D408) couvre déjà une org sans agent.
-- **Q-PW2** : horodatage RFC 3161 sur chaque preuve ou à la demande.
+- **Q-PW2** (tranchée le 2026-12-31 par Shan) : horodatage RFC 3161 à la demande, pas sur chaque preuve.
 - **Q-PW5** : diff visuel des captures en plus du diff de texte.
 - **Q-N2** : objets `compliance_rule` éditables par le client. Défaut : réglage `disabled_rules`.
 - **Q-N5** : fréquence du crawl. Défaut : chaque semaine, dans le cron du flow.
