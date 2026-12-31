@@ -222,7 +222,8 @@ une transcription ou une note (file de revue de K11).
 Autres points :
 
 - `pgvector` n'est pas installé : aucune migration ne le crée. DA3 et DL4 en dépendent (voir `doc-search.md` P2).
-- Décision de Shan : B tout de suite pour les orgs dont la veille est le métier ?
-- Décision de Shan : quelle référence fait foi pour l'étiquette documentée des sources (registre public, déclaration de l'éditeur, choix motivé de l'org) ?
-- Décision de Shan : corpus de référence du filtre de fréquence, par org ou corpus français général livré avec PNeX ?
-- Décision de Shan : le périmètre sans réseaux sociaux (DA6) suffit-il aux usages visés ?
+- Choix de Shan du 2026-12-31 :
+  - L'option A passe d'abord pour toutes les orgs, sans exception pour les orgs de veille.
+  - Le choix motivé de l'org fait foi pour l'étiquette documentée d'une source. Le registre public et la déclaration de l'éditeur sont des propositions.
+  - PNeX livre un corpus français général, sous licence ouverte, pour le filtre de fréquence. L'org peut le remplacer par le sien.
+  - Le périmètre sans réseaux sociaux (DA6) suffit pour l'instant. Les réseaux sociaux reviennent avec un client.

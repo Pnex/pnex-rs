@@ -344,7 +344,6 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `splat-reconstruction.md` §7 | 6 | — | la construction, après le lot 0 |
 | `ontology.md` §9 | 1 | — | aucun |
 | `viz.md` §7 | 2 | — | OP3 (n°13) |
-| `discourse-analysis.md` §7 | 5 | — | DA6 |
 | `geo-layers.md` §7 | 5 | — | phases B–E |
 | `labor-market.md` §7 | 3 | — | LM2 |
 | `hub.md` §7 | 2 | — | aucun |
