@@ -332,6 +332,8 @@ flowchart LR
 | Lecture d'outpost demandée par un flow (`outpost_read`, `it-operations.md` D1500, défaut : la règle de la lecture) | Oui | Oui | Oui | Oui, en première étape | Non : le flow n'a pas de doute à déclarer |
 | Résultat d'un pipeline continu (`pipelines.md` D1607, D1613, défaut : une personne le démarre) | Oui, une fois démarré, avec les droits de cette personne | Oui : démarrage et arrêt | Non | Non | Non : un calcul sans décision. Une perte ou une panne prévient l'org |
 | Règle d'org, import, cible de pipeline | Oui | Oui | Non : aucun routage | Non | Non |
+| Lecture d'un poste (`stations.md` D1621, défaut : les conversations cochées par le propriétaire) | Non | Non | Non | Non | Non : rien n'est codé. Une fusion de personnes est toujours une proposition |
+| Brouillon de réponse d'un poste (`stations.md` D1623, défaut : une personne) | Non : refusé | Non | Non | Non | Non : rien n'est codé. La personne envoie elle-même |
 | Manifeste appliqué par une machine (`api.md` D1355, défaut : une personne) | Oui, avec les rôles du compte | Oui | Oui | Oui, en première étape | Oui : accès, rôles insuffisants, validateur sans réponse |
 | Manifestes écrits par l'assistant, « Décrivez votre tâche » (`business-automation.md` D1584, défaut : une personne) | Non : refusé | Oui, avec ses droits | Non | Non : refusé | Oui : toute demande attend une personne |
 | Ajout d'un membre par l'annuaire de l'org (`iam.md` D1575, défaut : une personne) | Oui, réglé dans Accès > Annuaire | Oui | Non | Non | Non : un retrait s'applique toujours tout de suite (D1576) |

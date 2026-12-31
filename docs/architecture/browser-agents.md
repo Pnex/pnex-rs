@@ -275,7 +275,7 @@ L'agent du demandeur exécute la capture, sinon un agent commun. Sans agent appa
 
 1. L'agent doit lire seulement des cibles déclarées par un utilisateur, une par une (D254).
 2. L'agent ne doit jamais contourner un mur de connexion, un captcha, une limite de débit ou un DRM.
-3. L'agent ne doit jamais remplir un formulaire de connexion. PNeX et l'extension ne stockent aucun identifiant de plateforme (D265).
+3. L'agent ne doit jamais remplir un formulaire de connexion. PNeX et l'extension ne stockent aucun identifiant de plateforme (D265). Seule exception : la session qu'une personne ouvre elle-même dans son poste reste dans le volume du poste (D1619).
 4. L'agent doit attendre au moins 20 s entre deux navigations, avec une variation de ±15 % (planchers compilés, D258).
 5. L'intervalle d'une mission doit être d'au moins 60 s.
 6. L'org doit tenir au plus 20 agents et 200 missions (`AGENTS_MAX`, `MISSIONS_MAX`, `extension-limit-reached`).
@@ -294,7 +294,7 @@ L'agent du demandeur exécute la capture, sinon un agent commun. Sans agent appa
 
 | # | Décision | Choix actuel |
 |---|---|---|
-| D254 | Périmètre | sources publiques déclarées une par une, rythme humain, aucun contournement ; levée pour des cas bornés par D333, D779, D784, D976 |
+| D254 | Périmètre | sources publiques déclarées une par une, rythme humain, aucun contournement ; levée pour des cas bornés par D333, D779, D784, D976 et D1620 (conversations cochées d'un poste, `stations.md`) |
 | D255 | Agent | un hôte = un agent ; au plus un onglet par plateforme ; plateformes en parallèle, missions d'une plateforme en série |
 | D256 | Missions | types `MissionSpec` dans `extension_missions` ; les types `capture_profile` et `capture_people` sont devenus des règles par défaut (D780) |
 | D257 | Bail | bail Valkey par cible et par org, école D108 |
@@ -305,7 +305,7 @@ L'agent du demandeur exécute la capture, sinon un agent commun. Sans agent appa
 | D262 | Transport | ticket signé → `/ws/extension` sous Noise NNpsk0 (D156), uploads HTTP signés |
 | D263 | Jeton | `storage.local`, révocable, tourné à chaque appairage |
 | D264 | Code | crate wasm `pnex-extension`, JS minimal, chemin commun Chrome/Firefox ; page d'options en HTML + `_locales` |
-| D265 | Compte | session du profil ; profil et compte dédiés recommandés, jamais imposés |
+| D265 | Compte | session du profil ; profil et compte dédiés recommandés, jamais imposés. Exception bornée : la session du volume d'un poste (D1619, `stations.md`) |
 | D266 | Identité | clé WebCrypto non extractible + empreinte automatique ; tout signé |
 | D267 | Sous-titres | sous-titres de la plateforme d'abord ; `media_policy` remplacée par `force_video` (D284) |
 | D268 | Rétention | par mission (`none`, `days:N`, `keep`) : reportée à la phase « rétention et limites d'usage » (O91), non codée |
