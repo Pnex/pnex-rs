@@ -309,8 +309,8 @@ Le premier lot utile sans LLM va de LR1 à LR5, avec `verify_citation` sur la Co
 
 - **LR0** : vérifier et consigner ici la licence et les volumes de chaque source.
 - **Q-LR1 — Volumes** : chiffrer le stock judiciaire et administratif (décisions, taille, coût de l'index) avant de choisir l'org et le stockage.
-- **Q-LR2 — Recherche sémantique** : la V1 fait du plein texte et des références exactes. Choix de Shan : vecteurs sur tout le corpus ou sur les motifs seulement.
-- **Q-LR3 — Copie locale** : servir la façade depuis `pnex-mirror` (D439) isole mieux, mais demande la recherche plein texte côté miroir. Choix de Shan.
+- **Q-LR2 — Recherche sémantique** (tranchée le 2026-12-31 par Shan) : la V1 fait du plein texte et des références exactes. Les vecteurs portent sur les motifs seulement.
+- **Q-LR3 — Copie locale** : servir la façade depuis `pnex-mirror` (D439) isole mieux, mais demande la recherche plein texte côté miroir. Choix de Shan, après la mesure de Q-LR1.
 - **Q-LR5 — Corpus copié** : chiffrer la copie complète contre une copie filtrée (juridictions, période) pour une instance auto-hébergée.
 - **Q-LR6 — Délais** : fixer la couverture minimale (appel, pourvoi, opposition) avant de proposer `deadline`.
 - **Q-LR7 — Sentences arbitrales** : trouver les institutions qui publient sous une licence réutilisable.

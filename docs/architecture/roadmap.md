@@ -327,11 +327,11 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 
 | Doc | Nombre | Ids | Lot bloqué |
 |---|---|---|---|
-| `legal-research.md` §7 | 8 | Q-LR1 → Q-LR3, Q-LR5 → Q-LR8 | LR7 (Q-LR8), les autres sans lot |
+| `legal-research.md` §7 | 7 | Q-LR1, Q-LR3, Q-LR5 → Q-LR8 | LR7 (Q-LR8), les autres sans lot |
 | `operational-platform.md` §10 | 2 | Q-O4, Q-O5 | OP10, OP1 par le banc GV0 (Q-O3 reportée) |
 | `live-monitoring.md` §7 | 1 | Q-SV2 | aucun |
 | `detection-rules.md` §7 | 1 | Q-DR4 (reportée à IT1) | Agents `hosted` et clients MCP |
-| `markets-research.md` §7 | 6 | Q-MK1, Q-MK2, Q-IN2, Q-IN4 | aucun ; deux licences (ACLED, HistData) |
+| `markets-research.md` §7 | 4 | Q-MK2, Q-IN2 | aucun ; deux licences (ACLED, HistData) |
 | `partners.md` §7 | 8 | Q-PW1, Q-PW5, Q-N2, Q-N5, Q-N9 → Q-N12 | aucun ; défauts tenus, priorité basse |
 | `cases.md` §7 | 1 | — | aucun |
 | `large-volume.md` §7 | 2 | Q-GV3, Q-C1 | aucun |

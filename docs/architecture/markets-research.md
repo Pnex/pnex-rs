@@ -1046,7 +1046,7 @@ Secrets du coffre : `markets_tiingo_key`, `markets_fred_key`, `markets_eia_key`,
 
 | Question | Réponse |
 |---|---|
-| Q-MK1 | Cours US : Tiingo (D543). L'Europe reste ouverte (§7). |
+| Q-MK1 | Cours US et européens : Tiingo (D543), Europe à vérifier sur 20 titres (§7). |
 | Q-MK5 | `SP500` et `NASDAQCOM` sortent des valeurs par défaut, remplacés par `SPY` et `QQQ`. |
 | Q-MK6 | `geo_watch` vide par défaut. |
 | Q-MK7 | `k = 3` gardé, plancher `fx` à 0,75 % (`FX_FLOOR`). |
@@ -1099,7 +1099,7 @@ Secrets du coffre : `markets_tiingo_key`, `markets_fred_key`, `markets_eia_key`,
 
 **Choix de Shan :**
 
-- Q-MK1 : source des cours européens.
+- Q-MK1 (tranchée le 2026-12-31 par Shan) : Tiingo sert aussi les cours européens, si sa couverture suffit. Vérifier d'abord sur 20 titres européens.
 - Q-MK2 : univers de départ (indices, liste personnelle) et profondeur d'historique du test de règle.
 - Q-MK3 (tranchée le 2026-12-31 par Shan) : la crypto entre dans les cours quotidiens, par une agrégation au jour des bougies minute Binance. À coder.
 - Q-MK4 (tranchée le 2026-12-31 par Shan) : les communiqués écrits d'abord. Le webcast peut suivre avec `pnex-asr`.
@@ -1110,7 +1110,7 @@ Secrets du coffre : `markets_tiingo_key`, `markets_fred_key`, `markets_eia_key`,
 - Q-IN1 (tranchée le 2026-12-31 par Shan) : un article mis à jour garde son item et reçoit un nouveau brut.
 - Q-IN2 : modèle local de référence pour `llm_scope = local_only`.
 - Q-IN3 (tranchée le 2026-12-31 par Shan) : le brut garde le HTML d'origine et le texte.
-- Q-IN4 : propriété `place` sur `news_item`, ou établissement proposé ?
+- Q-IN4 (tranchée le 2026-12-31 par Shan) : le lieu d'un article est un lien vers un établissement, déduit, donc proposé à une personne (D998).
 
 **Prix de consommation (MK46–MK49) :**
 
