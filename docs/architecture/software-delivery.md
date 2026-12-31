@@ -342,6 +342,6 @@ Questions pour Shan, à trancher avant tout lot :
 - **Q-SD7** (tranchée le 2026-12-31 par Shan) : CDEvents reste interne. Une route d'entrée attend le premier client qui veut pousser ses événements.
 - **Q-SD8** (tranchée le 2026-12-31 par Shan) : PNeX s'ingère lui-même comme premier client (`pnex-rust`, `pnex-deploy`, images, chart, dev.pnex.io).
 - **Q-SD9**, tranchée par Shan le 2026-12-21 : PNeX garde le nom et l'e-mail. Une organisation doit savoir qui a agi sur un code critique. Le pseudonyme reste une option (`code-map.md` D1376).
-- **Q-SD10** : le ticket parent d'un groupe est-il créé dans l'outil dès SD2b, ou le groupe reste-t-il d'abord dans PNeX ?
+- **Q-SD10** (tranchée le 2026-12-31 par Shan) : le groupe vit d'abord dans PNeX. Le ticket parent se crée dans l'outil par une proposition acceptée (D1069).
 
 Chiffres d'éditeurs et normes payantes de la recherche du 2026-11-08 : à vérifier avant toute citation publique. La liste des sources est dans l'historique git de ce fichier.

@@ -281,5 +281,5 @@ Le nom `supplies` est déjà pris par `maintenance_partners` (une entreprise ver
 Les choix de Shan :
 
 - **Q-BR3** : les litiges viennent-ils aussi d'une source de jurisprudence ? Cette source reste à choisir.
-- **Q-BR4** : qui peut lire les litiges et les montants ? Tous les membres les lisent pour le moment. Un marquage (D801) restreint un objet.
-- **Q-BR6** : un juriste doit-il valider le stockage des litiges avant un usage réel ?
+- **Q-BR4** (tranchée le 2026-12-31 par Shan) : un litige reçoit un marquage par défaut, posé par le pack. Seuls les membres habilités le lisent (D801). À coder : un pack ne peut pas encore poser un marquage par défaut sur un type (`governance.md` §7).
+- **Q-BR6** (tranchée le 2026-12-31 par Shan) : un juriste valide le stockage des litiges avant la première org cliente.

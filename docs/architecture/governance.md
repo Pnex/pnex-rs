@@ -287,5 +287,6 @@ Préfixe `/api/v1`. Permissions au registre `pnex-api-contract/src/iam.rs`.
 - Un bucket qui n'accepte que les hôtes virtuels (`<bucket>.<hôte>`) n'est pas servi.
 - SAML : OIDC suffit pour le moment, à traiter plus tard (choix de Shan du 2026-12-28). Rauthy fédère
   seulement des fournisseurs OIDC. I4 général et le reste d'I5 : `iam.md` §16.
+- Marquage par défaut d'un type : un pack doit pouvoir poser un marquage sur tout objet d'un type à sa création. Premier usage : le litige de `business_relations` (`business-relations.md` Q-BR4).
 - Hors dépôt : `PNEX_PSEUDONYM_KEY` en secret dans le chart `pipelineWorker` de `pnex-deploy`.
 - L'onglet « Marquages et habilitations » n'a pas de passe axe dédiée.
