@@ -481,7 +481,7 @@ Variables : `DATABASE_URL`, `TEST_DATABASE_URL`, `VALKEY_URL`, `IGGY_URL`, `PNEX
 - Dette de portabilité : `lower(col) LIKE` → `ILIKE` (`global_search.rs`, `pagination.rs`), `GROUP BY` dans `dashboard.rs::build_stats`.
 - Blocage ou dégradation de l'ingestion au dépassement de quota : décision produit (Shan).
 - Histoire du graphe, sur PG 18 : graphe à une date (`as_of` dans `services/ontology/graph.rs`), défilement des instants de changement, diff entre deux dates.
-- Liens clos qui se chevauchent : les interdire (`WITHOUT OVERLAPS`, `btree_gist`) ou les signaler à l'analyste. Choix de Shan.
+- Liens clos qui se chevauchent : la base les accepte, et PNeX les signale à l'analyste comme un constat à relire (choix de Shan, 2026-12-31). À coder.
 - Passage à PG 19 : étapes M0 à M5 (§3.9), M2 après la GA.
 - D1128, déploiement : StatefulSet avec volume dans le chart `pnex-deploy`, sauvegarde du volume. Le profil seccomp du pod doit autoriser `io_uring`.
 - D1340, suite : le journal Iggy (D1128) remplace la file en mémoire. Un pod tué ne perd alors plus de points, et un microcontrôleur sans disque garde aussi son historique pendant une longue panne. Alarme, compteur et événement métier attendent ce journal.

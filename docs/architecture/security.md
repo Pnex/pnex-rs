@@ -1092,7 +1092,7 @@ Interfaces :
 - **Questions de Shan, à trancher** :
   1. CRA : PNeX est-il un produit avec éléments numériques mis sur le marché, ou un logiciel libre exempté ? Qui est fabricant quand l'utilisateur assemble sa carte ? Avis juridique avant V2.
   2. Directive radio : obligations si PNeX vend un jour des cartes.
-  3. Socle de V4 : migration ESP-IDF (C++) ou firmware Rust (esp-hal) ?
+  3. Socle de V4 : migration vers ESP-IDF (C++), pas de firmware Rust (choix de Shan, 2026-12-31).
   4. `sovereign` : quel matériel (élément sécurisé, filaire, automates derrière passerelle) ? À trancher avec un client réel.
   5. Format d'export et de séquestre des clés (EX-E4, D150).
   6. Certification (§8.7) : laquelle, sur quel périmètre, et pour quel client ?

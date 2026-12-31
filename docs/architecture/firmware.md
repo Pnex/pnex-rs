@@ -493,9 +493,9 @@ Les rôles requis sont dans le spec `docs/contracts/openapi.json` et le registre
 5. Sandbox D91 réelle en production : worker dédié sans secret DB, ou `bwrap` validé sur l'hôte.
 6. Fiche device : afficher le projet, la révision déployée et « mise à jour disponible » (D94).
 7. Lib PNeX : déduplication de `cmd_id`, puis renvoi des commandes idempotentes.
-8. État réel après une commande custom : la lib pourrait publier la valeur appliquée par `cap_id`. Choix de Shan.
+8. État réel après une commande custom : la lib doit publier la valeur appliquée par `cap_id` (choix de Shan, 2026-12-31). À coder.
 9. E2E matériel de l'IDE : BME280 I2C → O2 → flow → notification.
-10. Plafond du nombre de révisions conservées (tout garder ou purger les révisions jamais buildées). Choix de Shan.
+10. Révisions conservées : toute révision buildée reste. Une révision jamais buildée se purge après 30 jours (choix de Shan, 2026-12-31). À coder.
 11. IDE plus tard : upload de lib scannée, mode « registre ouvert » admin, mode strict par org, autocomplétion clangd. Choix de Shan.
 12. Banc HIL : rapports des 7 cartes de `HIL_PENDING`, gabarit de bouclage (sortie → entrée, PWM → ADC via RC).
 13. Cartes de régulation : firmware de la carte mixte (profil `regulator`, `edge.md` §7), init bumpless de l'intégrale PID au remplacement de config.

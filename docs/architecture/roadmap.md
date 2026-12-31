@@ -339,7 +339,7 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `due-diligence.md` §7 | 6 | — | DD4 (n°5) |
 | `business-relations.md` §7 | 1 | Q-BR3 | aucun ; avis d'un juriste avant la première org cliente (Q-BR6) |
 | `doc-search.md` §7 | 2 | — | aucun |
-| `security.md` §11 | 6 | — | V2 (CRA), V4 |
+| `security.md` §11 | 5 | — | V2 (CRA) |
 | `agents.md` §7 | 10 | — | sessions de site (§3.20), traces (§3.19) |
 | `media.md` §7 | 11 | — | R2–R4 (appels matériels) |
 | `splat-reconstruction.md` §7 | 6 | — | la construction, après le lot 0 |
@@ -351,10 +351,10 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `labor-market.md` §7 | 4 | — | LM2 |
 | `hub.md` §7 | 2 | — | aucun |
 | `vision.md` §7 | 4 | — | aucun |
-| `firmware.md` §7 | 4 | — | aucun |
+| `firmware.md` §7 | 2 | — | aucun |
 | `edge.md` §7 | 3 | — | M2M (n°13) |
 | `design-system.md` §11 | 3 | — | aucun |
-| `runtime.md` §7 | 3 | — | aucun |
+| `runtime.md` §7 | 2 | — | aucun |
 | autres (`app-builder`, `iam`, `parts-docs`, `browser-agents`, `assisted-creation`, `ai-assistant`, `proposals`) | 6 | Q-B3 | V3 (`ai-assistant.md` D1072) |
 
 À vérifier :
