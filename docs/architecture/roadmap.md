@@ -297,7 +297,7 @@ Le code et les docs citent ces numéros. Une ligne close garde son numéro.
 | 23 | Hub de kits | Tranché : kit = pack (D190), identité GitHub. Reste : `hub.md` §7 |
 | 24 | Dossiers : nom, ACL, acteurs, horodatage | Ouvert : `cases.md` §7 |
 | 25 | Stockage `fs` à côté de S3 | Tranché : S3 seul (RustFS ou compatible). Seul `S3Store` implémente `MediaStore` |
-| 26 | Calendrier GMAO : vue, mode, horizon | Occurrence = plage D182. Reste : `gmao.md` annexe B11 |
+| 26 | Calendrier GMAO : vue, mode, horizon | Tranché le 2026-12-31 : vue générique des plages D182, détail dans `gmao.md` annexe B11 |
 | 27 | Plateforme opérationnelle : moteur, bureautique, pilote | Moteur (DataFusion, D572) et format (Iceberg, D1060) tranchés. Bureautique et pilote ouverts : `operational-platform.md` §10 |
 | 28 | Ordre des extensions | Tranché le 2026-12-10 (audit A1, A2) : la roadmap reste, l'outillage commercial passe en tête |
 | 29 | Mécanismes en double | Tranché le 2026-12-10 (audit C1–C6) : un lot de fusion pour C1, C5, C2, C3, C6, plus le rangement des notions. Modifié le 2026-12-11 (D1178) : prompts et compétences vont dans un groupe « IA », plus sous les agents |
@@ -343,7 +343,6 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `media.md` §7 | 7 | — | R2–R4 (appels matériels) |
 | `splat-reconstruction.md` §7 | 6 | — | la construction, après le lot 0 |
 | `ontology.md` §9 | 1 | — | aucun |
-| `gmao.md` annexe B11 | 1 | — | calendrier GMAO (B11) |
 | `viz.md` §7 | 2 | — | OP3 (n°13) |
 | `discourse-analysis.md` §7 | 5 | — | DA6 |
 | `geo-layers.md` §7 | 5 | — | phases B–E |
@@ -352,7 +351,6 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `vision.md` §7 | 3 | — | aucun |
 | `firmware.md` §7 | 2 | — | aucun |
 | `edge.md` §7 | 1 | — | M2M (n°13) |
-| `design-system.md` §11 | 3 | — | aucun |
 | `runtime.md` §7 | 1 | — | aucun |
 | autres (`app-builder`, `iam`, `parts-docs`, `browser-agents`, `assisted-creation`, `ai-assistant`, `proposals`) | 6 | Q-B3 | V3 (`ai-assistant.md` D1072) |
 

@@ -797,9 +797,9 @@ Dioxus 0.8.0-alpha.4 panique quand un `if` disparaît dans le même rendu où de
 
 ## 11. Reste à faire
 
-- D221 : deux affichages de versions restent hors du composant commun. Shan doit choisir pour chacun :
-  - les versions nommées d'une page ont un diff par blocs, une vue en lecture seule et l'export PDF. Le composant commun compare des lignes de texte ;
-  - les versions figées d'un projet du Lab sont des exports de données, pas un historique d'édition.
+- D221, choix de Shan du 2026-12-31 :
+  - les versions nommées d'une Page passent au composant commun. Il reçoit un mode « diff par blocs ». À coder.
+  - les versions figées d'un projet du Lab restent hors du composant commun : ce sont des exports de données, pas un historique d'édition.
 - D220 : `WindowPicker` partagé absent. `pages/streams/review.rs` porte un raccourci.
 - D224 : composant `Badge` partagé absent (`components/badges.rs` garde des badges par phase). `EmptyState` existe seulement en local dans `pages/lab/workspace.rs`.
 - D222 : éditeurs à migrer sur `EditorShell` : annotations, Pages, Studio, type d'ontologie, pinout.
@@ -807,7 +807,7 @@ Dioxus 0.8.0-alpha.4 panique quand un `if` disparaît dans le même rendu où de
 - Lexique : renommer « Contrôle » / « Check » de D576 en « Règle de qualité » / « Quality rule » (choix de Shan, 2026-12-31). Le lexique §7, les deux `.ftl`, les fiches `assistant-kb` et `lexicon_guard.rs` changent dans le même commit. « Vérification » / « Check » reste à D426.
 - Revue sombre : visionneuses 360/splat et carte avec un fond configuré, au cas par cas.
 - Captures de la documentation et du site à refaire.
-- Choix de Shan : une caméra-appareil apparaîtrait aussi comme source dans « Flux », et « Caméras » garderait seulement la configuration du matériel (lié à D223).
+- Une caméra-appareil apparaît aussi comme source dans « Flux ». « Caméras » garde seulement la configuration du matériel (choix de Shan, 2026-12-31, lié à D223). À coder.
 - Panic de placement Dioxus (§9) : quand une version de Dioxus contient la PR #6201, retirez le `div` `contents` de `ListLayout`, puis relancez la suite e2e. Le panic vu à l'ouverture d'un flow sur dev.pnex.io n'est pas tracé : vérifiez-le après cette montée de version.
 - D1565 : un appareil renommé n'est plus cité par les documents qui gardent son ancien identifiant. Le panneau ne les montre pas.
 - Noms proches dans le menu, à trancher par Shan : Règles et Règles de détection. Applications, Tableaux de bord et Graphiques se recouvrent en partie.

@@ -25,9 +25,9 @@ le serveur CalDAV sont hors de l'étude.
 
 ### B11. Questions ouvertes
 
-1. Comment représenter un OT correctif pour voir la charge réelle ?
-
 Tranché le 2026-12-31 par Shan :
+
+- Un OT correctif est une plage réelle, de son début à sa fin. Elle s'affiche à côté des plages préventives prévues.
 
 - Le calendrier est une vue générique des plages du noyau. La GMAO en est un usage.
 - Un compteur produit une date prévisionnelle par le nœud forecast. La date est une proposition, et une personne planifie.
@@ -172,4 +172,4 @@ Les nomenclatures, références de pièces et variantes d'équipement sont dans 
 - **Étude GMAO** : jouer les 6 scénarios (`research/gmao-calendar/methode.md` B6) sur Atlas, Odoo et EventCalendar. Relire `modele-cible.md`.
   Vérifier qu'aucun extrait de code tiers n'est dans `research/`.
 - **Annexe C** : lots C-QR2 à C-UI (§C3). C-QR1 est codé.
-- **Questions de Shan** : B11.
+- **Questions de Shan** : B11 est tranchée. Reste à coder.
