@@ -10,9 +10,10 @@ fn main() {
     let dir = std::env::args()
         .nth(1)
         .unwrap_or_else(|| "deploy/models".into());
+    let env = ort::init().build().expect("environment");
     for name in ["superpoint.onnx", "superpoint_lightglue_fused_cpu.onnx"] {
         println!("══ {name}");
-        let session = Session::builder()
+        let session = Session::builder(&env)
             .expect("builder")
             .with_optimization_level(GraphOptimizationLevel::Level1)
             .expect("opt")

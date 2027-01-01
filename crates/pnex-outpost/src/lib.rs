@@ -41,6 +41,14 @@ pub(crate) fn tls_provider() {
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 }
 
+/// A TLS client configuration on the provider of the project (D1106).
+pub(crate) fn tls_client() -> rustls::ConfigBuilder<rustls::ClientConfig, rustls::WantsVerifier> {
+    let provider = std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+    rustls::ClientConfig::builder_with_provider(provider)
+        .with_safe_default_protocol_versions()
+        .expect("aws-lc-rs supports the default TLS versions")
+}
+
 /// `host:port`, or `[address]:port`.
 pub(crate) fn address(server: &str) -> Option<(&str, u16)> {
     let (host, port) = server.rsplit_once(':')?;

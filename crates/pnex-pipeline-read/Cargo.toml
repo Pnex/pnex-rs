@@ -8,11 +8,11 @@ description = "Format readers of the pipelines' `read` step: a file into typed r
 
 [dependencies]
 pnex-core = { workspace = true, features = ["tz", "doc-extract"] }
-arrow-array = "59"
-arrow-cast = { version = "59", default-features = false }
-arrow-schema = "59"
-arrow-select = "59"
-parquet = { version = "59", default-features = false, features = ["arrow", "snap", "zstd"] }
+arrow-array = "60"
+arrow-cast = { version = "60", default-features = false }
+arrow-schema = "60"
+arrow-select = "60"
+parquet = { version = "60", default-features = false, features = ["arrow", "snap", "zstd"] }
 bytes = "1"
 chrono = { workspace = true }
 csv = "1"
@@ -40,7 +40,7 @@ tree-sitter-cpp = "0.23"
 tree-sitter-go = "0.25"
 tree-sitter-java = "0.23"
 tree-sitter-javascript = "0.25"
-tree-sitter-php = "0.25"
+tree-sitter-php = "0.26"
 tree-sitter-python = "0.25"
 tree-sitter-ruby = "0.23"
 tree-sitter-rust = "0.24"

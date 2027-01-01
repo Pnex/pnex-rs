@@ -17,14 +17,14 @@
 // writeFlash at address 0. Parameters aligned with the server merge
 // (--flash-mode dio --flash-freq 40m --flash-size 4MB).
 
-import { ESPLoader, Transport } from "esptool-js";
+import { ESPLoader, Transport } from "@espressif/esptool-js";
 
 const emit = (onEvent, event) => onEvent(JSON.stringify(event));
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Port of esptool.py's UnixTightReset: every transition writes DTR and RTS in
-// ONE setSignals call. esptool-js 0.6.1 only ships ClassicReset, which flips
+// ONE setSignals call. esptool-js only ships ClassicReset, which flips
 // the lines one at a time and walks through invalid intermediate pairs; the
 // ESP32-CAM-MB carrier (CH340 + two-transistor auto-reset) misses the
 // download-mode entry that way ("Failed to connect with the device"), while
@@ -63,7 +63,7 @@ class TightReset {
 class PnexESPLoader extends ESPLoader {
   constructResetSequence(mode) {
     const base = super.constructResetSequence(mode);
-    if (mode === "no_reset" || this.transport.getPid() === this.USB_JTAG_SERIAL_PID) {
+    if (mode === "no_reset" || this.usesUsbJtagSerial()) {
       return base;
     }
     return [new TightReset(this.transport, 50), new TightReset(this.transport, 550), ...base];

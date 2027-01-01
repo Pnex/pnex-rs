@@ -25,8 +25,9 @@
 
 #![cfg(feature = "pose-model")]
 
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 
+use ort::environment::Environment;
 use ort::session::{builder::GraphOptimizationLevel, Session};
 use ort::value::Tensor;
 use thiserror::Error;
@@ -74,15 +75,24 @@ pub struct PointMatch {
     pub score: f32,
 }
 
+/// ONNX Runtime takes one environment per process: every load shares it.
+fn environment() -> Result<&'static Environment, PoseModelError> {
+    static ENV: OnceLock<Result<Environment, String>> = OnceLock::new();
+    ENV.get_or_init(|| ort::init().build().map_err(|e| e.to_string()))
+        .as_ref()
+        .map_err(|e| PoseModelError::Load(e.clone()))
+}
+
 impl PoseModel {
     /// Loads both sessions from `dir` (`superpoint.onnx` +
     /// `superpoint_lightglue_fused_cpu.onnx`). Level1 optimisation: the
     /// exports are already fused — Level3 brings nothing and slows
     /// loading.
     pub fn load(dir: &str) -> Result<Self, PoseModelError> {
+        let env = environment()?;
         let load = |name: &str| -> Result<Session, PoseModelError> {
             let builder =
-                Session::builder().map_err(|e| PoseModelError::Load(format!("{name} : {e}")))?;
+                Session::builder(env).map_err(|e| PoseModelError::Load(format!("{name} : {e}")))?;
             let mut builder = builder
                 .with_optimization_level(GraphOptimizationLevel::Level1)
                 .map_err(|e| PoseModelError::Load(format!("{name} : {e}")))?;

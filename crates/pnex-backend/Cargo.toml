@@ -11,7 +11,7 @@ default-run = "pnex-server"
 # Global allocator of pnex-server (MIT/Apache-2.0, jemalloc BSD-2): glibc
 # kept each blocking thread's peak (1.7 GB idle, OOM on 2026-11-12); the
 # background threads give freed pages back to the system.
-tikv-jemallocator = { version = "0.7", features = ["background_threads"] }
+tikv-jemallocator = { version = "0.8", features = ["background_threads"] }
 # The Iceberg table behind each Table (D1312).
 pnex-iceberg = { path = "../pnex-iceberg" }
 pnex-pipeline-read = { path = "../pnex-pipeline-read" }
@@ -164,10 +164,10 @@ form_urlencoded = "1"
 # Datasets (D569): streaming CSV to Parquet on S3, Apache-2.0 (arrow-rs) and
 # MIT/Unlicense (csv-core). Same major as the DataFusion worker (D572), not
 # linked in this server. No `object_store` feature: S3 goes through opendal.
-arrow-array = "59"
-arrow-cast = { version = "59", default-features = false }
-arrow-schema = "59"
-parquet = { version = "59", default-features = false, features = ["arrow", "async", "snap", "zstd"] }
+arrow-array = "60"
+arrow-cast = { version = "60", default-features = false }
+arrow-schema = "60"
+parquet = { version = "60", default-features = false, features = ["arrow", "async", "snap", "zstd"] }
 csv-core = "0.1"
 # Pipeline engine (pipelines.md D939): CSV read as a stream, working
 # tables spilled to Arrow IPC files, fetched files spooled to disk. Already in
@@ -194,7 +194,7 @@ reqsign-aws-v4 = "3.3"
 if-addrs = { workspace = true }
 futures-util = "0.3"
 uuid = { workspace = true, features = ["v5"] }
-serde-saphyr = "2"
+serde-saphyr = "3"
 # CDP client of the server browser (agents.md D325); MIT.
 tokio-tungstenite = { version = "0.30", features = ["rustls-tls-webpki-roots"] }
 # v10: a crypto backend must be chosen. rust_crypto (loco default):

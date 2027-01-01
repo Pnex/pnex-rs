@@ -35,7 +35,7 @@ pub(crate) fn code_of(e: Error) -> &'static str {
 }
 
 /// The HTTP status of a refused listing, which the library only gives as text.
-/// shortcut: reads the words of object_store 0.13.2 (pinned); the test fails if they change.
+/// shortcut: reads the words of object_store 0.14.3 (pinned); the test fails if they change.
 fn refused_status(e: &Error) -> Option<u16> {
     let mut at = std::error::Error::source(e);
     while let Some(cause) = at {

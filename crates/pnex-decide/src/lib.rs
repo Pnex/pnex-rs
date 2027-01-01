@@ -91,7 +91,7 @@ impl Laya {
         };
         let config: LayaConfig = serde_json::from_str(&read("laya_config.json")?)
             .map_err(|e| DecideError::Bundle(format!("laya_config.json: {e}")))?;
-        let tokenizer = tokenizers::Tokenizer::from_file(dir.join("tokenizer/tokenizer.json"))
+        let tokenizer = tokenizers::from_file(dir.join("tokenizer/tokenizer.json"))
             .map_err(|e| DecideError::Tokenizer(e.to_string()))?;
         // Special tokens come from tokenizer_config.json like the Python
         // reference (`tok.cls_token_id`…): `[CLS]` for the English
@@ -130,8 +130,10 @@ impl Laya {
 
     fn encode(&self, text: &str) -> Vec<u32> {
         self.tokenizer
-            .encode(text, false)
-            .map(|e| e.get_ids().to_vec())
+            .encode(text, &tokenizers::EncodeOptions::no_specials())
+            .wait()
+            .ok()
+            .and_then(|e| e.first().map(|e| e.ids().to_vec()))
             .unwrap_or_default()
     }
 

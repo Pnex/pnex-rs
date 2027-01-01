@@ -35,7 +35,7 @@ time = { version = "0.3", default-features = false }
 serde = { workspace = true }
 serde_json = { workspace = true }
 # YAML in safe Rust, as the packs.
-serde-saphyr = "2"
+serde-saphyr = "3"
 chrono = { workspace = true }
 uuid = { workspace = true }
 tokio = { version = "1.45", features = ["rt-multi-thread", "macros", "time", "signal", "net", "process", "io-util", "sync"] }
@@ -43,7 +43,7 @@ futures-util = { version = "0.3", default-features = false, features = ["std"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "postgres", "uuid", "chrono"] }
 # The version DataFusion links in the pipeline worker.
-object_store = { version = "=0.13.2", default-features = false, features = ["aws", "gcp"] }
+object_store = { version = "=0.14.3", default-features = false, features = ["aws", "gcp"] }
 redis = { workspace = true, features = ["tokio-rustls-comp"] }
 # The certificate a service shows, read even when it is expired.
 tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
@@ -58,14 +58,14 @@ rcgen = "0.14"
 # `openat2`: the kernel keeps a path inside its folder. A tool ends with what it started.
 rustix = { version = "1", features = ["fs", "process"] }
 # The type of a file by its first bytes, as the media library. MIT.
-infer = { version = "0.19", default-features = false }
+infer = { version = "0.22", default-features = false }
 sha2 = "0.11"
 # The data of a Kinesis record.
 base64 = "0.23"
 hex = "0.4"
 tracing = "0.1"
 # The rules read on every processor: the allocator of musl makes them wait for each other.
-tikv-jemallocator = "0.7"
+tikv-jemallocator = "0.8"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 
 [dev-dependencies]
