@@ -102,6 +102,7 @@ pub mod media_sniff;
 pub mod media_uploads;
 pub mod memory;
 /// MT5 terminals as registered data sources (markets-research.md D847–D849).
+pub(crate) mod mssql;
 pub mod mt5;
 pub mod named_requests;
 pub mod network_connections;

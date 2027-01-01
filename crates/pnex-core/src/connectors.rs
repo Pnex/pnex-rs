@@ -28,6 +28,8 @@ pub enum ConnectorKind {
     Webhook,
     /// A MySQL or MariaDB database, under TLS only (D792).
     Mysql,
+    /// A Microsoft SQL Server database, under TLS only (D1631).
+    Sqlserver,
     /// A git server read over HTTP (code-map.md D1368).
     Git,
     /// A bucket of the org's own S3 storage (catalog.md D1199, governance.md D1581).
@@ -43,10 +45,21 @@ impl ConnectorKind {
             Self::Rest => "rest",
             Self::Webhook => "webhook",
             Self::Mysql => "mysql",
+            Self::Sqlserver => "sqlserver",
             Self::Git => "git",
             Self::S3 => "s3",
             Self::Syslog => "syslog",
         }
+    }
+
+    /// A database that answers SQL.
+    pub fn is_sql(self) -> bool {
+        matches!(self, Self::Postgres | Self::Mysql | Self::Sqlserver)
+    }
+
+    /// TLS is not a choice: without it the password can be read on the way.
+    pub fn needs_tls(self) -> bool {
+        matches!(self, Self::Mysql | Self::Sqlserver)
     }
 
     pub fn parse(s: &str) -> Option<Self> {
@@ -55,6 +68,7 @@ impl ConnectorKind {
             "rest" => Some(Self::Rest),
             "webhook" => Some(Self::Webhook),
             "mysql" => Some(Self::Mysql),
+            "sqlserver" => Some(Self::Sqlserver),
             "git" => Some(Self::Git),
             "s3" => Some(Self::S3),
             "syslog" => Some(Self::Syslog),
@@ -578,10 +592,13 @@ impl ConnectorInput {
             .or_else(|| match self.kind {
                 ConnectorKind::Postgres => required("database", &self.database)
                     .or_else(|| required("username", &self.username)),
-                // Without TLS, sqlx encrypts the password with RSA (D792).
-                ConnectorKind::Mysql => required("database", &self.database)
-                    .or_else(|| required("username", &self.username))
-                    .or_else(|| (!self.tls).then(|| ("tls", "required".to_string()))),
+                // Without TLS, sqlx encrypts the password with RSA (D792), and SQL
+                // Server gets it in a form anyone can read.
+                ConnectorKind::Mysql | ConnectorKind::Sqlserver => {
+                    required("database", &self.database)
+                        .or_else(|| required("username", &self.username))
+                        .or_else(|| (!self.tls).then(|| ("tls", "required".to_string())))
+                }
                 ConnectorKind::Rest => match &self.rest {
                     None => Some(("rest", "required".to_string())),
                     Some(r) => r.violation(&self.username),

@@ -24,7 +24,7 @@ use crate::state::toasts;
 /// Where a connector points, in the words of its kind.
 pub(crate) fn address(c: &Connector) -> String {
     match c.kind {
-        ConnectorKind::Postgres | ConnectorKind::Mysql => {
+        ConnectorKind::Postgres | ConnectorKind::Mysql | ConnectorKind::Sqlserver => {
             format!("{}:{}/{}", c.host, c.port, c.database)
         }
         ConnectorKind::Rest => {

@@ -182,7 +182,7 @@ fn sql_values_are_bound_never_written() {
     let q = sql();
     assert!(q.violations().is_empty(), "{:?}", q.violations());
     let g = given(json!({"customer": "x'; DROP TABLE orders; --"}));
-    let pg = q.bound(&g, true).unwrap();
+    let pg = q.bound(&g, Dialect::Postgres).unwrap();
     assert_eq!(
         pg.text,
         "SELECT id FROM orders WHERE ($1 IS NULL OR day >= $1) AND c = $2"
@@ -194,9 +194,11 @@ fn sql_values_are_bound_never_written() {
             (ParamKind::Text, Some("x'; DROP TABLE orders; --".into()))
         ]
     );
-    let my = q.bound(&g, false).unwrap();
+    let my = q.bound(&g, Dialect::Mysql).unwrap();
     assert_eq!(my.text.matches('?').count(), 3);
     assert_eq!(my.values.len(), 3);
+    let ms = q.bound(&g, Dialect::SqlServer).unwrap();
+    assert_eq!(ms.text, pg.text.replace('$', "@P"));
 }
 
 #[test]
@@ -399,13 +401,21 @@ fn a_value_written_in_a_statement_stays_a_value() {
     }));
     let who = given(json!({"who": "x\\' OR 1=1 --", "n": -3}));
     assert_eq!(
-        q.written(&who, true, true).unwrap(),
+        q.written(&who, Dialect::Postgres, true).unwrap(),
         "SELECT 1 WHERE a = E'x\\\\'' OR 1=1 --' AND b = (-3) AND c > NULL AND d > {{cursor}}"
     );
-    let my = q.written(&who, false, false).unwrap();
+    let my = q.written(&who, Dialect::Mysql, false).unwrap();
     assert!(my.contains("a = CONVERT(x'785c27204f"), "{my}");
     assert!(my.ends_with("d > CONVERT(x'30' USING utf8mb4)"), "{my}");
+    // UTF-16, low byte first: what `nvarchar` holds.
+    let ms = q.written(&who, Dialect::SqlServer, false).unwrap();
+    assert!(ms.contains("a = CAST(0x78005c0027002000"), "{ms}");
+    assert!(ms.ends_with("d > CAST(0x3000 AS nvarchar(max))"), "{ms}");
     assert!(q
-        .written(&given(json!({"who": "a", "n": "1; DROP"})), true, true)
+        .written(
+            &given(json!({"who": "a", "n": "1; DROP"})),
+            Dialect::Postgres,
+            true
+        )
         .is_err());
 }

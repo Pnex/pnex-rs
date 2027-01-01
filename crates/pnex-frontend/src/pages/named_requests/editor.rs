@@ -152,10 +152,7 @@ pub(super) fn Editor(
                                     return set_tables(q);
                                 }
                                 q.connector = name;
-                                let sql = matches!(
-                                    picked,
-                                    Some(ConnectorKind::Postgres | ConnectorKind::Mysql)
-                                );
+                                let sql = picked.is_some_and(ConnectorKind::is_sql);
                                 if sql {
                                     set_kind(q, QueryKind::Sql);
                                 } else if q.kind == QueryKind::Sql {

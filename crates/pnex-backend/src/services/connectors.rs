@@ -21,11 +21,12 @@ use sqlx::postgres::{PgConnectOptions, PgSslMode};
 use sqlx::{ConnectOptions, Connection, Executor, PgConnection};
 use uuid::Uuid;
 
+use crate::services::mssql::MsTarget;
 use crate::services::secrets::store::{self, StoreError, Writer};
 use crate::services::secrets::{connector as vault, Keyring};
 use crate::services::webhook_series;
 
-const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
+pub(crate) const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
 
 #[derive(Debug)]
 pub enum ConnectorError {
@@ -112,6 +113,7 @@ fn settings_json(input: &ConnectorInput) -> String {
         ConnectorKind::S3 => input.s3.as_ref().map(serde_json::to_string),
         ConnectorKind::Postgres
         | ConnectorKind::Mysql
+        | ConnectorKind::Sqlserver
         | ConnectorKind::Git
         | ConnectorKind::Syslog => None,
     };
@@ -501,6 +503,7 @@ pub async fn set_allowed_hosts(
 pub(crate) enum Target {
     Pg(Box<PgTarget>),
     My(Box<MyTarget>),
+    Ms(Box<MsTarget>),
     Rest(Box<RestTarget>),
     /// The same requests, with what git asks around them (code-map.md D1368).
     Git(Box<RestTarget>),
@@ -649,6 +652,25 @@ pub(crate) async fn target<C: ConnectionTrait>(
             options = options.password(password);
         }
         return Ok(Target::My(Box::new(MyTarget { options })));
+    }
+    if kind == ConnectorKind::Sqlserver {
+        if !tls {
+            return Err(err_codes::CONNECTOR_HOST_REFUSED);
+        }
+        let mut config = tiberius::Config::new();
+        // The name goes to a server that hosts several; the socket goes to the address.
+        config.host(&host);
+        config.port(addr.port());
+        config.database(row.try_get::<String>("", "database").map_err(by_db)?);
+        config.authentication(tiberius::AuthMethod::sql_server(
+            &username,
+            secret.as_deref().unwrap_or_default(),
+        ));
+        config.application_name("pnex-connector");
+        config.encryption(tiberius::EncryptionLevel::Required);
+        // shortcut: TLS without checking the certificate, as for PostgreSQL below.
+        config.trust_cert();
+        return Ok(Target::Ms(Box::new(MsTarget { addr, config })));
     }
     let mut options = PgConnectOptions::new()
         .host(&addr.ip().to_string())
@@ -1377,6 +1399,10 @@ pub async fn test(
                     tracing::info!(error = %e, "connector ping failed");
                     err_codes::CONNECTOR_UNREACHABLE
                 })?;
+                let _ = conn.close().await;
+            }
+            Target::Ms(target) => {
+                let conn = target.connect().await?;
                 let _ = conn.close().await;
             }
             Target::Rest(mut target) => {

@@ -194,7 +194,7 @@ fn Written(mut cx: EditorCx, inline: InlineRequest, can_write: bool) -> Element 
     let known = connectors.read().clone().unwrap_or_default();
     let name = inline.definition.connector.clone();
     let kinds = match known.iter().find(|c| c.name == name).map(|c| c.kind) {
-        Some(ConnectorKind::Postgres | ConnectorKind::Mysql) => vec![QueryKind::Sql],
+        Some(k) if k.is_sql() => vec![QueryKind::Sql],
         _ if inline.definition.kind == QueryKind::Sql => vec![QueryKind::Sql],
         _ => vec![QueryKind::Http, QueryKind::Graphql],
     };
@@ -226,10 +226,7 @@ fn Written(mut cx: EditorCx, inline: InlineRequest, can_write: bool) -> Element 
                             }
                             i.target = name.is_empty().then(Default::default);
                             i.definition.connector = name;
-                            let sql = matches!(
-                                picked,
-                                Some(ConnectorKind::Postgres | ConnectorKind::Mysql)
-                            );
+                            let sql = picked.is_some_and(ConnectorKind::is_sql);
                             if sql {
                                 set_kind(&mut i.definition, QueryKind::Sql);
                             } else if i.definition.kind == QueryKind::Sql {

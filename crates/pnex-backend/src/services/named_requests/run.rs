@@ -10,8 +10,9 @@ use futures_util::TryStreamExt;
 use pnex_core::connectors::rest::{next_link, Paging, RestQuery};
 use pnex_core::connectors::ConnectorKind;
 use pnex_core::err_codes;
-use pnex_core::named_query::external::{BoundSql, Call};
+use pnex_core::named_query::external::{BoundSql, Call, Dialect};
 use pnex_core::named_query::node::DirectTarget;
+use pnex_core::named_query::tsql;
 use pnex_core::named_query::{
     HttpMethod, NamedQuery, NamedRequestResult, ParamKind, QueryKind, QueryMode,
 };
@@ -24,6 +25,7 @@ use uuid::Uuid;
 
 use crate::services::connectors::{self, body_up_to, Refusal, RestTarget, Target};
 use crate::services::external_calls::{Ended, Leaving};
+use crate::services::mssql;
 use crate::services::secrets::{store, Keyring, Sealed};
 
 /// Rows and bytes one call gives at most (D1165).
@@ -203,18 +205,25 @@ async fn play(
     };
     match (query.kind, target) {
         (QueryKind::Sql, Target::Pg(t)) => {
-            let sql = query.bound(ask.params, true)?;
+            let sql = query.bound(ask.params, Dialect::Postgres)?;
             let mut conn = t.connect(SQL_TIME).await?;
             let out = postgres(&mut conn, query, sql, ask.undo).await;
             let _ = conn.close().await;
             out
         }
         (QueryKind::Sql, Target::My(t)) => {
-            let sql = query.bound(ask.params, false)?;
+            let sql = query.bound(ask.params, Dialect::Mysql)?;
             let mut conn = t.connect(SQL_TIME).await?;
             let out = mysql(&mut conn, query, sql, ask.undo).await;
             let _ = conn.close().await;
             out
+        }
+        (QueryKind::Sql, Target::Ms(t)) => {
+            let sql = query.bound(ask.params, Dialect::SqlServer)?;
+            let mut conn = t.connect().await?;
+            tokio::time::timeout(SQL_TIME, sqlserver(&mut conn, query, sql, ask.undo))
+                .await
+                .unwrap_or_else(|_| Err(mssql_refused(json!({ "reason": "timeout" }))))
         }
         (QueryKind::Http | QueryKind::Graphql, Target::Rest(mut t)) => {
             let call = query.call(ask.params, t.paging())?;
@@ -262,7 +271,7 @@ async fn direct(
 /// The connector kinds a query runs on.
 pub fn fits(kind: QueryKind, connector: ConnectorKind) -> bool {
     match kind {
-        QueryKind::Sql => matches!(connector, ConnectorKind::Postgres | ConnectorKind::Mysql),
+        QueryKind::Sql => connector.is_sql(),
         QueryKind::Http | QueryKind::Graphql => connector == ConnectorKind::Rest,
     }
 }
@@ -557,6 +566,59 @@ fn sql_refused(e: sqlx::Error) -> RunError {
     RunError::Refused {
         code: err_codes::CONNECTOR_QUERY_INVALID,
         args: Some(json!({ "sqlstate": state })),
+    }
+}
+
+fn mssql_refused(args: Value) -> RunError {
+    RunError::Refused {
+        code: err_codes::CONNECTOR_QUERY_INVALID,
+        args: Some(args),
+    }
+}
+
+async fn sqlserver(
+    conn: &mut mssql::Conn,
+    query: &NamedQuery,
+    sql: BoundSql,
+    undo: bool,
+) -> Result<NamedRequestResult, RunError> {
+    let refused = |e: tiberius::error::Error| mssql_refused(mssql::args_of(&e));
+    let mut out = NamedRequestResult::default();
+    if query.mode == QueryMode::Write {
+        if tsql::ends_transaction(&sql.text) {
+            return Err(mssql_refused(json!({ "reason": "transaction" })));
+        }
+        conn.begin_transaction().await.map_err(refused)?;
+        let done = mssql::bound(&sql.text, &sql.values)
+            .execute(conn)
+            .await
+            .map_err(refused)?;
+        match undo {
+            true => conn.rollback_transaction().await,
+            false => conn.commit_transaction().await,
+        }
+        .map_err(refused)?;
+        out.affected = Some(done.total());
+        out.rolled_back = undo;
+        return Ok(out);
+    }
+    let (names, mut rows) = mssql::read(conn, &sql.text, &sql.values)
+        .await
+        .map_err(mssql_refused)?;
+    let mut bytes = 0;
+    while let Some(row) = mssql::next(&mut rows).await.map_err(mssql_refused)? {
+        let row = Value::Object(mssql::object(&names, row));
+        bytes += row.to_string().len();
+        // Past the limits the rest is left on the server.
+        if out.rows.len() == ROWS_MAX || bytes > BYTES_MAX {
+            out.truncated = true;
+            break;
+        }
+        out.rows.push(row);
+    }
+    match out.truncated && out.rows.is_empty() {
+        true => Err(RunError::PageTooLarge),
+        false => Ok(out),
     }
 }
 

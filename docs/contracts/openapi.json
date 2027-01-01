@@ -8010,6 +8010,7 @@
           "rest",
           "webhook",
           "mysql",
+          "sqlserver",
           "git",
           "s3",
           "syslog"

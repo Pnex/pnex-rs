@@ -50,6 +50,9 @@ pnex-detect = { path = "../pnex-detect" }
 redis = { workspace = true }
 # Same version sea-orm links: connectors to outside PostgreSQL databases (D352).
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "postgres", "mysql"] }
+# SQL Server connectors (connectors.md D1631); rustls, no OpenSSL.
+tiberius = { version = "0.13", default-features = false, features = ["tds73", "rustls", "chrono"] }
+tokio-util = { version = "0.7", features = ["compat"] }
 tokio = { version = "1.45", default-features = false, features = [
   "rt-multi-thread",
   "time",

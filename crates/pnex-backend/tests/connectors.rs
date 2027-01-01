@@ -1983,6 +1983,182 @@ async fn a_pipeline_reads_a_mysql_database_under_tls() {
         .unwrap();
 }
 
+/// Needs a SQL Server (D1631): `docker run -d -p 127.0.0.1:14333:1433 -e ACCEPT_EULA=Y
+/// -e MSSQL_PID=Developer -e MSSQL_SA_PASSWORD=<password>
+/// mcr.microsoft.com/mssql/server:2022-latest`, then `TEST_MSSQL_PASSWORD=<password>`.
+/// The connector is `sa`: only PNeX stops what it must not do.
+#[tokio::test]
+#[serial]
+#[ignore = "needs a SQL Server: TEST_MSSQL_PASSWORD"]
+async fn a_sql_server_is_read_under_tls_and_never_written_by_a_read() {
+    use tokio_util::compat::TokioAsyncWriteCompatExt;
+    let password = std::env::var("TEST_MSSQL_PASSWORD").expect("TEST_MSSQL_PASSWORD");
+    let mut config = tiberius::Config::new();
+    config.host("127.0.0.1");
+    config.port(14333);
+    config.trust_cert();
+    config.authentication(tiberius::AuthMethod::sql_server("sa", &password));
+    let tcp = tokio::net::TcpStream::connect(config.get_addr())
+        .await
+        .unwrap();
+    let mut root = tiberius::Client::connect(config, tcp.compat_write())
+        .await
+        .unwrap();
+    for q in [
+        "IF DB_ID('outside') IS NULL CREATE DATABASE outside",
+        "USE outside; DROP TABLE IF EXISTS suppliers, copied",
+        "CREATE TABLE suppliers (code varchar(10), name nvarchar(50), updated datetime, price decimal(6,2))",
+        "INSERT suppliers VALUES ('A1', N'Acmé, Inc', '2026-01-01T10:00:00.007', 9.50), \
+         ('B2', NULL, '2026-01-02T10:00:00.003', -0.25)",
+    ] {
+        root.simple_query(q)
+            .await
+            .unwrap()
+            .into_results()
+            .await
+            .unwrap();
+    }
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let body = json!({ "name": "erp", "kind": "sqlserver", "host": "127.0.0.1", "port": 14333,
+                           "database": "outside", "username": "sa", "tls": true,
+                           "password": { "value": password } });
+        let mut clear = body.clone();
+        clear["tls"] = json!(false);
+        let (s, e) = api.call("POST", "/api/v1/connectors", Some(clear)).await;
+        assert_eq!(s, 400, "TLS is required: {e}");
+        let (s, c) = api.call("POST", "/api/v1/connectors", Some(body)).await;
+        assert_eq!(s, 201, "{c}");
+        let id = c["id"].as_str().unwrap().to_string();
+        let (_, t) = api
+            .call("POST", &format!("/api/v1/connectors/{id}/test"), None)
+            .await;
+        assert_eq!(t["ok"], true, "{t}");
+
+        let sample = || async {
+            let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
+            let table = list["results"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|d| d["name"] == "suppliers_table")
+                .unwrap()["id"]
+                .clone();
+            let path = format!("/api/v1/datasets/{}/sample", table.as_str().unwrap());
+            api.call("GET", &path, None).await.1["rows"].clone()
+        };
+        let all = "SELECT code, COALESCE(name, code) AS name, updated, price FROM suppliers";
+        let p = api
+            .save("suppliers", &sql_doc(&format!("{all} ORDER BY code")))
+            .await;
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
+        let rows = sample().await;
+        assert_eq!(rows[0][1], "Acmé, Inc", "{rows}");
+        assert_eq!(rows[0][3], "9.50", "{rows}");
+        assert_eq!(rows[1][3], "-0.25", "{rows}");
+
+        for hostile in [
+            "DELETE FROM suppliers",
+            "SELECT 1 AS a; DELETE FROM suppliers",
+            "SELECT 1 AS a COMMIT DELETE FROM suppliers",
+            "SELECT * INTO copied FROM suppliers",
+            "SELECT 1 AS a -- x\rDELETE FROM suppliers",
+            "SELECT 1",
+            "SELECT 1 AS a, 2 AS a",
+        ] {
+            api.update(&p, &sql_doc(hostile)).await;
+            let r = api.run(&ctx, &p).await;
+            assert_eq!(r["state"], "failed", "{hostile}: {r}");
+            assert_eq!(r["code"], "connector-query-invalid", "{hostile}: {r}");
+        }
+
+        let cursor = doc(
+            json!({ "as": "raw", "name": "erp", "query": format!("{all} WHERE updated > {{{{cursor}}}};"),
+                    "cursor": { "column": "updated", "start": "2000-01-01" } }),
+            "suppliers_table",
+            false,
+        );
+        api.update(&p, &cursor).await;
+        for runs in [0, 1] {
+            let r = api.run(&ctx, &p).await;
+            assert_eq!(r["state"], "done", "{r}");
+            let kept = sql(
+                &ctx.db,
+                &format!("SELECT value, runs FROM pipeline_cursors WHERE pipeline = '{p}'"),
+            )
+            .await;
+            let value: String = kept[0].try_get("", "value").unwrap();
+            assert_eq!(value, "2026-01-02T10:00:00.003");
+            assert_eq!(kept[0].try_get::<i32>("", "runs").unwrap(), runs);
+        }
+        assert_eq!(sample().await.as_array().unwrap().len(), 4, "the second run added no row");
+
+        let ask = |q: Value, params: Value| {
+            let api = &api;
+            async move {
+                let (s, r) = api.call("POST", "/api/v1/named-requests", Some(q)).await;
+                assert_eq!(s, 201, "{r}");
+                let path = format!("/api/v1/named-requests/{}/test", r["id"].as_str().unwrap());
+                api.call("POST", &path, Some(json!({ "params": params }))).await
+            }
+        };
+        let (s, r) = ask(
+            json!({ "name": "One", "connector": "erp",
+                    "params": [{ "name": "code", "type": "text" }],
+                    "sql": "SELECT code, name, updated, price FROM suppliers WHERE code = {{code}} OR {{code}} = 'x'" }),
+            json!({ "code": "B2" }),
+        )
+        .await;
+        assert_eq!(s, 200, "{r}");
+        assert_eq!(
+            r["rows"],
+            json!([{ "code": "B2", "name": null, "updated": "2026-01-02T10:00:00.003", "price": -0.25 }])
+        );
+        let (_, r) = ask(
+            json!({ "name": "Many", "connector": "erp",
+                    "sql": "SELECT a.object_id FROM sys.all_columns a CROSS JOIN sys.all_columns b" }),
+            json!({}),
+        )
+        .await;
+        assert_eq!(r["rows"].as_array().unwrap().len(), 500);
+        assert_eq!(r["truncated"], true);
+        let (s, r) = ask(
+            json!({ "name": "Write", "connector": "erp", "mode": "write",
+                    "params": [{ "name": "p", "type": "number" }],
+                    "sql": "UPDATE suppliers SET price = {{p}}" }),
+            json!({ "p": 1.5 }),
+        )
+        .await;
+        assert_eq!((s, &r["affected"], &r["rolled_back"]), (200, &json!(2), &json!(true)), "{r}");
+        let (s, e) = ask(
+            json!({ "name": "Kept", "connector": "erp", "mode": "write",
+                    "sql": "DELETE FROM suppliers COMMIT" }),
+            json!({}),
+        )
+        .await;
+        assert_eq!((s, &e["error"]), (422, &json!("connector-query-invalid")), "{e}");
+    })
+    .await;
+    let left = root
+        .simple_query("SELECT COUNT(*), SUM(price), COUNT(OBJECT_ID('copied')) FROM suppliers")
+        .await
+        .unwrap()
+        .into_row()
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(left.get::<i32, _>(0), Some(2), "nothing was deleted");
+    assert_eq!(left.get::<i32, _>(2), Some(0), "nothing was created");
+    let sum = left.get::<tiberius::numeric::Numeric, _>(1).unwrap();
+    assert_eq!(sum.value(), 925, "nothing was changed");
+}
+
 /// D1090: a cursor read past its cap keeps the rows before the value it
 /// reached, ends capped, and the next run reads on from there.
 #[tokio::test]

@@ -484,14 +484,14 @@ impl NamedQuery {
         }
     }
 
-    /// The SQL of a connector, its values left to the driver: `$1` for PostgreSQL
-    /// (`numbered`), `?` for MySQL. A value never becomes SQL (D1162).
-    pub fn bound(&self, given: &Given, numbered: bool) -> Result<BoundSql, Refused> {
+    /// The SQL of a connector, its values left to the driver: `$1` for PostgreSQL,
+    /// `?` for MySQL, `@P1` for SQL Server. A value never becomes SQL (D1162).
+    pub fn bound(&self, given: &Given, dialect: Dialect) -> Result<BoundSql, Refused> {
         let params = self.values(given)?;
         let mut used: Vec<usize> = Vec::new();
         let text = substitute(&self.sql, |name| {
             let i = params.iter().position(|(p, _)| p.name == name)?;
-            if !numbered {
+            if dialect == Dialect::Mysql {
                 used.push(i);
                 return Some("?".into());
             }
@@ -499,7 +499,12 @@ impl NamedQuery {
                 used.push(i);
                 used.len() - 1
             });
-            Some(format!("${}", at + 1))
+            let sign = if dialect == Dialect::SqlServer {
+                "@P"
+            } else {
+                "$"
+            };
+            Some(format!("{sign}{}", at + 1))
         })?;
         Ok(BoundSql {
             text,
@@ -513,7 +518,12 @@ impl NamedQuery {
     /// The statement with its values written in, for a read whose server cannot bind
     /// them: a pipeline copies the rows out (D1170). `{{cursor}}` stays when `cursor`
     /// says the pipeline fills it.
-    pub fn written(&self, given: &Given, postgres: bool, cursor: bool) -> Result<String, Refused> {
+    pub fn written(
+        &self,
+        given: &Given,
+        dialect: Dialect,
+        cursor: bool,
+    ) -> Result<String, Refused> {
         let params = self.values(given)?;
         substitute(&self.sql, |name| {
             if cursor && name == "cursor" {
@@ -522,7 +532,7 @@ impl NamedQuery {
             let (p, v) = params.iter().find(|(p, _)| p.name == name)?;
             Some(match v {
                 None => "NULL".into(),
-                Some(v) => literal(p.kind, v, postgres),
+                Some(v) => literal(p.kind, v, dialect),
             })
         })
     }
@@ -616,29 +626,47 @@ impl NamedQuery {
     }
 }
 
+/// The SQL of a database connector.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Dialect {
+    Postgres,
+    Mysql,
+    SqlServer,
+}
+
 /// A checked value as SQL. The text leaves no character a server setting could read
-/// another way: an escaped string on PostgreSQL, hexadecimal on MySQL.
-fn literal(kind: ParamKind, v: &str, postgres: bool) -> String {
+/// another way: an escaped string on PostgreSQL, hexadecimal elsewhere.
+pub fn literal(kind: ParamKind, v: &str, dialect: Dialect) -> String {
+    use Dialect::{Mysql, Postgres, SqlServer};
     // MySQL keeps a date and time without its zone: UTC, as a bound value is.
-    let utc = match (kind, postgres) {
-        (ParamKind::Timestamp, false) => v.parse::<chrono::DateTime<chrono::Utc>>().ok(),
+    let utc = match (kind, dialect) {
+        (ParamKind::Timestamp, Mysql) => v.parse::<chrono::DateTime<chrono::Utc>>().ok(),
         _ => None,
     };
     let utc = utc.map(|t| t.format("%F %T%.6f").to_string());
     let v = utc.as_deref().unwrap_or(v);
-    let text = match postgres {
-        true => format!("E'{}'", v.replace('\\', "\\\\").replace('\'', "''")),
-        false => {
+    let text = match dialect {
+        Postgres => format!("E'{}'", v.replace('\\', "\\\\").replace('\'', "''")),
+        Mysql => {
             let hex: String = v.bytes().map(|b| format!("{b:02x}")).collect();
             format!("CONVERT(x'{hex}' USING utf8mb4)")
         }
+        SqlServer => {
+            let hex: String = v
+                .encode_utf16()
+                .map(|u| format!("{:04x}", u.swap_bytes()))
+                .collect();
+            format!("CAST(0x{hex} AS nvarchar(max))")
+        }
     };
-    match (kind, postgres) {
+    match (kind, dialect) {
         // Checked as numbers.
         (ParamKind::Integer | ParamKind::Number, _) => format!("({v})"),
         (ParamKind::Date, _) => format!("CAST({text} AS date)"),
-        (ParamKind::Timestamp, true) => format!("CAST({text} AS timestamptz)"),
-        (ParamKind::Uuid, true) => format!("CAST({text} AS uuid)"),
+        (ParamKind::Timestamp, Postgres) => format!("CAST({text} AS timestamptz)"),
+        (ParamKind::Timestamp, SqlServer) => format!("CAST({text} AS datetimeoffset)"),
+        (ParamKind::Uuid, Postgres) => format!("CAST({text} AS uuid)"),
+        (ParamKind::Uuid, SqlServer) => format!("CAST({text} AS uniqueidentifier)"),
         _ => text,
     }
 }

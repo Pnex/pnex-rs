@@ -9,7 +9,8 @@ use futures_util::TryStreamExt;
 use pnex_core::connectors::rest::{self, Paging, RestColumn};
 use pnex_core::connectors::{cursor_after, QUERY_MAX_BYTES};
 use pnex_core::err_codes;
-use pnex_core::named_query::{QueryKind, QueryMode};
+use pnex_core::named_query::external::{literal, Dialect};
+use pnex_core::named_query::{ParamKind, QueryKind, QueryMode};
 use pnex_core::pipeline::doc::{duration_ms, Connector};
 use sea_orm::{ConnectionTrait, DatabaseConnection};
 use serde_json::{json, Value};
@@ -21,6 +22,7 @@ use super::raw::{Collector, Zone};
 use super::{fail, Failure};
 use crate::services::connectors::{self, Target};
 use crate::services::external_calls::{Ended, Leaving};
+use crate::services::mssql;
 use crate::services::named_requests;
 
 const QUERY_TIMEOUT: Duration = Duration::from_secs(30 * 60);
@@ -180,10 +182,19 @@ async fn cited(
     let cursor = c.cursor.is_some();
     match (target, q.kind) {
         (Target::Pg(_), QueryKind::Sql) => {
-            c.query = q.written(&r.params, true, cursor).map_err(wrong)?
+            c.query = q
+                .written(&r.params, Dialect::Postgres, cursor)
+                .map_err(wrong)?
         }
         (Target::My(_), QueryKind::Sql) => {
-            c.query = q.written(&r.params, false, cursor).map_err(wrong)?
+            c.query = q
+                .written(&r.params, Dialect::Mysql, cursor)
+                .map_err(wrong)?
+        }
+        (Target::Ms(_), QueryKind::Sql) => {
+            c.query = q
+                .written(&r.params, Dialect::SqlServer, cursor)
+                .map_err(wrong)?
         }
         (Target::Rest(t), QueryKind::Http | QueryKind::Graphql) => {
             let call = q.call(&r.params, t.paging()).map_err(wrong)?;
@@ -275,6 +286,7 @@ pub async fn read(
     let out = match target {
         Target::Pg(t) => pg(c, *t, read, zone).await.map(alone),
         Target::My(t) => mysql(c, *t, read, zone).await.map(alone),
+        Target::Ms(t) => sqlserver(c, *t, read, zone).await.map(alone),
         Target::Rest(mut t) => {
             t.with_headers(&sent.headers);
             t.pace(pace);
@@ -613,6 +625,68 @@ async fn mysql(
     };
     let _ = conn.close().await;
     Ok((out, next))
+}
+
+/// One `SELECT` on a SQL Server connector, its rows as CSV (D1631).
+async fn sqlserver(
+    c: &Connector,
+    target: mssql::MsTarget,
+    read: Option<Read>,
+    zone: &Zone,
+) -> Result<(Blob, Option<Next>), Failure> {
+    let wrong = |args| fail(err_codes::CONNECTOR_QUERY_INVALID, args);
+    let mut query = checked_query(c)?;
+    if let (Some(cur), Some(read)) = (&c.cursor, &read) {
+        let from = literal(ParamKind::Text, &read.from, Dialect::SqlServer);
+        query = query
+            .trim_end()
+            .trim_end_matches(';')
+            .replace(pnex_core::connectors::CURSOR_PLACEHOLDER, &from);
+        // Checked alone too: a text may be balanced only once it is wrapped.
+        if !pnex_core::named_query::tsql::reads_only(&query) {
+            return Err(wrong(json!({ "reason": "only_select" })));
+        }
+        let ident = cur.column.replace(']', "]]");
+        query = format!("SELECT * FROM ({query}\n) q ORDER BY q.[{ident}]");
+    }
+    let mut conn = target.connect().await.map_err(refused)?;
+    let work = async {
+        let (names, mut rows) = mssql::read(&mut conn, &query, &[]).await.map_err(wrong)?;
+        let at = match (&c.cursor, &read) {
+            (Some(cur), Some(_)) => names.iter().position(|n| *n == cur.column),
+            _ => None,
+        };
+        let sliced = read.as_ref().is_some_and(|r| r.slices) && at.is_some();
+        let mut slicer = Slicer::new(
+            collector(zone, cap(zone)),
+            rest::csv_line(&names),
+            cap(zone).min(HELD_MAX_BYTES),
+            sliced,
+            None,
+        );
+        // The rows come in cursor order, so the last one holds the highest value: a
+        // second query would count rows that came in between.
+        let mut last = String::new();
+        while let Some(row) = mssql::next(&mut rows).await.map_err(wrong)? {
+            let cells: Vec<String> = row.iter().map(mssql::cell).collect();
+            if let Some(v) = at.and_then(|i| cells.get(i)) {
+                last.clone_from(v);
+            }
+            if !slicer.push(&cells, sliced.then(|| last.clone())).await? {
+                break;
+            }
+        }
+        let (out, cut) = slicer.finish().await?;
+        let next = read.map(|read| Next {
+            capped: cut.is_some(),
+            value: cut.unwrap_or(last),
+            full: read.full,
+        });
+        Ok((out, next))
+    };
+    tokio::time::timeout(QUERY_TIMEOUT, work)
+        .await
+        .unwrap_or_else(|_| Err(wrong(json!({ "reason": "timeout" }))))
 }
 
 /// Rows written as CSV up to a cap. With a cursor column, a read past the
