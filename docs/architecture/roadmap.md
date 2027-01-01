@@ -122,7 +122,7 @@ OP10 dépend aussi d'OP9, livré.
 | Géo | Phase F et phase A livrées. | `geo-layers.md` §7 | Phases B–E, nœuds `geo_geocode` et `geo_route` | P2.16 |
 | Pages | L1, cœur de L2, PDF. | `pages.md` §7 | L3 → L7 | P2.17 |
 | Fichiers bureautiques | PRD proposé (D1540–D1549), rien de codé. | `office-files.md` §7 | OF0 : banc de fidélité sur de vrais fichiers, puis Excel | P2.65 |
-| Postes | ST1 codé et essayé sur dev (D1615–D1629). Image `firefox` dans `pnex-images`. SEC-165 ouvert. | `stations.md` §7 | SEC-165, puis ST2 : lecture des conversations | P2.66 |
+| Postes | ST1 codé et essayé sur dev (D1615–D1629). Image `firefox` dans `pnex-images`. | `stations.md` §7 | ST2 : lecture des conversations | P2.66 |
 | Recherche documentaire | P1 codée. | `doc-search.md` §7 | P2 (pgvector) → P5 | P2.18 |
 | Dossiers | C0–C7, espace de travail, argent, chaînes causales. | `cases.md` §7 | Enquête média, navigation et argent | P2.19 |
 | Création assistée | D225–D237, C1 livré. | `assisted-creation.md` | C2 → C7 | P2.22 |
@@ -346,7 +346,7 @@ Inventaire du 2026-12-10 (audit D1) : 172 questions ouvertes, 57 avec un Q-id. L
 | `ontology.md` §9 | 1 | — | aucun |
 | `viz.md` §7 | 2 | — | OP3 (n°13) |
 | `labor-market.md` §7 | 3 | — | LM2 |
-| `stations.md` §7 | 5 | — | ST1 (n°2, n°3), SEC-165 (n°1) |
+| `stations.md` §7 | 4 | — | ST1 (n°1, n°2) |
 | `hub.md` §7 | 2 | — | aucun |
 | `vision.md` §7 | 3 | — | aucun |
 | `firmware.md` §7 | 2 | — | aucun |

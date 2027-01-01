@@ -4,6 +4,9 @@
 //! channel travels in a header. One reader per family serves every subscriber of a process.
 //! A subscriber gets what comes after it subscribed; [`Event::Gap`] says that messages may
 //! be missing, so a subscriber with a state reads it again.
+//!
+//! Iggy writes every message to its disk (SEC-162). A payload is sealed before it leaves
+//! the process (SEC-165), so that disk holds no screen, key or mail in clear. See [`seal`].
 
 pub mod log;
 
@@ -87,6 +90,7 @@ pub struct Bus(Arc<Inner>);
 
 struct Inner {
     url: String,
+    key: ring::hkdf::Prk,
     /// Dropped after a failed send: an unknown outcome blocks the later sends of a client.
     sender: Mutex<Option<Sender>>,
     readers: Mutex<HashMap<String, broadcast::Sender<Event>>>,
@@ -112,8 +116,10 @@ impl Inner {
 impl Bus {
     /// Opens no connection: the first message or subscription does.
     pub fn new(url: impl Into<String>) -> Self {
+        let url = url.into();
         Self(Arc::new(Inner {
-            url: url.into(),
+            key: bus_key(&url),
+            url,
             sender: Mutex::new(None),
             readers: Mutex::new(HashMap::new()),
         }))
@@ -137,7 +143,7 @@ impl Bus {
             HeaderValue::from_str(channel)?,
         )]);
         let message = IggyMessage::builder()
-            .payload(payload.into())
+            .payload(seal(&self.0.key, channel, &payload.into()))
             .user_headers(headers)
             .build()?;
         let mut guard = self.0.sender.lock().await;
@@ -364,7 +370,14 @@ async fn follow(bus: Arc<Inner>, family: String, source: Source, tx: broadcast::
                 Ok(batch) => {
                     backoff = Duration::from_millis(500);
                     for m in batch.messages {
-                        let Some(m) = message_of(m) else { continue };
+                        let Some(mut m) = message_of(m) else { continue };
+                        let Some(payload) = open_sealed(&bus.key, &m.channel, &m.payload) else {
+                            // A process on another key, or a version from before SEC-165.
+                            tracing::warn!(family, "message bus: unreadable message left out");
+                            let _ = tx.send(Event::Gap);
+                            continue;
+                        };
+                        m.payload = payload;
                         if m.sent_at.elapsed().is_ok_and(|age| age > TOO_LATE) {
                             if !behind {
                                 tracing::warn!(family, "message bus: late messages left out");
@@ -406,9 +419,99 @@ fn message_of(m: IggyMessage) -> Option<Message> {
     })
 }
 
+const SEALED_V1: u8 = 1;
+const SALT_LEN: usize = 16;
+
+/// The key of the bus comes from the credentials of the Iggy URL, shared by every process of
+/// a deployment: the host differs between them (`iggy`, `127.0.0.1`). Iggy keeps only a hash
+/// of that password, so its disk alone does not open the messages.
+fn bus_key(url: &str) -> ring::hkdf::Prk {
+    let rest = url.split_once("://").map_or(url, |(_, r)| r);
+    let credentials = rest.rsplit_once('@').map_or("", |(c, _)| c);
+    ring::hkdf::Salt::new(ring::hkdf::HKDF_SHA256, b"pnex-bus live v1")
+        .extract(credentials.as_bytes())
+}
+
+/// One key per message, from a random salt: a nonce never repeats under a key, whatever the
+/// volume. The channel is authenticated, so a message cannot move to another channel.
+fn message_key(bus: &ring::hkdf::Prk, salt: &[u8]) -> ring::aead::LessSafeKey {
+    let info = [salt];
+    let okm = bus
+        .expand(&info, &ring::aead::AES_256_GCM)
+        .expect("AES-256-GCM key length is valid for HKDF-SHA256");
+    ring::aead::LessSafeKey::new(okm.into())
+}
+
+/// `[1][salt 16][ciphertext][tag 16]`.
+fn seal(bus: &ring::hkdf::Prk, channel: &str, payload: &[u8]) -> Bytes {
+    use ring::rand::SecureRandom;
+    let mut salt = [0u8; SALT_LEN];
+    ring::rand::SystemRandom::new()
+        .fill(&mut salt)
+        .expect("the system random source is available");
+    let mut body = payload.to_vec();
+    message_key(bus, &salt)
+        .seal_in_place_append_tag(
+            ring::aead::Nonce::assume_unique_for_key([0; 12]),
+            ring::aead::Aad::from(channel.as_bytes()),
+            &mut body,
+        )
+        .expect("a live message is far below the AES-GCM limit");
+    let mut out = Vec::with_capacity(1 + SALT_LEN + body.len());
+    out.push(SEALED_V1);
+    out.extend_from_slice(&salt);
+    out.extend_from_slice(&body);
+    out.into()
+}
+
+/// `None` when the message was not sealed with this key for this channel.
+fn open_sealed(bus: &ring::hkdf::Prk, channel: &str, sealed: &[u8]) -> Option<Bytes> {
+    let (&version, rest) = sealed.split_first()?;
+    if version != SEALED_V1 || rest.len() < SALT_LEN + ring::aead::AES_256_GCM.tag_len() {
+        return None;
+    }
+    let (salt, body) = rest.split_at(SALT_LEN);
+    let mut body = body.to_vec();
+    let plain = message_key(bus, salt)
+        .open_in_place(
+            ring::aead::Nonce::assume_unique_for_key([0; 12]),
+            ring::aead::Aad::from(channel.as_bytes()),
+            &mut body,
+        )
+        .ok()?;
+    Some(Bytes::copy_from_slice(plain))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_sealed_message_opens_only_with_its_key_and_channel() {
+        let key = bus_key("iggy://pnex:secret@iggy:8090");
+        let sealed = seal(&key, "pnex:station:1:up", b"RFB 003.008\n");
+        assert!(
+            !sealed.windows(3).any(|w| w == b"RFB"),
+            "no clear text on the bus"
+        );
+        let same_creds = bus_key("iggy://pnex:secret@127.0.0.1:8090");
+        assert_eq!(
+            open_sealed(&same_creds, "pnex:station:1:up", &sealed).as_deref(),
+            Some(&b"RFB 003.008\n"[..])
+        );
+        assert!(open_sealed(&key, "pnex:station:2:up", &sealed).is_none());
+        assert!(open_sealed(
+            &bus_key("iggy://pnex:other@iggy:8090"),
+            "pnex:station:1:up",
+            &sealed
+        )
+        .is_none());
+        let mut tampered = sealed.to_vec();
+        *tampered.last_mut().unwrap() ^= 1;
+        assert!(open_sealed(&key, "pnex:station:1:up", &tampered).is_none());
+        assert!(open_sealed(&key, "pnex:station:1:up", b"plain").is_none());
+        assert_ne!(seal(&key, "pnex:a:b", b"x"), seal(&key, "pnex:a:b", b"x"));
+    }
 
     #[test]
     fn the_family_is_the_second_part_of_a_channel() {

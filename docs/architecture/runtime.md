@@ -245,7 +245,7 @@ Tous les pods partagent :
 - le même `PNEX_FLOW_CLUSTER_TOKEN` (routes `/internal/flow-cluster/*`, refus par défaut) ;
 - `PNEX_FLOW_ADVERTISE_URL=http://$(POD_IP):5150` sur chaque pod worker ;
 - `VALKEY_URL`, obligatoire même en mono-pod (D108), avec l'éviction `volatile-lru` ;
-- `IGGY_URL`, obligatoire même en mono-pod (D1128) : une seule instance Iggy, partagée par tous les pods ;
+- `IGGY_URL`, obligatoire même en mono-pod (D1128) : une seule instance Iggy, partagée par tous les pods. Tous les processus doivent avoir le même utilisateur et le même mot de passe Iggy : la clé qui chiffre les messages directs en vient (SEC-165). Un changement du mot de passe doit toucher tous les pods en même temps ;
 - le stockage S3 (`PNEX_S3_*`, RustFS de référence). Le serveur n'a pas de stockage disque local.
 
 **Migration au boot.** `PNEX_AUTO_MIGRATE` (vrai en production) fait migrer chaque pod. `App::boot` appelle `db_lock::migrate_under_lock` avant `create_app` de Loco.

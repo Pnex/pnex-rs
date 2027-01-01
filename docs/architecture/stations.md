@@ -224,8 +224,7 @@ Décisions liées : D563 (deux lignes au tableau d'état, `operational-platform.
 
 Choix de Shan :
 
-1. Correctif de SEC-165 : le bus garde l'écran et les touches sur le disque d'Iggy. Option A : `pnex-bus` chiffre chaque message avec une clé du serveur, pour tous les sujets (ferme aussi SEC-162). Option B : la vue passe hors du bus, d'un pod serveur à l'autre.
-2. Où tourne le premier poste : serveur à la maison ou cluster cloud ?
-3. Kata ou gVisor ? Kata demande la virtualisation sur le nœud.
-4. Durée de conservation : 90 jours par défaut, comme les mails ?
-5. Usage privé ou professionnel ? Un usage professionnel demande une base légale et l'information des personnes.
+1. Où tourne le premier poste : serveur à la maison ou cluster cloud ?
+2. Kata ou gVisor ? Kata demande la virtualisation sur le nœud.
+3. Durée de conservation : 90 jours par défaut, comme les mails ?
+4. Usage privé ou professionnel ? Un usage professionnel demande une base légale et l'information des personnes.
