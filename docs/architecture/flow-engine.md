@@ -16,8 +16,8 @@ Un flow est un graphe de nœuds qu'une personne dessine dans l'éditeur `/flows`
 - **Superviseur** : tâche du backend qui lance le runtime, lui envoie `SIGUSR1` et lit ses événements.
 - **Worker** : un superviseur et son runtime. Il exécute les flows des orgs placées chez lui.
 - **Contrôleur** : rôle élu qui place chaque org sur un worker. Il n'exécute aucun flow.
-- **Fonction** : code utilisateur versionné (JS ou Starlark) de la page `/functions`, appelé par un nœud `function`.
-- **Enfant Starlark** (§3.10) : processus enfant du runtime ou du worker de pipelines. Il évalue le code Starlark d'un utilisateur sous une limite mémoire.
+- **Fonction** : code utilisateur versionné (JS, Starlark ou Luau) de la page `/functions`, appelé par un nœud `function`.
+- **Enfant Starlark** (§3.10) : processus enfant du runtime ou du worker de pipelines. Il évalue le code Starlark ou Luau d'un utilisateur sous une limite mémoire.
 - **Consommation** (§3.9) : temps CPU de tous les nœuds d'un flow, appels de ses fonctions et pic mémoire de ses fonctions, sur une fenêtre de 7 jours.
 - **Point de consommation** (§3.9) : valeurs d'un flow pour 60 s, écrites dans le stream O2 `flow_usage` de l'org.
 
@@ -250,8 +250,13 @@ Le code définit `handle(inputs, msg)`. L'interface est une donnée de la versio
 - **Mode ports** : au moins une sortie. Un port par sortie, dans l'ordre. Un dict est routé par clé, une liste par position.
 - **JS** : la projection génère un wrapper (`build_js_wrapper`) et l'inline dans le builtin `function` (QuickJS). Le budget du fork borne chaque appel (SEC-67, voir `vendor/README.md`). Le pré-flight ne voit pas les erreurs de syntaxe JS : le test en live les montre.
 - **Starlark** : nœud `pnex-starlark`, sans I/O. Le module est évalué au build du nœud, donc le pré-flight attrape les erreurs (400 `engine_load`). L'évaluateur borne les ticks, le tas, la pile et la durée. Le code tourne dans un processus enfant (§3.10).
+- **Luau** (D1630) : même nœud `pnex-starlark`, avec `language: luau`. Même processus enfant, même contrat et mêmes erreurs au build du nœud. Chaque appel a une VM neuve. Un nombre Luau est un double : un entier au-delà de 2^53 perd ses derniers chiffres. Un long identifiant doit donc passer en texte.
+  - Limites : 64 Mio de mémoire, et la durée de l'appel. Un signal du système arrête l'enfant 5 s après cette durée, si la VM ne répond plus.
+  - Le code arrive en texte seulement : un bytecode fabriqué peut prendre le contrôle de la VM. `require`, `loadstring` et `collectgarbage` sont retirés. Il n'y a ni fichier, ni réseau, ni compilation JIT.
+  - `print` écrit dans les logs du test (200 lignes au plus), jamais sur stdout : l'enfant y rend ses réponses.
+  - `null` devient `nil`. Une table vide créée dans le code sort comme un objet vide. Une liste vide reçue reste une liste.
 - **Artefact autonome** : la projection inline le code de la version épinglée. Modifier une fonction ne change pas un flow déployé avant son redeploy. Une référence non résolue au deploy donne 400 `function_unresolved`.
-- **Parité** : le test en live lance le même binaire que le superviseur. Starlark utilise le même exécuteur. JS évalue le même texte de wrapper dans un miroir rquickjs.
+- **Parité** : le test en live lance le même binaire que le superviseur. Starlark et Luau utilisent le même exécuteur. JS évalue le même texte de wrapper dans un miroir rquickjs.
 
 ### 3.9 Consommation d'un flow (D1100)
 
@@ -259,8 +264,8 @@ Une personne qui conçoit un flow veut savoir ce que ce flow consomme. PNeX mesu
 
 - **Temps CPU** : temps de calcul lu sur l'horloge CPU du thread (`CLOCK_THREAD_CPUTIME_ID`). L'attente I/O n'en fait pas partie.
 - **Tâche d'un nœud** : le fork entoure la tâche de chaque nœud (`usage::measured`). Chaque poll ajoute son temps CPU au flow. La mesure reste juste quand des tâches de plusieurs flows alternent sur un même thread.
-- **Calcul hors de la tâche** : un nœud JS calcule sur son propre thread système, et un nœud Starlark dans un processus enfant (§3.10). Chacun mesure son appel et l'envoie avec `report_call`. Un appel en erreur est aussi compté.
-- **Pic mémoire** : seul le tas d'une fonction est isolé, donc mesurable. Le tas Starlark (`allocated_bytes`) est neuf à chaque appel, sa valeur est donc le pic de l'appel. Le nœud JS lit la taille de son runtime QuickJS au plus une fois par 60 s, car la lecture parcourt le tas. La mémoire des autres nœuds n'est pas mesurée.
+- **Calcul hors de la tâche** : un nœud JS calcule sur son propre thread système, et un nœud Starlark ou Luau dans un processus enfant (§3.10). Chacun mesure son appel et l'envoie avec `report_call`. Un appel en erreur est aussi compté.
+- **Pic mémoire** : seul le tas d'une fonction est isolé, donc mesurable. Le tas Starlark (`allocated_bytes`) est neuf à chaque appel, sa valeur est donc le pic de l'appel. Pour Luau, la valeur est la mémoire de la VM à la fin de l'appel. Le nœud JS lit la taille de son runtime QuickJS au plus une fois par 60 s, car la lecture parcourt le tas. La mémoire des autres nœuds n'est pas mesurée.
 - **Accumulateur** : compteur du fork par flow (`pnex_flow_core::runtime::usage`), vidé toutes les 60 s par le runtime.
 
 ```mermaid
@@ -291,7 +296,7 @@ sequenceDiagram
 
 ### 3.10 Processus Starlark isolé (D1101)
 
-Le tas Starlark est contrôlé entre deux étapes seulement. Une seule fonction intégrée (`join`, `replace`, `%`, `str`, `json.encode`) peut donc demander une très grande taille d'un coup. Le projet `starlark` ne garantit pas son bac à sable face à du code malveillant. Pour cette raison, le code Starlark d'un utilisateur tourne dans un processus enfant, sous une limite mémoire.
+Le tas Starlark est contrôlé entre deux étapes seulement. Une seule fonction intégrée (`join`, `replace`, `%`, `str`, `json.encode`) peut donc demander une très grande taille d'un coup. Le projet `starlark` ne garantit pas son bac à sable face à du code malveillant. Pour cette raison, le code Starlark d'un utilisateur tourne dans un processus enfant, sous une limite mémoire. Le code Luau suit la même règle, car sa VM est écrite en C++.
 
 ```mermaid
 sequenceDiagram
@@ -314,7 +319,7 @@ sequenceDiagram
 - **Limite mémoire** : un quart de la limite du conteneur (`memory.max` du cgroup), 512 Mio sans limite. La limite porte sur le tas et les zones anonymes (`RLIMIT_DATA`), pas sur le binaire.
 - **Priorité OOM** : chaque enfant a `oom_score_adj = 1000`. Si le conteneur manque quand même de mémoire, le noyau tue d'abord un enfant.
 - **Pool** : un enfant par CPU, 8 au plus. Les enfants servent plusieurs appels. Un enfant mort est remplacé au prochain appel.
-- **Points d'entrée** : l'exécution du nœud, l'évaluation du module au build du nœud, le Test de `/functions` (`--test-function`) et le pas `call` des pipelines. L'analyse syntaxique seule (`check`) reste dans le processus, car elle n'exécute rien.
+- **Points d'entrée** : l'exécution du nœud, l'évaluation du module au build du nœud, le Test de `/functions` (`--test-function`) et le pas `call` des pipelines. La validation de l'éditeur (`check`) lance aussi un enfant pour Luau. Pour Starlark, elle reste dans le processus de la commande `--check-function`.
 - **Erreur** : le message rejeté porte `starlark: the call was stopped, it went over the memory limit of <N> MiB`. Le runtime l'écrit dans ses logs (niveau WARN).
 - **CPU** : pas de limite propre. Les ticks et la durée d'un appel arrêtent une boucle. Un worker chargé tourne plus lentement, sans arrêt.
 
@@ -458,7 +463,7 @@ Exigences de la consommation (§3.9, D1100) :
 
 Exigences de l'isolation Starlark (§3.10, D1101) :
 
-22. Le code Starlark d'un utilisateur ne doit jamais tourner dans le processus du runtime ni du worker de pipelines.
+22. Le code Starlark ou Luau d'un utilisateur ne doit jamais tourner dans le processus du runtime ni du worker de pipelines.
 23. Un enfant doit poser sa limite mémoire avant de lire une requête, et s'arrêter s'il ne peut pas la poser.
 24. Un appel qui tue son enfant doit échouer seul : le runtime et les appels suivants continuent.
 
@@ -514,6 +519,7 @@ Tests de référence : `tests/flows.rs::deploy_edit_rollback_cycle_with_runtime`
 - **D1112** (2026-12-06, choix de Shan) : « Réorganiser » range une colonne par étape, de gauche à droite, sans bandes. « Ajuster » cadre la vue (§3.11).
 - **D1113** (2026-12-06, choix de Shan) : un groupe de nœuds est visuel, créé à la main ou par l'ajout rapide « Entrées / Traitement / Sorties ». Il vit dans `FlowGraph.groups` et n'est jamais projeté dans `flows.json` (§3.11).
 - **D1101** (2026-12-05, choix de Shan) : le code Starlark d'un utilisateur tourne dans un processus enfant, sous une limite mémoire déduite de celle du pod. Pas de réglage par flow ni par org : la limite du pod est le seul réglage (§3.10).
+- **D1630** (2027-01-01, choix de Shan, codée) : Luau est le troisième langage de `/functions`, par la crate `mlua`. Il sert au nœud de flow et à l'étape `call` des pipelines, dans l'enfant de D1101. Le SQL continu reste dans l'étape `stream` (`pipelines.md` D1607) : pas de fonction SQL.
 - **D1100** (acceptée le 2026-12-06, choix de Shan) : la consommation d'un flow est le CPU de tous ses nœuds, les appels de ses fonctions et le pic mémoire de ses fonctions. La fenêtre dure 7 jours. Le runtime l'envoie par le canal stdout du superviseur. Le superviseur la contrôle, puis l'écrit dans le stream de logs O2 `flow_usage` de l'org, comme la consommation LLM (D1109). Ce stream remplace le stream de métriques choisi le 2026-12-05. La rétention est celle de l'org (D72). Une org sans O2 n'a pas de consommation.
 
 - **D1294** (acceptée le 2026-12-15, codée le 2026-12-19) : un événement de flow reste dans PostgreSQL jusqu'à la fin de son traitement. Un curseur par nœud remplace la publication sans retour (§3.12). La table `flow_events` remplace les files `pipeline_events` et `dataset_syncs`. Shan a délégué les trois choix suivants. Un événement se garde 7 jours, ce qui remplace la limite d'une heure de D1082. Un flow arrêté par une personne reçoit les événements manqués à sa reprise. Un nœud qui écrit hors de PNeX peut agir deux fois après un arrêt : sa fiche le dit, sans dédoublonnage.
@@ -644,8 +650,8 @@ pub usage_7d: Option<FlowUsageTotals>,
     - Glissement des nœuds en 200 ms après « Réorganiser ».
     - Trait `signal` sur le fil du dernier message.
     - Pastille de valeur : une broche de `device_write` à valeur déclarée montre « ON », « OFF » ou un nombre suivi de `%` (rapport cyclique). Le `%` est provisoire. La pastille doit montrer l'unité de la broche quand le canevas la connaît.
-10. **Consommation d'un flow** (§3.9, D1100) : livrée, avec son affichage (colonne de `/flows`, pastille de l'éditeur). Les nœuds VRL et Luau, quand ils existent, doivent faire le même appel à `report_call` (exigence 12). Option non codée : un repère « flow gourmand ».
-11. **Langages de fonction VRL et Luau** : à ajouter à `/functions` (Luau = dialecte Lua de Roblox, choix de Shan du 2026-12-05). Chaque langage doit avoir un sandbox borné, comme Starlark (ticks, tas, durée).
+10. **Consommation d'un flow** (§3.9, D1100) : livrée, avec son affichage (colonne de `/flows`, pastille de l'éditeur). Un nœud VRL, s'il existe, doit faire le même appel à `report_call` (exigence 12). Option non codée : un repère « flow gourmand ».
+11. **Langage de fonction VRL** : à ajouter à `/functions` (choix de Shan du 2026-12-05), dans un sandbox borné comme Starlark et Luau.
 12. **Isolation des flows, suite** (D1338, étude : `docs/journal/flow-isolation-2026-12-17.md`) :
     1. Placement par flow : D106 place encore une org entière sur un worker. Le jeton de fencing doit passer de l'org au flow. Une grosse org s'étale alors sur plusieurs workers.
     2. Capacité : un worker doit refuser un flow qu'il ne peut pas porter. `PNEX_FLOW_WORKER_CAPACITY` compte des flows, pas de la mémoire.

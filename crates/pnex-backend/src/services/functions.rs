@@ -52,11 +52,12 @@ impl From<pnex_core::SignatureError> for FunctionWriteError {
     }
 }
 
-/// `"js" | "starlark"` → enum (application VARCHAR, flows.status pattern).
+/// `"js" | "starlark" | "luau"` → enum (application VARCHAR, flows.status pattern).
 pub(crate) fn parse_language(s: &str) -> Option<FunctionLanguage> {
     match s {
         "js" => Some(FunctionLanguage::Js),
         "starlark" => Some(FunctionLanguage::Starlark),
+        "luau" => Some(FunctionLanguage::Luau),
         _ => None,
     }
 }
@@ -498,10 +499,10 @@ pub async fn spawn_function_test(
                 &inputs_decl,
                 &outputs_decl,
             )),
-            FunctionLanguage::Starlark => None,
+            FunctionLanguage::Starlark | FunctionLanguage::Luau => None,
         },
         code: match language {
-            FunctionLanguage::Starlark => Some(code.clone()),
+            FunctionLanguage::Starlark | FunctionLanguage::Luau => Some(code.clone()),
             FunctionLanguage::Js => None,
         },
         inputs: inputs_decl,

@@ -2146,6 +2146,7 @@ fn fn_snapshot_test(lang: FunctionLanguage) -> FunctionSnapshot {
         code: match lang {
             FunctionLanguage::Js => "function handle(inputs, msg) { return inputs.t; }".into(),
             FunctionLanguage::Starlark => "def handle(inputs, msg):".into(),
+            FunctionLanguage::Luau => "function handle(inputs, msg) end".into(),
         },
         inputs: vec![FunctionInput {
             name: "t".into(),
@@ -2242,6 +2243,15 @@ fn projection_starlark_function() {
     assert_eq!(node["outputs"].as_array().map(Vec::len), Some(2));
     assert_eq!(node["pnex_function_id"], 9);
     assert_eq!(node["pnex_function_version"], 2);
+    assert_eq!(node["language"], "starlark");
+
+    // Same node for Luau: its language tells the executor.
+    fns.insert((9, 2), fn_snapshot_test(FunctionLanguage::Luau));
+    let entries = to_red_flows_json_with(&fn_graph(), &meta, &fns);
+    let node = (entries.as_array().unwrap().iter())
+        .find(|e| e["type"] == "pnex-starlark")
+        .expect("function node missing");
+    assert_eq!(node["language"], "luau");
 }
 
 #[test]

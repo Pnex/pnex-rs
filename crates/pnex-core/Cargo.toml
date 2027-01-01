@@ -27,9 +27,9 @@ doc-extract = ["dep:zip", "dep:quick-xml", "dep:lopdf", "dep:calamine", "dep:lzm
 openapi = ["dep:utoipa", "pnex-aggregate/openapi"]
 # Wall clocks in their IANA zone (pipelines.md D939) — backend and pipeline worker.
 tz = ["dep:chrono-tz"]
-# Sandboxed Starlark (functions, a pipeline's `call` step) — flow runtime and
+# Sandboxed Starlark and Luau (functions, a pipeline's `call` step) — flow runtime and
 # pipeline worker; never the wasm front nor the server.
-starlark = ["dep:starlark", "dep:allocative", "dep:anyhow", "dep:libc"]
+starlark = ["dep:starlark", "dep:mlua", "dep:allocative", "dep:anyhow", "dep:libc"]
 
 [dependencies]
 # Declaration of series (live-monitoring.md D1393), wasm-safe.
@@ -53,6 +53,8 @@ reqwest = { version = "0.12", default-features = false, optional = true }
 chrono = { version = "0.4", default-features = false, features = ["serde", "alloc"] }
 chrono-tz = { version = "0.10", optional = true }
 starlark = { version = "0.14.2", optional = true }
+# Luau VM (MIT), built from source: interpreter only, no JIT.
+mlua = { version = "0.12.3", features = ["luau"], optional = true }
 # Asked by the values the notebook API adds to Starlark; the version it links.
 allocative = { version = "0.3", optional = true }
 anyhow = { version = "1", optional = true }

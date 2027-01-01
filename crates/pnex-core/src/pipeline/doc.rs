@@ -1052,7 +1052,7 @@ fn stream_late() -> String {
 pub const STREAM_LATE_MAX_MS: u64 = 3_600_000;
 pub const STREAM_TABLES_MAX: usize = 4;
 
-/// A Starlark function of the org or the pack, the last resort (D940).
+/// A Starlark or Luau function of the org or the pack, the last resort (D940).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Call {

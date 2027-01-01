@@ -452,6 +452,9 @@ fn records_of(files: &[Arc<blob::Batches>]) -> Result<Vec<Map<String, Value>>, F
     Ok(out)
 }
 
+/// A function a `call` step runs: its language and its code.
+pub type Callable = (pnex_core::FunctionLanguage, String);
+
 /// What a run reads besides the network, loaded before it starts.
 #[derive(Debug, Clone, Default)]
 pub struct Inputs {
@@ -461,8 +464,8 @@ pub struct Inputs {
     pub objects: HashMap<String, Vec<String>>,
     /// Same key → value → the axis' title and other columns, by column.
     pub extra: HashMap<String, HashMap<String, Map<String, Value>>>,
-    /// Starlark code of the functions of the document's pack, by name.
-    pub functions: HashMap<String, String>,
+    /// The functions of the document's pack, by name.
+    pub functions: HashMap<String, Callable>,
     /// Extractors the document's `model` steps name, by name (D841).
     pub extractors: HashMap<String, pnex_core::extractor::Extractor>,
     pub now: NaiveDateTime,

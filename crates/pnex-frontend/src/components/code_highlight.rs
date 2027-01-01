@@ -1,5 +1,5 @@
 //! Minimalist syntax highlighting (zero dep) for the functions code
-//! editor: hand-rolled JS/Starlark tokenizer + "overlay" editor — a
+//! editor: hand-rolled tokenizer + "overlay" editor — a
 //! coloured `<pre>` under a textarea with transparent text (classic trick),
 //! scroll synced by transform. Text rendered as text nodes (never
 //! `dangerously_set_inner_html` — the code is user content).
@@ -34,6 +34,11 @@ const KW_STARLARK: &[&str] = &[
     "break", "continue", "lambda",
 ];
 const LIT_STARLARK: &[&str] = &["None", "True", "False"];
+const KW_LUAU: &[&str] = &[
+    "function", "local", "return", "if", "then", "else", "elseif", "end", "for", "while", "do",
+    "repeat", "until", "in", "and", "or", "not", "break", "continue",
+];
+const LIT_LUAU: &[&str] = &["nil", "true", "false"];
 const KW_CPP: &[&str] = &[
     "if",
     "else",
@@ -181,6 +186,7 @@ fn keywords(lang: CodeLang) -> &'static [&'static str] {
     match lang {
         CodeLang::Js => KW_JS,
         CodeLang::Starlark => KW_STARLARK,
+        CodeLang::Luau => KW_LUAU,
         CodeLang::Cpp => KW_CPP,
         CodeLang::Docker => KW_DOCKER,
         CodeLang::Python => KW_PYTHON,
@@ -194,6 +200,7 @@ fn literals(lang: CodeLang) -> &'static [&'static str] {
     match lang {
         CodeLang::Js => LIT_JS,
         CodeLang::Starlark | CodeLang::Python => LIT_STARLARK,
+        CodeLang::Luau => LIT_LUAU,
         CodeLang::Cpp => LIT_CPP,
         CodeLang::Yaml => LIT_YAML,
         CodeLang::Sql => LIT_SQL,
@@ -207,7 +214,7 @@ fn literals(lang: CodeLang) -> &'static [&'static str] {
 fn comment_prefix(lang: CodeLang) -> &'static str {
     match lang {
         CodeLang::Js | CodeLang::Cpp => "//",
-        CodeLang::Sql => "--",
+        CodeLang::Sql | CodeLang::Luau => "--",
         _ => "#",
     }
 }

@@ -886,7 +886,28 @@ async fn an_org_pipeline_calls_a_function_of_the_org() {
         .await;
         assert_eq!(s, 201, "{f}");
         let found = own_functions(&ctx.db, org, &doc).await.unwrap();
-        assert_eq!(found.get("keep_two").map(String::as_str), Some(code));
+        use pnex_core::FunctionLanguage;
+        let starlark = (FunctionLanguage::Starlark, code.to_string());
+        assert_eq!(found.get("keep_two"), Some(&starlark));
+
+        let code = "function handle(rows) return { rows[1] } end";
+        let (s, f) = call(
+            &server,
+            "POST",
+            "/api/v1/functions",
+            &env.alice,
+            org,
+            Some(json!({ "name": "keep_one", "language": "luau", "code": code })),
+        )
+        .await;
+        assert_eq!(s, 201, "{f}");
+        let mut luau_doc = doc.clone();
+        if let Some(pnex_core::pipeline::Step::Call(c)) = luau_doc.steps.get_mut(2) {
+            c.function = "keep_one".into();
+        }
+        let found = own_functions(&ctx.db, org, &luau_doc).await.unwrap();
+        let luau = (FunctionLanguage::Luau, code.to_string());
+        assert_eq!(found.get("keep_one"), Some(&luau));
         assert!(own_functions(&ctx.db, other, &doc).await.unwrap().is_empty());
     })
     .await;

@@ -1,5 +1,5 @@
-//! Custom PNeX Flow node `pnex-starlark` — sandboxed Starlark executor for
-//! the functions of the "Functions" registry (`starlark` language).
+//! Custom PNeX Flow node `pnex-starlark` — sandboxed executor for the
+//! functions of the "Functions" registry in Starlark or Luau (`language`).
 //!
 //! Role in the architecture:
 //! - `executor.rs` = execution lib **shared** by the flow node and by
@@ -35,14 +35,21 @@ use pnex_flow_macro::*;
 /// linking keeps this crate's `inventory` submissions.
 pub fn registered() {}
 
+fn starlark() -> pnex_core::FunctionLanguage {
+    pnex_core::FunctionLanguage::Starlark
+}
+
 fn default_timeout_ms() -> u64 {
     1000
 }
 
 #[derive(Debug, Deserialize)]
 pub(crate) struct StarlarkNodeConfig {
-    /// Starlark code inlined by the projection (pinned version).
+    /// Code inlined by the projection (pinned version).
     code: String,
+    /// Absent from the artifacts written before Luau.
+    #[serde(default = "starlark")]
+    language: pnex_core::FunctionLanguage,
     /// Declared interface of the pinned version (D497), stamped by the
     /// projection: the code is never read for ports.
     #[serde(default)]
@@ -78,7 +85,7 @@ impl StarlarkNode {
         // Compiles + evaluates the module (defs only) and requires `handle`:
         // error = rejection at BUILD → `--check` pre-flight fails (400
         // engine_load) — the editor sees the real engine error at deploy.
-        pnex_core::starlark_isolated::compile_check(&cfg.code)
+        pnex_core::starlark_isolated::compile_check(cfg.language, &cfg.code)
             .map_err(|e| PnexFlowError::BadFlowsJson(format!("pnex-starlark : {e}")))?;
 
         Ok(Box::new(StarlarkNode {
@@ -102,7 +109,7 @@ impl StarlarkNode {
         // 2) Sandboxed execution outside the async loop (spawn_blocking) and
         //    cancellable (flow stop). The execution runtime is rebuilt
         //    per message (vendor function node pattern: fresh context).
-        let code = self.config.code.clone();
+        let (language, code) = (self.config.language, self.config.code.clone());
         let incoming_exec = incoming.clone();
         let timeout_ms = self.config.timeout_ms;
         let settings = self.config.settings.clone();
@@ -112,6 +119,7 @@ impl StarlarkNode {
         };
         let exec = tokio::task::spawn_blocking(move || {
             pnex_core::starlark_isolated::execute_measured(
+                language,
                 &code,
                 &sig,
                 &incoming_exec,

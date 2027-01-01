@@ -1,5 +1,5 @@
 //! "Functions" registry ("Automation" group) — versioned user functions
-//! (js | starlark), live test. List + editor as sub-view
+//! (js | starlark | luau), live test. List + editor as sub-view
 //! (signal `selected` mirrored in `?id=` — `flows.rs` pattern); org scoping comes from the
 //! client (`X-Org-Id`), writing is reserved to owner/admin (the server
 //! enforces, the UI hides).
@@ -287,6 +287,7 @@ fn language_badge(language: FunctionLanguage) -> &'static str {
     match language {
         FunctionLanguage::Js => "bg-amber-100 text-amber-800",
         FunctionLanguage::Starlark => "bg-sky-100 text-sky-800",
+        FunctionLanguage::Luau => "bg-indigo-100 text-indigo-800",
     }
 }
 
@@ -294,6 +295,7 @@ fn language_label(language: FunctionLanguage) -> String {
     match language {
         FunctionLanguage::Js => t!("functions-lang-js").to_string(),
         FunctionLanguage::Starlark => t!("functions-lang-starlark").to_string(),
+        FunctionLanguage::Luau => t!("functions-lang-luau").to_string(),
     }
 }
 

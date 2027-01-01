@@ -259,12 +259,12 @@ pub const NODE_DOCS: &[NodeDoc] = &[
     },
     NodeDoc {
         kind: "pnex_function",
-        summary: "Runs a versioned user function (JavaScript or Starlark) from the Functions page.",
+        summary: "Runs a versioned user function (JavaScript, Starlark or Luau) from the Functions page.",
         config: &[
             ("function_id", "functions id (0 = not selected → fn_not_selected)"),
             ("function_name", "display name"),
             ("version_number", "pinned version"),
-            ("language", "\"js\" | \"starlark\""),
+            ("language", "\"js\" | \"starlark\" | \"luau\""),
             ("inputs", "snapshot of the declared inputs (input rows)"),
             ("outputs", "snapshot of the declared outputs (output ports)"),
         ],

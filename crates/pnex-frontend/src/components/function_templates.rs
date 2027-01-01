@@ -44,7 +44,7 @@ impl TemplateKind {
     }
 }
 
-/// Declared interface of a template (same for both languages, D497).
+/// Declared interface of a template (same for every language, D497).
 pub fn template_signature(kind: TemplateKind) -> FunctionSignature {
     let input = |name: &str, default: Option<f64>, desc: &str| FunctionInput {
         name: name.into(),
@@ -136,6 +136,25 @@ pub fn template_code(kind: TemplateKind, lang: FunctionLanguage) -> String {
     data = json.decode(msg["payload"])
     return {"temperature": data.get("t"), "humidity": data.get("h")}"#
             .to_string(),
+        (TemplateKind::Empty, FunctionLanguage::Luau) => r#"function handle(inputs, msg)
+  local result = inputs.value * 2
+  return { result = result }
+end"#
+            .to_string(),
+        (TemplateKind::ThresholdAlarm, FunctionLanguage::Luau) => r#"function handle(inputs, msg)
+  return { alarm = inputs.value > inputs.threshold }
+end"#
+            .to_string(),
+        (TemplateKind::UnitConvert, FunctionLanguage::Luau) => r#"function handle(inputs, msg)
+  local value = inputs.raw * inputs.factor + inputs.offset
+  return { value = value }
+end"#
+            .to_string(),
+        (TemplateKind::PayloadParser, FunctionLanguage::Luau) => r#"function handle(inputs, msg)
+  local data = json.decode(msg.payload)
+  return { temperature = data.t, humidity = data.h }
+end"#
+            .to_string(),
     }
 }
 
@@ -148,7 +167,11 @@ mod tests {
     #[test]
     fn every_template_declares_its_ports() {
         for kind in TemplateKind::all() {
-            for lang in [FunctionLanguage::Js, FunctionLanguage::Starlark] {
+            for lang in [
+                FunctionLanguage::Js,
+                FunctionLanguage::Starlark,
+                FunctionLanguage::Luau,
+            ] {
                 let code = template_code(kind, lang);
                 let sig = template_signature(kind);
                 assert!(sig.validate().is_ok(), "{kind:?}");

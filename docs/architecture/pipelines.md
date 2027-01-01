@@ -144,7 +144,7 @@ Un import peut désigner un pipeline (`mapping.pipeline: <pack>/<clé>`). Le run
 
 **Lecteurs de format (D939)** : `csv`, `json`, `xml`, `html`, `ical`, `lines`, `binary`, `xlsx`, `parquet`, `git`, `code`. Le lecteur `parquet` décode seulement les colonnes demandées, par leur nom. Il lit 1 milliard de lignes au plus et garde 4 Go de valeurs au plus. Une colonne déclare son type, son format de date, son fuseau et son échelle. Le fuseau est un nom IANA, heure d'été comprise. Les conversions de fuseau se font dans le pipeline seulement : à la lecture (`timezone`) ou en SQL (`local_to_utc`, `utc_to_local`, `pnex-pipeline-worker/src/tz.rs`). Une heure vécue deux fois est lue comme la première. Ajouter un format change le moteur. Ajouter une source ne le change jamais.
 
-**Starlark (D940)** : `call` passe des lignes à une fonction de la section `pipeline_functions:` du pack. Elle tourne dans un processus enfant du worker, sous une limite mémoire (`flow-engine.md` §3.10), 5 min et 200 000 lignes au plus, sans réseau, secret ni fichier. La validation signale chaque `call`. Un `call` qui revient deux fois pour le même format doit devenir un lecteur.
+**Starlark ou Luau (D940, D1630)** : `call` passe des lignes à une fonction de la section `pipeline_functions:` du pack. Elle tourne dans un processus enfant du worker, sous une limite mémoire (`flow-engine.md` §3.10), 5 min et 200 000 lignes au plus, sans réseau, secret ni fichier. La validation signale chaque `call`. Un `call` qui revient deux fois pour le même format doit devenir un lecteur.
 
 **Extraction par modèle** : l'étape `model` demande au fournisseur d'IA de l'org les champs d'un extracteur du pack. Elle garde seulement une valeur dont la citation est dans le texte. Elle lit 50 documents par org et par jour au plus (`markets-research.md` D841, D845).
 
@@ -598,7 +598,7 @@ Mesures : `docs/journal/streaming-sql-bench-2026-12-30.md`.
 4. Un secret ne doit jamais apparaître dans un document, une table de travail, un journal, une sonde, une réponse ni une erreur (R4, R16). Un document d'org nomme un connecteur, jamais une clé du coffre. Un connecteur déplacé (hôte ou port) doit redemander son mot de passe.
 5. Chaque adresse appelée doit passer l'egress (R8). Une redirection ne doit jamais sortir des hôtes déclarés. Un proxy (`fetch.proxy`) refusé par l'egress fait échouer l'appel, sans repli direct.
 6. Une entrée hostile doit rester bornée : octets, entrées d'archive (10 000), taille décompressée, profondeur XML et JSON (128), `for_each`, `binary` et `lzma`.
-7. Starlark doit tourner dans un processus enfant du worker, sans réseau ni environnement (R5, R6).
+7. Starlark et Luau doivent tourner dans un processus enfant du worker, sans réseau ni environnement (R5, R6).
 8. Une page lue ne doit jamais être rendue sur l'origine de l'application. La sonde rend du texte (R11–R13).
 9. `browse` doit suivre D254–D258 et D789 : pas de connexion, pas de formulaire hors champ de recherche. Un `fetch` en `POST` de formulaire ne renvoie que les champs lus sur la page du même hôte.
 10. Une table doit se protéger en entier, par permission d'org, tant qu'OP3 (droits par ligne) n'est pas livré. Une synchro vers un type à colonnes sensibles (D442) exige le même niveau d'accès sur la table.
@@ -735,7 +735,7 @@ Une table de travail vit le temps du run, en mémoire ou dans un fichier tempora
 ### D939 — Des lecteurs de format, jamais de fournisseur
 `csv`, `json`, `xml`, `html`, `ical`, `lines`, `binary`, `xlsx`, `parquet`, `git`, `code`. Fuseau IANA, conversions dans le pipeline seulement.
 
-### D940 — Starlark en dernier recours
+### D940 — Starlark ou Luau en dernier recours
 `call` dans le worker, sans réseau ni secret. Un `call` répété devient un lecteur.
 
 ### D941 — Cibles d'écriture
@@ -1041,7 +1041,7 @@ Le reste à faire des connecteurs, du grand volume et de l'observation est au §
 **Écarts connus du moteur :**
 
 - Un événement archivé par un membre peut être recréé au run suivant : clé d'unicité sur les archivés, générique.
-- Les lignes passent au bac à sable Starlark en JSON : une table large de 200 000 lignes peut dépasser 64 Mo.
+- Les lignes passent au bac à sable Starlark ou Luau en JSON : une table large de 200 000 lignes peut dépasser 64 Mo.
 - Pas de fonctions JSON ni de tableaux dans la liste blanche du worker.
 - Marchés de prédiction : formes des réponses non vérifiées en réel (hôtes bloqués depuis la France).
 - LinkedIn : lecture du titre par heuristique, relations plafonnées à 1 000 personnes, état « je suis en relation » (D977) non posé par la collecte.

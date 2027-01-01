@@ -47,11 +47,11 @@ pub trait SqlRunner {
         tables: &BTreeMap<String, String>,
     ) -> Result<Vec<Arc<Batches>>, Failure>;
 
-    /// A `call`: Starlark `code` over the rows of `input` (none: an empty
+    /// A `call`: the code of `function` over the rows of `input` (none: an empty
     /// list), with the pack settings it may read.
     async fn call(
         &self,
-        code: &str,
+        function: &super::Callable,
         settings: &Map<String, Value>,
         input: Vec<Arc<Batches>>,
     ) -> Result<Vec<Arc<Batches>>, Failure>;
@@ -227,7 +227,7 @@ impl<'a> WorkerSql<'a> {
 impl SqlRunner for WorkerSql<'_> {
     async fn call(
         &self,
-        code: &str,
+        (language, code): &super::Callable,
         settings: &Map<String, Value>,
         input: Vec<Arc<Batches>>,
     ) -> Result<Vec<Arc<Batches>>, Failure> {
@@ -235,7 +235,11 @@ impl SqlRunner for WorkerSql<'_> {
             true => Vec::new(),
             false => vec![("input".to_string(), input)],
         };
-        self.query("call", code, settings, staged, &BTreeMap::new())
+        let kind = match language {
+            pnex_core::FunctionLanguage::Luau => "call_luau",
+            _ => "call",
+        };
+        self.query(kind, code, settings, staged, &BTreeMap::new())
             .await
     }
 

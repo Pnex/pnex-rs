@@ -185,8 +185,9 @@ async fn find_function(deps: &ToolDeps<'_>, id: i64) -> Result<functions::Model,
 
 fn language_arg(args: &Value) -> Result<pnex_core::FunctionLanguage, ToolError> {
     let raw = str_arg(args, "language")?;
-    crate::services::functions::parse_language(&raw)
-        .ok_or_else(|| format!("language must be \"js\" or \"starlark\", got {raw}").into())
+    crate::services::functions::parse_language(&raw).ok_or_else(|| {
+        format!("language must be \"js\", \"starlark\" or \"luau\", got {raw}").into()
+    })
 }
 
 fn function_error(e: crate::services::functions::FunctionWriteError) -> ToolError {
@@ -761,8 +762,8 @@ pub(super) fn tools() -> Vec<ToolDef> {
         ToolDef {
             spec: ToolSpec {
                 name: "validate_function",
-                description: "Compile-only check of JS or Starlark code (no execution): diagnostics with line/column.",
-                input_schema: serde_json::from_str(r#"{"type":"object","properties":{"language":{"type":"string","enum":["js","starlark"]},"code":{"type":"string"}},"required":["language","code"]}"#).expect("static schema"),
+                description: "Compile-only check of JS, Starlark or Luau code (no execution): diagnostics with line/column.",
+                input_schema: serde_json::from_str(r#"{"type":"object","properties":{"language":{"type":"string","enum":["js","starlark","luau"]},"code":{"type":"string"}},"required":["language","code"]}"#).expect("static schema"),
             },
             summary: |v| {
             if v["ok"].as_bool().unwrap_or(false) {
@@ -805,8 +806,8 @@ pub(super) fn tools() -> Vec<ToolDef> {
         ToolDef {
             spec: ToolSpec {
                 name: "create_function",
-                description: "Creates a JS or Starlark function (version 1). Its ports are declared in `inputs`/`outputs`, never in the code; without outputs the node has one output and the returned value is the message. Check the code with validate_function first.",
-                input_schema: serde_json::from_str(r#"{"type":"object","properties":{"name":{"type":"string"},"language":{"type":"string","enum":["js","starlark"]},"code":{"type":"string"},"description":{"type":"string"},"inputs":{"type":"array","description":"Declared inputs: one input anchor each","items":{"type":"object","properties":{"name":{"type":"string","description":"snake_case"},"ty":{"type":"string","enum":["number","string","bool","any"]},"default":{},"desc":{"type":"string"}},"required":["name","ty"]}},"outputs":{"type":"array","description":"Declared outputs: one port each, the returned dict is routed by key. Omit for message mode (one output, the returned value is the message)","items":{"type":"object","properties":{"name":{"type":"string","description":"snake_case"},"ty":{"type":"string","enum":["number","string","bool","any"]},"desc":{"type":"string"}},"required":["name","ty"]}}},"required":["name","language","code"]}"#).expect("static schema"),
+                description: "Creates a JS, Starlark or Luau function (version 1). Its ports are declared in `inputs`/`outputs`, never in the code; without outputs the node has one output and the returned value is the message. Check the code with validate_function first.",
+                input_schema: serde_json::from_str(r#"{"type":"object","properties":{"name":{"type":"string"},"language":{"type":"string","enum":["js","starlark","luau"]},"code":{"type":"string"},"description":{"type":"string"},"inputs":{"type":"array","description":"Declared inputs: one input anchor each","items":{"type":"object","properties":{"name":{"type":"string","description":"snake_case"},"ty":{"type":"string","enum":["number","string","bool","any"]},"default":{},"desc":{"type":"string"}},"required":["name","ty"]}},"outputs":{"type":"array","description":"Declared outputs: one port each, the returned dict is routed by key. Omit for message mode (one output, the returned value is the message)","items":{"type":"object","properties":{"name":{"type":"string","description":"snake_case"},"ty":{"type":"string","enum":["number","string","bool","any"]},"desc":{"type":"string"}},"required":["name","ty"]}}},"required":["name","language","code"]}"#).expect("static schema"),
             },
             summary: |v| {
             let (nm, ver) = (shown(&v["name"]), shown(&v["version"]));

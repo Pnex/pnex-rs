@@ -2,8 +2,8 @@
 //! in the code but not declared in the function's signature (D497: the
 //! ports live outside the code; this only warns). Best-effort
 //! single pass over a **masked** copy of the code (string contents and
-//! comments blanked to spaces, same offsets as the source), supports both
-//! function languages.
+//! comments blanked to spaces, same offsets as the source), supports every
+//! function language.
 
 use pnex_core::{FunctionLanguage, FunctionSignature};
 
@@ -62,7 +62,9 @@ fn mask_strings_comments(code: &str, lang: FunctionLanguage) -> String {
                     out.push(' ');
                 }
             }
-            '#' if lang == FunctionLanguage::Starlark => {
+            c if (c == '#' && lang == FunctionLanguage::Starlark)
+                || (c == '-' && lang == FunctionLanguage::Luau && chars.peek() == Some(&'-')) =>
+            {
                 out.push(' ');
                 while let Some(c2) = chars.peek() {
                     if *c2 == '\n' {
@@ -158,7 +160,12 @@ pub fn analyze_undeclared(
                 // Same rule as the runtime (`map_return`): routing by key
                 // exists only once outputs are declared.
                 if !sig.is_message() {
-                    collect_dict_keys(&mchars, &chars, j, &mut outputs);
+                    let sep = if lang == FunctionLanguage::Luau {
+                        '='
+                    } else {
+                        ':'
+                    };
+                    collect_dict_keys(&mchars, &chars, j, sep, &mut outputs);
                 }
             }
         }
@@ -168,7 +175,7 @@ pub fn analyze_undeclared(
 }
 
 /// Name of the innermost named function enclosing masked position `pos`
-/// (Starlark `def` by indentation, JS `function name(…) { … }` by braces).
+/// (Starlark `def` and Luau `function` by indentation, JS `function name(…) { … }` by braces).
 /// None at top level. Anonymous JS closures are not names: they count as
 /// their enclosing function.
 fn enclosing_fn(mchars: &[char], pos: usize, lang: FunctionLanguage) -> Option<String> {
@@ -179,7 +186,7 @@ fn enclosing_fn(mchars: &[char], pos: usize, lang: FunctionLanguage) -> Option<S
         .collect();
     let ident_after = |s: &str| -> String { s.chars().take_while(|c| is_ident(*c)).collect() };
     match lang {
-        FunctionLanguage::Starlark => {
+        FunctionLanguage::Starlark | FunctionLanguage::Luau => {
             let line_start = text[..pos].rfind('\n').map_or(0, |n| n + 1);
             let indent = |l: &str| l.len() - l.trim_start().len();
             let mut cur = indent(&text[line_start..]);
@@ -187,7 +194,9 @@ fn enclosing_fn(mchars: &[char], pos: usize, lang: FunctionLanguage) -> Option<S
                 if line.trim().is_empty() || indent(line) >= cur {
                     continue;
                 }
-                if let Some(rest) = line.trim_start().strip_prefix("def ") {
+                let head = line.trim_start();
+                let head = head.strip_prefix("local ").unwrap_or(head);
+                if let Some(rest) = (head.strip_prefix("def ")).or(head.strip_prefix("function ")) {
                     return Some(ident_after(rest.trim_start()));
                 }
                 cur = indent(line);
@@ -285,7 +294,13 @@ fn line_of(text: &str, pos: usize) -> u32 {
 
 /// Collects the depth-1 keys of the `{` group starting at `open` (masked
 /// position). Keys are read from the original `chars` (strings are masked).
-fn collect_dict_keys(mchars: &[char], chars: &[char], open: usize, out: &mut Vec<(String, u32)>) {
+fn collect_dict_keys(
+    mchars: &[char],
+    chars: &[char],
+    open: usize,
+    sep: char,
+    out: &mut Vec<(String, u32)>,
+) {
     let mut depth = 0i32;
     let mut i = open;
     while i < mchars.len() {
@@ -297,8 +312,10 @@ fn collect_dict_keys(mchars: &[char], chars: &[char], open: usize, out: &mut Vec
                     return;
                 }
             }
-            ':' if depth == 1 => {
-                // Key = token immediately before the colon (original text).
+            // `==` compares: neither of its signs follows a key.
+            '=' if mchars.get(i + 1) == Some(&'=') => i += 1,
+            c if c == sep && depth == 1 => {
+                // Key = token immediately before the separator (original text).
                 if let Some((name, pos)) = key_before(chars, i) {
                     out.push((name, line_of_masked_pos(mchars, pos)));
                 }
@@ -456,6 +473,14 @@ mod tests {
         let routed = "def handle(inputs, msg):\n    return {\"a\": 1, \"payload\": 2}\n";
         let uses = analyze_undeclared(routed, Lang::Starlark, &ports(&["a"]));
         assert_eq!(names(&uses, PortKind::Output), vec!["payload"]);
+    }
+
+    #[test]
+    fn luau_inputs_and_returned_keys() {
+        let code = "local function helper(x)\n  return { inner = x }\nend\nfunction handle(inputs, msg)\n  -- inputs.ghost\n  local n = #msg.payload\n  return { a = inputs.t == n, b = helper(n) }\nend";
+        let uses = analyze_undeclared(code, Lang::Luau, &ports(&["a"]));
+        assert_eq!(names(&uses, PortKind::Input), vec!["t"]);
+        assert_eq!(names(&uses, PortKind::Output), vec!["b"]);
     }
 
     #[test]

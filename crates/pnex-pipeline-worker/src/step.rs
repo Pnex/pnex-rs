@@ -18,6 +18,7 @@ use object_store::buffered::BufWriter;
 use object_store::path::Path as StorePath;
 use object_store::ObjectStoreExt;
 use pnex_core::err_codes;
+use pnex_core::functions::FunctionLanguage;
 use pnex_pipeline_read as reader;
 use pnex_pipeline_read::erased::{without, Targets};
 use serde::Serialize;
@@ -71,7 +72,7 @@ pub(crate) struct Queued {
     pub tables: Map<String, Value>,
     pub output_key: String,
     pub attempts: i32,
-    /// `sql`, or `call` (the text is Starlark code reading the staged `input`).
+    /// `sql`, or `call` / `call_luau` (the text is the code reading the staged `input`).
     pub kind: String,
     pub settings: Map<String, Value>,
 }
@@ -265,29 +266,29 @@ fn batch_of(rows: &[Map<String, Value>]) -> Result<Option<RecordBatch>, String> 
 /// Runs a call over batches: what the replay tests of the shipped pipelines
 /// run, and the worker below (D945).
 pub fn call_in_memory(
+    lang: FunctionLanguage,
     code: &str,
     settings: &Map<String, Value>,
     input: &[RecordBatch],
 ) -> Result<Vec<RecordBatch>, String> {
-    call_via(
-        pnex_core::starlark_sandbox::call_rows,
-        code,
-        settings,
-        input,
-    )
+    let run = match lang {
+        FunctionLanguage::Luau => pnex_core::luau_sandbox::call_rows,
+        _ => pnex_core::starlark_sandbox::call_rows,
+    };
+    call_via(run, code, settings, input)
 }
-
-type CallRows =
-    fn(&str, &[Value], &Map<String, Value>, u64) -> anyhow::Result<Vec<Map<String, Value>>>;
 
 /// `call_in_memory` with the user code in a child process: what the worker runs.
 fn call_isolated(
+    lang: FunctionLanguage,
     code: &str,
     settings: &Map<String, Value>,
     input: &[RecordBatch],
 ) -> Result<Vec<RecordBatch>, String> {
     call_via(
-        pnex_core::starlark_isolated::call_rows,
+        |code, rows, settings, ms| {
+            pnex_core::starlark_isolated::call_rows(lang, code, rows, settings, ms)
+        },
         code,
         settings,
         input,
@@ -295,7 +296,7 @@ fn call_isolated(
 }
 
 fn call_via(
-    run: CallRows,
+    run: impl Fn(&str, &[Value], &Map<String, Value>, u64) -> anyhow::Result<Vec<Map<String, Value>>>,
     code: &str,
     settings: &Map<String, Value>,
     input: &[RecordBatch],
@@ -414,7 +415,7 @@ impl Worker {
     pub(crate) async fn run_step(&self, q: Queued) -> Result<(), sqlx::Error> {
         self.empty_spill_dir();
         let limit = match q.kind.as_str() {
-            "sql" | "call" => self.config.transform_timeout,
+            "sql" | "call" | "call_luau" => self.config.transform_timeout,
             _ => MOVE_TIMEOUT,
         };
         let beat = async {
@@ -486,13 +487,18 @@ impl Worker {
                 .await
                 .map_err(Failure::storage)?;
         }
+        let lang = match q.kind.as_str() {
+            "call_luau" => FunctionLanguage::Luau,
+            _ => FunctionLanguage::Starlark,
+        };
         let (code, settings) = (q.sql.clone(), q.settings.clone());
-        let out = tokio::task::spawn_blocking(move || call_isolated(&code, &settings, &input))
-            .await
-            .map_err(Failure::storage)?
-            .map_err(|reason| {
-                Failure::new(err_codes::PIPELINE_SQL_INVALID, json!({ "reason": reason }))
-            })?;
+        let out =
+            tokio::task::spawn_blocking(move || call_isolated(lang, &code, &settings, &input))
+                .await
+                .map_err(Failure::storage)?
+                .map_err(|reason| {
+                    Failure::new(err_codes::PIPELINE_SQL_INVALID, json!({ "reason": reason }))
+                })?;
         let Some(first) = out.first() else {
             return Ok(Written {
                 rows: 0,
@@ -523,7 +529,7 @@ impl Worker {
     async fn step_rows(&self, q: &Queued) -> Result<Written, Failure> {
         match q.kind.as_str() {
             "compact" | "write" => self.table_file(q).await,
-            "call" => self.call_rows(q).await,
+            "call" | "call_luau" => self.call_rows(q).await,
             "read" => self.read_rows(q).await,
             "extract" => self.extract_rows(q).await,
             "unpack" => self.unpack_entries(q).await,

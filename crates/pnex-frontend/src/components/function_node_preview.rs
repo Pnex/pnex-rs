@@ -20,6 +20,7 @@ pub fn FunctionNodePreview(
     let lang_label = match language {
         FunctionLanguage::Js => t!("functions-lang-js"),
         FunctionLanguage::Starlark => t!("functions-lang-starlark"),
+        FunctionLanguage::Luau => t!("functions-lang-luau"),
     };
     rsx! {
         section { class: "rounded-xl border border-gray-200 bg-white p-4",

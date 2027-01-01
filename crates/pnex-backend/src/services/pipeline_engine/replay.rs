@@ -330,7 +330,7 @@ pub async fn case(
     index: usize,
     case: &TestCase,
     replay: &Replay,
-    functions: HashMap<String, String>,
+    functions: HashMap<String, super::Callable>,
     extractors: HashMap<String, pnex_core::extractor::Extractor>,
     sql: &impl SqlRunner,
 ) -> Vec<Problem> {

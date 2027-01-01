@@ -725,8 +725,9 @@ pub fn to_red_flows_json_with(
                             "pnex_function_id": config.function_id,
                             "pnex_function_version": config.version_number,
                         }),
-                        FunctionLanguage::Starlark => serde_json::json!({
+                        FunctionLanguage::Starlark | FunctionLanguage::Luau => serde_json::json!({
                             "type": "pnex-starlark",
+                            "language": s.language,
                             "code": s.code,
                             "inputs": s.inputs,
                             "outputs": s.outputs,

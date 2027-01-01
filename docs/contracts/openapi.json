@@ -14579,10 +14579,11 @@
         "type": "object"
       },
       "FunctionLanguage": {
-        "description": "Language of a registry function: `\"js\"` or `\"starlark\"` (stored as\ntext).",
+        "description": "Language of a registry function: `\"js\"`, `\"starlark\"` or `\"luau\"` (stored\nas text).",
         "enum": [
           "js",
-          "starlark"
+          "starlark",
+          "luau"
         ],
         "type": "string"
       },

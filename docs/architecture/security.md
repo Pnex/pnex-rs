@@ -45,7 +45,7 @@ flowchart LR
 | Attaquant | Ce qu'il a | Ce qu'il ne doit jamais obtenir |
 |---|---|---|
 | **Visiteur anonyme** | Accès réseau à nginx (80/443), liens `/share/<token>` | Toute donnée hors tour publié partagé ; toute exécution de script sur l'origine de l'app |
-| **Utilisateur inscrit quelconque** | Un compte Rauthy, donc **une org personnelle dont il est owner**. Il crée flows, fonctions JS/Starlark, médias, tours, canaux de notification | Données, devices, secrets, télémétrie d'**une autre org** ; secrets plateforme (env du serveur et du runtime, DB, clés du coffre) ; session d'un autre utilisateur |
+| **Utilisateur inscrit quelconque** | Un compte Rauthy, donc **une org personnelle dont il est owner**. Il crée flows, fonctions JS/Starlark/Luau, médias, tours, canaux de notification | Données, devices, secrets, télémétrie d'**une autre org** ; secrets plateforme (env du serveur et du runtime, DB, clés du coffre) ; session d'un autre utilisateur |
 | **Viewer d'une org** | Lecture de l'org | Toute écriture, tout déclenchement d'action (OTA, actionneur), tout identifiant de device |
 | **Member d'une org** | Écriture (flows, médias, devices) | Valeurs des secrets du coffre (D117), administration de l'org |
 | **Device ou agent edge compromis** | Son certificat, son jeton, sa clé partagée | Agir au nom d'un autre device ou d'une autre org |
@@ -89,7 +89,7 @@ flowchart LR
 ### Code utilisateur (flows, fonctions, firmware)
 
 - **R5 — Le registre de nœuds est une liste blanche explicite.** Le runtime enregistre seulement les nœuds PNeX et les builtins sans effet hôte. Jamais `exec`, `file`, `file in`, `watch`, tcp/udp, ni un builtin non revu. Le `validate` du graphe rejette tout type hors liste, au save et au deploy.
-- **R6 — Le code utilisateur ne voit aucun secret plateforme.** Le code JS/Starlark ne voit ni l'environnement du process (`env.get`), ni les fichiers, ni les jetons de service. Les identifiants des nœuds natifs passent par un canal Rust hors du sandbox.
+- **R6 — Le code utilisateur ne voit aucun secret plateforme.** Le code JS/Starlark/Luau ne voit ni l'environnement du process (`env.get`), ni les fichiers, ni les jetons de service. Les identifiants des nœuds natifs passent par un canal Rust hors du sandbox.
 - **R7 — Les routes `/internal/*` sont privées et scopées.** Le jeton de service est comparé en temps constant (`auth::service_token::matches`, échec fermé si vide). nginx ne les route pas. Le backend re-vérifie l'`org_id` fourni contre ce que le déploiement autorise. En mode cluster, un en-tête de fencing absent ferme l'accès.
 - **R8 — Les requêtes sortantes vers un hôte choisi par l'utilisateur passent la garde d'egress** (requêtes nommées, webhooks, fournisseurs LLM, pipelines). La garde refuse loopback, link-local (169.254/16, fe80::/10), métadonnées cloud et noms de services internes. Elle re-vérifie chaque redirection.
 - **R9 — Un secret du coffre est lié à sa destination.** Seuls les titulaires de `secrets:write` câblent un secret : le choisir, le changer de champ, ou changer l'origine (schéma, hôte, port ; mode TLS en SMTP) de son consommateur. Un member et l'assistant peuvent seulement garder un triplet (champ, secret, destination) que le même consommateur porte déjà. Tout le reste reçoit `secret-destination-locked` (403), y compris un flow dupliqué ou importé et un test-draft différent du canal enregistré. Garde : `services/secrets/binding.rs`.
@@ -827,7 +827,7 @@ sequenceDiagram
 - `flows.json` et `ApplyOrg` portent seulement des `secret_id` (D115).
 - Le nœud résout au premier envoi, pas à la construction. Le deploy applique le fragment avant de marquer le flow déployé en base. Le nœud réessaie brièvement un 404.
 - Un canal désactivé coupe ses envois au premier envoi suivant, sans redeploy.
-- La clé maîtresse ne va jamais au runtime. Les nœuds fonction (JS, Starlark) n'ont pas accès aux secrets.
+- La clé maîtresse ne va jamais au runtime. Les nœuds fonction (JS, Starlark, Luau) n'ont pas accès aux secrets.
 - Changer une valeur ne déclenche rien en cascade (D118). Un flow prend la valeur au prochain deploy. Un firmware garde l'ancienne valeur jusqu'à son reflash, device par device. L'UI le signale à la sauvegarde.
 
 ### 9.4 Droits

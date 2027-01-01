@@ -27,6 +27,8 @@ pub mod extractor;
 pub mod flow_api;
 /// The envelope of every declarative document (api.md §7).
 pub mod kits;
+#[cfg(feature = "starlark")]
+pub mod luau_sandbox;
 pub mod manifest;
 /// Large public files into tables: AIS, ADS-B, DVF (markets-research.md MK22–MK24).
 pub mod market_study;

@@ -284,6 +284,7 @@ mod m20261229_000299_kit_taps;
 mod m20261229_000300_agent_run_actions;
 mod m20261230_000301_pipeline_streams;
 mod m20261231_000302_stations;
+mod m20270101_000303_pipeline_luau_call;
 
 pub struct Migrator;
 
@@ -564,6 +565,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261229_000300_agent_run_actions::Migration),
             Box::new(m20261230_000301_pipeline_streams::Migration),
             Box::new(m20261231_000302_stations::Migration),
+            Box::new(m20270101_000303_pipeline_luau_call::Migration),
         ]
     }
 }

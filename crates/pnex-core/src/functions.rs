@@ -8,8 +8,8 @@
 //! The interface (`FunctionSignature`) is structured data of the version,
 //! never text in the code (D497).
 //!
-//! Common JS/Starlark execution contract: user code defines
-//! `handle` — JS `function handle(inputs, msg)`, Starlark
+//! Common execution contract: user code defines
+//! `handle` — JS and Luau `function handle(inputs, msg)`, Starlark
 //! `def handle(inputs, msg):` — `inputs` = object built from the
 //! declared inputs (wire routing: `msg.topic` naming an input →
 //! incoming payload; otherwise implicit read of `payload.<name>`), `msg` =
@@ -26,15 +26,15 @@
 //!
 //! Decisions (2026-09-15): JS + Starlark, no Python (sandbox); JS
 //! reuses the vendor QuickJS `function` node (generated wrapper), Starlark
-//! = custom `pnex-starlark` node; isolating "weird" functions
+//! and Luau = custom `pnex-starlark` node; isolating "weird" functions
 //! is an infra topic (1 tenant = 1 process), not in-process.
 
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-/// Language of a registry function: `"js"` or `"starlark"` (stored as
-/// text).
+/// Language of a registry function: `"js"`, `"starlark"` or `"luau"` (stored
+/// as text).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "openapi", derive(utoipa::ToSchema))]
 #[serde(rename_all = "lowercase")]
@@ -42,6 +42,7 @@ pub enum FunctionLanguage {
     #[default]
     Js,
     Starlark,
+    Luau,
 }
 
 impl FunctionLanguage {
@@ -57,6 +58,7 @@ impl std::fmt::Display for FunctionLanguage {
         match self {
             FunctionLanguage::Js => write!(f, "js"),
             FunctionLanguage::Starlark => write!(f, "starlark"),
+            FunctionLanguage::Luau => write!(f, "luau"),
         }
     }
 }
@@ -122,8 +124,8 @@ impl std::fmt::Display for SignatureError {
 
 impl std::error::Error for SignatureError {}
 
-/// Port name matching `[a-z_][a-z0-9_]*` (valid identifiers in both
-/// target languages).
+/// Port name matching `[a-z_][a-z0-9_]*` (valid identifiers in every
+/// language).
 pub fn is_valid_port_name(s: &str) -> bool {
     let mut chars = s.chars();
     match chars.next() {

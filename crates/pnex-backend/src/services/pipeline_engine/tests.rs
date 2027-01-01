@@ -22,11 +22,11 @@ struct InProcess;
 impl SqlRunner for InProcess {
     async fn call(
         &self,
-        code: &str,
+        (language, code): &super::Callable,
         settings: &serde_json::Map<String, serde_json::Value>,
         input: Vec<Arc<Batches>>,
     ) -> Result<Vec<Arc<Batches>>, Failure> {
-        pnex_pipeline_worker::step::call_in_memory(code, settings, &batches_of(&input)?)
+        pnex_pipeline_worker::step::call_in_memory(*language, code, settings, &batches_of(&input)?)
             .map(table)
             .map_err(|e| fail("sql_failed", json!({ "reason": e })))
     }

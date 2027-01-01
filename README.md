@@ -167,7 +167,7 @@ flowchart LR
   enforced by one extractor before the handler runs. The rules (R1–R23) and the findings
   register are in
   [`docs/architecture/security.md`](docs/architecture/security.md).
-- **User code is untrusted.** Flows, JavaScript and Starlark functions run in a sandbox with an
+- **User code is untrusted.** Flows, JavaScript, Starlark and Luau functions run in a sandbox with an
   allowlisted node registry and no environment access. Outbound HTTP goes through one egress
   guard (allowlist, no loopback or private ranges unless configured).
 - **Heavy work never runs in a flow.** A flow carries references and events, not bytes:

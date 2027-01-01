@@ -1,5 +1,5 @@
 //! API client of the "Functions" registry ("Automation" group) — versioned
-//! user functions (js | starlark), live test. Types
+//! user functions (js | starlark | luau), live test. Types
 //! `pnex_core::functions` (shared source of truth, wasm32); `save_version`
 //! carries optimistic concurrency (`expected_version_number`, 409 if stale).
 

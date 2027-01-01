@@ -1,4 +1,4 @@
-//! User Starlark run in child processes (audit 2026-12-05 finding 2, D1101).
+//! User Starlark and Luau run in child processes (audit 2026-12-05 finding 2, D1101).
 //!
 //! The Starlark heap limit is only checked between steps, so one builtin
 //! (`join`, `replace`, `%`, `str`, `json.encode`…) can ask for any size at
@@ -21,8 +21,10 @@ use std::sync::{Condvar, Mutex, OnceLock};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
+use crate::luau_sandbox as luau;
 use crate::notebook::starlark_api::{self, CellCode, CellEval};
 use crate::starlark_sandbox::{self as sandbox, ExecOutcome};
+use crate::FunctionLanguage;
 
 /// Set on a child process: its `main` serves requests instead of starting.
 const CHILD_ENV: &str = "PNEX_STARLARK_CHILD";
@@ -37,9 +39,11 @@ static SERVES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::ne
 #[serde(tag = "op", rename_all = "snake_case")]
 enum Request {
     Check {
+        lang: FunctionLanguage,
         code: String,
     },
     Execute {
+        lang: FunctionLanguage,
         code: String,
         sig: crate::FunctionSignature,
         msg: Value,
@@ -47,6 +51,7 @@ enum Request {
         settings: Map<String, Value>,
     },
     CallRows {
+        lang: FunctionLanguage,
         code: String,
         rows: Vec<Value>,
         settings: Map<String, Value>,
@@ -56,6 +61,17 @@ enum Request {
         cells: Vec<CellCode>,
         timeout_ms: u64,
     },
+}
+
+impl Request {
+    fn lang(&self) -> FunctionLanguage {
+        match self {
+            Request::Check { lang, .. }
+            | Request::Execute { lang, .. }
+            | Request::CallRows { lang, .. } => *lang,
+            Request::Cells { .. } => FunctionLanguage::Starlark,
+        }
+    }
 }
 
 /// `Ok` carries the JSON result of the request, `Err` the script error.
@@ -91,27 +107,39 @@ fn thread_cpu_ns() -> u64 {
 }
 
 /// Same contract as [`sandbox::compile_check`], in a child process.
-pub fn compile_check(code: &str) -> Result<(), String> {
+pub fn compile_check(lang: FunctionLanguage, code: &str) -> Result<(), String> {
     call(&Request::Check {
+        lang,
         code: code.to_owned(),
     })
     .map(|_| ())
 }
 
+/// [`compile_check`] as what the editor shows: the message and its line.
+pub fn check(lang: FunctionLanguage, code: &str) -> Vec<crate::FunctionDiagnostic> {
+    let Err(message) = compile_check(lang, code) else {
+        return Vec::new();
+    };
+    let (line, col) = sandbox::extract_pos(&message);
+    vec![crate::FunctionDiagnostic { line, col, message }]
+}
+
 /// Same contract as [`sandbox::execute_with`], in a child process.
 pub fn execute_with(
+    lang: FunctionLanguage,
     code: &str,
     sig: &crate::FunctionSignature,
     msg: &Value,
     timeout_ms: u64,
     settings: &Map<String, Value>,
 ) -> anyhow::Result<ExecOutcome> {
-    execute_measured(code, sig, msg, timeout_ms, settings).0
+    execute_measured(lang, code, sig, msg, timeout_ms, settings).0
 }
 
 /// [`execute_with`], plus the CPU nanoseconds the child spent on the call,
 /// failed calls included (0 when the child died).
 pub fn execute_measured(
+    lang: FunctionLanguage,
     code: &str,
     sig: &crate::FunctionSignature,
     msg: &Value,
@@ -119,6 +147,7 @@ pub fn execute_measured(
     settings: &Map<String, Value>,
 ) -> (anyhow::Result<ExecOutcome>, u64) {
     let req = Request::Execute {
+        lang,
         code: code.to_owned(),
         sig: sig.clone(),
         msg: msg.clone(),
@@ -131,7 +160,9 @@ pub fn execute_measured(
         .map(|out| ExecOutcome {
             return_json: out.get("return_json").cloned().filter(|v| !v.is_null()),
             outputs: sig.outputs.clone(),
-            logs: Vec::new(),
+            logs: (out.get("logs").cloned())
+                .and_then(|l| serde_json::from_value(l).ok())
+                .unwrap_or_default(),
             duration_ms: out.get("duration_ms").and_then(Value::as_u64).unwrap_or(0),
             heap_bytes: out.get("heap_bytes").and_then(Value::as_u64).unwrap_or(0),
         });
@@ -140,12 +171,14 @@ pub fn execute_measured(
 
 /// Same contract as [`sandbox::call_rows`], in a child process.
 pub fn call_rows(
+    lang: FunctionLanguage,
     code: &str,
     rows: &[Value],
     settings: &Map<String, Value>,
     timeout_ms: u64,
 ) -> anyhow::Result<Vec<Map<String, Value>>> {
     let req = Request::CallRows {
+        lang,
         code: code.to_owned(),
         rows: rows.to_vec(),
         settings: settings.clone(),
@@ -198,32 +231,66 @@ pub fn serve_if_child() {
     std::process::exit(0);
 }
 
+/// The last stop of a Luau call: one library function of its VM may not look at
+/// the clock. The signal ends this child, 5 s after the time of the call.
+fn set_alarm(lang: FunctionLanguage, timeout_ms: Option<u64>) {
+    #[cfg(unix)]
+    if lang == FunctionLanguage::Luau {
+        let secs = timeout_ms.map_or(0, |ms| ms / 1000 + 5);
+        // SAFETY: plain syscall, no handler: the default action ends the process.
+        unsafe { libc::alarm(secs.min(u64::from(u32::MAX)) as u32) };
+    }
+}
+
 fn handle(req: Request) -> Reply {
     match req {
-        Request::Check { code } => sandbox::compile_check(&code).map(|_| Value::Null),
+        Request::Check { lang, code } => {
+            set_alarm(lang, Some(0));
+            let out = match lang {
+                FunctionLanguage::Luau => luau::compile_check(&code),
+                _ => sandbox::compile_check(&code),
+            };
+            set_alarm(lang, None);
+            out.map(|_| Value::Null)
+        }
         Request::Execute {
+            lang,
             code,
             sig,
             msg,
             timeout_ms,
             settings,
         } => {
-            let out = sandbox::execute_with(&code, &sig, &msg, timeout_ms, &settings)
-                .map_err(|e| e.to_string())?;
+            set_alarm(lang, Some(timeout_ms));
+            let run = match lang {
+                FunctionLanguage::Luau => luau::execute_with,
+                _ => sandbox::execute_with,
+            };
+            let out = run(&code, &sig, &msg, timeout_ms, &settings);
+            set_alarm(lang, None);
+            let out = out.map_err(|e| e.to_string())?;
             Ok(serde_json::json!({
                 "return_json": out.return_json,
                 "duration_ms": out.duration_ms,
                 "heap_bytes": out.heap_bytes,
+                "logs": out.logs,
             }))
         }
         Request::CallRows {
+            lang,
             code,
             rows,
             settings,
             timeout_ms,
         } => {
-            let out = sandbox::call_rows(&code, &rows, &settings, timeout_ms)
-                .map_err(|e| e.to_string())?;
+            set_alarm(lang, Some(timeout_ms));
+            let run = match lang {
+                FunctionLanguage::Luau => luau::call_rows,
+                _ => sandbox::call_rows,
+            };
+            let out = run(&code, &rows, &settings, timeout_ms);
+            set_alarm(lang, None);
+            let out = out.map_err(|e| e.to_string())?;
             serde_json::to_value(out).map_err(|e| e.to_string())
         }
         Request::Cells { cells, timeout_ms } => {
@@ -293,7 +360,7 @@ impl Proc {
         let exe = if cfg!(target_os = "linux") {
             std::path::PathBuf::from("/proc/self/exe")
         } else {
-            std::env::current_exe().map_err(|e| format!("starlark sandbox: {e}"))?
+            std::env::current_exe().map_err(|e| format!("sandbox: {e}"))?
         };
         // It runs user code: none of the secrets of the server's environment.
         let mut child = Command::new(exe)
@@ -303,9 +370,9 @@ impl Proc {
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .map_err(|e| format!("starlark sandbox: cannot start a process: {e}"))?;
-        let stdin = child.stdin.take().ok_or("starlark sandbox: no stdin")?;
-        let stdout = BufReader::new(child.stdout.take().ok_or("starlark sandbox: no stdout")?);
+            .map_err(|e| format!("sandbox: cannot start a process: {e}"))?;
+        let stdin = child.stdin.take().ok_or("sandbox: no stdin")?;
+        let stdout = BufReader::new(child.stdout.take().ok_or("sandbox: no stdout")?);
         Ok(Proc {
             child,
             stdin,
@@ -320,13 +387,14 @@ impl Proc {
             .and_then(|_| self.stdin.flush())
             .and_then(|_| self.stdout.read_line(&mut reply));
         match io {
-            Ok(n) if n > 0 => serde_json::from_str(&reply)
-                .map_err(|e| Some(format!("starlark sandbox: bad reply: {e}"))),
+            Ok(n) if n > 0 => {
+                serde_json::from_str(&reply).map_err(|e| Some(format!("sandbox: bad reply: {e}")))
+            }
             _ => Err(None),
         }
     }
 
-    fn death(mut self) -> String {
+    fn death(mut self, lang: FunctionLanguage) -> String {
         let _ = self.child.kill();
         let status = self.child.wait().ok();
         #[cfg(unix)]
@@ -336,10 +404,11 @@ impl Proc {
         let mib = limit_bytes() / (1024 * 1024);
         match signal {
             // SIGABRT: a refused allocation. SIGKILL: our kill after a closed pipe, or the OOM killer.
-            Some(6) | Some(9) => format!(
-                "starlark: the call was stopped, it went over the memory limit of {mib} MiB"
-            ),
-            _ => format!("starlark: the sandbox process stopped ({status:?})"),
+            Some(6) | Some(9) => {
+                format!("{lang}: the call was stopped, it went over the memory limit of {mib} MiB")
+            }
+            Some(14) => format!("{lang}: the call was stopped, it went over its time limit"),
+            _ => format!("{lang}: the sandbox process stopped ({status:?})"),
         }
     }
 }
@@ -370,7 +439,7 @@ fn call(req: &Request) -> Reply {
 fn call_measured(req: &Request) -> (Reply, u64) {
     if !SERVES.load(std::sync::atomic::Ordering::Relaxed) {
         return (
-            Err("starlark sandbox: this binary does not call serve_if_child".into()),
+            Err("sandbox: this binary does not call serve_if_child".into()),
             0,
         );
     }
@@ -415,7 +484,7 @@ fn call_measured(req: &Request) -> (Reply, u64) {
             st.1 -= 1;
             drop(st);
             pool.freed.notify_one();
-            let death = proc.death();
+            let death = proc.death(req.lang());
             (Err(bad.unwrap_or(death)), 0)
         }
     }

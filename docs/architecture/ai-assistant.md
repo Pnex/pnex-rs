@@ -189,7 +189,7 @@ Le registre est le `match` de `tools::dispatch`. La garde `registry_contains_onl
 | Connaissance, diagnostic | `search_knowledge`, `read_knowledge`, `diagnose_device`, `diagnose_flow` | `knowledge.rs`, `diagnose.rs` |
 | Dashboards | `list_dashboards`, `get_dashboard`, `validate_dashboard_layout`, `create_dashboard`, `update_dashboard` | `dashboard_tools.rs` |
 | Templates de notification | `get_`, `preview_`, `create_`, `update_notification_template` | `more_tools.rs` |
-| Fonctions JS/Starlark | `list_functions`, `get_function`, `validate_function`, `test_function`, `create_function`, `update_function` | `more_tools.rs` |
+| Fonctions JS/Starlark/Luau | `list_functions`, `get_function`, `validate_function`, `test_function`, `create_function`, `update_function` | `more_tools.rs` |
 | Lectures diverses | `list_annotation_sets`, `list_tours`, `list_pois`, `list_controls`, `read_memory` | `more_tools.rs` |
 | Taxonomies | `list_taxonomies`, `get_taxonomy`, `create_taxonomy_version` | `more_tools.rs` |
 | Ontologie | `describe_ontology`, `query_ontology`, `aggregate_objects`, `get_object`, `create_object`, `update_object`, `open_link`, `close_link`, `propose_action`, `save_object_type`, `change_in_branch` | `ontology_tools.rs` |

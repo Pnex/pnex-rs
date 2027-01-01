@@ -14,7 +14,7 @@ pub struct Model {
     pub org_id: i64,
     pub name: String,
     pub key: String,
-    /// `"js" | "starlark"` — application-level VARCHAR (pnex_core::FunctionLanguage).
+    /// `"js" | "starlark" | "luau"` — application-level VARCHAR (pnex_core::FunctionLanguage).
     pub language: String,
     pub description: Option<String>,
     pub current_version_id: Option<i64>,

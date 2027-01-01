@@ -1,8 +1,8 @@
-//! Searchable reference modal for the two function languages — opens from
+//! Searchable reference modal for the function languages — opens from
 //! the editor toolbar ("Insert a snippet" = insert mode: clicking a row
 //! inserts its snippet at the caret). Content reflects what the runtimes
 //! ACTUALLY expose: Starlark = Standard dialect + `json` module only (no
-//! math), JS = QuickJS globals + the console shim.
+//! math), JS = QuickJS globals + the console shim, Luau = its libraries + `json`.
 
 use crate::components::ui::INPUT;
 use dioxus::prelude::*;
@@ -63,6 +63,29 @@ const JS_ITEMS: ItemsTable = &[
     ("console.log(...)", "log", "console.log(x)"),
 ];
 
+const LUAU_ITEMS: ItemsTable = &[
+    ("inputs.nom / inputs[\"nom\"]", "in", "inputs.nom"),
+    ("msg", "msg", "msg"),
+    ("return { out = 1 }", "return", "return { out = 1 }"),
+    ("math.round / floor / abs", "math", "math.round(x)"),
+    ("math.min(...) / math.max(...)", "minmax2", "math.max(a, b)"),
+    ("tonumber(x) / tostring(x)", "convert2", "tonumber(x)"),
+    ("json.decode(s) / json.encode(x)", "json2", "json.decode(s)"),
+    (
+        "for k, v in t do … end",
+        "object",
+        "for k, v in t do\n  \nend",
+    ),
+    ("#t", "len", "#t"),
+    (
+        "string.split / match / gsub",
+        "string",
+        "string.split(s, \",\")",
+    ),
+    ("os.time() / os.date(...)", "date", "os.time()"),
+    ("print(...) / error(message)", "failprint", "error(message)"),
+];
+
 /// (group title key, item index range in the flat table).
 const STARLARK_GROUPS: GroupsTable = &[
     ("functions-ref-group-context", 0, 3),
@@ -78,11 +101,19 @@ const JS_GROUPS: GroupsTable = &[
     ("functions-ref-group-strings", 10, 13),
 ];
 
+const LUAU_GROUPS: GroupsTable = &[
+    ("functions-ref-group-context", 0, 3),
+    ("functions-ref-group-numbers", 3, 6),
+    ("functions-ref-group-json", 6, 9),
+    ("functions-ref-group-strings", 9, 12),
+];
+
 /// Reference content per language — adapted to the actual runtime surface.
 pub fn reference_data(lang: FunctionLanguage) -> Vec<RefGroup> {
     let (items, groups): (ItemsTable, GroupsTable) = match lang {
         FunctionLanguage::Starlark => (STARLARK_ITEMS, STARLARK_GROUPS),
         FunctionLanguage::Js => (JS_ITEMS, JS_GROUPS),
+        FunctionLanguage::Luau => (LUAU_ITEMS, LUAU_GROUPS),
     };
     groups
         .iter()
@@ -117,6 +148,7 @@ pub fn unavailable_key(lang: FunctionLanguage) -> &'static str {
     match lang {
         FunctionLanguage::Starlark => "functions-ref-unavailable-starlark",
         FunctionLanguage::Js => "functions-ref-unavailable-js",
+        FunctionLanguage::Luau => "functions-ref-unavailable-luau",
     }
 }
 
@@ -140,6 +172,11 @@ pub fn doc_links(lang: FunctionLanguage) -> Vec<(&'static str, &'static str, &'s
                 "https://bellard.org/quickjs/",
             ),
         ],
+        FunctionLanguage::Luau => vec![(
+            "functions-ref-link-luau",
+            "luau.org",
+            "https://luau.org/library",
+        )],
         FunctionLanguage::Js => vec![
             (
                 "functions-ref-link-mdn",
@@ -270,10 +307,14 @@ fn RefGroupView(
 mod tests {
     use super::*;
 
-    /// The reference tables must be non-empty for BOTH languages.
+    /// The reference tables must be non-empty for every language.
     #[test]
     fn reference_tables_non_empty() {
-        for lang in [FunctionLanguage::Js, FunctionLanguage::Starlark] {
+        for lang in [
+            FunctionLanguage::Js,
+            FunctionLanguage::Starlark,
+            FunctionLanguage::Luau,
+        ] {
             let data = reference_data(lang);
             assert!(!data.is_empty());
             assert!(data.iter().map(|g| g.items.len()).sum::<usize>() >= 10);

@@ -84,8 +84,8 @@ pub(super) fn CreateFunctionModal(on_close: Callback<()>, on_created: Callback<i
                 span { class: "text-xs font-medium text-gray-500 mb-1 block",
                     {t!("functions-field-language")}
                 }
-                div { class: "grid grid-cols-1 sm:grid-cols-2 gap-2.5",
-                    for lang_opt in [FunctionLanguage::Starlark, FunctionLanguage::Js] {
+                div { class: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
+                    for lang_opt in [FunctionLanguage::Starlark, FunctionLanguage::Js, FunctionLanguage::Luau] {
                         {
                             let (title, desc) = match lang_opt {
                                 FunctionLanguage::Starlark => {
@@ -93,6 +93,9 @@ pub(super) fn CreateFunctionModal(on_close: Callback<()>, on_created: Callback<i
                                 }
                                 FunctionLanguage::Js => {
                                     (t!("functions-lang-js"), t!("functions-lang-js-desc"))
+                                }
+                                FunctionLanguage::Luau => {
+                                    (t!("functions-lang-luau"), t!("functions-lang-luau-desc"))
                                 }
                             };
                             rsx! {

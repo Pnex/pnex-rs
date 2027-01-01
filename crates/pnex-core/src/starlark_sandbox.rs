@@ -290,7 +290,14 @@ pub fn call_rows(
             .and_then(|v| v.unpack_str().map(str::to_string))
             .ok_or_else(|| anyhow::anyhow!("handle: a list of rows expected"))
     })?;
-    match serde_json::from_str(&text)? {
+    rows_of(serde_json::from_str(&text)?)
+}
+
+/// The rows a `handle(rows)` gave.
+pub(crate) fn rows_of(
+    out: serde_json::Value,
+) -> anyhow::Result<Vec<serde_json::Map<String, serde_json::Value>>> {
+    match out {
         serde_json::Value::Array(items) => items
             .into_iter()
             .map(|r| match r {
@@ -413,7 +420,7 @@ fn with_payload(incoming: &serde_json::Value, r: &serde_json::Value) -> serde_js
 /// Best-effort extraction of the first `file:line` or
 /// `file:line:col` position from a starlark error Display, without a
 /// regex dependency. 1-based line/column; (None, None) if absent.
-fn extract_pos(text: &str) -> (Option<u32>, Option<u32>) {
+pub(crate) fn extract_pos(text: &str) -> (Option<u32>, Option<u32>) {
     let bytes = text.as_bytes();
     let mut i = 0;
     while i < bytes.len() {

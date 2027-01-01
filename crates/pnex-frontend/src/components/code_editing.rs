@@ -15,6 +15,7 @@ use pnex_core::FunctionLanguage;
 pub enum CodeLang {
     Js,
     Starlark,
+    Luau,
     Cpp,
     Docker,
     Python,
@@ -37,6 +38,7 @@ impl CodeLang {
             Some("yml" | "yaml" | "toml") => CodeLang::Yaml,
             Some("sh" | "bash") => CodeLang::Shell,
             Some("js" | "mjs" | "ts" | "json") => CodeLang::Js,
+            Some("lua" | "luau") => CodeLang::Luau,
             Some("sql") => CodeLang::Sql,
             Some("c" | "cpp" | "h" | "hpp") => CodeLang::Cpp,
             _ => CodeLang::Plain,
@@ -54,15 +56,21 @@ impl From<FunctionLanguage> for CodeLang {
         match lang {
             FunctionLanguage::Js => CodeLang::Js,
             FunctionLanguage::Starlark => CodeLang::Starlark,
+            FunctionLanguage::Luau => CodeLang::Luau,
         }
     }
 }
 
-/// Indentation unit per language — mirrors the skeletons (JS 2, Starlark 4,
+/// Indentation unit per language — mirrors the skeletons (JS and Luau 2, Starlark 4,
 /// C++ 4 like the PneX sketches).
 pub fn indent_unit(lang: impl Into<CodeLang>) -> &'static str {
     match lang.into() {
-        CodeLang::Js | CodeLang::Yaml | CodeLang::Shell | CodeLang::Sql | CodeLang::Plain => "  ",
+        CodeLang::Js
+        | CodeLang::Luau
+        | CodeLang::Yaml
+        | CodeLang::Shell
+        | CodeLang::Sql
+        | CodeLang::Plain => "  ",
         CodeLang::Starlark | CodeLang::Cpp | CodeLang::Docker | CodeLang::Python => "    ",
     }
 }
@@ -113,7 +121,7 @@ pub(crate) struct ScanState {
 
 /// One-line scan result (code part only — strings blanked, comments cut).
 pub(crate) struct Scanned {
-    /// Net bracket delta of the code part.
+    /// Net bracket delta of the code part, Luau blocks (`then` … `end`) included.
     net: i32,
     /// Last significant code character (for the `:` trigger).
     last: Option<char>,
@@ -126,6 +134,7 @@ pub(crate) fn scan_line(line: &str, lang: impl Into<CodeLang>, state: ScanState)
     let lang = lang.into();
     let mut st = state;
     let mut net = 0i32;
+    let mut blocks = 0i32;
     let mut last = None::<char>;
     let chars: Vec<char> = line.chars().collect();
     let mut i = 0;
@@ -152,7 +161,27 @@ pub(crate) fn scan_line(line: &str, lang: impl Into<CodeLang>, state: ScanState)
             {
                 break
             }
-            '#' if !matches!(lang, CodeLang::Js | CodeLang::Cpp | CodeLang::Plain) => break,
+            '-' if lang == CodeLang::Luau && chars.get(i + 1) == Some(&'-') => break,
+            '#' if !matches!(
+                lang,
+                CodeLang::Js | CodeLang::Cpp | CodeLang::Luau | CodeLang::Plain
+            ) =>
+            {
+                break
+            }
+            c if lang == CodeLang::Luau && (c.is_ascii_alphabetic() || c == '_') => {
+                let word: String = chars[i..]
+                    .iter()
+                    .take_while(|c| c.is_ascii_alphanumeric() || **c == '_')
+                    .collect();
+                blocks += match word.as_str() {
+                    "function" | "then" | "do" | "repeat" => 1,
+                    "end" | "until" | "elseif" => -1,
+                    _ => 0,
+                };
+                last = word.chars().last();
+                i += word.len();
+            }
             '(' | '[' | '{' => {
                 net += 1;
                 last = Some(c);
@@ -172,6 +201,11 @@ pub(crate) fn scan_line(line: &str, lang: impl Into<CodeLang>, state: ScanState)
             }
         }
     }
+    // `f(function()` … `end)` opens one level, not two.
+    let net = match net.signum() == blocks.signum() {
+        true => blocks,
+        false => net + blocks,
+    };
     Scanned { net, last, end: st }
 }
 
@@ -404,7 +438,8 @@ pub fn enter_smart(code: &str, caret: u32, lang: impl Into<CodeLang>) -> CaretEd
     let opener = match scanned.last {
         Some(':') if lang.colon_blocks() || lang == CodeLang::Yaml => true,
         Some('{') | Some('(') | Some('[') => true,
-        _ => false,
+        // `else` closes a block and opens one: its net is zero.
+        _ => lang == CodeLang::Luau && (scanned.net > 0 || before.trim() == "else"),
     };
 
     let deeper = if opener {
@@ -484,12 +519,19 @@ pub fn reindent(code: &str, lang: impl Into<CodeLang>) -> String {
         // Dedent triggers for this line's own indent.
         let starts_closer =
             trimmed.starts_with(')') || trimmed.starts_with(']') || trimmed.starts_with('}');
+        let starts_end = lang == CodeLang::Luau
+            && ["end", "else", "elseif", "until"].contains(
+                &trimmed
+                    .split(|c: char| !c.is_ascii_alphanumeric())
+                    .next()
+                    .unwrap_or_default(),
+            );
         let starts_else = lang.colon_blocks()
             && (trimmed.starts_with("else ")
                 || trimmed.starts_with("else:")
                 || trimmed.starts_with("elif"));
         let mut line_extra = extra;
-        if starts_closer || starts_else {
+        if starts_closer || starts_else || starts_end {
             line_extra -= 1;
         }
         let indent_units = line_extra.max(0) as usize;
@@ -612,6 +654,19 @@ mod tests {
         assert_eq!(formatted, expected);
         // Idempotent.
         assert_eq!(reindent(&formatted, FunctionLanguage::Starlark), formatted);
+    }
+
+    #[test]
+    fn luau_blocks_indent_and_close() {
+        let messy = "function handle(inputs, msg)\nlocal t = {\na = #msg, -- then\n}\nif inputs.t then\nf(function()\nx = \"do\"\nend)\nelseif y then\ny = 1\nelse\nfor _, v in t do g(v) end\nend\nreturn t\nend";
+        let expected = "function handle(inputs, msg)\n  local t = {\n    a = #msg, -- then\n  }\n  if inputs.t then\n    f(function()\n      x = \"do\"\n    end)\n  elseif y then\n    y = 1\n  else\n    for _, v in t do g(v) end\n  end\n  return t\nend";
+        let formatted = reindent(messy, FunctionLanguage::Luau);
+        assert_eq!(formatted, expected);
+        assert_eq!(reindent(&formatted, FunctionLanguage::Luau), formatted);
+        let enter = |code: &str| enter_smart(code, code.len() as u32, CodeLang::Luau).value;
+        assert_eq!(enter("if x then"), "if x then\n  ");
+        assert_eq!(enter("  else"), "  else\n    ");
+        assert_eq!(enter("if x then y() end"), "if x then y() end\n");
     }
 
     #[test]

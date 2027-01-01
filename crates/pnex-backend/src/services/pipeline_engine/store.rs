@@ -19,7 +19,7 @@ use uuid::Uuid;
 
 use super::blob::{Batches, Blob};
 use super::raw;
-use super::{fail, run, Failure, Inputs, Req, RunOutcome, Sink, Transport};
+use super::{fail, run, Callable, Failure, Inputs, Req, RunOutcome, Sink, Transport};
 use crate::services::artifact_store::S3Store;
 use crate::services::datasets::{self, DatasetError};
 
@@ -380,17 +380,17 @@ async fn keep_enumerated(
     .await
 }
 
-/// The Starlark functions of a shipped pack, by name: what its pipelines'
+/// The functions of a shipped pack a `call` runs, by name: what its pipelines'
 /// `call` steps run.
-pub fn pack_functions(pack: &str) -> HashMap<String, String> {
+pub fn pack_functions(pack: &str) -> HashMap<String, Callable> {
     crate::services::ontology::packs::shipped()
         .into_iter()
         .find(|p| p.key == pack)
         .map(|p| {
             p.pipeline_functions
                 .into_iter()
-                .filter(|f| f.language == pnex_core::functions::FunctionLanguage::Starlark)
-                .map(|f| (f.name, f.code))
+                .filter(|f| f.language != pnex_core::FunctionLanguage::Js)
+                .map(|f| (f.name, (f.language, f.code)))
                 .collect()
         })
         .unwrap_or_default()
@@ -425,7 +425,7 @@ pub fn model_extractors(
 
 /// The code of the functions a document's calls name: `<name>` in its own
 /// pack, `<pack>/<name>` in another shipped pack (one its pack builds on).
-pub fn call_functions(own: &str, doc: &Document) -> HashMap<String, String> {
+pub fn call_functions(own: &str, doc: &Document) -> HashMap<String, Callable> {
     let mut out = HashMap::new();
     for s in &doc.steps {
         if let pnex_core::pipeline::Step::Call(c) = s {
@@ -433,8 +433,8 @@ pub fn call_functions(own: &str, doc: &Document) -> HashMap<String, String> {
                 .function
                 .split_once('/')
                 .unwrap_or((own, c.function.as_str()));
-            if let Some(code) = pack_functions(pack).remove(name) {
-                out.insert(c.function.clone(), code);
+            if let Some(f) = pack_functions(pack).remove(name) {
+                out.insert(c.function.clone(), f);
             }
         }
     }
@@ -442,13 +442,13 @@ pub fn call_functions(own: &str, doc: &Document) -> HashMap<String, String> {
 }
 
 /// The functions an org's own pipeline calls: `<pack>/<name>` from a
-/// shipped pack, a bare `<name>` from the org's Starlark functions, at
+/// shipped pack, a bare `<name>` from the org's Starlark and Luau functions, at
 /// their current version (D934).
 pub async fn own_functions(
     db: &DatabaseConnection,
     org: i64,
     doc: &Document,
-) -> Result<HashMap<String, String>, sea_orm::DbErr> {
+) -> Result<HashMap<String, Callable>, sea_orm::DbErr> {
     let mut out = call_functions("", doc);
     for s in &doc.steps {
         let pnex_core::pipeline::Step::Call(c) = s else {
@@ -459,14 +459,17 @@ pub async fn own_functions(
         }
         let row = db
             .query_one_raw(stmt(
-                "SELECT v.code FROM functions f \
+                "SELECT f.language, v.code FROM functions f \
                  JOIN function_versions v ON v.id = f.current_version_id \
-                 WHERE f.org_id = $1 AND f.name = $2 AND f.language = 'starlark'",
+                 WHERE f.org_id = $1 AND f.name = $2 AND f.language IN ('starlark', 'luau')",
                 vec![org.into(), c.function.clone().into()],
             ))
             .await?;
-        if let Some(code) = row.and_then(|r| r.try_get::<String>("", "code").ok()) {
-            out.insert(c.function.clone(), code);
+        if let Some(r) = row {
+            let language: String = r.try_get("", "language")?;
+            if let Some(language) = crate::services::functions::parse_language(&language) {
+                out.insert(c.function.clone(), (language, r.try_get("", "code")?));
+            }
         }
     }
     Ok(out)

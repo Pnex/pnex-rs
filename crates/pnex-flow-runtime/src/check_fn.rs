@@ -6,6 +6,7 @@
 //! for `--test-function`). No execution of user code:
 //! - Starlark: `pnex_node_starlark::executor::check` (syntax
 //!   with position, presence of `handle`);
+//! - Luau: same checks, in a child process (the top level of the code runs);
 //! - JS: compiles the raw code in a fresh VM via `new AsyncFunction`
 //!   (same semantics as the runtime wrap — sloppy + legal `await`), without
 //!   running it. The constructor prefixes the body with ~2 synthetic lines:
@@ -42,6 +43,7 @@ pub async fn run(request_path: &str) -> ExitCode {
 
     let diagnostics = match req.language {
         FunctionLanguage::Starlark => pnex_node_starlark::executor::check(&req.code),
+        FunctionLanguage::Luau => pnex_core::starlark_isolated::check(req.language, &req.code),
         FunctionLanguage::Js => check_js(&req.code).await,
     };
     let response = FunctionValidateResponse {
