@@ -150,7 +150,7 @@ fn App() -> Element {
         // window.pnexChart (see components/echart.rs).
         script { src: asset!("/assets/chart.js") }
         // Station view (stations.md D1629) — noVNC, ES module exposing
-        // window.pnexVnc (see vnc_viewer.rs).
+        // window.pnexVnc (see pages/stations/detail.rs).
         script { r#type: "module", src: asset!("/assets/vnc.js") }
         style { {VIEWERS_CSS_INLINE} }
         link { rel: "stylesheet", href: asset!("/assets/viewers.css") }

@@ -63,6 +63,11 @@ const COUPLED: &[(&str, &[&str], &str)] = &[
         "a module of source code, as the grammars name it (code-map.md)",
     ),
     (
+        "pnex-frontend/src/main.rs",
+        &["module"],
+        "the type of an HTML script (stations.md D1629), not the pack type",
+    ),
+    (
         "pnex-backend/src/services/ai/code_tools.rs",
         &["code_map"],
         "the tool asks the named requests of this pack (code-map.md D1373)",
