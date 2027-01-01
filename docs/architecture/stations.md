@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Statut** | Proposé le 2026-12-31 (demande de Shan). Le lot ST1 est codé dans `pnex-rust` : routes, relais, chart et vue. Son essai de bout en bout reste à faire. L'image de la variante `firefox` existe dans `Pnex/pnex-images` (`stations/firefox`). Le même jour, Shan a fait les choix D1615, D1618, D1619, D1620, D1624 et D1627 à D1629. Un poste d'essai tourne sur le cluster de la maison. |
+| **Statut** | Proposé le 2026-12-31 (demande de Shan). Le lot ST1 est codé dans `pnex-rust` : routes, relais, chart et vue. L'essai de bout en bout a passé sur dev le 2027-01-01 : écran, clic et frappe. L'image de la variante `firefox` existe dans `Pnex/pnex-images` (`stations/firefox`). Le même jour, Shan a fait les choix D1615, D1618, D1619, D1620, D1624 et D1627 à D1629. Le poste d'essai du cluster de la maison est supprimé. |
 | **Repose sur** | `browser-agents.md` (D254, D255, D264, D265), `agents.md` §3.20 (D1097), `mail.md` (D455, D458, D461), `proposals.md` (D1135), `operational-platform.md` (D563), `security.md` §6 |
 | **Lots** | ST1–ST4 |
 
@@ -224,7 +224,8 @@ Décisions liées : D563 (deux lignes au tableau d'état, `operational-platform.
 
 Choix de Shan :
 
-1. Où tourne le premier poste : serveur à la maison ou cluster cloud ?
-2. Kata ou gVisor ? Kata demande la virtualisation sur le nœud.
-3. Durée de conservation : 90 jours par défaut, comme les mails ?
-4. Usage privé ou professionnel ? Un usage professionnel demande une base légale et l'information des personnes.
+1. Correctif de SEC-165 : le bus garde l'écran et les touches sur le disque d'Iggy. Option A : `pnex-bus` chiffre chaque message avec une clé du serveur, pour tous les sujets (ferme aussi SEC-162). Option B : la vue passe hors du bus, d'un pod serveur à l'autre.
+2. Où tourne le premier poste : serveur à la maison ou cluster cloud ?
+3. Kata ou gVisor ? Kata demande la virtualisation sur le nœud.
+4. Durée de conservation : 90 jours par défaut, comme les mails ?
+5. Usage privé ou professionnel ? Un usage professionnel demande une base légale et l'information des personnes.
