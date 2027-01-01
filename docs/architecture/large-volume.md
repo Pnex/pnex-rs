@@ -584,7 +584,7 @@ Questions pour Shan :
 - `raw_retain_days` vaut 30 par défaut (choix de Shan, 2026-12-31). Le réglage reste à coder.
 - Q-GV3 : petits corps de moins de 4 Mio. Ils restent en mémoire pour l'instant. Au passage des lecteurs dans le worker (GV2, GV4) : un objet S3 par corps, ou un objet par tranche qui les regroupe ? Le banc mesure les deux.
 - La collecte chez le client par un agent dans son réseau va au lot DC1 (`catalog.md` D1199, choix de Shan, 2026-12-31).
-- Montée vers `object_store` 0.14 à la prochaine mise à jour des dépendances. Elle lève l'exception `quick-xml` de `deny.toml` (choix de Shan, 2026-12-31). Un fichier SQLite se convertit avant l'ingestion : pas de lecteur `sqlite` (choix de Shan, 2026-12-31).
+- Un fichier SQLite se convertit avant l'ingestion : pas de lecteur `sqlite` (choix de Shan, 2026-12-31).
 
 Hors du chantier : le flux continu (D1059), la capture de changements d'une base (`catalog.md` D1200), le catalogue REST pour les moteurs externes (D1127), l'écriture d'objets d'ontologie en grand nombre (`ROWS_MAX`, D347).
 

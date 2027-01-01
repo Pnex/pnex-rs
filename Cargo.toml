@@ -129,14 +129,14 @@ pnex-node-predict = { path = "crates/pnex-node-predict" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
-if-addrs = "0.15"
+if-addrs = "0.16"
 sea-orm = { version = "2.0", features = [
   "sqlx-postgres",
   "runtime-tokio-rustls",
   "macros",
 ] }
 chrono = { version = "0.4", features = ["serde"] }
-augurs = { version = "0.10.2", default-features = false, features = ["ets", "mstl"] }
+augurs = { version = "0.11", default-features = false, features = ["ets", "mstl"] }
 uuid = { version = "1.6", features = ["v4", "serde"] }
 # Valkey/Redis client (live last-value cache for pnex-device-read) — BSD,
 # RESP2/3 compatible with Valkey 8.

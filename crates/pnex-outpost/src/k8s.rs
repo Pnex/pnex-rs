@@ -186,13 +186,12 @@ impl Api {
             let value = value.parse().map_err(|_| "credentials_unreadable")?;
             request.headers_mut().insert(name, value);
         }
-        crate::tls_provider();
         let mut roots = rustls::RootCertStore::empty();
         for ca in CertificateDer::pem_slice_iter(&self.ca) {
             let ca = ca.map_err(|_| "credentials_unreadable")?;
             roots.add(ca).map_err(|_| "credentials_unreadable")?;
         }
-        let tls = rustls::ClientConfig::builder()
+        let tls = crate::tls_client()
             .with_root_certificates(roots)
             .with_no_client_auth();
         let tls = tokio_tungstenite::Connector::Rustls(std::sync::Arc::new(tls));

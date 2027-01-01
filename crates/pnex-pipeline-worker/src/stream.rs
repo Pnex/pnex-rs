@@ -221,10 +221,7 @@ pub async fn program(
     };
     // The rendered text, the one Arroyo gets.
     read_alike(&query).map_err(refused)?;
-    let plan = ctx
-        .sql_with_options(&query, engine::read_only())
-        .await
-        .map_err(refused)?;
+    let plan = engine::query(&ctx, &query).await.map_err(refused)?;
     let result = plan.schema().fields().clone();
     let mut columns = Vec::new();
     for f in &result {

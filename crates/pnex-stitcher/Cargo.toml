@@ -13,7 +13,7 @@ thiserror = { workspace = true }
 # Native ONNX inference (SuperPoint + LightGlue) — feature `pose-model`
 # SERVER ONLY: the Android device keeps the crate without native deps (the
 # frontend compiles pnex-stitcher without features, Legacy pipeline).
-ort = { version = "=2.0.0-rc.13", optional = true }
+ort = { version = "=2.0.0-rc.15", optional = true }
 
 [features]
 pose-model = ["dep:ort"]

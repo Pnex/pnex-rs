@@ -94,7 +94,9 @@ impl Api {
             let value = value.parse().map_err(|_| bad(()))?;
             request.headers_mut().insert(name, value);
         }
-        AwsAuthorizer::new(&self.credential, service, &self.region).authorize(&mut request, None);
+        AwsAuthorizer::new(&self.credential, service, &self.region)
+            .try_authorize(&mut request, None)
+            .map_err(|_| bad(()))?;
         let request = request.map(|_| reqwest::Body::from(text));
         reqwest::Request::try_from(request).map_err(|_| bad(()))
     }

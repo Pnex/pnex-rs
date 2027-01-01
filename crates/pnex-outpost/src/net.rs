@@ -78,8 +78,7 @@ pub(crate) async fn dial(
     if tls == Tls::Disable {
         return Ok(Box::new(tcp));
     }
-    crate::tls_provider();
-    let config = rustls::ClientConfig::builder()
+    let config = crate::tls_client()
         .with_root_certificates(roots(ca_file)?)
         .with_no_client_auth();
     let name = ServerName::try_from(host.to_string()).map_err(|e| e.to_string())?;
@@ -177,15 +176,16 @@ async fn steps(target: &Endpoint, row: &mut Value) -> Result<(), &'static str> {
         return Ok(());
     }
     row["failed_at"] = json!("tls");
-    crate::tls_provider();
-    let inner = WebPkiServerVerifier::builder(Arc::new(roots(&target.ca_file)?))
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+    let roots = Arc::new(roots(&target.ca_file)?);
+    let inner = WebPkiServerVerifier::builder_with_provider(roots, provider)
         .build()
         .map_err(|_| "credentials_unreadable")?;
     let witness = Arc::new(Witness {
         inner,
         seen: Mutex::new(None),
     });
-    let config = rustls::ClientConfig::builder()
+    let config = crate::tls_client()
         .dangerous() // The name of the method: `Witness` keeps every check.
         .with_custom_certificate_verifier(witness.clone())
         .with_no_client_auth();
@@ -222,7 +222,6 @@ mod tests {
 
     /// Serves one certificate, valid until `year`, on a local port.
     async fn serve(year: i32) -> (u16, std::path::PathBuf) {
-        crate::tls_provider();
         let mut params = rcgen::CertificateParams::new(vec!["localhost".to_string()]).unwrap();
         params.not_after = rcgen::date_time_ymd(year, 1, 1);
         let key = rcgen::KeyPair::generate().unwrap();
@@ -230,10 +229,14 @@ mod tests {
         let file = std::env::temp_dir().join(format!("pnex-outpost-net-{year}.pem"));
         std::fs::write(&file, cert.pem()).unwrap();
         let key = rustls::pki_types::PrivateKeyDer::try_from(key.serialize_der()).unwrap();
-        let config = rustls::ServerConfig::builder()
-            .with_no_client_auth()
-            .with_single_cert(vec![cert.der().clone()], key)
-            .unwrap();
+        let config = rustls::ServerConfig::builder_with_provider(Arc::new(
+            rustls::crypto::aws_lc_rs::default_provider(),
+        ))
+        .with_safe_default_protocol_versions()
+        .unwrap()
+        .with_no_client_auth()
+        .with_single_cert(vec![cert.der().clone()], key)
+        .unwrap();
         let acceptor = tokio_rustls::TlsAcceptor::from(Arc::new(config));
         let port = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let at = port.local_addr().unwrap().port();

@@ -25,7 +25,7 @@ base64 = "0.23"
 whatlang = "0.18"
 # Exact pin: the build script wants the prebuilt archive of the same version
 # (SHERPA_ONNX_VERSION in deploy/docker/Dockerfile); bump both together.
-sherpa-onnx = { version = "=2.0.3", optional = true, default-features = false }
+sherpa-onnx = { version = "=2.0.4", optional = true, default-features = false }
 whisper-rs = { version = "0.16", optional = true }
 
 [dev-dependencies]

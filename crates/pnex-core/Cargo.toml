@@ -37,7 +37,7 @@ pnex-aggregate = { path = "../pnex-aggregate" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 # Byte spans of a pipeline document, to rewrite one value in place (D1088).
-serde-saphyr = "2"
+serde-saphyr = "3"
 # Schema of the pipeline steps, the source of the step form (D1088).
 schemars = { version = "1", default-features = false, features = ["derive", "std", "chrono04"] }
 # serde-only (NEVER `v4`: getrandom does not compile for wasm32) — notify
@@ -72,7 +72,7 @@ quick-xml = { version = "0.42", optional = true }
 # Raw LZMA of Dukascopy tick files (markets-research.md D820), MIT, pure Rust.
 lzma-rs = { version = "0.3", optional = true }
 lopdf = { version = "0.48", default-features = false, optional = true }
-calamine = { version = "0.39", optional = true }
+calamine = { version = "0.41", optional = true }
 # Fingerprints of erased values (`datasets::fingerprint`); also the digest of the
 # chunked frame in the Noise golden vectors. Pure Rust, dropped from the wasm bundle
 # when unused.
