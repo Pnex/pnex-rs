@@ -47,9 +47,13 @@ fn parse_id(id: &str) -> Result<Uuid> {
     Uuid::parse_str(id).map_err(|_| not_found())
 }
 
-/// Where the relay connects, from the address the caller reached.
+/// Where the relay connects: the production host when the deployment sets one
+/// (its edge may not forward the scheme), else the address the caller reached.
 fn link_url(headers: &HeaderMap) -> String {
-    let base = super::extension::public_base(headers).unwrap_or_default();
+    let base = crate::app::prod_host()
+        .map(|h| format!("https://{h}"))
+        .or_else(|| super::extension::public_base(headers))
+        .unwrap_or_default();
     let base = base
         .replacen("https://", "wss://", 1)
         .replacen("http://", "ws://", 1);
