@@ -10,7 +10,7 @@ use futures_util::TryStreamExt;
 use pnex_core::connectors::rest::{next_link, Paging, RestQuery};
 use pnex_core::connectors::ConnectorKind;
 use pnex_core::err_codes;
-use pnex_core::named_query::external::{BoundSql, Call, Dialect};
+use pnex_core::named_query::external::{clickhouse_read, BoundSql, Call, Dialect};
 use pnex_core::named_query::node::DirectTarget;
 use pnex_core::named_query::tsql;
 use pnex_core::named_query::{
@@ -23,9 +23,11 @@ use sqlx::{Arguments, Connection, Executor, SqlSafeStr};
 use tokio::sync::Semaphore;
 use uuid::Uuid;
 
+use crate::services::clickhouse::ChTarget;
 use crate::services::connectors::{self, body_up_to, Refusal, RestTarget, Target};
 use crate::services::external_calls::{Ended, Leaving};
 use crate::services::mssql;
+use crate::services::outside_rows::{self, Rows};
 use crate::services::secrets::{store, Keyring, Sealed};
 
 /// Rows and bytes one call gives at most (D1165).
@@ -223,7 +225,11 @@ async fn play(
             let mut conn = t.connect().await?;
             tokio::time::timeout(SQL_TIME, sqlserver(&mut conn, query, sql, ask.undo))
                 .await
-                .unwrap_or_else(|_| Err(mssql_refused(json!({ "reason": "timeout" }))))
+                .unwrap_or_else(|_| Err(outside_refused(json!({ "reason": "timeout" }))))
+        }
+        (QueryKind::Sql, Target::Ch(t)) => {
+            let sql = query.bound(ask.params, Dialect::Clickhouse)?;
+            clickhouse(&t, query, sql, ask.undo).await
         }
         (QueryKind::Http | QueryKind::Graphql, Target::Rest(mut t)) => {
             let call = query.call(ask.params, t.paging())?;
@@ -569,7 +575,7 @@ fn sql_refused(e: sqlx::Error) -> RunError {
     }
 }
 
-fn mssql_refused(args: Value) -> RunError {
+fn outside_refused(args: Value) -> RunError {
     RunError::Refused {
         code: err_codes::CONNECTOR_QUERY_INVALID,
         args: Some(args),
@@ -582,11 +588,11 @@ async fn sqlserver(
     sql: BoundSql,
     undo: bool,
 ) -> Result<NamedRequestResult, RunError> {
-    let refused = |e: tiberius::error::Error| mssql_refused(mssql::args_of(&e));
+    let refused = |e: tiberius::error::Error| outside_refused(mssql::args_of(&e));
     let mut out = NamedRequestResult::default();
     if query.mode == QueryMode::Write {
         if tsql::ends_transaction(&sql.text) {
-            return Err(mssql_refused(json!({ "reason": "transaction" })));
+            return Err(outside_refused(json!({ "reason": "transaction" })));
         }
         conn.begin_transaction().await.map_err(refused)?;
         let done = mssql::bound(&sql.text, &sql.values)
@@ -602,14 +608,46 @@ async fn sqlserver(
         out.rolled_back = undo;
         return Ok(out);
     }
-    let (names, mut rows) = mssql::read(conn, &sql.text, &sql.values)
+    let rows = mssql::read(conn, &sql.text, &sql.values)
         .await
-        .map_err(mssql_refused)?;
-    let mut bytes = 0;
-    while let Some(row) = mssql::next(&mut rows).await.map_err(mssql_refused)? {
-        let row = Value::Object(mssql::object(&names, row));
+        .map_err(outside_refused)?;
+    first_rows(rows).await
+}
+
+async fn clickhouse(
+    target: &ChTarget,
+    query: &NamedQuery,
+    sql: BoundSql,
+    undo: bool,
+) -> Result<NamedRequestResult, RunError> {
+    if query.mode == QueryMode::Write {
+        // No transaction there: a try would stay.
+        if undo {
+            return Err(err_codes::NAMED_REQUEST_NO_UNDO.into());
+        }
+        let affected = target
+            .write(sql.text, &sql.values, SQL_TIME)
+            .await
+            .map_err(outside_refused)?;
+        return Ok(NamedRequestResult {
+            affected: Some(affected),
+            ..Default::default()
+        });
+    }
+    let text = clickhouse_read(&sql.text, "");
+    let rows = target
+        .read(text, &sql.values, SQL_TIME)
+        .await
+        .map_err(outside_refused)?;
+    first_rows(rows).await
+}
+
+/// The rows within the limits; the rest is left on the server.
+async fn first_rows(Rows { names, mut rows }: Rows<'_>) -> Result<NamedRequestResult, RunError> {
+    let (mut out, mut bytes) = (NamedRequestResult::default(), 0);
+    while let Some(row) = rows.try_next().await.map_err(outside_refused)? {
+        let row = Value::Object(outside_rows::object(&names, row));
         bytes += row.to_string().len();
-        // Past the limits the rest is left on the server.
         if out.rows.len() == ROWS_MAX || bytes > BYTES_MAX {
             out.truncated = true;
             break;

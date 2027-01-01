@@ -13,10 +13,11 @@ use crate::components::crud::form::FormDialog;
 use crate::components::secret_field::{can_manage_secrets, SecretDraft, SecretField};
 use crate::components::ui::{FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT};
 
-const KINDS: [ConnectorKind; 8] = [
+const KINDS: [ConnectorKind; 9] = [
     ConnectorKind::Postgres,
     ConnectorKind::Mysql,
     ConnectorKind::Sqlserver,
+    ConnectorKind::Clickhouse,
     ConnectorKind::Rest,
     ConnectorKind::Git,
     ConnectorKind::Webhook,
@@ -37,6 +38,7 @@ pub(super) fn kind_label(k: ConnectorKind) -> String {
         ConnectorKind::Postgres => t!("pipe-connector-kind-postgres"),
         ConnectorKind::Mysql => t!("pipe-connector-kind-mysql"),
         ConnectorKind::Sqlserver => t!("pipe-connector-kind-sqlserver"),
+        ConnectorKind::Clickhouse => t!("pipe-connector-kind-clickhouse"),
         ConnectorKind::Rest => t!("pipe-connector-kind-rest"),
         ConnectorKind::Git => t!("pipe-connector-kind-git"),
         ConnectorKind::Webhook => t!("pipe-connector-kind-webhook"),
@@ -51,6 +53,7 @@ fn kind_help(k: ConnectorKind) -> String {
         ConnectorKind::Postgres => t!("pipe-connector-kind-postgres-help"),
         ConnectorKind::Mysql => t!("pipe-connector-kind-mysql-help"),
         ConnectorKind::Sqlserver => t!("pipe-connector-kind-sqlserver-help"),
+        ConnectorKind::Clickhouse => t!("pipe-connector-kind-clickhouse-help"),
         ConnectorKind::Rest => t!("pipe-connector-kind-rest-help"),
         ConnectorKind::Git => t!("pipe-connector-kind-git-help"),
         ConnectorKind::Webhook => t!("pipe-connector-kind-webhook-help"),
@@ -65,6 +68,7 @@ fn default_port(k: ConnectorKind) -> i32 {
         ConnectorKind::Postgres => 5432,
         ConnectorKind::Mysql => 3306,
         ConnectorKind::Sqlserver => 1433,
+        ConnectorKind::Clickhouse => 8443,
         ConnectorKind::Rest | ConnectorKind::Git | ConnectorKind::S3 => 443,
         ConnectorKind::Syslog => 6514,
         ConnectorKind::Webhook => 0,

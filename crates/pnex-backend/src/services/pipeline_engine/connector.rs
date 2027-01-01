@@ -20,10 +20,12 @@ use uuid::Uuid;
 use super::blob::Blob;
 use super::raw::{Collector, Zone};
 use super::{fail, Failure};
+use crate::services::clickhouse::ChTarget;
 use crate::services::connectors::{self, Target};
 use crate::services::external_calls::{Ended, Leaving};
 use crate::services::mssql;
 use crate::services::named_requests;
+use crate::services::outside_rows::{self, Rows};
 
 const QUERY_TIMEOUT: Duration = Duration::from_secs(30 * 60);
 /// Bytes a sliced read takes at once: what a failed run reads again (D1090).
@@ -196,6 +198,11 @@ async fn cited(
                 .written(&r.params, Dialect::SqlServer, cursor)
                 .map_err(wrong)?
         }
+        (Target::Ch(_), QueryKind::Sql) => {
+            c.query = q
+                .written(&r.params, Dialect::Clickhouse, cursor)
+                .map_err(wrong)?
+        }
         (Target::Rest(t), QueryKind::Http | QueryKind::Graphql) => {
             let call = q.call(&r.params, t.paging()).map_err(wrong)?;
             c.rest = Some(call.read);
@@ -287,6 +294,7 @@ pub async fn read(
         Target::Pg(t) => pg(c, *t, read, zone).await.map(alone),
         Target::My(t) => mysql(c, *t, read, zone).await.map(alone),
         Target::Ms(t) => sqlserver(c, *t, read, zone).await.map(alone),
+        Target::Ch(t) => clickhouse(c, *t, read, zone).await.map(alone),
         Target::Rest(mut t) => {
             t.with_headers(&sent.headers);
             t.pace(pace);
@@ -627,6 +635,10 @@ async fn mysql(
     Ok((out, next))
 }
 
+fn wrong(args: Value) -> Failure {
+    fail(err_codes::CONNECTOR_QUERY_INVALID, args)
+}
+
 /// One `SELECT` on a SQL Server connector, its rows as CSV (D1631).
 async fn sqlserver(
     c: &Connector,
@@ -634,14 +646,9 @@ async fn sqlserver(
     read: Option<Read>,
     zone: &Zone,
 ) -> Result<(Blob, Option<Next>), Failure> {
-    let wrong = |args| fail(err_codes::CONNECTOR_QUERY_INVALID, args);
     let mut query = checked_query(c)?;
     if let (Some(cur), Some(read)) = (&c.cursor, &read) {
-        let from = literal(ParamKind::Text, &read.from, Dialect::SqlServer);
-        query = query
-            .trim_end()
-            .trim_end_matches(';')
-            .replace(pnex_core::connectors::CURSOR_PLACEHOLDER, &from);
+        query = from_cursor(&query, read, Dialect::SqlServer);
         // Checked alone too: a text may be balanced only once it is wrapped.
         if !pnex_core::named_query::tsql::reads_only(&query) {
             return Err(wrong(json!({ "reason": "only_select" })));
@@ -651,42 +658,86 @@ async fn sqlserver(
     }
     let mut conn = target.connect().await.map_err(refused)?;
     let work = async {
-        let (names, mut rows) = mssql::read(&mut conn, &query, &[]).await.map_err(wrong)?;
-        let at = match (&c.cursor, &read) {
-            (Some(cur), Some(_)) => names.iter().position(|n| *n == cur.column),
-            _ => None,
-        };
-        let sliced = read.as_ref().is_some_and(|r| r.slices) && at.is_some();
-        let mut slicer = Slicer::new(
-            collector(zone, cap(zone)),
-            rest::csv_line(&names),
-            cap(zone).min(HELD_MAX_BYTES),
-            sliced,
-            None,
-        );
-        // The rows come in cursor order, so the last one holds the highest value: a
-        // second query would count rows that came in between.
-        let mut last = String::new();
-        while let Some(row) = mssql::next(&mut rows).await.map_err(wrong)? {
-            let cells: Vec<String> = row.iter().map(mssql::cell).collect();
-            if let Some(v) = at.and_then(|i| cells.get(i)) {
-                last.clone_from(v);
-            }
-            if !slicer.push(&cells, sliced.then(|| last.clone())).await? {
-                break;
-            }
-        }
-        let (out, cut) = slicer.finish().await?;
-        let next = read.map(|read| Next {
-            capped: cut.is_some(),
-            value: cut.unwrap_or(last),
-            full: read.full,
-        });
-        Ok((out, next))
+        let rows = mssql::read(&mut conn, &query, &[]).await.map_err(wrong)?;
+        rows_file(c, rows, read, zone).await
     };
     tokio::time::timeout(QUERY_TIMEOUT, work)
         .await
         .unwrap_or_else(|_| Err(wrong(json!({ "reason": "timeout" }))))
+}
+
+/// One `SELECT` on a ClickHouse connector, its rows as CSV (D1632).
+async fn clickhouse(
+    c: &Connector,
+    target: ChTarget,
+    read: Option<Read>,
+    zone: &Zone,
+) -> Result<(Blob, Option<Next>), Failure> {
+    let mut query = checked_query(c)?;
+    let mut order = String::new();
+    if let (Some(cur), Some(read)) = (&c.cursor, &read) {
+        query = from_cursor(&query, read, Dialect::Clickhouse);
+        let ident = cur.column.replace('\\', "\\\\").replace('`', "\\`");
+        // Nulls first: the last row holds the highest value.
+        order = format!(" ORDER BY q.`{ident}` ASC NULLS FIRST");
+    }
+    let rows = target
+        .read(
+            pnex_core::named_query::external::clickhouse_read(&query, &order),
+            &[],
+            QUERY_TIMEOUT,
+        )
+        .await
+        .map_err(wrong)?;
+    rows_file(c, rows, read, zone).await
+}
+
+/// The query with the value its cursor starts from.
+fn from_cursor(query: &str, read: &Read, dialect: Dialect) -> String {
+    let from = literal(ParamKind::Text, &read.from, dialect);
+    query
+        .trim_end()
+        .trim_end_matches(';')
+        .replace(pnex_core::connectors::CURSOR_PLACEHOLDER, &from)
+}
+
+/// Rows as CSV. With a cursor they come in its order, so the last one holds the
+/// highest value: a second query would count rows that came in between.
+async fn rows_file(
+    c: &Connector,
+    Rows { names, mut rows }: Rows<'_>,
+    read: Option<Read>,
+    zone: &Zone,
+) -> Result<(Blob, Option<Next>), Failure> {
+    let at = match (&c.cursor, &read) {
+        (Some(cur), Some(_)) => names.iter().position(|n| *n == cur.column),
+        _ => None,
+    };
+    let sliced = read.as_ref().is_some_and(|r| r.slices) && at.is_some();
+    let mut slicer = Slicer::new(
+        collector(zone, cap(zone)),
+        rest::csv_line(&names),
+        cap(zone).min(HELD_MAX_BYTES),
+        sliced,
+        None,
+    );
+    let mut last = String::new();
+    while let Some(row) = rows.try_next().await.map_err(wrong)? {
+        let cells: Vec<String> = row.iter().map(outside_rows::cell).collect();
+        if let Some(v) = at.and_then(|i| cells.get(i)) {
+            last.clone_from(v);
+        }
+        if !slicer.push(&cells, sliced.then(|| last.clone())).await? {
+            break;
+        }
+    }
+    let (out, cut) = slicer.finish().await?;
+    let next = read.map(|read| Next {
+        capped: cut.is_some(),
+        value: cut.unwrap_or(last),
+        full: read.full,
+    });
+    Ok((out, next))
 }
 
 /// Rows written as CSV up to a cap. With a cursor column, a read past the

@@ -8011,6 +8011,7 @@
           "webhook",
           "mysql",
           "sqlserver",
+          "clickhouse",
           "git",
           "s3",
           "syslog"

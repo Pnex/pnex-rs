@@ -1009,6 +1009,8 @@ pub const NAMED_REQUEST_VERSION_CONFLICT: &str = "named-request-version-conflict
 pub const NAMED_REQUEST_CONNECTOR_MISSING: &str = "named-request-connector-missing";
 /// One page alone is past what a query gives (args `rows`, `bytes`).
 pub const NAMED_REQUEST_PAGE_TOO_LARGE: &str = "named-request-page-too-large";
+/// A try of a write on a database that has no transaction to undo (D1632).
+pub const NAMED_REQUEST_NO_UNDO: &str = "named-request-no-undo";
 /// A deployed flow plays it (args `flow`).
 pub const NAMED_REQUEST_IN_USE: &str = "named-request-in-use";
 /// No collection of this id in the org (D1290).
@@ -1832,6 +1834,7 @@ pub const ALL: &[&str] = &[
     NAMED_REQUEST_VERSION_CONFLICT,
     NAMED_REQUEST_CONNECTOR_MISSING,
     NAMED_REQUEST_PAGE_TOO_LARGE,
+    NAMED_REQUEST_NO_UNDO,
     NAMED_REQUEST_IN_USE,
     NAMED_REQUEST_COLLECTION_NOT_FOUND,
     NAMED_REQUEST_COLLECTION_NAME_TAKEN,

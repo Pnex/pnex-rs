@@ -199,6 +199,11 @@ fn sql_values_are_bound_never_written() {
     assert_eq!(my.values.len(), 3);
     let ms = q.bound(&g, Dialect::SqlServer).unwrap();
     assert_eq!(ms.text, pg.text.replace('$', "@P"));
+    let ch = q.bound(&g, Dialect::Clickhouse).unwrap();
+    assert_eq!(
+        ch.text,
+        "SELECT id FROM orders WHERE ({p1:Nullable(Date32)} IS NULL OR day >= {p1:Nullable(Date32)}) AND c = {p2:String}"
+    );
 }
 
 #[test]
@@ -411,6 +416,9 @@ fn a_value_written_in_a_statement_stays_a_value() {
     let ms = q.written(&who, Dialect::SqlServer, false).unwrap();
     assert!(ms.contains("a = CAST(0x78005c0027002000"), "{ms}");
     assert!(ms.ends_with("d > CAST(0x3000 AS nvarchar(max))"), "{ms}");
+    let ch = q.written(&who, Dialect::Clickhouse, false).unwrap();
+    assert!(ch.contains(r"a = '\x78\x5c\x27\x20"), "{ch}");
+    assert!(ch.ends_with(r"d > '\x30'"), "{ch}");
     assert!(q
         .written(
             &given(json!({"who": "a", "n": "1; DROP"})),

@@ -485,7 +485,8 @@ impl NamedQuery {
     }
 
     /// The SQL of a connector, its values left to the driver: `$1` for PostgreSQL,
-    /// `?` for MySQL, `@P1` for SQL Server. A value never becomes SQL (D1162).
+    /// `?` for MySQL, `@P1` for SQL Server, `{p1:<type>}` for
+    /// ClickHouse. A value never becomes SQL (D1162).
     pub fn bound(&self, given: &Given, dialect: Dialect) -> Result<BoundSql, Refused> {
         let params = self.values(given)?;
         let mut used: Vec<usize> = Vec::new();
@@ -499,12 +500,19 @@ impl NamedQuery {
                 used.push(i);
                 used.len() - 1
             });
-            let sign = if dialect == Dialect::SqlServer {
-                "@P"
-            } else {
-                "$"
-            };
-            Some(format!("{sign}{}", at + 1))
+            let n = at + 1;
+            Some(match dialect {
+                Dialect::SqlServer => format!("@P{n}"),
+                Dialect::Clickhouse => {
+                    let ty = clickhouse_type(params[i].0.kind);
+                    // `LIMIT` refuses a type that takes nulls.
+                    match params[i].1 {
+                        Some(_) => format!("{{p{n}:{ty}}}"),
+                        None => format!("{{p{n}:Nullable({ty})}}"),
+                    }
+                }
+                _ => format!("${n}"),
+            })
         })?;
         Ok(BoundSql {
             text,
@@ -632,15 +640,36 @@ pub enum Dialect {
     Postgres,
     Mysql,
     SqlServer,
+    Clickhouse,
+}
+
+/// A read for ClickHouse, in a sub-query: a `FORMAT` of its own is refused there, as is
+/// every statement but a `SELECT`.
+pub fn clickhouse_read(sql: &str, after: &str) -> String {
+    let sql = sql.trim_end().trim_end_matches(';');
+    format!("SELECT * FROM ({sql}\n) q{after}")
+}
+
+fn clickhouse_type(kind: ParamKind) -> &'static str {
+    match kind {
+        ParamKind::Integer => "Int64",
+        ParamKind::Number => "Float64",
+        ParamKind::Date => "Date32",
+        ParamKind::Timestamp => "DateTime64(6, 'UTC')",
+        ParamKind::Uuid => "UUID",
+        ParamKind::Text | ParamKind::Choice | ParamKind::Json | ParamKind::Table => "String",
+    }
 }
 
 /// A checked value as SQL. The text leaves no character a server setting could read
 /// another way: an escaped string on PostgreSQL, hexadecimal elsewhere.
 pub fn literal(kind: ParamKind, v: &str, dialect: Dialect) -> String {
-    use Dialect::{Mysql, Postgres, SqlServer};
-    // MySQL keeps a date and time without its zone: UTC, as a bound value is.
+    use Dialect::{Clickhouse, Mysql, Postgres, SqlServer};
+    // Sent without its zone: UTC, as a bound value is.
     let utc = match (kind, dialect) {
-        (ParamKind::Timestamp, Mysql) => v.parse::<chrono::DateTime<chrono::Utc>>().ok(),
+        (ParamKind::Timestamp, Mysql | Clickhouse) => {
+            v.parse::<chrono::DateTime<chrono::Utc>>().ok()
+        }
         _ => None,
     };
     let utc = utc.map(|t| t.format("%F %T%.6f").to_string());
@@ -658,10 +687,17 @@ pub fn literal(kind: ParamKind, v: &str, dialect: Dialect) -> String {
                 .collect();
             format!("CAST(0x{hex} AS nvarchar(max))")
         }
+        Clickhouse => {
+            let hex: String = v.bytes().map(|b| format!("\\x{b:02x}")).collect();
+            format!("'{hex}'")
+        }
     };
     match (kind, dialect) {
         // Checked as numbers.
         (ParamKind::Integer | ParamKind::Number, _) => format!("({v})"),
+        (ParamKind::Date | ParamKind::Timestamp | ParamKind::Uuid, Clickhouse) => {
+            format!("CAST({text} AS {})", clickhouse_type(kind))
+        }
         (ParamKind::Date, _) => format!("CAST({text} AS date)"),
         (ParamKind::Timestamp, Postgres) => format!("CAST({text} AS timestamptz)"),
         (ParamKind::Timestamp, SqlServer) => format!("CAST({text} AS datetimeoffset)"),

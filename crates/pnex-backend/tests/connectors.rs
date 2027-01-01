@@ -2159,6 +2159,156 @@ async fn a_sql_server_is_read_under_tls_and_never_written_by_a_read() {
     assert_eq!(sum.value(), 925, "nothing was changed");
 }
 
+/// Needs a ClickHouse (D1632): `docker run -d -p 127.0.0.1:18123:8123
+/// -e CLICKHOUSE_USER=pnex -e CLICKHOUSE_PASSWORD=pnexpw clickhouse/clickhouse-server`,
+/// then `TEST_CLICKHOUSE_URL=http://127.0.0.1:18123`. Its account may write.
+#[tokio::test]
+#[serial]
+#[ignore = "needs a ClickHouse: TEST_CLICKHOUSE_URL"]
+async fn a_clickhouse_is_read_and_never_written_by_a_read() {
+    let url = std::env::var("TEST_CLICKHOUSE_URL").expect("TEST_CLICKHOUSE_URL");
+    let port = reqwest::Url::parse(&url).unwrap().port().unwrap();
+    let root = |q: &'static str| {
+        let call = reqwest::Client::new().post(&url).body(q);
+        async move {
+            let r = call
+                .basic_auth("pnex", Some("pnexpw"))
+                .send()
+                .await
+                .unwrap();
+            let (status, text) = (r.status(), r.text().await.unwrap());
+            assert!(status.is_success(), "{q}: {text}");
+            text.trim().to_string()
+        }
+    };
+    root("DROP TABLE IF EXISTS suppliers").await;
+    root(
+        "CREATE TABLE suppliers (id UInt64, name Nullable(String), updated DateTime64(3, 'Europe/Paris'), \
+         price Decimal(6, 2)) ENGINE = MergeTree ORDER BY id",
+    )
+    .await;
+    root(
+        "INSERT INTO suppliers VALUES (18446744073709551615, 'Acmé, \"Inc\"', '2026-01-01 10:00:00.007', 9.5), \
+         (2, NULL, '2026-01-02 10:00:00.003', -0.25)",
+    )
+    .await;
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let connector = |name: &str, password: &str| {
+            json!({ "name": name, "kind": "clickhouse", "host": "127.0.0.1", "port": port,
+                    "database": "default", "username": "pnex", "tls": false,
+                    "password": { "value": password } })
+        };
+        for (name, password, ok) in [("erp", "pnexpw", true), ("bad", "wrong", false)] {
+            let body = Some(connector(name, password));
+            let (s, c) = api.call("POST", "/api/v1/connectors", body).await;
+            assert_eq!(s, 201, "{c}");
+            let path = format!("/api/v1/connectors/{}/test", c["id"].as_str().unwrap());
+            assert_eq!(api.call("POST", &path, None).await.1["ok"], ok, "{name}");
+        }
+        let sample = || async {
+            let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
+            let tables = list["results"].as_array().unwrap();
+            let table = tables.iter().find(|d| d["name"] == "suppliers_table");
+            let id = table.unwrap()["id"].as_str().unwrap().to_string();
+            api.call("GET", &format!("/api/v1/datasets/{id}/sample"), None)
+                .await
+                .1["rows"]
+                .clone()
+        };
+        let all = "SELECT id, ifNull(name, 'none') AS name, updated, price FROM suppliers";
+        let p = api
+            .save("suppliers", &sql_doc(&format!("{all} ORDER BY id DESC;")))
+            .await;
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
+        let rows = sample().await;
+        assert_eq!(rows[0][0], "18446744073709551615", "{rows}");
+        assert_eq!(rows[0][1], "Acmé, \"Inc\"", "{rows}");
+        assert_eq!(rows[1][3], "-0.25", "{rows}");
+
+        for hostile in [
+            "DROP TABLE suppliers",
+            "SELECT 1 AS a; DROP TABLE suppliers",
+            "SELECT 1 AS a) q; DROP TABLE suppliers --",
+            "INSERT INTO suppliers SELECT * FROM suppliers",
+            // The server takes this setting in a sub-query and keeps its own.
+            "SELECT * FROM url('http://127.0.0.1:8123/ping', 'TSV', 'x String') SETTINGS readonly = 0",
+            "SELECT 1 AS a FORMAT CSV",
+            "SELECT * FROM url('http://127.0.0.1:8123/ping', 'TSV', 'x String')",
+            // It fails once rows are out: no half Table.
+            "SELECT number, throwIf(number = 3000000) AS t FROM numbers(4000000)",
+        ] {
+            api.update(&p, &sql_doc(hostile)).await;
+            let r = api.run(&ctx, &p).await;
+            assert_eq!(r["state"], "failed", "{hostile}: {r}");
+            assert_eq!(r["code"], "connector-query-invalid", "{hostile}: {r}");
+        }
+
+        let cursor = doc(
+            json!({ "as": "raw", "name": "erp", "query": format!("{all} WHERE updated > {{{{cursor}}}}"),
+                    "cursor": { "column": "updated", "start": "2000-01-01" } }),
+            "suppliers_table",
+            false,
+        );
+        api.update(&p, &cursor).await;
+        for runs in [0, 1] {
+            let r = api.run(&ctx, &p).await;
+            assert_eq!(r["state"], "done", "{r}");
+            let kept = sql(
+                &ctx.db,
+                &format!("SELECT value, runs FROM pipeline_cursors WHERE pipeline = '{p}'"),
+            )
+            .await;
+            let value: String = kept[0].try_get("", "value").unwrap();
+            assert_eq!(value, "2026-01-02T09:00:00.003Z");
+            assert_eq!(kept[0].try_get::<i32>("", "runs").unwrap(), runs);
+        }
+        assert_eq!(sample().await.as_array().unwrap().len(), 4, "the second run added no row");
+
+        let ask = |q: Value, params: Value| {
+            let api = &api;
+            async move {
+                let (s, r) = api.call("POST", "/api/v1/named-requests", Some(q)).await;
+                assert_eq!(s, 201, "{r}");
+                let path = format!("/api/v1/named-requests/{}/test", r["id"].as_str().unwrap());
+                api.call("POST", &path, Some(json!({ "params": params }))).await
+            }
+        };
+        let (s, r) = ask(
+            json!({ "name": "One", "connector": "erp",
+                    "params": [{ "name": "name", "type": "text" }, { "name": "since", "type": "timestamp" },
+                               { "name": "day", "type": "date", "optional": true }, { "name": "n", "type": "integer" }],
+                    "sql": "SELECT id, price FROM suppliers WHERE name = {{name}} AND updated >= {{since}} \
+                            AND ({{day}} IS NULL OR updated >= {{day}}) LIMIT {{n}}" }),
+            json!({ "name": "Acmé, \"Inc\"", "since": "2026-01-01T09:00:00Z", "n": 1 }),
+        )
+        .await;
+        assert_eq!(s, 200, "{r}");
+        assert_eq!(r["rows"].to_string(), r#"[{"id":18446744073709551615,"price":9.5}]"#);
+        let (_, r) = ask(
+            json!({ "name": "Many", "connector": "erp", "sql": "SELECT number FROM numbers(100000000)" }),
+            json!({}),
+        )
+        .await;
+        assert_eq!((r["rows"].as_array().unwrap().len(), &r["truncated"]), (500, &json!(true)));
+        let (s, e) = ask(
+            json!({ "name": "Write", "connector": "erp", "mode": "write",
+                    "sql": "INSERT INTO suppliers SELECT * FROM suppliers" }),
+            json!({}),
+        )
+        .await;
+        assert_eq!((s, &e["error"]), (422, &json!("named-request-no-undo")), "{e}");
+    })
+    .await;
+    assert_eq!(root("SELECT count() FROM suppliers").await, "2");
+}
+
 /// D1090: a cursor read past its cap keeps the rows before the value it
 /// reached, ends capped, and the next run reads on from there.
 #[tokio::test]

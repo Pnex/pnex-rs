@@ -25,6 +25,7 @@ pub mod byte_range;
 /// Large public files into tables: AIS, ADS-B, DVF (markets-research.md MK22–MK24).
 pub mod camera;
 pub mod charts;
+pub(crate) mod clickhouse;
 pub mod cmd_acks;
 /// Per-pod concurrency caps (CoolProp, vision, runtime checks, uploads).
 pub mod compute_limits;
@@ -125,6 +126,7 @@ pub mod ota_signing;
 pub mod outpost_flow;
 pub mod outpost_series;
 pub mod outposts;
+pub(crate) mod outside_rows;
 pub mod pages;
 pub mod pipeline_engine;
 pub mod pipeline_stream;

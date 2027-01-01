@@ -3,15 +3,17 @@
 
 use std::net::SocketAddr;
 
+use futures_util::StreamExt;
 use pnex_core::err_codes;
 use pnex_core::named_query::{tsql, ParamKind};
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
 use tiberius::numeric::Numeric;
-use tiberius::{Client, ColumnData, Config, FromSql, Query, QueryItem, QueryStream};
+use tiberius::{Client, ColumnData, Config, FromSql, Query};
 use tokio::net::TcpStream;
 use tokio_util::compat::{Compat, TokioAsyncWriteCompatExt};
 
 use super::connectors::{Refusal, CONNECT_TIMEOUT};
+use super::outside_rows::{check_names, Rows};
 
 pub(crate) struct MsTarget {
     pub(crate) addr: SocketAddr,
@@ -52,7 +54,7 @@ pub(crate) async fn read<'c>(
     conn: &'c mut Conn,
     text: &str,
     values: &[(ParamKind, Option<String>)],
-) -> Result<(Vec<String>, QueryStream<'c>), Value> {
+) -> Result<Rows<'c>, Value> {
     if !tsql::reads_only(text) {
         return Err(json!({ "reason": "only_select" }));
     }
@@ -69,44 +71,20 @@ pub(crate) async fn read<'c>(
         .iter()
         .map(|c| c.name().to_string())
         .collect();
-    // The server allows both; a table and a JSON object do not.
-    for (i, n) in names.iter().enumerate() {
-        if n.is_empty() || names[..i].contains(n) {
-            return Err(json!({ "reason": "column_name", "column": i + 1 }));
-        }
+    check_names(&names)?;
+    if names.is_empty() {
+        return Err(json!({ "reason": "only_select" }));
     }
-    match names.is_empty() {
-        true => Err(json!({ "reason": "only_select" })),
-        false => Ok((names, rows)),
-    }
-}
-
-/// The next row, as its values.
-pub(crate) async fn next(rows: &mut QueryStream<'_>) -> Result<Option<Vec<Value>>, Value> {
-    use futures_util::TryStreamExt;
-    while let Some(item) = rows.try_next().await.map_err(|e| args_of(&e))? {
-        if let QueryItem::Row(row) = item {
-            return row
+    let rows = rows
+        .into_row_stream()
+        .map(|row| {
+            row.map_err(|e| args_of(&e))?
                 .into_iter()
                 .map(value)
-                .collect::<Result<_, _>>()
-                .map(Some);
-        }
-    }
-    Ok(None)
-}
-
-pub(crate) fn object(names: &[String], row: Vec<Value>) -> Map<String, Value> {
-    names.iter().cloned().zip(row).collect()
-}
-
-/// A value as a cell of a CSV: nothing for a null.
-pub(crate) fn cell(v: &Value) -> String {
-    match v {
-        Value::Null => String::new(),
-        Value::String(s) => s.clone(),
-        other => other.to_string(),
-    }
+                .collect()
+        })
+        .boxed();
+    Ok(Rows { names, rows })
 }
 
 pub(crate) fn bound<'a>(text: &'a str, values: &[(ParamKind, Option<String>)]) -> Query<'a> {
@@ -209,6 +187,6 @@ mod tests {
         }
         let max = "99999999999999999999999999999999999999";
         let n = Numeric::new_with_scale(max.parse().unwrap(), 0);
-        assert_eq!(cell(&number(&decimal(n))), max);
+        assert_eq!(number(&decimal(n)).to_string(), max);
     }
 }

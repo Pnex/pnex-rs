@@ -1,4 +1,4 @@
-# Connecteurs et requêtes nommées (D791–D797, D1160–D1170, D1232–D1239, D1290–D1293, D1379, D1631)
+# Connecteurs et requêtes nommées (D791–D797, D1160–D1170, D1232–D1239, D1290–D1293, D1379, D1631, D1632)
 
 ## 1. Résumé
 
@@ -29,6 +29,7 @@ config:
 flowchart LR
   pg[postgres] --> q[Étape connector]
   my[mysql ou sqlserver sous TLS] --> q
+  ch[clickhouse par HTTP] --> q
   rest[rest] --> q
   wh[webhook] --> box[(connector_inbox)]
   box --> q
@@ -38,10 +39,11 @@ flowchart LR
   tab --> obj[write objects]
 ```
 
-Un connecteur a un nom, une sorte, une cible et ses identifiants au coffre (D791). Les sortes sont `postgres`, `mysql`, `sqlserver`, `rest`, `webhook`, `git`, `s3` et `syslog`. Un pipeline lit seulement, et jamais un connecteur `s3` ou `syslog`. Un connecteur `rest` écrit pour l'écriture retour (`ontology.md` D1069). Les connecteurs `rest`, `syslog` et `s3` reçoivent la piste d'audit (`governance.md` D1580, D1581). L'étape `connector` d'un pipeline d'org porte la requête. Son exécution demande `connectors:use`. Le résultat suit le chemin de tout fichier : table, objets, planification, événements.
+Un connecteur a un nom, une sorte, une cible et ses identifiants au coffre (D791). Les sortes sont `postgres`, `mysql`, `sqlserver`, `clickhouse`, `rest`, `webhook`, `git`, `s3` et `syslog`. Un pipeline lit seulement, et jamais un connecteur `s3` ou `syslog`. Un connecteur `rest` écrit pour l'écriture retour (`ontology.md` D1069). Les connecteurs `rest`, `syslog` et `s3` reçoivent la piste d'audit (`governance.md` D1580, D1581). L'étape `connector` d'un pipeline d'org porte la requête. Son exécution demande `connectors:use`. Le résultat suit le chemin de tout fichier : table, objets, planification, événements.
 
 - **SQL** : session en lecture seule, une seule instruction préparée d'abord, délai et plafond d'octets (500 Mo par défaut, 2 Go au plus). MySQL et SQL Server exigent TLS (D792, D1631).
 - **SQL Server** : il n'a pas de session en lecture seule. PNeX accepte un seul `SELECT`, avec son `WITH` s'il en a un. Il refuse tout mot réservé d'écriture ou de contrôle hors d'un texte, d'un nom entre crochets ou d'un commentaire. Il annule ensuite la transaction de lecture (D1631).
+- **ClickHouse** : PNeX parle à son interface HTTP, avec le réglage `readonly`. Le serveur refuse lui-même toute écriture, une deuxième instruction et la lecture d'une autre adresse (`url()`, `remote()`). PNeX place la requête dans une sous-requête, donc une clause `FORMAT` est refusée (D1632).
 - **REST** : authentification `none`, `bearer`, `header`, `basic` ou `oauth2_client_credentials`. Pagination `page`, `offset`, `cursor` ou `link`. Une étape `connector` lit par `GET` seulement. Un hôte qui change en cours de pagination est refusé (D793). En-têtes fixes non secrets : `headers`. Les appels `POST`, `PUT` et `PATCH` servent seulement l'écriture retour d'un consommateur (`ontology.md` D1069).
 - **Incrémental** : `cursor` nomme une colonne ou un champ. La dernière valeur avance seulement quand l'exécution réussit (`pipeline_cursors`). Un import qui lit une Table prend la dernière ligne d'une clé comme son état le plus récent. `full_every` relance une lecture complète, qui voit les suppressions (D794). Au plafond d'octets, une lecture à curseur s'arrête par tranche au lieu d'échouer (D1090).
 
@@ -200,7 +202,7 @@ flowchart LR
   ver --> test[Tester]
 ```
 
-- **Sortes** : `sql` sur un connecteur `postgres`, `mysql` ou `sqlserver`. `http` et `graphql` sur un connecteur `rest` (D1160).
+- **Sortes** : `sql` sur un connecteur `postgres`, `mysql`, `sqlserver` ou `clickhouse`. `http` et `graphql` sur un connecteur `rest` (D1160).
 - **Paramètres** : les types de D948 (`text`, `integer`, `number`, `date`, `timestamp`, `uuid`, `choice`), et `table` pour une question aux Tables (`code-map.md` D1374). Une question aux Tables accepte aussi `json` : le SQL reçoit son texte entre guillemets, par exemple une erreur trop longue pour `text`. Un paramètre s'écrit `{{nom}}`. Le modèle n'a ni boucle, ni condition, ni filtre (D1161).
 - **Encodage par place** (D1162) :
   - SQL externe : le pilote lie la valeur (`$1`, `?`). Une valeur ne devient jamais du texte SQL.
@@ -383,6 +385,11 @@ Une transaction annulée ne suffit pas : un `COMMIT` dans le texte y échappe. U
 
 **Attention :** donnez au connecteur un compte qui lit seulement. Une fonction du serveur peut avoir un effet que PNeX ne voit pas.
 
+### D1632 — ClickHouse par son interface HTTP
+Choix de Shan (2027-01-01) pour la base. Aucun client nouveau : l'interface HTTP rend une ligne JSON par ligne, et garde les chiffres d'un grand entier. Une date avec heure sort en UTC. Le certificat TLS est vérifié, à la différence des autres bases (SEC-64). Si le serveur échoue après les premières lignes, la lecture échoue : PNeX ne garde jamais une Table incomplète.
+
+ClickHouse n'a pas de transaction. Tester une écriture est donc refusé avec `named-request-no-undo`. Un flow la joue.
+
 ## 6. Interfaces
 
 Les routes des connecteurs sont dans `pipelines.md` §6.2.
@@ -519,7 +526,7 @@ Routes (même cycle que `/functions`, D497) :
 - Le backend revérifie `named-requests:run` sur l'auteur de la version du flow à chaque appel.
 - MCP : `GET` exposés. `POST /named-requests/{request}/test` est `EXCLUDED` (sortant). Les écritures sont `EXCLUDED`.
 - L'id d'une requête d'org est un UUID. Celui d'une requête de pack est `<pack>.<clé>` (`forge.v4_pipelines`), sans version : elle suit son pack.
-- Codes : `named-request-not-found`, `named-request-name-taken`, `named-request-version-conflict`, `named-request-connector-missing`, `named-request-page-too-large`, `named-request-in-use`. Au deploy : `named_request_unset`, `named_request_invalid`, `named_request_unresolved`.
+- Codes : `named-request-not-found`, `named-request-name-taken`, `named-request-version-conflict`, `named-request-connector-missing`, `named-request-page-too-large`, `named-request-no-undo`, `named-request-in-use`. Au deploy : `named_request_unset`, `named_request_invalid`, `named_request_unresolved`.
 - Tester une écriture `http` ou `graphql` exige `confirm: true`.
 - Tester une écriture SQL l'annule par `ROLLBACK`. Une table MySQL sans transaction (MyISAM) garde l'écriture : PNeX ne peut pas l'annuler.
 - Une écriture SQL Server qui contient `COMMIT`, `ROLLBACK` ou `TRANSACTION` est refusée : la transaction appartient à PNeX. `OUTPUT` ne rend pas ses lignes, seulement leur nombre.
@@ -572,7 +579,7 @@ Sortie d'une lecture paginée : `{"rows": […], "truncated": true, "next": "…
 
 **Connecteurs :**
 
-- Bases suivantes, dans cet ordre : ClickHouse, MongoDB, puis Oracle si son client Rust tient face à un vrai serveur (D1631). Snowflake et BigQuery attendent un compte réel de test.
+- Bases suivantes, dans cet ordre : MongoDB, puis Oracle si son client Rust tient face à un vrai serveur (D1631). Snowflake et BigQuery attendent un compte réel de test.
 - TLS sans vérification du certificat (SEC-64) : `sslrootcert` par connecteur à la première demande.
 - Elasticsearch : admis par `catalog.md` D1199, sans lot à ce jour.
 - Jeton OAuth2 non rafraîchi pendant un run. Erreur de statut REST sans le code HTTP dans `args`.
