@@ -584,7 +584,7 @@ async fn write_kit(
         &ctx.db,
         org.org.id,
         org.auth.user.id,
-        &c,
+        c,
         tap,
         k,
         chose,
@@ -1107,7 +1107,7 @@ async fn share(
             pnex_manifests::kit::export(o, &name, pnex_manifests::kit::range_of(&server), &wanted)?;
         let readme = pnex_manifests::kit::readme(&name, &local);
         files.push((pnex_manifests::kit::README.to_string(), readme));
-        Ok(zip_kit(&folder, &serde_saphyr::to_string(&k)?, &files)?)
+        zip_kit(&folder, &serde_saphyr::to_string(&k)?, &files)
     });
     let bytes = match read.await {
         Ok(b) => b,

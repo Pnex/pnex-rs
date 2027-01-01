@@ -1144,9 +1144,7 @@ async fn retention_default_put(
     Query(expected): Query<crate::services::item_revision::Expected>,
     Json(body): Json<pnex_core::RetentionUpdate>,
 ) -> Result<Response> {
-    let held = expected
-        .hold(&ctx.db, &format!("ai-retention-default"))
-        .await?;
+    let held = expected.hold(&ctx.db, "ai-retention-default").await?;
     held.check(&crate::services::item_revision::of(
         &conversations::retention_days(&ctx.db).await,
     ))?;

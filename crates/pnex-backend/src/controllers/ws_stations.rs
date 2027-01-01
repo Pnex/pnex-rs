@@ -147,12 +147,9 @@ async fn link_loop(mut socket: WebSocket, db: &DatabaseConnection, bus: &Bus, id
                 if last_rx.elapsed() > Duration::from_secs(LINK_WATCHDOG_SECS) {
                     return;
                 }
-                match stations::seen(db, id).await {
-                    Ok(false) => {
-                        close(socket, 4004, "Station deleted").await;
-                        return;
-                    }
-                    Ok(true) | Err(_) => {}
+                if let Ok(false) = stations::seen(db, id).await {
+                    close(socket, 4004, "Station deleted").await;
+                    return;
                 }
             }
         }

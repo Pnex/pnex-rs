@@ -347,7 +347,7 @@ pub(super) async fn update(
     let Some(asset) = find_asset(&ctx.db, &org, id).await? else {
         return Err(Error::NotFound);
     };
-    held.check(&asset_dto(&asset, &[]).revision())?;
+    held.check(asset_dto(&asset, &[]).revision())?;
     let mut asset: media_assets::ActiveModel = asset.into();
     if let Some(name) = patch.name.map(|n| n.trim().to_string()) {
         if name.is_empty() {

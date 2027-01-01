@@ -337,7 +337,7 @@ impl Session<'_> {
     /// Gives the last line its page in the app; a path alone without a public address.
     fn link(&mut self, page: Option<String>) {
         if let (Some(page), Some(line)) = (page, self.trace.last_mut()) {
-            let origin = crate::controllers::mcp::origin(&self.caller.ctx).unwrap_or_default();
+            let origin = crate::controllers::mcp::origin(self.caller.ctx).unwrap_or_default();
             line["link"] = format!("{origin}{page}").into();
         }
     }
