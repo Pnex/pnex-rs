@@ -137,9 +137,7 @@ impl Worker {
                 }
                 Source::Sql(text) => {
                     self.register_named(ctx, q, text).await?;
-                    ctx.sql_with_options(text, engine::read_only())
-                        .await
-                        .map_err(query_failure)?
+                    engine::query(ctx, text).await.map_err(query_failure)?
                 }
             };
             sources.0.insert(key, plain(read).map_err(failure)?);

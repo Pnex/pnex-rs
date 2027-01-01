@@ -349,7 +349,7 @@ pub async fn run_in_memory(
         ctx.register_table(name.as_str(), std::sync::Arc::new(t))
             .map_err(|e| e.to_string())?;
     }
-    ctx.sql_with_options(sql, engine::read_only())
+    engine::query(&ctx, sql)
         .await
         .map_err(|e| e.find_root().to_string())?
         .collect()
@@ -673,10 +673,7 @@ impl Worker {
             ctx.register_table(alias.as_str(), frame.into_view())
                 .map_err(Failure::storage)?;
         }
-        let frame = ctx
-            .sql_with_options(&q.sql, engine::read_only())
-            .await
-            .map_err(|e| invalid(&e))?;
+        let frame = engine::query(&ctx, &q.sql).await.map_err(|e| invalid(&e))?;
         let mut stream = frame.execute_stream().await.map_err(|e| invalid(&e))?;
         let mut files = Files::new(self, q);
         // An empty result keeps its columns.

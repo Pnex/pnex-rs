@@ -12,13 +12,16 @@ use std::sync::Arc;
 use datafusion::arrow::array::{Array, ArrayRef, BooleanArray, StringArray};
 use datafusion::arrow::compute::cast;
 use datafusion::arrow::datatypes::DataType;
+use datafusion::common::tree_node::TreeNodeRecursion;
 use datafusion::error::{DataFusionError, Result as DfResult};
 use datafusion::execution::disk_manager::{DiskManagerBuilder, DiskManagerMode};
 use datafusion::execution::memory_pool::{FairSpillPool, TrackConsumersPool};
 use datafusion::execution::runtime_env::RuntimeEnvBuilder;
 use datafusion::execution::SessionStateBuilder;
-use datafusion::logical_expr::{create_udf, ColumnarValue, Volatility};
-use datafusion::prelude::{SQLOptions, SessionConfig, SessionContext};
+use datafusion::logical_expr::logical_plan::information_schema::ColumnsDetail;
+use datafusion::logical_expr::logical_plan::{Show, ShowKind};
+use datafusion::logical_expr::{create_udf, ColumnarValue, LogicalPlan, Volatility};
+use datafusion::prelude::{DataFrame, SQLOptions, SessionConfig, SessionContext};
 use pnex_core::analysis::{AGGREGATE_FUNCTIONS, SCALAR_FUNCTIONS, WINDOW_FUNCTIONS};
 
 /// Bounds of a session.
@@ -30,12 +33,29 @@ pub struct Limits {
     pub spill_max_bytes: u64,
 }
 
-/// The plan may only read: no DDL, no DML, no session statement.
-pub fn read_only() -> SQLOptions {
+/// Plans user SQL that may only read: no DDL, no DML, no session statement, no `SHOW`.
+pub async fn query(ctx: &SessionContext, sql: &str) -> DfResult<DataFrame> {
+    let plan = ctx.state().create_logical_plan(sql).await?;
     SQLOptions::new()
         .with_allow_ddl(false)
         .with_allow_dml(false)
         .with_allow_statements(false)
+        .verify_plan(&plan)?;
+    // `SQLOptions` lets `SHOW` through, and it no longer needs information_schema (DataFusion 56).
+    plan.apply_with_subqueries(|node| match node {
+        LogicalPlan::Show(Show {
+            kind:
+                ShowKind::Describe { .. }
+                | ShowKind::Columns {
+                    detail: ColumnsDetail::Describe,
+                    ..
+                },
+            ..
+        }) => Ok(TreeNodeRecursion::Continue),
+        LogicalPlan::Show(_) => Err(DataFusionError::Plan("SHOW not supported".into())),
+        _ => Ok(TreeNodeRecursion::Continue),
+    })?;
+    ctx.execute_logical_plan(plan).await
 }
 
 fn text_arg(args: &[ColumnarValue]) -> DfResult<ArrayRef> {
@@ -258,10 +278,7 @@ mod tests {
     }
 
     async fn run(ctx: &SessionContext, sql: &str) -> DfResult<Vec<RecordBatch>> {
-        ctx.sql_with_options(sql, read_only())
-            .await?
-            .collect()
-            .await
+        query(ctx, sql).await?.collect().await
     }
 
     /// C6: two sides too big for the pool. The hash join stops on its table;
@@ -357,6 +374,12 @@ mod tests {
             "SELECT * FROM generate_series(1, 10000000000000)",
             "SELECT * FROM information_schema.tables",
             "SHOW TABLES",
+            "SHOW ALL",
+            "SHOW datafusion.runtime.temp_directory",
+            "SHOW COLUMNS FROM t",
+            "SHOW FUNCTIONS",
+            "SHOW CREATE TABLE t",
+            "EXPLAIN SHOW TABLES",
             "SELECT repeat('x', 1000000000000)",
             "SELECT lpad('x', 1000000000000)",
             "SELECT version()",

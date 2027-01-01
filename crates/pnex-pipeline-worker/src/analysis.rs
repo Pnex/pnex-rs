@@ -167,7 +167,7 @@ impl Worker {
             .map_err(Failure::storage)?;
         self.register_named(&ctx, q, &q.sql).await?;
         let run = async {
-            let frame = ctx.sql_with_options(&q.sql, engine::read_only()).await?;
+            let frame = engine::query(&ctx, &q.sql).await?;
             first_rows(frame).await
         };
         match tokio::time::timeout(QUERY_TIMEOUT, run).await {

@@ -185,7 +185,7 @@ sequenceDiagram
 ```
 
 - L'image servie est toujours fusionnée : un seul `writeFlash` à `0x0` (`dio`, `40m`, `4MB`, `eraseAll: false`, 921600 bauds).
-- La glue `crates/pnex-frontend/js/flasher.js` importe `esptool-js` (épinglé). esbuild la bundle en `assets/flasher.js`, consommé par `src/flash.rs`.
+- La glue `crates/pnex-frontend/js/flasher.js` importe `@espressif/esptool-js` (épinglé). esbuild la bundle en `assets/flasher.js`, consommé par `src/flash.rs`.
 - Web Serial exige HTTPS ou localhost et un geste utilisateur. Le modal télécharge donc les octets à l'ouverture, puis tout se fait au clic.
 - Web Serial existe sur Chrome, Edge et Opera seulement. Sur un autre navigateur, le modal propose le téléchargement et esptool.
 
