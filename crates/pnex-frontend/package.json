@@ -10,7 +10,7 @@
     "js:doc": "esbuild js/doc.js --bundle --minify --format=iife --outfile=assets/doc.js",
     "js:graph": "esbuild js/graph.js --bundle --minify --format=iife --outfile=assets/graph.js",
     "js:chart": "esbuild js/chart.js --bundle --minify --format=iife --outfile=assets/chart.js",
-    "js:vnc": "esbuild js/vnc.js --bundle --minify --format=esm --banner:js=\"/*! noVNC 1.7.0, Copyright (C) The noVNC authors, MPL-2.0, unmodified. Source: https://github.com/novnc/noVNC. pako, MIT and Zlib. */\" --outfile=assets/vnc.js"
+    "js:vnc": "esbuild js/vnc.mjs --bundle --minify --format=esm --banner:js=\"/*! noVNC 1.7.0, Copyright (C) The noVNC authors, MPL-2.0, unmodified. Source: https://github.com/novnc/noVNC. pako, MIT and Zlib. */\" --outfile=assets/vnc.js"
   },
   "type": "commonjs",
   "dependencies": {

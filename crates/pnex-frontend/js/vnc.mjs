@@ -1,6 +1,7 @@
 // The view of a station (stations.md D1616, D1629): noVNC, unmodified, bundled as an ES
 // module into assets/vnc.js (noVNC awaits at the top level, which an IIFE cannot) and
-// loaded by main.rs with type="module". noVNC is MPL-2.0: its files stay
+// loaded by main.rs with type="module". The .mjs name keeps it an ES module: package.json
+// says commonjs, which made esbuild wrap it in a function where that await is illegal. noVNC is MPL-2.0: its files stay
 // as they are in node_modules/@novnc/novnc, this glue only calls them.
 //
 // window.pnexVnc:

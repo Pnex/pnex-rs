@@ -365,6 +365,7 @@ tasks:
     # Incremental, same reason as css:build.
     sources:
       - js/*.js
+      - js/*.mjs
       - package.json
     generates:
       - assets/flasher.js
