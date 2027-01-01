@@ -100,7 +100,6 @@ pub fn Stations() -> Element {
                         columns,
                         rows,
                         row_key: RowKey::new(|s: &StationView| s.id.clone()),
-                        manifest: "Station",
                         on_row_click: move |id: String| {
                             nav.push(Route::StationDetail { id });
                         },
