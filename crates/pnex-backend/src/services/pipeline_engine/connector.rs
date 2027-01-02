@@ -418,6 +418,13 @@ async fn pg(
         .prepare(sqlx::AssertSqlSafe(query.clone()).into_sql_str())
         .await
         .map_err(|e| invalid_sql(&e))?;
+    // CockroachDB lets a COPY write in a read-only session (SEC-166), not a SELECT.
+    (&mut conn)
+        .execute(sqlx::AssertSqlSafe(format!(
+            "SELECT 1 FROM ({query}\n) q LIMIT 0"
+        )))
+        .await
+        .map_err(|e| invalid_sql(&e))?;
     let Some((cur, read)) = c.cursor.as_ref().zip(read) else {
         let out = pg_copy(&mut conn, &query, cap(zone), zone).await?;
         let _ = conn.close().await;

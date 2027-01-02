@@ -601,11 +601,11 @@ Sortie d'une lecture paginée : `{"rows": […], "truncated": true, "next": "…
 
 **Bases de données possibles :**
 
-Cette liste compare PNeX à Apache Superset, lu à la source le 2027-01-02 (dossier `superset/db_engine_specs`). PNeX lit déjà PostgreSQL, MySQL, SQL Server, ClickHouse et MongoDB. Les clients Rust viennent de crates.io, à la même date. Aucun n'est essayé, sauf celui d'Oracle.
+Cette liste compare PNeX à Apache Superset, lu à la source le 2027-01-02 (dossier `superset/db_engine_specs`). PNeX lit déjà PostgreSQL, MySQL, SQL Server, ClickHouse et MongoDB. Le connecteur `postgres` lit aussi TimescaleDB et CockroachDB, et le connecteur `mysql` lit MariaDB (essais réels du 2027-01-02, test `a_compatible_database_is_read_as_postgresql`). RisingWave est refusé à la connexion, car il n'a pas de session en lecture seule. Les clients Rust viennent de crates.io, à la même date. Aucun n'est essayé, sauf celui d'Oracle.
 
 | Rang | Bases | Accès possible depuis Rust | Essai en local |
 |---|---|---|---|
-| 1. Protocole déjà parlé, à essayer avant tout code | Protocole PostgreSQL : TimescaleDB, Aurora PostgreSQL, Greenplum, CockroachDB, YugabyteDB, Redshift, Hologres, Materialize, RisingWave, Denodo. Protocole MySQL : MariaDB, Aurora MySQL, SingleStore, StarRocks, Doris, OceanBase. Protocole SQL Server : Azure Synapse | Connecteurs `postgres`, `mysql` et `sqlserver` actuels. Un serveur peut refuser la transaction en lecture seule ou une vue du catalogue | Oui, sauf les services de cloud, Hologres et Denodo |
+| 1. Protocole déjà parlé, à essayer avant tout code | Protocole PostgreSQL : YugabyteDB, Aurora PostgreSQL, Greenplum, Redshift, Hologres, Materialize, Denodo. Protocole MySQL : Aurora MySQL, SingleStore, StarRocks, Doris, OceanBase. Protocole SQL Server : Azure Synapse | Connecteurs `postgres`, `mysql` et `sqlserver` actuels. Le connecteur `mysql` exige TLS, que StarRocks et Doris n'activent pas d'office | Oui, sauf les services de cloud, Hologres et Denodo |
 | 2. Un connecteur, plusieurs sources | Trino, Presto, Starburst | `trino-rust-client` 0.13 (MIT), ou HTTP | Oui |
 | 2. Un connecteur, plusieurs sources | Elasticsearch, OpenSearch (D1199) | HTTP, ou les clients officiels (Apache-2.0) | Oui |
 | 2. Un connecteur, plusieurs sources | Dremio, Apache DataFusion, Arc, par Arrow Flight SQL | `arrow-flight` 60 (Apache-2.0) | Oui |

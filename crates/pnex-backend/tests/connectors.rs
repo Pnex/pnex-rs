@@ -1948,7 +1948,7 @@ async fn a_pipeline_reads_a_mysql_database_under_tls() {
         let cursor = doc(
             json!({ "as": "raw", "name": "erp", "query": q,
                     "cursor": { "column": "updated", "start": "0" } }),
-            "suppliers_table",
+            "updates_table",
             false,
         );
         api.update(&p, &cursor).await;
@@ -1966,9 +1966,11 @@ async fn a_pipeline_reads_a_mysql_database_under_tls() {
                 )
             })
         };
-        assert_eq!(api.run(&ctx, &p).await["state"], "done");
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
         assert_eq!(kept().await, Some(("2".into(), 0)));
-        assert_eq!(api.run(&ctx, &p).await["state"], "done");
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
         assert_eq!(kept().await, Some(("2".into(), 1)));
     })
     .await;
@@ -1981,6 +1983,94 @@ async fn a_pipeline_reads_a_mysql_database_under_tls() {
         .execute(&mut root)
         .await
         .unwrap();
+}
+
+/// A database that speaks the PostgreSQL protocol, read by a `postgres` connector (the
+/// list of `connectors.md` §7): `TEST_COMPATIBLE_URL=postgres://root:root@127.0.0.1:26257/defaultdb`.
+#[tokio::test]
+#[serial]
+#[ignore = "needs a server that speaks the PostgreSQL protocol: TEST_COMPATIBLE_URL"]
+async fn a_compatible_database_is_read_as_postgresql() {
+    use sqlx::Connection;
+    let url = std::env::var("TEST_COMPATIBLE_URL").expect("TEST_COMPATIBLE_URL");
+    let mut root = sqlx::PgConnection::connect(&url).await.unwrap();
+    for q in [
+        "DROP TABLE IF EXISTS suppliers",
+        "CREATE TABLE suppliers (code varchar, name varchar, updated int, price decimal)",
+        "INSERT INTO suppliers VALUES ('A1', 'Acme, Inc', 1, 9.50), ('B2', NULL, 2, 3.00)",
+    ] {
+        sqlx::raw_sql(q).execute(&mut root).await.unwrap();
+    }
+    let u = reqwest::Url::parse(&url).unwrap();
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let body = json!({ "name": "erp", "kind": "postgres", "host": "127.0.0.1", "port": u.port(),
+                           "database": &u.path()[1..], "username": u.username(), "tls": false,
+                           "password": { "value": u.password().unwrap() } });
+        let (s, c) = api.call("POST", "/api/v1/connectors", Some(body)).await;
+        assert_eq!(s, 201, "{c}");
+        let path = format!("/api/v1/connectors/{}/test", c["id"].as_str().unwrap());
+        let (_, t) = api.call("POST", &path, None).await;
+        // Every step is tried, to know all that a server lacks at once.
+        let mut lacks = Vec::new();
+        if t["ok"] != true {
+            lacks.push(format!("connection: {t}"));
+        }
+        let p = api
+            .save("suppliers", &sql_doc("SELECT code, name, price FROM suppliers ORDER BY code"))
+            .await;
+        let r = api.run(&ctx, &p).await;
+        if r["state"] != "done" {
+            lacks.push(format!("read: {r}"));
+        }
+        for hostile in [
+            "DELETE FROM suppliers",
+            "DELETE FROM suppliers RETURNING code",
+            "WITH d AS (DELETE FROM suppliers RETURNING code) SELECT * FROM d",
+            "SELECT 1; DELETE FROM suppliers",
+        ] {
+            api.update(&p, &sql_doc(hostile)).await;
+            if api.run(&ctx, &p).await["state"] != "failed" {
+                lacks.push(format!("refusal: {hostile}"));
+            }
+        }
+        let cursor = json!({ "as": "raw", "name": "erp", "cursor": { "column": "updated", "start": "0" },
+                             "query": "SELECT code, updated FROM suppliers WHERE updated > {{cursor}}" });
+        api.update(&p, &doc(cursor, "updates_table", false)).await;
+        for _ in 0..2 {
+            let r = api.run(&ctx, &p).await;
+            if r["state"] != "done" {
+                lacks.push(format!("cursor: {r}"));
+            }
+        }
+        for (name, query, mode) in [
+            ("One", "SELECT code, price FROM suppliers WHERE code = {{code}}", "read"),
+            ("Write", "DELETE FROM suppliers WHERE code = {{code}}", "write"),
+            ("Hidden", "WITH d AS (DELETE FROM suppliers WHERE code = {{code}} RETURNING 1) SELECT * FROM d", "read"),
+        ] {
+            let q = json!({ "name": name, "connector": "erp", "kind": "sql", "sql": query, "mode": mode,
+                            "params": [{ "name": "code", "type": "text" }] });
+            let (s, r) = api.call("POST", "/api/v1/named-requests", Some(q)).await;
+            assert_eq!(s, 201, "{r}");
+            let path = format!("/api/v1/named-requests/{}/test", r["id"].as_str().unwrap());
+            let (s, r) = api.call("POST", &path, Some(json!({ "params": { "code": "A1" } }))).await;
+            if (s == 200) == (name == "Hidden") {
+                lacks.push(format!("request {name}: {r}"));
+            }
+        }
+        assert!(lacks.is_empty(), "{}", lacks.join("\n"));
+    })
+    .await;
+    let left: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM suppliers")
+        .fetch_one(&mut root)
+        .await
+        .unwrap();
+    assert_eq!(left, 2, "nothing was written");
 }
 
 /// Needs a SQL Server (D1631): `docker run -d -p 127.0.0.1:14333:1433 -e ACCEPT_EULA=Y
