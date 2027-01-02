@@ -24,6 +24,7 @@ use uuid::Uuid;
 use crate::services::clickhouse::ChTarget;
 use crate::services::mongo::MongoTarget;
 use crate::services::mssql::MsTarget;
+use crate::services::search::SearchTarget;
 use crate::services::secrets::store::{self, StoreError, Writer};
 use crate::services::secrets::{connector as vault, Keyring};
 use crate::services::trino::TrinoTarget;
@@ -120,6 +121,7 @@ fn settings_json(input: &ConnectorInput) -> String {
         | ConnectorKind::Clickhouse
         | ConnectorKind::Trino
         | ConnectorKind::Mongodb
+        | ConnectorKind::Elasticsearch
         | ConnectorKind::Git
         | ConnectorKind::Syslog => None,
     };
@@ -513,6 +515,7 @@ pub(crate) enum Target {
     Ch(Box<ChTarget>),
     Trino(Box<TrinoTarget>),
     Mongo(Box<MongoTarget>),
+    Search(Box<SearchTarget>),
     Rest(Box<RestTarget>),
     /// The same requests, with what git asks around them (code-map.md D1368).
     Git(Box<RestTarget>),
@@ -672,6 +675,10 @@ pub(crate) async fn target<C: ConnectionTrait>(
         let database: String = row.try_get("", "database").map_err(by_db)?;
         return TrinoTarget::new(&host, addr, tls, username, secret, database)
             .map(|t| Target::Trino(Box::new(t)));
+    }
+    if kind == ConnectorKind::Elasticsearch {
+        return SearchTarget::new(&host, addr, tls, username, secret)
+            .map(|t| Target::Search(Box::new(t)));
     }
     if kind == ConnectorKind::Mongodb {
         return Ok(Target::Mongo(Box::new(MongoTarget {
@@ -1433,6 +1440,7 @@ pub async fn test(
             }
             Target::Ch(target) => target.ping().await?,
             Target::Trino(target) => target.ping().await?,
+            Target::Search(target) => target.ping().await?,
             Target::Mongo(target) => {
                 target.connect().await?;
             }

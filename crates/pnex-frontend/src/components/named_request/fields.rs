@@ -7,6 +7,7 @@ use dioxus::prelude::*;
 use dioxus_i18n::t;
 use pnex_core::connectors::mongo::MongoQuery;
 use pnex_core::connectors::rest::Paging;
+use pnex_core::connectors::search::SearchQuery;
 use pnex_core::connectors::ConnectorKind;
 use pnex_core::named_query::{
     GraphqlRequest, HttpMethod, HttpRequest, NamedParam, NamedQuery, ParamKind, QueryKind,
@@ -78,7 +79,10 @@ pub fn set_tables(q: &mut NamedQuery) {
 
 /// Another kind of request: what only the old one had goes.
 pub fn set_kind(q: &mut NamedQuery, kind: QueryKind) {
-    let written = q.request.is_some() || q.graphql.is_some() || q.mongodb.is_some();
+    let written = q.request.is_some()
+        || q.graphql.is_some()
+        || q.mongodb.is_some()
+        || q.elasticsearch.is_some();
     if q.kind == kind && (kind == QueryKind::Sql || written) {
         return;
     }
@@ -90,12 +94,14 @@ pub fn set_kind(q: &mut NamedQuery, kind: QueryKind) {
     q.request = (kind == QueryKind::Http).then(HttpRequest::default);
     q.graphql = (kind == QueryKind::Graphql).then(GraphqlRequest::default);
     q.mongodb = (kind == QueryKind::Mongodb).then(MongoQuery::default);
+    q.elasticsearch = (kind == QueryKind::Elasticsearch).then(SearchQuery::default);
 }
 
 /// The kinds of request a connector understands; the first one is its default.
 pub fn kinds_on(connector: ConnectorKind) -> Vec<QueryKind> {
     match connector {
         ConnectorKind::Mongodb => vec![QueryKind::Mongodb],
+        ConnectorKind::Elasticsearch => vec![QueryKind::Elasticsearch],
         k if k.is_sql() => vec![QueryKind::Sql],
         _ => vec![QueryKind::Http, QueryKind::Graphql],
     }
@@ -179,6 +185,13 @@ pub fn RequestFields(
                 QueryKind::Mongodb => rsx! {
                     MongodbFields {
                         request: query.mongodb.clone().unwrap_or_default(),
+                        can_write,
+                        edit,
+                    }
+                },
+                QueryKind::Elasticsearch => rsx! {
+                    SearchFields {
+                        request: query.elasticsearch.clone().unwrap_or_default(),
                         can_write,
                         edit,
                     }
@@ -427,15 +440,6 @@ fn MongodbFields(request: MongoQuery, can_write: bool, edit: Edit) -> Element {
     fn mongodb(q: &mut NamedQuery) -> &mut MongoQuery {
         q.mongodb.get_or_insert_default()
     }
-    // The text stays as typed: a comma being written is not a column yet.
-    let mut columns = use_signal(|| request.columns.join(", "));
-    let split = |text: &str| -> Vec<String> {
-        let names = text.split(',').map(str::trim).filter(|c| !c.is_empty());
-        names.map(str::to_string).collect()
-    };
-    if split(&columns.peek()) != request.columns {
-        columns.set(request.columns.join(", "));
-    }
     rsx! {
         div {
             label { class: FIELD_LABEL, r#for: "nr-mongodb-collection", {t!("nr-mongodb-collection")} }
@@ -468,21 +472,91 @@ fn MongodbFields(request: MongoQuery, can_write: bool, edit: Edit) -> Element {
             }
             p { class: FIELD_HELP, {t!("nr-mongodb-pipeline-help")} }
         }
+        KeptFields {
+            columns: request.columns.clone(),
+            can_write,
+            on_change: move |v| edit.call(Box::new(move |q| mongodb(q).columns = v)),
+        }
+    }
+}
+
+#[component]
+fn KeptFields(
+    columns: Vec<String>,
+    can_write: bool,
+    on_change: EventHandler<Vec<String>>,
+) -> Element {
+    // The text stays as typed: a comma being written is not a column yet.
+    let mut text = use_signal(|| columns.join(", "));
+    let split = |text: &str| -> Vec<String> {
+        let names = text.split(',').map(str::trim).filter(|c| !c.is_empty());
+        names.map(str::to_string).collect()
+    };
+    if split(&text.peek()) != columns {
+        text.set(columns.join(", "));
+    }
+    rsx! {
         div {
-            label { class: FIELD_LABEL, r#for: "nr-mongodb-columns", {t!("nr-mongodb-columns")} }
+            label { class: FIELD_LABEL, r#for: "nr-columns", {t!("nr-columns")} }
             input {
-                id: "nr-mongodb-columns",
+                id: "nr-columns",
                 class: "{INPUT} font-mono",
                 placeholder: "_id, total, customer.name",
                 disabled: !can_write,
-                value: "{columns}",
+                value: "{text}",
                 oninput: move |e| {
                     let v = split(&e.value());
-                    columns.set(e.value());
-                    edit.call(Box::new(move |q| mongodb(q).columns = v));
+                    text.set(e.value());
+                    on_change.call(v);
                 },
             }
-            p { class: FIELD_HELP, {t!("nr-mongodb-columns-help")} }
+            p { class: FIELD_HELP, {t!("nr-columns-help")} }
+        }
+    }
+}
+
+#[component]
+fn SearchFields(request: SearchQuery, can_write: bool, edit: Edit) -> Element {
+    fn search(q: &mut NamedQuery) -> &mut SearchQuery {
+        q.elasticsearch.get_or_insert_default()
+    }
+    rsx! {
+        div {
+            label { class: FIELD_LABEL, r#for: "nr-search-index", {t!("nr-search-index")} }
+            input {
+                id: "nr-search-index",
+                class: "{INPUT} font-mono",
+                placeholder: "logs-*",
+                disabled: !can_write,
+                value: "{request.index}",
+                oninput: move |e| {
+                    let v = e.value().trim().to_string();
+                    edit.call(Box::new(move |q| search(q).index = v));
+                },
+            }
+            p { class: FIELD_HELP, {t!("nr-search-index-help")} }
+        }
+        div {
+            label { class: FIELD_LABEL, r#for: "nr-search-body", {t!("nr-search-body")} }
+            textarea {
+                id: "nr-search-body",
+                class: "{INPUT} font-mono",
+                rows: 10,
+                spellcheck: "false",
+                placeholder: r#"{{"query": {{"term": {{"status": "{{{{status}}}}"}}}}, "sort": [{{"total": "desc"}}]}}"#,
+                disabled: !can_write,
+                value: "{request.search}",
+                oninput: move |e| {
+                    let v = e.value();
+                    edit.call(Box::new(move |q| search(q).search = v));
+                },
+            }
+            p { class: FIELD_HELP, {t!("nr-search-body-help")} }
+        }
+        KeptFields {
+            columns: request.columns.clone(),
+            can_write,
+            on_change: move |v| edit.call(Box::new(move |q| search(q).columns = v)),
         }
     }
 }

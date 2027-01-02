@@ -155,6 +155,7 @@ pub mod runners;
 pub mod runtime_local;
 pub mod scan_journal;
 /// Org secrets vault (D110–D118): keyring + AEAD at rest.
+pub(crate) mod search;
 pub mod secrets;
 pub mod settings;
 pub mod shared_valkey;

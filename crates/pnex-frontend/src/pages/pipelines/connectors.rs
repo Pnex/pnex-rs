@@ -37,7 +37,7 @@ pub(crate) fn address(c: &Connector) -> String {
             let path = c.rest.as_ref().map(|r| r.base_path.as_str()).unwrap_or("");
             format!("{scheme}://{}:{}{path}", c.host, c.port)
         }
-        ConnectorKind::Git => {
+        ConnectorKind::Git | ConnectorKind::Elasticsearch => {
             let scheme = if c.tls { "https" } else { "http" };
             format!("{scheme}://{}:{}", c.host, c.port)
         }

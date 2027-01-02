@@ -196,7 +196,13 @@ fn Written(mut cx: EditorCx, inline: InlineRequest, can_write: bool) -> Element 
     let kinds = match known.iter().find(|c| c.name == name).map(|c| c.kind) {
         Some(k) => kinds_on(k),
         _ if inline.definition.kind == QueryKind::Sql => vec![QueryKind::Sql],
-        _ if inline.definition.kind == QueryKind::Mongodb => vec![QueryKind::Mongodb],
+        _ if matches!(
+            inline.definition.kind,
+            QueryKind::Mongodb | QueryKind::Elasticsearch
+        ) =>
+        {
+            vec![inline.definition.kind]
+        }
         _ => vec![QueryKind::Http, QueryKind::Graphql],
     };
     let wrong = inline.violations();

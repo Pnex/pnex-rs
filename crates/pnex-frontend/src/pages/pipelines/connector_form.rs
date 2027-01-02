@@ -13,13 +13,14 @@ use crate::components::crud::form::FormDialog;
 use crate::components::secret_field::{can_manage_secrets, SecretDraft, SecretField};
 use crate::components::ui::{FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT};
 
-const KINDS: [ConnectorKind; 11] = [
+const KINDS: [ConnectorKind; 12] = [
     ConnectorKind::Postgres,
     ConnectorKind::Mysql,
     ConnectorKind::Sqlserver,
     ConnectorKind::Clickhouse,
     ConnectorKind::Trino,
     ConnectorKind::Mongodb,
+    ConnectorKind::Elasticsearch,
     ConnectorKind::Rest,
     ConnectorKind::Git,
     ConnectorKind::Webhook,
@@ -43,6 +44,7 @@ pub(super) fn kind_label(k: ConnectorKind) -> String {
         ConnectorKind::Clickhouse => t!("pipe-connector-kind-clickhouse"),
         ConnectorKind::Trino => t!("pipe-connector-kind-trino"),
         ConnectorKind::Mongodb => t!("pipe-connector-kind-mongodb"),
+        ConnectorKind::Elasticsearch => t!("pipe-connector-kind-elasticsearch"),
         ConnectorKind::Rest => t!("pipe-connector-kind-rest"),
         ConnectorKind::Git => t!("pipe-connector-kind-git"),
         ConnectorKind::Webhook => t!("pipe-connector-kind-webhook"),
@@ -60,6 +62,7 @@ fn kind_help(k: ConnectorKind) -> String {
         ConnectorKind::Clickhouse => t!("pipe-connector-kind-clickhouse-help"),
         ConnectorKind::Trino => t!("pipe-connector-kind-trino-help"),
         ConnectorKind::Mongodb => t!("pipe-connector-kind-mongodb-help"),
+        ConnectorKind::Elasticsearch => t!("pipe-connector-kind-elasticsearch-help"),
         ConnectorKind::Rest => t!("pipe-connector-kind-rest-help"),
         ConnectorKind::Git => t!("pipe-connector-kind-git-help"),
         ConnectorKind::Webhook => t!("pipe-connector-kind-webhook-help"),
@@ -76,6 +79,7 @@ fn default_port(k: ConnectorKind) -> i32 {
         ConnectorKind::Sqlserver => 1433,
         ConnectorKind::Clickhouse | ConnectorKind::Trino => 8443,
         ConnectorKind::Mongodb => 27017,
+        ConnectorKind::Elasticsearch => 9200,
         ConnectorKind::Rest | ConnectorKind::Git | ConnectorKind::S3 => 443,
         ConnectorKind::Syslog => 6514,
         ConnectorKind::Webhook => 0,
@@ -330,7 +334,11 @@ pub(crate) fn ConnectorForm(
                     }
                 }
                 if database_kind || rest_user {
-                    TextField { id: "conn-user", label: user_label, value: username }
+                    TextField {
+                        id: "conn-user",
+                        label: user_label.clone(),
+                        value: username,
+                    }
                 }
                 if k == ConnectorKind::Git {
                     TextField {
@@ -338,6 +346,14 @@ pub(crate) fn ConnectorForm(
                         label: t!("pipe-connector-username").to_string(),
                         value: username,
                         help: t!("pipe-connector-git-user-help").to_string(),
+                    }
+                }
+                if k == ConnectorKind::Elasticsearch {
+                    TextField {
+                        id: "conn-user",
+                        label: user_label.clone(),
+                        value: username,
+                        help: t!("pipe-connector-search-user-help").to_string(),
                     }
                 }
                 if k == ConnectorKind::S3 {

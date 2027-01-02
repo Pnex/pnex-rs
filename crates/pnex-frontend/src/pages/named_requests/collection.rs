@@ -29,9 +29,10 @@ fn what(q: &NamedQuery) -> String {
     let text = match (&q.request, &q.graphql) {
         (Some(r), _) => r.path.clone(),
         (None, Some(g)) => g.query.clone(),
-        _ => match &q.mongodb {
-            Some(m) => format!("{} {}", m.collection, m.pipeline),
-            None => q.sql.clone(),
+        _ => match (&q.mongodb, &q.elasticsearch) {
+            (Some(m), _) => format!("{} {}", m.collection, m.pipeline),
+            (None, Some(s)) => format!("{} {}", s.index, s.search),
+            _ => q.sql.clone(),
         },
     };
     text.split_whitespace().collect::<Vec<_>>().join(" ")

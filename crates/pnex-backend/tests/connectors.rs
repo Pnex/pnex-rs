@@ -2582,6 +2582,229 @@ async fn a_trino_is_read_and_never_written_by_a_read() {
     assert_eq!(root(left).await, "[[0]]");
 }
 
+/// Needs an Elasticsearch or an OpenSearch without security (D1635), each in its turn:
+/// `TEST_SEARCH_URL=http://127.0.0.1:19200`.
+#[tokio::test]
+#[serial]
+#[ignore = "needs an Elasticsearch or an OpenSearch: TEST_SEARCH_URL"]
+async fn a_search_reads_every_document_once() {
+    let url = std::env::var("TEST_SEARCH_URL").expect("TEST_SEARCH_URL");
+    let port = reqwest::Url::parse(&url).unwrap().port().unwrap();
+    let http = reqwest::Client::new();
+    let root = |method: reqwest::Method, path: &str, body: String| {
+        let call = http
+            .request(method, format!("{url}{path}"))
+            .header("content-type", "application/json")
+            .body(body);
+        async move {
+            let r = call.send().await.unwrap();
+            let (status, v) = (r.status(), r.json::<Value>().await.unwrap());
+            assert!(status.is_success() && v["errors"] != true, "{v}");
+            v
+        }
+    };
+    use reqwest::Method;
+    for i in ["pnex-a", "pnex-b", "pnex-c"] {
+        let _ = http.delete(format!("{url}/{i}")).send().await;
+        // The same times in every index, and a date of another precision in the last one.
+        let date = if i == "pnex-c" { "date" } else { "date_nanos" };
+        let body = json!({ "settings": { "number_of_shards": 2, "number_of_replicas": 0 },
+            "mappings": { "properties": {
+                "n": { "type": "unsigned_long" }, "updated": { "type": date }, "status": { "type": "keyword" },
+                "customer": { "properties": { "name": { "type": "text" } } },
+                "lines": { "type": "nested", "properties": { "sku": { "type": "keyword" } } } } } });
+        root(Method::PUT, &format!("/{i}"), body.to_string()).await;
+        let mut bulk = String::new();
+        for n in 0..1_500u64 {
+            let mut d = json!({ "n": u64::MAX - n, "status": format!("s{}", n % 3),
+                                "updated": "2026-01-01T10:00:00.007Z", "customer": { "name": "Acmé, \"Inc\"" } });
+            if n == 1 {
+                d["status"] = json!(["a", "b"]);
+                d["lines"] = json!([{ "sku": "x" }]);
+            }
+            if n == 2 {
+                d.as_object_mut().unwrap().remove("updated");
+            }
+            bulk += &format!("{{\"index\":{{\"_id\":\"{i}-{n}\"}}}}\n{d}\n");
+        }
+        root(Method::POST, &format!("/{i}/_bulk?refresh=true"), bulk).await;
+    }
+    let late = json!({ "n": 1, "status": "late", "updated": "2026-01-02T10:00:00.000000003Z" });
+    root(
+        Method::PUT,
+        "/pnex-a/_doc/late?refresh=true",
+        late.to_string(),
+    )
+    .await;
+
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        let body = json!({ "name": "erp", "kind": "elasticsearch", "host": "127.0.0.1", "port": port,
+                           "database": "", "username": "", "tls": false });
+        let (s, c) = api.call("POST", "/api/v1/connectors", Some(body)).await;
+        assert_eq!(s, 201, "{c}");
+        let path = format!("/api/v1/connectors/{}/test", c["id"].as_str().unwrap());
+        assert_eq!(api.call("POST", &path, None).await.1["ok"], true);
+
+        let step = |index: &str, search: Value, columns: Value, cursor: Value| {
+            let mut step = json!({ "as": "raw", "name": "erp",
+                "elasticsearch": { "index": index, "search": search.to_string(), "columns": columns } });
+            if !cursor.is_null() {
+                step["cursor"] = cursor;
+            }
+            doc(step, "found", false)
+        };
+        // The rows of the Table, and how many documents they are.
+        let count = || async {
+            let text = "SELECT count(*) AS n, count(DISTINCT \"_id\") AS d FROM found";
+            let q = json!({ "name": format!("Count {}", uuid::Uuid::new_v4()), "sql": text });
+            let (s, r) = api.call("POST", "/api/v1/named-requests", Some(q)).await;
+            assert_eq!(s, 201, "{r}");
+            let path = format!("/api/v1/named-requests/{}/test", r["id"].as_str().unwrap());
+            let (s, r) = api.call("POST", &path, Some(json!({ "params": {} }))).await;
+            assert_eq!(s, 200, "{r}");
+            r["rows"][0].clone()
+        };
+        let columns = json!(["_id", "n", "updated", "status", "customer.name", "lines"]);
+        let p = api.save("found", &step("pnex-*", json!({}), columns.clone(), Value::Null)).await;
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
+        assert_eq!(count().await, json!({ "n": 4501, "d": 4501 }));
+
+        // Only the documents with the date of the cursor, each once.
+        let after = json!({ "query": { "range": { "updated": { "gt": "{{cursor}}" } } } });
+        let cursor = json!({ "column": "updated", "start": "2000-01-01" });
+        let by = api.save("by", &step("pnex-*", after, columns.clone(), cursor)).await;
+        for runs in [0, 1] {
+            let r = api.run(&ctx, &by).await;
+            assert_eq!(r["state"], "done", "{r}");
+            let kept = sql(
+                &ctx.db,
+                &format!("SELECT value, runs FROM pipeline_cursors WHERE pipeline = '{by}'"),
+            )
+            .await;
+            assert_eq!(kept[0].try_get::<String>("", "value").unwrap(), "2026-01-02T10:00:00.000000003Z");
+            assert_eq!(kept[0].try_get::<i32>("", "runs").unwrap(), runs);
+            assert_eq!(count().await, json!({ "n": 8999, "d": 4501 }));
+        }
+
+        for (index, search, columns) in [
+            ("pnex-*", json!({ "query": { "nope": {} } }), json!(["n"])),
+            ("pnex-none", json!({}), json!(["n"])),
+            ("pnex-*", json!({}), json!(["missing"])),
+            ("pnex-*", json!({}), json!(["lines.sku"])),
+        ] {
+            api.update(&p, &step(index, search, columns, Value::Null)).await;
+            let r = api.run(&ctx, &p).await;
+            assert_eq!(r["state"], "failed", "{r}");
+            assert_eq!(r["code"], "connector-query-invalid", "{r}");
+        }
+
+        let ask = |name: &str, params: Value, request: Value, given: Value| {
+            let q = json!({ "name": name, "connector": "erp", "kind": "elasticsearch", "params": params,
+                            "elasticsearch": request });
+            let api = &api;
+            async move {
+                let (s, r) = api.call("POST", "/api/v1/named-requests", Some(q)).await;
+                assert_eq!(s, 201, "{r}");
+                let path = format!("/api/v1/named-requests/{}/test", r["id"].as_str().unwrap());
+                api.call("POST", &path, Some(json!({ "params": given }))).await
+            }
+        };
+        let params = json!([{ "name": "ids", "type": "json" }, { "name": "state", "type": "text", "optional": true },
+                            { "name": "n", "type": "integer" }]);
+        let search = json!({ "sort": [{ "n": "asc" }], "size": "{{n}}", "query": { "bool": { "filter": [
+            { "ids": { "values": "{{ids}}" } }, { "term": { "status": "{{state}}" } }] } } });
+        let request = json!({ "index": "pnex-a", "search": search.to_string(),
+                              "columns": ["_id", "n", "updated", "status", "customer.name", "customer", "lines"] });
+        let (s, r) = ask("Some", params.clone(), request.clone(), json!({ "ids": ["pnex-a-1", "pnex-a-2", "late"], "n": 2 })).await;
+        assert_eq!(s, 200, "{r}");
+        assert_eq!(
+            r["rows"],
+            json!([
+                { "_id": "late", "n": 1, "updated": "2026-01-02T10:00:00.000000003Z", "status": "late",
+                  "customer.name": null, "customer": null, "lines": null },
+                { "_id": "pnex-a-2", "n": u64::MAX - 2, "updated": null, "status": "s2",
+                  "customer.name": "Acmé, \"Inc\"", "customer": { "name": "Acmé, \"Inc\"" }, "lines": null },
+            ])
+        );
+        let (_, r) = ask("One", params, request, json!({ "ids": ["pnex-a-1", "late"], "state": "a", "n": 9 })).await;
+        assert_eq!(r["rows"].as_array().unwrap().len(), 1, "{r}");
+        assert_eq!(r["rows"][0]["status"], json!(["a", "b"]), "{r}");
+        assert_eq!(r["rows"][0]["lines"], json!([{ "sku": "x" }]), "{r}");
+        let (_, r) = ask("All", json!([]), json!({ "index": "pnex-*", "search": "{}" }), json!({})).await;
+        assert_eq!((r["rows"].as_array().unwrap().len(), &r["truncated"]), (500, &json!(true)));
+        assert!(r["rows"][0]["_id"].is_string() && r["rows"][0]["customer"].is_object(), "{r}");
+
+        let wrong = json!({ "name": "Script", "connector": "erp", "kind": "elasticsearch",
+            "elasticsearch": { "index": "pnex-a", "search": "{\"query\": {\"script\": {\"script\": \"1\"}}}" } });
+        let (s, e) = api.call("POST", "/api/v1/named-requests", Some(wrong)).await;
+        assert_eq!(s, 400, "{e}");
+        assert!(e.to_string().contains("key:script"), "{e}");
+    })
+    .await;
+    // Each view is closed with its read.
+    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+    let stats = root(Method::GET, "/_nodes/stats/indices/search", String::new()).await;
+    for (_, node) in stats["nodes"].as_object().unwrap() {
+        assert_eq!(node["indices"]["search"]["open_contexts"], 0, "{node}");
+    }
+}
+
+/// Needs an Elasticsearch with accounts (D1635):
+/// `TEST_SEARCH_SECURED_URL=http://elastic:pnexpw@127.0.0.1:19202`.
+#[tokio::test]
+#[serial]
+#[ignore = "needs an Elasticsearch with accounts: TEST_SEARCH_SECURED_URL"]
+async fn a_search_takes_a_password_or_an_api_key() {
+    let url = std::env::var("TEST_SEARCH_SECURED_URL").expect("TEST_SEARCH_SECURED_URL");
+    let parsed = reqwest::Url::parse(&url).unwrap();
+    let http = reqwest::Client::new();
+    let put = http.put(format!("{url}/pnex-sec/_doc/1?refresh=true"));
+    let made = put.json(&json!({ "n": 1 })).send().await.unwrap();
+    assert!(made.status().is_success());
+    // A key that reads one index, and not even the version of the server.
+    let key = json!({ "name": "reader", "role_descriptors": { "r": { "cluster": [],
+        "indices": [{ "names": ["pnex-sec"], "privileges": ["read"] }] } } });
+    let key = http.post(format!("{url}/_security/api_key")).json(&key);
+    let key: Value = key.send().await.unwrap().json().await.unwrap();
+    with_app(|server, env, _ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        for (name, user, secret, ok) in [
+            ("password", "elastic", parsed.password().unwrap(), true),
+            ("key", "", key["encoded"].as_str().unwrap(), true),
+            ("wrong", "elastic", "no", false),
+            ("no_key", "", "bm8=", false),
+        ] {
+            let body = json!({ "name": name, "kind": "elasticsearch", "host": "127.0.0.1",
+                "port": parsed.port(), "database": "", "username": user, "tls": false,
+                "password": { "value": secret } });
+            let (s, c) = api.call("POST", "/api/v1/connectors", Some(body)).await;
+            assert_eq!(s, 201, "{c}");
+            let path = format!("/api/v1/connectors/{}/test", c["id"].as_str().unwrap());
+            assert_eq!(api.call("POST", &path, None).await.1["ok"], ok, "{name}");
+            let q = json!({ "name": name, "connector": name, "kind": "elasticsearch",
+                "elasticsearch": { "index": "pnex-sec", "search": "{}", "columns": ["n"] } });
+            let (s, r) = api.call("POST", "/api/v1/named-requests", Some(q)).await;
+            assert_eq!(s, 201, "{r}");
+            let path = format!("/api/v1/named-requests/{}/test", r["id"].as_str().unwrap());
+            let (_, r) = api.call("POST", &path, Some(json!({ "params": {} }))).await;
+            assert_eq!(r["rows"] == json!([{ "n": 1 }]), ok, "{name}: {r}");
+        }
+    })
+    .await;
+}
+
 /// Needs a MongoDB (D1633): `docker run -d -p 127.0.0.1:27018:27017
 /// -e MONGO_INITDB_ROOT_USERNAME=pnex -e MONGO_INITDB_ROOT_PASSWORD=pnexpw mongo:8`,
 /// then `TEST_MONGODB_PORT=27018`. Its account may write.

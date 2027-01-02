@@ -91,6 +91,9 @@ pub(super) fn Detail(
         QueryKind::Mongodb => (q.mongodb.as_ref())
             .map(|m| format!("{}\n{}", m.collection, m.pipeline))
             .unwrap_or_default(),
+        QueryKind::Elasticsearch => (q.elasticsearch.as_ref())
+            .map(|s| format!("{}\n{}", s.index, s.search))
+            .unwrap_or_default(),
         QueryKind::Graphql => q
             .graphql
             .as_ref()

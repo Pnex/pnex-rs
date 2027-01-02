@@ -8014,6 +8014,7 @@
           "clickhouse",
           "trino",
           "mongodb",
+          "elasticsearch",
           "git",
           "s3",
           "syslog"
@@ -22963,6 +22964,10 @@
           "description": {
             "type": "string"
           },
+          "elasticsearch": {
+            "$ref": "#/components/schemas/SearchQuery",
+            "description": "`elasticsearch`: the index and its search, on Elasticsearch or OpenSearch."
+          },
           "folder": {
             "description": "Where the lists show it inside its collection, `v4/CI` (D1233). Display only.",
             "type": "string"
@@ -37633,7 +37638,8 @@
           "sql",
           "http",
           "graphql",
-          "mongodb"
+          "mongodb",
+          "elasticsearch"
         ],
         "type": "string"
       },
@@ -41190,6 +41196,31 @@
         "required": [
           "id",
           "title"
+        ],
+        "type": "object"
+      },
+      "SearchQuery": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "description": "The fields kept, in this order: `_id`, `customer.name`. Absent: every field,\nwhich a pipeline step refuses, since a Table keeps the same columns.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "index": {
+            "description": "An index, an alias or a data stream; several with commas or `*`: `logs-*`.",
+            "type": "string"
+          },
+          "search": {
+            "description": "A JSON object with `query`, `sort` and `size` (the most rows), each optional:\n`{\"query\": {\"term\": {\"status\": \"{{status}}\"}}}`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "search"
         ],
         "type": "object"
       },

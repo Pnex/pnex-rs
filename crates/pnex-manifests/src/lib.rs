@@ -922,6 +922,7 @@ fn reader(schema: &str) -> Option<fn(&Value) -> Option<Value>> {
         "QueryPaging" => via::<c::named_query::QueryPaging>,
         "RestSettings" => via::<c::connectors::RestSettings>,
         "S3Settings" => via::<c::connectors::S3Settings>,
+        "SearchQuery" => via::<c::connectors::search::SearchQuery>,
         "RuleCondition" => via::<c::rules::RuleCondition>,
         "RuleProposal" => via::<c::rules::RuleProposal>,
         "SetShare" => via::<c::ontology::object_set::SetShare>,

@@ -105,6 +105,9 @@ pub struct NamedQuery {
     /// `mongodb`: the collection and its aggregation pipeline.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mongodb: Option<crate::connectors::mongo::MongoQuery>,
+    /// `elasticsearch`: the index and its search, on Elasticsearch or OpenSearch.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub elasticsearch: Option<crate::connectors::search::SearchQuery>,
     /// `http`, `graphql`: JSON pointer to the array of rows; empty = the body.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub records: String,
@@ -426,6 +429,7 @@ impl NamedQuery {
                                     | "request.form"
                                     | "graphql.variables"
                                     | "mongodb.pipeline"
+                                    | "elasticsearch.search"
                             ) =>
                     {
                         out.push(format!("{field} json_param:{n}"));

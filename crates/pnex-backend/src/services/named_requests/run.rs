@@ -160,6 +160,7 @@ pub async fn run(
         method: match (query.kind, &sent) {
             (QueryKind::Sql, _) => "sql",
             (QueryKind::Mongodb, _) => "mongodb",
+            (QueryKind::Elasticsearch, _) => "elasticsearch",
             (_, Some(m)) => m.as_str(),
             _ => "POST",
         },
@@ -256,6 +257,18 @@ async fn play(
                 .await
                 .unwrap_or_else(|_| Err(outside_refused(json!({ "reason": "timeout" }))))
         }
+        (QueryKind::Elasticsearch, Target::Search(t)) => {
+            let search = query.search(ask.params, false)?;
+            let Some(q) = &query.elasticsearch else {
+                return Err(err_codes::CONNECTOR_QUERY_INVALID.into());
+            };
+            if q.columns.is_empty() {
+                let found = t.documents(q, search, SQL_TIME).await;
+                return first_objects(found.map_err(outside_refused)?).await;
+            }
+            let rows = t.read(q, search, None, SQL_TIME).await;
+            first_rows(rows.map_err(outside_refused)?).await
+        }
         (QueryKind::Http | QueryKind::Graphql, Target::Rest(mut t)) => {
             let call = query.call(ask.params, t.paging())?;
             t.with_headers(&call.headers);
@@ -304,6 +317,7 @@ pub fn fits(kind: QueryKind, connector: ConnectorKind) -> bool {
     match kind {
         QueryKind::Sql => connector.is_sql(),
         QueryKind::Mongodb => connector == ConnectorKind::Mongodb,
+        QueryKind::Elasticsearch => connector == ConnectorKind::Elasticsearch,
         QueryKind::Http | QueryKind::Graphql => connector == ConnectorKind::Rest,
     }
 }

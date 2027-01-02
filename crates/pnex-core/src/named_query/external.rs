@@ -10,6 +10,7 @@ use serde_json::Value;
 
 use super::{placeholders, substitute, NamedParam, NamedQuery, ParamKind};
 use crate::connectors::mongo::Node;
+use crate::connectors::search::Search;
 use crate::connectors::{clean_path, rest, rest::Paging, rest::RestQuery};
 
 /// Bytes of a SQL text, a GraphQL document or a body template.
@@ -34,6 +35,8 @@ pub enum QueryKind {
     Graphql,
     /// An aggregation pipeline, read only (D1633).
     Mongodb,
+    /// A JSON search, read only (D1635).
+    Elasticsearch,
 }
 
 impl QueryKind {
@@ -238,6 +241,17 @@ fn filled_json(v: &Value, value: &dyn Fn(&str) -> Value) -> Value {
     }
 }
 
+/// The values by name, without the cursor when a pipeline fills it.
+fn named<'a>(
+    params: &'a [(&'a NamedParam, Option<String>)],
+    cursor: bool,
+) -> Vec<crate::connectors::mongo::Given<'a>> {
+    (params.iter())
+        .filter(|(p, _)| !(cursor && p.name == "cursor"))
+        .map(|(p, v)| (p.name.as_str(), p.kind, v.as_deref()))
+        .collect()
+}
+
 fn typed(p: &NamedParam, v: &Option<String>) -> Value {
     match (p.kind, v) {
         (_, None) => Value::Null,
@@ -336,6 +350,9 @@ impl NamedQuery {
         if let Some(m) = &self.mongodb {
             out.push(("mongodb.pipeline", &m.pipeline));
         }
+        if let Some(s) = &self.elasticsearch {
+            out.push(("elasticsearch.search", &s.search));
+        }
         if let Some(p) = &self.paging {
             out.extend(
                 p.page_size
@@ -367,6 +384,11 @@ impl NamedQuery {
                 "mongodb",
                 self.mongodb.is_some(),
                 kind == QueryKind::Mongodb,
+            ),
+            (
+                "elasticsearch",
+                self.elasticsearch.is_some(),
+                kind == QueryKind::Elasticsearch,
             ),
         ] {
             match (present, wanted) {
@@ -459,6 +481,16 @@ impl NamedQuery {
                 out.push(format!("mongodb.pipeline max_length:{TEMPLATE_MAX}"));
             } else if let Some((field, token)) = m.check() {
                 out.push(format!("mongodb.{field} {token}"));
+            }
+        }
+        if let Some(s) = &self.elasticsearch {
+            if self.mode == QueryMode::Write {
+                out.push("mode mismatch".into());
+            }
+            if s.search.len() > TEMPLATE_MAX {
+                out.push(format!("elasticsearch.search max_length:{TEMPLATE_MAX}"));
+            } else if let Some((field, token)) = s.check() {
+                out.push(format!("elasticsearch.{field} {token}"));
             }
         }
         let mut json = Vec::new();
@@ -577,15 +609,20 @@ impl NamedQuery {
     /// says the pipeline fills it.
     pub fn stages(&self, given: &Given, cursor: bool) -> Result<Vec<Node>, Refused> {
         let params = self.values(given)?;
-        let given: Vec<_> = params
-            .iter()
-            .filter(|(p, _)| !(cursor && p.name == "cursor"))
-            .map(|(p, v)| (p.name.as_str(), p.kind, v.as_deref()))
-            .collect();
         self.mongodb
             .as_ref()
             .ok_or_else(|| ("mongodb".to_string(), "required".to_string()))?
-            .stages(&given)
+            .stages(&named(&params, cursor))
+            .map_err(|name| (name, "invalid".into()))
+    }
+
+    /// The search of an `elasticsearch` query with its values, as [`Self::stages`].
+    pub fn search(&self, given: &Given, cursor: bool) -> Result<Search, Refused> {
+        let params = self.values(given)?;
+        self.elasticsearch
+            .as_ref()
+            .ok_or_else(|| ("elasticsearch".to_string(), "required".to_string()))?
+            .filled(&named(&params, cursor))
             .map_err(|name| (name, "invalid".into()))
     }
 

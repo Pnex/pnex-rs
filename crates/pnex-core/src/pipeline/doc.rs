@@ -532,6 +532,10 @@ pub struct Connector {
     /// (D1633).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mongodb: Option<crate::connectors::mongo::MongoQuery>,
+    /// Elasticsearch and OpenSearch connectors: the index, its search in JSON and the
+    /// columns kept (D1635).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub elasticsearch: Option<crate::connectors::search::SearchQuery>,
     /// A saved named request of that connector, in place of `query` or `rest` (D1170).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub request: Option<CitedRequest>,
@@ -2228,18 +2232,23 @@ fn step_violations(
                 );
             }
             let written = !c.query.trim().is_empty();
+            let documents = c.mongodb.is_some() || c.elasticsearch.is_some();
             let reads = [
                 c.rest.is_some(),
                 c.request.is_some(),
                 c.git.is_some(),
                 c.mongodb.is_some(),
+                c.elasticsearch.is_some(),
             ];
             if written as usize + reads.iter().filter(|r| **r).count() > 1 {
-                bad(at.to_string(), "one_of:query,rest,request,git,mongodb");
+                bad(
+                    at.to_string(),
+                    "one_of:query,rest,request,git,mongodb,elasticsearch",
+                );
             }
             if let Some(e) = &c.every {
                 let ms = duration_ms(e).filter(|ms| (1..=CONNECTOR_EVERY_MAX_MS).contains(ms));
-                if ms.is_none() || written || c.mongodb.is_some() {
+                if ms.is_none() || written || documents {
                     bad(format!("{at}.every"), "invalid");
                 }
             }
@@ -2262,10 +2271,13 @@ fn step_violations(
                     bad(format!("{at}.mongodb.{field}"), &token);
                 }
             }
+            if let Some(s) = &c.elasticsearch {
+                if let Some((field, token)) = s.step_check(c.cursor.as_ref()) {
+                    bad(format!("{at}.elasticsearch.{field}"), &token);
+                }
+            }
             // A cited request is checked with its cursor when it is read.
-            if let Some(cur) =
-                (c.cursor.as_ref()).filter(|_| c.request.is_none() && c.mongodb.is_none())
-            {
+            if let Some(cur) = (c.cursor.as_ref()).filter(|_| c.request.is_none() && !documents) {
                 if (c.query.trim().is_empty() && c.rest.is_none())
                     || cur.check(c.rest.is_none(), &c.query).is_some()
                 {

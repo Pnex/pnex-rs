@@ -142,7 +142,7 @@ impl Node {
 }
 
 /// The name of a text worth exactly `{{name}}`.
-fn token(s: &str) -> Option<&str> {
+pub(super) fn token(s: &str) -> Option<&str> {
     let inner = s.trim().strip_prefix("{{")?.strip_suffix("}}")?;
     (!inner.contains("{{") && !inner.contains("}}")).then(|| inner.trim())
 }

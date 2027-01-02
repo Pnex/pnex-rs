@@ -8,6 +8,7 @@ use std::time::Duration;
 use futures_util::TryStreamExt;
 use pnex_core::connectors::mongo::{MongoQuery, Node};
 use pnex_core::connectors::rest::{self, Paging, RestColumn};
+use pnex_core::connectors::search::Search;
 use pnex_core::connectors::{cursor_after, QUERY_MAX_BYTES};
 use pnex_core::err_codes;
 use pnex_core::named_query::external::{literal, Dialect};
@@ -28,6 +29,7 @@ use crate::services::mongo::MongoTarget;
 use crate::services::mssql;
 use crate::services::named_requests;
 use crate::services::outside_rows::{self, Rows};
+use crate::services::search::SearchTarget;
 use crate::services::trino::TrinoTarget;
 
 const QUERY_TIMEOUT: Duration = Duration::from_secs(30 * 60);
@@ -142,6 +144,8 @@ struct Sent {
     graphql: bool,
     /// MongoDB: the stages, with the values of the step.
     stages: Option<Vec<Node>>,
+    /// Elasticsearch, OpenSearch: the search, with the values of the step.
+    search: Option<Search>,
     /// Collection of the cited request, for the journal (D1290).
     collection: String,
 }
@@ -229,6 +233,18 @@ async fn cited(
             }
             return Ok((c, sent));
         }
+        (Target::Search(_), QueryKind::Elasticsearch) => {
+            sent.search = Some(q.search(&r.params, cursor).map_err(wrong)?);
+            c.elasticsearch = q.elasticsearch;
+            // Its values are in the search: what is left to check is its columns.
+            let fit = c.elasticsearch.as_ref().is_some_and(|s| {
+                !s.columns.is_empty() && c.cursor.as_ref().is_none_or(|cur| s.fits(cur))
+            });
+            if !fit {
+                return Err(wrong(("columns".into(), "required".into())));
+            }
+            return Ok((c, sent));
+        }
         (Target::Rest(t), QueryKind::Http | QueryKind::Graphql) => {
             let call = q.call(&r.params, t.paging()).map_err(wrong)?;
             c.rest = Some(call.read);
@@ -306,6 +322,7 @@ pub async fn read(
             Target::Rest(_) => "GET",
             Target::Git(_) => "git",
             Target::Mongo(_) => "mongodb",
+            Target::Search(_) => "elasticsearch",
             _ => "sql",
         },
     };
@@ -324,6 +341,7 @@ pub async fn read(
         Target::Ch(t) => clickhouse(c, *t, read, zone).await.map(alone),
         Target::Trino(t) => trino(c, *t, read, zone).await.map(alone),
         Target::Mongo(t) => mongodb(c, *t, sent.stages, read, zone).await.map(alone),
+        Target::Search(t) => search(c, *t, sent.search, read, zone).await.map(alone),
         Target::Rest(mut t) => {
             t.with_headers(&sent.headers);
             t.pace(pace);
@@ -778,6 +796,38 @@ async fn mongodb(
     tokio::time::timeout(QUERY_TIMEOUT, work)
         .await
         .unwrap_or_else(|_| Err(wrong(json!({ "reason": "timeout" }))))
+}
+
+/// One search on an Elasticsearch or OpenSearch connector, its columns as CSV (D1635).
+async fn search(
+    c: &Connector,
+    target: SearchTarget,
+    search: Option<Search>,
+    read: Option<Read>,
+    zone: &Zone,
+) -> Result<(Blob, Option<Next>), Failure> {
+    let Some(q) = &c.elasticsearch else {
+        return Err(refused(err_codes::CONNECTOR_QUERY_INVALID));
+    };
+    let mut search = match search {
+        Some(search) => search,
+        None if q.step_check(c.cursor.as_ref()).is_some() => {
+            return Err(refused(err_codes::CONNECTOR_QUERY_INVALID));
+        }
+        None => q.filled(&[]).map_err(|_| wrong(Value::Null))?,
+    };
+    let mut cursor = None;
+    if let (Some(cur), Some(read)) = (&c.cursor, &read) {
+        search = search
+            .from_cursor(&cur.column, &read.from)
+            .map_err(|_| refused(err_codes::CONNECTOR_QUERY_INVALID))?;
+        cursor = Some(cur.column.as_str());
+    }
+    let rows = target
+        .read(q, search, cursor, QUERY_TIMEOUT)
+        .await
+        .map_err(wrong)?;
+    rows_file(c, rows, read, zone).await
 }
 
 /// The query with the value its cursor starts from.

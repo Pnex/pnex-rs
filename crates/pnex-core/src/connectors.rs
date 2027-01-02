@@ -9,6 +9,7 @@ use crate::SecretFieldInput;
 pub mod git;
 pub mod mongo;
 pub mod rest;
+pub mod search;
 
 pub const NAME_MAX: usize = 100;
 pub const HOST_MAX: usize = 253;
@@ -37,6 +38,8 @@ pub enum ConnectorKind {
     Trino,
     /// A MongoDB database, read by aggregation pipelines (D1633).
     Mongodb,
+    /// An Elasticsearch or OpenSearch cluster, read by JSON searches (D1635).
+    Elasticsearch,
     /// A git server read over HTTP (code-map.md D1368).
     Git,
     /// A bucket of the org's own S3 storage (catalog.md D1199, governance.md D1581).
@@ -56,6 +59,7 @@ impl ConnectorKind {
             Self::Clickhouse => "clickhouse",
             Self::Trino => "trino",
             Self::Mongodb => "mongodb",
+            Self::Elasticsearch => "elasticsearch",
             Self::Git => "git",
             Self::S3 => "s3",
             Self::Syslog => "syslog",
@@ -90,6 +94,7 @@ impl ConnectorKind {
             "clickhouse" => Some(Self::Clickhouse),
             "trino" => Some(Self::Trino),
             "mongodb" => Some(Self::Mongodb),
+            "elasticsearch" => Some(Self::Elasticsearch),
             "git" => Some(Self::Git),
             "s3" => Some(Self::S3),
             "syslog" => Some(Self::Syslog),
@@ -637,8 +642,11 @@ impl ConnectorInput {
                         None => Some(("s3", "required".to_string())),
                         Some(s) => s.violation(),
                     }),
-                // Public repositories need no user.
-                ConnectorKind::Git | ConnectorKind::Webhook | ConnectorKind::Syslog => None,
+                // Public repositories need no user, nor does an API key.
+                ConnectorKind::Git
+                | ConnectorKind::Elasticsearch
+                | ConnectorKind::Webhook
+                | ConnectorKind::Syslog => None,
             })
     }
 }
