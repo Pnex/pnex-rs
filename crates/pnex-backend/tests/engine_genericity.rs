@@ -385,6 +385,7 @@ const ENGINE_HOSTS: &[(&str, &str)] = &[
         "developer.mozilla.org",
         "documentation link of the functions reference",
     ),
+    ("luau.org", "documentation link of the functions reference"),
 ];
 
 /// Hosts written as `"http(s)://host…` on a line.
