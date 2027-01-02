@@ -8,3 +8,6 @@ services:
       BASEROW_PUBLIC_URL: http://127.0.0.1:18112
       BASEROW_ENABLE_SECURE_PROXY_COOKIES: "false"
       DISABLE_VOLUME_CHECK: "yes"
+      # The import of the demo templates races the migrations on a loaded runner, and the
+      # server stops on a duplicate content type.
+      BASEROW_TRIGGER_SYNC_TEMPLATES_AFTER_MIGRATION: "false"
