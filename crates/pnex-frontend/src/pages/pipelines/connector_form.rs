@@ -13,11 +13,12 @@ use crate::components::crud::form::FormDialog;
 use crate::components::secret_field::{can_manage_secrets, SecretDraft, SecretField};
 use crate::components::ui::{FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT};
 
-const KINDS: [ConnectorKind; 10] = [
+const KINDS: [ConnectorKind; 11] = [
     ConnectorKind::Postgres,
     ConnectorKind::Mysql,
     ConnectorKind::Sqlserver,
     ConnectorKind::Clickhouse,
+    ConnectorKind::Trino,
     ConnectorKind::Mongodb,
     ConnectorKind::Rest,
     ConnectorKind::Git,
@@ -40,6 +41,7 @@ pub(super) fn kind_label(k: ConnectorKind) -> String {
         ConnectorKind::Mysql => t!("pipe-connector-kind-mysql"),
         ConnectorKind::Sqlserver => t!("pipe-connector-kind-sqlserver"),
         ConnectorKind::Clickhouse => t!("pipe-connector-kind-clickhouse"),
+        ConnectorKind::Trino => t!("pipe-connector-kind-trino"),
         ConnectorKind::Mongodb => t!("pipe-connector-kind-mongodb"),
         ConnectorKind::Rest => t!("pipe-connector-kind-rest"),
         ConnectorKind::Git => t!("pipe-connector-kind-git"),
@@ -56,6 +58,7 @@ fn kind_help(k: ConnectorKind) -> String {
         ConnectorKind::Mysql => t!("pipe-connector-kind-mysql-help"),
         ConnectorKind::Sqlserver => t!("pipe-connector-kind-sqlserver-help"),
         ConnectorKind::Clickhouse => t!("pipe-connector-kind-clickhouse-help"),
+        ConnectorKind::Trino => t!("pipe-connector-kind-trino-help"),
         ConnectorKind::Mongodb => t!("pipe-connector-kind-mongodb-help"),
         ConnectorKind::Rest => t!("pipe-connector-kind-rest-help"),
         ConnectorKind::Git => t!("pipe-connector-kind-git-help"),
@@ -71,7 +74,7 @@ fn default_port(k: ConnectorKind) -> i32 {
         ConnectorKind::Postgres => 5432,
         ConnectorKind::Mysql => 3306,
         ConnectorKind::Sqlserver => 1433,
-        ConnectorKind::Clickhouse => 8443,
+        ConnectorKind::Clickhouse | ConnectorKind::Trino => 8443,
         ConnectorKind::Mongodb => 27017,
         ConnectorKind::Rest | ConnectorKind::Git | ConnectorKind::S3 => 443,
         ConnectorKind::Syslog => 6514,

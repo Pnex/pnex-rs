@@ -2399,6 +2399,189 @@ async fn a_clickhouse_is_read_and_never_written_by_a_read() {
     assert_eq!(root("SELECT count() FROM suppliers").await, "2");
 }
 
+/// Needs a Trino with a catalog `pg` on a PostgreSQL and one `memory` (D1634), and no
+/// TLS: `TEST_TRINO_URL=http://127.0.0.1:18080`. Its account may write.
+#[tokio::test]
+#[serial]
+#[ignore = "needs a Trino: TEST_TRINO_URL"]
+async fn a_trino_is_read_and_never_written_by_a_read() {
+    let url = std::env::var("TEST_TRINO_URL").expect("TEST_TRINO_URL");
+    let port = reqwest::Url::parse(&url).unwrap().port().unwrap();
+    let root = |q: &'static str| {
+        let call = reqwest::Client::new().post(format!("{url}/v1/statement"));
+        async move {
+            let http = reqwest::Client::new();
+            let mut call = call.body(q);
+            let mut rows = Vec::new();
+            loop {
+                let r = call.header("X-Trino-User", "pnex").send().await.unwrap();
+                let page: Value = r.json().await.unwrap();
+                assert!(page["error"].is_null(), "{q}: {page}");
+                rows.extend(page["data"].as_array().cloned().unwrap_or_default());
+                match page["nextUri"].as_str() {
+                    Some(next) => call = http.get(next),
+                    None => return json!(rows).to_string(),
+                }
+            }
+        }
+    };
+    root("DROP TABLE IF EXISTS pg.public.suppliers").await;
+    root(
+        "CREATE TABLE pg.public.suppliers (id decimal(20, 0), name varchar, updated timestamp(6) with time zone, \
+         at timestamp(6), price decimal(6, 2))",
+    )
+    .await;
+    root(
+        "INSERT INTO pg.public.suppliers VALUES \
+         (DECIMAL '18446744073709551615', 'Acmé, \"Inc\"', TIMESTAMP '2026-01-01 10:00:00.000007 Europe/Paris', \
+          TIMESTAMP '2026-01-01 10:00:00.000007', 9.5), \
+         (2, NULL, TIMESTAMP '2026-01-02 10:00:00.000003 Europe/Paris', TIMESTAMP '2026-01-02 10:00:00.000003', -0.25)",
+    )
+    .await;
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        // Without TLS the server takes no password at all.
+        for (name, password, ok) in [("erp", None, true), ("bad", Some("wrong"), false)] {
+            let mut body = json!({ "name": name, "kind": "trino", "host": "127.0.0.1", "port": port,
+                                   "database": "pg.public", "username": "pnex", "tls": false });
+            if let Some(p) = password {
+                body["password"] = json!({ "value": p });
+            }
+            let (s, c) = api.call("POST", "/api/v1/connectors", Some(body)).await;
+            assert_eq!(s, 201, "{c}");
+            let path = format!("/api/v1/connectors/{}/test", c["id"].as_str().unwrap());
+            assert_eq!(api.call("POST", &path, None).await.1["ok"], ok, "{name}");
+        }
+        let sample = || async {
+            let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
+            let tables = list["results"].as_array().unwrap();
+            let table = tables.iter().find(|d| d["name"] == "suppliers_table");
+            let id = table.unwrap()["id"].as_str().unwrap().to_string();
+            api.call("GET", &format!("/api/v1/datasets/{id}/sample"), None)
+                .await
+                .1["rows"]
+                .clone()
+        };
+        let all = "SELECT id, coalesce(name, 'none') AS name, updated, at, price FROM suppliers";
+        let p = api
+            .save("suppliers", &sql_doc(&format!("{all} ORDER BY id DESC;")))
+            .await;
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
+        let rows = sample().await;
+        assert_eq!(rows[0][0], "18446744073709551615", "{rows}");
+        assert_eq!(rows[0][1], "Acmé, \"Inc\"", "{rows}");
+        assert_eq!(rows[1][4], "-0.25", "{rows}");
+
+        for hostile in [
+            "DROP TABLE suppliers",
+            "DROP CATALOG memory",
+            "CREATE CATALOG other USING memory",
+            "COMMIT",
+            "SELECT 1 AS a; DROP TABLE suppliers",
+            "SELECT 1 AS a) q; DROP TABLE suppliers --",
+            "INSERT INTO suppliers SELECT * FROM suppliers",
+            "CALL pg.system.execute('DELETE FROM public.suppliers')",
+            "EXECUTE IMMEDIATE 'DELETE FROM suppliers'",
+            "EXPLAIN ANALYZE DELETE FROM suppliers",
+            // Its own text, run by the PostgreSQL behind.
+            "SELECT * FROM TABLE(pg.system.query(query => 'SELECT setval(''public.seen'', 42) AS v'))",
+            "SELECT 1 AS a, 2 AS a",
+            // It fails once rows are out: no half Table.
+            "SELECT n, 1 / (n - 9999) AS t FROM UNNEST(sequence(1, 10000)) AS u(n)",
+        ] {
+            api.update(&p, &sql_doc(hostile)).await;
+            let r = api.run(&ctx, &p).await;
+            assert_eq!(r["state"], "failed", "{hostile}: {r}");
+            assert_eq!(r["code"], "connector-query-invalid", "{hostile}: {r}");
+        }
+
+        // A time with its zone, one without, and a number: each in its own type.
+        for (column, start, end, rows) in [
+            ("updated", "2000-01-01", "2026-01-02 09:00:00.000003+00:00", 4),
+            ("at", "2000-01-01", "2026-01-02 10:00:00.000003", 6),
+            ("id", "1", "18446744073709551615", 8),
+        ] {
+            let p = api.save(&format!("by_{column}"), &doc(
+                json!({ "as": "raw", "name": "erp", "query": format!("{all} WHERE {column} > {{{{cursor}}}}"),
+                        "cursor": { "column": column, "start": start } }),
+                "suppliers_table",
+                false,
+            )).await;
+            for runs in [0, 1] {
+                let r = api.run(&ctx, &p).await;
+                assert_eq!(r["state"], "done", "{column}: {r}");
+                let kept = sql(
+                    &ctx.db,
+                    &format!("SELECT value, runs FROM pipeline_cursors WHERE pipeline = '{p}'"),
+                )
+                .await;
+                assert_eq!(kept[0].try_get::<String>("", "value").unwrap(), end);
+                assert_eq!(kept[0].try_get::<i32>("", "runs").unwrap(), runs);
+            }
+            assert_eq!(sample().await.as_array().unwrap().len(), rows, "{column}: the second run added no row");
+        }
+
+        let ask = |q: Value, params: Value| {
+            let api = &api;
+            async move {
+                let (s, r) = api.call("POST", "/api/v1/named-requests", Some(q)).await;
+                assert_eq!(s, 201, "{r}");
+                let path = format!("/api/v1/named-requests/{}/test", r["id"].as_str().unwrap());
+                api.call("POST", &path, Some(json!({ "params": params }))).await
+            }
+        };
+        let (s, r) = ask(
+            json!({ "name": "One", "connector": "erp",
+                    "params": [{ "name": "name", "type": "text" }, { "name": "since", "type": "timestamp" },
+                               { "name": "day", "type": "date", "optional": true }, { "name": "n", "type": "integer" }],
+                    "sql": "SELECT id, price FROM suppliers WHERE name = {{name}} AND updated >= {{since}} \
+                            AND ({{day}} IS NULL OR updated >= {{day}}) LIMIT {{n}}" }),
+            json!({ "name": "Acmé, \"Inc\"", "since": "2026-01-01T09:00:00Z", "n": 1 }),
+        )
+        .await;
+        assert_eq!(s, 200, "{r}");
+        assert_eq!(
+            r["rows"].to_string(),
+            r#"[{"id":"18446744073709551615","price":"9.50"}]"#
+        );
+        let (_, r) = ask(
+            json!({ "name": "Sorted", "connector": "erp", "sql": "SELECT at FROM suppliers ORDER BY at DESC" }),
+            json!({}),
+        )
+        .await;
+        assert_eq!(r["rows"][0]["at"], "2026-01-02 10:00:00.000003", "{r}");
+        let (_, r) = ask(
+            json!({ "name": "Many", "connector": "erp",
+                    "sql": "SELECT a.n FROM UNNEST(sequence(1, 10000)) AS a(n) CROSS JOIN UNNEST(sequence(1, 10000)) AS b(m)" }),
+            json!({}),
+        )
+        .await;
+        assert_eq!((r["rows"].as_array().unwrap().len(), &r["truncated"]), (500, &json!(true)));
+        let (s, e) = ask(
+            json!({ "name": "Write", "connector": "erp", "mode": "write",
+                    "sql": "INSERT INTO suppliers SELECT * FROM suppliers" }),
+            json!({}),
+        )
+        .await;
+        assert_eq!((s, &e["error"]), (422, &json!("named-request-no-undo")), "{e}");
+    })
+    .await;
+    assert_eq!(
+        root("SELECT count(*) FROM pg.public.suppliers").await,
+        "[[2]]"
+    );
+    // The read that stopped early left nothing running.
+    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+    let left = "SELECT count(*) FROM system.runtime.queries WHERE state = 'RUNNING' AND source = 'pnex-connector'";
+    assert_eq!(root(left).await, "[[0]]");
+}
+
 /// Needs a MongoDB (D1633): `docker run -d -p 127.0.0.1:27018:27017
 /// -e MONGO_INITDB_ROOT_USERNAME=pnex -e MONGO_INITDB_ROOT_PASSWORD=pnexpw mongo:8`,
 /// then `TEST_MONGODB_PORT=27018`. Its account may write.

@@ -26,6 +26,7 @@ use crate::services::mongo::MongoTarget;
 use crate::services::mssql::MsTarget;
 use crate::services::secrets::store::{self, StoreError, Writer};
 use crate::services::secrets::{connector as vault, Keyring};
+use crate::services::trino::TrinoTarget;
 use crate::services::webhook_series;
 
 pub(crate) const CONNECT_TIMEOUT: Duration = Duration::from_secs(20);
@@ -117,6 +118,7 @@ fn settings_json(input: &ConnectorInput) -> String {
         | ConnectorKind::Mysql
         | ConnectorKind::Sqlserver
         | ConnectorKind::Clickhouse
+        | ConnectorKind::Trino
         | ConnectorKind::Mongodb
         | ConnectorKind::Git
         | ConnectorKind::Syslog => None,
@@ -509,6 +511,7 @@ pub(crate) enum Target {
     My(Box<MyTarget>),
     Ms(Box<MsTarget>),
     Ch(Box<ChTarget>),
+    Trino(Box<TrinoTarget>),
     Mongo(Box<MongoTarget>),
     Rest(Box<RestTarget>),
     /// The same requests, with what git asks around them (code-map.md D1368).
@@ -664,6 +667,11 @@ pub(crate) async fn target<C: ConnectionTrait>(
         let password = secret.unwrap_or_default();
         return ChTarget::new(&host, addr, tls, username, password, database)
             .map(|t| Target::Ch(Box::new(t)));
+    }
+    if kind == ConnectorKind::Trino {
+        let database: String = row.try_get("", "database").map_err(by_db)?;
+        return TrinoTarget::new(&host, addr, tls, username, secret, database)
+            .map(|t| Target::Trino(Box::new(t)));
     }
     if kind == ConnectorKind::Mongodb {
         return Ok(Target::Mongo(Box::new(MongoTarget {
@@ -1424,6 +1432,7 @@ pub async fn test(
                 let _ = conn.close().await;
             }
             Target::Ch(target) => target.ping().await?,
+            Target::Trino(target) => target.ping().await?,
             Target::Mongo(target) => {
                 target.connect().await?;
             }

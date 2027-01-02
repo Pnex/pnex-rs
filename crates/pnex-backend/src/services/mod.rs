@@ -177,6 +177,7 @@ pub mod telemetry;
 pub mod telemetry_aggregate;
 pub mod time_ranges;
 pub mod tour;
+pub(crate) mod trino;
 pub mod video;
 pub mod video_annotations;
 pub mod vision;

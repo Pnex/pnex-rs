@@ -28,6 +28,7 @@ use crate::services::mongo::MongoTarget;
 use crate::services::mssql;
 use crate::services::named_requests;
 use crate::services::outside_rows::{self, Rows};
+use crate::services::trino::TrinoTarget;
 
 const QUERY_TIMEOUT: Duration = Duration::from_secs(30 * 60);
 /// Bytes a sliced read takes at once: what a failed run reads again (D1090).
@@ -207,6 +208,11 @@ async fn cited(
                 .written(&r.params, Dialect::Clickhouse, cursor)
                 .map_err(wrong)?
         }
+        (Target::Trino(_), QueryKind::Sql) => {
+            c.query = q
+                .written(&r.params, Dialect::Trino, cursor)
+                .map_err(wrong)?
+        }
         (Target::Mongo(_), QueryKind::Mongodb) => {
             sent.stages = Some(q.stages(&r.params, cursor).map_err(wrong)?);
             c.mongodb = q.mongodb;
@@ -316,6 +322,7 @@ pub async fn read(
         Target::My(t) => mysql(c, *t, read, zone).await.map(alone),
         Target::Ms(t) => sqlserver(c, *t, read, zone).await.map(alone),
         Target::Ch(t) => clickhouse(c, *t, read, zone).await.map(alone),
+        Target::Trino(t) => trino(c, *t, read, zone).await.map(alone),
         Target::Mongo(t) => mongodb(c, *t, sent.stages, read, zone).await.map(alone),
         Target::Rest(mut t) => {
             t.with_headers(&sent.headers);
@@ -716,6 +723,25 @@ async fn clickhouse(
             &[],
             QUERY_TIMEOUT,
         )
+        .await
+        .map_err(wrong)?;
+    rows_file(c, rows, read, zone).await
+}
+
+/// One query on a Trino connector, its rows as CSV (D1634).
+async fn trino(
+    c: &Connector,
+    target: TrinoTarget,
+    read: Option<Read>,
+    zone: &Zone,
+) -> Result<(Blob, Option<Next>), Failure> {
+    let query = checked_query(c)?;
+    let cursor = match (&c.cursor, &read) {
+        (Some(cur), Some(read)) => Some((cur.column.as_str(), read.from.as_str())),
+        _ => None,
+    };
+    let rows = target
+        .read(&query, cursor, QUERY_TIMEOUT)
         .await
         .map_err(wrong)?;
     rows_file(c, rows, read, zone).await

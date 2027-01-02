@@ -419,6 +419,10 @@ fn a_value_written_in_a_statement_stays_a_value() {
     let ch = q.written(&who, Dialect::Clickhouse, false).unwrap();
     assert!(ch.contains(r"a = '\x78\x5c\x27\x20"), "{ch}");
     assert!(ch.ends_with(r"d > '\x30'"), "{ch}");
+    let trino = q.written(&who, Dialect::Trino, false).unwrap();
+    assert!(trino.contains("a = from_utf8(X'785c27204f"), "{trino}");
+    assert!(trino.contains("b = (-3) AND c > NULL"), "{trino}");
+    assert_eq!(literal(ParamKind::Integer, "5", Dialect::Trino), "5");
     assert!(q
         .written(
             &given(json!({"who": "a", "n": "1; DROP"})),

@@ -30,6 +30,7 @@ use crate::services::external_calls::{Ended, Leaving};
 use crate::services::mssql;
 use crate::services::outside_rows::{self, Rows};
 use crate::services::secrets::{store, Keyring, Sealed};
+use crate::services::trino::TrinoTarget;
 
 /// Rows and bytes one call gives at most (D1165).
 pub const ROWS_MAX: usize = 500;
@@ -232,6 +233,10 @@ async fn play(
         (QueryKind::Sql, Target::Ch(t)) => {
             let sql = query.bound(ask.params, Dialect::Clickhouse)?;
             clickhouse(&t, query, sql, ask.undo).await
+        }
+        (QueryKind::Sql, Target::Trino(t)) => {
+            let sql = query.bound(ask.params, Dialect::Trino)?;
+            trino(&t, query, &sql.text, ask.undo).await
         }
         (QueryKind::Mongodb, Target::Mongo(t)) => {
             let stages = query.stages(ask.params, false)?;
@@ -658,6 +663,30 @@ async fn clickhouse(
     let text = clickhouse_read(&sql.text, "");
     let rows = target
         .read(text, &sql.values, SQL_TIME)
+        .await
+        .map_err(outside_refused)?;
+    first_rows(rows).await
+}
+
+async fn trino(
+    target: &TrinoTarget,
+    query: &NamedQuery,
+    sql: &str,
+    undo: bool,
+) -> Result<NamedRequestResult, RunError> {
+    if query.mode == QueryMode::Write {
+        // Most databases behind it write outside a transaction only: a try would stay.
+        if undo {
+            return Err(err_codes::NAMED_REQUEST_NO_UNDO.into());
+        }
+        let affected = target.write(sql, SQL_TIME).await.map_err(outside_refused)?;
+        return Ok(NamedRequestResult {
+            affected: Some(affected),
+            ..Default::default()
+        });
+    }
+    let rows = target
+        .read(sql, None, SQL_TIME)
         .await
         .map_err(outside_refused)?;
     first_rows(rows).await

@@ -507,8 +507,15 @@ impl NamedQuery {
 
     /// The SQL of a connector, its values left to the driver: `$1` for PostgreSQL,
     /// `?` for MySQL, `@P1` for SQL Server, `{p1:<type>}` for
-    /// ClickHouse. A value never becomes SQL (D1162).
+    /// ClickHouse, a literal in hexadecimal for Trino. A value never becomes SQL (D1162).
     pub fn bound(&self, given: &Given, dialect: Dialect) -> Result<BoundSql, Refused> {
+        // Its interface binds nothing: even its own drivers write the values in.
+        if dialect == Dialect::Trino {
+            return Ok(BoundSql {
+                text: self.written(given, dialect, false)?,
+                values: Vec::new(),
+            });
+        }
         let params = self.values(given)?;
         let mut used: Vec<usize> = Vec::new();
         let text = substitute(&self.sql, |name| {
@@ -678,6 +685,7 @@ pub enum Dialect {
     Mysql,
     SqlServer,
     Clickhouse,
+    Trino,
 }
 
 /// A read for ClickHouse, in a sub-query: a `FORMAT` of its own is refused there, as is
@@ -701,10 +709,10 @@ fn clickhouse_type(kind: ParamKind) -> &'static str {
 /// A checked value as SQL. The text leaves no character a server setting could read
 /// another way: an escaped string on PostgreSQL, hexadecimal elsewhere.
 pub fn literal(kind: ParamKind, v: &str, dialect: Dialect) -> String {
-    use Dialect::{Clickhouse, Mysql, Postgres, SqlServer};
+    use Dialect::{Clickhouse, Mysql, Postgres, SqlServer, Trino};
     // Sent without its zone: UTC, as a bound value is.
     let utc = match (kind, dialect) {
-        (ParamKind::Timestamp, Mysql | Clickhouse) => {
+        (ParamKind::Timestamp, Mysql | Clickhouse | Trino) => {
             v.parse::<chrono::DateTime<chrono::Utc>>().ok()
         }
         _ => None,
@@ -728,8 +736,14 @@ pub fn literal(kind: ParamKind, v: &str, dialect: Dialect) -> String {
             let hex: String = v.bytes().map(|b| format!("\\x{b:02x}")).collect();
             format!("'{hex}'")
         }
+        Trino => {
+            let hex: String = v.bytes().map(|b| format!("{b:02x}")).collect();
+            format!("from_utf8(X'{hex}')")
+        }
     };
     match (kind, dialect) {
+        // `LIMIT` refuses a parenthesis there.
+        (ParamKind::Integer, Trino) if !v.starts_with('-') => v.to_string(),
         // Checked as numbers.
         (ParamKind::Integer | ParamKind::Number, _) => format!("({v})"),
         (ParamKind::Date | ParamKind::Timestamp | ParamKind::Uuid, Clickhouse) => {
@@ -738,7 +752,10 @@ pub fn literal(kind: ParamKind, v: &str, dialect: Dialect) -> String {
         (ParamKind::Date, _) => format!("CAST({text} AS date)"),
         (ParamKind::Timestamp, Postgres) => format!("CAST({text} AS timestamptz)"),
         (ParamKind::Timestamp, SqlServer) => format!("CAST({text} AS datetimeoffset)"),
-        (ParamKind::Uuid, Postgres) => format!("CAST({text} AS uuid)"),
+        (ParamKind::Timestamp, Trino) => {
+            format!("CAST({text} AS timestamp(6) with time zone)")
+        }
+        (ParamKind::Uuid, Postgres | Trino) => format!("CAST({text} AS uuid)"),
         (ParamKind::Uuid, SqlServer) => format!("CAST({text} AS uniqueidentifier)"),
         _ => text,
     }

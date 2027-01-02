@@ -33,6 +33,8 @@ pub enum ConnectorKind {
     Sqlserver,
     /// A ClickHouse server, by its HTTP interface (D1632).
     Clickhouse,
+    /// A Trino coordinator, by its HTTP interface (D1634).
+    Trino,
     /// A MongoDB database, read by aggregation pipelines (D1633).
     Mongodb,
     /// A git server read over HTTP (code-map.md D1368).
@@ -52,6 +54,7 @@ impl ConnectorKind {
             Self::Mysql => "mysql",
             Self::Sqlserver => "sqlserver",
             Self::Clickhouse => "clickhouse",
+            Self::Trino => "trino",
             Self::Mongodb => "mongodb",
             Self::Git => "git",
             Self::S3 => "s3",
@@ -63,7 +66,7 @@ impl ConnectorKind {
     pub fn is_sql(self) -> bool {
         matches!(
             self,
-            Self::Postgres | Self::Mysql | Self::Sqlserver | Self::Clickhouse
+            Self::Postgres | Self::Mysql | Self::Sqlserver | Self::Clickhouse | Self::Trino
         )
     }
 
@@ -85,6 +88,7 @@ impl ConnectorKind {
             "mysql" => Some(Self::Mysql),
             "sqlserver" => Some(Self::Sqlserver),
             "clickhouse" => Some(Self::Clickhouse),
+            "trino" => Some(Self::Trino),
             "mongodb" => Some(Self::Mongodb),
             "git" => Some(Self::Git),
             "s3" => Some(Self::S3),
@@ -607,10 +611,11 @@ impl ConnectorInput {
             .or_else(|| long("database", &self.database, FIELD_MAX))
             .or_else(|| long("username", &self.username, FIELD_MAX))
             .or_else(|| match self.kind {
-                ConnectorKind::Postgres | ConnectorKind::Clickhouse | ConnectorKind::Mongodb => {
-                    required("database", &self.database)
-                        .or_else(|| required("username", &self.username))
-                }
+                ConnectorKind::Postgres
+                | ConnectorKind::Clickhouse
+                | ConnectorKind::Trino
+                | ConnectorKind::Mongodb => required("database", &self.database)
+                    .or_else(|| required("username", &self.username)),
                 // Without TLS, sqlx encrypts the password with RSA (D792), and SQL
                 // Server gets it in a form anyone can read.
                 ConnectorKind::Mysql | ConnectorKind::Sqlserver => {

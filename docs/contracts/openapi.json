@@ -8012,6 +8012,7 @@
           "mysql",
           "sqlserver",
           "clickhouse",
+          "trino",
           "mongodb",
           "git",
           "s3",
