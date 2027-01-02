@@ -409,7 +409,7 @@ Chaque lot livre le contrat d'API, l'IAM, le MCP, les clés `.ftl`, la garde du 
 À mesurer avant de coder :
 
 - **DC4, DC2** : la part des requêtes réelles que le plan DataFusion sait résoudre, par dialecte. Sous 80 %, chercher une autre lecture du SQL avant d'écrire du code.
-- **DC1** : l'état des clients Rust de SQL Server, Snowflake et Databricks. Oracle demande une bibliothèque native : à trancher à la première demande.
+- **DC1** : l'état des clients Rust de Snowflake et Databricks. Oracle : voir `connectors.md` §7.
 
 L'ordre des lots est un choix de Shan (2026-12-12) : après DC0, les sources du client et la reprise d'un catalogue existant passent avant la qualité et les contrats.
 

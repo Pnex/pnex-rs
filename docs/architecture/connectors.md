@@ -579,7 +579,9 @@ Sortie d'une lecture paginée : `{"rows": […], "truncated": true, "next": "…
 
 **Connecteurs :**
 
-- Bases suivantes, dans cet ordre : MongoDB, puis Oracle si son client Rust tient face à un vrai serveur (D1631). Snowflake et BigQuery attendent un compte réel de test.
+- MongoDB : Shan doit choisir la forme d'une requête avant le code (D1631).
+- Oracle attend un client Rust fiable. `oracle-rs` 0.1.7 a échoué le 2027-01-02 face à un vrai serveur. Il rend 100 lignes sur 100 000 sans erreur, et il perd la connexion sur une table absente. Les autres clients exigent la bibliothèque native d'Oracle.
+- Snowflake et BigQuery attendent un compte réel de test.
 - TLS sans vérification du certificat (SEC-64) : `sslrootcert` par connecteur à la première demande.
 - Elasticsearch : admis par `catalog.md` D1199, sans lot à ce jour.
 - Jeton OAuth2 non rafraîchi pendant un run. Erreur de statut REST sans le code HTTP dans `args`.
