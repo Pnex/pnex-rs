@@ -41,7 +41,6 @@ mod mcp_script;
 mod state;
 mod test_fn;
 
-use std::io::Write;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -66,7 +65,7 @@ fn main() -> ExitCode {
             "target": "panic",
             "message": format!("panic in a task: {info}"),
         });
-        let _ = writeln!(std::io::stderr(), "{line}");
+        logger::write_line(&mut std::io::stderr(), &line);
     }));
 
     let runtime = tokio::runtime::Builder::new_multi_thread()
