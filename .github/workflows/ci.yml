@@ -33,7 +33,7 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           df -h /
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # vendor/pnex-flow (D18): submodule required by the pnex-node-* crates and
           # pnex-flow-runtime. NOT recursive — 3rd-party/node-red is useless.
@@ -71,7 +71,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgis/postgis:18-3.6-alpine
+        image: postgis/postgis:18-3.7-alpine
         env:
           POSTGRES_USER: pnex
           POSTGRES_PASSWORD: pnex
@@ -108,7 +108,7 @@ jobs:
       # Object storage of every stored byte (config/test.yaml: bucket
       # pnex-test, created below).
       rustfs:
-        image: rustfs/rustfs:1.0.0-rc.2
+        image: rustfs/rustfs:1.0.7
         env:
           RUSTFS_ACCESS_KEY: rustfsadmin
           RUSTFS_SECRET_KEY: rustfsadmin
@@ -129,7 +129,7 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           df -h /
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           submodules: true
       - uses: dtolnay/rust-toolchain@stable
@@ -192,7 +192,7 @@ jobs:
             servers: authentik chatwoot opensearch misp zulip nextcloud mattermost dolibarr espocrm firefly-iii invoice-ninja
     services:
       postgres:
-        image: postgis/postgis:18-3.6-alpine
+        image: postgis/postgis:18-3.7-alpine
         env:
           POSTGRES_USER: pnex
           POSTGRES_PASSWORD: pnex
@@ -229,7 +229,7 @@ jobs:
       # Object storage of every stored byte (config/test.yaml: bucket
       # pnex-test, created below).
       rustfs:
-        image: rustfs/rustfs:1.0.0-rc.2
+        image: rustfs/rustfs:1.0.7
         env:
           RUSTFS_ACCESS_KEY: rustfsadmin
           RUSTFS_SECRET_KEY: rustfsadmin
@@ -247,7 +247,7 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           df -h /
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           submodules: true
       - uses: dtolnay/rust-toolchain@stable
@@ -302,7 +302,7 @@ jobs:
     name: pnex-recorder (clippy + tests)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           submodules: true
       - name: System libraries (webkit2gtk, gtk, xdo, alsa, pulse, mingw)
@@ -329,7 +329,7 @@ jobs:
     # Native arm64 runner: no cross toolchain needed.
     runs-on: ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           submodules: true
       - uses: dtolnay/rust-toolchain@stable
@@ -342,7 +342,7 @@ jobs:
     name: fmt (cargo fmt + rsx)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # cargo fmt --all loads the workspace, whose path deps live in the
           # vendor/pnex-flow submodule.
@@ -369,7 +369,7 @@ jobs:
     name: front scripts, API document, design system
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
       - name: JS tests
         working-directory: crates/pnex-frontend
@@ -386,7 +386,7 @@ jobs:
     name: english (no French in code comments and messages)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: english_guard selftest
@@ -403,7 +403,7 @@ jobs:
     name: deny (RustSec advisories + sources)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # Path deps of the workspace live in the vendor/pnex-flow submodule.
           submodules: true
@@ -424,7 +424,7 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           df -h /
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # Since D18 the workspace resolves the WHOLE graph (pnex-flow-runtime
           # → vendor/pnex-flow): without the submodule, dx build fails when

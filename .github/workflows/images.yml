@@ -83,7 +83,7 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
           sudo docker image prune --all --force
           df -h /
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           # vendor/pnex-flow is part of the build context (COPY . .).
@@ -206,7 +206,7 @@ jobs:
           echo "${{ steps.station_relay.outputs.digest }}" > digests/pnex-station-relay-rs-${{ matrix.arch }}
           echo "${{ steps.sandbox_init.outputs.digest }}" > digests/pnex-sandbox-init-${{ matrix.arch }}
           echo "${{ steps.image_builder.outputs.digest }}" > digests/pnex-image-builder-${{ matrix.arch }}
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: digests-${{ matrix.arch }}
           path: digests/
@@ -222,8 +222,8 @@ jobs:
       # Keyless signature: GitHub vouches for this workflow (security.md D1343).
       id-token: write
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v7
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: digests-*
           merge-multiple: true
@@ -254,8 +254,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v7
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: digests-*
           merge-multiple: true

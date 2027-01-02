@@ -63,7 +63,7 @@ jobs:
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           submodules: true
@@ -90,7 +90,7 @@ jobs:
         run: |
           (cd crates/pnex-frontend && bun install --frozen-lockfile)
           task build:frontend:linux
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: pnex-desktop-linux-${{ matrix.arch }}
           path: target/dist/pnex-desktop-linux-${{ matrix.arch }}.tar.gz
@@ -105,7 +105,7 @@ jobs:
        github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           submodules: true
@@ -133,7 +133,7 @@ jobs:
         run: |
           (cd crates/pnex-frontend && bun install --frozen-lockfile)
           task build:frontend:windows
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: pnex-desktop-windows-x86_64
           path: target/dist/pnex-desktop-windows-x86_64.zip
@@ -167,7 +167,7 @@ jobs:
             file: zip
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           submodules: true
@@ -183,7 +183,7 @@ jobs:
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - run: task build:recorder:${{ matrix.os }}
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: pnex-recorder-${{ matrix.os }}-x86_64
           path: target/dist/pnex-recorder-${{ matrix.os }}-x86_64.${{ matrix.file }}
@@ -198,7 +198,7 @@ jobs:
     needs: [windows, recorder, cli]
     runs-on: windows-latest
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: pnex-desktop-windows-x86_64
       - name: Start the app and keep it up for 20 s
@@ -215,7 +215,7 @@ jobs:
           if ($p.HasExited) { throw "app exited early with code $($p.ExitCode)" }
           Write-Host "app still running after 20 s (pid $($p.Id))"
           Stop-Process -Id $p.Id -Force
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: pnex-recorder-windows-x86_64
       - name: Start the recorder and keep it up for 20 s
@@ -228,7 +228,7 @@ jobs:
           if ($p.HasExited) { throw "recorder exited early with code $($p.ExitCode)" }
           Write-Host "recorder still running after 20 s (pid $($p.Id))"
           Stop-Process -Id $p.Id -Force
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: pnex-cli-x86_64-pc-windows-gnu
       - name: Run the admin CLI
@@ -264,7 +264,7 @@ jobs:
             runner: macos-latest
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           submodules: true
@@ -285,7 +285,7 @@ jobs:
           # ring's C code: musl-tools ships musl-gcc, not the triple-prefixed name cc-rs tries.
           CC_x86_64_unknown_linux_musl: musl-gcc
           CC_aarch64_unknown_linux_musl: musl-gcc
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: pnex-cli-${{ matrix.target }}
           path: target/dist/pnex-cli-${{ matrix.target }}.*
@@ -302,7 +302,7 @@ jobs:
     env:
       NDK_VERSION: 29.0.14206865
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           submodules: true
@@ -310,13 +310,13 @@ jobs:
           fetch-depth: 0
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
       # Without it every build downloads all of Gradle's dependencies again,
       # and Maven Central answers 429 (Too Many Requests) on a busy day.
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: |
             ~/.gradle/caches/modules-2
@@ -377,7 +377,7 @@ jobs:
             cp target/dx/pnex-frontend/release/android/app/app/build/outputs/apk/debug/app-debug.apk \
               target/dist/pnex-android-arm64.apk
           fi
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: pnex-android-arm64
           path: target/dist/pnex-android-arm64.apk
@@ -407,7 +407,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
@@ -417,7 +417,7 @@ jobs:
       # Release notes from the Conventional Commits since the previous v* tag
       # (cliff.toml). GitHub's --generate-notes lists merged PRs only, and
       # main is pushed directly: it produced empty notes.
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         if: startsWith(github.ref, 'refs/tags/v')
         with:
           path: src
