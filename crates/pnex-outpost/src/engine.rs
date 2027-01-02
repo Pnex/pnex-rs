@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 use chrono::{DateTime, Duration, Utc};
-use pnex_core::named_query::external::BoundSql;
+use pnex_core::named_query::external::{BoundSql, Dialect};
 use pnex_core::outposts::{OutpostAction, OutpostOutcome, OutpostResult, OutpostThing};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
@@ -156,7 +156,10 @@ impl<W: Write> Engine<W> {
             return Err("param_invalid");
         }
         let call = match &action.request {
-            Request::Sql { .. } => action.query.bound(&a.params, true).map(Call::Sql),
+            Request::Sql { .. } => action
+                .query
+                .bound(&a.params, Dialect::Postgres)
+                .map(Call::Sql),
             other => other
                 .map(|t| action.query.plain(t, &a.params))
                 .map(Call::Words),
