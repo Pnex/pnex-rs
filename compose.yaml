@@ -7,7 +7,7 @@ services:
   postgres:
     # PostGIS on postgres:18-alpine (same data layout): geo layers (geo-layers.md L1).
     # amd64 only; the cluster runs the multi-arch CNPG PostGIS image.
-    image: postgis/postgis:18-3.6-alpine
+    image: postgis/postgis:18-3.7-alpine
     container_name: pnex-postgres
     environment:
       POSTGRES_USER: pnex
@@ -31,7 +31,7 @@ services:
   # S256) + test users admin/bob. Admin UI: /auth/v1/admin (admin/admin).
   # hiqlite raft/gossip ports (8100/8200) deliberately not published.
   rauthy:
-    image: ghcr.io/sebadob/rauthy:0.36.2
+    image: ghcr.io/sebadob/rauthy:0.38.0
     container_name: pnex-rauthy
     depends_on:
       - mailcrab
@@ -66,7 +66,7 @@ services:
       # SMTP catcher in dev (mail UI: http://localhost:1080).
       SMTP_URL: mailcrab
       SMTP_PORT: "1025"
-      SMTP_DANGER_INSECURE: "true"
+      SMTP_TLS_MODE: danger-insecure
     volumes:
       - ./deploy/rauthy/config.toml:/app/config.toml:ro
       - ./deploy/rauthy/bootstrap:/app/bootstrap:ro
@@ -89,7 +89,7 @@ services:
   # PNEX org (D2) — org provisioning + ingestion token is automated
   # on the backend side (services/openobserve).
   openobserve:
-    image: openobserve/openobserve:v1.0.0
+    image: openobserve/openobserve:v1.2.0
     container_name: pnex-openobserve
     environment:
       ZO_ROOT_USER_EMAIL: ${OPENOBSERVE_ROOT_EMAIL:-root@pnex.local}
@@ -107,7 +107,7 @@ services:
   # dev runs, pnex-test for the tests. API :9000, web console :9001
   # (rustfsadmin/rustfsadmin by default).
   rustfs:
-    image: rustfs/rustfs:1.0.0-rc.2
+    image: rustfs/rustfs:1.0.7
     container_name: pnex-rustfs
     environment:
       RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-rustfsadmin}
@@ -122,7 +122,7 @@ services:
   # rustfs is not listening — no healthcheck on the image). AWS CLI rather
   # than mc.
   rustfs-init:
-    image: amazon/aws-cli:2.27.49
+    image: amazon/aws-cli:2.44.11
     container_name: pnex-rustfs-init
     depends_on:
       - rustfs
@@ -205,7 +205,7 @@ services:
   # headless-shell over CDP. No token: reachable from the compose network
   # and 127.0.0.1 only (host-run backend: http://127.0.0.1:9222).
   browser:
-    image: chromedp/headless-shell:155.0.8059.26
+    image: chromedp/headless-shell:160.0.8195.45
     container_name: pnex-browser
     ports:
       - "127.0.0.1:9222:9222"

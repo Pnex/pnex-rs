@@ -30,7 +30,7 @@ metadata: { name: rustfs, labels: { app: store, role: rustfs } }
 spec:
   containers:
     - name: rustfs
-      image: rustfs/rustfs:1.0.0-rc.2
+      image: rustfs/rustfs:1.0.7
       env:
         - { name: RUSTFS_ACCESS_KEY, value: benchroot }
         - name: RUSTFS_SECRET_KEY
