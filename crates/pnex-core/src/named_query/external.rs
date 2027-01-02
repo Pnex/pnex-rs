@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::{placeholders, substitute, NamedParam, NamedQuery, ParamKind};
+use crate::connectors::mongo::Node;
 use crate::connectors::{clean_path, rest, rest::Paging, rest::RestQuery};
 
 /// Bytes of a SQL text, a GraphQL document or a body template.
@@ -31,6 +32,8 @@ pub enum QueryKind {
     Sql,
     Http,
     Graphql,
+    /// An aggregation pipeline, read only (D1633).
+    Mongodb,
 }
 
 impl QueryKind {
@@ -330,6 +333,9 @@ impl NamedQuery {
                     .map(|v| ("graphql.variables", v.as_str().unwrap_or(""))),
             );
         }
+        if let Some(m) = &self.mongodb {
+            out.push(("mongodb.pipeline", &m.pipeline));
+        }
         if let Some(p) = &self.paging {
             out.extend(
                 p.page_size
@@ -356,6 +362,11 @@ impl NamedQuery {
                 "graphql",
                 self.graphql.is_some(),
                 kind == QueryKind::Graphql,
+            ),
+            (
+                "mongodb",
+                self.mongodb.is_some(),
+                kind == QueryKind::Mongodb,
             ),
         ] {
             match (present, wanted) {
@@ -440,6 +451,16 @@ impl NamedQuery {
                 out.push(format!("graphql max_length:{TEMPLATE_MAX}"));
             }
         }
+        if let Some(m) = &self.mongodb {
+            if self.mode == QueryMode::Write {
+                out.push("mode mismatch".into());
+            }
+            if m.pipeline.len() > TEMPLATE_MAX {
+                out.push(format!("mongodb.pipeline max_length:{TEMPLATE_MAX}"));
+            } else if let Some((field, token)) = m.check() {
+                out.push(format!("mongodb.{field} {token}"));
+            }
+        }
         let mut json = Vec::new();
         if let Some(b) = self.request.as_ref().and_then(|r| r.body.as_ref()) {
             strings(b, &mut json);
@@ -453,12 +474,12 @@ impl NamedQuery {
         {
             out.push("params token_in_string".into());
         }
-        if !self.records.is_empty() && (kind == QueryKind::Sql || !rest::pointer_ok(&self.records))
-        {
+        let pages = matches!(kind, QueryKind::Http | QueryKind::Graphql);
+        if !self.records.is_empty() && (!pages || !rest::pointer_ok(&self.records)) {
             out.push("records invalid".into());
         }
         if let Some(p) = &self.paging {
-            if kind == QueryKind::Sql || self.mode == QueryMode::Write {
+            if !pages || self.mode == QueryMode::Write {
                 out.push("paging mismatch".into());
                 return;
             }
@@ -543,6 +564,22 @@ impl NamedQuery {
                 Some(v) => literal(p.kind, v, dialect),
             })
         })
+    }
+
+    /// The stages of a `mongodb` query with its values. `{{cursor}}` stays when `cursor`
+    /// says the pipeline fills it.
+    pub fn stages(&self, given: &Given, cursor: bool) -> Result<Vec<Node>, Refused> {
+        let params = self.values(given)?;
+        let given: Vec<_> = params
+            .iter()
+            .filter(|(p, _)| !(cursor && p.name == "cursor"))
+            .map(|(p, v)| (p.name.as_str(), p.kind, v.as_deref()))
+            .collect();
+        self.mongodb
+            .as_ref()
+            .ok_or_else(|| ("mongodb".to_string(), "required".to_string()))?
+            .stages(&given)
+            .map_err(|name| (name, "invalid".into()))
     }
 
     /// The call of an `http` or `graphql` query. `default_paging` is the connector's,

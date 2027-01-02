@@ -1,8 +1,8 @@
 use super::helpers::*;
 use super::*;
 use crate::components::named_request::{
-    raw, set_kind, set_tables, system, typed, violation_text, RequestFields, TargetFields,
-    ValueField, Verb,
+    kinds_on, raw, set_connector_kind, set_kind, set_tables, system, typed, violation_text,
+    RequestFields, TargetFields, ValueField, Verb,
 };
 use crate::components::ui::{BTN_SECONDARY_SM, FIELD_HELP, FIELD_LABEL, INPUT};
 use pnex_core::connectors::ConnectorKind;
@@ -194,8 +194,9 @@ fn Written(mut cx: EditorCx, inline: InlineRequest, can_write: bool) -> Element 
     let known = connectors.read().clone().unwrap_or_default();
     let name = inline.definition.connector.clone();
     let kinds = match known.iter().find(|c| c.name == name).map(|c| c.kind) {
-        Some(k) if k.is_sql() => vec![QueryKind::Sql],
+        Some(k) => kinds_on(k),
         _ if inline.definition.kind == QueryKind::Sql => vec![QueryKind::Sql],
+        _ if inline.definition.kind == QueryKind::Mongodb => vec![QueryKind::Mongodb],
         _ => vec![QueryKind::Http, QueryKind::Graphql],
     };
     let wrong = inline.violations();
@@ -226,12 +227,7 @@ fn Written(mut cx: EditorCx, inline: InlineRequest, can_write: bool) -> Element 
                             }
                             i.target = name.is_empty().then(Default::default);
                             i.definition.connector = name;
-                            let sql = picked.is_some_and(ConnectorKind::is_sql);
-                            if sql {
-                                set_kind(&mut i.definition, QueryKind::Sql);
-                            } else if i.definition.kind == QueryKind::Sql {
-                                set_kind(&mut i.definition, QueryKind::Http);
-                            }
+                            set_connector_kind(&mut i.definition, picked);
                         },
                     );
                 },
@@ -684,7 +680,7 @@ fn Instance(
     if !choices.contains(&on) && on != OWN {
         choices.push(on.clone());
     }
-    let http = request.query.kind != QueryKind::Sql;
+    let http = matches!(request.query.kind, QueryKind::Http | QueryKind::Graphql);
     rsx! {
         div {
             label { class: FIELD_LABEL, r#for: "nr-node-instance", {t!("nr-connector")} }

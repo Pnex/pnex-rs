@@ -13,11 +13,12 @@ use crate::components::crud::form::FormDialog;
 use crate::components::secret_field::{can_manage_secrets, SecretDraft, SecretField};
 use crate::components::ui::{FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT};
 
-const KINDS: [ConnectorKind; 9] = [
+const KINDS: [ConnectorKind; 10] = [
     ConnectorKind::Postgres,
     ConnectorKind::Mysql,
     ConnectorKind::Sqlserver,
     ConnectorKind::Clickhouse,
+    ConnectorKind::Mongodb,
     ConnectorKind::Rest,
     ConnectorKind::Git,
     ConnectorKind::Webhook,
@@ -39,6 +40,7 @@ pub(super) fn kind_label(k: ConnectorKind) -> String {
         ConnectorKind::Mysql => t!("pipe-connector-kind-mysql"),
         ConnectorKind::Sqlserver => t!("pipe-connector-kind-sqlserver"),
         ConnectorKind::Clickhouse => t!("pipe-connector-kind-clickhouse"),
+        ConnectorKind::Mongodb => t!("pipe-connector-kind-mongodb"),
         ConnectorKind::Rest => t!("pipe-connector-kind-rest"),
         ConnectorKind::Git => t!("pipe-connector-kind-git"),
         ConnectorKind::Webhook => t!("pipe-connector-kind-webhook"),
@@ -54,6 +56,7 @@ fn kind_help(k: ConnectorKind) -> String {
         ConnectorKind::Mysql => t!("pipe-connector-kind-mysql-help"),
         ConnectorKind::Sqlserver => t!("pipe-connector-kind-sqlserver-help"),
         ConnectorKind::Clickhouse => t!("pipe-connector-kind-clickhouse-help"),
+        ConnectorKind::Mongodb => t!("pipe-connector-kind-mongodb-help"),
         ConnectorKind::Rest => t!("pipe-connector-kind-rest-help"),
         ConnectorKind::Git => t!("pipe-connector-kind-git-help"),
         ConnectorKind::Webhook => t!("pipe-connector-kind-webhook-help"),
@@ -69,6 +72,7 @@ fn default_port(k: ConnectorKind) -> i32 {
         ConnectorKind::Mysql => 3306,
         ConnectorKind::Sqlserver => 1433,
         ConnectorKind::Clickhouse => 8443,
+        ConnectorKind::Mongodb => 27017,
         ConnectorKind::Rest | ConnectorKind::Git | ConnectorKind::S3 => 443,
         ConnectorKind::Syslog => 6514,
         ConnectorKind::Webhook => 0,
@@ -267,7 +271,7 @@ pub(crate) fn ConnectorForm(
         t!("pipe-connector-edit")
     };
     let k = kind();
-    let database_kind = k.is_sql();
+    let database_kind = k.is_database();
     let reaches = k != ConnectorKind::Webhook;
     let secret = secret_label(k, auth());
     let user_label = match (k, auth()) {

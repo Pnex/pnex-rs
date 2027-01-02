@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::SecretFieldInput;
 
 pub mod git;
+pub mod mongo;
 pub mod rest;
 
 pub const NAME_MAX: usize = 100;
@@ -32,6 +33,8 @@ pub enum ConnectorKind {
     Sqlserver,
     /// A ClickHouse server, by its HTTP interface (D1632).
     Clickhouse,
+    /// A MongoDB database, read by aggregation pipelines (D1633).
+    Mongodb,
     /// A git server read over HTTP (code-map.md D1368).
     Git,
     /// A bucket of the org's own S3 storage (catalog.md D1199, governance.md D1581).
@@ -49,6 +52,7 @@ impl ConnectorKind {
             Self::Mysql => "mysql",
             Self::Sqlserver => "sqlserver",
             Self::Clickhouse => "clickhouse",
+            Self::Mongodb => "mongodb",
             Self::Git => "git",
             Self::S3 => "s3",
             Self::Syslog => "syslog",
@@ -61,6 +65,11 @@ impl ConnectorKind {
             self,
             Self::Postgres | Self::Mysql | Self::Sqlserver | Self::Clickhouse
         )
+    }
+
+    /// A database, with its name and its account.
+    pub fn is_database(self) -> bool {
+        self.is_sql() || self == Self::Mongodb
     }
 
     /// TLS is not a choice: without it the password can be read on the way.
@@ -76,6 +85,7 @@ impl ConnectorKind {
             "mysql" => Some(Self::Mysql),
             "sqlserver" => Some(Self::Sqlserver),
             "clickhouse" => Some(Self::Clickhouse),
+            "mongodb" => Some(Self::Mongodb),
             "git" => Some(Self::Git),
             "s3" => Some(Self::S3),
             "syslog" => Some(Self::Syslog),
@@ -597,7 +607,7 @@ impl ConnectorInput {
             .or_else(|| long("database", &self.database, FIELD_MAX))
             .or_else(|| long("username", &self.username, FIELD_MAX))
             .or_else(|| match self.kind {
-                ConnectorKind::Postgres | ConnectorKind::Clickhouse => {
+                ConnectorKind::Postgres | ConnectorKind::Clickhouse | ConnectorKind::Mongodb => {
                     required("database", &self.database)
                         .or_else(|| required("username", &self.username))
                 }

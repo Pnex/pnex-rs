@@ -52,6 +52,11 @@ redis = { workspace = true }
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "postgres", "mysql"] }
 # SQL Server connectors (connectors.md D1631); rustls, no OpenSSL.
 tiberius = { version = "0.13", default-features = false, features = ["tds73", "rustls", "chrono"] }
+# MongoDB connectors (D1633), the official driver (Apache-2.0), without its DNS
+# client: the relay of `services/mongo.rs` opens the connection. It does not build
+# without a TLS feature, which is not used.
+mongodb = { version = "3.11", default-features = false, features = ["compat-3-3-0", "bson-3", "rustls-tls"] }
+bson = { version = "3", features = ["serde_json-1"] }
 tokio-util = { version = "0.7", features = ["compat"] }
 tokio = { version = "1.45", default-features = false, features = [
   "rt-multi-thread",

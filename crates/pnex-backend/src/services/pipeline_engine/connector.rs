@@ -6,6 +6,7 @@
 use std::time::Duration;
 
 use futures_util::TryStreamExt;
+use pnex_core::connectors::mongo::{MongoQuery, Node};
 use pnex_core::connectors::rest::{self, Paging, RestColumn};
 use pnex_core::connectors::{cursor_after, QUERY_MAX_BYTES};
 use pnex_core::err_codes;
@@ -23,6 +24,7 @@ use super::{fail, Failure};
 use crate::services::clickhouse::ChTarget;
 use crate::services::connectors::{self, Target};
 use crate::services::external_calls::{Ended, Leaving};
+use crate::services::mongo::MongoTarget;
 use crate::services::mssql;
 use crate::services::named_requests;
 use crate::services::outside_rows::{self, Rows};
@@ -137,6 +139,8 @@ struct Sent {
     /// its page fields.
     body: Option<Value>,
     graphql: bool,
+    /// MongoDB: the stages, with the values of the step.
+    stages: Option<Vec<Node>>,
     /// Collection of the cited request, for the journal (D1290).
     collection: String,
 }
@@ -202,6 +206,22 @@ async fn cited(
             c.query = q
                 .written(&r.params, Dialect::Clickhouse, cursor)
                 .map_err(wrong)?
+        }
+        (Target::Mongo(_), QueryKind::Mongodb) => {
+            sent.stages = Some(q.stages(&r.params, cursor).map_err(wrong)?);
+            c.mongodb = q.mongodb;
+            let m = c.mongodb.as_ref();
+            // Its values are in the stages: what is left to check is its columns.
+            let fit = m.is_some_and(|m| {
+                !m.columns.is_empty()
+                    && c.cursor.as_ref().is_none_or(|cur| {
+                        cur.check(true, &m.pipeline).is_none() && m.columns.contains(&cur.column)
+                    })
+            });
+            if !fit {
+                return Err(wrong(("columns".into(), "required".into())));
+            }
+            return Ok((c, sent));
         }
         (Target::Rest(t), QueryKind::Http | QueryKind::Graphql) => {
             let call = q.call(&r.params, t.paging()).map_err(wrong)?;
@@ -279,6 +299,7 @@ pub async fn read(
             Target::Rest(_) if sent.body.is_some() => "POST",
             Target::Rest(_) => "GET",
             Target::Git(_) => "git",
+            Target::Mongo(_) => "mongodb",
             _ => "sql",
         },
     };
@@ -295,6 +316,7 @@ pub async fn read(
         Target::My(t) => mysql(c, *t, read, zone).await.map(alone),
         Target::Ms(t) => sqlserver(c, *t, read, zone).await.map(alone),
         Target::Ch(t) => clickhouse(c, *t, read, zone).await.map(alone),
+        Target::Mongo(t) => mongodb(c, *t, sent.stages, read, zone).await.map(alone),
         Target::Rest(mut t) => {
             t.with_headers(&sent.headers);
             t.pace(pace);
@@ -690,6 +712,39 @@ async fn clickhouse(
         .await
         .map_err(wrong)?;
     rows_file(c, rows, read, zone).await
+}
+
+/// One aggregation on a MongoDB connector, its columns as CSV (D1633).
+async fn mongodb(
+    c: &Connector,
+    target: MongoTarget,
+    stages: Option<Vec<Node>>,
+    read: Option<Read>,
+    zone: &Zone,
+) -> Result<(Blob, Option<Next>), Failure> {
+    let Some(q) = &c.mongodb else {
+        return Err(refused(err_codes::CONNECTOR_QUERY_INVALID));
+    };
+    let mut stages = match stages {
+        Some(stages) => stages,
+        None if q.step_check(c.cursor.as_ref()).is_some() => {
+            return Err(refused(err_codes::CONNECTOR_QUERY_INVALID));
+        }
+        None => q.stages(&[]).map_err(|_| wrong(Value::Null))?,
+    };
+    if let (Some(cur), Some(read)) = (&c.cursor, &read) {
+        stages = pnex_core::connectors::mongo::from_cursor(&stages, &read.from)
+            .map_err(|_| refused(err_codes::CONNECTOR_QUERY_INVALID))?;
+        stages.push(MongoQuery::by(&cur.column));
+    }
+    let conn = target.connect().await.map_err(refused)?;
+    let work = async {
+        let rows = conn.read(q, &stages, QUERY_TIMEOUT).await.map_err(wrong)?;
+        rows_file(c, rows, read, zone).await
+    };
+    tokio::time::timeout(QUERY_TIMEOUT, work)
+        .await
+        .unwrap_or_else(|_| Err(wrong(json!({ "reason": "timeout" }))))
 }
 
 /// The query with the value its cursor starts from.

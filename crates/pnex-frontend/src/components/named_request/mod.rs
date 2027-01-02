@@ -13,7 +13,7 @@ use crate::components::ui::{BTN_SECONDARY_SM, FIELD_HELP, INPUT};
 mod fields;
 mod target;
 
-pub use fields::{set_kind, set_tables, FilterList, RequestFields};
+pub use fields::{kinds_on, set_connector_kind, set_kind, set_tables, FilterList, RequestFields};
 pub use target::TargetFields;
 
 /// `SQL`, `GET`, `GraphQL`: what leaves, in one word.
@@ -21,6 +21,7 @@ pub fn verb(q: &NamedQuery) -> &'static str {
     match (q.kind, q.request.as_ref().map(|r| r.method)) {
         (QueryKind::Sql, _) => "SQL",
         (QueryKind::Graphql, _) => "GraphQL",
+        (QueryKind::Mongodb, _) => "MongoDB",
         (_, Some(HttpMethod::Post)) => "POST",
         (_, Some(HttpMethod::Put)) => "PUT",
         (_, Some(HttpMethod::Patch)) => "PATCH",
@@ -91,6 +92,10 @@ pub fn violation_text(violation: &str) -> String {
         ("request.path" | "graphql.path", _) => t!("nr-bad-path"),
         ("request.headers", _) => t!("nr-bad-headers"),
         ("graphql.query" | "graphql", _) => t!("nr-bad-graphql"),
+        ("mongodb.collection", _) => t!("nr-bad-mongodb-collection"),
+        ("mongodb.columns", _) => t!("nr-bad-mongodb-columns"),
+        ("mongodb.pipeline", "stage") => t!("nr-bad-mongodb-stage", name: name),
+        ("mongodb.pipeline" | "mongodb", _) => t!("nr-bad-mongodb"),
         ("records", _) => t!("nr-bad-records"),
         (_, "values") => t!("nr-bad-values", name: param),
         (_, "default") => t!("nr-bad-default", name: param),

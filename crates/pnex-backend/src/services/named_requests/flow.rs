@@ -5,7 +5,7 @@
 use pnex_core::err_codes;
 use pnex_core::flow::{flow_source_ref, FlowGraph, FlowNodeKind, FlowViolation};
 use pnex_core::named_query::node::{right, DirectTarget, FlowNamedRequest, NamedRequestConfig};
-use pnex_core::named_query::{NamedQuery, NamedRequestResult, ParamKind};
+use pnex_core::named_query::{NamedQuery, NamedRequestResult, ParamKind, QueryKind};
 use sea_orm::DatabaseConnection;
 use serde_json::{json, Value};
 
@@ -51,10 +51,10 @@ async fn request_of(
         (Some(s), _) => {
             let mut found = super::at_version(db, org_id, &s.id, s.version).await?;
             // The node may send it to another instance of the same system (D1291): never
-            // a question on the Tables to the outside, nor SQL to an address.
-            let sql = found.kind == pnex_core::named_query::QueryKind::Sql;
+            // a question on the Tables to the outside, nor a database query to an address.
+            let http = matches!(found.kind, QueryKind::Http | QueryKind::Graphql);
             if (s.connector.is_some() || s.target.is_some()) && found.on_tables()
-                || s.target.is_some() && sql
+                || s.target.is_some() && !http
             {
                 return Err(RequestError::Invalid(vec!["connector mismatch".into()]));
             }

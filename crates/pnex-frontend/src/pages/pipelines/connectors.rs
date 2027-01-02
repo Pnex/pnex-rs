@@ -27,7 +27,8 @@ pub(crate) fn address(c: &Connector) -> String {
         ConnectorKind::Postgres
         | ConnectorKind::Mysql
         | ConnectorKind::Sqlserver
-        | ConnectorKind::Clickhouse => {
+        | ConnectorKind::Clickhouse
+        | ConnectorKind::Mongodb => {
             format!("{}:{}/{}", c.host, c.port, c.database)
         }
         ConnectorKind::Rest => {

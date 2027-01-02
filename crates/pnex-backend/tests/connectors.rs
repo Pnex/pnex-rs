@@ -2309,6 +2309,190 @@ async fn a_clickhouse_is_read_and_never_written_by_a_read() {
     assert_eq!(root("SELECT count() FROM suppliers").await, "2");
 }
 
+/// Needs a MongoDB (D1633): `docker run -d -p 127.0.0.1:27018:27017
+/// -e MONGO_INITDB_ROOT_USERNAME=pnex -e MONGO_INITDB_ROOT_PASSWORD=pnexpw mongo:8`,
+/// then `TEST_MONGODB_PORT=27018`. Its account may write.
+#[tokio::test]
+#[serial]
+#[ignore = "needs a MongoDB: TEST_MONGODB_PORT"]
+async fn a_mongodb_is_read_and_never_written_by_a_read() {
+    use bson::{doc as bdoc, oid::ObjectId, DateTime, Document};
+    let port: u16 = std::env::var("TEST_MONGODB_PORT")
+        .expect("TEST_MONGODB_PORT")
+        .parse()
+        .unwrap();
+    let root = mongodb::Client::with_uri_str(format!("mongodb://pnex:pnexpw@127.0.0.1:{port}"))
+        .await
+        .unwrap();
+    let db = root.database("shop");
+    db.drop().await.unwrap();
+    // An account of the database itself, not of `admin`.
+    let _ = db.run_command(bdoc! { "dropUser": "local" }).await;
+    db.run_command(bdoc! { "createUser": "local", "pwd": "pnexpw", "roles": ["readWrite"] })
+        .await
+        .unwrap();
+    let orders = db.collection::<Document>("orders");
+    let day = |ms: i64| DateTime::from_millis(1_767_225_600_000 + ms);
+    let (first, second) = (ObjectId::new(), ObjectId::new());
+    orders
+        .insert_many([
+            bdoc! { "_id": first, "n": i64::MAX, "status": "paid", "updated": day(7), "secret": "x",
+                   "customer": { "name": "Acmé, \"Inc\"", "city": { "zip": "75001" } },
+                   "total": "9.50".parse::<bson::Decimal128>().unwrap(),
+                   "lines": [{ "sku": "a", "at": day(0) }, { "sku": "b" }] },
+            bdoc! { "_id": second, "n": 2, "status": "$secret", "updated": day(3), "customer": bson::Bson::Null,
+                   "only_here": true },
+        ])
+        .await
+        .unwrap();
+    with_app(|server, env, ctx| async move {
+        let org = personal_org(&server, &env.alice).await;
+        let api = Api {
+            server: &server,
+            token: &env.alice,
+            org,
+        };
+        for (name, user, password, ok) in [
+            ("erp", "pnex", "pnexpw", true),
+            ("local", "local", "pnexpw", true),
+            ("bad", "pnex", "wrong", false),
+        ] {
+            let body = json!({ "name": name, "kind": "mongodb", "host": "127.0.0.1", "port": port,
+                               "database": "shop", "username": user, "tls": false,
+                               "password": { "value": password } });
+            let (s, c) = api.call("POST", "/api/v1/connectors", Some(body)).await;
+            assert_eq!(s, 201, "{c}");
+            let path = format!("/api/v1/connectors/{}/test", c["id"].as_str().unwrap());
+            assert_eq!(api.call("POST", &path, None).await.1["ok"], ok, "{name}");
+        }
+        let sample = || async {
+            let (_, list) = api.call("GET", "/api/v1/datasets", None).await;
+            let tables = list["results"].as_array().unwrap();
+            let table = tables.iter().find(|d| d["name"] == "orders_table");
+            let id = table.unwrap()["id"].as_str().unwrap().to_string();
+            api.call("GET", &format!("/api/v1/datasets/{id}/sample"), None)
+                .await
+                .1
+        };
+        let step = |pipeline: &str| {
+            json!({ "as": "raw", "name": "erp", "mongodb": { "collection": "orders", "pipeline": pipeline,
+                    "columns": ["_id", "n", "updated", "customer.name", "total", "lines"] } })
+        };
+        let p = api
+            .save("orders", &doc(step(r#"[{"$sort": {"n": -1}}]"#), "orders_table", false))
+            .await;
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
+        let rows = sample().await["rows"].clone();
+        assert_eq!(rows[0][0], first.to_hex(), "{rows}");
+        assert_eq!(rows[0][1], "9223372036854775807", "{rows}");
+        assert_eq!(rows[0][3], "Acmé, \"Inc\"", "{rows}");
+        assert_eq!(rows[0][4], "9.50", "{rows}");
+        assert_eq!(
+            rows[0][5], r#"[{"at":"2026-01-01T00:00:00.000Z","sku":"a"},{"sku":"b"}]"#,
+            "{rows}"
+        );
+        assert_eq!(rows[1][3], Value::Null, "{rows}");
+
+        // A stage the server refuses once it runs; a list is not a number.
+        let wrong = step(r#"[{"$project": {"n": {"$add": ["$lines", 1]}}}]"#);
+        api.update(&p, &doc(wrong, "orders_table", false)).await;
+        let r = api.run(&ctx, &p).await;
+        assert_eq!((&r["state"], &r["code"]), (&json!("failed"), &json!("connector-query-invalid")), "{r}");
+
+        let mut cursor = step(r#"[{"$match": {"updated": {"$gt": {"$date": "{{cursor}}"}}}}]"#);
+        cursor["cursor"] = json!({ "column": "updated", "start": "2000-01-01T00:00:00Z" });
+        api.update(&p, &doc(cursor.clone(), "orders_table", false)).await;
+        for runs in [0, 1] {
+            let r = api.run(&ctx, &p).await;
+            assert_eq!(r["state"], "done", "{r}");
+            let kept = sql(
+                &ctx.db,
+                &format!("SELECT value, runs FROM pipeline_cursors WHERE pipeline = '{p}'"),
+            )
+            .await;
+            let value: String = kept[0].try_get("", "value").unwrap();
+            assert_eq!(value, "2026-01-01T00:00:00.007Z");
+            assert_eq!(kept[0].try_get::<i32>("", "runs").unwrap(), runs);
+        }
+        let rows = sample().await["rows"].clone();
+        assert_eq!(rows.as_array().unwrap().len(), 4, "the second run added no row");
+
+        let save = |q: Value| api.call("POST", "/api/v1/named-requests", Some(q));
+        let ask = |mut q: Value, pipeline: &str, params: Value| {
+            q["connector"] = json!("erp");
+            q["kind"] = json!("mongodb");
+            q["mongodb"]["collection"] = json!("orders");
+            q["mongodb"]["pipeline"] = json!(pipeline);
+            let (api, save) = (&api, &save);
+            async move {
+                let (s, r) = save(q).await;
+                assert_eq!(s, 201, "{r}");
+                let path = format!("/api/v1/named-requests/{}/test", r["id"].as_str().unwrap());
+                api.call("POST", &path, Some(json!({ "params": params }))).await
+            }
+        };
+        let (s, r) = ask(
+            json!({ "name": "One", "params": [{ "name": "status", "type": "text", "optional": true },
+                                              { "name": "since", "type": "timestamp" }] }),
+            r#"[{"$match": {"status": "{{status}}", "updated": {"$gte": "{{since}}"}}}, {"$sort": {"n": 1}}]"#,
+            json!({ "status": "paid", "since": "2026-01-01T00:00:00.007Z" }),
+        )
+        .await;
+        assert_eq!(s, 200, "{r}");
+        assert_eq!(r["rows"][0]["customer.city.zip"], "75001", "{r}");
+        assert_eq!(r["rows"].as_array().unwrap().len(), 1, "{r}");
+        // A value that looks like a field or an operator stays a value.
+        let (_, r) = ask(
+            json!({ "name": "Field", "mongodb": { "columns": ["n", "a"] }, "params": [{ "name": "v", "type": "text" }] }),
+            r#"[{"$match": {"status": "{{v}}"}}, {"$set": {"a": "{{v}}"}}]"#,
+            json!({ "v": "$secret" }),
+        )
+        .await;
+        assert_eq!(r["rows"], json!([{ "n": 2, "a": "$secret" }]), "{r}");
+        let (s, e) = ask(
+            json!({ "name": "Operator", "params": [{ "name": "v", "type": "json" }] }),
+            r#"[{"$match": {"status": "{{v}}"}}]"#,
+            json!({ "v": { "$ne": null } }),
+        )
+        .await;
+        assert_eq!((s, &e["errors"]["fields"]["params.v"]), (400, &json!("invalid")), "{e}");
+        let (_, r) = ask(
+            json!({ "name": "Many" }),
+            r#"[{"$limit": 1}, {"$project": {"a": {"$range": [0, 5000]}}}, {"$unwind": "$a"}]"#,
+            json!({}),
+        )
+        .await;
+        assert_eq!((r["rows"].as_array().unwrap().len(), &r["truncated"]), (500, &json!(true)));
+        for write in [
+            r#"[{"$out": "copy"}]"#,
+            r#"[{"$match": {}}, {"$merge": {"into": "orders"}}]"#,
+            r#"[{"$match": {"$where": "sleep(1000)"}}]"#,
+        ] {
+            let q = json!({ "name": "Write", "connector": "erp", "kind": "mongodb",
+                            "mongodb": { "collection": "orders", "pipeline": write } });
+            assert_eq!(save(q).await.0, 400, "{write}");
+        }
+
+        // A saved request in a pipeline, with its own value and the cursor.
+        let (s, saved) = save(json!({ "name": "Paid", "connector": "erp", "kind": "mongodb",
+            "params": [{ "name": "status", "type": "text" }, { "name": "cursor", "type": "text" }],
+            "mongodb": { "collection": "orders", "columns": ["_id", "n", "updated", "customer.name", "total", "lines"],
+                "pipeline": r#"[{"$match": {"status": "{{status}}", "updated": {"$gt": {"$date": "{{cursor}}"}}}}]"# } }))
+        .await;
+        assert_eq!(s, 201, "{saved}");
+        cursor.as_object_mut().unwrap().remove("mongodb");
+        cursor["request"] = json!({ "id": saved["id"], "version": saved["version"],
+                                    "params": { "status": "paid", "cursor": "-" } });
+        let p = api.save("cited", &doc(cursor, "cited_table", false)).await;
+        let r = api.run(&ctx, &p).await;
+        assert_eq!(r["state"], "done", "{r}");
+    })
+    .await;
+    assert_eq!(orders.count_documents(bdoc! {}).await.unwrap(), 2);
+    assert_eq!(db.list_collection_names().await.unwrap(), ["orders"]);
+}
+
 /// D1090: a cursor read past its cap keeps the rows before the value it
 /// reached, ends capped, and the next run reads on from there.
 #[tokio::test]

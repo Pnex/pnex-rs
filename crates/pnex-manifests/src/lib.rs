@@ -912,6 +912,7 @@ fn reader(schema: &str) -> Option<fn(&Value) -> Option<Value>> {
         "LlmCallSettings" => via::<c::LlmCallSettings>,
         "LlmCapabilities" => via::<c::LlmCapabilities>,
         "MissionSpec" => via::<c::browser_agent::MissionSpec>,
+        "MongoQuery" => via::<c::connectors::mongo::MongoQuery>,
         "NamedParam" => via::<c::named_query::NamedParam>,
         "ObjectSetDef" => via::<c::apps::ObjectSetDef>,
         "OntologyQuery" => via::<c::ontology::api::OntologyQuery>,

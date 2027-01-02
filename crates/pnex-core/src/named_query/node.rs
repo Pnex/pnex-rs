@@ -169,7 +169,8 @@ impl InlineRequest {
         // No target: the Tables of the org (D1240).
         if let Some(t) = &self.target {
             t.violations(&mut out);
-            if !checked.connector.is_empty() || checked.kind == QueryKind::Sql {
+            let http = matches!(checked.kind, QueryKind::Http | QueryKind::Graphql);
+            if !checked.connector.is_empty() || !http {
                 out.push("connector mismatch".into());
             }
             checked.connector = DIRECT.into();

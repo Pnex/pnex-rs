@@ -287,6 +287,7 @@ mod m20261231_000302_stations;
 mod m20270101_000303_pipeline_luau_call;
 mod m20270102_000304_sqlserver_connectors;
 mod m20270102_000305_clickhouse_connectors;
+mod m20270102_000306_mongodb_connectors;
 
 pub struct Migrator;
 
@@ -570,6 +571,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20270101_000303_pipeline_luau_call::Migration),
             Box::new(m20270102_000304_sqlserver_connectors::Migration),
             Box::new(m20270102_000305_clickhouse_connectors::Migration),
+            Box::new(m20270102_000306_mongodb_connectors::Migration),
         ]
     }
 }

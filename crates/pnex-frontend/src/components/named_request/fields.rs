@@ -5,7 +5,9 @@ use std::collections::BTreeMap;
 
 use dioxus::prelude::*;
 use dioxus_i18n::t;
+use pnex_core::connectors::mongo::MongoQuery;
 use pnex_core::connectors::rest::Paging;
+use pnex_core::connectors::ConnectorKind;
 use pnex_core::named_query::{
     GraphqlRequest, HttpMethod, HttpRequest, NamedParam, NamedQuery, ParamKind, QueryKind,
     QueryMode, QueryPaging,
@@ -76,7 +78,8 @@ pub fn set_tables(q: &mut NamedQuery) {
 
 /// Another kind of request: what only the old one had goes.
 pub fn set_kind(q: &mut NamedQuery, kind: QueryKind) {
-    if q.kind == kind && (kind == QueryKind::Sql || q.request.is_some() || q.graphql.is_some()) {
+    let written = q.request.is_some() || q.graphql.is_some() || q.mongodb.is_some();
+    if q.kind == kind && (kind == QueryKind::Sql || written) {
         return;
     }
     q.kind = kind;
@@ -86,6 +89,24 @@ pub fn set_kind(q: &mut NamedQuery, kind: QueryKind) {
     q.paging = None;
     q.request = (kind == QueryKind::Http).then(HttpRequest::default);
     q.graphql = (kind == QueryKind::Graphql).then(GraphqlRequest::default);
+    q.mongodb = (kind == QueryKind::Mongodb).then(MongoQuery::default);
+}
+
+/// The kinds of request a connector understands; the first one is its default.
+pub fn kinds_on(connector: ConnectorKind) -> Vec<QueryKind> {
+    match connector {
+        ConnectorKind::Mongodb => vec![QueryKind::Mongodb],
+        k if k.is_sql() => vec![QueryKind::Sql],
+        _ => vec![QueryKind::Http, QueryKind::Graphql],
+    }
+}
+
+/// A connector was picked: a request it does not understand starts again.
+pub fn set_connector_kind(q: &mut NamedQuery, connector: Option<ConnectorKind>) {
+    let kinds = kinds_on(connector.unwrap_or(ConnectorKind::Rest));
+    if !kinds.contains(&q.kind) {
+        set_kind(q, kinds[0]);
+    }
 }
 
 /// `50`, or `{{size}}` as it is written.
@@ -155,6 +176,13 @@ pub fn RequestFields(
                         edit,
                     }
                 },
+                QueryKind::Mongodb => rsx! {
+                    MongodbFields {
+                        request: query.mongodb.clone().unwrap_or_default(),
+                        can_write,
+                        edit,
+                    }
+                },
                 QueryKind::Graphql => rsx! {
                     GraphqlFields {
                         request: query.graphql.clone().unwrap_or_default(),
@@ -199,7 +227,7 @@ pub fn RequestFields(
                     }
                 }
             }
-            if kind != QueryKind::Sql {
+            if matches!(kind, QueryKind::Http | QueryKind::Graphql) {
                 div {
                     label { class: FIELD_LABEL, r#for: "nr-records", {t!("nr-records")} }
                     input {
@@ -391,6 +419,71 @@ fn set_post_read(q: &mut NamedQuery, read: bool) {
     };
     if !read {
         q.paging = None;
+    }
+}
+
+#[component]
+fn MongodbFields(request: MongoQuery, can_write: bool, edit: Edit) -> Element {
+    fn mongodb(q: &mut NamedQuery) -> &mut MongoQuery {
+        q.mongodb.get_or_insert_default()
+    }
+    // The text stays as typed: a comma being written is not a column yet.
+    let mut columns = use_signal(|| request.columns.join(", "));
+    let split = |text: &str| -> Vec<String> {
+        let names = text.split(',').map(str::trim).filter(|c| !c.is_empty());
+        names.map(str::to_string).collect()
+    };
+    if split(&columns.peek()) != request.columns {
+        columns.set(request.columns.join(", "));
+    }
+    rsx! {
+        div {
+            label { class: FIELD_LABEL, r#for: "nr-mongodb-collection", {t!("nr-mongodb-collection")} }
+            input {
+                id: "nr-mongodb-collection",
+                class: "{INPUT} font-mono",
+                placeholder: "orders",
+                disabled: !can_write,
+                value: "{request.collection}",
+                oninput: move |e| {
+                    let v = e.value().trim().to_string();
+                    edit.call(Box::new(move |q| mongodb(q).collection = v));
+                },
+            }
+        }
+        div {
+            label { class: FIELD_LABEL, r#for: "nr-mongodb-pipeline", {t!("nr-mongodb-pipeline")} }
+            textarea {
+                id: "nr-mongodb-pipeline",
+                class: "{INPUT} font-mono",
+                rows: 10,
+                spellcheck: "false",
+                placeholder: r#"[{{"$match": {{"status": "{{{{status}}}}"}}}}, {{"$sort": {{"total": -1}}}}]"#,
+                disabled: !can_write,
+                value: "{request.pipeline}",
+                oninput: move |e| {
+                    let v = e.value();
+                    edit.call(Box::new(move |q| mongodb(q).pipeline = v));
+                },
+            }
+            p { class: FIELD_HELP, {t!("nr-mongodb-pipeline-help")} }
+        }
+        div {
+            label { class: FIELD_LABEL, r#for: "nr-mongodb-columns", {t!("nr-mongodb-columns")} }
+            input {
+                id: "nr-mongodb-columns",
+                class: "{INPUT} font-mono",
+                placeholder: "_id, total, customer.name",
+                disabled: !can_write,
+                value: "{columns}",
+                oninput: move |e| {
+                    let v = split(&e.value());
+                    columns.set(e.value());
+                    edit.call(Box::new(move |q| mongodb(q).columns = v));
+                },
+            }
+            p { class: FIELD_HELP, {t!("nr-mongodb-columns-help")} }
+        }
     }
 }
 
@@ -839,6 +932,12 @@ mod tests {
         );
         set_kind(&mut q, QueryKind::Graphql);
         assert!(q.request.is_none() && q.graphql.is_some());
+        set_connector_kind(&mut q, Some(ConnectorKind::Rest));
+        assert!(q.graphql.is_some(), "a kind it understands stays");
+        set_connector_kind(&mut q, Some(ConnectorKind::Mongodb));
+        assert!(q.graphql.is_none() && q.mongodb.is_some());
+        set_connector_kind(&mut q, Some(ConnectorKind::Mysql));
+        assert!(q.mongodb.is_none() && q.kind == QueryKind::Sql);
     }
 }
 

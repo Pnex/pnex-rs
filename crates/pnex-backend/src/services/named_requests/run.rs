@@ -6,7 +6,8 @@ use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
 use base64::Engine;
-use futures_util::TryStreamExt;
+use futures_util::stream::BoxStream;
+use futures_util::{StreamExt, TryStreamExt};
 use pnex_core::connectors::rest::{next_link, Paging, RestQuery};
 use pnex_core::connectors::ConnectorKind;
 use pnex_core::err_codes;
@@ -157,6 +158,7 @@ pub async fn run(
         writes: query.mode == QueryMode::Write,
         method: match (query.kind, &sent) {
             (QueryKind::Sql, _) => "sql",
+            (QueryKind::Mongodb, _) => "mongodb",
             (_, Some(m)) => m.as_str(),
             _ => "POST",
         },
@@ -231,6 +233,24 @@ async fn play(
             let sql = query.bound(ask.params, Dialect::Clickhouse)?;
             clickhouse(&t, query, sql, ask.undo).await
         }
+        (QueryKind::Mongodb, Target::Mongo(t)) => {
+            let stages = query.stages(ask.params, false)?;
+            let Some(q) = &query.mongodb else {
+                return Err(err_codes::CONNECTOR_QUERY_INVALID.into());
+            };
+            let conn = t.connect().await?;
+            let work = async {
+                if q.columns.is_empty() {
+                    let found = conn.documents(q, &stages, SQL_TIME).await;
+                    return first_objects(found.map_err(outside_refused)?).await;
+                }
+                let rows = conn.read(q, &stages, SQL_TIME).await;
+                first_rows(rows.map_err(outside_refused)?).await
+            };
+            tokio::time::timeout(SQL_TIME, work)
+                .await
+                .unwrap_or_else(|_| Err(outside_refused(json!({ "reason": "timeout" }))))
+        }
         (QueryKind::Http | QueryKind::Graphql, Target::Rest(mut t)) => {
             let call = query.call(ask.params, t.paging())?;
             t.with_headers(&call.headers);
@@ -278,6 +298,7 @@ async fn direct(
 pub fn fits(kind: QueryKind, connector: ConnectorKind) -> bool {
     match kind {
         QueryKind::Sql => connector.is_sql(),
+        QueryKind::Mongodb => connector == ConnectorKind::Mongodb,
         QueryKind::Http | QueryKind::Graphql => connector == ConnectorKind::Rest,
     }
 }
@@ -643,10 +664,16 @@ async fn clickhouse(
 }
 
 /// The rows within the limits; the rest is left on the server.
-async fn first_rows(Rows { names, mut rows }: Rows<'_>) -> Result<NamedRequestResult, RunError> {
+async fn first_rows(Rows { names, rows }: Rows<'_>) -> Result<NamedRequestResult, RunError> {
+    first_objects(rows.map_ok(|row| outside_rows::object(&names, row)).boxed()).await
+}
+
+async fn first_objects(
+    mut rows: BoxStream<'_, Result<serde_json::Map<String, Value>, Value>>,
+) -> Result<NamedRequestResult, RunError> {
     let (mut out, mut bytes) = (NamedRequestResult::default(), 0);
     while let Some(row) = rows.try_next().await.map_err(outside_refused)? {
-        let row = Value::Object(outside_rows::object(&names, row));
+        let row = Value::Object(row);
         bytes += row.to_string().len();
         if out.rows.len() == ROWS_MAX || bytes > BYTES_MAX {
             out.truncated = true;

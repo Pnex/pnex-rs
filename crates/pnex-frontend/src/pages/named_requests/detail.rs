@@ -88,6 +88,9 @@ pub(super) fn Detail(
             .as_ref()
             .map(|r| r.path.clone())
             .unwrap_or_default(),
+        QueryKind::Mongodb => (q.mongodb.as_ref())
+            .map(|m| format!("{}\n{}", m.collection, m.pipeline))
+            .unwrap_or_default(),
         QueryKind::Graphql => q
             .graphql
             .as_ref()

@@ -8012,6 +8012,7 @@
           "mysql",
           "sqlserver",
           "clickhouse",
+          "mongodb",
           "git",
           "s3",
           "syslog"
@@ -22573,6 +22574,30 @@
         ],
         "type": "object"
       },
+      "MongoQuery": {
+        "additionalProperties": false,
+        "properties": {
+          "collection": {
+            "type": "string"
+          },
+          "columns": {
+            "description": "The fields kept, in this order: `total`, `customer.name`. Absent: every field,\nwhich a pipeline step refuses, since a Table keeps the same columns.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "pipeline": {
+            "description": "A JSON array of read stages, `[{\"$match\": {\"status\": \"{{status}}\"}}]`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "pipeline"
+        ],
+        "type": "object"
+      },
       "Mt5Backfill": {
         "description": "Body of a backfill request.",
         "properties": {
@@ -22954,6 +22979,10 @@
           },
           "mode": {
             "$ref": "#/components/schemas/QueryMode"
+          },
+          "mongodb": {
+            "$ref": "#/components/schemas/MongoQuery",
+            "description": "`mongodb`: the collection and its aggregation pipeline."
           },
           "name": {
             "type": "string"
@@ -37602,7 +37631,8 @@
         "enum": [
           "sql",
           "http",
-          "graphql"
+          "graphql",
+          "mongodb"
         ],
         "type": "string"
       },

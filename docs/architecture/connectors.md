@@ -1,4 +1,4 @@
-# Connecteurs et requêtes nommées (D791–D797, D1160–D1170, D1232–D1239, D1290–D1293, D1379, D1631, D1632)
+# Connecteurs et requêtes nommées (D791–D797, D1160–D1170, D1232–D1239, D1290–D1293, D1379, D1631–D1633)
 
 ## 1. Résumé
 
@@ -30,6 +30,7 @@ flowchart LR
   pg[postgres] --> q[Étape connector]
   my[mysql ou sqlserver sous TLS] --> q
   ch[clickhouse par HTTP] --> q
+  mg[mongodb par relais] --> q
   rest[rest] --> q
   wh[webhook] --> box[(connector_inbox)]
   box --> q
@@ -39,11 +40,12 @@ flowchart LR
   tab --> obj[write objects]
 ```
 
-Un connecteur a un nom, une sorte, une cible et ses identifiants au coffre (D791). Les sortes sont `postgres`, `mysql`, `sqlserver`, `clickhouse`, `rest`, `webhook`, `git`, `s3` et `syslog`. Un pipeline lit seulement, et jamais un connecteur `s3` ou `syslog`. Un connecteur `rest` écrit pour l'écriture retour (`ontology.md` D1069). Les connecteurs `rest`, `syslog` et `s3` reçoivent la piste d'audit (`governance.md` D1580, D1581). L'étape `connector` d'un pipeline d'org porte la requête. Son exécution demande `connectors:use`. Le résultat suit le chemin de tout fichier : table, objets, planification, événements.
+Un connecteur a un nom, une sorte, une cible et ses identifiants au coffre (D791). Les sortes sont `postgres`, `mysql`, `sqlserver`, `clickhouse`, `mongodb`, `rest`, `webhook`, `git`, `s3` et `syslog`. Un pipeline lit seulement, et jamais un connecteur `s3` ou `syslog`. Un connecteur `rest` écrit pour l'écriture retour (`ontology.md` D1069). Les connecteurs `rest`, `syslog` et `s3` reçoivent la piste d'audit (`governance.md` D1580, D1581). L'étape `connector` d'un pipeline d'org porte la requête. Son exécution demande `connectors:use`. Le résultat suit le chemin de tout fichier : table, objets, planification, événements.
 
 - **SQL** : session en lecture seule, une seule instruction préparée d'abord, délai et plafond d'octets (500 Mo par défaut, 2 Go au plus). MySQL et SQL Server exigent TLS (D792, D1631).
 - **SQL Server** : il n'a pas de session en lecture seule. PNeX accepte un seul `SELECT`, avec son `WITH` s'il en a un. Il refuse tout mot réservé d'écriture ou de contrôle hors d'un texte, d'un nom entre crochets ou d'un commentaire. Il annule ensuite la transaction de lecture (D1631).
 - **ClickHouse** : PNeX parle à son interface HTTP, avec le réglage `readonly`. Le serveur refuse lui-même toute écriture, une deuxième instruction et la lecture d'une autre adresse (`url()`, `remote()`). PNeX place la requête dans une sous-requête, donc une clause `FORMAT` est refusée (D1632).
+- **MongoDB** : la requête est un pipeline d'agrégation en JSON, avec sa collection. PNeX accepte une liste fermée d'étapes de lecture. Il refuse `$out`, `$merge` et tout JavaScript (`$where`, `$function`, `$accumulator`), à toute profondeur (D1633).
 - **REST** : authentification `none`, `bearer`, `header`, `basic` ou `oauth2_client_credentials`. Pagination `page`, `offset`, `cursor` ou `link`. Une étape `connector` lit par `GET` seulement. Un hôte qui change en cours de pagination est refusé (D793). En-têtes fixes non secrets : `headers`. Les appels `POST`, `PUT` et `PATCH` servent seulement l'écriture retour d'un consommateur (`ontology.md` D1069).
 - **Incrémental** : `cursor` nomme une colonne ou un champ. La dernière valeur avance seulement quand l'exécution réussit (`pipeline_cursors`). Un import qui lit une Table prend la dernière ligne d'une clé comme son état le plus récent. `full_every` relance une lecture complète, qui voit les suppressions (D794). Au plafond d'octets, une lecture à curseur s'arrête par tranche au lieu d'échouer (D1090).
 
@@ -202,7 +204,7 @@ flowchart LR
   ver --> test[Tester]
 ```
 
-- **Sortes** : `sql` sur un connecteur `postgres`, `mysql`, `sqlserver` ou `clickhouse`. `http` et `graphql` sur un connecteur `rest` (D1160).
+- **Sortes** : `sql` sur un connecteur `postgres`, `mysql`, `sqlserver` ou `clickhouse`. `mongodb` sur un connecteur `mongodb`. `http` et `graphql` sur un connecteur `rest` (D1160).
 - **Paramètres** : les types de D948 (`text`, `integer`, `number`, `date`, `timestamp`, `uuid`, `choice`), et `table` pour une question aux Tables (`code-map.md` D1374). Une question aux Tables accepte aussi `json` : le SQL reçoit son texte entre guillemets, par exemple une erreur trop longue pour `text`. Un paramètre s'écrit `{{nom}}`. Le modèle n'a ni boucle, ni condition, ni filtre (D1161).
 - **Encodage par place** (D1162) :
   - SQL externe : le pilote lie la valeur (`$1`, `?`). Une valeur ne devient jamais du texte SQL.
@@ -389,6 +391,19 @@ Une transaction annulée ne suffit pas : un `COMMIT` dans le texte y échappe. U
 Choix de Shan (2027-01-01) pour la base. Aucun client nouveau : l'interface HTTP rend une ligne JSON par ligne, et garde les chiffres d'un grand entier. Une date avec heure sort en UTC. Le certificat TLS est vérifié, à la différence des autres bases (SEC-64). Si le serveur échoue après les premières lignes, la lecture échoue : PNeX ne garde jamais une Table incomplète.
 
 ClickHouse n'a pas de transaction. Tester une écriture est donc refusé avec `named-request-no-undo`. Un flow la joue.
+
+### D1633 — MongoDB par un pipeline d'agrégation JSON
+Choix de Shan (2027-01-02) : un pipeline JSON, en lecture seule. Un formulaire ne sait ni grouper ni joindre.
+
+- **Texte** : PNeX garde le pipeline comme un texte. L'ordre des clés a un sens (`$sort` sur deux champs), et `jsonb` le perd.
+- **Valeurs** : `"{{nom}}"` prend tout un texte. Une valeur ne devient jamais une étape, un opérateur ni un champ. Hors d'une condition, PNeX met sous `$literal` un texte qui commence par `$`. Un paramètre `json` qui contient un opérateur est refusé.
+- **Valeur facultative absente** : sa condition disparaît, comme un paramètre d'URL. La requête lit alors plus de documents.
+- **Types** : un `timestamp` et une `date` deviennent une date MongoDB, un `uuid` un UUID binaire. `{"$oid": "{{id}}"}` donne un identifiant. Le curseur d'un pipeline dit son type de la même manière : `{"$date": "{{cursor}}"}`.
+- **Colonnes** : un pipeline exige `columns`, car une Table garde les mêmes colonnes. `customer.name` lit un champ imbriqué. Une liste reste en JSON dans sa cellule.
+- **Réseau** : le pilote officiel résout les noms et suit un replica set. Il ne reçoit donc jamais le réseau. Il parle à une socket locale, et PNeX relie cette socket à la seule adresse contrôlée. PNeX vérifie le certificat TLS avec le nom du serveur.
+- **Compte** : PNeX le cherche dans `admin`, puis dans la base lue.
+
+**Attention :** donnez au connecteur un compte qui lit seulement (`read`).
 
 ## 6. Interfaces
 
@@ -579,9 +594,31 @@ Sortie d'une lecture paginée : `{"rows": […], "truncated": true, "next": "…
 
 **Connecteurs :**
 
-- MongoDB : Shan doit choisir la forme d'une requête avant le code (D1631).
 - Oracle attend un client Rust fiable. `oracle-rs` 0.1.7 a échoué le 2027-01-02 face à un vrai serveur. Il rend 100 lignes sur 100 000 sans erreur, et il perd la connexion sur une table absente. Les autres clients exigent la bibliothèque native d'Oracle.
-- Snowflake et BigQuery attendent un compte réel de test.
+- Snowflake et BigQuery attendent un compte réel de test. Liste complète des bases possibles : ci-dessous.
 - TLS sans vérification du certificat (SEC-64) : `sslrootcert` par connecteur à la première demande.
-- Elasticsearch : admis par `catalog.md` D1199, sans lot à ce jour.
 - Jeton OAuth2 non rafraîchi pendant un run. Erreur de statut REST sans le code HTTP dans `args`.
+
+**Bases de données possibles :**
+
+Cette liste compare PNeX à Apache Superset, lu à la source le 2027-01-02 (dossier `superset/db_engine_specs`). PNeX lit déjà PostgreSQL, MySQL, SQL Server, ClickHouse et MongoDB. Les clients Rust viennent de crates.io, à la même date. Aucun n'est essayé, sauf celui d'Oracle.
+
+| Rang | Bases | Accès possible depuis Rust | Essai en local |
+|---|---|---|---|
+| 1. Protocole déjà parlé, à essayer avant tout code | Protocole PostgreSQL : TimescaleDB, Aurora PostgreSQL, Greenplum, CockroachDB, YugabyteDB, Redshift, Hologres, Materialize, RisingWave, Denodo. Protocole MySQL : MariaDB, Aurora MySQL, SingleStore, StarRocks, Doris, OceanBase. Protocole SQL Server : Azure Synapse | Connecteurs `postgres`, `mysql` et `sqlserver` actuels. Un serveur peut refuser la transaction en lecture seule ou une vue du catalogue | Oui, sauf les services de cloud, Hologres et Denodo |
+| 2. Un connecteur, plusieurs sources | Trino, Presto, Starburst | `trino-rust-client` 0.13 (MIT), ou HTTP | Oui |
+| 2. Un connecteur, plusieurs sources | Elasticsearch, OpenSearch (D1199) | HTTP, ou les clients officiels (Apache-2.0) | Oui |
+| 2. Un connecteur, plusieurs sources | Dremio, Apache DataFusion, Arc, par Arrow Flight SQL | `arrow-flight` 60 (Apache-2.0) | Oui |
+| 3. Entrepôts de cloud | Snowflake | `snowflake-connector-rs` 1.3 (MIT) | Non, compte réel |
+| 3. Entrepôts de cloud | BigQuery | `google-cloud-bigquery` 0.21 (Apache-2.0) | Non, compte réel |
+| 3. Entrepôts de cloud | Databricks | API HTTP : pas de client sur crates.io | Non, compte réel |
+| 3. Entrepôts de cloud | Athena, DynamoDB, Aurora Data API | SDK AWS officiels (Apache-2.0) | Non, compte réel |
+| 3. Entrepôts de cloud | Spanner, Google Datastore, Azure Data Explorer, MaxCompute, Firebolt, MotherDuck, Cloudflare D1, Cloudflare Analytics Engine, Google Sheets, Opteryx | `google-cloud-spanner` 0.36 pour Spanner, API HTTP à étudier pour les autres | Non, compte réel |
+| 4. Interface HTTP, comme ClickHouse | Druid, Pinot, CrateDB, Solr, Drill, Kylin, OpenObserve, Parseable | HTTP, sans pilote | Oui |
+| 5. Client Rust propre à la base | SAP HANA | `hdbconnect_async` 0.33 (MIT ou Apache-2.0) | À vérifier |
+| 5. Client Rust propre à la base | Databend, YDB, Couchbase | Clients officiels (Apache-2.0) | Oui |
+| 5. Client Rust propre à la base | Exasol, TDengine, Firebird, IoTDB, MonetDB | Clients peu utilisés ou anciens, à éprouver comme celui d'Oracle | Oui |
+| 6. Pas de client Rust convenable trouvé | Hive, Spark SQL, Impala, Db2, Db2 for i, Netezza, Vertica, Teradata, Sybase, Ocient, Phoenix, Oracle | Bibliothèque native ou ODBC. Hive se lit aussi par Trino | Selon la base |
+| Hors sujet | SQLite, DuckDB, Shillelagh, base méta de Superset | Un fichier s'importe dans une Table. Les deux derniers sont internes à Superset | Sans objet |
+
+Le rang suit l'ordre conseillé : d'abord ce qui ne demande pas de code, puis ce qui ouvre plusieurs sources à la fois. Shan choisit les lots.

@@ -8,7 +8,9 @@ use pnex_core::named_query::{NamedQuery, NamedRequestCollection, QueryKind};
 use crate::api;
 use crate::api::error_i18n::localize;
 use crate::components::crud::form::FormDialog;
-use crate::components::named_request::{set_kind, set_tables, violation_text, RequestFields};
+use crate::components::named_request::{
+    kinds_on, set_connector_kind, set_tables, violation_text, RequestFields,
+};
 use crate::components::ui::{FIELD_ERROR, FIELD_HELP, FIELD_LABEL, INPUT};
 
 #[component]
@@ -152,12 +154,7 @@ pub(super) fn Editor(
                                     return set_tables(q);
                                 }
                                 q.connector = name;
-                                let sql = picked.is_some_and(ConnectorKind::is_sql);
-                                if sql {
-                                    set_kind(q, QueryKind::Sql);
-                                } else if q.kind == QueryKind::Sql {
-                                    set_kind(q, QueryKind::Http);
-                                }
+                                set_connector_kind(q, picked);
                             });
                     },
                     option { value: "", selected: q.on_tables(), {t!("nr-tables")} }
@@ -196,8 +193,7 @@ pub(super) fn Editor(
 
 fn kinds_of(known: &[Connector], q: &NamedQuery) -> Vec<QueryKind> {
     match known.iter().find(|c| c.name == q.connector).map(|c| c.kind) {
-        Some(ConnectorKind::Rest) => vec![QueryKind::Http, QueryKind::Graphql],
-        Some(_) => vec![QueryKind::Sql],
+        Some(k) => kinds_on(k),
         None => vec![q.kind],
     }
 }

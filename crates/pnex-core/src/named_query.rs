@@ -102,6 +102,9 @@ pub struct NamedQuery {
     /// `graphql`: the document and its variables.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub graphql: Option<GraphqlRequest>,
+    /// `mongodb`: the collection and its aggregation pipeline.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mongodb: Option<crate::connectors::mongo::MongoQuery>,
     /// `http`, `graphql`: JSON pointer to the array of rows; empty = the body.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub records: String,
@@ -419,7 +422,10 @@ impl NamedQuery {
                             // In a form, its JSON text, encoded as any field (D1285).
                             && !matches!(
                                 field,
-                                "request.body" | "request.form" | "graphql.variables"
+                                "request.body"
+                                    | "request.form"
+                                    | "graphql.variables"
+                                    | "mongodb.pipeline"
                             ) =>
                     {
                         out.push(format!("{field} json_param:{n}"));

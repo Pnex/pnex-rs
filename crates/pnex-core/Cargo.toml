@@ -35,7 +35,9 @@ starlark = ["dep:starlark", "dep:mlua", "dep:allocative", "dep:anyhow", "dep:lib
 # Declaration of series (live-monitoring.md D1393), wasm-safe.
 pnex-aggregate = { path = "../pnex-aggregate" }
 serde = { workspace = true }
-serde_json = { workspace = true }
+serde_json = { workspace = true, features = ["raw_value"] }
+# JSON with its keys in order (connectors.md D1633).
+indexmap = { version = "2", features = ["serde"] }
 # Byte spans of a pipeline document, to rewrite one value in place (D1088).
 serde-saphyr = "3"
 # Schema of the pipeline steps, the source of the step form (D1088).

@@ -528,6 +528,10 @@ pub struct Connector {
     /// since the last run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub git: Option<crate::connectors::git::GitQuery>,
+    /// MongoDB connectors: the collection, its aggregation pipeline and the columns kept
+    /// (D1633).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mongodb: Option<crate::connectors::mongo::MongoQuery>,
     /// A saved named request of that connector, in place of `query` or `rest` (D1170).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub request: Option<CitedRequest>,
@@ -2224,13 +2228,18 @@ fn step_violations(
                 );
             }
             let written = !c.query.trim().is_empty();
-            let reads = [c.rest.is_some(), c.request.is_some(), c.git.is_some()];
+            let reads = [
+                c.rest.is_some(),
+                c.request.is_some(),
+                c.git.is_some(),
+                c.mongodb.is_some(),
+            ];
             if written as usize + reads.iter().filter(|r| **r).count() > 1 {
-                bad(at.to_string(), "one_of:query,rest,request,git");
+                bad(at.to_string(), "one_of:query,rest,request,git,mongodb");
             }
             if let Some(e) = &c.every {
                 let ms = duration_ms(e).filter(|ms| (1..=CONNECTOR_EVERY_MAX_MS).contains(ms));
-                if ms.is_none() || written {
+                if ms.is_none() || written || c.mongodb.is_some() {
                     bad(format!("{at}.every"), "invalid");
                 }
             }
@@ -2248,8 +2257,15 @@ fn step_violations(
             if c.rest.as_ref().is_some_and(|r| r.check().is_some()) {
                 bad(format!("{at}.rest"), "invalid");
             }
+            if let Some(m) = &c.mongodb {
+                if let Some((field, token)) = m.step_check(c.cursor.as_ref()) {
+                    bad(format!("{at}.mongodb.{field}"), &token);
+                }
+            }
             // A cited request is checked with its cursor when it is read.
-            if let Some(cur) = c.cursor.as_ref().filter(|_| c.request.is_none()) {
+            if let Some(cur) =
+                (c.cursor.as_ref()).filter(|_| c.request.is_none() && c.mongodb.is_none())
+            {
                 if (c.query.trim().is_empty() && c.rest.is_none())
                     || cur.check(c.rest.is_none(), &c.query).is_some()
                 {
