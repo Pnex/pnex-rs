@@ -117,7 +117,7 @@ flowchart LR
 
 Le serveur va chercher et écrit. Il a l'egress, le coffre et l'ontologie. Le worker calcule. Il n'a ni secret, ni table métier, ni réseau externe (D573, D943). Un run passe de l'un à l'autre par une file PostgreSQL. Le runtime de flows ne transporte aucun octet : il exécute du code utilisateur multi-org (D317).
 
-Le worker a son propre rôle PostgreSQL (`pnex_pipeline_worker`), limité au catalogue et aux files. Le chart `pnex-deploy` lui donne une `NetworkPolicy` vers PostgreSQL, S3 et DNS seulement. Ses identifiants S3 sont limités à `org_*/datasets/*` (SEC-61). L'isolation entre orgs repose sur la session SQL, qui n'enregistre que les tables du job (D572).
+Le worker a son propre rôle PostgreSQL (`pnex_pipeline_worker`), limité au catalogue et aux files. Le chart `pnex-deploy` lui donne une `NetworkPolicy` vers PostgreSQL, S3 et DNS seulement. Ses identifiants S3 sont limités à `org_*/datasets/*`, `org_*/pipeline-steps/*` et `org_*/analysis/*` (SEC-61). L'isolation entre orgs repose sur la session SQL, qui n'enregistre que les tables du job (D572).
 
 ### 3.3 Exécution d'un pipeline du moteur
 
